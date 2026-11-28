@@ -42,6 +42,7 @@ import {
   Schema,
   snapshotBattle,
   startBattle,
+  startTurn,
 } from "./battle-runtime.test-support.ts";
 import { Result } from "effect";
 import { battleCreaturePresentationDisplayName } from "./stat-block-presentation.ts";
@@ -143,6 +144,12 @@ describe("battle runtime: setup and discovery", () => {
       }),
     ]);
     expect(session.state.currentTurnStart).toBe("pending");
+    expect(
+      requireHole(
+        startTurn({ state: session.state, actorId: fighterId }),
+        "deathSavingThrow",
+      ),
+    ).toMatchObject({ combatantId: fighterId });
   });
 
   test("startBattle with only a dead participant keeps Initiative in round one", () => {
