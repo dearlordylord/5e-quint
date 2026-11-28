@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
 import { resolveWithSavingThrowOutcomeCheck } from "./battle-reducer/saving-throw-outcome-check.ts";
@@ -59,6 +60,8 @@ import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-re
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
+import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
+import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
   ...ATTACK_RESOLVERS,
@@ -298,15 +301,25 @@ export function resolveFallingCreatureMitigationLanding(
 export function resolveFallDamageLanding(
   input: Parameters<typeof resolveFallDamageLandingStateOnly>[0],
 ): ReturnType<typeof resolveFallDamageLandingStateOnly> {
-  return resultWithExecutionSnapshot(resolveFallDamageLandingStateOnly(input));
+  const result = resolveFallDamageLandingStateOnly(input);
+  return result.tag === "invalid"
+    ? resultWithExecutionSnapshot(result)
+    : resultWithExecutionSnapshot({
+        ...result,
+        state: stateAfterCompletedProcedure(result.state),
+      });
 }
 
 export function resolveFlySpeedGrantEndFallCleanup(
   input: Parameters<typeof resolveFlySpeedGrantEndFallCleanupStateOnly>[0],
 ): ReturnType<typeof resolveFlySpeedGrantEndFallCleanupStateOnly> {
-  return resultWithExecutionSnapshot(
-    resolveFlySpeedGrantEndFallCleanupStateOnly(input),
-  );
+  const result = resolveFlySpeedGrantEndFallCleanupStateOnly(input);
+  return result.tag === "notAloft" || result.tag === "canStopFall"
+    ? resultWithExecutionSnapshot({
+        ...result,
+        state: stateAfterCompletedProcedure(result.state),
+      })
+    : resultWithExecutionSnapshot(result);
 }
 
 export function resolveReplayContinuationFromState(
@@ -417,13 +430,36 @@ function battleResolutionWithExecutionSnapshot(
                   }),
           },
         };
-  const snapshotState =
-    phasedResult.tag === "invalid" ? inputState : phasedResult.state;
-  const snapshot = snapshotBattleFromState(snapshotState);
-  return {
-    ...phasedResult,
-    snapshot,
-  };
+  return snapshotBattleProcedureResolution(inputState, phasedResult);
+}
+
+function snapshotBattleProcedureResolution(
+  inputState: BattleState,
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  if (result.tag === "invalid") {
+    return { ...result, snapshot: snapshotBattleFromState(inputState) };
+  }
+  if (result.tag === "resolved") return completeBattleResolution(result);
+  return { ...result, snapshot: snapshotBattleFromState(result.state) };
+}
+
+export function completeBattleResolution(
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  if (result.tag !== "resolved") return result;
+  const state = stateAfterCompletedProcedure(result.state);
+  return { ...result, state, snapshot: snapshotBattleFromState(state) };
+}
+
+function stateAfterCompletedProcedure(state: BattleState): BattleState {
+  if (
+    state.interruptStack.length > 0 ||
+    state.subjectResolutionPhase.kind === "subjectContinuation"
+  ) {
+    return state;
+  }
+  return advanceAfterCurrentActorDeath(state);
 }
 
 function pendingSubjectForResolution(
@@ -493,7 +529,8 @@ function completedReportedReadyResumePhase(
     inputFrames.slice(remainingFrameCount)[0]?.resumeSubjectResolutionPhase;
   return resumePhase?.kind === "subjectContinuation" &&
     (!sameCombatantRoster(inputState, resultState) ||
-      !resultState.combatants.has(resumePhase.subject.actorId))
+      !resultState.combatants.has(resumePhase.subject.actorId) ||
+      participantIsDead(resultState, resumePhase.subject.actorId))
     ? { kind: "subjectSelection" }
     : resumePhase;
 }

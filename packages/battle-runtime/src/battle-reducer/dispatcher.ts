@@ -726,7 +726,7 @@ function resolveTurnBoundarySubject(
 function pendingTurnStartIssue(
   input: AdmittedBattleResolutionInput,
 ): string | null {
-  return input.state.currentTurnStart === "pending" &&
+  return input.state.currentTurnStart !== "started" &&
     !isStartTurnSubject(input.subject)
     ? "The current turn must start before other battle subjects."
     : null;

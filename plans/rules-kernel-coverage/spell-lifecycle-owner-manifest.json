@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "61700f607211d04193ec8dce7c91fc65f6ee7c00",
+    "registryCommit": "6cd24e5204d8742c6346904236f1d2b4e3e156aa",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,7 +12,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "bce34398f7091ad775b29cc77071f878ea1d8d9b28438ba173b72ae7d2d32268"
+        "sha256": "0ea54a2b4c3ab968ea868e115e9eebac000fddaf72ec7e768e4e49c66546ce12"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -556,6 +556,7 @@
     "packages/battle-runtime/src/battle-reducer/statblock.ts",
     "packages/battle-runtime/src/battle-reducer/targeting-save-interdiction.ts",
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+    "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
     "packages/battle-runtime/src/battle-reducer/unit-features.ts",
     "packages/battle-runtime/src/battle-runtime-transaction.ts",
     "packages/battle-runtime/src/battle-state-execution.ts",
@@ -602,6 +603,7 @@
     "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
     "packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts",
     "packages/battle-runtime/src/antimagic-field-ongoing-suppression.mbt.test.ts",
+    "packages/battle-runtime/src/battle-runtime-dead-creature-turns.test.ts",
     "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts",
     "packages/battle-runtime/src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts",
     "packages/battle-runtime/src/battle-runtime-mage-armor-and-armor-of-shadows.test.ts",
@@ -951,8 +953,8 @@
   ],
   "pathCounts": {
     "obligationCount": 58,
-    "sourceOrPure": 248,
-    "parityOrFixture": 102,
+    "sourceOrPure": 249,
+    "parityOrFixture": 103,
     "qntFixtureSpec": 46,
     "deferredLaterIssue": 2
   },

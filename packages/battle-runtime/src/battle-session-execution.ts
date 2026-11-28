@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
@@ -7,6 +8,7 @@ import { Match, Result } from "effect";
 import type { BattleReducerRouteEvents } from "./battle-reducer/reducer-route-protocol.ts";
 import { battleReducerRouteForResolution } from "./battle-reducer/reducer-route.ts";
 import {
+  completeBattleResolution,
   discoverBattleActCandidates,
   endTurn,
   openCreatureFallsInterruptWindow,
@@ -933,12 +935,14 @@ function resolveSubjectMechanicalContinuation(input: {
     resolutionInput: input.input,
     resolvePrefix: resolveAfterMovement,
   });
-  return d20TestRerolls.tag === "settled"
-    ? d20TestRerolls.result
-    : resolveAfterMovement({
-        state: d20TestRerolls.state,
-        fills: input.input.fills,
-      });
+  const result =
+    d20TestRerolls.tag === "settled"
+      ? d20TestRerolls.result
+      : resolveAfterMovement({
+          state: d20TestRerolls.state,
+          fills: input.input.fills,
+        });
+  return completeBattleResolution(result);
 }
 
 function interruptRouteOptionsForSubjectResolution(input: {

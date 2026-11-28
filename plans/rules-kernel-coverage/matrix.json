@@ -3238,6 +3238,13 @@
           "ownerPath": "packages/battle-runtime/src/death-saving-throw.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "The named zero-Hit-Point case exercises the shared zero-Hit-Point lifecycle when Temporary Hit Points absorb all damage. The QNT driver computes vitals and the change in Death Saving Throw failures from the semantic core. The TypeScript witness applies the same damage to the same starting lifecycle and checks both projections.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/rule-core-hit-point-damage.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/rule-core-hit-point-damage.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
@@ -3255,7 +3262,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [],
-      "title": "Battle start-turn Death Saving Throw holes apply shared death-save success, failure, Stable, death, and natural-20 recovery lifecycle"
+      "title": "Battle start-turn Death Saving Throw holes apply shared death-save success, failure, Stable, death, and natural-20 recovery lifecycle and damage taken at 0 Hit Points applies Death Saving Throw failures or instant death"
     },
     {
       "id": "CREATION.DRAFT.FILL_BATCH_SLICE_REPLAY",
@@ -4134,7 +4141,7 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T13 keeps positive Hit Point damage as a deterministic replay. The four explicitly named fixture cases cover Temporary Hit Points absorbing first, a monster dying at 0 Hit Points, a player character falling Unconscious at 0 Hit Points, and a player character dying from massive damage. The QNT driver computes every expected projection from applyResolvedDamageToPositiveHitPoints in the hit-point-damage semantic core, while the TS witness compares production applyBattleHitPointDamage and hpDamageProjection output to those QNT-owned q fields. qReplayIndex only orders the closed case table once per case; random branch interleavings are not the risk at this shared positive-HP damage boundary, and the manual Rust dry-run remains documentation-only generator-readiness evidence with no committed Rust source or ABI.",
+          "deterministicReplayRationale": "DRP-T13 keeps positive Hit Point damage as a deterministic replay. The four explicitly named fixture cases cover Temporary Hit Points absorbing first, a monster dying at 0 Hit Points, a player character falling Unconscious at 0 Hit Points, and a player character dying from massive damage. The QNT driver computes the expected projections for those four cases from applyResolvedDamageToPositiveHitPoints in the hit-point-damage semantic core, while the TS witness compares production applyBattleHitPointDamage and hpDamageProjection output to those QNT-owned q fields. qReplayIndex only orders the closed case table once per case; random branch interleavings are not the risk at this shared positive-HP damage boundary, and the manual Rust dry-run remains documentation-only generator-readiness evidence with no committed Rust source or ABI.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/rule-core-hit-point-damage.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/rule-core-hit-point-damage.mbt.qnt",
@@ -4811,6 +4818,10 @@
           "ownerPath": "packages/battle-runtime/src/turn-boundary-effect-lifecycle.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-dead-creature-turns.test.ts"
         }
       ],
       "profiles": [],
@@ -4819,10 +4830,11 @@
         "packages/battle-runtime/battle-runtime-weapon-hit-turn-effects.qnt",
         "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt"
       ],
-      "reason": "Task PPW-T13 adds a bounded focused MBT witness for the existing reducer order: one source/target fixture carries target start-turn damage/save, target end-turn damage-and-expiry, source until-next-turn expiry, source start-turn ongoing-feature expiry, and target end-turn ongoing-feature expiry across two turn advancements. The witness asserts hole frontier order and state projection only for that fixture; it does not claim exhaustive same-timing ordering. Death Saving Throw ordering is outside this covered seam; the fixture does not assert that same-timing lifecycle.",
+      "reason": "Task PPW-T13 adds a bounded focused MBT witness for the existing reducer order: one source/target fixture carries target start-turn damage/save, target end-turn damage-and-expiry, source until-next-turn expiry, source start-turn ongoing-feature expiry, and target end-turn ongoing-feature expiry across two turn advancements. The witness asserts hole frontier order and state projection only for that fixture; it does not claim exhaustive same-timing ordering. Death Saving Throw ordering is outside this covered seam; the fixture does not assert that same-timing lifecycle. End Turn passes over a dead participant's turn without taking it (ASSUMPTIONS.md A73): turn-order-advance picks the next participant alive and lists the dead participants' turns passed on the way, and turn-boundary-lifecycle ends what lasts until the start and the end of each passed turn, in Initiative order, before the next turn starts. With nobody alive End Turn changes nothing. The battle-runtime-dead-creature-turns contract test covers a passed turn's start and end expiries, several dead participants across a round wrap, a Dying participant still taking its turn, the last participant alive dying in its own outgoing turn, and the order staying put with nobody alive; battle-runtime-turn-advancement.qnt models the same passing for its two participants.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
         "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
         "packages/battle-runtime/src/battle-reducer/ongoing-feature-helpers.ts"
       ],
@@ -6843,18 +6855,29 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-setup-and-discovery.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-active-creature-death.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core.qnt"
       ],
-      "reason": "The QNT owner runs the same starting-turn steps (prepare the starting turn, then resolve its start-turn occurrences) for both entries; End Turn first finishes the outgoing turn and advances to the next participant, and ticks round durations only when the round wraps. A pending turn start admits only the Start Turn subject. turn-boundary-lifecycle shares prepareStartingTurn and the start-turn occurrence cohort between End Turn and the startTurn runtime command; battle-start starts the opening turn once Initiative is final, leaving it pending when its start needs a roll or choice. The contract tests cover the opening Heroic Warrior offer, its order with a Death Saving Throw, the refusal of other subjects while pending, and an Initiative Swap that changes the first participant. Character Battle startup admits the complete initial companion roster and finalizes its Initiative before calling the same opening owner. The public startup contract witnesses cover a companion taking the first turn and ordinary later companion admission preserving the published actor, round, resources and pending opening question.",
+      "reason": "The QNT owner shares the starting-turn steps across opening, End Turn, and advancement after the current actor dies. Opening selects the first living participant. End Turn selects the next living participant after settling outgoing effects. A resolved procedure that leaves the current actor dead passes the rest of that actor's turn after reactions and cleanup finish, then offers the next living participant's Start Turn. Round durations tick after the starting occurrences when Initiative wraps. With nobody alive, the table can end the battle. Contract tests cover the opening roster, Death Saving Throws, reactions, and pending turn-start admission. Character Battle startup finalizes the initial companion roster and Initiative before calling the same opening owner.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-start.ts",
-        "packages/character-battle-runtime/src/companion-handoff.ts"
+        "packages/character-battle-runtime/src/companion-handoff.ts",
+        "packages/battle-runtime/src/battle-execution-composition.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-reducer/battle-discovery.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -6863,7 +6886,7 @@
         ".references/srd-5.2.1/classes.md#Level-10-Heroic-Warrior",
         ".references/srd-5.2.1/rules-glossary.md#Simultaneous-Effects"
       ],
-      "title": "Every turn starts through one turn-start procedure, whether the battle's opening or End Turn reaches it; only End Turn finishes an outgoing turn and ticks round durations when the round wraps"
+      "title": "The first living participant and each living participant reached after a turn finishes or its actor dies use one turn-start procedure"
     },
     {
       "id": "BATTLE.EQUIPMENT.WEAPON_GRIP_CHANGE",

@@ -1,5 +1,6 @@
 import { unitId } from "@dnd/shared/game-facts";
 import { classLevel } from "@dnd/shared/types";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { expect, test } from "vitest";
 import {
@@ -11,11 +12,14 @@ import {
   characterSeed,
   statBlockCreatureInit,
   startBattleSessionRight,
+  requireNeedsHoles,
+  resolveBattleSubject,
   fighterId,
   goblinId,
   readyDeclarationFillForTest,
   attackTargetDistanceSpatialFact,
   movementFeet,
+  attackDamageDispositionFill,
   attackRollFill,
   damageRollFill,
   interruptDecisionFill,
@@ -123,15 +127,9 @@ function targetSpatialFactsFill(
   };
 }
 
-/**
- * The Fighter takes the Ready action with its attack response, ends its turn,
- * and `triggerActorId` reports the trigger. Returns the attack response and
- * the trigger's interrupt decision hole.
- */
-function readyAttackAndReportTrigger(
+function readyAttack(
   driver: ReturnType<typeof transactionDriver>,
   turnsToEnd: readonly CombatantId[],
-  triggerActorId: CombatantId,
 ) {
   const ready = { tag: "action", actorId: fighterId, action: "ready" } as const;
   const declarationFrontier = pendingFrontier(driver.subject(ready));
@@ -155,6 +153,14 @@ function readyAttackAndReportTrigger(
   for (const actorId of turnsToEnd) {
     driver.subject({ tag: "runtimeCommand", actorId, command: "endTurn" });
   }
+  return response;
+}
+
+function reportReadyAttackTrigger(
+  driver: ReturnType<typeof transactionDriver>,
+  triggerActorId: CombatantId,
+  response: ReturnType<typeof readyAttack>,
+) {
   const trigger = pendingFrontier(
     driver.subject({
       tag: "runtimeCommand",
@@ -166,6 +172,18 @@ function readyAttackAndReportTrigger(
   if (trigger.kind !== "interruptDecision")
     throw new Error("Expected Ready trigger decision");
   return { response, triggerHole: trigger.decisionHole };
+}
+
+function readyAttackAndReportTrigger(
+  driver: ReturnType<typeof transactionDriver>,
+  turnsToEnd: readonly CombatantId[],
+  triggerActorId: CombatantId,
+) {
+  return reportReadyAttackTrigger(
+    driver,
+    triggerActorId,
+    readyAttack(driver, turnsToEnd),
+  );
 }
 
 function releaseReadiedAttack(
@@ -207,6 +225,72 @@ function releaseReadiedAttack(
   if (released.kind !== "holes") throw new Error("Expected attack roll");
   return released;
 }
+
+test("a fatal readied attack closes the dead actor's suspended procedure", () => {
+  const preparing = transactionDriver(
+    startBattleSessionRight({
+      battleId: battleId("fatal-readied-attack-transaction"),
+      combatants: [
+        characterSeed({ initiative: 20 }),
+        statBlockCreatureInit({ initiative: 10, currentHp: 1 }),
+      ],
+    }),
+  );
+  const response = readyAttack(preparing, [fighterId]);
+  const session = preparing.session();
+  const move = requireNeedsHoles(
+    resolveBattleSubject({
+      state: session.state,
+      subject: { tag: "runtimeCommand", actorId: goblinId, command: "move" },
+      fills: [],
+    }),
+  );
+  expect(move.state.subjectResolutionPhase).toMatchObject({
+    kind: "subjectContinuation",
+    subject: { actorId: goblinId, command: "move" },
+  });
+  const driver = transactionDriver(
+    battleRuntimeSessionWithState(session, move.state),
+  );
+  const readied = reportReadyAttackTrigger(driver, goblinId, response);
+  const attack = releaseReadiedAttack(driver, readied, goblinId);
+  const damage = pendingFrontier(
+    driver.subject(attack.replaySubject, [
+      attackRollFill(findHole(attack.holes, "attackRoll"), {
+        total: 20,
+        naturalD20: 15,
+      }),
+    ]),
+  );
+  if (damage.kind !== "holes") throw new Error("Expected damage roll");
+  const disposition = pendingFrontier(
+    driver.subject(damage.replaySubject, [
+      damageRollFill(findHole(damage.holes, "rolledDice"), 6),
+    ]),
+  );
+  if (disposition.kind !== "holes")
+    throw new Error("Expected damage disposition");
+  const result = driver.subject(disposition.replaySubject, [
+    attackDamageDispositionFill(
+      findHole(disposition.holes, "attackDamageDisposition"),
+      {
+        kind: "ordinaryDamage",
+      },
+    ),
+  ]);
+  expect(result).toMatchObject({
+    tag: "settled",
+    resolution: {
+      envelope: {
+        checkpoint: { currentActorId: fighterId, round: 2 },
+        frontier: { kind: "acts" },
+      },
+    },
+  });
+  expect(driver.session().state.subjectResolutionPhase).toEqual({
+    kind: "subjectSelection",
+  });
+});
 
 test("readied attack transaction retains spatial evidence exactly once across attack and damage", () => {
   const driver = transactionDriver(

@@ -51,10 +51,7 @@ import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 import { enableMovementActionBonusActionExclusion } from "@dnd/shared-algebras/action-economy-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import {
-  currentActing,
-  nextInitiative,
-} from "@dnd/shared-algebras/initiative-algebra";
+import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
@@ -135,6 +132,12 @@ import {
   deathSavingThrowAfterRollDecisions,
   savingThrowHoleAskedAfterRoll,
 } from "./d20-test-after-roll-decisions.ts";
+import {
+  endTurnAdvance,
+  participantIsDead,
+  type LivingTurnAdvance,
+  type ParticipantTurn,
+} from "./turn-order-advance.ts";
 import { savingThrowOutcomeFillThatStands } from "./d20-test-rolls-that-stand.ts";
 import {
   applyHitPointMaximumIncreaseExpiration,
@@ -1203,32 +1206,52 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
     fills.damageDispositions,
     fills.endTurnSaveGatedConditionWithRepeatDamageRepeatSaves,
   ).combatants;
+  return expireEndOfTurnTimings(
+    {
+      ...stateAfterHitPointBudgetConditionRepeatSaves,
+      combatants: combatantsAfterSpellTurnEndDamage,
+    },
+    { actorId, round },
+  );
+}
+
+/**
+ * What ends at the end of a participant's turn without asking anything: its
+ * end-of-turn effects and light. End Turn runs it after the outgoing turn's
+ * saves and damage; a dead participant's passed turn runs it on its own.
+ */
+function expireEndOfTurnTimings(
+  state: BattleState,
+  turn: ParticipantTurn,
+): BattleState {
   return {
-    ...stateAfterHitPointBudgetConditionRepeatSaves,
+    ...state,
     combatants: expireEndOfTurnEffects(
-      combatantsAfterSpellTurnEndDamage,
-      actorId,
-      round,
+      state.combatants,
+      turn.actorId,
+      turn.round,
     ),
     lightEmitters: expireBattleLightEmitters(
-      stateAfterHitPointBudgetConditionRepeatSaves.lightEmitters,
+      state.lightEmitters,
       (emitter) =>
         emitter.expiresAt.kind === "endOfTurn" &&
-        emitter.expiresAt.combatantId === actorId &&
-        emitter.expiresAt.round === round,
+        emitter.expiresAt.combatantId === turn.actorId &&
+        emitter.expiresAt.round === turn.round,
     ),
   };
 }
 
 /**
- * The current actor's turn as it starts, before its start-turn occurrences:
- * the creature's per-turn state and the turn's resources reset, and what lasts
- * "until the start of" its turn ends. Both the battle's opening turn and every
- * turn End Turn reaches start here.
+ * What ends at the start of a participant's turn without asking anything:
+ * readied spells and responses that expire then (a readied spell's
+ * concentration breaks), Help given to or by it, and effects and ongoing
+ * features that last "until the start of" its turn. A starting turn and a dead
+ * participant's passed turn both run it.
  */
-function prepareStartingTurn(state: BattleState): BattleState {
-  const actorId = currentActorId(state);
-  const combatants = resetStartingTurnCombatants(state, actorId);
+function expireStartOfTurnTimings(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleState {
   const expiringReadiedSpellCasterIds = [...state.readiedSpells]
     .filter(
       ([, readiedSpell]) => readiedSpell.expiresAt.combatantId === actorId,
@@ -1249,7 +1272,7 @@ function prepareStartingTurn(state: BattleState): BattleState {
   let combatantsAfterExpiredReadiedSpells: ReadonlyMap<
     CombatantId,
     BattleCreatureState
-  > = combatants;
+  > = state.combatants;
   for (const casterId of expiringReadiedSpellCasterIds) {
     const broken = breakCombatantConcentration(
       { ...state, combatants: combatantsAfterExpiredReadiedSpells },
@@ -1261,50 +1284,16 @@ function prepareStartingTurn(state: BattleState): BattleState {
       ...broken.grantedFlightEndFallCleanupFrames,
     );
   }
-  const combatantsAfterStartEffects = expireStartOfTurnEffects(
-    expireStartOfTurnOngoingFeatures(
-      combatantsAfterExpiredReadiedSpells,
-      actorId,
-    ),
-    actorId,
-  );
-  const combatantsAfterPersistentAreaSaveResets =
-    resetAllTranslatingPersistentAreaSavedThisTurn(
-      resetAllStationaryPersistentAreaSavedThisTurn(
-        resetAllPersistentAreaSaveCompositeSavedThisTurn(
-          resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
-            resetAllMovablePersistentAreaSavedThisTurn(
-              combatantsAfterStartEffects,
-            ),
-          ),
-        ),
-      ),
-    );
-  const combatantsAfterDamageReductionReset =
-    resetSpellDamageReductionsForNewTurn(
-      combatantsAfterPersistentAreaSaveResets,
-    );
-  const stateAfterCompelledHalt = applyCompelledHaltAtTurnStart({
-    ...state,
-    combatants: combatantsAfterDamageReductionReset,
-    currentTurnResources: spellGrantedActionResourceTurnResources(
-      resetBattleTurnResources(state.currentTurnResources),
-      combatantsAfterDamageReductionReset.get(actorId),
-    ),
-  });
-  const actor = stateAfterCompelledHalt.combatants.get(actorId);
   return battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
-      ...stateAfterCompelledHalt,
-      currentTurnResources: moveActionBonusActionTurnResources(
-        saveGatedTurnConstraintActionOrBonusActionTurnResources(
-          stateAfterCompelledHalt,
-          stateAfterCompelledHalt.currentTurnResources,
-          actor,
+      ...state,
+      combatants: expireStartOfTurnEffects(
+        expireStartOfTurnOngoingFeatures(
+          combatantsAfterExpiredReadiedSpells,
+          actorId,
         ),
-        actor,
+        actorId,
       ),
-      currentTurnStart: "started",
       readiedSpells,
       readiedResponses,
       helpAttacks: state.helpAttacks.filter(
@@ -1319,18 +1308,102 @@ function prepareStartingTurn(state: BattleState): BattleState {
 }
 
 /**
- * End Turn's boundary without its start-turn occurrences: the outgoing turn
- * finishes, Initiative moves to the next participant, and that participant's
- * turn starts.
+ * The current actor's turn as it starts, before its start-turn occurrences:
+ * the creature's per-turn state and the turn's resources reset, and what lasts
+ * "until the start of" its turn ends. Both the battle's opening turn and every
+ * turn End Turn reaches start here.
  */
-function advanceTurn(fills: OutgoingTurnFills): BattleState {
-  const endingActorId = currentActorId(fills.state);
-  const outgoing = finishOutgoingTurn(fills);
+function prepareStartingTurn(state: BattleState): BattleState {
+  const actorId = currentActorId(state);
+  const stateAfterStartTimings = expireStartOfTurnTimings(
+    { ...state, combatants: resetStartingTurnCombatants(state, actorId) },
+    actorId,
+  );
+  const combatantsAfterPersistentAreaSaveResets =
+    resetAllTranslatingPersistentAreaSavedThisTurn(
+      resetAllStationaryPersistentAreaSavedThisTurn(
+        resetAllPersistentAreaSaveCompositeSavedThisTurn(
+          resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
+            resetAllMovablePersistentAreaSavedThisTurn(
+              stateAfterStartTimings.combatants,
+            ),
+          ),
+        ),
+      ),
+    );
+  const combatantsAfterDamageReductionReset =
+    resetSpellDamageReductionsForNewTurn(
+      combatantsAfterPersistentAreaSaveResets,
+    );
+  const stateAfterCompelledHalt = applyCompelledHaltAtTurnStart({
+    ...stateAfterStartTimings,
+    combatants: combatantsAfterDamageReductionReset,
+    currentTurnResources: spellGrantedActionResourceTurnResources(
+      resetBattleTurnResources(state.currentTurnResources),
+      combatantsAfterDamageReductionReset.get(actorId),
+    ),
+  });
+  const actor = stateAfterCompelledHalt.combatants.get(actorId);
   return {
-    ...prepareStartingTurn({
-      ...outgoing,
-      initiative: nextInitiative(outgoing.initiative),
-    }),
+    ...stateAfterCompelledHalt,
+    currentTurnResources: moveActionBonusActionTurnResources(
+      saveGatedTurnConstraintActionOrBonusActionTurnResources(
+        stateAfterCompelledHalt,
+        stateAfterCompelledHalt.currentTurnResources,
+        actor,
+      ),
+      actor,
+    ),
+    currentTurnStart: "started",
+  };
+}
+
+/**
+ * A dead participant's turn, passed without being taken (ASSUMPTIONS.md A73):
+ * only what its turn's start and end end without asking anything, so an effect
+ * that lasts until the start or end of its turn still ends then. Nothing is
+ * rolled, saved or chosen for it.
+ */
+function passDeadParticipantTurn(
+  state: BattleState,
+  turn: ParticipantTurn,
+): BattleState {
+  return expireParticipantEndOfTurn(
+    expireStartOfTurnTimings(state, turn.actorId),
+    turn,
+  );
+}
+
+function expireParticipantEndOfTurn(
+  state: BattleState,
+  turn: ParticipantTurn,
+): BattleState {
+  return expireEndOfTurnTimings(
+    {
+      ...state,
+      combatants: expireEndOfTurnOngoingFeatures(
+        state.combatants,
+        turn.actorId,
+        turn.round,
+      ),
+    },
+    turn,
+  );
+}
+
+/** Move Initiative after the outgoing turn has settled. */
+function advanceInitiative(
+  outgoing: BattleState,
+  nextTurn: LivingTurnAdvance,
+): BattleState {
+  const endingActorId = currentActorId(outgoing);
+  const afterPassedTurns = nextTurn.passedTurns.reduce(
+    passDeadParticipantTurn,
+    outgoing,
+  );
+  return {
+    ...afterPassedTurns,
+    initiative: nextTurn.initiative,
     legendaryActionWindow: {
       afterTurnActorId: endingActorId,
       consumed: false,
@@ -1338,12 +1411,46 @@ function advanceTurn(fills: OutgoingTurnFills): BattleState {
   };
 }
 
+/** Pass a terminal actor after its current resolution has completed. */
+export function advanceAfterCurrentActorDeath(state: BattleState): BattleState {
+  const actorId = currentActorId(state);
+  if (!participantIsDead(state, actorId)) return state;
+  const nextTurn = endTurnAdvance(state);
+  if (nextTurn.tag === "noLivingParticipant") return state;
+
+  const turn = { actorId, round: state.initiative.round };
+  const afterDeadTurn =
+    state.currentTurnStart === "started"
+      ? expireParticipantEndOfTurn(state, turn)
+      : passDeadParticipantTurn(state, turn);
+  const pendingCohort = pendingRoundDurationCohort(state);
+  const wraps = nextTurn.initiative.round !== state.initiative.round;
+  const afterPreviousRoundTick = wraps
+    ? applyRoundDurationTickAfterStartTurnOccurrences(
+        afterDeadTurn,
+        pendingCohort,
+      )
+    : afterDeadTurn;
+  return {
+    ...advanceInitiative(afterPreviousRoundTick, nextTurn),
+    currentTurnResources: resetBattleTurnResources(
+      afterPreviousRoundTick.currentTurnResources,
+    ),
+    currentTurnStart: {
+      kind: "pendingAfterDeath",
+      roundDurationCohort: wraps
+        ? roundDurationCohort(afterPreviousRoundTick, nextTurn)
+        : pendingCohort,
+    },
+  };
+}
+
 function roundDurationCohort(
   state: BattleState,
+  nextTurn: LivingTurnAdvance,
 ): BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"] {
   const wrapsRound =
-    Number(nextInitiative(state.initiative).round) >
-    Number(state.initiative.round);
+    Number(nextTurn.initiative.round) > Number(state.initiative.round);
   if (!wrapsRound) return { activeEffectRefs: [], lightEmitterRefs: [] };
   return {
     activeEffectRefs: [...state.combatants].flatMap(([, combatant]) =>
@@ -3654,6 +3761,7 @@ function resolveOrderedStartTurnOccurrences(input: {
       fill.kind === "persistentAreaSourceTurnTranslation",
   );
   for (const occurrenceId of startTurnOccurrenceTraversalIds(input.traversal)) {
+    if (participantIsDead(accumulation.state, input.sourceTurn.actorId)) break;
     const handle = startTurnOccurrenceHandleForId(
       input,
       accumulation.state,
@@ -4948,7 +5056,7 @@ export function resolveEndTurnCommand(
   input: EndTurnResolutionInput,
 ): BattleResolutionResult {
   const parent = replayParentContinuationFor(input);
-  const result = resolveEndTurnCommandForParent(input, parent);
+  const result = resolveEndTurnForParent(input, parent);
   return input.replayParentPosition === undefined
     ? projectReplayChildResult(parent, result)
     : result;
@@ -4989,7 +5097,7 @@ function resolveDelegatedEndTurnCommandWithReplayState(
       ? {}
       : { objectOutcomes: parentInput.replayObjectOutcomes }),
   });
-  const result = resolveEndTurnCommandForParent(
+  const result = resolveEndTurnForParent(
     {
       ...endTurnInput,
       ...(parentInput.replayParentPosition === undefined
@@ -5021,6 +5129,7 @@ type StartTurnOccurrenceCohort =
  */
 function startTurnOccurrenceCohort(input: {
   readonly state: BattleState;
+  readonly rootState: BattleState;
   readonly subject: BattleSubject;
   readonly entry: BattleTurnStartEntry;
   readonly sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
@@ -5031,7 +5140,7 @@ function startTurnOccurrenceCohort(input: {
     message: string,
   ): StartTurnOccurrenceCohort => ({
     tag: "result",
-    result: invalidResult(input.state, reason, message),
+    result: invalidResult(input.rootState, reason, message),
   });
   const handles = startTurnOccurrenceHandlesForState(
     input.state,
@@ -5080,7 +5189,7 @@ function startTurnOccurrenceCohort(input: {
           tag: "result",
           result: turnBoundaryNeedsHolesResult({
             kind: "startTurnOccurrenceOrder",
-            state: input.state,
+            state: input.rootState,
             subject: input.subject,
             entry: input.entry,
             sourceTurn: input.sourceTurn,
@@ -5168,7 +5277,12 @@ function orderedStartTurnOccurrenceCohort(
   };
 }
 
-function resolveEndTurnCommandForParent(
+/**
+ * End Turn for its replay parent: an unrelated fill is refused, a resumed
+ * start-turn sequence continues, and otherwise the turn ends toward the next
+ * participant alive. With nobody left alive, the table decides how the battle ends.
+ */
+function resolveEndTurnForParent(
   input: EndTurnResolutionInput,
   parent: ReplayParentContinuation,
 ): BattleResolutionResult {
@@ -5193,9 +5307,34 @@ function resolveEndTurnCommandForParent(
     });
   }
 
-  const initiative = nextInitiative(input.state.initiative);
+  return Match.value(endTurnAdvance(input.state)).pipe(
+    Match.when({ tag: "living" }, (nextTurn) =>
+      resolveEndTurnCommandForParent(input, parent, nextTurn),
+    ),
+    Match.when({ tag: "noLivingParticipant" }, () =>
+      resolveEndTurnWithNobodyAlive(input),
+    ),
+    Match.exhaustive,
+  );
+}
+
+function resolveEndTurnWithNobodyAlive(
+  input: EndTurnResolutionInput,
+): BattleResolutionResult {
+  return invalidResult(
+    input.state,
+    "staleSubject",
+    "End Turn requires a living participant.",
+  );
+}
+
+function resolveEndTurnCommandForParent(
+  input: EndTurnResolutionInput,
+  parent: ReplayParentContinuation,
+  nextTurn: LivingTurnAdvance,
+): BattleResolutionResult {
+  const initiative = nextTurn.initiative;
   const nextActorId = currentActing(initiative);
-  const nextActor = input.state.combatants.get(nextActorId);
   const actorId = currentActorId(input.state);
   const actor = input.state.combatants.get(actorId);
   const hitPointBudgetConditionRepeatSaveRequests =
@@ -5298,20 +5437,10 @@ function resolveEndTurnCommandForParent(
   const endTurnDamageHoles = endTurnDamageRequests.map(
     (request) => request.hole,
   );
-  const rechargeHole = statBlockRechargeRollHole(nextActor);
-  const nextSourceTurn = {
+  const outgoingFrontierSource = {
     actorId: nextActorId,
     round: initiative.round,
   };
-  const boundaryRoundDurationCohort = roundDurationCohort(input.state);
-  const startTurnCohort = startTurnOccurrenceCohort({
-    state: input.state,
-    subject: input.subject,
-    entry: { kind: "endTurn", endingActorId: actorId },
-    sourceTurn: nextSourceTurn,
-    fills: input.fills,
-  });
-  if (startTurnCohort.tag === "result") return startTurnCohort.result;
   const initialHoles = [
     ...hitPointBudgetConditionRepeatSaveHoles,
     ...saveGatedConditionWithRepeatRepeatSaveHoles,
@@ -5330,7 +5459,7 @@ function resolveEndTurnCommandForParent(
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
-      sourceTurn: nextSourceTurn,
+      sourceTurn: outgoingFrontierSource,
       holes: missingInitialHoles,
     });
   }
@@ -5485,7 +5614,7 @@ function resolveEndTurnCommandForParent(
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
-      sourceTurn: nextSourceTurn,
+      sourceTurn: outgoingFrontierSource,
       holes: missingEndTurnSaveHoles,
     });
   }
@@ -5510,7 +5639,7 @@ function resolveEndTurnCommandForParent(
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
-      sourceTurn: nextSourceTurn,
+      sourceTurn: outgoingFrontierSource,
       holes: missingTurnBoundaryDamageHoles,
     });
   }
@@ -5615,7 +5744,7 @@ function resolveEndTurnCommandForParent(
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
-      sourceTurn: nextSourceTurn,
+      sourceTurn: outgoingFrontierSource,
       holes: missingEndTurnSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
     });
   }
@@ -5801,7 +5930,7 @@ function resolveEndTurnCommandForParent(
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
-      sourceTurn: nextSourceTurn,
+      sourceTurn: outgoingFrontierSource,
       holes: missingConcentrationHoles,
     });
   }
@@ -5847,7 +5976,7 @@ function resolveEndTurnCommandForParent(
       state: input.state,
       subject: input.subject,
       endingActorId: actorId,
-      sourceTurn: nextSourceTurn,
+      sourceTurn: outgoingFrontierSource,
       holes: missingDamageDispositionHoles,
     });
   }
@@ -5875,19 +6004,7 @@ function resolveEndTurnCommandForParent(
     );
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    rechargeRollFill?.kind === "statBlockRechargeRoll" &&
-    !statBlockRechargeRollFillMatchesHole(rechargeRollFill.value, rechargeHole)
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Stat Block Recharge roll fill must provide one d6 result for each requested target.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const advancedTurnState = advanceTurn({
+  const outgoing = finishOutgoingTurn({
     state: input.state,
     hitPointBudgetConditionRepeatSaves,
     saveGatedConditionWithRepeatRepeatSaves,
@@ -5903,11 +6020,68 @@ function resolveEndTurnCommandForParent(
     ),
     damageDispositions: damageDispositionFills,
   });
+  const outgoingHoleIds = [
+    ...savingThrowOutcomeHoleIds,
+    ...turnBoundaryDamageHoleIds,
+    ...concentrationHoleIds,
+    ...damageDispositionHoles.map((hole) => hole.holeId),
+  ];
+  return resolveStartTurnAfterEndTurn(input, parent, outgoing, outgoingHoleIds);
+}
+
+function resolveStartTurnAfterEndTurn(
+  input: EndTurnResolutionInput,
+  parent: ReplayParentContinuation,
+  outgoing: BattleState,
+  outgoingHoleIds: readonly BattleHoleId[],
+): BattleResolutionResult {
+  const settledNextTurn = endTurnAdvance(outgoing);
+  if (settledNextTurn.tag === "noLivingParticipant") {
+    return hasUnacceptedEndTurnFill(input.fills, new Set(outgoingHoleIds))
+      ? invalidResult(
+          input.state,
+          "invalidFill",
+          "No living participant has a turn to start.",
+        )
+      : {
+          tag: "resolved",
+          state: outgoing,
+          snapshot: snapshotBattle(outgoing),
+        };
+  }
+  const advanced = advanceInitiative(outgoing, settledNextTurn);
+  const nextSourceTurn = {
+    actorId: currentActorId(advanced),
+    round: advanced.initiative.round,
+  };
+  const rechargeRollFill = input.fills.find(
+    (fill) => fill.kind === "statBlockRechargeRoll",
+  );
+  const rechargeError = invalidRechargeRollFill(
+    input.state,
+    advanced,
+    rechargeRollFill,
+  );
+  if (rechargeError !== undefined) return rechargeError;
+  const boundaryRoundDurationCohort = roundDurationCohort(
+    input.state,
+    settledNextTurn,
+  );
+  const advancedTurnState = prepareStartingTurn(advanced);
+  const startTurnCohort = startTurnOccurrenceCohort({
+    state: advancedTurnState,
+    rootState: input.state,
+    subject: input.subject,
+    entry: { kind: "endTurn", endingActorId: currentActorId(input.state) },
+    sourceTurn: nextSourceTurn,
+    fills: input.fills,
+  });
+  if (startTurnCohort.tag === "result") return startTurnCohort.result;
   const startedTurn = resolveStartTurnOccurrences({
     startingTurnState: advancedTurnState,
     rootState: input.state,
     subject: input.subject,
-    entry: { kind: "endTurn", endingActorId: actorId },
+    entry: { kind: "endTurn", endingActorId: currentActorId(input.state) },
     sourceTurn: nextSourceTurn,
     roundDurationCohort: boundaryRoundDurationCohort,
     cohort: startTurnCohort,
@@ -5915,11 +6089,8 @@ function resolveEndTurnCommandForParent(
     parent,
   });
   if (startedTurn.tag === "result") return startedTurn.result;
-  const acceptedEndTurnHoleIds = new Set<BattleHoleId>([
-    ...savingThrowOutcomeHoleIds,
-    ...turnBoundaryDamageHoleIds,
-    ...concentrationHoleIds,
-    ...damageDispositionHoles.map((hole) => hole.holeId),
+  const acceptedEndTurnHoleIds = new Set([
+    ...outgoingHoleIds,
     ...startedTurn.acceptedHoleIds,
   ]);
   if (hasUnacceptedEndTurnFill(input.fills, acceptedEndTurnHoleIds)) {
@@ -5938,6 +6109,31 @@ function resolveEndTurnCommandForParent(
     state: finalState,
     snapshot: snapshotBattle(finalState),
   };
+}
+
+function invalidRechargeRollFill(
+  rootState: BattleState,
+  advanced: BattleState,
+  fill:
+    | Extract<BattleFill, { readonly kind: "statBlockRechargeRoll" }>
+    | undefined,
+): BattleResolutionResult | undefined {
+  const hole = statBlockRechargeRollHole(
+    advanced.combatants.get(currentActorId(advanced)),
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    fill !== undefined &&
+    !statBlockRechargeRollFillMatchesHole(fill.value, hole)
+  ) {
+    return invalidResult(
+      rootState,
+      "invalidFill",
+      "Stat Block Recharge roll fill must provide one d6 result for each requested target.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  return undefined;
 }
 
 type StartedTurn =
@@ -6064,10 +6260,7 @@ function resolveStartTurnCommandForParent(
     });
   }
   const actorId = currentActorId(input.state);
-  if (
-    input.state.currentTurnStart === "started" ||
-    input.subject.actorId !== actorId
-  ) {
+  if (!pendingStartTurnMatches(input, actorId)) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -6075,9 +6268,12 @@ function resolveStartTurnCommandForParent(
     );
   }
   const entry = { kind: "battleStart" } as const;
+  const roundDuration = pendingRoundDurationCohort(input.state);
   const sourceTurn = { actorId, round: input.state.initiative.round };
+  const startingTurnState = prepareStartingTurn(input.state);
   const cohort = startTurnOccurrenceCohort({
-    state: input.state,
+    state: startingTurnState,
+    rootState: input.state,
     subject: input.subject,
     entry,
     sourceTurn,
@@ -6085,12 +6281,12 @@ function resolveStartTurnCommandForParent(
   });
   if (cohort.tag === "result") return cohort.result;
   const startedTurn = resolveStartTurnOccurrences({
-    startingTurnState: prepareStartingTurn(input.state),
+    startingTurnState,
     rootState: input.state,
     subject: input.subject,
     entry,
     sourceTurn,
-    roundDurationCohort: OPENING_TURN_ROUND_DURATION_COHORT,
+    roundDurationCohort: roundDuration,
     cohort,
     fills: input.fills,
     parent,
@@ -6103,11 +6299,32 @@ function resolveStartTurnCommandForParent(
       "Start Turn received a fill unrelated to its start-turn holes.",
     );
   }
+  const finalState = applyRoundDurationTickAfterStartTurnOccurrences(
+    startedTurn.state,
+    roundDuration,
+  );
   return {
     tag: "resolved",
-    state: startedTurn.state,
-    snapshot: snapshotBattle(startedTurn.state),
+    state: finalState,
+    snapshot: snapshotBattle(finalState),
   };
+}
+
+function pendingStartTurnMatches(
+  input: StartTurnResolutionInput,
+  actorId: CombatantId,
+): boolean {
+  return (
+    input.state.currentTurnStart !== "started" &&
+    input.subject.actorId === actorId &&
+    !participantIsDead(input.state, actorId)
+  );
+}
+
+function pendingRoundDurationCohort(state: BattleState) {
+  return typeof state.currentTurnStart === "object"
+    ? state.currentTurnStart.roundDurationCohort
+    : OPENING_TURN_ROUND_DURATION_COHORT;
 }
 
 const END_TURN_FILL_KINDS = [
