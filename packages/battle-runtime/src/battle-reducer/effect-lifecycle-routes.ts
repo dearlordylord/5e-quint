@@ -1,7 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
 import { Round } from "@dnd/shared/types";
-import { Match } from "effect";
 import type {
   BattleActDiscoveryCandidate,
   BattleActiveEffect,
