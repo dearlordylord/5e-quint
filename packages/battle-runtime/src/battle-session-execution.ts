@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND

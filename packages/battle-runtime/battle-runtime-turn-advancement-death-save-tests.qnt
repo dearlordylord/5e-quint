@@ -40,4 +40,14 @@ module battleRuntimeTurnAdvancementDeathSaveTests {
       assert(result.fighter.deathFailures == 0),
     }
   }
+  run test_a_lethal_death_save_advances_to_the_living_participant = {
+    val goblinTurn = endTurn(initialState)
+    val dying = { ...goblinTurn.fighter, hp: 0, deathFailures: 2 }
+    val result = endTurnWithDeathSave({ ...goblinTurn, fighter: dying }, 5)
+    all {
+      assert(result.fighter.deathFailures == 3),
+      assert(currentActor(result) == Goblin),
+      assert(result.initiative.round == 2),
+    }
+  }
 }

@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
+import { Round } from "@dnd/shared/types";
 import { Match } from "effect";
 import type {
   BattleActDiscoveryCandidate,
@@ -47,7 +48,6 @@ import {
   hitPointBudgetConditionRepeatSaveSavingThrowHoleIds,
   spellTurnStartSavingThrowOutcomeHoleId,
 } from "./turn-boundary-lifecycle.ts";
-import { endTurnAdvance } from "./turn-order-advance.ts";
 
 export function rollModifierRouteForDiscoveredAct(
   state: BattleState,
@@ -965,16 +965,10 @@ function isTurnBoundaryEffectLifecycleSavingThrowFill(
   state: BattleState,
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
 ): boolean {
-  return Match.value(endTurnAdvance(state)).pipe(
-    Match.when({ tag: "living" }, (nextTurn) =>
-      isSpellTurnStartSavingThrowFillFor(
-        state,
-        fill,
-        nextTurn.initiative.round,
-      ),
-    ),
-    Match.when({ tag: "noLivingParticipant" }, () => false),
-    Match.exhaustive,
+  const round = state.initiative.round;
+  return (
+    isSpellTurnStartSavingThrowFillFor(state, fill, round) ||
+    isSpellTurnStartSavingThrowFillFor(state, fill, Round(Number(round) + 1))
   );
 }
 

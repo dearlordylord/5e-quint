@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
 import { resolveWithSavingThrowOutcomeCheck } from "./battle-reducer/saving-throw-outcome-check.ts";
@@ -59,6 +60,7 @@ import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-re
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
+import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
 import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
@@ -527,7 +529,8 @@ function completedReportedReadyResumePhase(
     inputFrames.slice(remainingFrameCount)[0]?.resumeSubjectResolutionPhase;
   return resumePhase?.kind === "subjectContinuation" &&
     (!sameCombatantRoster(inputState, resultState) ||
-      !resultState.combatants.has(resumePhase.subject.actorId))
+      !resultState.combatants.has(resumePhase.subject.actorId) ||
+      participantIsDead(resultState, resumePhase.subject.actorId))
     ? { kind: "subjectSelection" }
     : resumePhase;
 }

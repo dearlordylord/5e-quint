@@ -153,19 +153,22 @@ describe("battle runtime: setup and discovery", () => {
   });
 
   test("startBattle with only a dead participant keeps Initiative in round one", () => {
-    const state = startBattleRight({
+    const session = startBattleSessionRight({
       battleId: battleId("opening-turn-nobody-alive"),
       combatants: [statBlockCreatureInit({ initiative: 20, currentHp: 0 })],
     });
 
+    const { state } = session;
     expect(snapshotBattle(state)).toMatchObject({
       currentActorId: goblinId,
       round: 1,
       turnOrder: [goblinId],
     });
-    expect(
-      requireResolved(endTurn({ state, actorId: goblinId })).state,
-    ).toEqual(state);
+    expect(discoverBattleActs(session)).toEqual([]);
+    expect(endTurn({ state, actorId: goblinId })).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+    });
   });
 
   test("startBattle keeps a dead participant in Initiative and opens on the first living turn", () => {

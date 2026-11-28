@@ -104,8 +104,7 @@ function pendingProcedureForTurnBoundaryRequest(
 }
 
 /**
- * A turn start's request belongs to End Turn's boundary when an ending actor
- * reached it, and to the opening turn start otherwise.
+ * Attribute a turn-start request to the command that owns its replay.
  */
 function pendingTurnStartProcedure(
   entry: BattleTurnStartEntry,

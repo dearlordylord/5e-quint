@@ -58,6 +58,12 @@ export function startBattleOpeningTurn(
 ): Result.Result<BattleRuntimeSession, BattleInitializationIssue> {
   const openingSession = battleSessionAtOpeningTurn(session);
   const actorId = currentActorId(openingSession.state);
+  if (
+    openingSession.state.currentTurnStart !== "started" &&
+    participantIsDead(openingSession.state, actorId)
+  ) {
+    return Result.succeed(openingSession);
+  }
   const started = resolveBattleRuntimeSubject({
     session: openingSession,
     subject: { tag: "runtimeCommand", actorId, command: "startTurn" },

@@ -639,10 +639,11 @@ the model reads the at-0 rule as written. The QNT owner is
 Initiative order comes up, its turn passes on its own: nothing is rolled,
 saved or chosen for it, but whatever lasts until the start or the end of its
 turn still ends then. It keeps its place in the order, so a creature that
-returns to life takes its turns there again. When no participant is alive,
-End Turn changes nothing: the order stays where it is, nothing ends, End Turn
-stays offered, and the table decides when the battle ends. The engine never
-ends a battle on its own.
+returns to life takes its turns there again. The opening turn skips dead
+participants. When a resolved action or turn occurrence leaves the current
+actor dead, the engine passes the rest of that turn and advances to the next
+living participant. When no participant is alive, the order stays where it is,
+no turn action is offered, and the table decides when the battle ends.
 
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Take
 Turns": "Each participant in the battle takes a turn in Initiative order. When

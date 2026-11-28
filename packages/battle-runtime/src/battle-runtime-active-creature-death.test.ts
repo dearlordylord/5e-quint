@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.COMPOSITION.SHARED_TURN_START
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 import { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
@@ -80,13 +81,29 @@ test("a fatal Death Saving Throw advances to the next living actor's start", () 
 });
 
 test("a fatal Opportunity Attack passes the interrupted mover's turn", () => {
-  const state = startBattleRight({
+  const beforeDash = startBattleRight({
     battleId: battleId("fatal-opportunity-attack"),
     combatants: [
       characterSeed({ initiative: 10, attack: testLongswordAttack() }),
       statBlockCreatureInit({ initiative: 20, currentHp: 1 }),
     ],
   });
+  const state = requireResolved(
+    resolveBattleSubject({
+      state: beforeDash,
+      subject: {
+        tag: "action",
+        actorId: goblinId,
+        action: "dash",
+        speedKind: "walk",
+      },
+      fills: [],
+    }),
+  ).state;
+  expect(state.currentTurnResources.actionTakenThisTurn).toBe(true);
+  expect(
+    Number(state.currentTurnResources.dashMovementBonusFeet),
+  ).toBeGreaterThan(0);
   const move: BattleSubject = {
     tag: "runtimeCommand",
     actorId: goblinId,
@@ -170,6 +187,10 @@ test("a fatal Opportunity Attack passes the interrupted mover's turn", () => {
   if (goblin === undefined)
     throw new Error("Expected the mover to stay in Initiative.");
   expect(zeroHpLifecycleIsTerminal(goblin)).toBe(true);
+  expect(result.state.currentTurnResources).toMatchObject({
+    actionTakenThisTurn: false,
+    dashMovementBonusFeet: movementFeet(0),
+  });
   expect(result.state.interruptStack).toEqual([]);
   expect(result.snapshot).toMatchObject({
     currentActorId: fighterId,

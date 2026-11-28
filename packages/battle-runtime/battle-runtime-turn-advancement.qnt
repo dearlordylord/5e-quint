@@ -36,6 +36,21 @@ module battleRuntimeTurnAdvancement {
     expireFighterEndOfTurnOngoingFeatures(expireEndOfTurnSpellEffects(helpAndReadiedEnded))
   }
 
+  // A terminal actor advances to the next living participant's pending start.
+  // The two-participant slice can move only if the other participant is alive.
+  pure def passDeadCurrentActor(state: BattleState): BattleState = {
+    val following = nextInitiative(state.initiative)
+    if (actorIsDead(state, currentActor(state)) and not(actorIsDead(state, following.stillToAct.actor))) {
+      val ended = expireFighterEndOfTurnOngoingFeatures(expireEndOfTurnSpellEffects(state))
+      {
+        ...ended,
+        initiative: following,
+        lastTurnActor: if (currentActor(state) == Fighter) LastTurnFighter else LastTurnGoblin,
+        legendaryActionWindowConsumed: false,
+      }
+    } else state
+  }
+
   // With nobody alive, the order stays where it is (A73).
   pure def endTurn(state: BattleState): BattleState =
     if (actorIsDead(state, Fighter) and actorIsDead(state, Goblin)) state
@@ -43,11 +58,14 @@ module battleRuntimeTurnAdvancement {
 
   pure def endTurnToNextLivingActor(state: BattleState): BattleState = {
     val outgoing = normalizeFighterEarlyEndedOngoingFeatures(expireFighterEndOfTurnOngoingFeatures(expireEndOfTurnSpellEffects(state)))
+    if (actorIsDead(outgoing, Fighter) and actorIsDead(outgoing, Goblin)) outgoing
+    else startNextLivingActorTurn(outgoing)
+  }
+
+  pure def startNextLivingActorTurn(outgoing: BattleState): BattleState = {
     val followingInitiative = nextInitiative(outgoing.initiative)
-    // Two participants: when the following one is dead, the turn passes back
-    // to the one ending its turn. Who is dead is read before the outgoing
-    // turn's work, as End Turn's discovery reads it.
-    val passesDeadTurn = actorIsDead(state, followingInitiative.stillToAct.actor)
+    // The outgoing turn has settled before the next participant is chosen.
+    val passesDeadTurn = actorIsDead(outgoing, followingInitiative.stillToAct.actor)
     val featureChecked =
       if (passesDeadTurn) passDeadActorTurn({ ...outgoing, initiative: followingInitiative }).with("initiative", outgoing.initiative)
       else outgoing
@@ -56,11 +74,7 @@ module battleRuntimeTurnAdvancement {
       else followingInitiative
     val nextActor = advancedInitiative.stillToAct.actor
     val startTimingsEnded = expireStartOfTurnSpellEffects(expireFighterStartOfTurnOngoingFeatures(featureChecked, nextActor), nextActor)
-    // A creature that died in its own outgoing turn, as the last one alive,
-    // has its turn come up with nothing applied to it (A73).
-    val featureAdvanced =
-      if (actorIsDead(featureChecked, nextActor)) startTimingsEnded
-      else applyStartOfTurnSpellEffects(startTimingsEnded, nextActor)
+    val featureAdvanced = applyStartOfTurnSpellEffects(startTimingsEnded, nextActor)
     val spellDurationAdvanced = if (advancedInitiative.round > featureChecked.initiative.round)
       tickRoundDurationSpellEffects(featureAdvanced)
     else

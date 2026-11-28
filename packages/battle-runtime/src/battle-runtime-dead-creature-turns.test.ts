@@ -5,6 +5,8 @@ import { describe, expect, test } from "vitest";
 import type { BattleState } from "./battle-state-execution.ts";
 import {
   battleId,
+  battleEffectExecutionRefForTest,
+  battleProcedureExecutionRefForTest,
   characterSeed,
   combatantId,
   damageRollFillWithGroups,
@@ -143,19 +145,16 @@ describe("dead creatures' turns", () => {
     });
   });
 
-  test("with nobody alive, End Turn leaves the order where it is", () => {
+  test("with nobody alive a fresh End Turn is unavailable", () => {
     const state = withDeadCombatant(
       withDeadCombatant(battleWithDeadGoblinBetween(), fighterId),
       allyId,
     );
 
-    const result = requireResolved(endTurn({ state, actorId: fighterId }));
-
-    expect(result.state).toEqual(state);
-    expect(result.snapshot).toEqual(snapshotBattle(state));
-    expect(result.snapshot).toMatchObject({
-      currentActorId: fighterId,
-      round: 1,
+    expect(endTurn({ state, actorId: fighterId })).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+      snapshot: snapshotBattle(state),
     });
   });
 
@@ -222,6 +221,79 @@ describe("dead creatures' turns", () => {
     ).toMatchObject({ sourceTurn: { actorId: allyId, round: 1 } });
   });
 
+  test.each([
+    { casterHp: 1, expectedActor: allyId, casterDies: true },
+    { casterHp: 10, expectedActor: goblinId, casterDies: false },
+  ])(
+    "End Turn selects the next actor after linked damage at $casterHp HP",
+    ({ casterHp, expectedActor, casterDies }) => {
+      const initial = startBattleRight({
+        battleId: battleId("battle-end-turn-linked-damage"),
+        combatants: [
+          characterSeed({ initiative: 20 }),
+          statBlockCreatureInit({ initiative: 15, currentHp: casterHp }),
+          characterSeed({ combatantId: allyId, initiative: 10, attack: null }),
+        ],
+      });
+      const withDamage =
+        battleStateWithLowLevelSourceOwnedEffectOccurrenceForTest({
+          state: initial,
+          sourceCombatantId: allyId,
+          ownerId: fighterId,
+          effect: {
+            kind: "spellTurnEndDamage",
+            damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
+            expiresAt: {
+              kind: "endOfTurn",
+              combatantId: fighterId,
+              round: Round(1),
+            },
+          },
+        }).state;
+      const fighter = requireCombatant(withDamage, fighterId);
+      const state: BattleState = {
+        ...withDamage,
+        combatants: new Map(withDamage.combatants).set(fighterId, {
+          ...fighter,
+          activeEffects: [
+            ...fighter.activeEffects,
+            {
+              kind: "linkedDefenseResistanceDamageShare",
+              effectRef: battleEffectExecutionRefForTest(
+                "end-turn-linked-effect",
+              ),
+              sourceProcedureRef: battleProcedureExecutionRefForTest(
+                "end-turn-linked-procedure",
+              ),
+              sourceCombatantId: goblinId,
+              expiresAt: {
+                kind: "duration",
+                durationTicks: elapsedTimeTicks(600),
+              },
+            },
+          ],
+        }),
+      };
+      const pending = requireNeedsHoles(endTurn({ state, actorId: fighterId }));
+      const damage = requireHole(pending, "rolledDice");
+      const ended = requireResolved(
+        endTurn({
+          state: pending.state,
+          actorId: fighterId,
+          fills: [damageRollFillWithGroups(damage, [[6]])],
+        }),
+      );
+      expect(
+        zeroHpLifecycleIsTerminal(requireCombatant(ended.state, goblinId)),
+      ).toBe(casterDies);
+      expect(ended.snapshot).toMatchObject({
+        currentActorId: expectedActor,
+        round: 1,
+        turnOrder: [fighterId, goblinId, allyId],
+      });
+    },
+  );
+
   test("the last creature alive killed by its own end-of-turn damage leaves nobody to act", () => {
     const goblinFirst = withDeadCombatant(
       startBattleRight({
@@ -269,8 +341,25 @@ describe("dead creatures' turns", () => {
         },
       });
 
+    const withTwoStartOccurrences =
+      battleStateWithLowLevelSourceOwnedEffectOccurrenceForTest({
+        state: withStartDamage.state,
+        sourceCombatantId: goblinId,
+        ownerId: goblinId,
+        effect: {
+          kind: "spellTurnStartDamageAndSave",
+          source: "turnBoundaryEffectLifecycle",
+          damage: { expr: { dice: 1, dieSize: 4 }, damageType: "cold" },
+          save: {
+            ability: "con",
+            dc: { kind: "fixed", dc: difficultyClass(12) },
+            successEnds: "spell",
+          },
+          expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+        },
+      });
     const awaitingDamage = requireNeedsHoles(
-      endTurn({ state: withStartDamage.state, actorId: goblinId }),
+      endTurn({ state: withTwoStartOccurrences.state, actorId: goblinId }),
     );
     const damageHoles =
       requireOrdinaryFrontierFromNeedsHoles(awaitingDamage).holes;
@@ -289,9 +378,13 @@ describe("dead creatures' turns", () => {
     expect(goblin.hp).toBe(Hp(0));
     expect(zeroHpLifecycleIsTerminal(goblin)).toBe(true);
 
-    const nextEndTurn = requireResolved(
-      endTurn({ state: result.state, actorId: goblinId }),
-    );
-    expect(nextEndTurn.state).toEqual(result.state);
+    expect(result.snapshot).toMatchObject({
+      currentActorId: goblinId,
+      round: 1,
+    });
+    expect(endTurn({ state: result.state, actorId: goblinId })).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+    });
   });
 });
