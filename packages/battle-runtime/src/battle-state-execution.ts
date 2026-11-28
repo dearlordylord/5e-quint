@@ -878,12 +878,17 @@ export type BattleTurnStartEntry =
   | { readonly kind: "endTurn"; readonly endingActorId: CombatantId };
 
 /**
- * Whether the current turn's start-of-turn procedure has run. Only the
- * battle's opening turn can wait on it: End Turn runs the next turn's start in
- * the same replay that ends the turn.
+ * A turn's start procedure can wait at battle opening or after Initiative
+ * advances from an actor who died. After a death, retain the round durations
+ * that tick when the new actor's start procedure finishes.
  */
 export const BATTLE_TURN_START_STATUSES = ["pending", "started"] as const;
-export type BattleTurnStartStatus = (typeof BATTLE_TURN_START_STATUSES)[number];
+export type BattleTurnStartStatus =
+  | (typeof BATTLE_TURN_START_STATUSES)[number]
+  | {
+      readonly kind: "pendingAfterDeath";
+      readonly roundDurationCohort: BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"];
+    };
 
 export type BattleStartTurnOccurrenceSequenceCheckpoint = {
   readonly kind: "startTurnOccurrenceSequence";

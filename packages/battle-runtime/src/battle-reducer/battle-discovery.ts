@@ -82,6 +82,7 @@ import { attackExecutionSelectionForOption } from "../battle-action-options.ts";
 import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
 import { currentActorId, grappledBy } from "./creature-state-leaves.ts";
+import { endTurnAdvance, participantIsDead } from "./turn-order-advance.ts";
 import {
   activeControlledVerticalSuspensionTargetsControlledBy,
   controlledVerticalSuspensionAltitudeChangeHole,
@@ -241,10 +242,17 @@ function discoverBattleActCandidatesInternal(
   executionRegistry: SpellProcedureExecutionRegistry | null,
   includeReady: boolean,
 ): readonly BattleActDiscoveryCandidate[] {
-  // A turn that hasn't started yet offers only its start: nothing else may
-  // happen before the start-of-turn effects that need a choice or a roll.
-  if (state.currentTurnStart === "pending") {
-    return [startTurnAct(currentActorId(state))];
+  const actorId = currentActorId(state);
+  if (state.interruptStack.length === 0) {
+    if (
+      participantIsDead(state, actorId) &&
+      endTurnAdvance(state).tag === "noLivingParticipant"
+    ) {
+      return [];
+    }
+    if (state.currentTurnStart !== "started") {
+      return [startTurnAct(actorId)];
+    }
   }
   return discoverBattleActsWithoutRouteEvents(
     state,
