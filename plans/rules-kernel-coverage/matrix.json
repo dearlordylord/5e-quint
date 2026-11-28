@@ -3238,6 +3238,13 @@
           "ownerPath": "packages/battle-runtime/src/death-saving-throw.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "The named zero-Hit-Point case exercises the shared zero-Hit-Point lifecycle when Temporary Hit Points absorb all damage. The QNT driver computes vitals and the change in Death Saving Throw failures from the semantic core. The TypeScript witness applies the same damage to the same starting lifecycle and checks both projections.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/rule-core-hit-point-damage.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/rule-core-hit-point-damage.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
@@ -3255,7 +3262,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [],
-      "title": "Battle start-turn Death Saving Throw holes apply shared death-save success, failure, Stable, death, and natural-20 recovery lifecycle"
+      "title": "Battle start-turn Death Saving Throw holes apply shared death-save success, failure, Stable, death, and natural-20 recovery lifecycle and damage taken at 0 Hit Points applies Death Saving Throw failures or instant death"
     },
     {
       "id": "CREATION.DRAFT.FILL_BATCH_SLICE_REPLAY",
@@ -4134,7 +4141,7 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T13 keeps positive Hit Point damage as a deterministic replay. The four explicitly named fixture cases cover Temporary Hit Points absorbing first, a monster dying at 0 Hit Points, a player character falling Unconscious at 0 Hit Points, and a player character dying from massive damage. The QNT driver computes every expected projection from applyResolvedDamageToPositiveHitPoints in the hit-point-damage semantic core, while the TS witness compares production applyBattleHitPointDamage and hpDamageProjection output to those QNT-owned q fields. qReplayIndex only orders the closed case table once per case; random branch interleavings are not the risk at this shared positive-HP damage boundary, and the manual Rust dry-run remains documentation-only generator-readiness evidence with no committed Rust source or ABI.",
+          "deterministicReplayRationale": "DRP-T13 keeps positive Hit Point damage as a deterministic replay. The four explicitly named fixture cases cover Temporary Hit Points absorbing first, a monster dying at 0 Hit Points, a player character falling Unconscious at 0 Hit Points, and a player character dying from massive damage. The QNT driver computes the expected projections for those four cases from applyResolvedDamageToPositiveHitPoints in the hit-point-damage semantic core, while the TS witness compares production applyBattleHitPointDamage and hpDamageProjection output to those QNT-owned q fields. qReplayIndex only orders the closed case table once per case; random branch interleavings are not the risk at this shared positive-HP damage boundary, and the manual Rust dry-run remains documentation-only generator-readiness evidence with no committed Rust source or ABI.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/rule-core-hit-point-damage.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/rule-core-hit-point-damage.mbt.qnt",

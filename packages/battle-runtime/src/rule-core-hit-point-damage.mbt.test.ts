@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness SHARED.HIT_POINTS.POSITIVE_DAMAGE
+// KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.DEATH_SAVING_THROW_LIFECYCLE
 import {
   MBT_TEST_TIMEOUT_MS,
   booleanValue as booleanField,
