@@ -2,6 +2,8 @@
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 import { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import { startBattleOpeningTurn } from "./battle-start.ts";
 import { applyHpDamage } from "./battle-reducer/damage-apply.ts";
 import {
   attackDamageDispositionFill,
@@ -27,6 +29,7 @@ import {
   resolveBattleInterrupt,
   resolveBattleSubject,
   startBattleRight,
+  startBattleSessionRight,
   startTurn,
   statBlockCreatureInit,
   testLongswordAttack,
@@ -34,13 +37,14 @@ import {
 } from "./battle-runtime.test-support.ts";
 
 test("a fatal Death Saving Throw advances to the next living actor's start", () => {
-  const battle = startBattleRight({
+  const session = startBattleSessionRight({
     battleId: battleId("fatal-death-saving-throw"),
     combatants: [
       characterSeed({ initiative: 10 }),
       statBlockCreatureInit({ initiative: 20 }),
     ],
   });
+  const { state: battle } = session;
   const fighter = battle.combatants.get(fighterId);
   if (fighter === undefined) throw new Error("Expected the Fighter.");
   const atZero = applyHpDamage(fighter, Number(fighter.hp), {
@@ -74,6 +78,14 @@ test("a fatal Death Saving Throw advances to the next living actor's start", () 
     { tag: "runtimeCommand", actorId: goblinId, command: "startTurn" },
   ]);
 
+  expect(
+    startBattleOpeningTurn(
+      battleRuntimeSessionWithState(session, result.state),
+    ),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { kind: "openingTurnStartInvalid", combatantId: goblinId },
+  });
   const started = requireResolved(
     startTurn({ state: result.state, actorId: goblinId }),
   );

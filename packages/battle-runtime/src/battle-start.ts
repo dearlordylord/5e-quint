@@ -17,6 +17,7 @@ import {
   type BattleRuntimeSession,
 } from "./battle-runtime-context.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
+import type { CombatantId } from "./identity.ts";
 import type { StartBattle } from "./battle-start-protocol.ts";
 
 export { admitBattle };
@@ -56,12 +57,15 @@ export function finishInitialInitiativeSetup(
 export function startBattleOpeningTurn(
   session: BattleRuntimeSession,
 ): Result.Result<BattleRuntimeSession, BattleInitializationIssue> {
+  if (session.state.currentTurnStart !== "pending") {
+    return openingTurnStartFailure(
+      currentActorId(session.state),
+      "Only a battle awaiting its opening turn can start that turn.",
+    );
+  }
   const openingSession = battleSessionAtOpeningTurn(session);
   const actorId = currentActorId(openingSession.state);
-  if (
-    openingSession.state.currentTurnStart !== "started" &&
-    participantIsDead(openingSession.state, actorId)
-  ) {
+  if (participantIsDead(openingSession.state, actorId)) {
     return Result.succeed(openingSession);
   }
   const started = resolveBattleRuntimeSubject({
@@ -73,25 +77,25 @@ export function startBattleOpeningTurn(
     Match.discriminatorsExhaustive("tag")({
       resolved: ({ session: startedSession }) => Result.succeed(startedSession),
       needsHoles: () => Result.succeed(openingSession),
-      invalid: ({ message }) =>
-        Result.fail({
-          tag: "battleStateInitIssue" as const,
-          kind: "openingTurnStartInvalid" as const,
-          combatantId: actorId,
-          message,
-        }),
+      invalid: ({ message }) => openingTurnStartFailure(actorId, message),
     }),
   );
+}
+
+function openingTurnStartFailure(combatantId: CombatantId, message: string) {
+  return Result.fail({
+    tag: "battleStateInitIssue" as const,
+    kind: "openingTurnStartInvalid" as const,
+    combatantId,
+    message,
+  });
 }
 
 function battleSessionAtOpeningTurn(
   session: BattleRuntimeSession,
 ): BattleRuntimeSession {
   const { state } = session;
-  if (
-    state.currentTurnStart === "started" ||
-    !participantIsDead(state, currentActorId(state))
-  ) {
+  if (!participantIsDead(state, currentActorId(state))) {
     return session;
   }
   return Match.value(endTurnAdvance(state)).pipe(
