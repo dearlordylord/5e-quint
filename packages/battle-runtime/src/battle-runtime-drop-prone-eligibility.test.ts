@@ -25,14 +25,18 @@ import type { CombatantId } from "./identity.ts";
 const dropProneSubject = (actorId: CombatantId) =>
   ({ tag: "runtimeCommand", actorId, command: "dropProne" }) as const;
 
-function expectDropProneRejected(state: BattleState, actorId: CombatantId) {
+function expectDropProneRejected(
+  state: BattleState,
+  actorId: CombatantId,
+  reason: "staleSubject" | "wrongActor" = "staleSubject",
+) {
   const subject = dropProneSubject(actorId);
   expect(
     discoverBattleActCandidates(state).map((act) => act.subject),
   ).not.toContainEqual(subject);
   expect(resolveBattleSubject({ state, subject, fills: [] })).toMatchObject({
     tag: "invalid",
-    reason: "staleSubject",
+    reason,
   });
 }
 
@@ -91,7 +95,7 @@ describe("Drop Prone eligibility", () => {
         characterSeed({ initiative: 10 }),
       ],
     });
-    expectDropProneRejected(session.state, goblinId);
+    expectDropProneRejected(session.state, goblinId, "wrongActor");
   });
 
   test("death after discovery invalidates the held Drop Prone subject", () => {
