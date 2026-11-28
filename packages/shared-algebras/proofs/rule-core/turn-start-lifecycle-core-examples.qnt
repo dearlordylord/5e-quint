@@ -9,8 +9,11 @@ module turnStartLifecycleCoreExamples {
   pure val endTurnWrappingRound: TurnStartEntry =
     EndTurn({ endingActor: "goblin", roundWraps: true })
 
-  run test_the_opening_runs_only_the_shared_turn_start = {
-    assert(turnBoundarySteps(BattleStart) == startingTurnSteps)
+  run test_the_opening_selects_a_participant_then_runs_the_shared_turn_start = {
+    assert(
+      turnBoundarySteps(BattleStart)
+        == [SelectOpeningParticipant].concat(startingTurnSteps)
+    )
   }
 
   run test_both_entries_reach_the_same_turn_start = {

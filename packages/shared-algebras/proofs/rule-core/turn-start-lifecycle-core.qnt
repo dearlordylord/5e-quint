@@ -14,7 +14,8 @@ module turnStartLifecycleCore {
   //   effects happens first."
   // Nothing in RAW exempts the battle's first turn from its start, so the
   // opening and End Turn reach the same turn-start procedure; only End Turn
-  // has an ending turn to finish and a round that can wrap.
+  // has an ending turn to finish and a round that can wrap. The opening
+  // selects the first living participant in Initiative order (A73).
 
   type TurnStartEntry =
     | BattleStart
@@ -26,6 +27,7 @@ module turnStartLifecycleCore {
   }
 
   type TurnBoundaryStep =
+    | SelectOpeningParticipant
     | FinishOutgoingTurn
     | AdvanceToNextParticipant
     | PrepareStartingTurn
@@ -48,7 +50,7 @@ module turnStartLifecycleCore {
 
   pure def turnBoundarySteps(entry: TurnStartEntry): List[TurnBoundaryStep] =
     match entry {
-      | BattleStart => startingTurnSteps
+      | BattleStart => [SelectOpeningParticipant].concat(startingTurnSteps)
       | EndTurn(ending) =>
         [FinishOutgoingTurn, AdvanceToNextParticipant]
           .concat(startingTurnSteps)

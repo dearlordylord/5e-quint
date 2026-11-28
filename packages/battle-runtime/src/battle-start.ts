@@ -7,8 +7,15 @@ import {
   type InitialInitiativeSetup,
 } from "./battle-reducer/api-lifecycle.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import {
+  endTurnAdvance,
+  participantIsDead,
+} from "./battle-reducer/turn-order-advance.ts";
 import type { BattleInitializationIssue } from "./battle-initialization-issue.ts";
-import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import {
+  battleRuntimeSessionWithState,
+  type BattleRuntimeSession,
+} from "./battle-runtime-context.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import type { StartBattle } from "./battle-start-protocol.ts";
 
@@ -16,8 +23,8 @@ export { admitBattle };
 
 /**
  * Start a battle: admit its combatants, establish Initiative, and start the
- * first participant's turn. The battle opens on ordinary Acts when that turn's
- * start needs no choice or roll; otherwise its only Act is that turn's start.
+ * first living participant's turn. If the turn needs a roll or choice, the only
+ * available Act is Start Turn. Otherwise, the battle opens on ordinary Acts.
  * Initial companions are composed by the Character Battle runtime's
  * `startBattleWithCompanionRoster` before this opening turn is published.
  */
@@ -29,7 +36,7 @@ export const startBattle: StartBattle = (input) => {
 };
 
 /**
- * Close initial-initiative setup and start the first participant's turn, as
+ * Close initial-initiative setup and start the opening turn, as
  * `startBattle` does once Initiative is final.
  */
 export function finishInitialInitiativeSetup(
@@ -39,7 +46,8 @@ export function finishInitialInitiativeSetup(
 }
 
 /**
- * Start the opening turn of a battle whose roster and Initiative are final.
+ * Start the first living participant's turn once roster and Initiative are
+ * final. If all participants are dead, Initiative stays at the opening slot.
  * A start that asks nothing resolves at once. A start that needs a choice or a
  * roll leaves the turn pending, so its `startTurn` Act is discovered and
  * replayed like any other subject. A battle whose opening turn has already
@@ -48,16 +56,17 @@ export function finishInitialInitiativeSetup(
 export function startBattleOpeningTurn(
   session: BattleRuntimeSession,
 ): Result.Result<BattleRuntimeSession, BattleInitializationIssue> {
-  const actorId = currentActorId(session.state);
+  const openingSession = battleSessionAtOpeningTurn(session);
+  const actorId = currentActorId(openingSession.state);
   const started = resolveBattleRuntimeSubject({
-    session,
+    session: openingSession,
     subject: { tag: "runtimeCommand", actorId, command: "startTurn" },
     fills: [],
   });
   return Match.value(started).pipe(
     Match.discriminatorsExhaustive("tag")({
       resolved: ({ session: startedSession }) => Result.succeed(startedSession),
-      needsHoles: () => Result.succeed(session),
+      needsHoles: () => Result.succeed(openingSession),
       invalid: ({ message }) =>
         Result.fail({
           tag: "battleStateInitIssue" as const,
@@ -65,6 +74,25 @@ export function startBattleOpeningTurn(
           combatantId: actorId,
           message,
         }),
+    }),
+  );
+}
+
+function battleSessionAtOpeningTurn(
+  session: BattleRuntimeSession,
+): BattleRuntimeSession {
+  const { state } = session;
+  if (
+    state.currentTurnStart === "started" ||
+    !participantIsDead(state, currentActorId(state))
+  ) {
+    return session;
+  }
+  return Match.value(endTurnAdvance(state)).pipe(
+    Match.discriminatorsExhaustive("tag")({
+      living: ({ initiative }) =>
+        battleRuntimeSessionWithState(session, { ...state, initiative }),
+      noLivingParticipant: () => session,
     }),
   );
 }

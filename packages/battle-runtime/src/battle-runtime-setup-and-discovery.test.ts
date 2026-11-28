@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.COMPOSITION.SHARED_TURN_START
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   startBattleRight,
@@ -123,7 +124,44 @@ describe("battle runtime: setup and discovery", () => {
     expect(() => initiativeScore(12.5)).toThrow();
   });
 
-  test("startBattle creates sorted Initiative state and the MCP snapshot contract", () => {
+  test("startBattle offers a Death Saving Throw when the first living participant is Dying", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("opening-turn-dying"),
+      combatants: [
+        statBlockCreatureInit({ initiative: 20, currentHp: 0 }),
+        characterSeed({ initiative: 10, currentHp: 0 }),
+      ],
+    });
+
+    expect(discoverBattleActs(session)).toEqual([
+      expect.objectContaining({
+        subject: {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "startTurn",
+        },
+      }),
+    ]);
+    expect(session.state.currentTurnStart).toBe("pending");
+  });
+
+  test("startBattle with only a dead participant keeps Initiative in round one", () => {
+    const state = startBattleRight({
+      battleId: battleId("opening-turn-nobody-alive"),
+      combatants: [statBlockCreatureInit({ initiative: 20, currentHp: 0 })],
+    });
+
+    expect(snapshotBattle(state)).toMatchObject({
+      currentActorId: goblinId,
+      round: 1,
+      turnOrder: [goblinId],
+    });
+    expect(
+      requireResolved(endTurn({ state, actorId: goblinId })).state,
+    ).toEqual(state);
+  });
+
+  test("startBattle keeps a dead participant in Initiative and opens on the first living turn", () => {
     const session = startBattleSessionRight({
       battleId: battleId("battle-1"),
       combatants: [
@@ -136,7 +174,7 @@ describe("battle runtime: setup and discovery", () => {
     expect(snapshotBattle(state)).toMatchObject({
       battleId: battleId("battle-1"),
       round: 1,
-      currentActorId: goblinId,
+      currentActorId: fighterId,
       turnOrder: [goblinId, fighterId],
       combatants: [
         {
