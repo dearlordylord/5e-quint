@@ -479,7 +479,7 @@ function requireWizardBattleDemo(): WizardBattleDemo {
         roll: 4,
         targetId: mudScampId
       }),
-    (builder) => passCurrentTurn(builder, mudScampId, "Mud Scamp is dead.", { roll: 12, targetId: forestWizardId }),
+    (builder) => startCurrentTurnWithDeathSave(builder, { roll: 12, targetId: forestWizardId }),
     (builder) =>
       passCurrentTurn(builder, forestWizardId, "Forest Wizard clings to life.", {
         roll: 8,
@@ -514,11 +514,7 @@ function requireWizardBattleDemo(): WizardBattleDemo {
         roll: 3,
         targetId: forestWizardId
       }),
-    (builder) =>
-      passCurrentTurn(builder, forestWizardId, "Forest Wizard dies on his third failed death saving throw.", {
-        roll: 14,
-        targetId: grayElfId
-      }),
+    (builder) => startCurrentTurnWithDeathSave(builder, { roll: 14, targetId: grayElfId }),
     (builder) => passCurrentTurn(builder, grayElfId, "Gray Elf reaches two death save successes."),
     (builder) =>
       passCurrentTurn(builder, bufoId, "Bufo watches Ritual Wizard's last death save.", {
@@ -908,15 +904,16 @@ function resolveDeclinedCounterspell(
   return { builder: declinedBuilder, value: declined }
 }
 
+type ScriptedDeathSave = { readonly roll: number; readonly targetId: CombatantId }
+
 function passCurrentTurn(
   builder: WizardBattleDemoBuilder,
   actorId: CombatantId,
   detail: string,
-  deathSave?: { readonly roll: number; readonly targetId: CombatantId }
+  deathSave?: ScriptedDeathSave
 ): WizardBattleDemoBuilder {
-  let nextBuilder = ensureTurnStarted(builder, actorId)
-  requireCurrentActor(nextBuilder.session.state, actorId)
-  nextBuilder = pushStep(nextBuilder, {
+  const actingBuilder = ensureTurnStarted(builder, actorId)
+  const nextBuilder = pushStep(actingBuilder, {
     title: "Turn passes",
     detail,
     cue: {}
@@ -935,11 +932,30 @@ function passCurrentTurn(
       startedTurnActorId: undefined
     }
   }
-  requireNeedsHoles(result, "Expected End Turn to resolve or ask for a Death Saving Throw.")
+  return resolveScriptedDeathSave(nextBuilder, result, deathSave)
+}
+
+function startCurrentTurnWithDeathSave(
+  builder: WizardBattleDemoBuilder,
+  deathSave: ScriptedDeathSave
+): WizardBattleDemoBuilder {
+  const result = resolveBattleRuntimeSubject({
+    session: builder.session,
+    subject: { tag: "runtimeCommand", actorId: deathSave.targetId, command: "startTurn" },
+    fills: []
+  })
+  return resolveScriptedDeathSave(builder, result, deathSave)
+}
+
+function resolveScriptedDeathSave(
+  builder: WizardBattleDemoBuilder,
+  result: BattleRuntimeResolutionResult,
+  deathSave: ScriptedDeathSave | undefined
+): WizardBattleDemoBuilder {
+  requireNeedsHoles(result, "Expected the turn boundary to ask for a Death Saving Throw.")
   if (result.envelope.frontier.kind !== "holes") {
-    throw new Error("Expected End Turn to expose a Runtime Hole frontier.")
+    throw new Error("Expected a Death Saving Throw Runtime Hole frontier.")
   }
-  const endTurnSubject = result.envelope.frontier.replaySubject
   const deathSavingThrow = requireResultHole(result, "deathSavingThrow")
   /* v8 ignore next -- @preserve -- scripted death-save identity follows the immediately exposed typed hole */
   if (deathSave === undefined || deathSavingThrow.combatantId !== deathSave.targetId) {
@@ -947,22 +963,22 @@ function passCurrentTurn(
   }
   const resolved = resolveBattleRuntimeSubject({
     session: result.session,
-    subject: endTurnSubject,
+    subject: result.envelope.frontier.replaySubject,
     fills: [deathSavingThrowFill(deathSavingThrow, deathSave.roll)]
   })
   /* v8 ignore next -- @preserve -- the immediately exposed death-save hole is filled above */
   if (resolved.tag !== "resolved") {
     throw new Error(`Expected Death Saving Throw to resolve, got ${resolved.tag}.`)
   }
-  nextBuilder = ensureTurnStarted(
-    {
-      ...nextBuilder,
-      session: resolved.session,
-      startedTurnActorId: undefined
-    },
-    deathSave.targetId
-  )
-  return pushStep(nextBuilder, {
+  const afterSave = {
+    ...builder,
+    session: resolved.session,
+    startedTurnActorId: undefined
+  }
+  const currentActorId = snapshotBattle(resolved.session.state).currentActorId
+  const saveBuilder =
+    currentActorId === deathSave.targetId ? ensureTurnStarted(afterSave, deathSave.targetId) : afterSave
+  return pushStep(saveBuilder, {
     title: "Death save",
     detail: `${wizardBattleCombatantDisplayName(deathSave.targetId)} rolls ${deathSave.roll}: ${deathSaveText(deathSave.roll)}.`,
     cue: {
@@ -978,8 +994,8 @@ function passCurrentTurn(
 }
 
 function ensureTurnStarted(builder: WizardBattleDemoBuilder, actorId: CombatantId): WizardBattleDemoBuilder {
-  if (builder.startedTurnActorId === actorId) return builder
   requireCurrentActor(builder.session.state, actorId)
+  if (builder.startedTurnActorId === actorId) return builder
   const started = pushStep(builder, {
     title: "Turn starts",
     detail: `${wizardBattleCombatantDisplayName(actorId)} takes the turn.`,
