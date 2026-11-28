@@ -1257,12 +1257,14 @@ describe("Opaque Oracle Case and Trace contract", () => {
       expect(defeated?.creature.hp).toBe(0);
       expect(
         resolvedStep.frontier.acts.some(
-          (subject) =>
-            subject.tag === "runtimeCommand" &&
-            subject.actorId === combatantId("oracle:skeleton-a") &&
-            subject.command === "endTurn",
+          (subject) => subject.actorId === combatantId("oracle:skeleton-a"),
         ),
-      ).toBe(true);
+      ).toBe(false);
+      expect(resolvedStep.frontier.acts).toContainEqual({
+        tag: "runtimeCommand",
+        actorId: combatantId("oracle:skeleton-b"),
+        command: "startTurn",
+      });
       expect(Result.isSuccess(decodeOracleTrace(resolved))).toBe(true);
 
       const retry = evaluateDecodedCase({
