@@ -5,7 +5,7 @@ import {
   characterBuildFeatureUnitIds,
   characterCreationIssueMessage,
   characterEquipmentItemSourceFromId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterEquipmentItemId,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
@@ -358,7 +358,7 @@ function selectedUnarmoredBaseSource(
 }
 
 function characterSheetClassFeatureArmorClassBaseCandidates(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   equipment: CharacterSheetArmorClassEquipmentState,
 ): Result.Result<
@@ -516,7 +516,7 @@ function armorBaseSource(
 }
 
 function characterSheetAbilityModifiers(
-  build: Pick<CharacterBuild, "abilityScores">,
+  build: Pick<CharacterBuildProjection, "abilityScores">,
 ): ArmorClassState["abilityModifiers"] {
   return {
     ...zeroAbilityModifiers(),

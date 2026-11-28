@@ -2,7 +2,7 @@ import {
   spellBattleSupport,
   type SpellBattleSupport,
 } from "@dnd/battle-runtime/consumer-protocol";
-import type { CharacterBuild } from "@dnd/character-creation-runtime/consumer-protocol";
+import type { CharacterBuildProjection } from "@dnd/character-creation-runtime/consumer-protocol";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { Option } from "effect";
@@ -15,7 +15,7 @@ export type CharacterBuildClassSpellBattleSupport = {
 };
 
 export function characterBuildClassSpellBattleSupport(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): readonly CharacterBuildClassSpellBattleSupport[] {
   const spellIds = new Set(

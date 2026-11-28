@@ -1,5 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.class-feature-feat-choice
-import { abilityScore } from "@dnd/shared/types";
+import { abilityScore, DieRollResult } from "@dnd/shared/types";
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Option, Result } from "effect";
 import {
@@ -10,13 +10,22 @@ import { classLevelForUnit } from "./character-progression-types.ts";
 import { expect, test } from "vitest";
 import {
   advanceCharacterBuildClassLevel,
+  characterBuildHitPoints,
+  finalizeCharacterDraft,
+  restoreCharacterBuild,
+  retainCharacterBuild,
   fighterLevelGainWithFightingStyleReplacement,
   classUnitIdFromUnitId,
   creationChoiceOptionId,
   type CharacterBuild,
   type CharacterBuildClassLevelGain,
 } from "./index.ts";
-import { buildFor, unitLibrary } from "./repeated-feat-grants.test-support.ts";
+import { CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY } from "./phase1-manifest.ts";
+import {
+  buildFor,
+  draftFor,
+  unitLibrary,
+} from "./repeated-feat-grants.test-support.ts";
 function success<A, E>(result: Result.Result<A, E>): A {
   if (Result.isFailure(result)) throw new Error(JSON.stringify(result.failure));
   return result.success;
@@ -57,6 +66,17 @@ test("Fighter repeated grant learns another independent style and rejects duplic
     selectedFeatUnitId: unitId("feat_archery"),
   } as const;
   const seven = success(advance(six, [style]));
+  expect(
+    seven.development.levelGains.map(({ gain }) => gain.gainedChoices),
+  ).toEqual([[asi], [style]]);
+  expect(
+    success(
+      restoreCharacterBuild({
+        retained: retainCharacterBuild({ build: seven, unitLibrary }),
+        unitLibrary,
+      }),
+    ),
+  ).toEqual(seven);
   expect(seven.features).toContainEqual({
     kind: "selectedClassChoice",
     unitId: unitId("feat_archery"),
@@ -457,4 +477,90 @@ test("Fighter replacement reads an authored category-set feat grant without chan
         feature.kind === "selectedClassChoice" && feature.unitId === "defense",
     ),
   ).toBe(false);
+});
+
+test("derives the historical minimum when two legal ASI histories reach equal scores", () => {
+  const draft = draftFor("fighter", 5);
+  const { progression, abilityScoreGeneration } = draft.selections;
+  if (progression === undefined || abilityScoreGeneration === undefined)
+    throw new Error(
+      "Fighter fixture needs initial progression and original scores.",
+    );
+  const original = abilityScoreGeneration.assignedScores;
+  const earlierImprovement = (ability: "str" | "con") => {
+    const result = finalizeCharacterDraft({
+      draft: {
+        ...draft,
+        selections: {
+          ...draft.selections,
+          abilityScoreGeneration: {
+            ...abilityScoreGeneration,
+            assignedScores: {
+              ...original,
+              con: original.int,
+              int: original.con,
+            },
+          },
+          progression: {
+            ...progression,
+            advancements: progression.advancements.map((entry, index) =>
+              index === 3
+                ? {
+                    ...entry,
+                    hitPointRule: {
+                      tag: "rolledHigherLevelGain",
+                      hitDieResult: DieRollResult(1),
+                    },
+                  }
+                : entry,
+            ),
+          },
+          choices: draft.selections.choices.map((choice) =>
+            choice.kind === "unitChoice" &&
+            choice.source.choiceKey ===
+              CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY
+              ? {
+                  ...choice,
+                  options: [
+                    {
+                      optionId: creationChoiceOptionId(
+                        `ability_score:${ability}:+2:max20`,
+                      ),
+                    },
+                  ],
+                }
+              : choice,
+          ),
+        },
+      },
+      unitLibrary,
+    });
+    if (result.tag !== "ready") throw new Error(JSON.stringify(result));
+    return result.build;
+  };
+  const laterCon = success(advance(earlierImprovement("str"), [asi]));
+  const earlierCon = success(
+    advance(earlierImprovement("con"), [
+      {
+        ...asi,
+        abilityScoreIncreaseOptionId: creationChoiceOptionId(
+          "ability_score:str:+2:max20",
+        ),
+      },
+    ]),
+  );
+  expect(laterCon.abilityScores).toEqual(earlierCon.abilityScores);
+  const [restoredLater, restoredEarlier] = [laterCon, earlierCon].map((build) =>
+    success(
+      restoreCharacterBuild({
+        retained: retainCharacterBuild({ build, unitLibrary }),
+        unitLibrary,
+      }),
+    ),
+  );
+  expect(restoredLater).toEqual(laterCon);
+  expect(restoredEarlier).toEqual(earlierCon);
+  expect(success(characterBuildHitPoints(laterCon, unitLibrary)).maximum).toBe(
+    success(characterBuildHitPoints(earlierCon, unitLibrary)).maximum + 1,
+  );
 });

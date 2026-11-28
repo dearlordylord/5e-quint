@@ -1,6 +1,7 @@
 import { Brand, Match, Option, Result, Schema } from "effect";
 import {
   CHARACTER_CLASS_LEVELS,
+  UnitId as UnitIdSchema,
   characterClassLevel,
   type CharacterClassLevel,
 } from "@dnd/shared/game-facts";
@@ -70,15 +71,18 @@ export type CharacterTotalLevelHitPointRule =
       readonly hitPointRule: HigherLevelClassHitPointRule;
     };
 
-export type CharacterProgressionEntry = {
-  readonly classUnitId: ClassUnitId;
-  readonly hitPointRule: HigherLevelClassHitPointRule;
-};
+export const CharacterProgressionEntrySchema = Schema.Struct({
+  classUnitId: UnitIdSchema.pipe(Schema.brand("ClassUnitId")),
+  hitPointRule: HigherLevelClassHitPointRuleSchema,
+});
+export type CharacterProgressionEntry =
+  typeof CharacterProgressionEntrySchema.Type;
 
-export type CharacterProgression = {
-  readonly startingClass: ClassUnitId;
-  readonly advancements: readonly CharacterProgressionEntry[];
-};
+export const CharacterProgressionSchema = Schema.Struct({
+  startingClass: CharacterProgressionEntrySchema.fields.classUnitId,
+  advancements: Schema.Array(CharacterProgressionEntrySchema),
+});
+export type CharacterProgression = typeof CharacterProgressionSchema.Type;
 
 /**
  * Decodes the Constitution modifier a level records: a whole number no lower
@@ -409,6 +413,15 @@ export function classLevelForUnit(
       (entry) => entry.classUnitId === classUnitId,
     ).length
   );
+}
+
+export function progressionClassPath(
+  progression: CharacterProgression,
+): ReadonlyNonEmptyArray<ClassUnitId> {
+  return [
+    progression.startingClass,
+    ...progression.advancements.map((entry) => entry.classUnitId),
+  ];
 }
 
 export function progressionClassUnitIds(

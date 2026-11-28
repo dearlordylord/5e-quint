@@ -14,6 +14,9 @@ import { unitId } from "@dnd/shared/game-facts";
 import { resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import {
   advanceCharacterBuildClassLevel,
+  decodeStoredCharacterBuild,
+  retainCharacterBuild,
+  restoreCharacterBuild,
   classUnitIdFromUnitId,
   creationChoiceOptionId,
   characterBuildFeatureUnitIds,
@@ -47,7 +50,6 @@ import {
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 import { eligibleChosenPreparedSpellIds } from "../../character-creation-runtime/src/chosen-prepared-spell-access.ts";
-import { parseCharacterBuild } from "../../character-sheet-runtime/src/stored-sheet-parser.ts";
 
 function success<A, E>(result: Result.Result<A, E>): A {
   if (Result.isFailure(result)) throw new Error(JSON.stringify(result.failure));
@@ -150,7 +152,18 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
     ).toHaveLength(6);
     expect(
       success(
-        parseCharacterBuild(JSON.parse(JSON.stringify(advanced)), unitLibrary),
+        restoreCharacterBuild({
+          retained: success(
+            decodeStoredCharacterBuild(
+              JSON.parse(
+                JSON.stringify(
+                  retainCharacterBuild({ build: advanced, unitLibrary }),
+                ),
+              ),
+            ),
+          ),
+          unitLibrary,
+        }),
       ).proficiencyChoices,
     ).toEqual(advanced.proficiencyChoices);
     expect(fixture(advanced).sheet.build.proficiencyChoices).toEqual(
@@ -297,40 +310,45 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
     });
     expect(
       success(
-        parseCharacterBuild(JSON.parse(JSON.stringify(seven)), unitLibrary),
+        restoreCharacterBuild({
+          retained: success(
+            decodeStoredCharacterBuild(
+              JSON.parse(
+                JSON.stringify(
+                  retainCharacterBuild({ build: seven, unitLibrary }),
+                ),
+              ),
+            ),
+          ),
+          unitLibrary,
+        }),
       ).features,
     ).toEqual(seven.features);
     expect(
-      parseCharacterBuild(
-        {
-          ...seven,
-          features: seven.features.map((feature) =>
-            feature.kind === "selectedPreparedSpellAccess"
-              ? {
-                  ...feature,
-                  selectedFromUnitId: unitId("bard_bardic_inspiration"),
-                }
-              : feature,
-          ),
-        },
-        unitLibrary,
-      )._tag,
+      decodeStoredCharacterBuild({
+        ...retainCharacterBuild({ build: seven, unitLibrary }),
+        features: seven.features.map((feature) =>
+          feature.kind === "selectedPreparedSpellAccess"
+            ? {
+                ...feature,
+                selectedFromUnitId: unitId("bard_bardic_inspiration"),
+              }
+            : feature,
+        ),
+      })._tag,
     ).toBe("Failure");
     expect(
-      parseCharacterBuild(
-        {
-          ...seven,
-          features: seven.features.map((feature) =>
-            feature.kind === "selectedPreparedSpellAccess"
-              ? {
-                  ...feature,
-                  spellIds: [unitId("fire_bolt"), unitId("mass_cure_wounds")],
-                }
-              : feature,
-          ),
-        },
-        unitLibrary,
-      )._tag,
+      decodeStoredCharacterBuild({
+        ...retainCharacterBuild({ build: seven, unitLibrary }),
+        features: seven.features.map((feature) =>
+          feature.kind === "selectedPreparedSpellAccess"
+            ? {
+                ...feature,
+                spellIds: [unitId("fire_bolt"), unitId("mass_cure_wounds")],
+              }
+            : feature,
+        ),
+      })._tag,
     ).toBe("Failure");
     const session = battleSessionFromSheets({
       battleIdText: "battle:lore-spell-access",

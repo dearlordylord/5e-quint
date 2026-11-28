@@ -5,6 +5,7 @@ import {
 } from "@dnd/shared/game-facts";
 import {
   creationChoiceOptionId,
+  INITIAL_PROGRESSION_DRAFT_PATH,
   type BackgroundAbilityScoreIncreaseSelection,
   CHARACTER_SPECIES_SIZE_SELECTIONS,
   type CharacterAlignment,
@@ -39,7 +40,7 @@ import type { UnitRecord } from "@dnd/surface/surface/types";
 import { SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY as SURFACE_SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY } from "@dnd/surface/surface/schema";
 
 export const INITIAL_CHARACTER_DRAFT_PATHS = [
-  "draft.progression.initial",
+  INITIAL_PROGRESSION_DRAFT_PATH,
   "draft.background",
   "draft.species",
   "draft.abilityScoreGeneration",

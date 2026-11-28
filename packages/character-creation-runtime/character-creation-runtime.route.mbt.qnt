@@ -38,6 +38,7 @@ module characterCreationRuntimeRouteMbt {
         CreationDraftStateRouteSubject,
         Set(
           CreationDraftStructureHoleFamily,
+          CreationProgressionHoleFamily,
           CreationAbilityScoreHoleFamily,
         ),
         CreationHoleFrontierOwner,
@@ -106,7 +107,7 @@ module characterCreationRuntimeRouteMbt {
     stage: RuntimeRouteStage,
   ): Set[CharacterCreationRouteHoleFamily] = match stage {
     | RuntimeDraftOpen =>
-        Set(CreationDraftStructureHoleFamily, CreationAbilityScoreHoleFamily)
+        Set(CreationProgressionHoleFamily, CreationDraftStructureHoleFamily, CreationAbilityScoreHoleFamily)
     | RuntimeInitialManifestFilled =>
         Set(CreationUnitChoiceHoleFamily, CreationEquipmentSelectionHoleFamily)
     | RuntimeInitialChoicesFilled =>
@@ -116,7 +117,7 @@ module characterCreationRuntimeRouteMbt {
           CreationEquipmentSelectionHoleFamily,
         )
     | RuntimeAbilityScoresFilled =>
-        Set(CreationDraftStructureHoleFamily)
+        Set(CreationProgressionHoleFamily, CreationDraftStructureHoleFamily)
     | RuntimeManifestChoicesFilled =>
         Set(CreationEquipmentSelectionHoleFamily)
     | RuntimePurchaseFilled =>
@@ -146,7 +147,7 @@ module characterCreationRuntimeRouteMbt {
       RuntimeInitialManifestFilled,
       applyFillBatchRoute(
         qRoute,
-        Set(CreationChoiceSetFill, CreationAbilityScoreAssignmentFill),
+        Set(CreationProgressionFill, CreationChoiceSetFill, CreationAbilityScoreAssignmentFill),
         Set(CreationUnitChoiceHoleFamily, CreationEquipmentSelectionHoleFamily),
         CharacterDraftOwner,
       ),
@@ -160,7 +161,7 @@ module characterCreationRuntimeRouteMbt {
       recordCreationFactsRoute(
         applyFillBatchRoute(
           qRoute,
-          Set(CreationChoiceSetFill),
+          Set(CreationProgressionFill, CreationChoiceSetFill),
           Set(
             CreationAbilityScoreHoleFamily,
             CreationUnitChoiceHoleFamily,
@@ -183,7 +184,7 @@ module characterCreationRuntimeRouteMbt {
         applyFillBatchRoute(
           qRoute,
           Set(CreationAbilityScoreAssignmentFill),
-          Set(CreationDraftStructureHoleFamily),
+          Set(CreationProgressionHoleFamily, CreationDraftStructureHoleFamily),
           CharacterDraftOwner,
         ),
         CreationDraftStateRouteSubject,
@@ -241,9 +242,10 @@ module characterCreationRuntimeRouteMbt {
       recordCreationFactsRoute(
         applyFillBatchRoute(
           qRoute,
-          Set(CreationChoiceSetFill, CreationAbilityScoreAssignmentFill),
+          Set(CreationProgressionFill, CreationChoiceSetFill, CreationAbilityScoreAssignmentFill),
           Set(
             CreationDraftStructureHoleFamily,
+            CreationProgressionHoleFamily,
             CreationAbilityScoreHoleFamily,
           ),
           CharacterDraftOwner,
@@ -264,6 +266,7 @@ module characterCreationRuntimeRouteMbt {
         Set(CreationChoiceSetFill),
         Set(
           CreationDraftStructureHoleFamily,
+          CreationProgressionHoleFamily,
           CreationAbilityScoreHoleFamily,
         ),
         CharacterDraftOwner,
@@ -280,6 +283,7 @@ module characterCreationRuntimeRouteMbt {
         Set(CreationChoiceSetFill),
         Set(
           CreationDraftStructureHoleFamily,
+          CreationProgressionHoleFamily,
           CreationAbilityScoreHoleFamily,
         ),
         CharacterDraftOwner,
@@ -296,6 +300,7 @@ module characterCreationRuntimeRouteMbt {
         Set(CreationChoiceSetFill),
         Set(
           CreationDraftStructureHoleFamily,
+          CreationProgressionHoleFamily,
           CreationAbilityScoreHoleFamily,
         ),
         CharacterDraftOwner,
@@ -312,6 +317,7 @@ module characterCreationRuntimeRouteMbt {
         Set(CreationAbilityScoreAssignmentFill),
         Set(
           CreationDraftStructureHoleFamily,
+          CreationProgressionHoleFamily,
           CreationAbilityScoreHoleFamily,
         ),
         CharacterDraftOwner,
@@ -320,13 +326,13 @@ module characterCreationRuntimeRouteMbt {
   }
 
   action doRejectClosedInitialProgressionHole = all {
-    qState.stage != RuntimeDraftOpen,
+    not(stageHoleFamilies(qState.stage).contains(CreationProgressionHoleFamily)),
     qState.stage != RuntimeRejected,
     recordRoute(
       RuntimeRejected,
       applyFillBatchRoute(
         qRoute,
-        Set(CreationChoiceSetFill),
+        Set(CreationProgressionFill),
         stageHoleFamilies(qState.stage),
         CreationHoleFrontierOwner,
       ),

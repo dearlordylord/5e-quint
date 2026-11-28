@@ -1,3 +1,5 @@
+import { rebuildCharacterSheet } from "./sheet-lifecycle.ts";
+import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay short-rest-spell-slot-recovery wizard_arcane_recovery
 // UNIT-IDENTITY-REPLAY: short-rest-spell-slot-recovery wizard_arcane_recovery doRecoverSecondLevelSpellSlot doResetArcaneRecoveryOnLongRest doRejectPactSlotArcaneRecovery
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
@@ -9,7 +11,6 @@ import {
   characterBuildFeatureUnitIds,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import {
@@ -26,15 +27,16 @@ import {
   CHARACTER_SHEET_SHORT_REST_TICKS,
   completeLongRest as completeLongRestCore,
   completeShortRest as completeShortRestCore,
-  createFreshCharacterSheet,
   finishLongRest,
   finishShortRest,
   startLongRest,
   startShortRest,
-  type CharacterSheet,
   type CharacterSheetLongRestInput,
   type CharacterSheetShortRestInput,
 } from "./index.ts";
+
+type FixtureSheet = CharacterSheet<undefined>;
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const WIZARD_ARCANE_RECOVERY_UNIT_ID = "wizard_arcane_recovery";
 const ARCANE_RECOVERY_PACT_SLOT_REJECTION =
@@ -120,8 +122,8 @@ if (unitCatalogResult.tag !== "ok") {
 const unitLibrary = unitCatalogResult.catalog;
 
 function completeShortRest(
-  input: Omit<CharacterSheetShortRestInput, "completion"> & {
-    readonly sheet: CharacterSheet;
+  input: Omit<CharacterSheetShortRestInput<undefined>, "completion"> & {
+    readonly sheet: FixtureSheet;
   },
 ) {
   const { sheet, ...benefits } = input;
@@ -133,8 +135,8 @@ function completeShortRest(
 }
 
 function completeLongRest(
-  input: Omit<CharacterSheetLongRestInput, "completion"> & {
-    readonly sheet: CharacterSheet;
+  input: Omit<CharacterSheetLongRestInput<undefined>, "completion"> & {
+    readonly sheet: FixtureSheet;
   },
 ) {
   const { sheet, ...benefits } = input;
@@ -366,9 +368,10 @@ function arcaneRecoverySheet(input: {
   readonly secondLevelSpellSlotsExpended: number;
   readonly pactSlotsExpended: number;
   readonly arcaneRecoveryUsedSinceLongRest: boolean;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId("character:arcane-recovery-selected"),
       build: wizard4BuildWithPactSlots(),
       currentHp: Hp(18),
@@ -394,8 +397,9 @@ function arcaneRecoverySheet(input: {
   );
 }
 
-function wizard4BuildWithPactSlots(): CharacterBuild {
+function wizard4BuildWithPactSlots(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_wizard")),
       advancements: [
@@ -456,7 +460,7 @@ function wizard4BuildWithPactSlots(): CharacterBuild {
   };
 }
 
-function wizardAdvancement(): CharacterBuild["progression"]["advancements"][number] {
+function wizardAdvancement(): FixtureBuild["progression"]["advancements"][number] {
   return {
     classUnitId: classUnitId(authoredUnitId("class_wizard")),
     hitPointRule: { tag: "fixedHigherLevelGain" },
@@ -465,7 +469,7 @@ function wizardAdvancement(): CharacterBuild["progression"]["advancements"][numb
 }
 
 function wizardArcaneRecoveryFeatureUnitId(
-  sheet: CharacterSheet,
+  sheet: FixtureSheet,
 ): typeof WIZARD_ARCANE_RECOVERY_UNIT_ID {
   const featureUnitIds = characterBuildFeatureUnitIds(sheet.build, unitLibrary);
   if (
@@ -477,7 +481,7 @@ function wizardArcaneRecoveryFeatureUnitId(
 }
 
 function expectSpellSlotsExpended<const TExpected extends 0 | 2>(
-  sheet: CharacterSheet,
+  sheet: FixtureSheet,
   spellLevel: 1 | 2,
   expected: TExpected,
 ): TExpected {
@@ -500,7 +504,7 @@ function expectSpellSlotsExpended<const TExpected extends 0 | 2>(
 }
 
 function expectPactSlotsExpended<const TExpected extends 0 | 1>(
-  sheet: CharacterSheet,
+  sheet: FixtureSheet,
   expected: TExpected,
 ): TExpected {
   const pactSlots = characterSheetPactSlots(sheet);
@@ -516,7 +520,7 @@ function expectPactSlotsExpended<const TExpected extends 0 | 1>(
 }
 
 function expectArcaneRecoveryUsedSinceLongRest<const TExpected extends boolean>(
-  sheet: CharacterSheet,
+  sheet: FixtureSheet,
   expected: TExpected,
 ): TExpected {
   const usedSinceLongRest = sheet.restFeatureUses.some(

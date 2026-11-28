@@ -495,8 +495,8 @@ function projectReincarnate(): RestorationDeathSelectedIdentityProjection {
 }
 
 function projectRestorationDeathResult(input: {
-  readonly caster: CharacterSheet;
-  readonly target: CharacterSheet;
+  readonly caster: CharacterSheet<undefined>;
+  readonly target: CharacterSheet<undefined>;
   readonly spellId: string;
   readonly deferredMechanics: readonly string[];
 }): RestorationDeathSelectedIdentityProjection {

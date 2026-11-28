@@ -33,6 +33,23 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
           value: scores.success,
         };
       }
+      if (hole.kind === "progression") {
+        const classId = hole.classes.find(
+          (entry) => entry.classUnitId === "class_fighter",
+        )?.classUnitId;
+        const supported = hole.capabilities.singleClassLevelFrontiers.some(
+          (entry) =>
+            entry.classUnitId === classId && entry.throughClassLevel >= 1,
+        );
+        if (classId === undefined || !supported) {
+          throw new Error("Required Fighter level 1 progression was absent.");
+        }
+        return {
+          kind: "progression" as const,
+          holeId: hole.holeId,
+          classPath: [classId] as const,
+        };
+      }
       const key =
         hole.source.tag === "draft"
           ? hole.source.path
@@ -40,47 +57,41 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
             ? hole.source.choiceKey
             : hole.source.slot;
       const requested =
-        key === "draft.progression.initial"
-          ? [
-              hole.options.find(({ optionId }) =>
-                String(optionId).includes(":class_fighter:level_1:"),
-              )?.optionId,
-            ]
-          : key === "draft.background"
-            ? ["background_soldier"]
-            : key === "draft.species"
-              ? ["species_orc"]
-              : key === "draft.languages"
-                ? ["Dwarvish", "Goblin"]
-                : key === "draft.alignment"
-                  ? ["lawful_good"]
-                  : key === "class_skill_proficiency_choice"
-                    ? ["perception", "survival"]
-                    : key === "class_feature_feat_choice"
-                      ? ["defense"]
-                      : key === "weapon_mastery_options"
-                        ? ["weapon_longsword", "weapon_spear", "weapon_flail"]
-                        : key === "class_equipment_choice"
-                          ? ["option_c"]
-                          : key === "background_ability_score_increase"
-                            ? ["two_and_one:str:con"]
-                            : key === "background_tool_choice"
-                              ? ["tool_dice_set"]
-                              : key === "background_equipment_choice"
-                                ? ["option_b"]
-                                : key === "equipment_purchase"
-                                  ? [
-                                      "armor_chain_mail",
-                                      "weapon_longsword",
-                                      "equipment_shield",
-                                    ]
-                                  : key === "armor"
-                                    ? ["worn"]
-                                    : key === "shield"
-                                      ? ["wielded"]
-                                      : key === "weapon"
-                                        ? ["wielded_one_handed"]
-                                        : [];
+        key === "draft.background"
+          ? ["background_soldier"]
+          : key === "draft.species"
+            ? ["species_orc"]
+            : key === "draft.languages"
+              ? ["Dwarvish", "Goblin"]
+              : key === "draft.alignment"
+                ? ["lawful_good"]
+                : key === "class_skill_proficiency_choice"
+                  ? ["perception", "survival"]
+                  : key === "class_feature_feat_choice"
+                    ? ["defense"]
+                    : key === "weapon_mastery_options"
+                      ? ["weapon_longsword", "weapon_spear", "weapon_flail"]
+                      : key === "class_equipment_choice"
+                        ? ["option_c"]
+                        : key === "background_ability_score_increase"
+                          ? ["two_and_one:str:con"]
+                          : key === "background_tool_choice"
+                            ? ["tool_dice_set"]
+                            : key === "background_equipment_choice"
+                              ? ["option_b"]
+                              : key === "equipment_purchase"
+                                ? [
+                                    "armor_chain_mail",
+                                    "weapon_longsword",
+                                    "equipment_shield",
+                                  ]
+                                : key === "armor"
+                                  ? ["worn"]
+                                  : key === "shield"
+                                    ? ["wielded"]
+                                    : key === "weapon"
+                                      ? ["wielded_one_handed"]
+                                      : [];
       const optionIds = requested.map((requestedId) => {
         const option = hole.options.find(
           ({ optionId }) => optionId === requestedId,

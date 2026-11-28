@@ -7,8 +7,10 @@ import {
   type SelectableStandardLanguage,
 } from "@dnd/shared/game-facts";
 import { isValidAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
+import { traverseValidation } from "@dnd/shared/validation";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import { Result } from "effect";
+import { Match, Result } from "effect";
+import { classUnitIdFromUnitId } from "./character-progression-algebra.ts";
 import { discoverCreationHoles, sameCreationHoleSource } from "./discovery.ts";
 import { finalizeCharacterDraft } from "./finalization.ts";
 import {
@@ -17,7 +19,8 @@ import {
 } from "./hole-factories.ts";
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
-  supportedProgressionForOptionId,
+  fixedProgressionForClassPath,
+  isSupportedClassPath,
   unsupportedHoleSelectionOptionId,
   type CharacterCreationSupportProfile,
 } from "./support-gates.ts";
@@ -54,6 +57,8 @@ import {
   type LoadoutSource,
   type LoadoutSelectedChoiceOption,
   type NonEmptyReadonlyArray,
+  type ProgressionCreationFill,
+  type ProgressionCreationHole,
   type UnitCatalog,
   type UnitChoiceSource,
 } from "./types.ts";
@@ -90,7 +95,12 @@ type AcceptedCreationBatchFillResult = Extract<
   { readonly tag: "accepted" }
 >;
 
-type DraftSourcedCreationHole = CreationHole & {
+type ChoiceOrAbilityScoreHole = Extract<
+  CreationHole,
+  { readonly kind: "choice" | "abilityScores" }
+>;
+
+type DraftSourcedCreationHole = ChoiceOrAbilityScoreHole & {
   readonly source: DraftCreationHoleSource;
 };
 
@@ -188,7 +198,7 @@ function acceptedCreationBatchFillResult(
 }
 
 export function creationFillIssues(
-  input: CreationBatchFillInput,
+  input: CreationBatchFillInput & { readonly unitLibrary: UnitCatalog },
   holeIndex: CreationHoleIndex,
 ): readonly CreationBatchFillIssue[] {
   return acceptedCreationFills(
@@ -202,6 +212,7 @@ export function creationFillIssues(
 
 function acceptedCreationFills(
   input: CreationBatchFillInput & {
+    readonly unitLibrary: UnitCatalog;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
   holeIndex: CreationHoleIndex,
@@ -227,23 +238,22 @@ function acceptedCreationFills(
       return [unknownHoleIssue(fill, fillIndex)];
     }
 
-    const issues = fillIssuesForHole(
-      fill,
-      fillIndex,
-      matchingHole,
-      holeIndex,
-      input.supportProfile,
-    );
-    const rejectedIssues = nonEmptyReadonlyArray(issues);
-    if (rejectedIssues != null) return rejectedIssues;
-
-    const acceptedFill = acceptedCreationFill(
-      matchingHole,
-      fill,
-      fillIndex,
-      input.supportProfile,
-    );
-    if (Result.isFailure(acceptedFill)) return [acceptedFill.failure];
+    const acceptedFill =
+      matchingHole.kind === "progression"
+        ? acceptedProgressionFill(
+            matchingHole,
+            fill,
+            fillIndex,
+            input.unitLibrary,
+          )
+        : acceptedChoiceOrAbilityScoreFill(
+            matchingHole,
+            fill,
+            fillIndex,
+            holeIndex,
+            input.supportProfile,
+          );
+    if (Result.isFailure(acceptedFill)) return acceptedFill.failure;
     acceptedFills.push({ fillIndex, acceptedFill: acceptedFill.success });
     return [];
   });
@@ -254,7 +264,7 @@ function acceptedCreationFills(
 export function fillIssuesForHole(
   fill: CreationFill,
   fillIndex: FillIndex,
-  hole: CreationHole,
+  hole: ChoiceOrAbilityScoreHole,
   holeIndex: CreationHoleIndex = indexCreationHoles([hole]),
   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
 ): readonly CreationFillIssue[] {
@@ -284,10 +294,7 @@ export function fillKindMatchesHole(
   fill: CreationFill,
   hole: CreationHole,
 ): boolean {
-  return (
-    (hole.kind === "choice" && fill.kind === "choice") ||
-    (hole.kind === "abilityScores" && fill.kind === "abilityScores")
-  );
+  return fill.kind === hole.kind;
 }
 
 export function choiceFillIssues(
@@ -347,8 +354,8 @@ type SingleChoiceFill = ChoiceFill & {
 type AcceptedDraftFill =
   | {
       readonly tag: "initialProgression";
-      readonly hole: DraftSourcedChoiceCreationHole;
-      readonly fill: SingleChoiceFill;
+      readonly hole: ProgressionCreationHole;
+      readonly fill: ProgressionCreationFill;
       readonly progression: NonNullable<
         CharacterDraftSelections["progression"]
       >;
@@ -519,7 +526,7 @@ export function applyCreationFill(
 }
 
 function isDraftSourcedCreationHole(
-  hole: CreationHole,
+  hole: ChoiceOrAbilityScoreHole,
 ): hole is DraftSourcedCreationHole {
   return hole.source.tag === "draft";
 }
@@ -536,19 +543,95 @@ function isLoadoutSourcedCreationHole(
   return hole.source.tag === "loadout";
 }
 
-function acceptedCreationFill(
-  hole: CreationHole,
+function acceptedProgressionFill(
+  hole: ProgressionCreationHole,
   fill: CreationFill,
   fillIndex: FillIndex,
-  supportProfile: CharacterCreationSupportProfile,
-): ApplyCreationFillResult<AcceptedCreationFill> {
-  if (isDraftSourcedCreationHole(hole)) {
-    const acceptedFill = acceptedDraftFill(
+  unitLibrary: UnitCatalog,
+): Result.Result<
+  AcceptedCreationFill,
+  NonEmptyReadonlyArray<CreationFillIssue>
+> {
+  if (fill.kind !== "progression")
+    return Result.fail([wrongFillKindIssue(fill, fillIndex, hole)]);
+
+  const classPath = traverseValidation(fill.classPath, (classUnitId, index) =>
+    Result.mapError(
+      classUnitIdFromUnitId({ unitLibrary, classUnitId }),
+      (cause): CreationFillIssue => ({
+        tag: "illegalFill",
+        holeId: fill.holeId,
+        fillIndex,
+        code: "invalidClassReference",
+        message: Match.value(cause).pipe(
+          Match.when(
+            { code: "unknownUnitId" },
+            ({ unitId }) =>
+              `Character level ${index + 1} references unknown class unit ${unitId}.`,
+          ),
+          Match.when(
+            { code: "nonClassUnit" },
+            ({ unitId, unitKind }) =>
+              `Character level ${index + 1} references ${unitId}, a ${unitKind} unit.`,
+          ),
+          Match.exhaustive,
+        ),
+      }),
+    ),
+  );
+  if (Result.isFailure(classPath)) return Result.fail(classPath.failure);
+
+  if (!isSupportedClassPath(classPath.success, hole.capabilities)) {
+    return Result.fail([
+      {
+        tag: "illegalFill",
+        holeId: fill.holeId,
+        fillIndex,
+        code: "unsupportedClassPath",
+        message: `Unsupported class path: ${classPath.success.join(" → ")}.`,
+      },
+    ]);
+  }
+
+  return Result.succeed({
+    tag: "draft",
+    acceptedFill: {
+      tag: "initialProgression",
       hole,
       fill,
-      fillIndex,
-      supportProfile,
-    );
+      progression: fixedProgressionForClassPath(classPath.success),
+    },
+  });
+}
+
+function acceptedChoiceOrAbilityScoreFill(
+  hole: ChoiceOrAbilityScoreHole,
+  fill: CreationFill,
+  fillIndex: FillIndex,
+  holeIndex: CreationHoleIndex,
+  supportProfile: CharacterCreationSupportProfile,
+): Result.Result<
+  AcceptedCreationFill,
+  NonEmptyReadonlyArray<CreationFillIssue>
+> {
+  const issues = nonEmptyReadonlyArray(
+    fillIssuesForHole(fill, fillIndex, hole, holeIndex, supportProfile),
+  );
+  if (issues !== undefined) return Result.fail(issues);
+
+  return Result.mapError(
+    acceptedCreationFill(hole, fill, fillIndex),
+    (issue): NonEmptyReadonlyArray<CreationFillIssue> => [issue],
+  );
+}
+
+function acceptedCreationFill(
+  hole: ChoiceOrAbilityScoreHole,
+  fill: CreationFill,
+  fillIndex: FillIndex,
+): ApplyCreationFillResult<AcceptedCreationFill> {
+  if (isDraftSourcedCreationHole(hole)) {
+    const acceptedFill = acceptedDraftFill(hole, fill, fillIndex);
     return Result.isFailure(acceptedFill)
       ? Result.fail(acceptedFill.failure)
       : Result.succeed({ tag: "draft", acceptedFill: acceptedFill.success });
@@ -584,7 +667,6 @@ function acceptedDraftFill(
   hole: DraftSourcedCreationHole,
   fill: CreationFill,
   fillIndex: FillIndex,
-  supportProfile: CharacterCreationSupportProfile,
 ): ApplyCreationFillResult<AcceptedDraftFill> {
   const path = hole.source.path;
   if (path === "draft.abilityScoreGeneration") {
@@ -605,29 +687,6 @@ function acceptedDraftFill(
   /* v8 ignore next -- @preserve -- Validation already narrowed this to a matching draft choice fill. */
   if (Result.isFailure(choiceFill))
     return applyCreationFillIssue(choiceFill.failure);
-
-  if (path === "draft.progression.initial") {
-    const singleFill = singleChoiceFill(choiceFill.success.fill, fillIndex);
-    /* v8 ignore start -- @preserve -- Validation already enforced this hole's exactly-one cardinality. */
-    if (Result.isFailure(singleFill))
-      return applyCreationFillIssue(singleFill.failure);
-    /* v8 ignore stop -- @preserve */
-    const optionId = singleFill.success.optionIds[0];
-    const progression = supportedProgressionForOptionId(
-      optionId,
-      supportProfile,
-    );
-    /* v8 ignore start -- @preserve -- The initial-progression hole contains only option ids projected from this support profile. */
-    return progression == null
-      ? Result.fail(unsupportedChoiceIssue(fill, fillIndex, optionId))
-      : Result.succeed({
-          tag: "initialProgression",
-          hole: choiceFill.success.hole,
-          fill: singleFill.success,
-          progression,
-        });
-    /* v8 ignore stop -- @preserve */
-  }
 
   if (path === "draft.background") {
     const unitId = selectedSingleUnitId(

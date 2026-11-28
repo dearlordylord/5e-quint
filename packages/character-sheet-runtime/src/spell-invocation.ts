@@ -3,7 +3,7 @@
 import {
   characterBuildFeatureUnitIds,
   classLevelForUnit,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { readClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
@@ -32,7 +32,6 @@ import {
   type CharacterSheetSpellbookRitualInvocation,
   type CharacterSheetSpellbookRitualInvocationProjection,
   type CharacterSheetSpellbookRitualInvocationRoute,
-  type SpellcastingCharacterBuild,
 } from "./sheet-types.ts";
 
 type SpellbookRitualAccessMechanics = Extract<
@@ -65,7 +64,7 @@ export function characterSheetSpellbookRitualAccess(
 }
 
 export function characterSheetSpellbookRitualAccessesForBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterSheetSpellbookRitualAccess[],
@@ -129,7 +128,7 @@ export function characterSheetSpellbookRitualInvocationProjection(
 }
 
 export function characterBuildHasSpellbookSpell(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly spellId: UnitRecord["id"];
 }): boolean {
   return (
@@ -267,7 +266,7 @@ function requiredRitualSpell(
 }
 
 function optionalSpellbookRitualAccessFeatureForSource(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly sourceUnitId: UnitRecord["id"];
 }): Result.Result<
@@ -296,7 +295,7 @@ function optionalSpellbookRitualAccessFeatureForSource(input: {
 }
 
 function classSourceGrantsFeatureAtBuildLevel(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: UnitRecord["id"];
   readonly featureUnitId: UnitRecord["id"];
@@ -320,7 +319,7 @@ function classSourceGrantsFeatureAtBuildLevel(input: {
 }
 
 function optionalSpellbookRitualAccessFeatureForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   CharacterSheetSpellbookRitualFeature | null,
@@ -366,8 +365,10 @@ function spellHasLeveledRitualTag(spell: CharacterSheetSpellSource): boolean {
 }
 
 function isSpellcastingBuild(
-  build: CharacterBuild,
-): build is SpellcastingCharacterBuild {
+  build: CharacterBuildProjection,
+): build is CharacterBuildProjection & {
+  readonly spellcasting: NonNullable<CharacterBuildProjection["spellcasting"]>;
+} {
   return build.spellcasting !== undefined;
 }
 

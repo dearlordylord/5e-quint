@@ -432,3 +432,10 @@ export {
   type CharacterCreationWorkflowRootIssues,
   type CharacterCreationWorkflowRoots,
 } from "./workflow-horizon.ts";
+
+export { resolveCharacterClassLevelGain } from "./resolve-character-class-level-gain.ts";
+export type { CharacterClassLevelGainInputIssue } from "./character-development-types.ts";
+export {
+  applyAttackRollDefenseSelection,
+  applyWeaponMasterySelection,
+} from "./mutable-class-choices.ts";

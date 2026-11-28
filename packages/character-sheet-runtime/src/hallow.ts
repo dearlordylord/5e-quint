@@ -11,6 +11,7 @@ import {
   HALLOW_WARD_CREATURE_TYPE_VALUES,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetHallowArea,
   type CharacterSheetHallowCasting,
   type CharacterSheetHallowCreatureTypes,
@@ -27,14 +28,14 @@ const HALLOW_SPELL_LEVEL = spellSlotLevel(5);
 const HALLOW_CASTING_TIME_HOURS = 24;
 const HALLOW_MAX_RADIUS_FEET = 60;
 
-export function castHallow(input: {
-  readonly sheet: CharacterSheet;
+export function castHallow<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly casting: CharacterSheetHallowCasting;
   readonly area: CharacterSheetHallowArea;
   readonly wardCreatureTypes: CharacterSheetHallowCreatureTypes;
   readonly extraEffect: CharacterSheetHallowExtraEffect;
-}): Result.Result<CharacterSheetHallowResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetHallowResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

@@ -10,11 +10,12 @@ import {
 import type {
   CharacterSheetElapsedTimeResult,
   CharacterSheetTimePassedInput,
+  SheetBuildHistory,
 } from "./sheet-types.ts";
 
-export function timePassed(
-  input: CharacterSheetTimePassedInput,
-): CharacterSheetElapsedTimeResult {
+export function timePassed<History extends SheetBuildHistory>(
+  input: CharacterSheetTimePassedInput<History>,
+): CharacterSheetElapsedTimeResult<History> {
   // Future ASSUMPTIONS.md work: out-of-battle elapsed rounds may imply
   // turn-boundary Death Saving Throws, but this operation currently only
   // handles calendar-time Stable recovery.

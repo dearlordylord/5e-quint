@@ -6,6 +6,7 @@ import {
   MONK_MONKS_FOCUS_UNIT_ID,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildDruidWildShapeKnownFormReplacement,
   type DruidWildShapeKnownFormIssue,
   type CharacterBuildHitDiePool,
@@ -621,8 +622,10 @@ export type CharacterSheetRetainedCompanionCreationSource =
           };
     };
 
-export type CharacterSheetRetainedCompanionCreationInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetRetainedCompanionCreationInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog: StatBlockCatalog;
   readonly companionId: CharacterSheetRetainedCompanionId;
@@ -631,16 +634,27 @@ export type CharacterSheetRetainedCompanionCreationInput = {
   readonly creatureTypeOverrideChoiceId?: SpawnedCompanionCreatureTypeOverrideChoice["optionId"];
 };
 
-export type SpellcastingCharacterBuild = CharacterBuild & {
+type CanonicalDevelopment = CharacterBuild["development"];
+export type SheetBuildHistory = CanonicalDevelopment | undefined;
+type SheetBuild<History extends SheetBuildHistory> =
+  CharacterBuildProjection & { readonly development: History };
+
+export type SpellcastingCharacterBuild<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = SheetBuild<History> & {
   readonly spellcasting: NonNullable<CharacterBuild["spellcasting"]>;
 };
 
-export type NonSpellcastingCharacterBuild = CharacterBuild & {
+export type NonSpellcastingCharacterBuild<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = SheetBuild<History> & {
   readonly spellcasting?: undefined;
 };
 
-export type CharacterSheetWithSpellSlots = CharacterSheet & {
-  readonly build: SpellcastingCharacterBuild;
+export type CharacterSheetWithSpellSlots<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = CharacterSheet<History> & {
+  readonly build: SpellcastingCharacterBuild<History>;
   readonly spellSlotExpenditures: readonly CharacterSpellSlotExpenditure[];
   readonly createdSpellSlots: readonly CharacterSheetCreatedSpellSlotState[];
 };
@@ -699,11 +713,13 @@ export const CHARACTER_SHEET_EXHAUSTION_LEVELS = [0, 1, 2, 3, 4, 5, 6] as const;
 export type CharacterSheetExhaustionLevel =
   (typeof CHARACTER_SHEET_EXHAUSTION_LEVELS)[number];
 
-export type CharacterSheet =
+export type CharacterSheet<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> =
   | {
       readonly tag: "available";
       readonly characterId: CharacterSheetId;
-      readonly build: SpellcastingCharacterBuild;
+      readonly build: SpellcastingCharacterBuild<History>;
       readonly hitPointMaximumReduction: HpType;
       readonly exhaustionLevel: CharacterSheetExhaustionLevel;
       readonly hitPoints: CharacterSheetHitPoints;
@@ -726,7 +742,7 @@ export type CharacterSheet =
   | {
       readonly tag: "available";
       readonly characterId: CharacterSheetId;
-      readonly build: NonSpellcastingCharacterBuild;
+      readonly build: NonSpellcastingCharacterBuild<History>;
       readonly hitPointMaximumReduction: HpType;
       readonly exhaustionLevel: CharacterSheetExhaustionLevel;
       readonly hitPoints: CharacterSheetHitPoints;
@@ -986,8 +1002,10 @@ export type CharacterSheetMonkUncannyMetabolismUseState =
     };
   };
 
-export type CharacterSheetMonkUncannyMetabolismInitiativeInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetMonkUncannyMetabolismInitiativeInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly martialArtsRoll: DieRollResult;
 };
@@ -997,45 +1015,59 @@ export type CharacterSheetArcaneRecoverySlotRefund = {
   readonly count: ResourceCount;
 };
 
-export type CharacterSheetFontOfMagicSlotToSorceryPointsInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetFontOfMagicSlotToSorceryPointsInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellLevel: SpellSlotLevel;
   readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
 };
 
-export type CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellLevel: SpellSlotLevel;
 };
 
-export type CharacterSheetSorcerousRestorationInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetSorcerousRestorationInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly recoverSorceryPoints: ResourceCount;
 };
 
-export type CharacterSheetShortRestStart = {
+export type CharacterSheetShortRestStart<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
   readonly tag: "shortRestStarted";
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<History>;
   readonly requiredRestTicks: typeof CHARACTER_SHEET_SHORT_REST_TICKS;
   readonly [characterSheetShortRestStartBrand]: true;
 };
 
-export type CharacterSheetShortRestStartInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetShortRestStartInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
 };
 
-export type CharacterSheetShortRestCompletion = {
+export type CharacterSheetShortRestCompletion<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
   readonly tag: "shortRestCompleted";
-  readonly startedRest: CharacterSheetShortRestStart;
+  readonly startedRest: CharacterSheetShortRestStart<History>;
   readonly restedTicks: ElapsedTimeTicks;
   readonly [characterSheetShortRestCompletionBrand]: true;
 };
 
-export type CharacterSheetShortRestCompletionInput = {
-  readonly rest: CharacterSheetShortRestStart;
+export type CharacterSheetShortRestCompletionInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly rest: CharacterSheetShortRestStart<History>;
   readonly restedTicks: ElapsedTimeTicks;
 };
 
@@ -1058,8 +1090,10 @@ export type CharacterSheetPreparedSpellRestReplacement = {
   readonly addedSpellUnitId: UnitRecord["id"];
 };
 
-export type CharacterSheetShortRestInput = {
-  readonly completion: CharacterSheetShortRestCompletion;
+export type CharacterSheetShortRestInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly completion: CharacterSheetShortRestCompletion<History>;
   readonly preparedSpellReplacement?: CharacterSheetPreparedSpellRestReplacement;
   readonly unitLibrary: UnitCatalog;
   readonly spendHitDice?: readonly CharacterSheetHitDieSpend[];
@@ -1073,19 +1107,25 @@ export type CharacterSheetShortRestInput = {
   readonly attackRollDefenseReplacement?: CharacterSheetAttackRollDefenseReplacement;
 };
 
-export type CharacterSheetShortRestInterruptionInput = {
-  readonly rest: CharacterSheetShortRestStart;
+export type CharacterSheetShortRestInterruptionInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly rest: CharacterSheetShortRestStart<History>;
   readonly interruption: CharacterSheetShortRestInterruption;
 };
 
-export type CharacterSheetShortRestInterruptionOutcome = {
+export type CharacterSheetShortRestInterruptionOutcome<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
   readonly tag: "shortRestInterruptedNoBenefit";
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<History>;
   readonly interruption: CharacterSheetShortRestInterruption;
 };
 
-export type CharacterSheetMagicalCunningInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetMagicalCunningInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
 };
 
@@ -1136,33 +1176,43 @@ export type CharacterSheetLongRestCalendarGate =
       readonly remainingTicks: ElapsedTimeTicks;
     };
 
-export type CharacterSheetLongRestStartInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetLongRestStartInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly timing: CharacterSheetLongRestStartTiming;
 };
 
-export type CharacterSheetLongRestStart = {
+export type CharacterSheetLongRestStart<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
   readonly tag: "longRestStarted";
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<History>;
   readonly requiredRestTicks: ElapsedTimeTicks;
   readonly nextLongRestStartWaitTicks: typeof CHARACTER_SHEET_LONG_REST_WAIT_TICKS;
   readonly [characterSheetLongRestStartBrand]: true;
 };
 
-export type CharacterSheetLongRestCompletion = {
+export type CharacterSheetLongRestCompletion<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
   readonly tag: "longRestCompleted";
-  readonly startedRest: CharacterSheetLongRestStart;
+  readonly startedRest: CharacterSheetLongRestStart<History>;
   readonly restedTicks: ElapsedTimeTicks;
   readonly [characterSheetLongRestCompletionBrand]: true;
 };
 
-export type CharacterSheetLongRestCompletionInput = {
-  readonly rest: CharacterSheetLongRestStart;
+export type CharacterSheetLongRestCompletionInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly rest: CharacterSheetLongRestStart<History>;
   readonly restedTicks: ElapsedTimeTicks;
 };
 
-export type CharacterSheetLongRestInput = {
-  readonly completion: CharacterSheetLongRestCompletion;
+export type CharacterSheetLongRestInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly completion: CharacterSheetLongRestCompletion<History>;
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteryReselections?: ReadonlyNonEmptyArray<CharacterSheetWeaponMasteryReselection>;
   readonly druidWildShapeKnownFormReplacement?: CharacterSheetDruidWildShapeKnownFormReplacement;
@@ -1197,11 +1247,13 @@ export type CharacterSheetWeaponMasteryReselectionRejectedRoute = readonly [
   },
 ];
 
-export type CharacterSheetWeaponMasteryReselectionRouteResult =
+export type CharacterSheetWeaponMasteryReselectionRouteResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> =
   | {
       readonly tag: "accepted";
       readonly route: "weaponMastery";
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<History>;
       readonly qRoute: CharacterSheetWeaponMasteryReselectionAcceptedRoute;
     }
   | {
@@ -1217,8 +1269,10 @@ export type CharacterSheetWeaponMasteryReselectionRouteResult =
       readonly qRoute: readonly [];
     };
 
-export type CharacterSheetLongRestInterruptionInput = {
-  readonly rest: CharacterSheetLongRestStart;
+export type CharacterSheetLongRestInterruptionInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly rest: CharacterSheetLongRestStart<History>;
   readonly unitLibrary: UnitCatalog;
   readonly timing: {
     readonly cumulativeRestedTicks: ElapsedTimeTicks;
@@ -1234,31 +1288,37 @@ export type CharacterSheetLongRestInterruptionInput = {
   };
 };
 
-export type CharacterSheetLongRestInterruptionOutcome =
+export type CharacterSheetLongRestInterruptionOutcome<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> =
   | {
       readonly tag: "longRestInterruptedNoBenefit";
-      readonly rest: CharacterSheetLongRestStart;
+      readonly rest: CharacterSheetLongRestStart<History>;
       readonly interruption: CharacterSheetLongRestInterruption;
       readonly requiredLongRestTicks: ElapsedTimeTicks;
     }
   | {
       readonly tag: "longRestInterruptedWithShortRestBenefits";
-      readonly rest: CharacterSheetLongRestStart;
+      readonly rest: CharacterSheetLongRestStart<History>;
       readonly interruption: CharacterSheetLongRestInterruption;
       readonly requiredLongRestTicks: ElapsedTimeTicks;
     };
 
-export type CharacterSheetLayOnHandsInput = {
-  readonly source: CharacterSheet;
-  readonly target: CharacterSheet;
+export type CharacterSheetLayOnHandsInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly source: CharacterSheet<History>;
+  readonly target: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly restoreHp: HpType;
   readonly removePoisoned: boolean;
 };
 
-export type CharacterSheetLayOnHandsResult = {
-  readonly source: CharacterSheet;
-  readonly target: CharacterSheet;
+export type CharacterSheetLayOnHandsResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly source: CharacterSheet<History>;
+  readonly target: CharacterSheet<History>;
 };
 
 export type CharacterSheetLayOnHandsRoute = readonly [
@@ -1282,17 +1342,20 @@ export type CharacterSheetLayOnHandsRoute = readonly [
   },
 ];
 
-export type CharacterSheetLayOnHandsRouteResult =
-  CharacterSheetLayOnHandsResult & {
-    readonly qRoute: CharacterSheetLayOnHandsRoute;
-  };
+export type CharacterSheetLayOnHandsRouteResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = CharacterSheetLayOnHandsResult<History> & {
+  readonly qRoute: CharacterSheetLayOnHandsRoute;
+};
 
 export type CharacterSheetSpellRestBenefitRecipientEligibility = {
   readonly remainedWithinRangeForEntireCasting: true;
 };
 
-export type CharacterSheetSpellRestBenefitRecipient = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetSpellRestBenefitRecipient<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly eligibility: CharacterSheetSpellRestBenefitRecipientEligibility;
   readonly healingRolls: readonly DieRollResult[];
   readonly spendHitDice?: readonly CharacterSheetHitDieSpend[];
@@ -1304,23 +1367,31 @@ export type CharacterSheetSpellRestBenefitRecipient = {
   };
 };
 
-export type CharacterSheetSpellRestBenefitInput = {
-  readonly caster: CharacterSheet;
+export type CharacterSheetSpellRestBenefitInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly caster: CharacterSheet<History>;
   readonly spellId: UnitRecord["id"];
   readonly unitLibrary: UnitCatalog;
   readonly castLevel: SpellSlotLevel;
   readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
-  readonly recipients: ReadonlyNonEmptyArray<CharacterSheetSpellRestBenefitRecipient>;
+  readonly recipients: ReadonlyNonEmptyArray<
+    CharacterSheetSpellRestBenefitRecipient<History>
+  >;
 };
 
-export type CharacterSheetSpellRestBenefitResult = {
-  readonly caster: CharacterSheet;
-  readonly recipients: readonly CharacterSheet[];
+export type CharacterSheetSpellRestBenefitResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly caster: CharacterSheet<History>;
+  readonly recipients: readonly CharacterSheet<History>[];
 };
 
-type CharacterSheetInputFacts = {
+export type CharacterSheetInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
   readonly characterId: CharacterSheetId;
-  readonly build: CharacterBuild;
+  readonly build: SheetBuild<History>;
   readonly currentHp?: HpType;
   readonly tempHp: HpType;
   readonly hitPointMaximumReduction: HpType;
@@ -1342,9 +1413,9 @@ type CharacterSheetInputFacts = {
   readonly statBlockCatalog?: StatBlockCatalog;
 };
 
-export type CharacterSheetInput = CharacterSheetInputFacts;
-
-export type CharacterSheetRebuildInput = CharacterSheetInputFacts & {
+export type CharacterSheetRebuildInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = CharacterSheetInput<History> & {
   readonly companion: CharacterSheetCompanion;
 };
 
@@ -1464,28 +1535,32 @@ export function isPositiveInteger(value: unknown): value is number {
   return Number.isInteger(value) && Number(value) > 0;
 }
 
-export type CharacterSheetElapsedTimeResult =
+export type CharacterSheetElapsedTimeResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> =
   | {
       readonly tag: "resolved";
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<History>;
       readonly elapsedTicks: ElapsedTimeTicks;
     }
   | {
       readonly tag: "needsHoles";
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<History>;
       readonly holes: ReadonlyNonEmptyArray<RuntimeHole>;
       readonly elapsedTicks: ElapsedTimeTicks;
       readonly remainingTicks: PositiveElapsedTimeTicks;
     }
   | {
       readonly tag: "invalid";
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<History>;
       readonly reason: "invalidFill";
       readonly message: string;
     };
 
-export type CharacterSheetTimePassedInput = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetTimePassedInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly duration: TimeSpanDuration;
   readonly fills: readonly FilledHoleValue[];
 };
@@ -1495,7 +1570,7 @@ export type CharacterSheetArmorClassBaseChoice =
   | { readonly kind: "class_feature"; readonly unitId: UnitRecord["id"] };
 
 export type CharacterSheetArmorClassStateInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly baseChoice?: CharacterSheetArmorClassBaseChoice;
 };
@@ -1552,7 +1627,7 @@ export const CHARACTER_SHEET_OTHER_PROFICIENCY_BONUS_APPLIES = {
 } as const satisfies CharacterSheetAbilityCheckOtherProficiencyBonusState;
 
 export type CharacterSheetAbilityCheckProficiencyBonusInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly skill: SurfaceSkill;
   readonly otherProficiencyBonus: CharacterSheetAbilityCheckOtherProficiencyBonusState;
@@ -1689,17 +1764,19 @@ export type CharacterSheetAbilityCheckProficiencyBonusProjection = {
   ];
 };
 
-export type CharacterSheetArcaneRecoveryRestRouteResult =
+export type CharacterSheetArcaneRecoveryRestRouteResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> =
   | {
       readonly tag: "accepted";
       readonly route: "arcaneRecovery";
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<History>;
       readonly qRoute: readonly [CharacterSheetRouteEvent];
     }
   | {
       readonly tag: "accepted";
       readonly route: "none";
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<History>;
       readonly qRoute: readonly [];
     }
   | {
@@ -1716,7 +1793,7 @@ export type CharacterSheetArcaneRecoveryRestRouteResult =
     };
 
 export type CharacterSheetAbilityCheckAbilityInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly skill: SurfaceSkill;
   readonly defaultAbility: Ability;
@@ -1735,7 +1812,7 @@ export type CharacterSheetAbilityCheckAbility = {
 };
 
 export type CharacterSheetJumpDistanceAbilityInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly defaultAbility: Ability;
 };
@@ -1758,7 +1835,10 @@ export type CharacterSheetLinkedSpeedGrant = {
 };
 
 export type CharacterSheetSpellInvocationInput = {
-  readonly sheet: CharacterSheet;
+  readonly sheet: Pick<
+    CharacterSheet<SheetBuildHistory>,
+    "build" | "bookOfShadowsPresence"
+  >;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
   readonly invocation: CharacterSheetSpellInvocationKind;
@@ -1769,7 +1849,7 @@ export type CharacterSheetSpellInvocationKind = {
 };
 
 export type CharacterSheetSpellbookRitualAccessInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
 };
@@ -1881,8 +1961,10 @@ export type CharacterSheetContactPatronInvocation = {
   };
 };
 
-export type CharacterSheetContactPatronResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetContactPatronResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetContactPatronInvocation;
 };
 
@@ -1903,8 +1985,10 @@ export type CharacterSheetDivineInterventionInvocation = {
   readonly castingTime: { readonly kind: "action" };
 };
 
-export type CharacterSheetDivineInterventionResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetDivineInterventionResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetDivineInterventionInvocation;
 };
 
@@ -1932,8 +2016,10 @@ export type CharacterSheetCommuneInvocation = {
   };
 };
 
-export type CharacterSheetCommuneResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetCommuneResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetCommuneInvocation;
 };
 
@@ -1966,8 +2052,10 @@ export type CharacterSheetCommuneWithNatureInvocation = {
   };
 };
 
-export type CharacterSheetCommuneWithNatureResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetCommuneWithNatureResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetCommuneWithNatureInvocation;
 };
 
@@ -2039,8 +2127,10 @@ export type CharacterSheetLegendLoreInvocation = {
   readonly subject: CharacterSheetLegendLoreSubject;
   readonly lore: CharacterSheetLegendLoreOutcome;
 };
-export type CharacterSheetLegendLoreResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetLegendLoreResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetLegendLoreInvocation;
 };
 
@@ -2073,8 +2163,10 @@ export type CharacterSheetTelepathicBondInvocation = {
     readonly otherPlanesExcluded: true;
   };
 };
-export type CharacterSheetTelepathicBondResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetTelepathicBondResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetTelepathicBondInvocation;
 };
 
@@ -2216,8 +2308,10 @@ export type CharacterSheetScryingInvocation = {
       };
   readonly outcome: CharacterSheetScryingOutcome;
 };
-export type CharacterSheetScryingResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetScryingResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetScryingInvocation;
 };
 
@@ -2318,8 +2412,10 @@ export type CharacterSheetSeemingInvocation = {
   };
   readonly outcomes: readonly CharacterSheetSeemingTargetOutcome[];
 };
-export type CharacterSheetSeemingResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetSeemingResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetSeemingInvocation;
 };
 
@@ -2431,8 +2527,10 @@ export type CharacterSheetDreamInvocation = {
       };
   readonly outcome: CharacterSheetDreamOutcome;
 };
-export type CharacterSheetDreamResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetDreamResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetDreamInvocation;
 };
 
@@ -2512,8 +2610,10 @@ export type CharacterSheetAwakenInvocation = {
     "social-attitude-after-charm",
   ];
 };
-export type CharacterSheetAwakenResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetAwakenResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetAwakenInvocation;
 };
 
@@ -2611,8 +2711,10 @@ export type CharacterSheetGeasInvocation = {
   };
   readonly outcome: CharacterSheetGeasOutcome;
 };
-export type CharacterSheetGeasResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetGeasResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetGeasInvocation;
 };
 
@@ -2674,8 +2776,10 @@ export type CharacterSheetDominatePersonInvocation = {
   };
   readonly outcome: CharacterSheetDominatePersonOutcome;
 };
-export type CharacterSheetDominatePersonResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetDominatePersonResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetDominatePersonInvocation;
 };
 
@@ -2773,8 +2877,10 @@ export type CharacterSheetModifyMemoryInvocation = {
   };
   readonly outcome: CharacterSheetModifyMemoryOutcome;
 };
-export type CharacterSheetModifyMemoryResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetModifyMemoryResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetModifyMemoryInvocation;
 };
 
@@ -2832,8 +2938,10 @@ export type CharacterSheetMisleadInvocation = {
     readonly mapPlacementOwner: "table";
   };
 };
-export type CharacterSheetMisleadResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetMisleadResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetMisleadInvocation;
 };
 
@@ -2883,8 +2991,10 @@ export type CharacterSheetTeleportationCircleInvocation = {
     readonly locationRequirement: "same_location";
   };
 };
-export type CharacterSheetTeleportationCircleResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetTeleportationCircleResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetTeleportationCircleInvocation;
 };
 
@@ -2932,8 +3042,10 @@ export type CharacterSheetPasswallInvocation = {
     readonly ejectionWhenOpeningDisappears: "nearest_unoccupied_space_to_cast_surface";
   };
 };
-export type CharacterSheetPasswallResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetPasswallResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetPasswallInvocation;
 };
 
@@ -2993,8 +3105,10 @@ export type CharacterSheetWallOfForceInvocation = {
     readonly etherealTravel: "blocked";
   };
 };
-export type CharacterSheetWallOfForceResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetWallOfForceResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetWallOfForceInvocation;
 };
 
@@ -3047,8 +3161,10 @@ export type CharacterSheetAntilifeShellInvocation = {
     };
   };
 };
-export type CharacterSheetAntilifeShellResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetAntilifeShellResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetAntilifeShellInvocation;
 };
 
@@ -3112,8 +3228,10 @@ export type CharacterSheetWallOfStoneInvocation = {
     readonly disappearsWhenSpellEndsBeforePermanence: true;
   };
 };
-export type CharacterSheetWallOfStoneResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetWallOfStoneResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetWallOfStoneInvocation;
 };
 
@@ -3161,8 +3279,10 @@ export type CharacterSheetTreeStrideTransitResult = {
   readonly usedThisTurn: true;
   readonly endsOutsideTree: true;
 };
-export type CharacterSheetTreeStrideResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetTreeStrideResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetTreeStrideInvocation;
 };
 
@@ -3202,8 +3322,10 @@ export type CharacterSheetCreationInvocation = {
   readonly objectDuration: TimeSpanDuration;
   readonly materialComponentUse: "causes_other_spell_to_fail";
 };
-export type CharacterSheetCreationResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetCreationResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetCreationInvocation;
 };
 
@@ -3299,8 +3421,10 @@ export type CharacterSheetTelekinesisInvocation = {
     ];
   };
 };
-export type CharacterSheetTelekinesisResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetTelekinesisResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetTelekinesisInvocation;
 };
 
@@ -3382,8 +3506,10 @@ export type CharacterSheetArcaneHandInvocation = {
     };
   };
 };
-export type CharacterSheetArcaneHandResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetArcaneHandResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetArcaneHandInvocation;
 };
 
@@ -3455,8 +3581,10 @@ export type CharacterSheetAnimateObjectsInvocation = {
     readonly battleCreatureLifecycleOwner: "table";
   };
 };
-export type CharacterSheetAnimateObjectsResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetAnimateObjectsResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetAnimateObjectsInvocation;
 };
 
@@ -3516,8 +3644,10 @@ export type CharacterSheetConjureElementalInvocation = {
     readonly tableTriggerOwner: "table";
   };
 };
-export type CharacterSheetConjureElementalResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetConjureElementalResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetConjureElementalInvocation;
 };
 
@@ -3597,8 +3727,10 @@ export type CharacterSheetSummonDragonInvocation = {
     };
   };
 };
-export type CharacterSheetSummonDragonResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetSummonDragonResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetSummonDragonInvocation;
 };
 
@@ -3655,8 +3787,10 @@ export type CharacterSheetPlanarBindingInvocation = {
         readonly commandExecutionOwner: "table";
       };
 };
-export type CharacterSheetPlanarBindingResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetPlanarBindingResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetPlanarBindingInvocation;
 };
 
@@ -3767,8 +3901,10 @@ export type CharacterSheetHallowInvocation = {
     readonly dispelEndingOwner: "table";
   };
 };
-export type CharacterSheetHallowResult = {
-  readonly sheet: CharacterSheet;
+export type CharacterSheetHallowResult<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly invocation: CharacterSheetHallowInvocation;
 };
 

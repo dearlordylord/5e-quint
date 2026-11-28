@@ -1,3 +1,7 @@
+import {
+  applyAttackRollDefenseSelection,
+  applyWeaponMasterySelection,
+} from "@dnd/character-creation-runtime";
 import { characterSheetWithPreparedSpellRestReplacement } from "./prepared-spell-rest-replacement.ts";
 // KERNEL-COVERAGE: runtime-owner SHEET.HP_REST_HIT_DICE.TRANSITIONS
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
@@ -16,10 +20,7 @@ import {
   characterBuildFeatureUnitIds,
   classLevelForUnit,
   progressionClassUnitIds,
-  weaponMasteryChoiceProfileForFeature,
-  weaponMasteryChoiceProfileForProgression,
-  type CharacterBuild,
-  type CharacterBuildFeature,
+  type CharacterBuildProjection,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
@@ -81,6 +82,7 @@ import {
   characterSheetShortRestStartBrand,
   getRequiredUnit,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetExhaustionLevel,
   type CharacterSheetHeroicInspiration,
   type CharacterSheetIssue,
@@ -134,9 +136,9 @@ type CharacterSheetRestTriggeredHeroicInspirationFeature =
 
 const RANGER_TIRELESS_UNIT_ID = "ranger_tireless" as const;
 
-export function startShortRest(
-  input: CharacterSheetShortRestStartInput,
-): Result.Result<CharacterSheetShortRestStart, CharacterSheetIssue> {
+export function startShortRest<History extends SheetBuildHistory>(
+  input: CharacterSheetShortRestStartInput<History>,
+): Result.Result<CharacterSheetShortRestStart<History>, CharacterSheetIssue> {
   if (characterSheetCurrentHp(input.sheet) < Hp(1)) {
     return characterSheetIssue(
       "Short Rest requires the Character Sheet to have at least 1 HP.",
@@ -150,9 +152,12 @@ export function startShortRest(
   });
 }
 
-export function finishShortRest(
-  input: CharacterSheetShortRestCompletionInput,
-): Result.Result<CharacterSheetShortRestCompletion, CharacterSheetIssue> {
+export function finishShortRest<History extends SheetBuildHistory>(
+  input: CharacterSheetShortRestCompletionInput<History>,
+): Result.Result<
+  CharacterSheetShortRestCompletion<History>,
+  CharacterSheetIssue
+> {
   if (Number(input.restedTicks) < Number(input.rest.requiredRestTicks)) {
     return characterSheetIssue(
       "Short Rest requires 1 hour before benefits can be received.",
@@ -166,9 +171,9 @@ export function finishShortRest(
   });
 }
 
-export function interruptShortRest(
-  input: CharacterSheetShortRestInterruptionInput,
-): CharacterSheetShortRestInterruptionOutcome {
+export function interruptShortRest<History extends SheetBuildHistory>(
+  input: CharacterSheetShortRestInterruptionInput<History>,
+): CharacterSheetShortRestInterruptionOutcome<History> {
   return {
     tag: "shortRestInterruptedNoBenefit",
     sheet: input.rest.sheet,
@@ -176,9 +181,9 @@ export function interruptShortRest(
   };
 }
 
-export function completeShortRest(
-  input: CharacterSheetShortRestInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function completeShortRest<History extends SheetBuildHistory>(
+  input: CharacterSheetShortRestInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const sheet = completeShortRestBenefits({
     sheet: input.completion.startedRest.sheet,
     unitLibrary: input.unitLibrary,
@@ -191,10 +196,10 @@ export function completeShortRest(
   return completeShortRestSelectionBenefits(sheet.success, input);
 }
 
-function completeShortRestSelectionBenefits(
-  sheet: CharacterSheet,
-  input: CharacterSheetShortRestInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+function completeShortRestSelectionBenefits<History extends SheetBuildHistory>(
+  sheet: CharacterSheet<History>,
+  input: CharacterSheetShortRestInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const fiendishResilience = fiendishResilienceAfterShortRest({ input });
   if (Result.isFailure(fiendishResilience)) {
     return Result.fail(fiendishResilience.failure);
@@ -225,13 +230,15 @@ function completeShortRestSelectionBenefits(
   });
 }
 
-export function completeShortRestArcaneRecoveryWithRoute(
-  input: CharacterSheetShortRestInput & {
+export function completeShortRestArcaneRecoveryWithRoute<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetShortRestInput<History> & {
     readonly arcaneRecovery: NonNullable<
-      CharacterSheetShortRestInput["arcaneRecovery"]
+      CharacterSheetShortRestInput<History>["arcaneRecovery"]
     >;
   },
-): CharacterSheetArcaneRecoveryRestRouteResult {
+): CharacterSheetArcaneRecoveryRestRouteResult<History> {
   const result = completeShortRestArcaneRecoveryBenefitsWithOwner({
     sheet: input.completion.startedRest.sheet,
     unitLibrary: input.unitLibrary,
@@ -275,7 +282,7 @@ export function completeShortRestArcaneRecoveryWithRoute(
 }
 
 function shortRestExhaustionLevelAfterTireless(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): CharacterSheetExhaustionLevel {
   return characterBuildFeatureUnitIds(
@@ -316,9 +323,9 @@ export function characterSheetLongRestCalendarGate(
   };
 }
 
-export function startLongRest(
-  input: CharacterSheetLongRestStartInput,
-): Result.Result<CharacterSheetLongRestStart, CharacterSheetIssue> {
+export function startLongRest<History extends SheetBuildHistory>(
+  input: CharacterSheetLongRestStartInput<History>,
+): Result.Result<CharacterSheetLongRestStart<History>, CharacterSheetIssue> {
   if (characterSheetCurrentHp(input.sheet) < Hp(1)) {
     return characterSheetIssue(
       "Long Rest requires the Character Sheet to have at least 1 HP.",
@@ -339,9 +346,12 @@ export function startLongRest(
   });
 }
 
-export function finishLongRest(
-  input: CharacterSheetLongRestCompletionInput,
-): Result.Result<CharacterSheetLongRestCompletion, CharacterSheetIssue> {
+export function finishLongRest<History extends SheetBuildHistory>(
+  input: CharacterSheetLongRestCompletionInput<History>,
+): Result.Result<
+  CharacterSheetLongRestCompletion<History>,
+  CharacterSheetIssue
+> {
   if (Number(input.restedTicks) < Number(input.rest.requiredRestTicks)) {
     return characterSheetIssue(
       "Long Rest requires the full required duration before benefits can be received.",
@@ -355,9 +365,9 @@ export function finishLongRest(
   });
 }
 
-export function completeLongRest(
-  input: CharacterSheetLongRestInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function completeLongRest<History extends SheetBuildHistory>(
+  input: CharacterSheetLongRestInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const sheet = input.completion.startedRest.sheet;
   /* v8 ignore start -- @preserve -- Malformed Long Rest input: a rest cannot complete while the character has zero HP. */
   if (characterSheetCurrentHp(sheet) < Hp(1)) {
@@ -376,19 +386,19 @@ export function completeLongRest(
     return Result.fail(heroicInspiration.failure);
   }
   /* v8 ignore stop -- @preserve */
+  const features = characterSheetLongRestFeatures(input, sheet.build);
+  if (Result.isFailure(features)) return Result.fail(features.failure);
   if (isCharacterSheetWithSpellSlots(sheet)) {
-    const build = characterSheetLongRestBuild(input, sheet.build);
-    /* v8 ignore next -- @preserve -- Malformed Long Rest input: weapon-mastery reselections are parsed against this admitted build before completion. */
-    if (Result.isFailure(build)) return Result.fail(build.failure);
+    const build = { ...sheet.build, features: features.success };
     const hitPoints = characterSheetLongRestHitPoints({
-      build: build.success,
+      build,
       unitLibrary: input.unitLibrary,
     });
     /* v8 ignore next -- @preserve -- Malformed sheet/catalog correlation: an admitted build and its unit catalog must still yield a hit-point maximum. */
     if (Result.isFailure(hitPoints)) return Result.fail(hitPoints.failure);
     const druidWildShapeKnownForms = druidWildShapeKnownFormsAfterLongRest({
       input,
-      build: build.success,
+      build,
     });
     /* v8 ignore start -- @preserve -- Malformed sheet/catalog correlation: retained Druid state cannot be reprojected from its admitted spellcasting build. */
     if (Result.isFailure(druidWildShapeKnownForms)) {
@@ -397,7 +407,7 @@ export function completeLongRest(
     /* v8 ignore stop -- @preserve */
     const druidCircleLand = druidCircleLandAfterLongRest({
       input,
-      build: build.success,
+      build,
     });
     /* v8 ignore start -- @preserve -- Malformed sheet/catalog correlation: retained Circle of the Land state cannot be reprojected from its admitted spellcasting build. */
     if (Result.isFailure(druidCircleLand)) {
@@ -412,7 +422,7 @@ export function completeLongRest(
     /* v8 ignore stop -- @preserve */
     return Result.succeed({
       ...sheet,
-      build: build.success,
+      build,
       hitPointMaximumReduction: Hp(0),
       exhaustionLevel: decreaseExhaustionLevel(sheet.exhaustionLevel),
       hitPoints: hitPoints.success,
@@ -435,18 +445,16 @@ export function completeLongRest(
       pactSlotExpenditure: undefined,
     });
   }
-  const build = characterSheetLongRestBuild(input, sheet.build);
-  /* v8 ignore next -- @preserve -- Malformed Long Rest input: weapon-mastery reselections are parsed against this admitted build before completion. */
-  if (Result.isFailure(build)) return Result.fail(build.failure);
+  const build = { ...sheet.build, features: features.success };
   const hitPoints = characterSheetLongRestHitPoints({
-    build: build.success,
+    build,
     unitLibrary: input.unitLibrary,
   });
   /* v8 ignore next -- @preserve -- Malformed sheet/catalog correlation: an admitted build and its unit catalog must still yield a hit-point maximum. */
   if (Result.isFailure(hitPoints)) return Result.fail(hitPoints.failure);
   const druidWildShapeKnownForms = druidWildShapeKnownFormsAfterLongRest({
     input,
-    build: build.success,
+    build,
   });
   /* v8 ignore start -- @preserve -- Malformed sheet/catalog correlation: retained Druid state cannot be reprojected from its admitted non-spellcasting build. */
   if (Result.isFailure(druidWildShapeKnownForms)) {
@@ -455,7 +463,7 @@ export function completeLongRest(
   /* v8 ignore stop -- @preserve */
   const druidCircleLand = druidCircleLandAfterLongRest({
     input,
-    build: build.success,
+    build,
   });
   /* v8 ignore start -- @preserve -- Malformed sheet/catalog correlation: retained Circle of the Land state cannot be reprojected from its admitted non-spellcasting build. */
   if (Result.isFailure(druidCircleLand)) {
@@ -470,7 +478,7 @@ export function completeLongRest(
   /* v8 ignore stop -- @preserve */
   return Result.succeed({
     ...sheet,
-    build: build.success,
+    build,
     hitPointMaximumReduction: Hp(0),
     exhaustionLevel: decreaseExhaustionLevel(sheet.exhaustionLevel),
     hitPoints: hitPoints.success,
@@ -491,9 +499,11 @@ export function completeLongRest(
   });
 }
 
-export function completeLongRestArcaneRecoveryResetWithRoute(
-  input: CharacterSheetLongRestInput,
-): CharacterSheetArcaneRecoveryRestRouteResult {
+export function completeLongRestArcaneRecoveryResetWithRoute<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetLongRestInput<History>,
+): CharacterSheetArcaneRecoveryRestRouteResult<History> {
   const sheet = input.completion.startedRest.sheet;
   const resetsArcaneRecovery =
     isCharacterSheetWithSpellSlots(sheet) &&
@@ -525,15 +535,17 @@ export function completeLongRestArcaneRecoveryResetWithRoute(
   };
 }
 
-export function completeLongRestWeaponMasteryReselectionWithRoute(
-  input: CharacterSheetLongRestInput & {
+export function completeLongRestWeaponMasteryReselectionWithRoute<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetLongRestInput<History> & {
     readonly weaponMasteryReselections: NonNullable<
-      CharacterSheetLongRestInput["weaponMasteryReselections"]
+      CharacterSheetLongRestInput<History>["weaponMasteryReselections"]
     >;
   },
-): CharacterSheetWeaponMasteryReselectionRouteResult {
+): CharacterSheetWeaponMasteryReselectionRouteResult<History> {
   const sheet = input.completion.startedRest.sheet;
-  const reselectionBuild = characterSheetLongRestBuild(input, sheet.build);
+  const reselectionBuild = characterSheetLongRestFeatures(input, sheet.build);
   if (Result.isFailure(reselectionBuild)) {
     return {
       tag: "rejected",
@@ -560,7 +572,7 @@ export function completeLongRestWeaponMasteryReselectionWithRoute(
 }
 
 function characterSheetLongRestHitPoints(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheet["hitPoints"], CharacterSheetIssue> {
   const hitPointMaximum = characterSheetHitPointMaximum({
@@ -580,7 +592,7 @@ function characterSheetLongRestHitPoints(input: {
 }
 
 function heroicInspirationAfterLongRest(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheetHeroicInspiration, CharacterSheetIssue> {
   const grantsHeroicInspiration =
@@ -596,7 +608,7 @@ function heroicInspirationAfterLongRest(input: {
 }
 
 function characterSheetHasLongRestHeroicInspirationGrant(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<boolean, CharacterSheetIssue> {
   const species = getRequiredUnit(input.unitLibrary, input.sheet.build.species);
@@ -690,10 +702,10 @@ function rejectArcaneRecoveryRouteEvent(
   };
 }
 
-export function interruptLongRest(
-  input: CharacterSheetLongRestInterruptionInput,
+export function interruptLongRest<History extends SheetBuildHistory>(
+  input: CharacterSheetLongRestInterruptionInput<History>,
 ): Result.Result<
-  CharacterSheetLongRestInterruptionOutcome,
+  CharacterSheetLongRestInterruptionOutcome<History>,
   CharacterSheetIssue
 > {
   const physicalExertionIssue = longRestPhysicalExertionInterruptionIssue(
@@ -771,11 +783,13 @@ function longRestPhysicalExertionInterruptionIssue(
     : null;
 }
 
-function characterSheetLongRestAfterInterruption(input: {
-  readonly rest: CharacterSheetLongRestStart;
-  readonly sheet: CharacterSheet;
+function characterSheetLongRestAfterInterruption<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly rest: CharacterSheetLongRestStart<History>;
+  readonly sheet: CharacterSheet<History>;
   readonly requiredRestTicks: ElapsedTimeTicks;
-}): CharacterSheetLongRestStart {
+}): CharacterSheetLongRestStart<History> {
   return {
     tag: "longRestStarted",
     sheet: input.sheet,
@@ -785,9 +799,9 @@ function characterSheetLongRestAfterInterruption(input: {
   };
 }
 
-export function completeMagicalCunningRite(
-  input: CharacterSheetMagicalCunningInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function completeMagicalCunningRite<History extends SheetBuildHistory>(
+  input: CharacterSheetMagicalCunningInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const pactSlots = characterSheetPactSlots(input.sheet);
   /* v8 ignore start -- @preserve -- Malformed Magical Cunning input: the sheet lacks Pact Slot state. */
   if (pactSlots === undefined) {
@@ -854,7 +868,7 @@ export function magicalCunningRecoveredPactSlots(input: {
 }
 
 export function pactSlotRecoveryProfileForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<CharacterSheetPactSlotRecoveryProfile, CharacterSheetIssue> {
   const profiles: CharacterSheetPactSlotRecoveryProfile[] = [];
@@ -925,34 +939,35 @@ function isPactSlotRecoveryFeatureOption(
   return Option.isSome(feature) && isPactSlotRecoveryFeature(feature.value);
 }
 
-function characterSheetLongRestBuild<TBuild extends CharacterBuild>(
-  input: CharacterSheetLongRestInput,
-  build: TBuild,
-): Result.Result<TBuild, CharacterSheetIssue> {
-  const masteredBuild =
+function characterSheetLongRestFeatures(
+  input: Pick<
+    CharacterSheetLongRestInput<SheetBuildHistory>,
+    "unitLibrary" | "weaponMasteryReselections" | "attackRollDefenseReplacement"
+  >,
+  build: CharacterBuildProjection,
+): Result.Result<CharacterBuildProjection["features"], CharacterSheetIssue> {
+  const masteredFeatures =
     input.weaponMasteryReselections === undefined
-      ? Result.succeed(build)
-      : characterBuildWithWeaponMasteryReselections({
+      ? Result.succeed(build.features)
+      : weaponMasteryReselectedFeatures({
           build,
           unitLibrary: input.unitLibrary,
           reselections: input.weaponMasteryReselections,
         });
-  return Result.flatMap(masteredBuild, (build) =>
-    characterBuildWithAttackRollDefenseReplacement({
-      build,
+  return Result.flatMap(masteredFeatures, (features) =>
+    attackRollDefenseReselectedFeatures({
+      features,
       unitLibrary: input.unitLibrary,
       replacement: input.attackRollDefenseReplacement,
     }),
   );
 }
 
-function characterBuildWithWeaponMasteryReselections<
-  TBuild extends CharacterBuild,
->(input: {
-  readonly build: TBuild;
+function weaponMasteryReselectedFeatures(input: {
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly reselections: ReadonlyNonEmptyArray<CharacterSheetWeaponMasteryReselection>;
-}): Result.Result<TBuild, CharacterSheetIssue> {
+}): Result.Result<CharacterBuildProjection["features"], CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- The ReadonlyNonEmptyArray reselection type makes an empty batch an internal malformed-call invariant. */
   if (input.reselections.length === 0) {
     return characterSheetIssue(
@@ -963,14 +978,11 @@ function characterBuildWithWeaponMasteryReselections<
   const ownedFeatureUnitIds = new Set(
     characterBuildFeatureUnitIds(input.build, input.unitLibrary),
   );
-  const reselectedWeaponUnitIdsByFeature = new Map<
-    UnitRecord["id"],
-    readonly UnitRecord["id"][]
-  >();
-
+  const seen = new Set<UnitRecord["id"]>();
+  let features = input.build.features;
   for (const reselection of input.reselections) {
     /* v8 ignore start -- @preserve -- Malformed Weapon Mastery reselection: the batch duplicates a feature source or names an unowned feature. */
-    if (reselectedWeaponUnitIdsByFeature.has(reselection.featureUnitId)) {
+    if (seen.has(reselection.featureUnitId)) {
       return characterSheetIssue(
         "Weapon Mastery Long Rest reselection must not duplicate feature sources.",
       );
@@ -981,235 +993,56 @@ function characterBuildWithWeaponMasteryReselections<
       );
     }
     /* v8 ignore stop -- @preserve */
-    const selectedWeaponUnitIds = selectedWeaponMasteryUnitIdsForLongRest({
-      build: input.build,
+    seen.add(reselection.featureUnitId);
+    const reselected = applyWeaponMasterySelection({
+      build: { progression: input.build.progression, features },
       unitLibrary: input.unitLibrary,
-      reselection,
+      ...reselection,
+      timing: "longRest",
     });
-    if (Result.isFailure(selectedWeaponUnitIds)) {
-      return Result.fail(selectedWeaponUnitIds.failure);
-    }
-    reselectedWeaponUnitIdsByFeature.set(
-      reselection.featureUnitId,
-      selectedWeaponUnitIds.success,
-    );
+    if (Result.isFailure(reselected))
+      return characterSheetIssue(reselected.failure.message);
+    features = reselected.success;
   }
-
-  return Result.succeed({
-    ...input.build,
-    features: characterBuildFeaturesWithWeaponMasteryReselections(
-      input.build.features,
-      reselectedWeaponUnitIdsByFeature,
-    ),
-  });
+  return Result.succeed(features);
 }
 
-function selectedWeaponMasteryUnitIdsForLongRest(input: {
-  readonly build: CharacterBuild;
+function attackRollDefenseReselectedFeatures(input: {
+  readonly features: CharacterBuildProjection["features"];
   readonly unitLibrary: UnitCatalog;
-  readonly reselection: CharacterSheetWeaponMasteryReselection;
-}): Result.Result<readonly UnitRecord["id"][], CharacterSheetIssue> {
-  const profile = weaponMasteryChoiceProfileForFeature({
-    featureUnitId: input.reselection.featureUnitId,
-    unitLibrary: input.unitLibrary,
-  });
-  /* v8 ignore start -- @preserve -- Malformed Weapon Mastery reselection: feature profile ownership or Long-Rest support disagrees with the admitted build. */
-  if (profile === undefined) {
-    return characterSheetIssue(
-      "Weapon Mastery Long Rest reselection requires a Weapon Mastery class-feature Unit.",
-    );
-  }
-  const levelProfile = weaponMasteryChoiceProfileForProgression(
-    profile,
-    input.build.progression,
-  );
-  if (Option.isNone(levelProfile)) {
-    return characterSheetIssue(
-      "Weapon Mastery Long Rest reselection requires the Character Build to own the feature class.",
-    );
-  }
-  if (profile.longRestChangeCount < 1) {
-    return characterSheetIssue(
-      "Weapon Mastery class-feature Unit does not support Long Rest reselection.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const currentWeaponUnitIds = selectedWeaponMasteryUnitIds(
-    input.build,
-    input.reselection.featureUnitId,
-  );
-  /* v8 ignore start -- @preserve -- Malformed retained build: current Weapon Mastery selections violate the admitted feature cardinality or uniqueness. */
-  if (
-    currentWeaponUnitIds.length !== levelProfile.value.choiceCount ||
-    new Set(currentWeaponUnitIds).size !== currentWeaponUnitIds.length
-  ) {
-    return characterSheetIssue(
-      "Existing Weapon Mastery selections must match the feature choice count.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const selectedWeaponUnitIds = input.reselection.selectedWeaponUnitIds;
-  /* v8 ignore start -- @preserve -- Malformed Weapon Mastery reselection: selected weapons violate admitted cardinality, uniqueness, or eligibility. */
-  if (selectedWeaponUnitIds.length !== levelProfile.value.choiceCount) {
-    return characterSheetIssue(
-      "Weapon Mastery Long Rest reselection must match the feature choice count.",
-    );
-  }
-  if (new Set(selectedWeaponUnitIds).size !== selectedWeaponUnitIds.length) {
-    return characterSheetIssue(
-      "Weapon Mastery Long Rest reselection must not duplicate weapon choices.",
-    );
-  }
-
-  const eligibleWeaponUnitIds = new Set(
-    levelProfile.value.eligibleWeapons.map((weapon) => weapon.id),
-  );
-  if (
-    selectedWeaponUnitIds.some((unitId) => !eligibleWeaponUnitIds.has(unitId))
-  ) {
-    return characterSheetIssue(
-      "Weapon Mastery Long Rest reselection must choose eligible proficient weapons.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const currentWeaponUnitIdSet = new Set(currentWeaponUnitIds);
-  const changedChoiceCount = selectedWeaponUnitIds.filter(
-    (unitId) => !currentWeaponUnitIdSet.has(unitId),
-  ).length;
-  if (changedChoiceCount > profile.longRestChangeCount) {
-    return characterSheetIssue(
-      "Weapon Mastery Long Rest reselection changes too many weapon choices.",
-    );
-  }
-
-  return Result.succeed([...selectedWeaponUnitIds]);
-}
-
-function selectedWeaponMasteryUnitIds(
-  build: CharacterBuild,
-  featureUnitId: UnitRecord["id"],
-): readonly UnitRecord["id"][] {
-  return build.features.flatMap((feature) =>
-    feature.kind === "selectedClassChoice" &&
-    feature.selectedFromUnitId === featureUnitId
-      ? [feature.unitId]
-      : [],
+  readonly replacement: CharacterSheetAttackRollDefenseReplacement | undefined;
+}): Result.Result<CharacterBuildProjection["features"], CharacterSheetIssue> {
+  if (input.replacement === undefined) return Result.succeed(input.features);
+  return Result.mapError(
+    applyAttackRollDefenseSelection({
+      features: input.features,
+      unitLibrary: input.unitLibrary,
+      ...input.replacement,
+    }),
+    ({ message }) => ({ tag: "characterSheetIssue", message }),
   );
 }
 
-function characterBuildFeaturesWithWeaponMasteryReselections(
-  features: readonly CharacterBuildFeature[],
-  selectedWeaponUnitIdsByFeature: ReadonlyMap<
-    UnitRecord["id"],
-    readonly UnitRecord["id"][]
-  >,
-): readonly CharacterBuildFeature[] {
-  const insertedFeatureUnitIds = new Set<UnitRecord["id"]>();
-  const nextFeatures: CharacterBuildFeature[] = [];
-
-  for (const feature of features) {
-    const selectedWeaponUnitIds =
-      feature.kind === "selectedClassChoice"
-        ? selectedWeaponUnitIdsByFeature.get(feature.selectedFromUnitId)
-        : undefined;
-    if (selectedWeaponUnitIds === undefined) {
-      nextFeatures.push(feature);
-      continue;
-    }
-
-    if (!insertedFeatureUnitIds.has(feature.selectedFromUnitId)) {
-      nextFeatures.push(
-        ...selectedWeaponUnitIds.map((unitId) => ({
-          kind: "selectedClassChoice" as const,
-          unitId,
-          selectedFromUnitId: feature.selectedFromUnitId,
-        })),
-      );
-      insertedFeatureUnitIds.add(feature.selectedFromUnitId);
-    }
-  }
-
-  /* v8 ignore start -- @preserve -- Internal workflow invariant: reselection validation proves every map key already has at least one retained selectedClassChoice entry, so this defensive insertion fallback is not reached. */
-  for (const [
-    featureUnitId,
-    selectedWeaponUnitIds,
-  ] of selectedWeaponUnitIdsByFeature) {
-    if (insertedFeatureUnitIds.has(featureUnitId)) continue;
-    nextFeatures.push(
-      ...selectedWeaponUnitIds.map((unitId) => ({
-        kind: "selectedClassChoice" as const,
-        unitId,
-        selectedFromUnitId: featureUnitId,
-      })),
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  return nextFeatures;
-}
-
-// RAW: .references/srd-5.2.1/classes.md:6825-6832. Only completed-rest routes call this owner.
-function characterBuildWithAttackRollDefenseReplacement<
-  TBuild extends CharacterBuild,
+function characterSheetWithAttackRollDefenseReplacement<
+  History extends SheetBuildHistory,
 >(input: {
-  readonly build: TBuild;
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly replacement: CharacterSheetAttackRollDefenseReplacement | undefined;
-}): Result.Result<TBuild, CharacterSheetIssue> {
-  const replacement = input.replacement;
-  if (replacement === undefined) return Result.succeed(input.build);
-  const owned = input.build.features.filter(
-    (feature) =>
-      feature.kind === "selectedClassChoice" &&
-      feature.unitId === replacement.featureUnitId &&
-      feature.selectedOption?.kind === "attackRollDefense",
-  );
-  if (owned.length !== 1)
-    return characterSheetIssue(
-      "Attack Roll Defense replacement requires exactly one owned selected option.",
-    );
-  const unitOption = input.unitLibrary.getUnit(replacement.featureUnitId);
-  const unit = Option.getOrUndefined(unitOption);
-  if (
-    unit?.kind !== "class_feature" ||
-    unit.mechanics.family !== "attack_roll_defense_choice"
-  )
-    return characterSheetIssue(
-      "Attack Roll Defense replacement requires admitted rest-replaceable choice mechanics.",
-    );
-  return Result.succeed({
-    ...input.build,
-    features: input.build.features.map((feature) =>
-      feature.kind === "selectedClassChoice" &&
-      feature.unitId === replacement.featureUnitId
-        ? { ...feature, selectedOption: replacement.selectedOption }
-        : feature,
-    ),
-  });
-}
-
-function characterSheetWithAttackRollDefenseReplacement(input: {
-  readonly sheet: CharacterSheet;
-  readonly unitLibrary: UnitCatalog;
-  readonly replacement: CharacterSheetAttackRollDefenseReplacement | undefined;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const sheet = input.sheet;
-  return isCharacterSheetWithSpellSlots(sheet)
-    ? Result.map(
-        characterBuildWithAttackRollDefenseReplacement({
-          ...input,
-          build: sheet.build,
-        }),
-        (build) => ({ ...sheet, build }),
-      )
-    : Result.map(
-        characterBuildWithAttackRollDefenseReplacement({
-          ...input,
-          build: sheet.build,
-        }),
-        (build) => ({ ...sheet, build }),
-      );
+  const features = attackRollDefenseReselectedFeatures({
+    ...input,
+    features: sheet.build.features,
+  });
+  if (Result.isFailure(features)) return Result.fail(features.failure);
+  if (isCharacterSheetWithSpellSlots(sheet))
+    return Result.succeed({
+      ...sheet,
+      build: { ...sheet.build, features: features.success },
+    });
+  return Result.succeed({
+    ...sheet,
+    build: { ...sheet.build, features: features.success },
+  });
 }

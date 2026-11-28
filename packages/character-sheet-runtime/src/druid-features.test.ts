@@ -5,7 +5,10 @@ import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
-import { druidWildShapeStatBlockCatalogFromInput } from "./druid-features.ts";
+import {
+  druidWildShapeKnownFormsConstruction,
+  druidWildShapeStatBlockCatalogFromInput,
+} from "./druid-features.ts";
 import {
   completeLongRest as completeLongRestWithoutFixtureCatalog,
   finishLongRest,
@@ -33,10 +36,8 @@ import {
   druidWarlockCircleLandBookBuild,
   druidWildShapeFixtureKnownFormStatBlockIds,
   druidWildShapeShortRestRecoveryTestName,
-  parseCharacterSheet,
   requireSuccess,
   resourceCount,
-  storedAvailableSheetInput,
   statBlockCatalog as fixtureStatBlockCatalog,
   unitLibrary,
 } from "./test-support.test-support.ts";
@@ -49,6 +50,25 @@ describe("Character Sheet runtime / druid features", () => {
     expect(
       druidWildShapeStatBlockCatalogFromInput(fixtureStatBlockCatalog),
     ).toBe(fixtureStatBlockCatalog);
+  });
+
+  test("requires a known forms roster when constructing an owned Wild Shape feature", () => {
+    const build = druidCircleLandBuild({ druidLevel: 5 });
+    expect(
+      druidWildShapeKnownFormsConstruction({ build, unitLibrary }),
+    ).toEqual(Result.fail([{ code: "wildShapeKnownFormsRequired" }]));
+    expect(
+      druidWildShapeKnownFormsConstruction({
+        build,
+        unitLibrary,
+        druidWildShapeKnownFormStatBlockIds:
+          druidLevelFiveWildShapeFixtureKnownFormStatBlockIds,
+      }),
+    ).toEqual(
+      Result.succeed({
+        statBlockIds: druidLevelFiveWildShapeFixtureKnownFormStatBlockIds,
+      }),
+    );
   });
 
   test("uses the canonical Stat Block catalog for replacement at Long Rest", () => {
@@ -194,24 +214,19 @@ describe("Character Sheet runtime / druid features", () => {
   });
 
   test(druidCircleLandSpellAccessBookOfShadowsDuplicateTestName, () => {
-    const polarSheet = requireSuccess(
-      parseCharacterSheet(
-        {
-          ...storedAvailableSheetInput({
-            characterId: "character:druid-land-book-spell-long-rest",
-            build: druidWarlockCircleLandBookBuild(),
-          }),
-          druidWildShapeKnownForms: {
-            statBlockIds: druidWildShapeFixtureKnownFormStatBlockIds,
-          },
-          druidCircleLand: { land: "polar" },
-          spellSlotExpenditures: [{ spellLevel: 1, expended: 0 }],
-          pactSlotExpenditure: { expended: 0 },
-          bookOfShadowsPresence: { tag: "onPerson" },
-        },
+    const sheetForLand = (land: "polar" | "arid") =>
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId(`character:druid-land-book-${land}`),
+        build: druidWarlockCircleLandBookBuild(),
+        currentHp: Hp(1),
+        tempHp: Hp(0),
+        druidWildShapeKnownFormStatBlockIds:
+          druidWildShapeFixtureKnownFormStatBlockIds,
+        druidCircleLand: { land },
+        bookOfShadowsPresence: { tag: "onPerson" },
         unitLibrary,
-      ),
-    );
+      });
+    const polarSheet = requireSuccess(sheetForLand("polar"));
 
     expect(
       completeLongRest({
@@ -227,22 +242,7 @@ describe("Character Sheet runtime / druid features", () => {
       },
     });
 
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:druid-land-duplicate-book-spell",
-          build: druidWarlockCircleLandBookBuild(),
-        }),
-        druidWildShapeKnownForms: {
-          statBlockIds: druidWildShapeFixtureKnownFormStatBlockIds,
-        },
-        druidCircleLand: { land: "arid" },
-        spellSlotExpenditures: [{ spellLevel: 1, expended: 0 }],
-        pactSlotExpenditure: { expended: 0 },
-        bookOfShadowsPresence: { tag: "onPerson" },
-      },
-      unitLibrary,
-    );
+    const sheet = sheetForLand("arid");
 
     expect(sheet).toMatchObject({
       _tag: "Failure",

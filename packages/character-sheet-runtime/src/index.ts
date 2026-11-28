@@ -4,7 +4,16 @@ export {
   parseFreshCharacterSheet,
   parseCharacterSheet,
   rebuildCharacterSheet,
+  restoreCharacterSheet,
 } from "./sheet-lifecycle.ts";
+export {
+  retainCharacterSheet,
+  retainCharacterSheetState,
+  type CharacterSheetRestoreIssue,
+  type CharacterSheetSave,
+  type CharacterSheetSaveIssue,
+  type StoredCharacterSheet,
+} from "./stored-character-sheet.ts";
 export {
   FreshCharacterSheetProjectionSchema,
   CharacterSheetConstructionIssueSchema,

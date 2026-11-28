@@ -1,3 +1,4 @@
+import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.SETTLEMENT CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS BATTLE.COMPOSITION.SHARED_TURN_START
 import {
   admitBattle,
@@ -61,7 +62,7 @@ import {
 } from "./battle-handoff-issue.ts";
 
 export type CharacterSheetCompanionBattleAdmissionInput = {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly state: BattleState;
   readonly unitLibrary: UnitCatalog;
   readonly ownerCombatantId: CombatantId;
@@ -87,7 +88,7 @@ export type BattleCompanionRosterOwner = {
   readonly index: number;
   readonly characterId: CharacterSheet["characterId"];
   readonly combatantId: CombatantId;
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
 };
 
 export type BattleCompanionRosterRequest = {
@@ -1021,14 +1022,16 @@ function battleFormSelectionAccessForSheetCompanion(input: {
   });
 }
 
-export function settleCompanionFromBattle(input: {
-  readonly sheet: CharacterSheet;
+export function settleCompanionFromBattle<
+  History extends BattleSheetHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly state: BattleState;
   readonly ownerCombatantId: CombatantId;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog?: StatBlockCatalog;
   readonly retainedCompanionSelection?: RetainedCompanionBattleSelection;
-}): Result.Result<CharacterSheet, CharacterSheetBattleHandoffIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
   const battleEntry = spawnedCompanionEntryForOwner(
     input.state,
     input.ownerCombatantId,

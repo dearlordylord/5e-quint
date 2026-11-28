@@ -1,3 +1,4 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.dominate-person-session-invocation
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test table-caller.dominate-person-command-control
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19E-02-L5-SAVE-CONDITION-CONTROL dominate_person
@@ -10,7 +11,6 @@ import {
   abilityScoreAssignment,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime";
 import { Hp, spellSlotLevel } from "@dnd/shared/types";
@@ -274,7 +274,7 @@ function dominatePersonTarget(input: {
 function dominatePersonWizardSheet(input: {
   readonly preparedSpells: readonly string[];
   readonly slots: number;
-}): CharacterSheet {
+}): CharacterSheet<undefined> {
   return {
     tag: "available",
     characterId: characterSheetId("character:dominate-person-wizard-9"),
@@ -348,8 +348,9 @@ const dominatePersonUnitLibrary: UnitCatalog = {
 function armorClassBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): CharacterSheetInput<undefined>["build"] {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({

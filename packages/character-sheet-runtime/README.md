@@ -33,8 +33,11 @@ All subpaths below are under `@dnd/character-sheet-runtime`.
 - Fresh construction and parsing establish full build-derived HP, zero
   Temporary HP and maximum reduction, and unspent initial play state. Use
   `createFreshCharacterSheet` for first construction,
-  `parseFreshCharacterSheet` for stored fresh state, `parseCharacterSheet` for
-  stored in-play state, and `rebuildCharacterSheet` for mutable reconstruction.
+  `parseFreshCharacterSheet` to admit a fresh runtime value across an untyped
+  boundary, and `rebuildCharacterSheet` for mutable reconstruction.
+  Use `retainCharacterSheet` to create a versioned save and
+  `parseCharacterSheet` to restore it. The save retains development decisions
+  and play state. Restoration derives Build projections from those decisions.
   Independent construction failures accumulate into one flat non-empty list of
   structured issues; joined display messages are not stored in issues.
 - Fresh conditions, spent Hit Dice, rest-feature uses, resource expenditures,

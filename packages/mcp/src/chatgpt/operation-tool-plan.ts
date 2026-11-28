@@ -296,6 +296,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
   creationInputs: {
     abilityScores: tool("apply_character_creation_choices"),
     choice: tool("apply_character_creation_choices"),
+    progression: tool("apply_character_creation_choices"),
   },
 } as const satisfies ChatGptExposureAccounting;
 

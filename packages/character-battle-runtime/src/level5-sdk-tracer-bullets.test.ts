@@ -1,3 +1,4 @@
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
@@ -54,7 +55,7 @@ import {
   finishShortRest,
   startShortRest,
 } from "@dnd/character-sheet-runtime";
-import type { CharacterBuild } from "@dnd/character-creation-runtime";
+
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
@@ -304,65 +305,65 @@ const massHealingWordHealingTotal =
 type CounterspellClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly reactorId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type DispelMagicClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
 };
 type FireballClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type HasteClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type FlyClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type GlyphOfWardingClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type HypnoticPatternClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type LightningBoltClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type MassHealingWordClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type ProtectionFromEnergyClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
 };
 type SleetStormClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
 };
 type SlowClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 };
 type CastBonusActionSpellAct = AvailableBattleAct & {
   readonly subject: Extract<
@@ -2895,7 +2896,7 @@ describe("level 5 SDK tracer bullets", () => {
 
 function expectCounterspellClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -2930,7 +2931,7 @@ function expectCounterspellClassAccess(input: {
 
 function expectDispelMagicClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -2965,7 +2966,7 @@ function expectDispelMagicClassAccess(input: {
 
 function expectFireballClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -2990,7 +2991,7 @@ function expectFireballClassAccess(input: {
 
 function expectHasteClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -3015,7 +3016,7 @@ function expectHasteClassAccess(input: {
 
 function expectFlyClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -3050,7 +3051,7 @@ function expectFlyClassAccess(input: {
 
 function expectGlyphOfWardingClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -3075,7 +3076,7 @@ function expectGlyphOfWardingClassAccess(input: {
 
 function expectHypnoticPatternClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -3110,7 +3111,7 @@ function expectHypnoticPatternClassAccess(input: {
 
 function expectLightningBoltClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -3135,7 +3136,7 @@ function expectLightningBoltClassAccess(input: {
 
 function expectMassHealingWordClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -3161,7 +3162,7 @@ function expectMassHealingWordClassAccess(input: {
 function expectProtectionFromEnergyClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
@@ -3238,7 +3239,7 @@ function expectProtectionFromEnergyClassAccess(input: {
 function expectSleetStormClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
@@ -3330,7 +3331,7 @@ function expectSleetStormClassAccess(input: {
 
 function expectSlowClassAccess(input: {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
 }): void {
   expect(input.build.spellcasting?.sources).toEqual(
     expect.arrayContaining([
@@ -4051,7 +4052,7 @@ function assertLevelFiveExtraAttackHandoff(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
   readonly classUnitId: UnitRecord["id"];
-  readonly build?: CharacterBuild;
+  readonly build?: FixtureBuild;
   readonly sourceUnitId: UnitRecord["id"];
   readonly weaponUnitId: UnitRecord["id"];
   readonly attackName: string;

@@ -10,6 +10,7 @@ import type {
 
 type BuildPlan = {
   readonly draftId: string;
+  readonly classUnitId: "class_fighter" | "class_rogue";
   readonly characterId: string;
   readonly abilityScores: Readonly<
     Record<"str" | "dex" | "con" | "int" | "wis" | "cha", number>
@@ -30,10 +31,10 @@ type CompositionFailure = {
 
 const fighterPlan: BuildPlan = {
   draftId: "close-interception-fighter-draft",
+  classUnitId: "class_fighter",
   characterId: "close-interception-fighter",
   abilityScores: { str: 15, con: 14, dex: 13, int: 12, wis: 10, cha: 8 },
   draftChoices: {
-    "draft.progression.initial": ["Fighter 1 (Level 1 Hit Point maximum)"],
     "draft.background": ["Sage"],
     "draft.species": ["Orc"],
     "draft.languages": ["Goblin", "Dwarvish"],
@@ -63,10 +64,10 @@ const fighterPlan: BuildPlan = {
 
 const roguePlan: BuildPlan = {
   draftId: "close-interception-rogue-draft",
+  classUnitId: "class_rogue",
   characterId: "close-interception-rogue",
   abilityScores: { dex: 15, wis: 14, con: 13, int: 12, cha: 10, str: 8 },
   draftChoices: {
-    "draft.progression.initial": ["Rogue 1 (Level 1 Hit Point maximum)"],
     "draft.background": ["Acolyte"],
     "draft.species": ["Orc"],
     "draft.languages": ["Goblin", "Dwarvish"],
@@ -235,6 +236,30 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
             holeId: hole.holeId,
             method: "standardArray",
             value: parsedScores.success,
+          });
+          continue;
+        }
+        if (hole.kind === "progression") {
+          const classId = hole.classes.find(
+            (entry) => entry.classUnitId === plan.classUnitId,
+          )?.classUnitId;
+          const supported = hole.capabilities.singleClassLevelFrontiers.some(
+            (entry) =>
+              entry.classUnitId === classId && entry.throughClassLevel >= 1,
+          );
+          if (classId === undefined || !supported) {
+            return {
+              obstruction: `The public SDK does not support ${plan.characterId}'s required level-one class.`,
+              observation: {
+                characterId: plan.characterId,
+                classUnitId: plan.classUnitId,
+              },
+            };
+          }
+          fills.push({
+            kind: "progression",
+            holeId: hole.holeId,
+            classPath: [classId],
           });
           continue;
         }

@@ -3,7 +3,10 @@ import { describe, expect, test } from "vitest";
 
 import { createMcpPlaySessionRoot, handleToolCall } from "./server.ts";
 import { battleToolWireArgs } from "../test-support/battle-tool-wire-args.ts";
-import { characterDraftId } from "@dnd/character-creation-runtime";
+import {
+  characterDraftId,
+  type CreationHole,
+} from "@dnd/character-creation-runtime";
 import {
   combatantId,
   type BattleActPresentation,
@@ -15,6 +18,7 @@ import {
   GENERIC_COMBAT_ACTION_LABELS_WITH_HELP,
 } from "../test-support/battle-act-labels.ts";
 import {
+  initialProgressionFill,
   loadoutHoleId,
   unitHoleId,
 } from "../test-support/creation-hole-ids.ts";
@@ -52,10 +56,7 @@ describe("end-user MCP vertical", () => {
       draftId,
       expectedRevision: 0,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_fighter:level_1:maximum_hit_die",
-        ),
+        initialProgressionFill(["class_fighter"]),
         choiceFill("cc:draft:draft.background", "background_soldier"),
         choiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -1393,7 +1394,7 @@ function choiceFill(holeId: string, ...optionIds: readonly string[]) {
 }
 
 function choiceFillFromHole(
-  holes: readonly CreationHoleView[],
+  holes: readonly CreationHole[],
   holeId: string,
   ...requestedOptionIds: readonly string[]
 ) {
@@ -1406,8 +1407,27 @@ function choiceFillFromHole(
   );
 }
 
+function progressionFillFromHole(
+  holes: readonly CreationHole[],
+  classPath: Parameters<typeof initialProgressionFill>[0],
+) {
+  const fill = initialProgressionFill(classPath);
+  const hole = requireCreationHole(holes, fill.holeId);
+  if (
+    hole.kind !== "progression" ||
+    !fill.classPath.every((classUnitId) =>
+      hole.classes.some((option) => option.classUnitId === classUnitId),
+    )
+  ) {
+    throw new Error(
+      `Expected discovered classes for ${fill.classPath.join(", ")}.`,
+    );
+  }
+  return fill;
+}
+
 function abilityScoresFillFromHole(
-  holes: readonly CreationHoleView[],
+  holes: readonly CreationHole[],
   holeId: string,
   value: Record<string, number>,
 ) {
@@ -1444,9 +1464,9 @@ function holeIds(payload: {
 }
 
 function creationHoles(payload: {
-  readonly holes?: readonly CreationHoleView[];
-  readonly result?: { readonly holes?: readonly CreationHoleView[] };
-}): readonly CreationHoleView[] {
+  readonly holes?: readonly CreationHole[];
+  readonly result?: { readonly holes?: readonly CreationHole[] };
+}): readonly CreationHole[] {
   const holes = payload.holes ?? payload.result?.holes;
   if (holes === undefined) {
     throw new Error("Expected MCP creation holes in tool output.");
@@ -1454,31 +1474,19 @@ function creationHoles(payload: {
   return holes;
 }
 
-type CreationHoleView =
-  | {
-      readonly kind: "choice";
-      readonly holeId: string;
-      readonly options: readonly { readonly optionId: string }[];
-    }
-  | {
-      readonly kind: "abilityScores";
-      readonly holeId: string;
-      readonly methods?: readonly string[];
-    };
-
 function requireCreationHole(
-  holes: readonly CreationHoleView[],
+  holes: readonly CreationHole[],
   holeId: string,
-): CreationHoleView {
+): CreationHole {
   const hole = holes.find((candidate) => candidate.holeId === holeId);
   if (hole === undefined) throw new Error(`Expected creation hole: ${holeId}`);
   return hole;
 }
 
 function requireCreationChoiceHole(
-  holes: readonly CreationHoleView[],
+  holes: readonly CreationHole[],
   holeId: string,
-): Extract<CreationHoleView, { readonly kind: "choice" }> {
+): Extract<CreationHole, { readonly kind: "choice" }> {
   const hole = requireCreationHole(holes, holeId);
   if (hole.kind !== "choice") {
     throw new Error(`Expected choice creation hole: ${holeId}`);
@@ -1487,7 +1495,7 @@ function requireCreationChoiceHole(
 }
 
 function requireCreationOption(
-  hole: Extract<CreationHoleView, { readonly kind: "choice" }>,
+  hole: Extract<CreationHole, { readonly kind: "choice" }>,
   optionId: string,
 ): string {
   const option = hole.options.find(
@@ -1521,11 +1529,10 @@ function createAndFinalizeFighterTwo(
     draftId,
     expectedRevision: 0,
     fills: [
-      choiceFillFromHole(
-        initial.holes,
-        "cc:draft:draft.progression.initial",
-        "13:class_fighter|13:class_fighter:level_2:fixed_hp_gain",
-      ),
+      progressionFillFromHole(initial.holes, [
+        "class_fighter",
+        "class_fighter",
+      ]),
       choiceFillFromHole(
         initial.holes,
         "cc:draft:draft.background",
@@ -1651,11 +1658,7 @@ function createAndFinalizeElfWizardTwo(
     draftId,
     expectedRevision: 0,
     fills: [
-      choiceFillFromHole(
-        initial.holes,
-        "cc:draft:draft.progression.initial",
-        "12:class_wizard|12:class_wizard:level_2:fixed_hp_gain",
-      ),
+      progressionFillFromHole(initial.holes, ["class_wizard", "class_wizard"]),
       choiceFillFromHole(
         initial.holes,
         "cc:draft:draft.background",
@@ -1809,11 +1812,7 @@ function createWizardOneThroughLoadout(
     draftId,
     expectedRevision: 0,
     fills: [
-      choiceFillFromHole(
-        initial.holes,
-        "cc:draft:draft.progression.initial",
-        "12:class_wizard:level_1:maximum_hit_die",
-      ),
+      progressionFillFromHole(initial.holes, ["class_wizard"]),
       choiceFillFromHole(
         initial.holes,
         "cc:draft:draft.background",
@@ -1958,11 +1957,7 @@ function createAndFinalizeBardOne(
     draftId,
     expectedRevision: 0,
     fills: [
-      choiceFillFromHole(
-        initial.holes,
-        "cc:draft:draft.progression.initial",
-        "10:class_bard:level_1:maximum_hit_die",
-      ),
+      progressionFillFromHole(initial.holes, ["class_bard"]),
       choiceFillFromHole(
         initial.holes,
         "cc:draft:draft.background",
