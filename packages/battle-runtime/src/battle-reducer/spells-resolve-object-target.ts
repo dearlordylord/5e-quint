@@ -34,6 +34,7 @@ import {
   consumeSelfAttackRollEffects,
   requiredSpellObjectTargetAttackRollMode,
 } from "./attack-roll.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -370,7 +371,9 @@ function resolveObjectTargetSpellAttackCore(
       ...spentState,
       currentTurnResources: {
         ...spentState.currentTurnResources,
-        attackRollMadeThisTurn: true,
+        attackRollMadeThisTurn:
+          currentActorId(spentState) === input.actorId ||
+          spentState.currentTurnResources.attackRollMadeThisTurn,
       },
     },
     input.actorId,
