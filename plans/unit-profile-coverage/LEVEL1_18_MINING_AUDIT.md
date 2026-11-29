@@ -59,9 +59,10 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | Disposition | Rows |
 | --- | ---: |
 | catalog-authored-review-required | 64 |
-| catalog-installed-owner-evidence-present | 664 |
-| catalog-only/dead-for-now | 342 |
-| class-progression-follow-up-required | 72 |
+| catalog-installed-owner-evidence-present | 665 |
+| catalog-installed-owner-evidence-required | 1 |
+| catalog-only/dead-for-now | 341 |
+| class-progression-follow-up-required | 71 |
 | missing-authored-record | 82 |
 | missing-authored-runtime-closed | 23 |
 | non-runtime | 216 |
@@ -70,24 +71,24 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Catalog state | Rows |
 | --- | ---: |
-| installed | 1119 |
-| not-installed | 344 |
+| installed | 1120 |
+| not-installed | 343 |
 
 ### Unit Profile Disposition
 
 | Unit profile disposition | Rows |
 | --- | ---: |
-| not-recorded | 232 |
+| not-recorded | 231 |
 | profile-subset-supported | 148 |
-| supported-profile | 383 |
+| supported-profile | 384 |
 | unsupported-profile | 700 |
 
 ### Battle Readiness Snapshot
 
 | Battle readiness status | Rows |
 | --- | ---: |
-| accepted | 660 |
-| accepted-no-battle-effect | 585 |
+| accepted | 661 |
+| accepted-no-battle-effect | 584 |
 | battle-runtime-required | 82 |
 | owner-evidence-required | 136 |
 
@@ -707,7 +708,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Warlock Fiendish Resilience | level-10 | character-level | subclass feature | `warlock_fiendish_resilience` | `.references/srd-5.2.1/classes.md:9788` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | character-fact-and-runtime-detached-split: Character Sheet rest-choice passive defense projection owner | Owner-specific operational evidence is classified and present. |
 | Wizard Empowered Evocation | level-10 | character-level | subclass feature | `wizard_empowered_evocation` | `.references/srd-5.2.1/classes.md:11536` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | character-fact-and-runtime-detached-split: Character Sheet passive defense projection owner and downstream spell-damage consumers | Owner-specific operational evidence is classified and present. |
 | Barbarian Relentless Rage | level-11 | character-level | class feature | `barbarian_relentless_rage` | `.references/srd-5.2.1/classes.md:313` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
-| Fighter Two Extra Attacks | level-11 | character-level | class feature | `fighter_two_extra_attacks` | `.references/srd-5.2.1/classes.md:4844` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
+| Fighter Two Extra Attacks | level-11 | character-level | class feature | `fighter_two_extra_attacks` | `.references/srd-5.2.1/classes.md:4844` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Paladin Radiant Strikes | level-11 | character-level | class feature | `paladin_radiant_strikes` | `.references/srd-5.2.1/classes.md:5712` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Rogue Improved Cunning Strike | level-11 | character-level | class feature | `rogue_improved_cunning_strike` | `.references/srd-5.2.1/classes.md:7097` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Warlock Mystic Arcanum | level-11 | character-level | class feature | `warlock_mystic_arcanum` | `.references/srd-5.2.1/classes.md:9016` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
@@ -938,7 +939,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Fighter Remarkable Athlete | level-3 | character-level | subclass feature | `fighter_remarkable_athlete` | `.references/srd-5.2.1/classes.md:4870` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Monk Open Hand Technique | level-3 | character-level | subclass feature | `monk_open_hand_technique` | `.references/srd-5.2.1/classes.md:5264` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Paladin Sacred Weapon | level-3 | character-level | subclass feature | `paladin_sacred_weapon` | `.references/srd-5.2.1/classes.md:6043` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
-| Ranger Hunter's Lore | level-3 | character-level | subclass feature | `ranger_hunters_lore` | `.references/srd-5.2.1/classes.md:6813` |  | present |  |  | installed | supported-profile | catalog-only/dead-for-now | accepted-no-battle-effect | outside-battle-runtime: table-caller.marked-creature-defenses | Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state. |
+| Ranger Hunter's Lore | level-3 | character-level | subclass feature | `ranger_hunters_lore` | `.references/srd-5.2.1/classes.md:6813` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | outside-battle-runtime: table-caller.marked-creature-defenses | Owner-specific operational evidence is classified and present. |
 | Ranger Hunter's Prey | level-3 | character-level | subclass feature | `ranger_hunters_prey` | `.references/srd-5.2.1/classes.md:6817` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Rogue Fast Hands | level-3 | character-level | subclass feature | `rogue_fast_hands` | `.references/srd-5.2.1/classes.md:7135` |  | present |  |  | installed | profile-subset-supported | catalog-installed-owner-evidence-present | accepted | profile-subset-remaining-mechanics-closed: table/tool-check owner; Utilize action owner; magic-item activation owner | Owner-specific operational evidence is classified and present. |
 | Rogue Second-Story Work | level-3 | character-level | subclass feature | `rogue_second_story_work` | `.references/srd-5.2.1/classes.md:7143` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |

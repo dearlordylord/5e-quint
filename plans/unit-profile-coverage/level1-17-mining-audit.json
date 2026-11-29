@@ -53,14 +53,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 660,
-      "accepted-no-battle-effect": 572,
+      "accepted": 661,
+      "accepted-no-battle-effect": 571,
       "battle-runtime-required": 82,
       "owner-evidence-required": 127
     },
     "rowsByCatalogAdmission": {
-      "installed": 1107,
-      "not-installed": 334
+      "installed": 1108,
+      "not-installed": 333
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 292,
@@ -75,9 +75,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 664,
-      "catalog-only/dead-for-now": 341,
-      "class-progression-follow-up-required": 63,
+      "catalog-installed-owner-evidence-present": 665,
+      "catalog-installed-owner-evidence-required": 1,
+      "catalog-only/dead-for-now": 340,
+      "class-progression-follow-up-required": 62,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 204
@@ -126,9 +127,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 223,
+      "not-recorded": 222,
       "profile-subset-supported": 148,
-      "supported-profile": 383,
+      "supported-profile": 384,
       "unsupported-profile": 687
     }
   },
@@ -8822,7 +8823,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
+          "state": "authored-record-present",
+          "unitId": "fighter_two_extra_attacks"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -8832,12 +8835,13 @@
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "fighter_two_extra_attacks"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -20631,7 +20635,7 @@
         "sourceInventoryRowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
         "state": "present"
       },
-      "nextAction": "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -20648,7 +20652,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
@@ -20661,7 +20665,7 @@
           "state": "installed",
           "unitId": "ranger_hunters_lore"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"

@@ -822,6 +822,19 @@ export const SrdStatBlockRecordSchema = specializeStatBlockRecordSchema(
   "SrdStatBlockRecord",
 );
 
+const CollectionOwnedRecordFieldsSchema = Schema.Struct({});
+
+export const CollectionOwnedUnitRecordSchema = specializeUnitRecordSchema(
+  CollectionOwnedRecordFieldsSchema,
+  "CollectionOwnedUnitRecord",
+);
+
+export const CollectionOwnedStatBlockRecordSchema =
+  specializeStatBlockRecordSchema(
+    CollectionOwnedRecordFieldsSchema,
+    "CollectionOwnedStatBlockRecord",
+  );
+
 const publishedSrdUnitRecordSchema = specializeUnitRecordSchema(
   PublishedSrdRecordFieldsSchema,
   "PublishedSrdUnitRecord",

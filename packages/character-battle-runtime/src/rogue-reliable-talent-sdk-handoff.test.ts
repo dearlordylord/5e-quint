@@ -5,6 +5,7 @@
 // UNIT-IDENTITY-REPLAY: GH695-D20-TEST-DIE-MINIMUM rogue_reliable_talent doOfferAbilityCheckDieMinimum
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { Result } from "effect";
 import {
   combatantId,
   D20_TEST_DIE_MINIMUM_EFFECT_KIND,
@@ -14,9 +15,12 @@ import {
   type BattleSubject,
 } from "@dnd/battle-runtime";
 import {
+  advanceCharacterBuildClassLevel,
+  characterBuildUnitRefs,
   classUnitId,
   creationChoiceOptionId,
   finalizeCharacterDraft,
+  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { completeSupportedProgressionDraft } from "@dnd/character-creation-runtime/test-support";
 import { DieRollResult, difficultyClass } from "@dnd/shared/types";
@@ -32,6 +36,7 @@ import {
 } from "./sdk-integration.test-support.ts";
 
 const rogueId = combatantId("rogue-7");
+const rogueClassId = classUnitId(unitId("class_rogue"));
 
 const hide = {
   tag: "action",
@@ -40,14 +45,14 @@ const hide = {
 } satisfies BattleSubject;
 
 /** A real-catalog Rogue built to `level`, proficient in Stealth. */
-function rogueSession(level: number) {
+function rogueBuild(level: number) {
   const draft = completeSupportedProgressionDraft({
     draftId: `draft:rogue-${level}`,
     unitLibrary,
     progression: {
-      startingClass: classUnitId(unitId("class_rogue")),
+      startingClass: rogueClassId,
       advancements: Array.from({ length: level - 1 }, () => ({
-        classUnitId: classUnitId(unitId("class_rogue")),
+        classUnitId: rogueClassId,
         hitPointRule: { tag: "fixedHigherLevelGain" as const },
       })),
     },
@@ -75,14 +80,22 @@ function rogueSession(level: number) {
     },
   });
   const result = finalizeCharacterDraft({ draft, unitLibrary });
-  if (result.tag !== "ready") throw new Error(`Rogue creation: ${result.tag}`);
+  if (result.tag !== "ready")
+    throw new Error(`Rogue ${level} creation: ${JSON.stringify(result)}`);
+  return result.build;
+}
+
+function rogueSession(
+  level: number,
+  build: CharacterBuild = rogueBuild(level),
+) {
   return battleSessionFromSheets({
     battleIdText: `battle:rogue-${level}`,
     characters: [
       characterSheet({
         characterIdText: `character:rogue-${level}`,
         combatantId: rogueId,
-        build: result.build,
+        build,
         initiative: 20,
       }),
     ],
@@ -134,6 +147,57 @@ function hideFill(
     },
   };
 }
+
+describe("Rogue feature grants through the real-catalog SDK handoff", () => {
+  test.each([
+    [2, "rogue_cunning_action"],
+    [7, "rogue_evasion"],
+    [9, "rogue_supreme_sneak"],
+  ])("Rogue %i gains %s through class advancement", (level, featureId) => {
+    const before = rogueBuild(level - 1);
+    const after = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build: before,
+        unitLibrary,
+        levelGain: {
+          tag: "classLevelGain",
+          classUnitId: rogueClassId,
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+        },
+      }),
+    );
+    const procedureOwners = (build: CharacterBuild, classLevel: number) =>
+      rogueSession(classLevel, build)
+        .context.characters.get(rogueId)
+        ?.unitProcedureOwnership.map(({ unitId: owner }) => owner);
+
+    expect(procedureOwners(before, level - 1)).not.toContain(featureId);
+    expect(procedureOwners(after, level)).toContain(featureId);
+  });
+
+  test("the Rogue class alone does not contribute Supreme Sneak at level 9", () => {
+    const thief = rogueBuild(9);
+    const thiefId = unitId("subclass_rogue_thief");
+    const supremeSneak = { unitId: unitId("rogue_supreme_sneak") };
+    expect(characterBuildUnitRefs(thief, unitLibrary)).toContainEqual({
+      unitId: thiefId,
+    });
+    expect(characterBuildUnitRefs(thief, unitLibrary)).toContainEqual(
+      supremeSneak,
+    );
+
+    const withoutThiefSelection = {
+      ...thief,
+      features: thief.features.filter(
+        (feature) =>
+          feature.kind !== "selectedClassChoice" || feature.unitId !== thiefId,
+      ),
+    };
+    expect(
+      characterBuildUnitRefs(withoutThiefSelection, unitLibrary),
+    ).not.toContainEqual(supremeSneak);
+  });
+});
 
 describe("Rogue Reliable Talent real-catalog SDK handoff", () => {
   test("a Rogue 7 proficient in Stealth is offered the d20 minimum on Hide, and the table's total counts it", () => {

@@ -384,6 +384,10 @@
         {
           "spellId": "contact_other_plane",
           "spellLevel": 5
+        },
+        {
+          "spellId": "hold_monster",
+          "spellLevel": 5
         }
       ]
     },

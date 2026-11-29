@@ -11,8 +11,8 @@ module unitFeatureActionCountCore {
   // RAW anchors:
   // - classes.md: Action Surge, Extra Attack, Two Extra Attacks, and
   //   Three Extra Attacks.
-  // - classes.md, classes.md, classes.md,
-  //   classes.md, and classes.md: Extra Attack variants.
+  // - classes.md: Thirsting Blade and Devouring Blade.
+  // - character-creation.md: Extra Attack (multiclass overlap).
   // - rules-glossary.md: Attack action and Moving between Attacks.
   // - UBIQUITOUS_LANGUAGE.md: Action Surge and Multiattack/Extra Attack.
 
@@ -48,6 +48,31 @@ module unitFeatureActionCountCore {
   type AttackActionAttackCountFacts = {
     additionalAttacks: AttackActionAdditionalAttacks,
   }
+
+  type FighterAttackCountProjection =
+    | InvalidFighterClassLevel
+    | FighterAttackCount(AttackActionAttackCountFacts)
+
+  // The other grant is the strongest non-Fighter Extra Attack already applicable to this Attack action.
+  pure def projectFighterAttackCount(
+    fighterLevel: int,
+    applicableOtherAdditionalAttacks: AttackActionAdditionalAttacks
+  ): FighterAttackCountProjection =
+    if (fighterLevel < 1 or fighterLevel > 20) InvalidFighterClassLevel
+    else {
+      val fighterAdditionalAttacks =
+        if (fighterLevel == 20) ThreeAdditionalAttacks
+        else if (fighterLevel >= 11) TwoAdditionalAttacks
+        else if (fighterLevel >= 5) OneAdditionalAttack
+        else NoAdditionalAttacks
+      FighterAttackCount({
+        additionalAttacks:
+          if (attackActionAdditionalAttackCount(applicableOtherAdditionalAttacks) >
+            attackActionAdditionalAttackCount(fighterAdditionalAttacks))
+            applicableOtherAdditionalAttacks
+          else fighterAdditionalAttacks,
+      })
+    }
 
   type AttackActionAttackCountResult = {
     state: AttackActionAttackCountState,

@@ -151,6 +151,20 @@ module battleRuntimeFeatureBridge {
     result.state.additionalAttacksRemaining
   }
 
+  pure def battleRuntimeTakeFighterAttackAction(
+    state: AttackActionAttackCountState,
+    fighterLevel: int,
+    applicableOtherAdditionalAttacks: AttackActionAdditionalAttacks
+  ): AttackActionAttackCountResult =
+    match projectFighterAttackCount(fighterLevel, applicableOtherAdditionalAttacks) {
+      | InvalidFighterClassLevel => {
+        state: state,
+        actionWasSpent: false,
+        attackWasResolved: false,
+      }
+      | FighterAttackCount(facts) => takeAttackActionWithAttackCountScaling(state, facts)
+    }
+
   pure def battleRuntimeRagePreventsSpellcasting(active: bool): bool =
     ragePreventsConcentrationOrSpellcasting(battleRuntimeRageState(active))
 
