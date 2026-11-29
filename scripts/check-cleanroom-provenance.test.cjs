@@ -793,3 +793,36 @@ test("SRD hyphenation of Long-strider supports only that authored spell referenc
     JSON.stringify(altered.issues, null, 2),
   );
 });
+
+test("a species trait reference is evidenced by its trait name in the species section", () => {
+  const presence = structuredClone(
+    records.find(
+      (candidate) => candidate.id === "species_tiefling_otherworldly_presence",
+    ),
+  );
+  const reviewed = auditModule.auditRecordDelta(context, presence);
+  assert.ok(
+    !reviewed.issues.some(
+      (issue) => issue.fieldPath === "mechanics.spellcastingAbility.traitId",
+    ),
+    JSON.stringify(reviewed.issues, null, 2),
+  );
+
+  const tieflingSection =
+    "You know the Thaumaturgy cantrip. ... your Fiendish Legacy trait.";
+  assert.ok(
+    auditModule.sourceContainsIdentity(
+      "species_tiefling_fiendish_legacy",
+      tieflingSection,
+    ),
+  );
+  assert.ok(
+    !auditModule.sourceContainsIdentity(
+      "species_elf_elven_lineage",
+      tieflingSection,
+    ),
+  );
+  assert.ok(
+    !auditModule.sourceContainsIdentity("species_tiefling", "A Legacy."),
+  );
+});

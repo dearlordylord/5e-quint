@@ -1544,6 +1544,12 @@ function sourceIdentityCandidates(value) {
     if (prefix !== undefined) {
       const withoutPrefix = candidate.slice(prefix.length + 1);
       candidates.add(withoutPrefix.replace(/_/g, " "));
+      // A species trait id is species_<species>_<trait>; its species section
+      // prints only the trait's name, such as Fiendish Legacy.
+      const [, ...speciesTraitWords] = withoutPrefix.split("_");
+      if (prefix === "species" && speciesTraitWords.length > 0) {
+        candidates.add(speciesTraitWords.join(" "));
+      }
       if (
         CLASS_NAMES.includes(prefix) &&
         withoutPrefix.startsWith(`${prefix}s_`)
