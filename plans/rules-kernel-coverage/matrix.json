@@ -27,14 +27,14 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 213,
+    "total": 211,
     "bySubject": {
       "battle-hole-family": 105,
       "battle-fill-kind": 63,
-      "battle-subject-kind": 45
+      "battle-subject-kind": 43
     },
     "byClassification": {
-      "semantic-frontier": 158,
+      "semantic-frontier": 156,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 55,
       "unsupported-dead-branch": 0
@@ -9044,11 +9044,12 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
-        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY"
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE"
       ],
       "followUpTaskIds": [],
       "id": "runtimeTableDecision",
-      "reason": "The table reports that a player-authored Ready trigger occurred through a dedicated runtime command; the reducer then opens the ordinary reaction decision without mapping prose onto a closed event taxonomy.",
+      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or applies the landing mitigation for that creature.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeTableDecision"
     },
@@ -9060,30 +9061,6 @@
       "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeReaction"
-    },
-    {
-      "classification": "semantic-frontier",
-      "coveredByObligationIds": [
-        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
-        "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE"
-      ],
-      "followUpTaskIds": [],
-      "id": "runtimeCommandResolveFallDamageLanding",
-      "reason": "The command resolves the current landing and applies its occurrence-scoped falling mitigation.",
-      "subject": "battle-subject-kind",
-      "subjectKind": "runtimeCommandResolveFallDamageLanding"
-    },
-    {
-      "classification": "semantic-frontier",
-      "coveredByObligationIds": [
-        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
-        "BATTLE.REACTION.OFFER_DECLINE_RESUME"
-      ],
-      "followUpTaskIds": [],
-      "id": "runtimeCommandResolveGrantedFlightEnd",
-      "reason": "The command resolves the current granted flight end and starts the falling Reaction window when the table reports a fall.",
-      "subject": "battle-subject-kind",
-      "subjectKind": "runtimeCommandResolveGrantedFlightEnd"
     },
     {
       "classification": "semantic-frontier",

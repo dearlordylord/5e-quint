@@ -38,8 +38,6 @@ module battleRuntimeSubjectKinds {
     | RuntimeTableDecisionSubjectKind
     | RuntimeReactionSubjectKind
     | RuntimeCommandRetaliationAttackSubjectKind
-    | RuntimeCommandResolveFallDamageLandingSubjectKind
-    | RuntimeCommandResolveGrantedFlightEndSubjectKind
     | RuntimeSpellCastingProgressSubjectKind
     | RuntimeLinkReleaseSubjectKind
     | RuntimeSavingThrowSubjectKind

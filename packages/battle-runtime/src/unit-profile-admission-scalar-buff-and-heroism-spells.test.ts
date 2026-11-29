@@ -1700,7 +1700,19 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       expect(
         requirePendingFlySpeedGrantCleanup(deadCaster, spellCasterId),
       ).toMatchObject({ kind: "specialSpeedGrant" });
-      expect(discoverBattleActCandidates(deadCaster)).toEqual([]);
+      expect(discoverBattleActCandidates(deadCaster)).toMatchObject([
+        {
+          subject: {
+            tag: "runtimeCommand",
+            command: "resolveGrantedFlightEnd",
+            actorId: spellCasterId,
+            targetId: spellCasterId,
+          },
+          initialHoles: [
+            { kind: "grantedFlightEndDisposition", targetId: spellCasterId },
+          ],
+        },
+      ]);
       const cleaned = resolveFlySpeedGrantEndFallCleanup({
         state: deadCaster,
         targetId: spellCasterId,
