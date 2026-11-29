@@ -122,7 +122,10 @@ describe("BattleSubject identity", () => {
       startTurn: {},
       endTurn: {},
       endConcentration: {},
-      endOngoingFeature: { actorId: targetId, procedureRef: targetProcedureRef },
+      endOngoingFeature: {
+        actorId: targetId,
+        procedureRef: targetProcedureRef,
+      },
       startSpellCasting: {
         actorId: targetId,
         procedureRef: targetProcedureRef,
