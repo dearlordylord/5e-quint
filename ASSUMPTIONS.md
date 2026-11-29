@@ -674,5 +674,26 @@ Small, for example." Large Form names a size; Enlarge/Reduce changes the size
 the target has. The SRD doesn't say which applies first when both are active.
 Reading the spell as a change to whatever size the creature has keeps both
 effects: applying Large Form last would cancel the spell. The runtime owner is
-`combatantEffectiveSize` in `druid-wild-shape.ts`, and the QNT owner is
+`combatantSizeWithSizeSetting` in `druid-wild-shape.ts`, which both the size
+the table is asked about and the size applied come from, and the QNT owner is
 `ongoing-feature-size-change-core.qnt:effectiveSize`.
+
+## A77: A Wild Shape form ends a species trait's ongoing feature
+
+**Assumption:** When a creature takes a Wild Shape form, an ongoing feature
+that one of its species traits started, such as the Goliath's Large Form, ends
+with all of its effects: its size, Speed bonus and Advantage. The trait can't
+be started while the creature is in a form. An ongoing feature that a class
+feature started, such as Rage, is unaffected.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, Wild Shape, "Game
+Statistics": "Your game statistics are replaced by the Beast's stat block, but
+you retain your creature type; Hit Points; Hit Point Dice; Intelligence,
+Wisdom, and Charisma scores; class features; languages; and feats." Species
+traits aren't on that list, so the form doesn't have them. The SRD doesn't say
+what happens to a trait's effect that is already running when the form is
+taken. Reading it as ended, rather than paused, means the effect doesn't come
+back when the form ends, since the creature no longer had the trait while the
+effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
+in `creature-state-queries.ts`, read through the ongoing feature profile's
+`wildShapeRetention`.

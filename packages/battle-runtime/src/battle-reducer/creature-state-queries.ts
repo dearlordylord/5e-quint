@@ -11,7 +11,10 @@ import type {
   CharacterBattleCreatureState,
   OngoingFeatureSourceKey,
 } from "../battle-state-execution.ts";
-import { combatantWearingArmorCategory } from "./creature-state-leaves.ts";
+import {
+  combatantActiveDruidWildShape,
+  combatantWearingArmorCategory,
+} from "./creature-state-leaves.ts";
 import type { BoundCharacterWeaponAttackActionOption } from "../battle-action-options.ts";
 import type {
   OngoingFeatureAbilityCheckRollMode,
@@ -73,7 +76,8 @@ export function activeOngoingFeatureOccurrencesForCombatant(
         ) &&
         !profile.lifecycle.earlyEndArmorCategories.some((category) =>
           combatantWearingArmorCategory(state, combatant, category),
-        )
+        ) &&
+        !ongoingFeatureSetAsideByWildShape(profile, combatant)
       );
     }),
   );
@@ -85,8 +89,22 @@ type OngoingFeatureProfile = Extract<
 >;
 
 /**
+ * Whether a Wild Shape form sets the feature aside: a species trait's feature
+ * ends when its bearer takes a form (ASSUMPTIONS.md A77).
+ */
+export function ongoingFeatureSetAsideByWildShape(
+  profile: Pick<OngoingFeatureProfile, "wildShapeRetention">,
+  combatant: BattleCreatureState,
+): boolean {
+  return (
+    profile.wildShapeRetention === "setAside" &&
+    combatantActiveDruidWildShape(combatant) !== null
+  );
+}
+
+/**
  * The profiles of the combatant's active ongoing features. A feature that a
- * condition or worn armor has already ended is not active.
+ * condition, worn armor or a Wild Shape form has already ended is not active.
  */
 function activeOngoingFeatureProfiles(
   state: BattleState,
@@ -107,16 +125,22 @@ export function activeOngoingFeatureSpeedGrants(
   );
 }
 
-/** The size the combatant's active ongoing feature gives it (Large Form). */
+/**
+ * The size the combatant's active ongoing feature gives it (Large Form). Only
+ * Large Form sets a size, and it is active at most once, so at most one size
+ * is set; the result doesn't depend on the order the features started in.
+ */
 export function activeOngoingFeatureSizeSetting(
   state: BattleState,
   combatant: BattleCreatureState,
 ): OngoingFeatureSizeSetting | null {
-  return (
-    activeOngoingFeatureProfiles(state, combatant)
-      .flatMap((profile) => profile.sizeSettings)
-      .at(0) ?? null
+  const sizes = new Set(
+    activeOngoingFeatureProfiles(state, combatant).flatMap((profile) =>
+      profile.sizeSetting === undefined ? [] : [profile.sizeSetting.size],
+    ),
   );
+  const [size] = sizes;
+  return sizes.size === 1 && size !== undefined ? { size } : null;
 }
 
 /** The check roll modes the combatant's active ongoing features give it. */
@@ -136,5 +160,5 @@ export function activeOngoingFeatureSpeedBonusFeet(
 ): number {
   return activeOngoingFeatureProfiles(state, combatant)
     .flatMap((profile) => profile.speedBonuses)
-    .reduce((total, bonus) => total + bonus.deltaFeet, 0);
+    .reduce((total, bonus) => total + Number(bonus.deltaFeet), 0);
 }

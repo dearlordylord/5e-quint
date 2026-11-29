@@ -195,9 +195,11 @@ function requestedSpatialFacts(
   const request =
     "sphereFactRequest" in hole
       ? hole.sphereFactRequest
-      : "targetSpatialFactRequest" in hole
-        ? hole.targetSpatialFactRequest
-        : undefined;
+      : "sizeChangeSpaceRequest" in hole
+        ? hole.sizeChangeSpaceRequest
+        : "targetSpatialFactRequest" in hole
+          ? hole.targetSpatialFactRequest
+          : undefined;
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -210,7 +212,9 @@ function requestedSpatialFacts(
   return {
     ...array,
     minItems: 1,
-    ...("sphereFactRequest" in hole ? { maxItems: 1 } : {}),
+    ...("sphereFactRequest" in hole || "sizeChangeSpaceRequest" in hole
+      ? { maxItems: 1 }
+      : {}),
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -232,6 +236,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching sphereFactRequest and all table-confirmed targetIds in that Sphere, including the healing target. Keep accepted Saving Throw outcomes and dice; this independent input supplies membership without replacing them.",
+    ];
+  if ("sizeChangeSpaceRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching sizeChangeSpaceRequest, with bigEnough true when the table rules that the creature's space has room for it at that size and false when it doesn't.",
     ];
   if (
     "targetSpatialFactRequest" in hole &&

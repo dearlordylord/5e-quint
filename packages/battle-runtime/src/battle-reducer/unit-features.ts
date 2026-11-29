@@ -66,7 +66,7 @@ import {
 import {
   activeDruidWildShapeEffect,
   assumeDruidWildShapeForm,
-  combatantSizeFromBaseSize,
+  combatantSizeWithSizeSetting,
   dismissDruidWildShapeForm,
 } from "./druid-wild-shape.ts";
 import {
@@ -3448,11 +3448,11 @@ export function resolveOngoingFeatureUnitFeature(
     input.state,
     actor,
   ).get(occurrenceKey);
-  const [sizeSetting] = unitFeature.sizeSettings;
+  const { sizeSetting } = unitFeature;
   if (activeOngoingFeature === undefined && sizeSetting !== undefined) {
     const space = ongoingFeatureSizeChangeSpace(
       input,
-      combatantSizeFromBaseSize(actor, sizeSetting.size),
+      combatantSizeWithSizeSetting(actor, sizeSetting),
     );
     if (Result.isFailure(space)) {
       return invalidResult(input.state, "invalidFill", space.failure);

@@ -71,6 +71,7 @@ import { wildShapeEquipmentDispositionWearsKind } from "./wild-shape-equipment.t
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import { SKILL_ABILITIES } from "../skill-abilities.ts";
 import { activeOngoingFeatureSizeSetting } from "./creature-state-queries.ts";
+import type { OngoingFeatureSizeSetting } from "../unit-feature-execution-constants.ts";
 export type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 
 const WILD_SHAPE_BEAST_ABILITY_SCORE_ABILITIES = [
@@ -116,25 +117,32 @@ export function activeDruidWildShape(
   return combatantActiveDruidWildShape(combatant);
 }
 
-// A size an ongoing feature sets replaces the base size, and a spell's
-// one-step change applies to the result (ASSUMPTIONS.md A76).
+/** The combatant's size, with any size its active ongoing feature sets. */
 export function combatantEffectiveSize(
   state: BattleState,
   combatant: BattleCreatureState,
 ): Size {
-  const form = activeDruidWildShapeForm(combatant);
-  return combatantSizeFromBaseSize(
+  return combatantSizeWithSizeSetting(
     combatant,
-    activeOngoingFeatureSizeSetting(state, combatant)?.size ??
-      (form === null ? combatant.size : literalStatBlockSize(form)),
+    activeOngoingFeatureSizeSetting(state, combatant),
   );
 }
 
-/** `baseSize` after the creature's active spell size change, if any. */
-export function combatantSizeFromBaseSize(
+/**
+ * The combatant's size with a given set size (ASSUMPTIONS.md A76): the set
+ * size replaces the creature's own size, or its Wild Shape form's, and an
+ * active spell's one-step size change then applies. A Wild Shape form ends a
+ * species trait's ongoing feature (A77), so no species trait sets the size of
+ * a creature in a form.
+ */
+export function combatantSizeWithSizeSetting(
   combatant: BattleCreatureState,
-  baseSize: Size,
+  sizeSetting: OngoingFeatureSizeSetting | null,
 ): Size {
+  const form = activeDruidWildShapeForm(combatant);
+  const baseSize =
+    sizeSetting?.size ??
+    (form === null ? combatant.size : literalStatBlockSize(form));
   const sizeChange = activeCreatureSizeChangeEffect(combatant);
   return sizeChange === null
     ? baseSize

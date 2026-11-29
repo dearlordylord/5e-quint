@@ -29,6 +29,7 @@ import {
   type Condition,
   type DamageType,
   type DamageDieSize,
+  type MovementDeltaFeet,
   type MovementFeet,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -183,6 +184,7 @@ import {
   type OngoingFeatureSizeSetting,
   type OngoingFeatureSpeedBonus,
   type OngoingFeatureSpeedGrant,
+  type OngoingFeatureWildShapeRetention,
   PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
   type PassiveConditionSavingThrowRollModeCondition,
   type PassiveSavingThrowRollModeProfile,
@@ -2523,9 +2525,10 @@ export type SupportedUnitFeatureFacts =
       readonly damageModifiers: readonly OngoingFeatureDamageModifier[];
       readonly resistances: readonly DamageType[];
       readonly speedGrants: readonly OngoingFeatureSpeedGrant[];
-      readonly sizeSettings: readonly OngoingFeatureSizeSetting[];
+      readonly sizeSetting?: OngoingFeatureSizeSetting;
       readonly abilityCheckRollModes: readonly OngoingFeatureAbilityCheckRollMode[];
       readonly speedBonuses: readonly OngoingFeatureSpeedBonus[];
+      readonly wildShapeRetention: OngoingFeatureWildShapeRetention;
     }
   | {
       readonly kind: "attackDamageRider";
@@ -5346,10 +5349,10 @@ function passiveSpeedBonusProfileForPassiveMechanics(
   const condition = passiveSpeedBonusConditionForEquipmentPredicate(
     mechanics.condition,
   );
+  const deltaFeet = effect === undefined ? null : speedIncreaseFeet(effect);
   if (
-    effect?.kind !== "modify_speed" ||
-    effect.delta !== 10 ||
-    effect.unit !== "feet" ||
+    deltaFeet === null ||
+    Number(deltaFeet) !== 10 ||
     extraEffects.length > 0 ||
     condition === null ||
     mechanics.operations !== undefined ||
@@ -5357,10 +5360,7 @@ function passiveSpeedBonusProfileForPassiveMechanics(
   ) {
     return null;
   }
-  return {
-    deltaFeet: movementDeltaFeet(effect.delta),
-    condition,
-  };
+  return { deltaFeet, condition };
 }
 
 function passiveSpeedBonusConditionForEquipmentPredicate(
@@ -7679,10 +7679,23 @@ function parseOngoingFeatureUnitFeatureProfile(
     damageModifiers: parsedEffects.effects.damageModifiers,
     resistances: parsedEffects.effects.resistances,
     speedGrants: parsedEffects.effects.speedGrants,
-    sizeSettings: parsedEffects.effects.sizeSettings,
+    ...optionalProperty("sizeSetting", parsedEffects.effects.sizeSetting),
     abilityCheckRollModes: parsedEffects.effects.abilityCheckRollModes,
     speedBonuses: parsedEffects.effects.speedBonuses,
+    wildShapeRetention: ongoingFeatureWildShapeRetention(source.owner),
   };
+}
+
+// Wild Shape keeps class features but not species traits (SRD 5.2.1
+// classes.md, Wild Shape, "Game Statistics").
+function ongoingFeatureWildShapeRetention(
+  owner: OngoingFeatureOwner,
+): OngoingFeatureWildShapeRetention {
+  return Match.value(owner.kind).pipe(
+    Match.when("class_feature", () => "retained" as const),
+    Match.when("species_trait", () => "setAside" as const),
+    Match.exhaustive,
+  );
 }
 
 type OngoingFeatureOwner = Extract<
@@ -7701,7 +7714,7 @@ type OngoingFeatureEffects = Pick<
   | "damageModifiers"
   | "resistances"
   | "speedGrants"
-  | "sizeSettings"
+  | "sizeSetting"
   | "abilityCheckRollModes"
   | "speedBonuses"
 >;
@@ -7838,7 +7851,7 @@ function parseClassFeatureOngoingFeatureEffects(
 // What a species trait's ongoing feature does to its bearer while it lasts.
 type SpeciesTraitBearerEffects = Pick<
   OngoingFeatureEffects,
-  "speedGrants" | "sizeSettings" | "abilityCheckRollModes" | "speedBonuses"
+  "speedGrants" | "sizeSetting" | "abilityCheckRollModes" | "speedBonuses"
 >;
 type SpeciesTraitBearerEffect =
   | { readonly kind: "speedGrant"; readonly grant: OngoingFeatureSpeedGrant }
@@ -7854,7 +7867,6 @@ type SpeciesTraitBearerEffect =
 
 const NO_SPECIES_TRAIT_BEARER_EFFECTS: SpeciesTraitBearerEffects = {
   speedGrants: [],
-  sizeSettings: [],
   abilityCheckRollModes: [],
   speedBonuses: [],
 };
@@ -7870,29 +7882,31 @@ function parseSpeciesTraitBearerEffects(
       return bearerEffect === null ? [] : [bearerEffect];
     },
   );
-  const bearerEffects = parsed.reduce(
-    addSpeciesTraitBearerEffect,
+  if (parsed.length !== effects.length) return null;
+  return parsed.reduce<SpeciesTraitBearerEffects | null>(
+    (bearerEffects, effect) =>
+      bearerEffects === null
+        ? null
+        : addSpeciesTraitBearerEffect(bearerEffects, effect),
     NO_SPECIES_TRAIT_BEARER_EFFECTS,
   );
-  return parsed.length === effects.length &&
-    bearerEffects.sizeSettings.length <= 1
-    ? bearerEffects
-    : null;
 }
 
+// Adds one bearer effect; a second size setting is refused.
 function addSpeciesTraitBearerEffect(
   effects: SpeciesTraitBearerEffects,
   effect: SpeciesTraitBearerEffect,
-): SpeciesTraitBearerEffects {
+): SpeciesTraitBearerEffects | null {
   return Match.value(effect).pipe(
     Match.when({ kind: "speedGrant" }, ({ grant }) => ({
       ...effects,
       speedGrants: [...effects.speedGrants, grant],
     })),
-    Match.when({ kind: "sizeSetting" }, ({ setting }) => ({
-      ...effects,
-      sizeSettings: [...effects.sizeSettings, setting],
-    })),
+    Match.when({ kind: "sizeSetting" }, ({ setting }) =>
+      effects.sizeSetting === undefined
+        ? { ...effects, sizeSetting: setting }
+        : null,
+    ),
     Match.when({ kind: "abilityCheckRollModes" }, ({ rollModes }) => ({
       ...effects,
       abilityCheckRollModes: [...effects.abilityCheckRollModes, ...rollModes],
@@ -7977,10 +7991,18 @@ function speciesTraitAbilityCheckRollModes(
 function speciesTraitSpeedBonus(
   effect: EffectAtom,
 ): SpeciesTraitBearerEffect | null {
+  const deltaFeet = speedIncreaseFeet(effect);
+  return deltaFeet === null
+    ? null
+    : { kind: "speedBonus", bonus: { deltaFeet } };
+}
+
+// The feet a `modify_speed` effect increases Speed by.
+function speedIncreaseFeet(effect: EffectAtom): MovementDeltaFeet | null {
   return effect.kind === "modify_speed" &&
     effect.unit === "feet" &&
     effect.delta > 0
-    ? { kind: "speedBonus", bonus: { deltaFeet: effect.delta } }
+    ? movementDeltaFeet(effect.delta)
     : null;
 }
 

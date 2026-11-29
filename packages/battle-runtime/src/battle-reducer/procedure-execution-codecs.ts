@@ -21,6 +21,7 @@ import {
   DRACONIC_ANCESTRY_DAMAGE_TYPES,
   DRACONIC_ANCESTRY_DAMAGE_TYPE_HOLE_ID,
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
+  ONGOING_FEATURE_WILD_SHAPE_RETENTIONS,
   PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
 } from "../unit-feature-execution-constants.ts";
 import {
@@ -775,14 +776,15 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
       speed: Schema.Literal("equalToSpeed"),
     }),
   ),
-  sizeSettings: Schema.Array(Schema.Struct({ size: SizeSchema })),
+  sizeSetting: Schema.optionalKey(Schema.Struct({ size: SizeSchema })),
   abilityCheckRollModes: Schema.Array(
     Schema.Struct({
       mode: Schema.Literals(ATTACK_ROLL_MODES),
       ability: AbilitySchema,
     }),
   ),
-  speedBonuses: Schema.Array(Schema.Struct({ deltaFeet: Schema.Finite })),
+  speedBonuses: Schema.Array(Schema.Struct({ deltaFeet: MovementDeltaFeet })),
+  wildShapeRetention: Schema.Literals(ONGOING_FEATURE_WILD_SHAPE_RETENTIONS),
 });
 
 export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([

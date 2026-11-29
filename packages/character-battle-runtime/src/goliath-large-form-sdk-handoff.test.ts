@@ -3,10 +3,15 @@
 import { combatantEffectiveSize } from "../../battle-runtime/src/battle-reducer/druid-wild-shape.ts";
 import { requiredAbilityCheckRollMode } from "../../battle-runtime/src/battle-reducer/hole-helpers.ts";
 import { effectiveMovementSpeed } from "../../battle-runtime/src/battle-reducer/movement-speed-facts.ts";
+import { savingThrowTargetModifiers } from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
+import { battleStateWithAllocatedEffectForTest } from "../../battle-runtime/src/battle-effect-occurrence-allocation.test-support.ts";
+import { battleProcedureExecutionRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import {
   combatantId,
   discoverBattleActs,
+  endTurn,
   resolveBattleSubject,
   type BattleFill,
   type BattleResolutionResult,
@@ -22,6 +27,7 @@ import { describe, expect, test } from "vitest";
 import {
   battleSessionFromSheets,
   characterSheet,
+  levelFiveDruidWildShapeKnownFormStatBlockIds,
   monsterBattleInput,
   requireCombatant,
   requireResolved,
@@ -31,16 +37,19 @@ import {
 
 const goliathId = combatantId("combatant:goliath");
 
-/** A real-catalog Goliath Fighter of `level`. */
-function goliathSession(level: number) {
+/** A real-catalog Goliath of `level` in `classUnit` (a Fighter by default). */
+function goliathSession(
+  level: number,
+  classUnit: "class_fighter" | "class_druid" = "class_fighter",
+) {
   const draft = completeSupportedProgressionDraft({
-    draftId: `draft:goliath-large-form-${level}`,
+    draftId: `draft:goliath-large-form-${classUnit}-${level}`,
     unitLibrary,
     speciesUnitId: unitId("species_goliath"),
     progression: {
-      startingClass: classUnitId(unitId("class_fighter")),
+      startingClass: classUnitId(unitId(classUnit)),
       advancements: Array.from({ length: level - 1 }, () => ({
-        classUnitId: classUnitId(unitId("class_fighter")),
+        classUnitId: classUnitId(unitId(classUnit)),
         hitPointRule: { tag: "fixedHigherLevelGain" as const },
       })),
     },
@@ -52,10 +61,17 @@ function goliathSession(level: number) {
     battleIdText: `battle:goliath-large-form-${level}`,
     characters: [
       characterSheet({
-        characterIdText: `character:goliath-large-form-${level}`,
+        characterIdText: `character:goliath-large-form-${classUnit}-${level}`,
         combatantId: goliathId,
         build: result.build,
         initiative: 20,
+        ...(classUnit === "class_druid"
+          ? {
+              druidWildShapeKnownFormStatBlockIds:
+                levelFiveDruidWildShapeKnownFormStatBlockIds,
+              druidCircleLand: { land: "temperate" },
+            }
+          : {}),
       }),
     ],
     monsters: [
@@ -134,9 +150,93 @@ function walkSpeed(state: BattleState) {
   );
 }
 
+function goliathSize(state: BattleState) {
+  return combatantEffectiveSize(state, requireCombatant(state, goliathId));
+}
+
+/** `state` with the Goliath under an Enlarge/Reduce size change. */
+function withSpellSizeChange(
+  state: BattleState,
+  direction: "increase" | "decrease",
+): BattleState {
+  return battleStateWithAllocatedEffectForTest({
+    state,
+    ownerId: goliathId,
+    effect: {
+      kind: "spellCreatureSizeChange",
+      sourceCombatantId: combatantId("opponent"),
+      sourceProcedureRef: battleProcedureExecutionRefForTest(
+        "goliath-large-form-enlarge-reduce",
+      ),
+      direction,
+      expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+    },
+  });
+}
+
+function withBonusAction(session: GoliathSession): GoliathSession {
+  return battleRuntimeSessionForTest({
+    context: session.context,
+    state: {
+      ...session.state,
+      currentTurnResources: {
+        ...session.state.currentTurnResources,
+        currentHasBonusAction: true,
+      },
+    },
+  });
+}
+
+/** `session` after the Goliath takes its first Wild Shape form. */
+function inWildShape(session: GoliathSession): GoliathSession {
+  const assume = discoverBattleActs(session).find(
+    (candidate) =>
+      candidate.subject.tag === "druidWildShape" &&
+      candidate.subject.action === "assumeForm",
+  );
+  if (assume === undefined) throw new Error("Missing Wild Shape act");
+  const needsDisposition = resolveBattleSubject({
+    state: session.state,
+    subject: assume.subject,
+    fills: [],
+  });
+  if (
+    needsDisposition.tag !== "needsHoles" ||
+    needsDisposition.frontier.kind !== "holes"
+  ) {
+    throw new Error("Expected the Wild Shape object handling question.");
+  }
+  const [hole] = needsDisposition.frontier.holes;
+  if (hole?.kind !== "wildShapeEquipmentDisposition") {
+    throw new Error("Expected the Wild Shape object handling question.");
+  }
+  const assumed = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: assume.subject,
+      fills: [
+        {
+          kind: "wildShapeEquipmentDisposition",
+          holeId: hole.holeId,
+          value: {
+            formLimbs: { kind: "canHandleObjects" },
+            choices: hole.candidates.map((item) => ({
+              item,
+              disposition: "merges" as const,
+            })),
+          },
+        },
+      ],
+    }),
+  );
+  return battleRuntimeSessionForTest({
+    context: session.context,
+    state: assumed.state,
+  });
+}
+
 /** The Goliath after becoming Large with its Bonus Action. */
-function largeGoliath() {
-  const session = goliathSession(5);
+function largeGoliath(session: GoliathSession = goliathSession(5)) {
   const grown = requireResolved(
     resolveBattleSubject({
       state: session.state,
@@ -213,7 +313,74 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
       tag: "invalid",
       reason: "unsupportedActOption",
     });
+    expect(refused).not.toHaveProperty("state");
+    expect(session.state.currentTurnResources.currentHasBonusAction).toBe(true);
     expect(largeFormAct(session)).toBeDefined();
+    const grown = largeGoliath(session);
+    expect(goliathSize(grown.state)).toBe("large");
+  });
+
+  test("Large Form gives no Advantage on Strength saving throws", () => {
+    const session = largeGoliath();
+    expect(
+      savingThrowTargetModifiers(session.state, { ability: "str" }, [goliathId])
+        .targetRollModes,
+    ).toEqual([]);
+  });
+
+  test("an enlarged Goliath in Large Form is Huge, and a reduced one is Medium (A76)", () => {
+    const enlarged = battleRuntimeSessionForTest({
+      context: goliathSession(5).context,
+      state: withSpellSizeChange(goliathSession(5).state, "increase"),
+    });
+    expect(goliathSize(enlarged.state)).toBe("large");
+    const hole = requireSpaceHole(
+      resolveBattleSubject({
+        state: enlarged.state,
+        subject: requireLargeFormAct(enlarged).subject,
+        fills: [],
+      }),
+    );
+    expect(hole.sizeChangeSpaceRequest.size).toBe("huge");
+    expect(goliathSize(largeGoliath(enlarged).state)).toBe("huge");
+
+    const large = largeGoliath();
+    expect(goliathSize(withSpellSizeChange(large.state, "decrease"))).toBe(
+      "medium",
+    );
+  });
+
+  test("taking a Wild Shape form ends Large Form, which can't then be started in the form (A77)", () => {
+    const large = withBonusAction(largeGoliath(goliathSession(5, "class_druid")));
+    expect(goliathSize(large.state)).toBe("large");
+
+    const rat = inWildShape(large);
+    expect(goliathSize(rat.state)).toBe("tiny");
+    expect(
+      requiredAbilityCheckRollMode(rat.state, goliathId, "str"),
+    ).toBeUndefined();
+    expect(
+      requireCombatant(rat.state, goliathId).activeOngoingFeatureOccurrences
+        .size,
+    ).toBe(0);
+
+    const fresh = inWildShape(goliathSession(5, "class_druid"));
+    expect(largeFormAct(withBonusAction(fresh))).toBeUndefined();
+  });
+
+  test("Large Form ends after 10 minutes, with its size, Speed and Advantage", () => {
+    let state = largeGoliath().state;
+    for (let round = 0; round < 100; round += 1) {
+      state = requireResolved(endTurn({ state, actorId: goliathId })).state;
+      state = requireResolved(
+        endTurn({ state, actorId: combatantId("opponent") }),
+      ).state;
+    }
+    expect(goliathSize(state)).toBe("large");
+    state = requireResolved(endTurn({ state, actorId: goliathId })).state;
+    expect(goliathSize(state)).toBe("medium");
+    expect(walkSpeed(state)).toBe(35);
+    expect(requiredAbilityCheckRollMode(state, goliathId, "str")).toBeUndefined();
   });
 
   test("an answer for another size is rejected", () => {

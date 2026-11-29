@@ -10,8 +10,10 @@
   `sizeChangeSpaceRequest`, answered by an `ongoingFeatureSizeChangeSpace`
   fact. In too small a space the act is refused and nothing is spent. A
   spell's one-category size change applies to the size Large Form sets
-  (ASSUMPTIONS.md A76). A new `set_size_category` Surface effect carries the
-  size. `combatantEffectiveSize` now takes the `BattleState` before the
+  (ASSUMPTIONS.md A76). Taking a Wild Shape form ends it, and it can't be
+  started in a form (A77). The MCP fill guidance pins the space answer to the
+  requested creature and size. A new `set_size_category` Surface effect
+  carries the size. `combatantEffectiveSize` now takes the `BattleState` before the
   combatant, so an ongoing feature that a condition or worn armor has ended
   no longer counts.
 

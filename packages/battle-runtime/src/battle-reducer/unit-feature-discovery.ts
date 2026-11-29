@@ -46,6 +46,7 @@ import {
   statBlockLegendaryActionWindowIsOpen,
 } from "./creature-state-execution.ts";
 import { activeDruidWildShapeEffect } from "./druid-wild-shape.ts";
+import { ongoingFeatureSetAsideByWildShape } from "./creature-state-queries.ts";
 import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import {
@@ -1315,7 +1316,10 @@ export function ongoingFeatureIsAvailable(
   if (unitFeature.spendsUse && !resourceHasUsesRemaining(resource)) {
     return false;
   }
-  if (!canSpendBonusAction(state.currentTurnResources)) {
+  if (
+    !canSpendBonusAction(state.currentTurnResources) ||
+    ongoingFeatureSetAsideByWildShape(unitFeature, actor)
+  ) {
     return false;
   }
   return !unitFeature.lifecycle.earlyEndArmorCategories.some((category) =>

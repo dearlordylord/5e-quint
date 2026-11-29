@@ -208,7 +208,7 @@ const selfAttackAdvantageFeature: Extract<
   damageModifiers: [],
   resistances: [],
   speedGrants: [],
-  sizeSettings: [],
+  wildShapeRetention: "retained",
   abilityCheckRollModes: [],
   speedBonuses: [],
 };

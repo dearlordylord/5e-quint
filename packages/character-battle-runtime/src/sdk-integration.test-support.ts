@@ -56,6 +56,7 @@ import {
   characterSheetId,
   rebuildCharacterSheet,
   type CharacterSheet,
+  type CharacterSheetDruidCircleLand,
   type CharacterSheetResourceExpenditure,
 } from "@dnd/character-sheet-runtime";
 import {
@@ -308,6 +309,7 @@ export function characterSheet(input: {
   readonly initiative: number;
   readonly currentHp?: number;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
+  readonly druidCircleLand?: CharacterSheetDruidCircleLand;
   readonly resourceExpenditures?: readonly CharacterSheetResourceExpenditure[];
   readonly unitLibrary?: UnitCatalog;
 }): SheetFixture {
@@ -336,6 +338,9 @@ export function characterSheet(input: {
                 input.druidWildShapeKnownFormStatBlockIds,
               statBlockCatalog,
             }),
+        ...(input.druidCircleLand === undefined
+          ? {}
+          : { druidCircleLand: input.druidCircleLand }),
         ...(input.resourceExpenditures === undefined
           ? {}
           : { resourceExpenditures: input.resourceExpenditures }),
