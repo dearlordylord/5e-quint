@@ -1,3 +1,4 @@
+import { progressionClassPath } from "./character-progression-types.ts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import * as path from "node:path";
 
@@ -32,7 +33,6 @@ import {
   CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
   WIZARD_PREPARED_SPELL_CHOICE_KEY,
   WIZARD_SPELLBOOK_CHOICE_KEY,
-  progressionOptionId,
 } from "./phase1-manifest.ts";
 import {
   DEFAULT_MAX_FILL_PASSES,
@@ -905,7 +905,7 @@ function evocationSavantCreationHoleChoiceCount(
     authoredUnitId("class_wizard"),
     3,
   );
-  const progressionOption = progressionOptionId(progression);
+  const classPath = progressionClassPath(progression);
 
   for (let pass = 0; pass < DEFAULT_MAX_FILL_PASSES; pass += 1) {
     const holes = discoverCreationHoles({ draft, unitLibrary });
@@ -933,7 +933,7 @@ function evocationSavantCreationHoleChoiceCount(
           supportedFillForHole({
             hole,
             preferredOptionIdsBySource,
-            progressionOption,
+            classPath,
           }),
         ),
       }),

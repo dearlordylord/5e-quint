@@ -23,9 +23,10 @@ import {
   classUnitId,
   copperPieceAmount,
   sorcererMetamagicOptionId,
-  type CharacterBuild,
   type CharacterBuildSorcererMetamagicFacts,
 } from "./index.ts";
+
+import type { CharacterBuildProjection } from "./types.ts";
 
 const classFeatureProjectionScenarios = [
   "init",
@@ -356,8 +357,8 @@ function projectSorcererFontAndMetamagic(): ClassFeatureProjection {
 function classBuild(input: {
   readonly startingClass: string;
   readonly totalLevel: 1 | 2;
-  readonly features?: CharacterBuild["features"];
-}): CharacterBuild {
+  readonly features?: CharacterBuildProjection["features"];
+}): CharacterBuildProjection {
   return {
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
@@ -394,7 +395,7 @@ function classBuild(input: {
 }
 
 function requiredBuildResource(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitId: string,
 ): ReturnType<typeof characterBuildResources>[number] {
   const resource = characterBuildResources(build, unitLibrary).find(

@@ -205,6 +205,10 @@ const EXPECTED_EXPORTS = [
   "CharacterSheetZeroHpLifecycle",
   "CharacterSheetZeroHpLifecycleInput",
   "CharacterSpellSlotExpenditure",
+  "CharacterSheetRestoreIssue",
+  "CharacterSheetSave",
+  "CharacterSheetSaveIssue",
+  "StoredCharacterSheet",
   "FreshCharacterSheet",
   "FreshCharacterSheetProjection",
   "FreshCharacterSheetProjectionSchema",
@@ -282,6 +286,9 @@ const EXPECTED_EXPORTS = [
   "replaceCharacterSheetCompanion",
   "rebuildCharacterSheet",
   "retainedCompanionProtocolFacts",
+  "retainCharacterSheet",
+  "retainCharacterSheetState",
+  "restoreCharacterSheet",
   "restoreUseCountResourceWithSpellSlot",
   "spendCharacterSheetSpellAccessFreeCast",
   "startLongRest",
@@ -292,14 +299,49 @@ const EXPECTED_EXPORTS = [
 const EXPECTED_MOVED_FUNCTIONS = [
   {
     name: "characterBuildHasSpellbookSpell",
-    hash: "d186715002a84e6c",
+    hash: "a1ab758ef4ba98a3",
   },
   {
     name: "timePassed",
-    hash: "64af1ecb1278e61e",
+    hash: "3e7f1bf064ee4ec5",
   },
 ];
 const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
+  {
+    name: "retainCharacterSheet",
+    reason:
+      "Standalone callers retain a versioned save through the Sheet owner.",
+  },
+  {
+    name: "retainCharacterSheetState",
+    reason:
+      "MCP retains the same Sheet payload inside its versioned Play Session continuation.",
+  },
+  {
+    name: "restoreCharacterSheet",
+    reason:
+      "MCP reconstructs and validates a structurally decoded Sheet payload before admitting its Character Session.",
+  },
+  {
+    name: "CharacterSheetSave",
+    reason:
+      "The SDK exposes the typed result of retaining a standalone Character Sheet.",
+  },
+  {
+    name: "StoredCharacterSheet",
+    reason:
+      "MCP derives its continuation shape from the Sheet owner's retained payload.",
+  },
+  {
+    name: "CharacterSheetSaveIssue",
+    reason:
+      "Standalone callers can distinguish format, shape, development, and retained-state failures.",
+  },
+  {
+    name: "CharacterSheetRestoreIssue",
+    reason:
+      "Typed continuation callers receive the Sheet owner's development and retained-state failures.",
+  },
   {
     name: "CharacterSheetPreparedSpellRestReplacement",
     reason:
@@ -643,7 +685,7 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
   {
     name: "parseFreshCharacterSheet",
     reason:
-      "Character Sheet owns stored fresh-state parsing; exporting the boundary lets callers validate the complete fresh invariant without reconstructing it from mutable parsing results.",
+      "Character Sheet owns admission of fresh runtime values. This operation checks the complete fresh invariant and derives Build values from decisions.",
   },
   {
     name: "completeShortRestArcaneRecoveryWithRoute",

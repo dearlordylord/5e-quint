@@ -1,3 +1,6 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-use-count-resource
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-long-rest-use-state
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-point-pool-resource
@@ -13,7 +16,6 @@ import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 import type { CharacterSheetResourceExpenditure } from "./index.ts";
-import type { CharacterBuild } from "./test-support.test-support.ts";
 import {
   resourceExpendituresFromInput,
   spendCharacterSheetSpellAccessFreeCast,
@@ -39,29 +41,28 @@ import {
   completeShortRest,
   rebuildCharacterSheetFixture,
   parseCharacterSheet,
-  prayerOfHealingClericBuild,
   requireSuccess,
   resourceCount,
   sorcererFontOfMagicBuild,
   sorcererFontOfMagicLongRestRecoveryTestName,
   sorcererSorcerousRestorationShortRestRecoveryTestName,
-  storedAvailableSheetInput,
+  savedCharacterSheetFixture,
   uncannyMetabolismInitiativeGatesTestName,
   uncannyMetabolismInitiativeRecoveryTestName,
   uncannyMetabolismLongRestUseStateTestName,
   uncannyMetabolismRejectsUnownedUseStateTestName,
   unitLibrary,
   useMonkUncannyMetabolismWhenRollingInitiative,
-  warlockMagicalCunningBuild,
-  wizardBuild,
 } from "./test-support.test-support.ts";
+
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const monksFocusShortRestRecoveryTestName =
   "Short Rest restores the Monk Focus Point use pool";
 
 type OverCapacityResourceCase = {
   readonly name: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly string[];
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
 };
@@ -417,10 +418,6 @@ describe("Character Sheet runtime / resources", () => {
   test.each([
     {
       name: "Arcane Recovery",
-      build: wizardBuild({ wizardAdvancements: 0 }),
-      extraStoredFields: {
-        spellSlotExpenditures: [{ spellLevel: 1, expended: 0 }],
-      },
       use: {
         tag: "arcaneRecovery",
         usedSinceLongRest: true,
@@ -431,14 +428,6 @@ describe("Character Sheet runtime / resources", () => {
     },
     {
       name: "Magical Cunning",
-      build: warlockMagicalCunningBuild({
-        warlockAdvancements: 1,
-        pactSlotCount: 1,
-        pactSlotLevel: 1,
-      }),
-      extraStoredFields: {
-        pactSlotExpenditure: { expended: 0 },
-      },
       use: {
         tag: "magicalCunning",
         usedSinceLongRest: true,
@@ -449,11 +438,6 @@ describe("Character Sheet runtime / resources", () => {
     },
     {
       name: "Uncanny Metabolism",
-      build: armorClassBuild({
-        startingClass: "class_monk",
-        advancements: ["class_monk"],
-      }),
-      extraStoredFields: {},
       use: {
         tag: "uncannyMetabolism",
         usedSinceLongRest: true,
@@ -464,10 +448,6 @@ describe("Character Sheet runtime / resources", () => {
     },
     {
       name: "Sorcerous Restoration",
-      build: sorcererFontOfMagicBuild({ sorcererAdvancements: 4 }),
-      extraStoredFields: {
-        spellSlotExpenditures: [{ spellLevel: 1, expended: 0 }],
-      },
       use: {
         tag: "sorcerousRestoration",
         usedSinceLongRest: true,
@@ -478,10 +458,6 @@ describe("Character Sheet runtime / resources", () => {
     },
     {
       name: "spell recipient rest lockout",
-      build: prayerOfHealingClericBuild(),
-      extraStoredFields: {
-        spellSlotExpenditures: [{ spellLevel: 1, expended: 0 }],
-      },
       use: {
         tag: "spellRecipientRestLockout",
         spellId: "prayer_of_healing",
@@ -492,14 +468,13 @@ describe("Character Sheet runtime / resources", () => {
         "Spell recipient rest lockout state must contain exactly tag, spell Unit id, and Long Rest use flag.",
     },
   ])("rejects stored $name rest use records with extra keys", (input) => {
+    const save = savedCharacterSheetFixture({
+      characterId: `character:stale-rest-${input.name}`,
+    });
     const sheet = parseCharacterSheet(
       {
-        ...storedAvailableSheetInput({
-          characterId: `character:stale-rest-${input.name}`,
-          build: input.build,
-        }),
-        ...input.extraStoredFields,
-        restFeatureUses: [input.use],
+        ...save,
+        sheet: { ...save.sheet, restFeatureUses: [input.use] },
       },
       unitLibrary,
     );
@@ -546,13 +521,13 @@ describe("Character Sheet runtime / resources", () => {
   ])(
     "rejects stored $name resource expenditure records with extra keys",
     ({ expenditure, message }) => {
+      const save = savedCharacterSheetFixture({
+        characterId: `character:stale-${expenditure.tag}`,
+      });
       const sheet = parseCharacterSheet(
         {
-          ...storedAvailableSheetInput({
-            characterId: `character:stale-${expenditure.tag}`,
-            build: armorClassBuild({ startingClass: "class_paladin" }),
-          }),
-          resourceExpenditures: [expenditure],
+          ...save,
+          sheet: { ...save.sheet, resourceExpenditures: [expenditure] },
         },
         unitLibrary,
       );
@@ -755,27 +730,49 @@ describe("Character Sheet runtime / resources", () => {
     "restores the level $level Action Surge pool after either rest",
     ({ level, count }) => {
       const unitId = authoredUnitId("fighter_action_surge");
-      const spent = requireSuccess(
-        rebuildCharacterSheetFixture({
-          characterId: characterSheetId(`character:action-surge-rest-${level}`),
-          build: armorClassBuild({
-            startingClass: "class_fighter",
-            advancements: Array.from(
-              { length: level - 1 },
-              () => "class_fighter",
+      const spentSheet = <
+        History extends CharacterSheetInput["build"]["development"] | undefined,
+      >(
+        build: CharacterSheetInput<History>["build"],
+      ) =>
+        requireSuccess(
+          rebuildCharacterSheetFixture({
+            characterId: characterSheetId(
+              `character:action-surge-rest-${level}`,
             ),
+            build,
+            currentHp: Hp(20),
+            tempHp: Hp(0),
+            unitLibrary,
+            resourceExpenditures: [
+              {
+                tag: "useCountResource",
+                unitId,
+                expended: resourceCount(count),
+              },
+            ],
           }),
-          currentHp: Hp(20),
-          tempHp: Hp(0),
-          unitLibrary,
-          resourceExpenditures: [
-            { tag: "useCountResource", unitId, expended: resourceCount(count) },
-          ],
-        }),
-      );
-      const restored = requireSuccess(
-        parseCharacterSheet(JSON.parse(JSON.stringify(spent)), unitLibrary),
-      );
+        );
+      const restored =
+        level === 3
+          ? requireSuccess(
+              parseCharacterSheet(
+                retainCharacterSheet({
+                  sheet: spentSheet(buildFor("fighter", 3)),
+                  unitLibrary,
+                }),
+                unitLibrary,
+              ),
+            )
+          : spentSheet(
+              armorClassBuild({
+                startingClass: "class_fighter",
+                advancements: Array.from(
+                  { length: level - 1 },
+                  () => "class_fighter",
+                ),
+              }),
+            );
       expect(
         requireSuccess(characterSheetResources(restored, unitLibrary)),
       ).toEqual(
@@ -878,9 +875,7 @@ describe("Character Sheet runtime / resources", () => {
   });
 
   test(sorcererSorcerousRestorationShortRestRecoveryTestName, () => {
-    const sorcererBuild = sorcererFontOfMagicBuild({
-      sorcererAdvancements: 4,
-    });
+    const sorcererBuild = buildFor("sorcerer", 5);
     const spent = requireSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId(
@@ -933,8 +928,12 @@ describe("Character Sheet runtime / resources", () => {
       { tag: "sorcerousRestoration", usedSinceLongRest: true },
     ]);
     expect(
-      requireSuccess(parseCharacterSheet(shortRested, unitLibrary))
-        .restFeatureUses,
+      requireSuccess(
+        parseCharacterSheet(
+          retainCharacterSheet({ sheet: shortRested, unitLibrary }),
+          unitLibrary,
+        ),
+      ).restFeatureUses,
     ).toEqual(shortRested.restFeatureUses);
     expect(
       requireSuccess(characterSheetResources(shortRested, unitLibrary)),

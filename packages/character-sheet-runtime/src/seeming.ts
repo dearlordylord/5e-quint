@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetSeemingInvocation,
   type CharacterSheetSeemingResult,
@@ -23,11 +24,11 @@ const SEEMING_SPELL_ID = "seeming" as const;
 const SEEMING_SPELL_LEVEL = spellSlotLevel(5);
 const SEEMING_RANGE_FEET = 30;
 
-export function castSeeming(input: {
-  readonly sheet: CharacterSheet;
+export function castSeeming<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly targets: readonly CharacterSheetSeemingTarget[];
-}): Result.Result<CharacterSheetSeemingResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetSeemingResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

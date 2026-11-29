@@ -3,6 +3,7 @@ import {
   SUPPORTED_ABILITY_SCORE_METHODS,
   abilityScoreAssignment,
   characterDraftId,
+  CreationClassPathSchema,
   creationChoiceOptionId,
   draftRevision,
   parseCreationHoleId,
@@ -11,6 +12,7 @@ import {
   type CreationHole,
   choiceCardinalityBounds,
   type DraftRevision,
+  type ProgressionCreationFill,
 } from "@dnd/character-creation-runtime";
 import { traverseValidation } from "@dnd/shared/validation";
 import { Match, Result, Schema } from "effect";
@@ -30,14 +32,13 @@ const ChoiceCreationFillArgsSchema = Schema.Struct({
   kind: Schema.Literal("choice"),
   holeId: Schema.String.pipe(
     Schema.annotate({
-      description:
-        "Creation hole id from holes[].holeId. For draft.progression.initial, this is the one progression-profile hole; there is no separate level-1 class-entry hole.",
+      description: "Choice creation hole id from holes[].holeId.",
     }),
   ),
   optionIds: Schema.Array(Schema.String).pipe(
     Schema.annotate({
       description:
-        "Choice option ids from the matching holes[].options[].optionId. A progression option id names the whole Character Progression profile: starting class plus any post-start advancement entries. Respect the hole cardinality returned by discovery.",
+        "Choice option ids from the matching holes[].options[].optionId. Respect the hole cardinality returned by discovery.",
     }),
   ),
 });
@@ -98,9 +99,24 @@ const AbilityScoreCreationFillArgsSchema = Schema.Struct({
   value: AbilityScoreAssignmentArgsSchema,
 });
 
+const progressionClassPathDescription =
+  "Ordered class Unit ids from the progression hole's classes, one per character level, starting at level 1. Follow the hole's capabilities. Later levels use fixed HP.";
+const ProgressionCreationFillArgsSchema = Schema.Struct({
+  kind: Schema.Literal("progression"),
+  holeId: Schema.String.pipe(
+    Schema.annotate({
+      description: "Progression creation hole id from holes[].holeId.",
+    }),
+  ),
+  classPath: CreationClassPathSchema.pipe(
+    Schema.annotate({ description: progressionClassPathDescription }),
+  ),
+});
+
 const CreationFillArgsSchema = Schema.Union([
   ChoiceCreationFillArgsSchema,
   AbilityScoreCreationFillArgsSchema,
+  ProgressionCreationFillArgsSchema,
 ]);
 
 export const FillCreationHolesArgsSchema = Schema.Struct({
@@ -118,7 +134,7 @@ export const FillCreationHolesArgsSchema = Schema.Struct({
   fills: Schema.Array(CreationFillArgsSchema).pipe(
     Schema.annotate({
       description:
-        "Atomic batch of current creation-hole fills. Follow creationInputs[].fillSchema returned by discovery or the prior response: preserve kind and holeId; choice fills use optionIds, abilityScores fills use method and value.",
+        "Atomic batch of current creation-hole fills. Follow creationInputs[].fillSchema from discovery or the prior response and preserve kind and holeId.",
     }),
   ),
 });
@@ -151,6 +167,30 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
           }),
         ),
       ),
+      Match.when({ kind: "progression" }, (progression) => {
+        const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
+          progression.capabilities;
+        const maximumLevel = Math.max(
+          firstMulticlassLevelGains.length > 0 ? 2 : 0,
+          ...singleClassLevelFrontiers.map(
+            ({ throughClassLevel }) => throughClassLevel,
+          ),
+        );
+        return mcpObjectJsonSchema(
+          Schema.Struct({
+            ...ProgressionCreationFillArgsSchema.fields,
+            holeId: Schema.Literal(progression.holeId),
+            classPath: Schema.NonEmptyArray(
+              Schema.Literals(
+                progression.classes.map(({ classUnitId }) => classUnitId),
+              ),
+            ).pipe(
+              Schema.check(Schema.isMaxLength(maximumLevel)),
+              Schema.annotate({ description: progressionClassPathDescription }),
+            ),
+          }),
+        );
+      }),
       Match.exhaustive,
     );
     return {
@@ -198,33 +238,36 @@ function decodeCreationFill(
   index: number,
   toolName: string,
 ): ToolInputResult<CreationFill> {
-  if (value.kind === "choice") {
-    return decodeChoiceFill(value, value.holeId, index, toolName);
-  }
-  return decodeAbilityScoreFill(value, value.holeId, index, toolName);
-}
-
-function decodeChoiceFill(
-  value: Extract<CreationFillArgs, { readonly kind: "choice" }>,
-  holeIdText: string,
-  index: number,
-  toolName: string,
-): ToolInputResult<CreationFill> {
-  const holeId = decodeCreationHoleId(holeIdText, index, toolName);
-  return Result.map(holeId, (decodedHoleId) => ({
-    kind: "choice",
-    holeId: decodedHoleId,
-    optionIds: value.optionIds.map(creationChoiceOptionId),
-  }));
+  const holeId = decodeCreationHoleId(value.holeId, index, toolName);
+  if (Result.isFailure(holeId)) return Result.fail(holeId.failure);
+  return Match.value(value).pipe(
+    Match.when({ kind: "choice" }, (choice) =>
+      Result.succeed({
+        kind: "choice",
+        holeId: holeId.success,
+        optionIds: choice.optionIds.map(creationChoiceOptionId),
+      } satisfies Extract<CreationFill, { readonly kind: "choice" }>),
+    ),
+    Match.when({ kind: "abilityScores" }, (abilityScores) =>
+      decodeAbilityScoreFill(abilityScores, holeId.success, index, toolName),
+    ),
+    Match.when({ kind: "progression" }, (progression) =>
+      Result.succeed({
+        kind: "progression",
+        holeId: holeId.success,
+        classPath: progression.classPath,
+      } satisfies ProgressionCreationFill),
+    ),
+    Match.exhaustive,
+  );
 }
 
 function decodeAbilityScoreFill(
   value: Extract<CreationFillArgs, { readonly kind: "abilityScores" }>,
-  holeIdText: string,
+  holeId: CreationFill["holeId"],
   index: number,
   toolName: string,
-): ToolInputResult<CreationFill> {
-  const holeId = decodeCreationHoleId(holeIdText, index, toolName);
+): ToolInputResult<Extract<CreationFill, { readonly kind: "abilityScores" }>> {
   const scores = Result.mapError(abilityScoreAssignment(value.value), () =>
     invalidFieldContent(
       toolName,
@@ -232,15 +275,12 @@ function decodeAbilityScoreFill(
       "ability score assignment",
     ),
   );
-  return Result.map(
-    Result.all({ holeId, scores }),
-    ({ holeId: decodedHoleId, scores: decodedScores }) => ({
-      kind: "abilityScores",
-      holeId: decodedHoleId,
-      method: value.method,
-      value: decodedScores,
-    }),
-  );
+  return Result.map(scores, (decodedScores) => ({
+    kind: "abilityScores",
+    holeId,
+    method: value.method,
+    value: decodedScores,
+  }));
 }
 
 function decodeCreationHoleId(

@@ -20,7 +20,7 @@ import {
   type StoredPlaySessionTenure,
 } from "./play-session-access.ts";
 
-export const RECOVERABLE_PLAY_SESSION_FORMAT_VERSION = 5 as const;
+export const RECOVERABLE_PLAY_SESSION_FORMAT_VERSION = 1 as const;
 const StoredDiceSeedSchema = Schema.String.pipe(
   Schema.check(jsonSchemaPattern(/^[0-9a-f]{32}$/u)),
 );

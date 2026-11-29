@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetTelekinesisEffect,
   type CharacterSheetTelekinesisInvocation,
@@ -31,11 +32,14 @@ const TELEKINESIS_MODE_IDS = [
   "fine_object_control",
 ] as const;
 
-export function castTelekinesis(input: {
-  readonly sheet: CharacterSheet;
+export function castTelekinesis<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly target: CharacterSheetTelekinesisTarget;
-}): Result.Result<CharacterSheetTelekinesisResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetTelekinesisResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

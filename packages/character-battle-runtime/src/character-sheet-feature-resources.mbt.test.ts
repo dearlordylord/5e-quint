@@ -1,3 +1,5 @@
+import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 // KERNEL-COVERAGE: parity-witness SHEET.FEATURE_RESOURCES.TRANSITIONS
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
@@ -23,8 +25,8 @@ import {
   MONK_MONKS_FOCUS_UNIT_ID,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   sorcererMetamagicOptionId,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
+
 import {
   applyLayOnHands,
   characterSheetCurrentHp,
@@ -833,7 +835,7 @@ function battleStateWithCombatant(
   };
 }
 
-function fontOfMagicCreatedLevel3Sheet(): CharacterSheet {
+function fontOfMagicCreatedLevel3Sheet(): CharacterSheet<FixtureHistory> {
   const sheet = sheetFixture({
     characterIdText: "character:font-created-level-3",
     build: sorcererFontOfMagicBuild({
@@ -855,7 +857,7 @@ function fontOfMagicCreatedLevel3Sheet(): CharacterSheet {
   );
 }
 
-function completeShortRestForSheet(sheet: CharacterSheet) {
+function completeShortRestForSheet(sheet: CharacterSheet<FixtureHistory>) {
   const rest = requireSuccess(startShortRest({ sheet }));
   const completion = requireSuccess(
     finishShortRest({
@@ -866,7 +868,7 @@ function completeShortRestForSheet(sheet: CharacterSheet) {
   return completeShortRest({ completion, unitLibrary });
 }
 
-function completeLongRestForSheet(sheet: CharacterSheet) {
+function completeLongRestForSheet(sheet: CharacterSheet<FixtureHistory>) {
   const rest = requireSuccess(
     startLongRest({ sheet, timing: { tag: "noPriorLongRest" } }),
   );
@@ -882,12 +884,12 @@ function completeLongRestForSheet(sheet: CharacterSheet) {
 function sheetFixture(
   input: {
     readonly characterIdText: string;
-    readonly build: CharacterBuild;
+    readonly build: FixtureBuild;
     readonly currentHp: number;
     readonly tempHp?: number;
   } & Partial<
     Pick<
-      CharacterSheetRebuildInput,
+      CharacterSheetRebuildInput<FixtureHistory>,
       | "conditions"
       | "spellSlotExpenditures"
       | "resourceExpenditures"
@@ -895,7 +897,7 @@ function sheetFixture(
       | "druidWildShapeKnownFormStatBlockIds"
     >
   >,
-): CharacterSheet {
+): CharacterSheet<FixtureHistory> {
   return requireSuccess(
     rebuildCharacterSheetCore({
       characterId: characterSheetId(input.characterIdText),
@@ -929,8 +931,9 @@ function sheetFixture(
 function baseBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({
@@ -965,7 +968,7 @@ function baseBuild(input: {
   };
 }
 
-function monkBuild(level: number): CharacterBuild {
+function monkBuild(level: number): FixtureBuild {
   return baseBuild({
     startingClass: "class_monk",
     advancements: Array.from({ length: level - 1 }, () => "class_monk"),
@@ -978,7 +981,7 @@ function sorcererFontOfMagicBuild(input: {
     readonly spellLevel: number;
     readonly count: number;
   }[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...baseBuild({
       startingClass: "class_sorcerer",
@@ -1008,7 +1011,7 @@ function sorcererFontOfMagicBuild(input: {
   };
 }
 
-function sorcererMetamagicBuild(): CharacterBuild {
+function sorcererMetamagicBuild(): FixtureBuild {
   const build = sorcererFontOfMagicBuild({
     level: 5,
     spellSlots: [
@@ -1039,16 +1042,16 @@ function sorcererMetamagicBuild(): CharacterBuild {
 }
 
 function resourceCapacity(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   tag: "layOnHandsHealingPool",
 ): number;
 function resourceCapacity(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   tag: "useCountResource" | "pointPoolResource",
   unitId: string,
 ): number;
 function resourceCapacity(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   tag: "layOnHandsHealingPool" | "useCountResource" | "pointPoolResource",
   unitId?: string,
 ): number {
@@ -1064,16 +1067,16 @@ function resourceCapacity(
 }
 
 function resourceExpended(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   tag: "layOnHandsHealingPool",
 ): number;
 function resourceExpended(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   tag: "useCountResource" | "pointPoolResource",
   unitId: string,
 ): number;
 function resourceExpended(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   tag: "layOnHandsHealingPool" | "useCountResource" | "pointPoolResource",
   unitId?: string,
 ): number {
@@ -1089,7 +1092,7 @@ function resourceExpended(
 }
 
 function ordinarySpellSlotExpended(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   spellLevel: 2,
 ): number {
   return (
@@ -1102,7 +1105,7 @@ function ordinarySpellSlotExpended(
 }
 
 function createdSpellSlotCapacity(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   spellLevel: 3,
 ): number {
   return (
@@ -1113,7 +1116,7 @@ function createdSpellSlotCapacity(
 }
 
 function createdSpellSlotExpended(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   spellLevel: 3,
 ): number {
   return (
@@ -1123,7 +1126,7 @@ function createdSpellSlotExpended(
   );
 }
 
-function hasUncannyUse(sheet: CharacterSheet): boolean {
+function hasUncannyUse(sheet: CharacterSheet<FixtureHistory>): boolean {
   return sheet.restFeatureUses.some(
     (use) => use.tag === "uncannyMetabolism" && use.usedSinceLongRest,
   );

@@ -1,3 +1,5 @@
+import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -41,13 +43,15 @@ import {
   sorcererMetamagicOptionId,
   unitChoiceSourceHoleIdText,
   unitChoiceSourceUnitId,
-  type CharacterBuild,
+  type CharacterBuild as CanonicalCharacterBuild,
   type CharacterDraft,
   type CreationFill,
   type CreationHoleIdText,
   type LoadoutSlot,
   type UnitChoiceKey,
 } from "@dnd/character-creation-runtime";
+
+import { progressionFill } from "@dnd/character-creation-runtime/test-support";
 import {
   applyLayOnHands,
   characterSheetCurrentHp,
@@ -1238,7 +1242,9 @@ function rolledDiceGroup(
   };
 }
 
-function completeShortRestForFeatureResourceRoute(sheet: CharacterSheet) {
+function completeShortRestForFeatureResourceRoute(
+  sheet: CharacterSheet<FixtureHistory>,
+) {
   const rest = expectSuccess(startShortRest({ sheet }));
   const completion = expectSuccess(
     finishShortRest({
@@ -1249,7 +1255,9 @@ function completeShortRestForFeatureResourceRoute(sheet: CharacterSheet) {
   return completeShortRest({ completion, unitLibrary });
 }
 
-function completeLongRestForFeatureResourceRoute(sheet: CharacterSheet) {
+function completeLongRestForFeatureResourceRoute(
+  sheet: CharacterSheet<FixtureHistory>,
+) {
   const rest = expectSuccess(
     startLongRest({ sheet, timing: { tag: "noPriorLongRest" } }),
   );
@@ -1262,7 +1270,7 @@ function completeLongRestForFeatureResourceRoute(sheet: CharacterSheet) {
   return completeLongRest({ completion, unitLibrary });
 }
 
-function fontOfMagicCreatedLevel3RouteSheet(): CharacterSheet {
+function fontOfMagicCreatedLevel3RouteSheet(): CharacterSheet<FixtureHistory> {
   const sheet = featureResourceSheetFixture({
     characterIdText: "character:route-font-created-level-3",
     build: featureResourceSorcererFontOfMagicBuild({
@@ -1287,12 +1295,12 @@ function fontOfMagicCreatedLevel3RouteSheet(): CharacterSheet {
 function featureResourceSheetFixture(
   input: {
     readonly characterIdText: string;
-    readonly build: CharacterBuild;
+    readonly build: FixtureBuild;
     readonly currentHp: number;
     readonly tempHp?: number;
   } & Partial<
     Pick<
-      CharacterSheetInput,
+      CharacterSheetInput<FixtureHistory>,
       | "conditions"
       | "spellSlotExpenditures"
       | "resourceExpenditures"
@@ -1300,11 +1308,12 @@ function featureResourceSheetFixture(
       | "druidWildShapeKnownFormStatBlockIds"
     >
   >,
-): CharacterSheet {
+): CharacterSheet<FixtureHistory> {
   const fresh = expectSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
       characterId: characterSheetId(input.characterIdText),
       build: input.build,
+      companion: { tag: "none" },
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -1371,8 +1380,9 @@ function featureResourceSheetFixture(
 function featureResourceBaseBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({
@@ -1407,7 +1417,7 @@ function featureResourceBaseBuild(input: {
   };
 }
 
-function featureResourceMonkBuild(level: number): CharacterBuild {
+function featureResourceMonkBuild(level: number): FixtureBuild {
   return featureResourceBaseBuild({
     startingClass: "class_monk",
     advancements: Array.from({ length: level - 1 }, () => "class_monk"),
@@ -1421,7 +1431,7 @@ function featureResourceSorcererFontOfMagicBuild(input: {
     readonly count: number;
   }[];
   readonly preparedSpells?: readonly string[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...featureResourceBaseBuild({
       startingClass: "class_sorcerer",
@@ -1451,7 +1461,7 @@ function featureResourceSorcererFontOfMagicBuild(input: {
   };
 }
 
-function featureResourceSorcererMetamagicBuild(): CharacterBuild {
+function featureResourceSorcererMetamagicBuild(): FixtureBuild {
   const build = featureResourceSorcererFontOfMagicBuild({
     level: 5,
     spellSlots: [
@@ -1552,7 +1562,7 @@ function originFeatSelectedReferenceInitiativeHandoffRoute(): readonly Character
   return selectedReferenceRouteEvents(entry.success.initProjectionRouteEvents);
 }
 
-function criminalAlertRouteBuild(): CharacterBuild {
+function criminalAlertRouteBuild(): CanonicalCharacterBuild {
   return finalizedFighterBuildForBackground({
     backgroundUnitId: CRIMINAL_BACKGROUND_UNIT_ID,
     asiOptionId: "two_and_one:dex:con",
@@ -1568,7 +1578,7 @@ function selectedReferenceRouteEvents(
   );
 }
 
-function characterSheetForBuild(build: CharacterBuild) {
+function characterSheetForBuild(build: CanonicalCharacterBuild) {
   const sheet = createFreshCharacterSheet({
     characterId: characterSheetId("character:route-origin-feat"),
     build,
@@ -1583,7 +1593,7 @@ function characterSheetForBuild(build: CharacterBuild) {
   return sheet.success;
 }
 
-function alertInitiativeScoreForBuild(build: CharacterBuild) {
+function alertInitiativeScoreForBuild(build: FixtureBuild) {
   const score = characterBattleInitiativeScore({
     build,
     unitLibrary,
@@ -1696,7 +1706,7 @@ function finalizedFighterBuildForBackground(input: {
   readonly backgroundUnitId: string;
   readonly asiOptionId: string;
   readonly toolOptionId: string;
-}): CharacterBuild {
+}): CanonicalCharacterBuild {
   const finalized = finalizeCharacterDraft({
     draft: completeFighterDraftForBackground(input),
     unitLibrary,
@@ -1724,10 +1734,7 @@ function completeFighterDraftForBackground(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_fighter:level_1:maximum_hit_die",
-        ),
+        progressionFill([authoredUnitId("class_fighter")]),
         choiceFill("cc:draft:draft.background", input.backgroundUnitId),
         choiceFill("cc:draft:draft.species", "species_orc"),
         {

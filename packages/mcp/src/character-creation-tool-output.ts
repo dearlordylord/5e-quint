@@ -41,7 +41,7 @@ export function invalidCreationSupportProfileContent(
   issues: NonEmptyReadonlyArray<ModelFacingCreationProjectionIssue>,
 ) {
   return errorContent(
-    "Character creation support profile cannot satisfy a required choice.",
+    "Character creation support profile cannot satisfy a required input.",
     { code: "INVALID_CHARACTER_CREATION_SUPPORT_PROFILE", issues },
   );
 }

@@ -17,6 +17,7 @@ import {
   CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
 } from "./sheet-types.ts";
 
@@ -25,10 +26,12 @@ type CharacterSheetCombatTurnStartHeroicInspirationFeature =
     readonly mechanics: CombatTurnStartHeroicInspirationMechanics;
   };
 
-export function useHeroicWarriorAtCombatTurnStart(input: {
-  readonly sheet: CharacterSheet;
+export function useHeroicWarriorAtCombatTurnStart<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const feature = combatTurnStartHeroicInspirationFeature(input);
   /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: Heroic Warrior lookup can fail only when an admitted feature id no longer resolves. */
   if (Result.isFailure(feature)) return Result.fail(feature.failure);
@@ -49,7 +52,7 @@ export function useHeroicWarriorAtCombatTurnStart(input: {
 }
 
 function combatTurnStartHeroicInspirationFeature(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterSheetCombatTurnStartHeroicInspirationFeature | undefined,

@@ -1,3 +1,4 @@
+import type { BattleSheetHistory } from "./battle-creature-init.ts";
 import { combatantId, initiativeScore } from "@dnd/battle-runtime";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
@@ -25,7 +26,7 @@ const fighterCombatantId = combatantId("combatant:sheet-conditions-fighter");
 
 function sheetWithConditions(
   conditions: CharacterSheet["conditions"],
-): CharacterSheet {
+): CharacterSheet<BattleSheetHistory> {
   const fixture = characterSheet({
     characterIdText: "character:sheet-conditions-fighter",
     combatantId: fighterCombatantId,
@@ -38,7 +39,7 @@ function sheetWithConditions(
   return { ...fixture.sheet, conditions };
 }
 
-function battleInitFromSheet(sheet: CharacterSheet) {
+function battleInitFromSheet(sheet: CharacterSheet<BattleSheetHistory>) {
   return characterSheetBattleInit({
     sheet,
     unitLibrary,

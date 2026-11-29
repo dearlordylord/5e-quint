@@ -303,15 +303,22 @@ copying or relabeling Play Session state:
 operations/public-mcp/rollback.sh /etc/dnd-oracle/production.env
 ```
 
-Automatic rollback refuses a different storage format, waits for health, and
-repeats the same smoke. For format-five upgrades, use the
-[release-specific offline conversion kit](migrations/README.md) to stop all
-writers, preserve a consistent backup, materialize with the original release,
-and validate every save before starting the target. A conversion attempt keeps
-admission closed until the exact target passes deployment smoke; automatic
-old-code fallback is blocked during that interval. Failed upgrades require ad
-hoc investigation. Never restore an old database merely to roll back compatible
-application code.
+Automatic rollback refuses a different storage format and runs a health
+check and the deployment smoke. Confirm the previous release can read the
+current representation before invoking rollback. Format 1 alone cannot
+establish compatibility between releases. Never replace a current database
+with an older backup merely to roll back application code.
+
+The serving code uses Play Session format 1. Before releasing a change to the
+stored representation, inventory the production database in read-only mode.
+Delete a session only when its ownership is verified as the operator's and
+the operator has authorized removal. Convert player or unattributed sessions
+offline using the exact source release and a verified target replay. Preserve
+the original choices and refuse conversion when evidence is incomplete. Stop
+writers and verify the converted database before reopening admission. The
+[historical format-five kit](migrations/README.md) applies only when both
+checkouts match its original conversion. A format-1 target requires the
+release-specific manual conversion described above.
 
 ## Observe and respond
 

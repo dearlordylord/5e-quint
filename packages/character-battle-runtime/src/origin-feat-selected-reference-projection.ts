@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
-import type { CharacterBuild } from "@dnd/character-creation-runtime/consumer-protocol";
+import type { CharacterBuildProjection } from "@dnd/character-creation-runtime/consumer-protocol";
 import { readBackgroundCreationFacts } from "@dnd/surface/surface/character-creation-readers";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
@@ -15,7 +15,7 @@ export type CharacterBattleOriginFeatSelectedReferenceProjection = {
 };
 
 export function characterBattleOriginFeatSelectedReferenceProjection(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterBattleOriginFeatSelectedReferenceProjection,
@@ -32,7 +32,7 @@ export function characterBattleOriginFeatSelectedReferenceProjection(input: {
 }
 
 function backgroundOriginFeatUnitIds(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<readonly UnitRecord["id"][], BattleCreatureInitIssue> {
   const backgroundUnit = input.unitLibrary.getUnit(input.build.background);

@@ -13,7 +13,7 @@ import {
   characterEquipmentItemUnitId,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
+  type CharacterBuildProjection,
 } from "@dnd/character-creation-runtime";
 import {
   currentArmorClass,
@@ -657,7 +657,7 @@ function armorClassBuild(input: {
   readonly armor?: ArmorFormulaUnitId;
   readonly shield: boolean;
   readonly dexterityScore?: number;
-}): CharacterBuild {
+}): CharacterBuildProjection {
   const armorItemId =
     input.armor === undefined
       ? undefined

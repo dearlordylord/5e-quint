@@ -1,3 +1,4 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.wall-of-stone-session-invocation
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test table-caller.wall-of-stone-object-barrier-contract
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19E-04-L5-BARRIER-WALL wall_of_stone
@@ -9,7 +10,6 @@ import {
   abilityScoreAssignment,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime";
 import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
@@ -316,7 +316,7 @@ function expectedWallOfStoneProjection(): WallOfStoneSelectedIdentityProjection 
 function wallOfStoneWizardSheet(input: {
   readonly preparedSpells: readonly string[];
   readonly slots: number;
-}): CharacterSheet {
+}): CharacterSheet<undefined> {
   return {
     tag: "available",
     characterId: characterSheetId("character:wall-of-stone-wizard-9"),
@@ -363,14 +363,15 @@ function wallOfStoneWizardSheet(input: {
     ],
     createdSpellSlots: [],
     pactSlotExpenditure: undefined,
-  } as CharacterSheet;
+  };
 }
 
 function armorClassBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): CharacterSheetInput<undefined>["build"] {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({

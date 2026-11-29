@@ -2,6 +2,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV91B barbarian_unarmored_defense monk_unarmored_defense
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L13UG-A15 sorcerer_draconic_resilience
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   Result,
@@ -224,6 +225,68 @@ describe("Character Sheet runtime / armor class", () => {
       category: "heavy",
     });
     expect(currentArmorClass(state)).toBe(16);
+  });
+
+  test("reports an invalid armor or shield reference without deriving fallback AC", () => {
+    const fighter = { startingClass: "class_fighter" };
+    expect(
+      characterSheetArmorClassState({
+        build: armorClassBuild({
+          ...fighter,
+          armor: "synthetic_missing_armor",
+        }),
+        unitLibrary,
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message: "Unknown Unit id: synthetic_missing_armor",
+      }),
+    );
+
+    const catalog = {
+      ...unitLibrary,
+      getUnit: (id: Parameters<typeof unitLibrary.getUnit>[0]) =>
+        id === authoredUnitId("equipment_shield")
+          ? Option.none()
+          : unitLibrary.getUnit(id),
+    };
+    expect(
+      characterSheetArmorClassState({
+        build: armorClassBuild({ ...fighter, shield: true }),
+        unitLibrary: catalog,
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message: "Unknown Unit id: equipment_shield",
+      }),
+    );
+
+    expect(
+      characterSheetArmorClassState({
+        build: armorClassBuild({ ...fighter, armor: "equipment_shield" }),
+        unitLibrary,
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message: "The selected armor loadout root must project armor facts.",
+      }),
+    );
+
+    expect(
+      characterSheetArmorClassState({
+        build: armorClassBuild({ ...fighter, armor: "weapon_longsword" }),
+        unitLibrary,
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message:
+          "Expected a Character Sheet armor or shield root, received weapon.",
+      }),
+    );
   });
 
   test("reads the worn armor's Strength requirement", () => {

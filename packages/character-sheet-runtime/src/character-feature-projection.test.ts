@@ -1,6 +1,7 @@
 import { unitId } from "@dnd/shared/game-facts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { srdUnitCollection } from "@dnd/surface/surface/unit-catalog";
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -237,7 +238,126 @@ describe("Character Sheet feature projection", () => {
       ).toBe(2);
     }
   });
+  test("rejects unsupported Wild Shape resource, activation, and effects", () => {
+    const root = requireUnit("druid_wild_shape");
+    if (
+      root.kind !== "class_feature" ||
+      root.mechanics.family !== "activation"
+    ) {
+      throw new Error("Expected a Wild Shape activation fixture.");
+    }
+    const phase = root.mechanics.phases[0];
+    if (phase?.kind !== "direct") throw new Error("Expected a direct phase.");
+    const unsupported = decodeUnitRecordSync({
+      ...root,
+      id: unitId("synthetic_unsupported_shape"),
+      name: "Synthetic Unsupported Shape",
+      provenance: { kind: "synthetic-test", section: "Synthetic/Shape" },
+      mechanics: {
+        ...root.mechanics,
+        resource: { kind: "use_count", cap: { kind: "unlimited" } },
+        activationCost: { kind: "free" },
+        phases: [{ ...phase, effects: [{ kind: "none" }] }],
+      },
+    });
+
+    expectBranchCoordinates(unsupported, [
+      "recordMechanics/resource",
+      "recordMechanics/bonusAction",
+      "recordMechanics/effect:1",
+      "recordMechanics/effect:2",
+    ]);
+  });
+
+  test("reports unsupported Focus resource, cadence, save ability, and option execution separately", () => {
+    const root = requireUnit("monk_monks_focus");
+    if (
+      root.kind !== "class_feature" ||
+      root.mechanics.family !== "resource_container"
+    ) {
+      throw new Error("Expected a Focus resource container fixture.");
+    }
+    const [first, ...remaining] = root.mechanics.optionSet.initialOptions;
+    const { id, displayName } = first;
+    const unsupported = decodeUnitRecordSync({
+      ...root,
+      id: unitId("synthetic_unsupported_focus"),
+      name: "Synthetic Unsupported Focus",
+      provenance: { kind: "synthetic-test", section: "Synthetic/Focus" },
+      mechanics: {
+        ...root.mechanics,
+        resource: { kind: "charge_pool", cap: root.mechanics.resource.cap },
+        resetCadence: { kind: "long_rest" },
+        effectSaveDc: {
+          kind: "class_feature_ability_save_dc",
+          base: 8,
+          ability: "int",
+        },
+        optionSet: {
+          ...root.mechanics.optionSet,
+          initialOptions: [{ id, displayName }, ...remaining],
+        },
+      },
+    });
+
+    expectBranchCoordinates(unsupported, [
+      "recordMechanics/resource",
+      "recordMechanics/generalFact:1",
+      "recordMechanics/generalFact:2",
+      "recordMechanics/effect:1",
+    ]);
+  });
+
+  test("rejects a resource pool with reversed conversion procedures and Short Rest recovery", () => {
+    const root = requireUnit("sorcerer_font_of_magic");
+    if (
+      root.kind !== "class_feature" ||
+      root.mechanics.family !== "resource_pool"
+    ) {
+      throw new Error("Expected a spell-slot resource pool fixture.");
+    }
+    const unsupported = decodeUnitRecordSync({
+      ...root,
+      id: unitId("synthetic_unsupported_slot_vessel"),
+      name: "Synthetic Unsupported Slot Vessel",
+      provenance: { kind: "synthetic-test", section: "Synthetic/Slot Vessel" },
+      mechanics: {
+        ...root.mechanics,
+        resetCadence: { kind: "short_rest" },
+        operations: [...root.mechanics.operations].reverse(),
+      },
+    });
+
+    expectBranchCoordinates(unsupported, [
+      "recordMechanics/generalFact:1",
+      "recordMechanics/procedure:1",
+      "recordMechanics/procedure:2",
+    ]);
+  });
 });
+
+function expectBranchCoordinates(
+  unit: UnitRecord,
+  expected: readonly string[],
+) {
+  const projection = projectPartialCharacterSheetFeature(unit);
+  if (projection.tag !== "unreadable")
+    throw new Error("Expected unsupported branches.");
+  expect(projection.issues.map((issue) => issue.code)).toEqual(
+    expected.map(() => "unsupportedFeatureBranch"),
+  );
+  expect(
+    projection.issues.map((issue) =>
+      issue.mechanicsPath.nodes
+        .map((node) =>
+          node.kind === "singleton"
+            ? node.role
+            : `${node.role}:${node.ordinal}`,
+        )
+        .join("/"),
+    ),
+  ).toEqual(expected);
+}
 
 function requireUnit(id: (typeof partialRootIds)[number]) {
   const root = srdUnitCollection.units.find((unit) => unit.id === id);

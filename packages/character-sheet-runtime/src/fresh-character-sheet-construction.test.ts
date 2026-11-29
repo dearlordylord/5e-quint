@@ -1,4 +1,9 @@
-import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  statBlockId as authoredStatBlockId,
+  unitId,
+} from "@dnd/shared/game-facts";
 import { spellSlotLevel } from "@dnd/shared/types";
 import { jsonSchemaDocument } from "@dnd/shared/json-schema";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -11,13 +16,11 @@ import {
   characterSheetDruidWildShapeKnownForms,
   characterSheetId,
   createFreshCharacterSheet,
-  druidCircleLandBuild,
   druidLevelFiveWildShapeFixtureKnownFormStatBlockIds,
   resourceCount,
   requireSuccess,
   statBlockCatalog,
   unitLibrary,
-  wizardBuild,
 } from "./test-support.test-support.ts";
 import {
   FreshCharacterSheetProjectionSchema,
@@ -35,7 +38,7 @@ describe("fresh Character Sheet construction", () => {
   test("uses the canonical Stat Block catalog for fresh Wild Shape state", () => {
     const input = {
       characterId: characterSheetId("character:fresh-druid-missing-catalog"),
-      build: druidCircleLandBuild({ druidLevel: 5 }),
+      build: buildFor("druid", 5),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -115,7 +118,7 @@ describe("fresh Character Sheet construction", () => {
   test("parses a fresh nonspellcasting sheet and rejects retained play state", () => {
     const result = createFreshCharacterSheet({
       characterId: characterSheetId("character:parsed-fresh-nonspellcaster"),
-      build,
+      build: buildFor("fighter", 1),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -134,12 +137,9 @@ describe("fresh Character Sheet construction", () => {
       expect(parsed.success.hitPointMaximumReduction).toBe(0);
     }
 
-    expect(
-      parseFreshCharacterSheet(
-        JSON.parse(JSON.stringify(result.success)),
-        unitLibrary,
-      ),
-    ).toEqual(Result.succeed(result.success));
+    expect(parseFreshCharacterSheet(result.success, unitLibrary)).toEqual(
+      Result.succeed(result.success),
+    );
 
     expect(
       freshCharacterSheetFromParsedState({
@@ -154,7 +154,7 @@ describe("fresh Character Sheet construction", () => {
   test("parses a fresh spellcasting sheet and rejects spent spell slots", () => {
     const result = createFreshCharacterSheet({
       characterId: characterSheetId("character:parsed-fresh-spellcaster"),
-      build: wizardBuild({ wizardAdvancements: 0 }),
+      build: buildFor("wizard", 1),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -194,7 +194,7 @@ describe("fresh Character Sheet construction", () => {
   test("rejects a valid stored sheet whose current HP is already depleted", () => {
     const result = createFreshCharacterSheet({
       characterId: characterSheetId("character:depleted"),
-      build,
+      build: buildFor("fighter", 1),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -266,10 +266,76 @@ describe("fresh Character Sheet construction", () => {
     }
   });
 
+  test("rejects carried play state at the Fresh construction boundary", () => {
+    expect(
+      createFreshCharacterSheet({
+        characterId: characterSheetId("character:carried-play-state"),
+        build: buildFor("fighter", 1),
+        unitLibrary,
+        tempHp: Hp(2),
+        hitPointMaximumReduction: Hp(1),
+        exhaustionLevel: 1,
+        conditions: ["blinded"],
+        spentHitDice: [
+          { classUnitId: unitId("class_fighter"), spent: resourceCount(1) },
+        ],
+        restFeatureUses: [{ tag: "arcaneRecovery", usedSinceLongRest: true }],
+        resourceExpenditures: [
+          { tag: "layOnHandsHealingPool", expended: resourceCount(1) },
+        ],
+        heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+        bookOfShadowsPresence: { tag: "onPerson" },
+        druidCircleLand: { land: "temperate" },
+        fiendishResilience: { damageType: "cold" },
+      }),
+    ).toEqual(
+      Result.fail([
+        { code: "temporaryHitPointsNotZero" },
+        { code: "hitPointMaximumReductionNotZero" },
+        { code: "exhaustionNotZero" },
+        { code: "conditionsNotEmpty" },
+        { code: "spentHitDiceNotEmpty" },
+        { code: "restFeatureUsesNotEmpty" },
+        { code: "resourceExpendituresNotEmpty" },
+        { code: "heroicInspirationNotEmpty" },
+        { code: "bookOfShadowsPresenceInvalid" },
+        { code: "druidCircleLandInvalid" },
+        { code: "fiendishResilienceInvalid" },
+      ]),
+    );
+  });
+
+  test("rejects expended ordinary Spell Slots and Pact Slots at construction", () => {
+    const characterId = characterSheetId("character:spent-fresh-slots");
+    const input = {
+      characterId,
+      unitLibrary,
+      tempHp: Hp(0),
+      hitPointMaximumReduction: Hp(0),
+      conditions: [],
+    };
+    expect(
+      createFreshCharacterSheet({
+        ...input,
+        build: buildFor("wizard", 1),
+        spellSlotExpenditures: [
+          { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
+        ],
+      }),
+    ).toEqual(Result.fail([{ code: "spellSlotStateInvalid" }]));
+    expect(
+      createFreshCharacterSheet({
+        ...input,
+        build: buildFor("warlock", 1),
+        pactSlots: { expended: resourceCount(1) },
+      }),
+    ).toEqual(Result.fail([{ code: "pactSlotStateInvalid" }]));
+  });
+
   test("narrows fresh spellcasting expenditure state", () => {
     const result = createFreshCharacterSheet({
       characterId: characterSheetId("character:fresh-spellcaster"),
-      build: wizardBuild({ wizardAdvancements: 0 }),
+      build: buildFor("wizard", 1),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -349,7 +415,7 @@ describe("fresh Character Sheet construction", () => {
   test("projects a valid fresh Druid roster through the nonempty schema", () => {
     const result = createFreshCharacterSheet({
       characterId: characterSheetId("character:fresh-druid"),
-      build: druidCircleLandBuild({ druidLevel: 5 }),
+      build: buildFor("druid", 5),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -385,7 +451,7 @@ describe("fresh Character Sheet construction", () => {
   test("rejects empty or duplicate known-form ids at the projection boundary", () => {
     const result = createFreshCharacterSheet({
       characterId: characterSheetId("character:fresh-druid-schema-boundary"),
-      build: druidCircleLandBuild({ druidLevel: 5 }),
+      build: buildFor("druid", 5),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
@@ -422,7 +488,7 @@ describe("fresh Character Sheet construction", () => {
   test("returns one flat issue per independently invalid Wild Shape form", () => {
     const result = createFreshCharacterSheet({
       characterId: characterSheetId("character:invalid-known-forms"),
-      build: druidCircleLandBuild({ druidLevel: 5 }),
+      build: buildFor("druid", 5),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],

@@ -9,6 +9,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetCommuneWithNatureInvocation,
   type CharacterSheetCommuneWithNatureResult,
   type CharacterSheetIssue,
@@ -20,10 +21,15 @@ import { castPreparedSpell } from "./prepared-spell-cast.ts";
 const COMMUNE_WITH_NATURE_SPELL_ID = "commune_with_nature" as const;
 const COMMUNE_WITH_NATURE_SPELL_LEVEL = spellSlotLevel(5);
 
-export function castCommuneWithNature(input: {
-  readonly sheet: CharacterSheet;
+export function castCommuneWithNature<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<CharacterSheetCommuneWithNatureResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetCommuneWithNatureResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

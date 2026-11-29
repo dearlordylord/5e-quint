@@ -35,6 +35,7 @@ import {
   type CreationHole,
   type DraftRevision,
 } from "./index.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import { qntLoadoutSlot } from "./qnt-loadout-bridge.test-support.ts";
 
 const unitCatalogResult = buildUnitCatalog({
@@ -46,6 +47,8 @@ if (unitCatalogResult.tag !== "ok") {
 }
 
 const unitLibrary = unitCatalogResult.catalog;
+const fighter = authoredUnitId("class_fighter");
+const wizard = authoredUnitId("class_wizard");
 
 function loadoutEquipmentUnitIdRight(value: string) {
   const result = loadoutEquipmentUnitId(authoredUnitId(value));
@@ -469,9 +472,7 @@ function initialManifestFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(holes, "HProgression", [
-      "13:class_fighter:level_1:maximum_hit_die",
-    ]),
+    progressionFill([fighter]),
     choiceFill(holes, "HBackground", ["background_soldier"]),
     choiceFill(holes, "HSpecies", ["species_orc"]),
     standardArrayFill(holes, "HAbilityScores"),
@@ -484,9 +485,7 @@ function initialChoicesOnlyFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(holes, "HProgression", [
-      "13:class_fighter:level_1:maximum_hit_die",
-    ]),
+    progressionFill([fighter]),
     choiceFill(holes, "HBackground", ["background_soldier"]),
     choiceFill(holes, "HSpecies", ["species_orc"]),
     choiceFill(holes, "HLanguages", ["Dwarvish", "Goblin"]),
@@ -509,16 +508,16 @@ function duplicateLanguageHoleFills(
   ];
 }
 
+function fighterLevelTwoProgressionFills(): readonly CreationFill[] {
+  return [progressionFill([fighter, fighter])];
+}
+
+function unsupportedMixedClassPathFills(): readonly CreationFill[] {
+  return [progressionFill([wizard, fighter, wizard])];
+}
+
 function closedInitialProgressionHoleFills(): readonly CreationFill[] {
-  return [
-    {
-      kind: "choice",
-      holeId: creationHoleId(holeIds.HProgression),
-      optionIds: [
-        creationChoiceOptionId("13:class_fighter:level_1:maximum_hit_die"),
-      ],
-    },
-  ];
+  return [progressionFill([fighter])];
 }
 
 function manifestChoiceFills(
@@ -613,6 +612,7 @@ function mixedPositiveCurrencyManifestLoadoutFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
+    choiceFill(holes, "HLoadoutArmor", ["worn"]),
     choiceFillForLoadout(holes, "weapon_quarterstaff", ["wielded_one_handed"]),
   ];
 }
@@ -620,6 +620,7 @@ function mixedPositiveCurrencyManifestLoadoutFills(
 const driverSchema = {
   init: {},
   doFillInitialManifest: {},
+  doFillFighterLevelTwoProgression: {},
   doFillInitialChoicesOnly: {},
   doFillAbilityScoresOnly: {},
   doFillManifestChoices: {},
@@ -634,6 +635,7 @@ const driverSchema = {
   doRejectDuplicateFill: {},
   doRejectTooFewLanguages: {},
   doRejectWrongKindPrimaryClass: {},
+  doRejectUnsupportedMixedClassPath: {},
   doRejectClosedInitialProgressionHole: {},
   doRejectUnknownLoadoutArmor: {},
   step: {},
@@ -679,6 +681,8 @@ function createCharacterCreationDriver() {
       init: reset,
       doFillInitialManifest: () =>
         submit(draft.revision, initialManifestFills(holes)),
+      doFillFighterLevelTwoProgression: () =>
+        submit(draft.revision, fighterLevelTwoProgressionFills()),
       doFillInitialChoicesOnly: () =>
         submit(draft.revision, initialChoicesOnlyFills(holes)),
       doFillAbilityScoresOnly: () =>
@@ -718,6 +722,8 @@ function createCharacterCreationDriver() {
         submit(draft.revision, [choiceFill(holes, "HLanguages", ["Dwarvish"])]),
       doRejectWrongKindPrimaryClass: () =>
         submit(draft.revision, [standardArrayFill(holes, "HProgression")]),
+      doRejectUnsupportedMixedClassPath: () =>
+        submit(draft.revision, unsupportedMixedClassPathFills()),
       doRejectClosedInitialProgressionHole: () =>
         submit(draft.revision, closedInitialProgressionHoleFills()),
       doRejectUnknownLoadoutArmor: () =>
@@ -992,6 +998,7 @@ type AcceptedFillBatchStep = {
   readonly name: keyof Pick<
     typeof driverSchema,
     | "doFillInitialManifest"
+    | "doFillFighterLevelTwoProgression"
     | "doFillInitialChoicesOnly"
     | "doFillAbilityScoresOnly"
     | "doFillManifestChoices"
@@ -1013,6 +1020,7 @@ type RejectedFillBatchStep = {
     | "doRejectDuplicateFill"
     | "doRejectTooFewLanguages"
     | "doRejectWrongKindPrimaryClass"
+    | "doRejectUnsupportedMixedClassPath"
     | "doRejectClosedInitialProgressionHole"
     | "doRejectUnknownLoadoutArmor"
   >;
@@ -1151,6 +1159,14 @@ const rejectedFillBatchSteps: ReadonlyArray<RejectedFillBatchStep> = [
     ],
   },
   {
+    name: "doRejectUnsupportedMixedClassPath",
+    fills: unsupportedMixedClassPathFills,
+    expectedBatchIssueCodes: [],
+    expectedFillIssues: [
+      { fillIndex: 0, hole: "HProgression", code: "unsupportedClassPath" },
+    ],
+  },
+  {
     name: "doRejectClosedInitialProgressionHole",
     fills: () => closedInitialProgressionHoleFills(),
     expectedBatchIssueCodes: [],
@@ -1215,6 +1231,17 @@ describe("Character creation runtime MBT", () => {
       const holes = discoverCreationHoles({ draft, unitLibrary });
       submitAcceptedStep({ draft, holes }, step);
     }
+
+    const levelTwo = submitAcceptedStep(initialDraftState(), {
+      name: "doFillFighterLevelTwoProgression",
+      fills: fighterLevelTwoProgressionFills,
+    });
+    expect(projectProgression(levelTwo.draft.selections.progression)).toBe(
+      "FighterLevel2",
+    );
+    expect(levelTwo.holes.some((hole) => hole.kind === "progression")).toBe(
+      false,
+    );
 
     const manifestDraft = newDraft();
     let acceptedState = {

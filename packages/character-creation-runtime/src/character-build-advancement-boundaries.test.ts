@@ -13,7 +13,6 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
-  advanceCharacterBuildClassLevel,
   classLevelGainWithFightingStyleCantripReplacement,
   classUnitIdFromUnitId,
   eldritchInvocationId,
@@ -30,7 +29,7 @@ import {
   weaponMasteryFeatureUnitId,
   weaponMasteryLevelGain,
   weaponMasteryWeaponUnitId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildFeature,
   type CharacterBuildSpellcasting,
   type CharacterBuildSpellcastingSource,
@@ -40,6 +39,7 @@ import {
   type SorcererMetamagicOptionId,
   type UnitCatalog,
 } from "./index.ts";
+import { applyCharacterBuildClassLevel } from "./character-build-advancement.ts";
 import { classSpellcastingCreationAtLevel } from "./class-spellcasting.ts";
 import { characterBuildHitPoints } from "./consumer-protocol.ts";
 
@@ -91,7 +91,7 @@ const warlockInvocationSourceUnitId = authoredUnitId(
 function buildForClass(
   classId: ClassUnitId,
   features: readonly CharacterBuildFeature[] = [],
-): CharacterBuild {
+): CharacterBuildProjection {
   return {
     progression: {
       startingClass: classId,
@@ -123,7 +123,7 @@ function buildForClass(
 
 function fighterBuild(
   features: readonly CharacterBuildFeature[] = [],
-): CharacterBuild {
+): CharacterBuildProjection {
   return buildForClass(fighterUnitId, features);
 }
 
@@ -139,7 +139,7 @@ function fighterWeaponMasteryFeatures(
 
 function fighterLevelThreeBuild(
   weaponUnitIds: readonly UnitRecord["id"][],
-): CharacterBuild {
+): CharacterBuildProjection {
   const build = fighterBuild(fighterWeaponMasteryFeatures(weaponUnitIds));
   return {
     ...build,
@@ -164,7 +164,7 @@ function fighterLevelThreeBuild(
 function classAdvancementEntries(
   classUnitId: ClassUnitId,
   classLevel: number,
-): CharacterBuild["progression"]["advancements"] {
+): CharacterBuildProjection["progression"]["advancements"] {
   return Array.from({ length: classLevel - 1 }, () => ({
     classUnitId,
     hitPointRule: fixedHitPoints,
@@ -180,7 +180,7 @@ function spellcastingBuild(input: {
   readonly pactMagicSlotPool?: CharacterBuildSpellcasting["slotPools"]["pactMagic"];
   readonly additionalSource?: boolean;
   readonly features?: readonly CharacterBuildFeature[];
-}): CharacterBuild {
+}): CharacterBuildProjection {
   const classRecord = unitLibrary.requireUnit(input.classUnitId);
   if (classRecord.kind !== "class") {
     throw new Error("The spellcasting fixture must use a class Unit.");
@@ -295,7 +295,7 @@ describe("Character Build advancement typed boundaries", () => {
         ),
       ),
     );
-    const levelTwo = advanceCharacterBuildClassLevel({
+    const levelTwo = applyCharacterBuildClassLevel({
       build: levelOne,
       unitLibrary,
       levelGain: {
@@ -320,7 +320,7 @@ describe("Character Build advancement typed boundaries", () => {
     ).toMatchObject({ _tag: "Success", success: { maximum: 12 + 11 } });
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: levelOne,
         unitLibrary,
         levelGain: {
@@ -534,7 +534,7 @@ describe("Character Build advancement typed boundaries", () => {
     );
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: fighterBuild(),
         unitLibrary,
         levelGain: replaceWithDefense,
@@ -544,7 +544,7 @@ describe("Character Build advancement typed boundaries", () => {
       failure: { code: "missingSelectedFightingStyle" },
     });
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: fighterBuild([
           selectedFeature(authoredUnitId("feat_archery")),
           selectedFeature(authoredUnitId("feat_great_weapon_fighting")),
@@ -557,7 +557,7 @@ describe("Character Build advancement typed boundaries", () => {
       failure: { code: "ambiguousSelectedFightingStyle", count: 2 },
     });
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: fighterBuild([selectedFeature(authoredUnitId("feat_archery"))]),
         unitLibrary,
         levelGain: fightingStyleReplacement(authoredUnitId("feat_archery")),
@@ -570,7 +570,7 @@ describe("Character Build advancement typed boundaries", () => {
       },
     });
 
-    const replaced = advanceCharacterBuildClassLevel({
+    const replaced = applyCharacterBuildClassLevel({
       build: fighterBuild([
         selectedFeature(authoredUnitId("feat_archery")),
         selectedWeapon(authoredUnitId("weapon_longsword")),
@@ -615,7 +615,7 @@ describe("Character Build advancement typed boundaries", () => {
     } as const;
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: fighterBuild(selectedWeapons.slice(0, 2)),
         unitLibrary,
         levelGain,
@@ -631,7 +631,7 @@ describe("Character Build advancement typed boundaries", () => {
     });
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: fighterBuild(selectedWeapons),
         unitLibrary,
         levelGain,
@@ -678,7 +678,7 @@ describe("Character Build advancement typed boundaries", () => {
       );
     }
 
-    const fighterAdvancement = advanceCharacterBuildClassLevel({
+    const fighterAdvancement = applyCharacterBuildClassLevel({
       build: {
         ...build,
         progression: {
@@ -832,7 +832,7 @@ describe("Character Build advancement typed boundaries", () => {
 
     for (const testCase of cases) {
       expect(
-        advanceCharacterBuildClassLevel({
+        applyCharacterBuildClassLevel({
           build: fighterLevelThreeBuild(testCase.buildWeaponUnitIds),
           unitLibrary,
           levelGain: testCase.levelGain,
@@ -874,7 +874,7 @@ describe("Character Build advancement typed boundaries", () => {
       })),
     );
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: {
           ...build,
           progression: {
@@ -924,7 +924,7 @@ describe("Character Build advancement typed boundaries", () => {
     }
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: buildForClass(monkUnitId),
         unitLibrary,
         levelGain: levelGain.success,
@@ -957,7 +957,7 @@ describe("Character Build advancement typed boundaries", () => {
     }
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: buildForClass(paladinUnitId),
         unitLibrary,
         levelGain: cantripReplacement.success,
@@ -967,7 +967,7 @@ describe("Character Build advancement typed boundaries", () => {
       failure: { code: "missingFightingStyleCantripSpellcastingSource" },
     });
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: buildForClass(paladinUnitId),
         unitLibrary,
         levelGain: {
@@ -1231,7 +1231,7 @@ describe("Character Build advancement typed boundaries", () => {
       ],
     });
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: sorcererWithExtraOption,
         unitLibrary,
         levelGain: {
@@ -1256,7 +1256,7 @@ describe("Character Build advancement typed boundaries", () => {
     });
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: spellcastingBuild({
           classUnitId: sorcererUnitId,
           classLevel: 1,
@@ -1284,7 +1284,7 @@ describe("Character Build advancement typed boundaries", () => {
     });
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: spellcastingBuild({
           classUnitId: warlockUnitId,
           classLevel: 11,
@@ -1329,7 +1329,7 @@ describe("Character Build advancement typed boundaries", () => {
         },
       ],
     });
-    const result = advanceCharacterBuildClassLevel({
+    const result = applyCharacterBuildClassLevel({
       build,
       unitLibrary,
       levelGain: {
@@ -1370,7 +1370,7 @@ describe("Character Build advancement typed boundaries", () => {
 
   test("rejects plain Fighter Weapon Mastery advancement without retained choices", () => {
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: fighterBuild(),
         unitLibrary,
         levelGain: {
@@ -1434,7 +1434,7 @@ describe("Character Build advancement typed boundaries", () => {
       );
     }
 
-    const advanced = advanceCharacterBuildClassLevel({
+    const advanced = applyCharacterBuildClassLevel({
       build,
       unitLibrary,
       levelGain: gain.success,
@@ -1479,7 +1479,7 @@ describe("Character Build advancement typed boundaries", () => {
         },
       },
     };
-    const replacedWithSameOrigin = advanceCharacterBuildClassLevel({
+    const replacedWithSameOrigin = applyCharacterBuildClassLevel({
       build,
       unitLibrary,
       levelGain: sameOriginReplacementGain,
@@ -1528,7 +1528,7 @@ describe("Character Build advancement typed boundaries", () => {
       },
     };
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build,
         unitLibrary,
         levelGain: mismatchedChoiceReplacementGain,
@@ -1576,7 +1576,7 @@ describe("Character Build advancement typed boundaries", () => {
       },
     };
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: source,
         unitLibrary,
         levelGain: gainWithMalformedCurrentSelection,
@@ -1624,7 +1624,7 @@ describe("Character Build advancement typed boundaries", () => {
       },
     };
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: knownCantripBuild,
         unitLibrary,
         levelGain: unavailableKnownCantripGain,
@@ -1671,7 +1671,7 @@ describe("Character Build advancement typed boundaries", () => {
       ],
     });
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: validInvocationBuild,
         unitLibrary,
         levelGain: invalidRuleChoiceGain,
@@ -1703,7 +1703,7 @@ describe("Character Build advancement typed boundaries", () => {
       ],
     });
 
-    const sorcererAdvancement = advanceCharacterBuildClassLevel({
+    const sorcererAdvancement = applyCharacterBuildClassLevel({
       build: {
         ...sorcererAtLevelTwo,
         progression: {
@@ -1744,7 +1744,7 @@ describe("Character Build advancement typed boundaries", () => {
     }
 
     expect(
-      advanceCharacterBuildClassLevel({
+      applyCharacterBuildClassLevel({
         build: spellcastingBuild({
           classUnitId: warlockUnitId,
           classLevel: 3,

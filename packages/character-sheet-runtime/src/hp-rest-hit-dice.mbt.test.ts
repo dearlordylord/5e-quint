@@ -1,3 +1,5 @@
+import { rebuildCharacterSheet } from "./sheet-lifecycle.ts";
+import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
 // KERNEL-COVERAGE: parity-witness SHEET.HP_REST_HIT_DICE.TRANSITIONS
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import * as path from "node:path";
@@ -7,7 +9,6 @@ import {
   abilityScoreAssignment,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import { DieRollResult, Hp, resourceCount } from "@dnd/shared/types";
@@ -30,15 +31,16 @@ import {
   characterSheetTempHp,
   completeLongRest,
   completeShortRest,
-  createFreshCharacterSheet,
   finishLongRest,
   finishShortRest,
   interruptLongRest,
   interruptShortRest,
   startLongRest,
   startShortRest,
-  type CharacterSheet,
 } from "./index.ts";
+
+type FixtureSheet = CharacterSheet<undefined>;
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const hpRestHitDiceScenarios = [
   "init",
@@ -470,14 +472,14 @@ function initialProjection(): HpRestHitDiceProjection {
   };
 }
 
-function shortRestCompletionForSheet(sheet: CharacterSheet) {
+function shortRestCompletionForSheet(sheet: FixtureSheet) {
   const rest = requireSuccess(startShortRest({ sheet }));
   return requireSuccess(
     finishShortRest({ rest, restedTicks: CHARACTER_SHEET_SHORT_REST_TICKS }),
   );
 }
 
-function longRestCompletionForSheet(sheet: CharacterSheet) {
+function longRestCompletionForSheet(sheet: FixtureSheet) {
   const rest = requireSuccess(
     startLongRest({ sheet, timing: { tag: "noPriorLongRest" } }),
   );
@@ -488,7 +490,7 @@ function longRestCompletionForSheet(sheet: CharacterSheet) {
 
 function projectResult(input: {
   readonly outcome: HpRestHitDiceScenario;
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly result: Result.Result<unknown, { readonly message: string }>;
   readonly requiredLongRestTicks?: number | undefined;
   readonly remainingWaitTicks?: number | undefined;
@@ -515,7 +517,7 @@ function projectResult(input: {
 
 function projectAccepted(input: {
   readonly outcome: HpRestHitDiceScenario;
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly requiredLongRestTicks?: number | undefined;
   readonly remainingWaitTicks?: number | undefined;
   readonly replayIndex: number;
@@ -535,7 +537,7 @@ function projectFromSheet(input: {
   readonly outcome: HpRestHitDiceScenario;
   readonly accepted: boolean;
   readonly message: string;
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly requiredLongRestTicks?: number | undefined;
   readonly remainingWaitTicks?: number | undefined;
   readonly replayIndex: number;
@@ -562,14 +564,14 @@ function projectFromSheet(input: {
   };
 }
 
-function spentHitDiceTotal(sheet: CharacterSheet): number {
+function spentHitDiceTotal(sheet: FixtureSheet): number {
   return requireSuccess(characterSheetHitDice(sheet, unitLibrary)).reduce(
     (total, pool) => total + Number(pool.spent),
     0,
   );
 }
 
-function woundedWizardSheet(characterIdText: string): CharacterSheet {
+function woundedWizardSheet(characterIdText: string): FixtureSheet {
   return sheetFixture({
     characterId: characterIdText,
     build: wizardBuild(),
@@ -580,14 +582,15 @@ function woundedWizardSheet(characterIdText: string): CharacterSheet {
 
 function sheetFixture(input: {
   readonly characterId: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly hitPointMaximumReduction: number;
   readonly currentHp: number;
   readonly temporaryHitPoints?: number;
   readonly spentHitDice?: number;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId(input.characterId),
       build: input.build,
       currentHp: Hp(input.currentHp),
@@ -608,7 +611,7 @@ function sheetFixture(input: {
   );
 }
 
-function wizardBuild(): CharacterBuild {
+function wizardBuild(): FixtureBuild {
   return {
     ...baseBuild("class_wizard", ["class_wizard"]),
     spellcasting: {
@@ -635,8 +638,9 @@ function wizardBuild(): CharacterBuild {
 function baseBuild(
   startingClass: string,
   advancements: readonly string[] = [],
-): CharacterBuild {
+): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(startingClass)),
       advancements: advancements.map((classId) => ({

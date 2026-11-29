@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
-import { armorClassBuild } from "../../character-sheet-runtime/src/test-support.test-support.ts";
+import { equippedFighterBuild } from "../test-support/character-builds.ts";
 import {
   battleId,
   combatantId as makeCombatantId,
@@ -58,12 +58,7 @@ function startCharacterBattle(input?: {
   const characterId = makeCharacterId("character:roster-boundary");
   const available = availableCharacterSession({
     characterId,
-    build: armorClassBuild({
-      startingClass: "class_fighter",
-      armor: "armor_chain_mail",
-      shield: true,
-      weapon: "weapon_longsword",
-    }),
+    build: equippedFighterBuild(),
     currentHp: Hp(input?.characterCurrentHp ?? 10),
     tempHp: Hp(0),
     hitPointMaximumReduction: Hp(0),
@@ -303,12 +298,7 @@ describe("MCP Battle roster lifecycle boundaries", () => {
     const deadCharacterId = makeCharacterId("character:roster-dead");
     const dead = availableCharacterSession({
       characterId: deadCharacterId,
-      build: armorClassBuild({
-        startingClass: "class_fighter",
-        armor: "armor_chain_mail",
-        shield: true,
-        weapon: "weapon_longsword",
-      }),
+      build: equippedFighterBuild(),
       currentHp: Hp(0),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
@@ -566,12 +556,7 @@ describe("MCP Battle roster lifecycle boundaries", () => {
     const characterId = makeCharacterId("character:roster-display-failure");
     const available = availableCharacterSession({
       characterId,
-      build: armorClassBuild({
-        startingClass: "class_fighter",
-        armor: "armor_chain_mail",
-        shield: true,
-        weapon: "weapon_longsword",
-      }),
+      build: equippedFighterBuild(),
       currentHp: Hp(10),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
@@ -824,12 +809,7 @@ describe("MCP Battle roster lifecycle boundaries", () => {
     const characterId = makeCharacterId("character:roster-start-conflict");
     const available = availableCharacterSession({
       characterId,
-      build: armorClassBuild({
-        startingClass: "class_fighter",
-        armor: "armor_chain_mail",
-        shield: true,
-        weapon: "weapon_longsword",
-      }),
+      build: equippedFighterBuild(),
       currentHp: Hp(10),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),

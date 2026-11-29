@@ -3249,7 +3249,7 @@
         "packages/character-creation-runtime/src/discovery.ts:classFeatureGrantChoiceHoles"
       ],
       "fill": [
-        "packages/character-creation-runtime/src/support-gates.ts:supportedSameClassProgression"
+        "packages/character-creation-runtime/src/fill-reducer.ts:acceptedProgressionFill"
       ],
       "finalization": [
         "packages/character-creation-runtime/src/finalization.ts:finalizedClassChoiceFeatures",
