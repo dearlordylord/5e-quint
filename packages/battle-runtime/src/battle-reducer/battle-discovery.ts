@@ -2201,7 +2201,7 @@ export function dashActsForActor(
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (actor === undefined) return [];
-  const speedKinds = representedMovementSpeedKinds(actor);
+  const speedKinds = representedMovementSpeedKinds(state, actor);
 
   return speedKinds.map((speedKind) => ({
     subject: dashSubjectForSpeedKind(actorId, speedKind),

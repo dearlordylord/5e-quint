@@ -99,12 +99,13 @@ export function battleCreatureSpeedFacts(
   return {
     ordinarySpeedFeet: movementFeet(baseWalkSpeed(combatant)),
     speedChanges: speedChangesFromContributions(contributions),
-    specialSpeeds: battleSpecialSpeedCandidates(combatant),
+    specialSpeeds: battleSpecialSpeedCandidates(state, combatant),
     terminalSpeedZero: speedIsZeroFromContributions(contributions),
   };
 }
 
 export function battleSpecialSpeedCandidates(
+  state: BattleState,
   combatant: BattleCreatureState,
 ): readonly SpecialSpeedCandidate[] {
   const candidates: BattleSpecialSpeedCandidate[] = [];
@@ -117,7 +118,7 @@ export function battleSpecialSpeedCandidates(
     candidates.push(speedType);
   }
   candidates.push(
-    ...activeOngoingFeatureSpeedGrants(combatant).map((grant) => ({
+    ...activeOngoingFeatureSpeedGrants(state, combatant).map((grant) => ({
       kind: "equalToSpeed" as const,
       speedType: grant.speedKind,
     })),
@@ -143,6 +144,7 @@ export function battleSpecialSpeedCandidates(
 }
 
 export function representedMovementSpeedKinds(
+  state: BattleState,
   combatant: BattleCreatureState,
 ): readonly BattleMovementSpeedKind[] {
   const kinds = new Set<BattleMovementSpeedKind>(["walk"]);
@@ -152,7 +154,7 @@ export function representedMovementSpeedKinds(
   for (const candidate of activeSpecialSpeedGrantKinds(combatant)) {
     kinds.add(candidate.speedType);
   }
-  activeOngoingFeatureSpeedGrants(combatant).forEach((grant) =>
+  activeOngoingFeatureSpeedGrants(state, combatant).forEach((grant) =>
     kinds.add(grant.speedKind),
   );
   const activeForm = activeDruidWildShapeForm(combatant);

@@ -37,10 +37,7 @@ import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
 import { optionalProperty } from "../optional-property.ts";
 
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
-import {
-  battleStateWithFlySpeedGrantEndFallCleanupFrames,
-  grantedFlightEndFallCleanupFramesForEndedOngoingFeatures,
-} from "./granted-flight-end-fall-cleanup.ts";
+import { withEndedOngoingFeatureFlightFallCleanup } from "./ended-ongoing-feature-flight-fall-cleanup.ts";
 export {
   attackDamageContinuationConcentrationFrame,
   attackHitBonusActionSpellReactionChoices,
@@ -420,28 +417,6 @@ function resolveBattleSubjectInternal(
     input.state,
     resolveNormalizedBattleSubject(input, options),
   );
-}
-
-/**
- * Asks, for each Fly-granting ongoing feature the resolution ended, whether its
- * creature falls. A nested resolution has already asked for the features it
- * ended, so those are not asked again.
- */
-function withEndedOngoingFeatureFlightFallCleanup(
-  prior: BattleState,
-  result: BattleResolutionResult,
-): BattleResolutionResult {
-  if (result.tag !== "resolved") return result;
-  const frames = grantedFlightEndFallCleanupFramesForEndedOngoingFeatures(
-    prior,
-    result.state,
-  );
-  if (frames.length === 0) return result;
-  const state = battleStateWithFlySpeedGrantEndFallCleanupFrames(
-    result.state,
-    frames,
-  );
-  return { ...result, state, snapshot: snapshotBattle(state) };
 }
 
 function resolveNormalizedBattleSubject(

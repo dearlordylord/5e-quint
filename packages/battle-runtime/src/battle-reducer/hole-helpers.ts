@@ -1051,7 +1051,7 @@ export function bonusActionStandardActionActs(
         }
         const speedKinds =
           action === "dash"
-            ? representedMovementSpeedKinds(actor)
+            ? representedMovementSpeedKinds(state, actor)
             : ["walk" as const];
         return speedKinds.map((speedKind): BattleActDiscoveryCandidate => {
           const execution = {
@@ -1097,7 +1097,7 @@ export function bonusActionStandardActionActs(
   );
   const dashTemporaryHitPointActs =
     bonusActionDashTemporaryHitPointsProfilesForActor(actor).flatMap((entry) =>
-      representedMovementSpeedKinds(actor).map((speedKind) => ({
+      representedMovementSpeedKinds(state, actor).map((speedKind) => ({
         subject: bonusActionDashSubjectForSpeedKind(
           actorId,
           entry.procedureRef,

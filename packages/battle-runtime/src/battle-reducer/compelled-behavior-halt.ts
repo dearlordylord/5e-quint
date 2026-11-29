@@ -78,7 +78,7 @@ function combatantsWithCompelledHaltMovementSpent(
 
   const spentFeet = Math.max(
     Number(actor.movementSpentFeet),
-    ...representedMovementSpeedKinds(actor).map((kind) =>
+    ...representedMovementSpeedKinds(state, actor).map((kind) =>
       Number(effectiveMovementSpeed(state, actor, kind)),
     ),
   );

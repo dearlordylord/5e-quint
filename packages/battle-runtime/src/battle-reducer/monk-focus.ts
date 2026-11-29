@@ -154,7 +154,7 @@ export function resolveMonkFocusOption(
         Match.value(subject.mode).pipe(
           Match.when("freeDash", () => {
             if (
-              !representedMovementSpeedKinds(focus.actor).includes(
+              !representedMovementSpeedKinds(input.state, focus.actor).includes(
                 subject.speedKind,
               )
             ) {
@@ -417,7 +417,7 @@ function resolveStepOfTheWindFocus(
     );
   }
   if (
-    !representedMovementSpeedKinds(focus.actor).includes(
+    !representedMovementSpeedKinds(input.state, focus.actor).includes(
       input.subject.speedKind,
     )
   ) {

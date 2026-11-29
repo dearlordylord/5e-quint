@@ -104,12 +104,14 @@ export function halfCurrentSpeedMovementBudget(
   if (actor === undefined) {
     return { movementBudgetFeet: movementFeet(0), speedKinds: [] };
   }
-  const speedKinds = representedMovementSpeedKinds(actor).map((kind) => ({
-    kind,
-    movementBudgetFeet: movementFeet(
-      Math.floor(Number(effectiveMovementSpeed(state, actor, kind)) / 2),
-    ),
-  }));
+  const speedKinds = representedMovementSpeedKinds(state, actor).map(
+    (kind) => ({
+      kind,
+      movementBudgetFeet: movementFeet(
+        Math.floor(Number(effectiveMovementSpeed(state, actor, kind)) / 2),
+      ),
+    }),
+  );
   return {
     movementBudgetFeet: movementFeet(
       Math.max(0, ...speedKinds.map((kind) => Number(kind.movementBudgetFeet))),
@@ -146,21 +148,23 @@ export function battleMovementBudget(
   const remainingFeet = movementFeet(
     Math.max(0, movementBudgetFeet - Number(combatant.movementSpentFeet)),
   );
-  const speedKinds = representedMovementSpeedKinds(combatant).map((kind) => {
-    const kindSpeedFeet = effectiveMovementSpeed(state, combatant, kind);
-    return {
-      kind,
-      speedFeet: kindSpeedFeet,
-      remainingFeet: movementFeet(
-        Math.max(
-          0,
-          Number(kindSpeedFeet) +
-            Number(movementBonusFeet) -
-            Number(combatant.movementSpentFeet),
+  const speedKinds = representedMovementSpeedKinds(state, combatant).map(
+    (kind) => {
+      const kindSpeedFeet = effectiveMovementSpeed(state, combatant, kind);
+      return {
+        kind,
+        speedFeet: kindSpeedFeet,
+        remainingFeet: movementFeet(
+          Math.max(
+            0,
+            Number(kindSpeedFeet) +
+              Number(movementBonusFeet) -
+              Number(combatant.movementSpentFeet),
+          ),
         ),
-      ),
-    };
-  });
+      };
+    },
+  );
   return {
     speedFeet,
     spentFeet: combatant.movementSpentFeet,

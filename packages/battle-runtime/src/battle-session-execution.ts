@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
+import { needsHolesResultCommitsState } from "./battle-reducer/needs-holes-result.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.TABLE_CIRCUMSTANCE_DECISION
 import { optionalProperty } from "./optional-property.ts";
@@ -687,9 +688,10 @@ function battleResolutionRequiresRuntimeOwnedInterruptCheckpoint(input: {
 }): boolean {
   return (
     input.checkpointMode === "interrupt" ||
-    input.checkpointBoundary !== undefined ||
-    input.session.state.interruptStack.length > 0 ||
-    input.state.interruptStack.length > 0
+    needsHolesResultCommitsState(input.session.state, {
+      checkpointBoundary: input.checkpointBoundary,
+      state: input.state,
+    })
   );
 }
 

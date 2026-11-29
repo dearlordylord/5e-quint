@@ -36,6 +36,20 @@ export function battleStateWithFlySpeedGrantEndFallCleanupFrames(
     : { ...state, interruptStack: [...state.interruptStack, ...frames] };
 }
 
+/**
+ * Adds fall cleanup frames below the interrupt frames already open, so an open
+ * window or continuation stays the current frame and the fall is asked once
+ * it closes.
+ */
+export function battleStateWithGrantedFlightEndFallCleanupBelowOpenFrames(
+  state: BattleState,
+  frames: readonly BattleFlySpeedGrantEndFallCleanupFrame[],
+): BattleState {
+  return frames.length === 0
+    ? state
+    : { ...state, interruptStack: [...frames, ...state.interruptStack] };
+}
+
 export function isEndedFlySpeedGrant(
   effect: BattleActiveEffect,
 ): effect is EndedFlySpeedGrant {

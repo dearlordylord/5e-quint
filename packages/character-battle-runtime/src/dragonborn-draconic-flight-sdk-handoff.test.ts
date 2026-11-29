@@ -1,7 +1,15 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-DRAGONBORN-FLIGHT species_dragonborn_draconic_flight
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.ongoing-feature-fly-speed-grant
 import { battleCreatureStateWithKnockOutPreservedConditions } from "../../battle-runtime/src/battle-reducer/creature-hit-point-state.ts";
+import { normalizeEarlyEndedOngoingFeatures } from "../../battle-runtime/src/battle-reducer/creature-state-execution.ts";
+import { withEndedOngoingFeatureFlightFallCleanup } from "../../battle-runtime/src/battle-reducer/ended-ongoing-feature-flight-fall-cleanup.ts";
 import { effectiveMovementSpeed } from "../../battle-runtime/src/battle-reducer/movement-speed-facts.ts";
+import { needsHolesResult } from "../../battle-runtime/src/battle-reducer/needs-holes-result.ts";
+import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../../battle-runtime/src/battle-state-execution.ts";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import {
@@ -9,6 +17,7 @@ import {
   discoverBattleActs,
   resolveBattleSubject,
   resolveFlySpeedGrantEndFallCleanup,
+  type BattleResolutionResult,
   type BattleState,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
@@ -113,6 +122,25 @@ function flyingDragonborn() {
   };
 }
 
+function incapacitatedDragonborn(state: BattleState): BattleState {
+  const dragonborn = requireCombatant(state, dragonbornId);
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(
+      dragonbornId,
+      battleCreatureStateWithKnockOutPreservedConditions(
+        dragonborn,
+        applyCondition(dragonborn.conditions, "incapacitated"),
+      ),
+    ),
+  };
+}
+
+function requireState(result: BattleResolutionResult): BattleState {
+  if (result.tag === "invalid") throw new Error(result.message);
+  return result.state;
+}
+
 function pendingFlightCleanup(state: BattleState) {
   return state.interruptStack.filter(
     (frame) => frame.kind === "grantedFlightEndFallCleanup",
@@ -204,17 +232,7 @@ describe("Dragonborn Draconic Flight real-catalog SDK handoff", () => {
 
   test("the Incapacitated condition ends the wings and asks whether the Dragonborn falls", () => {
     const { session } = flyingDragonborn();
-    const dragonborn = requireCombatant(session.state, dragonbornId);
-    const incapacitated: BattleState = {
-      ...session.state,
-      combatants: new Map(session.state.combatants).set(
-        dragonbornId,
-        battleCreatureStateWithKnockOutPreservedConditions(
-          dragonborn,
-          applyCondition(dragonborn.conditions, "incapacitated"),
-        ),
-      ),
-    };
+    const incapacitated = incapacitatedDragonborn(session.state);
     const endTurn = requireResolved(
       resolveBattleSubject({
         state: incapacitated,
@@ -230,5 +248,52 @@ describe("Dragonborn Draconic Flight real-catalog SDK handoff", () => {
     expect(pendingFlightCleanup(endTurn.state)).toMatchObject([
       { targetId: dragonbornId, endedGrant: { kind: "ongoingFeature" } },
     ]);
+  });
+
+  test("an Incapacitated Dragonborn has no Fly Speed before the wings are cleared away", () => {
+    const { session } = flyingDragonborn();
+    expect(flySpeed(incapacitatedDragonborn(session.state))).toBe(0);
+  });
+
+  test("wings ended by a resolution that stops at a checkpoint still ask whether the Dragonborn falls", () => {
+    const { session } = flyingDragonborn();
+    const incapacitated = incapacitatedDragonborn(session.state);
+    const wingsGone = normalizeEarlyEndedOngoingFeatures(incapacitated);
+    const hole = {
+      kind: "unitFeatureDecision" as const,
+      holeId: holeId("test:checkpoint-question"),
+      holeInstanceKey: holeInstanceKey("test:checkpoint-question"),
+      label: "A question asked at a checkpoint",
+      choices: ["use", "decline"] as const,
+    };
+    const subject = {
+      tag: "runtimeCommand" as const,
+      command: "endTurn" as const,
+      actorId: dragonbornId,
+    };
+    const atCheckpoint = withEndedOngoingFeatureFlightFallCleanup(
+      incapacitated,
+      needsHolesResult(
+        wingsGone,
+        subject,
+        [hole],
+        DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+      ),
+    );
+    expect(pendingFlightCleanup(requireState(atCheckpoint))).toEqual([
+      {
+        kind: "grantedFlightEndFallCleanup",
+        targetId: dragonbornId,
+        endedGrant: {
+          kind: "ongoingFeature",
+          sourceKey: draconicFlightRef(session),
+        },
+      },
+    ]);
+    const pureQuestion = withEndedOngoingFeatureFlightFallCleanup(
+      incapacitated,
+      needsHolesResult(wingsGone, subject, [hole]),
+    );
+    expect(pendingFlightCleanup(requireState(pureQuestion))).toEqual([]);
   });
 });
