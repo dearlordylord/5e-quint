@@ -28,9 +28,12 @@ import { completeSupportedProgressionDraft } from "@dnd/character-creation-runti
 import { unitId } from "@dnd/shared/game-facts";
 import { resourceCount } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import { Option } from "effect";
+import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import {
   battleCreatureInitFromCharacterBuild,
   characterBattleSupportProjection,
+  characterSpellcasting,
   settleCharacterSheetFromBattle,
 } from "./index.ts";
 import { requireResultSuccess as expectSuccess } from "./result.test-support.ts";
@@ -200,6 +203,25 @@ describe("species lineage spells in Battle", () => {
         battleActSpellPresentation(act)?.invocation.spellId === spellIdText,
     );
   }
+
+  test("refuses a legacy whose granted spell is missing from the catalog", () => {
+    const catalog: UnitCatalog = {
+      getUnit: (id) =>
+        id === "chill_touch" ? Option.none() : unitLibrary.getUnit(id),
+      listUnits: () => unitLibrary.listUnits(),
+      requireUnit: (id) => unitLibrary.requireUnit(id),
+    };
+    expect(
+      characterSpellcasting({
+        build: lineageBuild("species_tiefling", "chthonic"),
+        unitLibrary: catalog,
+        resourceExpenditures: [],
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: expect.stringContaining("chill_touch") },
+    });
+  });
 
   test("casts the legacy's cantrip and Otherworldly Presence's Thaumaturgy with the legacy's ability", () => {
     const { build, session } = chthonicTiefling(1);

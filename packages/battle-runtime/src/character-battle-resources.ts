@@ -21,7 +21,7 @@ import type {
   ClassName,
   EffectAtom,
   PointPoolResource,
-  SpeciesLineageOption,
+  SpeciesTraitSpellGrantSelection,
   SpeciesTraitSpellGrant,
   SpellRecord,
   UnitRecord,
@@ -513,16 +513,11 @@ export type CharacterBattleSpeciesTraitSpellAccessInit = {
 };
 
 /**
- * Which of a species trait's spells the character has: those of the lineage
- * option it selected, or the fixed spells of a trait cast with the lineage's
- * spellcasting ability (Otherworldly Presence).
+ * Which of a species trait's spells the character has, as the Character
+ * Build's species trait Spell Access selected it.
  */
 export type CharacterBattleSpeciesTraitSpellGrantSelection =
-  | {
-      readonly tag: "lineageOption";
-      readonly lineageOptionId: SpeciesLineageOption["id"];
-    }
-  | { readonly tag: "lineageAbilitySpells" };
+  SpeciesTraitSpellGrantSelection;
 
 export type CharacterBattleSpellbookRitualSpellAccessInit = {
   readonly tag: "spellbookRitual";

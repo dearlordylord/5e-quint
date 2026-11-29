@@ -1325,6 +1325,19 @@ export type SpeciesTraitSpellGrant = {
 };
 
 /**
+ * Which of a species trait's spells a character has: those of the lineage
+ * option it selected, or the fixed spells of a trait cast with the lineage's
+ * spellcasting ability (SRD 5.2.1 character-origins.md: Otherworldly
+ * Presence).
+ */
+export type SpeciesTraitSpellGrantSelection =
+  | {
+      readonly tag: "lineageOption";
+      readonly lineageOptionId: SpeciesLineageOption["id"];
+    }
+  | { readonly tag: "lineageAbilitySpells" };
+
+/**
  * The spells a selected lineage option grants at a character level: its
  * level 1 spells and the spells of each character-level tier reached (SRD
  * 5.2.1 character-origins.md: Elven Lineage, Fiendish Legacy, Gnomish

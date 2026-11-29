@@ -69,7 +69,9 @@ export {
 } from "./magic-initiate-spell-access.ts";
 export {
   characterBuildSpeciesLineageTraitProjection,
+  characterBuildSpeciesTraitSpellAccesses,
   characterBuildSpeciesTraitSpellGrants,
+  type CharacterBuildSpeciesTraitSpellAccess,
   type CharacterBuildSpeciesTraitSpellGrant,
 } from "./species-lineage.ts";
 export { classUnitIdToClassName } from "./character-progression-algebra.ts";

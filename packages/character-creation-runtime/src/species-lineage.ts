@@ -6,6 +6,7 @@ import {
   type SpeciesLineageChoiceMechanics,
   type SpeciesLineageOption,
   type SpeciesTraitSpellGrant,
+  type SpeciesTraitSpellGrantSelection,
   type UnitRecord,
 } from "@dnd/surface/surface/types";
 import type {
@@ -101,11 +102,69 @@ export type CharacterBuildSpeciesTraitSpellGrant = {
 };
 
 /**
- * The spells a build's species traits grant at its character level: the
+ * A species trait's Spell Access in a build: the trait, which of its spells
+ * the build selected, the spellcasting ability chosen for the lineage, and
+ * the spells it grants at the build's character level.
+ */
+export type CharacterBuildSpeciesTraitSpellAccess = {
+  readonly sourceUnitId: UnitRecord["id"];
+  readonly grantSelection: SpeciesTraitSpellGrantSelection;
+  readonly spellcastingAbility: CharacterBuildSpeciesLineageSpellcastingAbility;
+  readonly grants: readonly CharacterBuildSpeciesTraitSpellGrant[];
+};
+
+/**
+ * The Spell Accesses of a build's species traits at its character level: the
  * selected lineage option's level 1 spells and the character-level spells it
  * has reached, plus the spells of traits that use the lineage's spellcasting
  * ability (SRD 5.2.1 character-origins.md: Elven Lineage, Fiendish Legacy,
  * Gnomish Lineage and Otherworldly Presence).
+ */
+export function characterBuildSpeciesTraitSpellAccesses(input: {
+  readonly build: Pick<
+    CharacterBuild,
+    "species" | "speciesChoiceFacts" | "progression"
+  >;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBuildSpeciesTraitSpellAccess[],
+  CharacterBuildSpeciesLineageTraitProjectionIssue
+> {
+  const lineage = characterBuildSpeciesLineageTraitProjection(input);
+  if (Result.isFailure(lineage)) return Result.fail(lineage.failure);
+  if (lineage.success === undefined) return Result.succeed([]);
+  const selected = lineage.success;
+  const characterLevel = Number(computeTotalLevel(input.build.progression));
+  const lineageAccess = characterBuildSpeciesTraitSpellAccess({
+    sourceUnitId: selected.traitUnitId,
+    grantSelection: {
+      tag: "lineageOption",
+      lineageOptionId: selected.option.id,
+    },
+    spellcastingAbility: selected.spellcastingAbility,
+    grants: speciesLineageOptionSpellGrants(selected.option, characterLevel),
+  });
+  const linkedTraits = speciesTraitFactsForBuild(input);
+  if (Result.isFailure(linkedTraits)) return Result.fail(linkedTraits.failure);
+  const linkedAccesses = linkedTraits.success.flatMap((trait) =>
+    trait.facts.mechanics.family === "species_lineage_ability_spell_access" &&
+    trait.facts.mechanics.spellcastingAbility.traitId === selected.traitUnitId
+      ? [
+          characterBuildSpeciesTraitSpellAccess({
+            sourceUnitId: trait.traitUnitId,
+            grantSelection: { tag: "lineageAbilitySpells" },
+            spellcastingAbility: selected.spellcastingAbility,
+            grants: speciesTraitSpellGrants(trait.facts.mechanics.grants),
+          }),
+        ]
+      : [],
+  );
+  return Result.succeed([lineageAccess, ...linkedAccesses]);
+}
+
+/**
+ * The spells a build's species traits grant at its character level, one row
+ * per spell of each species trait Spell Access.
  */
 export function characterBuildSpeciesTraitSpellGrants(input: {
   readonly build: Pick<
@@ -117,29 +176,24 @@ export function characterBuildSpeciesTraitSpellGrants(input: {
   readonly CharacterBuildSpeciesTraitSpellGrant[],
   CharacterBuildSpeciesLineageTraitProjectionIssue
 > {
-  const lineage = characterBuildSpeciesLineageTraitProjection(input);
-  if (Result.isFailure(lineage)) return Result.fail(lineage.failure);
-  if (lineage.success === undefined) return Result.succeed([]);
-  const selected = lineage.success;
-  const characterLevel = Number(computeTotalLevel(input.build.progression));
-  const lineageGrants = characterBuildSpellGrants({
-    sourceUnitId: selected.traitUnitId,
-    spellcastingAbility: selected.spellcastingAbility,
-    grants: speciesLineageOptionSpellGrants(selected.option, characterLevel),
-  });
-  const linkedTraits = speciesTraitFactsForBuild(input);
-  if (Result.isFailure(linkedTraits)) return Result.fail(linkedTraits.failure);
-  const linkedGrants = linkedTraits.success.flatMap((trait) =>
-    trait.facts.mechanics.family === "species_lineage_ability_spell_access" &&
-    trait.facts.mechanics.spellcastingAbility.traitId === selected.traitUnitId
-      ? characterBuildSpellGrants({
-          sourceUnitId: trait.traitUnitId,
-          spellcastingAbility: selected.spellcastingAbility,
-          grants: speciesTraitSpellGrants(trait.facts.mechanics.grants),
-        })
-      : [],
+  return Result.map(
+    characterBuildSpeciesTraitSpellAccesses(input),
+    (accesses) => accesses.flatMap((access) => access.grants),
   );
-  return Result.succeed([...lineageGrants, ...linkedGrants]);
+}
+
+function characterBuildSpeciesTraitSpellAccess(input: {
+  readonly sourceUnitId: UnitRecord["id"];
+  readonly grantSelection: SpeciesTraitSpellGrantSelection;
+  readonly spellcastingAbility: CharacterBuildSpeciesLineageSpellcastingAbility;
+  readonly grants: readonly SpeciesTraitSpellGrant[];
+}): CharacterBuildSpeciesTraitSpellAccess {
+  return {
+    sourceUnitId: input.sourceUnitId,
+    grantSelection: input.grantSelection,
+    spellcastingAbility: input.spellcastingAbility,
+    grants: characterBuildSpellGrants(input),
+  };
 }
 
 function characterBuildSpellGrants(input: {

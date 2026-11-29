@@ -5,7 +5,6 @@
 import {
   scoreModifier,
   type CharacterBattleSpeciesTraitSpellAccessInit,
-  type CharacterBattleSpeciesTraitSpellGrantSelection,
   type CharacterBattleSpellAccessInit,
   type CharacterBattleSpellListFact,
   type CharacterBattleSpellSlotState,
@@ -45,6 +44,7 @@ import {
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
   characterBuildSpellcastingSlotCapacity,
+  characterBuildSpeciesTraitSpellAccesses,
   parseCharacterBuildMagicInitiateSpellAccesses,
   classUnitIdToClassName,
   computeTotalLevel,
@@ -1928,6 +1928,7 @@ export function characterBattleBuildCastsSpells(input: {
     characterSheetSpellAccessesForBuild(input).some((access) =>
       Match.value(access.source).pipe(
         // A class feature's spells need its class's Spellcasting.
+        /* v8 ignore next -- @preserve -- The SRD's class-feature spells all belong to classes with Spellcasting, which the check above reports. */
         Match.when("classFeature", () => false),
         Match.when("magicInitiate", () => true),
         Match.when("speciesTrait", () => true),
@@ -2219,8 +2220,8 @@ function projectCharacterBattleMagicInitiateSpellAccess(input: {
   });
 }
 
-// One battle Spell Access per species trait that grants spells, cast with
-// the ability chosen for the trait's lineage.
+// One battle Spell Access per species trait Spell Access of the build, cast
+// with the ability chosen for the trait's lineage.
 function projectCharacterBattleSpeciesTraitSpellAccesses(input: {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
@@ -2228,51 +2229,47 @@ function projectCharacterBattleSpeciesTraitSpellAccesses(input: {
   readonly CharacterBattleSpeciesTraitSpellAccessInit[],
   BattleCreatureInitIssue
 > {
-  const accesses = characterSheetSpellAccessesForBuild(input).filter(
-    (access) => access.source === "speciesTrait",
-  );
-  const lineage = input.build.speciesChoiceFacts?.speciesLineage;
-  if (lineage === undefined) return Result.succeed([]);
-  const spellcastingAbilityModifier = Number(
-    battleAbilityModifier(
-      scoreModifier(input.build.abilityScores[lineage.spellcastingAbility]),
-    ),
-  );
-  const sourceUnitIds = [
-    ...new Set(accesses.map((access) => access.sourceUnitId)),
-  ];
+  const accesses = characterBuildSpeciesTraitSpellAccesses(input);
+  /* v8 ignore next 6 -- @preserve -- Finalization retained the species lineage fact only after matching the installed trait's rosters. */
+  if (Result.isFailure(accesses)) {
+    return battleCreatureInitIssue(accesses.failure.message, {
+      kind: "characterBuildProjection",
+      phase: "spellcasting",
+    });
+  }
   const projected: CharacterBattleSpeciesTraitSpellAccessInit[] = [];
-  for (const sourceUnitId of sourceUnitIds) {
-    const sourceUnit = input.unitLibrary.getUnit(sourceUnitId);
-    const grantSelection = Option.flatMap(sourceUnit, (unit) =>
-      speciesTraitSpellGrantSelection(unit, lineage.lineageId),
-    );
-    /* v8 ignore next 6 -- @preserve -- The sheet lists species trait spells only from the build's installed lineage traits. */
-    if (Option.isNone(sourceUnit) || Option.isNone(grantSelection)) {
+  for (const access of accesses.success) {
+    const sourceUnit = input.unitLibrary.getUnit(access.sourceUnitId);
+    /* v8 ignore next 6 -- @preserve -- The build's species trait Spell Accesses come from its installed species traits. */
+    if (
+      Option.isNone(sourceUnit) ||
+      sourceUnit.value.kind !== "species_trait"
+    ) {
       return battleCreatureInitIssue(
-        `Species trait Spell Access source Unit must be an installed species lineage trait: ${sourceUnitId}.`,
+        `Species trait Spell Access source Unit must be an installed species trait: ${access.sourceUnitId}.`,
         { kind: "characterBuildProjection", phase: "spellcasting" },
       );
     }
-    const traitAccesses = accesses.filter(
-      (access) => access.sourceUnitId === sourceUnitId,
-    );
     const spells = spellRecordsForIds(
       input.unitLibrary,
-      traitAccesses.map((access) => access.spellId),
+      access.grants.map((grant) => grant.spellId),
     );
     if (Result.isFailure(spells)) return Result.fail(spells.failure);
-    const spellsWithPreparation = traitAccesses.map((access) => ({
-      spell: spellRecordForValidatedId(spells.success, access.spellId),
-      preparation: access.preparation,
+    const spellsWithPreparation = access.grants.map((grant) => ({
+      spell: spellRecordForValidatedId(spells.success, grant.spellId),
+      preparation: grant.preparation,
     }));
     projected.push({
       source: {
         tag: "speciesTrait",
-        sourceUnit: grantSelection.value.sourceUnit,
-        grantSelection: grantSelection.value.selection,
+        sourceUnit: sourceUnit.value,
+        grantSelection: access.grantSelection,
       },
-      spellcastingAbilityModifier,
+      spellcastingAbilityModifier: Number(
+        battleAbilityModifier(
+          scoreModifier(input.build.abilityScores[access.spellcastingAbility]),
+        ),
+      ),
       cantrips: spellsWithPreparation.flatMap(({ spell, preparation }) =>
         preparation === "learnedCantrip" ? [spell] : [],
       ),
@@ -2283,35 +2280,6 @@ function projectCharacterBattleSpeciesTraitSpellAccesses(input: {
     });
   }
   return Result.succeed(projected);
-}
-
-// A lineage choice trait's spells are its selected option's; a trait cast
-// with the lineage's ability has fixed spells.
-function speciesTraitSpellGrantSelection(
-  unit: UnitRecord,
-  lineageId: string,
-): Option.Option<{
-  readonly sourceUnit: CharacterBattleSpeciesTraitSpellAccessInit["source"]["sourceUnit"];
-  readonly selection: CharacterBattleSpeciesTraitSpellGrantSelection;
-}> {
-  if (unit.kind !== "species_trait") return Option.none();
-  if (unit.mechanics.family === "species_lineage_choice") {
-    const option = unit.mechanics.options.find(
-      (candidate) => candidate.id === lineageId,
-    );
-    return option === undefined
-      ? Option.none()
-      : Option.some({
-          sourceUnit: unit,
-          selection: { tag: "lineageOption", lineageOptionId: option.id },
-        });
-  }
-  return unit.mechanics.family === "species_lineage_ability_spell_access"
-    ? Option.some({
-        sourceUnit: unit,
-        selection: { tag: "lineageAbilitySpells" },
-      })
-    : Option.none();
 }
 
 function spellbookRitualSpellAccess(input: {
