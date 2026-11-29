@@ -147,10 +147,11 @@ Spell Access, and focus permissions. Keep ordinary `spellcasting` and
 Spell Definitions for execution; downstream runtimes determine that support.
 Non-Wizard list-prepared choices come from the Surface class record.
 
-`characterBuildGnomishLineageTraitProjection` derives selected lineage spell and
-device facts from `speciesChoiceFacts` and the catalog. Do not store those
-projections on the build; clockwork-device execution belongs to the table/object
-owner.
+`characterBuildSpeciesLineageTraitProjection` derives the selected lineage
+option and its spellcasting ability from `speciesChoiceFacts` and the catalog.
+`characterBuildSpeciesTraitSpellGrants` derives the species-trait spells the
+build has reached, with their free casts. Do not store those projections on the
+build; clockwork-device execution belongs to the table/object owner.
 
 ### Equipment
 

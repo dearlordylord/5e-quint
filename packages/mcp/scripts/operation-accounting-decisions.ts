@@ -646,6 +646,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.resolveFallDamageLanding": account(
+      "operation",
+      "runtimeCommand.resolveFallDamageLanding",
+      at(
+        "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.ts",
+        "resolveFallDamageLandingSubject",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.resolveGrantedFlightEnd": account(
+      "operation",
+      "runtimeCommand.resolveGrantedFlightEnd",
+      at(
+        "packages/battle-runtime/src/battle-reducer/environmental-fall-procedures.ts",
+        "resolveGrantedFlightEndSubject",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.creatureFalls": account(
       "operation",
       "runtimeCommand.creatureFalls",
@@ -697,6 +715,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/concentration-procedures.ts",
         "resolveEndConcentrationCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.endOngoingFeature": account(
+      "operation",
+      "runtimeCommand.endOngoingFeature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-dismissal.ts",
+        "resolveEndOngoingFeatureCommand",
       ),
       REASONS.admittedSubject,
     ),
@@ -1900,6 +1927,24 @@ export const OPERATION_ACCOUNTING = {
     weaponAttackDamageEnhancementTargetItem: account(
       "continuation",
       "weaponAttackDamageEnhancementTargetItem",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    fallDamageLanding: account(
+      "continuation",
+      "fallDamageLanding",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    grantedFlightEndDisposition: account(
+      "continuation",
+      "grantedFlightEndDisposition",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -4251,6 +4296,15 @@ export const OPERATION_ACCOUNTING = {
         "castWildCompanion",
       ),
       REASONS.unitActivation,
+    ),
+    sleepless: account(
+      "internal",
+      "sleepless",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+        "hitPointBudgetConditionTargetIsSleepless",
+      ),
+      REASONS.unitFact,
     ),
     druidWildShapeKnownForm: account(
       "operation",

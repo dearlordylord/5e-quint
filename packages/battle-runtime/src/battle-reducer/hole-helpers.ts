@@ -12,6 +12,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import {
   consumeHelpAbilityChecks,
@@ -59,6 +60,7 @@ import {
 } from "../battle-subjects.ts";
 import {
   characterUnitProcedureBindings,
+  characterUnitProcedureExecutionsOfKind,
   type UnitFeatureProcedureExecution,
   type UnitSupportProcedureExecution,
 } from "../character-execution-queries.ts";
@@ -149,6 +151,7 @@ import {
   combatantCanTakeActions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
+import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-queries.ts";
 import {
   saveGatedAreaControlShakeAwakeTargetChoices,
   hitPointBudgetConditionShakeAwakeTargetChoices,
@@ -561,6 +564,7 @@ function activeAbilityCheckRollModeEffectMatches(
     (ability === "str" &&
       sizeChange !== null &&
       creatureSizeChangeStrengthRollMode(sizeChange) === mode) ||
+    ongoingFeatureAbilityCheckRollModeMatches(state, actor, ability, mode) ||
     (actor?.activeEffects.some(
       (effect) =>
         ((effect.kind === "abilityCheckRollMode" &&
@@ -576,6 +580,22 @@ function activeAbilityCheckRollModeEffectMatches(
         effect.mode === mode,
     ) ??
       false)
+  );
+}
+
+// An active ongoing feature's roll mode on the actor's checks of the ability
+// (Large Form: "Advantage on Strength checks").
+function ongoingFeatureAbilityCheckRollModeMatches(
+  state: BattleState,
+  actor: BattleCreatureState | undefined,
+  ability: Ability,
+  mode: AttackRollMode,
+): boolean {
+  return (
+    actor !== undefined &&
+    activeOngoingFeatureAbilityCheckRollModes(state, actor).some(
+      (rollMode) => rollMode.ability === ability && rollMode.mode === mode,
+    )
   );
 }
 
@@ -599,13 +619,14 @@ function passiveConditionEndAbilityCheckRollModeMatches(
   if (actor?.origin.kind !== "character") {
     return false;
   }
-  return characterUnitProcedureBindings(actor.origin.execution).some(
-    ({ procedure }) =>
-      procedure.kind === "unitFeature" &&
-      procedure.execution.kind === "passiveAbilityCheckRollMode" &&
-      procedure.execution.abilityCheck.mode === mode &&
-      procedure.execution.abilityCheck.scope.kind === "endingCondition" &&
-      procedure.execution.abilityCheck.scope.condition === condition,
+  return characterUnitProcedureExecutionsOfKind(
+    actor.origin.execution,
+    "passiveAbilityCheckRollMode",
+  ).some(
+    ({ abilityCheck }) =>
+      abilityCheck.mode === mode &&
+      abilityCheck.scope.kind === "endingCondition" &&
+      abilityCheck.scope.condition === condition,
   );
 }
 
@@ -1049,7 +1070,7 @@ export function bonusActionStandardActionActs(
         }
         const speedKinds =
           action === "dash"
-            ? representedMovementSpeedKinds(actor)
+            ? representedMovementSpeedKinds(state, actor)
             : ["walk" as const];
         return speedKinds.map((speedKind): BattleActDiscoveryCandidate => {
           const execution = {
@@ -1095,7 +1116,7 @@ export function bonusActionStandardActionActs(
   );
   const dashTemporaryHitPointActs =
     bonusActionDashTemporaryHitPointsProfilesForActor(actor).flatMap((entry) =>
-      representedMovementSpeedKinds(actor).map((speedKind) => ({
+      representedMovementSpeedKinds(state, actor).map((speedKind) => ({
         subject: bonusActionDashSubjectForSpeedKind(
           actorId,
           entry.procedureRef,
@@ -1259,8 +1280,8 @@ function canHideWhenObscuredOnlyByCreature(
     obscuredOnlyByLargerCreatureHidePermissionForCombatant(combatant) !==
       null &&
     creatureSizeIsLargerThanSelf(
-      combatantEffectiveSize(combatant),
-      combatantEffectiveSize(obscuringCreature),
+      combatantEffectiveSize(state, combatant),
+      combatantEffectiveSize(state, obscuringCreature),
     )
   );
 }

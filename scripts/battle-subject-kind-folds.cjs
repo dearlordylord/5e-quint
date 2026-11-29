@@ -98,6 +98,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endPersistentAreaSaveDamageForEnvironment":
     case "linkedDefenseResistanceDamageShareSeparation":
     case "endConcentration":
+    case "endOngoingFeature":
       return "runtimeEffectCleanup";
     case "directionalPersistentAreaDirectionChange":
     case "movableZoneReposition":

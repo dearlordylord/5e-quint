@@ -1,0 +1,58 @@
+{
+  "acquiredAtCharacterLevel": 5,
+  "id": "species_dragonborn_draconic_flight",
+  "kind": "species_trait",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "family": "activation",
+    "ongoingFeature": {
+      "activationTiming": "activation_cost",
+      "lifecycle": {
+        "duration": {
+          "amount": 10,
+          "unit": "minute"
+        },
+        "earlyEndConditions": [
+          "incapacitated"
+        ],
+        "endsAtWill": "no_action",
+        "kind": "fixed_duration"
+      }
+    },
+    "phases": [
+      {
+        "attachment": {
+          "kind": "self"
+        },
+        "effects": [
+          {
+            "feet": {
+              "kind": "walk_speed"
+            },
+            "kind": "grant_speed",
+            "speedKind": "fly"
+          }
+        ],
+        "kind": "direct"
+      }
+    ],
+    "resetCadence": {
+      "kind": "long_rest"
+    },
+    "resource": {
+      "cap": {
+        "kind": "fixed",
+        "uses": 1
+      },
+      "kind": "use_count"
+    }
+  },
+  "name": "Draconic Flight",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "character-origins.md#Dragonborn"
+  },
+  "species": "dragonborn"
+}

@@ -36,7 +36,12 @@ import { Match } from "effect";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
 import { optionalProperty } from "../optional-property.ts";
 
+import {
+  resolveFallDamageLandingSubject,
+  resolveGrantedFlightEndSubject,
+} from "./environmental-fall-procedures.ts";
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
+import { withEndedOngoingFeatureFlightFallCleanup } from "./ended-ongoing-feature-flight-fall-cleanup.ts";
 export {
   attackDamageContinuationConcentrationFrame,
   attackHitBonusActionSpellReactionChoices,
@@ -216,6 +221,7 @@ import {
   resolvePersistentSpatialSpellProcedureCommand,
 } from "./persistent-spatial-spell-procedures.ts";
 import { resolveEndConcentrationCommand } from "./concentration-procedures.ts";
+import { resolveEndOngoingFeatureCommand } from "./ongoing-feature-dismissal.ts";
 import {
   resolveDruidWildShapeUnitFeature,
   resolveUnitFeature,
@@ -243,11 +249,33 @@ type ResolveBattleSubjectInternalOptions = {
   readonly readiedActionActorId?: CombatantId;
 };
 
-function isEndConcentrationSubject(
+type OwnEffectEndingCommandSubject =
+  | Parameters<typeof resolveEndConcentrationCommand>[0]["subject"]
+  | Parameters<typeof resolveEndOngoingFeatureCommand>[0]["subject"];
+
+/** A creature ending its own Concentration or ongoing feature, with no action. */
+function isOwnEffectEndingCommandSubject(
   subject: BattleSubject,
-): subject is Parameters<typeof resolveEndConcentrationCommand>[0]["subject"] {
+): subject is OwnEffectEndingCommandSubject {
   return (
-    subject.tag === "runtimeCommand" && subject.command === "endConcentration"
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "endConcentration" ||
+      subject.command === "endOngoingFeature")
+  );
+}
+
+function resolveOwnEffectEndingCommand(
+  input: AdmittedBattleResolutionInput,
+  subject: OwnEffectEndingCommandSubject,
+): BattleResolutionResult {
+  return Match.value(subject).pipe(
+    Match.when({ command: "endConcentration" }, (endConcentration) =>
+      resolveEndConcentrationCommand({ ...input, subject: endConcentration }),
+    ),
+    Match.when({ command: "endOngoingFeature" }, (endOngoingFeature) =>
+      resolveEndOngoingFeatureCommand({ ...input, subject: endOngoingFeature }),
+    ),
+    Match.exhaustive,
   );
 }
 
@@ -389,6 +417,16 @@ function resolveBattleSubjectInternal(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
+  return withEndedOngoingFeatureFlightFallCleanup(
+    input.state,
+    resolveNormalizedBattleSubject(input, options),
+  );
+}
+
+function resolveNormalizedBattleSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): BattleResolutionResult {
   const normalizedInputState = normalizeEarlyEndedOngoingFeatures(input.state);
   if (normalizedInputState !== input.state) {
     const normalizedAdmission = admitBattleResolutionInput({
@@ -509,8 +547,19 @@ function resolvePendingInterruptSubject(input: {
       return activeContinuation.result;
     }
     const nonContinuationFrame = activeContinuation.frame;
-    /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: these typed cleanup frames are resolved by their dedicated witness APIs, not ordinary subject dispatch. */
     if (nonContinuationFrame.kind === "grantedFlightEndFallCleanup") {
+      const { state, subject, fills } = input.input;
+      if (
+        subject.tag === "runtimeCommand" &&
+        subject.command === "resolveGrantedFlightEnd"
+      ) {
+        return resolveGrantedFlightEndSubject({
+          state,
+          subject,
+          fills,
+          frame: nonContinuationFrame,
+        });
+      }
       return invalidResult(
         input.input.state,
         "staleSubject",
@@ -518,13 +567,24 @@ function resolvePendingInterruptSubject(input: {
       );
     }
     if (nonContinuationFrame.kind === "fallDamageLandingMitigation") {
+      const { state, subject, fills } = input.input;
+      if (
+        subject.tag === "runtimeCommand" &&
+        subject.command === "resolveFallDamageLanding"
+      ) {
+        return resolveFallDamageLandingSubject({
+          state,
+          subject,
+          fills,
+          frame: nonContinuationFrame,
+        });
+      }
       return invalidResult(
         input.input.state,
         "staleSubject",
         "Fall damage landing mitigation must be resolved before other battle subjects.",
       );
     }
-    /* v8 ignore stop -- @preserve */
     if (nonContinuationFrame.frame.activeInterrupt !== undefined) {
       return resolveActiveInterruptProcedure({
         resolution: input.input,
@@ -883,8 +943,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
         handledInterruptTrigger,
       );
     }
-    if (isEndConcentrationSubject(subject)) {
-      return resolveEndConcentrationCommand({ ...input, subject });
+    if (isOwnEffectEndingCommandSubject(subject)) {
+      return resolveOwnEffectEndingCommand(input, subject);
     }
     if (subject.tag === "action") {
       if (subject.action === "attack") {
@@ -1181,6 +1241,20 @@ function resolveBattleSubjectAfterD20TestRerolls(
             ...handledInterruptRouteOption,
           },
           options.executionRegistry,
+        );
+      }
+      if (subject.command === "resolveFallDamageLanding") {
+        return resolveFallDamageLandingSubject({
+          ...input,
+          subject,
+          frame: null,
+        });
+      }
+      if (subject.command === "resolveGrantedFlightEnd") {
+        return invalidResult(
+          input.state,
+          "staleSubject",
+          "There is no current granted Fly Speed end to resolve.",
         );
       }
       if (subject.command === "releaseGrapple") {

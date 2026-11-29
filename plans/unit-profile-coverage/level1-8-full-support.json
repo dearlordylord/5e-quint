@@ -20395,8 +20395,8 @@
         "group": "species-trait-refs",
         "label": "SRD species trait refs",
         "metrics": {
-          "denominator": 22,
-          "numerator": 22,
+          "denominator": 30,
+          "numerator": 30,
           "percent": "100%"
         },
         "rows": [
@@ -20426,6 +20426,15 @@
             "sourceRecordPath": "packages/surface/content/species_dragonborn_darkvision.json",
             "status": "installed",
             "unitId": "species_dragonborn_darkvision"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_dragonborn",
+            "ready": true,
+            "relation": "species.traits.draconicFlight",
+            "sourceRecordPath": "packages/surface/content/species_dragonborn_draconic_flight.json",
+            "status": "installed",
+            "unitId": "species_dragonborn_draconic_flight"
           },
           {
             "kind": "species_trait",
@@ -20465,6 +20474,42 @@
           },
           {
             "kind": "species_trait",
+            "ownerUnitId": "species_elf",
+            "ready": true,
+            "relation": "species.traits.elvenLineage",
+            "sourceRecordPath": "packages/surface/content/species_elf_elven_lineage.json",
+            "status": "installed",
+            "unitId": "species_elf_elven_lineage"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_elf",
+            "ready": true,
+            "relation": "species.traits.feyAncestry",
+            "sourceRecordPath": "packages/surface/content/species_elf_fey_ancestry.json",
+            "status": "installed",
+            "unitId": "species_elf_fey_ancestry"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_elf",
+            "ready": true,
+            "relation": "species.traits.keenSenses",
+            "sourceRecordPath": "packages/surface/content/species_elf_keen_senses.json",
+            "status": "installed",
+            "unitId": "species_elf_keen_senses"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_elf",
+            "ready": true,
+            "relation": "species.traits.trance",
+            "sourceRecordPath": "packages/surface/content/species_elf_trance.json",
+            "status": "installed",
+            "unitId": "species_elf_trance"
+          },
+          {
+            "kind": "species_trait",
             "ownerUnitId": "species_gnome",
             "ready": true,
             "relation": "species.traits.darkvision",
@@ -20489,6 +20534,15 @@
             "sourceRecordPath": "packages/surface/content/species_gnome_gnomish_lineage.json",
             "status": "installed",
             "unitId": "species_gnome_gnomish_lineage"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_goliath",
+            "ready": true,
+            "relation": "species.traits.largeForm",
+            "sourceRecordPath": "packages/surface/content/species_goliath_large_form.json",
+            "status": "installed",
+            "unitId": "species_goliath_large_form"
           },
           {
             "kind": "species_trait",
@@ -20597,10 +20651,28 @@
             "sourceRecordPath": "packages/surface/content/species_tiefling_darkvision.json",
             "status": "installed",
             "unitId": "species_tiefling_darkvision"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_tiefling",
+            "ready": true,
+            "relation": "species.traits.fiendishLegacy",
+            "sourceRecordPath": "packages/surface/content/species_tiefling_fiendish_legacy.json",
+            "status": "installed",
+            "unitId": "species_tiefling_fiendish_legacy"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_tiefling",
+            "ready": true,
+            "relation": "species.traits.otherworldlyPresence",
+            "sourceRecordPath": "packages/surface/content/species_tiefling_otherworldly_presence.json",
+            "status": "installed",
+            "unitId": "species_tiefling_otherworldly_presence"
           }
         ],
         "rowsByStatus": {
-          "installed": 22
+          "installed": 30
         }
       },
       {
@@ -21609,8 +21681,8 @@
       }
     ],
     "metrics": {
-      "denominator": 147,
-      "numerator": 147,
+      "denominator": 155,
+      "numerator": 155,
       "percent": "100%"
     },
     "openBlockerCount": 0

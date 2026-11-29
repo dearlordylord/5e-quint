@@ -109,7 +109,7 @@ function monkFocusOptionActs(
     });
   }
 
-  for (const speedKind of representedMovementSpeedKinds(actor)) {
+  for (const speedKind of representedMovementSpeedKinds(state, actor)) {
     acts.push({
       subject: {
         tag: "monkFocusOption",

@@ -24,6 +24,12 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
+import { currentInterruptFrame } from "./battle-snapshot.ts";
+import {
+  fallDamageLandingHole,
+  grantedFlightEndDispositionHole,
+  spellMitigatedFallLandingActs,
+} from "./environmental-fall-procedures.ts";
 import {
   changeWeaponAfterAttackActs,
   unarmedStrikeOptionTakesAttackActionAttack,
@@ -192,6 +198,7 @@ import {
   activeSelfTransformationModeEffect,
   spellCreatedHeldObjectEffectsForActor,
 } from "./spells-active-effects.ts";
+import { endOngoingFeatureActs } from "./ongoing-feature-dismissal.ts";
 import {
   attackActionOptionIsOrdinaryAttackAction,
   attackSubjectPart,
@@ -244,6 +251,33 @@ function discoverBattleActCandidatesInternal(
   includeReady: boolean,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
+  const frame = currentInterruptFrame(state);
+  if (frame?.kind === "fallDamageLandingMitigation") {
+    return [
+      {
+        subject: {
+          tag: "runtimeCommand",
+          actorId,
+          command: "resolveFallDamageLanding",
+          targetId: frame.targetId,
+        },
+        initialHoles: [fallDamageLandingHole(frame)],
+      },
+    ];
+  }
+  if (frame?.kind === "grantedFlightEndFallCleanup") {
+    return [
+      {
+        subject: {
+          tag: "runtimeCommand",
+          actorId,
+          command: "resolveGrantedFlightEnd",
+          targetId: frame.targetId,
+        },
+        initialHoles: [grantedFlightEndDispositionHole(frame)],
+      },
+    ];
+  }
   if (state.interruptStack.length === 0) {
     if (
       participantIsDead(state, actorId) &&
@@ -646,6 +680,7 @@ function discoverBattleActsWithoutRouteEvents(
     hasOpenStatBlockMultiattackDispatch
       ? [...tableEventActs]
       : [...releaseGrappleActs(state), ...tableEventActs];
+  acts.push(...spellMitigatedFallLandingActs(state, actorId));
   const actor = state.combatants.get(actorId);
   if (actor === undefined) {
     return acts;
@@ -885,6 +920,7 @@ function discoverBattleActsWithoutRouteEvents(
     ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
   );
   acts.push(...endConcentrationActs(state, actorId));
+  acts.push(...endOngoingFeatureActs(state, actorId));
   const readyResponses = readyResponseChoices(state, actorId, acts);
   if (
     includeReady &&
@@ -2199,7 +2235,7 @@ export function dashActsForActor(
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (actor === undefined) return [];
-  const speedKinds = representedMovementSpeedKinds(actor);
+  const speedKinds = representedMovementSpeedKinds(state, actor);
 
   return speedKinds.map((speedKind) => ({
     subject: dashSubjectForSpeedKind(actorId, speedKind),

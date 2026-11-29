@@ -1,10 +1,14 @@
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { isSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test battle.spell-access-magic-initiate-casting
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test battle.spell-access-source-scoped-casting
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import { movementFeet, resourceCount } from "@dnd/shared/types";
+import {
+  movementFeet,
+  proficiencyBonus,
+  resourceCount,
+} from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
 import {
@@ -533,6 +537,114 @@ describe("battle runtime: spellcasting actions and slots", () => {
       reason: "staleSubject",
       message: "This turn has already expended a Spell Slot.",
     });
+  });
+
+  test("a species trait's prepared spell takes a Spell Slot of its level or higher, apart from its free cast", () => {
+    // A level 5 Wizard with the Chthonic legacy: False Life (a level 1 spell)
+    // and Ray of Enfeeblement (a level 2 spell) each have a free cast.
+    const legacy = unitLibrary.requireUnit("species_tiefling_fiendish_legacy");
+    if (legacy.kind !== "species_trait") {
+      throw new Error("Expected the Fiendish Legacy species trait.");
+    }
+    const freeCast = (spellIdText: string) => ({
+      unit: legacy,
+      spellAccessFreeCast: { spellId: authoredUnitId(spellIdText), count: 1 },
+      usesRemaining: 1,
+    });
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-species-trait-spell-slots"),
+      combatants: [
+        characterSeed({
+          combatantId: fighterId,
+          displayName: "Chthonic Wizard",
+          initiative: 20,
+          attack: null,
+          classLevels: [{ className: "wizard", level: 5 }],
+          resources: [freeCast("false_life"), freeCast("ray_of_enfeeblement")],
+          characterUnitRefs: [{ unit: legacy, supportProfiles: [] }],
+          spellcasting: {
+            ...wizardSpellcasting({
+              preparedSpells: [],
+              spellSlots: [{ spellLevel: 1, count: 2 }],
+            }),
+            proficiencyBonus: proficiencyBonus(3),
+            spellAccesses: [
+              {
+                source: {
+                  tag: "speciesTrait",
+                  sourceUnit: legacy,
+                  grantSelection: {
+                    tag: "lineageOption",
+                    lineageOptionId: "chthonic",
+                  },
+                },
+                spellcastingAbilityModifier: 3,
+                cantrips: [spellRecord("chill_touch")],
+                alwaysPreparedSpells: [
+                  spellRecord("false_life"),
+                  spellRecord("ray_of_enfeeblement"),
+                ],
+              },
+            ],
+          },
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const invocations = (spellIdText: string) =>
+      discoverBattleActs(session).flatMap((act) => {
+        const invocation = battleActSpellPresentation(act)?.invocation;
+        return invocation?.spellId === spellIdText ? [invocation] : [];
+      });
+    // Only level 1 slots: False Life can take one, Ray of Enfeeblement can't.
+    expect(
+      invocations("false_life").map((invocation) => invocation.tag),
+    ).toEqual(expect.arrayContaining(["spellAccessFreeCast", "spellSlot"]));
+    expect(
+      invocations("ray_of_enfeeblement").map((invocation) => invocation.tag),
+    ).toEqual(["spellAccessFreeCast"]);
+
+    const slotAct = discoverBattleActs(session).find(
+      (act) =>
+        battleActSpellPresentation(act)?.invocation.spellId === "false_life" &&
+        battleActSpellPresentation(act)?.invocation.tag === "spellSlot",
+    );
+    const actor = session.state.combatants.get(fighterId);
+    if (
+      slotAct === undefined ||
+      !("procedureRef" in slotAct.subject) ||
+      actor?.origin.kind !== "character"
+    ) {
+      throw new Error("Expected a slot False Life act.");
+    }
+    const invocation = characterSpellProcedure(
+      actor.origin.execution,
+      slotAct.subject.procedureRef,
+      actor,
+    );
+    if (
+      invocation === undefined ||
+      !isSpellInvocationCastingFacts(invocation)
+    ) {
+      throw new Error("Expected False Life casting facts.");
+    }
+    const spent = spendSpellCastResources({
+      state: session.state,
+      actorId: fighterId,
+      invocation,
+      errorState: session.state,
+    });
+    if (spent.tag !== "resolved") throw new Error("Expected a spent slot.");
+    const caster = spent.state.combatants.get(fighterId);
+    if (caster?.origin.kind !== "character") {
+      throw new Error("Expected the character caster.");
+    }
+    expect(caster.origin.spellcasting?.spellSlots).toEqual([
+      { spellLevel: 1, count: 2, expended: 1 },
+    ]);
+    expect(
+      caster.origin.resources.map((resource) => resource.usesRemaining),
+    ).toEqual([1, 1]);
   });
 
   test("generic spell resource spending atomically spends action and free-cast pool", () => {

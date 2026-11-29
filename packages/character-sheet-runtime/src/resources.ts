@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.FEATURE_RESOURCES.USE_COUNT_RECOVERY
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.use-count-resource-recovery
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.species-lineage-trait-projection
 // KERNEL-COVERAGE: runtime-owner SHEET.FEATURE_RESOURCES.TRANSITIONS
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.class-feature-use-count-resource
@@ -25,6 +26,8 @@ import {
   thresholdTierValueAtClassLevel,
   type CharacterBuildProjection,
   type CharacterBuildResource,
+  characterBuildSpeciesTraitSpellGrants,
+  type CharacterBuildSpeciesTraitSpellGrant,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
@@ -75,7 +78,6 @@ import {
   type CharacterSheetSorceryPointPoolResourceState,
   type CharacterSheetUseCountResource,
 } from "./sheet-types.ts";
-import { characterSheetSpellAccessesForBuild } from "./class-feature-spells.ts";
 
 const byKind = Match.discriminator("kind");
 
@@ -810,6 +812,21 @@ function layOnHandsHealingPoolResourceForUnit(
   /* v8 ignore stop -- @preserve */
 }
 
+function speciesTraitFreeCastCount(
+  count: NonNullable<
+    CharacterBuildSpeciesTraitSpellGrant["freeCasts"]
+  >["count"],
+  build: CharacterBuildProjection,
+): number {
+  return typeof count === "number"
+    ? count
+    : Number(
+        characterSheetProficiencyBonusForCharacterLevel(
+          characterLevel(computeTotalLevel(build.progression)),
+        ),
+      );
+}
+
 function spellAccessFreeCastResourcesForBuild(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
@@ -831,23 +848,55 @@ function spellAccessFreeCastResourcesForBuild(
       resources.push({ sourceUnitId: featureUnitId, ...resource });
     }
   }
-  for (const access of characterSheetSpellAccessesForBuild({
-    build,
-    unitLibrary,
-  })) {
-    if (
-      access.source === "magicInitiate" &&
-      access.preparation === "alwaysPrepared"
-    ) {
-      resources.push({
-        tag: "spellAccessFreeCast",
-        sourceUnitId: access.sourceUnitId,
-        spellId: access.spellId,
-        count: resourceCount(1),
-      });
-    }
+  for (const access of build.magicInitiateSpellAccesses) {
+    resources.push({
+      tag: "spellAccessFreeCast",
+      sourceUnitId: access.featUnitId,
+      spellId: access.levelOneSpell,
+      count: resourceCount(1),
+    });
   }
-  return Result.succeed(resources);
+  const speciesTraitResources =
+    characterSheetSpeciesTraitSpellFreeCastResources(build, unitLibrary);
+  /* v8 ignore next 3 -- @preserve -- Finalization retained the species lineage fact only after matching the installed trait's rosters. */
+  if (Result.isFailure(speciesTraitResources)) {
+    return Result.fail(speciesTraitResources.failure);
+  }
+  return Result.succeed([...resources, ...speciesTraitResources.success]);
+}
+
+/**
+ * The free casts of spells the character's species traits grant, one
+ * resource per spell, with each count resolved at the build's level.
+ */
+export function characterSheetSpeciesTraitSpellFreeCastResources(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+): Result.Result<
+  readonly CharacterSheetSpellAccessFreeCastResource[],
+  CharacterSheetIssue
+> {
+  const grants = characterBuildSpeciesTraitSpellGrants({ build, unitLibrary });
+  /* v8 ignore next 3 -- @preserve -- Finalization retained the species lineage fact only after matching the installed trait's rosters. */
+  if (Result.isFailure(grants)) {
+    return characterSheetIssue(grants.failure.message);
+  }
+  return Result.succeed(
+    grants.success.flatMap((grant) =>
+      grant.freeCasts === undefined
+        ? []
+        : [
+            {
+              tag: "spellAccessFreeCast" as const,
+              sourceUnitId: grant.sourceUnitId,
+              spellId: grant.spellId,
+              count: resourceCount(
+                speciesTraitFreeCastCount(grant.freeCasts.count, build),
+              ),
+            },
+          ],
+    ),
+  );
 }
 
 function classFeatureSpellFreeCastResourcesForUnit(

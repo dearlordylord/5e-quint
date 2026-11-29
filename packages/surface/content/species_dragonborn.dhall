@@ -34,6 +34,7 @@ let dragonborn =
         { breathWeapon = "species_dragonborn_breath_weapon"
         , damageResistance = "species_dragonborn_damage_resistance"
         , darkvision = "species_dragonborn_darkvision"
+        , draconicFlight = "species_dragonborn_draconic_flight"
         }
       }
 

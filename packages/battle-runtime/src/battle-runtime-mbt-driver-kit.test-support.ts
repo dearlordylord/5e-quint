@@ -18932,6 +18932,16 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Battle runtime MBT does not model Cunning Strike end-turn cover fact holes.",
           );
         }),
+        Match.when({ kind: "fallDamageLanding" }, () => {
+          throw new Error(
+            "Generic battle runtime MBT does not model fall landings.",
+          );
+        }),
+        Match.when({ kind: "grantedFlightEndDisposition" }, () => {
+          throw new Error(
+            "Generic battle runtime MBT does not model granted-flight end dispositions.",
+          );
+        }),
         Match.when({ kind: "readyDeclaration" }, () => {
           throw new Error(
             "Generic battle runtime MBT leaves Ready declarations to the focused Ready witness.",

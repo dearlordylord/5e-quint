@@ -1,16 +1,31 @@
 // -*- mode: Bluespec; -*-
 //
-// RAW: .references/srd-5.2.1/feats.md, "Magic Initiate"
-// KERNEL-COVERAGE: qnt-owner BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING
-// UNIT-PROFILE-COVERAGE: qnt-owner battle.spell-access-magic-initiate-casting
+// RAW: .references/srd-5.2.1/feats.md, "Magic Initiate": "You always have
+// that spell prepared. You can cast it once without a spell slot, and you
+// regain the ability to cast it in that way when you finish a Long Rest. You
+// can also cast the spell using any spell slots you have."
+// RAW: .references/srd-5.2.1/character-origins.md, "Elven Lineage" and
+// "Fiendish Legacy": "You can cast it once without a spell slot ... You can
+// also cast the spell using any spell slots you have of the appropriate
+// level." "Gnomish Lineage", Forest Gnome: "You can cast it without a spell
+// slot a number of times equal to your Proficiency Bonus".
+// RAW: .references/srd-5.2.1/character-origins.md, "Otherworldly Presence":
+// "When you cast it with this trait, the spell uses the same spellcasting
+// ability you use for your Fiendish Legacy trait."
+// RAW: .references/srd-5.2.1/spells.md, "Spell Slots": "When you cast a
+// spell, you expend a slot of that spell's level or higher".
+// KERNEL-COVERAGE: qnt-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
+// UNIT-PROFILE-COVERAGE: qnt-owner battle.spell-access-source-scoped-casting
 
-module battleRuntimeMagicInitiateSpellAccess {
+module battleRuntimeSpellAccessCasting {
   type FeatSource = FirstFeatSource | SecondFeatSource
+  type SpeciesTraitSource = LineageTraitSource | LinkedTraitSource
   type SpellAccessSource =
     | ClassSpellAccess
     | FeatSpellAccess({ sourceIdentity: FeatSource })
+    | SpeciesTraitSpellAccess({ sourceIdentity: SpeciesTraitSource })
 
-  type SpellAccessSpell = CantripSpell | LevelOnePreparedSpell
+  type SpellAccessSpell = CantripSpell | PreparedSpell({ spellLevel: int })
 
   type SpellcastingAbility = Intelligence | Wisdom | Charisma
 
@@ -24,8 +39,12 @@ module battleRuntimeMagicInitiateSpellAccess {
     spellcastingAbility: SpellcastingAbility,
   }
 
+  // A free-cast resource per non-class prepared spell: its cap (one for
+  // Magic Initiate and the lineage tier spells, Proficiency Bonus for the
+  // Forest Gnome's Speak with Animals) and the casts expended against it.
   type SpellAccessResourceState = {
     actionsRemaining: int,
+    freeCastCaps: SpellAccessKey -> int,
     freeCastExpended: SpellAccessKey -> int,
     ordinarySlotUsesRemaining: int -> int,
   }
@@ -45,13 +64,14 @@ module battleRuntimeMagicInitiateSpellAccess {
 
   pure def legalSpellAccessResourceState(state: SpellAccessResourceState): bool = all {
     state.actionsRemaining >= 0,
+    state.freeCastExpended.keys() == state.freeCastCaps.keys(),
     state.freeCastExpended.keys().forall(accessKey => all {
-      match accessKey.source {
-        | FeatSpellAccess(_) => true
-        | ClassSpellAccess => false
-      },
-      accessKey.spell == LevelOnePreparedSpell,
-      state.freeCastExpended.get(accessKey).in(Set(0, 1)),
+      not(accessKey.source == ClassSpellAccess),
+      spellIsPrepared(accessKey.spell),
+      spellAccessSpellIsLegal(accessKey.spell),
+      state.freeCastCaps.get(accessKey) >= 1,
+      state.freeCastExpended.get(accessKey) >= 0,
+      state.freeCastExpended.get(accessKey) <= state.freeCastCaps.get(accessKey),
     }),
     state.ordinarySlotUsesRemaining.keys().forall(slotLevel => all {
       slotLevel >= 1,
@@ -63,16 +83,34 @@ module battleRuntimeMagicInitiateSpellAccess {
   pure def spellAccessIsClassSource(access: SpellAccess): bool =
     access.identity.source == ClassSpellAccess
 
-  pure def spellAccessIsFeatSource(access: SpellAccess): bool = match access.identity.source {
+  pure def spellAccessIsNonClassSource(access: SpellAccess): bool = match access.identity.source {
     | ClassSpellAccess => false
     | FeatSpellAccess(_) => true
+    | SpeciesTraitSpellAccess(_) => true
   }
 
   pure def spellAccessIsCantrip(access: SpellAccess): bool =
     access.identity.spell == CantripSpell
 
-  pure def spellAccessIsLevelOnePreparedSpell(access: SpellAccess): bool =
-    access.identity.spell == LevelOnePreparedSpell
+  pure def spellIsPrepared(spell: SpellAccessSpell): bool = match spell {
+    | CantripSpell => false
+    | PreparedSpell(_) => true
+  }
+
+  // A prepared spell has a spell level from 1 to 9.
+  pure def spellAccessSpellIsLegal(spell: SpellAccessSpell): bool = match spell {
+    | CantripSpell => true
+    | PreparedSpell(data) => all { data.spellLevel >= 1, data.spellLevel <= 9 }
+  }
+
+  // A spell fits a slot of its spell level or higher; a cantrip uses none.
+  pure def slotFitsSpell(slotLevel: int, spell: SpellAccessSpell): bool = match spell {
+    | CantripSpell => false
+    | PreparedSpell(data) => slotLevel >= data.spellLevel
+  }
+
+  pure def spellAccessIsPreparedSpell(access: SpellAccess): bool =
+    spellIsPrepared(access.identity.spell)
 
   pure def spellAccessSatisfiesClassOnlyPredicate(access: SpellAccess): bool =
     spellAccessIsClassSource(access)
@@ -85,10 +123,10 @@ module battleRuntimeMagicInitiateSpellAccess {
     state: SpellAccessResourceState
   ): bool = all {
     legalSpellAccessResourceState(state),
-    spellAccessIsFeatSource(access),
-    spellAccessIsLevelOnePreparedSpell(access),
+    spellAccessIsNonClassSource(access),
+    spellAccessIsPreparedSpell(access),
     state.freeCastExpended.keys().contains(access.identity),
-    state.freeCastExpended.get(access.identity) == 0,
+    state.freeCastExpended.get(access.identity) < state.freeCastCaps.get(access.identity),
   }
 
   pure def ordinarySlotPaymentIsEligible(payment: SpellAccessPayment): bool =
@@ -106,13 +144,14 @@ module battleRuntimeMagicInitiateSpellAccess {
     payment: SpellAccessPayment
   ): bool = all {
     legalSpellAccessResourceState(state),
+    spellAccessSpellIsLegal(access.identity.spell),
     state.actionsRemaining > 0,
     ordinarySlotPaymentIsEligible(payment),
     match payment {
       | NoSlotPayment => spellAccessIsCantrip(access)
       | FreeLongRestPayment => spellAccessFreeCastActionAvailable(access, state)
-      | OrdinarySlotPayment(_) => all {
-          spellAccessIsLevelOnePreparedSpell(access),
+      | OrdinarySlotPayment(data) => all {
+          slotFitsSpell(data.slotLevel, access.identity.spell),
           state.ordinarySlotUsesRemaining.keys().contains(
             match payment {
               | OrdinarySlotPayment(data) => data.slotLevel

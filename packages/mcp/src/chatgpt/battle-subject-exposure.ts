@@ -57,6 +57,10 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.controlledVerticalSuspensionAltitudeControl": tool(
     "adjust_spell_altitude",
   ),
+  "runtimeCommand.resolveFallDamageLanding": tool(
+    "resolve_fall_damage_landing",
+  ),
+  "runtimeCommand.resolveGrantedFlightEnd": tool("resolve_granted_flight_end"),
   "runtimeCommand.creatureFalls": tool("report_creature_fall"),
   "runtimeCommand.dropProne": tool("drop_prone"),
   "runtimeCommand.creatureTypeProtectionConditionAttempt": tool(
@@ -70,6 +74,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.directionalPersistentAreaSave": tool("resolve_spell_save"),
   "runtimeCommand.endConcentration": tool("end_concentration"),
+  "runtimeCommand.endOngoingFeature": tool("end_ongoing_feature"),
   "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval": tool(
     "report_area_removal",
   ),

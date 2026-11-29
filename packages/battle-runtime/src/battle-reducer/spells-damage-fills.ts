@@ -20,6 +20,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
+import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import {
   savingThrowTargetModifiers,
   type SavingThrowContext,
@@ -1219,6 +1220,14 @@ export function spellSavingThrowOutcomeHole(
   const metamagicSources = saveMetamagicProcedureSources(
     context.metamagicSelections,
   );
+  const automaticSuccessTargetIds =
+    invocation.procedure === "stagedSaveCondition"
+      ? [...state.combatants]
+          .filter(([, target]) =>
+            stagedSaveConditionTargetAutomaticallySucceeds(target),
+          )
+          .map(([targetId]) => targetId)
+      : metamagicSources.automaticSuccessTargetIds;
   const holeKey = `battle:spell:saving-throw-outcome:${invocation.procedure}`;
   const ability = spellSavingThrowAbility(invocation);
   const targeting =
@@ -1287,7 +1296,7 @@ export function spellSavingThrowOutcomeHole(
             ...metamagicSources.rollModes,
             ...(context.procedureRollModes ?? []),
           ],
-          automaticSuccessTargetIds: metamagicSources.automaticSuccessTargetIds,
+          automaticSuccessTargetIds,
           bonuses: cover.flatBonuses,
         },
       },
@@ -1295,7 +1304,7 @@ export function spellSavingThrowOutcomeHole(
     ),
     ...nonEmptyArrayProperty(
       "targetAutomaticSuccesses",
-      metamagicSources.automaticSuccessTargetIds,
+      automaticSuccessTargetIds,
     ),
     ...cover.fact,
   };

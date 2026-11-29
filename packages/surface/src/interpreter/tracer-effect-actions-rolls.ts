@@ -28,6 +28,7 @@ export type ActionAndRollEffectAtom = Extract<
       | "jack_of_all_trades_ability_check_bonus"
       | "modify_damage_numeric"
       | "modify_size_category"
+      | "set_size_category"
       | "modify_roll_advantage"
       | "suppress_roll_disadvantage"
       | "remove_equipment_requirement"
@@ -191,6 +192,16 @@ export function traceActionAndRollEffectAtom(
           category: "effect",
           atomKind: "modify_size_category",
           label: `modify_size_category\n${e.direction} ${e.steps}`,
+        });
+        return id;
+      }),
+      byKind("set_size_category", (e) => {
+        const id = ids("eff");
+        nodes.push({
+          id,
+          category: "effect",
+          atomKind: "set_size_category",
+          label: `set_size_category\n${e.size}`,
         });
         return id;
       }),

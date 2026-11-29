@@ -1,9 +1,11 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.class-feature-prepared-spell-access
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.species-lineage-trait-projection
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   characterBuildFeatureUnitIds,
+  characterBuildSpeciesTraitSpellGrants,
   classLevelForUnit,
   progressionClassUnitIds,
   type CharacterBuildProjection,
@@ -14,12 +16,16 @@ import type {
   PassiveMechanics,
   UnitRecord,
 } from "@dnd/surface/surface/types";
-import { Option } from "effect";
+import { Option, Result } from "effect";
 
 import {
   projectCharacterSheetClassFeature,
   type CharacterSheetClassFeatureFacts,
 } from "./character-feature-projection.ts";
+import {
+  characterSheetIssue,
+  type CharacterSheetIssue,
+} from "./sheet-types.ts";
 import type {
   CharacterSheet,
   SheetBuildHistory,
@@ -89,7 +95,7 @@ export function characterSheetClassFeaturePreparedSpellAccessesForBuild(input: {
 export function characterSheetSpellAccessesForBuild(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
-}): readonly CharacterSheetSpellAccess[] {
+}): Result.Result<readonly CharacterSheetSpellAccess[], CharacterSheetIssue> {
   const classFeatureAccesses =
     characterSheetClassFeaturePreparedSpellAccessesForBuild(input).flatMap(
       (access) => {
@@ -143,7 +149,24 @@ export function characterSheetSpellAccessesForBuild(input: {
       },
     ],
   );
-  return [...classFeatureAccesses, ...magicInitiateAccesses];
+  const speciesTraitGrants = characterBuildSpeciesTraitSpellGrants(input);
+  if (Result.isFailure(speciesTraitGrants)) {
+    return characterSheetIssue(speciesTraitGrants.failure.message);
+  }
+  const speciesTraitAccesses = speciesTraitGrants.success.map(
+    (grant): CharacterSheetSpellAccess => ({
+      source: "speciesTrait",
+      sourceUnitId: grant.sourceUnitId,
+      spellId: grant.spellId,
+      spellcastingAbility: grant.spellcastingAbility,
+      preparation: grant.preparation,
+    }),
+  );
+  return Result.succeed([
+    ...classFeatureAccesses,
+    ...magicInitiateAccesses,
+    ...speciesTraitAccesses,
+  ]);
 }
 
 export function characterSheetClassFeatureSelectedReferenceProjection(input: {
