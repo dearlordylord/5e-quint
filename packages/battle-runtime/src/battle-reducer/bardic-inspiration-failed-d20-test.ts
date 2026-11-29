@@ -72,7 +72,7 @@ export function bardicInspirationDieForRoll(
     heldBardicInspirationDieSize(state.combatants.get(roll.rollerId));
   return dieSize === undefined
     ? { availability: d20TestSpendUnavailability(spend) }
-    : { availability: "available", dieSize };
+    : { availability: "available", dieSize, offeredOn: "failedD20Test" };
 }
 
 /** The option a D20 Test hole is asked again with for this roller's die. */

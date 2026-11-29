@@ -19,7 +19,7 @@
 {"profileId":"unit-feature.magic-action-save-gated-condition","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.enemy-zero-hit-point-temporary-hit-points","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.spell-slot-healing-modifier","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
-{"profileId":"unit-feature.failed-ability-check-resource-boost","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS","BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"]}
+{"profileId":"unit-feature.d20-test-feature-die","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS","BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"]}
 {"profileId":"unit-feature.first-attack-roll-reckless-advantage","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.innate-sorcery-activation","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.martial-arts-attack-projection","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}

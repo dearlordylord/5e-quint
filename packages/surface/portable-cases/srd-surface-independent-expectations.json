@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "50bdc8a42e0c7b63bc7224c7d8bfb0f7d4c1054d88b41140d5f824692ae37163",
+  "schemaSha256": "3dfcb8dced182048a297bb728cd6c215045ae2238eb3154c19a3fd7a9337e8f9",
   "dependencyContractSha256": "f00b3d6d5a86a90ac0ba1ac6c1c5edd380d2d5e8a5ed394bae3fa19cb3c1de25",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "c0c823341181c287e0336eafe82e99b8e3609719299917c065ba7312838b2f0a",
+      "inputSha256": "bf95c907abdd62a13c0925f59026c50c211668ebdfe12a6bbb2089fe77724536",
       "expected": {
         "tag": "accepted"
       }
@@ -367,7 +367,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "69352af6aebdb257305265fed4b7ab3712cff9010f6a0ed23eebb38b041b5689",
+      "inputSha256": "69d5e93ef977f8aea5cda933eb30855699ee63fe798bf7db6e166ff801b8df1b",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -836,6 +836,13 @@
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[26].featureGrants[2].unitId",
+            "targetKind": "unit",
+            "targetId": "warlock_dark_ones_own_luck",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[26].featureGrants[3].unitId",
             "targetKind": "unit",
             "targetId": "warlock_fiendish_resilience",
             "relation": "unit-reference"

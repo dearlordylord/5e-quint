@@ -1,12 +1,15 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-ability-check-resource-boost
-// The dice added to a D20 Test that stands failed once its rerolls are
-// decided (ASSUMPTIONS.md A68): a Bardic Inspiration die on any D20 Test (an
-// ability check, a saving throw, a rolled Death Saving Throw or an attack
-// roll), and a failed ability check resource boost on an ability check. Each
-// source is offered while the test as it stands fails, in the order the
-// roller chooses, and every added die counts before the test is judged. An
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-feature-die
+// The dice added to a D20 Test once its rerolls are decided (ASSUMPTIONS.md
+// A68): a Bardic Inspiration die on any D20 Test (an ability check, a saving
+// throw, a rolled Death Saving Throw or an attack roll), and the roller's D20
+// Test feature die on an ability check or a saving throw its feature names. A
+// Death Saving Throw is a saving throw. Each source is offered while the test
+// as it stands is in its offer window, in the order the roller chooses: a
+// Bardic Inspiration die while the test fails, a feature die while it fails
+// or, for a feature offered on any roll, whatever the roll (A78). Every added
+// die counts before the test is judged. An
 // ability check's added die adds to its total, which the engine compares with
 // the DC; a saving throw's carries the table's ruling; a Death Saving Throw's
 // adds to the d20, and the engine judges it (A69); an attack roll's adds to
@@ -22,20 +25,21 @@ import { Match } from "effect";
 
 import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+  D20_TEST_FEATURE_DIE_EFFECT_KIND,
   type BattleAbilityCheckAddedDieDecision,
-  type BattleAbilityCheckAddedDieHoleOptions,
   type BattleAttackRollAddedDieDecision,
   type BattleAttackRollResult,
   type BattleBardicInspirationDieOption,
+  type BattleCheckOrSaveAddedDieHoleOptions,
   type BattleD20TestAddedDieHoleOptions,
-  type BattleDeathSavingThrowAddedDieDecision,
   type BattleD20TestOutcome,
   type BattleD20TestRollKey,
-  type BattleFailedAbilityCheckResourceBoostOption,
+  type BattleDeathSavingThrowAddedDieDecision,
+  type BattleD20TestFeatureDieOption,
   type BattleRolledOutcomeAddedDieDecision,
   type BattleState,
 } from "../battle-state-execution.ts";
+import type { D20TestFeatureDieTest } from "../unit-feature-execution-constants.ts";
 import {
   battleStateAfterBardicInspirationDie,
   bardicInspirationDieDecisionIssue,
@@ -58,60 +62,55 @@ import {
 import type { D20TestSpendScope } from "./d20-test-source-spend.ts";
 import type { D20TestAbilityCheckValue } from "./d20-test-rolls-that-stand.ts";
 import {
-  battleStateAfterFailedAbilityCheckResourceBoost,
-  failedAbilityCheckResourceBoostDecisionIssue,
-  failedAbilityCheckResourceBoostForRoll,
-  failedAbilityCheckResourceBoostOption,
-  failedAbilityCheckResourceBoostUseForRoll,
-  NO_FAILED_ABILITY_CHECK_RESOURCE_BOOST_USE,
-  type FailedAbilityCheckResourceBoostUse,
-} from "./failed-ability-check-resource-boost.ts";
+  battleStateAfterD20TestFeatureDie,
+  d20TestFeatureDieDecisionIssue,
+  d20TestFeatureDieForRoll,
+  d20TestFeatureDieOption,
+  d20TestFeatureDieUseForRoll,
+  NO_D20_TEST_FEATURE_DIE_USE,
+  type D20TestFeatureDieUse,
+} from "./d20-test-feature-die.ts";
 
 const D20_TEST_ADDED_DIE_HOLE_REQUIRED_MESSAGE =
   "Dice added to an ability check need the discovered hole that states its DC.";
 
-/** The sources that may add a die to an ability check. */
-const ABILITY_CHECK_ADDED_DIE_SOURCES = [
+/** The sources that may add a die to an ability check or a saving throw. */
+const CHECK_OR_SAVE_ADDED_DIE_SOURCES = [
   "bardicInspiration",
-  "failedAbilityCheckResourceBoost",
+  "d20TestFeatureDie",
 ] as const satisfies readonly D20TestAddedDieSource[];
 
-/** The sources that may add a die to any D20 Test. */
-const EVERY_D20_TEST_ADDED_DIE_SOURCES = [
+/** The sources that may add a die to an attack roll. */
+const ATTACK_ROLL_ADDED_DIE_SOURCES = [
   "bardicInspiration",
 ] as const satisfies readonly D20TestAddedDieSource[];
 
-/** The dice any D20 Test hole is asked again with. */
+/** The dice an attack roll hole is asked again with. */
 export type D20TestAddedDieOptions = {
   readonly bardicInspirationDie?: BattleBardicInspirationDieOption;
 };
 
-/** The dice an ability check hole is asked again with. */
-export type AbilityCheckAddedDieOptions = D20TestAddedDieOptions & {
-  readonly failedAbilityCheckResourceBoost?: BattleFailedAbilityCheckResourceBoostOption;
+/** The dice an ability check or a saving throw hole is asked again with. */
+export type CheckOrSaveAddedDieOptions = D20TestAddedDieOptions & {
+  readonly d20TestFeatureDie?: BattleD20TestFeatureDieOption;
 };
 
-/** What the dice an admitted D20 Test took cost its roller. */
+/** What the dice an admitted attack roll took cost its roller. */
 export type D20TestAddedDieUses = {
   readonly bardicInspiration: BardicInspirationDieUse;
 };
 
-/** What the dice an admitted ability check took cost its roller. */
-export type AbilityCheckAddedDieUses = D20TestAddedDieUses & {
-  readonly failedAbilityCheckResourceBoost: FailedAbilityCheckResourceBoostUse;
+/** What the dice an admitted ability check or saving throw took cost its roller. */
+export type CheckOrSaveAddedDieUses = D20TestAddedDieUses & {
+  readonly d20TestFeatureDie: D20TestFeatureDieUse;
 };
 
-/** What a test that took no die costs. */
-const NO_D20_TEST_ADDED_DIE_USES: D20TestAddedDieUses = {
+const NO_CHECK_OR_SAVE_ADDED_DIE_USES: CheckOrSaveAddedDieUses = {
   bardicInspiration: NO_BARDIC_INSPIRATION_DIE_USE,
+  d20TestFeatureDie: NO_D20_TEST_FEATURE_DIE_USE,
 };
 
-const NO_ABILITY_CHECK_ADDED_DIE_USES: AbilityCheckAddedDieUses = {
-  ...NO_D20_TEST_ADDED_DIE_USES,
-  failedAbilityCheckResourceBoost: NO_FAILED_ABILITY_CHECK_RESOURCE_BOOST_USE,
-};
-
-/** Spends what each admitted D20 Test's added dice cost, in order. */
+/** Spends what each admitted attack roll's added dice cost, in order. */
 export function battleStateAfterD20TestAddedDieUses(
   state: BattleState,
   uses: readonly D20TestAddedDieUses[],
@@ -123,16 +122,16 @@ export function battleStateAfterD20TestAddedDieUses(
   );
 }
 
-/** Spends what each admitted ability check's added dice cost, in order. */
-export function battleStateAfterAbilityCheckAddedDieUses(
+/** Spends what each admitted ability check's or saving throw's added dice cost, in order. */
+export function battleStateAfterCheckOrSaveAddedDieUses(
   state: BattleState,
-  uses: readonly AbilityCheckAddedDieUses[],
+  uses: readonly CheckOrSaveAddedDieUses[],
 ): BattleState {
   return uses.reduce(
     (current, use) =>
-      battleStateAfterFailedAbilityCheckResourceBoost(
+      battleStateAfterD20TestFeatureDie(
         battleStateAfterD20TestAddedDieUses(current, [use]),
-        use.failedAbilityCheckResourceBoost,
+        use.d20TestFeatureDie,
       ),
     state,
   );
@@ -162,16 +161,17 @@ type D20TestAddedDieContext = {
  */
 export function rolledOutcomeAddedDice<T extends BattleD20TestOutcome>(
   input: D20TestAddedDieContext & { readonly outcome: T },
-): D20TestAddedDice<T, D20TestAddedDieOptions, D20TestAddedDieUses> {
+): D20TestAddedDice<T, CheckOrSaveAddedDieOptions, CheckOrSaveAddedDieUses> {
   // A saving throw failed without a roll has nothing to add a die to.
   if (input.outcome.withoutRoll === true)
     return {
       tag: "resolved",
       roll: input.outcome,
-      uses: NO_D20_TEST_ADDED_DIE_USES,
+      uses: NO_CHECK_OR_SAVE_ADDED_DIE_USES,
     };
-  return everyD20TestAddedDice({
+  return checkOrSaveAddedDice({
     context: input,
+    test: "savingThrow",
     roll: input.outcome,
     decisions: input.outcome.d20TestAddedDice ?? [],
     standsFailed: (outcome) => !outcome.succeeded,
@@ -191,11 +191,12 @@ export function deathSavingThrowAddedDice(
   },
 ): D20TestAddedDice<
   DeathSavingThrowRoll,
-  D20TestAddedDieOptions,
-  D20TestAddedDieUses
+  CheckOrSaveAddedDieOptions,
+  CheckOrSaveAddedDieUses
 > {
-  return everyD20TestAddedDice({
+  return checkOrSaveAddedDice({
     context: input,
+    test: "savingThrow",
     roll: input.deathSavingThrowRoll,
     decisions: input.decisions,
     standsFailed: deathSavingThrowRollFails,
@@ -207,108 +208,123 @@ export function deathSavingThrowAddedDice(
 }
 
 /**
- * An attack roll's added dice, on the roll its rerolls leave. The engine
- * judges the hit: each die adds to the total, and the d20 stays, so a die
- * can't turn a 1 into a hit or make a Critical Hit.
+ * An ability check's added dice, on the total its rerolls leave: the total
+ * with every added die, which the engine compares with the DC.
  */
-export function attackRollAddedDice(
+export function abilityCheckAddedDice<T extends D20TestAbilityCheckValue>(
   input: D20TestAddedDieContext & {
-    readonly attackRoll: BattleAttackRollResult;
-    /** Whether a roll misses the target, with its Armor Class as it stands. */
-    readonly misses: (attackRoll: BattleAttackRollResult) => boolean;
+    readonly value: T;
+    /** The DC the discovered hole states; undefined without one. */
+    readonly dc: DifficultyClass | undefined;
   },
-): D20TestAddedDice<
-  BattleAttackRollResult,
-  D20TestAddedDieOptions,
-  D20TestAddedDieUses
-> {
-  return everyD20TestAddedDice({
+): D20TestAddedDice<T, CheckOrSaveAddedDieOptions, CheckOrSaveAddedDieUses> {
+  const dc = input.dc;
+  if (dc === undefined) {
+    /* v8 ignore start -- @preserve -- Malformed resolution input: added dice on an ability check the subject never asked for. */
+    return input.value.d20TestAddedDice === undefined
+      ? {
+          tag: "resolved",
+          roll: input.value,
+          uses: NO_CHECK_OR_SAVE_ADDED_DIE_USES,
+        }
+      : { tag: "invalid", issue: D20_TEST_ADDED_DIE_HOLE_REQUIRED_MESSAGE };
+    /* v8 ignore stop -- @preserve */
+  }
+  return checkOrSaveAddedDice({
     context: input,
-    roll: input.attackRoll,
-    decisions: input.attackRoll.d20TestAddedDice ?? [],
-    standsFailed: input.misses,
+    test: "abilityCheck",
+    roll: input.value,
+    decisions: input.value.d20TestAddedDice ?? [],
+    standsFailed: (check) => check.total < Number(dc),
     rollAfter: totalAfterAddedDie,
   });
 }
 
 /**
- * A decision on a die any D20 Test may take: on a rolled saving throw, a
- * Death Saving Throw or an attack roll.
+ * A decision on a die an ability check or a saving throw may take: on an
+ * ability check, a rolled saving throw or a Death Saving Throw.
  */
-type D20TestAddedDieDecision =
+type CheckOrSaveAddedDieDecision =
+  | BattleAbilityCheckAddedDieDecision
   | BattleRolledOutcomeAddedDieDecision
-  | BattleDeathSavingThrowAddedDieDecision
-  | BattleAttackRollAddedDieDecision;
+  | BattleDeathSavingThrowAddedDieDecision;
 
 /**
- * Checks one decision on a die any D20 Test may take against its source. The
- * match is exhaustive, so a new added-die source on any of these tests must
- * say how its decision is checked.
+ * The added-die fold of an ability check or a saving throw: a Bardic
+ * Inspiration die and the roller's feature die for this test, each offered
+ * while the test as it stands is in its offer window. Each test says what
+ * fails and what a die does to its roll. A feature die that refunds a test
+ * that still fails spends its use only when the test succeeds with every
+ * added die.
  */
-function d20TestAddedDieDecisionStep(input: {
-  readonly die: ReturnType<typeof bardicInspirationDieForRoll>;
-  readonly standsFailed: boolean;
-  readonly decision: D20TestAddedDieDecision;
-}): {
-  readonly source: (typeof EVERY_D20_TEST_ADDED_DIE_SOURCES)[number];
-  readonly issue: string | null;
-} {
-  return Match.value(input.decision).pipe(
-    Match.discriminatorsExhaustive("effectKind")({
-      [BARDIC_INSPIRATION_DIE_EFFECT_KIND]: (bardicInspiration) => ({
-        source: "bardicInspiration" as const,
-        issue: bardicInspirationDieDecisionIssue({
-          die: input.die,
-          standsFailed: input.standsFailed,
-          decision: bardicInspiration,
-        }),
-      }),
-    }),
-  );
-}
-
-/**
- * The added-die fold of a D20 Test that takes only the dice any D20 Test may
- * take: a Bardic Inspiration die, offered while the test as it stands fails.
- * Each test says what fails and what a die does to its roll.
- */
-function everyD20TestAddedDice<
+function checkOrSaveAddedDice<
   Roll,
-  Decision extends D20TestAddedDieDecision,
+  Decision extends CheckOrSaveAddedDieDecision,
 >(input: {
   readonly context: D20TestAddedDieContext;
+  readonly test: D20TestFeatureDieTest;
   readonly roll: Roll;
   readonly decisions: readonly Decision[];
   readonly standsFailed: (roll: Roll) => boolean;
   readonly rollAfter: (roll: Roll, decision: Decision) => Roll;
-}): D20TestAddedDice<Roll, D20TestAddedDieOptions, D20TestAddedDieUses> {
+}): D20TestAddedDice<
+  Roll,
+  CheckOrSaveAddedDieOptions,
+  CheckOrSaveAddedDieUses
+> {
   const { context, standsFailed } = input;
   const die = bardicInspirationDieForRoll(
     context.state,
     context.scope,
     context.roll,
   );
+  const featureDie = d20TestFeatureDieForRoll(
+    context.state,
+    context.scope,
+    context.roll,
+    input.test,
+  );
   const decisions = d20TestDecisions<
     Roll,
     Decision,
-    (typeof EVERY_D20_TEST_ADDED_DIE_SOURCES)[number]
+    (typeof CHECK_OR_SAVE_ADDED_DIE_SOURCES)[number]
   >({
     roll: input.roll,
     decisions: input.decisions,
     rules: {
-      sources: EVERY_D20_TEST_ADDED_DIE_SOURCES,
+      sources: CHECK_OR_SAVE_ADDED_DIE_SOURCES,
       step: (roll, decision) =>
-        d20TestAddedDieDecisionStep({
-          die,
-          standsFailed: standsFailed(roll),
-          decision,
-        }),
+        Match.value<CheckOrSaveAddedDieDecision>(decision).pipe(
+          Match.discriminatorsExhaustive("effectKind")({
+            [BARDIC_INSPIRATION_DIE_EFFECT_KIND]: (bardicInspiration) => ({
+              source: "bardicInspiration" as const,
+              issue: bardicInspirationDieDecisionIssue({
+                die,
+                standsFailed: standsFailed(roll),
+                decision: bardicInspiration,
+              }),
+            }),
+            [D20_TEST_FEATURE_DIE_EFFECT_KIND]: (featureDieDecision) => ({
+              source: "d20TestFeatureDie" as const,
+              issue: d20TestFeatureDieDecisionIssue({
+                featureDie,
+                standsFailed: standsFailed(roll),
+                decision: featureDieDecision,
+              }),
+            }),
+          }),
+        ),
       takes: d20TestAddedDieDecisionTakesDie,
       rollAfter: input.rollAfter,
       offered: {
         bardicInspiration: (roll) =>
           d20TestAddedDieOffered({
             source: die,
+            standsFailed: standsFailed(roll),
+          }),
+        d20TestFeatureDie: (roll) =>
+          d20TestAddedDieOffered({
+            source: featureDie,
             standsFailed: standsFailed(roll),
           }),
       },
@@ -322,10 +338,18 @@ function everyD20TestAddedDice<
           options.bardicInspiration && die.availability === "available"
             ? bardicInspirationDieOption(die, context.roll)
             : undefined;
+        const d20TestFeatureDie =
+          options.d20TestFeatureDie && featureDie.availability === "available"
+            ? d20TestFeatureDieOption(featureDie, context.roll)
+            : undefined;
         return {
           tag: "decisionsRequired" as const,
-          options:
-            bardicInspirationDie === undefined ? {} : { bardicInspirationDie },
+          options: {
+            ...(bardicInspirationDie === undefined
+              ? {}
+              : { bardicInspirationDie }),
+            ...(d20TestFeatureDie === undefined ? {} : { d20TestFeatureDie }),
+          },
         };
       },
       resolved: (resolved) => ({
@@ -336,6 +360,12 @@ function everyD20TestAddedDice<
             ...context,
             added: resolved.taken.bardicInspiration,
           }),
+          d20TestFeatureDie: d20TestFeatureDieUseForRoll({
+            ...context,
+            featureDie,
+            added: resolved.taken.d20TestFeatureDie,
+            succeeded: !standsFailed(resolved.roll),
+          }),
         },
       }),
     }),
@@ -343,63 +373,42 @@ function everyD20TestAddedDice<
 }
 
 /**
- * An ability check's added dice, on the total its rerolls leave: the total
- * with every added die, which the engine compares with the DC.
+ * An attack roll's added dice, on the roll its rerolls leave. The engine
+ * judges the hit: each die adds to the total, and the d20 stays, so a die
+ * can't turn a 1 into a hit or make a Critical Hit. Only a Bardic
+ * Inspiration die is added to one.
  */
-export function abilityCheckAddedDice<T extends D20TestAbilityCheckValue>(
+export function attackRollAddedDice(
   input: D20TestAddedDieContext & {
-    readonly value: T;
-    /** The DC the discovered hole states; undefined without one. */
-    readonly dc: DifficultyClass | undefined;
+    readonly attackRoll: BattleAttackRollResult;
+    /** Whether a roll misses the target, with its Armor Class as it stands. */
+    readonly misses: (attackRoll: BattleAttackRollResult) => boolean;
   },
-): D20TestAddedDice<T, AbilityCheckAddedDieOptions, AbilityCheckAddedDieUses> {
-  const dc = input.dc;
-  if (dc === undefined) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: added dice on an ability check the subject never asked for. */
-    return input.value.d20TestAddedDice === undefined
-      ? {
-          tag: "resolved",
-          roll: input.value,
-          uses: NO_ABILITY_CHECK_ADDED_DIE_USES,
-        }
-      : { tag: "invalid", issue: D20_TEST_ADDED_DIE_HOLE_REQUIRED_MESSAGE };
-    /* v8 ignore stop -- @preserve */
-  }
-  const fails = (check: { readonly total: number }) => check.total < Number(dc);
+): D20TestAddedDice<
+  BattleAttackRollResult,
+  D20TestAddedDieOptions,
+  D20TestAddedDieUses
+> {
+  const { misses } = input;
   const die = bardicInspirationDieForRoll(input.state, input.scope, input.roll);
-  const boost = failedAbilityCheckResourceBoostForRoll(
-    input.state,
-    input.scope,
-    input.roll,
-  );
   const decisions = d20TestDecisions<
-    T,
-    BattleAbilityCheckAddedDieDecision,
-    (typeof ABILITY_CHECK_ADDED_DIE_SOURCES)[number]
+    BattleAttackRollResult,
+    BattleAttackRollAddedDieDecision,
+    (typeof ATTACK_ROLL_ADDED_DIE_SOURCES)[number]
   >({
-    roll: input.value,
-    decisions: input.value.d20TestAddedDice ?? [],
+    roll: input.attackRoll,
+    decisions: input.attackRoll.d20TestAddedDice ?? [],
     rules: {
-      sources: ABILITY_CHECK_ADDED_DIE_SOURCES,
-      step: (check, decision) =>
+      sources: ATTACK_ROLL_ADDED_DIE_SOURCES,
+      step: (attackRoll, decision) =>
         Match.value(decision).pipe(
           Match.discriminatorsExhaustive("effectKind")({
             [BARDIC_INSPIRATION_DIE_EFFECT_KIND]: (bardicInspiration) => ({
               source: "bardicInspiration" as const,
               issue: bardicInspirationDieDecisionIssue({
                 die,
-                standsFailed: fails(check),
+                standsFailed: misses(attackRoll),
                 decision: bardicInspiration,
-              }),
-            }),
-            [FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND]: (
-              resourceBoost,
-            ) => ({
-              source: "failedAbilityCheckResourceBoost" as const,
-              issue: failedAbilityCheckResourceBoostDecisionIssue({
-                boost,
-                standsFailed: fails(check),
-                decision: resourceBoost,
               }),
             }),
           }),
@@ -407,12 +416,10 @@ export function abilityCheckAddedDice<T extends D20TestAbilityCheckValue>(
       takes: d20TestAddedDieDecisionTakesDie,
       rollAfter: totalAfterAddedDie,
       offered: {
-        bardicInspiration: (check) =>
-          d20TestAddedDieOffered({ source: die, standsFailed: fails(check) }),
-        failedAbilityCheckResourceBoost: (check) =>
+        bardicInspiration: (attackRoll) =>
           d20TestAddedDieOffered({
-            source: boost,
-            standsFailed: fails(check),
+            source: die,
+            standsFailed: misses(attackRoll),
           }),
       },
     },
@@ -425,21 +432,10 @@ export function abilityCheckAddedDice<T extends D20TestAbilityCheckValue>(
           options.bardicInspiration && die.availability === "available"
             ? bardicInspirationDieOption(die, input.roll)
             : undefined;
-        const failedAbilityCheckResourceBoost =
-          options.failedAbilityCheckResourceBoost &&
-          boost.availability === "available"
-            ? failedAbilityCheckResourceBoostOption(boost, input.roll)
-            : undefined;
         return {
           tag: "decisionsRequired" as const,
-          options: {
-            ...(bardicInspirationDie === undefined
-              ? {}
-              : { bardicInspirationDie }),
-            ...(failedAbilityCheckResourceBoost === undefined
-              ? {}
-              : { failedAbilityCheckResourceBoost }),
-          },
+          options:
+            bardicInspirationDie === undefined ? {} : { bardicInspirationDie },
         };
       },
       resolved: (resolved) => ({
@@ -450,20 +446,13 @@ export function abilityCheckAddedDice<T extends D20TestAbilityCheckValue>(
             ...input,
             added: resolved.taken.bardicInspiration,
           }),
-          failedAbilityCheckResourceBoost:
-            failedAbilityCheckResourceBoostUseForRoll({
-              ...input,
-              boost,
-              added: resolved.taken.failedAbilityCheckResourceBoost,
-              succeeded: !fails(resolved.roll),
-            }),
         },
       }),
     }),
   );
 }
 
-/** A D20 Test hole asked again with the Bardic Inspiration die its roller has not decided on yet. */
+/** An attack roll hole asked again with the Bardic Inspiration die its roller has not decided on yet. */
 export function d20TestHoleWithAddedDieOptions<
   T extends BattleD20TestAddedDieHoleOptions,
 >(hole: T, options: D20TestAddedDieOptions): T {
@@ -472,17 +461,15 @@ export function d20TestHoleWithAddedDieOptions<
     : { ...hole, bardicInspirationDice: [options.bardicInspirationDie] };
 }
 
-/** The ability check hole asked again with the dice its roller has not decided on yet. */
-export function abilityCheckHoleWithAddedDieOptions<
-  T extends BattleAbilityCheckAddedDieHoleOptions,
->(hole: T, options: AbilityCheckAddedDieOptions): T {
+/** An ability check or saving throw hole asked again with the dice its roller has not decided on yet. */
+export function checkOrSaveHoleWithAddedDieOptions<
+  T extends BattleCheckOrSaveAddedDieHoleOptions,
+>(hole: T, options: CheckOrSaveAddedDieOptions): T {
   const withBardicInspiration = d20TestHoleWithAddedDieOptions(hole, options);
-  return options.failedAbilityCheckResourceBoost === undefined
+  return options.d20TestFeatureDie === undefined
     ? withBardicInspiration
     : {
         ...withBardicInspiration,
-        failedAbilityCheckResourceBoosts: [
-          options.failedAbilityCheckResourceBoost,
-        ],
+        d20TestFeatureDice: [options.d20TestFeatureDie],
       };
 }

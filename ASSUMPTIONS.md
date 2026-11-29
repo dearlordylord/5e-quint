@@ -671,3 +671,25 @@ General Rules": "When an exception and a general rule disagree, the exception
 wins." The SRD doesn't say which of two automatic outcomes wins. The model
 reads the condition as the general rule and Careful Spell, a class feature
 aimed at the chosen creatures and this one spell, as its exception.
+
+## A78: A feature die on any ability check or saving throw is asked with the other added dice
+
+**Assumption:** A feature that adds its die to an ability check or a saving
+throw after the roll is seen (Dark One's Own Luck) is offered on any such
+roll, one that succeeds too, while the roller has a use left. It is asked
+once the roll's rerolls are decided, alongside the dice added to a failed
+D20 Test (A68), in the order the roller chooses, and it is asked again on the
+roll another die leaves until the roller adds it or declines that roll. A
+Death Saving Throw is a saving throw, so the die is offered on a rolled one
+and counts toward 10 as A69 sets. The use is spent when the die is added,
+whether or not the test then succeeds.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Dark One's Own
+Luck": "When you make an ability check or a saving throw, you can use this
+feature to add 1d10 to your roll. You can do so after seeing the roll but
+before any of the roll's effects occur." and "you can use it no more than
+once per roll". The feature isn't limited to a failed roll. The SRD doesn't
+say whether the roller may wait to see rerolls or other added dice before
+using it; the model asks once the rerolls are decided, with the other added
+dice. Unlike Tactical Mind, the feature says nothing about a use that fails,
+so the use is spent either way.

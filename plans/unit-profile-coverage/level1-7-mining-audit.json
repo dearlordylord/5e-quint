@@ -31,12 +31,12 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 522,
-      "accepted-no-battle-effect": 381
+      "accepted": 523,
+      "accepted-no-battle-effect": 380
     },
     "rowsByCatalogAdmission": {
-      "installed": 788,
-      "not-installed": 115
+      "installed": 789,
+      "not-installed": 114
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 172,
@@ -50,8 +50,8 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 526,
-      "catalog-only/dead-for-now": 272,
+      "catalog-installed-owner-evidence-present": 527,
+      "catalog-only/dead-for-now": 271,
       "missing-authored-runtime-closed": 21,
       "non-runtime": 84
     },
@@ -86,8 +86,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 14,
       "profile-subset-supported": 57,
-      "supported-profile": 336,
-      "unsupported-profile": 496
+      "supported-profile": 337,
+      "unsupported-profile": 495
     }
   },
   "rows": [
@@ -14364,7 +14364,7 @@
         "sourceInventoryRowId": "srd521:classes:level-6:subclass-feature-grant:warlock_dark_ones_own_luck",
         "state": "present"
       },
-      "nextAction": "SRD Dark One's Own Luck lets the Warlock add 1d10 to the Warlock's own Ability Check or Saving Throw after seeing the roll but before any effects occur, with uses equal to Charisma modifier minimum one, no more than one use per roll, and Long Rest recovery. Existing Fighter Tactical Mind support is limited to failed Ability Checks that spend Second Wind and may refund the spend, Bardic Inspiration support is a granted held die spent after an already failed D20 Test, spell roll-modifier support is active Spell Effect state, and reaction roll-reduction support spends a Reaction. None admits this selected-feature, reactionless Ability Check and Saving Throw modifier window or its own rest resource. A future owner must consume typed Surface facts for the selected Dark One's Own Luck feature, existing Charisma ability state, existing Ability Check and Saving Throw roll/result boundaries, and canonical Long Rest resource state, then apply exactly one optional 1d10 modifier per eligible roll without duplicating D20 roll state, Ability Check state, Saving Throw state, character ability state, rest use-count state, subclass selection state, or dispatching on Warlock, Fiend Patron, or Dark One's Own Luck authored identity.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-6:subclass-feature-grant:warlock_dark_ones_own_luck",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -14375,26 +14375,24 @@
       "subclassUnitId": "subclass_warlock_fiend_patron",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/warlock_dark_ones_own_luck.json",
+          "state": "authored-record-present",
+          "unitId": "warlock_dark_ones_own_luck"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future-owner-before-SDK character-sheet-runtime Dark One's Own Luck Long Rest resource owner plus battle-runtime and Character Sheet reactionless Ability Check and Saving Throw d10 modifier owners",
-          "reason": "SRD Dark One's Own Luck lets the Warlock add 1d10 to the Warlock's own Ability Check or Saving Throw after seeing the roll but before any effects occur, with uses equal to Charisma modifier minimum one, no more than one use per roll, and Long Rest recovery. Existing Fighter Tactical Mind support is limited to failed Ability Checks that spend Second Wind and may refund the spend, Bardic Inspiration support is a granted held die spent after an already failed D20 Test, spell roll-modifier support is active Spell Effect state, and reaction roll-reduction support spends a Reaction. None admits this selected-feature, reactionless Ability Check and Saving Throw modifier window or its own rest resource. A future owner must consume typed Surface facts for the selected Dark One's Own Luck feature, existing Charisma ability state, existing Ability Check and Saving Throw roll/result boundaries, and canonical Long Rest resource state, then apply exactly one optional 1d10 modifier per eligible roll without duplicating D20 roll state, Ability Check state, Saving Throw state, character ability state, rest use-count state, subclass selection state, or dispatching on Warlock, Fiend Patron, or Dark One's Own Luck authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "warlock_dark_ones_own_luck"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

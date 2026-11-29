@@ -37,7 +37,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   druidWildShapeKnownForm: tools("assume_beast_form", "revert_beast_form"),
   enemyZeroHitPointTemporaryHitPoints: internal(),
   extraActionGrant: tool("gain_extra_action"),
-  failedAbilityCheckResourceBoost: boundContinuation(),
+  d20TestFeatureDie: boundContinuation(),
   failedSavingThrowReroll: boundContinuation(),
   grappler: internal(),
   hideActionObscurementPermission: internal(),
@@ -115,8 +115,7 @@ const SHARED_UNIT_PROCEDURE_EXPOSURE = {
   druidWildShapeKnownForm: UNIT_PROCEDURE_EXPOSURE["druidWildShapeKnownForm"],
   enemyZeroHitPointTemporaryHitPoints:
     UNIT_PROCEDURE_EXPOSURE["enemyZeroHitPointTemporaryHitPoints"],
-  failedAbilityCheckResourceBoost:
-    UNIT_PROCEDURE_EXPOSURE["failedAbilityCheckResourceBoost"],
+  d20TestFeatureDie: UNIT_PROCEDURE_EXPOSURE["d20TestFeatureDie"],
   failedSavingThrowReroll: UNIT_PROCEDURE_EXPOSURE["failedSavingThrowReroll"],
   grappler: UNIT_PROCEDURE_EXPOSURE["grappler"],
   hideActionObscurementPermission:

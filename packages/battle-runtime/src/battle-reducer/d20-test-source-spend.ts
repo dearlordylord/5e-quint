@@ -50,7 +50,7 @@ export type D20TestSpendRecord = keyof Pick<
   | "acceptedHeroicInspirationRerolls"
   | "acceptedFailedSavingThrowRerolls"
   | "acceptedBardicInspirationDice"
-  | "acceptedFailedAbilityCheckResourceBoosts"
+  | "acceptedD20TestFeatureDice"
 >;
 
 /** What one record keeps for each roll that took its source: the roll, and what the source needs on a replay. */
@@ -123,7 +123,7 @@ const D20_TEST_SPEND_RECORD_ENTRY_PAID: {
   acceptedHeroicInspirationRerolls: () => true,
   acceptedFailedSavingThrowRerolls: () => true,
   acceptedBardicInspirationDice: () => true,
-  acceptedFailedAbilityCheckResourceBoosts: (entry) => entry.useSpent,
+  acceptedD20TestFeatureDice: (entry) => entry.useSpent,
 };
 
 function d20TestSpendRecordEntryPaid<Record extends D20TestSpendRecord>(

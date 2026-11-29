@@ -1,10 +1,12 @@
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bardic-inspiration-failed-d20-test unit-feature.failed-ability-check-resource-boost
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bardic-inspiration-failed-d20-test unit-feature.d20-test-feature-die
 // KERNEL-COVERAGE: parity-witness BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
-// Dice added to a failed D20 Test through the battle: a Bardic Inspiration
-// die on ability checks and saving throws, and the failed ability check
-// resource boost (Fighter, Tactical Mind) on ability checks. The dice come
-// after the test's rerolls, each while the test still fails, and the boost's
-// use is spent only when the check then succeeds (ASSUMPTIONS.md A68).
+// Dice added to a D20 Test through the battle: a Bardic Inspiration die on
+// ability checks and saving throws that fail, and the roller's D20 Test
+// feature die on the tests its feature names: Tactical Mind on ability checks
+// that fail, whose use is spent only when the check then succeeds, and Dark
+// One's Own Luck on any ability check or saving throw, one that succeeds too,
+// whose use is spent when the die is added. The dice come after the test's
+// rerolls (ASSUMPTIONS.md A68, A78).
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
 import {
   classLevel,
@@ -23,6 +25,7 @@ import {
   deathSavingThrowFill,
   endTurn,
   fighterId,
+  goblinId,
   hidePrerequisites,
   holeId,
   requireResolved,
@@ -39,15 +42,15 @@ import {
 } from "./battle-runtime.test-support.ts";
 import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+  D20_TEST_FEATURE_DIE_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleD20TestRoll,
   type BattleFill,
-  type BattleTakenFailedAbilityCheckResourceBoost,
+  type BattleTakenD20TestFeatureDie,
 } from "./battle-state-execution.ts";
 import { D20_TEST_ADDED_DIE_BEFORE_REROLLS_MESSAGE } from "./battle-reducer/d20-test-after-roll-decisions.ts";
 import { BARDIC_INSPIRATION_DIE_MESSAGES } from "./battle-reducer/bardic-inspiration-failed-d20-test.ts";
-import { FAILED_ABILITY_CHECK_RESOURCE_BOOST_MESSAGES } from "./battle-reducer/failed-ability-check-resource-boost.ts";
+import { D20_TEST_FEATURE_DIE_MESSAGES } from "./battle-reducer/d20-test-feature-die.ts";
 import {
   exhaleOnConcentratingCaster,
   exhaleSaveFill,
@@ -78,8 +81,8 @@ type AbilityCheckAddedDice = NonNullable<
   AbilityCheckFill["value"]["d20TestAddedDice"]
 >;
 
-describe("the failed ability check resource boost on a Hide check", () => {
-  test("a check that fails is asked again with the boost", () => {
+describe("Tactical Mind's feature die on a Hide check", () => {
+  test("a check that fails is asked again with the feature die", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 2 });
 
     expect(
@@ -92,9 +95,9 @@ describe("the failed ability check resource boost on a Hide check", () => {
         "abilityCheck",
       ),
     ).toMatchObject({
-      failedAbilityCheckResourceBoosts: [
+      d20TestFeatureDice: [
         {
-          effectKind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+          effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
           rollerId: fighterId,
           dieSize: 10,
         },
@@ -102,14 +105,14 @@ describe("the failed ability check resource boost on a Hide check", () => {
     });
   });
 
-  test("a boost that turns the check spends one use and the new total stands", () => {
+  test("a feature die that turns the check spends one use and the new total stands", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 2 });
 
     const hidden = requireResolved(
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [boost(3)])],
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
       }),
     ).state;
 
@@ -121,14 +124,14 @@ describe("the failed ability check resource boost on a Hide check", () => {
     ]);
   });
 
-  test("a boost on a check that still fails keeps its use", () => {
+  test("a feature die on a check that still fails keeps its use", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 2 });
 
     const failed = requireResolved(
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 10), [boost(4)])],
+        fills: [withAddedDice(abilityCheckFill(check, 10), [featureDie(4)])],
       }),
     ).state;
 
@@ -138,7 +141,7 @@ describe("the failed ability check resource boost on a Hide check", () => {
     ]);
   });
 
-  test("a check that succeeds is not offered the boost, and a decision on it is refused", () => {
+  test("a check that succeeds is not offered the feature die, and a decision on it is refused", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 2 });
 
     const hidden = requireResolved(
@@ -155,15 +158,17 @@ describe("the failed ability check resource boost on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 15), [declineBoost()])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: FAILED_ABILITY_CHECK_RESOURCE_BOOST_MESSAGES.notFailed,
+      message: D20_TEST_FEATURE_DIE_MESSAGES.notFailed,
     });
   });
 
-  test("a roller without a use left is not offered the boost, and it is refused", () => {
+  test("a roller without a use left is not offered the feature die, and it is refused", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 0 });
 
     expect(
@@ -179,33 +184,33 @@ describe("the failed ability check resource boost on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [boost(3)])],
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: FAILED_ABILITY_CHECK_RESOURCE_BOOST_MESSAGES.unavailable,
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
     });
   });
 
-  test("a boost roll that is not a face of its die is refused", () => {
+  test("a feature die roll that is not a face of its die is refused", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 2 });
 
     expect(
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [boost(11)])],
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(11)])],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: FAILED_ABILITY_CHECK_RESOURCE_BOOST_MESSAGES.dieRoll,
+      message: D20_TEST_FEATURE_DIE_MESSAGES.dieRoll,
     });
   });
 
-  test("a replay accepts a boost the first pass took though the check still failed", () => {
+  test("a replay accepts a feature die the first pass took though the check still failed", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 0 });
-    const fill = withAddedDice(abilityCheckFill(check, 10), [boost(4)]);
-    const replaying = withTakenBoost(state, subject, {
+    const fill = withAddedDice(abilityCheckFill(check, 10), [featureDie(4)]);
+    const replaying = withTakenFeatureDie(state, subject, {
       holeId: check.holeId,
       useSpent: false,
     });
@@ -220,9 +225,9 @@ describe("the failed ability check resource boost on a Hide check", () => {
     ]);
   });
 
-  test("a replay accepts the boost that turned the check without spending a second use", () => {
+  test("a replay accepts the feature die that turned the check without spending a second use", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 0 });
-    const replaying = withTakenBoost(state, subject, {
+    const replaying = withTakenFeatureDie(state, subject, {
       holeId: check.holeId,
       useSpent: true,
     });
@@ -231,7 +236,7 @@ describe("the failed ability check resource boost on a Hide check", () => {
       resolveBattleSubject({
         state: replaying,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [boost(3)])],
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
       }),
     ).state;
 
@@ -243,9 +248,9 @@ describe("the failed ability check resource boost on a Hide check", () => {
     ]);
   });
 
-  test("a use spent on another roll of the subject lets a decline stand and refuses the boost", () => {
+  test("a use spent on another roll of the subject lets a decline stand and refuses the feature die", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 0 });
-    const replaying = withTakenBoost(state, subject, {
+    const replaying = withTakenFeatureDie(state, subject, {
       holeId: holeId("another-ability-check"),
       useSpent: true,
     });
@@ -255,7 +260,9 @@ describe("the failed ability check resource boost on a Hide check", () => {
         resolveBattleSubject({
           state: replaying,
           subject,
-          fills: [withAddedDice(abilityCheckFill(check, 13), [declineBoost()])],
+          fills: [
+            withAddedDice(abilityCheckFill(check, 13), [declineFeatureDie()]),
+          ],
         }),
       ).state.combatants.get(fighterId)?.hidden,
     ).toBeNull();
@@ -263,17 +270,17 @@ describe("the failed ability check resource boost on a Hide check", () => {
       resolveBattleSubject({
         state: replaying,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [boost(3)])],
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: FAILED_ABILITY_CHECK_RESOURCE_BOOST_MESSAGES.unavailable,
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
     });
   });
 
-  test("a boost taken on another roll without spending its use doesn't count as the spend", () => {
+  test("a feature die taken on another roll without spending its use doesn't count as the spend", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 0 });
-    const replaying = withTakenBoost(state, subject, {
+    const replaying = withTakenFeatureDie(state, subject, {
       holeId: holeId("another-ability-check"),
       useSpent: false,
     });
@@ -282,11 +289,206 @@ describe("the failed ability check resource boost on a Hide check", () => {
       resolveBattleSubject({
         state: replaying,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [declineBoost()])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [declineFeatureDie()]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: FAILED_ABILITY_CHECK_RESOURCE_BOOST_MESSAGES.unavailable,
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
+    });
+  });
+});
+
+describe("Dark One's Own Luck on a Hide check", () => {
+  test("a check that fails is asked again with the feature die", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 1 });
+
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [abilityCheckFill(check, 13)],
+        }),
+        "abilityCheck",
+      ),
+    ).toMatchObject({
+      d20TestFeatureDice: [
+        {
+          effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+          rollerId: fighterId,
+          dieSize: 10,
+        },
+      ],
+    });
+  });
+
+  test("a die that turns the check spends one use and the new total stands", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 2 });
+
+    const hidden = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+      }),
+    ).state;
+
+    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+      discoveryDc: difficultyClass(16),
+    });
+    expect(characterResourceUses(hidden, fighterId)).toEqual([
+      resourceCount(1),
+    ]);
+  });
+
+  test("a die on a check that still fails spends its use too", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 2 });
+
+    const failed = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 10), [featureDie(4)])],
+      }),
+    ).state;
+
+    expect(failed.combatants.get(fighterId)?.hidden).toBeNull();
+    expect(characterResourceUses(failed, fighterId)).toEqual([
+      resourceCount(1),
+    ]);
+  });
+
+  test("a check that succeeds is asked again with the feature die", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 1 });
+
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [abilityCheckFill(check, 15)],
+        }),
+        "abilityCheck",
+      ),
+    ).toMatchObject({
+      d20TestFeatureDice: [
+        {
+          effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+          rollerId: fighterId,
+          dieSize: 10,
+        },
+      ],
+    });
+  });
+
+  test("a die on a check that succeeds raises the total and spends its use", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 2 });
+
+    const hidden = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(5)])],
+      }),
+    ).state;
+
+    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+      discoveryDc: difficultyClass(20),
+    });
+    expect(characterResourceUses(hidden, fighterId)).toEqual([
+      resourceCount(1),
+    ]);
+  });
+
+  test("a die declined on a check that succeeds keeps its use and the total", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 2 });
+
+    const hidden = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+        ],
+      }),
+    ).state;
+
+    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+      discoveryDc: difficultyClass(15),
+    });
+    expect(characterResourceUses(hidden, fighterId)).toEqual([
+      resourceCount(2),
+    ]);
+  });
+
+  test("a roller without a use left is not offered the die, and it is refused", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 0 });
+
+    expect(
+      requireResolved(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [abilityCheckFill(check, 13)],
+        }),
+      ).state.combatants.get(fighterId)?.hidden,
+    ).toBeNull();
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
+    });
+  });
+});
+
+describe("Dark One's Own Luck on a Death Saving Throw", () => {
+  test("a failed death save is asked again with the feature die", () => {
+    const dying = dyingOwnLuckHolder(1);
+
+    expect(
+      requireResultHole(dying.attempt(6), "deathSavingThrow"),
+    ).toMatchObject({
+      d20TestFeatureDice: [
+        {
+          effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+          rollerId: fighterId,
+          dieSize: 10,
+        },
+      ],
+    });
+  });
+
+  test("a successful death save is asked again with the feature die", () => {
+    const dying = dyingOwnLuckHolder(1);
+
+    expect(
+      requireResultHole(dying.attempt(12), "deathSavingThrow"),
+    ).toMatchObject({
+      d20TestFeatureDice: [
+        {
+          effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+          rollerId: fighterId,
+          dieSize: 10,
+        },
+      ],
+    });
+  });
+
+  test("the die counts toward 10 and spends its use", () => {
+    const dying = dyingOwnLuckHolder(1);
+    const saved = dying.resolve({ roll: 6, d20TestAddedDice: [featureDie(4)] });
+
+    expect(characterResourceUses(saved, fighterId)).toEqual([resourceCount(0)]);
+    const lifecycle = saved.combatants.get(fighterId)?.zeroHpLifecycle;
+    expect(lifecycle).toMatchObject({
+      deathSaves: { deathSaves: { successes: 1, failures: 0 } },
     });
   });
 });
@@ -390,8 +592,8 @@ describe("a Bardic Inspiration die on a Hide check", () => {
 
 describe("both dice on one Hide check", () => {
   test.each([
-    ["the boost first", [boost(1), bardicDie(4)]],
-    ["the Bardic die first", [bardicDie(4), boost(1)]],
+    ["the feature die first", [featureDie(1), bardicDie(4)]],
+    ["the Bardic die first", [bardicDie(4), featureDie(1)]],
   ] as const)(
     "with %s, each falls short alone and the check succeeds with both, spending both",
     (_order, dice) => {
@@ -429,7 +631,10 @@ describe("both dice on one Hide check", () => {
         state,
         subject,
         fills: [
-          withAddedDice(abilityCheckFill(check, 13), [boost(5), bardicDie(1)]),
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(5),
+            bardicDie(1),
+          ]),
         ],
       }),
     ).toMatchObject({
@@ -451,7 +656,7 @@ describe("both dice on one Hide check", () => {
         fills: [
           withAddedDice(abilityCheckFill(check, 10), [
             declineBardic(),
-            boost(1),
+            featureDie(1),
           ]),
         ],
       }),
@@ -463,7 +668,7 @@ describe("both dice on one Hide check", () => {
         { effectKind: BARDIC_INSPIRATION_DIE_EFFECT_KIND },
       ],
     });
-    expect(asked).not.toHaveProperty("failedAbilityCheckResourceBoosts");
+    expect(asked).not.toHaveProperty("d20TestFeatureDice");
   });
 });
 
@@ -634,7 +839,7 @@ describe("a Bardic Inspiration die on a saving throw", () => {
     });
   });
 
-  test("a saving throw is never offered the ability check boost", () => {
+  test("a saving throw is never offered an ability check feature die", () => {
     const { state, subject, targetSelection, savingThrow } =
       viciousMockerySave();
 
@@ -652,7 +857,7 @@ describe("a Bardic Inspiration die on a saving throw", () => {
         }),
         "savingThrowOutcome",
       ),
-    ).not.toHaveProperty("failedAbilityCheckResourceBoosts");
+    ).not.toHaveProperty("d20TestFeatureDice");
   });
 });
 
@@ -899,6 +1104,39 @@ function dyingBardicHolder(
   };
 }
 
+/** A Warlock at 0 Hit Points with uses of Dark One's Own Luck, whose turn comes after the stat block's. */
+function dyingOwnLuckHolder(ownLuckUses: number) {
+  const ownLuckUnit = unitLibrary.requireUnit("warlock_dark_ones_own_luck");
+  const state = startBattleRight({
+    battleId: battleId("failed-test-added-dice-own-luck-death-save"),
+    combatants: [
+      statBlockCreatureInit({ combatantId: goblinId, initiative: 20 }),
+      characterSeed({
+        initiative: 10,
+        currentHp: 0,
+        classLevels: [{ className: "warlock", level: 6 }],
+        resources: [{ unit: ownLuckUnit, usesRemaining: ownLuckUses }],
+        characterUnitRefs: [supportedBattleUnitRef(ownLuckUnit)],
+      }),
+    ],
+  });
+  const deathSave = requireResultHole(
+    endTurn({ state, actorId: goblinId }),
+    "deathSavingThrow",
+  );
+  const attempt = (roll: Parameters<typeof deathSavingThrowFill>[1]) =>
+    endTurn({
+      state,
+      actorId: goblinId,
+      fills: [deathSavingThrowFill(deathSave, roll)],
+    });
+  return {
+    attempt,
+    resolve: (roll: Parameters<typeof deathSavingThrowFill>[1]) =>
+      requireResolved(attempt(roll)).state,
+  };
+}
+
 function deathSaves(state: BattleState) {
   const lifecycle = state.combatants.get(spellTargetId)?.zeroHpLifecycle;
   if (lifecycle === undefined || !("deathSaves" in lifecycle)) {
@@ -911,10 +1149,13 @@ function deathSaves(state: BattleState) {
 
 function hideCheck(input: {
   readonly tacticalMindUses?: number;
+  /** Uses left of Dark One's Own Luck, which the feature's own Unit owns. */
+  readonly ownLuckUses?: number;
   readonly bardicInspiration?: boolean;
   readonly heroicInspiration?: boolean;
 }) {
   const tacticalMindUnit = unitLibrary.requireUnit("fighter_tactical_mind");
+  const ownLuckUnit = unitLibrary.requireUnit("warlock_dark_ones_own_luck");
   const started = startBattleRight({
     battleId: battleId("failed-test-added-dice-hide"),
     combatants: [
@@ -934,6 +1175,15 @@ function hideCheck(input: {
                 ]),
               ],
               characterUnitRefs: [supportedBattleUnitRef(tacticalMindUnit)],
+            }),
+        ...(input.ownLuckUses === undefined
+          ? {}
+          : {
+              classLevels: [{ className: "warlock", level: 6 }],
+              resources: [
+                { unit: ownLuckUnit, usesRemaining: input.ownLuckUses },
+              ],
+              characterUnitRefs: [supportedBattleUnitRef(ownLuckUnit)],
             }),
       }),
       statBlockCreatureInit({ initiative: 10 }),
@@ -1024,18 +1274,18 @@ function withOutcomeAddedDice(
   } as SavingThrowFill;
 }
 
-function boost(dieRoll: number) {
+function featureDie(dieRoll: number) {
   return {
     kind: "addDie",
-    effectKind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+    effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
     dieRoll: DieRollResult(dieRoll),
   } as const;
 }
 
-function declineBoost() {
+function declineFeatureDie() {
   return {
     kind: "decline",
-    effectKind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+    effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
   } as const;
 }
 
@@ -1063,22 +1313,19 @@ function savingThrowBardicDie(input: {
 
 /**
  * The state replaying the subject after a first pass that took the Fighter's
- * boost on the named roll, spending its use only where it says so.
+ * feature die on the named roll, spending its use only where it says so.
  */
-function withTakenBoost(
+function withTakenFeatureDie(
   state: BattleState,
   subject: BattleSubject,
-  taken: Pick<
-    BattleTakenFailedAbilityCheckResourceBoost,
-    "holeId" | "useSpent"
-  >,
+  taken: Pick<BattleTakenD20TestFeatureDie, "holeId" | "useSpent">,
 ): BattleState {
   return {
     ...state,
     subjectResolutionPhase: {
       kind: "subjectContinuation",
       subject,
-      acceptedFailedAbilityCheckResourceBoosts: [
+      acceptedD20TestFeatureDice: [
         { ...taken, rollerId: fighterId, dieSize: 10 },
       ],
     },

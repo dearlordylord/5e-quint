@@ -235,7 +235,7 @@ import {
   BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES,
   WEAPON_CHANGE_AFTER_ATTACK_STATES,
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+  D20_TEST_FEATURE_DIE_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   D20_TEST_DIE_MINIMUM_DECISION_KINDS,
@@ -1890,39 +1890,38 @@ const BardicInspirationDieHoleOptionsFields = (() => {
   };
 })();
 
-const FailedAbilityCheckResourceBoostHoleOptionsFields = (() => {
+const D20TestFeatureDieHoleOptionsFields = (() => {
   const member = pairedBattleHoleNestedMember({
-    effectKind: Schema.Literal(FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND),
+    effectKind: Schema.Literal(D20_TEST_FEATURE_DIE_EFFECT_KIND),
     rollerId: CombatantId,
     dieSize: DamageDieSizeSchema,
   });
   return {
     labeled: {
-      failedAbilityCheckResourceBoosts: Schema.optionalKey(
-        Schema.Tuple([member.labeled]),
-      ),
+      d20TestFeatureDice: Schema.optionalKey(Schema.Tuple([member.labeled])),
     },
     mechanical: {
-      failedAbilityCheckResourceBoosts: Schema.optionalKey(
-        Schema.Tuple([member.mechanical]),
-      ),
+      d20TestFeatureDice: Schema.optionalKey(Schema.Tuple([member.mechanical])),
     },
   };
 })();
 
+/** The dice an ability check or a saving throw hole can offer to add. */
+const CheckOrSaveAddedDieHoleOptionsFields = mergeBattleHoleFieldPairs(
+  BardicInspirationDieHoleOptionsFields,
+  D20TestFeatureDieHoleOptionsFields,
+);
+
 /** What a saving throw hole can offer after the roll: rerolls, then added dice. */
 const SavingThrowAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
   SavingThrowRerollHoleOptionsFields,
-  BardicInspirationDieHoleOptionsFields,
+  CheckOrSaveAddedDieHoleOptionsFields,
 );
 
 /** What an ability check hole can offer after the roll: rerolls, then added dice. */
 const AbilityCheckAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
-  mergeBattleHoleFieldPairs(
-    D20TestRerollHoleOptionsFields,
-    BardicInspirationDieHoleOptionsFields,
-  ),
-  FailedAbilityCheckResourceBoostHoleOptionsFields,
+  D20TestRerollHoleOptionsFields,
+  CheckOrSaveAddedDieHoleOptionsFields,
 );
 
 /** A labeled saving throw hole member with what it can offer after the roll. */
@@ -4303,14 +4302,15 @@ function battleD20TestOutcomeAddedDieDecisionSchema<
 const BattleAbilityCheckAddedDieDecisionsSchema = Schema.NonEmptyArray(
   Schema.Union([
     battleD20TestAddedDieDecisionSchema(BARDIC_INSPIRATION_DIE_EFFECT_KIND),
-    battleD20TestAddedDieDecisionSchema(
-      FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
-    ),
+    battleD20TestAddedDieDecisionSchema(D20_TEST_FEATURE_DIE_EFFECT_KIND),
   ]),
 );
 
 const BattleDeathSavingThrowAddedDieDecisionsSchema = Schema.NonEmptyArray(
-  battleD20TestAddedDieDecisionSchema(BARDIC_INSPIRATION_DIE_EFFECT_KIND),
+  Schema.Union([
+    battleD20TestAddedDieDecisionSchema(BARDIC_INSPIRATION_DIE_EFFECT_KIND),
+    battleD20TestAddedDieDecisionSchema(D20_TEST_FEATURE_DIE_EFFECT_KIND),
+  ]),
 );
 
 const BattleAttackRollAddedDieDecisionsSchema = Schema.NonEmptyArray(
@@ -4318,9 +4318,14 @@ const BattleAttackRollAddedDieDecisionsSchema = Schema.NonEmptyArray(
 );
 
 const BattleRolledOutcomeAddedDieDecisionsSchema = Schema.NonEmptyArray(
-  battleD20TestOutcomeAddedDieDecisionSchema(
-    BARDIC_INSPIRATION_DIE_EFFECT_KIND,
-  ),
+  Schema.Union([
+    battleD20TestOutcomeAddedDieDecisionSchema(
+      BARDIC_INSPIRATION_DIE_EFFECT_KIND,
+    ),
+    battleD20TestOutcomeAddedDieDecisionSchema(
+      D20_TEST_FEATURE_DIE_EFFECT_KIND,
+    ),
+  ]),
 );
 
 const BattleAbilityCheckD20TestRerollDecisionsSchema = Schema.NonEmptyArray(

@@ -14,7 +14,7 @@ import type { DifficultyClass } from "@dnd/shared/types";
 import type { DeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
 
 import type {
-  BattleAbilityCheckAddedDieHoleOptions,
+  BattleCheckOrSaveAddedDieHoleOptions,
   BattleFill,
   BattleD20TestOutcome,
   BattleD20TestRerollHoleOptions,
@@ -24,17 +24,13 @@ import type {
 } from "../battle-state-execution.ts";
 import {
   abilityCheckAddedDice,
-  abilityCheckHoleWithAddedDieOptions,
-  battleStateAfterAbilityCheckAddedDieUses,
-  battleStateAfterD20TestAddedDieUses,
+  checkOrSaveHoleWithAddedDieOptions,
+  battleStateAfterCheckOrSaveAddedDieUses,
   deathSavingThrowAddedDice,
   rolledOutcomeAddedDice,
-  d20TestHoleWithAddedDieOptions,
-  type AbilityCheckAddedDieOptions,
-  type AbilityCheckAddedDieUses,
+  type CheckOrSaveAddedDieOptions,
+  type CheckOrSaveAddedDieUses,
   type D20TestAddedDice,
-  type D20TestAddedDieOptions,
-  type D20TestAddedDieUses,
 } from "./d20-test-added-dice.ts";
 import {
   battleStateAfterD20TestRerollUses,
@@ -58,7 +54,7 @@ export type SavingThrowAfterRollAsk =
   | { readonly stage: "rerolls"; readonly options: SavingThrowRerollOptions }
   | {
       readonly stage: "addedDice";
-      readonly options: D20TestAddedDieOptions;
+      readonly options: CheckOrSaveAddedDieOptions;
     };
 
 /** What an ability check hole is asked again with: its rerolls, or once they are decided, its added dice. */
@@ -69,19 +65,19 @@ export type AbilityCheckAfterRollAsk =
     }
   | {
       readonly stage: "addedDice";
-      readonly options: AbilityCheckAddedDieOptions;
+      readonly options: CheckOrSaveAddedDieOptions;
     };
 
 /** What an admitted saving throw's after-roll decisions cost its roller. */
 export type SavingThrowAfterRollUses = {
   readonly rerolls: SavingThrowRerollUses;
-  readonly addedDice: D20TestAddedDieUses;
+  readonly addedDice: CheckOrSaveAddedDieUses;
 };
 
 /** What an admitted ability check's after-roll decisions cost its roller. */
 export type AbilityCheckAfterRollUses = {
   readonly rerolls: D20TestRerollUses;
-  readonly addedDice: AbilityCheckAddedDieUses;
+  readonly addedDice: CheckOrSaveAddedDieUses;
 };
 
 /** Why added dice on a roll whose rerolls are still undecided are refused. */
@@ -220,7 +216,7 @@ export function battleStateAfterSavingThrowAfterRollUses(
 ): BattleState {
   return uses.reduce(
     (current, use) =>
-      battleStateAfterD20TestAddedDieUses(
+      battleStateAfterCheckOrSaveAddedDieUses(
         battleStateAfterSavingThrowRerollUses(current, [use.rerolls]),
         [use.addedDice],
       ),
@@ -235,7 +231,7 @@ export function battleStateAfterAbilityCheckAfterRollUses(
 ): BattleState {
   return uses.reduce(
     (current, use) =>
-      battleStateAfterAbilityCheckAddedDieUses(
+      battleStateAfterCheckOrSaveAddedDieUses(
         battleStateAfterD20TestRerollUses(current, [use.rerolls]),
         [use.addedDice],
       ),
@@ -249,15 +245,15 @@ export function savingThrowHoleAskedAfterRoll<
 >(hole: T, ask: SavingThrowAfterRollAsk): T {
   return ask.stage === "rerolls"
     ? savingThrowHoleWithRerollOptions(hole, ask.options)
-    : d20TestHoleWithAddedDieOptions(hole, ask.options);
+    : checkOrSaveHoleWithAddedDieOptions(hole, ask.options);
 }
 
 /** The ability check hole asked again with what its roller has to decide next. */
 export function abilityCheckHoleAskedAfterRoll<
   T extends BattleD20TestRerollHoleOptions &
-    BattleAbilityCheckAddedDieHoleOptions,
+    BattleCheckOrSaveAddedDieHoleOptions,
 >(hole: T, ask: AbilityCheckAfterRollAsk): T {
   return ask.stage === "rerolls"
     ? d20TestHoleWithRerollOptions(hole, ask.options)
-    : abilityCheckHoleWithAddedDieOptions(hole, ask.options);
+    : checkOrSaveHoleWithAddedDieOptions(hole, ask.options);
 }
