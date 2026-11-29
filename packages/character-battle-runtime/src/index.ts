@@ -876,6 +876,19 @@ function battleOwnedFreeCastSpellId(
   if (resource.tag === "spellAccessFreeCast") {
     return resource.ownership.purpose.spellId;
   }
+  return classFeatureFreeCastSpellId(resource);
+}
+
+// The spell a class feature's battle resource casts for free, such as Favored
+// Enemy's Hunter's Mark. Its sheet free-cast expenditure comes from this
+// resource, and the battle owns it.
+function classFeatureFreeCastSpellId(
+  resource: OwnedCharacterBattleUnitResource,
+):
+  | NonNullable<
+      ReturnType<typeof classFeatureSpellFreeCastProfileForResource>
+    >["spellId"]
+  | null {
   const profile = classFeatureSpellFreeCastProfileForResource(
     resource.ownership,
   );
@@ -965,16 +978,11 @@ function characterSheetUnitUseCountExpenditureFromBattle(input: {
   > | null,
   CharacterSheetBattleHandoffIssue
 > {
-  const profile = classFeatureSpellFreeCastProfileForResource(
-    input.resource.ownership,
-  );
-  if (
-    profile !== null &&
-    !characterBattleResourceIsPointPool(input.resource.state)
-  ) {
+  const freeCastSpellId = classFeatureFreeCastSpellId(input.resource);
+  if (freeCastSpellId !== null) {
     return characterSheetClassFeatureFreeCastExpenditureFromBattle({
       ...input,
-      spellId: profile.spellId,
+      spellId: freeCastSpellId,
     });
   }
   if (ownedResourceIsDruidWildShape(input.resource)) {
