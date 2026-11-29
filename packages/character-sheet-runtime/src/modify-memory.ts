@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetModifyMemoryInvocation,
   type CharacterSheetModifyMemoryMemoryEdit,
@@ -26,12 +27,15 @@ const MODIFY_MEMORY_SPELL_LEVEL = spellSlotLevel(5);
 const MODIFY_MEMORY_RANGE_FEET = 30;
 const MODIFY_MEMORY_DURATION_MINUTES = 1;
 
-export function castModifyMemory(input: {
-  readonly sheet: CharacterSheet;
+export function castModifyMemory<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly target: CharacterSheetModifyMemoryTarget;
   readonly memoryEdit: CharacterSheetModifyMemoryMemoryEdit;
-}): Result.Result<CharacterSheetModifyMemoryResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetModifyMemoryResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

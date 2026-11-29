@@ -14,6 +14,7 @@ import type {
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetWallOfForceInvocation,
   type CharacterSheetWallOfForcePlacement,
@@ -33,12 +34,15 @@ const WALL_OF_FORCE_THICKNESS_INCHES = 0.25;
 const WALL_OF_FORCE_PUSH_FEET = 5;
 const WALL_OF_FORCE_MAX_RADIUS_FEET = 10;
 
-export function castWallOfForce(input: {
-  readonly sheet: CharacterSheet;
+export function castWallOfForce<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly placement: CharacterSheetWallOfForcePlacement;
   readonly shape: CharacterSheetWallOfForceShape;
-}): Result.Result<CharacterSheetWallOfForceResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetWallOfForceResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

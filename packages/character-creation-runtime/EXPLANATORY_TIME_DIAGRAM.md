@@ -234,7 +234,7 @@ flowchart TD
   Discover --> Background
   Discover --> Equipment
 
-  Initial --> Progression["draftHole(draft.progression.initial)<br/>list class-backed progressions<br/>choice: 13:class_fighter:level_1:maximum_hit_die"]
+  Initial --> Progression["draftHole(draft.progression.initial)<br/>class frontiers and multiclass entries<br/>progression: classPath = [class_fighter]"]
   Initial --> Bg["draftHole(draft.background)<br/>list background Units<br/>choice: background_soldier"]
   Initial --> Species["draftHole(draft.species)<br/>list species Units<br/>choice: species_orc"]
   Initial --> Scores["draftHole(draft.abilityScoreGeneration)<br/>abilityScores hole<br/>methods: standardArray, pointBuy"]
@@ -297,7 +297,7 @@ Examples from the tests:
 | Sends two fills for `cc:draft:draft.progression.initial`                            | fill loop -> duplicate check -> `duplicateFillIssue`                       | `duplicateFill`     |
 | Sends a future equipment hole before equipment path is open                         | fill loop -> `holes.find(...)` fails -> `unknownHoleIssue`                 | `unknownHole`       |
 | Sends `{ kind: "abilityScores" }` for the progression choice hole                   | `fillKindMatchesHole` -> `wrongFillKindIssue`                              | `wrongFillKind`     |
-| Sends `background_soldier` as the progression option                                | `choiceFillIssues` -> option not in progression hole                       | `invalidChoice`     |
+| Sends `background_soldier` as an entry in `classPath`                               | Progression validation rejects a non-class Unit                            | `invalidChoice`     |
 | Sends `neutral_good` alignment under a profile that admits only `lawful_good`       | `supportedDraftOptionIds("draft.alignment")` applies that profile boundary | `unsupportedChoice` |
 | Sends `Dwarvish, Elvish` languages under a profile that admits only Dwarvish/Goblin | `supportedDraftOptionIds("draft.languages")` applies that profile boundary | `unsupportedChoice` |
 | Sends only one language                                                             | `choiceFillIssues` compares length to cardinality 2                        | `tooFewChoices`     |
@@ -643,9 +643,9 @@ Several facts must change together:
 - Equipment ownership and loadout are intentionally ordered: loadout holes
   depend on a valid purchase or a selected bundle Unit ref, then converge by
   loadout slot rather than by every owned item identity.
-- `applyDraftFill("draft.progression.initial")` creates the progression selected
-  from `SUPPORTED_PROGRESSIONS`; finalization later checks that value with
-  `isSupportedFinalizableProgression`.
+- A progression fill submits `classPath` in character-level order. The reducer
+  validates it against the offered capabilities and applies fixed higher-level
+  Hit Point gains for guided creation.
 
 When extending the runtime beyond this Orc Soldier Fighter vertical, update the
 runtime, tests, Surface records/readers if needed, and

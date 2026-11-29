@@ -43,15 +43,18 @@ Creation fills patch durable draft state. Battle fills use a separate replay
 protocol. [MCP](../mcp/README.md#tool-workflows) calls these operations directly;
 presets and direct selection patches must not bypass discovered holes.
 
-The `draft.progression.initial` fill selects the starting class and ordered
-post-start advancement entries atomically. There is no separate level-1 class
-entry to synchronize. After finalization, `advanceCharacterBuildClassLevel`
-appends one class level; replacement choices tied to that gain belong in the
-same operation and rewrite existing selected refs.
+The `draft.progression.initial` hole accepts a `progression` fill with a
+nonempty `classPath` of authored class Unit IDs in level order. For example,
+`["class_fighter", "class_rogue"]` starts as Fighter and takes the second
+character level as Rogue. Discovery supplies the supported class IDs and level
+limits. The reducer accepts the path atomically and derives the starting and
+later Hit Point rules.
 
-Progression choice labels present the ordered class path with class levels;
-the exact returned `optionId` remains the fill value. A future structured path
-input is tracked separately in [#387](https://github.com/dearlordylord/5e-quint/issues/387).
+After finalization, `advanceCharacterBuildClassLevel` appends one accepted
+gain. The build retains its original creation decisions and each accepted
+gain in order. Choices tied to a gain belong in the same operation. The
+[Character Sheet save contract](../character-sheet-runtime/README.md) describes
+how those decisions are used to restore a character.
 
 ## Fill Issue Vocabulary
 

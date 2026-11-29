@@ -1,3 +1,4 @@
+import { progressionClassPath } from "./character-progression-types.ts";
 import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
 // KERNEL-COVERAGE: parity-witness CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION
 // KERNEL-COVERAGE: parity-witness CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION
@@ -64,6 +65,7 @@ import {
   LOADOUT_SLOTS,
   SRD_ELDRITCH_INVOCATION_OPTIONS,
   UNIT_CHOICE_KEYS,
+  advanceCharacterBuildClassLevel,
   advanceCharacterBuildFightingStyleReplacementWithRoute,
   applyCharacterBuildWarlockLevelGainWithRoute,
   isListPreparedSpellcastingCreation,
@@ -80,6 +82,8 @@ import {
   eldritchInvocationId,
   fillCreationHoles,
   finalizeCharacterDraft,
+  restoreCharacterBuild,
+  retainCharacterBuild,
   characterCreationIssueMessage,
   fighterLevelGainWithFightingStyleReplacement,
   loadoutEquipmentUnitId,
@@ -134,6 +138,7 @@ import {
 } from "./finalization.ts";
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
+  isSupportedProgression,
   supportedCharacterProgressions,
   supportedHoleOptionIds,
   type CharacterCreationSupportProfile,
@@ -161,7 +166,6 @@ import {
   HUNTERS_PREY_CHOICE_KEY,
   abilityScoreIncreaseChoiceOptions,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
-  progressionOptionId,
   PHASE1_CLASS_FIGHTER_UNIT_ID,
   CLASS_SUBCLASS_CHOICE_KEY,
   SRD_LEVEL_ONE_CLASS_UNIT_IDS,
@@ -184,6 +188,7 @@ import {
   completeSupportedProgressionDraft,
   holeSummary,
   initialManifestFills,
+  progressionFill,
   manifestFixtureOptionIds,
   requireAcceptedBatch,
   testAbilityScoreAssignment,
@@ -295,9 +300,7 @@ if (statBlockCatalogResult.tag !== "ok") {
 
 const unitLibrary = unitCatalogResult.catalog;
 
-const LEVEL_ONE_FIGHTER_PROGRESSION_OPTION_ID = progressionOptionId(
-  testProgression(unitLibrary, PHASE1_CLASS_FIGHTER_UNIT_ID, 1),
-);
+const FIGHTER_CLASS_PATH = [PHASE1_CLASS_FIGHTER_UNIT_ID] as const;
 const statBlockCatalog = statBlockCatalogResult.catalog;
 const narrowPhaseOneSupportProfile = {
   ...CHARACTER_CREATION_SUPPORT_PROFILE,
@@ -723,30 +726,6 @@ function warlockLevelNineBuild(): CharacterBuild {
   );
 }
 
-function expectedSameClassProgressionOptionIds(
-  classUnitId: UnitRecord["id"],
-  throughClassLevel: CharacterClassLevel,
-): readonly CreationChoiceOptionId[] {
-  return Array.from({ length: throughClassLevel }, (_, index) =>
-    progressionOptionId(testProgression(unitLibrary, classUnitId, index + 1)),
-  );
-}
-
-function expectedFirstMulticlassLevelGainOptionId(
-  startingClassUnitId: UnitRecord["id"],
-  gainedClassUnitId: UnitRecord["id"],
-): CreationChoiceOptionId {
-  return progressionOptionId({
-    startingClass: classUnitId(startingClassUnitId),
-    advancements: [
-      {
-        classUnitId: classUnitId(gainedClassUnitId),
-        hitPointRule: { tag: "fixedHigherLevelGain" },
-      },
-    ],
-  });
-}
-
 function unitChoiceKeyRight(value: string) {
   const result = unitChoiceKey(value);
   if (Result.isFailure(result)) {
@@ -1050,80 +1029,9 @@ describe("character creation hole discovery", () => {
 
     expect(holeSummary(holes)).toEqual([
       [
-        "choice",
+        "progression",
         "cc:draft:draft.progression.initial",
-        [
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_barbarian"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_bard"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_cleric"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_druid"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_fighter"),
-            characterClassLevel(8),
-          ),
-          ...[
-            "class_barbarian",
-            "class_bard",
-            "class_cleric",
-            "class_druid",
-            "class_monk",
-            "class_paladin",
-            "class_ranger",
-            "class_rogue",
-            "class_sorcerer",
-            "class_warlock",
-            "class_wizard",
-          ].map((gainedClassUnitId) =>
-            expectedFirstMulticlassLevelGainOptionId(
-              authoredUnitId("class_fighter"),
-              authoredUnitId(gainedClassUnitId),
-            ),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_monk"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_paladin"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_ranger"),
-            characterClassLevel(9),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_rogue"),
-            characterClassLevel(10),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_sorcerer"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_warlock"),
-            characterClassLevel(8),
-          ),
-          ...expectedSameClassProgressionOptionIds(
-            authoredUnitId("class_wizard"),
-            characterClassLevel(8),
-          ),
-          expectedFirstMulticlassLevelGainOptionId(
-            authoredUnitId("class_wizard"),
-            authoredUnitId("class_fighter"),
-          ),
-        ],
+        SRD_LEVEL_ONE_CLASS_UNIT_IDS,
       ],
       [
         "choice",
@@ -1188,7 +1096,7 @@ describe("character creation hole discovery", () => {
     ]);
   });
 
-  test("discovers legal catalog width while support gates reject unsupported choices", () => {
+  test("discovers catalog choices and projects only supported classes", () => {
     const widenedUnitCatalog = unitLibraryWithUnrelatedUnits(48);
     const draft = createCharacterDraft({
       unitLibrary: widenedUnitCatalog,
@@ -1199,9 +1107,14 @@ describe("character creation hole discovery", () => {
       unitLibrary: widenedUnitCatalog,
     });
 
-    expect(
-      optionIds(holeById(holes, "cc:draft:draft.progression.initial")),
-    ).toContain("17:class_unrelated_0:level_1:maximum_hit_die");
+    expect(holeById(holes, "cc:draft:draft.progression.initial")).toMatchObject(
+      {
+        kind: "progression",
+        classes: expect.not.arrayContaining([
+          { classUnitId: "class_unrelated_0" },
+        ]),
+      },
+    );
     expect(optionIds(holeById(holes, "cc:draft:draft.background"))).toContain(
       "background_unrelated_0",
     );
@@ -1213,12 +1126,7 @@ describe("character creation hole discovery", () => {
       draft,
       unitLibrary: widenedUnitCatalog,
       expectedRevision: draft.revision,
-      fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "17:class_unrelated_0:level_1:maximum_hit_die",
-        ),
-      ],
+      fills: [progressionFill([authoredUnitId("class_unrelated_0")])],
     });
 
     expect(result).toMatchObject({
@@ -1226,9 +1134,8 @@ describe("character creation hole discovery", () => {
       issues: [
         {
           tag: "illegalFill",
-          code: "unsupportedChoice",
-          message:
-            "Unsupported choice 17:class_unrelated_0:level_1:maximum_hit_die for character creation hole: cc:draft:draft.progression.initial",
+          code: "unsupportedClassPath",
+          message: "Unsupported class path: class_unrelated_0.",
         },
       ],
     });
@@ -1426,20 +1333,12 @@ describe("character creation hole discovery", () => {
     const initialDraft = createTestDraft(
       "draft:paladin-fighting-style-initial",
     );
-    expect(
-      optionIds(
-        holeById(
-          discoverCreationHoles({ draft: initialDraft, unitLibrary }),
-          "cc:draft:draft.progression.initial",
-        ),
-      ),
-    ).toContain(progressionOptionId(progression));
     const afterInitial = requireAcceptedBatch(
       fillCreationHoles({
         draft: initialDraft,
         unitLibrary,
         expectedRevision: initialDraft.revision,
-        fills: initialManifestFills(progressionOptionId(progression)),
+        fills: initialManifestFills(progressionClassPath(progression)),
       }),
     );
     expect(
@@ -1744,20 +1643,12 @@ describe("character creation hole discovery", () => {
       2,
     );
     const initialDraft = createTestDraft("draft:ranger-level-2-initial");
-    expect(
-      optionIds(
-        holeById(
-          discoverCreationHoles({ draft: initialDraft, unitLibrary }),
-          "cc:draft:draft.progression.initial",
-        ),
-      ),
-    ).toContain(progressionOptionId(progression));
     const afterInitial = requireAcceptedBatch(
       fillCreationHoles({
         draft: initialDraft,
         unitLibrary,
         expectedRevision: initialDraft.revision,
-        fills: initialManifestFills(progressionOptionId(progression)),
+        fills: initialManifestFills(progressionClassPath(progression)),
       }),
     );
     const initialRangerHoles = discoverCreationHoles({
@@ -2196,7 +2087,7 @@ describe("character creation hole discovery", () => {
         unitLibrary,
         expectedRevision: draft.revision,
         fills: initialManifestFills(
-          creationChoiceOptionId("13:class_fighter:level_1:maximum_hit_die"),
+          FIGHTER_CLASS_PATH,
           authoredUnitId("species_human"),
           authoredUnitId("background_sage"),
         ),
@@ -2390,10 +2281,7 @@ describe("character creation hole discovery", () => {
         unitLibrary,
         expectedRevision: draftRevision(0),
         fills: [
-          choiceFill(
-            "cc:draft:draft.progression.initial",
-            "13:class_fighter:level_1:maximum_hit_die",
-          ),
+          progressionFill(FIGHTER_CLASS_PATH),
           choiceFill("cc:draft:draft.background", "background_acolyte"),
         ],
       }),
@@ -3019,7 +2907,7 @@ describe("character creation batch fill", () => {
         draft,
         unitLibrary,
         expectedRevision: draft.revision,
-        fills: initialManifestFills(LEVEL_ONE_FIGHTER_PROGRESSION_OPTION_ID),
+        fills: initialManifestFills(FIGHTER_CLASS_PATH),
       }),
     );
     const fighterSkillHole = requireHoleById(
@@ -3052,7 +2940,7 @@ describe("character creation batch fill", () => {
       draft,
       unitLibrary,
       expectedRevision: draft.revision,
-      fills: initialManifestFills(LEVEL_ONE_FIGHTER_PROGRESSION_OPTION_ID),
+      fills: initialManifestFills(FIGHTER_CLASS_PATH),
     });
 
     expect(result.tag).toBe("accepted");
@@ -3105,11 +2993,7 @@ describe("character creation batch fill", () => {
         draft: createTestDraft("draft:rogue-language-duplicate-fill"),
         unitLibrary,
         expectedRevision: draftRevision(0),
-        fills: initialManifestFills(
-          progressionOptionId(
-            testProgression(unitLibrary, authoredUnitId("class_rogue"), 1),
-          ),
-        ),
+        fills: initialManifestFills([authoredUnitId("class_rogue")]),
       }),
     );
     const languageChoiceHoleId = testUnitHoleId(
@@ -3145,7 +3029,7 @@ describe("character creation batch fill", () => {
         draft,
         unitLibrary,
         expectedRevision: draft.revision,
-        fills: initialManifestFills(LEVEL_ONE_FIGHTER_PROGRESSION_OPTION_ID),
+        fills: initialManifestFills(FIGHTER_CLASS_PATH),
       }),
     );
     const result = fillCreationHoles({
@@ -3212,9 +3096,7 @@ describe("character creation batch fill", () => {
       draft,
       unitLibrary,
       expectedRevision: draft.revision,
-      fills: [
-        choiceFill("cc:draft:draft.progression.initial", "background_soldier"),
-      ],
+      fills: [choiceFill("cc:draft:draft.background", "species_orc")],
     });
 
     expect(result).toMatchObject({
@@ -3231,7 +3113,7 @@ describe("character creation batch fill", () => {
         draft,
         unitLibrary,
         expectedRevision: draft.revision,
-        fills: initialManifestFills(LEVEL_ONE_FIGHTER_PROGRESSION_OPTION_ID),
+        fills: initialManifestFills(FIGHTER_CLASS_PATH),
       }),
     );
     const result = fillCreationHoles({
@@ -3256,11 +3138,7 @@ describe("character creation batch fill", () => {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "background_soldier",
-          "species_orc",
-        ),
+        choiceFill("cc:draft:draft.background", "class_fighter", "species_orc"),
       ],
     });
 
@@ -3280,8 +3158,8 @@ describe("character creation batch fill", () => {
         .filter((issue) => issue.code === "invalidChoice")
         .map((issue) => issue.message),
     ).toEqual([
-      "Invalid choice background_soldier for character creation hole: cc:draft:draft.progression.initial",
-      "Invalid choice species_orc for character creation hole: cc:draft:draft.progression.initial",
+      "Invalid choice class_fighter for character creation hole: cc:draft:draft.background",
+      "Invalid choice species_orc for character creation hole: cc:draft:draft.background",
     ]);
   });
 
@@ -3449,14 +3327,8 @@ describe("character creation batch fill", () => {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_fighter:level_1:maximum_hit_die",
-        ),
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_fighter:level_1:maximum_hit_die",
-        ),
+        progressionFill(FIGHTER_CLASS_PATH),
+        progressionFill(FIGHTER_CLASS_PATH),
       ],
     });
 
@@ -3473,9 +3345,7 @@ describe("character creation batch fill", () => {
       draft,
       unitLibrary,
       expectedRevision: draftRevision(draft.revision + 1),
-      fills: [
-        choiceFill("cc:draft:draft.progression.initial", "background_soldier"),
-      ],
+      fills: [choiceFill("cc:draft:draft.background", "species_orc")],
     });
 
     expect(result.tag).toBe("rejected");
@@ -3603,7 +3473,7 @@ describe("character creation batch fill", () => {
 
   test("replaying the same accepted batch from the same prior draft is idempotent", () => {
     const draft = createTestDraft("draft:batch-replay");
-    const fills = initialManifestFills(LEVEL_ONE_FIGHTER_PROGRESSION_OPTION_ID);
+    const fills = initialManifestFills(FIGHTER_CLASS_PATH);
     const first = fillCreationHoles({
       draft,
       unitLibrary,
@@ -4169,7 +4039,7 @@ describe("character creation finalization", () => {
         unitLibrary,
         expectedRevision: draft.revision,
         fills: initialManifestFills(
-          creationChoiceOptionId("13:class_fighter:level_1:maximum_hit_die"),
+          FIGHTER_CLASS_PATH,
           authoredUnitId("species_human"),
         ),
       }),
@@ -4777,7 +4647,7 @@ describe("character creation finalization", () => {
 
       expect(
         result.tag,
-        `${progressionOptionId(progression)}: ${JSON.stringify(result)}`,
+        `${progressionClassPath(progression)}: ${JSON.stringify(result)}`,
       ).toBe("ready");
     }
   });
@@ -5598,7 +5468,7 @@ describe("character creation finalization", () => {
         draft,
         unitLibrary,
         expectedRevision: draft.revision,
-        fills: initialManifestFills(progressionOptionId(progression)),
+        fills: initialManifestFills(progressionClassPath(progression)),
       }),
     );
     const preparedSpellHoleId = testUnitHoleId(
@@ -8209,11 +8079,9 @@ describe("character creation finalization", () => {
         authoredUnitId(classUnitId),
         3,
       );
-      const isSupportedLevelThreeProgression = supportedCharacterProgressions(
+      const isSupportedLevelThreeProgression = isSupportedProgression(
+        classThree,
         CHARACTER_CREATION_SUPPORT_PROFILE,
-      ).some(
-        (progression) =>
-          progressionOptionId(progression) === progressionOptionId(classThree),
       );
       if (!isSupportedLevelThreeProgression) {
         continue;
@@ -8840,39 +8708,6 @@ describe("character creation finalization", () => {
     });
   });
 
-  test("does not treat Fighter followed by Wizard as supported Fighter 2", () => {
-    const fighterThenWizard = expectRight(
-      parseCharacterProgressionShape({
-        startingClass: expectRight(
-          classUnitIdFromUnitId({
-            unitLibrary,
-            classUnitId: authoredUnitId("class_fighter"),
-          }),
-        ),
-        advancements: [
-          {
-            classUnitId: expectRight(
-              classUnitIdFromUnitId({
-                unitLibrary,
-                classUnitId: authoredUnitId("class_wizard"),
-              }),
-            ),
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-          },
-        ],
-      }),
-    );
-    const fighterTwo = testProgression(
-      unitLibrary,
-      authoredUnitId("class_fighter"),
-      2,
-    );
-
-    expect(progressionOptionId(fighterThenWizard)).not.toBe(
-      progressionOptionId(fighterTwo),
-    );
-  });
-
   test("finalizes supported multiclass proficiencies and class feature choices", () => {
     const draft = completeWizardThenFighterDraft();
     const result = finalizeCharacterDraft({ draft, unitLibrary });
@@ -8900,6 +8735,43 @@ describe("character creation finalization", () => {
         "fighter_weapon_mastery",
       ]),
     );
+
+    const restored = expectRight(
+      restoreCharacterBuild({
+        retained: retainCharacterBuild({ build: result.build, unitLibrary }),
+        unitLibrary,
+      }),
+    );
+    expect(restored).toEqual(result.build);
+    expect(progressionClassPath(restored.progression)).toEqual([
+      "class_wizard",
+      "class_fighter",
+    ]);
+    const advanced = expectRight(
+      advanceCharacterBuildClassLevel({
+        build: restored,
+        unitLibrary,
+        levelGain: {
+          tag: "classLevelGain",
+          classUnitId: testClassUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+        },
+      }),
+    );
+    const restoredAdvanced = expectRight(
+      restoreCharacterBuild({
+        retained: retainCharacterBuild({ build: advanced, unitLibrary }),
+        unitLibrary,
+      }),
+    );
+    expect(restoredAdvanced).toEqual(advanced);
+    expect(
+      expectRight(characterBuildHitPoints(restoredAdvanced, unitLibrary))
+        .hitDice,
+    ).toEqual([
+      { classUnitId: "class_wizard", dieSize: 6, total: 1 },
+      { classUnitId: "class_fighter", dieSize: 10, total: 2 },
+    ]);
   });
 
   test("finalizes each supported SRD multiclass-entry source facts from Surface class records", () => {
@@ -8958,9 +8830,7 @@ describe("character creation finalization", () => {
         draft,
         unitLibrary,
         expectedRevision: draft.revision,
-        fills: initialManifestFills(
-          creationChoiceOptionId("13:class_warlock:level_1:maximum_hit_die"),
-        ),
+        fills: initialManifestFills([authoredUnitId("class_warlock")]),
       }),
     );
 
@@ -10333,37 +10203,6 @@ describe("character creation finalization", () => {
     );
   });
 
-  test("uses collision-resistant progression option ids for class paths", () => {
-    const singleClassWithRawEncodedSeparator = expectRight(
-      parseCharacterProgressionShape({
-        startingClass: classUnitId(authoredUnitId("class_alpha%7Cclass_beta")),
-        advancements: [
-          {
-            classUnitId: classUnitId(
-              authoredUnitId("class_alpha%7Cclass_beta"),
-            ),
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-          },
-        ],
-      }),
-    );
-    const multiclassPath = expectRight(
-      parseCharacterProgressionShape({
-        startingClass: classUnitId(authoredUnitId("class_alpha")),
-        advancements: [
-          {
-            classUnitId: classUnitId(authoredUnitId("class_beta")),
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-          },
-        ],
-      }),
-    );
-
-    expect(progressionOptionId(singleClassWithRawEncodedSeparator)).not.toBe(
-      progressionOptionId(multiclassPath),
-    );
-  });
-
   test("finalizes Wizard 1 spellcasting build facts from selected spell access", () => {
     const wizard = completeWizardDraft();
     const result = finalizeCharacterDraft({ draft: wizard, unitLibrary });
@@ -11290,11 +11129,10 @@ describe("character creation finalization", () => {
         draft,
         unitLibrary: widenedUnitLibrary,
         expectedRevision: draft.revision,
-        fills: initialManifestFills(
-          creationChoiceOptionId(
-            "13:class_fighter|13:class_fighter:level_2:fixed_hp_gain",
-          ),
-        ),
+        fills: initialManifestFills([
+          PHASE1_CLASS_FIGHTER_UNIT_ID,
+          PHASE1_CLASS_FIGHTER_UNIT_ID,
+        ]),
       }),
     );
 
@@ -11656,7 +11494,7 @@ describe("character creation finalization", () => {
         draft,
         unitLibrary: skilledOriginUnitLibrary,
         expectedRevision: draft.revision,
-        fills: initialManifestFills(LEVEL_ONE_FIGHTER_PROGRESSION_OPTION_ID),
+        fills: initialManifestFills(FIGHTER_CLASS_PATH),
       }),
     );
     const skilledHole = discoverCreationHoles({
@@ -11875,7 +11713,7 @@ describe("character creation finalization", () => {
         unitLibrary: skilledOriginUnitLibrary,
         expectedRevision: draft.revision,
         fills: initialManifestFills(
-          creationChoiceOptionId("13:class_fighter:level_1:maximum_hit_die"),
+          FIGHTER_CLASS_PATH,
           authoredUnitId("species_human"),
         ),
       }),
@@ -12584,30 +12422,17 @@ function unitLibraryWithUnrelatedUnits(count: number): UnitCatalog {
   const soldier = unitLibrary.requireUnit("background_soldier");
   const orc = unitLibrary.requireUnit("species_orc");
   const longsword = unitLibrary.requireUnit("weapon_longsword");
-  const unrelatedUnits: UnitRecord[] = Array.from(
+  const unrelatedUnits = Array.from(
     { length: count },
-    (_, index) =>
-      [
-        { ...fighter, id: `class_unrelated_${index}` },
-        { ...soldier, id: `background_unrelated_${index}` },
-        { ...orc, id: `species_unrelated_${index}` },
-        { ...longsword, id: `weapon_unrelated_${index}` },
-      ] as UnitRecord[],
+    (_, index): readonly UnitRecord[] => [
+      { ...fighter, id: authoredUnitId(`class_unrelated_${index}`) },
+      { ...soldier, id: authoredUnitId(`background_unrelated_${index}`) },
+      { ...orc, id: authoredUnitId(`species_unrelated_${index}`) },
+      { ...longsword, id: authoredUnitId(`weapon_unrelated_${index}`) },
+    ],
   ).flat();
-  const units = [...unitLibrary.listUnits(), ...unrelatedUnits];
 
-  return {
-    ...unitLibrary,
-    listUnits: () => units,
-    requireUnit: (id) => {
-      const unit = units.find((candidate) => candidate.id === id);
-      if (unit == null) {
-        throw new Error(`Missing test Unit: ${id}`);
-      }
-
-      return unit;
-    },
-  };
+  return unitLibraryReplacingUnits(unrelatedUnits);
 }
 
 function unitLibraryReplacingUnits(
@@ -12802,7 +12627,7 @@ function humanVersatileOriginFeatDraftAfterSpeciesChoices(
       unitLibrary,
       expectedRevision: draft.revision,
       fills: initialManifestFills(
-        creationChoiceOptionId("13:class_fighter:level_1:maximum_hit_die"),
+        FIGHTER_CLASS_PATH,
         authoredUnitId("species_human"),
         backgroundUnitId,
       ),
@@ -12868,10 +12693,7 @@ function completeManifestDraftForSpecies(
       draft,
       unitLibrary,
       expectedRevision: draft.revision,
-      fills: initialManifestFills(
-        creationChoiceOptionId("13:class_fighter:level_1:maximum_hit_die"),
-        speciesUnitId,
-      ),
+      fills: initialManifestFills(FIGHTER_CLASS_PATH, speciesUnitId),
     }),
   );
   const afterSpeciesSize =
@@ -13023,11 +12845,10 @@ function completeFighterTwoDraft(): CharacterDraft {
       draft,
       unitLibrary,
       expectedRevision: draft.revision,
-      fills: initialManifestFills(
-        creationChoiceOptionId(
-          "13:class_fighter|13:class_fighter:level_2:fixed_hp_gain",
-        ),
-      ),
+      fills: initialManifestFills([
+        PHASE1_CLASS_FIGHTER_UNIT_ID,
+        PHASE1_CLASS_FIGHTER_UNIT_ID,
+      ]),
     }),
   );
 
@@ -13138,10 +12959,7 @@ function completeFighterDraftForBackground(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_fighter:level_1:maximum_hit_die",
-        ),
+        progressionFill(FIGHTER_CLASS_PATH),
         choiceFill("cc:draft:draft.background", input.backgroundUnitId),
         choiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -13285,10 +13103,7 @@ function completeWizardDraft(
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "12:class_wizard:level_1:maximum_hit_die",
-        ),
+        progressionFill([authoredUnitId("class_wizard")]),
         choiceFill("cc:draft:draft.background", "background_soldier"),
         choiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -13457,10 +13272,7 @@ function completeMonkDraft(): CharacterDraft {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "10:class_monk:level_1:maximum_hit_die",
-        ),
+        progressionFill([authoredUnitId("class_monk")]),
         choiceFill("cc:draft:draft.background", "background_soldier"),
         choiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -13558,10 +13370,10 @@ function completeWizardThenFighterDraft(): CharacterDraft {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "12:class_wizard|13:class_fighter:level_2:fixed_hp_gain",
-        ),
+        progressionFill([
+          authoredUnitId("class_wizard"),
+          PHASE1_CLASS_FIGHTER_UNIT_ID,
+        ]),
         choiceFill("cc:draft:draft.background", "background_soldier"),
         choiceFill("cc:draft:draft.species", "species_orc"),
         {

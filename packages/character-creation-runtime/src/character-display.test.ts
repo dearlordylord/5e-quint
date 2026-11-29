@@ -11,7 +11,7 @@ import {
   characterBuildDisplayName,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
+  type CharacterBuildProjection,
 } from "./index.ts";
 
 const catalogResult = buildUnitCatalog({ collections: [srdUnitCollection] });
@@ -20,7 +20,7 @@ if (catalogResult.tag !== "ok") {
 }
 const unitLibrary = catalogResult.catalog;
 
-const baseBuild: CharacterBuild = {
+const baseBuild: CharacterBuildProjection = {
   progression: {
     startingClass: classUnitId(authoredUnitId("class_fighter")),
     advancements: [],

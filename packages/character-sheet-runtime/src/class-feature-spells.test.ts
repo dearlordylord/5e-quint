@@ -8,10 +8,10 @@ import {
   characterSheetClassFeaturePreparedSpellAccessesForBuild,
   characterSheetClassFeatureSelectedReferenceProjection,
   characterSheetId,
-  parseCharacterSheet,
+  eldritchInvocationId,
+  resourceCount,
   rebuildCharacterSheetFixture,
   requireSuccess,
-  storedAvailableSheetInput,
   subclassPreparedSpellAccessBlocksBookOfShadowsDuplicateTestName,
   subclassPreparedSpellAccessProgressionTestName,
   unitLibrary,
@@ -73,60 +73,65 @@ describe("Character Sheet runtime / class feature prepared spells", () => {
   });
 
   test(subclassPreparedSpellAccessBlocksBookOfShadowsDuplicateTestName, () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:fiend-duplicate-book-spell",
-        build: {
-          ...armorClassBuild({
-            startingClass: "class_warlock",
-            advancements: ["class_warlock", "class_warlock"],
-          }),
-          features: [
-            {
-              kind: "selectedClassChoice",
-              selectedFromUnitId: authoredUnitId("class_warlock"),
-              unitId: authoredUnitId("subclass_warlock_fiend_patron"),
+    const sheet = rebuildCharacterSheetFixture({
+      characterId: characterSheetId("character:fiend-duplicate-book-spell"),
+      currentHp: Hp(1),
+      tempHp: Hp(0),
+      unitLibrary,
+      build: {
+        ...armorClassBuild({
+          startingClass: "class_warlock",
+          advancements: ["class_warlock", "class_warlock"],
+        }),
+        features: [
+          {
+            kind: "selectedClassChoice",
+            selectedFromUnitId: authoredUnitId("class_warlock"),
+            unitId: authoredUnitId("subclass_warlock_fiend_patron"),
+          },
+          {
+            kind: "selectedEldritchInvocation",
+            selectedFromUnitId: authoredUnitId("warlock_eldritch_invocations"),
+            selection: {
+              kind: "nonRepeatable",
+              invocationId: eldritchInvocationId("pact_of_the_tome"),
             },
+          },
+        ],
+        spellcasting: {
+          sources: [
             {
-              kind: "selectedEldritchInvocation",
-              selectedFromUnitId: authoredUnitId(
-                "warlock_eldritch_invocations",
-              ),
-              selection: {
-                kind: "nonRepeatable",
-                invocationId: "pact_of_the_tome",
+              sourceUnitId: authoredUnitId("class_warlock"),
+              spellcastingAbility: "cha",
+              cantrips: [],
+              spellbook: [],
+              preparedSpells: [],
+              spellcastingFocuses: ["arcane_focus"],
+              bookOfShadows: {
+                tag: "bookOfShadows",
+                cantrips: [
+                  authoredUnitId("fire_bolt"),
+                  authoredUnitId("minor_illusion"),
+                  authoredUnitId("spare_the_dying"),
+                ],
+                ritualSpells: [
+                  authoredUnitId("burning_hands"),
+                  authoredUnitId("detect_magic"),
+                ],
+                spellcastingFocus: "book_of_shadows",
               },
             },
           ],
-          spellcasting: {
-            sources: [
-              {
-                sourceUnitId: authoredUnitId("class_warlock"),
-                spellcastingAbility: "cha",
-                cantrips: [],
-                spellbook: [],
-                preparedSpells: [],
-                spellcastingFocuses: ["arcane_focus"],
-                bookOfShadows: {
-                  tag: "bookOfShadows",
-                  cantrips: ["fire_bolt", "minor_illusion", "spare_the_dying"],
-                  ritualSpells: ["burning_hands", "detect_magic"],
-                  spellcastingFocus: "book_of_shadows",
-                },
-              },
-            ],
-            slotPools: {
-              pactMagic: {
-                kind: "pactMagic",
-                slotLevel: 2,
-                count: 2,
-              },
+          slotPools: {
+            pactMagic: {
+              kind: "pactMagic",
+              slotLevel: 2,
+              count: resourceCount(2),
             },
           },
         },
-      }),
-      unitLibrary,
-    );
+      },
+    });
 
     expect(Result.isFailure(sheet)).toBe(true);
     if (Result.isFailure(sheet)) {

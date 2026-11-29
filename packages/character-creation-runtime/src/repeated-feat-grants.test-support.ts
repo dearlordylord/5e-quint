@@ -1,3 +1,5 @@
+import { classSpellcastingCreationAtLevel } from "./class-spellcasting.ts";
+import { classLevelForUnit } from "./character-progression-types.ts";
 import type { CharacterBuildClassLevelGain } from "./index.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import {
@@ -102,26 +104,44 @@ export function wizardSpellcastingGainChoicesForBuild(
     classUnit.spellcasting?.kind !== "wizard_spellcasting_creation"
   )
     throw new Error("Wizard gain fixture needs canonical source facts.");
-  const added = classUnit.spellcasting.spellbookAccess.spells
+  const level = classLevelForUnit(build.progression, classUnit.id);
+  const current = classSpellcastingCreationAtLevel(
+    classUnit.spellcasting,
+    level,
+  );
+  const next = classSpellcastingCreationAtLevel(
+    classUnit.spellcasting,
+    level + 1,
+  );
+  if (
+    current?.kind !== "wizard_spellcasting_creation" ||
+    next?.kind !== "wizard_spellcasting_creation"
+  )
+    throw new Error("Wizard gain fixture requires adjacent Spellcasting rows.");
+  const maxSpellLevel = Math.max(
+    ...next.spellSlotProjection.slots.map(({ spellLevel }) => spellLevel),
+  );
+  const added = next.spellbookAccess.spells
     .filter(
       (spell) =>
-        spell.spellLevel <= 3 && !source.spellbook.includes(spell.spellId),
+        spell.spellLevel <= maxSpellLevel &&
+        !source.spellbook.includes(spell.spellId),
     )
-    .slice(0, 2)
-    .map((spell) => spell.spellId);
+    .slice(0, next.spellbookAccess.choose - current.spellbookAccess.choose)
+    .map(({ spellId }) => spellId);
   const prepared = [...source.spellbook, ...added]
     .filter((spell) => !source.preparedSpells.includes(spell))
-    .slice(0, 2);
+    .slice(0, next.preparedAccess.choose - current.preparedAccess.choose);
   return [
     {
       kind: "unitChoice",
-      featureUnitId: unitId("class_wizard"),
+      featureUnitId: classUnit.id,
       choiceKey: "wizard_spellbook_choices",
       optionIds: added.map(creationChoiceOptionId),
     },
     {
       kind: "unitChoice",
-      featureUnitId: unitId("class_wizard"),
+      featureUnitId: classUnit.id,
       choiceKey: "wizard_prepared_spell_choices",
       optionIds: prepared.map(creationChoiceOptionId),
     },

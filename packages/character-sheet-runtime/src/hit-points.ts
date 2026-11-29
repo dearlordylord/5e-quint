@@ -3,6 +3,7 @@ import {
   characterBuildHitPoints,
   characterCreationIssueMessage,
   type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildProjectionIssue,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
@@ -40,6 +41,7 @@ import {
   type CharacterSheetHitPointsInput,
   type CharacterSheetId,
   type CharacterSheetInput,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetWithSpellSlots,
   type CharacterSheetZeroHpLifecycle,
@@ -123,16 +125,20 @@ export function characterSheetHitPoints(
   return Result.succeed({ tag: "zero", tempHp, lifecycle: lifecycle.success });
 }
 
-export function characterSheetCurrentHp(sheet: CharacterSheet): HpType {
+export function characterSheetCurrentHp(
+  sheet: CharacterSheet<SheetBuildHistory>,
+): HpType {
   return characterSheetHitPointsCurrentHp(sheet.hitPoints);
 }
 
-export function characterSheetTempHp(sheet: CharacterSheet): HpType {
+export function characterSheetTempHp(
+  sheet: CharacterSheet<SheetBuildHistory>,
+): HpType {
   return sheet.hitPoints.tempHp;
 }
 
 export function characterSheetNormalHitPointMaximum(input: {
-  readonly sheet: Pick<CharacterSheet, "build">;
+  readonly sheet: { readonly build: CharacterBuildProjection };
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<HpType, CharacterSheetIssue> {
   return characterSheetBuildNormalHitPointMaximum({
@@ -142,7 +148,9 @@ export function characterSheetNormalHitPointMaximum(input: {
 }
 
 export function characterSheetHitPointMaximum(input: {
-  readonly sheet: Pick<CharacterSheet, "build" | "hitPointMaximumReduction">;
+  readonly sheet: Pick<CharacterSheet, "hitPointMaximumReduction"> & {
+    readonly build: CharacterBuildProjection;
+  };
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<HpType, CharacterSheetIssue> {
   return Result.map(
@@ -152,7 +160,9 @@ export function characterSheetHitPointMaximum(input: {
 }
 
 export function characterSheetHitPointMaximumProjection(input: {
-  readonly sheet: Pick<CharacterSheet, "build" | "hitPointMaximumReduction">;
+  readonly sheet: Pick<CharacterSheet, "hitPointMaximumReduction"> & {
+    readonly build: CharacterBuildProjection;
+  };
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterSheetHitPointMaximumProjection,
@@ -173,7 +183,9 @@ export function characterSheetHitPointMaximumProjection(input: {
  * characterSheetHitPointMaximumProjection's presentation-only failure.
  */
 export function characterSheetHitPointMaximumProjectionWithIssues(input: {
-  readonly sheet: Pick<CharacterSheet, "build" | "hitPointMaximumReduction">;
+  readonly sheet: Pick<CharacterSheet, "hitPointMaximumReduction"> & {
+    readonly build: CharacterBuildProjection;
+  };
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterSheetHitPointMaximumProjection,
@@ -227,7 +239,7 @@ export function characterSheetHitPointsCurrentHp(
 
 export function characterSheetHitPointCapacity(
   input: Pick<
-    CharacterSheetInput,
+    CharacterSheetInput<SheetBuildHistory>,
     "build" | "unitLibrary" | "currentHp" | "hitPointMaximumReduction"
   >,
 ): Result.Result<
@@ -257,13 +269,15 @@ export function characterSheetHitPointCapacity(
   });
 }
 
-export function recoverCharacterSheetHitPoints(input: {
-  readonly sheet: CharacterSheet;
+export function recoverCharacterSheetHitPoints<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly healing: HpType;
   readonly overflow: CharacterSheetHitPointRecoveryOverflow;
   readonly deadCharacterMessage: string;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   if (input.healing === Hp(0)) return Result.succeed(input.sheet);
   /* v8 ignore start -- @preserve -- Malformed healing input: a dead character cannot regain HP through this recovery path. */
   if (
@@ -303,11 +317,13 @@ export function recoverCharacterSheetHitPoints(input: {
   return Result.succeed({ ...input.sheet, hitPoints: hitPoints.success });
 }
 
-export function passStableRecoveryTime(input: {
-  readonly sheet: CharacterSheet;
+export function passStableRecoveryTime<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly ticks: ElapsedTimeTicks;
   readonly fills: readonly FilledHoleValue[];
-}): CharacterSheetElapsedTimeResult {
+}): CharacterSheetElapsedTimeResult<History> {
   if (input.sheet.hitPoints.tag !== "zero") {
     return {
       tag: "resolved",
@@ -373,10 +389,10 @@ export function passStableRecoveryTime(input: {
   });
 }
 
-export function invalidElapsedTimeResult(
-  sheet: CharacterSheet,
+export function invalidElapsedTimeResult<History extends SheetBuildHistory>(
+  sheet: CharacterSheet<History>,
   message: string,
-): CharacterSheetElapsedTimeResult {
+): CharacterSheetElapsedTimeResult<History> {
   return {
     tag: "invalid",
     sheet,
@@ -444,11 +460,11 @@ function characterSheetEffectiveHitPointMaximum(input: {
   );
 }
 
-function passStableRecoveryRule(input: {
-  readonly sheet: CharacterSheet;
+function passStableRecoveryRule<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly ticks: ElapsedTimeTicks;
   readonly hole?: RuntimeHole;
-}): CharacterSheetElapsedTimeResult {
+}): CharacterSheetElapsedTimeResult<History> {
   const sheet = input.sheet;
   /* v8 ignore start -- @preserve -- Internal workflow invariant: V8 maps the rejected edge to this guard, but passStableRecoveryTime calls this rule only after narrowing to zero HP with a Stable lifecycle. */
   if (
@@ -476,12 +492,14 @@ function passStableRecoveryRule(input: {
   });
 }
 
-function passStableRecoveryRuleWithRoll(input: {
-  readonly sheet: CharacterSheet;
+function passStableRecoveryRuleWithRoll<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly ticks: ElapsedTimeTicks;
   readonly roll: DieRollResult;
   readonly hole: RuntimeHole;
-}): CharacterSheetElapsedTimeResult {
+}): CharacterSheetElapsedTimeResult<History> {
   const sheet = input.sheet;
   /* v8 ignore start -- @preserve -- Malformed elapsed-time input: a Stable recovery roll was applied while no roll was pending. */
   if (
@@ -511,15 +529,15 @@ function passStableRecoveryRuleWithRoll(input: {
   });
 }
 
-function stableRecoveryAdvanceResult(input: {
-  readonly sheet: CharacterSheet;
+function stableRecoveryAdvanceResult<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly hitPoints: Extract<
     CharacterSheetHitPoints,
     { readonly tag: "zero" }
   >;
   readonly advanced: StableRecoveryAdvanceResult;
   readonly hole: RuntimeHole;
-}): CharacterSheetElapsedTimeResult {
+}): CharacterSheetElapsedTimeResult<History> {
   if (input.advanced.tag === "needsStableRecoveryRoll") {
     return {
       tag: "needsHoles",
@@ -595,10 +613,10 @@ function stableRecoveryRollFromFill(
   /* v8 ignore stop -- @preserve */
 }
 
-function replaceCharacterSheetHitPoints(
-  sheet: CharacterSheet,
+function replaceCharacterSheetHitPoints<History extends SheetBuildHistory>(
+  sheet: CharacterSheet<History>,
   hitPoints: CharacterSheetHitPoints,
-): CharacterSheet {
+): CharacterSheet<History> {
   return isCharacterSheetWithSpellSlots(sheet)
     ? {
         ...sheet,
@@ -637,8 +655,8 @@ function canonicalZeroHpLifecycle(
   });
 }
 
-function isCharacterSheetWithSpellSlots(
-  sheet: CharacterSheet,
-): sheet is CharacterSheetWithSpellSlots {
+function isCharacterSheetWithSpellSlots<History extends SheetBuildHistory>(
+  sheet: CharacterSheet<History>,
+): sheet is CharacterSheetWithSpellSlots<History> {
   return "spellSlotExpenditures" in sheet && "createdSpellSlots" in sheet;
 }

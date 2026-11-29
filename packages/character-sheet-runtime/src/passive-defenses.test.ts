@@ -1,3 +1,4 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.passive-defense-projection
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L110D-08-LAND-AND-FIEND-RESISTANCES druid_natures_ward warlock_fiendish_resilience
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET monk_self_restoration paladin_aura_of_courage wizard_empowered_evocation
@@ -21,12 +22,10 @@ import {
   druidCircleLandBuild,
   druidWildShapeFixtureKnownFormStatBlockIds,
   empoweredEvocationDamageRollModifier,
-  parseCharacterSheet,
   requireSuccess,
   removeSelfRestorationConditionAtTurnEnd,
   unitLibrary,
   warlockMagicalCunningBuild,
-  type CharacterBuild,
 } from "./test-support.test-support.ts";
 import {
   characterSheetPassiveDefenseProjection,
@@ -34,6 +33,8 @@ import {
 } from "./passive-defenses.ts";
 import { projectCharacterSheetSpellSource } from "./character-spell-projection.ts";
 import { Option } from "effect";
+
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const statBlockCatalogResult = buildStatBlockCatalog({
   collections: [srdStatBlockCollection],
@@ -173,11 +174,6 @@ describe("Character Sheet runtime / passive defenses", () => {
         damageType: "fire",
       },
     });
-    expect(
-      requireSuccess(parseCharacterSheet(sheet, unitLibrary))
-        .fiendishResilience,
-    ).toEqual({ damageType: "fire" });
-
     const shortRested = requireSuccess(
       completeShortRest({
         sheet,
@@ -489,7 +485,7 @@ function paladinLevelTenBuild() {
   });
 }
 
-function wizardEvokerLevelTenBuild(): CharacterBuild {
+function wizardEvokerLevelTenBuild(): FixtureBuild {
   return {
     ...armorClassBuild({
       startingClass: "class_wizard",

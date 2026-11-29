@@ -29,7 +29,7 @@ type ReplayState = {
   readonly spellSlotsExpended: number;
 };
 
-function freshSheet(): CharacterSheet {
+function freshSheet(): CharacterSheet<undefined> {
   return requireSuccess(
     rebuildCharacterSheetFixture({
       characterId: characterSheetId("character:synthetic-magic-initiate-mbt"),
@@ -52,7 +52,10 @@ function freshSheet(): CharacterSheet {
   );
 }
 
-function runtimeState(sheet: CharacterSheet, replayIndex: number): ReplayState {
+function runtimeState(
+  sheet: CharacterSheet<undefined>,
+  replayIndex: number,
+): ReplayState {
   const freeCastExpended =
     sheet.resourceExpenditures.find(
       (expenditure) =>

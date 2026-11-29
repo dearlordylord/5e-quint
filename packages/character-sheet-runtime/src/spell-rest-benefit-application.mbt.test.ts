@@ -5,8 +5,8 @@ import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import * as path from "node:path";
 
 import {
-  classUnitId,
-  copperPieceAmount,
+  creationChoiceOptionId,
+  finalizeCharacterDraft,
   type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
@@ -14,10 +14,15 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { abilityScoreAssignment } from "@dnd/character-creation-runtime";
 import { DieRollResult, Hp, spellSlotLevel } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 
 import {
   applyCharacterSheetSpellRestBenefit,
@@ -25,7 +30,7 @@ import {
   characterSheetHitDice,
   characterSheetId,
   characterSheetSpellSlots,
-  createFreshCharacterSheet,
+  rebuildCharacterSheet,
   type CharacterSheet,
 } from "./index.ts";
 
@@ -292,7 +297,8 @@ function projectLockedRecipient(): CharacterSheet {
 
 function prayerCaster(): CharacterSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId("character:prayer-caster"),
       build: prayerOfHealingClericBuild(),
       hitPointMaximumReduction: Hp(0),
@@ -306,9 +312,10 @@ function prayerCaster(): CharacterSheet {
 
 function woundedFighter(characterId: string): CharacterSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId(characterId),
-      build: characterBuild({ startingClass: "class_fighter" }),
+      build: buildFor("fighter", 1),
       hitPointMaximumReduction: Hp(0),
       currentHp: Hp(3),
       tempHp: Hp(0),
@@ -318,81 +325,32 @@ function woundedFighter(characterId: string): CharacterSheet {
   );
 }
 
-function characterBuild(input: {
-  readonly startingClass: string;
-}): CharacterBuild {
-  return {
-    progression: {
-      startingClass: classUnitId(authoredUnitId(input.startingClass)),
-      advancements: [],
-    },
-    background: authoredUnitId("background_soldier"),
-    species: authoredUnitId("species_orc"),
-    originLanguages: ["Common", "Dwarvish", "Goblin"],
-    classFeatureLanguages: [],
-    alignment: { order: "lawful", morality: "good" },
-    abilityScores: requireSuccess(
-      abilityScoreAssignment({
-        str: 13,
-        dex: 14,
-        con: 13,
-        int: 8,
-        wis: 16,
-        cha: 10,
-      }),
-    ),
-    proficiencyChoices: [],
-    features: [],
-    magicInitiateSpellAccesses: [],
-    equipment: {
-      startingEquipmentCurrencyRemainderCp: copperPieceAmount(0),
-      owned: [],
-      loadout: {},
-    },
-  };
-}
-
 function prayerOfHealingClericBuild(): CharacterBuild {
-  const build = characterBuild({ startingClass: "class_cleric" });
-  return {
-    ...build,
-    progression: {
-      ...build.progression,
-      advancements: [
-        {
-          classUnitId: classUnitId(authoredUnitId("class_cleric")),
-          hitPointRule: { tag: "fixedHigherLevelGain" },
-          constitutionModifierAtGain: 1,
-        },
-        {
-          classUnitId: classUnitId(authoredUnitId("class_cleric")),
-          hitPointRule: { tag: "fixedHigherLevelGain" },
-          constitutionModifierAtGain: 1,
-        },
-      ],
-    },
-    spellcasting: {
-      sources: [
-        {
-          sourceUnitId: authoredUnitId("class_cleric"),
-          spellcastingAbility: "wis",
-          cantrips: [],
-          spellbook: [],
-          preparedSpells: [authoredUnitId("prayer_of_healing")],
-          spellcastingFocuses: ["holy_symbol"],
-        },
-      ],
-      slotPools: {
-        spellcasting: {
-          kind: "spellcasting",
-          slots: [
-            { spellLevel: 1, count: 4 },
-            { spellLevel: 2, count: 2 },
-          ],
-        },
-      },
-    },
-  };
+  const draft = completeSupportedProgressionDraft({
+    draftId: "prayer-of-healing-caster",
+    unitLibrary,
+    progression: testProgression(
+      unitLibrary,
+      authoredUnitId("class_cleric"),
+      3,
+    ),
+    fixtureOptionIds: (source) =>
+      source.choiceKey === "class_prepared_spell_choices"
+        ? [
+            creationChoiceOptionId("prayer_of_healing"),
+            ...unitLibrary
+              .listUnits()
+              .filter(
+                (unit) =>
+                  unit.kind === "spell" && unit.id !== "prayer_of_healing",
+              )
+              .map((unit) => creationChoiceOptionId(unit.id)),
+          ]
+        : undefined,
+  });
+  const result = finalizeCharacterDraft({ draft, unitLibrary });
+  if (result.tag !== "ready") return fail(JSON.stringify(result));
+  return result.build;
 }
 
 function spellSlotExpended(sheet: CharacterSheet, spellLevel: number): number {

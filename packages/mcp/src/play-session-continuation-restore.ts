@@ -14,8 +14,9 @@ import {
   type DiceSeed,
 } from "./dice-sampling-service.ts";
 import { disabledAdminMirrorPublication } from "./admin-mirror.ts";
-import { parseCharacterSheet } from "@dnd/character-sheet-runtime";
+import { restoreCharacterSheet } from "@dnd/character-sheet-runtime";
 import { selectionOrdinalOwnsId } from "./battle-action-selection-store.ts";
+import type { CharacterSession } from "./session-store-types.ts";
 import type { PlaySessionContinuation } from "./play-session-continuation.ts";
 
 export function restorePlaySessionContinuation(
@@ -24,8 +25,8 @@ export function restorePlaySessionContinuation(
   continuation: PlaySessionContinuation,
 ): Result.Result<McpPlaySessionRoot, string> {
   return Result.flatMap(
-    validateContinuationOwnership(services, continuation),
-    () => {
+    restoreContinuationOwnership(services, continuation),
+    (characters) => {
       const battle = Match.value(continuation.battle).pipe(
         Match.when({ tag: "none" }, () =>
           Result.succeed({
@@ -86,9 +87,7 @@ export function restorePlaySessionContinuation(
         Match.exhaustive,
       );
       return Result.flatMap(battle, ({ battleState, selection }) => {
-        if (
-          !characterSessionsOwnBattleState(battleState, continuation.characters)
-        )
+        if (!characterSessionsOwnBattleState(battleState, characters))
           return Result.fail(
             "Saved Character Session Battle ownership is contradictory.",
           );
@@ -100,7 +99,7 @@ export function restorePlaySessionContinuation(
             unitLibrary: services.unitLibrary,
             continuation: {
               drafts: continuation.drafts,
-              characters: continuation.characters,
+              characters,
               selectedStatBlockId: continuation.selectedStatBlockId,
               battleState,
               actionSelection: {
@@ -116,10 +115,10 @@ export function restorePlaySessionContinuation(
   );
 }
 
-function validateContinuationOwnership(
+function restoreContinuationOwnership(
   services: McpApplicationServices,
   continuation: PlaySessionContinuation,
-): Result.Result<void, string> {
+): Result.Result<readonly CharacterSession[], string> {
   if (continuation.selectionOrdinal < 0n)
     return Result.fail("Saved Battle selection ordinal must be nonnegative.");
   if (
@@ -133,33 +132,41 @@ function validateContinuationOwnership(
     if (draftId !== draft.draftId)
       return Result.fail("Saved Character Draft ownership is contradictory.");
   }
-  const sheets = validateContinuationSheets(services, continuation.characters);
-  if (Result.isFailure(sheets)) return sheets;
-  const characterIds = continuation.characters.map((character) =>
+  const restored = restoreContinuationCharacters(
+    services,
+    continuation.characters,
+  );
+  if (Result.isFailure(restored)) return restored;
+  const characterIds = restored.success.map((character) =>
     character.tag === "inBattle"
       ? character.sheet.characterId
       : character.characterId,
   );
-  if (new Set(characterIds).size !== characterIds.length)
-    return Result.fail("Saved character ownership is duplicated.");
-  return Result.succeed(undefined);
+  return new Set(characterIds).size === characterIds.length
+    ? restored
+    : Result.fail("Saved character ownership is duplicated.");
 }
 
-function validateContinuationSheets(
+function restoreContinuationCharacters(
   services: McpApplicationServices,
   characters: PlaySessionContinuation["characters"],
-): Result.Result<void, string> {
-  for (const retained of characters) {
-    const sheet = retained.tag === "inBattle" ? retained.sheet : retained;
-    const validated = parseCharacterSheet(
-      sheet,
-      services.unitLibrary,
-      services.statBlockCatalog,
-    );
-    if (Result.isFailure(validated))
-      return Result.fail(
-        `Saved Character Sheet is invalid: ${validated.failure.message}`,
-      );
-  }
-  return Result.succeed(undefined);
+): Result.Result<readonly CharacterSession[], string> {
+  return Result.all(
+    characters.map((character) =>
+      Result.map(
+        Result.mapError(
+          restoreCharacterSheet({
+            retained:
+              character.tag === "inBattle" ? character.sheet : character,
+            unitLibrary: services.unitLibrary,
+            statBlockCatalog: services.statBlockCatalog,
+            supportProfile: services.characterCreationSupportProfile,
+          }),
+          (issue) => `Saved Character Sheet is invalid: ${issue.message}`,
+        ),
+        (sheet) =>
+          character.tag === "inBattle" ? { ...character, sheet } : sheet,
+      ),
+    ),
+  );
 }

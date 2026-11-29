@@ -17,7 +17,7 @@ import {
   copperPieceAmount,
   recordCharacterBuildSelectedReferenceRetentionWithRoute,
   sorcererMetamagicOptionId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildFeature,
   type CharacterBuildProficiencyChoiceSubject,
 } from "./index.ts";
@@ -282,9 +282,9 @@ describe("characterBuildSelectedReferencesWithRoute", () => {
 function testBuild(input: {
   readonly features?: readonly CharacterBuildFeature[];
   readonly proficiencyChoices?: readonly CharacterBuildProficiencyChoiceSubject[];
-  readonly spellcasting?: CharacterBuild["spellcasting"];
-}): CharacterBuild {
-  const build: CharacterBuild = {
+  readonly spellcasting?: CharacterBuildProjection["spellcasting"];
+}): CharacterBuildProjection {
+  const build: CharacterBuildProjection = {
     progression: {
       startingClass: classUnitId(authoredUnitId("class_fighter")),
       advancements: [],

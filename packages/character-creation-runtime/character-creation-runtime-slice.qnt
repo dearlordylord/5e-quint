@@ -8,6 +8,8 @@ module characterCreationRuntimeSlice {
   // - character-creation.md lines 126-187, 104-123, 143-187, 205-233,
   //   and 239-245: background/species/languages, Standard Array, alignment,
   //   background ASI, starting equipment, and character-build details.
+  // - character-creation.md, Gaining a Level and Creating a Higher-Level
+  //   Character: choose each gained class and apply fixed higher-level HP.
   // - classes.md lines 4581-4610, 17-20, 29-31, and 56-74:
   //   Fighter level-1 traits, skill choices, Fighting Style, Second Wind,
   //   Weapon Mastery, and starting-equipment options A-C.
@@ -54,12 +56,9 @@ module characterCreationRuntimeSlice {
     | HLoadoutShield
     | HLoadoutWeapon
 
-  type HoleKind = ChoiceHole | AbilityScoreHole
+  type HoleKind = ChoiceHole | AbilityScoreHole | ProgressionHole
 
   type ChoiceOptionId =
-    | OClassFighterLevel1
-    | OClassFighterLevel2
-    | OClassWizardLevel1
     | OBackgroundSoldier
     | OSpeciesOrc
     | OLanguageCommonSignLanguage
@@ -163,6 +162,7 @@ module characterCreationRuntimeSlice {
   type Fill =
     | FChoice({ hole: HoleId, options: List[ChoiceOptionId] })
     | FAbilityScores({ hole: HoleId, method: SupportedAbilityScoreMethod, scores: AbilityScores })
+    | FProgression({ hole: HoleId, classPath: List[ProgressionClassUnit] })
 
   type FillIssueCode =
     | UnknownHole
@@ -173,6 +173,7 @@ module characterCreationRuntimeSlice {
     | TooFewChoices
     | TooManyChoices
     | UnsupportedChoice
+    | UnsupportedClassPath
 
   type BatchIssueCode = | StaleRevision
 
@@ -243,9 +244,6 @@ module characterCreationRuntimeSlice {
     loadoutWeapon: false,
   }
 
-  pure val fighterLevel1Progression: CharacterProgression =
-    LevelOneProgression({ startingClass: FighterClassUnit })
-
   pure val fighterLevel2Progression: CharacterProgression =
     FighterLevelTwoProgression({
       advancementHitPointRule: FixedHigherLevelGain,
@@ -286,6 +284,10 @@ module characterCreationRuntimeSlice {
 
   pure def hasClassEquipment(draft: Draft): bool =
     draft.classEquipment != NoClassEquipment
+
+  pure def classEquipmentHasBundleArmor(draft: Draft): bool =
+    hasFighterProgression(draft)
+      and draft.classEquipment == ClassEquipmentItemBundleWithCurrency
 
   pure def classEquipmentHasBundleWeapon(draft: Draft): bool =
     draft.classEquipment == ClassEquipmentItemBundleWithWeapon
@@ -463,7 +465,6 @@ module characterCreationRuntimeSlice {
       if (hasPositiveCurrencyEquipmentPath(draft))
         Set(
           if (hasEquipmentPurchase(draft)) Set() else Set(HEquipmentPurchase),
-          if (draft.purchasedArmor and not(draft.loadoutArmor)) Set(HLoadoutArmor) else Set(),
           if (draft.purchasedShield and not(draft.loadoutShield)) Set(HLoadoutShield) else Set(),
         ).flatten()
       else Set()
@@ -473,7 +474,12 @@ module characterCreationRuntimeSlice {
         Set(HLoadoutWeapon)
       else Set()
 
-    initial.union(classGranted).union(backgroundGranted).union(purchasedEquipment).union(weaponLoadout)
+    val armorLoadout =
+      if ((draft.purchasedArmor or classEquipmentHasBundleArmor(draft)) and not(draft.loadoutArmor))
+        Set(HLoadoutArmor)
+      else Set()
+
+    initial.union(classGranted).union(backgroundGranted).union(purchasedEquipment).union(weaponLoadout).union(armorLoadout)
   }
 
   pure def finalizeDraft(draft: Draft): FinalizationStatus =
@@ -500,21 +506,23 @@ module characterCreationRuntimeSlice {
 
   pure def holeKind(hole: HoleId): HoleKind = match hole {
     | HAbilityScores => AbilityScoreHole
+    | HProgression => ProgressionHole
     | _ => ChoiceHole
   }
 
   pure def fillHole(fill: Fill): HoleId = match fill {
     | FChoice(v) => v.hole
     | FAbilityScores(v) => v.hole
+    | FProgression(v) => v.hole
   }
 
   pure def fillKindMatchesHole(fill: Fill, hole: HoleId): bool = match fill {
     | FChoice(_) => holeKind(hole) == ChoiceHole
     | FAbilityScores(_) => holeKind(hole) == AbilityScoreHole
+    | FProgression(_) => holeKind(hole) == ProgressionHole
   }
 
   pure def validOptions(hole: HoleId): Set[ChoiceOptionId] = match hole {
-    | HProgression => Set(OClassFighterLevel1, OClassFighterLevel2, OClassWizardLevel1)
     | HBackground => Set(OBackgroundSoldier)
     | HSpecies => Set(OSpeciesOrc)
     | HLanguages => Set(
@@ -569,10 +577,10 @@ module characterCreationRuntimeSlice {
     | HLoadoutShield => Set(OLoadoutWielded)
     | HLoadoutWeapon => Set(OLoadoutWieldedOneHanded)
     | HAbilityScores => Set()
+    | HProgression => Set()
   }
 
   pure def supportedOptions(hole: HoleId): Set[ChoiceOptionId] = match hole {
-    | HProgression => Set(OClassFighterLevel1, OClassFighterLevel2, OClassWizardLevel1)
     | HLanguages => Set(OLanguageDwarvish, OLanguageGoblin)
     | HAlignment => Set(OAlignmentLawfulGood)
     | HClassSkills => Set(OSkillPerception, OSkillSurvival)
@@ -603,6 +611,17 @@ module characterCreationRuntimeSlice {
         duplicate: acc.duplicate or acc.seen.contains(option),
       }).duplicate
 
+  pure val progressionLevelFrontiers: ProgressionClassUnit -> int =
+    Map(FighterClassUnit -> 2, WizardClassUnit -> 1)
+
+  pure def supportsClassPath(classPath: List[ProgressionClassUnit]): bool =
+    if (classPath.length() == 0) false
+    else {
+      val startingClass = classPath[0]
+      classPath.length() <= progressionLevelFrontiers.get(startingClass)
+        and classPath.foldl(true, (sameClass, classUnit) => sameClass and classUnit == startingClass)
+    }
+
   pure def fillIssue(fill: Fill, fillIndex: int, open: Set[HoleId], previousFills: List[Fill]): Set[FillIssue] = {
     val hole = fillHole(fill)
     val duplicate = previousFills.foldl(false, (found, prior) => found or fillHole(prior) == hole)
@@ -630,6 +649,9 @@ module characterCreationRuntimeSlice {
       | FAbilityScores(v) =>
           if (isValidAbilityScoreAssignment(v.method, v.scores)) Set()
           else Set({ fillIndex: fillIndex, hole: hole, code: InvalidAbilityScores })
+      | FProgression(v) =>
+          if (supportsClassPath(v.classPath)) Set()
+          else Set({ fillIndex: fillIndex, hole: hole, code: UnsupportedClassPath })
     }
   }
 
@@ -644,11 +666,11 @@ module characterCreationRuntimeSlice {
   pure def optionSelected(options: List[ChoiceOptionId], target: ChoiceOptionId): bool =
     options.foldl(false, (found, option) => found or option == target)
 
-  pure def progressionSelection(options: List[ChoiceOptionId]): ProgressionSelection =
-    if (optionSelected(options, OClassFighterLevel1)) SelectedProgression(fighterLevel1Progression)
-    else if (optionSelected(options, OClassFighterLevel2)) SelectedProgression(fighterLevel2Progression)
-    else if (optionSelected(options, OClassWizardLevel1)) SelectedProgression(wizardLevel1Progression)
-    else NoProgression
+  pure def progressionSelection(classPath: List[ProgressionClassUnit]): ProgressionSelection =
+    if (not(supportsClassPath(classPath))) NoProgression
+    else if (classPath.length() == 1)
+      SelectedProgression(LevelOneProgression({ startingClass: classPath[0] }))
+    else SelectedProgression(fighterLevel2Progression)
 
   pure def selectedClassEquipment(draft: Draft, options: List[ChoiceOptionId]): ClassEquipmentSelection =
     if (optionSelected(options, OClassEquipmentCoins)) ClassEquipmentCoinGrant
@@ -663,7 +685,7 @@ module characterCreationRuntimeSlice {
 
   pure def applyFill(draft: Draft, fill: Fill): Draft = match fill {
       | FChoice(v) => match v.hole {
-        | HProgression => draft.with("progression", progressionSelection(v.options))
+        | HProgression => draft
         | HBackground => draft.with("background", true)
         | HSpecies => draft.with("species", true)
         | HLanguages => draft.with("languages", true)
@@ -706,6 +728,7 @@ module characterCreationRuntimeSlice {
         | HAbilityScores => draft
       }
     | FAbilityScores(_) => draft.with("abilityScores", true)
+    | FProgression(v) => draft.with("progression", progressionSelection(v.classPath))
   }
 
   pure def applyAcceptedBatch(draft: Draft, fills: List[Fill]): Draft =
@@ -727,7 +750,7 @@ module characterCreationRuntimeSlice {
   }
 
   pure val initialManifestFills: List[Fill] = [
-    FChoice({ hole: HProgression, options: [OClassFighterLevel1] }),
+    FProgression({ hole: HProgression, classPath: [FighterClassUnit] }),
     FChoice({ hole: HBackground, options: [OBackgroundSoldier] }),
     FChoice({ hole: HSpecies, options: [OSpeciesOrc] }),
     FAbilityScores({ hole: HAbilityScores, method: StandardArray, scores: fighterStandardArray }),
@@ -780,6 +803,7 @@ module characterCreationRuntimeSlice {
   ]
 
   pure val mixedPositiveCurrencyManifestLoadoutFills: List[Fill] = [
+    FChoice({ hole: HLoadoutArmor, options: [OLoadoutWorn] }),
     FChoice({ hole: HLoadoutWeapon, options: [OLoadoutWieldedOneHanded] }),
   ]
 

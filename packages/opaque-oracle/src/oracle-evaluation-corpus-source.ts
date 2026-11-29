@@ -18,13 +18,14 @@ import {
   type InitiativeScore,
 } from "@dnd/battle-runtime";
 import { admitWeaponDefinition } from "@dnd/battle-runtime/weapon-definition-admission";
-import { statBlockId, type StatBlockId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId, type StatBlockId } from "@dnd/shared/game-facts";
 import { movementFeet, resourceCount } from "@dnd/shared/types";
 import { Result, Option, Schema } from "effect";
 
 import {
   abilityScoreAssignment,
   characterDraftId,
+  classUnitId,
   creationChoiceOptionId,
   creationHoleId,
   choiceCardinalityBounds,
@@ -840,6 +841,26 @@ function acceptedFillForHole(
           tag: "sourceConstructionFailure",
           message: `Source ability-score fill rejected at ${hole.holeId}.`,
         });
+  }
+
+  if (hole.kind === "progression") {
+    const fill: CreationFill = {
+      kind: "progression",
+      holeId: hole.holeId,
+      classPath: [classUnitId(unitId("class_barbarian"))],
+    };
+    const result = fillCreationHoles({
+      draft,
+      unitLibrary,
+      expectedRevision: draft.revision,
+      fills: [fill],
+    });
+    if (result.tag === "accepted")
+      return Result.succeed({ fill, draft: result.draft });
+    return Result.fail({
+      tag: "sourceConstructionFailure",
+      message: "Source level-one Barbarian class path was rejected.",
+    });
   }
 
   const { min, max } = choiceCardinalityBounds(hole.cardinality);

@@ -30,6 +30,7 @@ import {
   type CharacterSheetEmpoweredEvocation,
   type CharacterSheetFiendishResilience,
   type CharacterSheetInput,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetNatureWard,
   type CharacterSheetPassiveDefenseProjection,
@@ -68,7 +69,7 @@ const NATURES_WARD_RESISTANCE_BY_LAND = {
 
 export function fiendishResilienceFromInput(
   input: Pick<
-    CharacterSheetInput,
+    CharacterSheetInput<SheetBuildHistory>,
     "build" | "unitLibrary" | "fiendishResilience"
   >,
 ): Result.Result<
@@ -99,7 +100,7 @@ export function fiendishResilienceFromInput(
 }
 
 export function fiendishResilienceAfterShortRest(input: {
-  readonly input: CharacterSheetShortRestInput;
+  readonly input: CharacterSheetShortRestInput<SheetBuildHistory>;
 }): Result.Result<
   CharacterSheetFiendishResilience | undefined,
   CharacterSheetIssue
@@ -108,7 +109,7 @@ export function fiendishResilienceAfterShortRest(input: {
 }
 
 export function fiendishResilienceAfterLongRest(input: {
-  readonly input: CharacterSheetLongRestInput;
+  readonly input: CharacterSheetLongRestInput<SheetBuildHistory>;
 }): Result.Result<
   CharacterSheetFiendishResilience | undefined,
   CharacterSheetIssue
@@ -117,7 +118,9 @@ export function fiendishResilienceAfterLongRest(input: {
 }
 
 function fiendishResilienceAfterRest(
-  input: CharacterSheetShortRestInput | CharacterSheetLongRestInput,
+  input:
+    | CharacterSheetShortRestInput<SheetBuildHistory>
+    | CharacterSheetLongRestInput<SheetBuildHistory>,
 ): Result.Result<
   CharacterSheetFiendishResilience | undefined,
   CharacterSheetIssue
@@ -134,7 +137,7 @@ function fiendishResilienceAfterRest(
 
 export function characterSheetPassiveDefenseProjection(input: {
   readonly sheet: Pick<
-    CharacterSheet,
+    CharacterSheet<SheetBuildHistory>,
     "build" | "druidCircleLand" | "fiendishResilience"
   >;
   readonly unitLibrary: UnitCatalog;
@@ -189,11 +192,13 @@ export function characterSheetPassiveDefenseProjection(input: {
   });
 }
 
-export function removeSelfRestorationConditionAtTurnEnd(input: {
-  readonly sheet: CharacterSheet;
+export function removeSelfRestorationConditionAtTurnEnd<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly condition: CharacterSheetSelfRestoration["turnEndRemovableConditions"][number];
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const selfRestoration = selfRestorationForSheet(input);
   /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: retained Self-Restoration must resolve from its admitted feature Unit. */
   if (Result.isFailure(selfRestoration))
@@ -226,7 +231,7 @@ export function removeSelfRestorationConditionAtTurnEnd(input: {
 }
 
 export function empoweredEvocationDamageRollModifier(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly spell: CharacterSheetSpellSource;
   readonly spellSourceUnitId: UnitRecord["id"];
@@ -312,7 +317,10 @@ export function empoweredEvocationDamageRollModifier(input: {
 }
 
 function fiendishResilienceForSheet(input: {
-  readonly sheet: Pick<CharacterSheet, "build" | "fiendishResilience">;
+  readonly sheet: Pick<
+    CharacterSheet<SheetBuildHistory>,
+    "build" | "fiendishResilience"
+  >;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterSheetFiendishResilience | undefined,
@@ -328,7 +336,10 @@ function fiendishResilienceForSheet(input: {
 }
 
 function naturesWardForSheet(input: {
-  readonly sheet: Pick<CharacterSheet, "build" | "druidCircleLand">;
+  readonly sheet: Pick<
+    CharacterSheet<SheetBuildHistory>,
+    "build" | "druidCircleLand"
+  >;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheetNatureWard | undefined, CharacterSheetIssue> {
   const featureOwned = ownedClassFeature(
@@ -357,7 +368,7 @@ function naturesWardForSheet(input: {
 }
 
 function auraOfCourageForSheet(input: {
-  readonly sheet: Pick<CharacterSheet, "build">;
+  readonly sheet: Pick<CharacterSheet<SheetBuildHistory>, "build">;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterSheetAuraOfCourage | undefined,
@@ -381,7 +392,7 @@ function auraOfCourageForSheet(input: {
 }
 
 function selfRestorationForSheet(input: {
-  readonly sheet: Pick<CharacterSheet, "build">;
+  readonly sheet: Pick<CharacterSheet<SheetBuildHistory>, "build">;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterSheetSelfRestoration | undefined,
@@ -402,7 +413,10 @@ function selfRestorationForSheet(input: {
 }
 
 function fiendishResilienceAfterRestSelection(input: {
-  readonly sheet: Pick<CharacterSheet, "build" | "fiendishResilience">;
+  readonly sheet: Pick<
+    CharacterSheet<SheetBuildHistory>,
+    "build" | "fiendishResilience"
+  >;
   readonly unitLibrary: UnitCatalog;
   readonly selectedDamageType?: DamageType;
 }): Result.Result<

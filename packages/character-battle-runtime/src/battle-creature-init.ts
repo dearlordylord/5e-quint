@@ -40,7 +40,7 @@ import {
   characterBuildUnitRefs,
   computeTotalLevel,
   progressionClassLevels,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildDruidWildShapeFacts,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
@@ -105,11 +105,15 @@ import {
 // selected Unit refs are read into the creature combat view, so neither runtime
 // has to import the other or grow an intermediate executable content model.
 
+export type BattleSheetHistory =
+  | CharacterSheet["build"]["development"]
+  | undefined;
+
 export type CharacterBuildCreatureInput = {
   readonly combatantId: CombatantId;
   readonly characterId: CharacterId;
   readonly displayName: string;
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly initiative: InitiativeScore;
   readonly hitPointMaximum?: Hp;
   readonly currentHp?: Hp;
@@ -134,9 +138,11 @@ export type CharacterBuildCreatureInput = {
         readonly unshielded: CharacterSheetArmorClassBaseChoice;
       };
   readonly pactBladeBondedWeaponItemId?:
-    | NonNullable<CharacterBuild["equipment"]["loadout"]["weapon"]>["itemId"]
     | NonNullable<
-        CharacterBuild["equipment"]["loadout"]["offHandWeapon"]
+        CharacterBuildProjection["equipment"]["loadout"]["weapon"]
+      >["itemId"]
+    | NonNullable<
+        CharacterBuildProjection["equipment"]["loadout"]["offHandWeapon"]
       >["itemId"];
 };
 
@@ -162,7 +168,7 @@ export type CharacterSheetBattleInitInput = Omit<
   | "heroicInspiration"
   | "druidWildShapeAvailableForms"
 > & {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog: StatBlockCatalog;
 };
@@ -178,7 +184,7 @@ export type CharacterBattleInitiativeProficiencyChoice = "add" | "omit";
 
 /** Query selected passive Initiative facts before the caller rolls and fixes turn order. */
 export function characterBattleInitiativeRollMode(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   Exclude<AttackRollMode, "disadvantage">,
@@ -213,7 +219,7 @@ export function characterBattleInitiativeRollMode(input: {
 }
 
 export function characterBattleInitiativeScore(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly rollTotal: number;
   readonly proficiencyBonusChoice: CharacterBattleInitiativeProficiencyChoice;
@@ -269,7 +275,7 @@ export function characterBattleInitiativeScore(input: {
 }
 
 function characterWeaponAndSupportAdmission(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly classLevels: ReadonlyNonEmptyArray<CharacterBattleClassLevelInit>;
@@ -571,7 +577,7 @@ export function battleCreatureInitFromCharacterBuild(
 }
 
 function characterBattleWeaponAttackOptions(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteries: CharacterBattleCreatureInit["weaponMasteries"];
   readonly classLevels: CharacterBattleCreatureInit["classLevels"];
@@ -601,7 +607,10 @@ function characterBattleWeaponAttackOptions(input: {
 }
 
 function characterBattleKnownLanguages(
-  build: Pick<CharacterBuild, "originLanguages" | "classFeatureLanguages">,
+  build: Pick<
+    CharacterBuildProjection,
+    "originLanguages" | "classFeatureLanguages"
+  >,
 ): ReadonlyNonEmptyArray<Language> {
   const [firstLanguage, ...originLanguages] = build.originLanguages;
   const knownLanguages: [Language, ...Language[]] = [
@@ -706,7 +715,7 @@ function battleDruidWildShapeAvailableFormsFromInput(
 }
 
 function characterBattleSpeciesSize(
-  build: Pick<CharacterBuild, "species" | "speciesSize">,
+  build: Pick<CharacterBuildProjection, "species" | "speciesSize">,
   species: SpeciesRecord,
 ): Result.Result<CharacterBattleCreatureInit["size"], BattleCreatureInitIssue> {
   if (species.size.kind === "fixed") {
@@ -722,7 +731,7 @@ function characterBattleSpeciesSize(
 }
 
 function characterBattleClassLevels(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   CharacterBattleCreatureInit["classLevels"],
@@ -756,7 +765,7 @@ function characterBattleClassLevels(
 }
 
 function characterBattleMetamagicFromBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   CharacterBattleMetamagicInit | undefined,
@@ -787,7 +796,7 @@ type CharacterBattleResourceProjectionFacts = {
 };
 
 function characterBattleResourceProjectionFacts(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   admittedSupportProjection: CharacterBattleSupportAdmission,
 ): Result.Result<
@@ -808,7 +817,7 @@ function characterBattleResourceProjectionFacts(
 }
 
 export function characterBattleResourceInitsFromBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
   parsedClassLevels?: CharacterBattleClassLevels,
@@ -866,7 +875,7 @@ export function characterBattleResourceInitsFromBuild(
 }
 
 function characterBattleResourceInits(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
   classLevels: CharacterBattleClassLevels,
@@ -913,7 +922,7 @@ type CharacterBattleResourceProjection = {
 };
 
 function characterBattleResourceInitsFromAdmittedUnits(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
   classLevels: CharacterBattleClassLevels,
@@ -961,7 +970,7 @@ function characterBattleResourceInitsFromAdmittedUnits(
 }
 
 function characterBattleResourceInitsFromSpellAccesses(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
 ): CharacterBattleResourceProjection {
@@ -1005,7 +1014,7 @@ function characterBattleResourceInitsFromSpellAccesses(
 }
 
 function characterBattleResourceInit(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unit: Extract<
     UnitRecord,
     { readonly kind: "class_feature" | "species_trait" }
@@ -1066,7 +1075,7 @@ function characterBattleResourceInit(
 }
 
 function characterBattlePersistedPointsRemaining(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unit: Extract<
     UnitRecord,
     { readonly kind: "class_feature" | "species_trait" }
@@ -1108,7 +1117,7 @@ function characterBattlePersistedPointsRemaining(
 }
 
 function characterBattlePersistedUsesRemaining(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unit: Extract<
     UnitRecord,
     { readonly kind: "class_feature" | "species_trait" }
@@ -1192,7 +1201,7 @@ function characterBattlePersistedUsesRemaining(
 }
 
 function characterBattleFeatures(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   admittedUnitRefs: CharacterBattleSupportAdmission["unitAdmissions"],
   classLevels: Parameters<typeof parseSupportedUnitFeatureProfile>[1],

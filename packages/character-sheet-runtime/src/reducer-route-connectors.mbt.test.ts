@@ -1,3 +1,7 @@
+import { rebuildCharacterSheet } from "./sheet-lifecycle.ts";
+import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
+import { createFreshCharacterSheetWithStatBlockCatalog } from "./fresh-character-sheet-construction-core.ts";
+import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import {
   statBlockId as authoredStatBlockId,
   unitId as authoredUnitId,
@@ -13,8 +17,8 @@ import {
   characterEquipmentItemUnitId,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
+import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
 import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
@@ -39,14 +43,12 @@ import {
   completeLongRestArcaneRecoveryResetWithRoute,
   completeLongRestWeaponMasteryReselectionWithRoute,
   completeShortRestArcaneRecoveryWithRoute,
-  createFreshCharacterSheet,
   finishLongRest,
   finishShortRest,
   startLongRest,
   startShortRest,
   type CharacterSheetAbilityCheckOtherProficiencyBonusState,
   type CharacterSheetAbilityCheckProficiencyBonus,
-  type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
   type CharacterSheetDruidCircleLand,
   type CharacterSheetRouteEvent,
@@ -59,6 +61,9 @@ import {
   type CharacterSheetWeaponMasterySelectedReferenceProjection,
 } from "./index.ts";
 import { authoredNonEmptyUnitIds } from "./test-support.test-support.ts";
+
+type FixtureSheet = CharacterSheet<undefined>;
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const MBT_TEST_TIMEOUT_MS = 120_000;
 
@@ -977,7 +982,7 @@ function initialCharacterSheetRoute(): readonly CharacterSheetRouteEvent[] {
 }
 
 function projectPublicAbilityCheckRoute(input: {
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly otherProficiencyBonus?: CharacterSheetAbilityCheckOtherProficiencyBonusState;
   readonly expectedProjection: CharacterSheetAbilityCheckProficiencyBonus;
 }): RouteAppender {
@@ -998,7 +1003,7 @@ function projectPublicAbilityCheckRoute(input: {
 }
 
 function projectHitPointMaximumRoute(input: {
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly hitPointMaximumReduction?: number;
   readonly expectedNormalMaximum: number;
   readonly expectedEffectiveMaximum: number;
@@ -1006,7 +1011,8 @@ function projectHitPointMaximumRoute(input: {
   return (route) => {
     const hitPointMaximumReduction = input.hitPointMaximumReduction ?? 0;
     const sheet = requireSuccess(
-      createFreshCharacterSheet({
+      rebuildCharacterSheet({
+        companion: { tag: "none" },
         characterId: characterSheetId("character:route-hit-point-maximum"),
         build: input.build,
         tempHp: Hp(0),
@@ -1033,8 +1039,8 @@ function projectHitPointMaximumRoute(input: {
 
 function bardAbilityCheckBuild(input: {
   readonly totalLevel: 1 | 2 | 5;
-  readonly proficiencyChoices?: CharacterBuild["proficiencyChoices"];
-}): CharacterBuild {
+  readonly proficiencyChoices?: FixtureBuild["proficiencyChoices"];
+}): FixtureBuild {
   return {
     ...baseBuild({
       startingClass: "class_bard",
@@ -1051,14 +1057,25 @@ function baseBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
   readonly constitutionScore?: number;
-}): CharacterBuild {
+}): FixtureBuild {
+  const abilityScores = requireSuccess(
+    abilityScoreAssignment({
+      str: 13,
+      dex: 14,
+      con: input.constitutionScore ?? 13,
+      int: 8,
+      wis: 16,
+      cha: 10,
+    }),
+  );
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({
         classUnitId: classUnitId(authoredUnitId(classId)),
         hitPointRule: { tag: "fixedHigherLevelGain" },
-        constitutionModifierAtGain: 1,
+        constitutionModifierAtGain: abilityScoreToMod(abilityScores.con),
       })),
     },
     background: authoredUnitId("background_soldier"),
@@ -1066,16 +1083,7 @@ function baseBuild(input: {
     originLanguages: ["Common", "Dwarvish", "Goblin"],
     classFeatureLanguages: [],
     alignment: { order: "lawful", morality: "good" },
-    abilityScores: requireSuccess(
-      abilityScoreAssignment({
-        str: 13,
-        dex: 14,
-        con: input.constitutionScore ?? 13,
-        int: 8,
-        wis: 16,
-        cha: 10,
-      }),
-    ),
+    abilityScores,
     proficiencyChoices: [],
     features: [],
     magicInitiateSpellAccesses: [],
@@ -1088,7 +1096,7 @@ function baseBuild(input: {
 }
 
 function projectPublicArmorClassRoute(input: {
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly baseChoice?: CharacterSheetArmorClassBaseChoice;
   readonly expectedArmorClass: number;
 }): RouteAppender {
@@ -1113,7 +1121,7 @@ function armorClassBuild(input: {
   readonly armor?: string;
   readonly shield?: boolean;
   readonly dexterityScore?: number;
-}): CharacterBuild {
+}): FixtureBuild {
   const armorItemId =
     input.armor === undefined
       ? undefined
@@ -1176,7 +1184,7 @@ function armorClassBuild(input: {
 }
 
 function projectPublicClassFeatureSelectedReferenceRoute(input: {
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly expectedClassFeatureUnitId: string;
   readonly expectedSelectedClassChoiceUnitIds?: readonly string[];
   readonly expectedDruidLand?: CharacterSheetDruidCircleLand["land"];
@@ -1185,7 +1193,8 @@ function projectPublicClassFeatureSelectedReferenceRoute(input: {
 }): RouteAppender {
   return (route) => {
     const sheet = requireSuccess(
-      createFreshCharacterSheet({
+      createFreshCharacterSheetWithStatBlockCatalog({
+        statBlockCatalog: srdStatBlockCatalog,
         characterId: characterSheetId(
           `character:route-${input.expectedClassFeatureUnitId}`,
         ),
@@ -1230,8 +1239,8 @@ function projectPublicClassFeatureSelectedReferenceRoute(input: {
 function classFeatureBuild(input: {
   readonly startingClass: string;
   readonly totalLevel: 2 | 3;
-  readonly features?: CharacterBuild["features"];
-}): CharacterBuild {
+  readonly features?: FixtureBuild["features"];
+}): FixtureBuild {
   return {
     ...baseBuild({
       startingClass: input.startingClass,
@@ -1244,7 +1253,7 @@ function classFeatureBuild(input: {
   };
 }
 
-function druidCircleLandBuild(): CharacterBuild {
+function druidCircleLandBuild(): FixtureBuild {
   return {
     ...classFeatureBuild({
       startingClass: "class_druid",
@@ -1309,12 +1318,13 @@ function spendHealingResourceRoute(
 }
 
 function layOnHandsRouteSheets(): {
-  readonly source: CharacterSheet;
-  readonly target: CharacterSheet;
+  readonly source: FixtureSheet;
+  readonly target: FixtureSheet;
 } {
   return {
     source: requireSuccess(
-      createFreshCharacterSheet({
+      rebuildCharacterSheet({
+        companion: { tag: "none" },
         characterId: characterSheetId("character:route-lay-on-hands-source"),
         build: baseBuild({
           startingClass: "class_paladin",
@@ -1328,7 +1338,8 @@ function layOnHandsRouteSheets(): {
       }),
     ),
     target: requireSuccess(
-      createFreshCharacterSheet({
+      rebuildCharacterSheet({
+        companion: { tag: "none" },
         characterId: characterSheetId("character:route-lay-on-hands-target"),
         build: baseBuild({ startingClass: "class_fighter" }),
         currentHp: Hp(3),
@@ -1341,7 +1352,7 @@ function layOnHandsRouteSheets(): {
   };
 }
 
-function currentHp(sheet: CharacterSheet): number {
+function currentHp(sheet: FixtureSheet): number {
   return sheet.hitPoints.tag === "positive" ? sheet.hitPoints.currentHp : 0;
 }
 
@@ -1415,9 +1426,10 @@ function arcaneRecoverySheet(input: {
   readonly secondLevelSpellSlotsExpended: number;
   readonly pactSlotsExpended: number;
   readonly arcaneRecoveryUsedSinceLongRest: boolean;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId("character:route-arcane-recovery"),
       build: arcaneRecoveryBuildWithPactSlots(),
       currentHp: Hp(18),
@@ -1443,7 +1455,7 @@ function arcaneRecoverySheet(input: {
   );
 }
 
-function arcaneRecoveryBuildWithPactSlots(): CharacterBuild {
+function arcaneRecoveryBuildWithPactSlots(): FixtureBuild {
   return {
     ...baseBuild({
       startingClass: "class_wizard",
@@ -1727,7 +1739,7 @@ function rejectPactSlotRecoveryRoute(
 }
 
 function spellbookRitualRoute(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly spellId: string;
   readonly expectedTag: "accepted" | "rejected";
 }): RouteAppender {
@@ -1748,9 +1760,10 @@ function spellbookRitualSheet(input: {
   readonly spellbook: readonly string[];
   readonly preparedSpells?: readonly string[];
   readonly startingClass?: string;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId(input.characterIdText),
       build: {
         ...baseBuild({ startingClass: input.startingClass ?? "class_wizard" }),
@@ -1849,9 +1862,10 @@ function weaponMasteryRouteSheet(input: {
   readonly classUnitId: string;
   readonly featureUnitId: string;
   readonly selectedWeaponUnitIds: WeaponMasteryRouteWeaponUnitIds;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId(`character:route-${input.featureUnitId}`),
       build: {
         ...baseBuild({ startingClass: input.classUnitId }),

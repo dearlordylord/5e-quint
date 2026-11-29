@@ -15,7 +15,7 @@ import {
   fillCreationHoles,
   GNOMISH_LINEAGE_CHOICE_KEY,
   GNOMISH_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY,
-  progressionOptionId,
+  progressionClassPath,
 } from "@dnd/character-creation-runtime";
 import {
   DEFAULT_MAX_FILL_PASSES,
@@ -51,7 +51,7 @@ test("a finalized Forest Gnome Wizard retains Gnomish Cunning and enters Battle 
   };
   let draft = createCharacterDraft({ draftId, unitLibrary });
   call("create_character_draft", { draftId });
-  const progressionOption = progressionOptionId(
+  const classPath = progressionClassPath(
     testProgression(unitLibrary, classUnitId, 1),
   );
   for (let pass = 0; pass < DEFAULT_MAX_FILL_PASSES; pass += 1) {
@@ -66,7 +66,7 @@ test("a finalized Forest Gnome Wizard retains Gnomish Cunning and enters Battle 
     const fills = holes.map((hole) =>
       supportedFillForHole({
         hole,
-        progressionOption,
+        classPath,
         speciesOptionId: creationChoiceOptionId("species_gnome"),
         backgroundOptionId: creationChoiceOptionId("background_sage"),
         standardArrayAssignment: {

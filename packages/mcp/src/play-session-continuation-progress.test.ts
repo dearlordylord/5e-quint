@@ -4,11 +4,16 @@ import { combatantId } from "@dnd/battle-runtime";
 import { Hp } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { characterSheetId } from "@dnd/character-sheet-runtime";
-import type { CharacterBuild } from "@dnd/character-creation-runtime";
 import {
-  armorClassBuild,
-  wizardBuild,
-} from "../../character-sheet-runtime/src/test-support.test-support.ts";
+  creationChoiceOptionId,
+  finalizeCharacterDraft,
+  type CharacterBuild,
+  type UnitCatalog,
+} from "@dnd/character-creation-runtime";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import {
   attackSubjectFromActs,
   attackTargetFill,
@@ -19,6 +24,7 @@ import {
   createMcpPlaySessionRoot,
   type McpPlaySessionRoot,
 } from "./composition-root.ts";
+import { reselectFighterMastery } from "../../character-sheet-runtime/src/mastery-retention.test-support.ts";
 import { availableCharacterSession } from "./session-store.ts";
 import { handleToolCall } from "./server.ts";
 import { BattleSessionOutputSchema } from "./battle-tool-output.ts";
@@ -91,36 +97,63 @@ function install(root: McpPlaySessionRoot, id: string, build: CharacterBuild) {
   return sheet.characterId;
 }
 
-function reactionWizard(): CharacterBuild {
-  const build = wizardBuild({ wizardAdvancements: 4 });
-  if (build.spellcasting === undefined)
-    throw new Error("Expected Wizard spellcasting.");
-  if (build.spellcasting.sources.length !== 1)
-    throw new Error(
-      "The single-class Wizard fixture must have one spellcasting source.",
-    );
-  return {
-    ...build,
-    spellcasting: {
-      sources: [
-        {
-          ...build.spellcasting.sources[0],
-          spellbook: [unitId("shield"), unitId("counterspell")],
-          preparedSpells: [unitId("shield"), unitId("counterspell")],
-        },
-      ],
-      slotPools: {
-        spellcasting: {
-          kind: "spellcasting",
-          slots: [
-            { spellLevel: 1, count: 4 },
-            { spellLevel: 2, count: 3 },
-            { spellLevel: 3, count: 2 },
-          ],
-        },
-      },
+function finalizedBuild(
+  input: Parameters<typeof completeSupportedProgressionDraft>[0],
+): CharacterBuild {
+  const result = finalizeCharacterDraft({
+    draft: completeSupportedProgressionDraft(input),
+    unitLibrary: input.unitLibrary,
+  });
+  if (result.tag !== "ready") throw new Error(JSON.stringify(result));
+  return result.build;
+}
+
+function reactionWizard(unitLibrary: UnitCatalog): CharacterBuild {
+  const spellbook = [
+    "detect_magic",
+    "mage_armor",
+    "magic_missile",
+    "shield",
+    "sleep",
+    "thunderwave",
+    "chromatic_orb",
+    "scorching_ray",
+    "mirror_image",
+    "misty_step",
+    "acid_arrow",
+    "shatter",
+    "fireball",
+    "counterspell",
+  ];
+  const prepared = [
+    "mage_armor",
+    "magic_missile",
+    "shield",
+    "chromatic_orb",
+    "scorching_ray",
+    "misty_step",
+    "acid_arrow",
+    "fireball",
+    "counterspell",
+  ];
+  return finalizedBuild({
+    draftId: "draft:continuation-reaction-wizard",
+    unitLibrary,
+    progression: testProgression(unitLibrary, unitId("class_wizard"), 5),
+    fixtureOptionIds: ({ unitId: source, choiceKey }) => {
+      if (
+        source === "wizard_evocation_savant" &&
+        choiceKey === "wizard_spellbook_choices"
+      )
+        return ["continual_flame", "burning_hands"].map(creationChoiceOptionId);
+      if (source !== "class_wizard") return undefined;
+      if (choiceKey === "wizard_spellbook_choices")
+        return spellbook.map(creationChoiceOptionId);
+      if (choiceKey === "wizard_prepared_spell_choices")
+        return prepared.map(creationChoiceOptionId);
+      return undefined;
     },
-  };
+  });
 }
 
 type Frontier = ReturnType<typeof envelope>["frontier"];
@@ -147,12 +180,47 @@ function reaction(
 }
 
 describe("MCP continuation progress", () => {
+  test("restores a Long Rest mastery selection into the session store", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const characterId = install(
+      root,
+      "character:mastery-retention",
+      finalizedBuild({
+        draftId: "draft:continuation-mastery-fighter",
+        unitLibrary: root.unitLibrary,
+        progression: testProgression(
+          root.unitLibrary,
+          unitId("class_fighter"),
+          1,
+        ),
+      }),
+    );
+    const sheet = root.sessionStore.characters.get(characterId);
+    if (sheet?.tag !== "available")
+      throw new Error("Expected an available Fighter.");
+    const rested = reselectFighterMastery(sheet, root.unitLibrary);
+    root.sessionStore.characters.set(rested);
+    expect(restored(root).sessionStore.characters.get(characterId)).toEqual(
+      rested,
+    );
+  });
+
   test("retains consumed initiative swaps before finalizing through MCP", () => {
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);
-    const characterId = install(root, "character:synthetic-codec-alert", {
-      ...armorClassBuild({ startingClass: "class_fighter" }),
-      background: unitId("background_criminal"),
-    });
+    const characterId = install(
+      root,
+      "character:synthetic-codec-alert",
+      finalizedBuild({
+        draftId: "draft:continuation-alert-fighter",
+        unitLibrary: root.unitLibrary,
+        backgroundUnitId: unitId("background_criminal"),
+        progression: testProgression(
+          root.unitLibrary,
+          unitId("class_fighter"),
+          1,
+        ),
+      }),
+    );
     tool(root, "start_battle", {
       battleId: "synthetic-codec-initiative",
       initiativeMode: "initialSetup",
@@ -208,12 +276,12 @@ describe("MCP continuation progress", () => {
     const first = install(
       root,
       "character:synthetic-codec-shield",
-      reactionWizard(),
+      reactionWizard(root.unitLibrary),
     );
     const second = install(
       root,
       "character:synthetic-codec-counterspell",
-      reactionWizard(),
+      reactionWizard(root.unitLibrary),
     );
     const started = tool(root, "start_battle", {
       battleId: "synthetic-codec-nested",

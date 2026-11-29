@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetTreeStrideInvocation,
   type CharacterSheetTreeStrideResult,
@@ -25,10 +26,13 @@ const TREE_STRIDE_ENTRY_MOVEMENT_COST_FEET = 5;
 const TREE_STRIDE_DESTINATION_MOVEMENT_COST_FEET = 5;
 const TREE_STRIDE_DESTINATION_SEARCH_RADIUS_FEET = 500;
 
-export function castTreeStride(input: {
-  readonly sheet: CharacterSheet;
+export function castTreeStride<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<CharacterSheetTreeStrideResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetTreeStrideResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

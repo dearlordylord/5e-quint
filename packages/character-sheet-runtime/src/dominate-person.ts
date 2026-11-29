@@ -13,6 +13,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetDominatePersonInvocation,
   type CharacterSheetDominatePersonOutcome,
   type CharacterSheetDominatePersonResult,
@@ -28,11 +29,14 @@ const DOMINATE_PERSON_SPELL_LEVEL = spellSlotLevel(5);
 const DOMINATE_PERSON_RANGE_FEET = 60;
 const DOMINATE_PERSON_DURATION_MINUTES = 1;
 
-export function castDominatePerson(input: {
-  readonly sheet: CharacterSheet;
+export function castDominatePerson<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly target: CharacterSheetDominatePersonTarget;
-}): Result.Result<CharacterSheetDominatePersonResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetDominatePersonResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

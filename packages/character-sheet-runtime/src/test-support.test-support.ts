@@ -1,3 +1,7 @@
+import type { SheetBuildHistory } from "./sheet-types.ts";
+import { createFreshCharacterSheetWithStatBlockCatalog } from "./fresh-character-sheet-construction-core.ts";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 import {
   statBlockId as authoredStatBlockId,
   unitId as authoredUnitId,
@@ -96,7 +100,6 @@ import {
   completeShortRest as completeShortRestCore,
   convertFontOfMagicSpellSlotToSorceryPoints,
   convertFontOfMagicSorceryPointsToSpellSlot,
-  createFreshCharacterSheet as createFreshCharacterSheetCore,
   rebuildCharacterSheet as rebuildCharacterSheetCore,
   replaceCharacterSheetSpellSlotSourceState,
   finishLongRest,
@@ -395,8 +398,10 @@ export function parseCharacterSheet(
   return parseCharacterSheetCore(value, catalog, statBlocks);
 }
 
-export function createFreshCharacterSheet(input: CharacterSheetInput) {
-  return createFreshCharacterSheetCore({
+export function createFreshCharacterSheet<History extends SheetBuildHistory>(
+  input: CharacterSheetInput<History>,
+) {
+  return createFreshCharacterSheetWithStatBlockCatalog({
     ...input,
     statBlockCatalog: input.statBlockCatalog ?? statBlockCatalog,
   });
@@ -410,7 +415,9 @@ export function parseFreshCharacterSheet(
   return parseFreshCharacterSheetCore(value, catalog, statBlocks);
 }
 
-export function characterSheetHitPointMaximum(sheet: CharacterSheet) {
+export function characterSheetHitPointMaximum(
+  sheet: CharacterSheet<SheetBuildHistory>,
+) {
   return requireSuccess(
     characterSheetHitPointMaximumCore({
       sheet,
@@ -513,8 +520,10 @@ export const druidLevelFiveWildShapeFixtureKnownFormStatBlockIds = [
   authoredStatBlockId("stat_block_frog"),
 ] as const;
 
-type CharacterSheetTestInput = Omit<
-  CharacterSheetRebuildInput,
+type CharacterSheetTestInput<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> = Omit<
+  CharacterSheetRebuildInput<History>,
   | "companion"
   | "conditions"
   | "hitPointMaximumReduction"
@@ -522,7 +531,7 @@ type CharacterSheetTestInput = Omit<
 > &
   Partial<
     Pick<
-      CharacterSheetRebuildInput,
+      CharacterSheetRebuildInput<History>,
       | "companion"
       | "conditions"
       | "hitPointMaximumReduction"
@@ -530,7 +539,9 @@ type CharacterSheetTestInput = Omit<
     >
   >;
 
-export function rebuildCharacterSheetFixture(input: CharacterSheetTestInput) {
+export function rebuildCharacterSheetFixture<History extends SheetBuildHistory>(
+  input: CharacterSheetTestInput<History>,
+) {
   return rebuildCharacterSheetCore({
     companion: { tag: "none" },
     conditions: [],
@@ -540,9 +551,9 @@ export function rebuildCharacterSheetFixture(input: CharacterSheetTestInput) {
   });
 }
 
-export function completeShortRest(
-  input: Omit<CharacterSheetShortRestInput, "completion"> & {
-    readonly sheet: CharacterSheet;
+export function completeShortRest<History extends SheetBuildHistory>(
+  input: Omit<CharacterSheetShortRestInput<History>, "completion"> & {
+    readonly sheet: CharacterSheet<History>;
     readonly restedTicks?: ElapsedTimeTicks;
   },
 ) {
@@ -560,9 +571,9 @@ export function completeShortRest(
   });
 }
 
-export function completeLongRest(
-  input: Omit<CharacterSheetLongRestInput, "completion"> & {
-    readonly sheet: CharacterSheet;
+export function completeLongRest<History extends SheetBuildHistory>(
+  input: Omit<CharacterSheetLongRestInput<History>, "completion"> & {
+    readonly sheet: CharacterSheet<History>;
     readonly restedTicks?: ElapsedTimeTicks;
     readonly timing?: CharacterSheetLongRestStartTiming;
   },
@@ -593,12 +604,17 @@ export function completeLongRest(
   });
 }
 
-export function completeShortRestArcaneRecoveryWithRoute(
-  input: Omit<CharacterSheetShortRestInput, "completion" | "arcaneRecovery"> & {
-    readonly sheet: CharacterSheet;
+export function completeShortRestArcaneRecoveryWithRoute<
+  History extends SheetBuildHistory,
+>(
+  input: Omit<
+    CharacterSheetShortRestInput<History>,
+    "completion" | "arcaneRecovery"
+  > & {
+    readonly sheet: CharacterSheet<History>;
     readonly restedTicks?: ElapsedTimeTicks;
     readonly arcaneRecovery: NonNullable<
-      CharacterSheetShortRestInput["arcaneRecovery"]
+      CharacterSheetShortRestInput<History>["arcaneRecovery"]
     >;
   },
 ) {
@@ -616,9 +632,11 @@ export function completeShortRestArcaneRecoveryWithRoute(
   });
 }
 
-export function completeLongRestArcaneRecoveryResetWithRoute(
-  input: Omit<CharacterSheetLongRestInput, "completion"> & {
-    readonly sheet: CharacterSheet;
+export function completeLongRestArcaneRecoveryResetWithRoute<
+  History extends SheetBuildHistory,
+>(
+  input: Omit<CharacterSheetLongRestInput<History>, "completion"> & {
+    readonly sheet: CharacterSheet<History>;
     readonly restedTicks?: ElapsedTimeTicks;
     readonly timing?: CharacterSheetLongRestStartTiming;
   },
@@ -649,11 +667,13 @@ export function completeLongRestArcaneRecoveryResetWithRoute(
   });
 }
 
-export function completeLongRestWeaponMasteryReselectionWithRoute(
-  input: Omit<CharacterSheetLongRestInput, "completion"> & {
-    readonly sheet: CharacterSheet;
+export function completeLongRestWeaponMasteryReselectionWithRoute<
+  History extends SheetBuildHistory,
+>(
+  input: Omit<CharacterSheetLongRestInput<History>, "completion"> & {
+    readonly sheet: CharacterSheet<History>;
     readonly weaponMasteryReselections: NonNullable<
-      CharacterSheetLongRestInput["weaponMasteryReselections"]
+      CharacterSheetLongRestInput<History>["weaponMasteryReselections"]
     >;
     readonly restedTicks?: ElapsedTimeTicks;
     readonly timing?: CharacterSheetLongRestStartTiming;
@@ -685,8 +705,8 @@ export function completeLongRestWeaponMasteryReselectionWithRoute(
   });
 }
 
-export function interruptShortRest(input: {
-  readonly sheet: CharacterSheet;
+export function interruptShortRest<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly interruption: CharacterSheetShortRestInterruption;
 }) {
   return interruptShortRestCore({
@@ -695,12 +715,12 @@ export function interruptShortRest(input: {
   });
 }
 
-export function interruptLongRest(
+export function interruptLongRest<History extends SheetBuildHistory>(
   input: Omit<
-    Parameters<typeof interruptLongRestCore>[0],
+    Parameters<typeof interruptLongRestCore<History>>[0],
     "rest" | "timing"
   > & {
-    readonly sheet: CharacterSheet;
+    readonly sheet: CharacterSheet<History>;
     readonly startTiming?: CharacterSheetLongRestStartTiming;
     readonly restedTicks: ElapsedTimeTicks;
     readonly interruptionsIncludingThisOne?: unknown;
@@ -730,7 +750,9 @@ export function interruptLongRest(
   });
 }
 
-export function stableSheet(characterIdText: string): CharacterSheet {
+export function stableSheet(
+  characterIdText: string,
+): CharacterSheet<undefined> {
   return requireSuccess(
     rebuildCharacterSheetFixture({
       characterId: characterSheetId(characterIdText),
@@ -755,7 +777,7 @@ export function spellbookRitualSheet(input: {
   readonly preparedSpells?: readonly string[];
   readonly startingClass?: string;
   readonly spellcastingSourceUnitId?: string;
-}): CharacterSheet {
+}): CharacterSheet<undefined> {
   return requireSuccess(
     rebuildCharacterSheetFixture({
       characterId: characterSheetId(input.characterIdText),
@@ -797,22 +819,20 @@ export function spellbookRitualSheet(input: {
   );
 }
 
-export function storedAvailableSheetInput(input: {
+export function savedCharacterSheetFixture(input: {
   readonly characterId: string;
-  readonly build: unknown;
+  readonly build?: CharacterBuild;
 }) {
-  return {
-    tag: "available",
-    characterId: input.characterId,
-    build: input.build,
-    hitPointMaximumReduction: 0,
-    hitPoints: { tag: "positive", currentHp: 1, tempHp: 0 },
-    conditions: [],
-    spentHitDice: [],
-    resourceExpenditures: [],
-    heroicInspiration: CHARACTER_SHEET_NO_HEROIC_INSPIRATION,
-    companion: { tag: "none" as const },
-  };
+  const sheet = requireSuccess(
+    rebuildCharacterSheetFixture({
+      characterId: characterSheetId(input.characterId),
+      build: input.build ?? buildFor("fighter", 1),
+      currentHp: Hp(1),
+      tempHp: Hp(0),
+      unitLibrary,
+    }),
+  );
+  return retainCharacterSheet({ sheet, unitLibrary });
 }
 
 export type ActivationSpellMechanics = Extract<
@@ -904,12 +924,14 @@ export function requireSuccess<A, E>(result: Result.Result<A, E>): A {
   );
 }
 
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
+
 export function weaponMasteryBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
   readonly featureUnitId: string;
   readonly selectedWeaponUnitIds: readonly string[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...armorClassBuild({
       startingClass: input.startingClass,
@@ -926,7 +948,7 @@ export function weaponMasteryBuild(input: {
 }
 
 export function selectedClassChoiceUnitIds(
-  build: CharacterBuild,
+  build: Pick<CharacterBuild, "features">,
   featureUnitId: string,
 ): readonly UnitRecord["id"][] {
   return build.features.flatMap((feature) =>
@@ -947,7 +969,7 @@ export function authoredNonEmptyUnitIds(
 export function bardJackOfAllTradesBuild(input: {
   readonly totalLevel: 1 | 2 | 5;
   readonly proficiencyChoices?: CharacterBuild["proficiencyChoices"];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...armorClassBuild({
       startingClass: "class_bard",
@@ -960,7 +982,7 @@ export function bardJackOfAllTradesBuild(input: {
   };
 }
 
-export function druidLanguageBuild(): CharacterBuild {
+export function druidLanguageBuild(): FixtureBuild {
   return {
     ...armorClassBuild({ startingClass: "class_druid" }),
     classFeatureLanguages: [
@@ -975,7 +997,7 @@ export function druidLanguageBuild(): CharacterBuild {
 
 export function druidCircleLandBuild(input: {
   readonly druidLevel: number;
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...armorClassBuild({
       startingClass: "class_druid",
@@ -1019,7 +1041,7 @@ export function druidCircleLandBuild(input: {
   };
 }
 
-export function druidWarlockCircleLandBookBuild(): CharacterBuild {
+export function druidWarlockCircleLandBookBuild(): FixtureBuild {
   return {
     ...druidCircleLandBuild({ druidLevel: 3 }),
     features: [
@@ -1082,7 +1104,7 @@ export function druidWarlockCircleLandBookBuild(): CharacterBuild {
 
 export function rogueLanguageBuild(
   extraLanguage: "Elvish" | "Sylvan",
-): CharacterBuild {
+): FixtureBuild {
   return {
     ...armorClassBuild({ startingClass: "class_rogue" }),
     classFeatureLanguages: [
@@ -1156,7 +1178,7 @@ export function armorClassBuild(input: {
   readonly weaponGrip?: WeaponGrip;
   readonly offHandWeapon?: string;
   readonly features?: CharacterBuild["features"];
-}): CharacterBuild {
+}): FixtureBuild {
   const armorItemId =
     input.armor === undefined
       ? undefined
@@ -1194,6 +1216,7 @@ export function armorClassBuild(input: {
           ),
         });
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({
@@ -1280,7 +1303,7 @@ export function sorcererFontOfMagicBuild(
       readonly count: number;
     }[];
   } = {},
-): CharacterBuild {
+): FixtureBuild {
   const build = armorClassBuild({
     startingClass: "class_sorcerer",
     advancements: Array.from(
@@ -1364,7 +1387,7 @@ export function warlockMagicalCunningBuild(input: {
   readonly warlockAdvancements: number;
   readonly pactSlotCount: number;
   readonly pactSlotLevel: number;
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...armorClassBuild({
       startingClass: "class_warlock",
@@ -1397,7 +1420,7 @@ export function warlockMagicalCunningBuild(input: {
 
 export function wizardBuild(input: {
   readonly wizardAdvancements: number;
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...armorClassBuild({
       startingClass: "class_wizard",
@@ -1433,7 +1456,7 @@ export function wizardBuild(input: {
   };
 }
 
-export function wizardWarlockBuild(): CharacterBuild {
+export function wizardWarlockBuild(): FixtureBuild {
   return {
     ...wizardBuild({ wizardAdvancements: 0 }),
     spellcasting: {
@@ -1453,7 +1476,7 @@ export function wizardWarlockBuild(): CharacterBuild {
   };
 }
 
-export function prayerOfHealingClericBuild(): CharacterBuild {
+export function prayerOfHealingClericBuild(): FixtureBuild {
   return {
     ...armorClassBuild({
       startingClass: "class_cleric",

@@ -192,9 +192,10 @@ describe("CharacterCreationPage failure presentation", () => {
     pageFailures.fillRejected = true
     try {
       render(<CharacterCreationPage />)
-      const progression = screen.getByRole("combobox", { name: /Progression\.Initial/i })
-      if (!(progression instanceof HTMLSelectElement)) throw new Error("Expected progression select.")
-      fireEvent.change(progression, { target: { value: progression.options.item(1)?.value } })
+      fireEvent.change(screen.getByRole("combobox", { name: "Starting class" }), {
+        target: { value: "class_fighter" }
+      })
+      fireEvent.click(screen.getByRole("button", { name: "Submit Class Progression" }))
 
       expect(screen.getByText("Last rejected fill")).toBeTruthy()
       expect(screen.getByText("Synthetic rejected fill.")).toBeTruthy()

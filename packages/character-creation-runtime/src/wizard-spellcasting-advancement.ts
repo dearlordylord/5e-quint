@@ -12,7 +12,11 @@ import type {
 import { classLevelForUnit } from "./character-progression-types.ts";
 import { characterBuildFeatureUnitIds } from "./finalization.ts";
 import { classSpellcastingCreationAtLevel } from "./class-spellcasting.ts";
-import type { CharacterBuild, UnitCatalog, UnitChoiceKey } from "./types.ts";
+import type {
+  CharacterBuildProjection,
+  UnitCatalog,
+  UnitChoiceKey,
+} from "./types.ts";
 import type {
   CharacterBuildClassLevelGain,
   CharacterBuildAdvancementIssue,
@@ -31,7 +35,7 @@ export function isWizardSpellcastingGainChoiceKey(
   );
 }
 type WizardSpellcastingGainInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly spellcastingFacts: WizardSpellcastingCreation;
@@ -41,7 +45,7 @@ type WizardSpellcastingGainInput = {
 export function updateWizardSpellcastingForClassLevelGain(
   input: WizardSpellcastingGainInput,
 ): Result.Result<
-  NonNullable<CharacterBuild["spellcasting"]>,
+  NonNullable<CharacterBuildProjection["spellcasting"]>,
   CharacterBuildAdvancementIssue
 > {
   const context = wizardSpellcastingGainContext(input);
@@ -197,7 +201,7 @@ function wizardBonusBookAdditions(
 }
 
 type WizardSpellcastingSource = NonNullable<
-  CharacterBuild["spellcasting"]
+  CharacterBuildProjection["spellcasting"]
 >["sources"][number];
 function validateWizardSpellAdditions(
   source: WizardSpellcastingSource,
@@ -271,7 +275,9 @@ function wizardSpellcastingGainContext(
   input: WizardSpellcastingGainInput,
 ): Result.Result<
   {
-    readonly spellcasting: NonNullable<CharacterBuild["spellcasting"]>;
+    readonly spellcasting: NonNullable<
+      CharacterBuildProjection["spellcasting"]
+    >;
     readonly source: WizardSpellcastingSource;
     readonly current: WizardSpellcastingCreation;
     readonly next: WizardSpellcastingCreation;

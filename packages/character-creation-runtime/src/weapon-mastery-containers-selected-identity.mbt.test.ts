@@ -37,7 +37,6 @@ import {
   discoverCreationHoles,
   fillCreationHoles,
   finalizeCharacterDraft,
-  progressionOptionId,
   type AbilityScoreAssignment,
   type CharacterBuild,
   type CharacterDraft,
@@ -48,6 +47,8 @@ import {
   type CreationHole,
   type UnitChoiceKey,
 } from "./index.ts";
+import { progressionClassPath } from "./character-progression-types.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
 
@@ -181,7 +182,7 @@ const weaponMasteryContainerSelectedIdentityProjectionSchema =
       featureUnitId: z.literal("barbarian_weapon_mastery"),
       classUnitId: z.literal("class_barbarian"),
       firstWeaponUnitId: z.literal("weapon_longsword"),
-      secondWeaponUnitId: z.literal("weapon_dagger"),
+      secondWeaponUnitId: z.literal("weapon_spear"),
       thirdWeaponUnitId: z.literal("none"),
       selectedMasteryChoiceCount: z.literal(2),
       buildMasteryFeatureCount: z.literal(2),
@@ -194,7 +195,7 @@ const weaponMasteryContainerSelectedIdentityProjectionSchema =
       featureUnitId: z.literal("paladin_weapon_mastery"),
       classUnitId: z.literal("class_paladin"),
       firstWeaponUnitId: z.literal("weapon_longsword"),
-      secondWeaponUnitId: z.literal("weapon_dagger"),
+      secondWeaponUnitId: z.literal("weapon_spear"),
       thirdWeaponUnitId: z.literal("none"),
       selectedMasteryChoiceCount: z.literal(2),
       buildMasteryFeatureCount: z.literal(2),
@@ -207,7 +208,7 @@ const weaponMasteryContainerSelectedIdentityProjectionSchema =
       featureUnitId: z.literal("ranger_weapon_mastery"),
       classUnitId: z.literal("class_ranger"),
       firstWeaponUnitId: z.literal("weapon_longsword"),
-      secondWeaponUnitId: z.literal("weapon_dagger"),
+      secondWeaponUnitId: z.literal("weapon_spear"),
       thirdWeaponUnitId: z.literal("none"),
       selectedMasteryChoiceCount: z.literal(2),
       buildMasteryFeatureCount: z.literal(2),
@@ -219,8 +220,8 @@ const weaponMasteryContainerSelectedIdentityProjectionSchema =
       outcome: z.literal("rogueFinalized"),
       featureUnitId: z.literal("rogue_weapon_mastery"),
       classUnitId: z.literal("class_rogue"),
-      firstWeaponUnitId: z.literal("weapon_dagger"),
-      secondWeaponUnitId: z.literal("weapon_shortsword"),
+      firstWeaponUnitId: z.literal("weapon_spear"),
+      secondWeaponUnitId: z.literal("weapon_quarterstaff"),
       thirdWeaponUnitId: z.literal("none"),
       selectedMasteryChoiceCount: z.literal(2),
       buildMasteryFeatureCount: z.literal(2),
@@ -260,7 +261,7 @@ const weaponMasteryContainerProfiles = [
     result: "barbarianFinalized",
     selectedWeaponUnitIds: [
       authoredUnitId("weapon_longsword"),
-      authoredUnitId("weapon_dagger"),
+      authoredUnitId("weapon_spear"),
     ],
   },
   {
@@ -269,7 +270,7 @@ const weaponMasteryContainerProfiles = [
     result: "paladinFinalized",
     selectedWeaponUnitIds: [
       authoredUnitId("weapon_longsword"),
-      authoredUnitId("weapon_dagger"),
+      authoredUnitId("weapon_spear"),
     ],
   },
   {
@@ -278,7 +279,7 @@ const weaponMasteryContainerProfiles = [
     result: "rangerFinalized",
     selectedWeaponUnitIds: [
       authoredUnitId("weapon_longsword"),
-      authoredUnitId("weapon_dagger"),
+      authoredUnitId("weapon_spear"),
     ],
   },
   {
@@ -286,8 +287,8 @@ const weaponMasteryContainerProfiles = [
     featureUnitId: authoredUnitId("rogue_weapon_mastery"),
     result: "rogueFinalized",
     selectedWeaponUnitIds: [
-      authoredUnitId("weapon_dagger"),
-      authoredUnitId("weapon_shortsword"),
+      authoredUnitId("weapon_spear"),
+      authoredUnitId("weapon_quarterstaff"),
     ],
   },
 ] as const satisfies ReadonlyArray<WeaponMasteryContainerProfile>;
@@ -389,13 +390,13 @@ const quintStateSchema = z.object({
   firstWeaponUnitId: z.union([
     z.literal("none"),
     z.literal("weapon_longsword"),
-    z.literal("weapon_dagger"),
+    z.literal("weapon_spear"),
   ]),
   secondWeaponUnitId: z.union([
     z.literal("none"),
-    z.literal("weapon_dagger"),
     z.literal("weapon_spear"),
-    z.literal("weapon_shortsword"),
+    z.literal("weapon_spear"),
+    z.literal("weapon_quarterstaff"),
   ]),
   thirdWeaponUnitId: z.union([z.literal("none"), z.literal("weapon_flail")]),
   selectedMasteryChoiceCount: z.bigint(),
@@ -595,7 +596,7 @@ function projectionForProfile(
   const finalized = finalizeCharacterDraft({ draft, unitLibrary });
   if (finalized.tag !== "ready") {
     throw new Error(
-      `Expected ${profile.featureUnitId} selected identity draft to finalize, received ${finalized.tag}.`,
+      `Expected ${profile.featureUnitId} selected identity draft to finalize, received ${JSON.stringify(finalized)}.`,
     );
   }
 
@@ -688,6 +689,9 @@ function supportProfileFillForHole(input: {
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): CreationFill {
   const hole = input.hole;
+  if (hole.kind === "progression") {
+    return progressionFill(progressionClassPath(input.progression));
+  }
   if (hole.kind === "abilityScores") {
     return abilityScoreFill(hole);
   }
@@ -704,10 +708,19 @@ function supportProfileFillForHole(input: {
   const supportedOptionIdSet = new Set(supportedOptionIds);
   const preferredOptionIds = preferredOptionIdsForHole({
     hole,
-    progression: input.progression,
     preferredOptionIdsBySource: input.preferredOptionIdsBySource,
   });
   const defaultOptionIds = hole.options.map((option) => option.optionId);
+  if (
+    hole.source.tag === "unitChoice" &&
+    hole.source.choiceKey === "equipment_purchase"
+  ) {
+    return {
+      kind: "choice",
+      holeId: hole.holeId,
+      optionIds: [creationChoiceOptionId("weapon_quarterstaff")],
+    };
+  }
   const selectedOptionIds = (preferredOptionIds ?? defaultOptionIds)
     .filter((optionId) => holeOptionIdSet.has(optionId))
     .filter((optionId) => supportedOptionIdSet.has(optionId))
@@ -725,13 +738,9 @@ function supportProfileFillForHole(input: {
 
 function preferredOptionIdsForHole(input: {
   readonly hole: ChoiceCreationHole;
-  readonly progression: CharacterProgression;
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): readonly CreationChoiceOptionId[] | undefined {
   const source = input.hole.source;
-  if (source.tag === "draft" && source.path === "draft.progression.initial") {
-    return [progressionOptionId(input.progression)];
-  }
   if (source.tag === "draft" && source.path === "draft.background") {
     return [creationChoiceOptionId(PHASE1_BACKGROUND_SOLDIER_UNIT_ID)];
   }

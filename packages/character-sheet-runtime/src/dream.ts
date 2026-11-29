@@ -11,6 +11,7 @@ import {
   DREAM_MATERIAL_COMPONENTS,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetDreamCasting,
   type CharacterSheetDreamInvocation,
   type CharacterSheetDreamMessenger,
@@ -30,14 +31,14 @@ const DREAM_CASTING_TIME_MINUTES = 1;
 const DREAM_DURATION_HOURS = 8;
 const DREAM_NIGHTMARE_MAX_MESSAGE_WORDS = 10;
 
-export function castDream(input: {
-  readonly sheet: CharacterSheet;
+export function castDream<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly casting: CharacterSheetDreamCasting;
   readonly target: CharacterSheetDreamTarget;
   readonly messenger: CharacterSheetDreamMessenger;
   readonly mode: CharacterSheetDreamMode;
-}): Result.Result<CharacterSheetDreamResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetDreamResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,
