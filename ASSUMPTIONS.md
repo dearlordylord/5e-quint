@@ -612,3 +612,45 @@ the result; the model reads the failure from the result that stands, so the
 attacker may answer the Reaction's miss with the die. It reads "add the number
 rolled to the d20" as A69 does: the number adds to the total, and the d20 still
 shows its face.
+
+## A72: Damage that Temporary Hit Points absorb at 0 Hit Points
+
+**Assumption:** A creature at 0 Hit Points that takes damage suffers the Death
+Saving Throw failure (two for a Critical Hit) even when its Temporary Hit
+Points absorb all of that damage, and it dies if the whole damage equals or
+exceeds its Hit Point maximum. The Temporary Hit Points still go first. A
+Stable creature in that case stops being Stable.
+
+**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Damage
+at 0 Hit Points": "If you take any damage while you have 0 Hit Points, you
+suffer a Death Saving Throw failure ... If the damage equals or exceeds your
+Hit Point maximum, you die." "Lose Temporary Hit Points First": "If you have
+Temporary Hit Points and take damage, those points are lost first", with the
+example "if you have 5 Temporary Hit Points and take 7 damage". So damage that
+Temporary Hit Points absorb is still damage taken. "Massive Damage" tests the
+damage that remains, but only when damage reduces a creature to 0; the at-0
+rule tests "the damage". The SRD doesn't state this interaction outright, so
+the model reads the at-0 rule as written. The QNT owner is
+`zero-hit-point-lifecycle.qnt:applyDamageToZeroHitPointCreature`.
+
+## A73: A dead creature's turn passes without being taken
+
+**Assumption:** A dead creature takes no turn. When its place in the
+Initiative order comes up, its turn passes on its own: nothing is rolled,
+saved or chosen for it, but whatever lasts until the start or the end of its
+turn still ends then. It keeps its place in the order, so a creature that
+returns to life takes its turns there again. The opening turn skips dead
+participants. When a resolved action or turn occurrence leaves the current
+actor dead, the engine passes the rest of that turn and advances to the next
+living participant. When no participant is alive, the order stays where it is,
+no turn action is offered, and the table decides when the battle ends.
+
+**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Take
+Turns": "Each participant in the battle takes a turn in Initiative order. When
+everyone involved in the combat has had a turn, the round ends. Repeat this
+step until the fighting stops." "Initiative Order": "The Initiative order
+remains the same from round to round." `.references/srd-5.2.1/rules-glossary.md`,
+"Object": "An object is a nonliving, distinct thing", and "Dead" describes a
+dead creature returning to life. The SRD doesn't say whether a dead creature
+is still a participant that takes turns, or who stops the fighting when
+nobody is left alive.

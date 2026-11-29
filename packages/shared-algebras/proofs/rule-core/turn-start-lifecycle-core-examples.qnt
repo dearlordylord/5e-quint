@@ -9,8 +9,11 @@ module turnStartLifecycleCoreExamples {
   pure val endTurnWrappingRound: TurnStartEntry =
     EndTurn({ endingActor: "goblin", roundWraps: true })
 
-  run test_the_opening_runs_only_the_shared_turn_start = {
-    assert(turnBoundarySteps(BattleStart) == startingTurnSteps)
+  run test_the_opening_selects_a_participant_then_runs_the_shared_turn_start = {
+    assert(
+      turnBoundarySteps(BattleStart)
+        == [SelectOpeningParticipant].concat(startingTurnSteps)
+    )
   }
 
   run test_both_entries_reach_the_same_turn_start = {
@@ -36,7 +39,7 @@ module turnStartLifecycleCoreExamples {
     }
   }
 
-  run test_round_durations_tick_only_when_end_turn_wraps_the_round = {
+  run test_round_durations_tick_when_end_turn_wraps_the_round = {
     all {
       assert(turnBoundarySteps(endTurnWithinRound).length() == 4),
       assert(
@@ -50,6 +53,17 @@ module turnStartLifecycleCoreExamples {
           ]
       ),
     }
+  }
+
+  run test_death_passes_the_rest_of_the_turn_and_reaches_the_shared_start = {
+    val steps = turnBoundarySteps(AfterActorDeath({ endingActor: "goblin", roundWraps: true }))
+    assert(steps == [
+      ExpireDeadActorsEndTurnTimings,
+      AdvanceToNextParticipant,
+      PrepareStartingTurn,
+      ResolveStartTurnOccurrences,
+      TickRoundDurations,
+    ])
   }
 
   run test_a_pending_turn_start_admits_only_start_turn = {

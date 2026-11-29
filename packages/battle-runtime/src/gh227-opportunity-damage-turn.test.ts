@@ -439,8 +439,17 @@ describe("GitHub #227 opportunity attack, damage, and turn boundaries", () => {
       ),
     ).toMatchObject({ reactionAvailable: false });
 
+    expect(secondCompleted.snapshot.currentActorId).toBe(goblinId);
     const finalGoblinTurn = requireResolved(
-      endTurn({ state: secondCompleted.state, actorId: skeletonId }),
+      resolveBattleSubject({
+        state: secondCompleted.state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: goblinId,
+          command: "startTurn",
+        },
+        fills: [],
+      }),
     );
     expect(finalGoblinTurn.snapshot.currentActorId).toBe(goblinId);
     expect(

@@ -12,13 +12,15 @@ module turnStartLifecycleCore {
   // - rules-glossary.md: Simultaneous Effects. "if two effects occur at the
   //   start of a player character's turn, the player decides which of the
   //   effects happens first."
-  // Nothing in RAW exempts the battle's first turn from its start, so the
-  // opening and End Turn reach the same turn-start procedure; only End Turn
-  // has an ending turn to finish and a round that can wrap.
+  // Every living participant uses the same turn-start procedure. In A73
+  // opening selects the first living participant. If a participant dies
+  // during a turn, the remainder passes without further choices. Either
+  // advance from an existing turn can wrap the round.
 
   type TurnStartEntry =
     | BattleStart
     | EndTurn(EndingTurn)
+    | AfterActorDeath(EndingTurn)
 
   type EndingTurn = {
     endingActor: str,
@@ -26,7 +28,9 @@ module turnStartLifecycleCore {
   }
 
   type TurnBoundaryStep =
+    | SelectOpeningParticipant
     | FinishOutgoingTurn
+    | ExpireDeadActorsEndTurnTimings
     | AdvanceToNextParticipant
     | PrepareStartingTurn
     | ResolveStartTurnOccurrences
@@ -48,12 +52,17 @@ module turnStartLifecycleCore {
 
   pure def turnBoundarySteps(entry: TurnStartEntry): List[TurnBoundaryStep] =
     match entry {
-      | BattleStart => startingTurnSteps
+      | BattleStart => [SelectOpeningParticipant].concat(startingTurnSteps)
       | EndTurn(ending) =>
-        [FinishOutgoingTurn, AdvanceToNextParticipant]
-          .concat(startingTurnSteps)
-          .concat(if (ending.roundWraps) [TickRoundDurations] else [])
+        [FinishOutgoingTurn].concat(nextLivingTurnSteps(ending.roundWraps))
+      | AfterActorDeath(ending) =>
+        [ExpireDeadActorsEndTurnTimings].concat(nextLivingTurnSteps(ending.roundWraps))
     }
+
+  pure def nextLivingTurnSteps(roundWraps: bool): List[TurnBoundaryStep] =
+    [AdvanceToNextParticipant]
+      .concat(startingTurnSteps)
+      .concat(if (roundWraps) [TickRoundDurations] else [])
 
   /** While a turn start is pending, it is the only subject the battle admits. */
   pure def subjectAdmitted(

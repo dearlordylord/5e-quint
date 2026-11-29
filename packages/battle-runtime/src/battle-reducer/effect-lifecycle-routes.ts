@@ -1,7 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
-import { nextInitiative } from "@dnd/shared-algebras/initiative-algebra";
-
+import { Round } from "@dnd/shared/types";
 import type {
   BattleActDiscoveryCandidate,
   BattleActiveEffect,
@@ -965,6 +964,18 @@ function isTurnBoundaryEffectLifecycleSavingThrowFill(
   state: BattleState,
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
 ): boolean {
+  const round = state.initiative.round;
+  return (
+    isSpellTurnStartSavingThrowFillFor(state, fill, round) ||
+    isSpellTurnStartSavingThrowFillFor(state, fill, Round(Number(round) + 1))
+  );
+}
+
+function isSpellTurnStartSavingThrowFillFor(
+  state: BattleState,
+  fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
+  round: BattleState["initiative"]["round"],
+): boolean {
   return [...state.combatants.values()].some((combatant) =>
     combatant.activeEffects.some(
       (effect) =>
@@ -973,7 +984,7 @@ function isTurnBoundaryEffectLifecycleSavingThrowFill(
           spellTurnStartSavingThrowOutcomeHoleId(
             {
               actorId: combatant.combatantId,
-              round: nextInitiative(state.initiative).round,
+              round,
             },
             effect,
           ),

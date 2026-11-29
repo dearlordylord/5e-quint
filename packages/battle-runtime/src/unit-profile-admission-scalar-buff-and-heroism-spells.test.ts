@@ -35,6 +35,7 @@ import {
   battleStateWithAllocatedEffectForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
   battleFrontierInterruptDecisionForState,
+  discoverBattleActCandidates,
   requireCharacterSpellProcedureRefForTest,
   characterSpellInvocationRefForProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
@@ -1674,6 +1675,59 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       reaction: { tag: "resolved" },
     });
   });
+
+  test.each([false, true])(
+    "granted-flight cleanup remains available when its caster dies (all dead: %s)",
+    (allDead) => {
+      const cast = castFlyOnCaster({
+        preparedSpells: [spellRecord(flyUnitId)],
+        spellSlots: [{ spellLevel: 3, count: 1 }],
+      });
+      const dyingIds = allDead
+        ? [spellCasterId, spellTargetId]
+        : [spellCasterId];
+      const deadCaster = dyingIds.reduce((state, actorId) => {
+        const target = requireCombatant(state, actorId);
+        return applyBattleHitPointDamage({
+          state,
+          target,
+          damageAmount: Number(target.hp) + Number(target.maxHp),
+          deathFailuresAtZeroHp: 1,
+          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        });
+      }, cast.state);
+
+      expect(
+        requirePendingFlySpeedGrantCleanup(deadCaster, spellCasterId),
+      ).toMatchObject({ kind: "specialSpeedGrant" });
+      expect(discoverBattleActCandidates(deadCaster)).toEqual([]);
+      const cleaned = resolveFlySpeedGrantEndFallCleanup({
+        state: deadCaster,
+        targetId: spellCasterId,
+        witness: { kind: "notAloft" },
+      });
+      expect(cleaned.tag).toBe("notAloft");
+      expect(cleaned.state.interruptStack).toEqual([]);
+      expect(cleaned.snapshot.currentActorId).toBe(
+        allDead ? spellCasterId : spellTargetId,
+      );
+      expect(
+        discoverBattleActCandidates(cleaned.state).map(
+          ({ subject }) => subject,
+        ),
+      ).toEqual(
+        allDead
+          ? []
+          : [
+              {
+                tag: "runtimeCommand",
+                actorId: spellTargetId,
+                command: "startTurn",
+              },
+            ],
+      );
+    },
+  );
 
   test("aid is admitted as timed maximum and current Hit Point increases for up to three targets", () => {
     const spell = spellRecord(aidUnitId);

@@ -3,6 +3,7 @@ import {
   BattlePresentedCheckpointFrontierEnvelopeSchema,
   battlePresentedSnapshot,
   combatantId,
+  discoverBattleActs,
   snapshotBattle
 } from "@dnd/battle-runtime"
 import { AdminSessionProjectionSchema } from "@dnd/mcp/experimental-admin-mirror-contract"
@@ -53,8 +54,8 @@ describe("wizard battle demo", () => {
     )
     const titles = WIZARD_BATTLE_DEMO_STEPS.map((event) => event.title)
 
-    expect(WIZARD_BATTLE_DEMO_STEPS).toHaveLength(151)
-    expect(titles.filter((title) => title === "Turn starts")).toHaveLength(34)
+    expect(WIZARD_BATTLE_DEMO_STEPS).toHaveLength(139)
+    expect(titles.filter((title) => title === "Turn starts")).toHaveLength(28)
     expect(titles.filter((title) => title === "Reaction facts")).toHaveLength(6)
     expect(titles.filter((title) => title === "Counterspell")).toHaveLength(8)
     expect(titles.filter((title) => title === "Counterspell window")).toHaveLength(9)
@@ -85,6 +86,24 @@ describe("wizard battle demo", () => {
       hp: 0,
       zeroHpLifecycle: { deathSaves: { tag: "stable" } }
     })
+  })
+
+  test.each([
+    { fatalRoll: "Mud Scamp rolls 4: Failure.", successor: "Forest Wizard", successorRoll: 12 },
+    { fatalRoll: "Forest Wizard rolls 3: Failure.", successor: "Gray Elf", successorRoll: 14 }
+  ])("starts $successor after a fatal Death Saving Throw", ({ fatalRoll, successor, successorRoll }) => {
+    const fatalSaveIndex = WIZARD_BATTLE_DEMO_STEPS.findIndex((step) => step.detail === fatalRoll)
+    expect(fatalSaveIndex).toBeGreaterThan(0)
+
+    const [fatalSave, nextTurn, nextSave] = WIZARD_BATTLE_DEMO_STEPS.slice(fatalSaveIndex, fatalSaveIndex + 3)
+    expect(fatalSave).toMatchObject({ title: "Death save" })
+    const successorId = snapshotBattle(fatalSave.session.state).currentActorId
+    expect(wizardBattleCombatantDisplayName(successorId)).toBe(successor)
+    expect(discoverBattleActs(fatalSave.session).map((act) => act.subject)).toEqual([
+      { tag: "runtimeCommand", actorId: successorId, command: "startTurn" }
+    ])
+    expect(nextTurn).toMatchObject({ title: "Turn starts", detail: `${successor} takes the turn.` })
+    expect(nextSave).toMatchObject({ title: "Death save", detail: `${successor} rolls ${successorRoll}: Success.` })
   })
 
   test("reports a typed issue instead of inventing a current-actor label", () => {

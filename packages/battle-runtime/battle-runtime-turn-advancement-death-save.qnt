@@ -11,7 +11,7 @@ module battleRuntimeTurnAdvancementDeathSave {
     val advanced = endTurn(state)
 
     if (currentActor(advanced) == Fighter)
-      { ...advanced, fighter: applyStartTurnDeathSave(advanced.fighter, deathSaveRoll) }
+      passDeadCurrentActor({ ...advanced, fighter: applyStartTurnDeathSave(advanced.fighter, deathSaveRoll) })
     else
       advanced
   }

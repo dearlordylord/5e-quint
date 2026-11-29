@@ -38,7 +38,7 @@ vi.mock("@dnd/battle-runtime", async (importOriginal) => {
 describe("wizard battle demo checkpoint protocol", () => {
   test("rejects an end-turn result that loses its expected death-save frontier", async () => {
     await expect(import("./wizard-battle-demo.ts")).rejects.toThrow(
-      "Expected End Turn to expose a Runtime Hole frontier."
+      "Expected a Death Saving Throw Runtime Hole frontier."
     )
     expect(recordDeathSaveFrontierReplacement).toHaveBeenCalledOnce()
   })
