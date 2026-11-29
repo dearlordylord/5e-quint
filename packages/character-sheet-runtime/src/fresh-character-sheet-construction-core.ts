@@ -1,6 +1,6 @@
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import { Hp, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
-import { Result } from "effect";
+import { Brand, Result } from "effect";
 
 import {
   characterBuildHasBookOfShadows,
@@ -10,11 +10,10 @@ import {
 import {
   druidCircleLandFromInput,
   druidWildShapeKnownFormsConstructionWithStatBlockCatalog,
-  storedBookOfShadowsDruidCircleLandSelectionIssue,
+  bookOfShadowsPreparedSpellSelectionIssue,
 } from "./druid-features-core.ts";
 import {
   FRESH_CHARACTER_SHEET_ZERO_HP,
-  freshCharacterSheet,
   type FreshCharacterSheet,
 } from "./fresh-character-sheet.ts";
 import {
@@ -33,17 +32,24 @@ import {
   type CharacterSheetConstructionIssue,
   type CharacterSheetHitPoints,
   type CharacterSheetInput,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
 } from "./sheet-types.ts";
 
-export type FreshCharacterSheetConstructionInput = CharacterSheetInput & {
+type CanonicalDevelopment = CharacterSheetInput["build"]["development"];
+
+export type FreshCharacterSheetConstructionInput<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = CharacterSheetInput<History> & {
   readonly statBlockCatalog: StatBlockCatalog;
 };
 
-export function createFreshCharacterSheetWithStatBlockCatalog(
-  input: FreshCharacterSheetConstructionInput,
+export function createFreshCharacterSheetWithStatBlockCatalog<
+  History extends SheetBuildHistory,
+>(
+  input: FreshCharacterSheetConstructionInput<History>,
 ): Result.Result<
-  FreshCharacterSheet,
+  FreshCharacterSheet<History>,
   ReadonlyNonEmptyArray<CharacterSheetConstructionIssue>
 > {
   const issues: CharacterSheetConstructionIssue[] = [];
@@ -89,7 +95,7 @@ export function createFreshCharacterSheetWithStatBlockCatalog(
     issues.push({ code: "druidCircleLandInvalid" });
   } else if (
     Result.isFailure(
-      storedBookOfShadowsDruidCircleLandSelectionIssue({
+      bookOfShadowsPreparedSpellSelectionIssue({
         build: input.build,
         unitLibrary: input.unitLibrary,
         circleLand: druidCircleLand.success,
@@ -156,6 +162,7 @@ export function createFreshCharacterSheetWithStatBlockCatalog(
   const knownForms = requireFreshConstructionFact(druidWildShapeKnownForms);
   const circleLand = requireFreshConstructionFact(druidCircleLand);
   const resilience = requireFreshConstructionFact(fiendishResilience);
+  const freshCharacterSheet = Brand.nominal<FreshCharacterSheet<History>>();
   const common = {
     tag: "available" as const,
     characterId: input.characterId,
@@ -202,7 +209,7 @@ type FreshCharacterSheetHitPoints = Extract<
 > & { readonly tempHp: Hp & 0 };
 
 function freshCharacterSheetHitPoints(
-  input: CharacterSheetInput,
+  input: CharacterSheetInput<SheetBuildHistory>,
 ): Result.Result<FreshCharacterSheetHitPoints, CharacterSheetIssue> {
   const capacity = characterSheetHitPointCapacity(input);
   if (
@@ -230,7 +237,7 @@ function freshCharacterSheetHitPoints(
 }
 
 function bookOfShadowsPresenceFromInput(
-  input: CharacterSheetInput,
+  input: CharacterSheetInput<SheetBuildHistory>,
 ): Result.Result<
   CharacterSheetBookOfShadowsPresence | undefined,
   CharacterSheetIssue

@@ -13,6 +13,11 @@ import {
 } from "@dnd/shared/types";
 
 import {
+  bardCreationAtLevel,
+  bardGainSpellcastingLevel,
+} from "./bard-feature-sdk.test-support.ts";
+import { buildFor, unitLibrary } from "./repeated-feat-grants.test-support.ts";
+import {
   boundedChoiceCardinality,
   characterBuildCatalogEquipmentItem,
   characterBuildFact,
@@ -46,7 +51,7 @@ import {
   toolProficiencyId,
   unitChoiceKey,
   unitChoiceSourceUnitId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildProjectionCause,
   type CharacterCreationBatchFact,
   type CreationBatchFillResult,
@@ -193,7 +198,7 @@ function syntheticChoiceHole(): Extract<CreationHole, { kind: "choice" }> {
   };
 }
 
-function syntheticBuild(): CharacterBuild {
+function syntheticBuild(): CharacterBuildProjection {
   return {
     progression: {
       startingClass: classUnitId(authoredUnitId("class_synthetic")),
@@ -468,7 +473,7 @@ describe("Character Creation owner facts", () => {
           weapon: { itemId: mainWeaponItemId, grip: "one_handed" },
         },
       },
-    } as const satisfies CharacterBuild;
+    } as const satisfies CharacterBuildProjection;
 
     const fact = characterBuildFact(build);
     expect(decodeCharacterBuildFact(fact)).toHaveProperty("_tag", "Success");
@@ -689,7 +694,7 @@ describe("Character Creation owner facts", () => {
   });
 
   test("projects ready finalization and stale-batch rejection facts", () => {
-    const build = syntheticBuild();
+    const build = buildFor("fighter", 1);
     expect(creationFinalizationFact({ tag: "ready", build })).toEqual({
       tag: "ready",
       build: characterBuildFact(build),
@@ -846,7 +851,7 @@ describe("Character Creation owner facts", () => {
           },
         }),
       ),
-    ).toContain("invalid Character Build tool proficiency id");
+    ).toContain('["equipment"]["owned"][0]["toolProficiencyId"]');
 
     const speciesHole: Extract<CreationHole, { kind: "choice" }> = {
       ...syntheticChoiceHole(),
@@ -976,6 +981,11 @@ describe("Character Creation owner facts", () => {
     expect(creationFrontierFact([hole]).holes[0]?.holeId).toBe(
       "cc:draft:draft.background",
     );
+  });
+
+  test("publishes the uniqueness requirement for an ordered choice Fill", () => {
+    const document = Schema.toJsonSchemaDocument(CreationFillFactSchema);
+    expect(JSON.stringify(document)).toContain('"uniqueItems":true');
   });
 
   test("retains ordered Fill identity while rejecting schema excess", () => {
@@ -1696,6 +1706,28 @@ describe("Character Creation owner facts", () => {
     expect(
       decodeCharacterBuildFact({ ...fact, displayName: "Nope" })._tag,
     ).toBe("Failure");
+  });
+
+  test("projects the chosen prepared spells from a Bard level gain", () => {
+    const { build } = bardCreationAtLevel(5, unitLibrary);
+    const featureUnitId = authoredUnitId("bard_magical_discoveries");
+    const spellIds = [authoredUnitId("fire_bolt"), authoredUnitId("revivify")];
+    const advanced = bardGainSpellcastingLevel({
+      build,
+      nextLevel: 6,
+      unitLibrary,
+      gainedChoices: [{ kind: "preparedSpellAccess", featureUnitId, spellIds }],
+    });
+    if (Result.isFailure(advanced))
+      throw new Error(JSON.stringify(advanced.failure));
+
+    const fact = characterBuildFact(advanced.success);
+    expect(decodeCharacterBuildFact(fact)._tag).toBe("Success");
+    expect(fact.features).toContainEqual({
+      kind: "selectedPreparedSpellAccess",
+      selectedFromUnitId: featureUnitId,
+      spellIds,
+    });
   });
 
   test("projects owned equipment once through its canonical item identity", () => {

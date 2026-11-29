@@ -1,7 +1,7 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import { Hp, resourceCount } from "@dnd/shared/types";
 import { abilityScoreAssignment } from "@dnd/character-creation-runtime";
-import type { CharacterBuild } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
   armorClassBuild,
   characterSheetId,
@@ -10,8 +10,10 @@ import {
   requireSuccess,
   unitLibrary,
 } from "./test-support.test-support.ts";
+
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 export function bardSheet(level: 4 | 5, expended = 1) {
-  const build: CharacterBuild = {
+  const build: FixtureBuild = {
     ...armorClassBuild({
       startingClass: "class_bard",
       advancements: Array.from({ length: level - 1 }, () => "class_bard"),

@@ -8,7 +8,7 @@ import {
   characterBuildSpeciesTraitSpellGrants,
   classLevelForUnit,
   progressionClassUnitIds,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import type {
@@ -24,6 +24,7 @@ import {
 } from "./character-feature-projection.ts";
 import type {
   CharacterSheet,
+  SheetBuildHistory,
   CharacterSheetClassFeaturePreparedSpellAccess,
   CharacterSheetClassFeatureSelectedReferenceProjection,
   CharacterSheetClassFeatureSelectedReferenceProjectionRoute,
@@ -44,7 +45,7 @@ const CHARACTER_SHEET_CLASS_FEATURE_SELECTED_REFERENCE_ROUTE = [
 ] as const satisfies CharacterSheetClassFeatureSelectedReferenceProjectionRoute;
 
 export function characterSheetClassFeaturePreparedSpellAccessesForBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): readonly CharacterSheetClassFeaturePreparedSpellAccess[] {
   const accesses: CharacterSheetClassFeaturePreparedSpellAccess[] =
@@ -88,7 +89,7 @@ export function characterSheetClassFeaturePreparedSpellAccessesForBuild(input: {
 }
 
 export function characterSheetSpellAccessesForBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): readonly CharacterSheetSpellAccess[] {
   const classFeatureAccesses =
@@ -165,7 +166,7 @@ export function characterSheetSpellAccessesForBuild(input: {
 }
 
 export function characterSheetClassFeatureSelectedReferenceProjection(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): CharacterSheetClassFeatureSelectedReferenceProjection {
   return {
@@ -182,7 +183,7 @@ export function characterSheetClassFeatureSelectedReferenceProjection(input: {
 }
 
 function classLevelForClassFeatureUnit(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly featureFacts: CharacterSheetClassFeatureFacts;
 }): number {
@@ -226,7 +227,7 @@ function classLevelPreparedSpellAccessSpellIds(
 }
 
 export function featurePreparedSpellIdsForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): readonly UnitRecord["id"][] {
   return characterSheetClassFeaturePreparedSpellAccessesForBuild({

@@ -1,14 +1,29 @@
 import { Result } from "effect";
 import {
+  creationHoleId,
+  INITIAL_PROGRESSION_DRAFT_PATH,
   loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
   unitChoiceSourceHoleIdText,
   unitChoiceSourceUnitId,
   type CreationHoleIdText,
   type LoadoutSlot,
+  type ProgressionCreationFill,
   type UnitChoiceKey,
   type UnitChoiceSource,
 } from "@dnd/character-creation-runtime";
+import { unitId } from "@dnd/shared/game-facts";
+
+export function initialProgressionFill([
+  startingClass,
+  ...higherLevelClasses
+]: readonly [string, ...string[]]): ProgressionCreationFill {
+  return {
+    kind: "progression",
+    holeId: creationHoleId(`cc:draft:${INITIAL_PROGRESSION_DRAFT_PATH}`),
+    classPath: [unitId(startingClass), ...higherLevelClasses.map(unitId)],
+  };
+}
 
 export function unitHoleId(
   unitId: string,

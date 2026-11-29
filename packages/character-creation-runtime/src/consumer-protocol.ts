@@ -9,6 +9,9 @@ export {
   CHARACTER_EQUIPMENT_ITEM_SLOTS,
   creationChoiceOptionId,
   creationHoleId,
+  CreationClassPathSchema,
+  INITIAL_PROGRESSION_DRAFT_PATH,
+  ProgressionCapabilitiesSchema,
   characterEquipmentItemSourceFromId,
   copperPieceAmount,
   eldritchInvocationId,
@@ -21,6 +24,7 @@ export {
   type AlignmentMorality,
   type AlignmentOrder,
   type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildBookOfShadowsSpellAccess,
   type CharacterBuildEldritchInvocationRepeatableChoice,
   type CharacterBuildEquipment,
@@ -44,6 +48,10 @@ export {
   type CopperPieceAmount,
   type CreationFill,
   type CreationHole,
+  type InitialProgressionSource,
+  type ProgressionCapabilities,
+  type ProgressionCreationFill,
+  type ProgressionCreationHole,
   type NonEmptyReadonlyArray,
   type MagicInitiateSpellcastingAbility,
   type UnitCatalog,
@@ -80,6 +88,7 @@ export {
   ConstitutionModifierAtGainSchema,
   HigherLevelClassHitPointRuleSchema,
   progressionClassLevels,
+  progressionClassPath,
   progressionClassUnitIds,
 } from "./character-progression-types.ts";
 export {
@@ -136,3 +145,39 @@ export {
   availableSpellSlotLevels,
   classSpellcastingCreationAtLevel,
 } from "./class-spellcasting.ts";
+
+export {
+  retainCharacterBuild,
+  restoreCharacterBuild,
+  restoreCharacterBuildPlayState,
+  restoreCharacterDevelopment,
+} from "./character-development.ts";
+export {
+  CharacterCreationDecisionsSchema,
+  CharacterMutableFeatureSelectionsSchema,
+  CharacterPreparedSpellSelectionsSchema,
+  StoredCharacterBuildSchema,
+  StoredCharacterDevelopmentSchema,
+  decodeStoredCharacterBuild,
+} from "./character-development-schema.ts";
+export { RetainedCharacterEquipmentSchema } from "./character-build-value-schemas.ts";
+export { replaceCharacterBuildPreparedSpell } from "./prepared-spell-selection.ts";
+export type {
+  AcceptedCharacterLevelGain,
+  CharacterCreationChoiceDecision,
+  CharacterCreationDecisionIssue,
+  CharacterCreationDecisions,
+  CharacterDevelopment,
+  CharacterDevelopmentIssue,
+  CharacterPreparationIssue,
+  CharacterPreparedSpellSelection,
+  RetainedCharacterEquipment,
+  StoredCharacterBuild,
+  StoredCharacterDevelopment,
+} from "./character-development-types.ts";
+
+export {
+  characterBuildEquipmentLoadoutIssueMessage,
+  type CharacterBuildEquipmentLoadoutIssue,
+  validateCharacterBuildEquipmentLoadout,
+} from "./character-build-equipment.ts";

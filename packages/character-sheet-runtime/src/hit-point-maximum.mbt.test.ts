@@ -1,3 +1,6 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
+import { createFreshCharacterSheetWithStatBlockCatalog } from "./fresh-character-sheet-construction-core.ts";
+import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 // KERNEL-COVERAGE: parity-witness SHEET.HIT_POINTS.MAXIMUM_DERIVATION
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.hit-point-maximum-projection
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH-271 dwarf_dwarven_toughness
@@ -10,7 +13,6 @@ import {
   characterBuildHitPoints,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { DieRollResult, Hp } from "@dnd/shared/types";
 import {
@@ -23,7 +25,6 @@ import { describe, expect, it } from "vitest";
 import {
   characterSheetHitPointMaximum,
   characterSheetId,
-  createFreshCharacterSheet,
   rebuildCharacterSheet,
 } from "./index.ts";
 
@@ -269,7 +270,7 @@ function initialProjection(): HitPointMaximumProjection {
 
 function projectHitPointMaximum(input: {
   readonly outcome: HitPointMaximumScenario;
-  readonly build: CharacterBuild;
+  readonly build: CharacterSheetInput<undefined>["build"];
   readonly hitPointMaximumReduction?: number;
   readonly replayIndex: number;
 }): HitPointMaximumProjection {
@@ -278,7 +279,8 @@ function projectHitPointMaximum(input: {
   );
   const hitPointMaximumReduction = input.hitPointMaximumReduction ?? 0;
   const freshSheet = requireSuccess(
-    createFreshCharacterSheet({
+    createFreshCharacterSheetWithStatBlockCatalog({
+      statBlockCatalog: srdStatBlockCatalog,
       characterId: characterSheetId(`character:hp-maximum:${input.outcome}`),
       build: input.build,
       currentHp: Hp(Number(hitPoints.maximum)),
@@ -335,8 +337,9 @@ function buildFixture(input: {
       }
   )[];
   readonly species?: string;
-}): CharacterBuild {
+}): CharacterSheetInput<undefined>["build"] {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((advancement) =>

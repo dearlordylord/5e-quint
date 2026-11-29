@@ -1,5 +1,5 @@
 import { battleId, characterId } from "@dnd/battle-runtime";
-import { armorClassBuild } from "../../character-sheet-runtime/src/test-support.test-support.ts";
+import { buildFor } from "../test-support/character-builds.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
 import { Result } from "effect";
@@ -142,7 +142,7 @@ function testSession(
 ) {
   const session = availableCharacterSession({
     characterId: characterId(characterIdValue),
-    build: armorClassBuild({ startingClass: "class_fighter" }),
+    build: buildFor("fighter", 1),
     currentHp: Hp(10),
     tempHp: Hp(0),
     hitPointMaximumReduction: Hp(0),

@@ -1,15 +1,9 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay healing-stabilization paladin_lay_on_hands
 // UNIT-IDENTITY-REPLAY: healing-stabilization paladin_lay_on_hands doLayOnHandsRestoreHpAndRemovePoisoned
-import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import * as path from "node:path";
 
 import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
-import {
-  abilityScoreAssignment,
-  classUnitId,
-  copperPieceAmount,
-  type CharacterBuild,
-} from "@dnd/character-creation-runtime";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { Hp } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
@@ -22,7 +16,7 @@ import {
   applyLayOnHands,
   characterSheetId,
   characterSheetResources,
-  createFreshCharacterSheet,
+  rebuildCharacterSheet,
   type CharacterSheet,
   type CharacterSheetResourceState,
 } from "./index.ts";
@@ -194,9 +188,10 @@ function layOnHandsSheets(): {
 } {
   return {
     source: requireSuccess(
-      createFreshCharacterSheet({
+      rebuildCharacterSheet({
+        companion: { tag: "none" },
         characterId: characterSheetId("character:lay-on-hands-source"),
-        build: paladinBuild({ paladinAdvancements: 1 }),
+        build: buildFor("paladin", 2),
         currentHp: Hp(12),
         tempHp: Hp(0),
         hitPointMaximumReduction: Hp(0),
@@ -205,9 +200,10 @@ function layOnHandsSheets(): {
       }),
     ),
     target: requireSuccess(
-      createFreshCharacterSheet({
+      rebuildCharacterSheet({
+        companion: { tag: "none" },
         characterId: characterSheetId("character:lay-on-hands-target"),
-        build: characterBuild("class_fighter"),
+        build: buildFor("fighter", 1),
         currentHp: Hp(3),
         tempHp: Hp(0),
         hitPointMaximumReduction: Hp(0),
@@ -215,54 +211,6 @@ function layOnHandsSheets(): {
         unitLibrary,
       }),
     ),
-  };
-}
-
-function paladinBuild(input: {
-  readonly paladinAdvancements: number;
-}): CharacterBuild {
-  return {
-    ...characterBuild("class_paladin"),
-    progression: {
-      startingClass: classUnitId(authoredUnitId("class_paladin")),
-      advancements: Array.from({ length: input.paladinAdvancements }, () => ({
-        classUnitId: classUnitId(authoredUnitId("class_paladin")),
-        hitPointRule: { tag: "fixedHigherLevelGain" as const },
-        constitutionModifierAtGain: 1,
-      })),
-    },
-  };
-}
-
-function characterBuild(startingClass: string): CharacterBuild {
-  return {
-    progression: {
-      startingClass: classUnitId(authoredUnitId(startingClass)),
-      advancements: [],
-    },
-    background: authoredUnitId("background_soldier"),
-    species: authoredUnitId("species_orc"),
-    originLanguages: ["Common", "Dwarvish", "Goblin"],
-    classFeatureLanguages: [],
-    alignment: { order: "lawful", morality: "good" },
-    abilityScores: requireSuccess(
-      abilityScoreAssignment({
-        str: 13,
-        dex: 14,
-        con: 13,
-        int: 8,
-        wis: 16,
-        cha: 10,
-      }),
-    ),
-    proficiencyChoices: [],
-    features: [],
-    magicInitiateSpellAccesses: [],
-    equipment: {
-      startingEquipmentCurrencyRemainderCp: copperPieceAmount(0),
-      owned: [],
-      loadout: {},
-    },
   };
 }
 

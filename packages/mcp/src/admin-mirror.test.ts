@@ -14,7 +14,7 @@ import {
   movementFeet,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import { attackExecutionSelectionForOption } from "../../battle-runtime/src/battle-action-options.ts";
-import { armorClassBuild } from "../../character-sheet-runtime/src/test-support.test-support.ts";
+import { equippedFighterBuild } from "../test-support/character-builds.ts";
 import { statBlockAttackActionOptions } from "../../battle-runtime/src/stat-block-execution-state.ts";
 import { Hp } from "@dnd/shared/types";
 import { Effect, Result } from "effect";
@@ -536,12 +536,7 @@ function startCharacterBattleForMirror() {
   const characterId = makeCharacterId("character:admin-mirror-interrupt");
   const available = availableCharacterSession({
     characterId,
-    build: armorClassBuild({
-      startingClass: "class_fighter",
-      armor: "armor_chain_mail",
-      shield: true,
-      weapon: "weapon_longsword",
-    }),
+    build: equippedFighterBuild(),
     currentHp: Hp(10),
     tempHp: Hp(0),
     hitPointMaximumReduction: Hp(0),

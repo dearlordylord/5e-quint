@@ -6,7 +6,7 @@ import type {
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import type {
-  CharacterBuild,
+  CharacterBuildProjection,
   CharacterBuildSpeciesLineageSpellcastingAbility,
   UnitCatalog,
 } from "./types.ts";
@@ -41,7 +41,10 @@ export type CharacterBuildSpeciesLineageTraitProjectionIssue = {
 };
 
 export function characterBuildSpeciesLineageTraitProjection(input: {
-  readonly build: Pick<CharacterBuild, "species" | "speciesChoiceFacts">;
+  readonly build: Pick<
+    CharacterBuildProjection,
+    "species" | "speciesChoiceFacts"
+  >;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterBuildSpeciesLineageTraitProjection | undefined,
@@ -127,7 +130,7 @@ export type CharacterBuildSpeciesTraitSpellGrant = {
  */
 export function characterBuildSpeciesTraitSpellGrants(input: {
   readonly build: Pick<
-    CharacterBuild,
+    CharacterBuildProjection,
     "species" | "speciesChoiceFacts" | "progression"
   >;
   readonly unitLibrary: UnitCatalog;
@@ -220,7 +223,7 @@ type SpeciesTraitFacts = {
 };
 
 function speciesTraitFactsForBuild(input: {
-  readonly build: Pick<CharacterBuild, "species">;
+  readonly build: Pick<CharacterBuildProjection, "species">;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly SpeciesTraitFacts[],
@@ -259,7 +262,7 @@ function speciesTraitFactsForBuild(input: {
 }
 
 function speciesLineageSourceForBuild(input: {
-  readonly build: Pick<CharacterBuild, "species">;
+  readonly build: Pick<CharacterBuildProjection, "species">;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   SpeciesLineageSource,

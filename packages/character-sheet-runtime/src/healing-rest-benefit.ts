@@ -11,7 +11,7 @@ import {
   characterCreationIssueMessage,
   classLevelForUnit,
   progressionClassUnitIds,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildHitDiePool,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
@@ -59,6 +59,7 @@ import {
   characterSheetIssue,
   getRequiredUnit,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetId,
   type CharacterSheetArcaneRecoverySlotRefund,
   type CharacterSheetCreatedSpellSlotState,
@@ -83,8 +84,10 @@ import {
   type CharacterSpellSlotExpenditure,
 } from "./sheet-types.ts";
 
-type CharacterSheetShortRestBenefitsInput = {
-  readonly sheet: CharacterSheet;
+type CharacterSheetShortRestBenefitsInput<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> = {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly hpGate: CharacterSheetShortRestBenefitHpGate;
   readonly spendHitDice?: readonly CharacterSheetHitDieSpend[] | undefined;
@@ -126,10 +129,12 @@ const LAY_ON_HANDS_ROUTE = [
   },
 ] as const satisfies CharacterSheetLayOnHandsRoute;
 
-export type CharacterSheetShortRestArcaneRecoveryBenefitsResult =
+export type CharacterSheetShortRestArcaneRecoveryBenefitsResult<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> =
   | {
       readonly tag: "accepted";
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<History>;
       readonly owner: "spellSlot";
     }
   | {
@@ -171,9 +176,9 @@ type CharacterSheetSpellRestBenefitEffects = {
   readonly healing: CharacterSheetSpellRestBenefitHealingEffect;
 };
 
-export function applyLayOnHands(
-  input: CharacterSheetLayOnHandsInput,
-): Result.Result<CharacterSheetLayOnHandsResult, CharacterSheetIssue> {
+export function applyLayOnHands<History extends SheetBuildHistory>(
+  input: CharacterSheetLayOnHandsInput<History>,
+): Result.Result<CharacterSheetLayOnHandsResult<History>, CharacterSheetIssue> {
   const spend = layOnHandsSpend(input);
   /* v8 ignore next -- @preserve -- Lay On Hands spend rejection is malformed healing-pool request input. */
   if (Result.isFailure(spend)) return Result.fail(spend.failure);
@@ -213,9 +218,12 @@ export function applyLayOnHands(
   );
 }
 
-export function applyLayOnHandsWithRoute(
-  input: CharacterSheetLayOnHandsInput,
-): Result.Result<CharacterSheetLayOnHandsRouteResult, CharacterSheetIssue> {
+export function applyLayOnHandsWithRoute<History extends SheetBuildHistory>(
+  input: CharacterSheetLayOnHandsInput<History>,
+): Result.Result<
+  CharacterSheetLayOnHandsRouteResult<History>,
+  CharacterSheetIssue
+> {
   const result = applyLayOnHands(input);
   /* v8 ignore start -- @preserve -- Malformed Lay On Hands route input returns the same typed rejection as the core application. */
   return Result.isFailure(result)
@@ -231,9 +239,14 @@ function layOnHandsRoute(): CharacterSheetLayOnHandsRoute {
   return LAY_ON_HANDS_ROUTE;
 }
 
-export function applyCharacterSheetSpellRestBenefit(
-  input: CharacterSheetSpellRestBenefitInput,
-): Result.Result<CharacterSheetSpellRestBenefitResult, CharacterSheetIssue> {
+export function applyCharacterSheetSpellRestBenefit<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetSpellRestBenefitInput<History>,
+): Result.Result<
+  CharacterSheetSpellRestBenefitResult<History>,
+  CharacterSheetIssue
+> {
   const profile = characterSheetSpellRestBenefitProfile({
     spellId: input.spellId,
     unitLibrary: input.unitLibrary,
@@ -259,7 +272,7 @@ export function applyCharacterSheetSpellRestBenefit(
   if (Result.isFailure(caster)) return Result.fail(caster.failure);
 
   let casterSheet = caster.success;
-  const recipients: CharacterSheet[] = [];
+  const recipients: CharacterSheet<History>[] = [];
   for (const recipient of input.recipients) {
     const affected = applySpellRestBenefitToRecipient({
       profile: profile.success,
@@ -353,7 +366,7 @@ export function characterSheetSpellRestBenefitProfile(input: {
 }
 
 export function spellRestBenefitRecipientIssue(
-  input: CharacterSheetSpellRestBenefitInput,
+  input: CharacterSheetSpellRestBenefitInput<SheetBuildHistory>,
   profile: CharacterSheetSpellRestBenefitProfile,
 ): string | null {
   /* v8 ignore start -- @preserve -- Malformed spell-rest input: recipients exceed cardinality, omit completed-casting eligibility, duplicate a sheet, or retain the Long-Rest lockout. */
@@ -409,9 +422,9 @@ export function spellRestBenefitHealingAmount(input: {
   );
 }
 
-export function completeShortRestBenefits(
-  input: CharacterSheetShortRestBenefitsInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function completeShortRestBenefits<History extends SheetBuildHistory>(
+  input: CharacterSheetShortRestBenefitsInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const prepared = completeShortRestBenefitsBeforeArcaneRecovery(input);
   if (Result.isFailure(prepared)) return Result.fail(prepared.failure);
   if (input.arcaneRecovery === undefined)
@@ -427,13 +440,15 @@ export function completeShortRestBenefits(
     : Result.fail(arcaneRecovery.issue);
 }
 
-export function completeShortRestArcaneRecoveryBenefitsWithOwner(
-  input: CharacterSheetShortRestBenefitsInput & {
+export function completeShortRestArcaneRecoveryBenefitsWithOwner<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetShortRestBenefitsInput<History> & {
     readonly arcaneRecovery: NonNullable<
-      CharacterSheetShortRestBenefitsInput["arcaneRecovery"]
+      CharacterSheetShortRestBenefitsInput<History>["arcaneRecovery"]
     >;
   },
-): CharacterSheetShortRestArcaneRecoveryBenefitsResult {
+): CharacterSheetShortRestArcaneRecoveryBenefitsResult<History> {
   const prepared = completeShortRestBenefitsBeforeArcaneRecovery(input);
   /* v8 ignore start -- @preserve -- Malformed Arcane Recovery route input: an earlier Short Rest benefit failed before ownership could be assigned. */
   if (Result.isFailure(prepared)) {
@@ -452,9 +467,11 @@ export function completeShortRestArcaneRecoveryBenefitsWithOwner(
   });
 }
 
-function completeShortRestBenefitsBeforeArcaneRecovery(
-  input: CharacterSheetShortRestBenefitsInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+function completeShortRestBenefitsBeforeArcaneRecovery<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetShortRestBenefitsInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed Short Rest input: a normal rest starts while the character has zero HP. */
   if (
     input.hpGate === "requiresShortRestStartHp" &&
@@ -496,7 +513,7 @@ function completeShortRestBenefitsBeforeArcaneRecovery(
 }
 
 export function characterSheetHitDice(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   unitLibrary: UnitCatalog,
 ): Result.Result<readonly CharacterSheetHitDieState[], CharacterSheetIssue> {
   const capacity = characterBuildHitDice(sheet.build, unitLibrary);
@@ -514,7 +531,7 @@ export function characterSheetHitDice(
 }
 
 export function characterBuildHitDice(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<readonly CharacterBuildHitDiePool[], CharacterSheetIssue> {
   const hitPoints = characterBuildHitPoints(build, unitLibrary);
@@ -528,7 +545,7 @@ export function characterBuildHitDice(
 }
 
 export function restSpellSlotRecoveryProfileForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   CharacterSheetRestSpellSlotRecoveryProfile,
@@ -589,12 +606,14 @@ type CharacterSheetRestSpellSlotRecoveryProfile = {
   readonly classUnitId: UnitRecord["id"];
 };
 
-function applySpellRestBenefitToRecipient(input: {
+function applySpellRestBenefitToRecipient<
+  History extends SheetBuildHistory,
+>(input: {
   readonly profile: CharacterSheetSpellRestBenefitProfile;
-  readonly recipient: CharacterSheetSpellRestBenefitRecipient;
+  readonly recipient: CharacterSheetSpellRestBenefitRecipient<History>;
   readonly unitLibrary: UnitCatalog;
   readonly castLevel: SpellSlotLevel;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const shortRested = completeShortRestBenefits({
     sheet: input.recipient.sheet,
     unitLibrary: input.unitLibrary,
@@ -635,13 +654,15 @@ function applySpellRestBenefitToRecipient(input: {
   });
 }
 
-function spendCharacterSheetSpellSlot(input: {
-  readonly sheet: CharacterSheet;
+function spendCharacterSheetSpellSlot<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly spellLevel: SpellSlotLevel;
   readonly spellSlotSource:
     | CharacterSheetFontOfMagicSpellSlotSource
     | undefined;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed spell-rest input: the caster has no ordinary or created Spell Slot state. */
   if (!isCharacterSheetWithSpellSlots(input.sheet)) {
     return characterSheetIssue(
@@ -665,7 +686,7 @@ function spendCharacterSheetSpellSlot(input: {
 }
 
 function spendCharacterSheetSpellSlotSource(input: {
-  readonly sheet: CharacterSheetWithSpellSlots;
+  readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly spellLevel: SpellSlotLevel;
   readonly spellSlotSource:
     | CharacterSheetFontOfMagicSpellSlotSource
@@ -768,17 +789,19 @@ function characterSheetSpellSlotSpendSource(input: {
   /* v8 ignore stop -- @preserve */
 }
 
-function recoverPactSlots(sheet: CharacterSheet): CharacterSheet {
+function recoverPactSlots<History extends SheetBuildHistory>(
+  sheet: CharacterSheet<History>,
+): CharacterSheet<History> {
   return isCharacterSheetWithSpellSlots(sheet)
     ? { ...sheet, pactSlotExpenditure: undefined }
     : sheet;
 }
 
-function spendHitDice(input: {
-  readonly sheet: CharacterSheet;
+function spendHitDice<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spendHitDice: readonly CharacterSheetHitDieSpend[] | undefined;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   if (input.spendHitDice === undefined) return Result.succeed(input.sheet);
   /* v8 ignore start -- @preserve -- Malformed Short Rest input: an explicit Hit Dice spend list cannot be empty. */
   if (input.spendHitDice.length === 0) {
@@ -860,12 +883,12 @@ function spendHitDice(input: {
   });
 }
 
-function applyArcaneRecovery(input: {
-  readonly sheet: CharacterSheet;
+function applyArcaneRecovery<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly pactSlotsAtRestStart: CharacterSheetPactSlotState | undefined;
   readonly unitLibrary: UnitCatalog;
   readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
-}): CharacterSheetShortRestArcaneRecoveryBenefitsResult {
+}): CharacterSheetShortRestArcaneRecoveryBenefitsResult<History> {
   /* v8 ignore start -- @preserve -- Malformed Arcane Recovery input: the sheet has no ordinary slots or its build lacks the admitted recovery feature. */
   if (!isCharacterSheetWithSpellSlots(input.sheet)) {
     return {
@@ -942,7 +965,7 @@ function arcaneRecoveryIssue(message: string): CharacterSheetIssue {
 }
 
 function arcaneRecoverySpellSlotRefund(input: {
-  readonly sheet: CharacterSheetWithSpellSlots;
+  readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly profile: CharacterSheetRestSpellSlotRecoveryProfile;
   readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
 }): Result.Result<
@@ -1017,7 +1040,7 @@ function arcaneRecoverySpellSlotRefund(input: {
 }
 
 function arcaneRecoveryPactSlotRejectionBoundary(input: {
-  readonly sheet: CharacterSheetWithSpellSlots;
+  readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly pactSlotsAtRestStart: CharacterSheetPactSlotState | undefined;
   readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
 }): boolean {
@@ -1043,7 +1066,7 @@ function arcaneRecoveryPactSlotRejectionBoundary(input: {
 }
 
 function restSpellSlotRecoveryProfileForFeature(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly feature: CharacterSheetRestSpellSlotRecoveryFeature;
 }): Result.Result<
@@ -1214,7 +1237,7 @@ function isSpellRestBenefitLockoutEffect(effect: unknown): boolean {
 }
 
 function hasSpellRecipientRestLockout(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   spellId: UnitRecord["id"],
 ): boolean {
   return sheet.restFeatureUses.some(
@@ -1224,7 +1247,10 @@ function hasSpellRecipientRestLockout(
 }
 
 function layOnHandsSpend(
-  input: Pick<CharacterSheetLayOnHandsInput, "restoreHp" | "removePoisoned">,
+  input: Pick<
+    CharacterSheetLayOnHandsInput<SheetBuildHistory>,
+    "restoreHp" | "removePoisoned"
+  >,
 ): Result.Result<ResourceCount, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed Lay On Hands input: HP restoration is negative/nonintegral or neither healing nor Poisoned removal was requested. */
   if (!Number.isInteger(input.restoreHp) || input.restoreHp < 0) {
@@ -1242,11 +1268,11 @@ function layOnHandsSpend(
   /* v8 ignore stop -- @preserve */
 }
 
-function spendCharacterSheetResource(input: {
-  readonly sheet: CharacterSheet;
+function spendCharacterSheetResource<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly amount: ResourceCount;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const resources = characterSheetResources(input.sheet, input.unitLibrary);
   /* v8 ignore next -- @preserve -- Lay On Hands resource rejection is malformed build/resource correlation. */
   if (Result.isFailure(resources)) return Result.fail(resources.failure);
@@ -1280,12 +1306,14 @@ function spendCharacterSheetResource(input: {
   });
 }
 
-function applyLayOnHandsTargetEffects(input: {
-  readonly sheet: CharacterSheet;
+function applyLayOnHandsTargetEffects<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly restoreHp: HpType;
   readonly removePoisoned: boolean;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   if (input.removePoisoned) {
     /* v8 ignore start -- @preserve -- Malformed Lay On Hands input: Poisoned removal was requested for a target without Poisoned. */
     if (!input.sheet.conditions.some((condition) => condition === "poisoned")) {

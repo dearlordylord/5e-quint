@@ -37,42 +37,106 @@ const statBlockCatalog = {
   listStatBlocks: () => srdSurface.statBlocks,
 };
 
-const build = {
-  progression: { startingClass: "class_fighter", advancements: [] },
-  background: "background_soldier",
-  species: "species_orc",
-  originLanguages: ["Common", "Dwarvish", "Goblin"],
-  classFeatureLanguages: [],
-  alignment: { order: "lawful", morality: "good" },
-  abilityScores: { str: 13, dex: 14, con: 13, int: 8, wis: 16, cha: 10 },
-  proficiencyChoices: [],
-  features: [
-    {
-      kind: "selectedClassChoice",
-      unitId: "feat_archery",
-      selectedFromUnitId: "fighter_fighting_style",
-      selectedFromGrantLevel: 1,
-    },
+const fighterScores = requireSuccess(
+  creation.abilityScoreAssignment({
+    str: 15,
+    dex: 14,
+    con: 13,
+    int: 8,
+    wis: 10,
+    cha: 12,
+  }),
+  "fighter standard array",
+);
+const fighterChoices = {
+  "draft.background": ["background_soldier"],
+  "draft.species": ["species_orc"],
+  "draft.languages": ["Dwarvish", "Goblin"],
+  "draft.alignment": ["lawful_good"],
+  class_skill_proficiency_choice: ["perception", "survival"],
+  class_feature_feat_choice: ["defense"],
+  weapon_mastery_options: ["weapon_longsword", "weapon_spear", "weapon_flail"],
+  class_equipment_choice: ["option_c"],
+  background_ability_score_increase: ["two_and_one:str:con"],
+  background_tool_choice: ["tool_dice_set"],
+  background_equipment_choice: ["option_b"],
+  equipment_purchase: [
+    "armor_chain_mail",
+    "weapon_longsword",
+    "equipment_shield",
   ],
-  magicInitiateSpellAccesses: [],
-  equipment: {
-    startingEquipmentCurrencyRemainderCp: 0,
-    owned: [
-      { kind: "catalogItem", itemId: "armor:armor_chain_mail", quantity: 1 },
-      { kind: "catalogItem", itemId: "shield:equipment_shield", quantity: 1 },
-      { kind: "catalogItem", itemId: "main:weapon_longsword", quantity: 1 },
-    ],
-    loadout: {
-      armor: "armor:armor_chain_mail",
-      shield: "shield:equipment_shield",
-      weapon: { itemId: "main:weapon_longsword", grip: "one_handed" },
-    },
-  },
+  armor: ["worn"],
+  shield: ["wielded"],
+  weapon: ["wielded_one_handed"],
 };
+let fighterDraft = creation.createCharacterDraft({ unitLibrary: unitCatalog });
+for (let pass = 0; pass < 12; pass += 1) {
+  const holes = creation.discoverCreationHoles({
+    draft: fighterDraft,
+    unitLibrary: unitCatalog,
+  });
+  if (holes.length === 0) break;
+  const fills = holes.map((hole): creation.CreationFill => {
+    if (hole.kind === "abilityScores") {
+      return {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        method: "standardArray",
+        value: fighterScores,
+      };
+    }
+    if (hole.kind === "progression") {
+      const fighter = hole.classes.find(
+        ({ classUnitId }) => classUnitId === "class_fighter",
+      );
+      if (fighter === undefined)
+        throw new Error("Expected the Fighter class choice.");
+      return {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        classPath: [fighter.classUnitId],
+      };
+    }
+    const source = hole.source;
+    const key =
+      source.tag === "draft"
+        ? source.path
+        : source.tag === "unitChoice"
+          ? source.choiceKey
+          : source.slot;
+    const requested = Object.entries(fighterChoices).find(
+      ([name]) => name === key,
+    )?.[1];
+    if (requested === undefined)
+      throw new Error(`Unexpected Fighter choice ${key}`);
+    const optionIds = requested.map((id) => {
+      const option = hole.options.find(({ optionId }) => optionId === id);
+      if (option === undefined) throw new Error(`Missing Fighter choice ${id}`);
+      return option.optionId;
+    });
+    return { kind: "choice", holeId: hole.holeId, optionIds };
+  });
+  const filled = creation.fillCreationHoles({
+    draft: fighterDraft,
+    expectedRevision: fighterDraft.revision,
+    fills,
+    unitLibrary: unitCatalog,
+  });
+  if (filled.tag !== "accepted") throw new Error(JSON.stringify(filled.issues));
+  fighterDraft = filled.draft;
+}
+const finalized = creation.finalizeCharacterDraft({
+  draft: fighterDraft,
+  unitLibrary: unitCatalog,
+});
+if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
 const persistedFighter = {
   tag: "available",
   characterId: "character:gh539-fighter",
-  build,
+  build: creation.retainCharacterBuild({
+    build: finalized.build,
+    unitLibrary: unitCatalog,
+  }),
   hitPointMaximumReduction: 0,
   exhaustionLevel: 0,
   hitPoints: { tag: "positive", currentHp: 11, tempHp: 0 },
@@ -104,13 +168,34 @@ function requireSuccess<A, E>(result: Result.Result<A, E>, label: string): A {
 }
 
 const fighterSheet = requireSuccess(
-  sheet.parseCharacterSheet(persistedFighter, unitCatalog),
+  sheet.parseCharacterSheet(
+    { formatVersion: 1, sheet: persistedFighter },
+    unitCatalog,
+  ),
   "fighter sheet",
 );
 const incomingSheet = requireSuccess(
-  sheet.parseCharacterSheet(persistedIncoming, unitCatalog),
+  sheet.parseCharacterSheet(
+    { formatVersion: 1, sheet: persistedIncoming },
+    unitCatalog,
+  ),
   "incoming sheet",
 );
+const savedFighter = sheet.retainCharacterSheet({
+  sheet: fighterSheet,
+  unitLibrary: unitCatalog,
+});
+assert.deepEqual(
+  requireSuccess(
+    sheet.parseCharacterSheet(
+      JSON.parse(JSON.stringify(savedFighter)),
+      unitCatalog,
+    ),
+    "fighter save round trip",
+  ),
+  fighterSheet,
+);
+
 const fighter = requireSuccess(
   characterBattle.characterSheetBattleInit({
     sheet: fighterSheet,

@@ -122,8 +122,14 @@ describe("model-facing creation holes", () => {
     ).toMatchObject({
       tag: "invalidSupportProfile",
       issues: [
-        { holeId: "cc:draft:draft.progression.initial" },
-        { holeId: "cc:draft:draft.background" },
+        {
+          tag: "noSupportedClassPath",
+          holeId: "cc:draft:draft.progression.initial",
+        },
+        {
+          tag: "supportedOptionsBelowMinimum",
+          holeId: "cc:draft:draft.background",
+        },
       ],
     });
   });

@@ -11,6 +11,7 @@ import {
   TELEPORTATION_CIRCLE_MATERIAL_COMPONENTS,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetTeleportationCircleCasting,
   type CharacterSheetTeleportationCircleDestination,
@@ -23,13 +24,15 @@ import { castPreparedSpell } from "./prepared-spell-cast.ts";
 const TELEPORTATION_CIRCLE_SPELL_ID = "teleportation_circle" as const;
 const TELEPORTATION_CIRCLE_SPELL_LEVEL = spellSlotLevel(5);
 
-export function castTeleportationCircle(input: {
-  readonly sheet: CharacterSheet;
+export function castTeleportationCircle<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly destination: CharacterSheetTeleportationCircleDestination;
   readonly casting: CharacterSheetTeleportationCircleCasting;
 }): Result.Result<
-  CharacterSheetTeleportationCircleResult,
+  CharacterSheetTeleportationCircleResult<History>,
   CharacterSheetIssue
 > {
   return castPreparedSpell({

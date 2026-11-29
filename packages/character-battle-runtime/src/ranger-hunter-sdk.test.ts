@@ -31,6 +31,7 @@ import {
 } from "@dnd/battle-runtime";
 import {
   parseCharacterSheet,
+  retainCharacterSheet,
   startShortRest,
   finishShortRest,
   completeShortRest,
@@ -198,7 +199,11 @@ describe("Hunter Ranger public SDK route", () => {
     const fixture = ranger();
     const storedSheet = Result.getOrThrow(
       parseCharacterSheet(
-        JSON.parse(JSON.stringify(fixture.sheet)),
+        JSON.parse(
+          JSON.stringify(
+            retainCharacterSheet({ sheet: fixture.sheet, unitLibrary }),
+          ),
+        ),
         unitLibrary,
       ),
     );

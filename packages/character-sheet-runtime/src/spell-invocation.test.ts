@@ -11,14 +11,15 @@ import {
   characterSheetSpellSlots,
   druidWarlockCircleLandBookBuild,
   druidWildShapeFixtureKnownFormStatBlockIds,
-  parseCharacterSheet,
+  Hp,
+  characterSheetId,
+  rebuildCharacterSheetFixture,
   ritualAdeptAdmitsSpellbookRitualTestName,
   ritualAdeptRejectsMissingFeatureTestName,
   ritualAdeptRejectsNonRitualSpellTestName,
   ritualAdeptRejectsPreparedOnlySpellTestName,
   requireSuccess,
   spellbookRitualSheet,
-  storedAvailableSheetInput,
   unitLibrary,
 } from "./test-support.test-support.ts";
 import { hasPreparedClassSpellAccess } from "./prepared-spell-access.ts";
@@ -27,13 +28,12 @@ describe("Character Sheet runtime / spell invocation", () => {
   test("a non-spellcasting build has no spellbook Ritual Access", () => {
     const build = armorClassBuild({ startingClass: "class_fighter" });
     const sheet = requireSuccess(
-      parseCharacterSheet(
-        storedAvailableSheetInput({
-          characterId: "character:non-spellcaster-ritual",
-          build,
-        }),
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:non-spellcaster-ritual"),
+        build,
+        tempHp: Hp(0),
         unitLibrary,
-      ),
+      }),
     );
     expect(
       requireSuccess(
@@ -73,22 +73,17 @@ describe("Character Sheet runtime / spell invocation", () => {
   test("invokes a Book of Shadows Ritual only while the book is on the character", () => {
     const bookSheet = (presence: "onPerson" | "notOnPerson") =>
       requireSuccess(
-        parseCharacterSheet(
-          {
-            ...storedAvailableSheetInput({
-              characterId: `character:book-ritual-${presence}`,
-              build: druidWarlockCircleLandBookBuild(),
-            }),
-            druidWildShapeKnownForms: {
-              statBlockIds: druidWildShapeFixtureKnownFormStatBlockIds,
-            },
-            druidCircleLand: { land: "temperate" },
-            spellSlotExpenditures: [],
-            pactSlotExpenditure: { expended: 0 },
-            bookOfShadowsPresence: { tag: presence },
-          },
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId(`character:book-ritual-${presence}`),
+          build: druidWarlockCircleLandBookBuild(),
+          currentHp: Hp(1),
+          tempHp: Hp(0),
+          druidWildShapeKnownFormStatBlockIds:
+            druidWildShapeFixtureKnownFormStatBlockIds,
+          druidCircleLand: { land: "temperate" },
+          bookOfShadowsPresence: { tag: presence },
           unitLibrary,
-        ),
+        }),
       );
 
     expect(

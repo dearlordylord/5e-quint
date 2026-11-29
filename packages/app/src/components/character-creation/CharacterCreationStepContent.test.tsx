@@ -29,7 +29,7 @@ function acceptFill(draft: ReturnType<typeof createCharacterDraft>, fill: Creati
 }
 
 describe("CharacterCreationStepContent", () => {
-  it("submits a single-choice class hole and ignores the placeholder", () => {
+  it("offers class levels and multiclass gains for the selected starting class", () => {
     const draft = createCharacterDraft({})
     const assessment = assessCharacterDraft(draft)
     const onFill = vi.fn()
@@ -42,27 +42,109 @@ describe("CharacterCreationStepContent", () => {
         onFill={onFill}
       />
     )
-    const picker = screen.getByRole("combobox", { name: /Progression\.Initial/i })
-
-    fireEvent.change(picker, { target: { value: "" } })
+    const picker = screen.getByRole("combobox", { name: "Starting class" })
+    const submit = screen.getByRole("button", { name: "Submit Class Progression" })
+    expect(submit).toHaveProperty("disabled", true)
+    fireEvent.click(submit)
     expect(onFill).not.toHaveBeenCalled()
-    const option = picker.querySelectorAll("option").item(1)
-    fireEvent.change(picker, { target: { value: option.value } })
-    expect(onFill).toHaveBeenCalledWith(expect.objectContaining({ kind: "choice", optionIds: [option.value] }))
+    fireEvent.change(picker, { target: { value: "class_rogue" } })
+    expect(screen.getByRole("option", { name: "Rogue level 10" })).toBeTruthy()
+    expect(screen.queryByRole("option", { name: "Add 1 level of Fighter" })).toBeNull()
+    fireEvent.change(picker, { target: { value: "class_fighter" } })
+    const multiclassTarget = screen.getByRole("option", { name: "Add 1 level of Wizard" })
+    fireEvent.change(screen.getByRole("combobox", { name: "Class progression" }), {
+      target: { value: multiclassTarget.getAttribute("value") }
+    })
+    fireEvent.click(submit)
+    expect(onFill).toHaveBeenCalledWith({
+      kind: "progression",
+      holeId: "cc:draft:draft.progression.initial",
+      classPath: ["class_fighter", "class_wizard"]
+    })
+  })
+
+  it("offers a multiclass path when the starting class has no same-class frontier", () => {
+    const draft = createCharacterDraft({})
+    const assessment = assessCharacterDraft(draft)
+    const progressionHole = assessment.holes.find((hole) => hole.kind === "progression")
+    if (progressionHole === undefined) throw new Error("Expected progression hole.")
+    const onFill = vi.fn()
+
+    render(
+      <CharacterCreationStepContent
+        currentStep="class"
+        draft={draft}
+        finalization={assessment.finalization}
+        holes={[
+          {
+            ...progressionHole,
+            capabilities: { ...progressionHole.capabilities, singleClassLevelFrontiers: [] }
+          }
+        ]}
+        onFill={onFill}
+      />
+    )
+
+    const startingClass = screen.getByRole("combobox", { name: "Starting class" })
+    fireEvent.change(startingClass, { target: { value: "class_wizard" } })
+    expect(screen.queryByRole("option", { name: "Wizard level 1" })).toBeNull()
+    expect(screen.getByRole("option", { name: "Add 1 level of Fighter" })).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Submit Class Progression" }))
+    expect(onFill).toHaveBeenCalledWith({
+      kind: "progression",
+      holeId: progressionHole.holeId,
+      classPath: ["class_wizard", "class_fighter"]
+    })
+  })
+
+  it("submits the selected background from the single-choice picker", () => {
+    const draft = createCharacterDraft({})
+    const assessment = assessCharacterDraft(draft)
+    const progressionHole = assessment.holes.find((hole) => hole.kind === "progression")
+    if (progressionHole === undefined) throw new Error("Expected progression hole.")
+    const [startingClass] = progressionHole.classes
+    const progressed = acceptFill(draft, {
+      kind: "progression",
+      holeId: progressionHole.holeId,
+      classPath: [startingClass.classUnitId]
+    })
+    const progressedAssessment = assessCharacterDraft(progressed)
+    const backgroundHole = progressedAssessment.holes.find(
+      (hole) => hole.kind === "choice" && hole.source.tag === "draft" && hole.source.path === "draft.background"
+    )
+    if (backgroundHole?.kind !== "choice") throw new Error("Expected background choice.")
+    const [option] = backgroundHole.options
+    const onFill = vi.fn()
+
+    render(
+      <CharacterCreationStepContent
+        currentStep="origin"
+        draft={progressed}
+        finalization={progressedAssessment.finalization}
+        holes={progressedAssessment.holes}
+        onFill={onFill}
+      />
+    )
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Background" }), {
+      target: { value: option.optionId }
+    })
+    expect(onFill).toHaveBeenCalledWith({
+      kind: "choice",
+      holeId: backgroundHole.holeId,
+      optionIds: [option.optionId]
+    })
   })
 
   it("supports bounded multi-choice holes, including deselection and the maximum gate", () => {
     const draft = createCharacterDraft({})
-    const progressionHole = assessCharacterDraft(draft).holes.find(
-      (hole) =>
-        hole.kind === "choice" && hole.source.tag === "draft" && hole.source.path === "draft.progression.initial"
-    )
-    if (progressionHole?.kind !== "choice") throw new Error("Expected progression choice hole.")
-    const [progressionOption] = progressionHole.options
+    const progressionHole = assessCharacterDraft(draft).holes.find((hole) => hole.kind === "progression")
+    if (progressionHole === undefined) throw new Error("Expected progression hole.")
+    const [startingClass] = progressionHole.classes
     const progressed = acceptFill(draft, {
-      kind: "choice",
+      kind: "progression",
       holeId: progressionHole.holeId,
-      optionIds: [progressionOption.optionId]
+      classPath: [startingClass.classUnitId]
     })
     const assessment = assessCharacterDraft(progressed)
     const onFill = vi.fn()

@@ -1,3 +1,4 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -6,7 +7,6 @@ import {
   characterBuildCatalogEquipmentItem,
   characterEquipmentItemId,
   characterEquipmentItemUnitId,
-  type CharacterBuild,
   type CharacterEquipmentItemId,
   type CharacterEquipmentItemSlot,
 } from "@dnd/character-creation-runtime";
@@ -20,6 +20,8 @@ import {
   requireSuccess,
   unitLibrary,
 } from "./test-support.test-support.ts";
+
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 function equipmentItemId<const Slot extends CharacterEquipmentItemSlot>(
   slot: Slot,
@@ -73,7 +75,7 @@ describe("Character Sheet equipment loadout ownership", () => {
         {
           tag: "equipmentItemUnknown",
           itemId: unknown,
-          unitId: "synthetic_unknown_equipment",
+          unitId: authoredUnitId("synthetic_unknown_equipment"),
         },
       ]),
     );
@@ -86,7 +88,7 @@ describe("Character Sheet equipment loadout ownership", () => {
       startingClass: "class_fighter",
       armor: "armor_chain_mail",
     });
-    const build: CharacterBuild = {
+    const build: FixtureBuild = {
       ...base,
       equipment: {
         ...base.equipment,
@@ -120,7 +122,7 @@ describe("Character Sheet equipment loadout ownership", () => {
       startingClass: "class_fighter",
       shield: true,
     });
-    const build: CharacterBuild = {
+    const build: FixtureBuild = {
       ...base,
       equipment: {
         ...base.equipment,
@@ -352,7 +354,7 @@ describe("Character Sheet equipment loadout ownership", () => {
       weapon: "weapon_dagger",
       offHandWeapon: "weapon_dagger",
     });
-    const build: CharacterBuild = {
+    const build: FixtureBuild = {
       ...base,
       equipment: {
         ...base.equipment,
@@ -408,7 +410,7 @@ describe("Character Sheet equipment loadout ownership", () => {
       {
         tag: "equipmentItemUnknown",
         itemId: unknown,
-        unitId: "synthetic_unknown_equipment",
+        unitId: authoredUnitId("synthetic_unknown_equipment"),
       },
       {
         tag: "equipmentItemNotOwned",

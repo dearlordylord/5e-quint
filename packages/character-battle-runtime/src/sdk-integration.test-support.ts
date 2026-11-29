@@ -1,3 +1,4 @@
+import type { BattleSheetHistory } from "./battle-creature-init.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   statBlockId as authoredStatBlockId,
@@ -42,16 +43,17 @@ import {
   creationChoiceOptionId,
   finalizeCharacterDraft,
   copperPieceAmount,
-  progressionOptionId,
+  progressionClassPath,
   sorcererMetamagicOptionId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterProgression,
   type CreationChoiceOptionId,
   type CreationFill,
   type CreationHole,
 } from "@dnd/character-creation-runtime";
+
 import { completeCreationDraftWithFill } from "@dnd/character-creation-runtime/test-support";
-import { Option } from "effect";
+import { Match, Option } from "effect";
 import {
   characterSheetId,
   rebuildCharacterSheet,
@@ -242,7 +244,7 @@ type CharacterCombatantState = BattleCreatureState & {
   >;
 };
 type CharacterBuildSpellcastingSource = NonNullable<
-  CharacterBuild["spellcasting"]
+  FixtureBuild["spellcasting"]
 >["sources"][number];
 type CastActionSpellSubject = Extract<
   BattleSubject,
@@ -254,8 +256,13 @@ type CastActionSpellAct = AvailableBattleAct & {
   readonly subject: CastActionSpellSubject;
 };
 
-type SheetFixture = {
-  readonly sheet: CharacterSheet;
+type FixtureHistory = BattleSheetHistory;
+
+export type FixtureBuild<History extends FixtureHistory = FixtureHistory> =
+  CharacterBuildProjection & { readonly development: History };
+
+type SheetFixture<History extends FixtureHistory = FixtureHistory> = {
+  readonly sheet: CharacterSheet<History>;
   readonly combatantId: CombatantId;
   readonly initiative: number;
   readonly unitLibrary?: UnitCatalog;
@@ -301,16 +308,16 @@ export function battleSessionFromSheets(input: {
   );
 }
 
-export function characterSheet(input: {
+export function characterSheet<History extends FixtureHistory>(input: {
   readonly characterIdText: string;
   readonly combatantId: CombatantId;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild<History>;
   readonly initiative: number;
   readonly currentHp?: number;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
   readonly resourceExpenditures?: readonly CharacterSheetResourceExpenditure[];
   readonly unitLibrary?: UnitCatalog;
-}): SheetFixture {
+}): SheetFixture<History> {
   return {
     combatantId: input.combatantId,
     initiative: input.initiative,
@@ -347,11 +354,12 @@ export function characterSheet(input: {
 function levelFiveBaseBuild(input: {
   readonly classUnitId: UnitRecord["id"];
   readonly abilityScores?: Parameters<typeof abilityScoreAssignment>[0];
-  readonly equipment?: CharacterBuild["equipment"];
-  readonly features?: CharacterBuild["features"];
-  readonly spellcasting?: CharacterBuild["spellcasting"];
-}): CharacterBuild {
+  readonly equipment?: FixtureBuild["equipment"];
+  readonly features?: FixtureBuild["features"];
+  readonly spellcasting?: FixtureBuild["spellcasting"];
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(input.classUnitId),
       advancements: Array.from({ length: 4 }, () => ({
@@ -395,7 +403,7 @@ export function levelFiveMartialBuild(input: {
   readonly classUnitId: UnitRecord["id"];
   readonly weaponUnitId: UnitRecord["id"];
   readonly abilityScores?: Parameters<typeof abilityScoreAssignment>[0];
-}): CharacterBuild {
+}): FixtureBuild {
   const weaponItemId = characterEquipmentItemId({
     slot: "main",
     unitId: requireSuccess(characterEquipmentItemUnitId(input.weaponUnitId)),
@@ -421,7 +429,7 @@ export function levelFiveMartialBuild(input: {
   });
 }
 
-export function levelFiveLegalFighterBuild(): CharacterBuild {
+export function levelFiveLegalFighterBuild(): FixtureBuild {
   const draft = completeCreationDraftWithFill({
     draftId: "draft:l5-sdk-legal-fighter-extra-attack",
     unitLibrary,
@@ -438,7 +446,7 @@ export function levelFiveLegalFighterBuild(): CharacterBuild {
 
 export function levelFiveWizardBuild(input: {
   readonly preparedSpells: readonly UnitRecord["id"][];
-}): CharacterBuild {
+}): FixtureBuild {
   const wizardChoices = levelFiveWizardChoices(input.preparedSpells);
   const draft = completeCreationDraftWithFill({
     draftId: `draft:l5-sdk-wizard-${input.preparedSpells.join("-")}`,
@@ -582,67 +590,85 @@ function levelFiveFighterProgression(): CharacterProgression {
 }
 
 function levelFiveFighterCreationFill(hole: CreationHole): CreationFill {
-  if (hole.kind === "abilityScores") {
-    return {
-      kind: "abilityScores",
-      holeId: hole.holeId,
-      method: "standardArray",
-      value: requireSuccess(
-        abilityScoreAssignment({
-          str: 15,
-          dex: 14,
-          con: 13,
-          int: 8,
-          wis: 10,
-          cha: 12,
-        }),
-      ),
-    };
-  }
+  return Match.value(hole).pipe(
+    Match.when(
+      { kind: "progression" },
+      (hole): Extract<CreationFill, { kind: "progression" }> => ({
+        kind: "progression",
+        holeId: hole.holeId,
+        classPath: progressionClassPath(levelFiveFighterProgression()),
+      }),
+    ),
+    Match.when(
+      { kind: "abilityScores" },
+      (hole): Extract<CreationFill, { kind: "abilityScores" }> => {
+        return {
+          kind: "abilityScores",
+          holeId: hole.holeId,
+          method: "standardArray",
+          value: requireSuccess(
+            abilityScoreAssignment({
+              str: 15,
+              dex: 14,
+              con: 13,
+              int: 8,
+              wis: 10,
+              cha: 12,
+            }),
+          ),
+        };
+      },
+    ),
+    Match.when(
+      { kind: "choice" },
+      (hole): Extract<CreationFill, { kind: "choice" }> => {
+        const optionIds = hole.options.map((option) => option.optionId);
+        const preference = levelFiveFighterChoicePreference(hole);
+        if (preference === undefined) {
+          throw new Error(
+            `No level-5 Fighter fixture preference for hole ${hole.holeId}.`,
+          );
+        }
+        const preferredOptionIds =
+          preference.kind === "any" ? optionIds : preference.optionIds;
+        const holeOptionIds = new Set(optionIds);
+        const missingOptionIds = preferredOptionIds.filter(
+          (optionId) => !holeOptionIds.has(optionId),
+        );
+        if (missingOptionIds.length > 0) {
+          throw new Error(
+            `Level-5 Fighter fixture hole ${hole.holeId} is missing preferred options ${JSON.stringify(
+              missingOptionIds,
+            )}.`,
+          );
+        }
 
-  const optionIds = hole.options.map((option) => option.optionId);
-  const preference = levelFiveFighterChoicePreference(hole);
-  if (preference === undefined) {
-    throw new Error(
-      `No level-5 Fighter fixture preference for hole ${hole.holeId}.`,
-    );
-  }
-  const preferredOptionIds =
-    preference.kind === "any" ? optionIds : preference.optionIds;
-  const holeOptionIds = new Set(optionIds);
-  const missingOptionIds = preferredOptionIds.filter(
-    (optionId) => !holeOptionIds.has(optionId),
+        const maxChoices = choiceCardinalityBounds(hole.cardinality).max;
+        if (
+          preference.kind === "specific" &&
+          preferredOptionIds.length !== maxChoices
+        ) {
+          throw new Error(
+            `Level-5 Fighter fixture hole ${hole.holeId} expected ${maxChoices} preferred options, received ${preferredOptionIds.length}.`,
+          );
+        }
+        const selectedOptionIds = preferredOptionIds.slice(0, maxChoices);
+
+        if (selectedOptionIds.length !== maxChoices) {
+          throw new Error(
+            `Not enough options for level-5 Fighter fixture hole ${hole.holeId}.`,
+          );
+        }
+
+        return {
+          kind: "choice",
+          holeId: hole.holeId,
+          optionIds: selectedOptionIds,
+        };
+      },
+    ),
+    Match.exhaustive,
   );
-  if (missingOptionIds.length > 0) {
-    throw new Error(
-      `Level-5 Fighter fixture hole ${hole.holeId} is missing preferred options ${JSON.stringify(
-        missingOptionIds,
-      )}.`,
-    );
-  }
-
-  const maxChoices = choiceCardinalityBounds(hole.cardinality).max;
-  if (
-    preference.kind === "specific" &&
-    preferredOptionIds.length !== maxChoices
-  ) {
-    throw new Error(
-      `Level-5 Fighter fixture hole ${hole.holeId} expected ${maxChoices} preferred options, received ${preferredOptionIds.length}.`,
-    );
-  }
-  const selectedOptionIds = preferredOptionIds.slice(0, maxChoices);
-
-  if (selectedOptionIds.length !== maxChoices) {
-    throw new Error(
-      `Not enough options for level-5 Fighter fixture hole ${hole.holeId}.`,
-    );
-  }
-
-  return {
-    kind: "choice",
-    holeId: hole.holeId,
-    optionIds: selectedOptionIds,
-  };
 }
 
 function levelFiveFighterChoicePreference(
@@ -650,12 +676,6 @@ function levelFiveFighterChoicePreference(
 ): LevelFiveFighterChoicePreference | undefined {
   const source = hole.source;
   if (source.tag === "draft") {
-    if (source.path === "draft.progression.initial") {
-      return {
-        kind: "specific",
-        optionIds: [progressionOptionId(levelFiveFighterProgression())],
-      };
-    }
     if (source.path === "draft.background") {
       return {
         kind: "specific",
@@ -810,67 +830,85 @@ function levelFiveWizardCreationFill(
   hole: CreationHole,
   choices: LevelFiveWizardChoices,
 ): CreationFill {
-  if (hole.kind === "abilityScores") {
-    return {
-      kind: "abilityScores",
-      holeId: hole.holeId,
-      method: "standardArray",
-      value: requireSuccess(
-        abilityScoreAssignment({
-          str: 8,
-          dex: 14,
-          con: 13,
-          int: 15,
-          wis: 10,
-          cha: 12,
-        }),
-      ),
-    };
-  }
+  return Match.value(hole).pipe(
+    Match.when(
+      { kind: "progression" },
+      (hole): Extract<CreationFill, { kind: "progression" }> => ({
+        kind: "progression",
+        holeId: hole.holeId,
+        classPath: progressionClassPath(levelFiveWizardProgression()),
+      }),
+    ),
+    Match.when(
+      { kind: "abilityScores" },
+      (hole): Extract<CreationFill, { kind: "abilityScores" }> => {
+        return {
+          kind: "abilityScores",
+          holeId: hole.holeId,
+          method: "standardArray",
+          value: requireSuccess(
+            abilityScoreAssignment({
+              str: 8,
+              dex: 14,
+              con: 13,
+              int: 15,
+              wis: 10,
+              cha: 12,
+            }),
+          ),
+        };
+      },
+    ),
+    Match.when(
+      { kind: "choice" },
+      (hole): Extract<CreationFill, { kind: "choice" }> => {
+        const optionIds = hole.options.map((option) => option.optionId);
+        const preference = levelFiveWizardChoicePreference(hole, choices);
+        if (preference === undefined) {
+          throw new Error(
+            `No level-5 Wizard fixture preference for hole ${hole.holeId}.`,
+          );
+        }
+        const preferredOptionIds =
+          preference.kind === "any" ? optionIds : preference.optionIds;
+        const holeOptionIds = new Set(optionIds);
+        const missingOptionIds = preferredOptionIds.filter(
+          (optionId) => !holeOptionIds.has(optionId),
+        );
+        if (missingOptionIds.length > 0) {
+          throw new Error(
+            `Level-5 Wizard fixture hole ${hole.holeId} is missing preferred options ${JSON.stringify(
+              missingOptionIds,
+            )}.`,
+          );
+        }
 
-  const optionIds = hole.options.map((option) => option.optionId);
-  const preference = levelFiveWizardChoicePreference(hole, choices);
-  if (preference === undefined) {
-    throw new Error(
-      `No level-5 Wizard fixture preference for hole ${hole.holeId}.`,
-    );
-  }
-  const preferredOptionIds =
-    preference.kind === "any" ? optionIds : preference.optionIds;
-  const holeOptionIds = new Set(optionIds);
-  const missingOptionIds = preferredOptionIds.filter(
-    (optionId) => !holeOptionIds.has(optionId),
+        const maxChoices = choiceCardinalityBounds(hole.cardinality).max;
+        if (
+          preference.kind === "specific" &&
+          preferredOptionIds.length !== maxChoices
+        ) {
+          throw new Error(
+            `Level-5 Wizard fixture hole ${hole.holeId} expected ${maxChoices} preferred options, received ${preferredOptionIds.length}.`,
+          );
+        }
+        const selectedOptionIds = preferredOptionIds.slice(0, maxChoices);
+
+        if (selectedOptionIds.length !== maxChoices) {
+          throw new Error(
+            `Not enough options for level-5 Wizard fixture hole ${hole.holeId}.`,
+          );
+        }
+
+        return {
+          kind: "choice",
+          holeId: hole.holeId,
+          optionIds: selectedOptionIds,
+        };
+      },
+    ),
+    Match.exhaustive,
   );
-  if (missingOptionIds.length > 0) {
-    throw new Error(
-      `Level-5 Wizard fixture hole ${hole.holeId} is missing preferred options ${JSON.stringify(
-        missingOptionIds,
-      )}.`,
-    );
-  }
-
-  const maxChoices = choiceCardinalityBounds(hole.cardinality).max;
-  if (
-    preference.kind === "specific" &&
-    preferredOptionIds.length !== maxChoices
-  ) {
-    throw new Error(
-      `Level-5 Wizard fixture hole ${hole.holeId} expected ${maxChoices} preferred options, received ${preferredOptionIds.length}.`,
-    );
-  }
-  const selectedOptionIds = preferredOptionIds.slice(0, maxChoices);
-
-  if (selectedOptionIds.length !== maxChoices) {
-    throw new Error(
-      `Not enough options for level-5 Wizard fixture hole ${hole.holeId}.`,
-    );
-  }
-
-  return {
-    kind: "choice",
-    holeId: hole.holeId,
-    optionIds: selectedOptionIds,
-  };
 }
 
 type LevelFiveWizardChoicePreference =
@@ -886,12 +924,6 @@ function levelFiveWizardChoicePreference(
 ): LevelFiveWizardChoicePreference | undefined {
   const source = hole.source;
   if (source.tag === "draft") {
-    if (source.path === "draft.progression.initial") {
-      return {
-        kind: "specific",
-        optionIds: [progressionOptionId(levelFiveWizardProgression())],
-      };
-    }
     if (source.path === "draft.background") {
       return {
         kind: "specific",
@@ -1029,7 +1061,7 @@ function levelFiveFullCasterBuild(input: {
   readonly spellcastingFocuses: CharacterBuildSpellcastingSource["spellcastingFocuses"];
   readonly preparedSpells: readonly UnitRecord["id"][];
   readonly abilityScores: Parameters<typeof abilityScoreAssignment>[0];
-}): CharacterBuild {
+}): FixtureBuild {
   return levelFiveBaseBuild({
     classUnitId: input.classUnitId,
     abilityScores: input.abilityScores,
@@ -1056,7 +1088,7 @@ function levelFiveFullCasterBuild(input: {
 
 export function levelFiveBardBuild(input: {
   readonly preparedSpells: readonly UnitRecord["id"][];
-}): CharacterBuild {
+}): FixtureBuild {
   return levelFiveFullCasterBuild({
     classUnitId: authoredUnitId("class_bard"),
     spellcastingAbility: "cha",
@@ -1068,7 +1100,7 @@ export function levelFiveBardBuild(input: {
 
 export function levelFiveClericBuild(input: {
   readonly preparedSpells: readonly UnitRecord["id"][];
-}): CharacterBuild {
+}): FixtureBuild {
   return levelFiveFullCasterBuild({
     classUnitId: authoredUnitId("class_cleric"),
     spellcastingAbility: "wis",
@@ -1080,7 +1112,7 @@ export function levelFiveClericBuild(input: {
 
 export function levelFiveDruidBuild(input: {
   readonly preparedSpells: readonly UnitRecord["id"][];
-}): CharacterBuild {
+}): FixtureBuild {
   return levelFiveFullCasterBuild({
     classUnitId: authoredUnitId("class_druid"),
     spellcastingAbility: "wis",
@@ -1092,7 +1124,7 @@ export function levelFiveDruidBuild(input: {
 
 export function levelFiveSorcererBuild(
   input: { readonly preparedSpells?: readonly UnitRecord["id"][] } = {},
-): CharacterBuild {
+): FixtureBuild {
   return levelFiveBaseBuild({
     classUnitId: authoredUnitId("class_sorcerer"),
     abilityScores: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 16 },
@@ -1135,7 +1167,7 @@ export function levelFiveSorcererBuild(
 
 export function levelFiveWarlockBuild(input: {
   readonly preparedSpells: readonly UnitRecord["id"][];
-}): CharacterBuild {
+}): FixtureBuild {
   return levelFiveBaseBuild({
     classUnitId: authoredUnitId("class_warlock"),
     abilityScores: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 16 },

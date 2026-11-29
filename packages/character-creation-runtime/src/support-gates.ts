@@ -1,7 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.CHOICE_DISCOVERY_CARDINALITY
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.grappler-general-feat character-creation.origin-feat-proficiency-choice character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice character-creation.species-lineage-choice character-sheet.cleric-divine-intervention-session-invocation character-sheet.ranger-tireless
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import { Result } from "effect";
 import { abilityScore, PositiveInteger } from "@dnd/shared/types";
 import {
   BACKGROUND_ABILITY_SCORE_INCREASE_CHOICE_KEY,
@@ -67,7 +66,6 @@ import {
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   SRD_SORCERER_CLASS_UNIT_ID,
   SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS,
-  progressionOptionId,
   SUPPORTED_BACKGROUND_UNIT_IDS,
   SUPPORTED_FIGHTING_STYLE_OPTION_IDS,
   SUPPORTED_PURCHASE_UNIT_IDS,
@@ -83,10 +81,13 @@ import { SORCERER_METAMAGIC_OPTION_IDS } from "@dnd/surface/surface/schema";
 import type {
   CharacterAlignment,
   CharacterBuildLoadout,
+  ChoiceCreationHole,
   SelectableStandardLanguage,
   CreationChoiceOptionId,
   CreationHole,
-  DraftCreationHoleSource,
+  DraftChoiceCreationHoleSource,
+  NonEmptyReadonlyArray,
+  ProgressionCapabilities,
   LoadoutSource,
   UnitChoiceKey,
   UnitChoiceSource,
@@ -100,9 +101,9 @@ import {
 } from "./types.ts";
 import {
   classUnitId,
-  characterProgressionEntry,
-  startingClassUnitId,
+  progressionClassPath,
   type CharacterProgression,
+  type ClassUnitId,
 } from "./character-progression-types.ts";
 import {
   ALIGNMENT_CHOICES,
@@ -111,7 +112,6 @@ import {
   characterClassLevel,
   LANGUAGES,
   SURFACE_SKILLS,
-  type CharacterClassLevel,
 } from "@dnd/shared/game-facts";
 import {
   ARMOR_TRAINING_CATEGORIES,
@@ -163,21 +163,8 @@ export type CharacterCreationSupportProfile = {
     readonly languages: readonly SelectableStandardLanguage[];
     readonly alignments: readonly CharacterAlignment[];
   };
-  readonly progressionCapabilities: {
-    readonly singleClassLevelFrontiers: readonly SingleClassLevelFrontier[];
-    readonly firstMulticlassLevelGains: readonly FirstMulticlassLevelGain[];
-  };
+  readonly progressionCapabilities: ProgressionCapabilities;
   readonly characterBuildResourceUnitIds: readonly UnitRecord["id"][];
-};
-
-type SingleClassLevelFrontier = {
-  readonly classUnitId: UnitRecord["id"];
-  readonly throughClassLevel: CharacterClassLevel;
-};
-
-type FirstMulticlassLevelGain = {
-  readonly startingClassUnitId: UnitRecord["id"];
-  readonly gainedClassUnitId: UnitRecord["id"];
 };
 
 const SINGLE_CLASS_LEVEL_FRONTIERS = [
@@ -229,7 +216,7 @@ const SINGLE_CLASS_LEVEL_FRONTIERS = [
     classUnitId: authoredUnitId(WIDTH_CLASS_WIZARD_UNIT_ID),
     throughClassLevel: characterClassLevel(8),
   },
-] as const satisfies ReadonlyArray<SingleClassLevelFrontier>;
+] as const satisfies ProgressionCapabilities["singleClassLevelFrontiers"];
 
 const FIRST_MULTICLASS_LEVEL_GAINS = [
   ...SRD_LEVEL_ONE_CLASS_UNIT_IDS.filter(
@@ -242,80 +229,43 @@ const FIRST_MULTICLASS_LEVEL_GAINS = [
     startingClassUnitId: authoredUnitId(WIDTH_CLASS_WIZARD_UNIT_ID),
     gainedClassUnitId: authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
   },
-] as const satisfies ReadonlyArray<FirstMulticlassLevelGain>;
+] as const satisfies ProgressionCapabilities["firstMulticlassLevelGains"];
 
-function supportedSameClassProgression(
-  supportedClassUnitId: UnitRecord["id"],
-  totalLevel: CharacterClassLevel,
+export function fixedProgressionForClassPath(
+  classPath: NonEmptyReadonlyArray<ClassUnitId>,
 ): CharacterProgression {
-  const progressionClassUnitId = classUnitId(supportedClassUnitId);
-  const advancements = Array.from({ length: totalLevel - 1 }, (_, index) => {
-    const advancement = characterProgressionEntry({
-      classUnitId: progressionClassUnitId,
-      characterLevel: characterClassLevel(index + 2),
-      hitPointRule: { tag: "fixedHigherLevelGain" },
-    });
-    /* v8 ignore start -- @preserve -- Consecutive generated levels and the branded class id satisfy the progression parser. */
-    if (Result.isFailure(advancement)) {
-      throw new Error(
-        `Invalid supported progression advancement: ${JSON.stringify(advancement.failure)}`,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-
-    return advancement.success;
-  });
-
+  const [startingClass, ...higherLevelClasses] = classPath;
   return {
-    startingClass: progressionClassUnitId,
-    advancements,
+    startingClass,
+    advancements: higherLevelClasses.map((classUnitId) => ({
+      classUnitId,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+    })),
   };
 }
 
 export function supportedCharacterProgressions(
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CharacterProgression[] {
+  const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
+    supportProfile.progressionCapabilities;
   return [
-    ...supportProfile.progressionCapabilities.singleClassLevelFrontiers.flatMap(
-      (frontier) =>
-        Array.from({ length: frontier.throughClassLevel }, (_, index) =>
-          supportedSameClassProgression(
-            frontier.classUnitId,
-            characterClassLevel(index + 1),
-          ),
-        ),
-    ),
-    ...supportProfile.progressionCapabilities.firstMulticlassLevelGains.map(
-      (gain) =>
-        supportedTwoClassSecondLevelProgression(
-          gain.startingClassUnitId,
-          gain.gainedClassUnitId,
-        ),
+    ...singleClassLevelFrontiers.flatMap((frontier) => {
+      const classId = classUnitId(frontier.classUnitId);
+      return Array.from({ length: frontier.throughClassLevel }, (_, index) =>
+        fixedProgressionForClassPath([
+          classId,
+          ...Array.from({ length: index }, () => classId),
+        ]),
+      );
+    }),
+    ...firstMulticlassLevelGains.map((gain) =>
+      fixedProgressionForClassPath([
+        classUnitId(gain.startingClassUnitId),
+        classUnitId(gain.gainedClassUnitId),
+      ]),
     ),
   ];
-}
-
-function supportedTwoClassSecondLevelProgression(
-  startingClassUnitId: UnitRecord["id"],
-  advancementClassUnitId: UnitRecord["id"],
-): CharacterProgression {
-  const advancement = characterProgressionEntry({
-    classUnitId: classUnitId(advancementClassUnitId),
-    characterLevel: characterClassLevel(2),
-    hitPointRule: { tag: "fixedHigherLevelGain" },
-  });
-  /* v8 ignore start -- @preserve -- This generated second-level entry and branded class id satisfy the progression parser. */
-  if (Result.isFailure(advancement)) {
-    throw new Error(
-      `Invalid supported progression advancement: ${JSON.stringify(advancement.failure)}`,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  return {
-    startingClass: classUnitId(startingClassUnitId),
-    advancements: [advancement.success],
-  };
 }
 
 const SUPPORTED_SKILL_PROFICIENCY_OPTION_IDS = SURFACE_SKILLS.map((skill) =>
@@ -528,9 +478,11 @@ export function supportedHoleOptionIds(
   hole: CreationHole,
   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
 ): readonly CreationChoiceOptionId[] | undefined {
+  if (hole.kind !== "choice") return undefined;
+
   const source = hole.source;
   if (source.tag === "draft") {
-    if (hole.kind === "choice" && source.path === "draft.draconicAncestry") {
+    if (source.path === "draft.draconicAncestry") {
       return hole.options.map((option) => option.optionId);
     }
     return supportedDraftOptionIds(source, supportProfile);
@@ -570,21 +522,15 @@ const SUPPORTED_ALL_UNIT_CHOICE_KEY_SET: ReadonlySet<UnitChoiceKey> = new Set(
 );
 
 function supportedUnitChoiceOptionIds(
-  hole: CreationHole,
+  hole: ChoiceCreationHole,
   source: UnitChoiceSource,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationChoiceOptionId[] | undefined {
-  if (
-    hole.kind === "choice" &&
-    SUPPORTED_ALL_UNIT_CHOICE_KEY_SET.has(source.choiceKey)
-  ) {
+  if (SUPPORTED_ALL_UNIT_CHOICE_KEY_SET.has(source.choiceKey)) {
     return hole.options.map((option) => option.optionId);
   }
 
-  if (
-    hole.kind === "choice" &&
-    source.choiceKey === BACKGROUND_TOOL_CHOICE_KEY
-  ) {
+  if (source.choiceKey === BACKGROUND_TOOL_CHOICE_KEY) {
     return hole.options
       .map((option) => option.optionId)
       .filter((optionId) =>
@@ -596,16 +542,10 @@ function supportedUnitChoiceOptionIds(
   return mappedUnitOptionIdsForSource(hole, source, supportProfile);
 }
 
-export function supportedDraftOptionIds(
-  source: DraftCreationHoleSource,
+function supportedDraftOptionIds(
+  source: DraftChoiceCreationHoleSource,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationChoiceOptionId[] | undefined {
-  if (source.path === "draft.progression.initial") {
-    return supportedCharacterProgressions(supportProfile).map(
-      progressionOptionId,
-    );
-  }
-
   if (source.path === "draft.background") {
     return supportProfile.backgroundUnitIds.map(creationChoiceOptionId);
   }
@@ -644,7 +584,7 @@ export function supportedUnitOptionIds(
 }
 
 function mappedUnitOptionIdsForSource(
-  hole: CreationHole,
+  hole: ChoiceCreationHole,
   source: UnitChoiceSource,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationChoiceOptionId[] | undefined {
@@ -661,10 +601,7 @@ function mappedUnitOptionIdsForSource(
     );
   }
 
-  if (
-    source.choiceKey === "chosen_prepared_spell_access" &&
-    hole.kind === "choice"
-  ) {
+  if (source.choiceKey === "chosen_prepared_spell_access") {
     return hole.options.map((option) => option.optionId);
   }
   if (source.choiceKey === CLASS_SKILL_PROFICIENCY_CHOICE_KEY) {
@@ -672,11 +609,9 @@ function mappedUnitOptionIdsForSource(
       source.choiceKey,
       supportProfile,
     );
-    return hole.kind === "choice"
-      ? hole.options
-          .map((option) => option.optionId)
-          .filter((optionId) => supportedOptionIds.includes(optionId))
-      : supportedOptionIds;
+    return hole.options
+      .map((option) => option.optionId)
+      .filter((optionId) => supportedOptionIds.includes(optionId));
   }
 
   return supportedUnitOptionIds(source.choiceKey, supportProfile);
@@ -693,11 +628,12 @@ export function supportedHoleOptionIdSet(
 export function supportedClassUnitIds(
   supportProfile: CharacterCreationSupportProfile,
 ): readonly UnitRecord["id"][] {
-  return uniqueValues(
-    supportedCharacterProgressions(supportProfile).map((progression) =>
-      startingClassUnitId(progression),
-    ),
-  );
+  const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
+    supportProfile.progressionCapabilities;
+  return uniqueValues([
+    ...singleClassLevelFrontiers.map((frontier) => frontier.classUnitId),
+    ...firstMulticlassLevelGains.map((gain) => gain.startingClassUnitId),
+  ]);
 }
 
 export function supportedBackgroundUnitIds(
@@ -750,26 +686,31 @@ export function isSupportedProgression(
   progression: CharacterProgression,
   supportProfile: CharacterCreationSupportProfile,
 ): boolean {
-  return supportedCharacterProgressions(supportProfile).some((supported) =>
-    sameClassPath(supported, progression),
+  return isSupportedClassPath(
+    progressionClassPath(progression),
+    supportProfile.progressionCapabilities,
   );
 }
 
-export function supportedProgressionsForClass(
-  classUnitId: UnitRecord["id"],
-  supportProfile: CharacterCreationSupportProfile,
-): readonly CharacterProgression[] {
-  return supportedCharacterProgressions(supportProfile).filter(
-    (progression) => startingClassUnitId(progression) === classUnitId,
-  );
-}
-
-export function supportedProgressionForOptionId(
-  optionId: CreationChoiceOptionId,
-  supportProfile: CharacterCreationSupportProfile,
-): CharacterProgression | undefined {
-  return supportedCharacterProgressions(supportProfile).find(
-    (progression) => progressionOptionId(progression) === optionId,
+/** Support concerns the acquired classes. Hit Point rules remain independent. */
+export function isSupportedClassPath(
+  classPath: NonEmptyReadonlyArray<ClassUnitId>,
+  capabilities: ProgressionCapabilities,
+): boolean {
+  const [startingClass, ...higherLevelClasses] = classPath;
+  return (
+    (higherLevelClasses.every((classId) => classId === startingClass) &&
+      capabilities.singleClassLevelFrontiers.some(
+        (frontier) =>
+          frontier.classUnitId === startingClass &&
+          classPath.length <= frontier.throughClassLevel,
+      )) ||
+    (classPath.length === 2 &&
+      capabilities.firstMulticlassLevelGains.some(
+        (gain) =>
+          gain.startingClassUnitId === startingClass &&
+          gain.gainedClassUnitId === classPath[1],
+      ))
   );
 }
 
@@ -784,24 +725,6 @@ export function supportsCharacterBuildResourceUnitId(
 
 function uniqueValues<T>(values: readonly T[]): readonly T[] {
   return [...new Set(values)];
-}
-
-/**
- * Support covers the class path only: each level after 1 may take the fixed
- * Hit Point value or a rolled Hit Die, whatever the supported progression.
- */
-function sameClassPath(
-  left: CharacterProgression,
-  right: CharacterProgression,
-): boolean {
-  return (
-    startingClassUnitId(left) === startingClassUnitId(right) &&
-    left.advancements.length === right.advancements.length &&
-    left.advancements.every(
-      (leftEntry, index) =>
-        leftEntry.classUnitId === right.advancements[index]?.classUnitId,
-    )
-  );
 }
 
 export function supportedLoadoutChoiceForSource(

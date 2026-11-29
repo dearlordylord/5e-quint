@@ -439,7 +439,7 @@ function projectionFromSelectedWeapons(input: {
 
 function weaponMasterySheet(
   profile: WeaponMasteryClassLevelReselectionProfile,
-): CharacterSheet {
+): CharacterSheet<undefined> {
   return requireSuccess(
     rebuildCharacterSheetFixture({
       characterId: characterSheetId(

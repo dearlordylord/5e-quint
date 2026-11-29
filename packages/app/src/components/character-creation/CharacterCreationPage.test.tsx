@@ -22,13 +22,13 @@ describe("CharacterCreationPage", () => {
   it("submits the initial progression through a runtime fill", () => {
     render(<CharacterCreationPage />)
 
-    const progression = screen.getByRole("combobox", { name: /Progression\.Initial/i })
-    if (!(progression instanceof HTMLSelectElement)) throw new Error("Expected progression control to be a select.")
-    const initialProgression = progression.options.item(1)?.value
-    expect(initialProgression).toBeTruthy()
-    fireEvent.change(progression, { target: { value: initialProgression } })
+    fireEvent.change(screen.getByRole("combobox", { name: "Starting class" }), {
+      target: { value: "class_fighter" }
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Submit Class Progression" }))
 
-    expect(progression.value).toBe(initialProgression)
+    expect(screen.getByText("This step is complete.")).toBeTruthy()
+    expect(screen.queryByText("Last rejected fill")).toBeNull()
   })
 
   it("navigates with buttons and keys while ignoring form-control key events", () => {

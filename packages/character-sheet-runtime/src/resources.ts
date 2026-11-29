@@ -24,7 +24,7 @@ import {
   progressionClassUnitIds,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   thresholdTierValueAtClassLevel,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildResource,
   characterBuildSpeciesTraitSpellGrants,
   type CharacterBuildSpeciesTraitSpellGrant,
@@ -64,6 +64,7 @@ import {
   type CharacterSheetSpellAccessFreeCastKey,
   type CharacterSheetSpellAccessFreeCastResource,
   type CharacterSheetInput,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetLayOnHandsResource,
   type CharacterSheetMonkUncannyMetabolismInitiativeInput,
@@ -91,7 +92,7 @@ type TirelessTemporaryHitPointsProfile = {
 };
 
 export function characterSheetResources(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   unitLibrary: UnitCatalog,
 ): Result.Result<readonly CharacterSheetResourceState[], CharacterSheetIssue> {
   const resources: CharacterSheetResourceState[] = [];
@@ -208,7 +209,7 @@ export function characterSheetResources(
 }
 
 export function characterSheetMonksFocusSaveDc(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   CharacterSheetMonksFocusSaveDc | undefined,
@@ -238,7 +239,7 @@ export function characterSheetMonksFocusSaveDc(
 }
 
 export function characterSheetMonkUncannyMetabolismUseState(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   CharacterSheetMonkUncannyMetabolismUseState | undefined,
@@ -261,9 +262,11 @@ export function characterSheetMonkUncannyMetabolismUseState(
   });
 }
 
-export function useMonkUncannyMetabolismWhenRollingInitiative(
-  input: CharacterSheetMonkUncannyMetabolismInitiativeInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function useMonkUncannyMetabolismWhenRollingInitiative<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetMonkUncannyMetabolismInitiativeInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const useState = characterSheetMonkUncannyMetabolismUseState(
     input.sheet,
     input.unitLibrary,
@@ -320,11 +323,13 @@ export function useMonkUncannyMetabolismWhenRollingInitiative(
   });
 }
 
-export function useRangerTirelessTemporaryHitPoints(input: {
-  readonly sheet: CharacterSheet;
+export function useRangerTirelessTemporaryHitPoints<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly tirelessRoll: DieRollResult;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed Tireless input: Temporary Hit Points were requested for an unconscious character. */
   if (input.sheet.hitPoints.tag === "zero") {
     return characterSheetIssue(
@@ -454,7 +459,7 @@ function tirelessTemporaryHitPointsProfile(
 
 export function resourceExpendituresFromInput(
   input: Pick<
-    CharacterSheetInput,
+    CharacterSheetInput<SheetBuildHistory>,
     "build" | "resourceExpenditures" | "unitLibrary"
   >,
 ): Result.Result<
@@ -545,10 +550,12 @@ export function resourceExpendituresFromInput(
   return Result.succeed(result);
 }
 
-export function recoverShortRestUseCountResources(input: {
-  readonly sheet: CharacterSheet;
+export function recoverShortRestUseCountResources<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const resources = characterSheetResources(input.sheet, input.unitLibrary);
   /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: Short Rest recovery reuses the resource projection admitted for this sheet. */
   if (Result.isFailure(resources)) return Result.fail(resources.failure);
@@ -596,7 +603,7 @@ export type CharacterSheetSorcerousRestorationProfile = {
 };
 
 function characterSheetResourceExpenditureCapacity(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly layOnHandsResource: CharacterSheetLayOnHandsResource | null;
   readonly freeCastResources: readonly CharacterSheetSpellAccessFreeCastResource[];
@@ -747,7 +754,7 @@ function characterSheetFreeCastExpendituresMatch(
 }
 
 function layOnHandsResourceForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<CharacterSheetLayOnHandsResource | null, CharacterSheetIssue> {
   for (const resource of characterBuildResources(build, unitLibrary)) {
@@ -810,7 +817,7 @@ function speciesTraitFreeCastCount(
   count: NonNullable<
     CharacterBuildSpeciesTraitSpellGrant["freeCasts"]
   >["count"],
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
 ): number {
   return typeof count === "number"
     ? count
@@ -822,7 +829,7 @@ function speciesTraitFreeCastCount(
 }
 
 function spellAccessFreeCastResourcesForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   readonly CharacterSheetSpellAccessFreeCastResource[],
@@ -871,7 +878,7 @@ function spellAccessFreeCastResourcesForBuild(
 
 /** The free casts of spells the character's species traits grant. */
 function speciesTraitSpellFreeCastResourcesForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   readonly CharacterSheetSpellAccessFreeCastResource[],
@@ -943,11 +950,13 @@ function classFeatureSpellFreeCastResourcesForUnit(
   );
 }
 
-export function spendCharacterSheetSpellAccessFreeCast(input: {
-  readonly sheet: CharacterSheet;
+export function spendCharacterSheetSpellAccessFreeCast<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly resource: CharacterSheetSpellAccessFreeCastKey;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const resources = spellAccessFreeCastResourcesForBuild(
     input.sheet.build,
     input.unitLibrary,
@@ -989,7 +998,7 @@ export function spendCharacterSheetSpellAccessFreeCast(input: {
 }
 
 function classFeatureUseCountResourcesForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   readonly CharacterSheetUseCountResource[],
@@ -1038,7 +1047,7 @@ function classFeatureUseCountResourcesForBuild(
 }
 
 function classFeaturePointPoolResourcesForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   readonly CharacterSheetPointPoolResource[],
@@ -1072,9 +1081,11 @@ function classFeaturePointPoolResourcesForBuild(
   return Result.succeed(resources);
 }
 
-export function recoverSorceryPointsWithSorcerousRestoration(
-  input: CharacterSheetSorcerousRestorationInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function recoverSorceryPointsWithSorcerousRestoration<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetSorcerousRestorationInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const profile = sorcerousRestorationProfileForBuild(
     input.sheet.build,
     input.unitLibrary,
@@ -1152,7 +1163,7 @@ export function recoverSorceryPointsWithSorcerousRestoration(
 }
 
 export function sorcerousRestorationProfileForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   CharacterSheetSorcerousRestorationProfile,
@@ -1268,7 +1279,7 @@ function isRestResetCadence(
 }
 
 type CharacterSheetResourceCapacityInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly resource: CharacterBuildResource;
 };

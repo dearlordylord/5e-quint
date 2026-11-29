@@ -12,6 +12,7 @@ import {
   ANTILIFE_SHELL_EXCEPTED_CREATURE_TYPE_VALUES,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetAntilifeShellBarrierPlacement,
   type CharacterSheetAntilifeShellInvocation,
   type CharacterSheetAntilifeShellResult,
@@ -25,11 +26,14 @@ const ANTILIFE_SHELL_SPELL_LEVEL = spellSlotLevel(5);
 const ANTILIFE_SHELL_DURATION_HOURS = 1;
 const ANTILIFE_SHELL_RADIUS_FEET = 10;
 
-export function castAntilifeShell(input: {
-  readonly sheet: CharacterSheet;
+export function castAntilifeShell<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly placement: CharacterSheetAntilifeShellBarrierPlacement;
-}): Result.Result<CharacterSheetAntilifeShellResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetAntilifeShellResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

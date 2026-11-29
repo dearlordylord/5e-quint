@@ -31,6 +31,7 @@ import {
   type CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput,
   type CharacterSheetFontOfMagicSpellSlotSource,
   type CharacterSheetInput,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetPactSlotState,
   type CharacterSheetSorceryPointPoolResourceState,
@@ -42,7 +43,7 @@ import {
 } from "./sheet-types.ts";
 
 export function characterSheetSpellSlots(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
 ): readonly CharacterSheetSpellSlotState[] | undefined {
   if (!isCharacterSheetWithSpellSlots(sheet)) return undefined;
   return combineSpellSlotStates(
@@ -52,7 +53,7 @@ export function characterSheetSpellSlots(
 }
 
 export function characterSheetSpellSlotSourceState(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
 ): CharacterSheetSpellSlotSourceState | undefined {
   if (!isCharacterSheetWithSpellSlots(sheet)) return undefined;
   return {
@@ -61,11 +62,13 @@ export function characterSheetSpellSlotSourceState(
   };
 }
 
-export function replaceCharacterSheetSpellSlotSourceState(input: {
-  readonly sheet: CharacterSheet;
+export function replaceCharacterSheetSpellSlotSourceState<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellSlotState: CharacterSheetSpellSlotSourceState;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed slot-state input: the sheet has no ordinary Spell Slot projection. */
   if (!isCharacterSheetWithSpellSlots(input.sheet)) {
     return characterSheetIssue(
@@ -91,7 +94,7 @@ export function replaceCharacterSheetSpellSlotSourceState(input: {
 }
 
 export function characterSheetPactSlots(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
 ): CharacterSheetPactSlotState | undefined {
   const pactMagic = characterBuildPactSlotCapacity(sheet.build);
   return pactMagic === undefined
@@ -103,9 +106,11 @@ export function characterSheetPactSlots(
       };
 }
 
-export function convertFontOfMagicSpellSlotToSorceryPoints(
-  input: CharacterSheetFontOfMagicSlotToSorceryPointsInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function convertFontOfMagicSpellSlotToSorceryPoints<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetFontOfMagicSlotToSorceryPointsInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const fontOfMagicFacts = requiredFontOfMagicFacts(
     input.sheet,
     input.unitLibrary,
@@ -165,9 +170,11 @@ export function convertFontOfMagicSpellSlotToSorceryPoints(
   });
 }
 
-export function convertFontOfMagicSorceryPointsToSpellSlot(
-  input: CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function convertFontOfMagicSorceryPointsToSpellSlot<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const fontOfMagicFacts = requiredFontOfMagicFacts(
     input.sheet,
     input.unitLibrary,
@@ -243,7 +250,7 @@ export function convertFontOfMagicSorceryPointsToSpellSlot(
 }
 
 function sorceryPointPool(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   unitLibrary: UnitCatalog,
   unitId: CharacterSheetSorceryPointPoolResourceState["unitId"],
 ): Result.Result<
@@ -259,7 +266,7 @@ function sorceryPointPool(
 }
 
 function requiredFontOfMagicFacts(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   unitLibrary: UnitCatalog,
   missingFeatureMessage: string,
 ): Result.Result<CharacterBuildSorcererFontOfMagicFacts, CharacterSheetIssue> {
@@ -278,7 +285,7 @@ function requiredFontOfMagicFacts(
 }
 
 export function ordinarySpellSlotStates(
-  sheet: CharacterSheetWithSpellSlots,
+  sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>,
 ): readonly CharacterSheetSpellSlotState[] {
   return characterBuildSpellcastingSlotCapacity(sheet.build).map((slot) => {
     const spellLevel = spellSlotLevel(slot.spellLevel);
@@ -293,15 +300,20 @@ export function ordinarySpellSlotStates(
   });
 }
 
-export function isCharacterSheetWithSpellSlots(
-  sheet: CharacterSheet,
-): sheet is CharacterSheetWithSpellSlots {
+export function isCharacterSheetWithSpellSlots<
+  History extends SheetBuildHistory,
+>(
+  sheet: CharacterSheet<History>,
+): sheet is CharacterSheetWithSpellSlots<History> {
   return "spellSlotExpenditures" in sheet;
 }
 
 export function spellSlotStateFromInput(
-  input: Pick<CharacterSheetInput, "spellSlotExpenditures"> & {
-    readonly build: SpellcastingCharacterBuild;
+  input: Pick<
+    CharacterSheetInput<SheetBuildHistory>,
+    "spellSlotExpenditures"
+  > & {
+    readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
     readonly unitLibrary: UnitCatalog;
   },
 ): Result.Result<CharacterSheetSpellSlotSourceState, CharacterSheetIssue> {
@@ -316,7 +328,7 @@ export function spellSlotStateFromInput(
 }
 
 export function validateSpellSlotSourceState(input: {
-  readonly build: SpellcastingCharacterBuild;
+  readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly spellSlotState: CharacterSheetSpellSlotSourceState;
 }): Result.Result<CharacterSheetSpellSlotSourceState, CharacterSheetIssue> {
@@ -366,8 +378,8 @@ export function validateSpellSlotSourceState(input: {
 }
 
 export function pactSlotExpenditureFromInput(
-  input: Pick<CharacterSheetInput, "pactSlots"> & {
-    readonly build: SpellcastingCharacterBuild;
+  input: Pick<CharacterSheetInput<SheetBuildHistory>, "pactSlots"> & {
+    readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
   },
 ): Result.Result<
   CharacterPactSlotExpenditure | undefined,
@@ -412,13 +424,15 @@ export function characterBuildPactSlotCapacity(
   return build.spellcasting?.slotPools.pactMagic;
 }
 
-export function spendCharacterSheetSpellSlot(input: {
-  readonly sheet: CharacterSheet;
+export function spendCharacterSheetSpellSlot<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly spellLevel: SpellSlotLevel;
   readonly spellSlotSource:
     | CharacterSheetFontOfMagicSpellSlotSource
     | undefined;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed slot-spend input: the sheet has no ordinary Spell Slot state. */
   if (!isCharacterSheetWithSpellSlots(input.sheet)) {
     return characterSheetIssue(
@@ -443,7 +457,7 @@ export function spendCharacterSheetSpellSlot(input: {
 }
 
 function fontOfMagicSpellSlotSpendForSorceryPoints(input: {
-  readonly sheet: CharacterSheetWithSpellSlots;
+  readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly spellLevel: SpellSlotLevel;
   readonly spellSlotSource:
     | CharacterSheetFontOfMagicSpellSlotSource
@@ -456,7 +470,7 @@ function fontOfMagicSpellSlotSpendForSorceryPoints(input: {
 }
 
 function spellSlotSpendSourceState(input: {
-  readonly sheet: CharacterSheetWithSpellSlots;
+  readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly spellLevel: SpellSlotLevel;
   readonly spellSlotSource:
     | CharacterSheetFontOfMagicSpellSlotSource
@@ -584,7 +598,7 @@ function combineSpellSlotStates(
 }
 
 function validateCreatedSpellSlots(input: {
-  readonly build: SpellcastingCharacterBuild;
+  readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly createdSpellSlots: readonly CharacterSheetCreatedSpellSlotState[];
 }): Result.Result<

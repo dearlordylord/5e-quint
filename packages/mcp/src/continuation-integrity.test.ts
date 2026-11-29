@@ -1,6 +1,9 @@
-import { characterSheetId } from "@dnd/character-sheet-runtime";
+import {
+  characterSheetId,
+  retainCharacterSheetState,
+} from "@dnd/character-sheet-runtime";
 import { Hp } from "@dnd/shared/types";
-import { armorClassBuild } from "../../character-sheet-runtime/src/test-support.test-support.ts";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { generatedDiceSeed } from "./dice-sampling-service.ts";
 import { availableCharacterSession } from "./session-store.ts";
 import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
@@ -39,7 +42,7 @@ describe("continuation storage integrity", () => {
     const sheet = value(
       availableCharacterSession({
         characterId: characterSheetId("character:synthetic-restored-sheet"),
-        build: armorClassBuild({ startingClass: "class_fighter" }),
+        build: buildFor("fighter", 1),
         currentHp: Hp(1),
         tempHp: Hp(0),
         hitPointMaximumReduction: Hp(0),
@@ -63,7 +66,10 @@ describe("continuation storage integrity", () => {
         ...retained,
         characters: [
           {
-            ...sheet,
+            ...retainCharacterSheetState({
+              sheet,
+              unitLibrary: root.unitLibrary,
+            }),
             hitPoints: { tag: "positive", currentHp: Hp(0), tempHp: Hp(0) },
           },
         ],
@@ -81,7 +87,7 @@ describe("continuation storage integrity", () => {
     const sheet = value(
       availableCharacterSession({
         characterId: characterSheetId("character:synthetic-restored-owner"),
-        build: armorClassBuild({ startingClass: "class_fighter" }),
+        build: buildFor("fighter", 1),
         currentHp: Hp(1),
         tempHp: Hp(0),
         hitPointMaximumReduction: Hp(0),
@@ -109,7 +115,12 @@ describe("continuation storage integrity", () => {
     expect("isError" in started && started.isError).not.toBe(true);
     const retained = value(retainPlaySessionContinuation(root));
     for (const malformed of [
-      { ...retained, characters: [sheet] },
+      {
+        ...retained,
+        characters: [
+          retainCharacterSheetState({ sheet, unitLibrary: root.unitLibrary }),
+        ],
+      },
       { ...retained, battle: { tag: "none" } },
     ]) {
       const graph = value(encodeContinuationGraph(root, malformed));

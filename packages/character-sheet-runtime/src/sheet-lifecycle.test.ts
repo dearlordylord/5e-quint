@@ -4,16 +4,21 @@ import {
   unitId as authoredUnitId,
 } from "@dnd/shared/game-facts";
 import { deathSaveCount } from "@dnd/shared/types";
+import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 import { describe, expect, test } from "vitest";
 import {
   CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
-  CHARACTER_SHEET_NO_HEROIC_INSPIRATION,
   Result,
   Hp,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   SORCERER_METAMAGIC_UNIT_ID,
   SRD_SORCERY_POINTS_POOL_ID,
-  armorClassBuild,
   build,
   characterBuildSorcererMetamagicFacts,
   characterSheetDruidWildShapeKnownForms,
@@ -23,16 +28,11 @@ import {
   characterSheetTempHp,
   rebuildCharacterSheetFixture,
   druidCircleLandBuild,
-  druidLanguageBuild,
-  parseCharacterSheet,
   requireSuccess,
   rogueLanguageBuild,
-  sorcererFontOfMagicBuild,
   sorcererMetamagicKnownOptionsGateTestName,
   sorcererMetamagicKnownOptionsSheetParsingTestName,
-  storedAvailableSheetInput,
   unitLibrary,
-  warlockSpellcastingWithCantrips,
 } from "./test-support.test-support.ts";
 import {
   characterSheetHitPoints,
@@ -42,12 +42,30 @@ import {
   recoverCharacterSheetHitPoints,
 } from "./hit-points.ts";
 import { parseStoredHitPoints } from "./stored-sheet-parser.ts";
-import { rebuildCharacterSheet } from "./sheet-lifecycle.ts";
+import {
+  createFreshCharacterSheet,
+  parseCharacterSheet,
+  rebuildCharacterSheet,
+} from "./sheet-lifecycle.ts";
 
 export const sorcererMetamagicKnownOptionsSheetParsingRuntimeTestName =
   sorcererMetamagicKnownOptionsSheetParsingTestName;
 export const sorcererMetamagicKnownOptionsGateRuntimeTestName =
   sorcererMetamagicKnownOptionsGateTestName;
+
+function saveCharacter(id: string, retainedBuild = buildFor("fighter", 1)) {
+  const sheet = requireSuccess(
+    createFreshCharacterSheet({
+      characterId: characterSheetId(id),
+      build: retainedBuild,
+      unitLibrary,
+      hitPointMaximumReduction: Hp(0),
+      tempHp: Hp(0),
+      conditions: [],
+    }),
+  );
+  return retainCharacterSheet({ sheet, unitLibrary });
+}
 
 describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
   test("uses the canonical Stat Block catalog when rebuilding Wild Shape state", () => {
@@ -121,17 +139,18 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
   });
 
   test("retains nondefault stored sheet state", () => {
+    const saved = saveCharacter("character:synthetic-retained-state");
     const parsed = requireSuccess(
       parseCharacterSheet(
         {
-          ...storedAvailableSheetInput({
-            characterId: "character:synthetic-retained-state",
-            build,
-          }),
-          heroicInspiration: CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
-          exhaustionLevel: 2,
-          conditions: ["charmed", "poisoned"],
-          spentHitDice: [{ classUnitId: "class_fighter", spent: 1 }],
+          ...saved,
+          sheet: {
+            ...saved.sheet,
+            heroicInspiration: CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
+            exhaustionLevel: 2,
+            conditions: ["charmed", "poisoned"],
+            spentHitDice: [{ classUnitId: "class_fighter", spent: 1 }],
+          },
         },
         unitLibrary,
       ),
@@ -166,16 +185,16 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
   ] as const)(
     "retains $expectedTag Hit Point state through full sheet parsing",
     ({ characterId, hitPoints, expectedTag }) => {
+      const saved = saveCharacter(characterId);
       const parsed = requireSuccess(
         parseCharacterSheet(
           {
-            ...storedAvailableSheetInput({ characterId, build }),
-            hitPoints,
+            ...saved,
+            sheet: { ...saved.sheet, hitPoints },
           },
           unitLibrary,
         ),
       );
-
       expect(parsed.hitPoints.tag).toBe(expectedTag);
     },
   );
@@ -262,7 +281,10 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
       expectedTag: "Failure",
     },
   ])("parses stored Hit Point boundary case %#", ({ value, expectedTag }) => {
-    expect(parseStoredHitPoints(value)._tag).toBe(expectedTag);
+    expect(
+      parseStoredHitPoints(value === null ? value : { tempHp: 0, ...value })
+        ._tag,
+    ).toBe(expectedTag);
   });
 
   test("creates a fresh non-spellcasting Character Sheet at current HP", () => {
@@ -432,209 +454,95 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
   });
 
   test("restores recorded Gnomish Lineage facts through the public sheet parser", () => {
-    const speciesChoiceFacts = {
-      speciesLineage: {
-        kind: "speciesLineage" as const,
-        lineageId: "forest_gnome" as const,
-        spellcastingAbility: "wis" as const,
-      },
-    };
-    const restored = requireSuccess(
-      parseCharacterSheet(
-        storedAvailableSheetInput({
-          characterId: "character:recorded-lineage",
-          build: { ...build, species: "species_gnome", speciesChoiceFacts },
-        }),
+    const result = finalizeCharacterDraft({
+      draft: completeSupportedProgressionDraft({
+        draftId: "draft:stored-gnomish-lineage",
         unitLibrary,
-      ),
-    );
-    expect(restored.build.speciesChoiceFacts).toEqual(speciesChoiceFacts);
-  });
-
-  test("rejects stale stored sheets with build-derived maximum HP", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:stale-maximum-hp",
-          build,
-        }),
-        maximumHp: 50,
-      },
+        progression: testProgression(
+          unitLibrary,
+          authoredUnitId("class_fighter"),
+          1,
+        ),
+        speciesUnitId: authoredUnitId("species_gnome"),
+      }),
       unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Stored Character Sheet must not carry build-derived maximum HP.",
-      },
     });
+    if (result.tag !== "ready") throw new Error(JSON.stringify(result));
+    const saved = saveCharacter("character:recorded-lineage", result.build);
+    expect(saved.sheet.build).not.toHaveProperty("speciesChoiceFacts");
+    const restored = requireSuccess(parseCharacterSheet(saved, unitLibrary));
+    expect(restored.build.speciesChoiceFacts?.speciesLineage).toBeDefined();
+    expect(restored.build.speciesChoiceFacts).toEqual(
+      result.build.speciesChoiceFacts,
+    );
   });
 
-  test("rejects stale stored sheets with ordinary Spell Slot capacity", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:stale-ordinary-spell-slots",
-          build,
-        }),
-        spellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
-      },
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Stored Character Sheet must not carry build-derived ordinary Spell Slot capacity.",
-      },
-    });
-  });
-
-  test("rejects stale stored sheets with Pact Slot capacity", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:stale-pact-slots",
-          build,
-        }),
-        pactSlots: { slotLevel: 1, count: 1, expended: 0 },
-      },
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Stored Character Sheet must not carry build-derived Pact Slot capacity.",
-      },
-    });
-  });
-
-  test("rejects stored Pact Slot expenditure records with stale capacity keys", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:stale-pact-slot-expenditure",
-          build: {
-            ...armorClassBuild({ startingClass: "class_warlock" }),
-            spellcasting: warlockSpellcastingWithCantrips(["eldritch_blast"]),
+  test.each(["maximumHp", "spellSlots", "pactSlots"])(
+    "rejects derived sheet field %s",
+    (field) => {
+      const saved = saveCharacter("character:stale-capacity");
+      expect(
+        parseCharacterSheet(
+          {
+            ...saved,
+            sheet: { ...saved.sheet, [field]: 1 },
           },
-        }),
-        pactSlotExpenditure: { slotLevel: 1, count: 1, expended: 0 },
-      },
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Pact Slot expenditure state must contain exactly expended count.",
-      },
-    });
-  });
+          unitLibrary,
+        ),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          tag: "malformedCharacterSheetSave",
+          message: `Unexpected stored Character Sheet field: ${field}.`,
+        },
+      });
+    },
+  );
 
   test("rejects stored spent Hit Dice records with extra keys", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:stale-hit-dice",
-          build,
-        }),
-        spentHitDice: [{ classUnitId: "class_fighter", spent: 0, count: 1 }],
-      },
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
+    const saved = saveCharacter("character:stale-hit-dice");
+    expect(
+      parseCharacterSheet(
+        {
+          ...saved,
+          sheet: {
+            ...saved.sheet,
+            spentHitDice: [
+              { classUnitId: "class_fighter", spent: 0, count: 1 },
+            ],
+          },
+        },
+        unitLibrary,
+      ),
+    ).toMatchObject({
       _tag: "Failure",
       failure: {
+        tag: "malformedCharacterSheetSave",
         message:
           "Spent Hit Dice state must contain exactly class Unit id and spent count.",
       },
     });
   });
 
-  test("rejects stored sheets with malformed Character Build shape", () => {
-    const sheet = parseCharacterSheet(
-      {
-        tag: "available",
-        characterId: "character:test",
-        build: {
-          progression: {},
-          background: "background_soldier",
-          species: "species_orc",
-          abilityScores: {},
-          proficiencyChoices: [],
-          features: [],
-          equipment: {},
-        },
-        hitPointMaximumReduction: 0,
-        hitPoints: { tag: "positive", currentHp: 12 },
-        spentHitDice: [],
-      },
-      unitLibrary,
-    );
-
-    expect(Result.isFailure(sheet)).toBe(true);
-  });
-
-  test("preserves stored Druid class-feature language facts separately from origin languages", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:druidic-language",
-        build: druidLanguageBuild(),
-      }),
-      unitLibrary,
-    );
-
-    const parsed = requireSuccess(sheet);
-    expect(parsed.build.originLanguages).toEqual([
-      "Common",
-      "Dwarvish",
-      "Goblin",
-    ]);
-    expect(parsed.build.classFeatureLanguages).toEqual([
-      {
-        kind: "classFeatureLanguageGrant",
-        sourceUnitId: authoredUnitId("druid_druidic"),
-        language: "Druidic",
-      },
-    ]);
-  });
-
-  test("preserves stored Rogue fixed and chosen class-feature language facts", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:rogue-thieves-cant-language",
-        build: rogueLanguageBuild("Elvish"),
-      }),
-      unitLibrary,
-    );
-
-    const parsed = requireSuccess(sheet);
-    expect(parsed.build.originLanguages).toEqual([
-      "Common",
-      "Dwarvish",
-      "Goblin",
-    ]);
-    expect(parsed.build.classFeatureLanguages).toEqual([
-      {
-        kind: "classFeatureLanguageGrant",
-        sourceUnitId: authoredUnitId("rogue_thieves_cant"),
-        language: "Thieves' Cant",
-      },
-      {
-        kind: "classFeatureLanguageChoice",
-        sourceUnitId: authoredUnitId("rogue_thieves_cant"),
-        language: "Elvish",
-      },
-    ]);
-  });
+  test.each(["druid", "rogue"])(
+    "restores %s class-feature languages from creation",
+    (className) => {
+      const retainedBuild = buildFor(className, 1);
+      const save = saveCharacter(
+        `character:retained-languages-${className}`,
+        retainedBuild,
+      );
+      const parsed = requireSuccess(parseCharacterSheet(save, unitLibrary));
+      expect(save.sheet.build).not.toHaveProperty("classFeatureLanguages");
+      expect(retainedBuild.classFeatureLanguages).not.toHaveLength(0);
+      expect(parsed.build.originLanguages).toEqual(
+        retainedBuild.originLanguages,
+      );
+      expect(parsed.build.classFeatureLanguages).toEqual(
+        retainedBuild.classFeatureLanguages,
+      );
+    },
+  );
 
   test("creates fresh sheets without merging class-feature languages into origin languages", () => {
     const sheet = requireSuccess(
@@ -667,544 +575,59 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
     ]);
   });
 
-  test("rejects stored Druid builds that omit required Druidic language facts", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:missing-druidic-language",
-        build: {
-          ...druidLanguageBuild(),
-          classFeatureLanguages: [],
-        },
-      }),
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        tag: "characterSheetIssue",
-        message:
-          "Character Build class-feature language projection is incomplete for source Unit druid_druidic.",
-      },
-    });
-  });
-
-  test("rejects stored Rogue builds that omit the extra Thieves' Cant language choice", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:missing-rogue-language-choice",
-        build: {
-          ...rogueLanguageBuild("Elvish"),
-          classFeatureLanguages: [
-            {
-              kind: "classFeatureLanguageGrant",
-              sourceUnitId: authoredUnitId("rogue_thieves_cant"),
-              language: "Thieves' Cant",
-            },
-          ],
-        },
-      }),
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        tag: "characterSheetIssue",
-        message:
-          "Character Build class-feature language choices for source Unit rogue_thieves_cant must match the source choice count.",
-      },
-    });
-  });
-
-  test("rejects stored class-feature language facts from unowned source Units", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:unowned-druidic-language",
-        build: {
-          ...armorClassBuild({ startingClass: "class_fighter" }),
-          classFeatureLanguages: [
-            {
-              kind: "classFeatureLanguageGrant",
-              sourceUnitId: authoredUnitId("druid_druidic"),
-              language: "Druidic",
-            },
-          ],
-        },
-      }),
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        tag: "characterSheetIssue",
-        message:
-          "Character Build class-feature language source Unit druid_druidic is not owned by the build.",
-      },
-    });
-  });
-
-  test("rejects stored class-feature language facts spoofed through selected features", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:spoofed-druidic-language",
-        build: {
-          ...armorClassBuild({ startingClass: "class_fighter" }),
-          features: [
-            {
-              kind: "selectedClassChoice",
-              selectedFromUnitId: authoredUnitId("fighter_weapon_mastery"),
-              unitId: authoredUnitId("druid_druidic"),
-            },
-          ],
-          classFeatureLanguages: [
-            {
-              kind: "classFeatureLanguageGrant",
-              sourceUnitId: authoredUnitId("druid_druidic"),
-              language: "Druidic",
-            },
-          ],
-        },
-      }),
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        tag: "characterSheetIssue",
-        message:
-          "Character Build class-feature language source Unit druid_druidic is not owned by the build.",
-      },
-    });
-  });
-
-  test("rejects stored class-feature language choices that duplicate fixed class languages", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:duplicate-thieves-cant-choice",
-        build: {
-          ...armorClassBuild({ startingClass: "class_rogue" }),
-          classFeatureLanguages: [
-            {
-              kind: "classFeatureLanguageChoice",
-              sourceUnitId: authoredUnitId("rogue_thieves_cant"),
-              language: "Thieves' Cant",
-            },
-          ],
-        },
-      }),
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        tag: "characterSheetIssue",
-        message: "Duplicate Character Build language Thieves' Cant.",
-      },
-    });
-  });
-
-  test("rejects stored class-feature language choices above the source count", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:too-many-rogue-language-choices",
-        build: {
-          ...rogueLanguageBuild("Elvish"),
-          classFeatureLanguages: [
-            {
-              kind: "classFeatureLanguageGrant",
-              sourceUnitId: authoredUnitId("rogue_thieves_cant"),
-              language: "Thieves' Cant",
-            },
-            {
-              kind: "classFeatureLanguageChoice",
-              sourceUnitId: authoredUnitId("rogue_thieves_cant"),
-              language: "Elvish",
-            },
-            {
-              kind: "classFeatureLanguageChoice",
-              sourceUnitId: authoredUnitId("rogue_thieves_cant"),
-              language: "Sylvan",
-            },
-          ],
-        },
-      }),
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        tag: "characterSheetIssue",
-        message:
-          "Character Build class-feature language choices for source Unit rogue_thieves_cant must match the source choice count.",
-      },
-    });
-  });
-
-  test("round-trips stored Eldritch Invocation repeatable choices through sheet parsing", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:repeatable-invocation",
-          build: {
-            ...armorClassBuild({ startingClass: "class_warlock" }),
-            spellcasting: warlockSpellcastingWithCantrips(["eldritch_blast"]),
-            features: [
-              {
-                kind: "selectedEldritchInvocation",
-                selectedFromUnitId: authoredUnitId(
-                  "warlock_eldritch_invocations",
-                ),
-                selection: {
-                  kind: "repeatable",
-                  invocationId: "repelling_blast",
-                  repeatableChoice: {
-                    kind: "knownWarlockCantrip",
-                    cantripId: "eldritch_blast",
-                  },
-                },
-              },
-              {
-                kind: "selectedEldritchInvocation",
-                selectedFromUnitId: authoredUnitId(
-                  "warlock_eldritch_invocations",
-                ),
-                selection: {
-                  kind: "repeatable",
-                  invocationId: "lessons_of_the_first_ones",
-                  repeatableChoice: {
-                    kind: "originFeat",
-                    featUnitId: "feat_savage_attacker",
-                  },
-                },
-              },
-            ],
-          },
-        }),
-        spellSlotExpenditures: [],
-        pactSlotExpenditure: { expended: 0 },
-      },
-      unitLibrary,
-    );
-
-    const parsed = requireSuccess(sheet);
-    expect(parsed.build.features).toEqual(
-      expect.arrayContaining([
-        {
-          kind: "selectedEldritchInvocation",
-          selectedFromUnitId: authoredUnitId("warlock_eldritch_invocations"),
-          selection: {
-            kind: "repeatable",
-            invocationId: "repelling_blast",
-            repeatableChoice: {
-              kind: "knownWarlockCantrip",
-              cantripId: "eldritch_blast",
-            },
-          },
-        },
-        {
-          kind: "selectedEldritchInvocation",
-          selectedFromUnitId: authoredUnitId("warlock_eldritch_invocations"),
-          selection: {
-            kind: "repeatable",
-            invocationId: "lessons_of_the_first_ones",
-            repeatableChoice: {
-              kind: "originFeat",
-              featUnitId: "feat_savage_attacker",
-            },
-          },
-        },
-      ]),
-    );
-  });
-
   test(sorcererMetamagicKnownOptionsSheetParsingRuntimeTestName, () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:sorcerer-metamagic",
-          build: sorcererFontOfMagicBuild(),
-        }),
-        spellSlotExpenditures: [{ spellLevel: 1, expended: 0 }],
-      },
-      unitLibrary,
-    );
-
-    const parsed = requireSuccess(sheet);
-    expect(parsed.build.features).toEqual(
-      expect.arrayContaining([
-        {
-          kind: "selectedSorcererMetamagicOption",
-          selectedFromUnitId: SORCERER_METAMAGIC_UNIT_ID,
-          optionId: "sorcerer_empowered_spell",
-        },
-        {
-          kind: "selectedSorcererMetamagicOption",
-          selectedFromUnitId: SORCERER_METAMAGIC_UNIT_ID,
-          optionId: "sorcerer_heightened_spell",
-        },
-      ]),
-    );
-    const metamagicFacts = requireSuccess(
-      characterBuildSorcererMetamagicFacts({
-        build: parsed.build,
-        unitLibrary,
-      }),
-    );
-    expect(
-      metamagicFacts?.knownOptions.map((option) => option.optionId),
-    ).toEqual(["sorcerer_empowered_spell", "sorcerer_heightened_spell"]);
-    expect(metamagicFacts?.sorceryPointResource).toEqual({
+    const build = buildFor("sorcerer", 2);
+    const save = saveCharacter("character:sorcerer-metamagic", build);
+    const parsed = requireSuccess(parseCharacterSheet(save, unitLibrary));
+    const known = (candidate: typeof build) =>
+      requireSuccess(
+        characterBuildSorcererMetamagicFacts({ build: candidate, unitLibrary }),
+      );
+    expect(known(parsed.build)).toEqual(known(build));
+    expect(known(parsed.build)?.knownOptions).toHaveLength(2);
+    expect(known(parsed.build)?.sorceryPointResource).toEqual({
       resourceUnitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
       poolId: SRD_SORCERY_POINTS_POOL_ID,
     });
   });
 
   test(sorcererMetamagicKnownOptionsGateRuntimeTestName, () => {
-    const build = sorcererFontOfMagicBuild();
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:sorcerer-metamagic-missing-option",
-        build: {
-          ...build,
-          features: build.features.slice(0, 1),
-        },
-      }),
-      unitLibrary,
+    const save = saveCharacter(
+      "character:sorcerer-metamagic-missing-option",
+      buildFor("sorcerer", 2),
     );
-
-    expect(sheet).toMatchObject({
+    const { build } = save.sheet;
+    const { creation } = build.development;
+    const choices = creation.choices.flatMap((choice) =>
+      choice.source.tag === "unitChoice" &&
+      choice.source.unitId === SORCERER_METAMAGIC_UNIT_ID
+        ? []
+        : [choice],
+    );
+    expect(choices.length).toBeLessThan(creation.choices.length);
+    expect(
+      parseCharacterSheet(
+        {
+          ...save,
+          sheet: {
+            ...save.sheet,
+            build: {
+              ...build,
+              development: {
+                ...build.development,
+                creation: { ...creation, choices },
+              },
+            },
+          },
+        },
+        unitLibrary,
+      ),
+    ).toMatchObject({
       _tag: "Failure",
       failure: {
-        tag: "characterSheetIssue",
-        message: "Metamagic known option count must match the Sorcerer level.",
+        tag: "invalidCharacterSheetDevelopment",
+        cause: { tag: "missingCreationChoices" },
       },
     });
-  });
-
-  test("rejects stored Eldritch Invocation cantrip choices absent from known Warlock cantrips", () => {
-    const invalidBuilds = [
-      {
-        characterId: "character:unknown-warlock-cantrip",
-        repeatableChoiceCantripId: "eldritch_blast",
-        knownCantrips: ["poison_spray"],
-      },
-      {
-        characterId: "character:non-warlock-cantrip",
-        repeatableChoiceCantripId: "fire_bolt",
-        knownCantrips: ["fire_bolt"],
-      },
-    ] as const;
-
-    for (const input of invalidBuilds) {
-      const sheet = parseCharacterSheet(
-        storedAvailableSheetInput({
-          characterId: input.characterId,
-          build: {
-            ...armorClassBuild({ startingClass: "class_warlock" }),
-            spellcasting: warlockSpellcastingWithCantrips(input.knownCantrips),
-            features: [
-              {
-                kind: "selectedEldritchInvocation",
-                selectedFromUnitId: authoredUnitId(
-                  "warlock_eldritch_invocations",
-                ),
-                selection: {
-                  kind: "repeatable",
-                  invocationId: "repelling_blast",
-                  repeatableChoice: {
-                    kind: "knownWarlockCantrip",
-                    cantripId: input.repeatableChoiceCantripId,
-                  },
-                },
-              },
-            ],
-          },
-        }),
-        unitLibrary,
-      );
-
-      expect(sheet).toMatchObject({
-        _tag: "Failure",
-        failure: {
-          message:
-            "Character Build Eldritch Invocation repeatable known cantrip choice must be a known Warlock cantrip.",
-        },
-      });
-    }
-  });
-
-  test("rejects malformed stored Eldritch Invocation repeatable choices", () => {
-    const sheet = parseCharacterSheet(
-      storedAvailableSheetInput({
-        characterId: "character:bad-repeatable-invocation",
-        build: {
-          ...armorClassBuild({ startingClass: "class_warlock" }),
-          features: [
-            {
-              kind: "selectedEldritchInvocation",
-              selectedFromUnitId: authoredUnitId(
-                "warlock_eldritch_invocations",
-              ),
-              selection: {
-                kind: "repeatable",
-                invocationId: "repelling_blast",
-                repeatableChoice: {
-                  kind: "knownWarlockCantrip",
-                },
-              },
-            },
-          ],
-        },
-      }),
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Character Build Eldritch Invocation repeatable choice is invalid.",
-      },
-    });
-  });
-
-  test("rejects stored Eldritch Invocation repeatable choices inconsistent with the invocation catalog", () => {
-    const invalidFeatures = [
-      {
-        kind: "selectedEldritchInvocation",
-        selectedFromUnitId: authoredUnitId("warlock_eldritch_invocations"),
-        selection: {
-          kind: "repeatable",
-          invocationId: "armor_of_shadows",
-          repeatableChoice: {
-            kind: "knownWarlockCantrip",
-            cantripId: "eldritch_blast",
-          },
-        },
-      },
-      {
-        kind: "selectedEldritchInvocation",
-        selectedFromUnitId: authoredUnitId("warlock_eldritch_invocations"),
-        selection: {
-          kind: "nonRepeatable",
-          invocationId: "repelling_blast",
-        },
-      },
-      {
-        kind: "selectedEldritchInvocation",
-        selectedFromUnitId: authoredUnitId("warlock_eldritch_invocations"),
-        selection: {
-          kind: "repeatable",
-          invocationId: "lessons_of_the_first_ones",
-          repeatableChoice: {
-            kind: "knownWarlockCantrip",
-            cantripId: "eldritch_blast",
-          },
-        },
-      },
-      {
-        kind: "selectedEldritchInvocation",
-        selectedFromUnitId: authoredUnitId("warlock_eldritch_invocations"),
-        selection: {
-          kind: "repeatable",
-          invocationId: "repelling_blast",
-          repeatableChoice: {
-            kind: "knownWarlockCantrip",
-            cantripId: "minor_illusion",
-          },
-        },
-      },
-    ] as const;
-
-    for (const feature of invalidFeatures) {
-      const sheet = parseCharacterSheet(
-        storedAvailableSheetInput({
-          characterId: `character:invalid-${feature.selection.invocationId}`,
-          build: {
-            ...armorClassBuild({ startingClass: "class_warlock" }),
-            features: [feature],
-          },
-        }),
-        unitLibrary,
-      );
-
-      expect(Result.isFailure(sheet)).toBe(true);
-    }
-  });
-
-  test("round-trips stored Book of Shadows Spell Access through sheet parsing", () => {
-    const bookOfShadows = {
-      tag: "bookOfShadows",
-      cantrips: ["fire_bolt", "spare_the_dying", "minor_illusion"],
-      ritualSpells: ["detect_magic", "detect_poison_and_disease"],
-      spellcastingFocus: "book_of_shadows",
-    };
-    const sheet = parseCharacterSheet(
-      {
-        tag: "available",
-        characterId: "character:test",
-        build: {
-          ...armorClassBuild({ startingClass: "class_warlock" }),
-          features: [
-            {
-              kind: "selectedEldritchInvocation",
-              selectedFromUnitId: authoredUnitId(
-                "warlock_eldritch_invocations",
-              ),
-              selection: {
-                kind: "nonRepeatable",
-                invocationId: "pact_of_the_tome",
-              },
-            },
-          ],
-          spellcasting: {
-            sources: [
-              {
-                sourceUnitId: authoredUnitId("class_warlock"),
-                spellcastingAbility: "cha",
-                cantrips: [],
-                spellbook: [],
-                preparedSpells: [],
-                spellcastingFocuses: ["arcane_focus"],
-                bookOfShadows,
-              },
-            ],
-            slotPools: {
-              pactMagic: {
-                kind: "pactMagic",
-                slotLevel: 1,
-                count: 1,
-              },
-            },
-          },
-        },
-        hitPointMaximumReduction: 0,
-        hitPoints: { tag: "positive", currentHp: 1, tempHp: 0 },
-        bookOfShadowsPresence: { tag: "notOnPerson" },
-        conditions: [],
-        spentHitDice: [],
-        resourceExpenditures: [],
-        heroicInspiration: CHARACTER_SHEET_NO_HEROIC_INSPIRATION,
-        companion: { tag: "none" },
-        spellSlotExpenditures: [],
-        pactSlotExpenditure: { expended: 0 },
-      },
-      unitLibrary,
-    );
-
-    if (Result.isFailure(sheet)) {
-      throw new Error(
-        `Expected parsed sheet, got ${JSON.stringify(sheet.failure)}`,
-      );
-    }
-    expect(sheet.success.build.spellcasting?.sources[0]?.bookOfShadows).toEqual(
-      bookOfShadows,
-    );
-    expect(sheet.success.bookOfShadowsPresence).toEqual({ tag: "notOnPerson" });
   });
 });

@@ -118,7 +118,6 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
     }
 
     const originLabels: Readonly<Record<string, readonly string[]>> = {
-      "draft.progression.initial": ["Wizard 4 (Fixed higher-level HP gain)"],
       "draft.background": ["Sage"],
       "draft.species": ["Orc"],
       "draft.languages": ["Dwarvish", "Goblin"],
@@ -128,11 +127,36 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
       draft,
       unitLibrary: unitCatalog,
     });
+    const progression = originHoles.find((hole) => hole.kind === "progression");
+    const wizardId = progression?.classes.find(
+      (entry) => entry.classUnitId === "class_wizard",
+    )?.classUnitId;
+    if (
+      wizardId === undefined ||
+      !progression?.capabilities.singleClassLevelFrontiers.some(
+        (entry) =>
+          entry.classUnitId === wizardId && entry.throughClassLevel >= 4,
+      )
+    ) {
+      return {
+        kind: "obstructed",
+        obstruction:
+          "The public SDK does not support the required Wizard level 4 progression.",
+        observation: { characterId: plan.id, stage: "origin" },
+      };
+    }
     const originResult = sdk.fillCreationHoles({
       draft,
       expectedRevision: draft.revision,
       unitLibrary: unitCatalog,
       fills: originHoles.map((hole) => {
+        if (hole.kind === "progression") {
+          return {
+            kind: "progression" as const,
+            holeId: hole.holeId,
+            classPath: [wizardId, wizardId, wizardId, wizardId] as const,
+          };
+        }
         if (hole.kind === "abilityScores") {
           return {
             kind: "abilityScores" as const,
@@ -190,6 +214,13 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
       expectedRevision: originResult.draft.revision,
       unitLibrary: unitCatalog,
       fills: originResult.holes.map((hole) => {
+        if (hole.kind === "progression") {
+          return {
+            kind: "progression" as const,
+            holeId: hole.holeId,
+            classPath: [wizardId, wizardId, wizardId, wizardId] as const,
+          };
+        }
         if (hole.kind === "abilityScores") {
           return {
             kind: "abilityScores" as const,
@@ -252,6 +283,13 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
       expectedRevision: buildResult.draft.revision,
       unitLibrary: unitCatalog,
       fills: buildResult.holes.map((hole) => {
+        if (hole.kind === "progression") {
+          return {
+            kind: "progression" as const,
+            holeId: hole.holeId,
+            classPath: [wizardId, wizardId, wizardId, wizardId] as const,
+          };
+        }
         if (hole.kind === "abilityScores") {
           return {
             kind: "abilityScores" as const,

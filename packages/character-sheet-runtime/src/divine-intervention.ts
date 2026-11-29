@@ -25,6 +25,7 @@ import {
   characterSheetIssue,
   getRequiredUnit,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetDivineInterventionInvocation,
   type CharacterSheetDivineInterventionResult,
   type CharacterSheetIssue,
@@ -56,11 +57,16 @@ type DivineInterventionResource = {
   readonly expended: ResourceCount;
 };
 
-export function castDivineIntervention(input: {
-  readonly sheet: CharacterSheet;
+export function castDivineIntervention<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
-}): Result.Result<CharacterSheetDivineInterventionResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetDivineInterventionResult<History>,
+  CharacterSheetIssue
+> {
   const feature = divineInterventionFeatureForSheet(input);
   /* v8 ignore next -- @preserve -- Unsupported invocation input: this operation is admitted only for a retained Divine Intervention feature profile. */
   if (Result.isFailure(feature)) return Result.fail(feature.failure);
@@ -110,7 +116,7 @@ export function castDivineIntervention(input: {
 }
 
 function divineInterventionFeatureForSheet(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<DivineInterventionFeature, CharacterSheetIssue> {
   for (const featureUnitId of characterBuildFeatureUnitIds(
@@ -136,7 +142,7 @@ function divineInterventionFeatureForSheet(input: {
 }
 
 function divineInterventionResource(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly featureUnitId: UnitRecord["id"];
 }): Result.Result<DivineInterventionResource, CharacterSheetIssue> {
