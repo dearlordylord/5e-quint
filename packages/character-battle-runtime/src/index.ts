@@ -1,3 +1,4 @@
+import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // KERNEL-COVERAGE: runtime-owner SHEET.FEATURE_RESOURCES.TRANSITIONS CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION CHARACTER.BATTLE.HANDOFF.SETTLEMENT CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS CHARACTER.LIFECYCLE.LAYER_PROJECTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-magic-initiate-casting
@@ -312,8 +313,10 @@ function characterBuildInitIssueRoute(
     : rejectCharacterBattleInitProjectionRoute();
 }
 
-export function settleCharacterSheetFromBattle(input: {
-  readonly sheet: CharacterSheet;
+export function settleCharacterSheetFromBattle<
+  History extends BattleSheetHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   /**
    * The nominal battle session carries the only valid state/context pairing.
    * Settlement is also used when removing a character from an active roster,
@@ -323,7 +326,7 @@ export function settleCharacterSheetFromBattle(input: {
   readonly combatantId: CombatantId;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog?: StatBlockCatalog;
-}): Result.Result<CharacterSheet, CharacterSheetBattleHandoffIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
   const state = input.battleSession.state;
   const combatant = state.combatants.get(input.combatantId);
   if (combatant === undefined) {
@@ -367,7 +370,7 @@ export function settleCharacterSheetFromBattle(input: {
 }
 
 function validateBattleCombatantForCharacterSheet(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly combatant: CharacterBattleCreatureState;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<Hp, CharacterSheetBattleHandoffIssue> {
@@ -419,13 +422,15 @@ function validateBattleCombatantForCharacterSheet(input: {
   return Result.succeed(hitPointMaximum.success);
 }
 
-function settleBattleCombatantIntoCharacterSheet(input: {
-  readonly sheet: CharacterSheet;
+function settleBattleCombatantIntoCharacterSheet<
+  History extends BattleSheetHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly combatant: CharacterBattleCreatureState;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog?: StatBlockCatalog;
   readonly runtimeContext: CharacterBattleRuntimeContext;
-}): Result.Result<CharacterSheet, CharacterSheetBattleHandoffIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
   const validatedHitPointMaximum = validateBattleCombatantForCharacterSheet({
     sheet: input.sheet,
     combatant: input.combatant,
@@ -493,7 +498,7 @@ function settleBattleCombatantIntoCharacterSheet(input: {
       characterSheetBattleHandoffIssueFromIssue(hitPoints.failure),
     );
   }
-  const sheet: CharacterSheet = {
+  const sheet: CharacterSheet<History> = {
     ...input.sheet,
     hitPoints: hitPoints.success,
     conditions: characterSheetConditionsFromBattle(input.combatant),
@@ -523,7 +528,7 @@ function settleBattleCombatantIntoCharacterSheet(input: {
 }
 
 function characterSheetSpellSlotSourceStateFromBattle(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly combatant: CharacterBattleCreatureState;
 }): Result.Result<
   CharacterSheetSpellSlotSourceState | undefined,
@@ -686,7 +691,7 @@ function spellSlotSourceSpendForBattleDelta(input: {
 }
 
 function characterResourceExpendituresFromBattle(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly combatant: CharacterBattleCreatureState;
   readonly unitLibrary: UnitCatalog;
   readonly runtimeContext: CharacterBattleRuntimeContext;
@@ -1736,7 +1741,7 @@ function combatantHasActiveBattleLocalState(
 
 function characterSheetPactSlotExpenditureFromBattle(
   input: {
-    readonly sheet: CharacterSheet;
+    readonly sheet: CharacterSheet<BattleSheetHistory>;
     readonly combatant: CharacterBattleCreatureState;
   },
   pactSlots: CharacterSheetPactSlotState,
@@ -1772,7 +1777,7 @@ function characterSheetPactSlotExpenditureFromBattle(
 }
 
 function bookOfShadowsPresenceFromBattle(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly combatant: CharacterBattleCreatureState;
   readonly runtimeContext: CharacterBattleRuntimeContext;
 }): CharacterSheetBookOfShadowsPresence | undefined {
@@ -1788,7 +1793,7 @@ function characterSheetPositiveHpUnconsciousFromBattle(): CharacterSheetPositive
 }
 
 function characterZeroHpLifecycleFromBattle(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly combatant: BattleCreatureState;
 }): Result.Result<
   CharacterSheetZeroHpLifecycleInput,

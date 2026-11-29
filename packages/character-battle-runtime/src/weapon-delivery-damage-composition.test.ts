@@ -1,8 +1,9 @@
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { Option, Result } from "effect";
 import { unitId } from "@dnd/shared/game-facts";
 import type { WeaponGrip } from "@dnd/shared/types";
-import type { CharacterBuild } from "@dnd/character-creation-runtime";
+
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
@@ -30,7 +31,7 @@ import {
   syntheticFinesseWeaponUnitLibrary,
 } from "./sdk-integration.test-support.ts";
 
-function withGrip(build: CharacterBuild, grip: WeaponGrip): CharacterBuild {
+function withGrip(build: FixtureBuild, grip: WeaponGrip): FixtureBuild {
   const weapon = build.equipment.loadout.weapon;
   if (weapon === undefined)
     throw new Error("Expected the fixture's selected weapon.");
@@ -44,7 +45,7 @@ function withGrip(build: CharacterBuild, grip: WeaponGrip): CharacterBuild {
 }
 
 function startWeaponBuild(
-  build: CharacterBuild,
+  build: FixtureBuild,
   catalogue: UnitCatalog = unitLibrary,
 ) {
   const init = requireSuccess(

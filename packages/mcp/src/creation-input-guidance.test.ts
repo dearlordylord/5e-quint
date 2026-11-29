@@ -4,7 +4,7 @@ import {
   exactChoiceCardinality,
   boundedChoiceCardinality,
 } from "@dnd/character-creation-runtime";
-import { Result, Schema } from "effect";
+import { Match, Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { createMcpPlaySessionRoot } from "./composition-root.ts";
 import { handleToolCall } from "./server.ts";
@@ -22,6 +22,21 @@ import {
   createDraft2020JsonSchemaValidator,
   requireJsonSchema,
 } from "../test-support/json-schema.ts";
+
+type CreationHole = (typeof CreationDraftOutputSchema.Type)["holes"][number];
+
+function firstLevelProgressionFill(
+  hole: Extract<CreationHole, { kind: "progression" }>,
+) {
+  const [frontier] = hole.capabilities.singleClassLevelFrontiers;
+  if (frontier === undefined)
+    throw new Error("Expected a supported first class level");
+  return {
+    kind: hole.kind,
+    holeId: hole.holeId,
+    classPath: [frontier.classUnitId],
+  };
+}
 
 describe("creation input guidance", () => {
   test("empty option sets distinguish optional and impossible choices", () => {
@@ -120,26 +135,28 @@ describe("creation input guidance", () => {
       const validate = createDraft2020JsonSchemaValidator().getValidator(
         requireJsonSchema(guidance.fillSchema, "creation fill"),
       );
-      const fill =
-        hole.kind === "choice"
-          ? {
-              kind: hole.kind,
-              holeId: hole.holeId,
-              optionIds: hole.options
-                .slice(
-                  0,
-                  hole.cardinality.tag === "exactly"
-                    ? hole.cardinality.count
-                    : hole.cardinality.min,
-                )
-                .map((option) => option.optionId),
-            }
-          : {
-              kind: hole.kind,
-              holeId: hole.holeId,
-              method: "standardArray",
-              value: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 },
-            };
+      const fill = Match.value(hole).pipe(
+        Match.when({ kind: "choice" }, (choice) => ({
+          kind: choice.kind,
+          holeId: choice.holeId,
+          optionIds: choice.options
+            .slice(
+              0,
+              choice.cardinality.tag === "exactly"
+                ? choice.cardinality.count
+                : choice.cardinality.min,
+            )
+            .map((option) => option.optionId),
+        })),
+        Match.when({ kind: "abilityScores" }, (abilityScores) => ({
+          kind: abilityScores.kind,
+          holeId: abilityScores.holeId,
+          method: "standardArray",
+          value: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 },
+        })),
+        Match.when({ kind: "progression" }, firstLevelProgressionFill),
+        Match.exhaustive,
+      );
       expect(validate(fill).valid).toBe(true);
       if (hole.kind === "choice") {
         const firstOption = hole.options[0];
@@ -163,9 +180,15 @@ describe("creation input guidance", () => {
           validate({ ...fill, optionIds: ["synthetic-unavailable-option"] })
             .valid,
         ).toBe(false);
-      } else {
+      } else if (hole.kind === "abilityScores") {
         expect(
           validate({ ...fill, method: "synthetic-unavailable-method" }).valid,
+        ).toBe(false);
+      } else {
+        expect(validate({ ...fill, classPath: [] }).valid).toBe(false);
+        expect(
+          validate({ ...fill, classPath: ["synthetic-unavailable-class"] })
+            .valid,
         ).toBe(false);
       }
 
@@ -183,21 +206,17 @@ describe("creation input guidance", () => {
         ),
       ).toBe(true);
     }
-    const progression = created.holes.find((hole) => hole.kind === "choice");
-    if (progression?.kind !== "choice" || progression.options[0] === undefined)
-      throw new Error("Expected initial progression choice");
+    const progression = created.holes.find(
+      (hole) => hole.kind === "progression",
+    );
+    if (progression === undefined)
+      throw new Error("Expected initial progression hole");
     const applied = Schema.decodeUnknownSync(FillCreationHolesOutputSchema)(
       jsonContentPayload(
         handleToolCall(root, "apply_character_creation_choices", {
           draftId,
           expectedRevision: 0,
-          fills: [
-            {
-              kind: progression.kind,
-              holeId: progression.holeId,
-              optionIds: [progression.options[0].optionId],
-            },
-          ],
+          fills: [firstLevelProgressionFill(progression)],
         }),
       ),
     );

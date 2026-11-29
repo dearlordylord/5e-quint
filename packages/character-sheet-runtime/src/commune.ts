@@ -15,6 +15,7 @@ import {
   COMMUNE_CASTING_REST_FEATURE_TAG,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetCommuneInvocation,
   type CharacterSheetCommuneResult,
   type CharacterSheetIssue,
@@ -27,10 +28,10 @@ const COMMUNE_SPELL_ID = "commune" as const;
 const COMMUNE_SPELL_LEVEL = spellSlotLevel(5);
 const COMMUNE_NO_ANSWER_CHANCE_PERCENT_PER_REPEAT_CASTING = 25;
 
-export function castCommune(input: {
-  readonly sheet: CharacterSheet;
+export function castCommune<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<CharacterSheetCommuneResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetCommuneResult<History>, CharacterSheetIssue> {
   const cast = castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,
@@ -130,7 +131,7 @@ function communeInvocationFromSpell(input: {
 }
 
 function communeCastCountSinceLongRest(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
 ): CharacterSheetCommuneInvocation["repeatedCasting"]["previousCastCountSinceLongRest"] {
   return (
     sheet.restFeatureUses.find(

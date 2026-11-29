@@ -20,6 +20,7 @@ import {
   SUMMON_DRAGON_DAMAGE_TYPE_VALUES,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetAnimatedObjectContract,
   type CharacterSheetAnimateObjectsInvocation,
   type CharacterSheetAnimateObjectsResult,
@@ -50,13 +51,16 @@ const CONJURE_ELEMENTAL_RANGE_FEET = 60;
 const SUMMON_DRAGON_RANGE_FEET = 60;
 const PLANAR_BINDING_RANGE_FEET = 60;
 
-export function castAnimateObjects(input: {
-  readonly sheet: CharacterSheet;
+export function castAnimateObjects<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly targets: readonly CharacterSheetAnimateObjectsTarget[];
   readonly spellcastingAbilityModifier: number;
   readonly castLevel?: SpellSlotLevel;
-}): Result.Result<CharacterSheetAnimateObjectsResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetAnimateObjectsResult<History>,
+  CharacterSheetIssue
+> {
   const castLevel = input.castLevel ?? LIFECYCLE_SPELL_LEVEL;
   return castLifecycleSpell({
     sheet: input.sheet,
@@ -80,12 +84,15 @@ export function castAnimateObjects(input: {
   });
 }
 
-export function castConjureElemental(input: {
-  readonly sheet: CharacterSheet;
+export function castConjureElemental<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spirit: CharacterSheetConjureElementalSpirit;
   readonly castLevel?: SpellSlotLevel;
-}): Result.Result<CharacterSheetConjureElementalResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetConjureElementalResult<History>,
+  CharacterSheetIssue
+> {
   const castLevel = input.castLevel ?? LIFECYCLE_SPELL_LEVEL;
   return castLifecycleSpell({
     sheet: input.sheet,
@@ -109,12 +116,15 @@ export function castConjureElemental(input: {
   });
 }
 
-export function castSummonDragon(input: {
-  readonly sheet: CharacterSheet;
+export function castSummonDragon<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spirit: CharacterSheetSummonDragonSpirit;
   readonly castLevel?: SpellSlotLevel;
-}): Result.Result<CharacterSheetSummonDragonResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetSummonDragonResult<History>,
+  CharacterSheetIssue
+> {
   const castLevel = input.castLevel ?? LIFECYCLE_SPELL_LEVEL;
   return castLifecycleSpell({
     sheet: input.sheet,
@@ -138,12 +148,15 @@ export function castSummonDragon(input: {
   });
 }
 
-export function castPlanarBinding(input: {
-  readonly sheet: CharacterSheet;
+export function castPlanarBinding<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly target: CharacterSheetPlanarBindingTarget;
   readonly castLevel?: SpellSlotLevel;
-}): Result.Result<CharacterSheetPlanarBindingResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetPlanarBindingResult<History>,
+  CharacterSheetIssue
+> {
   const castLevel = input.castLevel ?? LIFECYCLE_SPELL_LEVEL;
   return castLifecycleSpell({
     sheet: input.sheet,
@@ -167,8 +180,11 @@ export function castPlanarBinding(input: {
   });
 }
 
-function castLifecycleSpell<Invocation>(input: {
-  readonly sheet: CharacterSheet;
+function castLifecycleSpell<
+  Invocation,
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: string;
   readonly castLevel: SpellSlotLevel;

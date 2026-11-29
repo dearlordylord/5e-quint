@@ -9,7 +9,6 @@ import {
   type CreationFill,
   fillCreationHoles,
   PHASE1_BACKGROUND_EQUIPMENT_OPTION_ID,
-  progressionOptionId,
   SUPPORTED_LANGUAGE_OPTION_IDS
 } from "@dnd/character-creation-runtime"
 import { type CharacterSheet, characterSheetDruidWildShapeKnownForms } from "@dnd/character-sheet-runtime"
@@ -140,7 +139,7 @@ function completeSupportedDruidTwoDraft(): CharacterDraft {
   return completeSupportedSingleClassDraft({
     draftId: createStoredDraftId("app:test:druid-wild-shape"),
     classId: classUnitId(unitId("class_druid")),
-    higherLevelHitPointRules: [{ tag: "fixedHigherLevelGain" }],
+    level: 2,
     abilityScores: {
       str: 8,
       dex: 14,
@@ -156,7 +155,7 @@ function completeSupportedWarlockOneDraft(): CharacterDraft {
   return completeSupportedSingleClassDraft({
     draftId: createStoredDraftId("app:test:warlock-pact-slots"),
     classId: classUnitId(unitId("class_warlock")),
-    higherLevelHitPointRules: [],
+    level: 1,
     abilityScores: {
       str: 8,
       dex: 14,
@@ -171,19 +170,10 @@ function completeSupportedWarlockOneDraft(): CharacterDraft {
 function completeSupportedSingleClassDraft(input: {
   readonly draftId: ReturnType<typeof createStoredDraftId>
   readonly classId: ReturnType<typeof classUnitId>
-  readonly higherLevelHitPointRules: ReadonlyArray<
-    Parameters<typeof progressionOptionId>[0]["advancements"][number]["hitPointRule"]
-  >
+  readonly level: number
   readonly abilityScores: Parameters<typeof abilityScoresFill>[0]["scores"]
 }): CharacterDraft {
   let draft = createCharacterDraft({ draftId: input.draftId })
-  const progressionOption = progressionOptionId({
-    startingClass: input.classId,
-    advancements: input.higherLevelHitPointRules.map((hitPointRule) => ({
-      classUnitId: input.classId,
-      hitPointRule
-    }))
-  })
 
   for (let remainingPasses = 0; remainingPasses < 12; remainingPasses += 1) {
     const assessment = assessCharacterDraft(draft)
@@ -205,10 +195,17 @@ function completeSupportedSingleClassDraft(input: {
           return fill.success
         }
 
+        if (hole.kind === "progression") {
+          return {
+            kind: "progression",
+            holeId: hole.holeId,
+            classPath: [input.classId, ...Array.from({ length: input.level - 1 }, () => input.classId)]
+          }
+        }
         return {
           kind: "choice",
           holeId: hole.holeId,
-          optionIds: testChoiceOptionIds(hole, progressionOption)
+          optionIds: testChoiceOptionIds(hole)
         }
       })
     })
@@ -222,10 +219,8 @@ function completeSupportedSingleClassDraft(input: {
 }
 
 function testChoiceOptionIds(
-  hole: Extract<ReturnType<typeof assessCharacterDraft>["holes"][number], { readonly kind: "choice" }>,
-  progressionOption: ReturnType<typeof progressionOptionId>
+  hole: Extract<ReturnType<typeof assessCharacterDraft>["holes"][number], { readonly kind: "choice" }>
 ) {
-  if (hole.source.tag === "draft" && hole.source.path === "draft.progression.initial") return [progressionOption]
   if (hole.source.tag === "draft" && hole.source.path === "draft.languages") return SUPPORTED_LANGUAGE_OPTION_IDS
   if (hole.source.tag === "unitChoice" && hole.source.choiceKey === CLASS_EQUIPMENT_CHOICE_KEY) {
     return [creationChoiceOptionId("option_b")]

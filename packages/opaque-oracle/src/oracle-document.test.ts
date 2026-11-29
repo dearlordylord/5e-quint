@@ -1568,6 +1568,7 @@ describe("Opaque Oracle document JSON Schemas", () => {
   it("retains only closed, annotated structural AST refinements", () => {
     const identifiers: string[] = [];
     const openNodes: string[] = [];
+    const patterns: RegExp[] = [];
     const inventory = {
       refinements: 0,
       unannotatedRefinements: 0,
@@ -1605,6 +1606,12 @@ describe("Opaque Oracle document JSON Schemas", () => {
         });
         if (annotation === undefined) inventory.unannotatedRefinements += 1;
         if (typeof annotation === "object" && annotation !== null) {
+          if (
+            "pattern" in annotation &&
+            typeof annotation.pattern === "string"
+          ) {
+            patterns.push(new RegExp(annotation.pattern));
+          }
           if ("uniqueItems" in annotation && annotation.uniqueItems === true) {
             inventory.uniqueItems += 1;
           }
@@ -1645,8 +1652,21 @@ describe("Opaque Oracle document JSON Schemas", () => {
     }
     expect(schemaText.includes('"maxItems":3')).toBe(true);
     expect(schemaText.includes('"maximum":9007199254740991')).toBe(true);
-    for (const slot of ["armor", "shield", "main", "off"]) {
-      expect(schemaText.includes(`^${slot}:(?=\\\\S)`), slot).toBe(true);
+    const equipmentSlots = ["armor", "shield", "main", "off"];
+    for (const slot of equipmentSlots) {
+      expect(
+        patterns.some(
+          (pattern) =>
+            pattern.test(`${slot}:item`) &&
+            !pattern.test(`${slot}:`) &&
+            !pattern.test(`${slot}: item`) &&
+            !pattern.test(`${slot}:item `) &&
+            equipmentSlots
+              .filter((other) => other !== slot)
+              .every((other) => !pattern.test(`${other}:item`)),
+        ),
+        slot,
+      ).toBe(true);
     }
     expect(schemaText.includes('"steps"')).toBe(false);
   });

@@ -1,4 +1,8 @@
-# Format-five offline conversion
+# Historical format-five offline conversion
+
+Use this kit from a target checkout that serves format 5. The current
+format-1 release uses the manual conversion policy in the
+[production runbook](../README.md).
 
 This release-specific kit materializes saved games with their exact original
 source implementation, then validates and saves continuations with the target

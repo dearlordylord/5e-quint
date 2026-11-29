@@ -75,12 +75,12 @@
     "srd521:classes:level-2:class-feature-grant:sorcerer_metamagic": {
       "taskId": "L12G-FOLLOWUP-SORCERER-METAMAGIC-BATTLE-RESOURCE-BRIDGE",
       "profile": "Character Sheet Metamagic battle resource bridge runtime",
-      "summary": "Metamagic selected option facts are preserved through Character Sheet parsing only when they match the retained Sorcerer Metamagic feature and Sorcerer-level known-option count. Those parsed CharacterBuild facts provide the Character Battle bridge source for typed Metamagic effectKind, stackingMode, and cost facts while the shared Font of Magic Sorcery Point point-pool remains owned by the existing Character Sheet resource expenditure state.",
+      "summary": "Character Sheet restoration reconstructs Metamagic selections through Character Creation, including the Sorcerer-level known-option count. Those derived CharacterBuild facts provide the Character Battle bridge source for typed Metamagic effectKind, stackingMode, and cost facts while the shared Font of Magic Sorcery Point point-pool remains owned by the existing Character Sheet resource expenditure state.",
       "runtimeProjection": [
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts:parseCharacterBuild",
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts:restoreCharacterSheet",
         "packages/character-sheet-runtime/src/stored-sheet-parser.ts:parseStoredResourceExpenditures",
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts:storedSorcererMetamagicSelectionIssue",
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts:parseStoredFeatures"
+        "packages/character-creation-runtime/src/character-development.ts:restoreCharacterDevelopment",
+        "packages/character-creation-runtime/src/sorcerer-metamagic.ts:characterBuildSorcererMetamagicFacts"
       ],
       "tests": [
         "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts:sorcererMetamagicKnownOptionsSheetParsingRuntimeTestName",
@@ -314,7 +314,7 @@
         "packages/character-sheet-runtime/src/druid-features-core.ts:characterSheetDruidCircleLandPreparedSpellAccess",
         "packages/character-sheet-runtime/src/druid-features-core.ts:druidCircleLandAfterLongRest",
         "packages/character-sheet-runtime/src/druid-features-core.ts:druidCircleLandPreparedSpellAccessForBuild",
-        "packages/character-sheet-runtime/src/druid-features-core.ts:storedBookOfShadowsDruidCircleLandSelectionIssue"
+        "packages/character-sheet-runtime/src/druid-features-core.ts:bookOfShadowsPreparedSpellSelectionIssue"
       ],
       "tests": [
         "packages/character-sheet-runtime/src/druid-features.test.ts:druidCircleLandSpellAccessProjectionTestName",
@@ -330,7 +330,7 @@
       "runtimeProjection": [
         "packages/character-creation-runtime/src/finalization.ts:characterBuildFeatureUnitIds",
         "packages/character-sheet-runtime/src/class-feature-spells.ts:featurePreparedSpellIdsForBuild",
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts:storedBookOfShadowsSelectionIssue"
+        "packages/character-sheet-runtime/src/druid-features-core.ts:bookOfShadowsPreparedSpellSelectionIssue"
       ],
       "tests": [
         "packages/character-sheet-runtime/src/class-feature-spells.test.ts:subclassPreparedSpellAccessProgressionTestName",
@@ -344,7 +344,7 @@
       "runtimeProjection": [
         "packages/character-creation-runtime/src/finalization.ts:characterBuildFeatureUnitIds",
         "packages/character-sheet-runtime/src/class-feature-spells.ts:featurePreparedSpellIdsForBuild",
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts:storedBookOfShadowsSelectionIssue"
+        "packages/character-sheet-runtime/src/druid-features-core.ts:bookOfShadowsPreparedSpellSelectionIssue"
       ],
       "tests": [
         "packages/character-sheet-runtime/src/class-feature-spells.test.ts:subclassPreparedSpellAccessProgressionTestName",
@@ -358,7 +358,7 @@
       "runtimeProjection": [
         "packages/character-creation-runtime/src/finalization.ts:characterBuildFeatureUnitIds",
         "packages/character-sheet-runtime/src/class-feature-spells.ts:featurePreparedSpellIdsForBuild",
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts:storedBookOfShadowsSelectionIssue"
+        "packages/character-sheet-runtime/src/druid-features-core.ts:bookOfShadowsPreparedSpellSelectionIssue"
       ],
       "tests": [
         "packages/character-sheet-runtime/src/class-feature-spells.test.ts:subclassPreparedSpellAccessProgressionTestName",
@@ -372,7 +372,7 @@
       "runtimeProjection": [
         "packages/character-creation-runtime/src/finalization.ts:characterBuildFeatureUnitIds",
         "packages/character-sheet-runtime/src/class-feature-spells.ts:featurePreparedSpellIdsForBuild",
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts:storedBookOfShadowsSelectionIssue"
+        "packages/character-sheet-runtime/src/druid-features-core.ts:bookOfShadowsPreparedSpellSelectionIssue"
       ],
       "tests": [
         "packages/character-sheet-runtime/src/class-feature-spells.test.ts:subclassPreparedSpellAccessProgressionTestName",

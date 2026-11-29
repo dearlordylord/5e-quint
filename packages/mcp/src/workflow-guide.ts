@@ -12,7 +12,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
   return {
     lifecycle: [
       "Call list_catalog_units for Unit ids (inspect_catalog_unit reads Unit details), list_stat_blocks for Stat Block ids (inspect_stat_block reads combat details), or create_character_draft to discover currently legal character choices.",
-      "Call create_character_draft, then follow creationInputs[].fillSchema, preserving kind and holeId; choice fills select optionIds from holes, while abilityScores fills provide method and value. The draft.progression.initial choice is the whole Character Progression profile: starting class plus any post-start advancement entries.",
+      "Call create_character_draft, then follow creationInputs[].fillSchema and preserve kind and holeId. For progression, copy class Unit ids from the hole's classes in level order, starting at level 1. For choice, select optionIds. For abilityScores, supply method and value.",
       "After every accepted apply_character_creation_choices call, use the returned storedDraft.revision as the next expectedRevision.",
       "Call finalize_character only when finalization.tag is ready or after holes are complete.",
       `After finalization, call ${characterMutation} with setEquipmentLoadout to select or clear owned armor, shield, or weapon references before start_battle; pass references from finalization.build.equipment.owned, omit a slot to retain it, and use null to clear it. Standard finalization stores weapon references in the main slot; passing that main:<unitId> reference as offHandWeapon is the canonical off-hand workflow, and the adapter rekeys it to off:<unitId> before validation. Armor and shield references must retain their own slots.`,
@@ -56,7 +56,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
       choiceFill:
         '{"kind":"choice","holeId":"copy from holes[].holeId","optionIds":["copy from holes[].options[].optionId"]}',
       progressionFill:
-        '{"kind":"choice","holeId":"cc:draft:draft.progression.initial","optionIds":["copy one progression optionId from holes[].options[]"]}',
+        '{"kind":"progression","holeId":"cc:draft:draft.progression.initial","classPath":["class_fighter","class_fighter"]}',
       abilityScoresFill:
         '{"kind":"abilityScores","holeId":"copy from holes[].holeId","method":"standardArray","value":{"str":15,"dex":14,"con":13,"int":8,"wis":10,"cha":12}}',
       targetChoiceFill:
@@ -102,7 +102,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
     ],
     limits: [
       `Use get_character_creation_choices, list_characters, inspect_character_session, ${characterQuery}, list_stat_blocks, and discover_battle_acts for the currently executable workflows, projections, and acts.`,
-      "Character creation exposes one draft.progression.initial fill for a progression derived from the runtime's contiguous class-level capabilities; MCP does not expose a later level-1 class-entry fill.",
+      "The progression hole lists singleClassLevelFrontiers and firstMulticlassLevelGains. Follow those capabilities to build classPath. Guided creation uses fixed HP for later levels.",
       "roll_dice is an optional independent raw-face sampler: it returns bounded groups from the declared DRDice semantic profiles, and each call advances the Play Session's dice sequence. It does not derive modifiers or outcomes, inspect or auto-fill Battle holes, or retain Battle history; calculations must use canonical returned facts.",
       "Treat the returned Battle checkpoint as the source of applied HP, resources, and effects. A pending request is not proof that its proposed outcome occurred. Build map status from that checkpoint and keep table-supplied positions distinct. External narration or raw dice do not update the saved Battle.",
       "Character Session queries do not persist derived facts, expose generic out-of-Battle casting, maintain a spell ledger, or add search, pagination, indexing, or recommendation infrastructure.",

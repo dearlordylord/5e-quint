@@ -121,9 +121,9 @@ module characterCreationWeaponMasteryLevelGainMbt {
   pure def barbarianLevelFourFacts(requestedWeaponRefs: List[str]): WeaponMasteryLevelGainFacts = {
     currentChoiceCount: 2,
     nextChoiceCount: 3,
-    currentWeaponRefs: ["weapon_longsword", "weapon_dagger"],
+    currentWeaponRefs: ["weapon_longsword", "weapon_quarterstaff"],
     requestedWeaponRefs: requestedWeaponRefs,
-    eligibleWeaponRefs: Set("weapon_longsword", "weapon_dagger", "weapon_spear"),
+    eligibleWeaponRefs: Set("weapon_longsword", "weapon_quarterstaff", "weapon_spear"),
   }
 
   action doAcceptFighterLevelFourWeaponMasteryGain = all {
@@ -153,7 +153,7 @@ module characterCreationWeaponMasteryLevelGainMbt {
 
   action doAcceptBarbarianLevelFourWeaponMasteryGain = all {
     qState.outcome == CharacterCreationWeaponMasteryLevelGainInit,
-    acceptedWeaponMasteryLevelGain(barbarianLevelFourFacts(["weapon_longsword", "weapon_dagger", "weapon_spear"])),
+    acceptedWeaponMasteryLevelGain(barbarianLevelFourFacts(["weapon_longsword", "weapon_quarterstaff", "weapon_spear"])),
     recordProjection(
       CharacterCreationWeaponMasteryLevelGainBarbarianLevelFourAccepted,
       "class_barbarian",
@@ -166,7 +166,7 @@ module characterCreationWeaponMasteryLevelGainMbt {
       3,
       1,
       "weapon_longsword",
-      "weapon_dagger",
+      "weapon_quarterstaff",
       "weapon_spear",
       "none",
       true,

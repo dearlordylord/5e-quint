@@ -1,4 +1,3 @@
-import { jsonSchemaPattern } from "@dnd/shared/json-schema";
 import { CharacterClassLevelSchema } from "@dnd/shared/game-facts";
 import { Result, Match, Schema } from "effect";
 
@@ -8,11 +7,9 @@ import {
   ALIGNMENT_MORALITIES,
   ALIGNMENT_ORDERS,
   LANGUAGES,
-  STANDARD_LANGUAGES,
   UnitId as SharedUnitIdSchema,
-  type CharacterStartingLanguages,
 } from "@dnd/shared/game-facts";
-import { AbilityScore, WeaponGripSchema } from "@dnd/shared/types";
+import { AbilityScore } from "@dnd/shared/types";
 import { semanticRefinement } from "@dnd/shared/semantic-refinement";
 import { hasDuplicateStructuralValues } from "@dnd/shared/structural-value";
 import {
@@ -23,17 +20,16 @@ import {
 import {
   CHARACTER_DRAFT_CHOICE_PATHS,
   CREATION_BATCH_ISSUE_CODES,
+  CreationClassPathSchema,
   CREATION_FILL_ISSUE_CODES,
-  LOADOUT_SLOTS,
+  INITIAL_PROGRESSION_DRAFT_PATH,
+  ProgressionCapabilitiesSchema,
   SUPPORTED_ABILITY_SCORE_METHODS,
-  UNIT_CHOICE_KEYS,
   UnitRefSelectedOptionSchema,
-  CHARACTER_BUILD_TOOL_PROFICIENCY_IDS,
-  isCharacterBuildToolProficiencyId,
   parseCreationHoleId,
   type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildProjectionCause,
-  type CharacterEquipmentItemSlot,
   type CreationChoiceOptionDecodeCause,
   type CreationBatchFillIssue,
   type CreationBatchFillResult,
@@ -46,18 +42,26 @@ import {
   type CreationHoleIdText,
   type NonEmptyReadonlyArray,
 } from "./types.ts";
+import {
+  AbilityScoreAssignmentSchema,
+  CreationChoiceOptionIdSchema,
+  LoadoutSourceSchema,
+  OriginLanguagesSchema,
+  PositiveIntegerSchema,
+  RetainedCharacterEquipmentSchema,
+  UnitChoiceSourceSchema,
+} from "./character-build-value-schemas.ts";
 import { holeIdForSource } from "./hole-factories.ts";
 import {
+  CharacterProgressionEntrySchema,
+  CharacterProgressionSchema,
   ConstitutionModifierAtGainSchema,
-  HigherLevelClassHitPointRuleSchema,
   type HigherLevelClassHitPointRule,
 } from "./character-progression-types.ts";
 
 const UnitIdSchema = SharedUnitIdSchema;
 const AbilitySchema = Schema.Literals(ABILITIES);
-const CreationChoiceOptionIdSchema = Schema.String.pipe(
-  Schema.brand("CreationChoiceOptionId"),
-);
+
 const CreationHoleIdSchema = Schema.String.pipe(
   Schema.refine(
     (value): value is CreationHoleIdText => parseCreationHoleId(value) !== null,
@@ -94,23 +98,12 @@ const CopperPieceAmountSchema = Schema.Number.pipe(
   Schema.brand("NonNegativeInteger"),
   Schema.brand("CopperPieceAmount"),
 );
-const PositiveIntegerSchema = Schema.Number.pipe(
-  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-  Schema.brand("PositiveInteger"),
-);
+
 const FillIndexSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
   Schema.brand("Index"),
   Schema.brand("FillIndex"),
 );
-const AbilityScoreAssignmentSchema = Schema.Struct({
-  str: AbilityScore,
-  dex: AbilityScore,
-  con: AbilityScore,
-  int: AbilityScore,
-  wis: AbilityScore,
-  cha: AbilityScore,
-});
 
 const ChoiceCardinalitySchema = Schema.Union([
   Schema.Struct({ tag: Schema.Literal("exactly"), count: ChoiceCountSchema }),
@@ -135,17 +128,8 @@ const ChoiceHoleSourceSchema = Schema.Union([
     tag: Schema.Literal("draft"),
     path: Schema.Literals(CHARACTER_DRAFT_CHOICE_PATHS),
   }),
-  Schema.Struct({
-    tag: Schema.Literal("unitChoice"),
-    unitId: UnitIdSchema.pipe(Schema.brand("UnitChoiceSourceUnitId")),
-    choiceKey: Schema.Literals(UNIT_CHOICE_KEYS),
-    grantLevel: Schema.optionalKey(CharacterClassLevelSchema),
-  }),
-  Schema.Struct({
-    tag: Schema.Literal("loadout"),
-    equipmentUnitId: UnitIdSchema.pipe(Schema.brand("LoadoutEquipmentUnitId")),
-    slot: Schema.Literals(LOADOUT_SLOTS),
-  }),
+  UnitChoiceSourceSchema,
+  LoadoutSourceSchema,
 ]);
 const UnitRefSchema = Schema.Struct({
   unitId: UnitIdSchema,
@@ -186,6 +170,16 @@ export const CreationHoleFactSchema = Schema.Union([
     }),
     methods: Schema.Array(Schema.Literals(SUPPORTED_ABILITY_SCORE_METHODS)),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("progression"),
+    holeId: CreationHoleIdSchema,
+    source: Schema.Struct({
+      tag: Schema.Literal("draft"),
+      path: Schema.Literal(INITIAL_PROGRESSION_DRAFT_PATH),
+    }),
+    capabilities: ProgressionCapabilitiesSchema,
+    classes: Schema.Array(Schema.Struct({ classUnitId: UnitIdSchema })),
+  }),
 ]).pipe(
   Schema.check(
     Schema.makeFilter(
@@ -220,37 +214,25 @@ export const CreationFillFactSchema = Schema.Union([
     method: Schema.Literals(SUPPORTED_ABILITY_SCORE_METHODS),
     value: AbilityScoreAssignmentSchema,
   }),
+  Schema.Struct({
+    kind: Schema.Literal("progression"),
+    holeId: CreationHoleIdSchema,
+    classPath: CreationClassPathSchema,
+  }),
 ]);
 export type CreationFillFact = Schema.Schema.Type<
   typeof CreationFillFactSchema
 >;
 
 const ProgressionSchema = Schema.Struct({
-  startingClass: UnitIdSchema,
+  ...CharacterProgressionSchema.fields,
   advancements: Schema.Array(
     Schema.Struct({
-      classUnitId: UnitIdSchema,
-      hitPointRule: HigherLevelClassHitPointRuleSchema,
+      ...CharacterProgressionEntrySchema.fields,
       constitutionModifierAtGain: ConstitutionModifierAtGainSchema,
     }),
   ),
 });
-const OriginLanguagesSchema = Schema.Tuple([
-  Schema.Literal("Common").annotate({
-    message: "origin languages must contain Common and two others",
-  }),
-  Schema.Literals(STANDARD_LANGUAGES),
-  Schema.Literals(STANDARD_LANGUAGES),
-]).pipe(
-  Schema.refine(
-    (languages): languages is CharacterStartingLanguages =>
-      !hasDuplicateStructuralValues(languages),
-    {
-      message: "origin languages must contain Common and two others",
-      toJsonSchema: () => ({ minItems: 3, maxItems: 3, uniqueItems: true }),
-    },
-  ),
-);
 const SpeciesChoiceFactsSchema = Schema.Union([
   Schema.Struct({
     draconicAncestry: Schema.Struct({
@@ -355,80 +337,9 @@ const FeatureSchema = Schema.Union([
     }),
   }),
 ]);
-const characterEquipmentItemIdSchema = <
-  const Slot extends CharacterEquipmentItemSlot,
->(
-  slot?: Slot,
-) =>
-  Schema.String.pipe(
-    Schema.check(
-      jsonSchemaPattern(
-        new RegExp(
-          slot === undefined
-            ? "^(?:armor|shield|main|off):(?=\\S)[\\s\\S]*\\S$"
-            : `^${slot}:(?=\\S)[\\s\\S]*\\S$`,
-        ),
-        { message: "invalid Character Equipment Item id" },
-      ),
-    ),
-    Schema.brand("CharacterEquipmentItemId"),
-  );
 const EquipmentSchema = Schema.Struct({
   startingEquipmentCurrencyRemainderCp: CopperPieceAmountSchema,
-  owned: Schema.Array(
-    Schema.Union([
-      Schema.Struct({
-        kind: Schema.Literal("catalogItem"),
-        itemId: characterEquipmentItemIdSchema(),
-        quantity: PositiveIntegerSchema,
-      }),
-      Schema.Struct({
-        kind: Schema.Literal("authoredCatalogItem"),
-        itemId: characterEquipmentItemIdSchema(),
-        authoredItemId: Schema.NonEmptyString,
-        spellcastingFocusKind: Schema.Literal("arcane"),
-        quantity: PositiveIntegerSchema,
-      }),
-      Schema.Struct({
-        kind: Schema.Literal("authoredStartingItem"),
-        itemName: Schema.NonEmptyString,
-        quantity: PositiveIntegerSchema,
-      }),
-      Schema.Struct({
-        kind: Schema.Literal("selectedToolItem"),
-        toolProficiencyId: Schema.String.pipe(
-          Schema.check(
-            Schema.makeFilter(
-              (value) =>
-                isCharacterBuildToolProficiencyId(value)
-                  ? undefined
-                  : "invalid Character Build tool proficiency id",
-              {
-                toJsonSchema: () => ({
-                  enum: [...CHARACTER_BUILD_TOOL_PROFICIENCY_IDS],
-                }),
-              },
-            ),
-          ),
-          Schema.brand("ToolProficiencyId"),
-        ),
-        quantity: PositiveIntegerSchema,
-      }),
-    ]),
-  ),
-  loadout: Schema.Struct({
-    armor: Schema.optionalKey(characterEquipmentItemIdSchema("armor")),
-    shield: Schema.optionalKey(characterEquipmentItemIdSchema("shield")),
-    weapon: Schema.optionalKey(
-      Schema.Struct({
-        itemId: characterEquipmentItemIdSchema("main"),
-        grip: WeaponGripSchema,
-      }),
-    ),
-    offHandWeapon: Schema.optionalKey(
-      Schema.Struct({ itemId: characterEquipmentItemIdSchema("off") }),
-    ),
-  }),
+  ...RetainedCharacterEquipmentSchema.fields,
 });
 const SpellcastingSchema = Schema.Struct({
   sources: Schema.NonEmptyArray(
@@ -1051,6 +962,31 @@ export function creationHoleFact(hole: CreationHole): CreationHoleFact {
         methods,
       };
     }),
+    Match.when({ kind: "progression" }, (progression) => {
+      const {
+        kind,
+        holeId: _holeId,
+        source,
+        capabilities,
+        classes,
+        ...unprojected
+      } = progression;
+      noUnprojectedFields(unprojected);
+      const { tag, path, ...unprojectedSource } = source;
+      noUnprojectedFields(unprojectedSource);
+      return {
+        kind,
+        holeId: holeIdForSource(source),
+        source: { tag, path },
+        capabilities,
+        classes: classes.map(
+          ({ classUnitId, label: _label, ...unprojectedClass }) => {
+            noUnprojectedFields(unprojectedClass);
+            return { classUnitId };
+          },
+        ),
+      };
+    }),
     Match.exhaustive,
   );
 }
@@ -1072,6 +1008,11 @@ export function creationFillFact(fill: CreationFill): CreationFillFact {
       const { kind, holeId, method, value, ...unprojected } = abilityScores;
       noUnprojectedFields(unprojected);
       return { kind, holeId, method, value: abilityScoreAssignmentFact(value) };
+    }),
+    Match.when({ kind: "progression" }, (progression) => {
+      const { kind, holeId, classPath, ...unprojected } = progression;
+      noUnprojectedFields(unprojected);
+      return { kind, holeId, classPath };
     }),
     Match.exhaustive,
   );
@@ -1504,7 +1445,9 @@ function equipmentFact(
   };
 }
 
-export function characterBuildFact(build: CharacterBuild): CharacterBuildFact {
+export function characterBuildFact(
+  build: CharacterBuildProjection,
+): CharacterBuildFact {
   const {
     progression,
     background,

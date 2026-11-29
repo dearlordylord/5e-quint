@@ -104,7 +104,9 @@ and retry. Mirror publication follows commit. Archive appends preserve existing
 serialized entries and metadata; serving never executes archived commands or
 selects a historical admission profile.
 
-Storage format 5 is the only serving format. Opening the
+Storage format 6 retains Character Sheet state and development decisions.
+Opening a session reconstructs each build from those decisions before
+installing it in the session. Opening the
 [SQLite repository](src/sqlite-play-session-repository.ts) requires the same
 application services supplied to its host. It validates the schema and every
 stored continuation in bounded pages before returning a repository. Unsupported

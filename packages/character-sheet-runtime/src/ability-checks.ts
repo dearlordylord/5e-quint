@@ -9,7 +9,7 @@ import {
   characterBuildProficiencies,
   characterCreationIssueMessage,
   computeTotalLevel,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
@@ -219,7 +219,7 @@ export function characterSheetJumpDistanceAbility(
 }
 
 export function characterSheetLinkedSpeedGrants(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   readonly CharacterSheetLinkedSpeedGrant[],
@@ -245,7 +245,7 @@ export function characterSheetLinkedSpeedGrants(
 }
 
 function* characterSheetClassFeatureComponents(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Generator<
   Result.Result<
@@ -283,7 +283,7 @@ function* characterSheetClassFeatureComponents(
 }
 
 function characterBuildJackOfAllTradesFeatureUnitId(
-  build: Pick<CharacterBuild, "progression" | "features">,
+  build: Pick<CharacterBuildProjection, "progression" | "features">,
   unitLibrary: UnitCatalog,
 ): Result.Result<UnitRecord["id"] | undefined, CharacterSheetIssue> {
   for (const unitId of characterBuildFeatureUnitIds(build, unitLibrary)) {

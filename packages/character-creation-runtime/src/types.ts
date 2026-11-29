@@ -1,4 +1,7 @@
-import { AttackRollDefenseSelectionSchema } from "@dnd/shared/game-facts";
+import {
+  AttackRollDefenseSelectionSchema,
+  CharacterClassLevelSchema,
+} from "@dnd/shared/game-facts";
 import { UnitId as UnitIdSchema } from "@dnd/shared/game-facts";
 import { Brand, Result, Schema } from "effect";
 import {
@@ -64,10 +67,13 @@ import type {
 import type {
   CharacterBuildProgression,
   CharacterProgression,
+  ClassUnitId,
   ConstitutionModifierAtGainAboveCurrent,
   ConstitutionModifierAtGainBelowEarlier,
   RolledHitDieResultAboveHitDie,
 } from "./character-progression-types.ts";
+
+import type { CharacterDevelopment } from "./character-development-types.ts";
 
 export { SUPPORTED_ABILITY_SCORE_METHODS, abilityScoreAssignment };
 export type { SupportedAbilityScoreMethod };
@@ -101,8 +107,9 @@ export {
   characterClassLevel,
 };
 
+export const INITIAL_PROGRESSION_DRAFT_PATH = "draft.progression.initial";
 export const CHARACTER_DRAFT_PATHS = [
-  "draft.progression.initial",
+  INITIAL_PROGRESSION_DRAFT_PATH,
   "draft.background",
   "draft.abilityScoreGeneration",
   "draft.backgroundAbilityScoreIncrease",
@@ -118,7 +125,6 @@ export type CharacterDraftPath = (typeof CHARACTER_DRAFT_PATHS)[number];
 export const ABILITY_SCORE_GENERATION_DRAFT_PATH =
   "draft.abilityScoreGeneration" as const satisfies CharacterDraftPath;
 export const CHARACTER_DRAFT_CHOICE_PATHS = [
-  "draft.progression.initial",
   "draft.background",
   "draft.species",
   "draft.speciesSize",
@@ -126,7 +132,11 @@ export const CHARACTER_DRAFT_CHOICE_PATHS = [
   "draft.languages",
   "draft.alignment",
 ] as const satisfies ReadonlyArray<
-  Exclude<CharacterDraftPath, typeof ABILITY_SCORE_GENERATION_DRAFT_PATH>
+  Exclude<
+    CharacterDraftPath,
+    | typeof ABILITY_SCORE_GENERATION_DRAFT_PATH
+    | typeof INITIAL_PROGRESSION_DRAFT_PATH
+  >
 >;
 export type CharacterDraftChoicePath =
   (typeof CHARACTER_DRAFT_CHOICE_PATHS)[number];
@@ -338,6 +348,9 @@ export type DraftChoiceCreationHoleSource = DraftCreationHoleSource & {
 };
 export type AbilityScoreGenerationSource = DraftCreationHoleSource & {
   readonly path: typeof ABILITY_SCORE_GENERATION_DRAFT_PATH;
+};
+export type InitialProgressionSource = DraftCreationHoleSource & {
+  readonly path: typeof INITIAL_PROGRESSION_DRAFT_PATH;
 };
 export type ChoiceCreationHoleSource =
   | DraftChoiceCreationHoleSource
@@ -1015,7 +1028,35 @@ export type CharacterChoiceSelection =
       readonly options: readonly [LoadoutSelectedChoiceOption];
     };
 
+export const ProgressionCapabilitiesSchema = Schema.Struct({
+  singleClassLevelFrontiers: Schema.Array(
+    Schema.Struct({
+      classUnitId: UnitIdSchema,
+      throughClassLevel: CharacterClassLevelSchema,
+    }),
+  ),
+  firstMulticlassLevelGains: Schema.Array(
+    Schema.Struct({
+      startingClassUnitId: UnitIdSchema,
+      gainedClassUnitId: UnitIdSchema,
+    }),
+  ),
+});
+export type ProgressionCapabilities = typeof ProgressionCapabilitiesSchema.Type;
+
+export type ProgressionCreationHole = {
+  readonly kind: "progression";
+  readonly holeId: CreationHoleId;
+  readonly source: InitialProgressionSource;
+  readonly capabilities: ProgressionCapabilities;
+  readonly classes: readonly {
+    readonly classUnitId: ClassUnitId;
+    readonly label: string;
+  }[];
+};
+
 export type CreationHole =
+  | ProgressionCreationHole
   | {
       readonly kind: "choice";
       readonly holeId: CreationHoleId;
@@ -1035,7 +1076,16 @@ export type ChoiceCreationHole = Extract<
   { readonly kind: "choice" }
 >;
 
+export const CreationClassPathSchema = Schema.NonEmptyArray(UnitIdSchema);
+
+export type ProgressionCreationFill = {
+  readonly kind: "progression";
+  readonly holeId: CreationHoleId;
+  readonly classPath: typeof CreationClassPathSchema.Type;
+};
+
 export type CreationFill =
+  | ProgressionCreationFill
   | {
       readonly kind: "choice";
       readonly holeId: CreationHoleId;
@@ -1058,6 +1108,8 @@ export const CREATION_FILL_ISSUE_CODES = [
   "wrongFillKind",
   "invalidChoice",
   "invalidAbilityScores",
+  "invalidClassReference",
+  "unsupportedClassPath",
   "tooFewChoices",
   "tooManyChoices",
   "unsupportedChoice",
@@ -1629,7 +1681,11 @@ export type CharacterBuildClassFeatureLanguage =
 // CharacterBuild is the creation output: durable build and identity facts.
 // In-play CharacterSheet state such as current HP, Temporary Hit Points, and
 // Hit Dice remaining belongs to the adventuring/rest boundary, not this package.
-export type CharacterBuild = {
+export type CharacterBuild = CharacterBuildProjection & {
+  readonly development: CharacterDevelopment;
+};
+
+export type CharacterBuildProjection = {
   readonly progression: CharacterBuildProgression;
   readonly background: UnitRecord["id"];
   readonly species: UnitRecord["id"];

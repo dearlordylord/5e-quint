@@ -5,10 +5,12 @@ import type {
   CreationHole
 } from "@dnd/character-creation-runtime"
 import { BACKGROUND_ABILITY_SCORE_INCREASE_CHOICE_KEY } from "@dnd/character-creation-runtime"
+import { Match } from "effect"
 import { useState } from "react"
 
 import { AbilityScoresStep } from "#/components/character-creation/AbilityScoresStep.tsx"
 import { displayValue, titleCase } from "#/components/character-creation/characterCreationShared.tsx"
+import { ProgressionStep } from "#/components/character-creation/ProgressionStep.tsx"
 
 export const STEP_ORDER = ["class", "origin", "abilityScores", "alignment", "details", "review"] as const
 
@@ -28,7 +30,7 @@ function draftPath(hole: CreationHole): string | null {
 }
 
 function holesForStep(step: StepId, holes: ReadonlyArray<CreationHole>): ReadonlyArray<CreationHole> {
-  if (step === "class") return holes.filter((hole) => draftPath(hole) === "draft.progression.initial")
+  if (step === "class") return holes.filter((hole) => hole.kind === "progression")
   if (step === "origin") {
     return holes.filter((hole) =>
       ["draft.background", "draft.species", "draft.languages"].some((path) => path === draftPath(hole))
@@ -172,12 +174,22 @@ function CreationHoles({
   return (
     <div className="mt-5 space-y-3">
       {holes.map((hole) =>
-        hole.kind === "choice" ? (
-          <ChoiceHolePicker key={hole.holeId} hole={hole} onFill={onFill} />
-        ) : (
-          <div key={hole.holeId} className="rounded-lg border border-gray-800 bg-gray-950/40 p-3 text-sm text-gray-300">
-            Fill {holeTitle(hole)} from the ability-score step.
-          </div>
+        Match.value(hole).pipe(
+          Match.when({ kind: "choice" }, (choice) => (
+            <ChoiceHolePicker key={choice.holeId} hole={choice} onFill={onFill} />
+          )),
+          Match.when({ kind: "progression" }, (progression) => (
+            <ProgressionStep key={progression.holeId} hole={progression} onFill={onFill} />
+          )),
+          Match.when({ kind: "abilityScores" }, (abilityScores) => (
+            <div
+              key={abilityScores.holeId}
+              className="rounded-lg border border-gray-800 bg-gray-950/40 p-3 text-sm text-gray-300"
+            >
+              Fill {holeTitle(abilityScores)} from the ability-score step.
+            </div>
+          )),
+          Match.exhaustive
         )
       )}
     </div>

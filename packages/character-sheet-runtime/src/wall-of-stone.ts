@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetWallOfStoneInvocation,
   type CharacterSheetWallOfStonePlacement,
@@ -34,12 +35,15 @@ const WALL_OF_STONE_PANEL_AC = 15;
 const WALL_OF_STONE_HP_PER_INCH = 30;
 const WALL_OF_STONE_DAMAGE_IMMUNITIES = ["poison", "psychic"] as const;
 
-export function castWallOfStone(input: {
-  readonly sheet: CharacterSheet;
+export function castWallOfStone<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly placement: CharacterSheetWallOfStonePlacement;
   readonly shape: CharacterSheetWallOfStoneShape;
-}): Result.Result<CharacterSheetWallOfStoneResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetWallOfStoneResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

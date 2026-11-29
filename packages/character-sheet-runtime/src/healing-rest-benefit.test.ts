@@ -37,7 +37,7 @@ import {
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   sorcererFontOfMagicBuild,
   spellSlotLevel,
-  storedAvailableSheetInput,
+  savedCharacterSheetFixture,
   unitLibrary,
   wizardBuild,
   wizardWarlockBuild,
@@ -658,20 +658,23 @@ describe("Character Sheet runtime / healing and rest benefit spells", () => {
 
   test(prayerOfHealingStoredLockoutGateTestName, () => {
     for (const spellId of ["missing_spell", "class_fighter", "cure_wounds"]) {
+      const save = savedCharacterSheetFixture({
+        characterId: `character:stored-lockout-${spellId}`,
+      });
       expect(
         parseCharacterSheet(
           {
-            ...storedAvailableSheetInput({
-              characterId: `character:stored-lockout-${spellId}`,
-              build: armorClassBuild({ startingClass: "class_fighter" }),
-            }),
-            restFeatureUses: [
-              {
-                tag: "spellRecipientRestLockout",
-                spellId,
-                usedSinceLongRest: true,
-              },
-            ],
+            ...save,
+            sheet: {
+              ...save.sheet,
+              restFeatureUses: [
+                {
+                  tag: "spellRecipientRestLockout",
+                  spellId,
+                  usedSinceLongRest: true,
+                },
+              ],
+            },
           },
           unitLibrary,
         ),

@@ -12,7 +12,6 @@ import {
   armorClassBuild,
   castCommune,
   characterSheetId,
-  parseCharacterSheet,
   completeLongRest,
   rebuildCharacterSheetFixture,
   requireSuccess,
@@ -132,11 +131,6 @@ describe("Character Sheet runtime / Commune", () => {
         castCount: 1,
       },
     ]);
-    expect(
-      requireSuccess(parseCharacterSheet(first.sheet, unitLibrary))
-        .restFeatureUses,
-    ).toEqual(first.sheet.restFeatureUses);
-
     const second = requireSuccess(
       castCommune({ sheet: first.sheet, unitLibrary }),
     );

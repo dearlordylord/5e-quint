@@ -10,6 +10,7 @@ import {
   LEGEND_LORE_MATERIAL_COMPONENTS,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetLegendLoreCasting,
   type CharacterSheetLegendLoreInvocation,
@@ -24,12 +25,15 @@ import { castPreparedSpell } from "./prepared-spell-cast.ts";
 const LEGEND_LORE_SPELL_ID = "legend_lore" as const;
 const LEGEND_LORE_SPELL_LEVEL = spellSlotLevel(5);
 
-export function castLegendLore(input: {
-  readonly sheet: CharacterSheet;
+export function castLegendLore<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly subject: CharacterSheetLegendLoreSubject;
   readonly casting: CharacterSheetLegendLoreCasting;
-}): Result.Result<CharacterSheetLegendLoreResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetLegendLoreResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

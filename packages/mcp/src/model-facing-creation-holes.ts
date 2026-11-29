@@ -14,12 +14,17 @@ import {
 } from "@dnd/character-creation-runtime";
 import { Match } from "effect";
 
-export type ModelFacingCreationProjectionIssue = {
-  readonly tag: "supportedOptionsBelowMinimum";
-  readonly holeId: CreationHoleId;
-  readonly minimum: number;
-  readonly supportedOptionCount: number;
-};
+export type ModelFacingCreationProjectionIssue =
+  | {
+      readonly tag: "supportedOptionsBelowMinimum";
+      readonly holeId: CreationHoleId;
+      readonly minimum: number;
+      readonly supportedOptionCount: number;
+    }
+  | {
+      readonly tag: "noSupportedClassPath";
+      readonly holeId: CreationHoleId;
+    };
 
 type ModelFacingCreationProjection<A> =
   | { readonly tag: "projected"; readonly value: A }
@@ -135,6 +140,13 @@ function projectModelFacingCreationHole(
   return Match.value(hole).pipe(
     Match.when({ kind: "abilityScores" }, (abilityScoresHole) =>
       projected(abilityScoresHole),
+    ),
+    Match.when({ kind: "progression" }, (progressionHole) =>
+      progressionHole.classes.length === 0
+        ? invalidSupportProfile([
+            { tag: "noSupportedClassPath", holeId: progressionHole.holeId },
+          ])
+        : projected(progressionHole),
     ),
     Match.when({ kind: "choice" }, (choiceHole) => {
       const supportedOptionIds = supportedHoleOptionIds(
