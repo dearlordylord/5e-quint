@@ -27,16 +27,16 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 207,
+    "total": 213,
     "bySubject": {
-      "battle-hole-family": 103,
-      "battle-fill-kind": 61,
-      "battle-subject-kind": 43
+      "battle-hole-family": 105,
+      "battle-fill-kind": 63,
+      "battle-subject-kind": 45
     },
     "byClassification": {
-      "semantic-frontier": 156,
+      "semantic-frontier": 158,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 51,
+      "table-owned-fact": 55,
       "unsupported-dead-branch": 0
     }
   },
@@ -8756,6 +8756,42 @@
       "subject": "battle-fill-kind"
     },
     {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
+      "holeKind": "fallDamageLanding",
+      "id": "BattleFallDamageLandingHole",
+      "reason": "The table reports landing and supplies the raw fall damage when mitigation still requires a roll.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "fillKind": "fallDamageLanding",
+      "followUpTaskIds": [],
+      "id": "fallDamageLanding",
+      "reason": "The fill carries the landing report or the table's raw damage roll. The reducer computes damage mitigation and Prone.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
+      "holeKind": "grantedFlightEndDisposition",
+      "id": "BattleGrantedFlightEndDispositionHole",
+      "reason": "The table reports whether the subject was aloft and whether an applicable rule stops the fall when its granted flight ends.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "fillKind": "grantedFlightEndDisposition",
+      "followUpTaskIds": [],
+      "id": "grantedFlightEndDisposition",
+      "reason": "The table supplies one disposition for the current granted flight end; the reducer opens the falling Reaction window when a fall begins.",
+      "subject": "battle-fill-kind"
+    },
+    {
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
@@ -9024,6 +9060,30 @@
       "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeReaction"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeCommandResolveFallDamageLanding",
+      "reason": "The command resolves the current landing and applies its occurrence-scoped falling mitigation.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeCommandResolveFallDamageLanding"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.REACTION.OFFER_DECLINE_RESUME"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeCommandResolveGrantedFlightEnd",
+      "reason": "The command resolves the current granted flight end and starts the falling Reaction window when the table reports a fall.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeCommandResolveGrantedFlightEnd"
     },
     {
       "classification": "semantic-frontier",

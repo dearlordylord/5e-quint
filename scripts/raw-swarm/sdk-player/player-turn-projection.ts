@@ -144,6 +144,8 @@ export type PlayerHoleProjection = BattleHole;
 
 const PLAYER_HOLE_ADMISSION = {
   readyDeclaration: true,
+  fallDamageLanding: true,
+  grantedFlightEndDisposition: true,
   helpAttackAllyDecision: true,
   helpAttackEnemyDecision: true,
   helpAbilityCheckDecision: true,
