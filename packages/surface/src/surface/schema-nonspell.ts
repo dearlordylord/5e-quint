@@ -1318,7 +1318,10 @@ export const WizardSpellbookLearningMechanicsSchema: WizardSpellbookLearningMech
 
 // A die added to a failed ability check, paid with a linked resource's use
 // and refunded when the check still fails. Its general form is the D20 Test
-// feature die below; this shape stays as published.
+// feature die below. This shape stays as published because the publication
+// delta verifier (publication-delta-verifier.test.ts) decodes a pinned
+// earlier publication, whose Tactical Mind record has this family, with the
+// current schema; moving the record waits for that snapshot to move.
 const failedAbilityCheckResourceBoostMechanicsFields = codecFields({
   family: Schema.Literal("failed_ability_check_resource_boost"),
   trigger: Schema.Struct({ kind: Schema.Literal("failed_ability_check") }),

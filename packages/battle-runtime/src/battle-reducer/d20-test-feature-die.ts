@@ -18,6 +18,9 @@
 // use is spent when the die is added, but a feature that refunds a test that
 // still fails spends it only when the test succeeds once every added die is in
 // (ASSUMPTIONS.md A68). A Death Saving Throw is a saving throw.
+// Support limit, not a reading of the SRD: a roll takes one feature die, so a
+// roller with two such features (a Fighter who is also a Fiend Warlock) adds
+// one of them to a roll, the first offered on the roll as it stands.
 
 import type { DamageDieSize } from "@dnd/shared/types";
 import { Brand } from "effect";
@@ -43,6 +46,7 @@ import type {
 } from "../unit-feature-execution-constants.ts";
 import {
   d20TestAddedDieDecisionIssue,
+  inOfferWindow,
   type D20TestAddedDieMessages,
   type D20TestAddedDieSourceForRoll,
 } from "./d20-test-added-die.ts";
@@ -62,7 +66,7 @@ export const D20_TEST_FEATURE_DIE_MESSAGES = {
   unavailable:
     "D20 Test feature die needs a roller with a feature for this test and a use of its resource left.",
   notFailed:
-    "D20 Test feature die offered only on a failed test decides only on a test that stands failed.",
+    "D20 Test feature die decides only on a roll in its feature's offer window.",
   dieRoll: "D20 Test feature die roll must be a face of the feature's die.",
 } as const satisfies D20TestAddedDieMessages;
 
@@ -88,23 +92,48 @@ function rollerD20TestFeatureDice(
 }
 
 /**
- * The roller's feature for this test that can pay now, if any. The roller
- * adds one feature die to a roll: the first in binding order that can pay.
+ * The roller's feature for this test that pays for the die on the roll as it
+ * stands, if any. The roller adds one feature die to a roll: the first in
+ * binding order whose offer window covers the roll and that has a use left,
+ * so a feature that isn't offered on this roll never hides one that is.
+ * Failing that, the first with a use left, whose window then refuses the
+ * decision.
  */
 function payableD20TestFeatureDie(
   actor: BattleCreatureState | undefined,
-  test: D20TestFeatureDieTest,
+  features: readonly D20TestFeatureDieExecution[],
+  standsFailed: boolean,
 ): D20TestFeatureDieExecution | undefined {
-  return rollerD20TestFeatureDice(actor, test).find(
-    (execution) =>
-      actor?.origin.kind === "character" &&
-      actor.origin.resources.some(
-        (resource) =>
-          resource.resourcePoolRef ===
-            execution.d20Test.spends.resourcePoolRef &&
-          resourceHasUsesRemaining(resource),
-      ),
+  if (actor?.origin.kind !== "character") return undefined;
+  const resources = actor.origin.resources;
+  const payable = features.filter((execution) =>
+    resources.some(
+      (resource) =>
+        resource.resourcePoolRef === execution.d20Test.spends.resourcePoolRef &&
+        resourceHasUsesRemaining(resource),
+    ),
   );
+  return (
+    payable.find((execution) =>
+      inOfferWindow(execution.d20Test.offeredOn, standsFailed),
+    ) ?? payable[0]
+  );
+}
+
+/**
+ * The widest offer window among the roller's features for this test: any
+ * roll when one of them is offered on any roll. A decline on a replay whose
+ * use another roll spent is checked against it, since on the pass that
+ * recorded it a feature in that window answered the offer.
+ */
+function widestD20TestFeatureDieOfferWindow(
+  features: readonly D20TestFeatureDieExecution[],
+): D20TestAddedDieOfferWindow {
+  return features.some(
+    (execution) => execution.d20Test.offeredOn === "anyD20Test",
+  )
+    ? "anyD20Test"
+    : "failedD20Test";
 }
 
 /**
@@ -131,13 +160,18 @@ export type D20TestFeatureDieForRoll =
       { readonly availability: "available" }
     >;
 
-/** The roller's D20 Test feature die for this roll of this test. */
-export function d20TestFeatureDieForRoll(
-  state: BattleState,
-  scope: D20TestSpendScope,
-  roll: BattleD20TestRollKey,
-  test: D20TestFeatureDieTest,
-): D20TestFeatureDieForRoll {
+/**
+ * The roller's D20 Test feature die for this roll of this test, as the roll
+ * stands: failed or not.
+ */
+export function d20TestFeatureDieForRoll(input: {
+  readonly state: BattleState;
+  readonly scope: D20TestSpendScope;
+  readonly roll: BattleD20TestRollKey;
+  readonly test: D20TestFeatureDieTest;
+  readonly standsFailed: boolean;
+}): D20TestFeatureDieForRoll {
+  const { state, scope, roll } = input;
   const spend = {
     state,
     scope,
@@ -154,12 +188,18 @@ export function d20TestFeatureDieForRoll(
       offeredOn: "anyD20Test",
       payment: { tag: "settledOnReplay" },
     };
+  const actor = state.combatants.get(roll.rollerId);
+  const features = rollerD20TestFeatureDice(actor, input.test);
   const execution = payableD20TestFeatureDie(
-    state.combatants.get(roll.rollerId),
-    test,
+    actor,
+    features,
+    input.standsFailed,
   );
   return execution === undefined
-    ? { availability: d20TestSpendUnavailability(spend) }
+    ? {
+        availability: d20TestSpendUnavailability(spend),
+        offeredOn: widestD20TestFeatureDieOfferWindow(features),
+      }
     : {
         availability: "available",
         dieSize: execution.d20Test.bonus.dieSize,

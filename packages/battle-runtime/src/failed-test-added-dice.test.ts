@@ -49,6 +49,7 @@ import {
   type BattleTakenD20TestFeatureDie,
 } from "./battle-state-execution.ts";
 import { D20_TEST_ADDED_DIE_BEFORE_REROLLS_MESSAGE } from "./battle-reducer/d20-test-after-roll-decisions.ts";
+import { D20_TEST_SOURCE_REPEATED_MESSAGE } from "./battle-reducer/d20-test-decision-sequence.ts";
 import { BARDIC_INSPIRATION_DIE_MESSAGES } from "./battle-reducer/bardic-inspiration-failed-d20-test.ts";
 import { D20_TEST_FEATURE_DIE_MESSAGES } from "./battle-reducer/d20-test-feature-die.ts";
 import {
@@ -446,6 +447,151 @@ describe("Dark One's Own Luck on a Hide check", () => {
       message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
     });
   });
+  test("a use spent on another roll of the subject lets a decline on a check that succeeds stand", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 0 });
+    const replaying = withTakenFeatureDie(state, subject, {
+      holeId: holeId("another-ability-check"),
+      useSpent: true,
+    });
+
+    expect(
+      requireResolved(
+        resolveBattleSubject({
+          state: replaying,
+          subject,
+          fills: [
+            withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+          ],
+        }),
+      ).state.combatants.get(fighterId)?.hidden,
+    ).toEqual({ discoveryDc: difficultyClass(15) });
+    expect(
+      resolveBattleSubject({
+        state: replaying,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(3)])],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
+    });
+  });
+
+  test("a roller without a use left is refused the die on a check that succeeds", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 0 });
+
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(3)])],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
+    });
+  });
+
+  test("the die is added no more than once per roll", () => {
+    const { state, subject, check } = hideCheck({ ownLuckUses: 2 });
+
+    const repeated = (dice: AbilityCheckAddedDice) =>
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 10), dice)],
+      });
+
+    expect(repeated([featureDie(3), featureDie(2)])).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_SOURCE_REPEATED_MESSAGE,
+    });
+    expect(repeated([declineFeatureDie(), featureDie(2)])).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_SOURCE_REPEATED_MESSAGE,
+    });
+  });
+});
+
+describe("Tactical Mind and Dark One's Own Luck on one Hide check", () => {
+  test("a check that succeeds is offered Dark One's Own Luck, whichever feature is bound first", () => {
+    const { state, subject, check } = hideCheck({
+      tacticalMindUses: 1,
+      ownLuckUses: 1,
+    });
+
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [abilityCheckFill(check, 15)],
+        }),
+        "abilityCheck",
+      ),
+    ).toMatchObject({
+      d20TestFeatureDice: [{ rollerId: fighterId, dieSize: 10 }],
+    });
+    const hidden = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(5)])],
+      }),
+    ).state;
+
+    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+      discoveryDc: difficultyClass(20),
+    });
+    expect(characterResourceUses(hidden, fighterId)).toEqual([
+      resourceCount(1),
+      resourceCount(0),
+    ]);
+  });
+
+  test("a check that fails takes Tactical Mind when Dark One's Own Luck has no use left", () => {
+    const { state, subject, check } = hideCheck({
+      tacticalMindUses: 1,
+      ownLuckUses: 0,
+    });
+
+    const hidden = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+      }),
+    ).state;
+
+    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+      discoveryDc: difficultyClass(16),
+    });
+    expect(characterResourceUses(hidden, fighterId)).toEqual([
+      resourceCount(0),
+      resourceCount(0),
+    ]);
+  });
+
+  test("a check that fails takes Dark One's Own Luck when Tactical Mind has no use left", () => {
+    const { state, subject, check } = hideCheck({
+      tacticalMindUses: 0,
+      ownLuckUses: 1,
+    });
+
+    const failed = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [withAddedDice(abilityCheckFill(check, 10), [featureDie(4)])],
+      }),
+    ).state;
+
+    expect(failed.combatants.get(fighterId)?.hidden).toBeNull();
+    expect(characterResourceUses(failed, fighterId)).toEqual([
+      resourceCount(0),
+      resourceCount(0),
+    ]);
+  });
 });
 
 describe("Dark One's Own Luck on a Death Saving Throw", () => {
@@ -490,6 +636,201 @@ describe("Dark One's Own Luck on a Death Saving Throw", () => {
     expect(lifecycle).toMatchObject({
       deathSaves: { deathSaves: { successes: 1, failures: 0 } },
     });
+  });
+
+  test("a 1 on the d20 is still two failures, and the die spends its use", () => {
+    const dying = dyingOwnLuckHolder(1);
+    const failed = dying.resolve({
+      roll: 1,
+      d20TestAddedDice: [featureDie(10)],
+    });
+
+    expect(characterResourceUses(failed, fighterId)).toEqual([
+      resourceCount(0),
+    ]);
+    expect(failed.combatants.get(fighterId)?.zeroHpLifecycle).toMatchObject({
+      deathSaves: { deathSaves: { successes: 0, failures: 2 } },
+    });
+  });
+
+  test("a 20 on the d20 is offered the die and still regains 1 Hit Point", () => {
+    const dying = dyingOwnLuckHolder(1);
+    expect(
+      requireResultHole(dying.attempt(20), "deathSavingThrow"),
+    ).toMatchObject({ d20TestFeatureDice: [{ rollerId: fighterId }] });
+
+    const revived = dying.resolve({
+      roll: 20,
+      d20TestAddedDice: [featureDie(2)],
+    });
+
+    expect(hp(revived, fighterId)).toBe(1);
+    expect(characterResourceUses(revived, fighterId)).toEqual([
+      resourceCount(0),
+    ]);
+  });
+});
+
+describe("Dark One's Own Luck on a saving throw", () => {
+  test("a save that succeeds is asked again with the die, which spends its use", () => {
+    const { state, subject, targetSelection, savingThrow } = viciousMockerySave(
+      { ownLuckUses: 1 },
+    );
+    const succeededSave = savingThrowOutcomeFill(savingThrow, [
+      { targetId: spellTargetId, succeeded: true, naturalD20: 15 },
+    ]);
+
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [targetSelection, succeededSave],
+        }),
+        "savingThrowOutcome",
+      ),
+    ).toMatchObject({
+      d20TestFeatureDice: [
+        {
+          effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+          rollerId: spellTargetId,
+          dieSize: 10,
+        },
+      ],
+    });
+    const saved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          targetSelection,
+          withOutcomeAddedDice(succeededSave, [
+            savingThrowFeatureDie({ dieRoll: 2, succeeded: true }),
+          ]),
+        ],
+      }),
+    ).state;
+
+    expect(hp(saved, spellTargetId)).toBe(hp(state, spellTargetId));
+    expect(characterResourceUses(saved, spellTargetId)).toEqual([
+      resourceCount(0),
+    ]);
+  });
+
+  test("a failed save the die turns takes no damage", () => {
+    const { state, subject, targetSelection, savingThrow } = viciousMockerySave(
+      { ownLuckUses: 1 },
+    );
+
+    const saved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          targetSelection,
+          withOutcomeAddedDice(
+            savingThrowOutcomeFill(savingThrow, [
+              { targetId: spellTargetId, succeeded: false, naturalD20: 5 },
+            ]),
+            [
+              declineBardic(),
+              savingThrowFeatureDie({ dieRoll: 8, succeeded: true }),
+            ],
+          ),
+        ],
+      }),
+    ).state;
+
+    expect(hp(saved, spellTargetId)).toBe(hp(state, spellTargetId));
+    expect(characterResourceUses(saved, spellTargetId)).toEqual([
+      resourceCount(0),
+    ]);
+    expect(combatantHasBardicInspirationDie(saved, spellTargetId)).toBe(true);
+  });
+});
+
+describe("Dark One's Own Luck on a Concentration save", () => {
+  test("a Concentration save that succeeds is asked again with the die", () => {
+    const ownLuckUnit = unitLibrary.requireUnit("warlock_dark_ones_own_luck");
+    const exhale = exhaleOnConcentratingCaster({
+      casterClassLevels: [
+        { className: "wizard", level: 1 },
+        { className: "warlock", level: 6 },
+      ],
+      casterSpellcastingSourceClassName: "wizard",
+      casterResources: [{ unit: ownLuckUnit, usesRemaining: 1 }],
+      casterUnitRefs: [supportedBattleUnitRef(ownLuckUnit)],
+    });
+    // The caster declines the die on its save against the exhale.
+    const save = exhaleSaveFill(exhale.saveHole, {
+      succeeded: true,
+      d20TestRoll: single(15),
+      d20TestAddedDice: [declineFeatureDie()],
+    });
+    const damage = damageRollFillWithGroups(
+      requireResultHole(
+        resolveBattleSubject({
+          state: exhale.state,
+          subject: exhale.subject,
+          fills: [save],
+        }),
+        "rolledDice",
+      ),
+      [[3, 3, 3]],
+    );
+    const fills = [save, damage];
+    const concentration = requireResultHole(
+      resolveBattleSubject({
+        state: exhale.state,
+        subject: exhale.subject,
+        fills,
+      }),
+      "concentrationSavingThrow",
+    );
+    const concentrationFill = (
+      value: ConcentrationSaveFill["value"],
+    ): ConcentrationSaveFill => ({
+      kind: "concentrationSavingThrow",
+      holeId: concentration.holeId,
+      value,
+    });
+
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state: exhale.state,
+          subject: exhale.subject,
+          fills: [
+            ...fills,
+            concentrationFill({ succeeded: true, d20TestRoll: single(14) }),
+          ],
+        }),
+        "concentrationSavingThrow",
+      ),
+    ).toMatchObject({
+      d20TestFeatureDice: [{ rollerId: spellCasterId, dieSize: 10 }],
+    });
+    const kept = requireResolved(
+      resolveBattleSubject({
+        state: exhale.state,
+        subject: exhale.subject,
+        fills: [
+          ...fills,
+          concentrationFill({
+            succeeded: true,
+            d20TestRoll: single(14),
+            d20TestAddedDice: [
+              savingThrowFeatureDie({ dieRoll: 1, succeeded: true }),
+            ],
+          }),
+        ],
+      }),
+    ).state;
+
+    expect(requireCombatant(kept, spellCasterId).concentration).not.toBeNull();
+    expect(characterResourceUses(kept, spellCasterId)).toEqual([
+      resourceCount(0),
+    ]);
   });
 });
 
@@ -1156,6 +1497,34 @@ function hideCheck(input: {
 }) {
   const tacticalMindUnit = unitLibrary.requireUnit("fighter_tactical_mind");
   const ownLuckUnit = unitLibrary.requireUnit("warlock_dark_ones_own_luck");
+  // A Fighter 2 with Tactical Mind, a Fiend Warlock 6 with Dark One's Own
+  // Luck, or both.
+  const tacticalMind =
+    input.tacticalMindUses === undefined
+      ? undefined
+      : {
+          classLevel: { className: "fighter", level: 2 } as const,
+          resource: resource({ usesRemaining: input.tacticalMindUses }),
+          unitFeature: characterBattleFeatureInitForTest(tacticalMindUnit, [
+            { className: "fighter", level: classLevel(2) },
+          ]),
+          unitRef: supportedBattleUnitRef(tacticalMindUnit),
+        };
+  const ownLuck =
+    input.ownLuckUses === undefined
+      ? undefined
+      : {
+          classLevel: { className: "warlock", level: 6 } as const,
+          resource: { unit: ownLuckUnit, usesRemaining: input.ownLuckUses },
+          unitRef: supportedBattleUnitRef(ownLuckUnit),
+        };
+  const [firstFeature, ...otherFeatures] = [tacticalMind, ownLuck].flatMap(
+    (feature) => (feature === undefined ? [] : [feature]),
+  );
+  const features = [
+    ...(firstFeature === undefined ? [] : [firstFeature]),
+    ...otherFeatures,
+  ];
   const started = startBattleRight({
     battleId: battleId("failed-test-added-dice-hide"),
     combatants: [
@@ -1164,27 +1533,19 @@ function hideCheck(input: {
         ...(input.heroicInspiration === true
           ? { heroicInspiration: HEROIC_INSPIRATION_AVAILABLE }
           : {}),
-        ...(input.tacticalMindUses === undefined
+        ...(firstFeature === undefined
           ? {}
           : {
-              classLevel: 2,
-              resources: [resource({ usesRemaining: input.tacticalMindUses })],
-              unitFeatures: [
-                characterBattleFeatureInitForTest(tacticalMindUnit, [
-                  { className: "fighter", level: classLevel(2) },
-                ]),
+              classLevels: [
+                firstFeature.classLevel,
+                ...otherFeatures.map((feature) => feature.classLevel),
               ],
-              characterUnitRefs: [supportedBattleUnitRef(tacticalMindUnit)],
+              resources: features.map((feature) => feature.resource),
+              characterUnitRefs: features.map((feature) => feature.unitRef),
             }),
-        ...(input.ownLuckUses === undefined
+        ...(tacticalMind === undefined
           ? {}
-          : {
-              classLevels: [{ className: "warlock", level: 6 }],
-              resources: [
-                { unit: ownLuckUnit, usesRemaining: input.ownLuckUses },
-              ],
-              characterUnitRefs: [supportedBattleUnitRef(ownLuckUnit)],
-            }),
+          : { unitFeatures: [tacticalMind.unitFeature] }),
       }),
       statBlockCreatureInit({ initiative: 10 }),
     ],
@@ -1208,9 +1569,20 @@ function hideCheck(input: {
   return { state, subject, check };
 }
 
-function viciousMockerySave() {
+/** Vicious Mockery's save, by a target that holds a Bardic Inspiration die and, if asked, has uses of Dark One's Own Luck. */
+function viciousMockerySave(input: { readonly ownLuckUses?: number } = {}) {
+  const ownLuckUnit = unitLibrary.requireUnit("warlock_dark_ones_own_luck");
   const session = spellBattle({
     cantrips: [spellRecord(viciousMockeryUnitId)],
+    ...(input.ownLuckUses === undefined
+      ? {}
+      : {
+          targetClassLevels: [{ className: "warlock", level: 6 }],
+          targetResources: [
+            { unit: ownLuckUnit, usesRemaining: input.ownLuckUses },
+          ],
+          targetUnitRefs: [supportedBattleUnitRef(ownLuckUnit)],
+        }),
   });
   const state = withBardicInspirationDie(session.state, spellTargetId);
   const act = spellAct({ session, spellId: viciousMockeryUnitId });
@@ -1287,6 +1659,13 @@ function declineFeatureDie() {
     kind: "decline",
     effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
   } as const;
+}
+
+function savingThrowFeatureDie(input: {
+  readonly dieRoll: number;
+  readonly succeeded: boolean;
+}) {
+  return { ...featureDie(input.dieRoll), succeeded: input.succeeded } as const;
 }
 
 function bardicDie(dieRoll: number) {

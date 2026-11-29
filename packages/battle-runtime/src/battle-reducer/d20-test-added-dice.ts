@@ -57,6 +57,7 @@ import {
 } from "./d20-test-added-die-roll.ts";
 import {
   d20TestDecisions,
+  d20TestRollAfterDecisions,
   type D20TestAddedDieSource,
 } from "./d20-test-decision-sequence.ts";
 import type { D20TestSpendScope } from "./d20-test-source-spend.ts";
@@ -278,12 +279,14 @@ function checkOrSaveAddedDice<
     context.scope,
     context.roll,
   );
-  const featureDie = d20TestFeatureDieForRoll(
-    context.state,
-    context.scope,
-    context.roll,
-    input.test,
-  );
+  // The roller's feature die depends on the roll as it stands, since each
+  // feature is offered on the rolls its window covers.
+  const featureDieFor = (roll: Roll) =>
+    d20TestFeatureDieForRoll({
+      ...context,
+      test: input.test,
+      standsFailed: standsFailed(roll),
+    });
   const decisions = d20TestDecisions<
     Roll,
     Decision,
@@ -307,7 +310,7 @@ function checkOrSaveAddedDice<
             [D20_TEST_FEATURE_DIE_EFFECT_KIND]: (featureDieDecision) => ({
               source: "d20TestFeatureDie" as const,
               issue: d20TestFeatureDieDecisionIssue({
-                featureDie,
+                featureDie: featureDieFor(roll),
                 standsFailed: standsFailed(roll),
                 decision: featureDieDecision,
               }),
@@ -324,7 +327,7 @@ function checkOrSaveAddedDice<
           }),
         d20TestFeatureDie: (roll) =>
           d20TestAddedDieOffered({
-            source: featureDie,
+            source: featureDieFor(roll),
             standsFailed: standsFailed(roll),
           }),
       },
@@ -338,6 +341,13 @@ function checkOrSaveAddedDice<
           options.bardicInspiration && die.availability === "available"
             ? bardicInspirationDieOption(die, context.roll)
             : undefined;
+        const featureDie = featureDieFor(
+          d20TestRollAfterDecisions(
+            input.roll,
+            input.decisions,
+            input.rollAfter,
+          ),
+        );
         const d20TestFeatureDie =
           options.d20TestFeatureDie && featureDie.availability === "available"
             ? d20TestFeatureDieOption(featureDie, context.roll)
@@ -362,13 +372,43 @@ function checkOrSaveAddedDice<
           }),
           d20TestFeatureDie: d20TestFeatureDieUseForRoll({
             ...context,
-            featureDie,
+            featureDie: featureDieFor(
+              rollBeforeFeatureDie(
+                input.roll,
+                input.decisions,
+                input.rollAfter,
+              ),
+            ),
             added: resolved.taken.d20TestFeatureDie,
             succeeded: !standsFailed(resolved.roll),
           }),
         },
       }),
     }),
+  );
+}
+
+/**
+ * The roll a test's feature die decision was made on: the roll the decisions
+ * before it left, or the roll every decision leaves when none takes the die.
+ */
+function rollBeforeFeatureDie<
+  Roll,
+  Decision extends CheckOrSaveAddedDieDecision,
+>(
+  roll: Roll,
+  decisions: readonly Decision[],
+  rollAfter: (roll: Roll, decision: Decision) => Roll,
+): Roll {
+  const index = decisions.findIndex(
+    (decision) =>
+      decision.effectKind === D20_TEST_FEATURE_DIE_EFFECT_KIND &&
+      d20TestAddedDieDecisionTakesDie(decision),
+  );
+  return d20TestRollAfterDecisions(
+    roll,
+    index < 0 ? decisions : decisions.slice(0, index),
+    rollAfter,
   );
 }
 

@@ -17,7 +17,7 @@ import {
 export type D20TestAddedDieMessages = {
   /** The roller has no cost to pay, or none left. */
   readonly unavailable: string;
-  /** The test stands succeeded and the source is offered only on a failed one. */
+  /** The roll as it stands is outside the source's offer window. */
   readonly notFailed: string;
   /** The number added is not a face of the die. */
   readonly dieRoll: string;
@@ -25,8 +25,10 @@ export type D20TestAddedDieMessages = {
 
 /**
  * Where a source that adds a die stands for one roll: the roller can add the
- * die, of this size, on the rolls its offer window covers, because it can pay
- * or because this roll took the source before a replay; or it cannot.
+ * die, of this size, because it can pay or because this roll took the source
+ * before a replay; or it cannot. Either way the source is offered on the
+ * rolls its offer window covers, which a decline on a replay is checked
+ * against.
  */
 export type D20TestAddedDieSourceForRoll =
   | {
@@ -34,13 +36,16 @@ export type D20TestAddedDieSourceForRoll =
       readonly dieSize: DamageDieSize;
       readonly offeredOn: D20TestAddedDieOfferWindow;
     }
-  | { readonly availability: D20TestSpendUnavailability };
+  | {
+      readonly availability: D20TestSpendUnavailability;
+      readonly offeredOn: D20TestAddedDieOfferWindow;
+    };
 
 /**
  * Whether a roll as it stands is in a source's offer window: any roll, or
  * only one that stands failed.
  */
-function inOfferWindow(
+export function inOfferWindow(
   offeredOn: D20TestAddedDieOfferWindow,
   standsFailed: boolean,
 ): boolean {
@@ -53,9 +58,11 @@ function inOfferWindow(
 
 /**
  * The issue with one added-die decision on a D20 Test as it stands, if any.
- * A source the roller can't pay for is refused first, as it offers nothing.
- * A source offered only on a failed test answers no offer on a test that
- * stands succeeded, so any decision there, a decline too, is refused.
+ * A source the roller never could pay for is refused first, as it offers
+ * nothing. A roll outside the source's offer window answers no offer, so any
+ * decision there, a decline too, is refused. In the window, a decline stands
+ * when another roll of the subject spent what the roller had, since the
+ * roller once had the choice.
  */
 export function d20TestAddedDieDecisionIssue(input: {
   readonly source: D20TestAddedDieSourceForRoll;
@@ -66,16 +73,15 @@ export function d20TestAddedDieDecisionIssue(input: {
   readonly messages: D20TestAddedDieMessages;
 }): string | null {
   const source = input.source;
-  if (source.availability !== "available")
-    return input.standsFailed
-      ? d20TestUnavailableDecisionIssue({
-          availability: source.availability,
-          decision: input.decision,
-          unavailableMessage: input.messages.unavailable,
-        })
-      : input.messages.notFailed;
+  if (source.availability === "unavailable") return input.messages.unavailable;
   if (!inOfferWindow(source.offeredOn, input.standsFailed))
     return input.messages.notFailed;
+  if (source.availability !== "available")
+    return d20TestUnavailableDecisionIssue({
+      availability: source.availability,
+      decision: input.decision,
+      unavailableMessage: input.messages.unavailable,
+    });
   if (input.decision.kind === "decline") return null;
   const face = input.decision.dieRoll;
   return Number.isInteger(face) && face >= 1 && face <= source.dieSize
