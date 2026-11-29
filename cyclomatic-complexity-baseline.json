@@ -622,7 +622,6 @@
       "module/binding:passiveRangedAttackRollBonusProfileForUnit": 11,
       "module/binding:passiveSavingThrowRollModeProfileForUnit": 37,
       "module/binding:passiveSpeedBonusConditionForEquipmentPredicate": 9,
-      "module/binding:passiveSpeedBonusProfileForPassiveMechanics": 9,
       "module/binding:passiveSpeedKindGrantsForPassiveMechanics": 12,
       "module/binding:passiveSpeedKindGrantsProfileForUnit": 12,
       "module/binding:reactionRollOrDamageReductionMechanicsProjection/call:unit.mechanics.modifiers.flatMap:argument-0": 37,
