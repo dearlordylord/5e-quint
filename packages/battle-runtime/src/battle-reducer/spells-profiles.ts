@@ -22,7 +22,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-levitated-creature
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MAGICAL_DARKNESS_POINT_ORIGIN_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
-// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-magic-initiate-casting
+// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 
 import { spellSlotLevel } from "@dnd/shared/types";
 import { Match } from "effect";

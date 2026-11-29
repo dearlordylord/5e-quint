@@ -1,5 +1,5 @@
 // -*- mode: Bluespec; -*-
-// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof battle.spell-access-magic-initiate-casting
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof battle.spell-access-source-scoped-casting
 
 module battleRuntimeSpellAccessCastingTests {
   import battleRuntimeSpellAccessCasting.* from "./battle-runtime-spell-access-casting"

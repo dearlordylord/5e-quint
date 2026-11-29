@@ -1,6 +1,7 @@
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
+// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   battleAvailableDruidWildShapeKnownForms,
   wildShapeKnownFormsIssueMessage,

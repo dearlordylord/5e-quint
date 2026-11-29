@@ -13,7 +13,7 @@ import {
 } from "@dnd/shared/types";
 import { Brand, Match, Result } from "effect";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
-// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-magic-initiate-casting
+// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
 import type {
   ActivationResource,

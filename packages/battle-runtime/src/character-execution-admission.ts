@@ -5,7 +5,7 @@ export { spellProcedureExecution } from "./spell-procedure-execution-admission.t
 import { optionalProperty } from "./optional-property.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
-// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-magic-initiate-casting
+// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import { sameSpellProcedureExecution } from "./same-spell-procedure-execution.ts";
 import {
   characterStoredExecutionProcedureRef,

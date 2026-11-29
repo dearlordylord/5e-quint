@@ -19,7 +19,7 @@ import type { StatBlockSpellInvocationResource } from "../procedure-execution/sp
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
-// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-magic-initiate-casting
+// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 
 import { spendSpellCastAction } from "./spellcasting-action-cost.ts";
 import { Result } from "effect";

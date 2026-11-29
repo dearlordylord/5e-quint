@@ -5265,7 +5265,7 @@
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
         }
       ],
-      "profiles": ["battle.spell-access-magic-initiate-casting"],
+      "profiles": ["battle.spell-access-source-scoped-casting"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
       ],
@@ -9946,7 +9946,7 @@
     },
     {
       "obligationIds": ["BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING"],
-      "profileId": "battle.spell-access-magic-initiate-casting"
+      "profileId": "battle.spell-access-source-scoped-casting"
     },
     {
       "obligationIds": ["SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION"],
@@ -22332,7 +22332,7 @@
     }
   ],
   "profileIdsSeenFromUnitProfileCoverage": [
-    "battle.spell-access-magic-initiate-casting",
+    "battle.spell-access-source-scoped-casting",
     "character-creation.bard-magical-secrets-spell-access",
     "character-creation.chosen-prepared-spell-access",
     "character-creation.class-feature-advancement-replacement",

@@ -1,6 +1,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-LINEAGES species_tiefling_fiendish_legacy
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-LINEAGES species_elf_elven_lineage
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.passive-damage-resistance
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test battle.spell-access-source-scoped-casting
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 import {
   PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,

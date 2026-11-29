@@ -10,7 +10,7 @@
 // level." "Gnomish Lineage", Forest Gnome: "You can cast it without a spell
 // slot a number of times equal to your Proficiency Bonus".
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
-// UNIT-PROFILE-COVERAGE: qnt-owner battle.spell-access-magic-initiate-casting
+// UNIT-PROFILE-COVERAGE: qnt-owner battle.spell-access-source-scoped-casting
 
 module battleRuntimeSpellAccessCasting {
   type FeatSource = FirstFeatSource | SecondFeatSource
