@@ -22,6 +22,11 @@ Greenfield project; no external consumers. Change any owned layer (Quint,
 runtime, TypeScript, MBT, React) for the best design; do not preserve internal
 boundaries with adapters, registries, or parallel structures.
 
+Persisted saves and stored data use one canonical format. When that format
+changes, migrate the affected data manually in a separate operation. Keep
+runtime readers and writers on the canonical format only, with no compatibility
+adapters, fallback readers, or automatic migrations on load.
+
 Search the whole codebase before adding state. Reference, derive, project,
 re-export, or thread the canonical fact instead of duplicating it.
 

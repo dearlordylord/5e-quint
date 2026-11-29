@@ -37,6 +37,12 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   report_area_departure: defineChatGptBattleTool("report_area_departure"),
   report_area_removal: defineChatGptBattleTool("report_area_removal"),
   report_condition_attempt: defineChatGptBattleTool("report_condition_attempt"),
+  resolve_fall_damage_landing: defineChatGptBattleTool(
+    "resolve_fall_damage_landing",
+  ),
+  resolve_granted_flight_end: defineChatGptBattleTool(
+    "resolve_granted_flight_end",
+  ),
   report_creature_fall: defineChatGptBattleTool("report_creature_fall"),
   report_linked_defense_separation: defineChatGptBattleTool(
     "report_linked_defense_separation",
@@ -67,6 +73,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   dismiss_companion: defineChatGptBattleTool("dismiss_companion"),
   dismiss_weapon_imbuement: defineChatGptBattleTool("dismiss_weapon_imbuement"),
   end_concentration: defineChatGptBattleTool("end_concentration"),
+  end_ongoing_feature: defineChatGptBattleTool("end_ongoing_feature"),
   end_ongoing_spell: defineChatGptBattleTool("end_ongoing_spell"),
   gain_extra_action: defineChatGptBattleTool("gain_extra_action"),
   grant_inspiration_die: defineChatGptBattleTool("grant_inspiration_die"),

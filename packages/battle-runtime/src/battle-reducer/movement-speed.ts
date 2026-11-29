@@ -104,12 +104,14 @@ export function halfCurrentSpeedMovementBudget(
   if (actor === undefined) {
     return { movementBudgetFeet: movementFeet(0), speedKinds: [] };
   }
-  const speedKinds = representedMovementSpeedKinds(actor).map((kind) => ({
-    kind,
-    movementBudgetFeet: movementFeet(
-      Math.floor(Number(effectiveMovementSpeed(state, actor, kind)) / 2),
-    ),
-  }));
+  const speedKinds = representedMovementSpeedKinds(state, actor).map(
+    (kind) => ({
+      kind,
+      movementBudgetFeet: movementFeet(
+        Math.floor(Number(effectiveMovementSpeed(state, actor, kind)) / 2),
+      ),
+    }),
+  );
   return {
     movementBudgetFeet: movementFeet(
       Math.max(0, ...speedKinds.map((kind) => Number(kind.movementBudgetFeet))),
@@ -146,21 +148,23 @@ export function battleMovementBudget(
   const remainingFeet = movementFeet(
     Math.max(0, movementBudgetFeet - Number(combatant.movementSpentFeet)),
   );
-  const speedKinds = representedMovementSpeedKinds(combatant).map((kind) => {
-    const kindSpeedFeet = effectiveMovementSpeed(state, combatant, kind);
-    return {
-      kind,
-      speedFeet: kindSpeedFeet,
-      remainingFeet: movementFeet(
-        Math.max(
-          0,
-          Number(kindSpeedFeet) +
-            Number(movementBonusFeet) -
-            Number(combatant.movementSpentFeet),
+  const speedKinds = representedMovementSpeedKinds(state, combatant).map(
+    (kind) => {
+      const kindSpeedFeet = effectiveMovementSpeed(state, combatant, kind);
+      return {
+        kind,
+        speedFeet: kindSpeedFeet,
+        remainingFeet: movementFeet(
+          Math.max(
+            0,
+            Number(kindSpeedFeet) +
+              Number(movementBonusFeet) -
+              Number(combatant.movementSpentFeet),
+          ),
         ),
-      ),
-    };
-  });
+      };
+    },
+  );
   return {
     speedFeet,
     spentFeet: combatant.movementSpentFeet,
@@ -435,8 +439,8 @@ export function grappleLinkForTarget(
   // target is no more than one size larger than you".
   if (
     !targetIsNoMoreThanOneSizeLarger(
-      combatantEffectiveSize(hold.grappler),
-      combatantEffectiveSize(hold.target),
+      combatantEffectiveSize(state, hold.grappler),
+      combatantEffectiveSize(state, hold.target),
     )
   ) {
     return {
@@ -574,8 +578,8 @@ export function shoveForTarget(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !targetIsNoMoreThanOneSizeLarger(
-      combatantEffectiveSize(shover),
-      combatantEffectiveSize(target),
+      combatantEffectiveSize(state, shover),
+      combatantEffectiveSize(state, target),
     )
   ) {
     return {
@@ -668,11 +672,12 @@ export function grapplerFastWrestlerDragCostExempt(
 }
 
 export function grappleTargetExemptFromDragCost(
+  state: BattleState,
   grappler: BattleCreatureState,
   target: BattleCreatureState,
 ): boolean {
-  const grapplerSize = combatantEffectiveSize(grappler);
-  const targetSize = combatantEffectiveSize(target);
+  const grapplerSize = combatantEffectiveSize(state, grappler);
+  const targetSize = combatantEffectiveSize(state, target);
   return (
     grappleDragCostExempt(grapplerSize, targetSize) ||
     (combatantHasGrapplerSupportProfile(grappler) &&

@@ -27,6 +27,7 @@ export const MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE =
   "monkFocusBattleOptions";
 export const HIDE_ACTION_OBSCUREMENT_PERMISSION_SUPPORT_PROFILE =
   "hideActionObscurementPermission";
+export const SLEEPLESS_SUPPORT_PROFILE = "sleepless";
 export const PASSIVE_SPEED_BONUS_SUPPORT_PROFILE = "passiveSpeedBonus";
 export const PASSIVE_SPEED_KIND_GRANTS_SUPPORT_PROFILE =
   "passiveSpeedKindGrants";
@@ -53,6 +54,7 @@ import type {
 import type { BattleMovementSpeedKind } from "./battle-subjects.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Ability } from "@dnd/shared/types";
+import type { Size } from "@dnd/surface/surface/types";
 import type {
   WeaponMasteryName,
   WeaponUsage,
@@ -88,6 +90,40 @@ export const PASSIVE_SPEED_KIND_GRANT_KINDS = [
 ] as const satisfies ReadonlyArray<BattleMovementSpeedKind>;
 export type PassiveSpeedKindGrantKind =
   (typeof PASSIVE_SPEED_KIND_GRANT_KINDS)[number];
+/** Speeds an ongoing feature grants while it lasts (Draconic Flight). */
+export const ONGOING_FEATURE_SPEED_GRANT_KINDS = [
+  "fly",
+] as const satisfies ReadonlyArray<BattleMovementSpeedKind>;
+export type OngoingFeatureSpeedGrantKind =
+  (typeof ONGOING_FEATURE_SPEED_GRANT_KINDS)[number];
+/** A Speed equal to the bearer's Speed while the ongoing feature lasts. */
+export type OngoingFeatureSpeedGrant = {
+  readonly speedKind: OngoingFeatureSpeedGrantKind;
+  readonly speed: "equalToSpeed";
+};
+/** The size an ongoing feature gives its bearer while it lasts (Large Form). */
+export type OngoingFeatureSizeSetting = { readonly size: Size };
+/** A roll mode an ongoing feature gives its bearer's checks (Large Form). */
+export type OngoingFeatureAbilityCheckRollMode = {
+  readonly mode: AttackRollMode;
+  readonly ability: Ability;
+};
+/** A Speed increase while the ongoing feature lasts (Large Form). */
+export type OngoingFeatureSpeedBonus = {
+  readonly deltaFeet: MovementDeltaFeet;
+};
+/**
+ * Whether an ongoing feature keeps working while its bearer is in a Wild Shape
+ * form. Wild Shape keeps class features and feats but not species traits
+ * (SRD 5.2.1 classes.md, Wild Shape, "Game Statistics"), so a species trait's
+ * feature is set aside (ASSUMPTIONS.md A77).
+ */
+export const ONGOING_FEATURE_WILD_SHAPE_RETENTIONS = [
+  "retained",
+  "setAside",
+] as const;
+export type OngoingFeatureWildShapeRetention =
+  (typeof ONGOING_FEATURE_WILD_SHAPE_RETENTIONS)[number];
 export type PassiveSpeedBonusCondition =
   | {
       readonly kind: "notWearingArmor";
@@ -193,7 +229,21 @@ export type OngoingFeatureLifecycleProfile =
       readonly earlyEndConditions: readonly Condition[];
       readonly earlyEndArmorCategories: readonly ["heavy"] | readonly [];
       readonly extensionTriggers: readonly [];
+      /** The bearer can end it without an action. */
+      readonly endsAtWill: boolean;
     };
+/**
+ * The conditions a species trait's passive saving throw Advantage can name:
+ * Poisoned (Dwarven Resilience), Frightened (Brave) and Charmed (Fey
+ * Ancestry). Each covers saves to avoid or end the condition.
+ */
+export const PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS = [
+  "poisoned",
+  "frightened",
+  "charmed",
+] as const satisfies ReadonlyArray<Condition>;
+export type PassiveConditionSavingThrowRollModeCondition =
+  (typeof PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS)[number];
 export type PassiveSavingThrowRollModeProfile =
   | {
       readonly mode: "advantage";
@@ -214,7 +264,7 @@ export type PassiveSavingThrowRollModeProfile =
       readonly mode: "advantage";
       readonly scope: {
         readonly kind: "condition";
-        readonly condition: "poisoned" | "frightened";
+        readonly condition: PassiveConditionSavingThrowRollModeCondition;
       };
     };
 export function passiveSavingThrowRollModeDisposition(

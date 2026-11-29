@@ -38,7 +38,7 @@ export function readiedMovementHole(
   const speedKinds =
     actor === undefined
       ? []
-      : representedMovementSpeedKinds(actor).map((kind) => ({
+      : representedMovementSpeedKinds(state, actor).map((kind) => ({
           kind,
           movementBudgetFeet: effectiveMovementSpeed(state, actor, kind),
         }));

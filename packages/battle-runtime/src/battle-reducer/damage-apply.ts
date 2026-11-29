@@ -122,6 +122,7 @@ import { concentrationSavingThrowDc } from "./domain-helpers.ts";
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
   grantedFlightEndFallCleanupFramesForExpiredEffects,
+  isEndedFlySpeedGrantEffectSource,
 } from "./granted-flight-end-fall-cleanup.ts";
 import {
   checkSaveGatedConditionWithRepeatDamageRepeatSaveFills,
@@ -309,19 +310,23 @@ function battleStateAfterCombatantConcentrationBreak(input: {
     input.combatantId,
     input.priorConcentration,
   );
+  const brokenFlySpeedGrantEffects = broken.grantedFlightEndFallCleanupFrames
+    .map((frame) => frame.endedGrant)
+    .filter(isEndedFlySpeedGrantEffectSource)
+    .map((grant) => grant.effect);
   const priorFrames = grantedFlightEndFallCleanupFramesForExpiredEffects(
     input.priorCombatant.combatantId,
-    input.priorCombatant.activeEffects.filter((effect) =>
-      concentrationBrokenEffectFrom(
-        effect,
-        input.combatantId,
-        input.priorConcentration,
-      ),
-    ),
-  ).filter(
-    (frame) =>
-      !broken.grantedFlightEndFallCleanupFrames.some(
-        (candidate) => candidate.endedEffect === frame.endedEffect,
+    input.priorCombatant.activeEffects
+      .filter((effect) =>
+        concentrationBrokenEffectFrom(
+          effect,
+          input.combatantId,
+          input.priorConcentration,
+        ),
+      )
+      .filter(
+        (effect) =>
+          !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
       ),
   );
   const brokenState = battleStateWithFlySpeedGrantEndFallCleanupFrames(

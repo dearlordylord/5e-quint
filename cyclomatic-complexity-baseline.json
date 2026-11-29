@@ -154,7 +154,7 @@
       "module/binding:damageRelationshipQuestions": 14
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 67
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 66
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:repeatSaveConditionEffectRouteForResolution": 10,
@@ -595,7 +595,7 @@
       "module/binding:battleRetaliationReactionAttackSupportForUnit": 25,
       "module/binding:battleTacticalMasterReplacementSupportForUnit": 9,
       "module/binding:battleUnitRefWithSupportProfiles": 10,
-      "module/binding:battleUnitSupportProfilesForInputWithHuntersPreyAdmission": 86,
+      "module/binding:battleUnitSupportProfilesForInputWithHuntersPreyAdmission": 85,
       "module/binding:bonusActionDashTemporaryHitPointsProfileForUnit": 19,
       "module/binding:breathWeaponDamageAmount": 15,
       "module/binding:enemyZeroHitPointTemporaryHitPointsProfileForUnit": 9,
@@ -615,7 +615,6 @@
       "module/binding:parseBardicInspirationGrantUnitFeatureProfile": 35,
       "module/binding:parseExtraActionGrantUnitFeatureProfile": 16,
       "module/binding:parseOngoingFeatureEffects": 40,
-      "module/binding:parseOngoingFeatureUnitFeatureProfile": 28,
       "module/binding:parseSelfBonusActionHealingUnitFeatureProfile": 27,
       "module/binding:parseSupportedUnitFeatureProfile": 42,
       "module/binding:passiveAbilityCheckRollModeProfileForUnit": 25,
@@ -623,7 +622,6 @@
       "module/binding:passiveRangedAttackRollBonusProfileForUnit": 11,
       "module/binding:passiveSavingThrowRollModeProfileForUnit": 37,
       "module/binding:passiveSpeedBonusConditionForEquipmentPredicate": 9,
-      "module/binding:passiveSpeedBonusProfileForPassiveMechanics": 9,
       "module/binding:passiveSpeedKindGrantsForPassiveMechanics": 12,
       "module/binding:passiveSpeedKindGrantsProfileForUnit": 12,
       "module/binding:reactionRollOrDamageReductionMechanicsProjection/call:unit.mechanics.modifiers.flatMap:argument-0": 37,
@@ -635,11 +633,11 @@
       "module/binding:bookOfShadowsSpellAccess": 15,
       "module/binding:characterBattleLoadoutFromBuild": 9,
       "module/binding:characterPactBladeBondedWeaponItemId": 13,
-      "module/binding:characterSpellcasting": 12,
+      "module/binding:characterSpellcasting": 11,
       "module/binding:featurePreparedSpellAccess": 11
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
-      "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 31,
+      "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 30,
       "module/binding:characterBattlePersistedUsesRemaining": 18,
       "module/binding:characterBattleResourceInit": 10
     },

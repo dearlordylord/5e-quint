@@ -1,4 +1,5 @@
 import type { PositiveInteger } from "@dnd/shared/types";
+import type { SpeciesLineageChoiceMechanics } from "./types.ts";
 
 export const MECHANICS_GRAPH_NODE_ROLES = [
   "recordMechanics",
@@ -51,4 +52,19 @@ export function statBlockMechanicsPath(
   nodes: StatBlockMechanicsPath["nodes"],
 ): StatBlockMechanicsPath {
   return { family: "statBlock", nodes };
+}
+
+/**
+ * The effect ordinals of a species lineage's character-level grant tiers. The
+ * mechanics graph numbers one effect per option for its level 1 grants, then
+ * every option's tiers in order.
+ */
+export function speciesLineageCharacterLevelGrantEffectOrdinals(
+  mechanics: Pick<SpeciesLineageChoiceMechanics, "options">,
+): readonly number[] {
+  return mechanics.options
+    .flatMap((option) =>
+      "characterLevelGrants" in option ? option.characterLevelGrants : [],
+    )
+    .map((_, index) => mechanics.options.length + index + 1);
 }

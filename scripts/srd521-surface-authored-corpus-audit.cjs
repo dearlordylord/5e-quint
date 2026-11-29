@@ -3211,7 +3211,20 @@ function authoredRelationIssuesForRecord(state, record, observations, source) {
         ? state.admittedStatBlockIds
         : state.admittedUnitIds
     ).has(record.id);
+    const owningSpeciesTraitReference =
+      record.kind === "species_trait" &&
+      record.value.mechanics?.family ===
+        "species_lineage_ability_spell_access" &&
+      observation.fieldPath === "mechanics.spellcastingAbility.traitId" &&
+      observation.role.category === "reference";
+    const speciesTraitPrefix = `species_${record.value.species}_`;
     const locallyVisible =
+      (owningSpeciesTraitReference &&
+        observation.value.startsWith(speciesTraitPrefix) &&
+        sourceContainsIdentity(
+          observation.value.slice(speciesTraitPrefix.length),
+          source,
+        )) ||
       sourceContainsIdentity(observation.value, source) ||
       (observation.role.category === "reference" &&
         sourceContainsCanonicalReference(observation.value, source));

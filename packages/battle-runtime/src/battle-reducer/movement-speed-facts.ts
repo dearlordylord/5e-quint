@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-fly-speed-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import {
@@ -21,6 +22,7 @@ import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
+import { activeOngoingFeatureSpeedGrants } from "./creature-state-queries.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
 import { selfTransformationModeSpecialSpeedKind } from "./self-transformation-speed.ts";
 import {
@@ -97,12 +99,13 @@ export function battleCreatureSpeedFacts(
   return {
     ordinarySpeedFeet: movementFeet(baseWalkSpeed(combatant)),
     speedChanges: speedChangesFromContributions(contributions),
-    specialSpeeds: battleSpecialSpeedCandidates(combatant),
+    specialSpeeds: battleSpecialSpeedCandidates(state, combatant),
     terminalSpeedZero: speedIsZeroFromContributions(contributions),
   };
 }
 
 export function battleSpecialSpeedCandidates(
+  state: BattleState,
   combatant: BattleCreatureState,
 ): readonly SpecialSpeedCandidate[] {
   const candidates: BattleSpecialSpeedCandidate[] = [];
@@ -114,6 +117,12 @@ export function battleSpecialSpeedCandidates(
   for (const speedType of activeSpecialSpeedGrantKinds(combatant)) {
     candidates.push(speedType);
   }
+  candidates.push(
+    ...activeOngoingFeatureSpeedGrants(state, combatant).map((grant) => ({
+      kind: "equalToSpeed" as const,
+      speedType: grant.speedKind,
+    })),
+  );
   const activeForm = activeDruidWildShapeForm(combatant);
   const statBlockSpeeds =
     activeForm?.statBlock.speeds ??
@@ -135,6 +144,7 @@ export function battleSpecialSpeedCandidates(
 }
 
 export function representedMovementSpeedKinds(
+  state: BattleState,
   combatant: BattleCreatureState,
 ): readonly BattleMovementSpeedKind[] {
   const kinds = new Set<BattleMovementSpeedKind>(["walk"]);
@@ -144,6 +154,9 @@ export function representedMovementSpeedKinds(
   for (const candidate of activeSpecialSpeedGrantKinds(combatant)) {
     kinds.add(candidate.speedType);
   }
+  activeOngoingFeatureSpeedGrants(state, combatant).forEach((grant) =>
+    kinds.add(grant.speedKind),
+  );
   const activeForm = activeDruidWildShapeForm(combatant);
   const statBlockSpeeds =
     activeForm?.statBlock.speeds ??

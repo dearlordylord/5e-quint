@@ -2,6 +2,81 @@
 
 ## 0.2.0 — unreleased
 
+- Add the Goliath's Large Form. From character level 5 a Goliath can use a
+  Bonus Action, once per Long Rest, to become Large for 10 minutes, with
+  Advantage on Strength checks and 10 more feet of Speed. It ends with the
+  `endOngoingFeature` command, which takes no action. Starting it asks the
+  table whether the space is big enough: a `targetSpatialFacts` hole with a
+  `sizeChangeSpaceRequest`, answered by an `ongoingFeatureSizeChangeSpace`
+  fact. In too small a space the act is refused and nothing is spent. A
+  spell's one-category size change applies to the size Large Form sets
+  (ASSUMPTIONS.md A76). Taking a Wild Shape form ends it, and it can't be
+  started in a form (A77). The MCP fill guidance pins the space answer to the
+  requested creature and size. A new `set_size_category` Surface effect
+  carries the size. `combatantEffectiveSize` now takes the `BattleState` before the
+  combatant, so an ongoing feature that a condition or worn armor has ended
+  no longer counts.
+
+- Add the Dragonborn's Draconic Flight. From character level 5 a Dragonborn
+  can use a Bonus Action, once per Long Rest, for a Fly Speed equal to its
+  Speed for 10 minutes. A new `endOngoingFeature` runtime command retracts the
+  wings with no action. Whenever an ongoing feature's Fly Speed ends
+  (retracted, Incapacitated or expired), the battle asks whether the creature
+  falls, as it does for a Fly spell: `BattleFlySpeedGrantEndFallCleanupFrame`
+  now carries `endedGrant`, an `EndedFlySpeedGrantSource` that is the ended
+  spell effect or the ended ongoing feature. MCP exposes the fall disposition
+  as `resolve_granted_flight_end` and the landing after Slow Fall or Feather
+  Fall as `resolve_fall_damage_landing`. The landing reports effective damage
+  and records whether the creature lands Prone. Species traits can now be gated
+  by `acquiredAtCharacterLevel`.
+
+- Apply species traits to a character built from a character sheet. A sheet
+  binds its species traits as support profiles, and Halfling Luck, Brave,
+  Dwarven Resilience's save Advantage, Gnomish Cunning and Goliath Powerful
+  Build read only Unit feature bindings, so a sheet-built character lost them.
+  They now read either binding.
+
+- Add the Elf's Fey Ancestry, Keen Senses and Trance. Fey Ancestry gives
+  Advantage on saves to avoid or end Charmed. Keen Senses is a skill
+  proficiency choice of Insight, Perception or Survival. Trance is a new
+  `sleepless_trance` species trait shape: a character with it succeeds on
+  Sleep's saves automatically. The saving throw request lists known automatic
+  successes, and their outcomes are omitted. Wild Shape uses the Beast form's
+  traits. Trance's 4-hour Long Rest is recorded for future sheet support.
+
+- Add the Elf's Elven Lineage and the Tiefling's Fiendish Legacy and
+  Otherworldly Presence. Both lineage traits use the `species_lineage_choice`
+  shape Gnomish Lineage uses, each with its own choice key (`elven_lineage`,
+  `fiendish_legacy`), and add character level 3 and 5 spell tiers. The
+  lineage spellcasting ability choice key is now
+  `species_lineage_spellcasting_ability` (was
+  `gnomish_lineage_spellcasting_ability`), and
+  `CharacterBuild.speciesChoiceFacts.gnomishLineage` is now `speciesLineage`.
+  The character sheet lists each lineage's spells, with one free cast per Long
+  Rest for the leveled ones, and Otherworldly Presence's Thaumaturgy. In
+  battle, a Fiendish Legacy gives its damage Resistance and a Wood Elf has a
+  35-foot Speed. The High Elf's Long Rest cantrip replacement is not yet
+  supported. A species free cast spent on the sheet stays spent through a
+  battle. Manually migrate affected Elf, Tiefling and Gnome saves and drafts
+  before loading them. Gnome builds use `speciesLineage`, drafts use the
+  renamed spellcasting ability choice, and older Elf and Tiefling builds need
+  a lineage selection.
+
+- Cast species trait spells in battle. `CharacterBattleSpellAccessInit` is
+  now a union of `CharacterBattleFeatSpellAccessInit` (Magic Initiate, as
+  before) and `CharacterBattleSpeciesTraitSpellAccessInit`, which carries a
+  species trait's cantrips and always-prepared spells, the ability chosen
+  for its lineage, and its `grantSelection` (the selected lineage option, or
+  the fixed spells of a trait cast with the lineage's ability). Battle admits
+  exactly the spells and free casts that selection gives at the character's
+  level. A supported prepared spell can be cast with its free casts or with
+  a Spell Slot of its level or higher. Forest Gnome's Minor Illusion and Speak
+  with Animals are admitted at battle start, and their execution is outside
+  this increment. A character whose only spells come from a species trait
+  now gets Spell-Access-only casting in battle. The rules-kernel obligation
+  `BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING` is now
+  `BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING`.
+
 - Careful Spell grants automatic success on the spell's saving throw even
   when a condition would cause automatic failure. The saving throw hole lists
   protected creatures in `targetAutomaticSuccesses`. Submit their outcomes

@@ -1461,12 +1461,17 @@ function syntheticOngoingFeatureExecution(
             earlyEndConditions: [],
             earlyEndArmorCategories: [],
             extensionTriggers: [],
+            endsAtWill: false,
           },
     actionRestrictions: [],
     rollModifiers: [],
     spellModifiers: [],
     damageModifiers: [],
     resistances: [],
+    speedGrants: [],
+    wildShapeRetention: "retained",
+    abilityCheckRollModes: [],
+    speedBonuses: [],
   };
 }
 

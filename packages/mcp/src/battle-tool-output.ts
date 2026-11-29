@@ -1,3 +1,4 @@
+import { DamageAmount } from "@dnd/shared/types";
 import { JsonSerializableObjectSchema as JsonObjectSchema } from "./tool-content.ts";
 import {
   BattleInitiativePositionSchema,
@@ -30,6 +31,13 @@ export const BattleActionCancelledOutputSchema = Schema.Struct({
 
 const BattleResolutionResolvedResultSchema = Schema.Struct({
   tag: Schema.Literal("resolved"),
+  fallLanding: Schema.optionalKey(
+    Schema.Struct({
+      targetId: CombatantId,
+      effectiveFallDamage: DamageAmount,
+      fallingPronePrevented: Schema.Boolean,
+    }),
+  ),
   objectDamages: Schema.optionalKey(
     Schema.Array(BattleObjectDamageOutcomeSchema),
   ),

@@ -78,7 +78,7 @@ function combatantsWithCompelledHaltMovementSpent(
 
   const spentFeet = Math.max(
     Number(actor.movementSpentFeet),
-    ...representedMovementSpeedKinds(actor).map((kind) =>
+    ...representedMovementSpeedKinds(state, actor).map((kind) =>
       Number(effectiveMovementSpeed(state, actor, kind)),
     ),
   );
@@ -93,6 +93,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   startTurn: false,
   endTurn: false,
   endConcentration: false,
+  endOngoingFeature: false,
   startSpellCasting: false,
   continueSpellCasting: false,
   move: true,
@@ -144,6 +145,8 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   executeCompelledApproach: false,
   executeCompelledFlee: false,
   controlledVerticalSuspensionAltitudeControl: true,
+  resolveFallDamageLanding: false,
+  resolveGrantedFlightEnd: false,
   creatureFalls: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 

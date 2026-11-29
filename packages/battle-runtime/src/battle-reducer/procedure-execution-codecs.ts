@@ -13,12 +13,16 @@ import {
   AbilitySchema,
   ActionRestrictionSchema,
   D20_TEST_DIE_MINIMUM_FACE,
+  SizeSchema,
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
 import {
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
   DRACONIC_ANCESTRY_DAMAGE_TYPES,
   DRACONIC_ANCESTRY_DAMAGE_TYPE_HOLE_ID,
+  ONGOING_FEATURE_SPEED_GRANT_KINDS,
+  ONGOING_FEATURE_WILD_SHAPE_RETENTIONS,
+  PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
 } from "../unit-feature-execution-constants.ts";
 import {
   BattleProcedureExecutionRef,
@@ -232,6 +236,10 @@ export const HideActionObscurementPermissionProcedureExecutionSchema =
     }),
   });
 
+export const SleeplessProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("sleepless"),
+});
+
 export const RogueSteadyAimProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("rogueSteadyAim"),
   steadyAim: Schema.Struct({
@@ -376,7 +384,9 @@ export const PassiveSavingThrowRollModeProcedureExecutionSchema = Schema.Struct(
         mode: Schema.Literal("advantage"),
         scope: Schema.Struct({
           kind: Schema.Literal("condition"),
-          condition: Schema.Literals(["poisoned", "frightened"]),
+          condition: Schema.Literals(
+            PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
+          ),
         }),
       }),
     ]),
@@ -720,6 +730,7 @@ const OngoingFeatureLifecycleProcedureExecutionSchema = Schema.Union([
       Schema.Tuple([Schema.Literal("heavy")]),
     ]),
     extensionTriggers: Schema.Tuple([]),
+    endsAtWill: Schema.Boolean,
   }),
 ]);
 
@@ -759,6 +770,21 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
     OngoingFeatureDamageModifierProcedureExecutionSchema,
   ),
   resistances: Schema.Array(DamageTypeSchema),
+  speedGrants: Schema.Array(
+    Schema.Struct({
+      speedKind: Schema.Literals(ONGOING_FEATURE_SPEED_GRANT_KINDS),
+      speed: Schema.Literal("equalToSpeed"),
+    }),
+  ),
+  sizeSetting: Schema.optionalKey(Schema.Struct({ size: SizeSchema })),
+  abilityCheckRollModes: Schema.Array(
+    Schema.Struct({
+      mode: Schema.Literals(ATTACK_ROLL_MODES),
+      ability: AbilitySchema,
+    }),
+  ),
+  speedBonuses: Schema.Array(Schema.Struct({ deltaFeet: MovementDeltaFeet })),
+  wildShapeRetention: Schema.Literals(ONGOING_FEATURE_WILD_SHAPE_RETENTIONS),
 });
 
 export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([
@@ -1347,6 +1373,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   EnemyZeroHitPointTemporaryHitPointsProcedureExecutionSchema,
   CreatureSpaceMovementPermissionProcedureExecutionSchema,
   HideActionObscurementPermissionProcedureExecutionSchema,
+  SleeplessProcedureExecutionSchema,
   RogueSteadyAimProcedureExecutionSchema,
   PotentCantripProcedureExecutionSchema,
   GrapplerProcedureExecutionSchema,

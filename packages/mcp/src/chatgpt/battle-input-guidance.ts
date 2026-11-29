@@ -174,6 +174,16 @@ function contextualInputInstructions(
       : [
           "Omit relationshipFacts: this input does not request relationship facts.",
         ]),
+    ...(hole.kind === "fallDamageLanding"
+      ? [
+          "Supply the table's raw fall damage before applying any mitigation. The result reports the effective damage.",
+        ]
+      : []),
+    ...(hole.kind === "grantedFlightEndDisposition"
+      ? [
+          "Use notAloft if the creature was on the ground, or canStopFall with the reason if the table confirms it can stop the fall. For cannotStopFall, include reactionSpellTargetFacts, using [] if there are no eligible Reaction targets.",
+        ]
+      : []),
     ...(hole.kind === "savingThrowOutcome"
       ? [
           "For every rolled Saving Throw, include d20TestRoll with the actual natural d20 result and succeeded after the target's modifiers. withoutRoll: true is only for a rules-supported outcome that required no roll; it is not a replacement for missing roll data.",
@@ -195,9 +205,11 @@ function requestedSpatialFacts(
   const request =
     "sphereFactRequest" in hole
       ? hole.sphereFactRequest
-      : "targetSpatialFactRequest" in hole
-        ? hole.targetSpatialFactRequest
-        : undefined;
+      : "sizeChangeSpaceRequest" in hole
+        ? hole.sizeChangeSpaceRequest
+        : "targetSpatialFactRequest" in hole
+          ? hole.targetSpatialFactRequest
+          : undefined;
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -210,7 +222,9 @@ function requestedSpatialFacts(
   return {
     ...array,
     minItems: 1,
-    ...("sphereFactRequest" in hole ? { maxItems: 1 } : {}),
+    ...("sphereFactRequest" in hole || "sizeChangeSpaceRequest" in hole
+      ? { maxItems: 1 }
+      : {}),
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -232,6 +246,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching sphereFactRequest and all table-confirmed targetIds in that Sphere, including the healing target. Keep accepted Saving Throw outcomes and dice; this independent input supplies membership without replacing them.",
+    ];
+  if ("sizeChangeSpaceRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching sizeChangeSpaceRequest, with bigEnough true when the table rules that the creature's space has room for it at that size and false when it doesn't.",
     ];
   if (
     "targetSpatialFactRequest" in hole &&

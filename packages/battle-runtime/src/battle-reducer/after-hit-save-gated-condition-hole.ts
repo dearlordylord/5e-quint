@@ -24,7 +24,7 @@ export function afterHitSaveGatedConditionSavingThrowOutcomeHole(
     ...spellSavingThrowOutcomeHole(state, casterId, invocation, {
       metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
       procedureRollModes: creatureSizeIsLargeOrLarger(
-        combatantEffectiveSize(target),
+        combatantEffectiveSize(state, target),
       )
         ? [{ targetId: target.combatantId, rollMode: "advantage" }]
         : [],

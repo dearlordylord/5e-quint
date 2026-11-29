@@ -66,10 +66,12 @@ function magicInitiateSheet() {
 
 describe("Character Sheet Spell Access free casts", () => {
   test("projects class-feature and Magic Initiate access from their canonical build sources", () => {
-    const accesses = characterSheetSpellAccessesForBuild({
-      build: magicInitiateWizardBuild(),
-      unitLibrary,
-    });
+    const accesses = requireSuccess(
+      characterSheetSpellAccessesForBuild({
+        build: magicInitiateWizardBuild(),
+        unitLibrary,
+      }),
+    );
 
     expect(accesses).toEqual(
       expect.arrayContaining([
@@ -121,10 +123,12 @@ describe("Character Sheet Spell Access free casts", () => {
         },
       },
     };
-    const classFeatureAccesses = characterSheetSpellAccessesForBuild({
-      build: clericBuild,
-      unitLibrary,
-    });
+    const classFeatureAccesses = requireSuccess(
+      characterSheetSpellAccessesForBuild({
+        build: clericBuild,
+        unitLibrary,
+      }),
+    );
     expect(classFeatureAccesses).toContainEqual({
       source: "classFeature",
       sourceUnitId: authoredUnitId("cleric_life_domain_spells"),

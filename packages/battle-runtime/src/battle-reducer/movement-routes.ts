@@ -337,6 +337,6 @@ function isSpecialSpeedMovementSubject(
   const actor = state.combatants.get(subject.actorId);
   return (
     actor !== undefined &&
-    representedMovementSpeedKinds(actor).some((kind) => kind !== "walk")
+    representedMovementSpeedKinds(state, actor).some((kind) => kind !== "walk")
   );
 }

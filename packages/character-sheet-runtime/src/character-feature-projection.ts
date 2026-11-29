@@ -4,6 +4,7 @@ import { PositiveInteger } from "@dnd/shared/types";
 import type { UnitReaderResult } from "@dnd/surface/surface/character-creation-readers";
 import { druidWildShapeKnownFormRosterFromPhase } from "@dnd/surface/surface/druid-wild-shape-readers";
 import {
+  speciesLineageCharacterLevelGrantEffectOrdinals,
   unitMechanicsPath,
   type MechanicsGraphNodeRole,
   type UnitMechanicsPath,
@@ -68,6 +69,8 @@ export const CHARACTER_SHEET_FEATURE_EVIDENCE_BRANCHES = [
   "lineage option identity",
   "selected lineage grants",
   "clockwork-device procedure",
+  "character-level lineage grants",
+  "lineage cantrip replacement",
   "long-rest trigger",
   "heroic-inspiration grant",
 ] as const;
@@ -399,7 +402,19 @@ function lineageEvidence(
       ...(!("clockworkDevice" in option)
         ? []
         : [evidence("unowned", "procedure", 1, "clockwork-device procedure")]),
+      ...(!("cantripReplacement" in option)
+        ? []
+        : [evidence("unowned", "procedure", 1, "lineage cantrip replacement")]),
     ]),
+    ...speciesLineageCharacterLevelGrantEffectOrdinals(mechanics).map(
+      (ordinal) =>
+        evidence(
+          "consumed",
+          "effect",
+          ordinal,
+          "character-level lineage grants",
+        ),
+    ),
   ];
 }
 

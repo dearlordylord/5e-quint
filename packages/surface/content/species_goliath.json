@@ -16,6 +16,7 @@
     "walkFeet": 35
   },
   "traits": {
+    "largeForm": "species_goliath_large_form",
     "powerfulBuild": "species_goliath_powerful_build"
   }
 }

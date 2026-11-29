@@ -65,6 +65,8 @@ function classifyWeaponAttackOverrideFill(
       temporaryAbilityCheckRollModeActiveEffectCount: ordinaryFillIsInvalid,
       compelledBehaviorOptionChoice: ordinaryFillIsInvalid,
       selfTransformationModeChoice: ordinaryFillIsInvalid,
+      fallDamageLanding: ordinaryFillIsInvalid,
+      grantedFlightEndDisposition: ordinaryFillIsInvalid,
       wildShapeEquipmentDisposition: ordinaryFillIsInvalid,
       movableLightPlacement: ordinaryFillIsInvalid,
       unitFeatureDecision: ordinaryFillIsInvalid,

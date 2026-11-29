@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
+import { needsHolesResultCommitsState } from "./battle-reducer/needs-holes-result.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.TABLE_CIRCUMSTANCE_DECISION
 import { optionalProperty } from "./optional-property.ts";
@@ -31,6 +32,7 @@ import {
 import {
   currentInterruptFrame,
   interruptDecisionFrontier,
+  isTableFallResolutionFrame,
 } from "./battle-reducer/battle-snapshot.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
@@ -123,6 +125,7 @@ export type BattleRuntimeResolutionResult =
       readonly session: BattleRuntimeSession;
       readonly envelope: BattleResolvedCheckpointFrontierEnvelope;
       readonly routeEvents?: BattleReducerRouteEvents;
+      readonly fallLanding?: ResolvedBattleResult["fallLanding"];
       readonly objectDamages?: ResolvedBattleResult["objectDamages"];
       readonly objectIgnitions?: ResolvedBattleResult["objectIgnitions"];
       readonly droppedObjects?: ResolvedBattleResult["droppedObjects"];
@@ -687,9 +690,10 @@ function battleResolutionRequiresRuntimeOwnedInterruptCheckpoint(input: {
 }): boolean {
   return (
     input.checkpointMode === "interrupt" ||
-    input.checkpointBoundary !== undefined ||
-    input.session.state.interruptStack.length > 0 ||
-    input.state.interruptStack.length > 0
+    needsHolesResultCommitsState(input.session.state, {
+      checkpointBoundary: input.checkpointBoundary,
+      state: input.state,
+    })
   );
 }
 
@@ -808,6 +812,16 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
   readonly fallingCreatureId: CombatantId;
   readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
 }): BattleRuntimeResolutionResult {
+  const frame = currentInterruptFrame(input.session.state);
+  if (isTableFallResolutionFrame(frame)) {
+    return {
+      tag: "invalid",
+      session: input.session,
+      reason: "staleSubject",
+      message: "Resolve the current fall request before reporting a new fall.",
+      envelope: battleCurrentFrontierEnvelope(input.session.state),
+    };
+  }
   return battleRuntimeResolutionFromMechanical(
     input.session,
     openCreatureFallsInterruptWindow({

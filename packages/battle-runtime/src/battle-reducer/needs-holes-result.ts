@@ -60,6 +60,28 @@ export function needsHolesResultWithProcedure<
   };
 }
 
+/**
+ * Whether the battle session commits a `needsHoles` result's state, outside an
+ * interrupt decision: the result marks a checkpoint, or an interrupt frame is
+ * open before or after the resolution. Otherwise the session keeps the state it
+ * resolved from and asks the holes as a pure question.
+ */
+export function needsHolesResultCommitsState(
+  resolvedFrom: BattleState,
+  result: {
+    readonly checkpointBoundary?:
+      | BattleResolutionCheckpointBoundary
+      | undefined;
+    readonly state: BattleState;
+  },
+): boolean {
+  return (
+    result.checkpointBoundary !== undefined ||
+    resolvedFrom.interruptStack.length > 0 ||
+    result.state.interruptStack.length > 0
+  );
+}
+
 type SpellSelection<Hole extends BattleOrdinaryHole> =
   | { readonly tag: "ok" }
   | { readonly tag: "needsHoles"; readonly hole: Hole }

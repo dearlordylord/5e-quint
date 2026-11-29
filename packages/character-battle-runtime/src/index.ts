@@ -1,7 +1,7 @@
 import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // KERNEL-COVERAGE: runtime-owner SHEET.FEATURE_RESOURCES.TRANSITIONS CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION CHARACTER.BATTLE.HANDOFF.SETTLEMENT CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS CHARACTER.LIFECYCLE.LAYER_PROJECTION
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING
-// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-magic-initiate-casting
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
+// UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   combatantKnockedOutUnconscious,
   admitResourceFeature,
@@ -729,17 +729,15 @@ function characterResourceExpendituresFromBattle(input: {
   if (Result.isFailure(wildShapeResource)) {
     return Result.fail(wildShapeResource.failure);
   }
-  const { battleUseCountResourceUnitIds, battlePointPoolResourceUnitIds } =
-    characterBattleResourceUnitIds({
-      resources: battleResources,
-      wildShapeResource: wildShapeResource.success,
-    });
+  const battleOwnedResources = characterBattleResourceUnitIds({
+    resources: battleResources,
+    wildShapeResource: wildShapeResource.success,
+  });
   const nextExpenditures = input.sheet.resourceExpenditures.filter(
     (expenditure) =>
       retainedCharacterSheetResourceExpenditure(
         expenditure,
-        battleUseCountResourceUnitIds,
-        battlePointPoolResourceUnitIds,
+        battleOwnedResources,
       ),
   );
   const druidWildShapeExpenditure = druidWildShapeResourceExpenditureFromBattle(
@@ -860,13 +858,62 @@ function validateCharacterBattleResourceClassOwnership(input: {
   return Result.succeed(undefined);
 }
 
+/**
+ * The sheet resources a battle owns: a spell's free casts by source Unit and
+ * spell, and Unit resources by Unit.
+ */
+type CharacterBattleOwnedSheetResources = {
+  readonly battleFreeCastKeys: ReadonlySet<string>;
+  readonly battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>;
+  readonly battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>;
+};
+
+function freeCastResourceKey(sourceUnitId: string, spellId: string): string {
+  return JSON.stringify([sourceUnitId, spellId]);
+}
+
+// The spell whose free casts a battle resource carries: a Spell Access free
+// cast, or a class feature's free casts such as Favored Enemy's. The sheet
+// expenditure for either is replaced by the battle's.
+function battleOwnedFreeCastSpellId(
+  resource: OwnedCharacterBattleResource,
+): string | null {
+  if (resource.tag === "spellAccessFreeCast") {
+    return resource.ownership.purpose.spellId;
+  }
+  return classFeatureFreeCastSpellId(resource);
+}
+
+// The spell a class feature's battle resource casts for free, such as Favored
+// Enemy's Hunter's Mark. Its sheet free-cast expenditure comes from this
+// resource, and the battle owns it.
+function classFeatureFreeCastSpellId(
+  resource: OwnedCharacterBattleUnitResource,
+):
+  | NonNullable<
+      ReturnType<typeof classFeatureSpellFreeCastProfileForResource>
+    >["spellId"]
+  | null {
+  const profile = classFeatureSpellFreeCastProfileForResource(
+    resource.ownership,
+  );
+  return profile !== null && !characterBattleResourceIsPointPool(resource.state)
+    ? profile.spellId
+    : null;
+}
+
 function characterBattleResourceUnitIds(input: {
   readonly resources: readonly OwnedCharacterBattleResource[];
   readonly wildShapeResource: DruidWildShapeBattleResourceProjection;
-}): {
-  readonly battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>;
-  readonly battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>;
-} {
+}): CharacterBattleOwnedSheetResources {
+  const battleFreeCastKeys = new Set(
+    input.resources.flatMap((resource) => {
+      const spellId = battleOwnedFreeCastSpellId(resource);
+      return spellId === null
+        ? []
+        : [freeCastResourceKey(resource.ownership.unit.id, spellId)];
+    }),
+  );
   const battleUseCountResourceUnitIds =
     new Set<CharacterSheetUseCountResourceUnitId>();
   const battlePointPoolResourceUnitIds =
@@ -887,6 +934,7 @@ function characterBattleResourceUnitIds(input: {
     battleUseCountResourceUnitIds.add(input.wildShapeResource.unitId);
   }
   return {
+    battleFreeCastKeys,
     battleUseCountResourceUnitIds,
     battlePointPoolResourceUnitIds,
   };
@@ -935,16 +983,11 @@ function characterSheetUnitUseCountExpenditureFromBattle(input: {
   > | null,
   CharacterSheetBattleHandoffIssue
 > {
-  const profile = classFeatureSpellFreeCastProfileForResource(
-    input.resource.ownership,
-  );
-  if (
-    profile !== null &&
-    !characterBattleResourceIsPointPool(input.resource.state)
-  ) {
+  const freeCastSpellId = classFeatureFreeCastSpellId(input.resource);
+  if (freeCastSpellId !== null) {
     return characterSheetClassFeatureFreeCastExpenditureFromBattle({
       ...input,
-      spellId: profile.spellId,
+      spellId: freeCastSpellId,
     });
   }
   if (ownedResourceIsDruidWildShape(input.resource)) {
@@ -1208,13 +1251,21 @@ function characterSheetSpellAccessFreeCastExpenditureFromBattle(input: {
     : Result.succeed(null);
 }
 
+// A sheet expenditure is kept unless battle owns its resource, because then
+// the battle's remaining uses replace it.
 function retainedCharacterSheetResourceExpenditure(
   expenditure: CharacterSheetResourceExpenditure,
-  battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>,
-  battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>,
+  {
+    battleFreeCastKeys,
+    battleUseCountResourceUnitIds,
+    battlePointPoolResourceUnitIds,
+  }: CharacterBattleOwnedSheetResources,
 ): boolean {
   return (
-    expenditure.tag !== "spellAccessFreeCast" &&
+    (expenditure.tag !== "spellAccessFreeCast" ||
+      !battleFreeCastKeys.has(
+        freeCastResourceKey(expenditure.sourceUnitId, expenditure.spellId),
+      )) &&
     (expenditure.tag !== "useCountResource" ||
       !isCharacterSheetUseCountResourceUnitId(expenditure.unitId) ||
       !battleUseCountResourceUnitIds.has(expenditure.unitId)) &&

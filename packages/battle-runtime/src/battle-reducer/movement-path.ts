@@ -301,7 +301,7 @@ function grappleDragExtraCostPerFoot(
           "Movement path segment can only drag a creature Grappled by the mover.",
       };
     }
-    if (!grappleTargetExemptFromDragCost(mover, draggedTarget)) {
+    if (!grappleTargetExemptFromDragCost(state, mover, draggedTarget)) {
       extraCostPerFoot += 1;
     }
   }
