@@ -251,6 +251,30 @@ function discoverBattleActCandidatesInternal(
   includeReady: boolean,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
+  const fallCheckpoint = discoverFallCheckpointAct(state, actorId);
+  if (fallCheckpoint !== null) return fallCheckpoint;
+  if (state.interruptStack.length === 0) {
+    if (
+      participantIsDead(state, actorId) &&
+      endTurnAdvance(state).tag === "noLivingParticipant"
+    ) {
+      return [];
+    }
+    if (state.currentTurnStart !== "started") {
+      return [startTurnAct(actorId)];
+    }
+  }
+  return discoverBattleActsWithoutRouteEvents(
+    state,
+    executionRegistry,
+    includeReady,
+  );
+}
+
+function discoverFallCheckpointAct(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] | null {
   const frame = currentInterruptFrame(state);
   if (frame?.kind === "fallDamageLandingMitigation") {
     return [
@@ -278,22 +302,7 @@ function discoverBattleActCandidatesInternal(
       },
     ];
   }
-  if (state.interruptStack.length === 0) {
-    if (
-      participantIsDead(state, actorId) &&
-      endTurnAdvance(state).tag === "noLivingParticipant"
-    ) {
-      return [];
-    }
-    if (state.currentTurnStart !== "started") {
-      return [startTurnAct(actorId)];
-    }
-  }
-  return discoverBattleActsWithoutRouteEvents(
-    state,
-    executionRegistry,
-    includeReady,
-  );
+  return null;
 }
 
 function compelledBehaviorPendingActs(input: {

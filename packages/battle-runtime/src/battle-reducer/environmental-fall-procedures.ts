@@ -150,10 +150,7 @@ export function resolveGrantedFlightEndSubject(input: {
   readonly fills: readonly BattleFill[];
 }): BattleResolutionResult {
   const { state, subject, frame, fills } = input;
-  if (
-    subject.actorId !== currentActorId(state) ||
-    subject.targetId !== frame.targetId
-  ) {
+  if (!isCurrentFallResolutionSubject(state, subject, frame)) {
     return invalidResult(
       state,
       "staleSubject",
@@ -242,24 +239,12 @@ function resolveGrantedFlightEndFallForSubject(
     input.state,
     input.state.interruptStack.length - 1,
   );
-  if (input.witness.kind === "notAloft") {
-    return {
-      tag: "notAloft",
-      state: cleanedState,
-      snapshot: snapshotBattle(cleanedState),
-      targetId: input.targetId,
-      endedGrant: cleanupFrame.endedGrant,
-    };
-  }
-  if (input.witness.kind === "canStopFall") {
-    return {
-      tag: "canStopFall",
-      state: cleanedState,
-      snapshot: snapshotBattle(cleanedState),
-      targetId: input.targetId,
-      endedGrant: cleanupFrame.endedGrant,
-      reason: input.witness.reason,
-    };
+  if (input.witness.kind !== "cannotStopFall") {
+    return resolveStoppedGrantEndFall(
+      cleanedState,
+      cleanupFrame,
+      input.witness,
+    );
   }
   const reaction = openCreatureFallsInterruptWindowForSubject(
     {
@@ -276,6 +261,30 @@ function resolveGrantedFlightEndFallForSubject(
     targetId: input.targetId,
     endedGrant: cleanupFrame.endedGrant,
     reaction,
+  };
+}
+
+function resolveStoppedGrantEndFall(
+  cleanedState: BattleState,
+  cleanupFrame: BattleFlySpeedGrantEndFallCleanupFrame,
+  witness: Exclude<FlySpeedGrantEndFallWitness, { kind: "cannotStopFall" }>,
+): FlySpeedGrantEndFallWitnessResult {
+  if (witness.kind === "notAloft") {
+    return {
+      tag: "notAloft",
+      state: cleanedState,
+      snapshot: snapshotBattle(cleanedState),
+      targetId: cleanupFrame.targetId,
+      endedGrant: cleanupFrame.endedGrant,
+    };
+  }
+  return {
+    tag: "canStopFall",
+    state: cleanedState,
+    snapshot: snapshotBattle(cleanedState),
+    targetId: cleanupFrame.targetId,
+    endedGrant: cleanupFrame.endedGrant,
+    reason: witness.reason,
   };
 }
 
@@ -379,10 +388,7 @@ export function resolveFallDamageLandingSubject(input: {
   readonly fills: readonly BattleFill[];
 }): BattleResolutionResult {
   const { state, subject, frame, fills } = input;
-  if (
-    subject.actorId !== currentActorId(state) ||
-    (frame !== null && subject.targetId !== frame.targetId)
-  ) {
+  if (!isCurrentFallResolutionSubject(state, subject, frame)) {
     return invalidResult(
       state,
       "staleSubject",
@@ -390,37 +396,7 @@ export function resolveFallDamageLandingSubject(input: {
     );
   }
   if (frame === null) {
-    if (fills.length !== 0) {
-      return invalidResult(
-        state,
-        "invalidFill",
-        "This fall is already mitigated by a spell.",
-      );
-    }
-    const landing = resolveFallingCreatureMitigationLanding({
-      state,
-      targetId: subject.targetId,
-    });
-    if (landing.tag !== "mitigated") {
-      return invalidResult(
-        state,
-        "staleSubject",
-        "There is no current fall landing to resolve.",
-      );
-    }
-    return {
-      tag: "resolved",
-      state: landing.state,
-      snapshot: landing.snapshot,
-      fallLanding: {
-        targetId: landing.targetId,
-        effectiveFallDamage: toDamageAmount(0),
-        fallingPronePrevented: true,
-      },
-      ...(landing.routeEvents === undefined
-        ? {}
-        : { routeEvents: landing.routeEvents }),
-    };
+    return resolveMitigatedFallLanding(state, subject.targetId, fills);
   }
   const hole = fallDamageLandingHole(frame);
   const [fill] = fills;
@@ -452,6 +428,55 @@ export function resolveFallDamageLandingSubject(input: {
       effectiveFallDamage: landing.effectiveFallDamage,
       fallingPronePrevented: landing.fallingPronePrevented,
     },
+  };
+}
+
+function isCurrentFallResolutionSubject(
+  state: BattleState,
+  subject: { readonly actorId: CombatantId; readonly targetId: CombatantId },
+  frame: { readonly targetId: CombatantId } | null,
+): boolean {
+  return (
+    subject.actorId === currentActorId(state) &&
+    (frame === null || subject.targetId === frame.targetId)
+  );
+}
+
+function resolveMitigatedFallLanding(
+  state: BattleState,
+  targetId: CombatantId,
+  fills: readonly BattleFill[],
+): BattleResolutionResult {
+  if (fills.length !== 0) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "This fall is already mitigated by a spell.",
+    );
+  }
+  const landing = resolveFallingCreatureMitigationLanding({
+    state,
+    targetId,
+  });
+  if (landing.tag !== "mitigated") {
+    return invalidResult(
+      state,
+      "staleSubject",
+      "There is no current fall landing to resolve.",
+    );
+  }
+  return {
+    tag: "resolved",
+    state: landing.state,
+    snapshot: landing.snapshot,
+    fallLanding: {
+      targetId: landing.targetId,
+      effectiveFallDamage: toDamageAmount(0),
+      fallingPronePrevented: true,
+    },
+    ...(landing.routeEvents === undefined
+      ? {}
+      : { routeEvents: landing.routeEvents }),
   };
 }
 

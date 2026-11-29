@@ -547,43 +547,8 @@ function resolvePendingInterruptSubject(input: {
       return activeContinuation.result;
     }
     const nonContinuationFrame = activeContinuation.frame;
-    if (nonContinuationFrame.kind === "grantedFlightEndFallCleanup") {
-      const { state, subject, fills } = input.input;
-      if (
-        subject.tag === "runtimeCommand" &&
-        subject.command === "resolveGrantedFlightEnd"
-      ) {
-        return resolveGrantedFlightEndSubject({
-          state,
-          subject,
-          fills,
-          frame: nonContinuationFrame,
-        });
-      }
-      return invalidResult(
-        input.input.state,
-        "staleSubject",
-        "Fly Speed end-fall witness must be resolved before other battle subjects.",
-      );
-    }
-    if (nonContinuationFrame.kind === "fallDamageLandingMitigation") {
-      const { state, subject, fills } = input.input;
-      if (
-        subject.tag === "runtimeCommand" &&
-        subject.command === "resolveFallDamageLanding"
-      ) {
-        return resolveFallDamageLandingSubject({
-          state,
-          subject,
-          fills,
-          frame: nonContinuationFrame,
-        });
-      }
-      return invalidResult(
-        input.input.state,
-        "staleSubject",
-        "Fall damage landing mitigation must be resolved before other battle subjects.",
-      );
+    if (nonContinuationFrame.kind !== "interruptCheckpoint") {
+      return resolveFallInterruptCheckpoint(input.input, nonContinuationFrame);
     }
     if (nonContinuationFrame.frame.activeInterrupt !== undefined) {
       return resolveActiveInterruptProcedure({
@@ -599,6 +564,39 @@ function resolvePendingInterruptSubject(input: {
     input.input.state,
     "staleSubject",
     "A pending interrupt checkpoint must be resolved before the interrupted procedure can continue.",
+  );
+}
+
+function resolveFallInterruptCheckpoint(
+  { state, subject, fills }: AdmittedBattleResolutionInput,
+  frame: Extract<
+    NonNullable<ReturnType<typeof currentInterruptFrame>>,
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+  >,
+): BattleResolutionResult {
+  if (frame.kind === "grantedFlightEndFallCleanup") {
+    if (
+      subject.tag === "runtimeCommand" &&
+      subject.command === "resolveGrantedFlightEnd"
+    ) {
+      return resolveGrantedFlightEndSubject({ state, subject, fills, frame });
+    }
+    return invalidResult(
+      state,
+      "staleSubject",
+      "Fly Speed end-fall witness must be resolved before other battle subjects.",
+    );
+  }
+  if (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "resolveFallDamageLanding"
+  ) {
+    return resolveFallDamageLandingSubject({ state, subject, fills, frame });
+  }
+  return invalidResult(
+    state,
+    "staleSubject",
+    "Fall damage landing mitigation must be resolved before other battle subjects.",
   );
 }
 
@@ -932,11 +930,34 @@ function resolveBattleSubjectAfterD20TestRerolls(
     options,
   );
   if (obligationAdmission !== null) return obligationAdmission;
-  const result = (() => {
-    if (input.admissionKind !== "general") {
-      return resolveSpecializedAdmission(input);
+  if (input.admissionKind !== "general") {
+    return consumeOrCloseLegendaryActionWindow(
+      input.subject,
+      resolveSpecializedAdmission(input),
+    );
+  }
+  const admittedSubject = input.subject;
+  if (admittedSubject.tag === "runtimeCommand") {
+    if (admittedSubject.command === "resolveFallDamageLanding") {
+      return consumeOrCloseLegendaryActionWindow(
+        admittedSubject,
+        resolveFallDamageLandingSubject({
+          ...input,
+          subject: admittedSubject,
+          frame: null,
+        }),
+      );
     }
-    const subject = input.subject;
+    if (admittedSubject.command === "resolveGrantedFlightEnd") {
+      return invalidResult(
+        input.state,
+        "staleSubject",
+        "There is no current granted flight end to resolve.",
+      );
+    }
+  }
+  const result = (() => {
+    const subject = admittedSubject;
     if (isLongCastingCommandSubject(subject)) {
       return resolveLongCastingCommand(
         { ...input, subject },
@@ -1241,20 +1262,6 @@ function resolveBattleSubjectAfterD20TestRerolls(
             ...handledInterruptRouteOption,
           },
           options.executionRegistry,
-        );
-      }
-      if (subject.command === "resolveFallDamageLanding") {
-        return resolveFallDamageLandingSubject({
-          ...input,
-          subject,
-          frame: null,
-        });
-      }
-      if (subject.command === "resolveGrantedFlightEnd") {
-        return invalidResult(
-          input.state,
-          "staleSubject",
-          "There is no current granted flight end to resolve.",
         );
       }
       if (subject.command === "releaseGrapple") {
