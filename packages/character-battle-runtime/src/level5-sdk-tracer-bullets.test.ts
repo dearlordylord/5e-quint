@@ -608,16 +608,21 @@ describe("level 5 SDK tracer bullets", () => {
         });
       }
 
+      const winningUnitId =
+        "winningUnitId" in row ? row.winningUnitId : undefined;
       const winningProcedureRef =
-        "winningUnitId" in row
-          ? session.context.characters
+        winningUnitId === undefined
+          ? undefined
+          : session.context.characters
               .get(actorId)
               ?.unitProcedureOwnership.find(
-                ({ unitId }) => unitId === authoredUnitId(row.winningUnitId),
-              )?.procedureRef
-          : undefined;
-      if ("winningUnitId" in row) {
-        expect(winningProcedureRef).toBeDefined();
+                ({ unitId }) => unitId === authoredUnitId(winningUnitId),
+              )?.procedureRef;
+      if (winningUnitId !== undefined) {
+        expect(
+          winningProcedureRef,
+          `Missing procedure ownership for ${winningUnitId}`,
+        ).toBeDefined();
       }
 
       for (let resolved = 1; resolved <= attacks; resolved++) {
