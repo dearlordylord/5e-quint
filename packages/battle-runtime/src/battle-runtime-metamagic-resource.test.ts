@@ -47,6 +47,7 @@ import type {
   BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
+import type { CombatantId } from "./identity.ts";
 import { D20_TEST_SOURCE_REPEATED_MESSAGE } from "./battle-reducer/d20-test-decision-sequence.ts";
 import { SEEKING_SPELL_REPLACEMENT_MODIFIER_MESSAGE } from "./battle-reducer/spells-resolve.ts";
 import {
@@ -99,6 +100,7 @@ import {
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import {
+  applyCondition,
   attackRollFill,
   battleId,
   characterSeed,
@@ -121,6 +123,7 @@ import {
   startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
+  testBattleCreatureStateWithConditions,
   testCharacterD20Statistics,
   testDaggerAttack,
   unitLibrary,
@@ -4451,6 +4454,97 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         "Heightened Spell disadvantaged target must be one affected target from the selected spell.",
     });
     expect(sorceryPointsRemaining(state)).toBe(resourceCount(4));
+  });
+
+  // ASSUMPTIONS.md A75: Careful Spell's automatic success is the exception to
+  // Unconscious's automatic Dexterity save failure.
+  test("an Unconscious target Careful Spell protects succeeds on the save", () => {
+    const session = saveMetamagicBattle({
+      knownOptions: [carefulMetamagicOption()],
+    });
+    const unconscious = (state: BattleState, targetId: CombatantId) => {
+      const target = state.combatants.get(targetId);
+      if (target === undefined) throw new Error(`Expected ${targetId}.`);
+      return new Map(state.combatants).set(
+        targetId,
+        testBattleCreatureStateWithConditions(
+          target,
+          applyCondition(target.conditions, "unconscious"),
+        ),
+      );
+    };
+    const withFighter = {
+      ...session.state,
+      combatants: unconscious(session.state, fighterId),
+    };
+    const state = {
+      ...withFighter,
+      combatants: unconscious(withFighter, skeletonId),
+    };
+    const act = carefulBurningHandsAct(session);
+    const protectedTargetsHole = findHole(act.initialHoles, "spellTargetList");
+    const protectedTargetsFill = {
+      kind: "spellTargetList" as const,
+      holeId: protectedTargetsHole.holeId,
+      value: { targetIds: [fighterId] },
+      spatialFacts: [],
+    };
+    const awaitingSave = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: [protectedTargetsFill],
+    });
+    const saveHole = findHole(
+      awaitingSave.tag === "needsHoles"
+        ? battleResolutionHolesForTest(awaitingSave)
+        : [],
+      "savingThrowOutcome",
+    );
+    if (saveHole.kind !== "savingThrowOutcome") {
+      throw new Error("Expected Careful Spell saving throw hole.");
+    }
+    expect(saveHole.targetAutomaticFailures).toEqual([
+      { targetId: skeletonId, conditions: ["unconscious"] },
+    ]);
+
+    const saveFill = (skeletonSucceeded: boolean) => ({
+      kind: "savingThrowOutcome" as const,
+      holeId: saveHole.holeId,
+      value: {
+        area: {
+          originAnchorId: wizardId,
+          affectedTargetIds: [fighterId, skeletonId],
+        },
+        outcomes: [
+          { targetId: fighterId, succeeded: true, withoutRoll: true as const },
+          {
+            targetId: skeletonId,
+            succeeded: skeletonSucceeded,
+            withoutRoll: true as const,
+          },
+        ],
+      },
+    });
+    const awaitingDamage = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: [protectedTargetsFill, saveFill(false)],
+    });
+    expect(
+      awaitingDamage.tag === "needsHoles"
+        ? battleResolutionHolesForTest(awaitingDamage).map(({ kind }) => kind)
+        : awaitingDamage.tag,
+    ).toEqual(["rolledDice"]);
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [protectedTargetsFill, saveFill(true)],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: `${skeletonId} automatically fails this saving throw; its outcome is a failure without a roll.`,
+    });
   });
 
   test("Careful Spell turns a protected successful half-damage save into no damage", () => {

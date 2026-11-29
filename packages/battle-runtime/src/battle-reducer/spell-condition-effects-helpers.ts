@@ -317,6 +317,7 @@ export function protectionRelevantEffectSavingThrowOutcomeHole(
           )
             ? [{ targetId, rollMode: "advantage" }]
             : [],
+          automaticSuccessTargetIds: [],
           bonuses: [],
         },
       },

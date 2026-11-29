@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Let a creature that Careful Spell protects succeed on the spell's save while
+  Paralyzed, Petrified, Stunned or Unconscious. The saving throw hole no
+  longer lists it among the targets that fail without rolling, so its outcome
+  is a success without a roll.
+
 - Start the battle's opening turn like every other turn, so the first
   participant gets its start-of-turn effects, such as a Death Saving Throw at
   0 Hit Points or Heroic Warrior's Heroic Inspiration. When that start needs a

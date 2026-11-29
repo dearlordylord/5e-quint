@@ -259,6 +259,7 @@ export function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
               effect,
               occurrence.trigger,
             ),
+          automaticSuccessTargetIds: [],
           bonuses: [],
         },
       },

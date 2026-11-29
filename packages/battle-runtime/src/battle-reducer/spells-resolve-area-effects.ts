@@ -984,7 +984,7 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
     input.actorId,
     input.invocation,
     {
-      heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+      metamagicSelections: metamagicSelections,
       targetSelection: spellFillSetTargetSelection(input.fillSet),
     },
   );

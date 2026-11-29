@@ -131,6 +131,7 @@ describe("saving throw modifier collector", () => {
         ability: "dex",
         procedureSources: {
           rollModes: [{ targetId: skeletonId, rollMode: "advantage" }],
+          automaticSuccessTargetIds: [],
           bonuses: [],
         },
       }),
