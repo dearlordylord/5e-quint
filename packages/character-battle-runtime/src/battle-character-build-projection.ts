@@ -1841,7 +1841,10 @@ export function characterSpellcasting(input: {
     return Result.fail(projectedSpellAccesses.failure);
   }
   const spellcasting = build.spellcasting;
-  const canCastSpells = characterBattleSpellcastingCanCast(input);
+  const canCastSpells = characterBattleSpellcastingCanCast(
+    input,
+    projectedSpellAccesses.success,
+  );
   if (Result.isFailure(canCastSpells)) {
     return battleCreatureInitIssue(
       battleCreatureInitIssueMessage(canCastSpells.failure),
@@ -1941,13 +1944,14 @@ export function characterBattleBuildCastsSpells(input: {
   );
 }
 
-function characterBattleSpellcastingCanCast(input: {
-  readonly build: CharacterBuildProjection;
-  readonly unitLibrary: UnitCatalog;
-}): Result.Result<boolean, BattleCreatureInitIssue> {
-  const castsSpells = characterBattleBuildCastsSpells(input);
-  if (Result.isFailure(castsSpells)) return castsSpells;
-  if (!castsSpells.success) {
+function characterBattleSpellcastingCanCast(
+  input: {
+    readonly build: CharacterBuildProjection;
+    readonly unitLibrary: UnitCatalog;
+  },
+  spellAccesses: readonly CharacterBattleSpellAccessInit[],
+): Result.Result<boolean, BattleCreatureInitIssue> {
+  if (input.build.spellcasting === undefined && spellAccesses.length === 0) {
     return battleCreatureInitIssue(
       "Character build does not have spellcasting.",
     );
@@ -2706,17 +2710,12 @@ function battleProjectedSpellRecordsForIds(input: {
     }
     spells.push(unit.value);
   }
-  return issues.length === 0
-    ? Result.succeed(spells)
-    : isReadonlyArrayNonEmpty(issues)
-      ? battleCreatureInitIssuesFromMessages(issues, () => ({
-          kind: "characterBuildProjection",
-          phase: "spellcasting",
-        }))
-      : battleCreatureInitIssue(
-          "Character battle spell selection projection failed.",
-          { kind: "characterBuildProjection", phase: "spellcasting" },
-        );
+  return isReadonlyArrayNonEmpty(issues)
+    ? battleCreatureInitIssuesFromMessages(issues, () => ({
+        kind: "characterBuildProjection",
+        phase: "spellcasting",
+      }))
+    : Result.succeed(spells);
 }
 
 export function getRequiredUnit(

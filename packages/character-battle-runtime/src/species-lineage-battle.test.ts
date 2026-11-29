@@ -211,16 +211,30 @@ describe("species lineage spells in Battle", () => {
       listUnits: () => unitLibrary.listUnits(),
       requireUnit: (id) => unitLibrary.requireUnit(id),
     };
+    const build = lineageBuild("species_tiefling", "chthonic");
+    const missingSpell = {
+      _tag: "Failure",
+      failure: { message: expect.stringContaining("chill_touch") },
+    };
     expect(
       characterSpellcasting({
-        build: lineageBuild("species_tiefling", "chthonic"),
+        build,
         unitLibrary: catalog,
         resourceExpenditures: [],
       }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: { message: expect.stringContaining("chill_touch") },
-    });
+    ).toMatchObject(missingSpell);
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        combatantId: combatantId("incomplete-spell-catalog"),
+        characterId: characterId("character:incomplete-spell-catalog"),
+        displayName: "Chthonic Tiefling",
+        build,
+        initiative: initiativeScore(10),
+        ammunitionStocks: [],
+        resourceExpenditures: [],
+        unitLibrary: catalog,
+      }),
+    ).toMatchObject(missingSpell);
   });
 
   test("casts the legacy's cantrip and Otherworldly Presence's Thaumaturgy with the legacy's ability", () => {
