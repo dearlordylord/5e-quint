@@ -248,9 +248,6 @@ export {
   type CharacterCreationSelectedReferenceRouteEvent,
 } from "./character-build-selected-reference-route.ts";
 export {
-  characterBuildSpeciesLineageTraitProjection,
-  characterBuildSpeciesTraitSpellGrants,
-  type CharacterBuildSpeciesTraitSpellGrant,
   type CharacterBuildSpeciesLineageOption,
   type CharacterBuildSpeciesLineageTraitProjection,
   type CharacterBuildSpeciesLineageTraitProjectionIssue,

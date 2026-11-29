@@ -867,21 +867,34 @@ function freeCastResourceKey(sourceUnitId: string, spellId: string): string {
   return JSON.stringify([sourceUnitId, spellId]);
 }
 
+// The spell whose free casts a battle resource carries: a Spell Access free
+// cast, or a class feature's free casts such as Favored Enemy's. The sheet
+// expenditure for either is replaced by the battle's.
+function battleOwnedFreeCastSpellId(
+  resource: OwnedCharacterBattleResource,
+): string | null {
+  if (resource.tag === "spellAccessFreeCast") {
+    return resource.ownership.purpose.spellId;
+  }
+  const profile = classFeatureSpellFreeCastProfileForResource(
+    resource.ownership,
+  );
+  return profile !== null && !characterBattleResourceIsPointPool(resource.state)
+    ? profile.spellId
+    : null;
+}
+
 function characterBattleResourceUnitIds(input: {
   readonly resources: readonly OwnedCharacterBattleResource[];
   readonly wildShapeResource: DruidWildShapeBattleResourceProjection;
 }): CharacterBattleOwnedSheetResources {
   const battleFreeCastKeys = new Set(
-    input.resources.flatMap((resource) =>
-      resource.tag === "spellAccessFreeCast"
-        ? [
-            freeCastResourceKey(
-              resource.ownership.unit.id,
-              resource.ownership.purpose.spellId,
-            ),
-          ]
-        : [],
-    ),
+    input.resources.flatMap((resource) => {
+      const spellId = battleOwnedFreeCastSpellId(resource);
+      return spellId === null
+        ? []
+        : [freeCastResourceKey(resource.ownership.unit.id, spellId)];
+    }),
   );
   const battleUseCountResourceUnitIds =
     new Set<CharacterSheetUseCountResourceUnitId>();
