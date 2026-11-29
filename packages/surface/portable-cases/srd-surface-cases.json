@@ -6124,7 +6124,8 @@
             "traits": {
               "breathWeapon": "species_dragonborn_breath_weapon",
               "damageResistance": "species_dragonborn_damage_resistance",
-              "darkvision": "species_dragonborn_darkvision"
+              "darkvision": "species_dragonborn_darkvision",
+              "draconicFlight": "species_dragonborn_draconic_flight"
             },
             "draconicAncestry": {
               "damageType": {
@@ -13277,6 +13278,65 @@
                   "kind": "grant_sense",
                   "sense": "darkvision",
                   "rangeFeet": 60
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "character-origins.md#Dragonborn"
+            },
+            "rulesExcerpt": "# Character Origins\n## Character Species\n### Species Descriptions\n#### Dragonborn\n\n**Creature Type:** Humanoid\n**Size:** Medium (about 5–7 feet tall)\n**Speed:** 30 feet\n\nAs a Dragonborn, you have these special traits.\n\n_Draconic Ancestry._ Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance.\n\n**Draconic Ancestors**\n\n<table>\n  <thead>\n    <tr>\n      <th>Dragon</th>\n      <th>Damage Type</th>\n      <th>Dragon</th>\n      <th>Damage Type</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Black</td>\n      <td>Acid</td>\n      <td>Gold</td>\n      <td>Fire</td>\n    </tr>\n    <tr>\n      <td>Blue</td>\n      <td>Lightning</td>\n      <td>Green</td>\n      <td>Poison</td>\n    </tr>\n    <tr>\n      <td>Brass</td>\n      <td>Fire</td>\n      <td>Red</td>\n      <td>Fire</td>\n    </tr>\n    <tr>\n      <td>Bronze</td>\n      <td>Lightning</td>\n      <td>Silver</td>\n      <td>Cold</td>\n    </tr>\n    <tr>\n      <td>Copper</td>\n      <td>Acid</td>\n      <td>White</td>\n      <td>Cold</td>\n    </tr>\n  </tbody>\n</table>\n\n_Breath Weapon._ When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 damage of the type determined by your Draconic Ancestry trait. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\n\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\n_Damage Resistance._ You have Resistance to the damage type determined by your Draconic Ancestry trait.\n\n_Darkvision._ You have Darkvision with a range of 60 feet.\n\n_Draconic Flight._ When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the Incapacitated condition. During that time, you have a Fly Speed equal to your Speed. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can't use it again until you finish a Long Rest."
+          },
+          {
+            "id": "species_dragonborn_draconic_flight",
+            "name": "Draconic Flight",
+            "kind": "species_trait",
+            "species": "dragonborn",
+            "acquiredAtCharacterLevel": 5,
+            "mechanics": {
+              "resource": {
+                "kind": "use_count",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 1
+                }
+              },
+              "resetCadence": {
+                "kind": "long_rest"
+              },
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "ongoingFeature": {
+                "activationTiming": "activation_cost",
+                "lifecycle": {
+                  "kind": "fixed_duration",
+                  "duration": {
+                    "unit": "minute",
+                    "amount": 10
+                  },
+                  "earlyEndConditions": [
+                    "incapacitated"
+                  ],
+                  "endsAtWill": "no_action"
+                }
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "self"
+                  },
+                  "effects": [
+                    {
+                      "kind": "grant_speed",
+                      "speedKind": "fly",
+                      "feet": {
+                        "kind": "walk_speed"
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -96686,7 +96746,8 @@
             "traits": {
               "breathWeapon": "species_dragonborn_breath_weapon",
               "damageResistance": "species_dragonborn_damage_resistance",
-              "darkvision": "species_dragonborn_darkvision"
+              "darkvision": "species_dragonborn_darkvision",
+              "draconicFlight": "species_dragonborn_draconic_flight"
             },
             "draconicAncestry": {
               "damageType": {
@@ -96930,7 +96991,8 @@
             "traits": {
               "breathWeapon": "species_dragonborn_breath_weapon",
               "damageResistance": "species_dragonborn_damage_resistance",
-              "darkvision": "species_dragonborn_darkvision"
+              "darkvision": "species_dragonborn_darkvision",
+              "draconicFlight": "species_dragonborn_draconic_flight"
             },
             "draconicAncestry": {
               "damageType": {
@@ -97174,7 +97236,8 @@
             "traits": {
               "breathWeapon": "species_dragonborn_breath_weapon",
               "damageResistance": "species_dragonborn_damage_resistance",
-              "darkvision": "species_dragonborn_darkvision"
+              "darkvision": "species_dragonborn_darkvision",
+              "draconicFlight": "species_dragonborn_draconic_flight"
             },
             "draconicAncestry": {
               "damageType": {
@@ -98286,7 +98349,8 @@
             "traits": {
               "breathWeapon": "species_dragonborn_breath_weapon",
               "damageResistance": "species_dragonborn_damage_resistance",
-              "darkvision": "species_dragonborn_darkvision"
+              "darkvision": "species_dragonborn_darkvision",
+              "draconicFlight": "species_dragonborn_draconic_flight"
             },
             "draconicAncestry": {
               "damageType": {

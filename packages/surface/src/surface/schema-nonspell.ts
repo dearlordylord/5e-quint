@@ -325,6 +325,9 @@ const OngoingFeatureLifecycleSchema = Schema.Union([
     }),
     earlyEndConditions: exactOptional(Schema.Array(ConditionSchema)),
     earlyEndArmorCategories: exactOptional(Schema.Array(ArmorCategorySchema)),
+    // The bearer can end it early without an action (SRD 5.2.1
+    // character-origins.md: Draconic Flight, Large Form).
+    endsAtWill: exactOptional(Schema.Literal("no_action")),
   }),
 ]);
 
@@ -5024,6 +5027,9 @@ const speciesTraitRecordFields = codecFields({
   ...UnitMetadataSchema.fields,
   kind: Schema.Literal("species_trait"),
   species: surfaceIdentity(NonEmptyStringSchema, "catalog-reference"),
+  // The character level from which a character of the species has the trait
+  // (SRD 5.2.1 character-origins.md: "When you reach character level 5").
+  acquiredAtCharacterLevel: exactOptional(PositiveIntegerSchema),
   mechanics: SpeciesTraitMechanicsSchema,
 });
 type SpeciesTraitRecordCodec = Schema.Struct<typeof speciesTraitRecordFields>;
@@ -5095,6 +5101,7 @@ export const DragonbornSpeciesTraitsSchema = Schema.Struct({
   breathWeapon: Schema.Literal("species_dragonborn_breath_weapon"),
   damageResistance: Schema.Literal("species_dragonborn_damage_resistance"),
   darkvision: Schema.Literal("species_dragonborn_darkvision"),
+  draconicFlight: Schema.Literal("species_dragonborn_draconic_flight"),
 });
 
 const DraconicAncestryDamageTypeSourceSchema = Schema.Struct({

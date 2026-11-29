@@ -4513,16 +4513,30 @@ function backgroundOriginFeatUnitIds(
     : [];
 }
 
+// The species traits a build has at its character level: a trait with an
+// acquisition level joins at that level (SRD 5.2.1 character-origins.md:
+// "When you reach character level 5").
 function speciesTraitUnitIds(
-  build: Pick<CharacterBuild, "species">,
+  build: Pick<CharacterBuild, "species" | "progression">,
   unitLibrary: UnitCatalog,
 ): readonly UnitRecord["id"][] {
   const unit = unitLibrary.getUnit(build.species);
   if (Option.isNone(unit)) return [];
   const projection = projectCharacterDefinition(unit.value);
-  return projection.tag === "readable" && projection.value.kind === "species"
-    ? Object.values(projection.value.facts.traits).map(authoredUnitId)
-    : [];
+  if (projection.tag !== "readable" || projection.value.kind !== "species") {
+    return [];
+  }
+  const characterLevel = Number(computeTotalLevel(build.progression));
+  return Object.values(projection.value.facts.traits)
+    .map(authoredUnitId)
+    .filter((traitUnitId) => {
+      const trait = unitLibrary.getUnit(traitUnitId);
+      return (
+        Option.isNone(trait) ||
+        trait.value.kind !== "species_trait" ||
+        (trait.value.acquiredAtCharacterLevel ?? 1) <= characterLevel
+      );
+    });
 }
 
 function speciesTraitUnitIdsForHitPointProjection(
