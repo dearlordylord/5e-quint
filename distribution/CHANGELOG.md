@@ -26,7 +26,12 @@
   The character sheet lists each lineage's spells, with one free cast per Long
   Rest for the leveled ones, and Otherworldly Presence's Thaumaturgy. In
   battle, a Fiendish Legacy gives its damage Resistance and a Wood Elf has a
-  35-foot Speed. Casting lineage spells in battle is not yet supported.
+  35-foot Speed. Casting lineage spells in battle is not yet supported, and
+  neither is the High Elf's Long Rest cantrip replacement. A species free
+  cast spent on the sheet stays spent through a battle. Saved Elf and Tiefling
+  builds finalized before this change, saved Gnome builds that carry
+  `gnomishLineage`, and drafts that hold the old ability choice key no longer
+  load; rebuild them with the new lineage choice.
 
 - Start the battle's opening turn like every other turn, so the first
   participant gets its start-of-turn effects, such as a Death Saving Throw at

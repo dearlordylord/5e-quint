@@ -4,6 +4,7 @@ import { PositiveInteger } from "@dnd/shared/types";
 import type { UnitReaderResult } from "@dnd/surface/surface/character-creation-readers";
 import { druidWildShapeKnownFormRosterFromPhase } from "@dnd/surface/surface/druid-wild-shape-readers";
 import {
+  speciesLineageCharacterLevelGrantEffectOrdinals,
   unitMechanicsPath,
   type MechanicsGraphNodeRole,
   type UnitMechanicsPath,
@@ -405,18 +406,15 @@ function lineageEvidence(
         ? []
         : [evidence("unowned", "procedure", 1, "lineage cantrip replacement")]),
     ]),
-    ...mechanics.options
-      .flatMap((option) =>
-        "characterLevelGrants" in option ? option.characterLevelGrants : [],
-      )
-      .map((_, index) =>
+    ...speciesLineageCharacterLevelGrantEffectOrdinals(mechanics).map(
+      (ordinal) =>
         evidence(
           "consumed",
           "effect",
-          mechanics.options.length + index + 1,
+          ordinal,
           "character-level lineage grants",
         ),
-      ),
+    ),
   ];
 }
 

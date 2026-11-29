@@ -724,17 +724,15 @@ function characterResourceExpendituresFromBattle(input: {
   if (Result.isFailure(wildShapeResource)) {
     return Result.fail(wildShapeResource.failure);
   }
-  const { battleUseCountResourceUnitIds, battlePointPoolResourceUnitIds } =
-    characterBattleResourceUnitIds({
-      resources: battleResources,
-      wildShapeResource: wildShapeResource.success,
-    });
+  const battleOwnedResources = characterBattleResourceUnitIds({
+    resources: battleResources,
+    wildShapeResource: wildShapeResource.success,
+  });
   const nextExpenditures = input.sheet.resourceExpenditures.filter(
     (expenditure) =>
       retainedCharacterSheetResourceExpenditure(
         expenditure,
-        battleUseCountResourceUnitIds,
-        battlePointPoolResourceUnitIds,
+        battleOwnedResources,
       ),
   );
   const druidWildShapeExpenditure = druidWildShapeResourceExpenditureFromBattle(
@@ -855,13 +853,36 @@ function validateCharacterBattleResourceClassOwnership(input: {
   return Result.succeed(undefined);
 }
 
+/**
+ * The sheet resources a battle owns: a spell's free casts by source Unit and
+ * spell, and Unit resources by Unit.
+ */
+type CharacterBattleOwnedSheetResources = {
+  readonly battleFreeCastKeys: ReadonlySet<string>;
+  readonly battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>;
+  readonly battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>;
+};
+
+function freeCastResourceKey(sourceUnitId: string, spellId: string): string {
+  return JSON.stringify([sourceUnitId, spellId]);
+}
+
 function characterBattleResourceUnitIds(input: {
   readonly resources: readonly OwnedCharacterBattleResource[];
   readonly wildShapeResource: DruidWildShapeBattleResourceProjection;
-}): {
-  readonly battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>;
-  readonly battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>;
-} {
+}): CharacterBattleOwnedSheetResources {
+  const battleFreeCastKeys = new Set(
+    input.resources.flatMap((resource) =>
+      resource.tag === "spellAccessFreeCast"
+        ? [
+            freeCastResourceKey(
+              resource.ownership.unit.id,
+              resource.ownership.purpose.spellId,
+            ),
+          ]
+        : [],
+    ),
+  );
   const battleUseCountResourceUnitIds =
     new Set<CharacterSheetUseCountResourceUnitId>();
   const battlePointPoolResourceUnitIds =
@@ -882,6 +903,7 @@ function characterBattleResourceUnitIds(input: {
     battleUseCountResourceUnitIds.add(input.wildShapeResource.unitId);
   }
   return {
+    battleFreeCastKeys,
     battleUseCountResourceUnitIds,
     battlePointPoolResourceUnitIds,
   };
@@ -1203,13 +1225,21 @@ function characterSheetSpellAccessFreeCastExpenditureFromBattle(input: {
     : Result.succeed(null);
 }
 
+// A sheet expenditure is kept unless battle owns its resource, because then
+// the battle's remaining uses replace it.
 function retainedCharacterSheetResourceExpenditure(
   expenditure: CharacterSheetResourceExpenditure,
-  battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>,
-  battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>,
+  {
+    battleFreeCastKeys,
+    battleUseCountResourceUnitIds,
+    battlePointPoolResourceUnitIds,
+  }: CharacterBattleOwnedSheetResources,
 ): boolean {
   return (
-    expenditure.tag !== "spellAccessFreeCast" &&
+    (expenditure.tag !== "spellAccessFreeCast" ||
+      !battleFreeCastKeys.has(
+        freeCastResourceKey(expenditure.sourceUnitId, expenditure.spellId),
+      )) &&
     (expenditure.tag !== "useCountResource" ||
       !isCharacterSheetUseCountResourceUnitId(expenditure.unitId) ||
       !battleUseCountResourceUnitIds.has(expenditure.unitId)) &&

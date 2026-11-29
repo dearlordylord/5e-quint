@@ -13,23 +13,30 @@ import {
 import {
   ELVEN_LINEAGE_CHOICE_KEY,
   FIENDISH_LEGACY_CHOICE_KEY,
+  GNOMISH_LINEAGE_CHOICE_KEY,
   classUnitId,
   creationChoiceOptionId,
   finalizeCharacterDraft,
 } from "@dnd/character-creation-runtime";
 import { completeSupportedProgressionDraft } from "@dnd/character-creation-runtime/test-support";
 import { unitId } from "@dnd/shared/game-facts";
+import { resourceCount } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   battleCreatureInitFromCharacterBuild,
   characterBattleSupportProjection,
+  settleCharacterSheetFromBattle,
 } from "./index.ts";
 import { requireResultSuccess as expectSuccess } from "./result.test-support.ts";
-import { unitLibrary } from "./sdk-integration.test-support.ts";
+import {
+  battleSessionFromSheets,
+  characterSheet,
+  unitLibrary,
+} from "./sdk-integration.test-support.ts";
 
 /** A real-catalog Fighter 1 of `species` whose lineage choice is `lineageId`. */
 function fighterBuild(
-  species: "species_elf" | "species_tiefling",
+  species: "species_elf" | "species_gnome" | "species_tiefling",
   lineageId: string,
 ) {
   const draft = completeSupportedProgressionDraft({
@@ -42,7 +49,8 @@ function fighterBuild(
     },
     fixtureOptionIds: (source) =>
       source.choiceKey === ELVEN_LINEAGE_CHOICE_KEY ||
-      source.choiceKey === FIENDISH_LEGACY_CHOICE_KEY
+      source.choiceKey === FIENDISH_LEGACY_CHOICE_KEY ||
+      source.choiceKey === GNOMISH_LINEAGE_CHOICE_KEY
         ? [creationChoiceOptionId(lineageId)]
         : undefined,
   });
@@ -108,5 +116,36 @@ describe("species lineage Battle passives", () => {
     expect(walkSpeedFeet(fighterBuild("species_elf", "wood_elf"))).toBe(35);
     expect(walkSpeedFeet(fighterBuild("species_elf", "high_elf"))).toBe(30);
     expect(walkSpeedFeet(fighterBuild("species_elf", "drow"))).toBe(30);
+  });
+
+  test("keeps a spent species free cast through a battle", () => {
+    // Battle doesn't own species-trait free casts, so the sheet's
+    // expenditure stands until a Long Rest.
+    const spent = {
+      tag: "spellAccessFreeCast" as const,
+      sourceUnitId: unitId("species_gnome_gnomish_lineage"),
+      spellId: unitId("speak_with_animals"),
+      expended: resourceCount(1),
+    };
+    const gnome = characterSheet({
+      characterIdText: "character:forest-gnome",
+      combatantId: combatantId("forest-gnome"),
+      build: fighterBuild("species_gnome", "forest_gnome"),
+      initiative: 10,
+      resourceExpenditures: [spent],
+    });
+    const settled = expectSuccess(
+      settleCharacterSheetFromBattle({
+        sheet: gnome.sheet,
+        battleSession: battleSessionFromSheets({
+          battleIdText: "battle:forest-gnome-free-cast",
+          characters: [gnome],
+          monsters: [],
+        }),
+        combatantId: gnome.combatantId,
+        unitLibrary,
+      }),
+    );
+    expect(settled.resourceExpenditures).toContainEqual(spent);
   });
 });

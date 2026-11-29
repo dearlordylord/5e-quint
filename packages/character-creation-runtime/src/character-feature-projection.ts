@@ -4,6 +4,7 @@ import { PositiveInteger } from "@dnd/shared/types";
 import type { UnitReaderResult } from "@dnd/surface/surface/character-creation-readers";
 import { druidWildShapeKnownFormRosterFromPhase } from "@dnd/surface/surface/druid-wild-shape-readers";
 import {
+  speciesLineageCharacterLevelGrantEffectOrdinals,
   unitMechanicsPath,
   type MechanicsGraphNodeRole,
   type UnitMechanicsPath,
@@ -511,34 +512,18 @@ function partialSpeciesTraitEvidence(
               ),
             ]),
       ]),
-      ...lineageCharacterLevelGrantOrdinals(mechanics).map((ordinal) =>
-        evidence(
-          "unowned",
-          "effect",
-          ordinal,
-          "character-level lineage grants",
-        ),
+      ...speciesLineageCharacterLevelGrantEffectOrdinals(mechanics).map(
+        (ordinal) =>
+          evidence(
+            "unowned",
+            "effect",
+            ordinal,
+            "character-level lineage grants",
+          ),
       ),
     ];
   }
   return undefined;
-}
-
-/**
- * Effect ordinals for a lineage's character-level grant tiers, numbered after
- * the options' level 1 grants.
- */
-function lineageCharacterLevelGrantOrdinals(
-  mechanics: Extract<
-    CharacterCreationSpeciesTraitFacts["mechanics"],
-    { readonly family: "species_lineage_choice" }
-  >,
-): readonly number[] {
-  return mechanics.options
-    .flatMap((option) =>
-      "characterLevelGrants" in option ? option.characterLevelGrants : [],
-    )
-    .map((_, index) => mechanics.options.length + index + 1);
 }
 
 function evidence(
