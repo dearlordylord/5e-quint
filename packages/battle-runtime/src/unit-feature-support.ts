@@ -4172,14 +4172,21 @@ export function d20TestFeatureDieProfileForUnit(
 > | null {
   if (unit.kind !== "class_feature") return null;
   const mechanics = unit.mechanics;
-  if (mechanics.family === "failed_ability_check_resource_boost") {
-    const d20Test = failedAbilityCheckResourceBoostProfile(mechanics);
-    return d20Test === null
-      ? null
-      : { kind: "d20TestFeatureDie", unit, d20Test };
-  }
-  if (mechanics.family !== "d20_test_feature_die") return null;
-  const spends = d20TestFeatureDieSpendsForUnit(unit.id, mechanics);
+  const d20Test =
+    mechanics.family === "failed_ability_check_resource_boost"
+      ? failedAbilityCheckResourceBoostProfile(mechanics)
+      : mechanics.family === "d20_test_feature_die"
+        ? d20TestFeatureDieFamilyProfile(unit.id, mechanics)
+        : null;
+  return d20Test === null ? null : { kind: "d20TestFeatureDie", unit, d20Test };
+}
+
+/** The general D20 Test feature die shape, when Battle supports its die and its spend. */
+function d20TestFeatureDieFamilyProfile(
+  unitId: AuthoredUnitSource["id"],
+  mechanics: D20TestFeatureDieMechanics,
+): D20TestFeatureDieProfile | null {
+  const spends = d20TestFeatureDieSpendsForUnit(unitId, mechanics);
   if (
     mechanics.bonus.kind !== "dice" ||
     mechanics.bonus.expr.dice !== 1 ||
@@ -4190,18 +4197,14 @@ export function d20TestFeatureDieProfileForUnit(
   }
   const [firstTest, ...otherTests] = mechanics.trigger.tests;
   return {
-    kind: "d20TestFeatureDie",
-    unit,
-    d20Test: {
-      offeredOn: d20TestFeatureDieOfferWindow(mechanics.trigger.kind),
-      tests: [
-        d20TestFeatureDieTest(firstTest),
-        ...otherTests.map(d20TestFeatureDieTest),
-      ],
-      bonus: { dice: 1, dieSize: 10 },
-      spends,
-      refundSpendOnStillFailed: mechanics.refundSpendOnStillFailed,
-    },
+    offeredOn: d20TestFeatureDieOfferWindow(mechanics.trigger.kind),
+    tests: [
+      d20TestFeatureDieTest(firstTest),
+      ...otherTests.map(d20TestFeatureDieTest),
+    ],
+    bonus: { dice: 1, dieSize: 10 },
+    spends,
+    refundSpendOnStillFailed: mechanics.refundSpendOnStillFailed,
   };
 }
 
