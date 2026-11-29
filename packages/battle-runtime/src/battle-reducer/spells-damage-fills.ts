@@ -1141,19 +1141,25 @@ export type SaveMetamagicSelections = {
   readonly heightenedSpellTargetId: CombatantId | undefined;
 };
 
+/** A cast with no save-affecting Metamagic, or a save no Metamagic reaches. */
+export const NO_SAVE_METAMAGIC_SELECTIONS: SaveMetamagicSelections = {
+  carefulSpellProtectedTargetIds: [],
+  heightenedSpellTargetId: undefined,
+};
+
 /** What a cast's save-affecting Metamagic adds to each target's save. */
 function saveMetamagicProcedureSources(
-  metamagicSelections: SaveMetamagicSelections | undefined,
+  metamagicSelections: SaveMetamagicSelections,
 ): Pick<
   SavingThrowProcedureSources,
   "rollModes" | "automaticSuccessTargetIds"
 > {
   return {
     rollModes: heightenedRollModeProjections(
-      metamagicSelections?.heightenedSpellTargetId,
+      metamagicSelections.heightenedSpellTargetId,
     ),
     automaticSuccessTargetIds:
-      metamagicSelections?.carefulSpellProtectedTargetIds ?? [],
+      metamagicSelections.carefulSpellProtectedTargetIds,
   };
 }
 
@@ -1188,7 +1194,8 @@ export function spellSavingThrowOutcomeHole(
     >
   >,
   context: {
-    readonly metamagicSelections?: SaveMetamagicSelections;
+    /** The cast's save-affecting Metamagic, which every route states. */
+    readonly metamagicSelections: SaveMetamagicSelections;
     readonly relationshipFacts?: readonly BattleSpellTargetListRelationshipFact[];
     /**
      * Complete target evidence for canonical admission, including disposition.
@@ -1197,7 +1204,7 @@ export function spellSavingThrowOutcomeHole(
     readonly targetSelection?: SpellSaveTargetSelection | undefined;
     /** Advantage or Disadvantage that only this spell's procedure gives. */
     readonly procedureRollModes?: readonly BattleSavingThrowRollModeProjection[];
-  } = {},
+  },
 ): BattleSpellSavingThrowOutcomeHole {
   const { relationshipFacts = [] } = context;
   const metamagicSources = saveMetamagicProcedureSources(

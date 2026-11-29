@@ -101,6 +101,7 @@ import {
   spellObjectDamageByType,
   objectDamageComponentsFromMap,
   objectDamageOutcomeFromComponents,
+  NO_SAVE_METAMAGIC_SELECTIONS,
   spellSavingThrowOutcomeHole,
   spellSavingThrowTargeting,
   spellTargetHole,
@@ -469,8 +470,7 @@ export function resolveAreaSaveMetamagicFills(input: {
     actorId: input.actorId,
     targetId: undefined,
     targetListIds: undefined,
-    carefulSpellProtectedTargetIds: selection.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: selection.heightenedSpellTargetId,
+    metamagicSelections: selection,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: area-save outcome validation rejects target-set or Metamagic facts that contradict the emitted saving-throw hole. */
   if (Result.isFailure(validation)) {
@@ -663,9 +663,7 @@ export function resolvePersistentAreaSaveConditionSpellAct(input: {
     actorId: input.actorId,
     targetId: undefined,
     targetListIds: undefined,
-    carefulSpellProtectedTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+    metamagicSelections,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -804,7 +802,10 @@ export function resolveStagedSaveConditionSpellAct(
     input.input.state,
     input.actorId,
     input.invocation,
-    { targetSelection: spellFillSetTargetSelection(input.fillSet) },
+    {
+      metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
+      targetSelection: spellFillSetTargetSelection(input.fillSet),
+    },
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   const fillIssue = stagedSaveConditionFillIssue(input.fillSet);
@@ -819,6 +820,7 @@ export function resolveStagedSaveConditionSpellAct(
     ]);
   }
   const savingThrowValidation = resolveSavingThrowOutcomes({
+    metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
     value: input.fillSet.savingThrowOutcomes,
     invocation: input.invocation,
     state: input.input.state,
@@ -938,9 +940,7 @@ export function resolveSaveGatedConditionWithRepeatSpellAct(input: {
     actorId: input.actorId,
     targetId: undefined,
     targetListIds: input.fillSet.targetList.targetIds,
-    carefulSpellProtectedTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+    metamagicSelections,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -1048,7 +1048,10 @@ export function resolveAbilityD20TestRollModeSaveGateSpellAct(input: {
     input.input.state,
     input.actorId,
     input.invocation,
-    { targetSelection: spellFillSetTargetSelection(input.fillSet) },
+    {
+      metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
+      targetSelection: spellFillSetTargetSelection(input.fillSet),
+    },
   );
   if (input.fillSet.savingThrowOutcomes === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
@@ -1056,6 +1059,7 @@ export function resolveAbilityD20TestRollModeSaveGateSpellAct(input: {
     ]);
   }
   const savingThrowValidation = resolveSavingThrowOutcomes({
+    metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
     value: input.fillSet.savingThrowOutcomes,
     invocation: input.invocation,
     state: input.input.state,
@@ -1463,9 +1467,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     actorId: input.actorId,
     targetId: input.fillSet.targetId,
     targetListIds: input.fillSet.targetList?.targetIds,
-    carefulSpellProtectedTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+    metamagicSelections,
     options:
       input.selfOriginAreaAnchorId === undefined
         ? {}
@@ -2722,9 +2724,7 @@ export function resolveSaveGateConditionSpellAct(input: {
     actorId: input.actorId,
     targetId: input.fillSet.targetId,
     targetListIds: input.fillSet.targetList?.targetIds,
-    carefulSpellProtectedTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+    metamagicSelections,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -2879,9 +2879,7 @@ export function resolveSaveGateConditionImmunitySpellAct(input: {
     actorId: input.actorId,
     targetId: undefined,
     targetListIds: undefined,
-    carefulSpellProtectedTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+    metamagicSelections,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -3091,9 +3089,7 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     actorId: input.actorId,
     targetId: undefined,
     targetListIds: input.fillSet.targetList.targetIds,
-    carefulSpellProtectedTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+    metamagicSelections,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -3235,9 +3231,7 @@ export function resolveSaveGateAttackRollAdvantageSpellAct(input: {
     actorId: input.actorId,
     targetId: undefined,
     targetListIds: undefined,
-    carefulSpellProtectedTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+    metamagicSelections,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -3302,8 +3296,7 @@ type SavingThrowValidationInvocation = Parameters<
 type SavingThrowSelectionValidationContext = {
   readonly state: BattleState;
   readonly actorId: CombatantId;
-  readonly carefulSpellProtectedTargetIds: readonly CombatantId[];
-  readonly heightenedSpellTargetId: CombatantId | undefined;
+  readonly metamagicSelections: SaveMetamagicSelections;
   readonly spellcastingAbilityModifier: SavingThrowValidationInvocation["spellRuleFacts"]["castingSource"]["abilityModifier"];
 };
 
@@ -3385,9 +3378,7 @@ function validateSingleCombatantSavingThrowOutcomes(input: {
     state: input.context.state,
     actorId: input.context.actorId,
     allowedTargetIds: new Set([input.targetId]),
-    carefulSpellProtectedTargetIds:
-      input.context.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: input.context.heightenedSpellTargetId,
+    metamagicSelections: input.context.metamagicSelections,
     spellcastingAbilityModifier: input.context.spellcastingAbilityModifier,
   });
 }
@@ -3453,9 +3444,7 @@ function validateTargetListSavingThrowOutcomes(input: {
     state: input.context.state,
     actorId: input.context.actorId,
     allowedTargetIds: selectedTargets,
-    carefulSpellProtectedTargetIds:
-      input.context.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: input.context.heightenedSpellTargetId,
+    metamagicSelections: input.context.metamagicSelections,
     spellcastingAbilityModifier: input.context.spellcastingAbilityModifier,
   });
 }
@@ -3473,8 +3462,7 @@ type SavingThrowOutcomeInput<Invocation = SavingThrowValidationInvocation> = {
   readonly actorId: CombatantId;
   readonly targetId: CombatantId | undefined;
   readonly targetListIds?: readonly CombatantId[] | undefined;
-  readonly carefulSpellProtectedTargetIds?: readonly CombatantId[] | undefined;
-  readonly heightenedSpellTargetId?: CombatantId | undefined;
+  readonly metamagicSelections: SaveMetamagicSelections;
   readonly options?:
     | { readonly selfOriginAreaAnchorId?: CombatantId }
     | undefined;
@@ -3513,8 +3501,7 @@ export function resolveSavingThrowOutcomes(
     actorId,
     targetId,
     targetListIds,
-    carefulSpellProtectedTargetIds = [],
-    heightenedSpellTargetId,
+    metamagicSelections,
     options = {},
   } = input;
 
@@ -3534,20 +3521,19 @@ export function resolveSavingThrowOutcomes(
       state,
     });
   }
-  if (invocation.procedure === "persistentAreaSaveCondition") {
-    return validatePersistentAreaSaveConditionSavingThrowOutcomes({
-      value,
-      state,
-    });
-  }
   const selectionValidationContext: SavingThrowSelectionValidationContext = {
     state,
     actorId,
-    carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId,
+    metamagicSelections,
     spellcastingAbilityModifier:
       invocation.spellRuleFacts.castingSource.abilityModifier,
   };
+  if (invocation.procedure === "persistentAreaSaveCondition") {
+    return validatePersistentAreaSaveConditionSavingThrowOutcomes({
+      value,
+      context: selectionValidationContext,
+    });
+  }
   if (targeting.kind === "singleCombatant") {
     const issue = validateSingleCombatantSavingThrowOutcomes({
       value,
@@ -3753,9 +3739,7 @@ export function resolveSavingThrowOutcomes(
     state: selectionValidationContext.state,
     actorId: selectionValidationContext.actorId,
     allowedTargetIds: affectedTargets,
-    carefulSpellProtectedTargetIds:
-      selectionValidationContext.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: selectionValidationContext.heightenedSpellTargetId,
+    metamagicSelections: selectionValidationContext.metamagicSelections,
     spellcastingAbilityModifier:
       selectionValidationContext.spellcastingAbilityModifier,
   });
@@ -3767,20 +3751,21 @@ function validateSavingThrowOutcomeSelections(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly allowedTargetIds: ReadonlySet<CombatantId>;
-  readonly carefulSpellProtectedTargetIds: readonly CombatantId[];
-  readonly heightenedSpellTargetId: CombatantId | undefined;
+  readonly metamagicSelections: SaveMetamagicSelections;
   readonly spellcastingAbilityModifier: number;
 }): string | null {
-  if (input.carefulSpellProtectedTargetIds.length > 0) {
+  const { carefulSpellProtectedTargetIds, heightenedSpellTargetId } =
+    input.metamagicSelections;
+  if (carefulSpellProtectedTargetIds.length > 0) {
     const maxProtectedTargets = carefulSpellProtectedTargetLimit(
       input.spellcastingAbilityModifier,
     );
-    if (input.carefulSpellProtectedTargetIds.length > maxProtectedTargets) {
+    if (carefulSpellProtectedTargetIds.length > maxProtectedTargets) {
       return "Careful Spell protected target count must be between one and the caster's spellcasting ability modifier.";
     }
     if (
-      new Set(input.carefulSpellProtectedTargetIds).size !==
-      input.carefulSpellProtectedTargetIds.length
+      new Set(carefulSpellProtectedTargetIds).size !==
+      carefulSpellProtectedTargetIds.length
     ) {
       return "Careful Spell protected targets must not repeat.";
     }
@@ -3793,7 +3778,7 @@ function validateSavingThrowOutcomeSelections(input: {
       input.outcomes.map((outcome) => outcome.targetId),
     );
     if (
-      !input.carefulSpellProtectedTargetIds.every(
+      !carefulSpellProtectedTargetIds.every(
         (targetId) =>
           targetId !== input.actorId &&
           input.allowedTargetIds.has(targetId) &&
@@ -3804,10 +3789,10 @@ function validateSavingThrowOutcomeSelections(input: {
       return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw.";
     }
   }
-  if (input.heightenedSpellTargetId === undefined) {
+  if (heightenedSpellTargetId === undefined) {
     return null;
   }
-  return input.allowedTargetIds.has(input.heightenedSpellTargetId)
+  return input.allowedTargetIds.has(heightenedSpellTargetId)
     ? null
     : "Heightened Spell disadvantaged target must be one affected target from the selected spell.";
 }
@@ -4166,8 +4151,9 @@ function validateStagedSaveConditionSavingThrowOutcomes(input: {
 
 function validatePersistentAreaSaveConditionSavingThrowOutcomes(input: {
   readonly value: BattleSpellSavingThrowOutcomeValue;
-  readonly state: BattleState;
+  readonly context: SavingThrowSelectionValidationContext;
 }): Result.Result<PersistentAreaSaveConditionSavingThrowOutcomeValue, string> {
+  const { state } = input.context;
   if (!("area" in input.value)) {
     return Result.fail(
       "ground-area prone hazard Saving Throw outcomes require ground-area facts.",
@@ -4177,16 +4163,25 @@ function validatePersistentAreaSaveConditionSavingThrowOutcomes(input: {
   if (area.kind !== "persistentAreaSaveConditionArea") {
     return Result.fail("ground-area prone hazard requires a ground-area id.");
   }
-  if (!input.state.combatants.has(area.originAnchorId)) {
+  if (!state.combatants.has(area.originAnchorId)) {
     return Result.fail(
       "ground-area prone hazard ground-area origin anchor must be a combatant in this battle.",
     );
   }
-  const issue = validatePersistentAreaSaveConditionTargets({
-    value: input.value,
-    area: area,
-    state: input.state,
-  });
+  const issue =
+    validatePersistentAreaSaveConditionTargets({
+      value: input.value,
+      area: area,
+      state: state,
+    }) ??
+    validateSavingThrowOutcomeSelections({
+      outcomes: input.value.outcomes,
+      state,
+      actorId: input.context.actorId,
+      allowedTargetIds: new Set(area.affectedTargetIds),
+      metamagicSelections: input.context.metamagicSelections,
+      spellcastingAbilityModifier: input.context.spellcastingAbilityModifier,
+    });
   return issue === null
     ? Result.succeed({ ...input.value, area: area })
     : Result.fail(issue);

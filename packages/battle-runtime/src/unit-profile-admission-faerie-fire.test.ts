@@ -1,4 +1,5 @@
 import * as Result from "effect/Result";
+import { NO_SAVE_METAMAGIC_SELECTIONS } from "./battle-reducer/spells-damage-fills.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV58C faerie_fire
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-attack-roll-advantage-save
@@ -710,6 +711,7 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
     }
 
     const resolved = resolveSavingThrowOutcomes({
+      metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
       value: fill.value,
       invocation,
       state: state.state,
@@ -724,6 +726,7 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
     expect(
       Result.match(
         resolveSavingThrowOutcomes({
+          metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
           value: {
             ...fill.value,
             area: {
@@ -744,6 +747,7 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
     expect(
       Result.match(
         resolveSavingThrowOutcomes({
+          metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
           value: {
             ...fill.value,
             area: {
@@ -803,6 +807,7 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
         (generatedAffectedTargetIds, generatedOutcomes) => {
           const validation = Result.match(
             resolveSavingThrowOutcomes({
+              metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
               value: {
                 area: {
                   kind: "saveGatedTargetProjectionArea",

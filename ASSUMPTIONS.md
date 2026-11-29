@@ -660,7 +660,7 @@ nobody is left alive.
 **Assumption:** A creature that Careful Spell protects succeeds on its saving
 throw against the spell even when a condition (Paralyzed, Petrified, Stunned or
 Unconscious) would make it fail a Strength or Dexterity save automatically. The
-save is not rolled.
+save needs no roll: its outcome is a success.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Careful Spell": "A
 chosen creature automatically succeeds on its saving throw against the spell".

@@ -11,6 +11,10 @@
 // - .references/srd-5.2.1/rules-glossary.md#Paralyzed, #Petrified, #Stunned,
 //   #Unconscious: "You automatically fail Strength and Dexterity saving
 //   throws."
+// - .references/srd-5.2.1/classes.md#Careful Spell: "A chosen creature
+//   automatically succeeds on its saving throw against the spell". With
+//   playing-the-game.md "Exceptions Supersede General Rules", that success
+//   wins over a condition's automatic failure (ASSUMPTIONS.md A75).
 // - .references/srd-5.2.1/rules-glossary.md#Advantage and #Disadvantage, with
 //   playing-the-game.md "D20 Tests": one source of each cancels, however many
 //   there are. d20TestRollMode owns that combination.
@@ -44,12 +48,15 @@ module savingThrowModifierCollectorCore {
     restrained: bool,
     // Paralyzed, Petrified, Stunned or Unconscious.
     failsStrengthAndDexteritySaves: bool,
+    // The save's own procedure makes this target succeed: Careful Spell.
+    succeedsAutomatically: bool,
     otherAdvantageSources: int,
     otherDisadvantageSources: int,
     bonuses: List[int],
   }
 
   type SavingThrowRequirement =
+    | AutomaticallySucceededSave
     | AutomaticallyFailedSave
     | RolledSave({ mode: D20TestRollMode, bonus: int })
 
@@ -70,11 +77,14 @@ module savingThrowModifierCollectorCore {
   pure def savingThrowBonus(c: SavingThrowCircumstances): int =
     c.bonuses.foldl(0, (total, bonus) => total + bonus)
 
-  // What the table rolls for this target, or that it fails without a roll.
+  // What the table rolls for this target, or that it succeeds or fails
+  // without a roll.
   pure def savingThrowRequirement(
     c: SavingThrowCircumstances,
   ): SavingThrowRequirement =
-    if (c.failsStrengthAndDexteritySaves and isStrengthOrDexterity(c.ability))
+    if (c.succeedsAutomatically)
+      AutomaticallySucceededSave
+    else if (c.failsStrengthAndDexteritySaves and isStrengthOrDexterity(c.ability))
       AutomaticallyFailedSave
     else
       RolledSave({

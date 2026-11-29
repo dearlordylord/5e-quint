@@ -395,7 +395,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:saveDamageReplacementForInvocation": 11,
       "module/binding:spellDamageByTypeForTarget": 9,
-      "module/binding:spellSavingThrowOutcomeHole": 13,
+      "module/binding:spellSavingThrowOutcomeHole": 12,
       "module/binding:validateSpellAttackSequencePartDamageFill": 14,
       "module/binding:validateSpellDamageFill": 31
     },
@@ -469,7 +469,7 @@
       "module/binding:resolveSaveGateConditionSpellAct": 24,
       "module/binding:resolveSaveGateDamageSpellAct": 76,
       "module/binding:resolveSaveGatedConditionWithRepeatSpellAct": 14,
-      "module/binding:resolveSavingThrowOutcomes": 61,
+      "module/binding:resolveSavingThrowOutcomes": 60,
       "module/binding:saveMetamagicSelectionState": 31,
       "module/binding:validateForcedMovementCubeBurstAreaEffect": 13,
       "module/binding:validatePostSaveAreaEffect": 9,

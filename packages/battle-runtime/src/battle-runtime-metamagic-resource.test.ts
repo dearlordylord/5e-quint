@@ -130,7 +130,7 @@ import {
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
-import { spellId } from "./identity.ts";
+import { battleAreaId, spellId } from "./identity.ts";
 import { spellHoleInvocation } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   type AvailableBattleAct,
@@ -4545,6 +4545,139 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
       tag: "invalid",
       message: `${skeletonId} automatically fails this saving throw; its outcome is a failure without a roll.`,
     });
+  });
+
+  test("Careful Grease requires its protected target to succeed", () => {
+    const session = saveMetamagicBattle({
+      knownOptions: [carefulMetamagicOption()],
+      preparedSpells: ["grease"],
+    });
+    const act = carefulSpellAct(session, spellId("grease"));
+    const protectedTargetsHole = findHole(act.initialHoles, "spellTargetList");
+    const protectedTargetsFill = {
+      kind: "spellTargetList" as const,
+      holeId: protectedTargetsHole.holeId,
+      value: { targetIds: [fighterId] },
+      spatialFacts: [],
+    };
+    const awaitingSave = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [protectedTargetsFill],
+    });
+    const saveHole = findHole(
+      awaitingSave.tag === "needsHoles"
+        ? battleResolutionHolesForTest(awaitingSave)
+        : [],
+      "savingThrowOutcome",
+    );
+    const resolveWithFighterSucceeding = (succeeded: boolean) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          protectedTargetsFill,
+          {
+            kind: "savingThrowOutcome",
+            holeId: saveHole.holeId,
+            value: {
+              area: {
+                kind: "persistentAreaSaveConditionArea",
+                areaId: battleAreaId("careful-grease"),
+                originAnchorId: wizardId,
+                affectedTargetIds: [fighterId, skeletonId],
+              },
+              outcomes: [
+                { targetId: fighterId, succeeded, withoutRoll: true as const },
+                {
+                  targetId: skeletonId,
+                  succeeded: false,
+                  withoutRoll: true as const,
+                },
+              ],
+            },
+          },
+        ],
+      });
+
+    expect(resolveWithFighterSucceeding(false)).toMatchObject({
+      tag: "invalid",
+      message: CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE,
+    });
+    expect(resolveWithFighterSucceeding(true).tag).not.toBe("invalid");
+  });
+
+  test("Careful Faerie Fire lets an Unconscious protected target succeed", () => {
+    const spellCase = SAVE_CONDITION_METAMAGIC_CASES[1];
+    const session = bardSorcererSaveMetamagicBattle({
+      metamagicOption: carefulMetamagicOption(),
+      spellCase,
+    });
+    const state = [fighterId, skeletonId].reduce<BattleState>(
+      (current, targetId) => {
+        const target = current.combatants.get(targetId);
+        if (target === undefined) throw new Error(`Expected ${targetId}.`);
+        return {
+          ...current,
+          combatants: new Map(current.combatants).set(
+            targetId,
+            testBattleCreatureStateWithConditions(
+              target,
+              applyCondition(target.conditions, "unconscious"),
+            ),
+          ),
+        };
+      },
+      session.state,
+    );
+    const act = carefulSpellAct(session, spellId(spellCase.preparedSpell));
+    const selectionHole = findHole(act.initialHoles, "spellTargetList");
+    const selectionFill = {
+      kind: "spellTargetList" as const,
+      holeId: selectionHole.holeId,
+      value: { targetIds: [fighterId] },
+      spatialFacts: [],
+    };
+    const awaitingSave = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: [selectionFill],
+    });
+    const saveHole = findHole(
+      awaitingSave.tag === "needsHoles"
+        ? battleResolutionHolesForTest(awaitingSave)
+        : [],
+      "savingThrowOutcome",
+    );
+    if (saveHole.kind !== "savingThrowOutcome") {
+      throw new Error("Expected Careful Faerie Fire saving throw hole.");
+    }
+
+    expect(saveHole.targetAutomaticFailures).toEqual([
+      { targetId: skeletonId, conditions: ["unconscious"] },
+    ]);
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [
+          selectionFill,
+          savingThrowOutcomeFill(saveHole, [
+            {
+              targetId: fighterId,
+              succeeded: true,
+              withoutRoll: true as const,
+            },
+            {
+              targetId: skeletonId,
+              succeeded: false,
+              withoutRoll: true as const,
+            },
+          ]),
+        ],
+      }),
+    );
+    expect(resolved.state.combatants.get(fighterId)?.activeEffects).toEqual([]);
   });
 
   test("Careful Spell turns a protected successful half-damage save into no damage", () => {
