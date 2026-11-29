@@ -133,6 +133,7 @@ export {
   type CharacterBattleResourceInit,
   type CharacterBattleFeatSpellAccessInit,
   type CharacterBattleSpeciesTraitSpellAccessInit,
+  type CharacterBattleSpeciesTraitSpellGrantSelection,
   type CharacterBattleSpellAccessInit,
   type CharacterBattleSpellbookRitualSpellAccessInit,
   type CharacterBattleSpellListFact,

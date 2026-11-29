@@ -1287,6 +1287,93 @@ export type SpeciesLineageChoiceMechanics =
 export type SpeciesLineageAbilitySpellAccessMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpeciesLineageAbilitySpellAccessMechanicsSchema
 >;
+/** One option of a species lineage choice trait. */
+export type SpeciesLineageOption =
+  SpeciesLineageChoiceMechanics["options"][number];
+type SpeciesLineageOptionGrant =
+  | SpeciesLineageOption["mechanics"]["grants"][number]
+  | Extract<
+      SpeciesLineageOption,
+      { readonly characterLevelGrants: unknown }
+    >["characterLevelGrants"][number]["grants"][number];
+type SpeciesTraitSpellGrantSourceGrant =
+  | SpeciesLineageOptionGrant
+  | SpeciesLineageAbilitySpellAccessMechanics["grants"][number];
+type SpeciesTraitSpellFreeCastGrant = Extract<
+  SpeciesLineageOptionGrant,
+  { readonly kind: "grant_spell_free_casts" }
+>;
+
+/**
+ * A spell a species trait grants: a cantrip it teaches (`known`) or a spell it
+ * keeps always prepared (`prepared`), with the casts it allows without a
+ * spell slot.
+ */
+export type SpeciesTraitSpellGrant = {
+  readonly spellId: Extract<
+    SpeciesTraitSpellGrantSourceGrant,
+    { readonly kind: "grant_spell_access" }
+  >["spellId"];
+  readonly mode: Extract<
+    SpeciesTraitSpellGrantSourceGrant,
+    { readonly kind: "grant_spell_access" }
+  >["mode"];
+  readonly freeCasts?: Pick<
+    SpeciesTraitSpellFreeCastGrant,
+    "count" | "resetCadence"
+  >;
+};
+
+/**
+ * The spells a selected lineage option grants at a character level: its
+ * level 1 spells and the spells of each character-level tier reached (SRD
+ * 5.2.1 character-origins.md: Elven Lineage, Fiendish Legacy, Gnomish
+ * Lineage).
+ */
+export function speciesLineageOptionSpellGrants(
+  option: SpeciesLineageOption,
+  characterLevel: number,
+): readonly SpeciesTraitSpellGrant[] {
+  return speciesTraitSpellGrants([
+    ...option.mechanics.grants,
+    ...("characterLevelGrants" in option
+      ? option.characterLevelGrants
+          .filter((tier) => tier.characterLevel <= characterLevel)
+          .flatMap((tier) => tier.grants)
+      : []),
+  ]);
+}
+
+/**
+ * The spells a list of species trait grants teaches or keeps prepared, each
+ * with the free casts granted for it.
+ */
+export function speciesTraitSpellGrants(
+  grants: readonly SpeciesTraitSpellGrantSourceGrant[],
+): readonly SpeciesTraitSpellGrant[] {
+  return grants.flatMap((grant): readonly SpeciesTraitSpellGrant[] => {
+    if (grant.kind !== "grant_spell_access") return [];
+    const freeCasts = grants.find(
+      (candidate): candidate is SpeciesTraitSpellFreeCastGrant =>
+        candidate.kind === "grant_spell_free_casts" &&
+        candidate.spellId === grant.spellId,
+    );
+    return [
+      {
+        spellId: grant.spellId,
+        mode: grant.mode,
+        ...(freeCasts === undefined
+          ? {}
+          : {
+              freeCasts: {
+                count: freeCasts.count,
+                resetCadence: freeCasts.resetCadence,
+              },
+            }),
+      },
+    ];
+  });
+}
 export type GnomeSpeciesTraits = Schema.Schema.Type<
   typeof SurfaceSchema.GnomeSpeciesTraitsSchema
 >;

@@ -11,7 +11,7 @@ import {
   type ProficiencyBonus,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import { Brand, Match, Result } from "effect";
+import { Brand, Match, Option, Result } from "effect";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
@@ -21,6 +21,8 @@ import type {
   ClassName,
   EffectAtom,
   PointPoolResource,
+  SpeciesLineageOption,
+  SpeciesTraitSpellGrant,
   SpellRecord,
   UnitRecord,
 } from "@dnd/surface/surface/types";
@@ -29,6 +31,8 @@ import {
   type PactOfTheChainSpawnedCompanionFormEligibility,
 } from "@dnd/surface/surface/find-familiar-forms";
 import {
+  speciesLineageOptionSpellGrants,
+  speciesTraitSpellGrants,
   spellHasTopLevelRitualTag,
   supportedClassFeatureSpellFreeCastGrantsForUnit,
   type SupportedClassFeatureSpellFreeCastProfile,
@@ -501,11 +505,24 @@ export type CharacterBattleSpeciesTraitSpellAccessInit = {
       UnitRecord,
       { readonly kind: "species_trait" }
     >;
+    readonly grantSelection: CharacterBattleSpeciesTraitSpellGrantSelection;
   };
   readonly spellcastingAbilityModifier: number;
   readonly cantrips: readonly SpellRecord[];
   readonly alwaysPreparedSpells: readonly SpellRecord[];
 };
+
+/**
+ * Which of a species trait's spells the character has: those of the lineage
+ * option it selected, or the fixed spells of a trait cast with the lineage's
+ * spellcasting ability (Otherworldly Presence).
+ */
+export type CharacterBattleSpeciesTraitSpellGrantSelection =
+  | {
+      readonly tag: "lineageOption";
+      readonly lineageOptionId: SpeciesLineageOption["id"];
+    }
+  | { readonly tag: "lineageAbilitySpells" };
 
 export type CharacterBattleSpellbookRitualSpellAccessInit = {
   readonly tag: "spellbookRitual";
@@ -1437,9 +1454,15 @@ export function characterSpellcastingStateInitIssue(
     | CharacterBattleFeatureInit
   )[],
   sourceUnits: readonly UnitRecord[],
+  characterLevel: number,
 ): string | null {
   const issues = [
-    ...spellcastingAccessInitIssues(input, spellAccessUnits, sourceUnits),
+    ...spellcastingAccessInitIssues(
+      input,
+      spellAccessUnits,
+      sourceUnits,
+      characterLevel,
+    ),
     ...spellSlotInitIssues(input),
     ...spellSlotExpenditureInitIssues(input),
     ...featurePreparedSpellAccessInitIssues(input, spellAccessUnits),
@@ -1454,6 +1477,7 @@ function spellcastingAccessInitIssues(
     | CharacterBattleFeatureInit
   )[],
   sourceUnits: readonly UnitRecord[],
+  characterLevel: number,
 ): readonly string[] {
   const issues: string[] = [];
   if (spellcastingSourceCarriesClassAccess(input)) {
@@ -1464,7 +1488,12 @@ function spellcastingAccessInitIssues(
   const spellAccessKeys = new Set<string>();
   for (const source of input.spellAccesses) {
     issues.push(
-      ...spellAccessSourceInitIssues(source, spellAccessUnits, sourceUnits),
+      ...spellAccessSourceInitIssues(source, {
+        spellAccessUnits,
+        sourceUnits,
+        characterLevel,
+        proficiencyBonus: Number(input.proficiencyBonus),
+      }),
       ...spellAccessEntryInitIssues(source, spellAccessKeys),
     );
   }
@@ -1845,106 +1874,156 @@ function spellAccessEntries(
   );
 }
 
-function spellAccessSourceInitIssues(
-  access: CharacterBattleSpellAccessInit,
-  spellAccessUnits: readonly (
+/** What a Spell Access source is checked against at battle admission. */
+type SpellAccessSourceInitContext = {
+  readonly spellAccessUnits: readonly (
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
-  )[],
-  sourceUnits: readonly UnitRecord[],
+  )[];
+  readonly sourceUnits: readonly UnitRecord[];
+  readonly characterLevel: number;
+  readonly proficiencyBonus: number;
+};
+
+function spellAccessSourceInitIssues(
+  access: CharacterBattleSpellAccessInit,
+  context: SpellAccessSourceInitContext,
 ): readonly string[] {
   return Match.value(access).pipe(
     Match.when({ source: { tag: "feat" } }, (feat) =>
       magicInitiateSpellAccessSourceInitIssues(
         feat,
-        spellAccessUnits,
-        sourceUnits,
+        context.spellAccessUnits,
+        context.sourceUnits,
       ),
     ),
     Match.when({ source: { tag: "speciesTrait" } }, (speciesTrait) =>
-      speciesTraitSpellAccessSourceInitIssues(
-        speciesTrait,
-        spellAccessUnits,
-        sourceUnits,
-      ),
+      speciesTraitSpellAccessSourceInitIssues(speciesTrait, context),
     ),
     Match.exhaustive,
   );
 }
 
-// A species trait's spells must be ones its mechanics grant, and each
-// prepared spell has exactly one free-cast resource from the trait while
-// each cantrip has none.
+// A species trait's spells must be exactly those its selected lineage option,
+// or its fixed grants, give at the character's level, and each prepared spell
+// has exactly one free-cast resource from the trait, of the granted count,
+// while each cantrip has none.
 function speciesTraitSpellAccessSourceInitIssues(
   access: CharacterBattleSpeciesTraitSpellAccessInit,
-  spellAccessUnits: readonly (
-    | CharacterBattleResourceInit
-    | CharacterBattleFeatureInit
-  )[],
-  sourceUnits: readonly UnitRecord[],
+  context: SpellAccessSourceInitContext,
 ): readonly string[] {
   const sourceUnit = access.source.sourceUnit;
-  const grantedSpellIds = speciesTraitGrantedSpellIds(sourceUnit);
-  const entries = spellAccessEntries(access);
-  const freeCastSpellIds = spellAccessUnits.flatMap((candidate) =>
+  const granted = speciesTraitSelectedSpellGrants(
+    access.source,
+    context.characterLevel,
+  );
+  if (Option.isNone(granted)) {
+    return [
+      "Species trait Spell Access grant selection must match its trait's spell grants.",
+    ];
+  }
+  const freeCasts = context.spellAccessUnits.flatMap((candidate) =>
     "spellAccessFreeCast" in candidate &&
     candidate.spellAccessFreeCast !== undefined &&
     candidate.unit.id === sourceUnit.id
-      ? [candidate.spellAccessFreeCast.spellId]
+      ? [candidate.spellAccessFreeCast]
       : [],
   );
-  const freeCastCount = (spellId: SpellRecord["id"]): number =>
-    freeCastSpellIds.filter((candidate) => candidate === spellId).length;
+  const expectedFreeCasts = granted.value.flatMap((grant) =>
+    grant.mode === "prepared" && grant.freeCasts !== undefined
+      ? [
+          {
+            spellId: grant.spellId,
+            count: speciesTraitFreeCastCount(
+              grant.freeCasts.count,
+              context.proficiencyBonus,
+            ),
+          },
+        ]
+      : [],
+  );
   return [
-    ...(sourceUnits.some((unit) => unit.id === sourceUnit.id)
+    ...(context.sourceUnits.some((unit) => unit.id === sourceUnit.id)
       ? []
       : ["Species trait Spell Access must reference a character source Unit."]),
-    ...(entries.length > 0 &&
-    entries.every((entry) => grantedSpellIds.has(entry.spell.id))
-      ? []
-      : [
-          "Species trait Spell Access must contain only spells its trait grants.",
-        ]),
-    ...(entries.every(
-      (entry) =>
-        freeCastCount(entry.spell.id) ===
-        (entry.preparation === "alwaysPrepared" ? 1 : 0),
+    ...(sameSpellIds(
+      access.cantrips.map((spell) => spell.id),
+      speciesTraitGrantSpellIds(granted.value, "known"),
     ) &&
-    freeCastSpellIds.every((spellId) =>
-      access.alwaysPreparedSpells.some((spell) => spell.id === spellId),
+    sameSpellIds(
+      access.alwaysPreparedSpells.map((spell) => spell.id),
+      speciesTraitGrantSpellIds(granted.value, "prepared"),
     )
       ? []
       : [
-          "Species trait Spell Access must have exactly one free-cast resource for each prepared spell and none for its cantrips.",
+          "Species trait Spell Access must contain exactly the spells its trait grants at the character's level.",
+        ]),
+    ...(freeCasts.length === expectedFreeCasts.length &&
+    expectedFreeCasts.every(
+      (expected) =>
+        freeCasts.filter(
+          (freeCast) =>
+            freeCast.spellId === expected.spellId &&
+            Number(freeCast.count) === expected.count,
+        ).length === 1,
+    )
+      ? []
+      : [
+          "Species trait Spell Access must have exactly one free-cast resource, of its granted count, for each prepared spell and none for its cantrips.",
         ]),
   ];
 }
 
-function speciesTraitGrantedSpellIds(
-  unit: CharacterBattleSpeciesTraitSpellAccessInit["source"]["sourceUnit"],
-): ReadonlySet<string> {
-  const mechanics = unit.mechanics;
-  const grants: readonly {
-    readonly kind: string;
-    readonly spellId?: string;
-  }[] =
-    mechanics.family === "species_lineage_choice"
-      ? mechanics.options.flatMap((option) => [
-          ...option.mechanics.grants,
-          ...("characterLevelGrants" in option
-            ? option.characterLevelGrants.flatMap((tier) => tier.grants)
-            : []),
-        ])
-      : mechanics.family === "species_lineage_ability_spell_access"
-        ? mechanics.grants
-        : [];
-  return new Set(
-    grants.flatMap((grant) =>
-      grant.kind === "grant_spell_access" && grant.spellId !== undefined
-        ? [grant.spellId]
-        : [],
+function speciesTraitSelectedSpellGrants(
+  source: CharacterBattleSpeciesTraitSpellAccessInit["source"],
+  characterLevel: number,
+): Option.Option<readonly SpeciesTraitSpellGrant[]> {
+  const mechanics = source.sourceUnit.mechanics;
+  return Match.value(source.grantSelection).pipe(
+    Match.when({ tag: "lineageOption" }, ({ lineageOptionId }) => {
+      if (mechanics.family !== "species_lineage_choice") return Option.none();
+      const option = mechanics.options.find(
+        (candidate) => candidate.id === lineageOptionId,
+      );
+      return option === undefined
+        ? Option.none()
+        : Option.some(speciesLineageOptionSpellGrants(option, characterLevel));
+    }),
+    Match.when({ tag: "lineageAbilitySpells" }, () =>
+      mechanics.family === "species_lineage_ability_spell_access"
+        ? Option.some(speciesTraitSpellGrants(mechanics.grants))
+        : Option.none(),
     ),
+    Match.exhaustive,
   );
+}
+
+function speciesTraitGrantSpellIds(
+  grants: readonly SpeciesTraitSpellGrant[],
+  mode: SpeciesTraitSpellGrant["mode"],
+): readonly string[] {
+  return grants.flatMap((grant) =>
+    grant.mode === mode ? [grant.spellId] : [],
+  );
+}
+
+function sameSpellIds(
+  actual: readonly string[],
+  expected: readonly string[],
+): boolean {
+  return (
+    actual.length === expected.length &&
+    [...actual].sort().join("\u0000") === [...expected].sort().join("\u0000")
+  );
+}
+
+// A free-cast count is a number, or the Proficiency Bonus (Forest Gnome's
+// Speak with Animals).
+function speciesTraitFreeCastCount(
+  count: NonNullable<SpeciesTraitSpellGrant["freeCasts"]>["count"],
+  proficiencyBonus: number,
+): number {
+  return typeof count === "number" ? count : proficiencyBonus;
 }
 
 function magicInitiateSpellAccessEntries(

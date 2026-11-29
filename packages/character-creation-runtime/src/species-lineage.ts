@@ -1,9 +1,12 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.species-lineage-trait-projection
 import { Match, Option, Result } from "effect";
-import type {
-  SpeciesLineageAbilitySpellAccessMechanics,
-  SpeciesLineageChoiceMechanics,
-  UnitRecord,
+import {
+  speciesLineageOptionSpellGrants,
+  speciesTraitSpellGrants,
+  type SpeciesLineageChoiceMechanics,
+  type SpeciesLineageOption,
+  type SpeciesTraitSpellGrant,
+  type UnitRecord,
 } from "@dnd/surface/surface/types";
 import type {
   CharacterBuild,
@@ -26,8 +29,7 @@ type SpeciesLineageSource = {
   readonly mechanics: SpeciesLineageChoiceMechanics;
 };
 
-export type CharacterBuildSpeciesLineageOption =
-  SpeciesLineageChoiceMechanics["options"][number];
+export type CharacterBuildSpeciesLineageOption = SpeciesLineageOption;
 
 export type CharacterBuildSpeciesLineageTraitProjection = {
   readonly traitUnitId: UnitRecord["id"];
@@ -86,23 +88,6 @@ export function characterBuildSpeciesLineageTraitProjection(input: {
   });
 }
 
-type SpeciesLineageOptionGrant =
-  | CharacterBuildSpeciesLineageOption["mechanics"]["grants"][number]
-  | Extract<
-      CharacterBuildSpeciesLineageOption,
-      { readonly characterLevelGrants: unknown }
-    >["characterLevelGrants"][number]["grants"][number];
-
-type SpeciesTraitSpellAccessGrant = Extract<
-  SpeciesLineageOptionGrant,
-  { readonly kind: "grant_spell_access" }
->;
-
-type SpeciesTraitSpellFreeCastGrant = Extract<
-  SpeciesLineageOptionGrant,
-  { readonly kind: "grant_spell_free_casts" }
->;
-
 /**
  * A spell a character knows or always has prepared from a species trait, cast
  * with the spellcasting ability chosen for the species lineage.
@@ -112,10 +97,7 @@ export type CharacterBuildSpeciesTraitSpellGrant = {
   readonly spellId: UnitRecord["id"];
   readonly spellcastingAbility: CharacterBuildSpeciesLineageSpellcastingAbility;
   readonly preparation: "learnedCantrip" | "alwaysPrepared";
-  readonly freeCasts?: Pick<
-    SpeciesTraitSpellFreeCastGrant,
-    "count" | "resetCadence"
-  >;
+  readonly freeCasts?: SpeciesTraitSpellGrant["freeCasts"];
 };
 
 /**
@@ -140,72 +122,42 @@ export function characterBuildSpeciesTraitSpellGrants(input: {
   if (lineage.success === undefined) return Result.succeed([]);
   const selected = lineage.success;
   const characterLevel = Number(computeTotalLevel(input.build.progression));
-  const optionGrants: readonly SpeciesLineageOptionGrant[] = [
-    ...selected.option.mechanics.grants,
-    ...("characterLevelGrants" in selected.option
-      ? selected.option.characterLevelGrants
-          .filter((tier) => tier.characterLevel <= characterLevel)
-          .flatMap((tier) => tier.grants)
-      : []),
-  ];
-  const lineageGrants = spellGrantsFromGrants({
+  const lineageGrants = characterBuildSpellGrants({
     sourceUnitId: selected.traitUnitId,
     spellcastingAbility: selected.spellcastingAbility,
-    grants: optionGrants,
+    grants: speciesLineageOptionSpellGrants(selected.option, characterLevel),
   });
   const linkedTraits = speciesTraitFactsForBuild(input);
   if (Result.isFailure(linkedTraits)) return Result.fail(linkedTraits.failure);
   const linkedGrants = linkedTraits.success.flatMap((trait) =>
     trait.facts.mechanics.family === "species_lineage_ability_spell_access" &&
     trait.facts.mechanics.spellcastingAbility.traitId === selected.traitUnitId
-      ? spellGrantsFromGrants({
+      ? characterBuildSpellGrants({
           sourceUnitId: trait.traitUnitId,
           spellcastingAbility: selected.spellcastingAbility,
-          grants: trait.facts.mechanics.grants,
+          grants: speciesTraitSpellGrants(trait.facts.mechanics.grants),
         })
       : [],
   );
   return Result.succeed([...lineageGrants, ...linkedGrants]);
 }
 
-function spellGrantsFromGrants(input: {
+function characterBuildSpellGrants(input: {
   readonly sourceUnitId: UnitRecord["id"];
   readonly spellcastingAbility: CharacterBuildSpeciesLineageSpellcastingAbility;
-  readonly grants: readonly (
-    | SpeciesLineageOptionGrant
-    | SpeciesLineageAbilitySpellAccessMechanics["grants"][number]
-  )[];
+  readonly grants: readonly SpeciesTraitSpellGrant[];
 }): readonly CharacterBuildSpeciesTraitSpellGrant[] {
-  return input.grants.flatMap(
-    (grant): readonly CharacterBuildSpeciesTraitSpellGrant[] => {
-      if (grant.kind !== "grant_spell_access") return [];
-      const freeCasts = input.grants.find(
-        (candidate): candidate is SpeciesTraitSpellFreeCastGrant =>
-          candidate.kind === "grant_spell_free_casts" &&
-          candidate.spellId === grant.spellId,
-      );
-      return [
-        {
-          sourceUnitId: input.sourceUnitId,
-          spellId: grant.spellId,
-          spellcastingAbility: input.spellcastingAbility,
-          preparation: spellGrantPreparation(grant),
-          ...(freeCasts === undefined
-            ? {}
-            : {
-                freeCasts: {
-                  count: freeCasts.count,
-                  resetCadence: freeCasts.resetCadence,
-                },
-              }),
-        },
-      ];
-    },
-  );
+  return input.grants.map((grant) => ({
+    sourceUnitId: input.sourceUnitId,
+    spellId: grant.spellId,
+    spellcastingAbility: input.spellcastingAbility,
+    preparation: spellGrantPreparation(grant),
+    ...(grant.freeCasts === undefined ? {} : { freeCasts: grant.freeCasts }),
+  }));
 }
 
 function spellGrantPreparation(
-  grant: SpeciesTraitSpellAccessGrant,
+  grant: SpeciesTraitSpellGrant,
 ): CharacterBuildSpeciesTraitSpellGrant["preparation"] {
   return Match.value(grant.mode).pipe(
     Match.when("known", () => "learnedCantrip" as const),

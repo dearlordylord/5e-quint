@@ -9,6 +9,11 @@
 // also cast the spell using any spell slots you have of the appropriate
 // level." "Gnomish Lineage", Forest Gnome: "You can cast it without a spell
 // slot a number of times equal to your Proficiency Bonus".
+// RAW: .references/srd-5.2.1/character-origins.md, "Otherworldly Presence":
+// "When you cast it with this trait, the spell uses the same spellcasting
+// ability you use for your Fiendish Legacy trait."
+// RAW: .references/srd-5.2.1/spells.md, "Spell Slots": "When you cast a
+// spell, you expend a slot of that spell's level or higher".
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: qnt-owner battle.spell-access-source-scoped-casting
 
@@ -63,6 +68,7 @@ module battleRuntimeSpellAccessCasting {
     state.freeCastExpended.keys().forall(accessKey => all {
       not(accessKey.source == ClassSpellAccess),
       spellIsPrepared(accessKey.spell),
+      spellAccessSpellIsLegal(accessKey.spell),
       state.freeCastCaps.get(accessKey) >= 1,
       state.freeCastExpended.get(accessKey) >= 0,
       state.freeCastExpended.get(accessKey) <= state.freeCastCaps.get(accessKey),
@@ -91,9 +97,16 @@ module battleRuntimeSpellAccessCasting {
     | PreparedSpell(_) => true
   }
 
-  pure def preparedSpellLevel(spell: SpellAccessSpell): int = match spell {
-    | CantripSpell => 0
-    | PreparedSpell(data) => data.spellLevel
+  // A prepared spell has a spell level from 1 to 9.
+  pure def spellAccessSpellIsLegal(spell: SpellAccessSpell): bool = match spell {
+    | CantripSpell => true
+    | PreparedSpell(data) => all { data.spellLevel >= 1, data.spellLevel <= 9 }
+  }
+
+  // A spell fits a slot of its spell level or higher; a cantrip uses none.
+  pure def slotFitsSpell(slotLevel: int, spell: SpellAccessSpell): bool = match spell {
+    | CantripSpell => false
+    | PreparedSpell(data) => slotLevel >= data.spellLevel
   }
 
   pure def spellAccessIsPreparedSpell(access: SpellAccess): bool =
@@ -131,14 +144,14 @@ module battleRuntimeSpellAccessCasting {
     payment: SpellAccessPayment
   ): bool = all {
     legalSpellAccessResourceState(state),
+    spellAccessSpellIsLegal(access.identity.spell),
     state.actionsRemaining > 0,
     ordinarySlotPaymentIsEligible(payment),
     match payment {
       | NoSlotPayment => spellAccessIsCantrip(access)
       | FreeLongRestPayment => spellAccessFreeCastActionAvailable(access, state)
       | OrdinarySlotPayment(data) => all {
-          spellAccessIsPreparedSpell(access),
-          data.slotLevel >= preparedSpellLevel(access.identity.spell),
+          slotFitsSpell(data.slotLevel, access.identity.spell),
           state.ordinarySlotUsesRemaining.keys().contains(
             match payment {
               | OrdinarySlotPayment(data) => data.slotLevel

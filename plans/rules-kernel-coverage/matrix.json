@@ -5286,7 +5286,9 @@
         ".references/srd-5.2.1/character-origins.md#Elven Lineage",
         ".references/srd-5.2.1/character-origins.md#Fiendish Legacy",
         ".references/srd-5.2.1/character-origins.md#Gnomish Lineage",
-        ".references/srd-5.2.1/spells.md#Casting without Slots"
+        ".references/srd-5.2.1/character-origins.md#Otherworldly Presence",
+        ".references/srd-5.2.1/spells.md#Casting without Slots",
+        ".references/srd-5.2.1/spells.md#Spell Slots"
       ],
       "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
     },

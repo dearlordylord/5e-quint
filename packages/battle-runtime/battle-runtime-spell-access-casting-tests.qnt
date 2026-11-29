@@ -235,8 +235,9 @@ module battleRuntimeSpellAccessCastingTests {
     }
   }
 
-  // A lineage's level 5 spell (such as Darkness) and the Forest Gnome's
-  // Speak with Animals, whose free casts number the Proficiency Bonus.
+  // A lineage's character-level-5 spell (a level 2 spell such as Darkness)
+  // and the Forest Gnome's Speak with Animals (a level 1 spell), whose free
+  // casts number the Proficiency Bonus.
   pure val lineageLevelTwoWisdom: SpellAccess = {
     identity: {
       source: SpeciesTraitSpellAccess({ sourceIdentity: LineageTraitSource }),
@@ -247,7 +248,7 @@ module battleRuntimeSpellAccessCastingTests {
 
   pure val forestGnomeLevelOneIntelligence: SpellAccess = {
     identity: {
-      source: SpeciesTraitSpellAccess({ sourceIdentity: LinkedTraitSource }),
+      source: SpeciesTraitSpellAccess({ sourceIdentity: LineageTraitSource }),
       spell: PreparedSpell({ spellLevel: 1 }),
     },
     spellcastingAbility: Intelligence,
@@ -281,6 +282,18 @@ module battleRuntimeSpellAccessCastingTests {
 
   run test_species_trait_spell_uses_a_slot_of_its_level_or_higher = {
     all {
+      // A prepared spell has a spell level of 1 or more.
+      assert(not(spellAccessPaymentIsAvailable(
+        {
+          ...lineageLevelTwoWisdom,
+          identity: {
+            ...lineageLevelTwoWisdom.identity,
+            spell: PreparedSpell({ spellLevel: 0 }),
+          },
+        },
+        speciesResources,
+        OrdinarySlotPayment({ slotLevel: 1 })
+      ))),
       assert(not(spellAccessPaymentIsAvailable(
         lineageLevelTwoWisdom,
         speciesResources,

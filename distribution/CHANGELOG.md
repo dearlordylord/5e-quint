@@ -36,8 +36,11 @@
 - Cast species trait spells in battle. `CharacterBattleSpellAccessInit` is
   now a union of `CharacterBattleFeatSpellAccessInit` (Magic Initiate, as
   before) and `CharacterBattleSpeciesTraitSpellAccessInit`, which carries a
-  species trait's cantrips and always-prepared spells and the ability chosen
-  for its lineage. Each prepared spell can be cast with its free casts (one
+  species trait's cantrips and always-prepared spells, the ability chosen
+  for its lineage, and its `grantSelection` (the selected lineage option, or
+  the fixed spells of a trait cast with the lineage's ability). Battle admits
+  exactly the spells and free casts that selection gives at the character's
+  level. Each prepared spell can be cast with its free casts (one
   per Long Rest, or Proficiency Bonus times for the Forest Gnome's Speak with
   Animals) or with a Spell Slot of its level or higher. A character whose only
   spells come from a species trait now gets Spell-Access-only casting in

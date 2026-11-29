@@ -47,23 +47,24 @@ import {
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 
 /**
- * A real-catalog Fighter of `species` whose lineage choice is `lineageId`, at
- * `level` (default 1).
+ * A real-catalog character of `species` whose lineage choice is `lineageId`,
+ * at `level` (default 1) in one class (default Fighter).
  */
-function fighterBuild(
+function lineageBuild(
   species: "species_elf" | "species_gnome" | "species_tiefling",
   lineageId: string,
   level = 1,
+  className: "class_fighter" | "class_wizard" = "class_fighter",
 ) {
-  const fighter = classUnitId(unitId("class_fighter"));
+  const startingClass = classUnitId(unitId(className));
   const draft = completeSupportedProgressionDraft({
-    draftId: `draft:lineage-${species}-${lineageId}-${level}`,
+    draftId: `draft:lineage-${species}-${lineageId}-${level}-${className}`,
     unitLibrary,
     speciesUnitId: unitId(species),
     progression: {
-      startingClass: fighter,
+      startingClass,
       advancements: Array.from({ length: level - 1 }, () => ({
-        classUnitId: fighter,
+        classUnitId: startingClass,
         hitPointRule: { tag: "fixedHigherLevelGain" as const },
         constitutionModifierAtGain: 0,
       })),
@@ -77,11 +78,11 @@ function fighterBuild(
   });
   const result = finalizeCharacterDraft({ draft, unitLibrary });
   if (result.tag !== "ready")
-    throw new Error(`Fighter creation: ${result.tag}`);
+    throw new Error(`Character creation: ${result.tag}`);
   return result.build;
 }
 
-function walkSpeedFeet(build: ReturnType<typeof fighterBuild>) {
+function walkSpeedFeet(build: ReturnType<typeof lineageBuild>) {
   const init = expectSuccess(
     battleCreatureInitFromCharacterBuild({
       combatantId: combatantId("lineage-walker"),
@@ -103,7 +104,7 @@ function walkSpeedFeet(build: ReturnType<typeof fighterBuild>) {
   return snapshotBattle(battle.state).combatants[0]?.movement.speedFeet;
 }
 
-function legacyTraitProfiles(build: ReturnType<typeof fighterBuild>) {
+function legacyTraitProfiles(build: ReturnType<typeof lineageBuild>) {
   const { unitRefs } = expectSuccess(
     characterBattleSupportProjection(build, unitLibrary, undefined, [
       { className: "fighter", level: 1 },
@@ -123,7 +124,7 @@ describe("species lineage Battle passives", () => {
     "gives a %s Tiefling the legacy's %s Resistance",
     (legacy, damageType) => {
       expect(
-        legacyTraitProfiles(fighterBuild("species_tiefling", legacy)),
+        legacyTraitProfiles(lineageBuild("species_tiefling", legacy)),
       ).toEqual([
         {
           kind: PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,
@@ -134,9 +135,9 @@ describe("species lineage Battle passives", () => {
   );
 
   test("gives a Wood Elf a 35-foot Speed and other elves the species Speed", () => {
-    expect(walkSpeedFeet(fighterBuild("species_elf", "wood_elf"))).toBe(35);
-    expect(walkSpeedFeet(fighterBuild("species_elf", "high_elf"))).toBe(30);
-    expect(walkSpeedFeet(fighterBuild("species_elf", "drow"))).toBe(30);
+    expect(walkSpeedFeet(lineageBuild("species_elf", "wood_elf"))).toBe(35);
+    expect(walkSpeedFeet(lineageBuild("species_elf", "high_elf"))).toBe(30);
+    expect(walkSpeedFeet(lineageBuild("species_elf", "drow"))).toBe(30);
   });
 
   test("keeps a spent species free cast through a battle", () => {
@@ -151,7 +152,7 @@ describe("species lineage Battle passives", () => {
     const gnome = characterSheet({
       characterIdText: "character:forest-gnome",
       combatantId: combatantId("forest-gnome"),
-      build: fighterBuild("species_gnome", "forest_gnome"),
+      build: lineageBuild("species_gnome", "forest_gnome"),
       initiative: 10,
       resourceExpenditures: [spent],
     });
@@ -175,7 +176,7 @@ describe("species lineage spells in Battle", () => {
   const legacyUnitId = unitId("species_tiefling_fiendish_legacy");
 
   function chthonicTiefling(level: number) {
-    const build = fighterBuild("species_tiefling", "chthonic", level);
+    const build = lineageBuild("species_tiefling", "chthonic", level);
     const sheet = characterSheet({
       characterIdText: `character:chthonic-tiefling-${level}`,
       combatantId: combatantId("chthonic-tiefling"),
@@ -250,7 +251,29 @@ describe("species lineage spells in Battle", () => {
     expect(spellActs(session, "false_life")).toEqual([]);
   });
 
-  test("casts the level 3 spell once with its free cast, then not again without a Spell Slot", () => {
+  test("gives each of a lineage's tier spells its own free cast", () => {
+    const build = lineageBuild("species_elf", "high_elf", 5);
+    const sheet = characterSheet({
+      characterIdText: "character:high-elf-5",
+      combatantId: combatantId("high-elf"),
+      build,
+      initiative: 20,
+    });
+    const session = battleSessionFromSheets({
+      battleIdText: "battle:high-elf-5",
+      characters: [sheet],
+      monsters: [],
+    });
+    // Detect Magic (level 3) and Misty Step (level 5) each have a free cast,
+    // and the battle starts with both. Misty Step is castable in battle.
+    expect(
+      spellActs(session, "misty_step").map(
+        (act) => battleActSpellPresentation(act)?.invocation.tag,
+      ),
+    ).toContain("spellAccessFreeCast");
+  });
+
+  test("casts the character-level-3 spell once with its free cast, then not again without a Spell Slot", () => {
     const { sheet, session } = chthonicTiefling(3);
     const [act] = spellActs(session, "false_life");
     if (act === undefined) throw new Error("Expected a False Life act.");

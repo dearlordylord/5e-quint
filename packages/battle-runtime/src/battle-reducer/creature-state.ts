@@ -91,7 +91,10 @@ import type {
   BattleStatBlockPresentationSource,
   CharacterBattleRuntimeContext,
 } from "../battle-runtime-context.ts";
-import type { CharacterBattleClassLevels } from "../character-class-level.ts";
+import {
+  characterBattleLevel,
+  type CharacterBattleClassLevels,
+} from "../character-class-level.ts";
 import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-known-form-runtime.ts";
 import {
   boundUnitFeatureProcedureFactsFromProfile,
@@ -1028,12 +1031,13 @@ function duplicateCharacterBattleResourceUnitIssues(
   combatantId: CombatantId,
   resources: readonly CharacterBattleResourceAdmissionInput[],
 ): BattleStateInitLeafIssue[] {
-  const seen = new Set<UnitRecord["id"]>();
+  const seen = new Set<string>();
   const issues: BattleStateInitLeafIssue[] = [];
   for (const [issueIndex, admissionInput] of resources.entries()) {
     const resource =
       characterBattleResourceInitFromAdmissionInput(admissionInput);
-    if (seen.has(resource.unit.id)) {
+    const key = characterBattleResourceIdentityKey(resource);
+    if (seen.has(key)) {
       issues.push({
         tag: "battleStateInitIssue",
         message: `Duplicate character battle resource unit: ${resource.unit.id}`,
@@ -1043,9 +1047,22 @@ function duplicateCharacterBattleResourceUnitIssues(
       });
       continue;
     }
-    seen.add(resource.unit.id);
+    seen.add(key);
   }
   return issues;
+}
+
+/**
+ * A character resource's identity: its Unit, and for a Spell Access free cast
+ * the spell it casts, since one Unit can grant free casts of several spells.
+ */
+function characterBattleResourceIdentityKey(
+  resource: ReturnType<typeof characterBattleResourceInitFromAdmissionInput>,
+): string {
+  return JSON.stringify([
+    resource.unit.id,
+    resource.spellAccessFreeCast?.spellId ?? null,
+  ]);
 }
 
 function duplicateCharacterBattleFeatureUnitIssues(
@@ -1419,6 +1436,7 @@ function characterSpellcastingInitAdmission(
     creatureInit.characterUnitRefs.flatMap(({ unit }) =>
       "name" in unit && "provenance" in unit ? [unit] : [],
     ),
+    Number(characterBattleLevel(classLevels)),
   );
   if (spellcastingStateIssue !== null) {
     return {

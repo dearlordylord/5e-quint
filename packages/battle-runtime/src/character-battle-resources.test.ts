@@ -4,6 +4,7 @@ import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 
 import type { CharacterBattleClassLevels } from "./character-class-level.ts";
 import {
+  type CharacterBattleSpeciesTraitSpellGrantSelection,
   type CharacterBattleSpellListFact,
   type CharacterBattleMetamagicInit,
   characterBattleMetamagicState,
@@ -822,7 +823,10 @@ describe("character battle resource projections", () => {
   test("admits species trait Spell Access only with its trait's spells and free casts", () => {
     const startSpeciesAccess = (
       access: ReturnType<typeof directSpeciesTraitSpellAccess>,
-      owned = true,
+      options: {
+        readonly owned?: boolean;
+        readonly characterLevel?: number;
+      } = {},
     ) =>
       startBattle({
         battleId: battleId("character-battle-resource-species-trait-access"),
@@ -830,49 +834,94 @@ describe("character battle resource projections", () => {
           characterSeed({
             initiative: 20,
             attack: null,
-            classLevels: [{ className: "fighter", level: 3 }],
+            classLevels: [
+              { className: "fighter", level: options.characterLevel ?? 3 },
+            ],
             resources: access.resources,
-            characterUnitRefs: owned
-              ? [{ unit: access.sourceUnit, supportProfiles: [] }]
-              : [],
+            characterUnitRefs:
+              options.owned === false
+                ? []
+                : [{ unit: access.sourceUnit, supportProfiles: [] }],
             spellcasting: access.spellcasting,
           }),
           statBlockCreatureInit({ initiative: 10 }),
         ],
       });
+    const spellsIssue =
+      "Species trait Spell Access must contain exactly the spells its trait grants at the character's level.";
+    const freeCastIssue =
+      "Species trait Spell Access must have exactly one free-cast resource, of its granted count, for each prepared spell and none for its cantrips.";
+    // The Chthonic legacy at character level 5: both tier spells, each with
+    // its own free cast.
+    const levelFiveChthonic = {
+      alwaysPreparedSpells: [
+        spellRecord("false_life"),
+        spellRecord("ray_of_enfeeblement"),
+      ],
+      freeCastSpellIds: ["false_life", "ray_of_enfeeblement"],
+    };
 
     expect(
       Result.isSuccess(startSpeciesAccess(directSpeciesTraitSpellAccess())),
     ).toBe(true);
+    expect(
+      Result.isSuccess(
+        startSpeciesAccess(directSpeciesTraitSpellAccess(levelFiveChthonic), {
+          characterLevel: 5,
+        }),
+      ),
+    ).toBe(true);
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(directSpeciesTraitSpellAccess(levelFiveChthonic)),
+      spellsIssue,
+    );
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(directSpeciesTraitSpellAccess(), {
+        characterLevel: 1,
+      }),
+      spellsIssue,
+    );
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(
+        directSpeciesTraitSpellAccess({
+          freeCastSpellIds: ["false_life", "false_life"],
+        }),
+      ),
+      "Duplicate character battle resource unit: species_tiefling_fiendish_legacy",
+    );
     expectBattleStartIssueContaining(
       startSpeciesAccess(
         directSpeciesTraitSpellAccess({
           alwaysPreparedSpells: [],
           freeCastSpellIds: [],
         }),
-        false,
+        { owned: false },
       ),
       "Species trait Spell Access must reference a character source Unit.",
     );
     expectBattleStartIssueContaining(
       startSpeciesAccess(
         directSpeciesTraitSpellAccess({
-          cantrips: [spellRecord("ray_of_frost")],
+          grantSelection: { tag: "lineageAbilitySpells" },
         }),
       ),
-      "Species trait Spell Access must contain only spells its trait grants.",
+      "Species trait Spell Access grant selection must match its trait's spell grants.",
     );
+    // Another legacy's cantrip, a spell the trait doesn't grant, and none.
+    for (const cantrips of [
+      [spellRecord("fire_bolt")],
+      [spellRecord("ray_of_frost")],
+      [],
+    ]) {
+      expectBattleStartIssueContaining(
+        startSpeciesAccess(directSpeciesTraitSpellAccess({ cantrips })),
+        spellsIssue,
+      );
+    }
     expectBattleStartIssueContaining(
-      startSpeciesAccess(
-        directSpeciesTraitSpellAccess({
-          alwaysPreparedSpells: [],
-          cantrips: [],
-        }),
-      ),
-      "Species trait Spell Access must contain only spells its trait grants.",
+      startSpeciesAccess(directSpeciesTraitSpellAccess({ freeCastCount: 10 })),
+      freeCastIssue,
     );
-    const freeCastIssue =
-      "Species trait Spell Access must have exactly one free-cast resource for each prepared spell and none for its cantrips.";
     expectBattleStartIssueContaining(
       startSpeciesAccess(
         directSpeciesTraitSpellAccess({ freeCastSpellIds: [] }),
@@ -887,14 +936,60 @@ describe("character battle resource projections", () => {
       ),
       freeCastIssue,
     );
+  });
+
+  test("admits the Forest Gnome's Speak with Animals free casts at the Proficiency Bonus", () => {
+    const lineage = unitLibrary.requireUnit("species_gnome_gnomish_lineage");
+    if (lineage.kind !== "species_trait") {
+      throw new Error("Expected the Gnomish Lineage species trait.");
+    }
+    const startForestGnome = (count: number) =>
+      startBattle({
+        battleId: battleId("character-battle-resource-forest-gnome"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            attack: null,
+            classLevels: [{ className: "fighter", level: 1 }],
+            resources: [
+              {
+                unit: lineage,
+                spellAccessFreeCast: {
+                  spellId: authoredUnitId("speak_with_animals"),
+                  count,
+                },
+                usesRemaining: count,
+              },
+            ],
+            characterUnitRefs: [{ unit: lineage, supportProfiles: [] }],
+            spellcasting: {
+              ...directSpeciesTraitSpellAccess().spellcasting,
+              spellAccesses: [
+                {
+                  source: {
+                    tag: "speciesTrait",
+                    sourceUnit: lineage,
+                    grantSelection: {
+                      tag: "lineageOption",
+                      lineageOptionId: "forest_gnome",
+                    },
+                  },
+                  spellcastingAbilityModifier: 2,
+                  cantrips: [spellRecord("minor_illusion")],
+                  alwaysPreparedSpells: [spellRecord("speak_with_animals")],
+                },
+              ],
+            },
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+
+    // A level 1 character's Proficiency Bonus is 2.
+    expect(Result.isSuccess(startForestGnome(2))).toBe(true);
     expectBattleStartIssueContaining(
-      startSpeciesAccess(
-        directSpeciesTraitSpellAccess({
-          alwaysPreparedSpells: [],
-          freeCastSpellIds: ["false_life"],
-        }),
-      ),
-      freeCastIssue,
+      startForestGnome(1),
+      "Species trait Spell Access must have exactly one free-cast resource, of its granted count, for each prepared spell and none for its cantrips.",
     );
   });
 
@@ -1022,12 +1117,14 @@ function directMagicInitiateSpellAccess(
   };
 }
 
-/** A Chthonic Tiefling legacy's level 1 cantrip and level 3 spell. */
+/** A Chthonic Tiefling legacy at character level 3: its cantrip and its character-level-3 spell. */
 function directSpeciesTraitSpellAccess(
   input: {
     readonly cantrips?: readonly SpellRecord[];
     readonly alwaysPreparedSpells?: readonly SpellRecord[];
     readonly freeCastSpellIds?: readonly string[];
+    readonly freeCastCount?: number;
+    readonly grantSelection?: CharacterBattleSpeciesTraitSpellGrantSelection;
   } = {},
 ) {
   const sourceUnit = unitLibrary.requireUnit(
@@ -1040,8 +1137,11 @@ function directSpeciesTraitSpellAccess(
     sourceUnit,
     resources: (input.freeCastSpellIds ?? ["false_life"]).map((spellId) => ({
       unit: sourceUnit,
-      spellAccessFreeCast: { spellId: authoredUnitId(spellId), count: 1 },
-      usesRemaining: 1,
+      spellAccessFreeCast: {
+        spellId: authoredUnitId(spellId),
+        count: input.freeCastCount ?? 1,
+      },
+      usesRemaining: input.freeCastCount ?? 1,
     })),
     spellcasting: {
       spellcastingSource: { tag: "spellAccessOnly" as const },
@@ -1052,7 +1152,14 @@ function directSpeciesTraitSpellAccess(
       featurePreparedSpells: [],
       spellAccesses: [
         {
-          source: { tag: "speciesTrait" as const, sourceUnit },
+          source: {
+            tag: "speciesTrait" as const,
+            sourceUnit,
+            grantSelection: input.grantSelection ?? {
+              tag: "lineageOption" as const,
+              lineageOptionId: "chthonic" as const,
+            },
+          },
           spellcastingAbilityModifier: 2,
           cantrips: input.cantrips ?? [spellRecord("chill_touch")],
           alwaysPreparedSpells: input.alwaysPreparedSpells ?? [
