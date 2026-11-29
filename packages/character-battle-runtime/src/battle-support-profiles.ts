@@ -14,7 +14,7 @@ import {
 import {
   characterBuildUnitRefs,
   classUnitIdToClassName,
-  type CharacterBuild,
+  type CharacterBuildProjection,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { traverseValidation } from "@dnd/shared/validation";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -87,7 +87,7 @@ export type CharacterBattleSupportAdmission = {
 };
 
 export function characterBattleSupportProjection(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   weaponMasteries?: readonly CharacterBattleWeaponMasterySelection[],
   classLevels?: CharacterBattleCreatureInit["classLevels"],
@@ -112,7 +112,7 @@ export function characterBattleSupportProjection(
 }
 
 export function characterBattleSupportAdmission(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
   weaponMasteries?: readonly CharacterBattleWeaponMasterySelection[],
   classLevels?: CharacterBattleCreatureInit["classLevels"],
@@ -189,7 +189,7 @@ export function characterBattleSupportAdmission(
 }
 
 function characterBattleSupportUnitRefs(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): ReturnType<typeof characterBuildUnitRefs> {
   const spellcasting = build.spellcasting;
@@ -347,7 +347,7 @@ function characterBattleResourceAdmission(
 }
 
 export function battleSupportProfileSourceFactsForBuild(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   BattleUnitSupportProfileSourceFacts | undefined,
@@ -392,7 +392,7 @@ function draconicAncestryDamageTypeSource(
 }
 
 export function characterBattleWeaponMasterySelections(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
   readonly CharacterBattleWeaponMasterySelection[],

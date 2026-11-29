@@ -704,6 +704,74 @@ describe("Character Sheet spell projection", () => {
       ],
     });
   });
+  test.each([
+    ["prayer_of_healing", 0],
+    ["ray_of_sickness", 0],
+    ["dispel_magic", 1],
+  ] as const)(
+    "rejects a partial spell with an extra activation phase from %s",
+    (sourceId, phaseIndex) => {
+      const root = requireSpell("prayer_of_healing");
+      if (root.mechanics.family !== "activation") {
+        throw new Error("Expected a rest-benefit activation spell.");
+      }
+      const [phase] = root.mechanics.phases;
+      const source = requireSpell(sourceId);
+      const extra =
+        source.mechanics.family === "activation"
+          ? source.mechanics.phases[phaseIndex]
+          : undefined;
+      if (extra === undefined)
+        throw new Error("Expected a second phase fixture.");
+      const unsupported = decodeUnitRecordSync({
+        ...root,
+        id: unitId("synthetic_dual_rest_benefit"),
+        name: "Synthetic Dual Rest Benefit",
+        provenance: {
+          kind: "synthetic-test",
+          section: "Synthetic/Rest Benefit",
+        },
+        mechanics: { ...root.mechanics, phases: [extra, phase] },
+      });
+      const projection = projectPartialCharacterSheetSpell(unsupported);
+      if (projection.tag !== "unreadable") {
+        throw new Error("Expected the extra phase to block projection.");
+      }
+      expect(projection.issues.map(issueCoordinate)).toEqual([
+        "recordMechanics/procedure:1",
+      ]);
+      expect(projection.issues[0].message).toBe(
+        "A Character Sheet spell profile requires one activation phase.",
+      );
+    },
+  );
+  test("reports a level-five save without a supported failure effect", () => {
+    const root = requireSpell("geas");
+    if (root.mechanics.family !== "activation") {
+      throw new Error("Expected a save activation fixture.");
+    }
+    const [phase] = root.mechanics.phases;
+    if (phase.kind !== "save_gate") throw new Error("Expected a save phase.");
+    const unsupported = decodeUnitRecordSync({
+      ...root,
+      id: unitId("synthetic_save_without_failure_effect"),
+      name: "Synthetic Save Without Failure Effect",
+      provenance: { kind: "synthetic-test", section: "Synthetic/Save" },
+      mechanics: {
+        ...root.mechanics,
+        phases: [{ ...phase, onFail: { kind: "none" } }],
+      },
+    });
+    const projection = projectPartialCharacterSheetSpell(unsupported);
+    if (projection.tag !== "unreadable") {
+      throw new Error(
+        "Expected the missing failure effect to block projection.",
+      );
+    }
+    expect(projection.issues.map(issueCoordinate)).toEqual([
+      "recordMechanics/procedure:1/effect:1",
+    ]);
+  });
 });
 
 function expectCoordinates(

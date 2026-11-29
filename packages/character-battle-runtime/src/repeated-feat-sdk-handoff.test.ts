@@ -1,4 +1,3 @@
-import { parseCharacterBuild } from "../../character-sheet-runtime/src/stored-sheet-parser.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-566 fighter_additional_fighting_style
 // KERNEL-COVERAGE: parity-witness CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.feat-grant-occurrences
@@ -8,6 +7,9 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   advanceCharacterBuildClassLevel,
+  decodeStoredCharacterBuild,
+  retainCharacterBuild,
+  restoreCharacterBuild,
   classUnitIdFromUnitId,
   creationChoiceOptionId,
   fighterLevelGainWithFightingStyleReplacement,
@@ -142,27 +144,40 @@ describe("repeated feat grant SDK handoff", () => {
         },
       }),
     );
+    const retained = retainCharacterBuild({ build: eight, unitLibrary });
     expect(
       success(
-        parseCharacterBuild(JSON.parse(JSON.stringify(eight)), unitLibrary),
+        restoreCharacterBuild({
+          retained: success(
+            decodeStoredCharacterBuild(JSON.parse(JSON.stringify(retained))),
+          ),
+          unitLibrary,
+        }),
       ).features,
     ).toEqual(eight.features);
     const erased = {
-      ...eight,
-      features: eight.features.map((feature) => {
-        if (
-          feature.kind !== "selectedClassChoice" ||
-          feature.selectedFromGrantLevel !== 8
-        )
-          return feature;
-        const { selectedFromGrantLevel: omitted, ...selection } = feature;
-        void omitted;
-        return selection;
-      }),
+      ...retained,
+      development: {
+        ...retained.development,
+        levelGains: retained.development.levelGains.map((entry) => ({
+          ...entry,
+          gain: {
+            ...entry.gain,
+            gainedChoices: entry.gain.gainedChoices?.map((choice) => {
+              if (choice.kind !== "feat" || choice.grantLevel !== 8)
+                return choice;
+              const { grantLevel: _grantLevel, ...withoutOccurrence } = choice;
+              return withoutOccurrence;
+            }),
+          },
+        })),
+      },
     };
-    expect(Result.isFailure(parseCharacterBuild(erased, unitLibrary))).toBe(
-      true,
-    );
+    expect(
+      Result.isFailure(
+        decodeStoredCharacterBuild(JSON.parse(JSON.stringify(erased))),
+      ),
+    ).toBe(true);
     expect(eight.features).toEqual(
       expect.arrayContaining([
         {

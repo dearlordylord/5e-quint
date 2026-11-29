@@ -294,7 +294,7 @@ function expectedArcaneHandProjection(): ArcaneHandSelectedIdentityProjection {
 function arcaneHandWizardSheet(input: {
   readonly preparedSpells: readonly string[];
   readonly slots: number;
-}): CharacterSheet {
+}): CharacterSheet<undefined> {
   return requireSuccess(
     rebuildCharacterSheetFixture({
       characterId: characterSheetId("character:arcane-hand-wizard-9"),

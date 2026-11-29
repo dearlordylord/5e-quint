@@ -4,6 +4,7 @@
 
 module battleRuntimeMetamagicCareful {
   import unitFeatureMetamagicOptionFactCore.* from "../shared-algebras/proofs/rule-core/unit-feature-metamagic-option-fact-core"
+  import savingThrowModifierCollectorCore.* from "../shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeMetamagicSaveCommon.* from "./battle-runtime-metamagic-save-common"
 
@@ -33,6 +34,26 @@ module battleRuntimeMetamagicCareful {
     protectedTargets.size() <= carefulSpellMaxProtectedTargets(charismaModifier) and
     protectedTargets.forall(target => spellTargets.contains(target))
 
+  pure def carefulSpellSavingThrowRequirement(
+    circumstances: SavingThrowCircumstances,
+    selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
+    protectedTargets: Set[Actor],
+    target: Actor,
+  ): SavingThrowRequirement =
+    savingThrowRequirement({
+      ...circumstances,
+      succeedsAutomatically: circumstances.succeedsAutomatically or
+        carefulSpellProtectsTarget(selectedOptions, protectedTargets, target),
+    })
+
+  pure def carefulSpellProtectsTarget(
+    selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
+    protectedTargets: Set[Actor],
+    target: Actor,
+  ): bool =
+    selectedOptions.contains(carefulSpellMetamagicFact) and
+    protectedTargets.contains(target)
+
   pure def carefulSpellSuppressesSuccessfulHalfDamage(
     procedure: BattleRuntimeSaveMetamagicProcedure,
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
@@ -40,9 +61,8 @@ module battleRuntimeMetamagicCareful {
     target: Actor,
     saveSucceeded: bool,
   ): bool =
-    selectedOptions == Set(carefulSpellMetamagicFact) and
     saveSucceeded and
-    protectedTargets.contains(target) and
+    carefulSpellProtectsTarget(selectedOptions, protectedTargets, target) and
     saveMetamagicProcedureHasHalfDamageSuccess(procedure)
 
   pure def saveMetamagicProcedureHasHalfDamageSuccess(

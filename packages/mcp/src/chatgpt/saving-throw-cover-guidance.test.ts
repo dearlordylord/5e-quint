@@ -98,6 +98,17 @@ describe("Saving throw cover guidance", () => {
     }
   });
 
+  it("tells the table to submit an automatic success without rolling", () => {
+    const instruction =
+      "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.";
+    expect(
+      guidanceFor({
+        ...saveHole,
+        targetAutomaticSuccesses: [combatantId(targetId)],
+      }).instructions,
+    ).toContain(instruction);
+  });
+
   it("tells the table a target that fails without rolling has no roll", () => {
     const instruction =
       "Each target in targetAutomaticFailures fails this saving throw without rolling, because of the conditions listed with it. Give its outcome succeeded false and withoutRoll true, with no d20TestRoll.";

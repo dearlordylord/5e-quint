@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetTelepathicBondInvocation,
   type CharacterSheetTelepathicBondResult,
@@ -23,11 +24,14 @@ const TELEPATHIC_BOND_SPELL_LEVEL = spellSlotLevel(5);
 const TELEPATHIC_BOND_TARGET_LIMIT = PositiveInteger(8);
 const TELEPATHIC_BOND_RANGE_FEET = 30;
 
-export function castTelepathicBond(input: {
-  readonly sheet: CharacterSheet;
+export function castTelepathicBond<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly targets: readonly CharacterSheetTelepathicBondTarget[];
-}): Result.Result<CharacterSheetTelepathicBondResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetTelepathicBondResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

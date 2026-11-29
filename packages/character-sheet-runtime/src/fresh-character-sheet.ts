@@ -3,6 +3,7 @@ import { Brand, Result, Schema } from "effect";
 
 import {
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetConstructionIssue,
 } from "./sheet-types.ts";
 import {
@@ -30,33 +31,39 @@ export const CharacterSheetConstructionIssuesSchema = Schema.NonEmptyArray(
 export type FreshCharacterSheetProjection = Schema.Schema.Type<
   typeof FreshCharacterSheetProjectionSchema
 >;
-type SpellcastingCharacterSheet = Extract<
-  CharacterSheet,
+type CanonicalDevelopment = CharacterSheet["build"]["development"];
+
+type SpellcastingCharacterSheet<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = Extract<
+  CharacterSheet<History>,
   { readonly spellSlotExpenditures: readonly unknown[] }
 >;
-type NonSpellcastingCharacterSheet = Exclude<
-  CharacterSheet,
-  SpellcastingCharacterSheet
->;
+type NonSpellcastingCharacterSheet<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = Exclude<CharacterSheet<History>, SpellcastingCharacterSheet<History>>;
 type FreshSpellcastingCharacterSheetProjection = Schema.Schema.Type<
   typeof FreshSpellcastingCharacterSheetProjectionSchema
 >;
 type FreshNonSpellcastingCharacterSheetProjection = Schema.Schema.Type<
   typeof FreshNonSpellcastingCharacterSheetProjectionSchema
 >;
-export type FreshSpellcastingCharacterSheet = Omit<
-  SpellcastingCharacterSheet,
-  "pactSlotExpenditure"
-> & {
+export type FreshSpellcastingCharacterSheet<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = Omit<SpellcastingCharacterSheet<History>, "pactSlotExpenditure"> & {
   readonly pactSlotExpenditure: undefined;
 } & FreshSpellcastingCharacterSheetProjection &
   Brand.Brand<"FreshCharacterSheet">;
-export type FreshNonSpellcastingCharacterSheet = NonSpellcastingCharacterSheet &
+export type FreshNonSpellcastingCharacterSheet<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> = NonSpellcastingCharacterSheet<History> &
   FreshNonSpellcastingCharacterSheetProjection &
   Brand.Brand<"FreshCharacterSheet">;
-export type FreshCharacterSheet =
-  | FreshSpellcastingCharacterSheet
-  | FreshNonSpellcastingCharacterSheet;
+export type FreshCharacterSheet<
+  History extends SheetBuildHistory = CanonicalDevelopment,
+> =
+  | FreshSpellcastingCharacterSheet<History>
+  | FreshNonSpellcastingCharacterSheet<History>;
 
 export const freshCharacterSheet = Brand.nominal<FreshCharacterSheet>();
 
@@ -176,9 +183,11 @@ function isNonSpellcastingCharacterSheet(
   return isNonSpellcastingBuild(sheet.build);
 }
 
-export function isFreshSpellcastingCharacterSheet(
-  sheet: FreshCharacterSheet,
-): sheet is FreshSpellcastingCharacterSheet {
+export function isFreshSpellcastingCharacterSheet<
+  History extends SheetBuildHistory,
+>(
+  sheet: FreshCharacterSheet<History>,
+): sheet is FreshSpellcastingCharacterSheet<History> {
   return "spellSlotExpenditures" in sheet;
 }
 
@@ -195,7 +204,7 @@ export function characterSheetConstructionIssuesSummary(
 }
 
 export function freshCharacterSheetProjection(
-  sheet: FreshCharacterSheet,
+  sheet: FreshCharacterSheet<SheetBuildHistory>,
 ): FreshCharacterSheetProjection {
   const {
     tag: _tag,

@@ -1,3 +1,14 @@
+import {
+  discoverBattleActs,
+  settleBattleRuntimeTransaction,
+} from "@dnd/battle-runtime";
+import {
+  characterSheetId,
+  createFreshCharacterSheet,
+} from "@dnd/character-sheet-runtime";
+import { Hp } from "@dnd/shared/types";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { handleToolCall } from "./server.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -68,7 +79,57 @@ test("atomically replaces one canonical snapshot, preserves archive bytes, and r
     await Effect.runPromise(
       root.diceSampling.sample([{ dice: 2, dieSize: 20 }]),
     );
+    const fighter = value(
+      createFreshCharacterSheet({
+        characterId: characterSheetId("character:storage-fighter"),
+        build: buildFor("fighter", 1),
+        unitLibrary: root.unitLibrary,
+        hitPointMaximumReduction: Hp(0),
+        tempHp: Hp(0),
+        conditions: [],
+      }),
+    );
+    root.sessionStore.characters.set(fighter);
+    const started = handleToolCall(root, "start_battle", {
+      battleId: "battle:stored-pending-selection",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          kind: "statBlock",
+          statBlockId: "stat_block_goblin_warrior",
+          combatantId: "goblin",
+          initiative: 20,
+          ammunitionStocks: [{ ammunition: "arrow", remaining: 20 }],
+          admissionSource: { kind: "encounterParticipant" },
+        },
+        {
+          kind: "characterSession",
+          characterId: fighter.characterId,
+          combatantId: "fighter",
+          initiative: 10,
+          ammunitionStocks: [],
+        },
+      ],
+    });
+    expect("isError" in started && started.isError).not.toBe(true);
+    const session = root.sessionStore.battleSession;
+    if (session === null) throw new Error("Expected an active Battle.");
+    const act = discoverBattleActs(session)[0];
+    if (act === undefined) throw new Error("Expected a Battle act.");
+    const pending = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: act.subject, fills: [] },
+      statBlockCatalog: root.battleStatBlockExecutionCatalog,
+    });
+    expect(pending.tag).toBe("needsHoles");
+    value(root.sessionStore.storeBattleTransactionResult(session, pending));
+    const selection = root.sessionStore.getPendingBattleSelection();
+    if (selection === null) throw new Error("Expected a pending selection.");
     const next = value(encodePlaySessionContinuation(root));
+    expect(JSON.stringify(next)).toContain('"development"');
+    expect(JSON.stringify(next)).not.toContain('"constitutionModifierAtGain"');
     const change: PlaySessionRepositoryCommit = {
       continuation: next,
       tenure,
@@ -101,6 +162,22 @@ test("atomically replaces one canonical snapshot, preserves archive bytes, and r
       decodePlaySessionContinuation(root, seed, stored.record.continuation),
     );
     expect(
+      restored.sessionStore.characters.get(fighter.characterId),
+    ).toMatchObject({
+      tag: "inBattle",
+      sheet: { build: fighter.build, hitPoints: fighter.hitPoints },
+    });
+    expect(handleToolCall(restored, "read_battle_state", {})).toEqual(
+      handleToolCall(root, "read_battle_state", {}),
+    );
+    expect(restored.sessionStore.getPendingBattleSelection()?.selectionId).toBe(
+      selection.selectionId,
+    );
+    const cancelled = handleToolCall(restored, "cancel_battle_action", {
+      expectedSelectionId: selection.selectionId,
+    });
+    expect("isError" in cancelled && cancelled.isError).not.toBe(true);
+    expect(
       await Effect.runPromise(
         restored.diceSampling.sample([{ dice: 3, dieSize: 6 }]),
       ),
@@ -111,12 +188,15 @@ test("atomically replaces one canonical snapshot, preserves archive bytes, and r
     );
     database
       .prepare(
-        "UPDATE play_sessions SET format_version = 4 WHERE play_session_id = ?",
+        "UPDATE play_sessions SET format_version = 5 WHERE play_session_id = ?",
       )
       .run(initial.playSessionId);
     expect(repository.load(initial.playSessionId)).toMatchObject({
       _tag: "Failure",
-      failure: { reason: "invalidStoredRecord" },
+      failure: {
+        reason: "invalidStoredRecord",
+        message: expect.stringContaining("format_version"),
+      },
     });
   } finally {
     database.close();

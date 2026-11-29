@@ -50,6 +50,7 @@ import {
   characterBuildSelectedReferenceCount,
   characterBuildSelectedReferencesWithRoute,
   characterBuildUnitRefs,
+  characterClassLevel,
   characterDraftId,
   choiceCardinalityBounds,
   classUnitId,
@@ -65,15 +66,14 @@ import {
   finalizeCharacterDraft as finalizeRuntimeCharacterDraft,
   loadoutEquipmentUnitId,
   loadoutSourceHoleIdText,
-  progressionOptionId,
   recordCharacterBuildSelectedReferenceRetentionWithRoute,
   sorcererMetamagicOptionId,
   warlockLevelGain,
   type CharacterBuild,
-  type CharacterBuildEldritchInvocationSelection,
   type CharacterBuildEldritchInvocationRepeatableChoice,
   type CharacterBuildWarlockEldritchInvocationSelectionInput,
   type CharacterBuildWarlockLevelGain,
+  type CharacterBuildClassLevelGain,
   type CharacterBuildSelectedReferenceRoute,
   type CharacterBuildClassFeatureFactsProjectionRoute,
   type CharacterBuildResource,
@@ -88,10 +88,21 @@ import {
   type UnitChoiceKey,
 } from "./index.ts";
 import {
+  completeSupportedProgressionDraft,
+  progressionFill,
+  testProgression,
+} from "./supported-progression-fill.test-support.ts";
+import {
+  CLASS_CANTRIP_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
+} from "./phase1-manifest.ts";
+import type { CharacterBuildProjection } from "./types.ts";
+import {
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
-  PHASE1_WEAPON_DAGGER_UNIT_ID,
+  PHASE1_WEAPON_FLAIL_UNIT_ID,
   PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID,
-  PHASE1_WEAPON_SHORTSWORD_UNIT_ID,
+  PHASE1_WEAPON_SPEAR_UNIT_ID,
   SRD_ROGUE_CLASS_UNIT_ID,
 } from "./phase1-manifest.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
@@ -126,8 +137,8 @@ const FIGHTER_WEAPON_MASTERY_UNIT_ID = "fighter_weapon_mastery";
 const FIGHTER_FIGHTING_STYLE_SELECTION_COUNT = 1;
 const FIGHTER_LEVEL_ONE_WEAPON_MASTERY_UNIT_IDS = [
   PHASE1_WEAPON_LONGSWORD_UNIT_ID,
-  PHASE1_WEAPON_DAGGER_UNIT_ID,
-  PHASE1_WEAPON_SHORTSWORD_UNIT_ID,
+  PHASE1_WEAPON_SPEAR_UNIT_ID,
+  PHASE1_WEAPON_FLAIL_UNIT_ID,
 ] as const;
 const FIGHTER_LEVEL_ONE_WEAPON_MASTERY_SELECTION_COUNT =
   FIGHTER_LEVEL_ONE_WEAPON_MASTERY_UNIT_IDS.length;
@@ -147,8 +158,8 @@ const LEVEL_ONE_ROGUE_EXPERTISE_SKILLS = [
   "stealth",
 ] as const satisfies ReadonlyArray<Skill>;
 const LEVEL_ONE_ROGUE_WEAPON_MASTERY_UNIT_IDS = [
-  PHASE1_WEAPON_DAGGER_UNIT_ID,
-  PHASE1_WEAPON_SHORTSWORD_UNIT_ID,
+  PHASE1_WEAPON_SPEAR_UNIT_ID,
+  PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID,
 ] as const;
 const LEVEL_ONE_ROGUE_SELECTED_REFERENCE_COUNT =
   LEVEL_ONE_ROGUE_EXPERTISE_SKILLS.length +
@@ -177,6 +188,7 @@ const POISON_SPRAY_CHOICE = {
 
 const HOLE_BY_TAG = {
   CreationDraftStructureHoleFamily: "draftStructure",
+  CreationProgressionHoleFamily: "progression",
   CreationUnitChoiceHoleFamily: "unitChoice",
   CreationAbilityScoreHoleFamily: "abilityScore",
   CreationEquipmentSelectionHoleFamily: "equipmentSelection",
@@ -187,6 +199,7 @@ type CharacterCreationRouteHole =
 
 const FILL_BY_TAG = {
   CreationChoiceSetFill: "choiceSet",
+  CreationProgressionFill: "progression",
   CreationAbilityScoreAssignmentFill: "abilityScoreAssignment",
   CreationEquipmentSelectionFill: "equipmentSelection",
   CreationLoadoutSelectionFill: "loadoutSelection",
@@ -446,14 +459,14 @@ describe("character creation reducer route connector MBT", () => {
         applyCreationFillBatch({
           subject: "fillBatch",
           fills: ["choiceSet"],
-          holes: ["abilityScore", "draftStructure"],
+          holes: ["abilityScore", "draftStructure", "progression"],
           owner: routeCase.owner,
         }),
       );
       expect(discoveryEvent, routeCase.name).toEqual(
         discoverCreationHoles({
           subject: "optionDiscovery",
-          holes: ["abilityScore", "draftStructure"],
+          holes: ["abilityScore", "draftStructure", "progression"],
           owner: "creationHoleFrontier",
         }),
       );
@@ -756,11 +769,7 @@ function createRuntimeRouteDriver() {
       },
       doRejectWrongKindPrimaryClass: () => {
         submitCreationFillBatch(session, {
-          fills: [
-            wrongKindAbilityScoreFill(
-              choiceHoleByDraftPath(session.holes, "draft.progression.initial"),
-            ),
-          ],
+          fills: [wrongKindAbilityScoreFill()],
           owner: "characterDraft",
         });
       },
@@ -968,6 +977,7 @@ function routeHoleFamilies(
 
 function routeHoleFamily(hole: CreationHole): CharacterCreationRouteHole {
   if (hole.kind === "abilityScores") return "abilityScore";
+  if (hole.kind === "progression") return "progression";
   if (hole.source.tag === "draft") return "draftStructure";
   if (hole.source.tag === "loadout") return "loadout";
   return equipmentChoiceKey(hole.source.choiceKey)
@@ -982,6 +992,7 @@ function routeFillFamilies(
   return uniqueSorted(
     fills.map((fill) => {
       if (fill.kind === "abilityScores") return "abilityScoreAssignment";
+      if (fill.kind === "progression") return "progression";
       const hole = openHoles.find(
         (candidate) => candidate.holeId === fill.holeId,
       );
@@ -1013,14 +1024,7 @@ function initialManifestFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(choiceHoleByDraftPath(holes, "draft.progression.initial"), [
-      progressionOptionId({
-        startingClass: classUnitId(
-          authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-        ),
-        advancements: [],
-      }),
-    ]),
+    progressionFill([authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID)]),
     choiceFill(choiceHoleByDraftPath(holes, "draft.background"), [
       PHASE1_BACKGROUND_SOLDIER_UNIT_ID,
     ]),
@@ -1042,14 +1046,7 @@ function initialChoicesOnlyFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(choiceHoleByDraftPath(holes, "draft.progression.initial"), [
-      progressionOptionId({
-        startingClass: classUnitId(
-          authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-        ),
-        advancements: [],
-      }),
-    ]),
+    progressionFill([authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID)]),
     choiceFill(choiceHoleByDraftPath(holes, "draft.background"), [
       PHASE1_BACKGROUND_SOLDIER_UNIT_ID,
     ]),
@@ -1083,20 +1080,7 @@ function duplicateLanguageHoleFills(
 }
 
 function closedInitialProgressionHoleFills(): readonly CreationFill[] {
-  return [
-    {
-      kind: "choice",
-      holeId: creationHoleId("cc:draft:draft.progression.initial"),
-      optionIds: [
-        progressionOptionId({
-          startingClass: classUnitId(
-            authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-          ),
-          advancements: [],
-        }),
-      ],
-    },
-  ];
+  return [progressionFill([authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID)])];
 }
 
 function manifestChoiceFills(
@@ -1212,12 +1196,7 @@ function levelOneRogueExpertiseInitialManifestFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(choiceHoleByDraftPath(holes, "draft.progression.initial"), [
-      progressionOptionId({
-        startingClass: classUnitId(authoredUnitId(SRD_ROGUE_CLASS_UNIT_ID)),
-        advancements: [],
-      }),
-    ]),
+    progressionFill([authoredUnitId(SRD_ROGUE_CLASS_UNIT_ID)]),
     choiceFill(choiceHoleByDraftPath(holes, "draft.background"), [
       PHASE1_BACKGROUND_SOLDIER_UNIT_ID,
     ]),
@@ -1236,6 +1215,9 @@ function levelOneRogueExpertiseInitialManifestFills(
 }
 
 function supportedRogueExpertiseFillForHole(hole: CreationHole): CreationFill {
+  if (hole.kind === "progression") {
+    return progressionFill([authoredUnitId(SRD_ROGUE_CLASS_UNIT_ID)]);
+  }
   if (hole.kind === "abilityScores") {
     return standardArrayFill([hole], "draft.abilityScoreGeneration");
   }
@@ -1420,9 +1402,7 @@ function standardArrayFill(
   };
 }
 
-function wrongKindAbilityScoreFill(
-  hole: Extract<CreationHole, { readonly kind: "choice" }>,
-): CreationFill {
+function wrongKindAbilityScoreFill(): CreationFill {
   const scores = abilityScoreAssignment({
     str: 15,
     dex: 14,
@@ -1436,7 +1416,7 @@ function wrongKindAbilityScoreFill(
   }
   return {
     kind: "abilityScores",
-    holeId: hole.holeId,
+    holeId: creationHoleId("cc:draft:draft.progression.initial"),
     method: "standardArray",
     value: scores.success,
   };
@@ -1538,6 +1518,7 @@ function observeMonkFocusAndUncannyMetabolismBuildFacts(
     {
       classUnitId: classUnitId(authoredUnitId("class_monk")),
       hitPointRule: { tag: "fixedHigherLevelGain" },
+      constitutionModifierAtGain: 1,
     },
   ]);
   expect(resource.resource.kind).toBe("use_count");
@@ -1586,6 +1567,7 @@ function observeSorcererFontAndMetamagicBuildFacts(
     {
       classUnitId: classUnitId(authoredUnitId("class_sorcerer")),
       hitPointRule: { tag: "fixedHigherLevelGain" },
+      constitutionModifierAtGain: 1,
     },
   ]);
   expect(build.features).toHaveLength(2);
@@ -1623,7 +1605,7 @@ function classFeatureProjectionBuild(input: {
   readonly startingClass: string;
   readonly totalLevel: 1 | 2;
   readonly features?: CharacterBuild["features"];
-}): CharacterBuild {
+}): CharacterBuildProjection {
   return {
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
@@ -1852,7 +1834,7 @@ function levelOneRogueExpertisePublicCreationReplay(): {
   };
 }
 
-function selectedReferenceFixtureBuild(): CharacterBuild {
+function selectedReferenceFixtureBuild(): CharacterBuildProjection {
   return fightingStyleSelectedReferenceFixtureBuild(
     PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
   );
@@ -1860,7 +1842,7 @@ function selectedReferenceFixtureBuild(): CharacterBuild {
 
 function fightingStyleSelectedReferenceFixtureBuild(
   selectedFeatUnitId: string,
-): CharacterBuild {
+): CharacterBuildProjection {
   return classFeatureProjectionBuild({
     startingClass: "class_fighter",
     totalLevel: 1,
@@ -1877,14 +1859,27 @@ function projectSelectedReferenceWithFactsRoute(
 function fighterLevelOneFightingStyleReplacementFixtureBuild(
   selectedFeatUnitId: string,
 ): CharacterBuild {
-  return classFeatureProjectionBuild({
-    startingClass: "class_fighter",
-    totalLevel: 1,
-    features: [
-      fightingStyleSelectedReferenceFeature(selectedFeatUnitId),
-      ...fighterLevelOneWeaponMasterySelectedReferenceFeatures(),
-    ],
+  const draft = completeSupportedProgressionDraft({
+    draftId: "cc:route-fighter-style-replacement",
+    unitLibrary,
+    progression: testProgression(
+      unitLibrary,
+      authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
+      1,
+    ),
+    fixtureOptionIds: (source) => {
+      if (source.unitId === FIGHTER_FIGHTING_STYLE_UNIT_ID) {
+        return [creationChoiceOptionId(selectedFeatUnitId)];
+      }
+      if (source.unitId === FIGHTER_WEAPON_MASTERY_UNIT_ID) {
+        return FIGHTER_LEVEL_ONE_WEAPON_MASTERY_UNIT_IDS.map(
+          creationChoiceOptionId,
+        );
+      }
+      return undefined;
+    },
   });
+  return requireReadyFixtureBuild(draft);
 }
 
 function fightingStyleSelectedReferenceFeature(
@@ -1895,14 +1890,6 @@ function fightingStyleSelectedReferenceFeature(
     selectedFromUnitId: authoredUnitId(FIGHTER_FIGHTING_STYLE_UNIT_ID),
     unitId: authoredUnitId(selectedFeatUnitId),
   };
-}
-
-function fighterLevelOneWeaponMasterySelectedReferenceFeatures(): readonly SelectedClassChoiceFeature[] {
-  return FIGHTER_LEVEL_ONE_WEAPON_MASTERY_UNIT_IDS.map((unitId) => ({
-    kind: "selectedClassChoice",
-    selectedFromUnitId: authoredUnitId(FIGHTER_WEAPON_MASTERY_UNIT_ID),
-    unitId,
-  }));
 }
 
 function selectedClassChoiceFeaturesFor(
@@ -1965,6 +1952,7 @@ function replaceFighterFightingStyleSelectedReferenceRoute(input: {
       {
         classUnitId: classUnitId(authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID)),
         hitPointRule: { tag: "fixedHigherLevelGain" },
+        constitutionModifierAtGain: 1,
       },
     ]);
     expect(characterBuildSelectedReferenceCount(replacement.build)).toBe(
@@ -2086,17 +2074,32 @@ function warlockLevelOneInvocationBuild(
     readonly preparedSpells?: readonly string[];
   } = {},
 ): CharacterBuild {
-  return warlockBuild({
-    totalLevel: 1,
-    invocations: [nonRepeatableInvocation(ARMOR_OF_SHADOWS_INVOCATION_ID)],
-    cantrips: input.cantrips ?? [
-      ELDRITCH_BLAST_CANTRIP_UNIT_ID,
-      "prestidigitation",
-    ],
-    preparedSpells: input.preparedSpells ?? ["charm_person", "hex"],
-    pactSlotCount: 1,
-    pactSlotLevel: 1,
+  const draft = completeSupportedProgressionDraft({
+    draftId: "cc:route-warlock-invocations",
+    unitLibrary,
+    progression: testProgression(
+      unitLibrary,
+      authoredUnitId(WARLOCK_CLASS_UNIT_ID),
+      1,
+    ),
+    fixtureOptionIds: (source) => {
+      if (source.choiceKey === CLASS_CANTRIP_CHOICE_KEY) {
+        return (
+          input.cantrips ?? [ELDRITCH_BLAST_CANTRIP_UNIT_ID, "prestidigitation"]
+        ).map(creationChoiceOptionId);
+      }
+      if (source.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY) {
+        return (input.preparedSpells ?? ["charm_person", "hex"]).map(
+          creationChoiceOptionId,
+        );
+      }
+      if (source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY) {
+        return [creationChoiceOptionId(ARMOR_OF_SHADOWS_INVOCATION_ID)];
+      }
+      return undefined;
+    },
   });
+  return requireReadyFixtureBuild(draft);
 }
 
 function levelTwoNonRepeatableInvocationBuild(): CharacterBuild {
@@ -2116,31 +2119,40 @@ function levelTwoRepeatableInvocationBuild(): CharacterBuild {
 }
 
 function warlockLevelFiveThirstingBladeBuild(): CharacterBuild {
-  return warlockBuild({
-    totalLevel: 5,
-    invocations: [
-      nonRepeatableInvocation(ARMOR_OF_SHADOWS_INVOCATION_ID),
-      nonRepeatableInvocation(PACT_OF_THE_BLADE_INVOCATION_ID),
-      nonRepeatableInvocation(DEVILS_SIGHT_INVOCATION_ID),
-      nonRepeatableInvocation(ELDRITCH_MIND_INVOCATION_ID),
-      nonRepeatableInvocation(THIRSTING_BLADE_INVOCATION_ID),
-    ],
-    cantrips: [
-      ELDRITCH_BLAST_CANTRIP_UNIT_ID,
-      "prestidigitation",
-      POISON_SPRAY_CANTRIP_UNIT_ID,
-    ],
-    preparedSpells: [
-      "charm_person",
-      "hex",
-      "bane",
-      "mirror_image",
-      "detect_magic",
-      "expeditious_retreat",
-    ],
-    pactSlotCount: 2,
-    pactSlotLevel: 3,
-  });
+  const levelGains = [
+    parsedWarlockLevelGain({
+      gainedPreparedSpells: ["bane"],
+      gainedChoices: warlockFiendPatronGain,
+      gainedInvocations: [],
+    }),
+    parsedWarlockLevelGain({
+      gainedCantrips: [POISON_SPRAY_CANTRIP_UNIT_ID],
+      gainedPreparedSpells: ["detect_magic"],
+      gainedChoices: [
+        {
+          kind: "feat",
+          featureUnitId: authoredUnitId("warlock_ability_score_improvement_l4"),
+          grantLevel: characterClassLevel(4),
+          selectedFeatUnitId: authoredUnitId("feat_ability_score_improvement"),
+          abilityScoreIncreaseOptionId: creationChoiceOptionId(
+            "ability_score:con:+2:max20",
+          ),
+        },
+      ],
+      gainedInvocations: [],
+    }),
+    parsedWarlockLevelGain({
+      gainedPreparedSpells: ["expeditious_retreat"],
+      gainedInvocations: [
+        nonRepeatableInvocation(THIRSTING_BLADE_INVOCATION_ID),
+        nonRepeatableInvocation(ELDRITCH_MIND_INVOCATION_ID),
+      ],
+    }),
+  ];
+  return levelGains.reduce(
+    (build, levelGain) => acceptedWarlockLevelGainBuild({ build, levelGain }),
+    levelTwoNonRepeatableInvocationBuild(),
+  );
 }
 
 function acceptedWarlockLevelGainBuild(input: {
@@ -2163,54 +2175,14 @@ function acceptedWarlockLevelGainBuild(input: {
   return advanced.build;
 }
 
-function warlockBuild(input: {
-  readonly totalLevel: 1 | 2 | 5;
-  readonly invocations: readonly CharacterBuildWarlockEldritchInvocationSelectionInput[];
-  readonly cantrips: readonly string[];
-  readonly preparedSpells: readonly string[];
-  readonly pactSlotCount: number;
-  readonly pactSlotLevel: number;
-}): CharacterBuild {
-  return {
-    ...classFeatureProjectionBuild({
-      startingClass: WARLOCK_CLASS_UNIT_ID,
-      totalLevel: 1,
-      features: input.invocations.map((selection) => ({
-        kind: "selectedEldritchInvocation",
-        selectedFromUnitId: authoredUnitId(
-          WARLOCK_ELDRITCH_INVOCATIONS_UNIT_ID,
-        ),
-        selection: parseWarlockInvocationSelection(selection),
-      })),
-    }),
-    progression: {
-      startingClass: classUnitId(authoredUnitId(WARLOCK_CLASS_UNIT_ID)),
-      advancements: Array.from({ length: input.totalLevel - 1 }, () => ({
-        classUnitId: classUnitId(authoredUnitId(WARLOCK_CLASS_UNIT_ID)),
-        hitPointRule: { tag: "fixedHigherLevelGain" as const },
-        constitutionModifierAtGain: 1,
-      })),
-    },
-    spellcasting: {
-      sources: [
-        {
-          sourceUnitId: authoredUnitId(WARLOCK_CLASS_UNIT_ID),
-          spellcastingAbility: "cha",
-          cantrips: input.cantrips.map(authoredUnitId),
-          spellbook: [],
-          preparedSpells: input.preparedSpells.map(authoredUnitId),
-          spellcastingFocuses: ["arcane_focus"],
-        },
-      ],
-      slotPools: {
-        pactMagic: {
-          kind: "pactMagic",
-          count: input.pactSlotCount,
-          slotLevel: input.pactSlotLevel,
-        },
-      },
-    },
-  };
+function requireReadyFixtureBuild(draft: CharacterDraft): CharacterBuild {
+  const finalized = finalizeRuntimeCharacterDraft({ draft, unitLibrary });
+  if (finalized.tag !== "ready") {
+    throw new Error(
+      `Expected route fixture to finalize: ${JSON.stringify(finalized)}`,
+    );
+  }
+  return finalized.build;
 }
 
 function levelTwoInvocationGain(): CharacterBuildWarlockLevelGain {
@@ -2236,9 +2208,19 @@ function levelTwoRepeatableInvocationGain(): CharacterBuildWarlockLevelGain {
   });
 }
 
+const warlockFiendPatronGain = [
+  {
+    kind: "unitChoice",
+    featureUnitId: authoredUnitId(WARLOCK_CLASS_UNIT_ID),
+    choiceKey: "class_subclass_choice",
+    optionIds: [creationChoiceOptionId("subclass_warlock_fiend_patron")],
+  },
+] as const satisfies NonNullable<CharacterBuildClassLevelGain["gainedChoices"]>;
+
 function levelThreeNonRepeatableInvocationReplacement(): CharacterBuildWarlockLevelGain {
   return parsedWarlockLevelGain({
     gainedPreparedSpells: ["mirror_image"],
+    gainedChoices: warlockFiendPatronGain,
     gainedInvocations: [],
     replacement: {
       replaceInvocation: nonRepeatableInvocation(
@@ -2252,6 +2234,7 @@ function levelThreeNonRepeatableInvocationReplacement(): CharacterBuildWarlockLe
 function levelThreeRepeatableInvocationReplacement(): CharacterBuildWarlockLevelGain {
   return parsedWarlockLevelGain({
     gainedPreparedSpells: ["mirror_image"],
+    gainedChoices: warlockFiendPatronGain,
     gainedInvocations: [],
     replacement: {
       replaceInvocation: repeatableInvocation(
@@ -2305,20 +2288,22 @@ function levelTwoDuplicateRepeatableInvocations(): CharacterBuildWarlockLevelGai
 }
 
 function parsedWarlockLevelGain(input: {
+  readonly gainedChoices?: CharacterBuildClassLevelGain["gainedChoices"];
+  readonly gainedCantrips?: readonly string[];
   readonly gainedPreparedSpells: readonly string[];
   readonly gainedInvocations: readonly CharacterBuildWarlockEldritchInvocationSelectionInput[];
   readonly replacement?: {
     readonly replaceInvocation: CharacterBuildWarlockEldritchInvocationSelectionInput;
     readonly selectedInvocation: CharacterBuildWarlockEldritchInvocationSelectionInput;
   };
-}): CharacterBuildWarlockLevelGain {
-  return requireRight(
+}): Extract<CharacterBuildClassLevelGain, { tag: "warlockLevelGain" }> {
+  const gain = requireRight(
     warlockLevelGain({
       unitLibrary,
       classUnitId: classUnitId(authoredUnitId(WARLOCK_CLASS_UNIT_ID)),
       hitPointRule: { tag: "fixedHigherLevelGain" },
       pactMagic: {
-        gainedCantrips: [],
+        gainedCantrips: (input.gainedCantrips ?? []).map(authoredUnitId),
         gainedPreparedSpells: input.gainedPreparedSpells.map(authoredUnitId),
       },
       gainedInvocations: input.gainedInvocations,
@@ -2327,6 +2312,9 @@ function parsedWarlockLevelGain(input: {
         : { replacement: input.replacement }),
     }),
   );
+  return input.gainedChoices === undefined
+    ? gain
+    : { ...gain, gainedChoices: input.gainedChoices };
 }
 
 function nonRepeatableInvocation(
@@ -2346,22 +2334,6 @@ function repeatableInvocation(
     kind: "repeatable",
     invocationId,
     repeatableChoice,
-  };
-}
-
-function parseWarlockInvocationSelection(
-  selection: CharacterBuildWarlockEldritchInvocationSelectionInput,
-): CharacterBuildEldritchInvocationSelection {
-  if (selection.kind === "nonRepeatable") {
-    return {
-      kind: "nonRepeatable",
-      invocationId: eldritchInvocationId(String(selection.invocationId)),
-    };
-  }
-  return {
-    kind: "repeatable",
-    invocationId: eldritchInvocationId(String(selection.invocationId)),
-    repeatableChoice: selection.repeatableChoice,
   };
 }
 

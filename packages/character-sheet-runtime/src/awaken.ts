@@ -11,6 +11,7 @@ import {
   AWAKEN_MATERIAL_COMPONENTS,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetAwakenCasting,
   type CharacterSheetAwakenInvocation,
   type CharacterSheetAwakenResult,
@@ -27,12 +28,12 @@ const AWAKEN_CHARM_DURATION_DAYS = 30;
 const AWAKEN_INTELLIGENCE_SCORE = 10;
 const AWAKEN_MAX_TARGET_INTELLIGENCE_SCORE = 3;
 
-export function castAwaken(input: {
-  readonly sheet: CharacterSheet;
+export function castAwaken<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly casting: CharacterSheetAwakenCasting;
   readonly target: CharacterSheetAwakenTarget;
-}): Result.Result<CharacterSheetAwakenResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetAwakenResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

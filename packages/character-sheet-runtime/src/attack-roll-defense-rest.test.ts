@@ -12,6 +12,8 @@ import {
   requireSuccess,
   unitLibrary,
 } from "./test-support.test-support.ts";
+import { parseCharacterSheet } from "./sheet-lifecycle.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 import { projectFixtureCatalog } from "./class-feature-catalog.test-support.ts";
 
 test("both completed rests replace only the earned Ranger defense option", () => {
@@ -88,6 +90,19 @@ test("both completed rests replace only the earned Ranger defense option", () =>
       },
     });
   }
+  const rested = requireSuccess(
+    completeLongRest({
+      sheet,
+      unitLibrary,
+      attackRollDefenseReplacement: replacement,
+    }),
+  );
+  const saved = retainCharacterSheet({ sheet: rested, unitLibrary });
+  expect(
+    requireSuccess(
+      parseCharacterSheet(JSON.parse(JSON.stringify(saved)), unitLibrary),
+    ),
+  ).toEqual(rested);
   expect(Result.isSuccess(completeShortRest({ sheet, unitLibrary }))).toBe(
     true,
   );

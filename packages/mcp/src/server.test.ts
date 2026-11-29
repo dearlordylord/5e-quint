@@ -112,6 +112,7 @@ import {
   completeMagicalCunningRite,
   characterSheetTempHp,
   parseCharacterSheet,
+  retainCharacterSheet,
   parseCharacterSheetRetainedCompanionId,
   replaceCharacterSheetCompanion,
   type CharacterSheetCompanion,
@@ -122,6 +123,7 @@ import {
   GENERIC_COMBAT_ACTION_LABELS_WITH_SHOVE,
 } from "../test-support/battle-act-labels.ts";
 import {
+  initialProgressionFill,
   loadoutHoleId,
   unitHoleId,
 } from "../test-support/creation-hole-ids.ts";
@@ -2530,7 +2532,9 @@ describe("MCP server route", () => {
         calendarTimeRecoveryHoles: "result.holes",
       },
       acceptedInputs: {
-        progressionFill: expect.stringContaining("draft.progression.initial"),
+        progressionFill: expect.stringContaining(
+          '"classPath":["class_fighter","class_fighter"]',
+        ),
         choiceFill: expect.stringContaining('"kind":"choice"'),
         attackRollFill: expect.stringContaining('"kind":"attackRoll"'),
         characterSessionOperations:
@@ -2548,7 +2552,7 @@ describe("MCP server route", () => {
     expect(workflow.lifecycle).toEqual(
       expect.arrayContaining([
         expect.stringContaining(
-          "draft.progression.initial choice is the whole Character Progression profile",
+          "copy class Unit ids from the hole's classes in level order",
         ),
         expect.stringContaining("setEquipmentLoadout"),
         expect.stringContaining("pendingProcedure"),
@@ -2559,7 +2563,9 @@ describe("MCP server route", () => {
     );
     expect(workflow.limits).toEqual(
       expect.arrayContaining([
-        expect.stringContaining("does not expose a later level-1 class-entry"),
+        expect.stringContaining(
+          "Guided creation uses fixed HP for later levels.",
+        ),
       ]),
     );
     expect(workflow.recovery).toEqual(
@@ -2633,21 +2639,23 @@ describe("MCP server route", () => {
       draft: { revision: 0 },
       holes: expect.arrayContaining([
         expect.objectContaining({
+          kind: "progression",
           holeId: "cc:draft:draft.progression.initial",
-          options: expect.arrayContaining([
-            expect.objectContaining({
-              label: expect.stringContaining("Fighter 1"),
-              unitRef: { unitId: "class_fighter" },
-            }),
-            expect.objectContaining({
-              label: expect.stringContaining("Fighter 2"),
-              unitRef: { unitId: "class_fighter" },
-            }),
-            expect.objectContaining({
-              label: expect.stringContaining("Wizard 1"),
-              unitRef: { unitId: "class_wizard" },
-            }),
+          classes: expect.arrayContaining([
+            { classUnitId: "class_fighter", label: "Fighter" },
+            { classUnitId: "class_wizard", label: "Wizard" },
           ]),
+          capabilities: {
+            singleClassLevelFrontiers: expect.arrayContaining([
+              { classUnitId: "class_fighter", throughClassLevel: 8 },
+            ]),
+            firstMulticlassLevelGains: expect.arrayContaining([
+              {
+                startingClassUnitId: "class_fighter",
+                gainedClassUnitId: "class_wizard",
+              },
+            ]),
+          },
         }),
       ]),
     });
@@ -2764,19 +2772,18 @@ describe("MCP server route", () => {
     });
   });
 
-  test("documents progression fills as atomic profiles in the MCP input schema", () => {
+  test("documents ordered class Unit ids in the MCP input schema", () => {
     const fillTool = characterToolDefinitions.find(
       (tool) => tool.name === "apply_character_creation_choices",
     );
     expect(fillTool).toBeDefined();
     const schemaText = JSON.stringify(fillTool?.inputSchema);
 
+    expect(schemaText).toContain('"classPath"');
     expect(schemaText).toContain(
-      "there is no separate level-1 class-entry hole",
+      "one per character level, starting at level 1",
     );
-    expect(schemaText).toContain(
-      "starting class plus any post-start advancement entries",
-    );
+    expect(schemaText).not.toContain("class_fighter");
   });
 
   test("selects Goblin Warrior and starts a stored partial battle shell through tools", () => {
@@ -7746,12 +7753,17 @@ describe("MCP server route", () => {
       throw new Error("Expected test character session.");
     }
 
+    const save = retainCharacterSheet({
+      sheet: session,
+      unitLibrary: root.unitLibrary,
+    });
     const rejected = parseCharacterSheet(
       {
-        ...session,
-        companion: retainedFamiliarCompanionInput({
-          currentHp: Hp(0),
-        }),
+        ...save,
+        sheet: {
+          ...save.sheet,
+          companion: retainedFamiliarCompanionInput({ currentHp: Hp(0) }),
+        },
       },
       root.unitLibrary,
     );
@@ -9587,9 +9599,7 @@ describe("MCP server route", () => {
       handleToolCall(root, "apply_character_creation_choices", {
         draftId,
         expectedRevision: 0,
-        fills: [
-          choiceFill("cc:draft:draft.progression.initial", "not_a_class"),
-        ],
+        fills: [choiceFill("cc:draft:draft.background", "not_a_background")],
       }),
     );
 
@@ -9599,7 +9609,7 @@ describe("MCP server route", () => {
         {
           tag: "illegalFill",
           code: "invalidChoice",
-          holeId: "cc:draft:draft.progression.initial",
+          holeId: "cc:draft:draft.background",
         },
       ],
     });
@@ -9608,6 +9618,89 @@ describe("MCP server route", () => {
     );
     expect(rejected.storedDraft).toEqual(before);
     expect(root.sessionStore.characters.size).toBe(0);
+  });
+
+  test("distinguishes malformed, wrong-kind and unsupported progression without mutating the draft", () => {
+    const root = createMcpPlaySessionRoot();
+    const draftId = "draft:class-path-retry";
+    readPayload(handleToolCall(root, "create_character_draft", { draftId }));
+    const before = root.sessionStore.drafts.get(characterDraftId(draftId));
+    const valid = initialProgressionFill(["class_fighter", "class_wizard"]);
+    const apply = (fill: unknown) =>
+      readPayload(
+        handleToolCall(root, "apply_character_creation_choices", {
+          draftId,
+          expectedRevision: 0,
+          fills: [
+            choiceFill("cc:draft:draft.background", "background_soldier"),
+            fill,
+          ],
+        }),
+      );
+
+    for (const classPath of [[], [1], [""], "class_fighter"]) {
+      expect(apply({ ...valid, classPath })).toMatchObject({
+        details: { code: "INVALID_ARGUMENTS" },
+      });
+    }
+    expect(apply({ ...valid, hitPointRule: "rolled" })).toMatchObject({
+      details: { code: "INVALID_ARGUMENTS" },
+    });
+
+    for (const classUnitId of ["not_a_class", "background_soldier"]) {
+      expect(
+        apply(initialProgressionFill(["class_fighter", classUnitId])),
+      ).toMatchObject({
+        result: {
+          tag: "rejected",
+          issues: [
+            {
+              code: "invalidClassReference",
+              fillIndex: 1,
+              holeId: valid.holeId,
+            },
+          ],
+        },
+        storedDraft: before,
+      });
+    }
+    expect(
+      apply(
+        initialProgressionFill([
+          "class_fighter",
+          "class_wizard",
+          "class_fighter",
+        ]),
+      ),
+    ).toMatchObject({
+      result: {
+        tag: "rejected",
+        issues: [
+          { code: "unsupportedClassPath", fillIndex: 1, holeId: valid.holeId },
+        ],
+      },
+      storedDraft: before,
+    });
+    expect(root.sessionStore.drafts.get(characterDraftId(draftId))).toEqual(
+      before,
+    );
+    expect(apply(valid)).toMatchObject({
+      result: { tag: "accepted" },
+      storedDraft: {
+        revision: 1,
+        selections: {
+          progression: {
+            startingClass: "class_fighter",
+            advancements: [
+              {
+                classUnitId: "class_wizard",
+                hitPointRule: { tag: "fixedHigherLevelGain" },
+              },
+            ],
+          },
+        },
+      },
+    });
   });
 
   test("apply_character_creation_choices reports every malformed fill input", () => {
@@ -11340,9 +11433,7 @@ function fighterTwoCharacterBuild(
       draft,
       unitLibrary,
       expectedRevision: draft.revision,
-      fills: initialManifestFills(
-        "13:class_fighter|13:class_fighter:level_2:fixed_hp_gain",
-      ),
+      fills: initialManifestFills(["class_fighter", "class_fighter"]),
     }),
   );
   const afterChoices = requireAcceptedBatch(
@@ -11730,11 +11821,11 @@ function completeManifestDraft(
 }
 
 function initialManifestFills(
-  progressionOptionId = "13:class_fighter:level_1:maximum_hit_die",
+  classPath: Parameters<typeof initialProgressionFill>[0] = ["class_fighter"],
   backgroundOptionId = "background_soldier",
 ): readonly CreationFill[] {
   return [
-    choiceFill("cc:draft:draft.progression.initial", progressionOptionId),
+    initialProgressionFill(classPath),
     choiceFill("cc:draft:draft.background", backgroundOptionId),
     choiceFill("cc:draft:draft.species", "species_orc"),
     {
@@ -11943,10 +12034,7 @@ function createAndFinalizePaladinCriminalThroughTools(
     root,
     draftId,
     0,
-    initialManifestFills(
-      "13:class_paladin:level_1:maximum_hit_die",
-      "background_criminal",
-    ),
+    initialManifestFills(["class_paladin"], "background_criminal"),
   );
   const discoveredChoices = readPayload(
     handleToolCall(root, "get_character_creation_choices", { draftId }),

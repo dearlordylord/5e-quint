@@ -13,6 +13,7 @@ import {
   type CharacterSheetSpellSlotState,
   type CharacterSheetStableRecovery,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
+
 import { type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
 import { Match, Option, Result } from "effect";
@@ -20,6 +21,7 @@ import { Match, Option, Result } from "effect";
 import {
   battleCreatureInitFromCharacterBuild,
   type CharacterBuildCreatureInput,
+  type BattleSheetHistory,
   type CharacterBattleCreatureInitResult,
   type CharacterSheetBattleInit,
   type CharacterSheetBattleInitInput,
@@ -194,7 +196,7 @@ function isCharacterBuildProjectionIssues(
 }
 
 function acceptedCharacterSheetBattleInitRoute(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
 }): readonly CharacterBattleRouteEvent[] {
   const baseRoute = hasPurePactSlotState(input.sheet)
     ? [
@@ -301,7 +303,7 @@ export function rejectCharacterBattleInitProjectionRoute(): readonly CharacterBa
 }
 
 function battleDruidWildShapeAvailableFormsFromSheet(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
   readonly statBlockCatalog: CharacterSheetBattleInitInput["statBlockCatalog"];
 }): readonly StatBlockRecord[] | undefined {
   const knownForms = characterSheetDruidWildShapeKnownForms(input.sheet);
@@ -325,7 +327,7 @@ export const grappledSheetConditionMessage =
  * names the grappler and the escape DC.
  */
 function characterSheetInitialConditions(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<BattleSheetHistory>,
 ): NonNullable<CharacterBuildCreatureInput["conditions"]> | null {
   const conditions: NonNullable<
     CharacterBuildCreatureInput["conditions"]
@@ -341,7 +343,7 @@ function characterSheetInitialConditions(
 }
 
 function withDefinedCharacterBattleSheetState(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<BattleSheetHistory>,
   conditions: NonNullable<CharacterBuildCreatureInput["conditions"]>,
 ): Pick<
   CharacterBuildCreatureInput,
@@ -374,7 +376,7 @@ function withDefinedCharacterBattleSheetState(
 }
 
 function characterSheetBattleSpellSlots(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<BattleSheetHistory>,
 ): readonly CharacterSheetSpellSlotState[] | undefined {
   const spellSlots = characterSheetSpellSlots(sheet);
   const pactSlots = characterSheetPactSlots(sheet);
@@ -396,7 +398,9 @@ function characterSheetBattleSpellSlots(
 export const mixedSpellAndPactSlotStateMessage =
   "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.";
 
-export function hasMixedSpellAndPactSlotState(sheet: CharacterSheet): boolean {
+export function hasMixedSpellAndPactSlotState(
+  sheet: CharacterSheet<BattleSheetHistory>,
+): boolean {
   const spellSlots = characterSheetSpellSlots(sheet);
   return (
     characterSheetPactSlots(sheet) !== undefined &&
@@ -405,7 +409,9 @@ export function hasMixedSpellAndPactSlotState(sheet: CharacterSheet): boolean {
   );
 }
 
-function hasPurePactSlotState(sheet: CharacterSheet): boolean {
+function hasPurePactSlotState(
+  sheet: CharacterSheet<BattleSheetHistory>,
+): boolean {
   const spellSlots = characterSheetSpellSlots(sheet);
   return (
     characterSheetPactSlots(sheet) !== undefined &&
@@ -414,7 +420,7 @@ function hasPurePactSlotState(sheet: CharacterSheet): boolean {
 }
 
 function characterSheetPositiveHpUnconscious(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<BattleSheetHistory>,
 ): CharacterBuildCreatureInput["positiveHpUnconscious"] {
   return sheet.hitPoints.tag === "knockedOut"
     ? { tag: "knockedOut" }
@@ -422,7 +428,7 @@ function characterSheetPositiveHpUnconscious(
 }
 
 function characterSheetZeroHpLifecycle(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<BattleSheetHistory>,
 ): CharacterBuildCreatureInput["zeroHpLifecycle"] {
   if (sheet.hitPoints.tag !== "zero") return undefined;
   const lifecycle = sheet.hitPoints.lifecycle;
@@ -447,7 +453,7 @@ function characterSheetZeroHpLifecycle(
 }
 
 export function unsupportedStableRecoveryBattleBoundary(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<BattleSheetHistory>,
 ): string | null {
   if (
     sheet.hitPoints.tag !== "zero" ||

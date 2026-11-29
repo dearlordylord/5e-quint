@@ -6,10 +6,10 @@ import { describe, expect, test } from "vitest";
 import {
   characterSheetId,
   characterSheetWeaponMasterySelectedReferenceProjection,
-  createFreshCharacterSheet,
 } from "./index.ts";
 import {
   armorClassBuild,
+  createFreshCharacterSheet,
   requireSuccess,
   unitLibrary,
   weaponMasteryBuild,
@@ -88,7 +88,7 @@ describe("Character Sheet runtime / Weapon Mastery selected references", () => {
 });
 
 function freshSheet(
-  build: Parameters<typeof createFreshCharacterSheet>[0]["build"],
+  build: Parameters<typeof createFreshCharacterSheet<undefined>>[0]["build"],
 ) {
   return requireSuccess(
     createFreshCharacterSheet({

@@ -1,3 +1,5 @@
+import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 // KERNEL-COVERAGE: parity-witness CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS
@@ -19,8 +21,8 @@ import {
   classUnitId,
   copperPieceAmount,
   sorcererMetamagicOptionId,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
+
 import {
   characterSheetId,
   convertFontOfMagicSorceryPointsToSpellSlot,
@@ -500,7 +502,7 @@ function mainWeaponProjection(input: {
 function mainWeaponBuild(input: {
   readonly weaponUnitId: string;
   readonly grip: WeaponGrip;
-}): CharacterBuild {
+}): FixtureBuild {
   const weaponItemId = characterEquipmentItemId({
     slot: "main",
     unitId: expectSuccess(
@@ -528,7 +530,7 @@ function mainWeaponBuild(input: {
 function startCharacterBattle(input: {
   readonly battleIdText: string;
   readonly combatantId: ReturnType<typeof combatantId>;
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<FixtureHistory>;
 }): CharacterBattleCombatant {
   return projectCharacterBattle(input).combatant;
 }
@@ -536,7 +538,7 @@ function startCharacterBattle(input: {
 function projectCharacterBattle(input: {
   readonly battleIdText: string;
   readonly combatantId: ReturnType<typeof combatantId>;
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<FixtureHistory>;
 }) {
   const characterInit = expectSuccess(
     characterSheetBattleInit({
@@ -642,7 +644,7 @@ function supportProfileKindCount(
 }
 
 type CharacterSheetTestInput = Omit<
-  CharacterSheetRebuildInput,
+  CharacterSheetRebuildInput<FixtureHistory>,
   | "companion"
   | "conditions"
   | "hitPointMaximumReduction"
@@ -650,7 +652,7 @@ type CharacterSheetTestInput = Omit<
 > &
   Partial<
     Pick<
-      CharacterSheetRebuildInput,
+      CharacterSheetRebuildInput<FixtureHistory>,
       | "conditions"
       | "hitPointMaximumReduction"
       | "spellSlotExpenditures"
@@ -667,9 +669,7 @@ function rebuildCharacterSheet(input: CharacterSheetTestInput) {
   });
 }
 
-function defenseBuild(input: {
-  readonly wearingArmor: boolean;
-}): CharacterBuild {
+function defenseBuild(input: { readonly wearingArmor: boolean }): FixtureBuild {
   const armorItemId = characterEquipmentItemId({
     slot: "armor",
     unitId: expectSuccess(
@@ -678,6 +678,7 @@ function defenseBuild(input: {
   });
 
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_fighter")),
       advancements: [],
@@ -720,8 +721,9 @@ function defenseBuild(input: {
   };
 }
 
-function sorcererMetamagicBuild(): CharacterBuild {
+function sorcererMetamagicBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_sorcerer")),
       advancements: Array.from({ length: 4 }, () => ({
@@ -793,8 +795,9 @@ function sorcererMetamagicBuild(): CharacterBuild {
   };
 }
 
-function wizardRuntimeDetachedSpellChoiceBuild(): CharacterBuild {
+function wizardRuntimeDetachedSpellChoiceBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_wizard")),
       advancements: [],
@@ -841,8 +844,9 @@ function wizardRuntimeDetachedSpellChoiceBuild(): CharacterBuild {
   };
 }
 
-function warlockPactMagicBuild(): CharacterBuild {
+function warlockPactMagicBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_warlock")),
       advancements: [],
@@ -892,7 +896,7 @@ function warlockPactMagicBuild(): CharacterBuild {
   };
 }
 
-function mixedSpellAndPactSlotBuild(): CharacterBuild {
+function mixedSpellAndPactSlotBuild(): FixtureBuild {
   const build = warlockPactMagicBuild();
   const spellcasting = build.spellcasting;
   if (spellcasting === undefined) {

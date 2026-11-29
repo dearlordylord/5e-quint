@@ -33,7 +33,6 @@ import {
   discoverCreationHoles,
   fillCreationHoles,
   finalizeCharacterDraft,
-  progressionOptionId,
   type AbilityScoreAssignment,
   type CharacterBuild,
   type CharacterDraft,
@@ -44,6 +43,8 @@ import {
   type CreationHole,
   type UnitChoiceKey,
 } from "./index.ts";
+import { progressionClassPath } from "./character-progression-types.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import {
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
   CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
@@ -359,7 +360,7 @@ function rogueExpertiseProjection(
   const finalized = finalizeCharacterDraft({ draft, unitLibrary });
   if (finalized.tag !== "ready") {
     throw new Error(
-      `Expected Rogue Expertise selected identity draft to finalize, received ${finalized.tag}.`,
+      `Expected Rogue Expertise selected identity draft to finalize, received ${JSON.stringify(finalized)}.`,
     );
   }
 
@@ -505,6 +506,9 @@ function supportProfileFillForHole(input: {
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): CreationFill {
   const hole = input.hole;
+  if (hole.kind === "progression") {
+    return progressionFill(progressionClassPath(input.progression));
+  }
   if (hole.kind === "abilityScores") {
     return {
       kind: "abilityScores",
@@ -533,10 +537,19 @@ function supportProfileFillForHole(input: {
   const supportedOptionIdSet = new Set(supportedOptionIds);
   const preferredOptionIds = preferredOptionIdsForHole({
     hole,
-    progression: input.progression,
     preferredOptionIdsBySource: input.preferredOptionIdsBySource,
   });
   const defaultOptionIds = hole.options.map((option) => option.optionId);
+  if (
+    hole.source.tag === "unitChoice" &&
+    hole.source.choiceKey === "equipment_purchase"
+  ) {
+    return {
+      kind: "choice",
+      holeId: hole.holeId,
+      optionIds: [creationChoiceOptionId("weapon_quarterstaff")],
+    };
+  }
   const selectedOptionIds = (preferredOptionIds ?? defaultOptionIds)
     .filter((optionId) => holeOptionIdSet.has(optionId))
     .filter((optionId) => supportedOptionIdSet.has(optionId))
@@ -554,13 +567,9 @@ function supportProfileFillForHole(input: {
 
 function preferredOptionIdsForHole(input: {
   readonly hole: ChoiceCreationHole;
-  readonly progression: CharacterProgression;
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): readonly CreationChoiceOptionId[] | undefined {
   const source = input.hole.source;
-  if (source.tag === "draft" && source.path === "draft.progression.initial") {
-    return [progressionOptionId(input.progression)];
-  }
   if (source.tag === "draft" && source.path === "draft.background") {
     return [creationChoiceOptionId("background_soldier")];
   }

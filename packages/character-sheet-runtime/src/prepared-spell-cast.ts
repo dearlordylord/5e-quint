@@ -10,12 +10,16 @@ import {
   characterSheetIssue,
   getRequiredUnit,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
 } from "./sheet-types.ts";
 import { spendCharacterSheetSpellSlot } from "./spell-slots.ts";
 
-export function castPreparedSpell<Invocation>(input: {
-  readonly sheet: CharacterSheet;
+export function castPreparedSpell<
+  Invocation,
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: Parameters<typeof getRequiredUnit>[1];
   readonly spellLevel: Parameters<
@@ -28,7 +32,7 @@ export function castPreparedSpell<Invocation>(input: {
     spell: CharacterSheetSpellSource,
   ) => Result.Result<Invocation, CharacterSheetIssue>;
 }): Result.Result<
-  { readonly sheet: CharacterSheet; readonly invocation: Invocation },
+  { readonly sheet: CharacterSheet<History>; readonly invocation: Invocation },
   CharacterSheetIssue
 > {
   const unit = getRequiredUnit(input.unitLibrary, input.spellId);

@@ -1,7 +1,7 @@
 import { Result } from "effect";
 
 import type {
-  CharacterBuild,
+  CharacterBuildProjection,
   CharacterBuildFeature,
   CharacterBuildProficiencyChoiceSubject,
 } from "./types.ts";
@@ -35,7 +35,7 @@ export type CharacterCreationSelectedReferenceRouteEvent =
     };
 
 export type CharacterBuildSelectedReferenceRoute<RouteEvent> = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly route: readonly (
     | RouteEvent
     | CharacterCreationSelectedReferenceRouteEvent
@@ -48,7 +48,7 @@ export type CharacterBuildSelectedReferenceRouteIssue = {
 };
 
 export function characterBuildSelectedReferencesWithRoute<RouteEvent>(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly route: readonly RouteEvent[];
 }): Result.Result<
   CharacterBuildSelectedReferenceRoute<RouteEvent>,
@@ -83,7 +83,7 @@ export function recordCharacterBuildSelectedReferenceRetentionWithRoute<
 }
 
 export function characterBuildSelectedReferenceCount(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
 ): number {
   return (
     build.features.filter(isSelectedReferenceFeature).length +

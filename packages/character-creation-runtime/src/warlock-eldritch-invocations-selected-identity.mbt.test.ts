@@ -20,6 +20,7 @@ import {
   abilityScoreAssignment,
   advanceCharacterBuildClassLevel,
   characterBuildUnitRefs,
+  characterClassLevel,
   characterDraftId,
   choiceCardinalityBounds,
   classUnitIdFromUnitId,
@@ -30,7 +31,6 @@ import {
   eldritchInvocationId,
   fillCreationHoles,
   finalizeCharacterDraft,
-  progressionOptionId,
   warlockLevelGain,
   type AbilityScoreAssignment,
   type CharacterBuild,
@@ -46,6 +46,8 @@ import {
   type EldritchInvocationId,
   type UnitChoiceKey,
 } from "./index.ts";
+import { progressionClassPath } from "./character-progression-types.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -77,9 +79,7 @@ const LEVEL_ONE_PREPARED_SPELL_UNIT_IDS = [
   authoredUnitId("hellish_rebuke"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 const WARLOCK_FIXTURE_PURCHASE_UNIT_IDS = [
-  authoredUnitId("weapon_longsword"),
-  authoredUnitId("equipment_shield"),
-  authoredUnitId("weapon_flail"),
+  authoredUnitId("weapon_quarterstaff"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 const ELDRITCH_BLAST_CHOICE = {
   kind: "knownWarlockCantrip",
@@ -729,7 +729,7 @@ function finalizedWarlockBuild(draftId: string): CharacterBuild {
   });
   if (result.tag !== "ready") {
     throw new Error(
-      `Expected Warlock Eldritch Invocations selected identity finalization to be ready, received ${result.tag}.`,
+      `Expected Warlock Eldritch Invocations selected identity finalization to be ready, received ${JSON.stringify(result)}.`,
     );
   }
 
@@ -764,25 +764,37 @@ function nonRepeatableReplacementBuild(): CharacterBuild {
     advanceCharacterBuildClassLevel({
       build: levelTwoNonRepeatableInvocationBuild(),
       unitLibrary,
-      levelGain: expectRight(
-        warlockLevelGain({
-          unitLibrary,
-          classUnitId: warlockClassUnitId(),
-          hitPointRule: { tag: "fixedHigherLevelGain" },
-          pactMagic: warlockPactMagicLevelGain({
-            gainedPreparedSpells: [authoredUnitId("bane")],
+      levelGain: {
+        ...expectRight(
+          warlockLevelGain({
+            unitLibrary,
+            classUnitId: warlockClassUnitId(),
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            pactMagic: warlockPactMagicLevelGain({
+              gainedPreparedSpells: [authoredUnitId("bane")],
+            }),
+            gainedInvocations: [],
+            replacement: {
+              replaceInvocation: nonRepeatableEldritchInvocation(
+                ARMOR_OF_SHADOWS_INVOCATION_ID,
+              ),
+              selectedInvocation: nonRepeatableEldritchInvocation(
+                ELDRITCH_MIND_INVOCATION_ID,
+              ),
+            },
           }),
-          gainedInvocations: [],
-          replacement: {
-            replaceInvocation: nonRepeatableEldritchInvocation(
-              ARMOR_OF_SHADOWS_INVOCATION_ID,
-            ),
-            selectedInvocation: nonRepeatableEldritchInvocation(
-              ELDRITCH_MIND_INVOCATION_ID,
-            ),
+        ),
+        gainedChoices: [
+          {
+            kind: "unitChoice",
+            featureUnitId: authoredUnitId(WARLOCK_CLASS_UNIT_ID),
+            choiceKey: "class_subclass_choice",
+            optionIds: [
+              creationChoiceOptionId("subclass_warlock_fiend_patron"),
+            ],
           },
-        }),
-      ),
+        ],
+      },
     }),
   );
 }
@@ -825,26 +837,38 @@ function repeatableReplacementBuild(): CharacterBuild {
     advanceCharacterBuildClassLevel({
       build: levelTwo,
       unitLibrary,
-      levelGain: expectRight(
-        warlockLevelGain({
-          unitLibrary,
-          classUnitId: warlockClassUnitId(),
-          hitPointRule: { tag: "fixedHigherLevelGain" },
-          pactMagic: warlockPactMagicLevelGain({
-            gainedPreparedSpells: [authoredUnitId("bane")],
+      levelGain: {
+        ...expectRight(
+          warlockLevelGain({
+            unitLibrary,
+            classUnitId: warlockClassUnitId(),
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            pactMagic: warlockPactMagicLevelGain({
+              gainedPreparedSpells: [authoredUnitId("bane")],
+            }),
+            gainedInvocations: [],
+            replacement: {
+              replaceInvocation: repeatableEldritchInvocation(
+                REPELLING_BLAST_INVOCATION_ID,
+                ELDRITCH_BLAST_CHOICE,
+              ),
+              selectedInvocation: nonRepeatableEldritchInvocation(
+                DEVILS_SIGHT_INVOCATION_ID,
+              ),
+            },
           }),
-          gainedInvocations: [],
-          replacement: {
-            replaceInvocation: repeatableEldritchInvocation(
-              REPELLING_BLAST_INVOCATION_ID,
-              ELDRITCH_BLAST_CHOICE,
-            ),
-            selectedInvocation: nonRepeatableEldritchInvocation(
-              DEVILS_SIGHT_INVOCATION_ID,
-            ),
+        ),
+        gainedChoices: [
+          {
+            kind: "unitChoice",
+            featureUnitId: authoredUnitId(WARLOCK_CLASS_UNIT_ID),
+            choiceKey: "class_subclass_choice",
+            optionIds: [
+              creationChoiceOptionId("subclass_warlock_fiend_patron"),
+            ],
           },
-        }),
-      ),
+        ],
+      },
     }),
   );
 }
@@ -855,35 +879,64 @@ function warlockLevelFiveBuildWithThirstingBlade(): CharacterBuild {
     advanceCharacterBuildClassLevel({
       build: levelTwo,
       unitLibrary,
-      levelGain: expectRight(
-        warlockLevelGain({
-          unitLibrary,
-          classUnitId: warlockClassUnitId(),
-          hitPointRule: { tag: "fixedHigherLevelGain" },
-          pactMagic: warlockPactMagicLevelGain({
-            gainedPreparedSpells: [authoredUnitId("bane")],
+      levelGain: {
+        ...expectRight(
+          warlockLevelGain({
+            unitLibrary,
+            classUnitId: warlockClassUnitId(),
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            pactMagic: warlockPactMagicLevelGain({
+              gainedPreparedSpells: [authoredUnitId("bane")],
+            }),
+            gainedInvocations: [],
           }),
-          gainedInvocations: [],
-        }),
-      ),
+        ),
+        gainedChoices: [
+          {
+            kind: "unitChoice",
+            featureUnitId: authoredUnitId(WARLOCK_CLASS_UNIT_ID),
+            choiceKey: "class_subclass_choice",
+            optionIds: [
+              creationChoiceOptionId("subclass_warlock_fiend_patron"),
+            ],
+          },
+        ],
+      },
     }),
   );
   const levelFour = expectRight(
     advanceCharacterBuildClassLevel({
       build: levelThree,
       unitLibrary,
-      levelGain: expectRight(
-        warlockLevelGain({
-          unitLibrary,
-          classUnitId: warlockClassUnitId(),
-          hitPointRule: { tag: "fixedHigherLevelGain" },
-          pactMagic: warlockPactMagicLevelGain({
-            gainedCantrips: [authoredUnitId(POISON_SPRAY_CANTRIP_UNIT_ID)],
-            gainedPreparedSpells: [authoredUnitId("detect_magic")],
+      levelGain: {
+        ...expectRight(
+          warlockLevelGain({
+            unitLibrary,
+            classUnitId: warlockClassUnitId(),
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            pactMagic: warlockPactMagicLevelGain({
+              gainedCantrips: [authoredUnitId(POISON_SPRAY_CANTRIP_UNIT_ID)],
+              gainedPreparedSpells: [authoredUnitId("detect_magic")],
+            }),
+            gainedInvocations: [],
           }),
-          gainedInvocations: [],
-        }),
-      ),
+        ),
+        gainedChoices: [
+          {
+            kind: "feat",
+            featureUnitId: authoredUnitId(
+              "warlock_ability_score_improvement_l4",
+            ),
+            grantLevel: characterClassLevel(4),
+            selectedFeatUnitId: authoredUnitId(
+              "feat_ability_score_improvement",
+            ),
+            abilityScoreIncreaseOptionId: creationChoiceOptionId(
+              "ability_score:con:+2:max20",
+            ),
+          },
+        ],
+      },
     }),
   );
 
@@ -991,6 +1044,9 @@ function supportProfileFillForHole(input: {
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): CreationFill {
   const hole = input.hole;
+  if (hole.kind === "progression") {
+    return progressionFill(progressionClassPath(input.progression));
+  }
   if (hole.kind === "abilityScores") {
     return {
       kind: "abilityScores",
@@ -1019,7 +1075,6 @@ function supportProfileFillForHole(input: {
   const supportedOptionIdSet = new Set(supportedOptionIds);
   const preferredOptionIds = preferredOptionIdsForHole({
     hole,
-    progression: input.progression,
     preferredOptionIdsBySource: input.preferredOptionIdsBySource,
   });
   const defaultOptionIds = hole.options.map((option) => option.optionId);
@@ -1028,7 +1083,11 @@ function supportProfileFillForHole(input: {
     .filter((optionId) => supportedOptionIdSet.has(optionId))
     .slice(0, choiceCardinalityBounds(hole.cardinality).max);
   if (
-    selectedOptionIds.length < choiceCardinalityBounds(hole.cardinality).max
+    selectedOptionIds.length <
+    (hole.source.tag === "unitChoice" &&
+    hole.source.choiceKey === EQUIPMENT_PURCHASE_CHOICE_KEY
+      ? choiceCardinalityBounds(hole.cardinality).min
+      : choiceCardinalityBounds(hole.cardinality).max)
   ) {
     throw new Error(
       `Not enough support-profile options for Warlock Eldritch Invocations selected identity hole ${hole.holeId}.`,
@@ -1040,13 +1099,9 @@ function supportProfileFillForHole(input: {
 
 function preferredOptionIdsForHole(input: {
   readonly hole: ChoiceCreationHole;
-  readonly progression: CharacterProgression;
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): readonly CreationChoiceOptionId[] | undefined {
   const source = input.hole.source;
-  if (source.tag === "draft" && source.path === "draft.progression.initial") {
-    return [progressionOptionId(input.progression)];
-  }
   if (source.tag === "draft" && source.path === "draft.background") {
     return [creationChoiceOptionId("background_soldier")];
   }

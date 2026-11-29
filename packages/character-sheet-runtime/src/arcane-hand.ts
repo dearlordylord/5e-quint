@@ -15,6 +15,7 @@ import { characterSheetHitPointMaximum } from "./hit-points.ts";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetArcaneHandInvocation,
   type CharacterSheetArcaneHandResult,
   type CharacterSheetArcaneHandSpace,
@@ -28,12 +29,15 @@ const ARCANE_HAND_SPELL_LEVEL = spellSlotLevel(5);
 const ARCANE_HAND_RANGE_FEET = 120;
 const ARCANE_HAND_DURATION_MINUTES = 1;
 
-export function castArcaneHand(input: {
-  readonly sheet: CharacterSheet;
+export function castArcaneHand<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly space: CharacterSheetArcaneHandSpace;
   readonly castLevel?: SpellSlotLevel;
-}): Result.Result<CharacterSheetArcaneHandResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetArcaneHandResult<History>,
+  CharacterSheetIssue
+> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

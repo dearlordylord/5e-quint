@@ -1,3 +1,8 @@
+import type {
+  CharacterCreationChoiceDecision,
+  CharacterCreationDecisionIssue,
+  CharacterCreationDecisions,
+} from "./character-development-types.ts";
 import { decodeCharacterBuildSpeciesChoiceFacts } from "./oracle-facts.ts";
 import {
   resolveFeatSelectionScoreSequence,
@@ -22,6 +27,7 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.grappler-general-feat character-creation.wizard-spellbook-learning-choice character-creation.origin-feat-proficiency-choice character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.hit-point-maximum-projection unit-feature.hunters-prey character-creation.species-lineage-choice
 import {
+  CHARACTER_CLASS_LEVELS,
   unitId as authoredUnitId,
   type CharacterClassLevel,
 } from "@dnd/shared/game-facts";
@@ -87,6 +93,7 @@ import {
   backgroundToolChoiceSpec,
   classFeatureGrantChoiceHoles,
   classSpellcastingChoiceHoles,
+  choiceOptionIdsFitHole,
   choiceSelectionOptionIds,
   choiceSelectionMatchesHole,
   doNotIgnoreSelection,
@@ -127,6 +134,7 @@ import {
 import {
   choiceHole,
   loadoutSource,
+  selectedChoiceOption,
   skillOption,
   unitSource,
 } from "./hole-factories.ts";
@@ -207,6 +215,7 @@ import {
   type AbilityScoreAssignment,
   type BackgroundAbilityScoreIncreaseSelection,
   type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildOwnedEquipmentItem,
   type CharacterBuildEquipment,
   type CharacterEquipmentItemSlot,
@@ -248,6 +257,7 @@ import {
   type ToolProficiencyId,
   type UnitCatalog,
   type LoadoutEquipmentUnitId,
+  type LoadoutSource,
   type LoadoutSourceKey,
   type UnitChoiceSourceKey,
   type UnitChoiceSource,
@@ -311,10 +321,7 @@ export function finalizeCharacterDraft(input: {
 }): CreationFinalizationResult {
   const supportProfile =
     input.supportProfile ?? CHARACTER_CREATION_SUPPORT_PROFILE;
-  const holes = discoverCreationHoles({ ...input, supportProfile });
-  const openHoles = nonEmptyReadonlyArray(
-    unfilledFinalizationHoles(input.draft, holes),
-  );
+  const openHoles = openFinalizationHoles({ ...input, supportProfile });
   if (openHoles != null) {
     return {
       tag: "incomplete",
@@ -332,34 +339,250 @@ export function finalizeCharacterDraft(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const supportedSelections = executableSupportSelections(
+  const build = finalizeCompleteSelections({
     selections,
-    input.unitLibrary,
-    supportProfile,
-  );
-  if (Result.isFailure(supportedSelections)) {
-    return {
-      tag: "invalid",
-      issues: supportedSelections.failure,
-    };
-  }
-
-  const build = buildCharacterBuild({
-    supportedSelections: supportedSelections.success,
     unitLibrary: input.unitLibrary,
     supportProfile,
   });
   if (Result.isFailure(build)) {
-    return {
-      tag: "invalid",
-      issues: build.failure,
-    };
+    return { tag: "invalid", issues: build.failure };
   }
 
-  return {
-    tag: "ready",
-    build: build.success,
+  return { tag: "ready", build: build.success };
+}
+
+export function finalizeCharacterDecisions(input: {
+  readonly decisions: CharacterCreationDecisions;
+  readonly unitLibrary: UnitCatalog;
+  readonly supportProfile?: CharacterCreationSupportProfile;
+}): Result.Result<CharacterBuild, CharacterCreationDecisionIssue> {
+  const { decisions, unitLibrary } = input;
+  const supportProfile =
+    input.supportProfile ?? CHARACTER_CREATION_SUPPORT_PROFILE;
+  return Result.flatMap(
+    projectCreationChoiceDecisions(decisions, unitLibrary, supportProfile),
+    (
+      selections,
+    ): Result.Result<CharacterBuild, CharacterCreationDecisionIssue> => {
+      const missing = openFinalizationHoles({
+        draft: { selections },
+        unitLibrary,
+        supportProfile,
+      });
+      if (missing !== undefined) {
+        return Result.fail({
+          tag: "missingCreationChoices",
+          sources: EffectArray.map(missing, (hole) => hole.source),
+        });
+      }
+      return Result.mapError(
+        finalizeCompleteSelections({ selections, unitLibrary, supportProfile }),
+        (issues) => ({ tag: "invalidCreation", issues }),
+      );
+    },
+  );
+}
+
+function projectCreationChoiceDecisions(
+  decisions: CharacterCreationDecisions,
+  unitLibrary: UnitCatalog,
+  supportProfile: CharacterCreationSupportProfile,
+): Result.Result<FinalizedCharacterSelections, CharacterCreationDecisionIssue> {
+  const issue = creationDecisionSupportIssue(
+    decisions,
+    unitLibrary,
+    supportProfile,
+  );
+  if (issue !== undefined) return Result.fail(issue);
+
+  const choices = new Map<number, CharacterChoiceSelection>();
+  const selectedChoices = () =>
+    decisions.choices.flatMap((_, index) => {
+      const selected = choices.get(index);
+      return selected === undefined ? [] : [selected];
+    });
+  while (choices.size < decisions.choices.length) {
+    const selections = { ...decisions, choices: selectedChoices() };
+    const context = finalizedChoiceSupportContext(
+      selections,
+      unitLibrary,
+      supportProfile,
+    );
+    if (context === undefined) {
+      return Result.fail({
+        tag: "invalidCreation",
+        issues: nonEmptyReadonlyArray(
+          executableSupportIssues(selections, unitLibrary, supportProfile),
+        ) ?? [unsupportedFinalizationIssue({ tag: "unsupportedChoices" })],
+      });
+    }
+    const previousSize = choices.size;
+    decisions.choices.forEach((decision, index) => {
+      if (choices.has(index)) return;
+      const choice = projectedCreationChoice(decision, context, supportProfile);
+      if (choice !== undefined) choices.set(index, choice);
+    });
+    if (choices.size === previousSize) {
+      const unresolved = nonEmptyReadonlyArray(
+        decisions.choices.filter((_, index) => !choices.has(index)),
+      );
+      if (unresolved !== undefined) {
+        return Result.fail({
+          tag: "invalidCreationChoices",
+          choices: unresolved,
+        });
+      }
+    }
+  }
+  return Result.succeed({ ...decisions, choices: selectedChoices() });
+}
+
+function creationDecisionSupportIssue(
+  decisions: CharacterCreationDecisions,
+  unitLibrary: UnitCatalog,
+  supportProfile: CharacterCreationSupportProfile,
+): CharacterCreationDecisionIssue | undefined {
+  const duplicatedChoices = nonEmptyReadonlyArray(
+    decisions.choices.filter(({ source }, index) =>
+      overlappingChoiceSource(decisions.choices, source, index),
+    ),
+  );
+  if (duplicatedChoices !== undefined) {
+    return {
+      tag: "invalidCreationChoices",
+      choices: duplicatedChoices,
+    };
+  }
+  if (
+    !CHARACTER_CLASS_LEVELS.some(
+      (level) => level === 1 + decisions.progression.advancements.length,
+    )
+  ) {
+    return {
+      tag: "invalidCreation",
+      issues: [unsupportedFinalizationIssue({ tag: "unsupportedProgression" })],
+    };
+  }
+  if (!isSupportedProgression(decisions.progression, supportProfile)) {
+    const issues = executableSupportIssues(
+      { ...decisions, choices: [] },
+      unitLibrary,
+      supportProfile,
+    );
+    return {
+      tag: "invalidCreation",
+      issues: nonEmptyReadonlyArray(issues) ?? [
+        unsupportedFinalizationIssue({ tag: "unsupportedProgression" }),
+      ],
+    };
+  }
+  return undefined;
+}
+
+function projectedCreationChoice(
+  decision: CharacterCreationChoiceDecision,
+  context: NonNullable<ReturnType<typeof finalizedChoiceSupportContext>>,
+  supportProfile: CharacterCreationSupportProfile,
+): CharacterChoiceSelection | undefined {
+  const { source, optionIds } = decision;
+  return Match.value(source).pipe(
+    Match.when({ tag: "loadout" }, (source) => {
+      const hole = context.supportedLoadoutHoles.get(loadoutSourceKey(source));
+      return hole !== undefined &&
+        choiceOptionIdsFitHole(hole, optionIds, supportProfile)
+        ? {
+            kind: "loadout" as const,
+            source,
+            options: [{ optionId: optionIds[0] }] as const,
+          }
+        : undefined;
+    }),
+    Match.when({ tag: "unitChoice" }, (source) => {
+      const hole = context.supportedUnitHolesBySource.get(
+        unitChoiceSourceKey(source),
+      );
+      if (
+        hole === undefined ||
+        !choiceOptionIdsFitHole(hole, optionIds, supportProfile)
+      ) {
+        return undefined;
+      }
+      const options = optionIds.flatMap((optionId) => {
+        const option = hole.options.find(
+          (candidate) => candidate.optionId === optionId,
+        );
+        return option === undefined ? [] : [selectedChoiceOption(option)];
+      });
+      return { kind: "unitChoice" as const, source, options };
+    }),
+    Match.exhaustive,
+  );
+}
+
+function finalizeCompleteSelections(input: {
+  readonly selections: FinalizedCharacterSelections;
+  readonly unitLibrary: UnitCatalog;
+  readonly supportProfile: CharacterCreationSupportProfile;
+}): Result.Result<CharacterBuild, FinalizationIssues> {
+  const { selections, unitLibrary, supportProfile } = input;
+  const supported = executableSupportSelections(
+    selections,
+    unitLibrary,
+    supportProfile,
+  );
+  if (Result.isFailure(supported)) return Result.fail(supported.failure);
+
+  const retainedChoices = traverseValidation(
+    selections.choices,
+    (
+      choice,
+    ): Result.Result<
+      CharacterCreationChoiceDecision,
+      CreationFinalizationIssue
+    > =>
+      Match.value(choice).pipe(
+        Match.when({ kind: "loadout" }, ({ source, options }) =>
+          Result.succeed({ source, optionIds: [options[0].optionId] as const }),
+        ),
+        Match.when({ kind: "unitChoice" }, ({ source, options }) => {
+          const optionIds = nonEmptyReadonlyArray(
+            options.map((option) => option.optionId),
+          );
+          return optionIds === undefined
+            ? Result.fail(
+                unsupportedFinalizationIssue({ tag: "unsupportedChoices" }),
+              )
+            : Result.succeed({ source, optionIds });
+        }),
+        Match.exhaustive,
+      ),
+  );
+  if (Result.isFailure(retainedChoices))
+    return Result.fail(retainedChoices.failure);
+
+  const { startingClass, advancements } = selections.progression;
+  const decisions: CharacterCreationDecisions = {
+    ...selections,
+    progression: {
+      startingClass,
+      advancements: advancements.map(({ classUnitId, hitPointRule }) => ({
+        classUnitId,
+        hitPointRule,
+      })),
+    },
+    choices: retainedChoices.success,
   };
+  return Result.map(
+    buildCharacterBuild({
+      supportedSelections: supported.success,
+      unitLibrary,
+      supportProfile,
+    }),
+    (projection) => ({
+      ...projection,
+      development: { creation: decisions, levelGains: [] },
+    }),
+  );
 }
 
 function finalizedSelectionsAfterHoleClosure(
@@ -374,17 +597,20 @@ function finalizedSelectionsAfterHoleClosure(
   });
 }
 
-function unfilledFinalizationHoles(
-  draft: CharacterDraft,
-  holes: readonly CreationHole[],
-): readonly CreationHole[] {
-  return holes.filter(
-    (hole) => !hasCardinalityCompleteChoiceSelection(draft, hole),
+function openFinalizationHoles(input: {
+  readonly draft: Pick<CharacterDraft, "selections">;
+  readonly unitLibrary: UnitCatalog;
+  readonly supportProfile: CharacterCreationSupportProfile;
+}): NonEmptyReadonlyArray<CreationHole> | undefined {
+  return nonEmptyReadonlyArray(
+    discoverCreationHoles(input).filter(
+      (hole) => !hasCardinalityCompleteChoiceSelection(input.draft, hole),
+    ),
   );
 }
 
 function hasCardinalityCompleteChoiceSelection(
-  draft: CharacterDraft,
+  draft: Pick<CharacterDraft, "selections">,
   hole: CreationHole,
 ): boolean {
   if (hole.kind !== "choice") {
@@ -2245,9 +2471,9 @@ function characterBuildMechanics(
   });
 }
 
-export function buildCharacterBuild(
+function buildCharacterBuild(
   input: CharacterBuildProjectionInput,
-): Result.Result<CharacterBuild, FinalizationIssues> {
+): Result.Result<CharacterBuildProjection, FinalizationIssues> {
   const { selections } = input.supportedSelections;
   const progression = input.supportedSelections.progression;
   const origins = characterBuildOriginFacts(
@@ -3485,17 +3711,23 @@ function finalizedChoiceSourcesAreUnique(
   unitChoices: readonly UnitChoiceSelection[],
   loadoutChoices: readonly LoadoutChoiceSelection[],
 ): boolean {
-  const unitSources = unitChoices.map((choice) =>
-    unitChoiceSourceKey(choice.source),
+  const choices = [...unitChoices, ...loadoutChoices];
+  return !choices.some(({ source }, index) =>
+    overlappingChoiceSource(choices, source, index),
   );
-  const loadoutSources = loadoutChoices.map((choice) =>
-    loadoutSourceKey(choice.source),
-  );
-  const loadoutSlots = loadoutChoices.map((choice) => choice.source.slot);
-  return (
-    new Set(unitSources).size === unitSources.length &&
-    new Set(loadoutSources).size === loadoutSources.length &&
-    new Set(loadoutSlots).size === loadoutSlots.length
+}
+
+function overlappingChoiceSource(
+  choices: readonly { readonly source: UnitChoiceSource | LoadoutSource }[],
+  source: UnitChoiceSource | LoadoutSource,
+  index: number,
+): boolean {
+  return choices.some(
+    ({ source: candidate }, candidateIndex) =>
+      candidateIndex !== index &&
+      (source.tag === "loadout"
+        ? candidate.tag === "loadout" && candidate.slot === source.slot
+        : sameCreationHoleSource(source, candidate)),
   );
 }
 

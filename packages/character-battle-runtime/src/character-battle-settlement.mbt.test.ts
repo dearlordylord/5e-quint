@@ -1,3 +1,5 @@
+import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 // KERNEL-COVERAGE: parity-witness CHARACTER.BATTLE.HANDOFF.SETTLEMENT CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
@@ -25,8 +27,8 @@ import {
   copperPieceAmount,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   sorcererMetamagicOptionId,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
+
 import {
   characterSheetCurrentHp,
   characterSheetId,
@@ -797,7 +799,7 @@ function settleZeroHpStableLifecycle(): BattleSettlementProjection {
 function startCharacterBattle(input: {
   readonly battleIdText: string;
   readonly combatantId: ReturnType<typeof combatantId>;
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<FixtureHistory>;
 }): CharacterBattleSession {
   const characterInit = requireSuccess(
     characterSheetBattleInit({
@@ -874,8 +876,8 @@ function projectFromSheet(input: {
   readonly outcome: SettlementScenario;
   readonly accepted: boolean;
   readonly message: string;
-  readonly sheet: CharacterSheet;
-  readonly originalBuild: CharacterBuild;
+  readonly sheet: CharacterSheet<FixtureHistory>;
+  readonly originalBuild: FixtureBuild;
   readonly replayIndex: number;
 }): BattleSettlementProjection {
   return projectFromParts({
@@ -908,7 +910,7 @@ function projectFromSheet(input: {
 }
 
 function zeroHpProjection(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
 ): Pick<
   BattleSettlementProjection,
   "zeroHpState" | "zeroHpSuccesses" | "zeroHpFailures" | "stableRecoveryElapsed"
@@ -949,7 +951,10 @@ function zeroHpProjection(
   };
 }
 
-function spellSlotExpended(sheet: CharacterSheet, spellLevel: 1): number {
+function spellSlotExpended(
+  sheet: CharacterSheet<FixtureHistory>,
+  spellLevel: 1,
+): number {
   return (
     characterSheetSpellSlots(sheet)?.find(
       (slot) => slot.spellLevel === spellLevel,
@@ -958,7 +963,7 @@ function spellSlotExpended(sheet: CharacterSheet, spellLevel: 1): number {
 }
 
 function createdSpellSlotCapacity(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   spellLevel: 3,
 ): number {
   return (
@@ -969,7 +974,7 @@ function createdSpellSlotCapacity(
 }
 
 function createdSpellSlotExpended(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   spellLevel: 3,
 ): number {
   return (
@@ -979,7 +984,9 @@ function createdSpellSlotExpended(
   );
 }
 
-function featureResourceExpended(sheet: CharacterSheet): number {
+function featureResourceExpended(
+  sheet: CharacterSheet<FixtureHistory>,
+): number {
   return (
     sheet.resourceExpenditures.find(
       (expenditure) =>
@@ -992,12 +999,12 @@ function featureResourceExpended(sheet: CharacterSheet): number {
 function sheetFixture(
   input: {
     readonly characterIdText: string;
-    readonly build: CharacterBuild;
+    readonly build: FixtureBuild;
     readonly currentHp: number;
     readonly tempHp?: number;
   } & Partial<
     Pick<
-      CharacterSheetRebuildInput,
+      CharacterSheetRebuildInput<FixtureHistory>,
       | "conditions"
       | "druidWildShapeKnownFormStatBlockIds"
       | "hitPointMaximumReduction"
@@ -1010,7 +1017,7 @@ function sheetFixture(
       | "zeroHpLifecycle"
     >
   >,
-): CharacterSheet {
+): CharacterSheet<FixtureHistory> {
   return requireSuccess(
     rebuildCharacterSheetCore({
       characterId: characterSheetId(input.characterIdText),
@@ -1050,7 +1057,7 @@ function sheetFixture(
   );
 }
 
-function characterBuildMaximumHp(build: CharacterBuild): number {
+function characterBuildMaximumHp(build: FixtureBuild): number {
   return requireSuccess(characterBuildHitPoints(build, unitLibrary)).maximum;
 }
 
@@ -1058,7 +1065,7 @@ function syntheticOngoingFeatureSourceKey(id: string): OngoingFeatureSourceKey {
   return id as OngoingFeatureSourceKey;
 }
 
-function wizardSpellcastingBuild(): CharacterBuild {
+function wizardSpellcastingBuild(): FixtureBuild {
   return {
     ...baseBuild({ startingClass: "class_wizard" }),
     spellcasting: {
@@ -1082,7 +1089,7 @@ function wizardSpellcastingBuild(): CharacterBuild {
   };
 }
 
-function warlockPactMagicBuild(): CharacterBuild {
+function warlockPactMagicBuild(): FixtureBuild {
   return {
     ...baseBuild({ startingClass: "class_warlock" }),
     spellcasting: {
@@ -1107,7 +1114,7 @@ function warlockPactMagicBuild(): CharacterBuild {
   };
 }
 
-function mixedSpellAndPactSlotBuild(): CharacterBuild {
+function mixedSpellAndPactSlotBuild(): FixtureBuild {
   const build = warlockPactMagicBuild();
   const spellcasting = build.spellcasting;
   if (spellcasting === undefined) {
@@ -1150,7 +1157,7 @@ function sorcererFontOfMagicBuild(input: {
     readonly spellLevel: number;
     readonly count: number;
   }[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...baseBuild({
       startingClass: "class_sorcerer",
@@ -1180,7 +1187,7 @@ function sorcererFontOfMagicBuild(input: {
   };
 }
 
-function sorcererMetamagicBuild(): CharacterBuild {
+function sorcererMetamagicBuild(): FixtureBuild {
   return {
     ...sorcererFontOfMagicBuild({
       level: 5,
@@ -1212,8 +1219,9 @@ function sorcererMetamagicBuild(): CharacterBuild {
 function baseBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({
@@ -1255,7 +1263,7 @@ const DRUID_WILD_SHAPE_KNOWN_FORM_IDS = [
   authoredStatBlockId("stat_block_cat"),
 ] as const;
 
-function druidWildShapeBuild(): CharacterBuild {
+function druidWildShapeBuild(): FixtureBuild {
   return baseBuild({
     startingClass: "class_druid",
     advancements: ["class_druid"],

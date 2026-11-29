@@ -1,3 +1,6 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.short-rest-spell-slot-recovery
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.weapon-mastery-reselection
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.pact-slot-recovery
@@ -54,10 +57,9 @@ import {
   wizardBuild,
   wizardWarlockBuild,
 } from "./test-support.test-support.ts";
-import type {
-  CharacterBuild,
-  CharacterSheetWeaponMasteryReselection,
-} from "./test-support.test-support.ts";
+import type { CharacterSheetWeaponMasteryReselection } from "./test-support.test-support.ts";
+
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const magicalCunningPactSlotRecoveryTestName =
   "Magical Cunning completed 1-minute rite recovers half rounded up expended Pact Slots once per Long Rest and resets on Long Rest";
@@ -259,7 +261,7 @@ describe("Character Sheet runtime / rests", () => {
   });
 
   test("Long Rest grants Heroic Inspiration from retained rest-triggered feature facts", () => {
-    const humanBuild: CharacterBuild = {
+    const humanBuild: FixtureBuild = {
       ...armorClassBuild({ startingClass: "class_fighter" }),
       species: authoredUnitId("species_human"),
       speciesSize: "medium",
@@ -315,7 +317,7 @@ describe("Character Sheet runtime / rests", () => {
   });
 
   test("Long Rest reports unknown retained Heroic Inspiration Unit refs", () => {
-    const humanBuild: CharacterBuild = {
+    const humanBuild: FixtureBuild = {
       ...armorClassBuild({ startingClass: "class_fighter" }),
       species: authoredUnitId("species_human"),
       speciesSize: "medium",
@@ -341,7 +343,7 @@ describe("Character Sheet runtime / rests", () => {
   });
 
   test("Weapon Mastery Long Rest route wrapper leaves unrelated Long Rest failures unrouted", () => {
-    const humanWeaponMasteryBuild: CharacterBuild = {
+    const humanWeaponMasteryBuild: FixtureBuild = {
       ...weaponMasteryBuild({
         startingClass: "class_fighter",
         featureUnitId: "fighter_weapon_mastery",
@@ -830,7 +832,7 @@ describe("Character Sheet runtime / rests", () => {
 
   test("Short Rest applies minimum healing to each spent Hit Die", () => {
     const baseWizardBuild = wizardBuild({ wizardAdvancements: 1 });
-    const lowConWizardBuild: CharacterBuild = {
+    const lowConWizardBuild: FixtureBuild = {
       ...baseWizardBuild,
       progression: {
         ...baseWizardBuild.progression,
@@ -919,6 +921,54 @@ describe("Character Sheet runtime / rests", () => {
       failure: {
         message: "Short Rest cannot spend more Hit Dice than remain.",
       },
+    });
+  });
+
+  test("rejects Arcane Recovery atomically when the same Short Rest requests an unavailable preparation change", () => {
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId(
+          "character:arcane-recovery-with-invalid-preparation",
+        ),
+        build: wizardBuild({ wizardAdvancements: 3 }),
+        tempHp: Hp(0),
+        unitLibrary,
+        spellSlotExpenditures: [
+          { spellLevel: spellSlotLevel(2), expended: resourceCount(1) },
+        ],
+      }),
+    );
+
+    expect(
+      completeShortRestArcaneRecoveryWithRoute({
+        sheet,
+        unitLibrary,
+        arcaneRecovery: {
+          refundSpellSlots: [
+            { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+          ],
+        },
+        preparedSpellReplacement: {
+          spellcastingSourceUnitId: authoredUnitId("class_wizard"),
+          removedSpellUnitId: authoredUnitId("magic_missile"),
+          addedSpellUnitId: authoredUnitId("shield"),
+        },
+      }),
+    ).toEqual({
+      tag: "rejected",
+      route: "none",
+      issue: {
+        tag: "characterSheetIssue",
+        message:
+          "Prepared Spell replacement requires one owned Short Rest replacement feature.",
+      },
+      qRoute: [],
+    });
+    expect(sheet.restFeatureUses).toEqual([]);
+    expect(characterSheetSpellSlots(sheet)).toContainEqual({
+      spellLevel: 2,
+      count: 3,
+      expended: 1,
     });
   });
 
@@ -1149,7 +1199,7 @@ describe("Character Sheet runtime / rests", () => {
         "Synthetic Warlock build requires a spellcasting source.",
       );
     }
-    const pactLevelTwoBuild: CharacterBuild = {
+    const pactLevelTwoBuild: FixtureBuild = {
       ...baseBuild,
       progression: armorClassBuild({
         startingClass: "class_wizard",
@@ -1228,11 +1278,7 @@ describe("Character Sheet runtime / rests", () => {
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:magical-cunning"),
-        build: warlockMagicalCunningBuild({
-          warlockAdvancements: 1,
-          pactSlotCount: 2,
-          pactSlotLevel: 1,
-        }),
+        build: buildFor("warlock", 2),
         tempHp: Hp(0),
         unitLibrary,
         pactSlots: { expended: resourceCount(2) },
@@ -1252,8 +1298,12 @@ describe("Character Sheet runtime / rests", () => {
       { tag: "magicalCunning", usedSinceLongRest: true },
     ]);
     expect(
-      requireSuccess(parseCharacterSheet(recovered, unitLibrary))
-        .restFeatureUses,
+      requireSuccess(
+        parseCharacterSheet(
+          retainCharacterSheet({ sheet: recovered, unitLibrary }),
+          unitLibrary,
+        ),
+      ).restFeatureUses,
     ).toEqual(recovered.restFeatureUses);
     expect(
       completeMagicalCunningRite({ sheet: recovered, unitLibrary }),

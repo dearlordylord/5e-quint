@@ -22,7 +22,7 @@ import {
   type CharacterBuildSorcererMetamagicFactsIssue,
 } from "./sorcerer-metamagic.ts";
 import type {
-  CharacterBuild,
+  CharacterBuildProjection,
   CharacterBuildResource,
   UnitCatalog,
 } from "./types.ts";
@@ -65,7 +65,7 @@ export type CharacterBuildClassFeatureFactsProjectionIssue =
   | CharacterBuildSorcererMetamagicFactsIssue;
 
 export type CharacterBuildClassFeatureFactsProjectionRoute<RouteEvent> = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly facts: CharacterBuildClassFeatureFactsProjection;
   readonly route: readonly (
     | RouteEvent
@@ -74,7 +74,7 @@ export type CharacterBuildClassFeatureFactsProjectionRoute<RouteEvent> = {
 };
 
 export type CharacterBuildProjectionRoute<RouteEvent> = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly route: readonly (
     | RouteEvent
     | CharacterCreationBuildProjectionRouteEvent
@@ -82,7 +82,7 @@ export type CharacterBuildProjectionRoute<RouteEvent> = {
 };
 
 export function characterBuildProjectionWithRoute<RouteEvent>(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly route: readonly RouteEvent[];
 }): CharacterBuildProjectionRoute<RouteEvent> {
   return {
@@ -94,7 +94,7 @@ export function characterBuildProjectionWithRoute<RouteEvent>(input: {
 export function characterBuildClassFeatureFactsProjectionWithRoute<
   RouteEvent,
 >(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly route: readonly RouteEvent[];
 }): Result.Result<

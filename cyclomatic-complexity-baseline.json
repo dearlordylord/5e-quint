@@ -395,7 +395,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:saveDamageReplacementForInvocation": 11,
       "module/binding:spellDamageByTypeForTarget": 9,
-      "module/binding:spellSavingThrowOutcomeHole": 13,
+      "module/binding:spellSavingThrowOutcomeHole": 12,
       "module/binding:validateSpellAttackSequencePartDamageFill": 14,
       "module/binding:validateSpellDamageFill": 31
     },
@@ -469,7 +469,7 @@
       "module/binding:resolveSaveGateConditionSpellAct": 24,
       "module/binding:resolveSaveGateDamageSpellAct": 76,
       "module/binding:resolveSaveGatedConditionWithRepeatSpellAct": 14,
-      "module/binding:resolveSavingThrowOutcomes": 61,
+      "module/binding:resolveSavingThrowOutcomes": 60,
       "module/binding:saveMetamagicSelectionState": 31,
       "module/binding:validateForcedMovementCubeBurstAreaEffect": 13,
       "module/binding:validatePostSaveAreaEffect": 9,
@@ -673,7 +673,7 @@
       "module/binding:parseDraftSelections": 32
     },
     "packages/character-creation-runtime/src/fill-reducer.ts": {
-      "module/binding:acceptedDraftFill": 22,
+      "module/binding:acceptedDraftFill": 19,
       "module/binding:acceptedUnitFill": 10,
       "module/binding:applyDraftFill": 9
     },
@@ -785,9 +785,8 @@
       "module/binding:singleDirectCreaturePhase": 10
     },
     "packages/character-sheet-runtime/src/rests.ts": {
-      "module/binding:completeLongRest": 20,
-      "module/binding:pactSlotRecoveryProfileForBuild": 13,
-      "module/binding:selectedWeaponMasteryUnitIdsForLongRest": 10
+      "module/binding:completeLongRest": 19,
+      "module/binding:pactSlotRecoveryProfileForBuild": 13
     },
     "packages/character-sheet-runtime/src/seeming.ts": {
       "module/binding:seemingInvocationFromSpell": 13,
@@ -795,7 +794,6 @@
       "module/binding:seemingTargetIssue": 11
     },
     "packages/character-sheet-runtime/src/sheet-lifecycle.ts": {
-      "module/binding:parseCharacterSheet": 29,
       "module/binding:parseStoredRestFeatureUses": 19,
       "module/binding:rebuildCharacterSheet": 24,
       "module/binding:restFeatureUseStateMatchesBuild": 15,
@@ -806,20 +804,6 @@
     },
     "packages/character-sheet-runtime/src/spell-slots.ts": {
       "module/binding:fontOfMagicSpellSlotSourceForSorceryPointConversion": 13
-    },
-    "packages/character-sheet-runtime/src/stored-sheet-parser.ts": {
-      "module/binding:parseCharacterBuild": 20,
-      "module/binding:parseStoredClassFeatureLanguages": 24,
-      "module/binding:parseStoredCreatedSpellSlots": 11,
-      "module/binding:parseStoredEquipment": 9,
-      "module/binding:parseStoredLoadout": 9,
-      "module/binding:parseStoredPactSlots": 10,
-      "module/binding:parseStoredProficiencyChoices": 16,
-      "module/binding:parseStoredSpellcastingSource": 12,
-      "module/binding:parseStoredSpellSlotPools": 10,
-      "module/binding:parseStoredSpellSlots": 17,
-      "module/binding:storedBookOfShadowsSelectionIssue": 18,
-      "module/binding:storedClassFeatureLanguageProjection": 10
     },
     "packages/character-sheet-runtime/src/summoned-object-lifecycle-spells.ts": {
       "module/binding:animateObjectsInvocationFromSpell": 13,

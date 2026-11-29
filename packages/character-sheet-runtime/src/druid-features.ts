@@ -9,6 +9,7 @@ import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-c
 import type {
   CharacterSheetInput,
   CharacterSheetLongRestInput,
+  SheetBuildHistory,
 } from "./sheet-types.ts";
 
 export {
@@ -18,7 +19,7 @@ export {
   druidCircleLandChoicesForBuild,
   druidCircleLandFromInput,
   isDruidCircleLandChoice,
-  storedBookOfShadowsDruidCircleLandSelectionIssue,
+  bookOfShadowsPreparedSpellSelectionIssue,
 } from "./druid-features-core.ts";
 
 export function druidWildShapeStatBlockCatalogFromInput(
@@ -28,7 +29,7 @@ export function druidWildShapeStatBlockCatalogFromInput(
 }
 
 type DruidWildShapeKnownFormsInput = Pick<
-  CharacterSheetInput,
+  CharacterSheetInput<SheetBuildHistory>,
   | "build"
   | "unitLibrary"
   | "druidWildShapeKnownFormStatBlockIds"
@@ -63,8 +64,8 @@ export function druidWildShapeKnownFormsConstruction(
 }
 
 export function druidWildShapeKnownFormsAfterLongRest(input: {
-  readonly input: CharacterSheetLongRestInput;
-  readonly build: CharacterSheetLongRestInput["completion"]["startedRest"]["sheet"]["build"];
+  readonly input: CharacterSheetLongRestInput<SheetBuildHistory>;
+  readonly build: CharacterSheetLongRestInput<SheetBuildHistory>["completion"]["startedRest"]["sheet"]["build"];
 }) {
   return druidWildShapeKnownFormsAfterLongRestWithStatBlockCatalog({
     ...input,
