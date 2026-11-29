@@ -7,7 +7,7 @@ import {
   abilityScoreAssignment,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
+  type CharacterBuildProjection,
 } from "@dnd/character-creation-runtime";
 import {
   buildUnitCatalog,
@@ -184,7 +184,7 @@ function initialProjection(): AbilityCheckProficiencyBonusProjection {
 
 function projectAbilityCheckProficiencyBonus(input: {
   readonly outcome: Exclude<AbilityCheckProficiencyBonusScenario, "init">;
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly otherProficiencyBonus?: CharacterSheetAbilityCheckOtherProficiencyBonusState;
   readonly replayIndex: number;
 }): AbilityCheckProficiencyBonusProjection {
@@ -213,8 +213,8 @@ function projectAbilityCheckProficiencyBonus(input: {
 
 function bardAbilityCheckBuild(input: {
   readonly totalLevel: 1 | 2 | 5;
-  readonly proficiencyChoices?: CharacterBuild["proficiencyChoices"];
-}): CharacterBuild {
+  readonly proficiencyChoices?: CharacterBuildProjection["proficiencyChoices"];
+}): CharacterBuildProjection {
   return {
     ...baseBuild({
       startingClass: "class_bard",
@@ -230,7 +230,7 @@ function bardAbilityCheckBuild(input: {
 function baseBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): CharacterBuildProjection {
   return {
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),

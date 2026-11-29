@@ -27,6 +27,7 @@ import {
   unitChoiceSourceHoleIdText,
   unitChoiceSourceUnitId,
 } from "@dnd/character-creation-runtime";
+import { progressionFill } from "@dnd/character-creation-runtime/test-support";
 import {
   battleAmmunitionStock,
   battleId,
@@ -550,10 +551,7 @@ function completeFighterDraftForBackground(
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        choiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_fighter:level_1:maximum_hit_die",
-        ),
+        progressionFill([authoredUnitId("class_fighter")]),
         choiceFill("cc:draft:draft.background", input.backgroundUnitId),
         choiceFill("cc:draft:draft.species", "species_orc"),
         {

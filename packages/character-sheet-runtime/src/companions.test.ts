@@ -1,3 +1,5 @@
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
@@ -42,7 +44,6 @@ import {
   requireSuccess,
   spellbookRitualSheet,
   spellSlotLevel,
-  storedAvailableSheetInput,
   unitLibrary,
   type UnitCatalog,
   warlockSpellcastingWithCantrips,
@@ -165,7 +166,7 @@ describe("Character Sheet runtime / companions", () => {
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:no-companion"),
-        build,
+        build: buildFor("fighter", 1),
         currentHp: Hp(11),
         tempHp: Hp(0),
         unitLibrary,
@@ -174,7 +175,12 @@ describe("Character Sheet runtime / companions", () => {
 
     expect(characterSheetCompanion(sheet)).toEqual({ tag: "none" });
     expect(
-      requireSuccess(parseCharacterSheet(sheet, unitLibrary)),
+      requireSuccess(
+        parseCharacterSheet(
+          retainCharacterSheet({ sheet, unitLibrary }),
+          unitLibrary,
+        ),
+      ),
     ).toMatchObject({
       companion: { tag: "none" },
     });
@@ -269,7 +275,9 @@ describe("Character Sheet runtime / companions", () => {
   });
 
   test("treats an on-person Book of Shadows Ritual spell as effective prepared access", () => {
-    const bookBuild = {
+    const bookBuild: Parameters<
+      typeof rebuildCharacterSheetFixture
+    >[0]["build"] = {
       ...armorClassBuild({ startingClass: "class_warlock" }),
       features: [
         {
@@ -308,23 +316,20 @@ describe("Character Sheet runtime / companions", () => {
         slotPools: {
           spellcasting: {
             kind: "spellcasting" as const,
-            slots: [{ spellLevel: 1, count: 2 }],
+            slots: [{ spellLevel: 1, count: resourceCount(2) }],
           },
         },
       },
     };
     const bookSheet = requireSuccess(
-      parseCharacterSheet(
-        {
-          ...storedAvailableSheetInput({
-            characterId: "character:book-familiar-slot-cast",
-            build: bookBuild,
-          }),
-          bookOfShadowsPresence: { tag: "onPerson" },
-          spellSlotExpenditures: [],
-        },
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:book-familiar-slot-cast"),
+        build: bookBuild,
+        currentHp: Hp(1),
+        tempHp: Hp(0),
+        bookOfShadowsPresence: { tag: "onPerson" },
         unitLibrary,
-      ),
+      }),
     );
 
     expect(
@@ -1098,7 +1103,7 @@ describe("Character Sheet runtime / companions", () => {
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:unknown-companion-protocol"),
-        build,
+        build: buildFor("fighter", 1),
         currentHp: Hp(11),
         tempHp: Hp(0),
         unitLibrary,
@@ -1111,8 +1116,9 @@ describe("Character Sheet runtime / companions", () => {
     expect(companion.tag).toBe("retainedOneAtATime");
     if (companion.tag !== "retainedOneAtATime") return;
 
+    const save = retainCharacterSheet({ sheet, unitLibrary });
     const storedSheet = {
-      ...sheet,
+      ...save.sheet,
       companion: {
         tag: "retainedOneAtATime",
         companion: {
@@ -1122,7 +1128,9 @@ describe("Character Sheet runtime / companions", () => {
       },
     };
 
-    expect(parseCharacterSheet(storedSheet, unitLibrary)).toMatchObject({
+    expect(
+      parseCharacterSheet({ ...save, sheet: storedSheet }, unitLibrary),
+    ).toMatchObject({
       _tag: "Failure",
       failure: { message: "Expected retained companion protocol tag." },
     });

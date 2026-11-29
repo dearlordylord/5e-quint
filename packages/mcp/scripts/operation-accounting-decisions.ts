@@ -5046,5 +5046,14 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.creationInput,
     ),
+    progression: account(
+      "continuation",
+      "progression",
+      at(
+        "packages/character-creation-runtime/src/fill-reducer.ts",
+        "fillCreationHoles",
+      ),
+      REASONS.creationInput,
+    ),
   },
 } as const satisfies OperationAccounting;

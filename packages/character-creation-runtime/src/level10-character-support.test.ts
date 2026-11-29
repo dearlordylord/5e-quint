@@ -11,21 +11,25 @@ import {
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
+import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-core";
+import { buildFor } from "./repeated-feat-grants.test-support.ts";
 
 import {
-  abilityScoreAssignment,
   advanceCharacterBuildClassLevel,
+  characterBuildProficiencies,
+  restoreCharacterBuild,
+  retainCharacterBuild,
   classUnitId,
   creationChoiceOptionId,
   finalizeCharacterDraft,
-  copperPieceAmount,
   parseUnitChoiceSourceKey,
   unitChoiceSourceKey,
-  type CharacterBuild,
+  type CreationChoiceOptionId,
 } from "./index.ts";
 import {
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
+  CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
   completeSupportedProgressionDraft,
@@ -53,6 +57,9 @@ export const rogueAbilityScoreImprovementLevelTenTestName =
 describe("Level 10 character support", () => {
   test(bardMagicalSecretsLevelTenSpellAccessTestName, () => {
     const build = bardLevelNineBuild();
+    const removedSpellId = build.spellcasting?.sources[0].preparedSpells[0];
+    if (removedSpellId === undefined)
+      throw new Error("The Bard fixture needs a prepared spell to replace.");
     const result = advanceCharacterBuildClassLevel({
       build,
       unitLibrary,
@@ -63,7 +70,7 @@ describe("Level 10 character support", () => {
         preparedSpellcasting: {
           gainedPreparedSpells: [authoredUnitId("fireball")],
           preparedSpellReplacement: {
-            replaceSpellId: authoredUnitId("charm_person"),
+            replaceSpellId: removedSpellId,
             selectedSpellId: authoredUnitId("revivify"),
           },
         },
@@ -99,7 +106,12 @@ describe("Level 10 character support", () => {
         (source) => source.sourceUnitId === "class_bard",
       );
       expect(bardSource?.preparedSpells).toHaveLength(15);
-      expect(bardSource?.preparedSpells).not.toContain("charm_person");
+      expect(bardSource?.preparedSpells).not.toContain(removedSpellId);
+      const restored = restoreCharacterBuild({
+        retained: retainCharacterBuild({ build: result.success, unitLibrary }),
+        unitLibrary,
+      });
+      expect(restored).toEqual(result);
     }
   });
 
@@ -195,99 +207,83 @@ describe("Level 10 character support", () => {
   });
 });
 
-function bardLevelNineBuild(): CharacterBuild {
-  return {
-    progression: {
-      startingClass: classUnitId(authoredUnitId("class_bard")),
-      advancements: Array.from({ length: 8 }, () => ({
-        classUnitId: classUnitId(authoredUnitId("class_bard")),
-        hitPointRule: { tag: "fixedHigherLevelGain" as const },
-        constitutionModifierAtGain: 1,
-      })),
-    },
-    background: authoredUnitId("background_soldier"),
-    species: authoredUnitId("species_orc"),
-    originLanguages: ["Common", "Dwarvish", "Goblin"],
-    classFeatureLanguages: [],
-    alignment: { order: "lawful", morality: "good" },
-    abilityScores: expectRight(
-      abilityScoreAssignment({
-        str: 8,
-        dex: 14,
-        con: 13,
-        int: 10,
-        wis: 12,
-        cha: 15,
-      }),
-    ),
-    proficiencyChoices: [],
-    features: [
-      {
-        kind: "selectedPreparedSpellAccess",
-        selectedFromUnitId: authoredUnitId("bard_magical_discoveries"),
-        spellIds: [authoredUnitId("bless"), authoredUnitId("web")],
+function bardLevelNineBuild() {
+  const build = buildFor("bard", 8);
+  const proficiencies = expectRight(
+    characterBuildProficiencies(build, unitLibrary),
+  );
+  const eligibleExpertise = proficiencies.skills.filter(
+    (skill) => !proficiencies.expertise.includes(skill),
+  );
+  const newExpertise = eligibleExpertise.slice(0, 2);
+  const spellcasting = build.spellcasting?.sources[0];
+  const spellList = classSpellListForClassName({
+    unitLibrary,
+    className: "bard",
+  });
+  if (spellcasting === undefined || spellList === undefined)
+    throw new Error(
+      "Bard fixture must have a Spellcasting source and eligible leveled spells.",
+    );
+  const gainedPreparedSpells = spellList.leveled
+    .map(({ spellId }) => spellId)
+    .filter((spellId) => !spellcasting.preparedSpells.includes(spellId))
+    .slice(0, 2);
+  const advanceNine = (
+    optionIds: readonly CreationChoiceOptionId[],
+    gainedSpells = gainedPreparedSpells,
+  ) =>
+    advanceCharacterBuildClassLevel({
+      build,
+      unitLibrary,
+      levelGain: {
+        tag: "classLevelGainWithListPreparedSpellcasting",
+        classUnitId: build.progression.startingClass,
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: { gainedPreparedSpells: gainedSpells },
+        gainedChoices: [
+          {
+            kind: "unitChoice",
+            featureUnitId: authoredUnitId("bard_expertise"),
+            choiceKey: CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+            optionIds,
+          },
+        ],
       },
-      {
-        kind: "selectedClassChoice",
-        selectedFromUnitId: authoredUnitId("class_bard"),
-        unitId: authoredUnitId("subclass_bard_college_of_lore"),
-      },
-      {
-        kind: "selectedClassChoice",
-        selectedFromUnitId: authoredUnitId("class_bard"),
-        unitId: authoredUnitId("bard_magical_secrets"),
-      },
-    ],
-    magicInitiateSpellAccesses: [],
-    spellcasting: {
-      sources: [
-        {
-          sourceUnitId: authoredUnitId("class_bard"),
-          spellcastingAbility: "cha",
-          cantrips: [
-            authoredUnitId("light"),
-            authoredUnitId("minor_illusion"),
-            authoredUnitId("vicious_mockery"),
-          ],
-          spellbook: [],
-          preparedSpells: [
-            authoredUnitId("charm_person"),
-            authoredUnitId("color_spray"),
-            authoredUnitId("cure_wounds"),
-            authoredUnitId("dissonant_whispers"),
-            authoredUnitId("healing_word"),
-            authoredUnitId("heroism"),
-            authoredUnitId("invisibility"),
-            authoredUnitId("shatter"),
-            authoredUnitId("dispel_magic"),
-            authoredUnitId("fear"),
-            authoredUnitId("hypnotic_pattern"),
-            authoredUnitId("slow"),
-            authoredUnitId("sending"),
-            authoredUnitId("speak_with_dead"),
-          ],
-          spellcastingFocuses: ["musical_instrument"],
-        },
-      ],
-      slotPools: {
-        spellcasting: {
-          kind: "spellcasting",
-          slots: [
-            { spellLevel: 1, count: 4 },
-            { spellLevel: 2, count: 3 },
-            { spellLevel: 3, count: 3 },
-            { spellLevel: 4, count: 3 },
-            { spellLevel: 5, count: 1 },
-          ],
-        },
-      },
-    },
-    equipment: {
-      startingEquipmentCurrencyRemainderCp: copperPieceAmount(0),
-      owned: [],
-      loadout: {},
-    },
-  };
+    });
+  for (const invalid of [
+    eligibleExpertise.slice(0, 1),
+    eligibleExpertise.slice(0, 3),
+    [...eligibleExpertise.slice(0, 1), ...proficiencies.expertise.slice(0, 1)],
+  ]) {
+    expect(advanceNine(invalid.map(creationChoiceOptionId))).toMatchObject({
+      _tag: "Failure",
+      failure: { code: "invalidClassLevelChoices" },
+    });
+  }
+  expect(
+    advanceNine(newExpertise.map(creationChoiceOptionId), [
+      authoredUnitId("fireball"),
+      ...gainedPreparedSpells.slice(1),
+    ]),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { code: "invalidListPreparedSpellChoice", spellId: "fireball" },
+  });
+  const next = expectRight(
+    advanceNine(newExpertise.map(creationChoiceOptionId)),
+  );
+  expect(
+    expectRight(characterBuildProficiencies(next, unitLibrary)).expertise,
+  ).toEqual([...proficiencies.expertise, ...newExpertise]);
+  const restored = expectRight(
+    restoreCharacterBuild({
+      retained: retainCharacterBuild({ build: next, unitLibrary }),
+      unitLibrary,
+    }),
+  );
+  expect(restored).toEqual(next);
+  return restored;
 }
 
 function expectRight<T, E>(result: Result.Result<T, E>): T {

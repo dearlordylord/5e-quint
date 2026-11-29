@@ -472,7 +472,9 @@ function flattenOracleBattleRoster(
 
 function resolveBattleRoster(input: {
   readonly roster: OracleBattleRoster;
-  readonly sheet: Parameters<typeof freshCharacterSheetProjection>[0];
+  readonly sheet: Result.Result.Success<
+    ReturnType<typeof createFreshCharacterSheetWithStatBlockCatalog>
+  >;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog: StatBlockCatalog;
 }): Result.Result<readonly BattleRosterEntry[], OracleBattleEntryRejection> {

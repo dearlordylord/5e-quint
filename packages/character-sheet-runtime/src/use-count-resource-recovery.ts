@@ -17,18 +17,21 @@ import {
   characterSheetIssue,
   getRequiredUnit,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetFontOfMagicSpellSlotSource,
 } from "./sheet-types.ts";
 
 /** Exchange one available Spell Slot for one expended use of the linked pool. */
-export function restoreUseCountResourceWithSpellSlot(input: {
-  readonly sheet: CharacterSheet;
+export function restoreUseCountResourceWithSpellSlot<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly featureUnitId: UnitRecord["id"];
   readonly spellLevel: SpellSlotLevel;
   readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const recovery = ownedUseCountRecoveryMechanics(input);
   if (Result.isFailure(recovery)) return Result.fail(recovery.failure);
   const mechanics = recovery.success;

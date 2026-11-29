@@ -1,7 +1,13 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
 import {
+  finalizeCharacterDraft,
   parseCharacterBuildMagicInitiateSpellAccesses,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { Hp, resourceCount } from "@dnd/shared/types";
@@ -26,10 +32,12 @@ import {
   wizardBuild,
 } from "./test-support.test-support.ts";
 
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
+
 const magicInitiateSourceUnitId = authoredUnitId("feat_magic_initiate_wizard");
 const magicInitiateLevelOneSpellId = authoredUnitId("mage_armor");
 
-function magicInitiateWizardBuild(): CharacterBuild {
+function magicInitiateWizardBuild(): FixtureBuild {
   return {
     ...wizardBuild({ wizardAdvancements: 0 }),
     background: authoredUnitId("background_sage"),
@@ -82,7 +90,7 @@ describe("Character Sheet Spell Access free casts", () => {
       ]),
     );
 
-    const clericBuild: CharacterBuild = {
+    const clericBuild: FixtureBuild = {
       ...armorClassBuild({
         startingClass: "class_cleric",
         advancements: ["class_cleric", "class_cleric"],
@@ -198,85 +206,99 @@ describe("Character Sheet Spell Access free casts", () => {
     );
   });
 
-  test("stored sheets round-trip the mandatory access and reject invalid access or expenditure keys", () => {
+  test("restores derived Spell Access and validates retained free-cast expenditure keys", () => {
+    const created = finalizeCharacterDraft({
+      draft: completeSupportedProgressionDraft({
+        draftId: "draft:retained-magic-initiate",
+        unitLibrary,
+        progression: testProgression(
+          unitLibrary,
+          authoredUnitId("class_fighter"),
+          1,
+        ),
+        backgroundUnitId: authoredUnitId("background_sage"),
+      }),
+      unitLibrary,
+    });
+    if (created.tag !== "ready") throw new Error(JSON.stringify(created));
+    const [access] = created.build.magicInitiateSpellAccesses;
+    if (access === undefined)
+      throw new Error("Expected the Sage Magic Initiate grant.");
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:retained-magic-initiate"),
+        build: created.build,
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
     const spent = requireSuccess(
       spendCharacterSheetSpellAccessFreeCast({
-        sheet: magicInitiateSheet(),
+        sheet,
         unitLibrary,
         resource: {
-          sourceUnitId: magicInitiateSourceUnitId,
-          spellId: magicInitiateLevelOneSpellId,
+          sourceUnitId: access.featUnitId,
+          spellId: access.levelOneSpell,
         },
       }),
     );
+    const save = retainCharacterSheet({ sheet: spent, unitLibrary });
+    expect(save.sheet.build).not.toHaveProperty("magicInitiateSpellAccesses");
     expect(
       requireSuccess(
-        parseCharacterSheet(JSON.parse(JSON.stringify(spent)), unitLibrary),
+        parseCharacterSheet(JSON.parse(JSON.stringify(save)), unitLibrary),
       ),
     ).toEqual(spent);
-
-    const missingAccess = JSON.parse(JSON.stringify(spent));
-    delete missingAccess.build.magicInitiateSpellAccesses;
-    expect(parseCharacterSheet(missingAccess, unitLibrary)).toMatchObject({
+    const [expenditure] = save.sheet.resourceExpenditures;
+    if (expenditure?.tag !== "spellAccessFreeCast") {
+      throw new Error("Expected a retained free-cast expenditure.");
+    }
+    const { build } = save.sheet;
+    const { creation } = build.development;
+    const missingChoice = {
+      ...save,
+      sheet: {
+        ...save.sheet,
+        build: {
+          ...build,
+          development: {
+            ...build.development,
+            creation: {
+              ...creation,
+              choices: creation.choices.filter(
+                ({ source }) =>
+                  source.tag !== "unitChoice" ||
+                  source.unitId !== access.featUnitId,
+              ),
+            },
+          },
+        },
+      },
+    };
+    expect(parseCharacterSheet(missingChoice, unitLibrary)).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Character Build requires Magic Initiate Spell Accesses.",
+        tag: "invalidCharacterSheetDevelopment",
+        cause: { tag: "missingCreationChoices" },
       },
     });
-
-    const invalidExpenditure = JSON.parse(JSON.stringify(spent));
-    invalidExpenditure.resourceExpenditures[0].spellId =
-      "synthetic_other_spell";
-    expect(
-      Result.isFailure(parseCharacterSheet(invalidExpenditure, unitLibrary)),
-    ).toBe(true);
-
-    const duplicateExpenditure = JSON.parse(JSON.stringify(spent));
-    duplicateExpenditure.resourceExpenditures.push(
-      duplicateExpenditure.resourceExpenditures[0],
-    );
-    expect(
-      Result.isFailure(parseCharacterSheet(duplicateExpenditure, unitLibrary)),
-    ).toBe(true);
-  });
-
-  test("stored reconstruction rejects duplicate and accepts distinct Magic Initiate spell lists", () => {
-    const duplicateList = JSON.parse(JSON.stringify(magicInitiateSheet()));
-    duplicateList.build.species = "species_human";
-    duplicateList.build.features = [
-      {
-        kind: "selectedClassChoice",
-        selectedFromUnitId: "species_human_versatile",
-        unitId: "feat_magic_initiate_wizard",
-      },
-    ];
-    expect(parseCharacterSheet(duplicateList, unitLibrary)).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message: expect.stringContaining(
-          "Character Build cannot acquire Magic Initiate more than once for the same spell list.",
+    for (const resourceExpenditures of [
+      [{ ...expenditure, spellId: "synthetic_other_spell" }],
+      [expenditure, expenditure],
+    ]) {
+      expect(
+        parseCharacterSheet(
+          {
+            ...save,
+            sheet: { ...save.sheet, resourceExpenditures },
+          },
+          unitLibrary,
         ),
-      },
-    });
-
-    const distinctLists = JSON.parse(JSON.stringify(magicInitiateSheet()));
-    distinctLists.build.species = "species_human";
-    distinctLists.build.features = [
-      {
-        kind: "selectedClassChoice",
-        selectedFromUnitId: "species_human_versatile",
-        unitId: "feat_magic_initiate_cleric",
-      },
-    ];
-    distinctLists.build.magicInitiateSpellAccesses.push({
-      featUnitId: "feat_magic_initiate_cleric",
-      spellcastingAbility: "wis",
-      cantrips: ["guidance", "sacred_flame"],
-      levelOneSpell: "bless",
-    });
-    expect(parseCharacterSheet(distinctLists, unitLibrary)).toMatchObject({
-      _tag: "Success",
-    });
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: { tag: "characterSheetIssue" },
+      });
+    }
   });
 
   test("creation-owned parsing accumulates independent invalid access entries", () => {

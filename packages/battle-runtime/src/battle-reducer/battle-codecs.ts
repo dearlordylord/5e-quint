@@ -2608,6 +2608,9 @@ const BattleSpellSavingThrowOutcomeHoleFieldsSchema = {
   targetAutomaticFailures: Schema.Array(
     BattleSavingThrowAutomaticFailureProjectionSchema,
   ),
+  targetAutomaticSuccesses: Schema.optionalKey(
+    Schema.NonEmptyArray(CombatantId),
+  ),
   saveCover: Schema.optionalKey(BattleSpellSaveCoverSchema),
   relationshipFactRequest: Schema.optionalKey(
     BattleSavingThrowRelationshipFactRequestSchema,

@@ -1,3 +1,5 @@
+import { rebuildCharacterSheet } from "./sheet-lifecycle.ts";
+import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B4-CLASS-FEATURE-IDENTITY-BATCH-1 bard_jack_of_all_trades cleric_life_domain_spells druid_circle_of_the_land_spells
 // UNIT-IDENTITY-REPLAY: B4-CLASS-FEATURE-IDENTITY-BATCH-1 bard_jack_of_all_trades doProjectBardJackOfAllTrades
 // UNIT-IDENTITY-REPLAY: B4-CLASS-FEATURE-IDENTITY-BATCH-1 cleric_life_domain_spells doProjectClericLifeDomainSpells
@@ -20,7 +22,6 @@ import {
   abilityScoreAssignment,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { Hp } from "@dnd/shared/types";
 import {
@@ -38,8 +39,9 @@ import {
   characterSheetClassFeaturePreparedSpellAccessesForBuild,
   characterSheetDruidCircleLandPreparedSpellAccess,
   characterSheetId,
-  createFreshCharacterSheet,
 } from "./index.ts";
+
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const BARD_JACK_OF_ALL_TRADES_UNIT_ID = "bard_jack_of_all_trades";
 const CLERIC_LIFE_DOMAIN_SPELLS_UNIT_ID = "cleric_life_domain_spells";
@@ -438,7 +440,8 @@ function clericLifeDomainSpellsProjection(): ClassFeatureSelectedIdentityProject
 
 function druidCircleLandSpellsProjection(): ClassFeatureSelectedIdentityProjection {
   const sheet = requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId("character:b4-druid-circle-land"),
       build: druidCircleLandBuild(),
       currentHp: Hp(18),
@@ -602,7 +605,7 @@ function preparedSpellAccessProjection(input: {
 }
 
 function requiredPreparedSpellAccess(
-  build: CharacterBuild,
+  build: FixtureBuild,
   sourceUnitId: ClassFeatureSelectedIdentityUnitId,
 ): ReturnType<
   typeof characterSheetClassFeaturePreparedSpellAccessesForBuild
@@ -632,7 +635,7 @@ function expectedTemperateLand(actual: string): "temperate" {
   );
 }
 
-function druidCircleLandBuild(): CharacterBuild {
+function druidCircleLandBuild(): FixtureBuild {
   return {
     ...classBuild({
       startingClass: authoredUnitId("class_druid"),
@@ -676,9 +679,10 @@ function druidCircleLandBuild(): CharacterBuild {
 function classBuild(input: {
   readonly startingClass: UnitRecord["id"];
   readonly totalLevel: 2 | 3;
-  readonly features?: CharacterBuild["features"];
-}): CharacterBuild {
+  readonly features?: FixtureBuild["features"];
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(input.startingClass),
       advancements: Array.from({ length: input.totalLevel - 1 }, () => ({

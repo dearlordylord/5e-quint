@@ -96,22 +96,18 @@ describe("AbilityScoresStep", () => {
   })
 
   it("submits a discovered background ability-score increase choice", () => {
-    let draft = createCharacterDraft({})
-    for (const path of ["draft.progression.initial", "draft.background"]) {
-      const hole = assessCharacterDraft(draft).holes.find(
-        (candidate) => candidate.kind === "choice" && candidate.source.tag === "draft" && candidate.source.path === path
-      )
-      if (hole?.kind !== "choice") throw new Error(`Expected ${path} choice hole.`)
-      const [option] = hole.options
-      const result = applyCharacterCreationFill(draft, {
-        kind: "choice",
-        holeId: hole.holeId,
-        optionIds: [option.optionId]
-      })
-      if (result.tag !== "accepted") throw new Error(`Expected accepted ${path} fill.`)
-      draft = result.draft
-    }
-    const holes = assessCharacterDraft(draft).holes
+    const draft = createCharacterDraft({})
+    const background = assessCharacterDraft(draft).holes.find(
+      (hole) => hole.kind === "choice" && hole.source.tag === "draft" && hole.source.path === "draft.background"
+    )
+    if (background?.kind !== "choice") throw new Error("Expected a background choice hole.")
+    const result = applyCharacterCreationFill(draft, {
+      kind: "choice",
+      holeId: background.holeId,
+      optionIds: [background.options[0].optionId]
+    })
+    if (result.tag !== "accepted") throw new Error("Expected an accepted background fill.")
+    const holes = assessCharacterDraft(result.draft).holes
     const onFill = vi.fn()
     render(<AbilityScoresStep holes={holes} onFill={onFill} />)
 

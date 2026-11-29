@@ -14,9 +14,8 @@ below.
   `choiceFill` parses hole ids through `parseCreationHoleId` instead of
   casting; the dead `hitPointRule` parameter and the local
   `UnitChoiceHoleSource` alias are gone (canonical `UnitChoiceSource` reused);
-  `initialManifestFills` requires the selected progression option id, so the
-  level-1 fighter default is derived by callers via `progressionOptionId` with
-  no hand-encoded length prefix; the unused `maxFillPasses` option folded into
+  `initialManifestFills` takes the ordered class path; the unused
+  `maxFillPasses` option folded into
   the single exported `DEFAULT_MAX_FILL_PASSES` budget; the source-tag
   preference chain is an exhaustive `Match`; exhaustion errors and
   `holeSummary` name the budget and keep the branded hole id. The

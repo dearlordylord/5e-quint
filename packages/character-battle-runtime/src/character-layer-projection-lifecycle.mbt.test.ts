@@ -40,6 +40,7 @@ import {
   type CreationFill,
   type LoadoutSlot,
 } from "@dnd/character-creation-runtime";
+import { progressionFill } from "@dnd/character-creation-runtime/test-support";
 import {
   characterSheetCurrentHp,
   characterSheetHitPointMaximum,
@@ -454,10 +455,7 @@ function finalizeLifecycleDraft(draft: CharacterDraft): CharacterBuild {
 
 function initialManifestFills(): readonly CreationFill[] {
   return [
-    choiceFill(
-      "cc:draft:draft.progression.initial",
-      "13:class_fighter:level_1:maximum_hit_die",
-    ),
+    progressionFill([authoredUnitId("class_fighter")]),
     choiceFill("cc:draft:draft.background", "background_soldier"),
     choiceFill("cc:draft:draft.species", "species_orc"),
     {

@@ -11,6 +11,7 @@ import { characterId, combatantId } from "@dnd/battle-runtime";
 import {
   MONK_MONKS_FOCUS_UNIT_ID,
   characterDraftId,
+  creationChoiceOptionId,
 } from "@dnd/character-creation-runtime";
 import { Hp, resourceCount } from "@dnd/shared/types";
 import {
@@ -19,13 +20,10 @@ import {
 } from "@dnd/shared/elapsed-time";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import {
-  armorClassBuild,
-  bardJackOfAllTradesBuild,
-  druidCircleLandBuild,
-  prayerOfHealingClericBuild,
-  weaponMasteryBuild,
-  wizardBuild,
-} from "../../character-sheet-runtime/src/test-support.test-support.ts";
+  buildFor,
+  equippedFighterBuild,
+  finalizedFixtureBuild,
+} from "../test-support/character-builds.ts";
 
 import {
   acceptancePlaySessionId,
@@ -141,17 +139,7 @@ describe("MCP protocol server", () => {
       const modeSession = await createPlaySession(client);
       await installInitiativeSession(host, modeSession, {
         characterId: "character:initiative-advantage",
-        build: armorClassBuild({
-          startingClass: "class_fighter",
-          advancements: ["class_fighter", "class_fighter"],
-          features: [
-            {
-              kind: "selectedClassChoice",
-              selectedFromUnitId: unitId("subclass_fighter_champion"),
-              unitId: unitId("fighter_remarkable_athlete"),
-            },
-          ],
-        }),
+        build: buildFor("fighter", 3),
       });
 
       const started = await callStructuredTool(client, {
@@ -278,10 +266,9 @@ describe("MCP protocol server", () => {
       const swapSession = await createPlaySession(client);
       await installInitiativeSession(host, swapSession, {
         characterId: "character:initiative-swap",
-        build: {
-          ...armorClassBuild({ startingClass: "class_fighter" }),
-          background: unitId("background_criminal"),
-        },
+        build: finalizedFixtureBuild("fighter", 1, {
+          backgroundUnitId: unitId("background_criminal"),
+        }),
       });
 
       const swapStart = await callStructuredTool(client, {
@@ -785,10 +772,7 @@ describe("MCP protocol server", () => {
         (root) => {
           const monk = availableCharacterSession({
             characterId: characterId("character:resource-monk"),
-            build: armorClassBuild({
-              startingClass: "class_monk",
-              advancements: ["class_monk"],
-            }),
+            build: buildFor("monk", 2),
             currentHp: Hp(1),
             tempHp: Hp(0),
             hitPointMaximumReduction: Hp(0),
@@ -1434,7 +1418,7 @@ describe("MCP protocol server", () => {
           kind: "weaponMasterySelections",
           projection: {
             featureUnitId: "paladin_weapon_mastery",
-            selectedWeaponUnitIds: ["weapon_longsword", "weapon_dagger"],
+            selectedWeaponUnitIds: ["weapon_longsword", "weapon_spear"],
             choiceCount: 2,
           },
         });
@@ -1948,12 +1932,7 @@ describe("MCP protocol server", () => {
           for (const id of [firstCharacterId, secondCharacterId]) {
             const session = availableCharacterSession({
               characterId: id,
-              build: armorClassBuild({
-                startingClass: "class_fighter",
-                armor: "armor_chain_mail",
-                shield: true,
-                weapon: "weapon_longsword",
-              }),
+              build: equippedFighterBuild(),
               currentHp: Hp(10),
               tempHp: Hp(0),
               hitPointMaximumReduction: Hp(0),
@@ -2157,12 +2136,7 @@ describe("MCP protocol server", () => {
           for (const character of [firstCharacterId, secondCharacterId]) {
             const session = availableCharacterSession({
               characterId: character,
-              build: armorClassBuild({
-                startingClass: "class_fighter",
-                armor: "armor_chain_mail",
-                shield: true,
-                weapon: "weapon_longsword",
-              }),
+              build: equippedFighterBuild(),
               currentHp: Hp(10),
               tempHp: Hp(0),
               hitPointMaximumReduction: Hp(0),
@@ -2639,7 +2613,7 @@ describe("MCP protocol server", () => {
     }
   });
 
-  test("returns the current creation frontier after ambiguous and stale fills", async () => {
+  test("returns the current creation frontier after unsupported and stale fills", async () => {
     const [clientTransport, serverTransport] =
       InMemoryTransport.createLinkedPair();
     const { server } = createDndMcpProtocolServer();
@@ -2667,20 +2641,40 @@ describe("MCP protocol server", () => {
       if (!isJsonObject(progressionHole)) {
         throw new Error("Expected the current progression hole.");
       }
-      const options = arrayField(progressionHole, "options");
-      const optionIds = options.slice(0, 2).map((option) => {
-        if (!isJsonObject(option) || typeof option.optionId !== "string") {
-          throw new Error("Expected current progression option ids.");
-        }
-        return option.optionId;
-      });
-      expect(optionIds).toHaveLength(2);
-      const progressionOptionId = optionIds[0];
-      if (progressionOptionId === undefined) {
-        throw new Error("Expected a current progression option id.");
-      }
+      const classes = arrayField(progressionHole, "classes");
+      expect(classes).toEqual(
+        expect.arrayContaining([
+          { classUnitId: "class_fighter", label: "Fighter" },
+          { classUnitId: "class_wizard", label: "Wizard" },
+        ]),
+      );
+      const guidance = arrayField(creationResult, "creationInputs").find(
+        (input) =>
+          isJsonObject(input) && input.holeId === progressionHole.holeId,
+      );
+      if (!isJsonObject(guidance))
+        throw new Error("Expected progression fill guidance.");
+      const validateFill = new AjvJsonSchemaValidator().getValidator(
+        ajvJsonSchema(guidance.fillSchema),
+      );
+      const progressionFill = {
+        kind: "progression",
+        holeId: progressionHole.holeId,
+        classPath: ["class_fighter", "class_wizard"],
+      };
+      expect(validateFill(progressionFill).valid).toBe(true);
+      expect(validateFill({ ...progressionFill, classPath: [] }).valid).toBe(
+        false,
+      );
+      expect(
+        validateFill({ ...progressionFill, classPath: ["background_soldier"] })
+          .valid,
+      ).toBe(false);
+      expect(
+        validateFill({ ...progressionFill, hitPointRule: "rolled" }).valid,
+      ).toBe(false);
 
-      const ambiguous = await callStructuredTool(client, {
+      const unsupported = await callStructuredTool(client, {
         name: "apply_character_creation_choices",
         arguments: {
           playSessionId,
@@ -2688,27 +2682,26 @@ describe("MCP protocol server", () => {
           expectedRevision: 0,
           fills: [
             {
-              kind: "choice",
-              holeId: progressionHole.holeId,
-              optionIds,
+              ...progressionFill,
+              classPath: ["class_fighter", "class_wizard", "class_wizard"],
             },
           ],
         },
       });
-      expect(ambiguous).toMatchObject({
+      expect(unsupported).toMatchObject({
         operation: {
           result: {
             result: {
               tag: "rejected",
-              issues: [{ tag: "illegalFill", code: "tooManyChoices" }],
+              issues: [{ tag: "illegalFill", code: "unsupportedClassPath" }],
             },
             storedDraft: { revision: 0 },
           },
         },
         restoration: { tag: "retained" },
       });
-      expect(ambiguous.unresolvedInputs).not.toEqual([]);
-      expect(ambiguous.nextOperations).toEqual(
+      expect(unsupported.unresolvedInputs).not.toEqual([]);
+      expect(unsupported.nextOperations).toEqual(
         expect.arrayContaining([
           "apply_character_creation_choices",
           "get_character_creation_choices",
@@ -2721,13 +2714,7 @@ describe("MCP protocol server", () => {
           playSessionId,
           draftId,
           expectedRevision: 0,
-          fills: [
-            {
-              kind: "choice",
-              holeId: progressionHole.holeId,
-              optionIds: [progressionOptionId],
-            },
-          ],
+          fills: [progressionFill],
         },
       });
       expect(progressed).toMatchObject({
@@ -2918,12 +2905,12 @@ describe("MCP protocol server", () => {
       await installHealingSessions(host, playSessionId, {
         source: {
           characterId: "character:lay-source",
-          build: armorClassBuild({ startingClass: "class_paladin" }),
+          build: buildFor("paladin", 1),
           currentHp: Hp(10),
         },
         target: {
           characterId: "character:lay-target",
-          build: armorClassBuild({ startingClass: "class_fighter" }),
+          build: buildFor("fighter", 1),
           currentHp: Hp(1),
         },
       });
@@ -2981,12 +2968,12 @@ describe("MCP protocol server", () => {
       await installHealingSessions(host, playSessionId, {
         source: {
           characterId: "character:rest-source",
-          build: prayerOfHealingClericBuild(),
+          build: clericWithPrayerOfHealing(),
           currentHp: Hp(10),
         },
         target: {
           characterId: "character:rest-target",
-          build: armorClassBuild({ startingClass: "class_fighter" }),
+          build: buildFor("fighter", 1),
           currentHp: Hp(1),
         },
       });
@@ -3221,30 +3208,7 @@ async function installFontOfMagicSession(
     (root) => {
       const sorcerer = availableCharacterSession({
         characterId: characterId("character:font-sorcerer"),
-        build: {
-          ...armorClassBuild({
-            startingClass: "class_sorcerer",
-            advancements: ["class_sorcerer", "class_sorcerer"],
-          }),
-          spellcasting: {
-            sources: [
-              {
-                sourceUnitId: unitId("class_sorcerer"),
-                spellcastingAbility: "cha" as const,
-                cantrips: [],
-                spellbook: [],
-                preparedSpells: [],
-                spellcastingFocuses: ["arcane_focus"] as const,
-              },
-            ],
-            slotPools: {
-              spellcasting: {
-                kind: "spellcasting" as const,
-                slots: [{ spellLevel: 1, count: 3 }],
-              },
-            },
-          },
-        },
+        build: buildFor("sorcerer", 3),
         currentHp: Hp(1),
         tempHp: Hp(0),
         hitPointMaximumReduction: Hp(0),
@@ -3270,53 +3234,14 @@ async function installCharacterRowCoverageSessions(
     decoded.success,
     guestCaller(playSessionId),
     (root) => {
-      const wizardBase = wizardBuild({ wizardAdvancements: 0 });
-      const companionWizardBuild = {
-        ...wizardBase,
-        spellcasting: {
-          ...wizardBase.spellcasting!,
-          sources: [
-            {
-              ...wizardBase.spellcasting!.sources[0]!,
-              spellbook: [unitId("find_familiar")],
-              preparedSpells: [unitId("find_familiar")],
-            },
-          ] as const,
-        },
-      };
-      const ritualWizardBuild = {
-        ...wizardBase,
-        spellcasting: {
-          ...wizardBase.spellcasting!,
-          sources: [
-            {
-              ...wizardBase.spellcasting!.sources[0]!,
-              spellbook: [unitId("detect_magic")],
-              preparedSpells: [unitId("detect_magic")],
-            },
-          ] as const,
-        },
-      };
-      const shieldWizardBuild = {
-        ...wizardBase,
-        spellcasting: {
-          ...wizardBase.spellcasting!,
-          sources: [
-            {
-              ...wizardBase.spellcasting!.sources[0]!,
-              spellbook: [unitId("shield")],
-              preparedSpells: [unitId("shield")],
-            },
-          ] as const,
-        },
-      };
-      const stableFighterBuild = armorClassBuild({
-        startingClass: "class_fighter",
-      });
+      const companionWizardBuild = wizardWithSpell("find_familiar");
+      const ritualWizardBuild = wizardWithSpell("detect_magic");
+      const shieldWizardBuild = wizardWithSpell("shield");
+      const stableFighterBuild = buildFor("fighter", 1);
       const sessions = [
         {
           characterId: "character:row-druid",
-          build: druidCircleLandBuild({ druidLevel: 2 }),
+          build: buildFor("druid", 2),
           druidWildShapeKnownFormStatBlockIds: [
             statBlockId("stat_block_rat"),
             statBlockId("stat_block_riding_horse"),
@@ -3342,17 +3267,17 @@ async function installCharacterRowCoverageSessions(
         },
         {
           characterId: "character:row-rest-fighter",
-          build: armorClassBuild({ startingClass: "class_fighter" }),
+          build: buildFor("fighter", 1),
           currentHp: Hp(10),
         },
         {
           characterId: "character:row-interrupted-rest-fighter",
-          build: armorClassBuild({ startingClass: "class_fighter" }),
+          build: buildFor("fighter", 1),
           currentHp: Hp(10),
         },
         {
           characterId: "character:row-calendar-fighter",
-          build: armorClassBuild({ startingClass: "class_fighter" }),
+          build: buildFor("fighter", 1),
           currentHp: Hp(10),
         },
         {
@@ -3369,12 +3294,12 @@ async function installCharacterRowCoverageSessions(
         },
         {
           characterId: "character:row-healing-cleric",
-          build: prayerOfHealingClericBuild(),
+          build: clericWithPrayerOfHealing(),
           currentHp: Hp(10),
         },
         {
           characterId: "character:row-healing-target",
-          build: armorClassBuild({ startingClass: "class_fighter" }),
+          build: buildFor("fighter", 1),
           currentHp: Hp(1),
         },
       ];
@@ -3408,35 +3333,53 @@ async function installCharacterRowCoverageSessions(
     throw new Error("Expected a live Play Session.");
 }
 
+function wizardWithSpell(spellId: string) {
+  const spellbook = [
+    spellId,
+    ...[
+      "mage_armor",
+      "magic_missile",
+      "shield",
+      "sleep",
+      "detect_magic",
+      "find_familiar",
+    ].filter((candidate) => candidate !== spellId),
+  ];
+  return finalizedFixtureBuild("wizard", 1, {
+    fixtureOptionIds: ({ unitId: source, choiceKey }) =>
+      source === "class_wizard" &&
+      (choiceKey === "wizard_spellbook_choices" ||
+        choiceKey === "wizard_prepared_spell_choices")
+        ? spellbook.map(creationChoiceOptionId)
+        : undefined,
+  });
+}
+
+function clericWithPrayerOfHealing() {
+  return finalizedFixtureBuild("cleric", 3, {
+    fixtureOptionIds: ({ unitId: source, choiceKey }) =>
+      source === "class_cleric" && choiceKey === "class_prepared_spell_choices"
+        ? [
+            "prayer_of_healing",
+            "aid",
+            "cure_wounds",
+            "healing_word",
+            "guiding_bolt",
+            "sanctuary",
+            "shield_of_faith",
+          ].map(creationChoiceOptionId)
+        : undefined,
+  });
+}
+
 async function installDerivedQueryCoverageSessions(
   host: ReturnType<typeof createDndMcpProtocolServer>,
   playSessionId: string,
 ) {
   const decoded = decodePlaySessionId(playSessionId);
   if (decoded._tag === "Failure") throw new Error(decoded.failure);
-  const derivedRogueBuild = {
-    ...armorClassBuild({
-      startingClass: "class_rogue",
-      advancements: ["class_rogue", "class_rogue"],
-    }),
-    features: [
-      {
-        kind: "selectedClassChoice" as const,
-        selectedFromUnitId: unitId("class_rogue"),
-        unitId: unitId("subclass_rogue_thief"),
-      },
-    ],
-  };
-  const derivedSpellAccessBuild = {
-    ...prayerOfHealingClericBuild(),
-    features: [
-      {
-        kind: "selectedClassChoice" as const,
-        selectedFromUnitId: unitId("class_cleric"),
-        unitId: unitId("subclass_cleric_life_domain"),
-      },
-    ],
-  };
+  const derivedRogueBuild = buildFor("rogue", 3);
+  const derivedSpellAccessBuild = clericWithPrayerOfHealing();
   const result = await host.playSessions.run(
     decoded.success,
     guestCaller(playSessionId),
@@ -3444,14 +3387,11 @@ async function installDerivedQueryCoverageSessions(
       const sessions = [
         {
           characterId: "character:row-derived-barbarian",
-          build: armorClassBuild({
-            startingClass: "class_barbarian",
-            advancements: ["class_barbarian", "class_barbarian"],
-          }),
+          build: buildFor("barbarian", 3),
         },
         {
           characterId: "character:row-derived-bard",
-          build: bardJackOfAllTradesBuild({ totalLevel: 2 }),
+          build: buildFor("bard", 2),
         },
         {
           characterId: "character:row-derived-rogue",
@@ -3459,10 +3399,7 @@ async function installDerivedQueryCoverageSessions(
         },
         {
           characterId: "character:row-derived-armor",
-          build: armorClassBuild({
-            startingClass: "class_barbarian",
-            advancements: ["class_monk"],
-          }),
+          build: buildFor("barbarian", 1),
         },
         {
           characterId: "character:row-derived-cleric",
@@ -3470,11 +3407,7 @@ async function installDerivedQueryCoverageSessions(
         },
         {
           characterId: "character:row-derived-mastery",
-          build: weaponMasteryBuild({
-            startingClass: "class_paladin",
-            featureUnitId: "paladin_weapon_mastery",
-            selectedWeaponUnitIds: ["weapon_longsword", "weapon_dagger"],
-          }),
+          build: buildFor("paladin", 1),
         },
       ];
       for (const input of sessions) {

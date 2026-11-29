@@ -12,6 +12,7 @@ import {
   creationChoiceOptionId,
   type CreationFill,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
+  INITIAL_PROGRESSION_DRAFT_PATH,
   LOADOUT_ARMOR_SLOT,
   LOADOUT_SHIELD_SLOT,
   LOADOUT_WEAPON_SLOT,
@@ -33,7 +34,7 @@ import {
   PHASE1_WEAPON_FLAIL_UNIT_ID,
   PHASE1_WEAPON_LONGSWORD_UNIT_ID,
   PHASE1_WEAPON_SPEAR_UNIT_ID,
-  progressionOptionId,
+  type ProgressionCreationFill,
   SUPPORTED_FIGHTER_SKILL_OPTION_IDS,
   SUPPORTED_LANGUAGE_OPTION_IDS,
   type UnitChoiceKey,
@@ -170,10 +171,10 @@ function abilityScorePresetFill(): CreationFill {
   return fill.success
 }
 
-function completeFighterPreset(draftId: string, initialProgressionOptionId: CreationChoiceOptionId): CharacterDraft {
+function completeFighterPreset(draftId: string, classPath: ProgressionCreationFill["classPath"]): CharacterDraft {
   let draft = characterDraftPreset(draftId)
   draft = applyPresetFills(draft, [
-    draftChoiceFill(draft, "draft.progression.initial", initialProgressionOptionId),
+    { kind: "progression", holeId: draftHoleId(`cc:draft:${INITIAL_PROGRESSION_DRAFT_PATH}`), classPath },
     draftChoiceFill(draft, "draft.background", creationChoiceOptionId(PHASE1_BACKGROUND_SOLDIER_UNIT_ID)),
     draftChoiceFill(draft, "draft.species", creationChoiceOptionId(PHASE1_SPECIES_ORC_UNIT_ID)),
     abilityScorePresetFill(),
@@ -230,26 +231,14 @@ function completeFighterPreset(draftId: string, initialProgressionOptionId: Crea
   ])
 }
 
-export const FIGHTER_EXAMPLE_DRAFT = completeFighterPreset(
-  "app:character:preset:fighter-1",
-  progressionOptionId({
-    startingClass: classUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-    advancements: []
-  })
-)
+const fighterClassId = classUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID)
 
-export const FIGHTER_LEVEL2_EXAMPLE_DRAFT = completeFighterPreset(
-  "app:character:preset:fighter-2",
-  progressionOptionId({
-    startingClass: classUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-    advancements: [
-      {
-        classUnitId: classUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-        hitPointRule: { tag: "fixedHigherLevelGain" }
-      }
-    ]
-  })
-)
+export const FIGHTER_EXAMPLE_DRAFT = completeFighterPreset("app:character:preset:fighter-1", [fighterClassId])
+
+export const FIGHTER_LEVEL2_EXAMPLE_DRAFT = completeFighterPreset("app:character:preset:fighter-2", [
+  fighterClassId,
+  fighterClassId
+])
 
 export const CHARACTER_CREATION_PRESETS: ReadonlyArray<CharacterCreationPreset> = [
   { label: "Orc Soldier Fighter 1", draft: FIGHTER_EXAMPLE_DRAFT },

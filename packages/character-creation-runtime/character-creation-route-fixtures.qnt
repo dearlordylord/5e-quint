@@ -10,6 +10,7 @@ module characterCreationRouteFixtures {
         CreationDraftStateRouteSubject,
         Set(
           CreationDraftStructureHoleFamily,
+          CreationProgressionHoleFamily,
           CreationAbilityScoreHoleFamily,
         ),
         CreationHoleFrontierOwner,
@@ -42,7 +43,7 @@ module characterCreationRouteFixtures {
   pure val afterInitialManifestCreationRoute: List[CharacterCreationRouteEvent] =
     routeApplyAndDiscoverCreationFill(
       initialDraftCreationRoute,
-      Set(CreationChoiceSetFill, CreationAbilityScoreAssignmentFill),
+      Set(CreationProgressionFill, CreationChoiceSetFill, CreationAbilityScoreAssignmentFill),
       Set(CreationUnitChoiceHoleFamily, CreationEquipmentSelectionHoleFamily),
       CharacterDraftOwner,
     )

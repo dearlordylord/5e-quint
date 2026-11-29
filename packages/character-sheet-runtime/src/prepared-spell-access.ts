@@ -1,9 +1,9 @@
 import type { UnitRecord } from "@dnd/surface/surface/types";
 
-import type { CharacterSheet } from "./sheet-types.ts";
+import type { CharacterSheet, SheetBuildHistory } from "./sheet-types.ts";
 
 export function hasPreparedClassSpellAccess(
-  sheet: Pick<CharacterSheet, "build">,
+  sheet: Pick<CharacterSheet<SheetBuildHistory>, "build">,
   spellId: UnitRecord["id"],
 ): boolean {
   return (

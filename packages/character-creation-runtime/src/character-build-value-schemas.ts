@@ -1,0 +1,132 @@
+import {
+  CharacterClassLevelSchema,
+  STANDARD_LANGUAGES,
+  UnitId as UnitIdSchema,
+  type CharacterStartingLanguages,
+} from "@dnd/shared/game-facts";
+import { AbilityScore, WeaponGripSchema } from "@dnd/shared/types";
+import { hasDuplicateStructuralValues } from "@dnd/shared/structural-value";
+import { Schema } from "effect";
+import {
+  CHARACTER_BUILD_TOOL_PROFICIENCY_IDS,
+  CHARACTER_EQUIPMENT_ITEM_SLOTS,
+  CHARACTER_SPELLCASTING_FOCUS_KINDS,
+  LOADOUT_SLOTS,
+  UNIT_CHOICE_KEYS,
+  type CharacterEquipmentItemIdText,
+  type CharacterEquipmentItemSlot,
+} from "./types.ts";
+
+export const CreationChoiceOptionIdSchema = Schema.String.pipe(
+  Schema.brand("CreationChoiceOptionId"),
+);
+export const PositiveIntegerSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
+  Schema.brand("PositiveInteger"),
+);
+export const AbilityScoreAssignmentSchema = Schema.Struct({
+  str: AbilityScore,
+  dex: AbilityScore,
+  con: AbilityScore,
+  int: AbilityScore,
+  wis: AbilityScore,
+  cha: AbilityScore,
+});
+export const OriginLanguagesSchema = Schema.Tuple([
+  Schema.Literal("Common").annotate({
+    message: "origin languages must contain Common and two others",
+  }),
+  Schema.Literals(STANDARD_LANGUAGES),
+  Schema.Literals(STANDARD_LANGUAGES),
+]).pipe(
+  Schema.refine(
+    (languages): languages is CharacterStartingLanguages =>
+      !hasDuplicateStructuralValues(languages),
+    {
+      message: "origin languages must contain Common and two others",
+      toJsonSchema: () => ({ minItems: 3, maxItems: 3, uniqueItems: true }),
+    },
+  ),
+);
+export const UnitChoiceSourceSchema = Schema.Struct({
+  tag: Schema.Literal("unitChoice"),
+  unitId: UnitIdSchema.pipe(Schema.brand("UnitChoiceSourceUnitId")),
+  choiceKey: Schema.Literals(UNIT_CHOICE_KEYS),
+  grantLevel: Schema.optionalKey(CharacterClassLevelSchema),
+});
+export const LoadoutSourceSchema = Schema.Struct({
+  tag: Schema.Literal("loadout"),
+  equipmentUnitId: UnitIdSchema.pipe(Schema.brand("LoadoutEquipmentUnitId")),
+  slot: Schema.Literals(LOADOUT_SLOTS),
+});
+const nonBlankText = Schema.NonEmptyString.pipe(
+  Schema.check(Schema.isPattern(/\S/)),
+);
+
+function characterEquipmentItemIdSchema<
+  const Slot extends CharacterEquipmentItemSlot,
+>(...slots: readonly Slot[]) {
+  const itemIdPattern = new RegExp(
+    `^(?:${slots.join("|")}):(?=\\S)[\\s\\S]*\\S$`,
+  );
+  return Schema.String.pipe(
+    Schema.refine(
+      (value): value is CharacterEquipmentItemIdText<Slot> =>
+        itemIdPattern.test(value),
+      {
+        message: "invalid Character Equipment Item id",
+        toJsonSchema: () => ({ pattern: itemIdPattern.source }),
+      },
+    ),
+    Schema.brand("CharacterEquipmentItemId"),
+  );
+}
+const anyEquipmentItemId = characterEquipmentItemIdSchema(
+  ...CHARACTER_EQUIPMENT_ITEM_SLOTS,
+);
+
+export const RetainedCharacterEquipmentSchema = Schema.Struct({
+  owned: Schema.Array(
+    Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("catalogItem"),
+        itemId: anyEquipmentItemId,
+        quantity: PositiveIntegerSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("authoredCatalogItem"),
+        itemId: anyEquipmentItemId,
+        authoredItemId: nonBlankText,
+        spellcastingFocusKind: Schema.Literals(
+          CHARACTER_SPELLCASTING_FOCUS_KINDS,
+        ),
+        quantity: PositiveIntegerSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("authoredStartingItem"),
+        itemName: nonBlankText,
+        quantity: PositiveIntegerSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("selectedToolItem"),
+        toolProficiencyId: Schema.Literals(
+          CHARACTER_BUILD_TOOL_PROFICIENCY_IDS,
+        ).pipe(Schema.brand("ToolProficiencyId")),
+        quantity: PositiveIntegerSchema,
+      }),
+    ]),
+  ),
+  loadout: Schema.Struct({
+    armor: Schema.optionalKey(characterEquipmentItemIdSchema("armor")),
+    shield: Schema.optionalKey(characterEquipmentItemIdSchema("shield")),
+    weapon: Schema.optionalKey(
+      Schema.Struct({
+        itemId: characterEquipmentItemIdSchema("main"),
+        grip: WeaponGripSchema,
+      }),
+    ),
+    offHandWeapon: Schema.optionalKey(
+      Schema.Struct({ itemId: characterEquipmentItemIdSchema("off") }),
+    ),
+  }),
+});

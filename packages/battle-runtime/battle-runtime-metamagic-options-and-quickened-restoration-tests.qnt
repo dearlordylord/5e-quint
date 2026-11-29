@@ -17,6 +17,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeMetamagicEmpowered.* from "./battle-runtime-metamagic-empowered"
   import battleRuntimeMetamagicExtended.* from "./battle-runtime-metamagic-extended"
+  import savingThrowModifierCollectorCore.* from "../shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core"
   import battleRuntimeMetamagicCareful.* from "./battle-runtime-metamagic-careful"
   import battleRuntimeMetamagicHeightened.* from "./battle-runtime-metamagic-heightened"
   import battleRuntimeMetamagicSaveCommon.* from "./battle-runtime-metamagic-save-common"
@@ -420,7 +421,29 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
       },
     {
         val targets = Set(Fighter, Goblin)
+        val incapacitatedDexteritySave = {
+          ability: DexteritySave,
+          dodgeBenefit: false,
+          restrained: false,
+          failsStrengthAndDexteritySaves: true,
+          succeedsAutomatically: false,
+          otherAdvantageSources: 0,
+          otherDisadvantageSources: 0,
+          bonuses: [],
+        }
         all {
+          assert(carefulSpellSavingThrowRequirement(
+            incapacitatedDexteritySave,
+            Set(carefulSpellMetamagicFact),
+            Set(Fighter),
+            Fighter,
+          ) == AutomaticallySucceededSave),
+          assert(carefulSpellSavingThrowRequirement(
+            incapacitatedDexteritySave,
+            Set(carefulSpellMetamagicFact),
+            Set(Fighter),
+            Goblin,
+          ) == AutomaticallyFailedSave),
           assert(carefulSpellProtectedTargetSelectionValid(targets, Set(Fighter), 3)),
           assert(carefulSpellProtectedTargetSelectionValid(targets, Set(Fighter), 0)),
           assert(not(carefulSpellProtectedTargetSelectionValid(targets, Set(Fighter, Goblin), 1))),

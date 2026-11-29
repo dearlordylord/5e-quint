@@ -1,3 +1,5 @@
+import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 // KERNEL-COVERAGE: parity-witness CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION CHARACTER.BATTLE.HANDOFF.SETTLEMENT
 import { statBlockId, unitId as authoredUnitId } from "@dnd/shared/game-facts";
@@ -28,8 +30,8 @@ import {
   characterEquipmentItemUnitId,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
+
 import {
   characterSheetId,
   characterSheetSpellSlots,
@@ -39,6 +41,7 @@ import {
 import {
   DieRollResult,
   Hp,
+  movementFeet,
   PositiveInteger,
   resourceCount,
   spellSlotLevel,
@@ -122,7 +125,7 @@ type SheetDerivedInitialBranch =
   | "missing-selected-spell";
 
 type SheetDerivedSession = {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<FixtureHistory>;
   readonly battle: BattleRuntimeSession;
   readonly character: CharacterBattleCombatant;
 };
@@ -236,7 +239,7 @@ function createSheetDerivedBattleActsDriver(input: {
       | undefined;
     let acceptedSpellFills: readonly BattleFill[] = [];
     let acceptedState: BattleState | undefined;
-    let settledSheet: CharacterSheet | undefined;
+    let settledSheet: CharacterSheet<FixtureHistory> | undefined;
 
     function reset(): void {
       projection = initialProjection();
@@ -372,14 +375,7 @@ function createSheetDerivedBattleActsDriver(input: {
           }),
           "targetChoice",
         );
-        const targetChoice = targetFill(targetHole, targetCombatantId, [
-          {
-            kind: "spellTarget",
-            casterId: characterCombatantId,
-            targetId: targetCombatantId,
-            sourceProcedureRef: battleProcedureExecutionRefForHole(targetHole),
-          },
-        ]);
+        const targetChoice = spellTargetFill(targetHole, targetCombatantId);
         const attackHole = requireHole(
           resolveBattleSubject({
             state: currentSession.battle.state,
@@ -591,7 +587,7 @@ function initialProjection(): SheetDerivedProjection {
 }
 
 function startSheetDerivedSession(
-  build: CharacterBuild,
+  build: FixtureBuild,
   input?: { readonly levelOneSlotsExpended?: number },
 ): SheetDerivedSession {
   const levelOneSlotsExpended = input?.levelOneSlotsExpended ?? 0;
@@ -657,7 +653,7 @@ function battleCreatureInitFromRidingHorse() {
 function sheetDerivedBuild(input?: {
   readonly wieldedWeapon?: boolean;
   readonly preparedSpell?: boolean;
-}): CharacterBuild {
+}): FixtureBuild {
   const daggerUnitId = expectSuccess(
     characterEquipmentItemUnitId(authoredUnitId("weapon_dagger")),
   );
@@ -667,7 +663,8 @@ function sheetDerivedBuild(input?: {
   });
   const wieldedWeapon = input?.wieldedWeapon ?? true;
   const preparedSpell = input?.preparedSpell ?? true;
-  const build: CharacterBuild = {
+  const build: FixtureBuild = {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_wizard")),
       advancements: [],
@@ -874,22 +871,40 @@ function requireHole(
   return hole;
 }
 
-function targetFill(
+function spellTargetFill(
   hole: BattleHole,
   targetId: typeof targetCombatantId,
-  spatialFacts?: Extract<
-    BattleFill,
-    { readonly kind: "targetChoice" }
-  >["spatialFacts"],
 ): BattleFill {
   if (hole.kind !== "targetChoice") {
     throw new Error("Expected targetChoice hole.");
   }
+  const procedureRef = battleProcedureExecutionRefForHole(hole);
+  const request = hole.spellTargetSpatialFactRequest;
   return {
     kind: "targetChoice",
     holeId: hole.holeId,
     value: targetId,
-    ...(spatialFacts === undefined ? {} : { spatialFacts }),
+    spatialFacts: [
+      {
+        kind: "spellTarget",
+        casterId: characterCombatantId,
+        targetId,
+        sourceProcedureRef: procedureRef,
+        ...(request?.requiresExactDistance
+          ? { distanceFeet: movementFeet(30) }
+          : {}),
+      },
+      ...(request?.requiresEnemyProximityQualification
+        ? [
+            {
+              kind: "rangedAttackEnemyProximity" as const,
+              attackerId: characterCombatantId,
+              procedureRef,
+              enemies: [],
+            },
+          ]
+        : []),
+    ],
   };
 }
 

@@ -1,3 +1,10 @@
+import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.COMPOSITION.SHARED_TURN_START
 import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.martial-arts-attack-projection unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master spell.invocation-marked-damage-rider
@@ -92,11 +99,12 @@ import {
   classUnitId,
   copperPieceAmount,
   creationChoiceOptionId,
+  finalizeCharacterDraft,
   eldritchInvocationId,
   MONK_MONKS_FOCUS_UNIT_ID,
   sorcererMetamagicOptionId,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
+
 import {
   characterSheetCurrentHp,
   characterSheetCompanion,
@@ -114,6 +122,7 @@ import {
   createRetainedFamiliarLikeCompanion,
   rebuildCharacterSheet as rebuildCharacterSheetCore,
   parseCharacterSheet,
+  retainCharacterSheet,
   replaceCharacterSheetCompanion,
   replaceCharacterSheetSpellSlotSourceState,
   useMonkUncannyMetabolismWhenRollingInitiative,
@@ -253,7 +262,7 @@ function runtimeWeaponAttackFromInit(init: BattleCreatureInit) {
   return attack;
 }
 
-function runtimeWeaponAttackForBuild(build: CharacterBuild) {
+function runtimeWeaponAttackForBuild(build: FixtureBuild) {
   return runtimeWeaponAttackFromInit(
     expectSuccess(
       battleCreatureInitFromCharacterBuild({
@@ -400,8 +409,8 @@ const DRUID_WILD_SHAPE_KNOWN_FORM_IDS = [
   authoredStatBlockId("stat_block_cat"),
 ] as const;
 
-type CharacterSheetTestInput = Omit<
-  CharacterSheetRebuildInput,
+type CharacterSheetTestInput<History extends FixtureHistory> = Omit<
+  CharacterSheetRebuildInput<History>,
   | "companion"
   | "conditions"
   | "hitPointMaximumReduction"
@@ -409,7 +418,7 @@ type CharacterSheetTestInput = Omit<
 > &
   Partial<
     Pick<
-      CharacterSheetRebuildInput,
+      CharacterSheetRebuildInput<History>,
       | "companion"
       | "conditions"
       | "hitPointMaximumReduction"
@@ -417,7 +426,9 @@ type CharacterSheetTestInput = Omit<
     >
   >;
 
-function rebuildCharacterSheetFixture(input: CharacterSheetTestInput) {
+function rebuildCharacterSheetFixture<History extends FixtureHistory>(
+  input: CharacterSheetTestInput<History>,
+) {
   return rebuildCharacterSheetCore({
     companion: { tag: "none" },
     conditions: [],
@@ -429,28 +440,17 @@ function rebuildCharacterSheetFixture(input: CharacterSheetTestInput) {
 describe("Character Sheet battle handoff", () => {
   test("retains spent Action Surge through settlement, restore and the next Battle", () => {
     const actorId = combatantId("action-surge-fighter");
-    const base = defenseBuild({ wearingArmor: false });
     const sheet = expectSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:action-surge-fighter"),
-        build: {
-          ...base,
-          progression: {
-            startingClass: classUnitId(authoredUnitId("class_fighter")),
-            advancements: Array.from({ length: 2 }, () => ({
-              classUnitId: classUnitId(authoredUnitId("class_fighter")),
-              hitPointRule: { tag: "fixedHigherLevelGain" as const },
-              constitutionModifierAtGain: 1,
-            })),
-          },
-        },
+        build: buildFor("fighter", 3),
         currentHp: Hp(20),
         tempHp: Hp(0),
         unitLibrary,
       }),
     );
     const enter = (input: {
-      readonly sheet: CharacterSheet;
+      readonly sheet: CharacterSheet<FixtureHistory>;
       readonly battleId: ReturnType<typeof battleId>;
     }) =>
       expectSuccess(
@@ -508,7 +508,9 @@ describe("Character Sheet battle handoff", () => {
     });
     const restored = expectSuccess(
       parseCharacterSheet(
-        JSON.parse(JSON.stringify(settled)),
+        JSON.parse(
+          JSON.stringify(retainCharacterSheet({ sheet: settled, unitLibrary })),
+        ),
         unitLibrary,
         statBlockCatalog,
       ),
@@ -1299,7 +1301,7 @@ describe("Character Sheet battle handoff", () => {
       ),
     });
     const base = defenseBuild({ wearingArmor: false });
-    const daggerBuild: CharacterBuild = {
+    const daggerBuild: FixtureBuild = {
       ...base,
       features: [
         ...base.features,
@@ -1362,7 +1364,7 @@ describe("Character Sheet battle handoff", () => {
   });
 
   test("propagates support-profile selection, source-fact, and catalog failures", () => {
-    const initBuild = (candidateBuild: CharacterBuild, catalog = unitLibrary) =>
+    const initBuild = (candidateBuild: FixtureBuild, catalog = unitLibrary) =>
       battleCreatureInitFromCharacterBuild({
         combatantId: combatantId("support-profile-propagation"),
         characterId: characterId("character:support-profile-propagation"),
@@ -1383,7 +1385,7 @@ describe("Character Sheet battle handoff", () => {
           unitId: authoredUnitId("weapon_longsword"),
         },
       ],
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
     expect(
       characterBattleSupportProjection(malformedMasteryBuild, unitLibrary),
     ).toMatchObject({ _tag: "Failure" });
@@ -1407,7 +1409,7 @@ describe("Character Sheet battle handoff", () => {
           ),
         },
       },
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
     expect(
       characterBattleSupportProjection(invalidAncestryBuild, unitLibrary, []),
     ).toMatchObject({ _tag: "Failure" });
@@ -3885,7 +3887,7 @@ describe("Character Sheet battle handoff", () => {
     } as const;
     const settle = (
       state: BattleState,
-      selectedSheet: CharacterSheet = sheet,
+      selectedSheet: CharacterSheet<FixtureHistory> = sheet,
       retainedCompanionSelection:
         | RetainedCompanionBattleSelection
         | undefined = selection,
@@ -5488,16 +5490,38 @@ describe("Character Sheet battle handoff", () => {
   });
 
   test("preserves Dragonborn Breath Weapon support after Character Sheet parsing", () => {
+    const finalized = finalizeCharacterDraft({
+      draft: completeSupportedProgressionDraft({
+        draftId: "draft:dragonborn-breath-parse",
+        unitLibrary,
+        progression: testProgression(
+          unitLibrary,
+          authoredUnitId("class_fighter"),
+          1,
+        ),
+        speciesUnitId: authoredUnitId("species_dragonborn"),
+        draftPathOptionIds: {
+          "draft.draconicAncestry": [creationChoiceOptionId("red")],
+        },
+      }),
+      unitLibrary,
+    });
+    if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
     const sheet = expectSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:dragonborn-breath-parse"),
-        build: dragonbornFighterBuild(),
+        build: finalized.build,
         currentHp: Hp(10),
         tempHp: Hp(0),
         unitLibrary,
       }),
     );
-    const parsed = expectSuccess(parseCharacterSheet(sheet, unitLibrary));
+    const parsed = expectSuccess(
+      parseCharacterSheet(
+        retainCharacterSheet({ sheet, unitLibrary }),
+        unitLibrary,
+      ),
+    );
     const init = expectSuccess(
       characterSheetBattleInit({
         combatantId: combatantId("dragonborn-breath-parse"),
@@ -7467,7 +7491,7 @@ describe("Character Sheet battle handoff", () => {
             }
           : feature,
       ),
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
     expect(
       battleCreatureInitFromCharacterBuild({
         combatantId: combatantId("malformed-metamagic-init"),
@@ -8864,7 +8888,7 @@ describe("Character Build battle projection", () => {
           offHandWeapon: { itemId: missingOffHandItemId },
         },
       },
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
     expect(
       characterBattleWeaponAttackInitProjection({
         build: missingEquipmentBuild,
@@ -10003,7 +10027,7 @@ describe("Character Build battle projection", () => {
           },
         ],
       },
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
 
     expect(
       battleCreatureInitFromCharacterBuild({
@@ -10252,7 +10276,7 @@ describe("Character Build battle projection", () => {
           },
         ],
       },
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
     const multiplyInvalidResources = characterBattleResourceInitsFromBuild(
       druidMonkBuild,
       unitLibrary,
@@ -10301,7 +10325,7 @@ describe("Character Build battle projection", () => {
         owned: [],
         loadout: {},
       },
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
     expect(
       characterBattleResourceInitsFromBuild(barbarian, unitLibrary, [
         {
@@ -10336,7 +10360,7 @@ describe("Character Build battle projection", () => {
         }),
       ),
       features: [],
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
     expect(
       expectSuccess(
         characterBattleResourceInitsFromBuild(bardBuild, unitLibrary, [
@@ -10724,7 +10748,7 @@ describe("Character Build battle projection", () => {
   });
 
   test("rejects contradictory Book of Shadows and spellcasting source facts", () => {
-    const spellcastingIssue = (candidateBuild: CharacterBuild) =>
+    const spellcastingIssue = (candidateBuild: FixtureBuild) =>
       characterSpellcasting({
         build: candidateBuild,
         unitLibrary,
@@ -11841,7 +11865,7 @@ describe("Character Build battle projection", () => {
         characterEquipmentItemUnitId(authoredUnitId("weapon_longsword")),
       ),
     });
-    const withLongswords = (build: CharacterBuild): CharacterBuild => ({
+    const withLongswords = (build: FixtureBuild): FixtureBuild => ({
       ...build,
       equipment: {
         ...build.equipment,
@@ -11857,7 +11881,7 @@ describe("Character Build battle projection", () => {
         ],
       },
     });
-    const project = (build: CharacterBuild) =>
+    const project = (build: FixtureBuild) =>
       expectSuccess(
         characterBattleWeaponAttackInitProjection({
           build,
@@ -12895,7 +12919,7 @@ describe("Character battle runtime boundary coverage", () => {
           },
         },
       },
-    } satisfies CharacterBuild;
+    } satisfies FixtureBuild;
 
     const result = characterBattleResourceInitsFromBuild(
       buildWithoutSorcererFontFacts,
@@ -12962,7 +12986,7 @@ describe("Character battle runtime boundary coverage", () => {
         }),
       ),
     );
-    const malformedSheet: CharacterSheetWithSpellSlots = {
+    const malformedSheet: CharacterSheetWithSpellSlots<FixtureHistory> = {
       ...sheet,
       spellSlotExpenditures: [
         { spellLevel: spellSlotLevel(3), expended: resourceCount(0) },
@@ -13069,7 +13093,10 @@ describe("Character battle runtime boundary coverage", () => {
     );
     const resourceUnitId = authoredUnitId("sorcerer_font_of_magic");
     let resourceFailure:
-      | Result.Result<CharacterSheet, CharacterSheetBattleHandoffIssue>
+      | Result.Result<
+          CharacterSheet<FixtureHistory>,
+          CharacterSheetBattleHandoffIssue
+        >
       | undefined;
 
     for (
@@ -13405,7 +13432,7 @@ function monkBuild(input: {
   readonly str: number;
   readonly dex: number;
   readonly grip?: WeaponGrip;
-}): CharacterBuild {
+}): FixtureBuild {
   const weaponItemId =
     input.weaponUnitId === undefined
       ? undefined
@@ -13446,6 +13473,7 @@ function monkBuild(input: {
       : undefined;
 
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_monk")),
       advancements: Array.from(
@@ -13527,7 +13555,7 @@ function monkBuild(input: {
   };
 }
 
-function magicInitiateMonkBuild(): CharacterBuild {
+function magicInitiateMonkBuild(): FixtureBuild {
   return {
     ...monkBuild({ str: 12, dex: 16 }),
     background: authoredUnitId("background_sage"),
@@ -13551,7 +13579,7 @@ function pactBladeInvocationBuild(
     readonly cha?: number;
     readonly pactOfTheBlade?: boolean;
   } = {},
-): CharacterBuild {
+): FixtureBuild {
   const weaponItemId = characterEquipmentItemId({
     slot: "main",
     unitId: expectSuccess(characterEquipmentItemUnitId(weaponUnitId)),
@@ -13566,6 +13594,7 @@ function pactBladeInvocationBuild(
           ),
         });
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_fighter")),
       advancements: [],
@@ -13727,7 +13756,7 @@ function requireResolvedBattleSubject(
 }
 
 function startDruidWildShapeSheetBattle(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
 ): BattleRuntimeSession {
   const characterInit = expectSuccess(
     characterSheetBattleInit({
@@ -13875,8 +13904,9 @@ function rolledDiceFill(
   };
 }
 
-function multiclassUnarmoredDefenseBuild(): CharacterBuild {
+function multiclassUnarmoredDefenseBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_barbarian")),
       advancements: [
@@ -13913,9 +13943,7 @@ function multiclassUnarmoredDefenseBuild(): CharacterBuild {
   };
 }
 
-function defenseBuild(input: {
-  readonly wearingArmor: boolean;
-}): CharacterBuild {
+function defenseBuild(input: { readonly wearingArmor: boolean }): FixtureBuild {
   const armorItemId = characterEquipmentItemId({
     slot: "armor",
     unitId: expectSuccess(
@@ -13924,6 +13952,7 @@ function defenseBuild(input: {
   });
 
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_fighter")),
       advancements: [],
@@ -13966,7 +13995,7 @@ function defenseBuild(input: {
 
 function dragonbornFighterBuild(
   input: { readonly draconicAncestry?: "red" | false } = {},
-): CharacterBuild {
+): FixtureBuild {
   const draconicAncestry =
     input.draconicAncestry === false
       ? undefined
@@ -13993,7 +14022,7 @@ function dragonbornFighterBuild(
   };
 }
 
-function dwarfFighterBuild(): CharacterBuild {
+function dwarfFighterBuild(): FixtureBuild {
   return {
     ...defenseBuild({ wearingArmor: false }),
     species: authoredUnitId("species_dwarf"),
@@ -14007,7 +14036,7 @@ function dwarfFighterBuild(): CharacterBuild {
   };
 }
 
-function halflingFighterBuild(): CharacterBuild {
+function halflingFighterBuild(): FixtureBuild {
   return {
     ...defenseBuild({ wearingArmor: false }),
     species: authoredUnitId("species_halfling"),
@@ -14021,7 +14050,7 @@ function halflingFighterBuild(): CharacterBuild {
   };
 }
 
-function weaponMasteryLongswordFighterBuild(): CharacterBuild {
+function weaponMasteryLongswordFighterBuild(): FixtureBuild {
   const longswordItemId = characterEquipmentItemId({
     slot: "main",
     unitId: expectSuccess(
@@ -14060,7 +14089,7 @@ function equippedFighterBuild(input: {
   readonly str: number;
   readonly dex: number;
   readonly grip?: WeaponGrip;
-}): CharacterBuild {
+}): FixtureBuild {
   const weaponItemId = characterEquipmentItemId({
     slot: "main",
     unitId: expectSuccess(characterEquipmentItemUnitId(input.weaponUnitId)),
@@ -14087,7 +14116,7 @@ function equippedFighterBuild(input: {
   };
 }
 
-function weaponMasteryLongswordLevel9FighterBuild(): CharacterBuild {
+function weaponMasteryLongswordLevel9FighterBuild(): FixtureBuild {
   return {
     ...weaponMasteryLongswordFighterBuild(),
     progression: {
@@ -14101,7 +14130,7 @@ function weaponMasteryLongswordLevel9FighterBuild(): CharacterBuild {
   };
 }
 
-function weaponMasteryQuarterstaffFighterBuild(): CharacterBuild {
+function weaponMasteryQuarterstaffFighterBuild(): FixtureBuild {
   const quarterstaffItemId = characterEquipmentItemId({
     slot: "main",
     unitId: expectSuccess(
@@ -14135,7 +14164,7 @@ function weaponMasteryQuarterstaffFighterBuild(): CharacterBuild {
   };
 }
 
-function weaponMasteryGreataxeFighterBuild(): CharacterBuild {
+function weaponMasteryGreataxeFighterBuild(): FixtureBuild {
   const greataxeItemId = characterEquipmentItemId({
     slot: "main",
     unitId: expectSuccess(
@@ -14169,10 +14198,11 @@ function weaponMasteryGreataxeFighterBuild(): CharacterBuild {
   };
 }
 
-function trueStrikeWizardBuild(): CharacterBuild {
+function trueStrikeWizardBuild(): FixtureBuild {
   const spearItemId = trueStrikeSpearItemId();
 
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_wizard")),
       advancements: [],
@@ -14225,8 +14255,9 @@ function trueStrikeWizardBuild(): CharacterBuild {
   };
 }
 
-function favoredEnemyRangerBuild(): CharacterBuild {
+function favoredEnemyRangerBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_ranger")),
       advancements: [],
@@ -14275,7 +14306,7 @@ function favoredEnemyRangerBuild(): CharacterBuild {
   };
 }
 
-function hunterRangerHordeBreakerBuild(): CharacterBuild {
+function hunterRangerHordeBreakerBuild(): FixtureBuild {
   return {
     ...favoredEnemyRangerBuild(),
     progression: {
@@ -14312,8 +14343,9 @@ function hunterRangerHordeBreakerBuild(): CharacterBuild {
   };
 }
 
-function favoredEnemyRangerResourceBuild(): CharacterBuild {
+function favoredEnemyRangerResourceBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_ranger")),
       advancements: [],
@@ -14344,8 +14376,9 @@ function favoredEnemyRangerResourceBuild(): CharacterBuild {
   };
 }
 
-function paladinsSmitePaladinBuild(): CharacterBuild {
+function paladinsSmitePaladinBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_paladin")),
       advancements: [
@@ -14478,8 +14511,8 @@ function unitWithPointPoolCap(
 
 function armorOfShadowsWarlockBuild(
   input: { readonly armorOfShadows?: boolean } = {},
-): CharacterBuild {
-  const features: CharacterBuild["features"] = [
+): FixtureBuild {
+  const features: FixtureBuild["features"] = [
     ...(input.armorOfShadows === false
       ? []
       : [
@@ -14494,6 +14527,7 @@ function armorOfShadowsWarlockBuild(
         ]),
   ];
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_warlock")),
       advancements: [],
@@ -14545,8 +14579,8 @@ function armorOfShadowsWarlockBuild(
 
 function warlockInvocationBuild(input: {
   readonly pactOfTheChain?: boolean;
-}): CharacterBuild {
-  const features: CharacterBuild["features"] = [
+}): FixtureBuild {
+  const features: FixtureBuild["features"] = [
     ...(input.pactOfTheChain === false
       ? []
       : [
@@ -14571,10 +14605,10 @@ function pactOfTheTomeWarlockBuild(input?: {
   readonly pactOfTheTomeSelectedFromUnitId?: string;
   readonly spellcastingSourceUnitId?: string;
   readonly alreadyPrepared?: "detect_magic";
-  readonly extraFeatures?: CharacterBuild["features"];
+  readonly extraFeatures?: FixtureBuild["features"];
   readonly bookOfShadowsCantrips?: readonly [string, string, string];
   readonly bookOfShadowsRitualSpells?: readonly [string, string];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
     ...armorOfShadowsWarlockBuild({ armorOfShadows: false }),
     features: [
@@ -14655,7 +14689,7 @@ function authoredUnitIdPair(
   return [authoredUnitId(values[0]), authoredUnitId(values[1])];
 }
 
-function eldritchMindInvocationBuild(): CharacterBuild {
+function eldritchMindInvocationBuild(): FixtureBuild {
   return {
     ...pactBladeInvocationBuild(authoredUnitId("weapon_longsword"), {
       pactOfTheBlade: false,
@@ -14673,8 +14707,9 @@ function eldritchMindInvocationBuild(): CharacterBuild {
   };
 }
 
-function druidDruidicBuild(): CharacterBuild {
+function druidDruidicBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_druid")),
       advancements: [],
@@ -14723,11 +14758,11 @@ function druidDruidicBuild(): CharacterBuild {
   };
 }
 
-function druidWildShapeBuild(): CharacterBuild {
+function druidWildShapeBuild(): FixtureBuild {
   return druidWildShapeBuildAtLevel(2);
 }
 
-function druidWildShapeBuildAtLevel(level: number): CharacterBuild {
+function druidWildShapeBuildAtLevel(level: number): FixtureBuild {
   const base = druidDruidicBuild();
   if (base.spellcasting === undefined) {
     throw new Error("Expected Druid Wild Shape test build to cast spells.");
@@ -14813,7 +14848,7 @@ function pactMagicHandoffSpellcastingState(input: {
   };
 }
 
-function wizardSpellcastingBuild(): CharacterBuild {
+function wizardSpellcastingBuild(): FixtureBuild {
   const build = wizardWarlockBuild();
   const spellcasting = build.spellcasting;
   if (spellcasting === undefined) {
@@ -14833,8 +14868,9 @@ function wizardSpellcastingBuild(): CharacterBuild {
   };
 }
 
-function wizardWarlockBuild(): CharacterBuild {
+function wizardWarlockBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_wizard")),
       advancements: [],
@@ -14888,8 +14924,9 @@ function wizardWarlockBuild(): CharacterBuild {
   };
 }
 
-function sorcererFontOfMagicBuild(): CharacterBuild {
+function sorcererFontOfMagicBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_sorcerer")),
       advancements: [
@@ -14963,7 +15000,7 @@ function sorcererFontOfMagicBuild(): CharacterBuild {
   };
 }
 
-function sorcererMetamagicBuild(): CharacterBuild {
+function sorcererMetamagicBuild(): FixtureBuild {
   return {
     ...sorcererFontOfMagicBuild(),
     features: [
@@ -14981,8 +15018,9 @@ function sorcererMetamagicBuild(): CharacterBuild {
   };
 }
 
-function paladinBuild(): CharacterBuild {
+function paladinBuild(): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId("class_paladin")),
       advancements: [],
@@ -15013,7 +15051,7 @@ function paladinBuild(): CharacterBuild {
   };
 }
 
-function fighterWithLayOnHandsResourceBuild(): CharacterBuild {
+function fighterWithLayOnHandsResourceBuild(): FixtureBuild {
   return {
     ...build,
     features: [
@@ -15028,8 +15066,8 @@ function fighterWithLayOnHandsResourceBuild(): CharacterBuild {
 }
 
 function requireSheetWithSpellSlots(
-  sheet: CharacterSheet,
-): CharacterSheetWithSpellSlots {
+  sheet: CharacterSheet<FixtureHistory>,
+): CharacterSheetWithSpellSlots<FixtureHistory> {
   if (
     sheet.build.spellcasting === undefined ||
     sheet.spellSlotExpenditures === undefined ||
@@ -15055,15 +15093,18 @@ function forgeHpForBoundaryTest(value: number): ReturnType<typeof Hp> {
 }
 
 function forgeCharacterSheetBuildForBoundaryTest(input: {
-  readonly sheet: CharacterSheet;
-  readonly build: CharacterSheet["build"];
-}): CharacterSheet {
+  readonly sheet: CharacterSheet<FixtureHistory>;
+  readonly build: CharacterSheet<FixtureHistory>["build"];
+}): CharacterSheet<FixtureHistory> {
   // This fixture intentionally bypasses the Character Sheet parser to exercise
   // the battle boundary's handling of malformed authored build references.
-  return { ...input.sheet, build: input.build } as CharacterSheet;
+  return {
+    ...input.sheet,
+    build: input.build,
+  } as CharacterSheet<FixtureHistory>;
 }
 
-function sheetMaximumHp(sheet: CharacterSheet) {
+function sheetMaximumHp(sheet: CharacterSheet<FixtureHistory>) {
   return expectSuccess(characterSheetHitPointMaximum({ sheet, unitLibrary }));
 }
 
@@ -15077,7 +15118,7 @@ function retainedOrdinaryCompanionSheet(input: {
   readonly selectedForm: CharacterSheetCompanionFormSelection;
   readonly currentHp: ReturnType<typeof Hp>;
   readonly tempHp: ReturnType<typeof Hp>;
-}): CharacterSheet {
+}): CharacterSheet<FixtureHistory> {
   const sheet = expectSuccess(
     rebuildCharacterSheetFixture({
       characterId: characterSheetId(input.characterIdValue),
@@ -15138,11 +15179,11 @@ function retainedOrdinaryCompanionSheet(input: {
 }
 
 function retainedCompanionSheetWithManifestation(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<FixtureHistory>,
   manifestation: (
     current: CharacterSheetRetainedCompanionManifestation,
   ) => CharacterSheetRetainedCompanionManifestation,
-): CharacterSheet {
+): CharacterSheet<FixtureHistory> {
   const companion = characterSheetCompanion(sheet);
   if (companion.tag !== "retainedOneAtATime") {
     throw new Error("Expected retained companion fixture.");
@@ -15228,7 +15269,7 @@ function testSorcererMetamagicOptionId(optionId: string) {
 }
 
 function settleHandoffBranchToCharacterSheet(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<FixtureHistory>;
   readonly combatant: BattleCreatureState;
   readonly unitLibrary: UnitCatalog;
   readonly statBlockCatalog?: StatBlockCatalog;

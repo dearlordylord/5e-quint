@@ -13,6 +13,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetGeasCommand,
   type CharacterSheetGeasInvocation,
   type CharacterSheetGeasOutcome,
@@ -30,12 +31,12 @@ const GEAS_CASTING_TIME_MINUTES = 1;
 const GEAS_RANGE_FEET = 60;
 const GEAS_DURATION_DAYS = 30;
 
-export function castGeas(input: {
-  readonly sheet: CharacterSheet;
+export function castGeas<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly target: CharacterSheetGeasTarget;
   readonly command: CharacterSheetGeasCommand;
-}): Result.Result<CharacterSheetGeasResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetGeasResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

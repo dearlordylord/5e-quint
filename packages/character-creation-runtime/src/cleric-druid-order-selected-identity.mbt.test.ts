@@ -28,7 +28,6 @@ import {
   discoverCreationHoles,
   fillCreationHoles,
   finalizeCharacterDraft,
-  progressionOptionId,
   unitChoiceKey,
   unitChoiceSourceKey,
   unitChoiceSourceUnitId,
@@ -42,6 +41,8 @@ import {
   type CreationHole,
   type UnitChoiceKey,
 } from "./index.ts";
+import { progressionClassPath } from "./character-progression-types.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   DIVINE_ORDER_CHOICE_KEY,
@@ -503,7 +504,7 @@ function finalizedOrderState(input: OrderProjectionInput): {
   const finalized = finalizeCharacterDraft({ draft, unitLibrary });
   if (finalized.tag !== "ready") {
     throw new Error(
-      `Expected ${input.orderUnitId} selected identity draft to finalize, received ${finalized.tag}.`,
+      `Expected ${input.orderUnitId} selected identity draft to finalize, received ${JSON.stringify(finalized)}.`,
     );
   }
 
@@ -521,11 +522,9 @@ function completeOrderDraft(input: OrderProjectionInput): CharacterDraft {
       draft,
       unitLibrary,
       expectedRevision: draft.revision,
-      fills: initialOrderFills({
-        holes: discoverCreationHoles({ draft, unitLibrary }),
-        progression,
-        optionSelectionPolicy,
-      }),
+      fills: discoverCreationHoles({ draft, unitLibrary }).map((hole) =>
+        supportProfileFillForHole(hole, optionSelectionPolicy, progression),
+      ),
     }),
   ).draft;
 
@@ -542,7 +541,7 @@ function completeOrderDraft(input: OrderProjectionInput): CharacterDraft {
         unitLibrary,
         expectedRevision: draft.revision,
         fills: holes.map((hole) =>
-          supportProfileFillForHole(hole, optionSelectionPolicy),
+          supportProfileFillForHole(hole, optionSelectionPolicy, progression),
         ),
       }),
     ).draft;
@@ -553,24 +552,6 @@ function completeOrderDraft(input: OrderProjectionInput): CharacterDraft {
       discoverCreationHoles({ draft, unitLibrary }),
     )}`,
   );
-}
-
-function initialOrderFills(input: {
-  readonly holes: readonly CreationHole[];
-  readonly progression: CharacterProgression;
-  readonly optionSelectionPolicy: OrderOptionSelectionPolicy;
-}): readonly CreationFill[] {
-  return input.holes.map((hole) => {
-    if (
-      hole.kind === "choice" &&
-      hole.source.tag === "draft" &&
-      hole.source.path === "draft.progression.initial"
-    ) {
-      return choiceFill(hole, [progressionOptionId(input.progression)]);
-    }
-
-    return supportProfileFillForHole(hole, input.optionSelectionPolicy);
-  });
 }
 
 type PreferredOrderOptionIdsBySource = Readonly<
@@ -613,7 +594,11 @@ function orderOptionSelectionPolicy(
 function supportProfileFillForHole(
   hole: CreationHole,
   optionSelectionPolicy: OrderOptionSelectionPolicy,
+  progression: CharacterProgression,
 ): CreationFill {
+  if (hole.kind === "progression") {
+    return progressionFill(progressionClassPath(progression));
+  }
   if (hole.kind === "abilityScores") {
     const scores = abilityScoreAssignment({
       str: 15,
@@ -668,6 +653,16 @@ function supportProfileFillForHole(
   const defaultOptionIds = hole.options
     .map((option) => option.optionId)
     .filter((optionId) => !excludedOptionIds.has(optionId));
+  if (
+    hole.source.tag === "unitChoice" &&
+    hole.source.choiceKey === "equipment_purchase"
+  ) {
+    return {
+      kind: "choice",
+      holeId: hole.holeId,
+      optionIds: [creationChoiceOptionId("weapon_quarterstaff")],
+    };
+  }
   const selectedOptionIds = (preferredOptionIds ?? defaultOptionIds)
     .filter((optionId) => holeOptionIdSet.has(optionId))
     .filter((optionId) => supportedOptionIdSet.has(optionId))

@@ -1,3 +1,6 @@
+import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
+import { createFreshCharacterSheetWithStatBlockCatalog } from "./fresh-character-sheet-construction-core.ts";
+import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B6-CLASS-FEATURE-IDENTITY-BATCH-3 warlock_magical_cunning
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 warlock_magical_cunning doMagicalCunningRecoversPactSlots doRejectMagicalCunningWithoutExpendedPactSlots
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS
@@ -14,7 +17,6 @@ import {
   isListPreparedSpellcastingCreation,
   isPactMagicSpellcastingCreation,
   isWizardSpellcastingCreation,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import { readClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
@@ -36,7 +38,6 @@ import {
   completeMagicalCunningRite,
   completeShortRest,
   convertFontOfMagicSorceryPointsToSpellSlot,
-  createFreshCharacterSheet,
   rebuildCharacterSheet,
   finishLongRest,
   finishShortRest,
@@ -44,9 +45,11 @@ import {
   interruptShortRest,
   startLongRest,
   startShortRest,
-  type CharacterSheet,
   type CharacterSheetArcaneRecoverySlotRefund,
 } from "./index.ts";
+
+type FixtureSheet = CharacterSheet<undefined>;
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const slotScenarios = [
   "init",
@@ -249,7 +252,8 @@ function createSlotDriver() {
 }
 
 function rejectMismatchedOrdinarySpellSlotCapacityProjection(): SlotProjection {
-  const result = createFreshCharacterSheet({
+  const result = createFreshCharacterSheetWithStatBlockCatalog({
+    statBlockCatalog: srdStatBlockCatalog,
     characterId: characterSheetId("character:slot-mismatch"),
     build: wizardSlotBuild({ wizardAdvancements: 1 }),
     currentHp: Hp(12),
@@ -277,7 +281,8 @@ function rejectMismatchedOrdinarySpellSlotCapacityProjection(): SlotProjection {
 }
 
 function rejectPactSlotExpenditureOverCapacityProjection(): SlotProjection {
-  const result = createFreshCharacterSheet({
+  const result = createFreshCharacterSheetWithStatBlockCatalog({
+    statBlockCatalog: srdStatBlockCatalog,
     characterId: characterSheetId("character:pact-mismatch"),
     build: warlockMagicalCunningBuild({
       warlockAdvancements: 1,
@@ -473,7 +478,7 @@ function rejectArcaneRecoveryPactSlotRefundProjection(): SlotProjection {
 }
 
 function completeShortRestForSheet(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly arcaneRecovery?:
     | {
         readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
@@ -493,7 +498,7 @@ function completeShortRestForSheet(input: {
   });
 }
 
-function completeLongRestForSheet(sheet: CharacterSheet) {
+function completeLongRestForSheet(sheet: FixtureSheet) {
   const rest = requireSuccess(
     startLongRest({ sheet, timing: { tag: "noPriorLongRest" } }),
   );
@@ -503,7 +508,7 @@ function completeLongRestForSheet(sheet: CharacterSheet) {
   return completeLongRest({ completion, unitLibrary });
 }
 
-function wizardWarlockSpentSheet(characterIdText: string): CharacterSheet {
+function wizardWarlockSpentSheet(characterIdText: string): FixtureSheet {
   return requireSuccess(
     rebuildCharacterSheet({
       characterId: characterSheetId(characterIdText),
@@ -529,7 +534,7 @@ function arcaneRecoveryPactSheet(input: {
   readonly firstLevelExpended: number;
   readonly secondLevelExpended: number;
   readonly pactExpended: number;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
     rebuildCharacterSheet({
       characterId: characterSheetId("character:arcane-recovery-pact"),
@@ -555,7 +560,7 @@ function arcaneRecoveryPactSheet(input: {
   );
 }
 
-function sorcererWarlockLongRestSheet(): CharacterSheet {
+function sorcererWarlockLongRestSheet(): FixtureSheet {
   return requireSuccess(
     rebuildCharacterSheet({
       characterId: characterSheetId("character:long-rest-created-slot"),
@@ -581,7 +586,7 @@ function warlockMagicalCunningSheet(input: {
   readonly characterIdText: string;
   readonly warlockAdvancements: number;
   readonly pactExpended: number;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
     rebuildCharacterSheet({
       characterId: characterSheetId(input.characterIdText),
@@ -601,7 +606,7 @@ function warlockMagicalCunningSheet(input: {
 
 function wizardSlotBuild(input: {
   readonly wizardAdvancements: number;
-}): CharacterBuild {
+}): FixtureBuild {
   const wizardLevel = input.wizardAdvancements + 1;
   return {
     ...baseBuild({
@@ -635,7 +640,7 @@ function wizardSlotBuild(input: {
   };
 }
 
-function wizardWarlockSlotBuild(): CharacterBuild {
+function wizardWarlockSlotBuild(): FixtureBuild {
   const pactSlots = requirePactMagicSlotsForWarlockLevel(1);
   return {
     ...baseBuild({
@@ -675,7 +680,7 @@ function wizardWarlockSlotBuild(): CharacterBuild {
   };
 }
 
-function wizard4BuildWithPactSlots(): CharacterBuild {
+function wizard4BuildWithPactSlots(): FixtureBuild {
   const pactSlots = requirePactMagicSlotsForWarlockLevel(1);
   return {
     ...baseBuild({
@@ -718,7 +723,7 @@ function wizard4BuildWithPactSlots(): CharacterBuild {
 
 function warlockMagicalCunningBuild(input: {
   readonly warlockAdvancements: number;
-}): CharacterBuild {
+}): FixtureBuild {
   const warlockLevel = input.warlockAdvancements + 1;
   const pactSlots = requirePactMagicSlotsForWarlockLevel(warlockLevel);
   return {
@@ -751,7 +756,7 @@ function warlockMagicalCunningBuild(input: {
   };
 }
 
-function sorcererWarlockSlotBuild(): CharacterBuild {
+function sorcererWarlockSlotBuild(): FixtureBuild {
   const pactSlots = requirePactMagicSlotsForWarlockLevel(2);
   return {
     ...baseBuild({
@@ -795,8 +800,9 @@ function sorcererWarlockSlotBuild(): CharacterBuild {
 function baseBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({
@@ -895,7 +901,7 @@ function initialProjection(): SlotProjection {
 
 function projectAccepted(input: {
   readonly outcome: SlotScenario;
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly replayIndex: number;
 }): SlotProjection {
   return projectFromSheet({
@@ -910,7 +916,7 @@ function projectAccepted(input: {
 function projectRejected(input: {
   readonly outcome: SlotScenario;
   readonly message: string;
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly replayIndex: number;
 }): SlotProjection {
   return projectFromSheet({
@@ -926,7 +932,7 @@ function projectFromSheet(input: {
   readonly outcome: SlotScenario;
   readonly accepted: boolean;
   readonly message: string;
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly replayIndex: number;
 }): SlotProjection {
   const sourceState = characterSheetSpellSlotSourceState(input.sheet);
@@ -985,7 +991,7 @@ function projectFromParts(
 }
 
 function ordinarySpellSlotCapacity(
-  sheet: CharacterSheet,
+  sheet: FixtureSheet,
   spellLevel: 1 | 2,
 ): number {
   const slots = sheet.build.spellcasting?.slotPools.spellcasting?.slots ?? [];

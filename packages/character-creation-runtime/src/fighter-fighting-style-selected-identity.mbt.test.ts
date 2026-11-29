@@ -26,7 +26,6 @@ import {
   CLASS_EQUIPMENT_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
-  classUnitId,
   classUnitIdFromUnitId,
   computeTotalLevel,
   createCharacterDraft,
@@ -57,7 +56,6 @@ import {
   PHASE1_SHIELD_UNIT_ID,
   PHASE1_SPECIES_ORC_UNIT_ID,
   PHASE1_WEAPON_LONGSWORD_UNIT_ID,
-  progressionOptionId,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
   type CharacterBuild,
   type CharacterDraft,
@@ -68,6 +66,7 @@ import {
   type LoadoutSlot,
   type UnitChoiceKey,
 } from "./index.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import {
   PHASE1_WEAPON_FLAIL_UNIT_ID,
   PHASE1_WEAPON_SPEAR_UNIT_ID,
@@ -642,14 +641,7 @@ function characterChoiceFills(
   holes: readonly CreationHole[],
 ): readonly CreationFill[] {
   return [
-    choiceFill(choiceHoleByDraftPath(holes, "draft.progression.initial"), [
-      progressionOptionId({
-        startingClass: classUnitId(
-          authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-        ),
-        advancements: [],
-      }),
-    ]),
+    progressionFill([authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID)]),
     choiceFill(choiceHoleByDraftPath(holes, "draft.background"), [
       PHASE1_BACKGROUND_SOLDIER_UNIT_ID,
     ]),

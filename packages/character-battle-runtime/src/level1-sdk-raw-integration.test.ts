@@ -1,3 +1,4 @@
+import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { ordinaryMovementPath } from "@dnd/battle-runtime";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
@@ -2310,7 +2311,7 @@ describe("level 1 SDK RAW integration", () => {
 function assertLevelOneBurningHands(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly spellId: typeof burningHandsSpellId;
 }): void {
@@ -2404,7 +2405,7 @@ function assertLevelOneBurningHands(input: {
 function assertLevelOneThunderwave(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSaveDc: number;
 }): void {
@@ -2543,7 +2544,7 @@ function assertLevelOneThunderwave(input: {
 function assertLevelOneDissonantWhispers(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSaveDc: number;
 }): void {
@@ -2733,7 +2734,7 @@ function assertLevelOneDissonantWhispers(input: {
 function assertLevelOneViciousMockery(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSaveDc: number;
 }): void {
@@ -2940,7 +2941,7 @@ function assertLevelOneViciousMockery(input: {
 function assertLevelOneAcidSplash(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSaveDc: number;
 }): void {
@@ -3037,7 +3038,7 @@ function assertLevelOneAcidSplash(input: {
 function assertLevelOneSorcerousBurst(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
 }): void {
@@ -3170,7 +3171,7 @@ function assertLevelOneSorcerousBurst(input: {
 function assertLevelOnePoisonSpray(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
   readonly expectedSpellSlots: readonly {
@@ -3289,7 +3290,7 @@ function assertLevelOnePoisonSpray(input: {
 function assertLevelOneProduceFlame(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
   readonly expectedSpellSlots: readonly {
@@ -3475,7 +3476,7 @@ function assertLevelOneProduceFlame(input: {
 function assertLevelOneShillelagh(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSlots: readonly {
     readonly spellLevel: number;
@@ -3638,7 +3639,7 @@ function assertLevelOneShillelagh(input: {
 function assertLevelOneSacredFlame(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSaveDc: number;
 }): void {
@@ -3776,7 +3777,7 @@ function assertLevelOneSacredFlame(input: {
 function assertLevelOneThaumaturgyBoomingVoice(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSlots: readonly {
     readonly spellLevel: number;
@@ -3866,7 +3867,7 @@ function assertLevelOneThaumaturgyBoomingVoice(input: {
 function assertLevelOneInflictWounds(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSaveDc: number;
 }): void {
@@ -4014,7 +4015,7 @@ function assertLevelOneInflictWounds(input: {
 function assertLevelOneSanctuary(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly wardedId: CombatantId;
 }): void {
@@ -4118,7 +4119,7 @@ function assertLevelOneSanctuary(input: {
 function assertLevelOneBless(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly targetId: CombatantId;
 }): void {
@@ -4260,7 +4261,7 @@ function expectedLevelOneBlessEffectFacts(
 function assertLevelOneShieldOfFaith(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly targetId: CombatantId;
 }): void {
@@ -4388,7 +4389,7 @@ function expectedLevelOneShieldOfFaithEffectFacts(
 function assertLevelOneHealingWord(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly targetId: CombatantId;
 }): void {
@@ -4495,7 +4496,7 @@ function assertLevelOneHealingWord(input: {
 function assertLevelOneCureWounds(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly targetId: CombatantId;
   readonly expectedSpellcastingAbilityModifier: number;
@@ -4619,7 +4620,7 @@ function assertLevelOneCureWounds(input: {
 function assertLevelOneAnimalFriendship(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSaveDc: number;
 }): void {
@@ -4782,7 +4783,7 @@ function assertLevelOneAnimalFriendship(input: {
 function assertLevelOneHuntersMark(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
 }): void {
   const rangerSheet = characterSheet({
@@ -4985,7 +4986,7 @@ function assertLevelOneHuntersMark(input: {
 function assertLevelOneHuntersMarkSpellSlot(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
 }): void {
   const rangerSheet = characterSheet({
@@ -5168,7 +5169,7 @@ function expectLevelOneHuntersMarkActiveEffect(input: {
 function assertLevelOneGuidingBolt(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly allyId: CombatantId;
   readonly expectedSpellAttackBonus: number;
@@ -5365,7 +5366,7 @@ function assertLevelOneGuidingBolt(input: {
 function assertLevelOneChillTouch(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
   readonly expectedSpellSlots: readonly {
@@ -5510,7 +5511,7 @@ function assertLevelOneChillTouch(input: {
 function assertLevelOneEldritchBlast(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
 }): void {
@@ -5629,7 +5630,7 @@ function assertLevelOneEldritchBlast(input: {
 function assertLevelOneFireBolt(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
 }): void {
@@ -5747,7 +5748,7 @@ function assertLevelOneFireBolt(input: {
 function assertLevelOneRayOfFrost(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
 }): void {
@@ -5909,7 +5910,7 @@ function assertLevelOneRayOfFrost(input: {
 function assertLevelOneShockingGrasp(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
 }): void {
@@ -6059,7 +6060,7 @@ function assertLevelOneShockingGrasp(input: {
 function assertLevelOneChromaticOrb(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
 }): void {
@@ -6267,7 +6268,7 @@ function assertLevelOneChromaticOrb(input: {
 function assertLevelOneMageArmor(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedArmorClass: number;
 }): void {
@@ -6346,7 +6347,7 @@ function assertLevelOneMageArmor(input: {
 function assertLevelOneFalseLife(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
 }): void {
   const session = battleSessionFromSheets({
@@ -6419,7 +6420,7 @@ function assertLevelOneFalseLife(input: {
 function assertLevelOneRayOfSickness(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
 }): void {
@@ -6597,7 +6598,7 @@ function assertLevelOneRayOfSickness(input: {
 function assertLevelOneMagicMissile(input: {
   readonly battleIdText: string;
   readonly characterIdText: string;
-  readonly build: CharacterBuild;
+  readonly build: FixtureBuild;
   readonly casterId: CombatantId;
 }): void {
   const session = battleSessionFromSheets({
@@ -6754,9 +6755,10 @@ function levelOneSingleClassBuild(input: {
   readonly weaponUnitId?: UnitRecord["id"];
   readonly abilityScores?: Parameters<typeof abilityScoreAssignment>[0];
   readonly spellcasting?: CharacterBuild["spellcasting"];
-}): CharacterBuild {
+}): FixtureBuild<undefined> {
   const equipment = levelOneEquipment(input.weaponUnitId);
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(input.classUnitId),
       advancements: [],
@@ -6815,7 +6817,7 @@ function levelOneEquipment(
   };
 }
 
-function levelOneSorcererBurningHandsBuild(): CharacterBuild {
+function levelOneSorcererBurningHandsBuild(): FixtureBuild<undefined> {
   return levelOneSingleClassBuild({
     classUnitId: authoredUnitId("class_sorcerer"),
     abilityScores: {
@@ -6941,10 +6943,11 @@ function finalizedLevelOneBardBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "10:class_bard:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_bard")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -7203,10 +7206,11 @@ function finalizedLevelOneClericBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "12:class_cleric:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_cleric")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -7430,10 +7434,11 @@ function finalizedLevelOneDruidBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "11:class_druid:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_druid")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -7617,10 +7622,11 @@ function finalizedLevelOnePaladinBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_paladin:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_paladin")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -7800,10 +7806,11 @@ function finalizedLevelOneRangerBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "12:class_ranger:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_ranger")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -8123,10 +8130,11 @@ function finalizedLevelOneSorcererBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "14:class_sorcerer:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_sorcerer")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -8290,10 +8298,11 @@ function finalizedLevelOneWarlockBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "13:class_warlock:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_warlock")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {
@@ -8684,10 +8693,11 @@ function finalizedLevelOneWizardBuild(input: {
       unitLibrary,
       expectedRevision: draft.revision,
       fills: [
-        creationChoiceFill(
-          "cc:draft:draft.progression.initial",
-          "12:class_wizard:level_1:maximum_hit_die",
-        ),
+        {
+          kind: "progression",
+          holeId: creationHoleId("cc:draft:draft.progression.initial"),
+          classPath: [authoredUnitId("class_wizard")],
+        },
         creationChoiceFill("cc:draft:draft.background", "background_criminal"),
         creationChoiceFill("cc:draft:draft.species", "species_orc"),
         {

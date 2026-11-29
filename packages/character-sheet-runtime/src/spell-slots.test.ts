@@ -1,3 +1,5 @@
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.font-of-magic-slot-to-sorcery-points
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.font-of-magic-sorcery-points-to-spell-slot
 import { describe, expect, test } from "vitest";
@@ -24,7 +26,7 @@ import {
   sorcererFontOfMagicSlotCreationGateTestName,
   sorcererFontOfMagicSlotCreationTestName,
   spellSlotLevel,
-  storedAvailableSheetInput,
+  savedCharacterSheetFixture,
   unitLibrary,
   warlockMagicalCunningBuild,
   wizardBuild,
@@ -158,47 +160,39 @@ describe("Character Sheet runtime / spell slots", () => {
     });
   });
 
-  test("rejects stored ordinary Spell Slot expenditure records with stale capacity keys", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:stale-spell-slot-expenditure",
-          build: wizardBuild({ wizardAdvancements: 1 }),
-        }),
-        spellSlotExpenditures: [{ spellLevel: 1, count: 3, expended: 0 }],
-      },
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Spell Slot expenditure state must contain exactly spell level and expended count.",
-      },
+  test.each([
+    {
+      name: "ordinary expenditure carrying capacity",
+      field: "spellSlotExpenditures",
+      entries: [{ spellLevel: 1, count: 3, expended: 0 }],
+      message:
+        "Spell Slot expenditure state must contain exactly spell level and expended count.",
+    },
+    {
+      name: "created slot carrying an extra field",
+      field: "createdSpellSlots",
+      entries: [
+        { spellLevel: 1, count: 1, expended: 0, source: "fontOfMagic" },
+      ],
+      message:
+        "Created Spell Slot state must contain exactly spell level, count, and expended count.",
+    },
+  ])("rejects stored $name", ({ field, entries, message }) => {
+    const save = savedCharacterSheetFixture({
+      characterId: "character:stale-spell-slots",
+      build: buildFor("wizard", 2),
     });
-  });
-
-  test("rejects stored created Spell Slot records with unsupported extra keys", () => {
-    const sheet = parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: "character:stale-created-spell-slot",
-          build: wizardBuild({ wizardAdvancements: 1 }),
-        }),
-        createdSpellSlots: [
-          { spellLevel: 2, count: 1, expended: 0, restoredBy: "longRest" },
-        ],
-      },
-      unitLibrary,
-    );
-
-    expect(sheet).toMatchObject({
+    expect(
+      parseCharacterSheet(
+        {
+          ...save,
+          sheet: { ...save.sheet, [field]: entries },
+        },
+        unitLibrary,
+      ),
+    ).toMatchObject({
       _tag: "Failure",
-      failure: {
-        message:
-          "Created Spell Slot state must contain exactly spell level, count, and expended count.",
-      },
+      failure: { message },
     });
   });
 
@@ -342,14 +336,7 @@ describe("Character Sheet runtime / spell slots", () => {
   });
 
   test(sorcererFontOfMagicSlotCreationTestName, () => {
-    const sorcererBuild = sorcererFontOfMagicBuild({
-      sorcererAdvancements: 4,
-      spellSlots: [
-        { spellLevel: 1, count: 4 },
-        { spellLevel: 2, count: 3 },
-        { spellLevel: 3, count: 2 },
-      ],
-    });
+    const sorcererBuild = buildFor("sorcerer", 5);
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:sorcerer-font-create"),
@@ -455,15 +442,19 @@ describe("Character Sheet runtime / spell slots", () => {
         "Expected Font of Magic sheet to carry Spell Slot state.",
       );
     }
+    const saved = retainCharacterSheet({ sheet: created, unitLibrary });
     const parsedWithExpendedCreatedSlot = requireSuccess(
       parseCharacterSheet(
         {
-          ...created,
-          createdSpellSlots: created.createdSpellSlots.map((slot) =>
-            slot.spellLevel === spellSlotLevel(3)
-              ? { ...slot, expended: resourceCount(1) }
-              : slot,
-          ),
+          ...saved,
+          sheet: {
+            ...saved.sheet,
+            createdSpellSlots: created.createdSpellSlots.map((slot) =>
+              slot.spellLevel === spellSlotLevel(3)
+                ? { ...slot, expended: resourceCount(1) }
+                : slot,
+            ),
+          },
         },
         unitLibrary,
       ),
