@@ -1,0 +1,67 @@
+{
+  "acquiredAtCharacterLevel": 5,
+  "id": "species_goliath_large_form",
+  "kind": "species_trait",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "family": "activation",
+    "ongoingFeature": {
+      "activationTiming": "activation_cost",
+      "lifecycle": {
+        "duration": {
+          "amount": 10,
+          "unit": "minute"
+        },
+        "endsAtWill": "no_action",
+        "kind": "fixed_duration"
+      }
+    },
+    "phases": [
+      {
+        "attachment": {
+          "kind": "self"
+        },
+        "effects": [
+          {
+            "kind": "set_size_category",
+            "size": "large"
+          },
+          {
+            "abilityFilter": [
+              "str"
+            ],
+            "kind": "modify_roll_advantage",
+            "mode": "advantage",
+            "on": [
+              "ability_check"
+            ]
+          },
+          {
+            "delta": 10,
+            "kind": "modify_speed",
+            "unit": "feet"
+          }
+        ],
+        "kind": "direct"
+      }
+    ],
+    "resetCadence": {
+      "kind": "long_rest"
+    },
+    "resource": {
+      "cap": {
+        "kind": "fixed",
+        "uses": 1
+      },
+      "kind": "use_count"
+    }
+  },
+  "name": "Large Form",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "character-origins.md#Goliath"
+  },
+  "species": "goliath"
+}

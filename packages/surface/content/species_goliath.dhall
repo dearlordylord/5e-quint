@@ -11,7 +11,10 @@ let goliath =
       , size = { kind = "fixed", size = "medium" }
       , species = "goliath"
       , speed.walkFeet = 35
-      , traits = { powerfulBuild = "species_goliath_powerful_build" }
+      , traits =
+        { largeForm = "species_goliath_large_form"
+        , powerfulBuild = "species_goliath_powerful_build"
+        }
       }
 
 in  goliath

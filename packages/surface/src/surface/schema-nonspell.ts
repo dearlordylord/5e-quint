@@ -5257,6 +5257,7 @@ export const HumanSpeciesRecordSchema = Schema.Struct({
 });
 
 export const GoliathSpeciesTraitsSchema = Schema.Struct({
+  largeForm: Schema.Literal("species_goliath_large_form"),
   powerfulBuild: Schema.Literal("species_goliath_powerful_build"),
 });
 

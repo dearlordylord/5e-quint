@@ -2094,7 +2094,10 @@ describe("character-creation Surface records", () => {
           creatureType: "humanoid",
           size: { kind: "fixed", size: "medium" },
           speed: { walkFeet: 35 },
-          traits: { powerfulBuild: "species_goliath_powerful_build" },
+          traits: {
+            largeForm: "species_goliath_large_form",
+            powerfulBuild: "species_goliath_powerful_build",
+          },
         },
       },
       {

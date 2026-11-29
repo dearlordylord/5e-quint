@@ -6332,6 +6332,7 @@
               "walkFeet": 35
             },
             "traits": {
+              "largeForm": "species_goliath_large_form",
               "powerfulBuild": "species_goliath_powerful_build"
             },
             "provenance": {
@@ -13812,6 +13813,74 @@
               "section": "character-origins.md#Human"
             },
             "rulesExcerpt": "# Character Origins\n## Character Species\n### Species Descriptions\n#### Human\n\n**Creature Type:** Humanoid\n**Size:** Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), chosen when you select this species\n**Speed:** 30 feet\n\nAs a Human, you have these special traits.\n\n_Resourceful._ You gain Heroic Inspiration whenever you finish a Long Rest.\n\n_Skillful._ You gain proficiency in one skill of your choice.\n\n_Versatile._ You gain an Origin feat of your choice (see \"Feats\"). Skilled is recommended."
+          },
+          {
+            "id": "species_goliath_large_form",
+            "name": "Large Form",
+            "kind": "species_trait",
+            "species": "goliath",
+            "acquiredAtCharacterLevel": 5,
+            "mechanics": {
+              "resource": {
+                "kind": "use_count",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 1
+                }
+              },
+              "resetCadence": {
+                "kind": "long_rest"
+              },
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "ongoingFeature": {
+                "activationTiming": "activation_cost",
+                "lifecycle": {
+                  "kind": "fixed_duration",
+                  "duration": {
+                    "unit": "minute",
+                    "amount": 10
+                  },
+                  "endsAtWill": "no_action"
+                }
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "self"
+                  },
+                  "effects": [
+                    {
+                      "kind": "set_size_category",
+                      "size": "large"
+                    },
+                    {
+                      "kind": "modify_roll_advantage",
+                      "mode": "advantage",
+                      "on": [
+                        "ability_check"
+                      ],
+                      "abilityFilter": [
+                        "str"
+                      ]
+                    },
+                    {
+                      "kind": "modify_speed",
+                      "delta": 10,
+                      "unit": "feet"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "character-origins.md#Goliath"
+            },
+            "rulesExcerpt": "# Character Origins\n## Character Species\n### Species Descriptions\n#### Goliath\n\n**Creature Type:** Humanoid\n**Size:** Medium (about 7–8 feet tall)\n**Speed:** 35 feet\n\nAs a Goliath, you have these special traits.\n\n_Giant Ancestry._ You are descended from Giants. Choose one of the following benefits—a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest:\n\n**Cloud's Jaunt (Cloud Giant).** As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see.\n\n**Fire's Burn (Fire Giant).** When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target.\n\n**Frost's Chill (Frost Giant).** When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn.\n\n**Hill's Tumble (Hill Giant).** When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition.\n\n**Stone's Endurance (Stone Giant).** When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total.\n\n**Storm's Thunder (Storm Giant).** When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.\n\n_Large Form._ Starting at character level 5, you can change your size to Large as a Bonus Action if you're in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can't use it again until you finish a Long Rest.\n\n_Powerful Build._ You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity."
           },
           {
             "id": "species_goliath_powerful_build",
