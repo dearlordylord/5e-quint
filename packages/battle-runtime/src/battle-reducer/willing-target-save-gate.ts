@@ -9,7 +9,10 @@ import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { spellSavingThrowOutcomeHole } from "./spells-damage-fills.ts";
+import {
+  NO_SAVE_METAMAGIC_SELECTIONS,
+  spellSavingThrowOutcomeHole,
+} from "./spells-damage-fills.ts";
 import { resolveSavingThrowOutcomes } from "./spells-resolve-save-gates.ts";
 import { spellTargetIsKnownWilling } from "./spells-targeting.ts";
 import { maybeOpenConfiguredSpellCastReactionWindow } from "./spell-active-effect-resolution.ts";
@@ -102,6 +105,7 @@ export function resolveWillingTargetSaveGate(input: {
           input.actorId,
           input.invocation,
           {
+            metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
             targetSelection: {
               targetIds: [input.targetId],
               spatialFacts: input.targetSpatialFacts,
@@ -112,6 +116,7 @@ export function resolveWillingTargetSaveGate(input: {
     };
   }
   const validation = resolveSavingThrowOutcomes({
+    metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
     value: input.savingThrowOutcomes,
     invocation: input.invocation,
     state: input.state,
