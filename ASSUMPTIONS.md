@@ -590,14 +590,18 @@ not the saving throw's modifiers. Bardic Inspiration adds "the number rolled to
 the d20", which the model reads the same way as any bonus: it adds to the roll's
 total, and the d20 still shows its face.
 
-## A70: A die added to a missed attack roll answers the Armor Class as it stands
+## A70: A die added to a missed attack roll or failed ability check answers the result as it stands
 
 **Assumption:** A die added to an attack roll that misses (Bardic Inspiration,
 after the roll's rerolls as A68 sets) is offered while the roll misses the
 target's Armor Class as it stands, including after a Reaction raises that Armor
 Class (Shield) or lowers the roll (Cutting Words) and so turns a hit into a
 miss. The die adds to the roll's total and the d20 keeps its face, so the die
-can't make a Critical Hit, and a 1 on the d20 still misses.
+can't make a Critical Hit, and a 1 on the d20 still misses. In the same way, a
+die added to an ability check that fails (Bardic Inspiration, Tactical Mind) is
+offered while the check fails as it stands, including after Cutting Words
+lowers a success into a failure, and the check is judged once more with the
+die.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Bardic
 Inspiration": "Once within the next hour when the creature fails a D20 Test,
@@ -609,9 +613,11 @@ modifiers or the target's AC". `.references/srd-5.2.1/spells.md`, "Shield":
 "you gain a +5 bonus to AC, including against the triggering attack". The SRD
 doesn't say when an attack roll has failed if a Reaction to the hit changes
 the result; the model reads the failure from the result that stands, so the
-attacker may answer the Reaction's miss with the die. It reads "add the number
-rolled to the d20" as A69 does: the number adds to the total, and the d20 still
-shows its face.
+attacker may answer the Reaction's miss with the die. Cutting Words on an
+ability check ("subtract the number rolled from the creature's roll,
+potentially turning the success into a failure") leaves the same gap, and the
+model reads it the same way. It reads "add the number rolled to the d20" as A69
+does: the number adds to the total, and the d20 still shows its face.
 
 ## A72: Damage that Temporary Hit Points absorb at 0 Hit Points
 

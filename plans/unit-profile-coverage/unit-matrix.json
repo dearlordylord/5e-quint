@@ -652,7 +652,7 @@
         "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts",
-        "packages/battle-runtime/src/battle-reducer/reaction-lowered-attack-roll.ts"
+        "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts"
       ],
       "sourceBoundary": "On attack rolls, ability checks, saving throws and rolled Death Saving Throws the die is offered on the battle's D20 Test holes once the test's rerolls are decided and while the test as it stands fails, and expended when rolled; an attack roll that a Reaction turns into a miss is offered the die when the attack replays.",
       "taskRefs": [
@@ -1459,7 +1459,8 @@
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-interrupt-triggers.ts",
         "packages/battle-runtime/src/battle-state-execution.ts",
-        "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+        "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-success-window.ts"
       ],
       "taskRefs": [
         "QCORE8",
@@ -1482,6 +1483,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -26956,7 +26961,7 @@
             "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts",
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
             "packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts",
-            "packages/battle-runtime/src/battle-reducer/reaction-lowered-attack-roll.ts"
+            "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts"
           ],
           "sourceBoundary": "On attack rolls, ability checks, saving throws and rolled Death Saving Throws the die is offered on the battle's D20 Test holes once the test's rerolls are decided and while the test as it stands fails, and expended when rolled; an attack roll that a Reaction turns into a miss is offered the die when the attack replays.",
           "taskRefs": [
@@ -27253,7 +27258,8 @@
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-interrupt-triggers.ts",
             "packages/battle-runtime/src/battle-state-execution.ts",
-            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-success-window.ts"
           ],
           "taskRefs": [
             "QCORE8",
@@ -27276,6 +27282,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -29823,7 +29833,8 @@
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-interrupt-triggers.ts",
             "packages/battle-runtime/src/battle-state-execution.ts",
-            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-success-window.ts"
           ],
           "taskRefs": [
             "QCORE8",
@@ -29846,6 +29857,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -30989,7 +31004,8 @@
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-interrupt-triggers.ts",
             "packages/battle-runtime/src/battle-state-execution.ts",
-            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-success-window.ts"
           ],
           "taskRefs": [
             "QCORE8",
@@ -31012,6 +31028,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
             },
             {
               "kind": "runtime-test",

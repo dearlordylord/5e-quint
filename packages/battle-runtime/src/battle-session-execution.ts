@@ -948,6 +948,7 @@ function resolveSubjectMechanicalContinuation(input: {
   const d20TestRerolls = resolveD20TestRerollFills({
     resolutionInput: input.input,
     resolvePrefix: resolveAfterMovement,
+    interruptRouteOptions: input.routeOptions,
   });
   const result =
     d20TestRerolls.tag === "settled"

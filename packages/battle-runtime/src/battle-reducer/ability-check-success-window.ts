@@ -1,0 +1,204 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.reaction-roll-or-damage-reduction
+// The Reaction window an ability check's success opens. SRD 5.2.1, Cutting
+// Words: "When a creature that you can see within 60 feet of yourself ...
+// succeeds on an ability check ..., you can take a Reaction ... and subtract
+// the number rolled from the creature's roll". Every battle ability check
+// passes the after-roll fold in d20-test-reroll-fills.ts before its owner
+// reads it, so the window opens there, once per check hole, after the
+// roller's own decisions and before any owner judges the check. The replay
+// hands the owners back the windows they had handled, since none of them
+// read the check before this window.
+
+import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
+import type {
+  AdmittedBattleResolutionInput,
+  BattleAbilityCheckSucceededContinuation,
+  BattleFill,
+  BattleHandledInterruptOccurrence,
+  BattleHole,
+  BattleHoleId,
+  BattleInterruptRouteOptions,
+  BattleReactionReductionRangeFactRequest,
+  BattleResolutionResult,
+  BattleState,
+} from "../battle-state-execution.ts";
+import { optionalProperty } from "../optional-property.ts";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { battleSubjectActorId } from "./creature-state-execution.ts";
+import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { abilityCheckReductionRangeFactRequests } from "./reaction-modifiers.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
+
+/** An ability check whose after-roll decisions are decided, with the total that stands. */
+export type StandingAbilityCheck = {
+  readonly fillIndex: number;
+  readonly fill: Extract<BattleFill, { readonly kind: "abilityCheck" }>;
+  readonly hole: Extract<
+    BattleHole,
+    { readonly kind: "abilityCheck" | "spellcastingAbilityCheck" }
+  >;
+  /** The total after the check's rerolls, added dice and accepted reductions. */
+  readonly total: number;
+  /** The state before the check's own decisions spend anything. */
+  readonly stateBefore: BattleState;
+};
+
+/** Where the subject's successful ability checks stand on their Reaction windows. */
+export type AbilityCheckSuccessWindow =
+  | { readonly tag: "none" }
+  | {
+      readonly tag: "windowOpened";
+      readonly result: Extract<
+        BattleResolutionResult,
+        { readonly tag: "needsHoles" }
+      >;
+    }
+  | {
+      /** The check's hole is asked again, for the range of each reactor it lists. */
+      readonly tag: "rangeRequired";
+      readonly check: StandingAbilityCheck;
+      readonly requests: ReadonlyNonEmptyArray<BattleReactionReductionRangeFactRequest>;
+    };
+
+type ResumedRouteOccurrence =
+  | {
+      readonly tag: "resumable";
+      readonly occurrence?: BattleHandledInterruptOccurrence;
+    }
+  | { readonly tag: "unresumable" };
+
+/**
+ * The occurrence the replay after the window hands back to the subject's
+ * owners: the one they had handled. A failed-save window handled outside a
+ * replay names only its trigger, which no occurrence can carry, and no
+ * subject asks an ability check after one, so no window opens then.
+ */
+function resumedRouteOccurrence(
+  options: BattleInterruptRouteOptions,
+): ResumedRouteOccurrence {
+  if (options.replayingInterruptedProcedure === true) {
+    return options.pendingAttackDamageReductions === undefined &&
+      options.pendingAttackDamageAdditions === undefined &&
+      options.spatialMeleeSpellAttackProxyCommitCheckpoint === undefined
+      ? {
+          tag: "resumable",
+          ...optionalProperty("occurrence", options.handledInterruptOccurrence),
+        }
+      : { tag: "unresumable" };
+  }
+  const trigger = options.handledInterruptTrigger;
+  return trigger === undefined
+    ? { tag: "resumable" }
+    : triggerOnlyOccurrence(trigger);
+}
+
+function triggerOnlyOccurrence(
+  trigger: BattleInterruptTrigger,
+): ResumedRouteOccurrence {
+  return trigger === "saveFailed"
+    ? { tag: "unresumable" }
+    : { tag: "resumable", occurrence: { trigger } };
+}
+
+function abilityCheckSucceededContinuation(
+  input: AdmittedBattleResolutionInput,
+  options: BattleInterruptRouteOptions,
+): BattleAbilityCheckSucceededContinuation {
+  if (options.replayingInterruptedProcedure !== true) {
+    return { kind: "replay", subject: input.subject, fills: input.fills };
+  }
+  const replay = {
+    kind: "replay" as const,
+    subject: input.subject,
+    fills: input.fills,
+    ...optionalProperty("objectOutcomes", options.objectOutcomes),
+  };
+  return options.replayParentPosition === undefined
+    ? replay
+    : { ...replay, parentPosition: options.replayParentPosition };
+}
+
+/**
+ * Opens the Reaction window of the first ability check in the fills that
+ * stands successful, has not opened its window yet, and has a reactor who
+ * could lower it. A check whose reactors the table has not placed yet asks
+ * for their range first.
+ */
+export function abilityCheckSuccessWindow(input: {
+  readonly resolutionInput: AdmittedBattleResolutionInput;
+  readonly abilityChecks: readonly StandingAbilityCheck[];
+  readonly interruptRouteOptions: BattleInterruptRouteOptions;
+}): AbilityCheckSuccessWindow {
+  const resumed = resumedRouteOccurrence(input.interruptRouteOptions);
+  if (resumed.tag === "unresumable") return { tag: "none" };
+  for (const check of input.abilityChecks) {
+    const window = checkSuccessWindow({ ...input, check, resumed });
+    if (window.tag !== "none") return window;
+  }
+  return { tag: "none" };
+}
+
+/** The window one check opens, or none when it fails, has opened one, or no reactor could lower it. */
+function checkSuccessWindow(input: {
+  readonly resolutionInput: AdmittedBattleResolutionInput;
+  readonly interruptRouteOptions: BattleInterruptRouteOptions;
+  readonly check: StandingAbilityCheck;
+  readonly resumed: Extract<
+    ResumedRouteOccurrence,
+    { readonly tag: "resumable" }
+  >;
+}): AbilityCheckSuccessWindow {
+  const { state, subject, fills } = input.resolutionInput;
+  const { check } = input;
+  const phase = subjectContinuationPhaseFor(state, subject);
+  const opened: readonly BattleHoleId[] =
+    phase.acceptedAbilityCheckSuccessWindows ?? [];
+  if (check.total < check.hole.dc || opened.includes(check.fill.holeId)) {
+    return { tag: "none" };
+  }
+  const rollerId = battleSubjectActorId(subject);
+  const [firstRequest, ...otherRequests] =
+    abilityCheckReductionRangeFactRequests(state, rollerId);
+  if (firstRequest === undefined) return { tag: "none" };
+  const rangeFacts = check.fill.reactionReductionRangeFacts;
+  if (rangeFacts === undefined) {
+    return {
+      tag: "rangeRequired",
+      check,
+      requests: [firstRequest, ...otherRequests],
+    };
+  }
+  const windowState: BattleState = {
+    ...state,
+    subjectResolutionPhase: {
+      ...phase,
+      acceptedAbilityCheckSuccessWindows: [check.fill.holeId, ...opened],
+    },
+  };
+  const result = maybeOpenInterruptWindow(
+    windowState,
+    {
+      trigger: "abilityCheckSucceeded",
+      abilityCheck: {
+        rollerId,
+        holeId: check.fill.holeId,
+        total: check.total,
+        dc: check.hole.dc,
+      },
+      abilityCheckDependentFillHoleIds: fills
+        .slice(check.fillIndex + 1)
+        .map((fill) => fill.holeId),
+      reactionReductionRangeFacts: rangeFacts,
+      continuation: abilityCheckSucceededContinuation(
+        input.resolutionInput,
+        input.interruptRouteOptions,
+      ),
+      ...optionalProperty(
+        "resumeHandledInterruptOccurrence",
+        input.resumed.occurrence,
+      ),
+    },
+    undefined,
+  );
+  return result === null ? { tag: "none" } : { tag: "windowOpened", result };
+}

@@ -11,7 +11,8 @@ import { interruptChoiceResponderId } from "../battle-state-execution.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleAttackDamageEvent,
-  BattleAttackRollReduction,
+  BattleAbilityCheckSucceededContinuation,
+  BattleReactionRollReduction,
   BattleAttackHitContinuation,
   BattleFill,
   BattleHandledInterruptOccurrence,
@@ -582,49 +583,14 @@ function resolveReactionRollOrDamageReduction(input: {
   }
   /* v8 ignore stop -- @preserve */
   const reduction = reductionRoll.value;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: these guards reject selections that contradict their admitted trigger-specific choice. */
-  if (
-    input.choice.modifier.kind === "attackDamageReduction" &&
-    input.frame.trigger !== "attackHit"
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Attack damage reductions must be chosen when the attack roll hits.",
-    );
-  }
-  if (
-    input.choice.modifier.kind === "attackDamageReduction" &&
-    input.frame.trigger === "attackHit" &&
-    (input.choice.responderId !== input.frame.targetId ||
-      reactor?.origin.kind !== "character")
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Attack damage reductions require the damaged character as the reactor.",
-    );
-  }
-  if (
-    input.choice.modifier.kind === "damageRollReduction" &&
-    (input.frame.trigger !== "attackDamage" ||
-      input.frame.continuation.damageInput.kind !== "rolledDamage")
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Damage-roll reductions require unresolved rolled attack damage.",
-    );
-  }
-  if (
-    input.choice.modifier.kind === "fallDamageReduction" &&
-    input.frame.trigger !== "creatureFalls"
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Fall damage reductions must be chosen when the creature falls.",
-    );
+  const triggerIssue = reactionModifierTriggerIssue(
+    input.frame,
+    input.choice,
+    reactor,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard rejects a selection that contradicts its admitted trigger-specific choice. */
+  if (triggerIssue !== null) {
+    return invalidResult(input.state, "invalidFill", triggerIssue);
   }
   /* v8 ignore stop -- @preserve */
   const spent = spendReactionModifierResource(
@@ -647,6 +613,47 @@ function resolveReactionRollOrDamageReduction(input: {
     responderId: input.choice.responderId,
     execution: input.execution,
   });
+}
+
+/**
+ * Why a Reaction modifier can't answer this checkpoint's trigger, or null when
+ * it can. Each modifier lowers the roll or damage of one trigger.
+ */
+function reactionModifierTriggerIssue(
+  frame: BattleInterruptCheckpoint,
+  choice: BattleInterruptProcedureModifierChoice,
+  reactor: BattleCreatureState | undefined,
+): string | null {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: each refusal contradicts the choice discovery admitted for this trigger. */
+  return Match.value(choice.modifier.kind).pipe(
+    Match.when("attackRollReduction", () => null),
+    Match.when("attackDamageReduction", () =>
+      frame.trigger !== "attackHit"
+        ? "Attack damage reductions must be chosen when the attack roll hits."
+        : choice.responderId !== frame.targetId ||
+            reactor?.origin.kind !== "character"
+          ? "Attack damage reductions require the damaged character as the reactor."
+          : null,
+    ),
+    Match.when("damageRollReduction", () =>
+      frame.trigger !== "attackDamage" ||
+      frame.continuation.damageInput.kind !== "rolledDamage"
+        ? "Damage-roll reductions require unresolved rolled attack damage."
+        : null,
+    ),
+    Match.when("abilityCheckReduction", () =>
+      frame.trigger !== "abilityCheckSucceeded"
+        ? "Ability check reductions must be chosen when the ability check succeeds."
+        : null,
+    ),
+    Match.when("fallDamageReduction", () =>
+      frame.trigger !== "creatureFalls"
+        ? "Fall damage reductions must be chosen when the creature falls."
+        : null,
+    ),
+    Match.exhaustive,
+  );
+  /* v8 ignore stop -- @preserve */
 }
 
 function advanceInterruptCheckpointAfterResponder(input: {
@@ -830,6 +837,10 @@ function reconciledInterruptCheckpoint(
       ...triggerFrame,
       ...dynamic,
     })),
+    Match.when({ trigger: "abilityCheckSucceeded" }, (triggerFrame) => ({
+      ...triggerFrame,
+      ...dynamic,
+    })),
     Match.exhaustive,
   );
   copyInterruptCheckpointIdentity(frame, reconciledFrame);
@@ -993,86 +1004,149 @@ function interruptStackAfterInterruptCheckpointClosure(
     : [...stackWithoutCurrent, ...frame.landingMitigations];
 }
 
+type ReactionModifierFrameChange<
+  Kind extends BattleReactionModifierChoice["kind"],
+> = (input: {
+  readonly frame: BattleInterruptCheckpoint;
+  readonly reactorId: CombatantId;
+  /** The choice of that kind; an intersection, since one member covers several kinds. */
+  readonly choice: BattleReactionModifierChoice & { readonly kind: Kind };
+  readonly reduction: number;
+}) => BattleInterruptCheckpoint;
+
+/** The checkpoint after a Reaction modifier lowers the roll or damage its trigger names. */
 function interruptCheckpointAfterModifier(
   frame: BattleInterruptCheckpoint,
   reactorId: CombatantId,
   choice: BattleReactionModifierChoice,
   reduction: number,
 ): BattleInterruptCheckpoint {
-  if (frame.trigger === "attackHit" && choice.kind === "attackRollReduction") {
-    const modifiedFrame: BattleInterruptCheckpoint = {
-      ...frame,
-      attackRoll: {
-        ...frame.attackRoll,
-        total: frame.attackRoll.total - reduction,
-      },
-      continuation: reactionLoweredContinuation(
-        frame.continuation,
-        { holeId: frame.attackRollHoleId, amount: reduction },
-        frame.attackRollDependentFillHoleIds,
-      ),
-    };
+  const modifiedFrame = Match.value(choice).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      attackRollReduction: (attackRoll) =>
+        frameAfterAttackRollReduction({
+          frame,
+          reactorId,
+          choice: attackRoll,
+          reduction,
+        }),
+      abilityCheckReduction: (abilityCheck) =>
+        frameAfterAbilityCheckReduction({
+          frame,
+          reactorId,
+          choice: abilityCheck,
+          reduction,
+        }),
+      attackDamageReduction: (attackDamage) =>
+        frameAfterAttackDamageReduction({
+          frame,
+          reactorId,
+          choice: attackDamage,
+          reduction,
+        }),
+      damageRollReduction: (damageRoll) =>
+        frameAfterDamageRollReduction({
+          frame,
+          reactorId,
+          choice: damageRoll,
+          reduction,
+        }),
+      fallDamageReduction: () => frame,
+    }),
+  );
+  if (modifiedFrame !== frame)
     copyInterruptCheckpointIdentity(frame, modifiedFrame);
-    return modifiedFrame;
-  }
-  if (
-    frame.trigger === "attackHit" &&
-    choice.kind === "attackDamageReduction" &&
-    interruptedProcedureSupportsAttackDamageChanges(frame.continuation)
-  ) {
-    const modifiedFrame: BattleInterruptCheckpoint = {
-      ...frame,
-      continuation: {
-        ...frame.continuation,
-        attackDamageReductions: [
-          ...(frame.continuation.attackDamageReductions ?? []),
-          {
-            reactorId,
-            procedureRef: choice.procedureRef,
-            reduction: choice.reduction,
-            reductionAmount: reduction,
-            ...optionalProperty(
-              "zeroDamageRedirect",
-              choice.zeroDamageRedirect,
-            ),
-          },
-        ],
-      },
-    };
-    copyInterruptCheckpointIdentity(frame, modifiedFrame);
-    return modifiedFrame;
-  }
-  if (
-    frame.trigger === "attackDamage" &&
-    choice.kind === "damageRollReduction"
-  ) {
-    const nextDamageEntries = damageAmountByTypeEntriesAfterScalarReduction(
+  return modifiedFrame;
+}
+
+const frameAfterAttackRollReduction: ReactionModifierFrameChange<
+  "attackRollReduction"
+> = ({ frame, reduction }) =>
+  frame.trigger !== "attackHit"
+    ? frame
+    : {
+        ...frame,
+        attackRoll: {
+          ...frame.attackRoll,
+          total: frame.attackRoll.total - reduction,
+        },
+        continuation: reactionLoweredContinuation(
+          frame.continuation,
+          { holeId: frame.attackRollHoleId, amount: reduction },
+          frame.attackRollDependentFillHoleIds,
+        ),
+      };
+
+const frameAfterAbilityCheckReduction: ReactionModifierFrameChange<
+  "abilityCheckReduction"
+> = ({ frame, reduction }) =>
+  frame.trigger !== "abilityCheckSucceeded"
+    ? frame
+    : {
+        ...frame,
+        abilityCheck: {
+          ...frame.abilityCheck,
+          total: frame.abilityCheck.total - reduction,
+        },
+        continuation: abilityCheckReducedContinuation(
+          frame.continuation,
+          { holeId: frame.abilityCheck.holeId, amount: reduction },
+          frame.abilityCheckDependentFillHoleIds,
+        ),
+      };
+
+const frameAfterAttackDamageReduction: ReactionModifierFrameChange<
+  "attackDamageReduction"
+> = ({ frame, reactorId, choice, reduction }) =>
+  frame.trigger !== "attackHit" ||
+  !interruptedProcedureSupportsAttackDamageChanges(frame.continuation)
+    ? frame
+    : {
+        ...frame,
+        continuation: {
+          ...frame.continuation,
+          attackDamageReductions: [
+            ...(frame.continuation.attackDamageReductions ?? []),
+            {
+              reactorId,
+              procedureRef: choice.procedureRef,
+              reduction: choice.reduction,
+              reductionAmount: reduction,
+              ...optionalProperty(
+                "zeroDamageRedirect",
+                choice.zeroDamageRedirect,
+              ),
+            },
+          ],
+        },
+      };
+
+const frameAfterDamageRollReduction: ReactionModifierFrameChange<
+  "damageRollReduction"
+> = ({ frame, choice, reduction }) => {
+  if (frame.trigger !== "attackDamage") return frame;
+  // `damageRollReduction` is admitted only for an unresolved rolled-damage
+  // event by reactionRollOrDamageReductionChoiceForProfile and the matching
+  // lifecycle guard. The aggregate event branch is therefore not a reachable
+  // runtime state here.
+  const nextDamageEvent = {
+    kind: "rolledDamage" as const,
+    damageRollByType: damageAmountByTypeEntriesAfterScalarReduction(
       attackDamageEventEntries(frame.continuation.damageInput),
       choice.reduction.kind,
       reduction,
-    );
-    // `damageRollReduction` is admitted only for an unresolved rolled-damage
-    // event by reactionRollOrDamageReductionChoiceForProfile and the matching
-    // lifecycle guard above. The aggregate event branch is therefore not a
-    // reachable runtime state here.
-    const nextDamageEvent = {
-      kind: "rolledDamage" as const,
-      damageRollByType: nextDamageEntries,
-    } satisfies BattleAttackDamageEvent;
-    const modifiedFrame: BattleInterruptCheckpoint = {
-      ...frame,
-      continuation: { ...frame.continuation, damageInput: nextDamageEvent },
-    };
-    copyInterruptCheckpointIdentity(frame, modifiedFrame);
-    return modifiedFrame;
-  }
-  return frame;
-}
+    ),
+  } satisfies BattleAttackDamageEvent;
+  return {
+    ...frame,
+    continuation: { ...frame.continuation, damageInput: nextDamageEvent },
+  };
+};
 
 /** Retain the reduction as subject-owned evidence; accepted raw rolls do not change. */
 function reactionLoweredContinuation(
   continuation: BattleAttackHitContinuation,
-  reduction: BattleAttackRollReduction,
+  reduction: BattleReactionRollReduction,
   dependentFillHoleIds: readonly BattleFill["holeId"][],
 ): BattleAttackHitContinuation {
   const withReduction = <
@@ -1087,8 +1161,8 @@ function reactionLoweredContinuation(
     fills: retained.fills.filter(
       (fill) => !dependentFillHoleIds.includes(fill.holeId),
     ),
-    acceptedAttackRollReductions: [
-      ...(retained.acceptedAttackRollReductions ?? []),
+    acceptedReactionRollReductions: [
+      ...(retained.acceptedReactionRollReductions ?? []),
       reduction,
     ],
   });
@@ -1100,6 +1174,27 @@ function reactionLoweredContinuation(
       resolved: (retained) => retained,
     }),
   );
+}
+
+/**
+ * Retain an ability check's reduction as subject-owned evidence. The fills
+ * after the check assumed its success, so the replay asks for them again.
+ */
+function abilityCheckReducedContinuation(
+  continuation: BattleAbilityCheckSucceededContinuation,
+  reduction: BattleReactionRollReduction,
+  dependentFillHoleIds: readonly BattleFill["holeId"][],
+): BattleAbilityCheckSucceededContinuation {
+  return {
+    ...continuation,
+    fills: continuation.fills.filter(
+      (fill) => !dependentFillHoleIds.includes(fill.holeId),
+    ),
+    acceptedReactionRollReductions: [
+      ...(continuation.acceptedReactionRollReductions ?? []),
+      reduction,
+    ],
+  };
 }
 
 type AdmittedInterruptChoice =
@@ -1294,6 +1389,15 @@ export function handledInterruptOccurrenceForCheckpoint(
     Match.when({ trigger: "attackDamage" }, () => ({
       trigger: "attackDamage" as const,
     })),
+    // The window opened before any owner read the check, so the replay hands
+    // the owners back the occurrence they had handled.
+    Match.when(
+      { trigger: "abilityCheckSucceeded" },
+      (abilityCheckSucceeded): BattleHandledInterruptOccurrence =>
+        abilityCheckSucceeded.resumeHandledInterruptOccurrence ?? {
+          trigger: "abilityCheckSucceeded",
+        },
+    ),
     Match.when({ trigger: "spellCast" }, () => ({
       trigger: "spellCast" as const,
     })),

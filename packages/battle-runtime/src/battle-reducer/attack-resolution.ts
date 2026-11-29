@@ -112,6 +112,7 @@ import {
   type CunningStrikeContext,
 } from "./cunning-strike.ts";
 import { abilityCheckValueThatStands } from "./d20-test-rolls-that-stand.ts";
+import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 
 import { attackDamageContinuationConcentrationFrame } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -988,6 +989,7 @@ export function resolveHide(
   const { hole: checkHole, stateAfterCheck: stateAfterSkillCheck } =
     hideSkillCheck(input.state, input.subject.actorId);
   const check = abilityCheckFill(
+    input,
     input.fills,
     HIDE_ABILITY_CHECK_HOLE_ID,
     "Hide",
@@ -1188,6 +1190,7 @@ export function resolveSearch(
       target.combatantId,
     );
   const check = abilityCheckFill(
+    input,
     input.fills.filter((fill) => fill.kind !== "targetChoice"),
     SEARCH_ABILITY_CHECK_HOLE_ID,
     "Search",
@@ -1311,6 +1314,7 @@ export function resolveStatBlockBonusActionHide(
   const { hole: checkHole, stateAfterCheck: stateAfterSkillCheck } =
     hideSkillCheck(input.state, input.subject.actorId);
   const check = abilityCheckFill(
+    input,
     input.fills,
     HIDE_ABILITY_CHECK_HOLE_ID,
     "Hide",
@@ -1751,6 +1755,7 @@ export function resolveEscapeSpellRestraint(
       targetId: input.subject.targetId,
     });
   const check = abilityCheckFill(
+    input,
     input.fills,
     checkHole.holeId,
     "Escape spell Restraint",
@@ -1917,7 +1922,16 @@ export function resolveReleaseGrappleCommand(
   };
 }
 
+/**
+ * The subject's fill for an ability check hole, read as the check that
+ * stands: after its rerolls and added dice, lowered by the Reactions its
+ * subject accepted on it.
+ */
 export function abilityCheckFill(
+  owner: {
+    readonly state: BattleState;
+    readonly subject: BattleSubject;
+  },
   fills: readonly BattleFill[],
   holeId: BattleHoleId,
   label: string,
@@ -1940,7 +1954,13 @@ export function abilityCheckFill(
       /* v8 ignore stop -- @preserve */
       check = {
         ...fill,
-        value: abilityCheckValueThatStands(fill.value),
+        value: abilityCheckValueThatStands(
+          abilityCheckValueAfterAcceptedReductions({
+            ...owner,
+            holeId,
+            value: fill.value,
+          }),
+        ),
       };
       continue;
     }

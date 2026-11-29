@@ -315,7 +315,6 @@ import {
   resolveBattleConcentrationDamage,
   resolveBattleInterrupt,
   resolveBattleSubject as resolveBattleSubjectRuntime,
-  resolveSuccessfulAbilityCheckReactionReduction,
   sameBattleSubject,
   SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE,
   snapshotBattle,
@@ -5971,6 +5970,7 @@ export function reactionModifierChoice(
   unitId: string,
   modifierKind:
     | "attackRollReduction"
+    | "abilityCheckReduction"
     | "damageRollReduction"
     | "attackDamageReduction"
     | "fallDamageReduction",
@@ -7028,7 +7028,6 @@ export {
   resolveBattleSubject,
   resolveSpawnedCompanionForm,
   resolvePactOfTheChainSpawnedCompanionForm,
-  resolveSuccessfulAbilityCheckReactionReduction,
   resourceCount,
   sameBattleSubject,
   Schema,

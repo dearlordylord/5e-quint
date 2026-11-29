@@ -86,6 +86,7 @@ import type { BattleSpellEffectLevel } from "../spells-effective-level.ts";
 import type { SpellFillSet } from "../spells-resolve-fill-set.ts";
 import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import { abilityCheckValueThatStands } from "../d20-test-rolls-that-stand.ts";
+import { abilityCheckValueAfterAcceptedReductions } from "../reaction-lowered-rolls.ts";
 import { characterRetainedSpellProcedureExecution } from "../../character-execution-queries.ts";
 import { spellInvocationEffectiveSpellLevel } from "../spells-effective-level.ts";
 import type {
@@ -1148,7 +1149,14 @@ function resolveOngoingSpellEndSpellAct(input: {
       fill.holeId,
       {
         ...fill,
-        value: abilityCheckValueThatStands(fill.value),
+        value: abilityCheckValueThatStands(
+          abilityCheckValueAfterAcceptedReductions({
+            state: input.input.state,
+            subject: input.input.subject,
+            holeId: fill.holeId,
+            value: fill.value,
+          }),
+        ),
       },
     ]),
   );
