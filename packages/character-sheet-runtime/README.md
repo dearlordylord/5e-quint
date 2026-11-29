@@ -38,6 +38,8 @@ All subpaths below are under `@dnd/character-sheet-runtime`.
   Use `retainCharacterSheet` to create a versioned save and
   `parseCharacterSheet` to restore it. The save retains development decisions
   and play state. Restoration derives Build projections from those decisions.
+  Pass the same support profile to either parser when Creation used a custom
+  profile.
   Independent construction failures accumulate into one flat non-empty list of
   structured issues; joined display messages are not stored in issues.
 - Fresh conditions, spent Hit Dice, rest-feature uses, resource expenditures,

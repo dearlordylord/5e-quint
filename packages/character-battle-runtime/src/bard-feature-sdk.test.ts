@@ -324,32 +324,37 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
         }),
       ).features,
     ).toEqual(seven.features);
-    expect(
-      decodeStoredCharacterBuild({
-        ...retainCharacterBuild({ build: seven, unitLibrary }),
-        features: seven.features.map((feature) =>
-          feature.kind === "selectedPreparedSpellAccess"
-            ? {
-                ...feature,
-                selectedFromUnitId: unitId("bard_bardic_inspiration"),
-              }
-            : feature,
-        ),
-      })._tag,
-    ).toBe("Failure");
-    expect(
-      decodeStoredCharacterBuild({
-        ...retainCharacterBuild({ build: seven, unitLibrary }),
-        features: seven.features.map((feature) =>
-          feature.kind === "selectedPreparedSpellAccess"
-            ? {
-                ...feature,
-                spellIds: [unitId("fire_bolt"), unitId("mass_cure_wounds")],
-              }
-            : feature,
-        ),
-      })._tag,
-    ).toBe("Failure");
+    const retained = retainCharacterBuild({ build: seven, unitLibrary });
+    for (const invalidChoice of [
+      { ...choice, featureUnitId: unitId("bard_bardic_inspiration") },
+      {
+        ...choice,
+        spellIds: [unitId("fire_bolt"), unitId("mass_cure_wounds")],
+      },
+    ]) {
+      const tampered = success(
+        decodeStoredCharacterBuild({
+          ...retained,
+          development: {
+            ...retained.development,
+            levelGains: retained.development.levelGains.map((entry, index) =>
+              index === 0
+                ? {
+                    ...entry,
+                    gain: { ...entry.gain, gainedChoices: [invalidChoice] },
+                  }
+                : entry,
+            ),
+          },
+        }),
+      );
+      expect(
+        restoreCharacterBuild({ retained: tampered, unitLibrary }),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: { tag: "invalidLevelGain", characterLevel: 6 },
+      });
+    }
     const session = battleSessionFromSheets({
       battleIdText: "battle:lore-spell-access",
       characters: [sheet],

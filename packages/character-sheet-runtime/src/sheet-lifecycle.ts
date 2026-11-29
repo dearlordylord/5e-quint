@@ -384,6 +384,7 @@ export function parseCharacterSheet(
   value: unknown,
   unitLibrary: UnitCatalog,
   statBlockCatalog?: StatBlockCatalog,
+  supportProfile?: CharacterCreationSupportProfile,
 ): Result.Result<CharacterSheet, CharacterSheetSaveIssue> {
   if (!isRecord(value)) {
     return Result.fail({
@@ -420,6 +421,7 @@ export function parseCharacterSheet(
         retained,
         unitLibrary,
         ...statBlockCatalogState(statBlockCatalog),
+        ...(supportProfile === undefined ? {} : { supportProfile }),
       }),
   );
 }
@@ -790,6 +792,7 @@ export function parseFreshCharacterSheet(
   value: unknown,
   unitLibrary: UnitCatalog,
   statBlockCatalog?: StatBlockCatalog,
+  supportProfile?: CharacterCreationSupportProfile,
 ): Result.Result<FreshCharacterSheet, CharacterSheetIssue> {
   if (!isRecord(value)) return characterSheetIssue("Expected Character Sheet.");
   if (value.tag !== "available") {
@@ -799,6 +802,7 @@ export function parseFreshCharacterSheet(
     const { build, retained } = yield* parseFreshBuildClaims(
       value.build,
       unitLibrary,
+      supportProfile,
     );
     const state = yield* parseStoredCharacterSheetPlayState(value, retained);
     const sheet = yield* rebuildRetainedCharacterSheet({
@@ -814,6 +818,7 @@ export function parseFreshCharacterSheet(
 function parseFreshBuildClaims(
   value: unknown,
   unitLibrary: UnitCatalog,
+  supportProfile: CharacterCreationSupportProfile | undefined,
 ): Result.Result<
   { readonly build: CharacterBuild; readonly retained: StoredCharacterBuild },
   CharacterSheetIssue
@@ -830,7 +835,11 @@ function parseFreshBuildClaims(
       sheetSchemaIssue,
     );
     const earned = yield* Result.mapError(
-      restoreCharacterDevelopment({ development, unitLibrary }),
+      restoreCharacterDevelopment({
+        development,
+        unitLibrary,
+        ...(supportProfile === undefined ? {} : { supportProfile }),
+      }),
       (cause) =>
         sheetSchemaIssue({ message: characterDevelopmentIssueMessage(cause) }),
     );

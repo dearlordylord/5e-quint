@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.WEAPON_MASTERY.RESELECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.weapon-mastery-reselection
 import {
+  selectedWeaponMasteryUnitIds,
   weaponMasteryChoiceProfileForFeature,
   weaponMasteryChoiceProfileForProgression,
   type UnitCatalog,
@@ -59,8 +60,8 @@ export function characterSheetWeaponMasterySelectedReferenceProjection(input: {
   return Result.succeed({
     featureUnitId: levelProfile.value.feature.id,
     classUnitId: levelProfile.value.classRecord.id,
-    selectedWeaponUnitIds: weaponMasterySelectedWeaponUnitIds(
-      input.sheet,
+    selectedWeaponUnitIds: selectedWeaponMasteryUnitIds(
+      input.sheet.build,
       levelProfile.value.feature.id,
     ),
     choiceCount: levelProfile.value.choiceCount,
@@ -70,16 +71,4 @@ export function characterSheetWeaponMasterySelectedReferenceProjection(input: {
     ),
     qRoute: CHARACTER_SHEET_WEAPON_MASTERY_SELECTED_REFERENCE_ROUTE,
   });
-}
-
-function weaponMasterySelectedWeaponUnitIds(
-  sheet: CharacterSheet<SheetBuildHistory>,
-  featureUnitId: UnitRecord["id"],
-): readonly UnitRecord["id"][] {
-  return sheet.build.features.flatMap((feature) =>
-    feature.kind === "selectedClassChoice" &&
-    feature.selectedFromUnitId === featureUnitId
-      ? [feature.unitId]
-      : [],
-  );
 }

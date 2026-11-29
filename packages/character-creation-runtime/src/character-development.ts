@@ -1,3 +1,4 @@
+import { characterClassLevel } from "@dnd/shared/game-facts";
 import { Match } from "effect";
 import {
   applyAttackRollDefenseSelection,
@@ -6,10 +7,7 @@ import {
 } from "./mutable-class-choices.ts";
 import { weaponMasteryChoiceProfileForFeature } from "./weapon-mastery.ts";
 import { validateCharacterBuildEquipmentLoadout } from "./character-build-equipment.ts";
-import {
-  CHARACTER_CLASS_LEVELS,
-  characterClassLevel,
-} from "@dnd/shared/game-facts";
+import { characterProgressionNextLevel } from "./character-progression-types.ts";
 import { Result } from "effect";
 import {
   applyCharacterBuildClassLevel,
@@ -194,15 +192,10 @@ function replayLevelGains(
     .reduce<Result.Result<ReplayProgress, CharacterDevelopmentIssue>>(
       (previous, entry, gainIndex) =>
         Result.flatMap(previous, ({ build, levelGains }) => {
-          const level = 2 + build.progression.advancements.length;
-          if (
-            !CHARACTER_CLASS_LEVELS.some(
-              (supportedLevel) => supportedLevel === level,
-            )
-          ) {
+          const level = characterProgressionNextLevel(build.progression);
+          if (Result.isFailure(level))
             return Result.fail({ tag: "levelGainBeyondMaximum", gainIndex });
-          }
-          const characterLevel = characterClassLevel(level);
+          const characterLevel = level.success;
           return Result.gen(function* () {
             const levelGain = yield* Result.mapError(
               resolveCharacterClassLevelGain({ gain: entry.gain, unitLibrary }),
@@ -220,8 +213,6 @@ function replayLevelGains(
               preparedSpellIdsBeforeGain: entry.preparedSpellIdsBeforeGain,
             });
             const masteryCheckpoint = entry.masteredWeaponIdsBeforeGain;
-            let beforeGain = prepared;
-            let acceptedGain: AcceptedCharacterLevelGain;
             const preparation =
               entry.preparedSpellIdsBeforeGain === undefined
                 ? {}
@@ -229,45 +220,53 @@ function replayLevelGains(
                     preparedSpellIdsBeforeGain:
                       entry.preparedSpellIdsBeforeGain,
                   };
-            if ("weaponMastery" in levelGain) {
-              const { featureUnitId } = levelGain.weaponMastery;
-              if (masteryCheckpoint === undefined)
-                return yield* Result.fail({
-                  tag: "invalidLevelGainMastery" as const,
-                  characterLevel,
-                  cause: {
-                    featureUnitId,
-                    message: "Missing pre-gain Weapon Mastery selection.",
-                  },
-                });
-              const features = yield* Result.mapError(
-                applyWeaponMasterySelection({
-                  build: prepared,
-                  unitLibrary,
-                  featureUnitId,
-                  selectedWeaponUnitIds: masteryCheckpoint,
-                  timing: "restore",
-                }),
-                (cause): CharacterDevelopmentIssue => ({
-                  tag: "invalidLevelGainMastery",
-                  characterLevel,
-                  cause,
-                }),
-              );
-              beforeGain = { ...prepared, features };
-              acceptedGain = {
-                gain: levelGain,
-                masteredWeaponIdsBeforeGain: masteryCheckpoint,
-                ...preparation,
-              };
-            } else {
-              if (masteryCheckpoint !== undefined)
-                return yield* Result.fail({
-                  tag: "unexpectedLevelGainMasteryCheckpoint" as const,
-                  characterLevel,
-                });
-              acceptedGain = { gain: levelGain, ...preparation };
-            }
+            const { beforeGain, acceptedGain } = yield* Result.gen(
+              function* () {
+                if ("weaponMastery" in levelGain) {
+                  const { featureUnitId } = levelGain.weaponMastery;
+                  if (masteryCheckpoint === undefined)
+                    return yield* Result.fail({
+                      tag: "invalidLevelGainMastery" as const,
+                      characterLevel,
+                      cause: {
+                        featureUnitId,
+                        message: "Missing pre-gain Weapon Mastery selection.",
+                      },
+                    });
+                  const features = yield* Result.mapError(
+                    applyWeaponMasterySelection({
+                      build: prepared,
+                      unitLibrary,
+                      featureUnitId,
+                      selectedWeaponUnitIds: masteryCheckpoint,
+                      timing: "restore",
+                    }),
+                    (cause): CharacterDevelopmentIssue => ({
+                      tag: "invalidLevelGainMastery",
+                      characterLevel,
+                      cause,
+                    }),
+                  );
+                  return {
+                    beforeGain: { ...prepared, features },
+                    acceptedGain: {
+                      gain: levelGain,
+                      masteredWeaponIdsBeforeGain: masteryCheckpoint,
+                      ...preparation,
+                    } satisfies AcceptedCharacterLevelGain,
+                  };
+                }
+                if (masteryCheckpoint !== undefined)
+                  return yield* Result.fail({
+                    tag: "unexpectedLevelGainMasteryCheckpoint" as const,
+                    characterLevel,
+                  });
+                return {
+                  beforeGain: prepared,
+                  acceptedGain: { gain: levelGain, ...preparation },
+                };
+              },
+            );
             const nextBuild = yield* Result.mapError(
               applyCharacterBuildClassLevel({
                 build: beforeGain,

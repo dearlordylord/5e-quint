@@ -183,13 +183,10 @@ export function characterProgressionEntry(input: {
       });
 }
 
-export function characterProgressionWithClassLevelGain(input: {
-  readonly progression: CharacterBuildProgression;
-  readonly classUnitId: ClassUnitId;
-  readonly hitPointRule: HigherLevelClassHitPointRule;
-  readonly constitutionModifierAtGain: number;
-}): Result.Result<CharacterBuildProgression, CharacterProgressionLevelIssue> {
-  const nextCharacterLevel = 2 + input.progression.advancements.length;
+export function characterProgressionNextLevel(
+  progression: CharacterBuildProgression,
+): Result.Result<CharacterClassLevel, CharacterProgressionLevelIssue> {
+  const nextCharacterLevel = 2 + progression.advancements.length;
   if (!CHARACTER_CLASS_LEVELS.some((level) => level === nextCharacterLevel)) {
     return Result.fail({
       code: "invalidCharacterClassLevel",
@@ -197,9 +194,22 @@ export function characterProgressionWithClassLevelGain(input: {
     });
   }
 
+  return Result.succeed(characterClassLevel(nextCharacterLevel));
+}
+
+export function characterProgressionWithClassLevelGain(input: {
+  readonly progression: CharacterBuildProgression;
+  readonly classUnitId: ClassUnitId;
+  readonly hitPointRule: HigherLevelClassHitPointRule;
+  readonly constitutionModifierAtGain: number;
+}): Result.Result<CharacterBuildProgression, CharacterProgressionLevelIssue> {
+  const nextCharacterLevel = characterProgressionNextLevel(input.progression);
+  if (Result.isFailure(nextCharacterLevel))
+    return Result.fail(nextCharacterLevel.failure);
+
   const entry = characterProgressionEntry({
     classUnitId: input.classUnitId,
-    characterLevel: characterClassLevel(nextCharacterLevel),
+    characterLevel: nextCharacterLevel.success,
     hitPointRule: input.hitPointRule,
   });
   /* v8 ignore start -- @preserve -- The consecutive level and higher-level Hit Point rule satisfy this narrowed constructor. */

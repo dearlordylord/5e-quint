@@ -23,13 +23,6 @@ import {
   requireAbilityScoreIncreaseTwoScoresOptionId,
 } from "./choice-option-codecs.ts";
 import { backgroundAbilityScoreIncreaseOptionId } from "./hole-factories.ts";
-import {
-  computeTotalLevel,
-  finalAdvancementEntry,
-  hitPointRuleOptionSuffix,
-  startingClassUnitId,
-} from "./character-progression-types.ts";
-import type { CharacterProgression } from "./character-progression-types.ts";
 import { Match } from "effect";
 import type {
   AbilityScore,
@@ -162,28 +155,6 @@ export const SUPPORTED_COIN_GRANT_PURCHASE_UNIT_IDS = [
   authoredUnitId(PHASE1_WEAPON_FLAIL_UNIT_ID),
   authoredUnitId(PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
-export function progressionOptionId(
-  progression: CharacterProgression,
-): CreationChoiceOptionId {
-  const totalLevel = computeTotalLevel(progression);
-  const rule =
-    finalAdvancementEntry(progression)?.hitPointRule ??
-    ({ tag: "levelOneMaximumHitDie" } as const);
-  return creationChoiceOptionId(
-    `${progressionOptionClassPath(progression)}:level_${totalLevel}:${hitPointRuleOptionSuffix(rule)}`,
-  );
-}
-
-function progressionOptionClassPath(progression: CharacterProgression): string {
-  const classIds = [
-    startingClassUnitId(progression),
-    ...progression.advancements.map((entry) => entry.classUnitId),
-  ];
-  const optionClassPathSeparator = "|";
-  return classIds
-    .map((classId) => `${classId.length}:${classId}`)
-    .join(optionClassPathSeparator);
-}
 export const SUPPORTED_SPECIES_OPTION_IDS = [
   ...SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS.map(creationChoiceOptionId),
 ] as const satisfies ReadonlyArray<CreationChoiceOptionId>;

@@ -6,14 +6,20 @@ import {
 } from "@dnd/shared/types";
 import {
   advanceCharacterBuildClassLevel,
+  CHARACTER_CREATION_SUPPORT_PROFILE,
+  finalizeCharacterDraft,
   classUnitIdFromUnitId,
 } from "@dnd/character-creation-runtime";
-import { unitId } from "@dnd/shared/game-facts";
+import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 
-import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  buildFor,
+  draftFor,
+} from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { testProgression } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import { setCharacterSheetEquipmentLoadout } from "./equipment-loadout.ts";
 import {
   createFreshCharacterSheet,
@@ -533,6 +539,63 @@ test("Wizard save restores preparation around a rolled gain, expenditure, and th
   expect(success(nextGain(restored, false))).toEqual(
     success(nextGain(spent, false)),
   );
+});
+
+test("both public parsers restore a character made with a supplied support profile", () => {
+  const baseProfile = CHARACTER_CREATION_SUPPORT_PROFILE;
+  const fighter = unitId("class_fighter");
+  const supportProfile = {
+    ...baseProfile,
+    progressionCapabilities: {
+      ...baseProfile.progressionCapabilities,
+      singleClassLevelFrontiers:
+        baseProfile.progressionCapabilities.singleClassLevelFrontiers.map(
+          (frontier) =>
+            frontier.classUnitId === fighter
+              ? { ...frontier, throughClassLevel: characterClassLevel(9) }
+              : frontier,
+        ),
+    },
+  };
+  const draft = draftFor("fighter", 8);
+  const finalized = finalizeCharacterDraft({
+    draft: {
+      ...draft,
+      selections: {
+        ...draft.selections,
+        progression: testProgression(unitLibrary, fighter, 9),
+      },
+    },
+    unitLibrary,
+    supportProfile,
+  });
+  if (finalized.tag !== "ready") {
+    throw new Error("Expected the Fighter admitted by the supplied profile.");
+  }
+  const sheet = success(
+    createFreshCharacterSheet({
+      characterId: characterSheetId("character:custom-profile"),
+      build: finalized.build,
+      unitLibrary,
+      tempHp: Hp(0),
+      hitPointMaximumReduction: Hp(0),
+      conditions: [],
+    }),
+  );
+  const save = JSON.parse(
+    JSON.stringify(retainCharacterSheet({ sheet, unitLibrary })),
+  );
+  const fresh = JSON.parse(JSON.stringify(sheet));
+  expect(parseCharacterSheet(save, unitLibrary)._tag).toBe("Failure");
+  expect(parseFreshCharacterSheet(fresh, unitLibrary)._tag).toBe("Failure");
+  expect(
+    success(parseCharacterSheet(save, unitLibrary, undefined, supportProfile)),
+  ).toEqual(sheet);
+  expect(
+    success(
+      parseFreshCharacterSheet(fresh, unitLibrary, undefined, supportProfile),
+    ),
+  ).toEqual(sheet);
 });
 
 test("fresh runtime admission reconstructs mutable preparation and compares Build claims", () => {

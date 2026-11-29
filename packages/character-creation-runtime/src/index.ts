@@ -416,7 +416,6 @@ export {
   SUPPORTED_FIGHTER_SKILL_OPTION_IDS,
   SUPPORTED_LANGUAGE_OPTION_IDS,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
-  progressionOptionId,
 } from "./phase1-manifest.ts";
 export {
   CHARACTER_CREATION_SUPPORT_PROFILE,
@@ -438,4 +437,5 @@ export type { CharacterClassLevelGainInputIssue } from "./character-development-
 export {
   applyAttackRollDefenseSelection,
   applyWeaponMasterySelection,
+  selectedWeaponMasteryUnitIds,
 } from "./mutable-class-choices.ts";
