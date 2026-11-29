@@ -1,5 +1,6 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-DRAGONBORN-FLIGHT species_dragonborn_draconic_flight
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.ongoing-feature-fly-speed-grant
+import { battleCreatureStateWithKnockOutPreservedConditions } from "../../battle-runtime/src/battle-reducer/creature-hit-point-state.ts";
 import { effectiveMovementSpeed } from "../../battle-runtime/src/battle-reducer/movement-speed-facts.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
@@ -10,6 +11,7 @@ import {
   resolveFlySpeedGrantEndFallCleanup,
   type BattleState,
 } from "@dnd/battle-runtime";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
   classUnitId,
   finalizeCharacterDraft,
@@ -102,7 +104,13 @@ function flyingDragonborn() {
       fills: [],
     }),
   );
-  return { session: { ...session, state: flown.state }, flown };
+  return {
+    session: battleRuntimeSessionForTest({
+      context: session.context,
+      state: flown.state,
+    }),
+    flown,
+  };
 }
 
 function pendingFlightCleanup(state: BattleState) {
@@ -185,7 +193,12 @@ describe("Dragonborn Draconic Flight real-catalog SDK handoff", () => {
     expect(landed.tag).toBe("notAloft");
     expect(pendingFlightCleanup(landed.state)).toEqual([]);
     expect(
-      endOngoingFeatureAct({ ...session, state: landed.state }),
+      endOngoingFeatureAct(
+        battleRuntimeSessionForTest({
+          context: session.context,
+          state: landed.state,
+        }),
+      ),
     ).toBeUndefined();
   });
 
@@ -194,10 +207,13 @@ describe("Dragonborn Draconic Flight real-catalog SDK handoff", () => {
     const dragonborn = requireCombatant(session.state, dragonbornId);
     const incapacitated: BattleState = {
       ...session.state,
-      combatants: new Map(session.state.combatants).set(dragonbornId, {
-        ...dragonborn,
-        conditions: applyCondition(dragonborn.conditions, "incapacitated"),
-      }),
+      combatants: new Map(session.state.combatants).set(
+        dragonbornId,
+        battleCreatureStateWithKnockOutPreservedConditions(
+          dragonborn,
+          applyCondition(dragonborn.conditions, "incapacitated"),
+        ),
+      ),
     };
     const endTurn = requireResolved(
       resolveBattleSubject({

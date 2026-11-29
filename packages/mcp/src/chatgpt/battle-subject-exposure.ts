@@ -70,6 +70,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.directionalPersistentAreaSave": tool("resolve_spell_save"),
   "runtimeCommand.endConcentration": tool("end_concentration"),
+  "runtimeCommand.endOngoingFeature": tool("end_ongoing_feature"),
   "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval": tool(
     "report_area_removal",
   ),

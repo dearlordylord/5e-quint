@@ -67,6 +67,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   dismiss_companion: defineChatGptBattleTool("dismiss_companion"),
   dismiss_weapon_imbuement: defineChatGptBattleTool("dismiss_weapon_imbuement"),
   end_concentration: defineChatGptBattleTool("end_concentration"),
+  end_ongoing_feature: defineChatGptBattleTool("end_ongoing_feature"),
   end_ongoing_spell: defineChatGptBattleTool("end_ongoing_spell"),
   gain_extra_action: defineChatGptBattleTool("gain_extra_action"),
   grant_inspiration_die: defineChatGptBattleTool("grant_inspiration_die"),

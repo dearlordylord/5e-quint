@@ -700,6 +700,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.endOngoingFeature": account(
+      "operation",
+      "runtimeCommand.endOngoingFeature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-dismissal.ts",
+        "resolveEndOngoingFeatureCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval":
       account(
         "operation",
