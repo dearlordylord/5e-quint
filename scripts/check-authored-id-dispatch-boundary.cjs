@@ -730,6 +730,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "resolveCompelledApproachCommand",
     "resolveCompelledFleeCommand",
     "resolveEndConcentrationCommand",
+    "resolveEndOngoingFeatureCommand",
     "resolveGrantedAreaSaveDamageActionCommand",
     "runtimeCommandSubjectSpendsMagicAction",
     "resolveMoveCommand",
@@ -985,6 +986,10 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "battleStateWithFlySpeedGrantEndFallCleanupFrames",
     "isEndedFlySpeedGrant",
     "EndedFlySpeedGrant",
+    "EndedFlySpeedGrantSource",
+    "isEndedFlySpeedGrantEffectSource",
+    "flySpeedGrantSourceStillActive",
+    "brokenFlySpeedGrantEffects",
     "BattleFlySpeedGrantEndFallCleanupFrame",
   ].flatMap((identifier) =>
     exactCollision(

@@ -2450,6 +2450,7 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
           earlyEndConditions: ["unconscious"],
           earlyEndArmorCategories: ["heavy"],
           extensionTriggers: [],
+          endsAtWill: false,
         },
       }),
     );

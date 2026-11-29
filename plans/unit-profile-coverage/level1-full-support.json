@@ -7633,8 +7633,8 @@
         "group": "species-trait-refs",
         "label": "SRD species trait refs",
         "metrics": {
-          "denominator": 28,
-          "numerator": 28,
+          "denominator": 29,
+          "numerator": 29,
           "percent": "100%"
         },
         "rows": [
@@ -7664,6 +7664,15 @@
             "sourceRecordPath": "packages/surface/content/species_dragonborn_darkvision.json",
             "status": "installed",
             "unitId": "species_dragonborn_darkvision"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_dragonborn",
+            "ready": true,
+            "relation": "species.traits.draconicFlight",
+            "sourceRecordPath": "packages/surface/content/species_dragonborn_draconic_flight.json",
+            "status": "installed",
+            "unitId": "species_dragonborn_draconic_flight"
           },
           {
             "kind": "species_trait",
@@ -7892,7 +7901,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 28
+          "installed": 29
         }
       },
       {
@@ -8325,8 +8334,8 @@
       }
     ],
     "metrics": {
-      "denominator": 89,
-      "numerator": 89,
+      "denominator": 90,
+      "numerator": 90,
       "percent": "100%"
     },
     "openBlockerCount": 0

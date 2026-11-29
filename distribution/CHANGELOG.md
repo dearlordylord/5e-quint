@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Add the Dragonborn's Draconic Flight. From character level 5 a Dragonborn
+  can use a Bonus Action, once per Long Rest, for a Fly Speed equal to its
+  Speed for 10 minutes. A new `endOngoingFeature` runtime command retracts the
+  wings with no action. Whenever an ongoing feature's Fly Speed ends
+  (retracted, Incapacitated or expired), the battle asks whether the creature
+  falls, as it does for a Fly spell: `BattleFlySpeedGrantEndFallCleanupFrame`
+  now carries `endedGrant`, an `EndedFlySpeedGrantSource` that is the ended
+  spell effect or the ended ongoing feature. Species traits can now be gated
+  by `acquiredAtCharacterLevel`.
+
 - Apply species traits to a character built from a character sheet. A sheet
   binds its species traits as support profiles, and Halfling Luck, Brave,
   Dwarven Resilience's save Advantage, Gnomish Cunning and Goliath Powerful

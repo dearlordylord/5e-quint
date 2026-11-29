@@ -1420,7 +1420,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(fallWitness).toMatchObject({
       tag: "falls",
-      endedEffect,
+      endedGrant: { kind: "activeEffect", effect: endedEffect },
       reaction: {
         tag: "needsHoles",
       },
@@ -1563,7 +1563,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(fallWitness).toMatchObject({
       tag: "falls",
-      endedEffect: pendingEndedEffect,
+      endedGrant: { kind: "activeEffect", effect: pendingEndedEffect },
       reaction: { tag: "resolved" },
     });
     expect(
@@ -1602,7 +1602,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
     expect(witness).toMatchObject({
       tag: "canStopFall",
       targetId: spellCasterId,
-      endedEffect,
+      endedGrant: { kind: "activeEffect", effect: endedEffect },
       reason: "hovering",
     });
     expect(battleFrontierInterruptDecisionForState(witness.state)).toBeNull();
@@ -2561,7 +2561,10 @@ function requirePendingFlySpeedGrantCleanup(
   if (frame === undefined) {
     throw new Error("Expected pending Fly Speed grant cleanup.");
   }
-  return frame.endedEffect;
+  if (frame.endedGrant.kind !== "activeEffect") {
+    throw new Error("Expected a pending Fly spell cleanup.");
+  }
+  return frame.endedGrant.effect;
 }
 
 function featherFallTriggerFacts(

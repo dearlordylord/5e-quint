@@ -589,6 +589,7 @@ export {
   type BattleUnitFeatureRollHole,
   type BattleWildShapeEquipmentDispositionHole,
   type EndedFlySpeedGrant,
+  type EndedFlySpeedGrantSource,
   type LegendaryActionWindow,
   type OngoingFeatureExpiration,
   type OngoingFeatureSourceKey,

@@ -93,6 +93,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   startTurn: false,
   endTurn: false,
   endConcentration: false,
+  endOngoingFeature: false,
   startSpellCasting: false,
   continueSpellCasting: false,
   move: true,

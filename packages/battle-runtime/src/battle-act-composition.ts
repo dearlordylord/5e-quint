@@ -783,6 +783,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   startTurn: "Start Turn",
   endTurn: "End Turn",
   endConcentration: "End Concentration",
+  endOngoingFeature: "End Feature",
   startSpellCasting: "Start Casting",
   continueSpellCasting: "Continue Casting",
   move: "Move",

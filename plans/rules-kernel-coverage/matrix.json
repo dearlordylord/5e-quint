@@ -610,7 +610,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt",
         "packages/battle-runtime/battle-runtime-brutal-strike-bridge.qnt",
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -10310,6 +10311,10 @@
     {
       "obligationIds": ["BATTLE.D20_TEST.DIE_MINIMUM"],
       "profileId": "unit-feature.d20-test-die-minimum"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.ongoing-feature-fly-speed-grant"
     }
   ],
   "qntOwnerRoles": [
@@ -14274,6 +14279,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt is the covered obligation QNT owner carrying an ongoing feature's level-gated activation, Fly Speed equal to Speed, no-action dismissal, Incapacitated and duration ends, and the fall question when that Fly Speed ends, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.ongoing-feature-fly-speed-grant"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt is assessed generator-readiness proofOnly example evidence for an ongoing feature's Fly Speed grant.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -15915,6 +15938,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ordinary-creature-space-route.qnt",
       "role": "semantic-core"
     },
@@ -17073,6 +17106,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.ongoing-feature-fly-speed-grant",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.open-hand-technique",
       "qntOwners": [
         {
@@ -17773,7 +17816,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core-examples.qnt",
         "packages/battle-runtime/battle-runtime-brutal-strike-bridge-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -17808,7 +17852,8 @@
         "packages/battle-runtime/battle-runtime-fighter-rage-facts.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt",
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -22593,6 +22638,7 @@
     "unit-feature.metamagic-missed-spell-attack-reroll",
     "unit-feature.monk-focus-battle-options",
     "unit-feature.ongoing-feature-activation-movement-rider",
+    "unit-feature.ongoing-feature-fly-speed-grant",
     "unit-feature.open-hand-technique",
     "unit-feature.paladin-sacred-weapon",
     "unit-feature.passive-ability-check-roll-mode",

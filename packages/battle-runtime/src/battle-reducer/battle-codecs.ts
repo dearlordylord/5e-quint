@@ -9481,6 +9481,7 @@ function serializedRuntimeCommandReferencePolicy(
       endPersistentAreaTraitForEnvironment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,
       endConcentration: actorOwned,
+      endOngoingFeature: actorOwned,
       startSpellCasting: actorOwned,
       continueSpellCasting: actorOwned,
       startTurn: actorOwned,

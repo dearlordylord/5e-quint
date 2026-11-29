@@ -1424,10 +1424,20 @@ export type EndedFlySpeedGrant = Extract<
   BattleActiveEffect,
   { readonly kind: "specialSpeedGrant"; readonly speedKind: "fly" }
 >;
+/**
+ * The source of a granted Fly Speed that ended: a spell's active effect, or an
+ * ongoing feature (such as a species trait) whose speed grants include Fly.
+ */
+export type EndedFlySpeedGrantSource =
+  | { readonly kind: "activeEffect"; readonly effect: EndedFlySpeedGrant }
+  | {
+      readonly kind: "ongoingFeature";
+      readonly sourceKey: OngoingFeatureSourceKey;
+    };
 export type BattleFlySpeedGrantEndFallCleanupFrame = {
   readonly kind: "grantedFlightEndFallCleanup";
   readonly targetId: CombatantId;
-  readonly endedEffect: EndedFlySpeedGrant;
+  readonly endedGrant: EndedFlySpeedGrantSource;
 };
 export type BattleFallDamageLandingMitigationFrame = {
   readonly kind: "fallDamageLandingMitigation";

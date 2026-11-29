@@ -19,6 +19,7 @@ import {
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
   DRACONIC_ANCESTRY_DAMAGE_TYPES,
   DRACONIC_ANCESTRY_DAMAGE_TYPE_HOLE_ID,
+  ONGOING_FEATURE_SPEED_GRANT_KINDS,
   PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
 } from "../unit-feature-execution-constants.ts";
 import {
@@ -727,6 +728,7 @@ const OngoingFeatureLifecycleProcedureExecutionSchema = Schema.Union([
       Schema.Tuple([Schema.Literal("heavy")]),
     ]),
     extensionTriggers: Schema.Tuple([]),
+    endsAtWill: Schema.Boolean,
   }),
 ]);
 
@@ -766,6 +768,12 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
     OngoingFeatureDamageModifierProcedureExecutionSchema,
   ),
   resistances: Schema.Array(DamageTypeSchema),
+  speedGrants: Schema.Array(
+    Schema.Struct({
+      speedKind: Schema.Literals(ONGOING_FEATURE_SPEED_GRANT_KINDS),
+      speed: Schema.Literal("equalToSpeed"),
+    }),
+  ),
 });
 
 export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([

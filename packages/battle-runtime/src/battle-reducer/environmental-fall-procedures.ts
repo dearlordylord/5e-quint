@@ -10,8 +10,9 @@ import type {
   BattleResolutionResult,
   BattleSnapshot,
   BattleState,
-  EndedFlySpeedGrant,
+  EndedFlySpeedGrantSource,
 } from "../battle-state-execution.ts";
+import { flySpeedGrantSourceStillActive } from "./granted-flight-end-fall-cleanup.ts";
 import type { CombatantId } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
@@ -75,14 +76,14 @@ export type FlySpeedGrantEndFallWitnessResult =
       readonly state: BattleState;
       readonly snapshot: BattleSnapshot;
       readonly targetId: CombatantId;
-      readonly endedEffect: EndedFlySpeedGrant;
+      readonly endedGrant: EndedFlySpeedGrantSource;
     }
   | {
       readonly tag: "canStopFall";
       readonly state: BattleState;
       readonly snapshot: BattleSnapshot;
       readonly targetId: CombatantId;
-      readonly endedEffect: EndedFlySpeedGrant;
+      readonly endedGrant: EndedFlySpeedGrantSource;
       readonly reason: FlyEndCanStopFallReason;
     }
   | {
@@ -90,7 +91,7 @@ export type FlySpeedGrantEndFallWitnessResult =
       readonly state: BattleState;
       readonly snapshot: BattleSnapshot;
       readonly targetId: CombatantId;
-      readonly endedEffect: EndedFlySpeedGrant;
+      readonly endedGrant: EndedFlySpeedGrantSource;
       readonly reaction: BattleResolutionResult;
     }
   | {
@@ -132,7 +133,7 @@ export function resolveFlySpeedGrantEndFallCleanup(input: {
   }
   const cleanupFrame = cleanup.frame;
   /* v8 ignore start -- @preserve -- Malformed internal state: cleanup frames are emitted only after the ended Fly Speed grant has been removed, so a frame retaining that exact effect contradicts the cleanup transition. */
-  if (target.activeEffects.includes(cleanupFrame.endedEffect)) {
+  if (flySpeedGrantSourceStillActive(target, cleanupFrame.endedGrant)) {
     return {
       tag: "invalid",
       state: input.state,
@@ -153,7 +154,7 @@ export function resolveFlySpeedGrantEndFallCleanup(input: {
       state: cleanedState,
       snapshot: snapshotBattle(cleanedState),
       targetId: input.targetId,
-      endedEffect: cleanupFrame.endedEffect,
+      endedGrant: cleanupFrame.endedGrant,
     };
   }
   if (input.witness.kind === "canStopFall") {
@@ -162,7 +163,7 @@ export function resolveFlySpeedGrantEndFallCleanup(input: {
       state: cleanedState,
       snapshot: snapshotBattle(cleanedState),
       targetId: input.targetId,
-      endedEffect: cleanupFrame.endedEffect,
+      endedGrant: cleanupFrame.endedGrant,
       reason: input.witness.reason,
     };
   }
@@ -176,7 +177,7 @@ export function resolveFlySpeedGrantEndFallCleanup(input: {
     state: reaction.tag === "invalid" ? cleanedState : reaction.state,
     snapshot: reaction.snapshot,
     targetId: input.targetId,
-    endedEffect: cleanupFrame.endedEffect,
+    endedGrant: cleanupFrame.endedGrant,
     reaction,
   };
 }

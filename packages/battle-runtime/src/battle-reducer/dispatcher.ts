@@ -37,6 +37,10 @@ import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
 import { optionalProperty } from "../optional-property.ts";
 
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
+import {
+  battleStateWithFlySpeedGrantEndFallCleanupFrames,
+  grantedFlightEndFallCleanupFramesForEndedOngoingFeatures,
+} from "./granted-flight-end-fall-cleanup.ts";
 export {
   attackDamageContinuationConcentrationFrame,
   attackHitBonusActionSpellReactionChoices,
@@ -216,6 +220,7 @@ import {
   resolvePersistentSpatialSpellProcedureCommand,
 } from "./persistent-spatial-spell-procedures.ts";
 import { resolveEndConcentrationCommand } from "./concentration-procedures.ts";
+import { resolveEndOngoingFeatureCommand } from "./ongoing-feature-dismissal.ts";
 import {
   resolveDruidWildShapeUnitFeature,
   resolveUnitFeature,
@@ -243,11 +248,33 @@ type ResolveBattleSubjectInternalOptions = {
   readonly readiedActionActorId?: CombatantId;
 };
 
-function isEndConcentrationSubject(
+type OwnEffectEndingCommandSubject =
+  | Parameters<typeof resolveEndConcentrationCommand>[0]["subject"]
+  | Parameters<typeof resolveEndOngoingFeatureCommand>[0]["subject"];
+
+/** A creature ending its own Concentration or ongoing feature, with no action. */
+function isOwnEffectEndingCommandSubject(
   subject: BattleSubject,
-): subject is Parameters<typeof resolveEndConcentrationCommand>[0]["subject"] {
+): subject is OwnEffectEndingCommandSubject {
   return (
-    subject.tag === "runtimeCommand" && subject.command === "endConcentration"
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "endConcentration" ||
+      subject.command === "endOngoingFeature")
+  );
+}
+
+function resolveOwnEffectEndingCommand(
+  input: AdmittedBattleResolutionInput,
+  subject: OwnEffectEndingCommandSubject,
+): BattleResolutionResult {
+  return Match.value(subject).pipe(
+    Match.when({ command: "endConcentration" }, (endConcentration) =>
+      resolveEndConcentrationCommand({ ...input, subject: endConcentration }),
+    ),
+    Match.when({ command: "endOngoingFeature" }, (endOngoingFeature) =>
+      resolveEndOngoingFeatureCommand({ ...input, subject: endOngoingFeature }),
+    ),
+    Match.exhaustive,
   );
 }
 
@@ -386,6 +413,38 @@ function replayContinuationExecution(
 }
 
 function resolveBattleSubjectInternal(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): BattleResolutionResult {
+  return withEndedOngoingFeatureFlightFallCleanup(
+    input.state,
+    resolveNormalizedBattleSubject(input, options),
+  );
+}
+
+/**
+ * Asks, for each Fly-granting ongoing feature the resolution ended, whether its
+ * creature falls. A nested resolution has already asked for the features it
+ * ended, so those are not asked again.
+ */
+function withEndedOngoingFeatureFlightFallCleanup(
+  prior: BattleState,
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  if (result.tag !== "resolved") return result;
+  const frames = grantedFlightEndFallCleanupFramesForEndedOngoingFeatures(
+    prior,
+    result.state,
+  );
+  if (frames.length === 0) return result;
+  const state = battleStateWithFlySpeedGrantEndFallCleanupFrames(
+    result.state,
+    frames,
+  );
+  return { ...result, state, snapshot: snapshotBattle(state) };
+}
+
+function resolveNormalizedBattleSubject(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
@@ -883,8 +942,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
         handledInterruptTrigger,
       );
     }
-    if (isEndConcentrationSubject(subject)) {
-      return resolveEndConcentrationCommand({ ...input, subject });
+    if (isOwnEffectEndingCommandSubject(subject)) {
+      return resolveOwnEffectEndingCommand(input, subject);
     }
     if (subject.tag === "action") {
       if (subject.action === "attack") {

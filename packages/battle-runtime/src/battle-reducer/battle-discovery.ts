@@ -192,6 +192,7 @@ import {
   activeSelfTransformationModeEffect,
   spellCreatedHeldObjectEffectsForActor,
 } from "./spells-active-effects.ts";
+import { endOngoingFeatureActs } from "./ongoing-feature-dismissal.ts";
 import {
   attackActionOptionIsOrdinaryAttackAction,
   attackSubjectPart,
@@ -885,6 +886,7 @@ function discoverBattleActsWithoutRouteEvents(
     ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
   );
   acts.push(...endConcentrationActs(state, actorId));
+  acts.push(...endOngoingFeatureActs(state, actorId));
   const readyResponses = readyResponseChoices(state, actorId, acts);
   if (
     includeReady &&

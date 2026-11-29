@@ -1085,6 +1085,7 @@ export function unitFeatureProcedureExecution(
         spellModifiers: value.spellModifiers,
         damageModifiers: value.damageModifiers,
         resistances: value.resistances,
+        speedGrants: value.speedGrants,
       }),
       attackDamageRider: (value) =>
         Match.value(value).pipe(

@@ -13,6 +13,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { combatantWearingArmorCategory } from "./creature-state-leaves.ts";
 import type { BoundCharacterWeaponAttackActionOption } from "../battle-action-options.ts";
+import type { OngoingFeatureSpeedGrant } from "../unit-feature-execution-constants.ts";
 
 export function isCharacterBattleCreatureState(
   actor: BattleCreatureState | undefined,
@@ -71,5 +72,14 @@ export function activeOngoingFeatureOccurrencesForCombatant(
         )
       );
     }),
+  );
+}
+
+/** The speeds the combatant's active ongoing features grant (Draconic Flight). */
+export function activeOngoingFeatureSpeedGrants(
+  combatant: BattleCreatureState,
+): readonly OngoingFeatureSpeedGrant[] {
+  return [...combatant.activeOngoingFeatureOccurrences.keys()].flatMap(
+    (key) => ongoingFeatureProfileForSourceKey(combatant, key)?.speedGrants ?? [],
   );
 }

@@ -207,6 +207,7 @@ const selfAttackAdvantageFeature: Extract<
   spellModifiers: [],
   damageModifiers: [],
   resistances: [],
+  speedGrants: [],
 };
 
 function withActiveSelfAttackAdvantage(state: BattleState): BattleState {

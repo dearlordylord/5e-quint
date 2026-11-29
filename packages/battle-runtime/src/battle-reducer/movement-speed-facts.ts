@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-fly-speed-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import {
@@ -21,6 +22,7 @@ import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
+import { activeOngoingFeatureSpeedGrants } from "./creature-state-queries.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
 import { selfTransformationModeSpecialSpeedKind } from "./self-transformation-speed.ts";
 import {
@@ -114,6 +116,12 @@ export function battleSpecialSpeedCandidates(
   for (const speedType of activeSpecialSpeedGrantKinds(combatant)) {
     candidates.push(speedType);
   }
+  candidates.push(
+    ...activeOngoingFeatureSpeedGrants(combatant).map((grant) => ({
+      kind: "equalToSpeed" as const,
+      speedType: grant.speedKind,
+    })),
+  );
   const activeForm = activeDruidWildShapeForm(combatant);
   const statBlockSpeeds =
     activeForm?.statBlock.speeds ??
@@ -144,6 +152,9 @@ export function representedMovementSpeedKinds(
   for (const candidate of activeSpecialSpeedGrantKinds(combatant)) {
     kinds.add(candidate.speedType);
   }
+  activeOngoingFeatureSpeedGrants(combatant).forEach((grant) =>
+    kinds.add(grant.speedKind),
+  );
   const activeForm = activeDruidWildShapeForm(combatant);
   const statBlockSpeeds =
     activeForm?.statBlock.speeds ??

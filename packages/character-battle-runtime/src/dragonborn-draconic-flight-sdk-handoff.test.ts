@@ -1,0 +1,218 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-DRAGONBORN-FLIGHT species_dragonborn_draconic_flight
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.ongoing-feature-fly-speed-grant
+import { effectiveMovementSpeed } from "../../battle-runtime/src/battle-reducer/movement-speed-facts.ts";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import {
+  combatantId,
+  discoverBattleActs,
+  resolveBattleSubject,
+  resolveFlySpeedGrantEndFallCleanup,
+  type BattleState,
+} from "@dnd/battle-runtime";
+import {
+  classUnitId,
+  finalizeCharacterDraft,
+} from "@dnd/character-creation-runtime";
+import { completeSupportedProgressionDraft } from "@dnd/character-creation-runtime/test-support";
+import { describe, expect, test } from "vitest";
+import {
+  battleSessionFromSheets,
+  characterSheet,
+  monsterBattleInput,
+  requireCombatant,
+  requireResolved,
+  srdStatBlock,
+  unitLibrary,
+} from "./sdk-integration.test-support.ts";
+
+const dragonbornId = combatantId("combatant:dragonborn-flier");
+
+/** A real-catalog Dragonborn Fighter of `level`. */
+function dragonbornSession(level: number) {
+  const draft = completeSupportedProgressionDraft({
+    draftId: `draft:dragonborn-flight-${level}`,
+    unitLibrary,
+    speciesUnitId: unitId("species_dragonborn"),
+    progression: {
+      startingClass: classUnitId(unitId("class_fighter")),
+      advancements: Array.from({ length: level - 1 }, () => ({
+        classUnitId: classUnitId(unitId("class_fighter")),
+        hitPointRule: { tag: "fixedHigherLevelGain" as const },
+      })),
+    },
+  });
+  const result = finalizeCharacterDraft({ draft, unitLibrary });
+  if (result.tag !== "ready")
+    throw new Error(`Dragonborn creation: ${result.tag}`);
+  return battleSessionFromSheets({
+    battleIdText: `battle:dragonborn-flight-${level}`,
+    characters: [
+      characterSheet({
+        characterIdText: `character:dragonborn-flight-${level}`,
+        combatantId: dragonbornId,
+        build: result.build,
+        initiative: 20,
+      }),
+    ],
+    monsters: [
+      monsterBattleInput(
+        combatantId("opponent"),
+        10,
+        srdStatBlock(statBlockId("stat_block_skeleton")),
+      ),
+    ],
+  });
+}
+
+type DragonbornSession = ReturnType<typeof dragonbornSession>;
+
+function draconicFlightRef(session: DragonbornSession) {
+  return session.context.characters
+    .get(dragonbornId)
+    ?.unitProcedureOwnership.find(
+      (entry) => entry.unitId === "species_dragonborn_draconic_flight",
+    )?.procedureRef;
+}
+
+function draconicFlightAct(session: DragonbornSession) {
+  const ref = draconicFlightRef(session);
+  return discoverBattleActs(session).find(
+    (candidate) =>
+      candidate.subject.tag === "unitFeature" &&
+      candidate.subject.procedureRef === ref,
+  );
+}
+
+function flySpeed(state: BattleState) {
+  return Number(
+    effectiveMovementSpeed(state, requireCombatant(state, dragonbornId), "fly"),
+  );
+}
+
+/** The Dragonborn after taking flight with its Bonus Action. */
+function flyingDragonborn() {
+  const session = dragonbornSession(5);
+  const act = draconicFlightAct(session);
+  if (act === undefined) throw new Error("Missing Draconic Flight act");
+  const flown = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [],
+    }),
+  );
+  return { session: { ...session, state: flown.state }, flown };
+}
+
+function pendingFlightCleanup(state: BattleState) {
+  return state.interruptStack.filter(
+    (frame) => frame.kind === "grantedFlightEndFallCleanup",
+  );
+}
+
+function endOngoingFeatureAct(session: DragonbornSession) {
+  return discoverBattleActs(session).find(
+    (candidate) =>
+      candidate.subject.tag === "runtimeCommand" &&
+      candidate.subject.command === "endOngoingFeature",
+  );
+}
+
+describe("Dragonborn Draconic Flight real-catalog SDK handoff", () => {
+  test("a level 1 Dragonborn has no Draconic Flight", () => {
+    const session = dragonbornSession(1);
+    expect(draconicFlightRef(session)).toBeUndefined();
+    expect(flySpeed(session.state)).toBe(0);
+  });
+
+  test("at level 5 a Bonus Action gives a Fly Speed equal to Speed", () => {
+    const session = dragonbornSession(5);
+    const act = draconicFlightAct(session);
+    if (act === undefined) throw new Error("Missing Draconic Flight act");
+    expect(flySpeed(session.state)).toBe(0);
+    const flown = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [],
+      }),
+    );
+    expect(flySpeed(flown.state)).toBe(30);
+    expect(flown.state.currentTurnResources.currentHasBonusAction).toBe(false);
+    expect(
+      requireCombatant(flown.state, dragonbornId)
+        .activeOngoingFeatureOccurrences.size,
+    ).toBe(1);
+  });
+
+  test("its one use is spent until a Long Rest", () => {
+    const { session } = flyingDragonborn();
+    const again = draconicFlightAct(session);
+    expect(again).toBeUndefined();
+  });
+
+  test("dismissing the wings takes no action and asks whether the Dragonborn falls", () => {
+    const { session } = flyingDragonborn();
+    const dismiss = endOngoingFeatureAct(session);
+    if (dismiss === undefined) throw new Error("Missing dismissal act");
+    const ended = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: dismiss.subject,
+        fills: [],
+      }),
+    );
+    expect(flySpeed(ended.state)).toBe(0);
+    expect(ended.state.currentTurnResources).toEqual(
+      session.state.currentTurnResources,
+    );
+    expect(pendingFlightCleanup(ended.state)).toEqual([
+      {
+        kind: "grantedFlightEndFallCleanup",
+        targetId: dragonbornId,
+        endedGrant: {
+          kind: "ongoingFeature",
+          sourceKey: draconicFlightRef(session),
+        },
+      },
+    ]);
+    const landed = resolveFlySpeedGrantEndFallCleanup({
+      state: ended.state,
+      targetId: dragonbornId,
+      witness: { kind: "notAloft" },
+    });
+    expect(landed.tag).toBe("notAloft");
+    expect(pendingFlightCleanup(landed.state)).toEqual([]);
+    expect(
+      endOngoingFeatureAct({ ...session, state: landed.state }),
+    ).toBeUndefined();
+  });
+
+  test("the Incapacitated condition ends the wings and asks whether the Dragonborn falls", () => {
+    const { session } = flyingDragonborn();
+    const dragonborn = requireCombatant(session.state, dragonbornId);
+    const incapacitated: BattleState = {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(dragonbornId, {
+        ...dragonborn,
+        conditions: applyCondition(dragonborn.conditions, "incapacitated"),
+      }),
+    };
+    const endTurn = requireResolved(
+      resolveBattleSubject({
+        state: incapacitated,
+        subject: {
+          tag: "runtimeCommand",
+          command: "endTurn",
+          actorId: dragonbornId,
+        },
+        fills: [],
+      }),
+    );
+    expect(flySpeed(endTurn.state)).toBe(0);
+    expect(pendingFlightCleanup(endTurn.state)).toMatchObject([
+      { targetId: dragonbornId, endedGrant: { kind: "ongoingFeature" } },
+    ]);
+  });
+});

@@ -494,6 +494,7 @@ function runtimeCommandSubjectKind(
       byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
     )
     .pipe(
+      byCommand("endOngoingFeature", () => "runtimeEffectCleanup" as const),
       byCommand("reportReadyTrigger", () => "runtimeTableDecision" as const),
       byCommand("releaseReadiedAction", () => "runtimeReaction" as const),
       byCommand("releaseReadiedAttack", () => "runtimeReaction" as const),

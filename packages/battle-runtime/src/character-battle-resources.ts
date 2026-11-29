@@ -50,6 +50,7 @@ import {
   battleBardicInspirationGrantSupportForUnit,
   battleReactionRollOrDamageReductionSupportForUnit,
   bonusActionDashTemporaryHitPointsProfileForUnit,
+  speciesTraitHasOngoingFeatureSpeedGrantMechanics,
   requireCharacterClassLevel,
   parseSupportedUnitFeatureProfile,
   unitHasAttackActionAreaSaveDamageReplacementResourceShape,
@@ -1264,7 +1265,7 @@ function speciesTraitBattleResourceForUnit(
   const resource = unit.mechanics.resource;
   if (resource === undefined) return null;
   if (!activationResourceIsSupportedByBattleForUnit(unit, resource)) {
-    /* v8 ignore start -- @preserve -- Both admitted species-resource profiles require a use-count resource with a proficiency-bonus cap, so this support predicate is established by the profile guards above. */
+    /* v8 ignore start -- @preserve -- Every admitted species-resource profile requires a use-count resource with a fixed or Proficiency Bonus cap, so this support predicate is established by the profile guards above. */
     return null;
     /* v8 ignore stop -- @preserve */
   }
@@ -1276,7 +1277,8 @@ function speciesTraitHasBattleResourceProfile(
 ): boolean {
   return (
     bonusActionDashTemporaryHitPointsProfileForUnit(unit) !== null ||
-    unitHasAttackActionAreaSaveDamageReplacementResourceShape(unit)
+    unitHasAttackActionAreaSaveDamageReplacementResourceShape(unit) ||
+    speciesTraitHasOngoingFeatureSpeedGrantMechanics(unit)
   );
 }
 

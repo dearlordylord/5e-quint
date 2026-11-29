@@ -190,6 +190,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "startTurn",
   "endTurn",
   "endConcentration",
+  "endOngoingFeature",
   "startSpellCasting",
   "continueSpellCasting",
   "move",
@@ -1212,6 +1213,12 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("endOngoingFeature"),
+    procedureRef: BattleProcedureExecutionRef,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("move"),
   }),
   Schema.Struct({
@@ -1572,6 +1579,7 @@ function battleRuntimeCommandProcedureRefs(
       startTurn: noProcedureExecutionReferences,
       endTurn: noProcedureExecutionReferences,
       endConcentration: noProcedureExecutionReferences,
+      endOngoingFeature: (value) => [value.procedureRef],
       startSpellCasting: (v) => [v.procedureRef, v.invocationRef.procedureRef],
       continueSpellCasting: (v) => [
         v.procedureRef,
@@ -1669,6 +1677,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         startTurn: (v) => v.actorId,
         endTurn: (v) => v.actorId,
         endConcentration: (v) => v.actorId,
+        endOngoingFeature: (v) => v.actorId,
         startSpellCasting: (v) => v.actorId,
         continueSpellCasting: (v) => v.actorId,
         move: (v) => v.actorId,
@@ -1870,6 +1879,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       startTurn: noBoundExecutionReferences,
       endTurn: noBoundExecutionReferences,
       endConcentration: noBoundExecutionReferences,
+      endOngoingFeature: noBoundExecutionReferences,
       startSpellCasting: noBoundExecutionReferences,
       continueSpellCasting: noBoundExecutionReferences,
       move: noBoundExecutionReferences,

@@ -676,3 +676,4 @@
 {"unitId":"rogue_reliable_talent","evidence":{"tag":"selected-identity-replay","taskId":"GH695-D20-TEST-DIE-MINIMUM","ownerPath":"packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"}}
 {"unitId":"species_tiefling_fiendish_legacy","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-LINEAGES","ownerPath":"packages/character-battle-runtime/src/species-lineage-battle.test.ts"}}
 {"unitId":"species_elf_elven_lineage","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-LINEAGES","ownerPath":"packages/character-battle-runtime/src/species-lineage-battle.test.ts"}}
+{"unitId":"species_dragonborn_draconic_flight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-DRAGONBORN-FLIGHT","ownerPath":"packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts"}}

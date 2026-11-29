@@ -89,6 +89,17 @@ export const PASSIVE_SPEED_KIND_GRANT_KINDS = [
 ] as const satisfies ReadonlyArray<BattleMovementSpeedKind>;
 export type PassiveSpeedKindGrantKind =
   (typeof PASSIVE_SPEED_KIND_GRANT_KINDS)[number];
+/** Speeds an ongoing feature grants while it lasts (Draconic Flight). */
+export const ONGOING_FEATURE_SPEED_GRANT_KINDS = [
+  "fly",
+] as const satisfies ReadonlyArray<BattleMovementSpeedKind>;
+export type OngoingFeatureSpeedGrantKind =
+  (typeof ONGOING_FEATURE_SPEED_GRANT_KINDS)[number];
+/** A Speed equal to the bearer's Speed while the ongoing feature lasts. */
+export type OngoingFeatureSpeedGrant = {
+  readonly speedKind: OngoingFeatureSpeedGrantKind;
+  readonly speed: "equalToSpeed";
+};
 export type PassiveSpeedBonusCondition =
   | {
       readonly kind: "notWearingArmor";
@@ -194,6 +205,8 @@ export type OngoingFeatureLifecycleProfile =
       readonly earlyEndConditions: readonly Condition[];
       readonly earlyEndArmorCategories: readonly ["heavy"] | readonly [];
       readonly extensionTriggers: readonly [];
+      /** The bearer can end it without an action. */
+      readonly endsAtWill: boolean;
     };
 /**
  * The conditions a species trait's passive saving throw Advantage can name:
