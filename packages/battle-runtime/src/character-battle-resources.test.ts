@@ -819,6 +819,85 @@ describe("character battle resource projections", () => {
     );
   });
 
+  test("admits species trait Spell Access only with its trait's spells and free casts", () => {
+    const startSpeciesAccess = (
+      access: ReturnType<typeof directSpeciesTraitSpellAccess>,
+      owned = true,
+    ) =>
+      startBattle({
+        battleId: battleId("character-battle-resource-species-trait-access"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            attack: null,
+            classLevels: [{ className: "fighter", level: 3 }],
+            resources: access.resources,
+            characterUnitRefs: owned
+              ? [{ unit: access.sourceUnit, supportProfiles: [] }]
+              : [],
+            spellcasting: access.spellcasting,
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+
+    expect(
+      Result.isSuccess(startSpeciesAccess(directSpeciesTraitSpellAccess())),
+    ).toBe(true);
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(
+        directSpeciesTraitSpellAccess({
+          alwaysPreparedSpells: [],
+          freeCastSpellIds: [],
+        }),
+        false,
+      ),
+      "Species trait Spell Access must reference a character source Unit.",
+    );
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(
+        directSpeciesTraitSpellAccess({
+          cantrips: [spellRecord("ray_of_frost")],
+        }),
+      ),
+      "Species trait Spell Access must contain only spells its trait grants.",
+    );
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(
+        directSpeciesTraitSpellAccess({
+          alwaysPreparedSpells: [],
+          cantrips: [],
+        }),
+      ),
+      "Species trait Spell Access must contain only spells its trait grants.",
+    );
+    const freeCastIssue =
+      "Species trait Spell Access must have exactly one free-cast resource for each prepared spell and none for its cantrips.";
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(
+        directSpeciesTraitSpellAccess({ freeCastSpellIds: [] }),
+      ),
+      freeCastIssue,
+    );
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(
+        directSpeciesTraitSpellAccess({
+          freeCastSpellIds: ["false_life", "chill_touch"],
+        }),
+      ),
+      freeCastIssue,
+    );
+    expectBattleStartIssueContaining(
+      startSpeciesAccess(
+        directSpeciesTraitSpellAccess({
+          alwaysPreparedSpells: [],
+          freeCastSpellIds: ["false_life"],
+        }),
+      ),
+      freeCastIssue,
+    );
+  });
+
   test("parses supported invocation access and reports unsupported spell forms", () => {
     expect(
       parseCharacterBattleInvocationSpellAccesses([
@@ -934,6 +1013,51 @@ function directMagicInitiateSpellAccess(
           spellcastingAbilityModifier: 3,
           cantrips,
           levelOneSpell,
+        },
+      ],
+      spellbookRitualSpellAccesses: [],
+      invocationSpellAccesses: [],
+      spellSlots: [],
+    },
+  };
+}
+
+/** A Chthonic Tiefling legacy's level 1 cantrip and level 3 spell. */
+function directSpeciesTraitSpellAccess(
+  input: {
+    readonly cantrips?: readonly SpellRecord[];
+    readonly alwaysPreparedSpells?: readonly SpellRecord[];
+    readonly freeCastSpellIds?: readonly string[];
+  } = {},
+) {
+  const sourceUnit = unitLibrary.requireUnit(
+    "species_tiefling_fiendish_legacy",
+  );
+  if (sourceUnit.kind !== "species_trait") {
+    throw new Error("Expected Fiendish Legacy species trait fixture.");
+  }
+  return {
+    sourceUnit,
+    resources: (input.freeCastSpellIds ?? ["false_life"]).map((spellId) => ({
+      unit: sourceUnit,
+      spellAccessFreeCast: { spellId: authoredUnitId(spellId), count: 1 },
+      usesRemaining: 1,
+    })),
+    spellcasting: {
+      spellcastingSource: { tag: "spellAccessOnly" as const },
+      proficiencyBonus: proficiencyBonus(2),
+      canCastSpells: true,
+      cantrips: [],
+      preparedSpells: [],
+      featurePreparedSpells: [],
+      spellAccesses: [
+        {
+          source: { tag: "speciesTrait" as const, sourceUnit },
+          spellcastingAbilityModifier: 2,
+          cantrips: input.cantrips ?? [spellRecord("chill_touch")],
+          alwaysPreparedSpells: input.alwaysPreparedSpells ?? [
+            spellRecord("false_life"),
+          ],
         },
       ],
       spellbookRitualSpellAccesses: [],

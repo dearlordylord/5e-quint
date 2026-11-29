@@ -1,9 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.martial-arts-attack-projection spell.invocation-marked-damage-rider
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-magic-initiate-casting
 import {
   scoreModifier,
+  type CharacterBattleSpeciesTraitSpellAccessInit,
   type CharacterBattleSpellAccessInit,
   type CharacterBattleSpellListFact,
   type CharacterBattleSpellSlotState,
@@ -1271,6 +1272,32 @@ type CharacterEquippedWeaponBattleBlocker = {
 };
 
 /**
+ * The Spell Accesses a build casts from outside a class's Spellcasting: its
+ * Magic Initiate feats, then its species traits.
+ */
+function projectCharacterBattleSpellAccesses(input: {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBattleSpellAccessInit[],
+  BattleCreatureInitIssue
+> {
+  const parsed = parseCharacterBattleMagicInitiateSpellAccesses(input);
+  if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
+  const magicInitiate =
+    projectCharacterBattleMagicInitiateSpellAccessesForCasting({
+      ...input,
+      accesses: parsed.success,
+    });
+  if (Result.isFailure(magicInitiate)) {
+    return Result.fail(magicInitiate.failure);
+  }
+  const speciesTrait = projectCharacterBattleSpeciesTraitSpellAccesses(input);
+  if (Result.isFailure(speciesTrait)) return Result.fail(speciesTrait.failure);
+  return Result.succeed([...magicInitiate.success, ...speciesTrait.success]);
+}
+
+/**
  * Whether Battle can use the weapon a loadout request names, for the
  * character's selected Weapon Masteries: its definition is admitted, and any
  * mastery selected for it is supported.
@@ -1797,10 +1824,12 @@ export function characterSpellcasting(input: {
   BattleCreatureInitIssue
 > {
   const { build, unitLibrary } = input;
-  const parsedMagicInitiateSpellAccesses =
-    parseCharacterBattleMagicInitiateSpellAccesses({ build, unitLibrary });
-  if (Result.isFailure(parsedMagicInitiateSpellAccesses)) {
-    return Result.fail(parsedMagicInitiateSpellAccesses.failure);
+  const projectedSpellAccesses = projectCharacterBattleSpellAccesses({
+    build,
+    unitLibrary,
+  });
+  if (Result.isFailure(projectedSpellAccesses)) {
+    return Result.fail(projectedSpellAccesses.failure);
   }
   const spellcasting = build.spellcasting;
   const canCastSpells = characterBattleSpellcastingCanCast(input);
@@ -1828,16 +1857,6 @@ export function characterSpellcasting(input: {
   if (Result.isFailure(spellRecords)) {
     return Result.fail(spellRecords.failure);
   }
-  const projectedMagicInitiateSpellAccesses =
-    projectCharacterBattleMagicInitiateSpellAccessesForCasting({
-      build,
-      accesses: parsedMagicInitiateSpellAccesses.success,
-      unitLibrary,
-    });
-  if (Result.isFailure(projectedMagicInitiateSpellAccesses)) {
-    return Result.fail(projectedMagicInitiateSpellAccesses.failure);
-  }
-  const projectedSpellAccesses = projectedMagicInitiateSpellAccesses.success;
   const additionalSpellAccesses = characterBattleAdditionalSpellAccesses({
     build,
     spellcastingSources: spellcasting?.sources ?? [],
@@ -1877,7 +1896,7 @@ export function characterSpellcasting(input: {
     preparedSpells: spellRecords.success.preparedSpells,
     featurePreparedSpells:
       additionalSpellAccesses.success.featurePreparedSpells,
-    spellAccesses: projectedSpellAccesses,
+    spellAccesses: projectedSpellAccesses.success,
     spellbookRitualSpellAccesses:
       additionalSpellAccesses.success.spellbookRitualSpellAccesses,
     bookOfShadowsSpellAccesses:
@@ -1895,18 +1914,28 @@ export function characterSpellcasting(input: {
   });
 }
 
+/**
+ * Whether a build casts spells in battle: through a class's Spellcasting, or
+ * through spells a feat or species trait grants outside it.
+ */
+export function characterBattleBuildCastsSpells(input: {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+}): boolean {
+  return (
+    input.build.spellcasting !== undefined ||
+    characterSheetSpellAccessesForBuild(input).some(
+      (access) =>
+        access.source === "magicInitiate" || access.source === "speciesTrait",
+    )
+  );
+}
+
 function characterBattleSpellcastingCanCast(input: {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<boolean, BattleCreatureInitIssue> {
-  const sheetSpellAccesses = characterSheetSpellAccessesForBuild({
-    build: input.build,
-    unitLibrary: input.unitLibrary,
-  }).filter((access) => access.source === "magicInitiate");
-  if (
-    input.build.spellcasting === undefined &&
-    sheetSpellAccesses.length === 0
-  ) {
+  if (!characterBattleBuildCastsSpells(input)) {
     return battleCreatureInitIssue(
       "Character build does not have spellcasting.",
     );
@@ -2182,6 +2211,70 @@ function projectCharacterBattleMagicInitiateSpellAccess(input: {
     cantrips: [spells.success[0], spells.success[1]],
     levelOneSpell: spells.success[2],
   });
+}
+
+// One battle Spell Access per species trait that grants spells, cast with
+// the ability chosen for the trait's lineage.
+function projectCharacterBattleSpeciesTraitSpellAccesses(input: {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBattleSpeciesTraitSpellAccessInit[],
+  BattleCreatureInitIssue
+> {
+  const accesses = characterSheetSpellAccessesForBuild(input).filter(
+    (access) => access.source === "speciesTrait",
+  );
+  const sourceUnitIds = [
+    ...new Set(accesses.map((access) => access.sourceUnitId)),
+  ];
+  const projected: CharacterBattleSpeciesTraitSpellAccessInit[] = [];
+  for (const sourceUnitId of sourceUnitIds) {
+    const sourceUnit = input.unitLibrary.getUnit(sourceUnitId);
+    /* v8 ignore next 6 -- @preserve -- The sheet lists species trait spells only from the build's installed species trait Units. */
+    if (
+      Option.isNone(sourceUnit) ||
+      sourceUnit.value.kind !== "species_trait"
+    ) {
+      return battleCreatureInitIssue(
+        `Species trait Spell Access source Unit must be an installed species trait: ${sourceUnitId}.`,
+        { kind: "characterBuildProjection", phase: "spellcasting" },
+      );
+    }
+    const traitAccesses = accesses.filter(
+      (access) => access.sourceUnitId === sourceUnitId,
+    );
+    const spells = spellRecordsForIds(
+      input.unitLibrary,
+      traitAccesses.map((access) => access.spellId),
+    );
+    if (Result.isFailure(spells)) return Result.fail(spells.failure);
+    const spellsWithPreparation = traitAccesses.map((access) => ({
+      spell: spellRecordForValidatedId(spells.success, access.spellId),
+      preparation: access.preparation,
+    }));
+    const [firstAccess] = traitAccesses;
+    /* v8 ignore next -- @preserve -- Each source Unit id came from one of these accesses. */
+    if (firstAccess === undefined) continue;
+    projected.push({
+      source: { tag: "speciesTrait", sourceUnit: sourceUnit.value },
+      spellcastingAbilityModifier: Number(
+        battleAbilityModifier(
+          scoreModifier(
+            input.build.abilityScores[firstAccess.spellcastingAbility],
+          ),
+        ),
+      ),
+      cantrips: spellsWithPreparation.flatMap(({ spell, preparation }) =>
+        preparation === "learnedCantrip" ? [spell] : [],
+      ),
+      alwaysPreparedSpells: spellsWithPreparation.flatMap(
+        ({ spell, preparation }) =>
+          preparation === "alwaysPrepared" ? [spell] : [],
+      ),
+    });
+  }
+  return Result.succeed(projected);
 }
 
 function spellbookRitualSpellAccess(input: {

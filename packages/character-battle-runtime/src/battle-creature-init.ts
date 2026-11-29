@@ -1,4 +1,5 @@
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 import {
   battleAvailableDruidWildShapeKnownForms,
@@ -45,6 +46,7 @@ import {
   type CharacterBuildDruidWildShapeFacts,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
+  characterSheetSpeciesTraitSpellFreeCastResources,
   characterSheetSpellAccessesForBuild,
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
@@ -87,6 +89,7 @@ import {
   characterBattleLoadoutFromBuild,
   characterInvocationFeatures,
   characterPactBladeBondedWeaponItemId,
+  characterBattleBuildCastsSpells,
   characterSpellcasting,
   getRequiredUnit,
   type BattleCreatureInitIssue,
@@ -487,21 +490,19 @@ export function battleCreatureInitFromCharacterBuild(
       input.build,
       input.unitLibrary,
     );
-    const spellcasting =
-      input.build.spellcasting === undefined &&
-      input.build.magicInitiateSpellAccesses.length === 0
-        ? undefined
-        : yield* characterSpellcasting({
-            build: input.build,
-            unitLibrary: input.unitLibrary,
-            ...(input.bookOfShadowsPresence === undefined
-              ? {}
-              : { bookOfShadowsPresence: input.bookOfShadowsPresence }),
-            ...(input.spellSlots === undefined
-              ? {}
-              : { spellSlots: input.spellSlots }),
-            resourceExpenditures: input.resourceExpenditures,
-          });
+    const spellcasting = !characterBattleBuildCastsSpells(input)
+      ? undefined
+      : yield* characterSpellcasting({
+          build: input.build,
+          unitLibrary: input.unitLibrary,
+          ...(input.bookOfShadowsPresence === undefined
+            ? {}
+            : { bookOfShadowsPresence: input.bookOfShadowsPresence }),
+          ...(input.spellSlots === undefined
+            ? {}
+            : { spellSlots: input.spellSlots }),
+          resourceExpenditures: input.resourceExpenditures,
+        });
     const unarmedStrike = yield* characterBaseUnarmedStrikeActionOption(
       input.build,
       input.unitLibrary,
@@ -997,17 +998,35 @@ function characterBattleResourceInitsFromSpellAccesses(
 ): CharacterBattleResourceProjection {
   const resources: CharacterBattleResourceInit[] = [];
   const issues: string[] = [];
-  for (const access of characterSheetSpellAccessesForBuild({
+  const magicInitiateFreeCasts = characterSheetSpellAccessesForBuild({
     build,
     unitLibrary,
-  })) {
-    if (
-      access.source !== "magicInitiate" ||
-      access.preparation !== "alwaysPrepared"
-    ) {
-      continue;
-    }
-    const source = unitLibrary.getUnit(access.sourceUnitId);
+  }).flatMap((access) =>
+    access.source === "magicInitiate" && access.preparation === "alwaysPrepared"
+      ? [
+          {
+            sourceUnitId: access.sourceUnitId,
+            spellId: access.spellId,
+            count: 1,
+          },
+        ]
+      : [],
+  );
+  const speciesTraitFreeCasts =
+    characterSheetSpeciesTraitSpellFreeCastResources(build, unitLibrary);
+  /* v8 ignore next 3 -- @preserve -- Finalization retained the species lineage fact only after matching the installed trait's rosters. */
+  if (Result.isFailure(speciesTraitFreeCasts)) {
+    return { resources, issues: [speciesTraitFreeCasts.failure.message] };
+  }
+  for (const freeCast of [
+    ...magicInitiateFreeCasts,
+    ...speciesTraitFreeCasts.success.map((resource) => ({
+      sourceUnitId: resource.sourceUnitId,
+      spellId: resource.spellId,
+      count: Number(resource.count),
+    })),
+  ]) {
+    const source = unitLibrary.getUnit(freeCast.sourceUnitId);
     if (Option.isNone(source)) {
       issues.push("Spell Access free-cast source Unit must exist.");
       continue;
@@ -1016,10 +1035,10 @@ function characterBattleResourceInitsFromSpellAccesses(
       resourceExpenditures.find(
         (candidate) =>
           candidate.tag === "spellAccessFreeCast" &&
-          candidate.sourceUnitId === access.sourceUnitId &&
-          candidate.spellId === access.spellId,
+          candidate.sourceUnitId === freeCast.sourceUnitId &&
+          candidate.spellId === freeCast.spellId,
       )?.expended ?? resourceCount(0);
-    if (expended > 1) {
+    if (expended > freeCast.count) {
       issues.push(
         "Spell Access free-cast expenditure exceeds its battle resource cap.",
       );
@@ -1027,8 +1046,8 @@ function characterBattleResourceInitsFromSpellAccesses(
     }
     resources.push({
       unit: source.value,
-      spellAccessFreeCast: { spellId: access.spellId, count: 1 },
-      usesRemaining: 1 - Number(expended),
+      spellAccessFreeCast: { spellId: freeCast.spellId, count: freeCast.count },
+      usesRemaining: freeCast.count - Number(expended),
     });
   }
   return { resources, issues };

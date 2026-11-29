@@ -1,23 +1,30 @@
 // -*- mode: Bluespec; -*-
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof battle.spell-access-magic-initiate-casting
 
-module battleRuntimeMagicInitiateSpellAccessTests {
-  import battleRuntimeMagicInitiateSpellAccess.* from "./battle-runtime-magic-initiate-spell-access"
+module battleRuntimeSpellAccessCastingTests {
+  import battleRuntimeSpellAccessCasting.* from "./battle-runtime-spell-access-casting"
+
+  pure val featFreeCastCaps: SpellAccessKey -> int = Map(
+    { source: FeatSpellAccess({ sourceIdentity: FirstFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 1,
+    { source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 1
+  )
 
   pure val freshResources: SpellAccessResourceState = {
     actionsRemaining: 1,
+    freeCastCaps: featFreeCastCaps,
     freeCastExpended: Map(
-      { source: FeatSpellAccess({ sourceIdentity: FirstFeatSource }), spell: LevelOnePreparedSpell } -> 0,
-      { source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }), spell: LevelOnePreparedSpell } -> 0
+      { source: FeatSpellAccess({ sourceIdentity: FirstFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 0,
+      { source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 0
     ),
     ordinarySlotUsesRemaining: Map(1 -> 2),
   }
 
   pure val higherLevelResources: SpellAccessResourceState = {
     actionsRemaining: 1,
+    freeCastCaps: featFreeCastCaps,
     freeCastExpended: Map(
-      { source: FeatSpellAccess({ sourceIdentity: FirstFeatSource }), spell: LevelOnePreparedSpell } -> 0,
-      { source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }), spell: LevelOnePreparedSpell } -> 0
+      { source: FeatSpellAccess({ sourceIdentity: FirstFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 0,
+      { source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 0
     ),
     ordinarySlotUsesRemaining: Map(2 -> 1),
   }
@@ -25,7 +32,7 @@ module battleRuntimeMagicInitiateSpellAccessTests {
   pure val featLevelOneIntelligence: SpellAccess = {
     identity: {
       source: FeatSpellAccess({ sourceIdentity: FirstFeatSource }),
-      spell: LevelOnePreparedSpell,
+      spell: PreparedSpell({ spellLevel: 1 }),
     },
     spellcastingAbility: Intelligence,
   }
@@ -33,7 +40,7 @@ module battleRuntimeMagicInitiateSpellAccessTests {
   pure val featLevelOneCharisma: SpellAccess = {
     identity: {
       source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }),
-      spell: LevelOnePreparedSpell,
+      spell: PreparedSpell({ spellLevel: 1 }),
     },
     spellcastingAbility: Charisma,
   }
@@ -41,7 +48,7 @@ module battleRuntimeMagicInitiateSpellAccessTests {
   pure val classLevelOneWisdom: SpellAccess = {
     identity: {
       source: ClassSpellAccess,
-      spell: LevelOnePreparedSpell,
+      spell: PreparedSpell({ spellLevel: 1 }),
     },
     spellcastingAbility: Wisdom,
   }
@@ -222,6 +229,83 @@ module battleRuntimeMagicInitiateSpellAccessTests {
             data.state.actionsRemaining == 0,
             data.state.freeCastExpended.get(featLevelOneIntelligence.identity) == 1,
             data.state.ordinarySlotUsesRemaining == freshResources.ordinarySlotUsesRemaining,
+          }
+        | SpellAccessCastRejected => false
+      }),
+    }
+  }
+
+  // A lineage's level 5 spell (such as Darkness) and the Forest Gnome's
+  // Speak with Animals, whose free casts number the Proficiency Bonus.
+  pure val lineageLevelTwoWisdom: SpellAccess = {
+    identity: {
+      source: SpeciesTraitSpellAccess({ sourceIdentity: LineageTraitSource }),
+      spell: PreparedSpell({ spellLevel: 2 }),
+    },
+    spellcastingAbility: Wisdom,
+  }
+
+  pure val forestGnomeLevelOneIntelligence: SpellAccess = {
+    identity: {
+      source: SpeciesTraitSpellAccess({ sourceIdentity: LinkedTraitSource }),
+      spell: PreparedSpell({ spellLevel: 1 }),
+    },
+    spellcastingAbility: Intelligence,
+  }
+
+  pure val speciesResources: SpellAccessResourceState = {
+    actionsRemaining: 1,
+    freeCastCaps: Map(
+      lineageLevelTwoWisdom.identity -> 1,
+      forestGnomeLevelOneIntelligence.identity -> 2
+    ),
+    freeCastExpended: Map(
+      lineageLevelTwoWisdom.identity -> 0,
+      forestGnomeLevelOneIntelligence.identity -> 0
+    ),
+    ordinarySlotUsesRemaining: Map(1 -> 1, 2 -> 1),
+  }
+
+  run test_species_trait_free_casts_count_up_to_their_cap = {
+    val oneSpent = spendSpellAccessFreeCast(forestGnomeLevelOneIntelligence, speciesResources)
+    val bothSpent = spendSpellAccessFreeCast(forestGnomeLevelOneIntelligence, oneSpent)
+    all {
+      assert(spellAccessFreeCastActionAvailable(forestGnomeLevelOneIntelligence, oneSpent)),
+      assert(not(spellAccessFreeCastActionAvailable(forestGnomeLevelOneIntelligence, bothSpent))),
+      assert(bothSpent.freeCastExpended.get(lineageLevelTwoWisdom.identity) == 0),
+      assert(restoreSpellAccessFreeCastsAfterLongRest(bothSpent).freeCastExpended.get(
+        forestGnomeLevelOneIntelligence.identity
+      ) == 0),
+    }
+  }
+
+  run test_species_trait_spell_uses_a_slot_of_its_level_or_higher = {
+    all {
+      assert(not(spellAccessPaymentIsAvailable(
+        lineageLevelTwoWisdom,
+        speciesResources,
+        OrdinarySlotPayment({ slotLevel: 1 })
+      ))),
+      assert(match resolveSpellAccessCast(
+        lineageLevelTwoWisdom,
+        speciesResources,
+        OrdinarySlotPayment({ slotLevel: 2 })
+      ) {
+        | SpellAccessCastAccepted(data) => all {
+            data.state.ordinarySlotUsesRemaining.get(2) == 0,
+            data.state.freeCastExpended == speciesResources.freeCastExpended,
+            data.spellcastingAbility == Wisdom,
+          }
+        | SpellAccessCastRejected => false
+      }),
+      assert(match resolveSpellAccessCast(
+        lineageLevelTwoWisdom,
+        speciesResources,
+        FreeLongRestPayment
+      ) {
+        | SpellAccessCastAccepted(data) => all {
+            data.state.freeCastExpended.get(lineageLevelTwoWisdom.identity) == 1,
+            data.state.ordinarySlotUsesRemaining == speciesResources.ordinarySlotUsesRemaining,
           }
         | SpellAccessCastRejected => false
       }),

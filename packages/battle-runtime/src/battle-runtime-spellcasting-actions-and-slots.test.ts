@@ -1,6 +1,6 @@
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { isSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test battle.spell-access-magic-initiate-casting
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";

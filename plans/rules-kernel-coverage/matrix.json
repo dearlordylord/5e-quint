@@ -5253,19 +5253,23 @@
       "title": "Character Sheet source-and-spell keyed Spell Access projection, exact free-cast spend, Long Rest recovery, and stored grant reconstruction"
     },
     {
-      "id": "BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING",
+      "id": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
       "kind": "state-transition",
       "parityWitnesses": [
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
         }
       ],
       "profiles": ["battle.spell-access-magic-initiate-casting"],
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt"
+        "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
       ],
-      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet.",
+      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts, whether a Magic Initiate feat or a species trait grants the spell. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, cap free casts at one per Long Rest or at the Proficiency Bonus for the Forest Gnome, require a slot of at least the spell's level, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/character-battle-resources.ts",
@@ -5273,14 +5277,18 @@
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
         "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-        "packages/character-battle-runtime/src/index.ts"
+        "packages/character-battle-runtime/src/index.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/feats.md#Magic Initiate",
+        ".references/srd-5.2.1/character-origins.md#Elven Lineage",
+        ".references/srd-5.2.1/character-origins.md#Fiendish Legacy",
+        ".references/srd-5.2.1/character-origins.md#Gnomish Lineage",
         ".references/srd-5.2.1/spells.md#Casting without Slots"
       ],
-      "title": "Battle source-scoped Magic Initiate cantrip and prepared level-one casting with independent free-cast and slot cast options"
+      "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
     },
     {
       "id": "CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION",
@@ -9937,7 +9945,7 @@
       "profileId": "character-sheet.class-feature-prepared-spell-access"
     },
     {
-      "obligationIds": ["BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING"],
+      "obligationIds": ["BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING"],
       "profileId": "battle.spell-access-magic-initiate-casting"
     },
     {
@@ -13494,14 +13502,14 @@
     },
     {
       "evidence": "Owns source-scoped class and feat Spell Access identity, per-access casting ability, distinct same-spell invocation identity, and independent ordinary-slot versus free-cast payment.",
-      "obligationIds": ["BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt",
+      "obligationIds": ["BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting.qnt",
       "role": "semantic-core"
     },
     {
       "evidence": "Focused executable proofs for distinct sources, per-access ability, free-cast exhaustion, atomic action-plus-payment spending, class-effect isolation, and slot/free payment independence.",
       "obligationIds": [],
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-initiate-spell-access-tests.qnt",
+      "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -14686,11 +14694,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-magic-missile-arithmetic.qnt",
       "role": "semantic-core"
     },
@@ -15277,6 +15280,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-spawned-companion-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting.qnt",
       "role": "semantic-core"
     },
     {
@@ -21008,12 +21016,12 @@
         "forall",
         "membership"
       ],
-      "obligationId": "BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING",
+      "obligationId": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
       "proofOnly": [
-        "packages/battle-runtime/battle-runtime-magic-initiate-spell-access-tests.qnt"
+        "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt"
       ],
       "semanticCore": [
-        "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt"
+        "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
       ],
       "status": "generation-subset-clean"
     },

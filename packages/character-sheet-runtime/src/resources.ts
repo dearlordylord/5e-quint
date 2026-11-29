@@ -858,10 +858,8 @@ function spellAccessFreeCastResourcesForBuild(
       });
     }
   }
-  const speciesTraitResources = speciesTraitSpellFreeCastResourcesForBuild(
-    build,
-    unitLibrary,
-  );
+  const speciesTraitResources =
+    characterSheetSpeciesTraitSpellFreeCastResources(build, unitLibrary);
   /* v8 ignore next 3 -- @preserve -- Finalization retained the species lineage fact only after matching the installed trait's rosters. */
   if (Result.isFailure(speciesTraitResources)) {
     return Result.fail(speciesTraitResources.failure);
@@ -869,8 +867,11 @@ function spellAccessFreeCastResourcesForBuild(
   return Result.succeed([...resources, ...speciesTraitResources.success]);
 }
 
-/** The free casts of spells the character's species traits grant. */
-function speciesTraitSpellFreeCastResourcesForBuild(
+/**
+ * The free casts of spells the character's species traits grant, one
+ * resource per spell, with each count resolved at the build's level.
+ */
+export function characterSheetSpeciesTraitSpellFreeCastResources(
   build: CharacterBuild,
   unitLibrary: UnitCatalog,
 ): Result.Result<

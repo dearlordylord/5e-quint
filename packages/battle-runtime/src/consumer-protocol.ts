@@ -131,6 +131,8 @@ export {
   type CharacterBattleInvocationSpellAccessInit,
   type CharacterBattleMetamagicInit,
   type CharacterBattleResourceInit,
+  type CharacterBattleFeatSpellAccessInit,
+  type CharacterBattleSpeciesTraitSpellAccessInit,
   type CharacterBattleSpellAccessInit,
   type CharacterBattleSpellbookRitualSpellAccessInit,
   type CharacterBattleSpellListFact,

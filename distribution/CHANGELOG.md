@@ -26,12 +26,24 @@
   The character sheet lists each lineage's spells, with one free cast per Long
   Rest for the leveled ones, and Otherworldly Presence's Thaumaturgy. In
   battle, a Fiendish Legacy gives its damage Resistance and a Wood Elf has a
-  35-foot Speed. Casting lineage spells in battle is not yet supported, and
-  neither is the High Elf's Long Rest cantrip replacement. A species free
-  cast spent on the sheet stays spent through a battle. Saved Elf and Tiefling
+  35-foot Speed. The High Elf's Long Rest cantrip replacement is not yet
+  supported. A species free cast spent on the sheet stays spent through a
+  battle. Saved Elf and Tiefling
   builds finalized before this change, saved Gnome builds that carry
   `gnomishLineage`, and drafts that hold the old ability choice key no longer
   load; rebuild them with the new lineage choice.
+
+- Cast species trait spells in battle. `CharacterBattleSpellAccessInit` is
+  now a union of `CharacterBattleFeatSpellAccessInit` (Magic Initiate, as
+  before) and `CharacterBattleSpeciesTraitSpellAccessInit`, which carries a
+  species trait's cantrips and always-prepared spells and the ability chosen
+  for its lineage. Each prepared spell can be cast with its free casts (one
+  per Long Rest, or Proficiency Bonus times for the Forest Gnome's Speak with
+  Animals) or with a Spell Slot of its level or higher. A character whose only
+  spells come from a species trait now gets Spell-Access-only casting in
+  battle. The rules-kernel obligation
+  `BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING` is now
+  `BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING`.
 
 - Start the battle's opening turn like every other turn, so the first
   participant gets its start-of-turn effects, such as a Death Saving Throw at
