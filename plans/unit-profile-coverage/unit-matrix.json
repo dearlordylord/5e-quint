@@ -62,9 +62,9 @@
       "value": 461
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 247,
-      "numerator": 238,
-      "percent": "96.4%"
+      "denominator": 249,
+      "numerator": 239,
+      "percent": "96%"
     },
     "profileClassificationCoverage": {
       "denominator": 461,
@@ -92,9 +92,9 @@
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 231,
-      "numerator": 189,
-      "percent": "81.8%"
+      "denominator": 233,
+      "numerator": 191,
+      "percent": "82%"
     },
     "runtimeMappingCoverage": {
       "denominator": 173,
@@ -107,14 +107,14 @@
       "percent": "97.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 209,
+      "denominator": 211,
       "numerator": 203,
-      "percent": "97.1%"
+      "percent": "96.2%"
     },
     "supportedProfileCoverage": {
       "denominator": 406,
-      "numerator": 247,
-      "percent": "60.8%"
+      "numerator": 249,
+      "percent": "61.3%"
     }
   },
   "metricSemantics": [
@@ -5351,7 +5351,7 @@
       ]
     },
     {
-      "id": "battle.spell-access-magic-initiate-casting",
+      "id": "battle.spell-access-source-scoped-casting",
       "profileKind": "spell-invocation",
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -5362,13 +5362,14 @@
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
         "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-        "packages/character-battle-runtime/src/index.ts"
+        "packages/character-battle-runtime/src/index.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
-      "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Magic Initiate Spell Access source, selected spell, chosen spellcasting ability, and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits cantrip no-slot and level-one ordinary-slot or one-use free-cast payment options, spends one casting action with the selected payment as one transition, preserves class-versus-feat source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+      "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
       "taskRefs": [
         "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
       ],
-      "title": "Battle source-scoped Magic Initiate casting admits cantrip, ordinary-slot, and one-use free-cast options with atomic action payment",
+      "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -5377,6 +5378,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
         }
       ]
     },
@@ -11231,7 +11236,7 @@
             "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
           }
         ],
-        "profileId": "battle.spell-access-magic-initiate-casting",
+        "profileId": "battle.spell-access-source-scoped-casting",
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -12246,9 +12251,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 231,
-          "numerator": 189,
-          "percent": "81.8%"
+          "denominator": 233,
+          "numerator": 191,
+          "percent": "82%"
         }
       },
       "units": [
@@ -14211,7 +14216,7 @@
                   "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
                 }
               ],
-              "profileId": "battle.spell-access-magic-initiate-casting",
+              "profileId": "battle.spell-access-source-scoped-casting",
               "profileKind": "spell-invocation",
               "qntOwners": [
                 "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -14233,7 +14238,7 @@
                   "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
                 }
               ],
-              "profileId": "battle.spell-access-magic-initiate-casting",
+              "profileId": "battle.spell-access-source-scoped-casting",
               "profileKind": "spell-invocation",
               "qntOwners": [
                 "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -14255,7 +14260,7 @@
                   "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
                 }
               ],
-              "profileId": "battle.spell-access-magic-initiate-casting",
+              "profileId": "battle.spell-access-source-scoped-casting",
               "profileKind": "spell-invocation",
               "qntOwners": [
                 "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -18154,6 +18159,67 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state"
+                }
+              ],
+              "profileId": "unit-feature.passive-damage-resistance",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt",
+                "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
+                }
+              ],
+              "profileId": "battle.spell-access-source-scoped-casting",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+              ]
+            }
+          ],
+          "unitId": "species_tiefling_fiendish_legacy"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
+                }
+              ],
+              "profileId": "battle.spell-access-source-scoped-casting",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+              ]
+            }
+          ],
+          "unitId": "species_tiefling_otherworldly_presence"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
@@ -18718,7 +18784,7 @@
         "sourceRecordPath": "packages/surface/content/feat_magic_initiate_cleric.json",
         "support": {
           "profileIds": [
-            "battle.spell-access-magic-initiate-casting"
+            "battle.spell-access-source-scoped-casting"
           ],
           "tag": "supported-profile"
         },
@@ -18735,7 +18801,7 @@
         "sourceRecordPath": "packages/surface/content/feat_magic_initiate_druid.json",
         "support": {
           "profileIds": [
-            "battle.spell-access-magic-initiate-casting"
+            "battle.spell-access-source-scoped-casting"
           ],
           "tag": "supported-profile"
         },
@@ -18752,7 +18818,7 @@
         "sourceRecordPath": "packages/surface/content/feat_magic_initiate_wizard.json",
         "support": {
           "profileIds": [
-            "battle.spell-access-magic-initiate-casting"
+            "battle.spell-access-source-scoped-casting"
           ],
           "tag": "supported-profile"
         },
@@ -18804,7 +18870,8 @@
         "support": {
           "profileIds": [
             "character-creation.species-lineage-choice",
-            "character-sheet.species-lineage-trait-projection"
+            "character-sheet.species-lineage-trait-projection",
+            "battle.spell-access-source-scoped-casting"
           ],
           "tag": "profile-subset-supported"
         },
@@ -18874,9 +18941,10 @@
           "profileIds": [
             "character-creation.species-lineage-choice",
             "character-sheet.species-lineage-trait-projection",
-            "unit-feature.passive-damage-resistance"
+            "unit-feature.passive-damage-resistance",
+            "battle.spell-access-source-scoped-casting"
           ],
-          "tag": "profile-subset-supported"
+          "tag": "supported-profile"
         },
         "unitId": "species_tiefling_fiendish_legacy"
       },
@@ -18891,9 +18959,10 @@
         "sourceRecordPath": "packages/surface/content/species_tiefling_otherworldly_presence.json",
         "support": {
           "profileIds": [
-            "character-sheet.species-lineage-trait-projection"
+            "character-sheet.species-lineage-trait-projection",
+            "battle.spell-access-source-scoped-casting"
           ],
-          "tag": "profile-subset-supported"
+          "tag": "supported-profile"
         },
         "unitId": "species_tiefling_otherworldly_presence"
       }
@@ -23240,7 +23309,7 @@
       "claimKind": "qnt-proof",
       "note": "Focused battle Quint proof covers source-scoped Magic Initiate access identity, per-access ability, cantrip no-slot admission, ordinary-slot and free-cast payment independence, exact free-cast exhaustion, and atomic casting-action plus selected-payment spending.",
       "profileIds": [
-        "battle.spell-access-magic-initiate-casting"
+        "battle.spell-access-source-scoped-casting"
       ],
       "taskId": "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
     },
@@ -23248,7 +23317,7 @@
       "claimKind": "completed-runtime-parity",
       "note": "Focused battle spellcasting contract tests cover Magic Initiate class and feat source separation, cantrip and level-one payment options, casting-action spending, free-cast versus ordinary-slot resource independence, and settlement of the selected source-and-spell free-cast expenditure.",
       "profileIds": [
-        "battle.spell-access-magic-initiate-casting"
+        "battle.spell-access-source-scoped-casting"
       ],
       "taskId": "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
     },
@@ -34084,7 +34153,7 @@
           "reason": "The feat Unit owns authored spell-list source facts while durable selections, mutable free-cast expenditure, and runtime invocation identity remain in their owning character and battle domains."
         },
         "profileIds": [
-          "battle.spell-access-magic-initiate-casting"
+          "battle.spell-access-source-scoped-casting"
         ],
         "rawRequirementIds": [],
         "supportedMechanics": [
@@ -34103,7 +34172,7 @@
       "kind": "feat",
       "profiles": [
         {
-          "id": "battle.spell-access-magic-initiate-casting",
+          "id": "battle.spell-access-source-scoped-casting",
           "profileKind": "spell-invocation",
           "qntOwners": [
             "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -34114,13 +34183,14 @@
             "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
             "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-            "packages/character-battle-runtime/src/index.ts"
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Magic Initiate Spell Access source, selected spell, chosen spellcasting ability, and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits cantrip no-slot and level-one ordinary-slot or one-use free-cast payment options, spends one casting action with the selected payment as one transition, preserves class-versus-feat source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Magic Initiate casting admits cantrip, ordinary-slot, and one-use free-cast options with atomic action payment",
+          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -34129,6 +34199,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
@@ -34149,7 +34223,7 @@
           "reason": "The feat Unit owns authored spell-list source facts while durable selections, mutable free-cast expenditure, and runtime invocation identity remain in their owning character and battle domains."
         },
         "profileIds": [
-          "battle.spell-access-magic-initiate-casting"
+          "battle.spell-access-source-scoped-casting"
         ],
         "rawRequirementIds": [],
         "supportedMechanics": [
@@ -34168,7 +34242,7 @@
       "kind": "feat",
       "profiles": [
         {
-          "id": "battle.spell-access-magic-initiate-casting",
+          "id": "battle.spell-access-source-scoped-casting",
           "profileKind": "spell-invocation",
           "qntOwners": [
             "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -34179,13 +34253,14 @@
             "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
             "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-            "packages/character-battle-runtime/src/index.ts"
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Magic Initiate Spell Access source, selected spell, chosen spellcasting ability, and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits cantrip no-slot and level-one ordinary-slot or one-use free-cast payment options, spends one casting action with the selected payment as one transition, preserves class-versus-feat source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Magic Initiate casting admits cantrip, ordinary-slot, and one-use free-cast options with atomic action payment",
+          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -34194,6 +34269,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
@@ -34214,7 +34293,7 @@
           "reason": "The feat Unit owns authored spell-list source facts while durable selections, mutable free-cast expenditure, and runtime invocation identity remain in their owning character and battle domains."
         },
         "profileIds": [
-          "battle.spell-access-magic-initiate-casting"
+          "battle.spell-access-source-scoped-casting"
         ],
         "rawRequirementIds": [],
         "supportedMechanics": [
@@ -34233,7 +34312,7 @@
       "kind": "feat",
       "profiles": [
         {
-          "id": "battle.spell-access-magic-initiate-casting",
+          "id": "battle.spell-access-source-scoped-casting",
           "profileKind": "spell-invocation",
           "qntOwners": [
             "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
@@ -34244,13 +34323,14 @@
             "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
             "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-            "packages/character-battle-runtime/src/index.ts"
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Magic Initiate Spell Access source, selected spell, chosen spellcasting ability, and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits cantrip no-slot and level-one ordinary-slot or one-use free-cast payment options, spends one casting action with the selected payment as one transition, preserves class-versus-feat source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
           "taskRefs": [
             "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
           ],
-          "title": "Battle source-scoped Magic Initiate casting admits cantrip, ordinary-slot, and one-use free-cast options with atomic action payment",
+          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -34259,6 +34339,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
@@ -36551,14 +36635,6 @@
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future character-battle species trait spell access owner",
-              "reason": "The Character Sheet projection is the canonical owner of the derived lineage spell grants and free-cast resources. Battle spell access currently admits only Magic Initiate spell sources, so battle casting must consume these derived species trait grants at the battle spell-access boundary rather than storing them again."
-            },
-            "mechanic": "Casting the derived lineage spells in battle, spending their free casts or spell slots"
-          },
-          {
-            "battleReadinessClosure": {
               "kind": "table-perception-exploration",
               "owner": "table sight observer owner",
               "reason": "Battle sight observers are supplied by the table, including Darkvision range, so the Drow's longer Darkvision is a table perception fact rather than battle state."
@@ -36576,13 +36652,15 @@
         ],
         "profileIds": [
           "character-creation.species-lineage-choice",
-          "character-sheet.species-lineage-trait-projection"
+          "character-sheet.species-lineage-trait-projection",
+          "battle.spell-access-source-scoped-casting"
         ],
         "supportedMechanics": [
           "Surface authors Elven Lineage as a species_lineage_choice with Drow, High Elf, and Wood Elf options, their level 1 grants, their character level 3 and 5 spell tiers, the High Elf's long-rest Wizard cantrip replacement, and a closed Intelligence/Wisdom/Charisma spellcasting ability choice",
           "Character Creation discovers one lineage option hole and one spellcasting ability hole from the selected Elven Lineage trait Unit and retains the selection on CharacterBuild.speciesChoiceFacts",
           "Character Sheet-facing projection derives the selected lineage's level 1 cantrip and the spells of each tier at or below the character's level, prepared with one free cast per Long Rest, cast with the chosen spellcasting ability",
-          "Battle initialization takes a lineage option's set_speed grant as the character's walk Speed, so a Wood Elf moves 35 feet, without dispatching on Elf or lineage identity"
+          "Battle initialization takes a lineage option's set_speed grant as the character's walk Speed, so a Wood Elf moves 35 feet, without dispatching on Elf or lineage identity",
+          "Battle Spell Access casts the selected lineage's cantrip and each derived tier spell with the chosen spellcasting ability, spending the spell's free cast or a Spell Slot of its level or higher"
         ],
         "tag": "profile-subset-supported"
       },
@@ -36639,6 +36717,41 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "battle.spell-access-source-scoped-casting",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
+            "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "taskRefs": [
+            "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
+          ],
+          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
@@ -37363,14 +37476,16 @@
         ],
         "profileIds": [
           "character-creation.species-lineage-choice",
-          "character-sheet.species-lineage-trait-projection"
+          "character-sheet.species-lineage-trait-projection",
+          "battle.spell-access-source-scoped-casting"
         ],
         "supportedMechanics": [
           "Surface authors Gnomish Lineage as a species_lineage_choice with Forest Gnome and Rock Gnome options plus a closed Intelligence/Wisdom/Charisma spellcasting ability choice",
           "Character Creation discovers one lineage option hole and one trait spellcasting ability hole from the selected Gnomish Lineage species trait Unit",
           "Character Creation admits only the Surface-listed lineage options and spellcasting abilities through typed Unit choice keys",
           "Character Creation public finalization accepts selected Gnome plus the lineage choices, and retains the selected lineage and spellcasting ability on CharacterBuild.speciesChoiceFacts without storing lineage spell access, free-cast resources, or Rock clockwork-device behavior state",
-          "Character Sheet-facing projection derives selected Forest/Rock Gnome spell-access/free-cast grants and Rock Gnome clockwork-device source facts from CharacterBuild.speciesChoiceFacts plus the Surface trait Unit without storing duplicate spell ids or device state on CharacterBuild"
+          "Character Sheet-facing projection derives selected Forest/Rock Gnome spell-access/free-cast grants and Rock Gnome clockwork-device source facts from CharacterBuild.speciesChoiceFacts plus the Surface trait Unit without storing duplicate spell ids or device state on CharacterBuild",
+          "Battle Spell Access casts the selected lineage's cantrip and Forest Gnome Speak with Animals with the chosen spellcasting ability, spending its free casts or a Spell Slot of its level or higher"
         ],
         "tag": "profile-subset-supported"
       },
@@ -37447,6 +37562,41 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "battle.spell-access-source-scoped-casting",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
+            "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "taskRefs": [
+            "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
+          ],
+          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
@@ -38137,28 +38287,20 @@
           "owner": "character-creation-runtime selected lineage owner plus character-sheet selected trait projection owner",
           "reason": "Character creation owns the lineage and spellcasting ability selection; the selected trait projection owns derivation of the lineage's spell access and free casts."
         },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future character-battle species trait spell access owner",
-              "reason": "The Character Sheet projection is the canonical owner of the derived lineage spell grants and free-cast resources. Battle spell access currently admits only Magic Initiate spell sources, so battle casting must consume these derived species trait grants at the battle spell-access boundary rather than storing them again."
-            },
-            "mechanic": "Casting the derived lineage spells in battle, spending their free casts or spell slots"
-          }
-        ],
         "profileIds": [
           "character-creation.species-lineage-choice",
           "character-sheet.species-lineage-trait-projection",
-          "unit-feature.passive-damage-resistance"
+          "unit-feature.passive-damage-resistance",
+          "battle.spell-access-source-scoped-casting"
         ],
         "supportedMechanics": [
           "Surface authors Fiendish Legacy as a species_lineage_choice with Abyssal, Chthonic, and Infernal options, each a damage Resistance, a known cantrip, and character level 3 and 5 spell tiers, plus a closed Intelligence/Wisdom/Charisma spellcasting ability choice",
           "Character Creation discovers one legacy option hole and one spellcasting ability hole from the selected Fiendish Legacy trait Unit and retains the selection on CharacterBuild.speciesChoiceFacts",
           "Character Sheet-facing projection derives the legacy cantrip and the spells of each tier at or below the character's level, prepared with one free cast per Long Rest, cast with the chosen spellcasting ability",
-          "Battle Unit admission derives the passive damage Resistance profile from the grant_resistance in the passive grants of the legacy retained on the build, without dispatching on Tiefling or legacy identity"
+          "Battle Unit admission derives the passive damage Resistance profile from the grant_resistance in the passive grants of the legacy retained on the build, without dispatching on Tiefling or legacy identity",
+          "Battle Spell Access casts the legacy cantrip and each derived tier spell with the chosen spellcasting ability, spending the spell's free cast or a Spell Slot of its level or higher"
         ],
-        "tag": "profile-subset-supported"
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
       "evidence": [
@@ -38249,6 +38391,41 @@
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
+        },
+        {
+          "id": "battle.spell-access-source-scoped-casting",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
+            "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "taskRefs": [
+            "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
+          ],
+          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            }
+          ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/species_tiefling_fiendish_legacy.json",
@@ -38266,24 +38443,16 @@
           "owner": "character-creation-runtime selected lineage owner plus character-sheet selected trait projection owner",
           "reason": "Character creation owns the lineage and spellcasting ability selection; the selected trait projection owns derivation of the lineage's spell access and free casts."
         },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future character-battle species trait spell access owner",
-              "reason": "The Character Sheet projection is the canonical owner of the derived lineage spell grants and free-cast resources. Battle spell access currently admits only Magic Initiate spell sources, so battle casting must consume these derived species trait grants at the battle spell-access boundary rather than storing them again."
-            },
-            "mechanic": "Casting the derived lineage spells in battle, spending their free casts or spell slots"
-          }
-        ],
         "profileIds": [
-          "character-sheet.species-lineage-trait-projection"
+          "character-sheet.species-lineage-trait-projection",
+          "battle.spell-access-source-scoped-casting"
         ],
         "supportedMechanics": [
           "Surface authors Otherworldly Presence as a species_lineage_ability_spell_access trait granting the Thaumaturgy cantrip, cast with the spellcasting ability chosen for the linked Fiendish Legacy trait",
-          "Character Sheet-facing projection derives Thaumaturgy as a known cantrip with the Fiendish Legacy spellcasting ability, without storing the spell on CharacterBuild"
+          "Character Sheet-facing projection derives Thaumaturgy as a known cantrip with the Fiendish Legacy spellcasting ability, without storing the spell on CharacterBuild",
+          "Battle Spell Access casts Thaumaturgy as a cantrip with the Fiendish Legacy spellcasting ability"
         ],
-        "tag": "profile-subset-supported"
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
       "evidence": [],
@@ -38309,6 +38478,41 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "battle.spell-access-source-scoped-casting",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
+            "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+            "packages/character-battle-runtime/src/index.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "Character Build and Character Sheet handoff facts provide typed Spell Access sources: a Magic Initiate feat with its selected spells, or a species trait with the cantrips and always-prepared spells the Character Sheet derives from its selected lineage; each carries its chosen spellcasting ability and source-and-spell free-cast resource identity. Battle consumes those facts by shape, admits only the spells and free casts the source grants, admits cantrip no-slot casting and, for a prepared spell, a free cast while one remains or an ordinary Spell Slot of the spell's level or higher, spends one casting action with the selected payment as one transition, preserves class-versus-feat-versus-species source identity and slot/free-cast independence, and settles free-cast expenditure through the existing Character Sheet projection. Target selection, geometry, spell effects, saves, damage, and authored Unit identity remain outside this access-and-payment profile.",
+          "taskRefs": [
+            "ISSUE-278-MAGIC-INITIATE-SPELL-ACCESS"
+          ],
+          "title": "Battle source-scoped Spell Access casting admits cantrip, ordinary-slot, and free-cast options for feat and species trait sources with atomic action payment",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
