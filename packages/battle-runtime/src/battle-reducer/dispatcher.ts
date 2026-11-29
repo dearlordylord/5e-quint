@@ -1254,7 +1254,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         return invalidResult(
           input.state,
           "staleSubject",
-          "There is no current granted Fly Speed end to resolve.",
+          "There is no current granted flight end to resolve.",
         );
       }
       if (subject.command === "releaseGrapple") {

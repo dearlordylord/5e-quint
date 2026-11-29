@@ -136,7 +136,7 @@ export function grantedFlightEndDispositionHole(
   const protocolId = `battle:granted-flight-end-disposition:${frame.targetId}:${sourceKey}`;
   return {
     kind: "grantedFlightEndDisposition",
-    label: "What happens when the granted Fly Speed ends?",
+    label: "What happens when the granted flight ends?",
     targetId: frame.targetId,
     holeId: holeId(protocolId),
     holeInstanceKey: holeInstanceKey(protocolId),
@@ -157,7 +157,7 @@ export function resolveGrantedFlightEndSubject(input: {
     return invalidResult(
       state,
       "staleSubject",
-      "Resolve the current granted Fly Speed end.",
+      "Resolve the current granted flight end.",
     );
   }
   const hole = grantedFlightEndDispositionHole(frame);
@@ -171,10 +171,10 @@ export function resolveGrantedFlightEndSubject(input: {
     return invalidResult(
       state,
       "invalidFill",
-      "Supply the current granted Fly Speed end disposition.",
+      "Supply the current granted flight end disposition.",
     );
   }
-  const result = resolveFlySpeedGrantEndFallCleanupForSubject(
+  const result = resolveGrantedFlightEndFallForSubject(
     { state, targetId: subject.targetId, witness: fill.value },
     subject,
   );
@@ -190,7 +190,7 @@ export function resolveFlySpeedGrantEndFallCleanup(input: {
   readonly targetId: CombatantId;
   readonly witness: FlySpeedGrantEndFallWitness;
 }): FlySpeedGrantEndFallWitnessResult {
-  return resolveFlySpeedGrantEndFallCleanupForSubject(input, {
+  return resolveGrantedFlightEndFallForSubject(input, {
     tag: "runtimeCommand",
     actorId: currentActorId(input.state),
     command: "creatureFalls",
@@ -198,7 +198,7 @@ export function resolveFlySpeedGrantEndFallCleanup(input: {
   });
 }
 
-function resolveFlySpeedGrantEndFallCleanupForSubject(
+function resolveGrantedFlightEndFallForSubject(
   input: Parameters<typeof resolveFlySpeedGrantEndFallCleanup>[0],
   subject: Parameters<typeof openCreatureFallsInterruptWindowForSubject>[1],
 ): FlySpeedGrantEndFallWitnessResult {

@@ -838,7 +838,7 @@ const BattleRawFallDamageSchema = Schema.Struct({
   kind: Schema.Literal("rawFallDamage"),
   amount: DamageAmount,
 });
-const FlySpeedGrantEndFallWitnessSchema = Schema.Union([
+const GrantedFlightEndFallWitnessSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("notAloft") }),
   Schema.Struct({
     kind: Schema.Literal("canStopFall"),
@@ -4604,7 +4604,7 @@ type BattleFillEncoded =
       readonly kind: "grantedFlightEndDisposition";
       readonly holeId: string;
       readonly value: Schema.Codec.Encoded<
-        typeof FlySpeedGrantEndFallWitnessSchema
+        typeof GrantedFlightEndFallWitnessSchema
       >;
     }
   | {
@@ -6060,7 +6060,7 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("grantedFlightEndDisposition"),
       holeId: BattleHoleIdSchema,
-      value: FlySpeedGrantEndFallWitnessSchema,
+      value: GrantedFlightEndFallWitnessSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("wildShapeEquipmentDisposition"),
