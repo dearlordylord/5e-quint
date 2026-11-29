@@ -94,7 +94,7 @@ function requireLargeFormAct(session: GoliathSession) {
 }
 
 function requireSpaceHole(result: BattleResolutionResult) {
-  if (result.tag !== "needsHoles") {
+  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes") {
     throw new Error(`Expected the space question, got ${result.tag}.`);
   }
   const [hole] = result.frontier.holes;
