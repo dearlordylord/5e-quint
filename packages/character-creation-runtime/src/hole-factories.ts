@@ -9,6 +9,7 @@ import {
   unitChoiceSourceUnitIdFromUnitId,
   unitChoiceSourceHoleIdText,
   type BackgroundAbilityScoreIncreaseSelection,
+  INITIAL_PROGRESSION_DRAFT_PATH,
   type CharacterDraftPath,
   type CharacterDraftSelections,
   type ChoiceCardinality,
@@ -49,7 +50,8 @@ export function hasDraftSelection(
   path: CharacterDraftPath,
 ): boolean {
   return (
-    (path === "draft.progression.initial" && selections.progression != null) ||
+    (path === INITIAL_PROGRESSION_DRAFT_PATH &&
+      selections.progression != null) ||
     (path === "draft.background" && selections.background != null) ||
     (path === "draft.species" && selections.species != null) ||
     (path === "draft.speciesSize" && selections.speciesSize != null) ||

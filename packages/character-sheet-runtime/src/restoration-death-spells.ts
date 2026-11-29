@@ -17,6 +17,7 @@ import {
   characterSheetIssue,
   getRequiredUnit,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetCondition,
   type CharacterSheetFontOfMagicSpellSlotSource,
   type CharacterSheetIssue,
@@ -56,9 +57,11 @@ export type CharacterSheetGreaterRestorationEffect = {
   readonly condition: CharacterSheetGreaterRestorationCondition;
 };
 
-export type CharacterSheetGreaterRestorationInput = {
-  readonly caster: CharacterSheet;
-  readonly target: CharacterSheet;
+export type CharacterSheetGreaterRestorationInput<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> = {
+  readonly caster: CharacterSheet<History>;
+  readonly target: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
   readonly castLevel: SpellSlotLevel | undefined;
@@ -84,9 +87,11 @@ export type CharacterSheetReincarnateEligibility = {
   readonly soulConsent: "accepted" | "refused";
 };
 
-export type CharacterSheetRaiseDeadInput = {
-  readonly caster: CharacterSheet;
-  readonly target: CharacterSheet;
+export type CharacterSheetRaiseDeadInput<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> = {
+  readonly caster: CharacterSheet<History>;
+  readonly target: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
   readonly castLevel: SpellSlotLevel | undefined;
@@ -95,9 +100,11 @@ export type CharacterSheetRaiseDeadInput = {
   readonly eligibility: CharacterSheetRaiseDeadEligibility;
 };
 
-export type CharacterSheetReincarnateInput = {
-  readonly caster: CharacterSheet;
-  readonly target: CharacterSheet;
+export type CharacterSheetReincarnateInput<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> = {
+  readonly caster: CharacterSheet<History>;
+  readonly target: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
   readonly castLevel?: SpellSlotLevel;
@@ -106,9 +113,11 @@ export type CharacterSheetReincarnateInput = {
   readonly eligibility: CharacterSheetReincarnateEligibility;
 };
 
-export type CharacterSheetRestorationDeathSpellResult = {
-  readonly caster: CharacterSheet;
-  readonly target: CharacterSheet;
+export type CharacterSheetRestorationDeathSpellResult<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> = {
+  readonly caster: CharacterSheet<History>;
+  readonly target: CharacterSheet<History>;
   readonly spellId: UnitRecord["id"];
   readonly castLevel: SpellSlotLevel;
   readonly deferredMechanics: readonly string[];
@@ -131,9 +140,11 @@ export type CharacterSheetReincarnateHitPointContract = {
   readonly reason: "srdReincarnateDoesNotStateCurrentHitPoints";
 };
 
-export type CharacterSheetReincarnateResult = {
-  readonly caster: CharacterSheet;
-  readonly target: CharacterSheet;
+export type CharacterSheetReincarnateResult<
+  History extends SheetBuildHistory = CharacterSheet["build"]["development"],
+> = {
+  readonly caster: CharacterSheet<History>;
+  readonly target: CharacterSheet<History>;
   readonly spellId: UnitRecord["id"];
   readonly castLevel: SpellSlotLevel;
   readonly targetRemains: CharacterSheetReincarnateTargetRemains;
@@ -192,10 +203,12 @@ type ReincarnateProfile = {
 
 const REINCARNATE_DEATH_WINDOW_DAYS = 10;
 
-export function castGreaterRestorationOnSheet(
-  input: CharacterSheetGreaterRestorationInput,
+export function castGreaterRestorationOnSheet<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetGreaterRestorationInput<History>,
 ): Result.Result<
-  CharacterSheetRestorationDeathSpellResult,
+  CharacterSheetRestorationDeathSpellResult<History>,
   CharacterSheetIssue
 > {
   const profile = greaterRestorationProfileForSpell(input);
@@ -238,10 +251,10 @@ export function castGreaterRestorationOnSheet(
   });
 }
 
-export function castRaiseDeadOnSheet(
-  input: CharacterSheetRaiseDeadInput,
+export function castRaiseDeadOnSheet<History extends SheetBuildHistory>(
+  input: CharacterSheetRaiseDeadInput<History>,
 ): Result.Result<
-  CharacterSheetRestorationDeathSpellResult,
+  CharacterSheetRestorationDeathSpellResult<History>,
   CharacterSheetIssue
 > {
   const profile = raiseDeadProfileForSpell(input);
@@ -289,9 +302,12 @@ export function castRaiseDeadOnSheet(
   });
 }
 
-export function castReincarnateOnSheet(
-  input: CharacterSheetReincarnateInput,
-): Result.Result<CharacterSheetReincarnateResult, CharacterSheetIssue> {
+export function castReincarnateOnSheet<History extends SheetBuildHistory>(
+  input: CharacterSheetReincarnateInput<History>,
+): Result.Result<
+  CharacterSheetReincarnateResult<History>,
+  CharacterSheetIssue
+> {
   const profile = reincarnateProfileForSpell(input);
   /* v8 ignore next -- @preserve -- A rejected profile is unsupported authored Reincarnate data. */
   if (Result.isFailure(profile)) return Result.fail(profile.failure);
@@ -345,17 +361,20 @@ export function castReincarnateOnSheet(
   });
 }
 
-function preparedRestorationDeathCasting(
+function preparedRestorationDeathCasting<History extends SheetBuildHistory>(
   input:
-    | CharacterSheetGreaterRestorationInput
-    | CharacterSheetRaiseDeadInput
-    | CharacterSheetReincarnateInput,
+    | CharacterSheetGreaterRestorationInput<History>
+    | CharacterSheetRaiseDeadInput<History>
+    | CharacterSheetReincarnateInput<History>,
   profile: {
     readonly minimumCastLevel: SpellSlotLevel;
     readonly materialCostGp: number;
   },
 ): Result.Result<
-  { readonly caster: CharacterSheet; readonly castLevel: SpellSlotLevel },
+  {
+    readonly caster: CharacterSheet<History>;
+    readonly castLevel: SpellSlotLevel;
+  },
   CharacterSheetIssue
 > {
   const castLevel = input.castLevel ?? profile.minimumCastLevel;
@@ -373,8 +392,10 @@ function preparedRestorationDeathCasting(
   return Result.succeed({ caster: caster.success, castLevel });
 }
 
-function prepareRestorationDeathCasting(input: {
-  readonly caster: CharacterSheet;
+function prepareRestorationDeathCasting<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly caster: CharacterSheet<History>;
   readonly castLevel: SpellSlotLevel;
   readonly minimumCastLevel: SpellSlotLevel;
   readonly spellSlotSource:
@@ -382,7 +403,7 @@ function prepareRestorationDeathCasting(input: {
     | undefined;
   readonly casting: CharacterSheetCompletedTouchSpellCasting;
   readonly materialCostGp: number;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed restoration/death cast input: the caster is not living or the selected slot is below the spell's base level. */
   if (characterSheetCurrentHp(input.caster) < Hp(1)) {
     return characterSheetIssue(
@@ -764,7 +785,7 @@ function reincarnateEligibilityIssue(input: {
 }
 
 function hasPreparedSpellAccess(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
   spellId: UnitRecord["id"],
 ): boolean {
   return (

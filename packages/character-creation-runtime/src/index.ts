@@ -417,7 +417,6 @@ export {
   SUPPORTED_FIGHTER_SKILL_OPTION_IDS,
   SUPPORTED_LANGUAGE_OPTION_IDS,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
-  progressionOptionId,
 } from "./phase1-manifest.ts";
 export {
   CHARACTER_CREATION_SUPPORT_PROFILE,
@@ -433,3 +432,11 @@ export {
   type CharacterCreationWorkflowRootIssues,
   type CharacterCreationWorkflowRoots,
 } from "./workflow-horizon.ts";
+
+export { resolveCharacterClassLevelGain } from "./resolve-character-class-level-gain.ts";
+export type { CharacterClassLevelGainInputIssue } from "./character-development-types.ts";
+export {
+  applyAttackRollDefenseSelection,
+  applyWeaponMasterySelection,
+  selectedWeaponMasteryUnitIds,
+} from "./mutable-class-choices.ts";

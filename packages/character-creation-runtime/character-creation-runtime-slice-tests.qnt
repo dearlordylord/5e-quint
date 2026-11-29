@@ -4,7 +4,10 @@ module characterCreationRuntimeSliceTests {
   import characterCreationRuntimeSlice.* from "./character-creation-runtime-slice"
 
   run test_initial_hole_discovery = {
-    assert(openCreationHoles(emptyDraft) == initialHoleIds)
+    all {
+      assert(openCreationHoles(emptyDraft) == initialHoleIds),
+      assert(holeKind(HProgression) == ProgressionHole),
+    }
   }
 
   run test_initial_batch_rediscovery = {
@@ -20,13 +23,14 @@ module characterCreationRuntimeSliceTests {
     }
   }
 
-  run test_progression_fill_is_one_character_progression_selection = {
+  run test_ordered_class_path_selects_fixed_hit_point_progression = {
     match fillCreationHoles(emptyDraft, 0, [
-      FChoice({ hole: HProgression, options: [OClassFighterLevel2] }),
+      FProgression({ hole: HProgression, classPath: [FighterClassUnit, FighterClassUnit] }),
     ]) {
       | Accepted(v) =>
           all {
             assert(v.draft.progression == SelectedProgression(fighterLevel2Progression)),
+            assert(not(v.holes.contains(HProgression))),
             assert(characterProgressionTotalLevel(fighterLevel2Progression) == 2),
             assert(selectedProgressionClassLevel(v.draft.progression, FighterClassUnit) == 2),
             assert(selectedProgressionClassLevel(v.draft.progression, WizardClassUnit) == 0),
@@ -43,9 +47,9 @@ module characterCreationRuntimeSliceTests {
     }
   }
 
-  run test_invalid_primary_class_fill_rejected_atomically = {
+  run test_unsupported_mixed_class_path_rejected_atomically = {
     match fillCreationHoles(emptyDraft, 0, [
-      FChoice({ hole: HProgression, options: [OBackgroundSoldier] }),
+      FProgression({ hole: HProgression, classPath: [WizardClassUnit, FighterClassUnit, WizardClassUnit] }),
     ]) {
       | Accepted(_) => assert(false)
       | Rejected(v) =>
@@ -53,7 +57,7 @@ module characterCreationRuntimeSliceTests {
             assert(v.draft == emptyDraft),
             assert(v.holes == initialHoleIds),
             assert(v.issues.batch == Set()),
-            assert(v.issues.fills == Set({ fillIndex: 0, hole: HProgression, code: InvalidChoice })),
+            assert(v.issues.fills == Set({ fillIndex: 0, hole: HProgression, code: UnsupportedClassPath })),
             assert(v.finalization == Incomplete),
           }
     }
@@ -111,7 +115,7 @@ module characterCreationRuntimeSliceTests {
 
   run test_closed_initial_hole_rejected_as_unknown_hole = {
     match fillCreationHoles(afterInitialManifest, 1, [
-      FChoice({ hole: HProgression, options: [OClassFighterLevel1] }),
+      FProgression({ hole: HProgression, classPath: [FighterClassUnit] }),
     ]) {
       | Accepted(_) => assert(false)
       | Rejected(v) =>
@@ -394,7 +398,7 @@ module characterCreationRuntimeSliceTests {
 
   run test_wizard_item_bundle_currency_opens_purchase_and_weapon_loadout = {
     val wizardDraft = requireAccepted(fillCreationHoles(emptyDraft, 0, [
-      FChoice({ hole: HProgression, options: [OClassWizardLevel1] }),
+      FProgression({ hole: HProgression, classPath: [WizardClassUnit] }),
       FChoice({ hole: HBackground, options: [OBackgroundSoldier] }),
     ]))
     match fillCreationHoles(wizardDraft, 1, [

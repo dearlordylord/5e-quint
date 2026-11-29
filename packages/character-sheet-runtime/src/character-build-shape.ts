@@ -1,11 +1,14 @@
-import type { CharacterBuild } from "@dnd/character-creation-runtime/consumer-protocol";
+import type { CharacterBuildProjection } from "@dnd/character-creation-runtime/consumer-protocol";
 
 import type {
   NonSpellcastingCharacterBuild,
+  SheetBuildHistory,
   SpellcastingCharacterBuild,
 } from "./sheet-types.ts";
 
-export function characterBuildHasBookOfShadows(build: CharacterBuild): boolean {
+export function characterBuildHasBookOfShadows(
+  build: CharacterBuildProjection,
+): boolean {
   return (
     build.spellcasting?.sources.some(
       (source) => source.bookOfShadows !== undefined,
@@ -13,14 +16,14 @@ export function characterBuildHasBookOfShadows(build: CharacterBuild): boolean {
   );
 }
 
-export function isSpellcastingBuild(
-  build: CharacterBuild,
-): build is SpellcastingCharacterBuild {
+export function isSpellcastingBuild<History extends SheetBuildHistory>(
+  build: CharacterBuildProjection & { readonly development: History },
+): build is SpellcastingCharacterBuild<History> {
   return build.spellcasting !== undefined;
 }
 
-export function isNonSpellcastingBuild(
-  build: CharacterBuild,
-): build is NonSpellcastingCharacterBuild {
+export function isNonSpellcastingBuild<History extends SheetBuildHistory>(
+  build: CharacterBuildProjection & { readonly development: History },
+): build is NonSpellcastingCharacterBuild<History> {
   return build.spellcasting === undefined;
 }

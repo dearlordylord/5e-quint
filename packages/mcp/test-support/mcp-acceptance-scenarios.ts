@@ -10,12 +10,9 @@ import {
   PHASE1_WEAPON_SPEAR_UNIT_ID,
   characterClassLevel,
   characterDraftId,
-  classUnitId,
-  progressionOptionId,
-  type CharacterProgression,
   type CharacterCreationSupportProfile,
 } from "@dnd/character-creation-runtime";
-import { Result, Schema } from "effect";
+import { Schema } from "effect";
 import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared/elapsed-time";
 import { unitId, type Skill } from "@dnd/shared/game-facts";
 import { srdStatBlockCollection } from "@dnd/surface/surface/stat-block-catalog";
@@ -23,13 +20,16 @@ import { srdUnitCollection } from "@dnd/surface/surface/unit-catalog";
 import { characterIdFromDraftId } from "../src/session-store.ts";
 import type { PlaySessionToolName } from "../src/play-session-tool-names.ts";
 import { CONTENT_TOOL_NAMES } from "../src/content-tools.ts";
-import { characterProgressionEntry } from "../../character-creation-runtime/src/character-progression-types.ts";
 
 import {
   GENERIC_COMBAT_ACTION_LABELS,
   GENERIC_COMBAT_ACTION_LABELS_WITH_HELP,
 } from "./battle-act-labels.ts";
-import { loadoutHoleId, unitHoleId } from "./creation-hole-ids.ts";
+import {
+  initialProgressionFill,
+  loadoutHoleId,
+  unitHoleId,
+} from "./creation-hole-ids.ts";
 import { battleToolWireArgs } from "./battle-tool-wire-args.ts";
 
 export type JsonObject = Record<string, unknown>;
@@ -93,10 +93,8 @@ const playSessionAccessByClient = new WeakMap<
   Promise<AcceptancePlaySessionAccess>
 >();
 
-const levelFourWizardProgressionOptionId =
-  "12:class_wizard|12:class_wizard|12:class_wizard|12:class_wizard:level_4:fixed_hp_gain";
-const levelFiveWizardProgressionOptionId =
-  "12:class_wizard|12:class_wizard|12:class_wizard|12:class_wizard|12:class_wizard:level_5:fixed_hp_gain";
+const levelFourWizardClassPath = sameClassPath("class_wizard", 4);
+const levelFiveWizardClassPath = sameClassPath("class_wizard", 5);
 
 const levelFiveWizardSlotCapacities = [
   { count: 4, spellLevel: 1 },
@@ -129,8 +127,7 @@ const levelSixRogueExpertiseBattleId =
 const levelSixRogueExpertiseCombatantId = "rogue-level-6";
 const levelSixRogueSteadyAimUnitId = "rogue_steady_aim";
 const levelSixRogueSteadyAimActLabel = "Steady Aim";
-const levelSixRogueProgressionOptionId =
-  "11:class_rogue|11:class_rogue|11:class_rogue|11:class_rogue|11:class_rogue|11:class_rogue:level_6:fixed_hp_gain";
+const levelSixRogueClassPath = sameClassPath("class_rogue", 6);
 const levelSixRogueExpertiseSkills = [
   "acrobatics",
   "athletics",
@@ -146,8 +143,7 @@ const levelNineRangerExpertiseDraftId =
 const levelNineRangerExpertiseBattleId =
   "battle:stdio-level-nine-ranger-expertise";
 const levelNineRangerExpertiseCombatantId = "ranger-level-9";
-const levelNineRangerProgressionOptionId =
-  "12:class_ranger|12:class_ranger|12:class_ranger|12:class_ranger|12:class_ranger|12:class_ranger|12:class_ranger|12:class_ranger|12:class_ranger:level_9:fixed_hp_gain";
+const levelNineRangerClassPath = sameClassPath("class_ranger", 9);
 const levelNineRangerExpertiseSkills = [
   "athletics",
   "perception",
@@ -177,10 +173,7 @@ const levelTenFighterChampionDraftId =
 const levelTenFighterChampionBattleId =
   "battle:stdio-level-ten-fighter-champion";
 const levelTenFighterChampionCombatantId = "fighter-level-10";
-const levelTenFighterProgression = sameClassProgression("class_fighter", 10);
-const levelTenFighterProgressionOptionId = progressionOptionId(
-  levelTenFighterProgression,
-);
+const levelTenFighterClassPath = sameClassPath("class_fighter", 10);
 const levelTenSingleClassLevelFrontiers =
   CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.singleClassLevelFrontiers.map(
     (frontier) =>
@@ -636,10 +629,7 @@ export async function createBaselineCharacterSession(
     draftId,
     expectedRevision: 0,
     fills: [
-      choiceFill(
-        "cc:draft:draft.progression.initial",
-        "13:class_fighter:level_1:maximum_hit_die",
-      ),
+      initialProgressionFill(["class_fighter"]),
       choiceFill("cc:draft:draft.background", "background_soldier"),
       choiceFill("cc:draft:draft.species", "species_orc"),
       {
@@ -2677,7 +2667,7 @@ async function createAndFinalizeFighterTwo(client: Client, draftId: string) {
   await fillBaseOrcSoldier(
     client,
     draftId,
-    "13:class_fighter|13:class_fighter:level_2:fixed_hp_gain",
+    ["class_fighter", "class_fighter"],
     {
       str: 15,
       dex: 14,
@@ -2779,7 +2769,7 @@ async function createAndFinalizeElfWizardTwoWithSpells(
   ];
   await callTool(client, "create_character_draft", { draftId });
   await fillBaseCharacter(client, draftId, {
-    progression: "12:class_wizard|12:class_wizard:level_2:fixed_hp_gain",
+    classPath: ["class_wizard", "class_wizard"],
     species: "species_elf",
     abilityScores: {
       str: 8,
@@ -2891,8 +2881,7 @@ async function createAndFinalizeElfWizardThree(
 ) {
   await callTool(client, "create_character_draft", { draftId });
   await fillBaseCharacter(client, draftId, {
-    progression:
-      "12:class_wizard|12:class_wizard|12:class_wizard:level_3:fixed_hp_gain",
+    classPath: ["class_wizard", "class_wizard", "class_wizard"],
     species: "species_elf",
     abilityScores: {
       str: 8,
@@ -3060,7 +3049,7 @@ async function createAndFinalizeElfWizardThree(
 
 async function createAndFinalizeElfWizardFour(client: Client, draftId: string) {
   return createAndFinalizeElfSoldierWizardWithAsi(client, draftId, {
-    progressionOptionId: levelFourWizardProgressionOptionId,
+    classPath: levelFourWizardClassPath,
     wizardSpellbookOptionIds: [
       "detect_magic",
       "mage_armor",
@@ -3089,7 +3078,7 @@ async function createAndFinalizeElfWizardFour(client: Client, draftId: string) {
 
 async function createAndFinalizeElfWizardFive(client: Client, draftId: string) {
   return createAndFinalizeElfSoldierWizardWithAsi(client, draftId, {
-    progressionOptionId: levelFiveWizardProgressionOptionId,
+    classPath: levelFiveWizardClassPath,
     wizardSpellbookOptionIds: [
       "detect_magic",
       "mage_armor",
@@ -3125,7 +3114,7 @@ export async function createAndFinalizeElfWizardFiveWithCounterspell(
   draftId: string,
 ) {
   return createAndFinalizeElfSoldierWizardWithAsi(client, draftId, {
-    progressionOptionId: levelFiveWizardProgressionOptionId,
+    classPath: levelFiveWizardClassPath,
     wizardSpellbookOptionIds: [
       "detect_magic",
       "mage_armor",
@@ -3168,11 +3157,7 @@ async function createAndFinalizeOrcRogueSixWithExpertise(
       draftId,
       expectedRevision: returnedDraftRevision(created),
       fills: [
-        choiceFillFromReturnedHole(
-          created,
-          "cc:draft:draft.progression.initial",
-          levelSixRogueProgressionOptionId,
-        ),
+        progressionFillFromReturnedHole(created, levelSixRogueClassPath),
         choiceFillFromReturnedHole(
           created,
           "cc:draft:draft.background",
@@ -3458,7 +3443,7 @@ async function createAndFinalizeElfSoldierWizardWithAsi(
   client: Client,
   draftId: string,
   input: {
-    readonly progressionOptionId: string;
+    readonly classPath: Parameters<typeof initialProgressionFill>[0];
     readonly wizardSpellbookOptionIds: readonly string[];
     readonly wizardPreparedSpellOptionIds: readonly string[];
   },
@@ -3472,11 +3457,7 @@ async function createAndFinalizeElfSoldierWizardWithAsi(
       draftId,
       expectedRevision: createdRevision,
       fills: [
-        choiceFillFromReturnedHole(
-          created,
-          "cc:draft:draft.progression.initial",
-          input.progressionOptionId,
-        ),
+        progressionFillFromReturnedHole(created, input.classPath),
         choiceFillFromReturnedHole(
           created,
           "cc:draft:draft.background",
@@ -3730,6 +3711,7 @@ async function createAndFinalizeElfSoldierWizardWithAsi(
 }
 
 type CreationPreferences = {
+  readonly classPath: Parameters<typeof initialProgressionFill>[0];
   readonly abilityScores: JsonObject;
   readonly unsupportedHoleMessage: string;
   readonly optionIdsForReturnedHole: (
@@ -3738,6 +3720,7 @@ type CreationPreferences = {
 };
 
 const rangerNineCreationPreferences: CreationPreferences = {
+  classPath: levelNineRangerClassPath,
   abilityScores: {
     str: 13,
     dex: 15,
@@ -3751,6 +3734,7 @@ const rangerNineCreationPreferences: CreationPreferences = {
 };
 
 const fighterTenCreationPreferences: CreationPreferences = {
+  classPath: levelTenFighterClassPath,
   abilityScores: {
     str: 15,
     dex: 14,
@@ -3785,6 +3769,9 @@ function creationFillForReturnedHole(
       preferences.abilityScores,
     );
   }
+  if (hole.kind === "progression") {
+    return progressionFillFromReturnedHole(payload, preferences.classPath);
+  }
   if (hole.kind !== "choice") {
     assert.fail(`${preferences.unsupportedHoleMessage}: ${hole.kind}`);
   }
@@ -3818,7 +3805,6 @@ function rangerNinePreferredOptionIds(
   holeId: string,
 ): readonly string[] | undefined {
   const choices: Readonly<Record<string, readonly string[]>> = {
-    "cc:draft:draft.progression.initial": [levelNineRangerProgressionOptionId],
     "cc:draft:draft.background": ["background_soldier"],
     "cc:draft:draft.species": ["species_orc"],
     "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
@@ -3890,7 +3876,6 @@ function fighterTenPreferredOptionIds(
   holeId: string,
 ): readonly string[] | undefined {
   const choices: Readonly<Record<string, readonly string[]>> = {
-    "cc:draft:draft.progression.initial": [levelTenFighterProgressionOptionId],
     "cc:draft:draft.background": ["background_soldier"],
     "cc:draft:draft.species": ["species_orc"],
     "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
@@ -3981,39 +3966,24 @@ function choiceCardinalityMax(hole: JsonObject): number {
   assert.fail(`Unsupported choice cardinality: ${JSON.stringify(cardinality)}`);
 }
 
-function sameClassProgression(
-  classUnitIdText: string,
+function sameClassPath(
+  classUnitId: string,
   totalLevel: number,
-): CharacterProgression {
-  const parsedClassUnitId = classUnitId(unitId(classUnitIdText));
-  const advancements = Array.from({ length: totalLevel - 1 }, (_, index) => {
-    const entry = characterProgressionEntry({
-      classUnitId: parsedClassUnitId,
-      characterLevel: characterClassLevel(index + 2),
-      hitPointRule: { tag: "fixedHigherLevelGain" },
-    });
-    if (Result.isFailure(entry)) {
-      assert.fail(
-        `Invalid Level 10 MCP fixture progression: ${JSON.stringify(entry.failure)}`,
-      );
-    }
-    return entry.success;
-  });
-
-  return {
-    startingClass: parsedClassUnitId,
-    advancements,
-  };
+): Parameters<typeof initialProgressionFill>[0] {
+  return [
+    classUnitId,
+    ...Array.from({ length: totalLevel - 1 }, () => classUnitId),
+  ];
 }
 
 async function fillBaseOrcSoldier(
   client: Client,
   draftId: string,
-  progression: string,
+  classPath: Parameters<typeof initialProgressionFill>[0],
   abilityScores: JsonObject,
 ) {
   await fillBaseCharacter(client, draftId, {
-    progression,
+    classPath,
     species: "species_orc",
     abilityScores,
   });
@@ -4023,7 +3993,7 @@ async function fillBaseCharacter(
   client: Client,
   draftId: string,
   input: {
-    readonly progression: string;
+    readonly classPath: Parameters<typeof initialProgressionFill>[0];
     readonly species: string;
     readonly abilityScores: JsonObject;
   },
@@ -4032,7 +4002,7 @@ async function fillBaseCharacter(
     draftId,
     expectedRevision: 0,
     fills: [
-      choiceFill("cc:draft:draft.progression.initial", input.progression),
+      initialProgressionFill(input.classPath),
       choiceFill("cc:draft:draft.background", "background_soldier"),
       choiceFill("cc:draft:draft.species", input.species),
       {
@@ -4205,6 +4175,25 @@ function choiceFillFromReturnedHole(
     );
   }
   return choiceFill(hole.holeId, ...optionIds);
+}
+
+function progressionFillFromReturnedHole(
+  payload: JsonObject,
+  classPath: Parameters<typeof initialProgressionFill>[0],
+) {
+  const fill = initialProgressionFill(classPath);
+  const hole = returnedCreationHole(payload, fill.holeId);
+  assert.equal(hole.kind, "progression");
+  const discoveredClassIds = new Set(
+    jsonObjectArrayAt(hole, "classes").map((entry) => entry.classUnitId),
+  );
+  for (const classUnitId of fill.classPath) {
+    assert.ok(
+      discoveredClassIds.has(classUnitId),
+      `Expected discovered class ${classUnitId}`,
+    );
+  }
+  return fill;
 }
 
 function abilityScoresFillFromReturnedHole(

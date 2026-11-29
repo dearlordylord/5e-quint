@@ -3,7 +3,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19E-08-L5-TELEPORT-TRAVEL tree_stride
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L19E-08-L5-TELEPORT-TRAVEL tree_stride
 // UNIT-IDENTITY-REPLAY: L19E-08-L5-TELEPORT-TRAVEL tree_stride doCastTreeStride doResolveTreeStrideTransit
-import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, it, test } from "vitest";
 
 import {
@@ -15,11 +15,11 @@ import {
   characterSheetTreeStrideTreeId,
   characterSheetTreeStrideTreeKind,
   druidWildShapeFixtureKnownFormStatBlockIds,
-  parseCharacterSheet,
+  rebuildCharacterSheetFixture,
+  resourceCount,
   requireSuccess,
   resolveTreeStrideTransit,
   spellSlotLevel,
-  storedAvailableSheetInput,
   unitLibrary,
 } from "./test-support.test-support.ts";
 import {
@@ -347,58 +347,53 @@ function treeStrideDruidSheet(input: {
   readonly slots: number;
 }) {
   return requireSuccess(
-    parseCharacterSheet(
-      {
-        ...storedAvailableSheetInput({
-          characterId: characterSheetId("character:tree-stride-druid-9"),
-          build: {
-            ...armorClassBuild({
-              startingClass: "class_druid",
-              advancements: Array.from({ length: 8 }, () => "class_druid"),
-            }),
-            classFeatureLanguages: [
-              {
-                kind: "classFeatureLanguageGrant",
-                sourceUnitId: authoredUnitId("druid_druidic"),
-                language: "Druidic",
-              },
-            ],
+    rebuildCharacterSheetFixture({
+      characterId: characterSheetId("character:tree-stride-druid-9"),
+      build: {
+        ...armorClassBuild({
+          startingClass: "class_druid",
+          advancements: Array.from({ length: 8 }, () => "class_druid"),
+        }),
+        classFeatureLanguages: [
+          {
+            kind: "classFeatureLanguageGrant",
+            sourceUnitId: authoredUnitId("druid_druidic"),
+            language: "Druidic",
+          },
+        ],
+        spellcasting: {
+          sources: [
+            {
+              sourceUnitId: authoredUnitId("class_druid"),
+              spellcastingAbility: "wis",
+              cantrips: ["druidcraft", "guidance", "produce_flame"].map(
+                authoredUnitId,
+              ),
+              spellbook: [],
+              preparedSpells: input.preparedSpells.map(authoredUnitId),
+              spellcastingFocuses: ["druidic_focus"],
+            },
+          ],
+          slotPools: {
             spellcasting: {
-              sources: [
-                {
-                  sourceUnitId: authoredUnitId("class_druid"),
-                  spellcastingAbility: "wis",
-                  cantrips: ["druidcraft", "guidance", "produce_flame"],
-                  spellbook: [],
-                  preparedSpells: input.preparedSpells.map(authoredUnitId),
-                  spellcastingFocuses: ["druidic_focus"],
-                },
-              ],
-              slotPools: {
-                spellcasting: {
-                  kind: "spellcasting",
-                  slots: [{ spellLevel: 5, count: input.slots }],
-                },
-              },
+              kind: "spellcasting",
+              slots: [{ spellLevel: 5, count: resourceCount(input.slots) }],
             },
           },
-        }),
-        hitPoints: { tag: "positive", currentHp: Hp(57), tempHp: Hp(0) },
-        restFeatureUses: [],
-        spellSlotExpenditures: [],
-        createdSpellSlots: [],
-        pactSlotExpenditure: undefined,
-        druidWildShapeKnownForms: {
-          statBlockIds: [
-            ...druidWildShapeFixtureKnownFormStatBlockIds,
-            "stat_block_cat",
-            "stat_block_frog",
-            "stat_block_bat",
-            "stat_block_owl",
-          ],
         },
       },
+      currentHp: Hp(57),
+      tempHp: Hp(0),
+      druidWildShapeKnownFormStatBlockIds: [
+        ...druidWildShapeFixtureKnownFormStatBlockIds,
+        ...[
+          "stat_block_cat",
+          "stat_block_frog",
+          "stat_block_bat",
+          "stat_block_owl",
+        ].map(statBlockId),
+      ],
       unitLibrary,
-    ),
+    }),
   );
 }

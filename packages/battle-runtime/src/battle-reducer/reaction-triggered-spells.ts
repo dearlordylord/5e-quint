@@ -22,6 +22,7 @@ import { supportedSpellActs } from "./supported-spell-acts.ts";
 import { triggeredArmorDefenseSpellMatchesTrigger } from "./triggered-armor-defense-reaction.ts";
 import {
   spellDamageHole,
+  NO_SAVE_METAMAGIC_SELECTIONS,
   spellSavingThrowOutcomeHole,
   spellTargetListHole,
 } from "./spells-holes-fills.ts";
@@ -115,6 +116,7 @@ export function triggeredReactionSpellChoices(
                     state,
                     reactorId,
                     executableInvocation,
+                    { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
                   ),
                   spellDamageHole(executableInvocation),
                 ]
@@ -127,6 +129,7 @@ export function triggeredReactionSpellChoices(
                       state,
                       reactorId,
                       executableInvocation,
+                      { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
                     ),
                   ]
                 : executableInvocation.procedure ===

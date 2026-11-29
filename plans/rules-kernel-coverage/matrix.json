@@ -3956,7 +3956,7 @@
         "packages/character-battle-runtime/src/battle-creature-init.ts",
         "packages/character-battle-runtime/src/battle-character-build-projection.ts",
         "packages/character-battle-runtime/src/battle-support-profiles.ts",
-        "packages/character-sheet-runtime/src/equipment-ownership.ts"
+        "packages/character-creation-runtime/src/character-build-equipment.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -5239,7 +5239,7 @@
         "packages/shared-algebras/proofs/rule-core/spell-access-free-cast.qnt",
         "packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt"
       ],
-      "reason": "The generic Spell Access projection derives class-feature always-prepared and Magic Initiate learned/always-prepared facts from canonical build sources. Free-cast expenditure is keyed by source Unit plus Spell Unit, spends exactly one matching key without changing Spell Slots, survives Short Rest, clears every keyed entry on Long Rest, and stored reconstruction rejects duplicate background/species grant spell lists while accepting distinct lists.",
+      "reason": "The generic Spell Access projection derives class-feature always-prepared and Magic Initiate learned/always-prepared facts from canonical build sources. Free-cast expenditure is keyed by source Unit plus Spell Unit, spends exactly one matching key without changing Spell Slots, survives Short Rest, clears every keyed entry on Long Rest, and restoration rederives grant access before checking saved expenditure keys. The creation owner rejects duplicate background and species grants for a spell list and accepts distinct lists.",
       "runtime": "character-sheet",
       "runtimeOwners": [
         "packages/character-sheet-runtime/src/class-feature-spells.ts",
@@ -5307,12 +5307,11 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/starting-currency-finalization.qnt"
       ],
-      "reason": "The semantic core admits whole-GP starting grants, converts those integer grants to canonical CP, sums selected catalog purchase costs that are already supplied as CP, rejects an over-budget selection, and otherwise records the exact nonnegative remainder. It intentionally does not model decimal GP catalog-price conversion or safe-integer/range validation; runtime contracts own those authored-boundary checks, including a fractional-GP Quarterstaff price, while also covering summed grants and an over-budget three-item selection. The stored-sheet boundary requires the single startingEquipmentCurrencyRemainderCp spelling.",
+      "reason": "The semantic core admits whole-GP starting grants, converts those integer grants to canonical CP, sums selected catalog purchase costs that are already supplied as CP, rejects an over-budget selection, and otherwise records the exact nonnegative remainder. It intentionally does not model decimal GP catalog-price conversion or safe-integer/range validation; runtime contracts own those authored-boundary checks, including a fractional-GP Quarterstaff price, while also covering summed grants and an over-budget three-item selection. Character development restoration derives the creation remainder from retained starting-equipment decisions.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/finalization.ts",
-        "packages/character-creation-runtime/src/types.ts",
-        "packages/character-sheet-runtime/src/stored-sheet-parser.ts"
+        "packages/character-creation-runtime/src/types.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -6946,7 +6945,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core.qnt"
       ],
-      "reason": "The QNT owner models how the sources that reach one target's saving throw combine: Dodge's Advantage and Restrained's Disadvantage on Dexterity saves, the other counted Advantage and Disadvantage sources with one of each cancelling, the sum of the bonuses, the Strength and Dexterity saves that Paralyzed, Petrified, Stunned and Unconscious fail without a roll, and the Strength or Dexterity choice a Grapple or Shove target makes. The runtime collector names each source as a contribution (Dodge, Restrained, passive features, active effects, the spell's own save rule, the procedure's own Advantage or Disadvantage, Warding Bond's linked defense, Slow's penalty, cover, and the conditions that fail Strength and Dexterity saves), and every saving throw outcome hole reads it, including the turn-boundary repeat saves that used to carry none. A Concentration save reads the sources the concentrating creature carries, with Eldritch Mind and the spell's own maintenance Advantage as its procedure's sources; its type admits no Dexterity save or spell rule, the only sources that read the battle around a target. Each hole lists the targets that fail without rolling, and the resolution refuses any other outcome for them. Grapple and Shove holes carry the collector's answer for each of the target's two choices, and refuse a success when both fail without rolling. The parity test checks Restrained through Acid Splash's hole and the collector, its cancellation with an effect's Advantage, a procedure's own source, and each failing condition's refused success and accepted failure without a roll; a Grapple and Shove test checks Restrained's Disadvantage on the Dexterity choice only and a Paralyzed target's refused success, and a Concentration save takes a Constitution save effect's Advantage but not a Dexterity one.",
+      "reason": "The QNT owner models how the sources that reach one target's saving throw combine: Dodge's Advantage and Restrained's Disadvantage on Dexterity saves, the other counted Advantage and Disadvantage sources with one of each cancelling, the sum of the bonuses, the Strength and Dexterity saves that Paralyzed, Petrified, Stunned and Unconscious fail without a roll, and the Strength or Dexterity choice a Grapple or Shove target makes. The runtime collector names each source as a contribution (Dodge, Restrained, passive features, active effects, the spell's own save rule, the procedure's own Advantage or Disadvantage, Warding Bond's linked defense, Slow's penalty, cover, and the conditions that fail Strength and Dexterity saves), and every saving throw outcome hole reads it, including the turn-boundary repeat saves that used to carry none. A Concentration save reads the sources the concentrating creature carries, with Eldritch Mind and the spell's own maintenance Advantage as its procedure's sources; its type admits no Dexterity save or spell rule, the only sources that read the battle around a target. Each hole lists the targets that fail without rolling, and the resolution refuses any other outcome for them. A target the save's own procedure makes succeed automatically (Careful Spell's protected targets) is not listed, because that success wins over a condition's automatic failure (ASSUMPTIONS.md A75). Grapple and Shove holes carry the collector's answer for each of the target's two choices, and refuse a success when both fail without rolling. The parity test checks Restrained through Acid Splash's hole and the collector, its cancellation with an effect's Advantage, a procedure's own source, and each failing condition's refused success and accepted failure without a roll; a Grapple and Shove test checks Restrained's Disadvantage on the Dexterity choice only and a Paralyzed target's refused success, and a Concentration save takes a Constitution save effect's Advantage but not a Dexterity one.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts"
@@ -6963,6 +6962,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Disadvantage",
         ".references/srd-5.2.1/rules-glossary.md#Cover",
         ".references/srd-5.2.1/rules-glossary.md#Unarmed Strike",
+        ".references/srd-5.2.1/classes.md#Careful Spell",
         ".references/srd-5.2.1/spells.md#Haste",
         ".references/srd-5.2.1/spells.md#Slow",
         "UBIQUITOUS_LANGUAGE.md#Combat"
@@ -18468,6 +18468,7 @@
         "import",
         "variant",
         "record",
+        "record-update",
         "pure-def",
         "constant-def",
         "int",

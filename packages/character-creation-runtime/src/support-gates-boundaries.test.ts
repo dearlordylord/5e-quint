@@ -5,6 +5,8 @@ import { DieRollResult } from "@dnd/shared/types";
 import {
   classUnitId,
   computeTotalLevel,
+  progressionClassPath,
+  type CharacterProgression,
 } from "./character-progression-types.ts";
 
 import {
@@ -17,7 +19,6 @@ import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
-  progressionOptionId,
 } from "./phase1-manifest.ts";
 import {
   creationChoiceOptionId,
@@ -28,16 +29,15 @@ import {
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   finalizableSpeciesUnitIds,
+  isSupportedClassPath,
   isSupportedProgression,
   speciesUnitIdsWithSupportedTraitChoices,
   supportedBackgroundUnitIds,
   supportedClassUnitIds,
   supportedEquipmentPurchaseChoiceCount,
   supportedLoadoutChoices,
-  supportedDraftOptionIds,
   supportedHoleOptionIds,
-  supportedProgressionForOptionId,
-  supportedProgressionsForClass,
+  supportedCharacterProgressions,
   supportedPurchasableEquipmentUnitIds,
   supportedPurchasableEquipmentUnitIdsForClass,
   supportedSpeciesUnitIds,
@@ -47,39 +47,131 @@ import {
   unsupportedHoleSelectionOptionId,
 } from "./support-gates.ts";
 
+const DEFAULT_CLASS_FRONTIERS = [
+  ["class_barbarian", 8],
+  ["class_bard", 8],
+  ["class_cleric", 8],
+  ["class_druid", 8],
+  ["class_fighter", 8],
+  ["class_monk", 8],
+  ["class_paladin", 8],
+  ["class_ranger", 9],
+  ["class_rogue", 10],
+  ["class_sorcerer", 8],
+  ["class_warlock", 8],
+  ["class_wizard", 8],
+] as const;
+const supportedProgressions = supportedCharacterProgressions(
+  CHARACTER_CREATION_SUPPORT_PROFILE,
+);
+const progressionCapabilities =
+  CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities;
+
 describe("character creation support-profile boundaries", () => {
-  test.each([
-    ["class_barbarian", 8],
-    ["class_bard", 8],
-    ["class_cleric", 8],
-    ["class_druid", 8],
-    ["class_fighter", 8],
-    ["class_monk", 8],
-    ["class_paladin", 8],
-    ["class_ranger", 9],
-    ["class_rogue", 10],
-    ["class_sorcerer", 8],
-    ["class_warlock", 8],
-    ["class_wizard", 8],
-  ] as const)(
+  test.each(DEFAULT_CLASS_FRONTIERS)(
     "derives every %s progression through its level-%i capability frontier",
-    (classUnitId, throughClassLevel) => {
+    (classId, throughClassLevel) => {
+      const classUnit = classUnitId(authoredUnitId(classId));
       expect(
-        supportedProgressionsForClass(
-          authoredUnitId(classUnitId),
-          CHARACTER_CREATION_SUPPORT_PROFILE,
-        )
+        supportedProgressions
           .filter((progression) =>
-            progression.advancements.every(
-              (entry) => entry.classUnitId === progression.startingClass,
+            progressionClassPath(progression).every(
+              (unitId) => unitId === classId,
             ),
           )
           .map(computeTotalLevel),
       ).toEqual(
         Array.from({ length: throughClassLevel }, (_, index) => index + 1),
       );
+      expect(
+        isSupportedClassPath(
+          [
+            classUnit,
+            ...Array.from({ length: throughClassLevel - 1 }, () => classUnit),
+          ],
+          progressionCapabilities,
+        ),
+      ).toBe(true);
+      expect(
+        isSupportedClassPath(
+          [
+            classUnit,
+            ...Array.from({ length: throughClassLevel }, () => classUnit),
+          ],
+          progressionCapabilities,
+        ),
+      ).toBe(false);
     },
   );
+
+  test("admits every inventory path with fixed or rolled programmatic Hit Points", () => {
+    for (const progression of supportedProgressions) {
+      const rolled: CharacterProgression = {
+        ...progression,
+        advancements: progression.advancements.map((entry) => ({
+          ...entry,
+          hitPointRule: {
+            tag: "rolledHigherLevelGain",
+            hitDieResult: DieRollResult(3),
+          },
+        })),
+      };
+      expect(
+        isSupportedProgression(progression, CHARACTER_CREATION_SUPPORT_PROFILE),
+      ).toBe(true);
+      expect(
+        isSupportedProgression(rolled, CHARACTER_CREATION_SUPPORT_PROFILE),
+      ).toBe(true);
+    }
+  });
+
+  test("admits exactly the supported ordered pairs and rejects longer mixed paths", () => {
+    const classIds = DEFAULT_CLASS_FRONTIERS.map(([id]) =>
+      classUnitId(authoredUnitId(id)),
+    );
+    const levelTwoPaths = supportedProgressions
+      .filter((progression) => computeTotalLevel(progression) === 2)
+      .map((progression) => progressionClassPath(progression));
+    for (const startingClass of classIds) {
+      for (const gainedClass of classIds) {
+        const isSupported =
+          startingClass === gainedClass ||
+          startingClass === "class_fighter" ||
+          (startingClass === "class_wizard" && gainedClass === "class_fighter");
+        const classPath = [startingClass, gainedClass] as const;
+        expect(isSupportedClassPath(classPath, progressionCapabilities)).toBe(
+          isSupported,
+        );
+        expect(
+          levelTwoPaths.some(
+            ([starting, gained]) =>
+              starting === startingClass && gained === gainedClass,
+          ),
+        ).toBe(isSupported);
+
+        if (startingClass !== gainedClass) {
+          expect(
+            isSupportedClassPath(
+              [startingClass, gainedClass, startingClass],
+              progressionCapabilities,
+            ),
+          ).toBe(false);
+        }
+      }
+    }
+  });
+
+  test("preserves the union of a custom profile's level frontiers and explicit gains", () => {
+    const fighter = classUnitId(authoredUnitId("class_fighter"));
+    expect(
+      isSupportedClassPath([fighter, fighter], {
+        singleClassLevelFrontiers: [],
+        firstMulticlassLevelGains: [
+          { startingClassUnitId: fighter, gainedClassUnitId: fighter },
+        ],
+      }),
+    ).toBe(true);
+  });
 
   test("projects catalog admission sets from their single support-profile owners", () => {
     const supportedClasses = supportedClassUnitIds(
@@ -109,80 +201,10 @@ describe("character creation support-profile boundaries", () => {
     );
   });
 
-  test("selects class-scoped progression, purchase, and resource support", () => {
+  test("selects class-scoped purchase and resource support", () => {
     const fighterUnitId = authoredUnitId("class_fighter");
     const paladinUnitId = authoredUnitId("class_paladin");
     const wizardUnitId = authoredUnitId("class_wizard");
-    const fighterProgressions = supportedProgressionsForClass(
-      fighterUnitId,
-      CHARACTER_CREATION_SUPPORT_PROFILE,
-    );
-    const fighterProgression = fighterProgressions[0];
-    if (fighterProgression === undefined) {
-      throw new Error("The support profile must admit a Fighter progression.");
-    }
-
-    expect(
-      isSupportedProgression(
-        fighterProgression,
-        CHARACTER_CREATION_SUPPORT_PROFILE,
-      ),
-    ).toBe(true);
-    expect(
-      supportedProgressionForOptionId(
-        progressionOptionId(fighterProgression),
-        CHARACTER_CREATION_SUPPORT_PROFILE,
-      ),
-    ).toEqual(fighterProgression);
-    const fighterLevelTwo = fighterProgressions.find(
-      (progression) => progression.advancements.length === 1,
-    );
-    if (fighterLevelTwo === undefined) {
-      throw new Error(
-        "The support profile must admit a Fighter 2 progression.",
-      );
-    }
-    const rolledLevelTwo = {
-      ...fighterLevelTwo,
-      advancements: fighterLevelTwo.advancements.map((advancement) => ({
-        ...advancement,
-        hitPointRule: {
-          tag: "rolledHigherLevelGain" as const,
-          hitDieResult: DieRollResult(3),
-        },
-      })),
-    };
-    expect(
-      isSupportedProgression(
-        rolledLevelTwo,
-        CHARACTER_CREATION_SUPPORT_PROFILE,
-      ),
-    ).toBe(true);
-    expect(
-      isSupportedProgression(
-        {
-          ...rolledLevelTwo,
-          advancements: rolledLevelTwo.advancements.map((advancement) => ({
-            ...advancement,
-            classUnitId: classUnitId(authoredUnitId("synthetic_class")),
-          })),
-        },
-        CHARACTER_CREATION_SUPPORT_PROFILE,
-      ),
-    ).toBe(false);
-    expect(
-      supportedProgressionForOptionId(
-        creationChoiceOptionId("synthetic:unsupported:progression"),
-        CHARACTER_CREATION_SUPPORT_PROFILE,
-      ),
-    ).toBeUndefined();
-    expect(
-      supportedProgressionsForClass(
-        authoredUnitId("synthetic_class"),
-        CHARACTER_CREATION_SUPPORT_PROFILE,
-      ),
-    ).toEqual([]);
-
     expect(
       supportedPurchasableEquipmentUnitIdsForClass(
         fighterUnitId,
@@ -233,12 +255,6 @@ describe("character creation support-profile boundaries", () => {
       methods: SUPPORTED_ABILITY_SCORE_METHODS,
     };
 
-    expect(
-      supportedDraftOptionIds(
-        abilityScoreHole.source,
-        CHARACTER_CREATION_SUPPORT_PROFILE,
-      ),
-    ).toBeUndefined();
     expect(
       supportedHoleOptionIds(
         abilityScoreHole,

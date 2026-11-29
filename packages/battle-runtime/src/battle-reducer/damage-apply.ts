@@ -1699,6 +1699,7 @@ export function concentrationSavingThrowHole(
         combatant,
         combatant.concentration,
       ),
+      automaticSuccessTargetIds: [],
       bonuses: [],
     },
   });

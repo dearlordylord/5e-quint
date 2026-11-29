@@ -1,3 +1,9 @@
+import type { AcceptedCharacterLevelGain } from "./character-development-types.ts";
+import {
+  characterBuildFeaturesWithWeaponMasterySelections,
+  selectedWeaponMasteryUnitIds,
+} from "./mutable-class-choices.ts";
+import { preparationReplacementSource } from "./prepared-spell-selection.ts";
 import type { AbilityScoreIncreaseDeltaWithCap } from "./choice-option-codecs.ts";
 import {
   resolveFeatSelectionScoreSequence,
@@ -62,6 +68,7 @@ import type {
 
 import {
   classFeatureGrantChoiceHoles,
+  grantExpertiseSkillSourceForSelection,
   subclassChoiceHolesAtLevel,
   selectedFeatAbilityScoreIncreaseOptions,
   choiceOptionIdsFitHole,
@@ -76,6 +83,7 @@ import {
   classLevelForUnit,
   characterProgressionWithClassLevelGain,
   type CharacterProgressionLevelIssue,
+  type CharacterBuildProgression,
   type ClassUnitId,
   type HigherLevelClassHitPointRule,
   rolledHitDieResultAboveHitDie,
@@ -87,6 +95,7 @@ import {
   eldritchInvocationId,
   sorcererMetamagicOptionId,
   type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildEldritchInvocationRepeatableChoice,
   type CharacterBuildFeature,
   type CharacterChoiceSelection,
@@ -1247,11 +1256,68 @@ export function sorcererLevelGain(input: {
   });
 }
 
-export function advanceCharacterBuildClassLevel(input: {
-  readonly build: CharacterBuild;
+type CharacterBuildLevelGainInput<
+  LevelGain extends CharacterBuildClassLevelGain = CharacterBuildClassLevelGain,
+> = {
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
-  readonly levelGain: CharacterBuildClassLevelGain;
-}): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
+  readonly levelGain: LevelGain;
+};
+
+type SpellcastingLevelGainInput<
+  LevelGain extends CharacterBuildClassLevelGain = CharacterBuildClassLevelGain,
+> = CharacterBuildLevelGainInput<LevelGain> & {
+  readonly gainedProgression: CharacterBuildProgression;
+};
+
+export function preparedSpellIdsForLevelGain(
+  input: CharacterBuildLevelGainInput,
+): readonly UnitRecord["id"][] | undefined {
+  if (input.levelGain.tag !== "classLevelGain") return undefined;
+  const preparation = preparationReplacementSource({
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+    sourceUnitId: input.levelGain.classUnitId,
+  });
+  return Result.isSuccess(preparation)
+    ? preparation.success.source.preparedSpells
+    : undefined;
+}
+
+export function advanceCharacterBuildClassLevel(
+  input: CharacterBuildLevelGainInput & { readonly build: CharacterBuild },
+): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
+  return Result.map(applyCharacterBuildClassLevel(input), (build) => {
+    const { levelGain } = input;
+    const preparedSpellIdsBeforeGain = preparedSpellIdsForLevelGain(input);
+    const preparation =
+      preparedSpellIdsBeforeGain === undefined
+        ? {}
+        : { preparedSpellIdsBeforeGain };
+    const accepted: AcceptedCharacterLevelGain =
+      "weaponMastery" in levelGain
+        ? {
+            gain: levelGain,
+            masteredWeaponIdsBeforeGain: selectedWeaponMasteryUnitIds(
+              input.build,
+              levelGain.weaponMastery.featureUnitId,
+            ),
+            ...preparation,
+          }
+        : { gain: levelGain, ...preparation };
+    return {
+      ...build,
+      development: {
+        ...input.build.development,
+        levelGains: [...input.build.development.levelGains, accepted],
+      },
+    };
+  });
+}
+
+export function applyCharacterBuildClassLevel(
+  input: CharacterBuildLevelGainInput,
+): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
   const classUnit = classUnitRecord({
     unitLibrary: input.unitLibrary,
     classUnitId: input.levelGain.classUnitId,
@@ -1272,7 +1338,28 @@ export function advanceCharacterBuildClassLevel(input: {
     });
   }
 
-  const spellcasting = updateSpellcastingForClassLevelGain(input);
+  const progression = characterProgressionWithClassLevelGain({
+    progression: input.build.progression,
+    classUnitId: input.levelGain.classUnitId,
+    hitPointRule: input.levelGain.hitPointRule,
+    // RAW: character-creation.md Level Advancement steps 2 and 5: the level's
+    // Hit Points use the modifier before its own feats raise Constitution.
+    constitutionModifierAtGain: abilityModifier(input.build.abilityScores.con),
+  });
+  /* v8 ignore start -- @preserve -- A parsed level gain cannot make its already-valid progression nonconsecutive; this reports malformed direct inputs. */
+  if (Result.isFailure(progression)) {
+    return Result.fail({
+      code: "invalidCharacterProgressionLevel",
+      issue: progression.failure,
+      message: "Cannot add class level to CharacterBuild progression.",
+    });
+  }
+  /* v8 ignore stop -- @preserve */
+
+  const spellcasting = updateSpellcastingForClassLevelGain({
+    ...input,
+    gainedProgression: progression.success,
+  });
   if (Result.isFailure(spellcasting)) return Result.fail(spellcasting.failure);
   const buildForFeatureUpdate = characterBuildWithSpellcasting(
     input.build,
@@ -1357,24 +1444,6 @@ export function advanceCharacterBuildClassLevel(input: {
     Match.exhaustive,
   );
   if (Result.isFailure(features)) return Result.fail(features.failure);
-
-  const progression = characterProgressionWithClassLevelGain({
-    progression: input.build.progression,
-    classUnitId: input.levelGain.classUnitId,
-    hitPointRule: input.levelGain.hitPointRule,
-    // RAW: character-creation.md Level Advancement steps 2 and 5: the level's
-    // Hit Points use the modifier before its own feats raise Constitution.
-    constitutionModifierAtGain: abilityModifier(input.build.abilityScores.con),
-  });
-  /* v8 ignore start -- @preserve -- A parsed level gain cannot make its already-valid progression nonconsecutive; this reports malformed direct inputs. */
-  if (Result.isFailure(progression)) {
-    return Result.fail({
-      code: "invalidCharacterProgressionLevel",
-      issue: progression.failure,
-      message: "Cannot add class level to CharacterBuild progression.",
-    });
-  }
-  /* v8 ignore stop -- @preserve */
 
   const choiceGains = applyNewClassLevelChoices({
     build: { ...buildForFeatureUpdate, features: features.success },
@@ -1539,9 +1608,9 @@ export function applyCharacterBuildWarlockLevelGainWithRoute<
 }
 
 function characterBuildWithSpellcasting(
-  build: CharacterBuild,
-  spellcasting: CharacterBuild["spellcasting"],
-): CharacterBuild {
+  build: CharacterBuildProjection,
+  spellcasting: CharacterBuildProjection["spellcasting"],
+): CharacterBuildProjection {
   const { spellcasting: _spellcasting, ...buildWithoutSpellcasting } = build;
   return spellcasting === undefined
     ? buildWithoutSpellcasting
@@ -1588,18 +1657,15 @@ function isWarlockInvocationRouteRejectionIssue(
   );
 }
 
-function updateSpellcastingForClassLevelGain(input: {
-  readonly build: CharacterBuild;
-  readonly unitLibrary: UnitCatalog;
-  readonly levelGain: CharacterBuildClassLevelGain;
-}): Result.Result<
-  CharacterBuild["spellcasting"],
+function updateSpellcastingForClassLevelGain(
+  input: SpellcastingLevelGainInput,
+): Result.Result<
+  CharacterBuildProjection["spellcasting"],
   CharacterBuildAdvancementIssue
 > {
   if (input.levelGain.tag === "warlockLevelGain") {
     return updateWarlockPactMagic({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
+      ...input,
       levelGain: input.levelGain,
     });
   }
@@ -1608,16 +1674,14 @@ function updateSpellcastingForClassLevelGain(input: {
     input.levelGain.tag === "classLevelGainWithFightingStyleCantripReplacement"
   ) {
     return updateFightingStyleCantrips({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
+      ...input,
       levelGain: input.levelGain,
     });
   }
 
   if (input.levelGain.tag === "classLevelGainWithListPreparedSpellcasting") {
     return updateListPreparedSpellcasting({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
+      ...input,
       levelGain: input.levelGain,
     });
   }
@@ -1632,15 +1696,12 @@ function updateSpellcastingForClassLevelGain(input: {
   });
 }
 
-function updateClassSpellcastingForClassLevelGain(input: {
-  readonly build: CharacterBuild;
-  readonly unitLibrary: UnitCatalog;
-  readonly levelGain: Extract<
-    CharacterBuildClassLevelGain,
-    { readonly tag: "classLevelGain" }
-  >;
-}): Result.Result<
-  CharacterBuild["spellcasting"],
+function updateClassSpellcastingForClassLevelGain(
+  input: SpellcastingLevelGainInput<
+    Extract<CharacterBuildClassLevelGain, { readonly tag: "classLevelGain" }>
+  >,
+): Result.Result<
+  CharacterBuildProjection["spellcasting"],
   CharacterBuildAdvancementIssue
 > {
   const classUnit = classUnitRecord({
@@ -1666,8 +1727,7 @@ function updateClassSpellcastingForClassLevelGain(input: {
     isListPreparedSpellcastingCreation(facts.spellcasting)
   ) {
     return updateListPreparedSpellcasting({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
+      ...input,
       levelGain: {
         tag: "classLevelGainWithListPreparedSpellcasting",
         classUnitId: input.levelGain.classUnitId,
@@ -1685,7 +1745,7 @@ function updateClassSpellcastingForClassLevelGain(input: {
 
 function unchangedWarlockSpellcastingForClassLevelGain(
   input: {
-    readonly build: CharacterBuild;
+    readonly build: CharacterBuildProjection;
     readonly levelGain: Extract<
       CharacterBuildClassLevelGain,
       { readonly tag: "classLevelGain" }
@@ -1693,7 +1753,7 @@ function unchangedWarlockSpellcastingForClassLevelGain(
   },
   facts: ReturnType<typeof projectClassDefinitionFacts>,
 ): Result.Result<
-  CharacterBuild["spellcasting"],
+  CharacterBuildProjection["spellcasting"],
   CharacterBuildAdvancementIssue
 > {
   const currentWarlockLevel = classLevelForUnit(
@@ -1718,12 +1778,10 @@ function unchangedWarlockSpellcastingForClassLevelGain(
   return Result.succeed(input.build.spellcasting);
 }
 
-function updateListPreparedSpellcasting(input: {
-  readonly build: CharacterBuild;
-  readonly unitLibrary: UnitCatalog;
-  readonly levelGain: CharacterBuildListPreparedSpellcastingOnlyLevelGain;
-}): Result.Result<
-  CharacterBuild["spellcasting"],
+function updateListPreparedSpellcasting(
+  input: SpellcastingLevelGainInput<CharacterBuildListPreparedSpellcastingOnlyLevelGain>,
+): Result.Result<
+  CharacterBuildProjection["spellcasting"],
   CharacterBuildAdvancementIssue
 > {
   const spellcasting = input.build.spellcasting;
@@ -1741,6 +1799,7 @@ function updateListPreparedSpellcasting(input: {
 
   const preparedSpellcasting = applyListPreparedSpellcastingLevelGain({
     build: input.build,
+    gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
     classUnitId: input.levelGain.classUnitId,
     source,
@@ -2022,7 +2081,7 @@ function parseSorcererMetamagicReplacement(input: {
 }
 
 function plainClassLevelGainFeatures(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly levelGain: CharacterBuildPlainClassLevelGain;
 }): Result.Result<
@@ -2100,7 +2159,7 @@ function plainClassLevelGainFeatures(input: {
 }
 
 function weaponMasterySelectionsCanRemainUnchanged(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly classUnitId: ClassUnitId;
@@ -2140,10 +2199,10 @@ function weaponMasterySelectionsCanRemainUnchanged(input: {
   /* v8 ignore stop -- @preserve */
   const { currentProfile, nextProfile } = levelProfiles;
 
-  const selectedWeaponUnitIds = selectedWeaponMasteryFeaturesForFeature(
-    input.build.features,
+  const selectedWeaponUnitIds = selectedWeaponMasteryUnitIds(
+    input.build,
     feature.success.id,
-  ).map((selectedFeature) => selectedFeature.unitId);
+  );
   if (selectedWeaponUnitIds.length !== currentProfile.choiceCount) {
     return Result.fail({
       code: "invalidWeaponMasterySelectionCount",
@@ -2204,7 +2263,7 @@ function weaponMasteryChoiceProfilesForLevelGain(
 }
 
 function updateWeaponMasterySelectedFeatures(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly levelGain: CharacterBuildWeaponMasteryLevelGain;
 }): Result.Result<
@@ -2271,10 +2330,10 @@ function updateWeaponMasterySelectedFeatures(input: {
   /* v8 ignore stop -- @preserve */
   const { currentProfile, nextProfile } = levelProfiles;
 
-  const currentWeaponUnitIds = selectedWeaponMasteryFeaturesForFeature(
-    input.build.features,
+  const currentWeaponUnitIds = selectedWeaponMasteryUnitIds(
+    input.build,
     feature.success.id,
-  ).map((feature) => feature.unitId);
+  );
   if (currentWeaponUnitIds.length !== currentProfile.choiceCount) {
     return Result.fail({
       code: "invalidWeaponMasterySelectionCount",
@@ -2363,50 +2422,8 @@ function updateWeaponMasterySelectedFeatures(input: {
       });
 }
 
-function characterBuildFeaturesWithWeaponMasterySelections(
-  features: readonly CharacterBuildFeature[],
-  featureUnitId: UnitRecord["id"],
-  selectedWeaponUnitIds: readonly UnitRecord["id"][],
-): readonly CharacterBuildFeature[] {
-  const nextFeatures: CharacterBuildFeature[] = [];
-  let inserted = false;
-
-  for (const feature of features) {
-    if (
-      feature.kind !== "selectedClassChoice" ||
-      feature.selectedFromUnitId !== featureUnitId
-    ) {
-      nextFeatures.push(feature);
-      continue;
-    }
-
-    if (!inserted) {
-      nextFeatures.push(
-        ...selectedWeaponUnitIds.map((unitId) => ({
-          kind: "selectedClassChoice" as const,
-          unitId,
-          selectedFromUnitId: featureUnitId,
-        })),
-      );
-      inserted = true;
-    }
-  }
-
-  if (!inserted) {
-    nextFeatures.push(
-      ...selectedWeaponUnitIds.map((unitId) => ({
-        kind: "selectedClassChoice" as const,
-        unitId,
-        selectedFromUnitId: featureUnitId,
-      })),
-    );
-  }
-
-  return nextFeatures;
-}
-
 function weaponMasteryFeatureForClass(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly classUnitId: ClassUnitId;
@@ -2450,25 +2467,6 @@ function weaponMasteryFeatureForClass(input: {
   /* v8 ignore stop -- @preserve */
 }
 
-function selectedWeaponMasteryFeaturesForFeature(
-  features: readonly CharacterBuildFeature[],
-  featureUnitId: UnitRecord["id"],
-): readonly Extract<
-  CharacterBuildFeature,
-  { readonly kind: "selectedClassChoice" }
->[] {
-  return features.filter(
-    (
-      feature,
-    ): feature is Extract<
-      CharacterBuildFeature,
-      { readonly kind: "selectedClassChoice" }
-    > =>
-      feature.kind === "selectedClassChoice" &&
-      feature.selectedFromUnitId === featureUnitId,
-  );
-}
-
 function duplicateWeaponMasterySelectionIssue(
   featureUnitId: UnitRecord["id"],
   weaponUnitIds: readonly UnitRecord["id"][],
@@ -2490,7 +2488,7 @@ function duplicateWeaponMasterySelectionIssue(
 }
 
 function replaceFightingStyleSelectedFeature(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly levelGain: CharacterBuildFighterFightingStyleReplacementLevelGain;
 }): Result.Result<
@@ -2523,7 +2521,7 @@ function replaceFightingStyleSelectedFeature(input: {
 }
 
 function fightingStyleSelectedFeaturesReplaced(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: ClassUnitId;
   readonly selectedFeatUnitId: FightingStyleFeatUnitId;
@@ -2612,12 +2610,10 @@ function fightingStyleSelectedFeaturesReplaced(input: {
   );
 }
 
-function updateFightingStyleCantrips(input: {
-  readonly build: CharacterBuild;
-  readonly unitLibrary: UnitCatalog;
-  readonly levelGain: CharacterBuildFightingStyleCantripReplacementLevelGain;
-}): Result.Result<
-  CharacterBuild["spellcasting"],
+function updateFightingStyleCantrips(
+  input: SpellcastingLevelGainInput<CharacterBuildFightingStyleCantripReplacementLevelGain>,
+): Result.Result<
+  CharacterBuildProjection["spellcasting"],
   CharacterBuildAdvancementIssue
 > {
   const featureChoice = fightingStyleCantripFeatureChoiceForClass({
@@ -2652,6 +2648,7 @@ function updateFightingStyleCantrips(input: {
 
   const preparedSpellcasting = applyListPreparedSpellcastingLevelGain({
     build: input.build,
+    gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
     classUnitId: input.levelGain.classUnitId,
     source,
@@ -2758,7 +2755,8 @@ function fightingStyleCantripsReplaced(input: {
 }
 
 function applyListPreparedSpellcastingLevelGain(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
+  readonly gainedProgression: CharacterBuildProgression;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: ClassUnitId;
   readonly source: CharacterBuildSpellcastingSource;
@@ -2793,9 +2791,13 @@ function applyListPreparedSpellcastingLevelGain(input: {
     facts.spellcasting,
     currentClassLevel,
   );
+  const nextClassLevel = classLevelForUnit(
+    input.gainedProgression,
+    input.classUnitId,
+  );
   const nextSpellcasting = classSpellcastingCreationAtLevel(
     facts.spellcasting,
-    currentClassLevel + 1,
+    nextClassLevel,
   );
   /* v8 ignore start -- @preserve -- The list-prepared level-gain route is admitted only when both adjacent table rows and its class spell list exist. */
   if (
@@ -2816,16 +2818,18 @@ function applyListPreparedSpellcastingLevelGain(input: {
 
   const preparedSpells = applyListPreparedSpellChanges({
     eligibleSpellLists: listPreparedSpellEligibleSpellLists({
-      build: input.build,
+      build: {
+        features: input.build.features,
+        progression: input.gainedProgression,
+      },
       unitLibrary: input.unitLibrary,
       className: facts.className,
-      classUnitId: input.classUnitId,
-      nextClassLevel: currentClassLevel + 1,
+      nextClassLevel,
     }),
     currentPreparedSpells: input.source.preparedSpells,
     levelGain: input.levelGain,
     currentClassLevel,
-    nextClassLevel: currentClassLevel + 1,
+    nextClassLevel,
     currentSpellcasting,
     nextSpellcasting,
     unitLibrary: input.unitLibrary,
@@ -2957,63 +2961,36 @@ function replaceListPreparedSpell(input: {
 }
 
 type PreparedSpellListExpansionInput = {
-  readonly build: Pick<CharacterBuild, "features">;
+  readonly build: Pick<CharacterBuildProjection, "features" | "progression">;
   readonly unitLibrary: UnitCatalog;
   readonly className: ClassSpellListName;
-  readonly classUnitId: ClassUnitId;
   readonly nextClassLevel: number;
 };
 
 function listPreparedSpellEligibleSpellLists(
   input: PreparedSpellListExpansionInput,
 ): readonly ClassSpellListName[] {
-  const additionalSpellLists = input.build.features.flatMap((feature) =>
-    additionalPreparedSpellListsForSelectedFeature(feature, input),
-  );
+  const additionalSpellLists = characterBuildFeatureUnitIds(
+    input.build,
+    input.unitLibrary,
+  ).flatMap((featureUnitId) => {
+    const unit = input.unitLibrary.getUnit(featureUnitId);
+    if (Option.isNone(unit)) return [];
+    const projection = projectCharacterCreationFeature(unit.value);
+    if (
+      projection.tag !== "readable" ||
+      projection.value.kind !== "class_feature"
+    )
+      return [];
+    const facts = projection.value.facts;
+    return facts.className === input.className &&
+      facts.acquiredAtLevel <= input.nextClassLevel &&
+      facts.mechanics.family === "prepared_spell_list_expansion" &&
+      facts.mechanics.baseSpellList === input.className
+      ? facts.mechanics.additionalEligibleSpellLists
+      : [];
+  });
   return [...new Set([input.className, ...additionalSpellLists])];
-}
-
-function additionalPreparedSpellListsForSelectedFeature(
-  feature: CharacterBuildFeature,
-  input: PreparedSpellListExpansionInput,
-): readonly ClassSpellListName[] {
-  if (
-    feature.kind !== "selectedClassChoice" ||
-    feature.selectedFromUnitId !== input.classUnitId
-  ) {
-    return [];
-  }
-  const unit = input.unitLibrary.getUnit(feature.unitId);
-  if (Option.isNone(unit)) return [];
-  const projection = projectCharacterCreationFeature(unit.value);
-  if (
-    projection.tag !== "readable" ||
-    projection.value.kind !== "class_feature"
-  ) {
-    return [];
-  }
-  const facts = projection.value.facts;
-  if (!selectedFeatureExpandsPreparedSpellLists(facts, input)) {
-    return [];
-  }
-  return facts.mechanics.additionalEligibleSpellLists;
-}
-
-function selectedFeatureExpandsPreparedSpellLists(
-  facts: CharacterCreationClassFeatureFacts,
-  input: Pick<PreparedSpellListExpansionInput, "className" | "nextClassLevel">,
-): facts is CharacterCreationClassFeatureFacts & {
-  readonly mechanics: Extract<
-    CharacterCreationClassFeatureFacts["mechanics"],
-    { readonly family: "prepared_spell_list_expansion" }
-  >;
-} {
-  return (
-    facts.className === input.className &&
-    facts.acquiredAtLevel <= input.nextClassLevel &&
-    facts.mechanics.family === "prepared_spell_list_expansion" &&
-    facts.mechanics.baseSpellList === input.className
-  );
 }
 
 function preparedSpellLevelFromEligibleLists(
@@ -3033,7 +3010,7 @@ function preparedSpellLevelFromEligibleLists(
 }
 
 function updateSorcererMetamagicOptions(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly levelGain: CharacterBuildSorcererMetamagicLevelGain;
 }): Result.Result<
@@ -3153,7 +3130,7 @@ function updateSorcererMetamagicOptions(input: {
 }
 
 function sorcererMetamagicCanRemainUnchanged(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: SorcererClassUnitId;
   readonly sorcererLevel: number;
@@ -3279,7 +3256,7 @@ function replaceSorcererMetamagicOptionSelection(input: {
 }
 
 function updateWarlockEldritchInvocations(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly levelGain: CharacterBuildWarlockLevelGain;
 }): Result.Result<
@@ -3462,7 +3439,7 @@ function replaceEldritchInvocationSelection(input: {
 }
 
 function updateWarlockPactMagic(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly levelGain: CharacterBuildWarlockLevelGain;
 }): Result.Result<CharacterBuildSpellcasting, CharacterBuildAdvancementIssue> {
@@ -3564,7 +3541,7 @@ function mapCharacterBuildSpellcastingSources(
 }
 
 function warlockPactMagicCanRemainUnchanged(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly classUnitId: WarlockClassUnitId;
   readonly currentWarlockLevel: number;
   readonly nextWarlockLevel: number;
@@ -4352,7 +4329,7 @@ function repeatableChoicesMatch(
 }
 
 function unmetEldritchInvocationPrerequisite(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: WarlockClassUnitId;
   readonly warlockLevel: number;
@@ -4404,7 +4381,7 @@ function unmetEldritchInvocationPrerequisite(input: {
 }
 
 function eldritchInvocationPrerequisiteSatisfied(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: WarlockClassUnitId;
   readonly warlockLevel: number;
@@ -4448,7 +4425,7 @@ function eldritchInvocationRequiresKnownInvocation(input: {
 }
 
 function invalidRepeatableChoiceIssue(input: {
-  readonly build: Pick<CharacterBuild, "spellcasting">;
+  readonly build: Pick<CharacterBuildProjection, "spellcasting">;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: WarlockClassUnitId;
   readonly selection: EldritchInvocationSelection;
@@ -4499,7 +4476,7 @@ function invalidRepeatableChoiceIssue(input: {
 }
 
 function hasKnownWarlockCantripForInvocationPrerequisite(input: {
-  readonly build: Pick<CharacterBuild, "spellcasting">;
+  readonly build: Pick<CharacterBuildProjection, "spellcasting">;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: WarlockClassUnitId;
   readonly cantrip: Extract<
@@ -4521,7 +4498,7 @@ function hasKnownWarlockCantripForInvocationPrerequisite(input: {
 }
 
 function knownWarlockCantripIds(
-  build: Pick<CharacterBuild, "spellcasting">,
+  build: Pick<CharacterBuildProjection, "spellcasting">,
   classUnitId: WarlockClassUnitId,
   unitLibrary: UnitCatalog,
 ): readonly UnitRecord["id"][] {
@@ -4559,7 +4536,7 @@ function repeatableChoiceMatchesRule(input: {
 }
 
 function repeatableChoiceAvailableForBuild(input: {
-  readonly build: Pick<CharacterBuild, "spellcasting">;
+  readonly build: Pick<CharacterBuildProjection, "spellcasting">;
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: WarlockClassUnitId;
   readonly choiceRule: EldritchInvocationRepeatableChoiceRule;
@@ -4586,7 +4563,7 @@ function repeatableChoiceAvailableForBuild(input: {
 }
 
 function warlockSpellcastingSource(
-  build: Pick<CharacterBuild, "spellcasting">,
+  build: Pick<CharacterBuildProjection, "spellcasting">,
   classUnitId: WarlockClassUnitId,
 ): CharacterBuildSpellcastingSource | undefined {
   return build.spellcasting?.sources.find(
@@ -4799,11 +4776,11 @@ function isSelectedFromFeature(
 }
 
 function applyClassLevelFeatChoiceGains(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly levelGain: CharacterBuildClassLevelGain;
-}): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
+}): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
   const nextLevel = characterClassLevel(
     classLevelForUnit(input.build.progression, input.levelGain.classUnitId) + 1,
   );
@@ -4907,12 +4884,12 @@ function applyClassLevelFeatChoiceGains(input: {
 }
 
 function applyPreparedSpellAccessLevelGain(input: {
-  readonly build: CharacterBuild;
-  readonly previousBuild: CharacterBuild;
+  readonly build: CharacterBuildProjection;
+  readonly previousBuild: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly levelGain: CharacterBuildClassLevelGain;
-}): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
+}): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
   const invalid = (
     message: string,
   ): Result.Result<never, CharacterBuildAdvancementIssue> =>
@@ -4963,17 +4940,20 @@ function applyPreparedSpellAccessLevelGain(input: {
 }
 
 function applyNewClassLevelChoices(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly levelGain: CharacterBuildClassLevelGain;
-}): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
+}): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
   const invalid = (
     message: string,
   ): Result.Result<never, CharacterBuildAdvancementIssue> =>
     Result.fail({ code: "invalidClassLevelChoices", message });
-  const nextLevel =
-    classLevelForUnit(input.build.progression, input.classUnit.id) + 1;
+  const classLevel = classLevelForUnit(
+    input.build.progression,
+    input.classUnit.id,
+  );
+  const nextLevel = classLevel + 1;
   const gains = classLevelUnitChoiceGains(input.levelGain, input.classUnit);
   const facts = projectClassDefinitionFacts(input.classUnit);
   const subclassHoles = subclassChoiceHolesAtLevel({
@@ -5062,12 +5042,18 @@ function applyNewClassLevelChoices(input: {
   );
   if (Result.isFailure(proficiencies))
     return invalid("Owning build proficiencies could not be projected.");
+  const ownedFeatures = new Set(
+    characterBuildFeatureUnitIds(input.build, input.unitLibrary),
+  );
   const holes = [...input.classUnit.featureGrants, ...subclassGrants]
     .filter((grant) => grant.level === nextLevel)
     .flatMap((grant) =>
       classFeatureGrantChoiceHoles(grant.unitId, input.unitLibrary, {
         classLevel: nextLevel,
         grantLevel: grant.level,
+        ...(ownedFeatures.has(grant.unitId)
+          ? { classLevelBeforeRepeatingExpertiseGrant: classLevel }
+          : {}),
         ownedSkillProficiencies: proficiencies.success.skills,
         ownedSkillExpertise: proficiencies.success.expertise,
         ownedToolProficiencies: proficiencies.success.tools,
@@ -5088,7 +5074,10 @@ function applyNewClassLevelChoices(input: {
     return invalid(
       "Gained choices must originate from a newly earned class or subclass grant.",
     );
-  const gainedProficiencies = gainedClassProficiencySubjects(choices);
+  const gainedProficiencies = gainedClassProficiencySubjects(
+    choices,
+    input.unitLibrary,
+  );
   if (Result.isFailure(gainedProficiencies))
     return Result.fail(gainedProficiencies.failure);
   return Result.succeed({
@@ -5249,8 +5238,8 @@ function advancedFeatFeature(
 }
 
 type PreparedSpellAccessLevelGainInput = {
-  readonly build: CharacterBuild;
-  readonly previousBuild: CharacterBuild;
+  readonly build: CharacterBuildProjection;
+  readonly previousBuild: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classUnit: ClassRecord;
   readonly levelGain: CharacterBuildClassLevelGain;
@@ -5351,6 +5340,7 @@ function gainedClassProficiencySubjects(
     CharacterChoiceSelection,
     { readonly kind: "unitChoice" }
   >[],
+  unitLibrary: UnitCatalog,
 ): Result.Result<
   readonly CharacterBuildProficiencyChoiceSubject[],
   CharacterBuildAdvancementIssue
@@ -5363,11 +5353,17 @@ function gainedClassProficiencySubjects(
   for (const choice of choices) {
     if (choice.source.choiceKey !== CLASS_FEATURE_PROFICIENCY_CHOICE_KEY)
       continue;
+    const grantsExpertise =
+      grantExpertiseSkillSourceForSelection(choice, unitLibrary) !== undefined;
     for (const option of choice.options) {
       const decoded = decodeProficiencyGrantSubjectOptionId(option.optionId);
       if (Result.isFailure(decoded))
         return invalid("Gained proficiency choice could not be decoded.");
-      proficiencyChoices.push(decoded.success);
+      proficiencyChoices.push(
+        grantsExpertise && decoded.success.kind === "skill"
+          ? { kind: "skill_expertise", skill: decoded.success.skill }
+          : decoded.success,
+      );
     }
   }
   const skills = proficiencyChoices.flatMap((subject) =>
@@ -5381,7 +5377,7 @@ function gainedClassProficiencySubjects(
 }
 
 function resolvePreparedSpellAccessSelection(
-  previousBuild: CharacterBuild,
+  previousBuild: CharacterBuildProjection,
   feature: Extract<UnitRecord, { readonly kind: "class_feature" }>,
   gain: PreparedSpellAccessGain | undefined,
 ): Result.Result<

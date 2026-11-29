@@ -55,6 +55,8 @@ import {
   type CreationHole,
   type UnitChoiceKey,
 } from "./index.ts";
+import { progressionClassPath } from "./character-progression-types.ts";
+import { progressionFill } from "./supported-progression-fill.test-support.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
@@ -64,13 +66,15 @@ import {
   CLASS_PREPARED_SPELL_CHOICE_KEY,
   CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
   CLASS_SUBCLASS_CHOICE_KEY,
+  EQUIPMENT_PURCHASE_CHOICE_KEY,
   PALADIN_FIGHTING_STYLE_CHOICE_KEY,
-  progressionOptionId,
   RANGER_FIGHTING_STYLE_CHOICE_KEY,
   WIZARD_PREPARED_SPELL_CHOICE_KEY,
   WIZARD_SPELLBOOK_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
+
+import type { CharacterBuildProjection } from "./types.ts";
 
 const BARD_EXPERTISE_UNIT_ID = "bard_expertise";
 const CLERIC_CHANNEL_DIVINITY_UNIT_ID = "cleric_channel_divinity";
@@ -1215,7 +1219,7 @@ function classBuild(input: {
   readonly startingClass: UnitRecord["id"];
   readonly totalLevel: 2;
   readonly proficiencyChoices?: CharacterBuild["proficiencyChoices"];
-}): CharacterBuild {
+}): CharacterBuildProjection {
   return {
     progression: {
       startingClass: classUnitId(input.startingClass),
@@ -1261,6 +1265,9 @@ function supportProfileFillForHole(input: {
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): CreationFill {
   const hole = input.hole;
+  if (hole.kind === "progression") {
+    return progressionFill(progressionClassPath(input.progression));
+  }
   if (hole.kind === "abilityScores") {
     return {
       kind: "abilityScores",
@@ -1285,10 +1292,20 @@ function supportProfileFillForHole(input: {
       `No support-profile options for class-feature selected identity hole ${hole.holeId}.`,
     );
   }
+  if (
+    hole.source.tag === "unitChoice" &&
+    hole.source.choiceKey === EQUIPMENT_PURCHASE_CHOICE_KEY &&
+    supportedOptionIds.includes(creationChoiceOptionId("weapon_quarterstaff"))
+  ) {
+    return {
+      kind: "choice",
+      holeId: hole.holeId,
+      optionIds: [creationChoiceOptionId("weapon_quarterstaff")],
+    };
+  }
   const selectedOptionIds = (
     preferredOptionIdsForHole({
       hole,
-      progression: input.progression,
       preferredOptionIdsBySource: input.preferredOptionIdsBySource,
     }) ?? hole.options.map((option) => option.optionId)
   )
@@ -1314,13 +1331,9 @@ function supportProfileFillForHole(input: {
 
 function preferredOptionIdsForHole(input: {
   readonly hole: Extract<CreationHole, { readonly kind: "choice" }>;
-  readonly progression: CharacterProgression;
   readonly preferredOptionIdsBySource: PreferredOptionIdsBySource;
 }): readonly CreationChoiceOptionId[] | undefined {
   const source = input.hole.source;
-  if (source.tag === "draft" && source.path === "draft.progression.initial") {
-    return [progressionOptionId(input.progression)];
-  }
   if (source.tag === "draft" && source.path === "draft.background") {
     return [creationChoiceOptionId("background_soldier")];
   }
@@ -1403,7 +1416,7 @@ function choiceSourceKey(unitId: string, choiceKey: UnitChoiceKey): string {
 }
 
 function requiredBuildResource(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitId: ClassFeatureSelectedIdentityUnitId,
 ): ReturnType<typeof characterBuildResources>[number] {
   const resource = characterBuildResources(build, unitLibrary).find(
@@ -1414,7 +1427,7 @@ function requiredBuildResource(
 }
 
 function requiredBuildFeatureUnitId(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitId: ClassFeatureSelectedIdentityUnitId,
 ): ClassFeatureSelectedIdentityUnitId {
   if (

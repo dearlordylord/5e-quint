@@ -6,7 +6,7 @@ import {
 import {
   characterBuildFeatureUnitIds,
   eldritchInvocationId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
@@ -61,6 +61,7 @@ import {
   parseCharacterSheetRetainedCompanionId,
   retainedCompanionProtocolFacts,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetCompanion,
   type CharacterSheetCompanionCreatureTypeOverride,
   type CharacterSheetCompanionFormSelection,
@@ -110,15 +111,17 @@ const PACT_OF_THE_CHAIN_INVOCATION_ID =
 const PACT_OF_THE_CHAIN_SPELL_ID = "find_familiar";
 
 export function characterSheetCompanion(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
 ): CharacterSheetCompanion {
   return sheet.companion;
 }
 
-export function replaceCharacterSheetCompanion(input: {
-  readonly sheet: CharacterSheet;
+export function replaceCharacterSheetCompanion<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly companion: CharacterSheetCompanion;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   return Result.succeed({ ...input.sheet, companion: input.companion });
 }
 
@@ -136,9 +139,11 @@ export function companionAfterLongRest(
     : companion;
 }
 
-export function createRetainedFamiliarLikeCompanion(
-  input: CharacterSheetRetainedCompanionCreationInput,
-): Result.Result<CharacterSheet, CharacterSheetIssue> {
+export function createRetainedFamiliarLikeCompanion<
+  History extends SheetBuildHistory,
+>(
+  input: CharacterSheetRetainedCompanionCreationInput<History>,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const source = retainedCompanionCreationSource(input);
   if (Result.isFailure(source)) return Result.fail(source.failure);
   const resolved = retainedCompanionResolvedForm({
@@ -401,7 +406,7 @@ function parseStoredRetainedCompanionHitPoints(
 }
 
 function retainedCompanionCreationSource(
-  input: CharacterSheetRetainedCompanionCreationInput,
+  input: CharacterSheetRetainedCompanionCreationInput<SheetBuildHistory>,
 ): Result.Result<RetainedCompanionCreationSourceFacts, CharacterSheetIssue> {
   const source = input.source;
   if (source.tag === "spellSlotSpellCast") {
@@ -506,7 +511,7 @@ function retainedCompanionCreationSource(
 }
 
 function retainedCompanionPreparedSpell(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
 }): Result.Result<CharacterSheetSpellSource, CharacterSheetIssue> {
@@ -532,7 +537,7 @@ function retainedCompanionPreparedSpell(input: {
 }
 
 function retainedCompanionInvocationSpell(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
 }): Result.Result<CharacterSheetSpellSource, CharacterSheetIssue> {
@@ -558,7 +563,7 @@ type RetainedCompanionSpellCastFeature = CharacterSheetClassFeatureFacts & {
 };
 
 function retainedCompanionSpellCastFeature(
-  input: CharacterSheetRetainedCompanionCreationInput & {
+  input: CharacterSheetRetainedCompanionCreationInput<SheetBuildHistory> & {
     readonly source: Extract<
       CharacterSheetRetainedCompanionCreationSource,
       { readonly tag: "classFeatureSpellCast" }
@@ -677,11 +682,13 @@ function retainedCompanionResolvedForm(input: {
     : Result.succeed(resolved.form);
 }
 
-function spendRetainedCompanionCreationSourceCost(input: {
-  readonly sheet: CharacterSheet;
+function spendRetainedCompanionCreationSourceCost<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly source: RetainedCompanionCreationSourceFacts;
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   if (input.source.spend.tag === "spellSlot") {
     return spendCharacterSheetSpellSlot({
       sheet: input.sheet,
@@ -699,11 +706,13 @@ function spendRetainedCompanionCreationSourceCost(input: {
   });
 }
 
-function spendRetainedCompanionUseCountResource(input: {
-  readonly sheet: CharacterSheet;
+function spendRetainedCompanionUseCountResource<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly resourceUnitId: UnitRecord["id"];
-}): Result.Result<CharacterSheet, CharacterSheetIssue> {
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const resources = characterSheetResources(input.sheet, input.unitLibrary);
   /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: retained-companion spending reuses the resource projection admitted for this sheet. */
   if (Result.isFailure(resources)) return Result.fail(resources.failure);
@@ -828,7 +837,7 @@ function requiredSpellSource(
 }
 
 function hasSelectedEldritchInvocation(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   invocationId: ReturnType<typeof eldritchInvocationId>,
 ): boolean {
   return build.features.some(

@@ -377,6 +377,36 @@ describe("Character Definition static projection", () => {
     });
   });
 
+  test("admits a class with an uninstalled referenced subclass option", () => {
+    const fighter = characterDefinitionRoots.find(
+      (unit) => unit.kind === "class" && unit.className === "fighter",
+    );
+    if (fighter === undefined)
+      throw new Error("The SRD test catalog must contain Fighter.");
+    const subclassChoice = characterDefinitionRootRelations(fighter).find(
+      (link) =>
+        link.targetKind === "unit" &&
+        link.relationKind === "reference" &&
+        link.sourceRole === "class-subclass-choice",
+    );
+    if (subclassChoice === undefined)
+      throw new Error("Fighter must reference a subclass option.");
+
+    const result = admitCharacterDefinitionMechanicsGraph({
+      unit: fighter,
+      surface: surfaceWithUnits(
+        completeSurface.units.filter(
+          ({ id }) => id !== subclassChoice.targetRecordId,
+        ),
+      ),
+    });
+
+    expect(result).toMatchObject({
+      tag: "admitted",
+      execution: { kind: "class", facts: { className: "fighter" } },
+    });
+  });
+
   test("reports an ambiguous dependency that the decoded schema permits", () => {
     const classRoot = characterDefinitionRoots.find(
       (

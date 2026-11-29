@@ -188,7 +188,6 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
       const draftChoices: Partial<
         Record<typeof hole.source.path, readonly string[]>
       > = {
-        "draft.progression.initial": ["Wizard 4 (Fixed higher-level HP gain)"],
         "draft.background": ["Sage"],
         "draft.species": ["Dwarf"],
         "draft.languages": ["Dwarvish", "Goblin"],
@@ -240,6 +239,23 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
         holeId: hole.holeId,
         method: "standardArray",
         value: abilityScores.success,
+      };
+    }
+    if (hole.kind === "progression") {
+      const classId = hole.classes.find(
+        (entry) => entry.classUnitId === "class_wizard",
+      )?.classUnitId;
+      const supported = hole.capabilities.singleClassLevelFrontiers.some(
+        (entry) =>
+          entry.classUnitId === classId && entry.throughClassLevel >= 4,
+      );
+      if (classId === undefined || !supported) {
+        return "The public SDK does not support the required Wizard level 4 progression.";
+      }
+      return {
+        kind: "progression",
+        holeId: hole.holeId,
+        classPath: [classId, classId, classId, classId],
       };
     }
     const requestedOptionIds = wantedOptionIds(hole);
@@ -391,8 +407,6 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
     characterSheets,
     observation: {
       controller: "beacon defenders",
-      sdkConstraint:
-        "Wizard 4 was the only exact fourth-level progression surfaced by the canonical initial creation hole.",
       sharedBuild: {
         class: "Wizard 4 (Evoker)",
         background: "Sage",

@@ -242,6 +242,7 @@ describe("creation fill reducer boundaries", () => {
       creationFillIssues(
         {
           draft,
+          unitLibrary,
           expectedRevision: draft.revision,
           fills: [knownFill],
         },
@@ -258,6 +259,7 @@ describe("creation fill reducer boundaries", () => {
       creationFillIssues(
         {
           draft,
+          unitLibrary,
           expectedRevision: draft.revision,
           fills: [unknownFill],
         },

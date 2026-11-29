@@ -12,6 +12,7 @@ module characterCreationReducerRoute {
     | CreationFinalizationRouteSubject
 
   type CharacterCreationRouteHoleFamily =
+    | CreationProgressionHoleFamily
     | CreationDraftStructureHoleFamily
     | CreationUnitChoiceHoleFamily
     | CreationAbilityScoreHoleFamily
@@ -19,6 +20,7 @@ module characterCreationReducerRoute {
     | CreationLoadoutHoleFamily
 
   type CharacterCreationRouteFillFamily =
+    | CreationProgressionFill
     | CreationChoiceSetFill
     | CreationAbilityScoreAssignmentFill
     | CreationEquipmentSelectionFill

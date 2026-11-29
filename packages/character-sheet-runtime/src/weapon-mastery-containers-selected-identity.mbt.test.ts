@@ -1,3 +1,5 @@
+import { rebuildCharacterSheet } from "./sheet-lifecycle.ts";
+import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1D2-WEAPON-MASTERY-CONTAINERS paladin_weapon_mastery ranger_weapon_mastery rogue_weapon_mastery
 // UNIT-IDENTITY-REPLAY: L1D2-WEAPON-MASTERY-CONTAINERS paladin_weapon_mastery doSelectPaladinWeaponMastery doReselectPaladinWeaponMasteryOnLongRest
 // UNIT-IDENTITY-REPLAY: L1D2-WEAPON-MASTERY-CONTAINERS ranger_weapon_mastery doSelectRangerWeaponMastery doReselectRangerWeaponMasteryOnLongRest
@@ -12,7 +14,6 @@ import {
   classUnitId,
   copperPieceAmount,
   weaponMasteryChoiceProfileForFeature,
-  type CharacterBuild,
   type WeaponMasteryChoiceProfile,
 } from "@dnd/character-creation-runtime";
 import { Hp } from "@dnd/shared/types";
@@ -28,13 +29,14 @@ import { describe, expect, it } from "vitest";
 import {
   characterSheetId,
   completeLongRest as completeLongRestCore,
-  createFreshCharacterSheet,
   finishLongRest,
   startLongRest,
-  type CharacterSheet,
   type CharacterSheetLongRestInput,
   type CharacterSheetWeaponMasteryReselection,
 } from "./index.ts";
+
+type FixtureSheet = CharacterSheet<undefined>;
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 type WeaponMasteryContainerSelectedIdentityResult =
   | "init"
@@ -233,8 +235,8 @@ if (unitCatalogResult.tag !== "ok") {
 const unitLibrary = unitCatalogResult.catalog;
 
 function completeLongRest(
-  input: Omit<CharacterSheetLongRestInput, "completion"> & {
-    readonly sheet: CharacterSheet;
+  input: Omit<CharacterSheetLongRestInput<undefined>, "completion"> & {
+    readonly sheet: FixtureSheet;
   },
 ) {
   const { sheet, ...benefits } = input;
@@ -577,7 +579,7 @@ function weaponMasteryProjection(input: {
     WeaponMasteryContainerSelectedIdentityResult,
     "init" | "oneChangeAccepted" | "tooManyChangesRejected"
   >;
-  readonly sheet: CharacterSheet;
+  readonly sheet: FixtureSheet;
   readonly profile: WeaponMasteryContainerProfile;
   readonly selectedWeaponUnitIds: WeaponMasteryWeaponPair;
   readonly changedChoiceCount: 0 | 2;
@@ -696,7 +698,7 @@ function expectProfileEligibleWeaponRefs(
   }
 }
 
-function expectNoSheetLocalWeaponMasteryState(sheet: CharacterSheet): void {
+function expectNoSheetLocalWeaponMasteryState(sheet: FixtureSheet): void {
   expect(
     Object.keys(sheet).filter((key) => key.toLowerCase().includes("mastery")),
   ).toEqual([]);
@@ -706,9 +708,10 @@ function weaponMasterySheet(input: {
   readonly classUnitId: WeaponMasteryContainerClassUnitId;
   readonly featureUnitId: WeaponMasteryContainerFeatureUnitId;
   readonly selectedWeaponUnitIds: WeaponMasteryWeaponPair;
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    rebuildCharacterSheet({
+      companion: { tag: "none" },
       characterId: characterSheetId(
         `character:${input.featureUnitId}:selected-identity`,
       ),
@@ -726,8 +729,9 @@ function weaponMasteryBuild(input: {
   readonly classUnitId: WeaponMasteryContainerClassUnitId;
   readonly featureUnitId: WeaponMasteryContainerFeatureUnitId;
   readonly selectedWeaponUnitIds: WeaponMasteryWeaponPair;
-}): CharacterBuild {
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(input.classUnitId),
       advancements: [],
@@ -763,7 +767,7 @@ function weaponMasteryBuild(input: {
 }
 
 function selectedClassChoiceUnitIds(
-  build: CharacterBuild,
+  build: FixtureBuild,
   featureUnitId: WeaponMasteryContainerFeatureUnitId,
 ): readonly UnitRecord["id"][] {
   return build.features.flatMap((feature) =>
@@ -805,7 +809,7 @@ function expectSelectedWeaponEligible(
 }
 
 function expectFeatureUnitRefPresent(
-  build: CharacterBuild,
+  build: FixtureBuild,
   featureUnitId: WeaponMasteryContainerFeatureUnitId,
 ): true {
   if (

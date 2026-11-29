@@ -14,7 +14,7 @@ import type { CharacterBuild } from "./types.ts";
  */
 export function characterBuildDisplayName(
   unitLibrary: UnitCatalog,
-  build: CharacterBuild,
+  build: Pick<CharacterBuild, "species" | "background" | "progression">,
 ): Result.Result<string, CharacterBuildDisplayNameIssues> {
   const issues: CharacterBuildDisplayNameIssue[] = [];
   const speciesName = displayUnitName({

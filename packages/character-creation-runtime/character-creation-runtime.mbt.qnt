@@ -33,7 +33,7 @@ module characterCreationRuntimeMbt {
   pure def fillIssues: Set[FillIssueProjection] = qState.fillIssues
 
   pure val initialChoicesOnlyFills: List[Fill] = [
-    FChoice({ hole: HProgression, options: [OClassFighterLevel1] }),
+    FProgression({ hole: HProgression, classPath: [FighterClassUnit] }),
     FChoice({ hole: HBackground, options: [OBackgroundSoldier] }),
     FChoice({ hole: HSpecies, options: [OSpeciesOrc] }),
     FChoice({ hole: HLanguages, options: [OLanguageDwarvish, OLanguageGoblin] }),
@@ -54,7 +54,7 @@ module characterCreationRuntimeMbt {
   ]
 
   pure val closedInitialProgressionHoleFills: List[Fill] = [
-    FChoice({ hole: HProgression, options: [OClassFighterLevel1] }),
+    FProgression({ hole: HProgression, classPath: [FighterClassUnit] }),
   ]
 
   pure val staleExpectedRevision: int = 999
@@ -88,6 +88,7 @@ module characterCreationRuntimeMbt {
     | TooFewChoices => "tooFewChoices"
     | TooManyChoices => "tooManyChoices"
     | UnsupportedChoice => "unsupportedChoice"
+    | UnsupportedClassPath => "unsupportedClassPath"
   }
 
   pure def batchIssueCodeName(code: BatchIssueCode): str = match code {
@@ -141,6 +142,14 @@ module characterCreationRuntimeMbt {
       recordResult(fillCreationHoles(draft, draft.revision, initialManifestFills)),
     }
 
+  action doFillFighterLevelTwoProgression =
+    all {
+      openHoles.contains(HProgression),
+      recordResult(fillCreationHoles(draft, draft.revision, [
+        FProgression({ hole: HProgression, classPath: [FighterClassUnit, FighterClassUnit] }),
+      ])),
+    }
+
   action doFillInitialChoicesOnly =
     all {
       openHoles.contains(HProgression),
@@ -183,7 +192,7 @@ module characterCreationRuntimeMbt {
 
   action doFillMixedPositiveCurrencyManifestPurchase =
     all {
-      openHoles == Set(HEquipmentPurchase),
+      openHoles == Set(HEquipmentPurchase, HLoadoutArmor),
       recordResult(fillCreationHoles(draft, draft.revision, mixedPositiveCurrencyManifestPurchaseFills)),
     }
 
@@ -195,7 +204,7 @@ module characterCreationRuntimeMbt {
 
   action doFillMixedPositiveCurrencyManifestLoadout =
     all {
-      openHoles == Set(HLoadoutWeapon),
+      openHoles == Set(HLoadoutArmor, HLoadoutWeapon),
       recordResult(fillCreationHoles(draft, draft.revision, mixedPositiveCurrencyManifestLoadoutFills)),
     }
 
@@ -239,6 +248,14 @@ module characterCreationRuntimeMbt {
       ])),
     }
 
+  action doRejectUnsupportedMixedClassPath =
+    all {
+      openHoles.contains(HProgression),
+      recordResult(fillCreationHoles(draft, draft.revision, [
+        FProgression({ hole: HProgression, classPath: [WizardClassUnit, FighterClassUnit, WizardClassUnit] }),
+      ])),
+    }
+
   action doRejectClosedInitialProgressionHole =
     all {
       not(openHoles.contains(HProgression)),
@@ -256,6 +273,7 @@ module characterCreationRuntimeMbt {
 
   action step = any {
     doFillInitialManifest,
+    doFillFighterLevelTwoProgression,
     doFillInitialChoicesOnly,
     doFillAbilityScoresOnly,
     doFillManifestChoices,
@@ -270,6 +288,7 @@ module characterCreationRuntimeMbt {
     doRejectDuplicateFill,
     doRejectTooFewLanguages,
     doRejectWrongKindPrimaryClass,
+    doRejectUnsupportedMixedClassPath,
     doRejectClosedInitialProgressionHole,
     doRejectUnknownLoadoutArmor,
   }

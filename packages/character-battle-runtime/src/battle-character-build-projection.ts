@@ -50,7 +50,7 @@ import {
   computeTotalLevel,
   characterEquipmentItemSourceFromId,
   eldritchInvocationId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildMagicInitiateSpellAccessIssue,
   type CharacterBuildProjectionCause,
   type CharacterBuildProjectionIssue,
@@ -485,7 +485,7 @@ export function battleCreatureInitIssueMessage(
 }
 
 export function characterArmorClassState(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly baseChoice?: CharacterSheetArmorClassBaseChoice;
 }): Result.Result<ArmorClassState, BattleCreatureInitIssue> {
@@ -509,7 +509,7 @@ export function characterArmorClassState(input: {
 }
 
 export function characterUnarmoredArmorClassBases(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly shieldedBaseChoice?: CharacterSheetArmorClassBaseChoice;
   readonly unshieldedBaseChoice?: CharacterSheetArmorClassBaseChoice;
@@ -599,7 +599,7 @@ type CharacterWeaponLoadoutProjection =
     };
 
 function characterWeaponLoadoutRequests(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
 ): readonly CharacterWeaponLoadoutRequest[] {
   const loadoutWeapon = build.equipment.loadout.weapon;
   const offHandLoadoutWeapon = build.equipment.loadout.offHandWeapon;
@@ -620,7 +620,7 @@ function characterWeaponLoadoutRequests(
 }
 
 type CharacterBattleWeaponAttackInitProjectionInput = {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly classLevels: readonly CharacterBattleClassLevelInit[];
@@ -755,7 +755,9 @@ type OwnedWeaponStock = {
  * separate owned entries (a catalog item and an authored catalog item, say)
  * can name the same item.
  */
-function ownedWeaponStock(build: CharacterBuild): readonly OwnedWeaponStock[] {
+function ownedWeaponStock(
+  build: CharacterBuildProjection,
+): readonly OwnedWeaponStock[] {
   const quantities = new Map<CharacterEquipmentItemId, number>();
   for (const item of build.equipment.owned) {
     if (!isOwnedWeaponItem(item)) continue;
@@ -768,9 +770,9 @@ function ownedWeaponStock(build: CharacterBuild): readonly OwnedWeaponStock[] {
 }
 
 function isOwnedWeaponItem(
-  item: CharacterBuild["equipment"]["owned"][number],
+  item: CharacterBuildProjection["equipment"]["owned"][number],
 ): item is Extract<
-  CharacterBuild["equipment"]["owned"][number],
+  CharacterBuildProjection["equipment"]["owned"][number],
   { readonly kind: "catalogItem" | "authoredCatalogItem" }
 > {
   if (item.kind !== "catalogItem" && item.kind !== "authoredCatalogItem")
@@ -875,7 +877,7 @@ function characterBattleArmorLoadoutRef(
 }
 
 export function characterBattleLoadoutFromBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBattleLoadoutRef, BattleCreatureInitLeafIssue> {
   const { build } = input;
@@ -936,11 +938,13 @@ export function characterBattleLoadoutFromBuild(input: {
 
 function characterBuildEquipmentItemUnitId(
   itemId:
-    | NonNullable<CharacterBuild["equipment"]["loadout"]["armor"]>
-    | NonNullable<CharacterBuild["equipment"]["loadout"]["shield"]>
-    | NonNullable<CharacterBuild["equipment"]["loadout"]["weapon"]>["itemId"]
+    | NonNullable<CharacterBuildProjection["equipment"]["loadout"]["armor"]>
+    | NonNullable<CharacterBuildProjection["equipment"]["loadout"]["shield"]>
     | NonNullable<
-        CharacterBuild["equipment"]["loadout"]["offHandWeapon"]
+        CharacterBuildProjection["equipment"]["loadout"]["weapon"]
+      >["itemId"]
+    | NonNullable<
+        CharacterBuildProjection["equipment"]["loadout"]["offHandWeapon"]
       >["itemId"]
     | undefined,
 ): UnitRecord["id"] | undefined {
@@ -952,18 +956,22 @@ function characterBuildEquipmentItemUnitId(
 }
 
 export function characterPactBladeBondedWeaponItemId(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly itemId:
-    | NonNullable<CharacterBuild["equipment"]["loadout"]["weapon"]>["itemId"]
     | NonNullable<
-        CharacterBuild["equipment"]["loadout"]["offHandWeapon"]
+        CharacterBuildProjection["equipment"]["loadout"]["weapon"]
+      >["itemId"]
+    | NonNullable<
+        CharacterBuildProjection["equipment"]["loadout"]["offHandWeapon"]
       >["itemId"]
     | undefined;
 }): Result.Result<
-  | NonNullable<CharacterBuild["equipment"]["loadout"]["weapon"]>["itemId"]
   | NonNullable<
-      CharacterBuild["equipment"]["loadout"]["offHandWeapon"]
+      CharacterBuildProjection["equipment"]["loadout"]["weapon"]
+    >["itemId"]
+  | NonNullable<
+      CharacterBuildProjection["equipment"]["loadout"]["offHandWeapon"]
     >["itemId"]
   | undefined,
   BattleCreatureInitIssue
@@ -1133,7 +1141,7 @@ type CharacterWeaponAttackAbilityChoice = NonNullable<
 
 function characterWeaponAttackAbilitySelection(
   weapon: Pick<WeaponRecord, "usage" | "properties">,
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
 ): {
   readonly selected: PhysicalWeaponAttackAbility;
   readonly tiedAlternate?: PhysicalWeaponAttackAbility;
@@ -1172,7 +1180,7 @@ function characterWeaponAttackAbilitySelection(
 
 function characterWeaponAttackAbilityChoice(
   choice: PhysicalWeaponAttackAbility,
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   isProficient: boolean,
 ): CharacterWeaponAttackAbilityChoice {
   return {
@@ -1277,7 +1285,7 @@ type CharacterEquippedWeaponBattleBlocker = {
  * Magic Initiate feats, then its species traits.
  */
 function projectCharacterBattleSpellAccesses(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterBattleSpellAccessInit[],
@@ -1329,7 +1337,7 @@ function characterWeaponBattleUse(input: {
 }
 
 export function characterBuildEquippedWeaponBattleBlockers(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterEquippedWeaponBattleBlocker[],
@@ -1388,7 +1396,7 @@ export function characterBuildEquippedWeaponBattleBlockers(input: {
 function characterMartialArtsWeaponAttack(
   baseAttack: PhysicalAbilityWeaponAttack,
   weapon: Extract<UnitRecord, { readonly kind: "weapon" }>,
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   martialArts: MartialArtsAttackProjection | null,
 ): PhysicalAbilityWeaponAttack {
   return martialArts === null || !isMonkWeapon(weapon)
@@ -1397,7 +1405,7 @@ function characterMartialArtsWeaponAttack(
 }
 
 export function characterBaseUnarmedStrikeActionOption(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary?: UnitCatalog,
   classLevels: readonly CharacterBattleClassLevelInit[] = [],
 ): Result.Result<CharacterUnarmedStrikeActionOption, BattleCreatureInitIssue> {
@@ -1485,7 +1493,7 @@ function pactBladeDamageTypeChoices(
 
 function pactBladeWeaponAttack(
   attack: PhysicalAbilityWeaponAttack,
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   itemId: CharacterEquipmentItemId,
   pactBladeBondedWeaponItemId: CharacterEquipmentItemId | undefined,
 ): CharacterBattleCreatureInitWeaponAttack {
@@ -1554,12 +1562,12 @@ function isPactBladeBondedWeaponAttack(
   );
 }
 
-function hasPactOfTheBlade(build: CharacterBuild): boolean {
+function hasPactOfTheBlade(build: CharacterBuildProjection): boolean {
   return hasSelectedEldritchInvocation(build, PACT_OF_THE_BLADE_INVOCATION_ID);
 }
 
 export function characterInvocationFeatures(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
 ): readonly CharacterBattleInvocationFeature[] {
   return hasSelectedEldritchInvocation(build, ELDRITCH_MIND_INVOCATION_ID)
     ? [{ tag: "eldritchMind" }]
@@ -1567,7 +1575,7 @@ export function characterInvocationFeatures(
 }
 
 function hasSelectedEldritchInvocation(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   invocationId: ReturnType<typeof eldritchInvocationId>,
 ): boolean {
   return build.features.some(
@@ -1578,7 +1586,7 @@ function hasSelectedEldritchInvocation(
 }
 
 function hasSelectedWarlockEldritchInvocation(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   input: {
     readonly unitLibrary: UnitCatalog;
     readonly invocationId: ReturnType<typeof eldritchInvocationId>;
@@ -1606,7 +1614,7 @@ function hasSelectedWarlockEldritchInvocation(
 }
 
 function martialArtsAttackProjectionForBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly classLevels: readonly CharacterBattleClassLevelInit[];
 }): Result.Result<MartialArtsAttackProjection | null, BattleCreatureInitIssue> {
@@ -1639,7 +1647,7 @@ function martialArtsAttackProjectionForBuild(input: {
 }
 
 function martialArtsLoadoutConditionHolds(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): boolean {
   const loadout = input.build.equipment.loadout;
@@ -1660,7 +1668,7 @@ function martialArtsLoadoutConditionHolds(input: {
 
 function martialArtsWeaponAttack(
   attack: PhysicalAbilityWeaponAttack,
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
 ): PhysicalAbilityWeaponAttack {
   const chosen = martialArtsChosenAbility(
     build,
@@ -1689,7 +1697,7 @@ function martialArtsUnarmedStrike(
   attack: CharacterUnarmedStrikeActionOption & {
     readonly attackAbility: Ability;
   },
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   projection: MartialArtsAttackProjection,
 ): CharacterUnarmedStrikeActionOption {
   const chosen = martialArtsChosenAbility(
@@ -1723,7 +1731,7 @@ function martialArtsUnarmedStrike(
 }
 
 function martialArtsChosenAbility<FallbackAbility extends Ability>(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   fallbackAbility: FallbackAbility,
   fallbackModifier: AbilityModifier,
 ): {
@@ -1739,7 +1747,7 @@ function martialArtsChosenAbility<FallbackAbility extends Ability>(
 }
 
 function spellcastingAllowedByArmorTraining(
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<boolean, BattleCreatureInitIssue> {
   const armor =
@@ -1772,7 +1780,7 @@ function spellcastingAllowedByArmorTraining(
 }
 
 function parseCharacterBattleMagicInitiateSpellAccesses(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterBuildMagicInitiateSpellAccess[],
@@ -1797,7 +1805,7 @@ function parseCharacterBattleMagicInitiateSpellAccesses(input: {
 }
 
 function projectCharacterBattleMagicInitiateSpellAccessesForCasting(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly accesses: readonly CharacterBuildMagicInitiateSpellAccess[];
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
@@ -1815,7 +1823,7 @@ function projectCharacterBattleMagicInitiateSpellAccessesForCasting(input: {
 }
 
 export function characterSpellcasting(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly bookOfShadowsPresence?: CharacterBattleBookOfShadowsPresence;
   readonly spellSlots?: readonly CharacterBattleSpellSlotState[];
@@ -1920,7 +1928,7 @@ export function characterSpellcasting(input: {
  * through spells a feat or species trait grants outside it.
  */
 export function characterBattleBuildCastsSpells(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): boolean {
   return (
@@ -1939,7 +1947,7 @@ export function characterBattleBuildCastsSpells(input: {
 }
 
 function characterBattleSpellcastingCanCast(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<boolean, BattleCreatureInitIssue> {
   if (!characterBattleBuildCastsSpells(input)) {
@@ -2008,9 +2016,9 @@ function characterBattleSpellRecordsForSources(input: {
 }
 
 function characterBattleAdditionalSpellAccesses(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly spellcastingSources: ReadonlyArray<
-    NonNullable<CharacterBuild["spellcasting"]>["sources"][number]
+    NonNullable<CharacterBuildProjection["spellcasting"]>["sources"][number]
   >;
   readonly unitLibrary: UnitCatalog;
   readonly bookOfShadowsPresence?:
@@ -2068,7 +2076,7 @@ function characterBattleAdditionalSpellAccesses(input: {
 
 function characterBattleSpellAccessProjectionIssues(
   issues: readonly CharacterBuildMagicInitiateSpellAccessIssue[],
-  build: CharacterBuild,
+  build: CharacterBuildProjection,
 ): readonly CharacterBattleSpellAccessProjectionIssue[] {
   return issues.map((issue, issueIndex) => {
     const accessIndex = issue.index;
@@ -2095,8 +2103,8 @@ function characterBattleSpellAccessProjectionIssues(
 }
 
 function projectCharacterBattleMagicInitiateSpellAccesses(input: {
-  readonly build: CharacterBuild;
-  readonly accesses: readonly CharacterBuild["magicInitiateSpellAccesses"][number][];
+  readonly build: CharacterBuildProjection;
+  readonly accesses: readonly CharacterBuildProjection["magicInitiateSpellAccesses"][number][];
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterBattleSpellAccessInit[],
@@ -2118,8 +2126,8 @@ function projectCharacterBattleMagicInitiateSpellAccesses(input: {
 }
 
 function projectCharacterBattleMagicInitiateSpellAccess(input: {
-  readonly build: CharacterBuild;
-  readonly access: CharacterBuild["magicInitiateSpellAccesses"][number];
+  readonly build: CharacterBuildProjection;
+  readonly access: CharacterBuildProjection["magicInitiateSpellAccesses"][number];
   readonly accessIndex: number;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
@@ -2223,7 +2231,7 @@ function projectCharacterBattleMagicInitiateSpellAccess(input: {
 // One battle Spell Access per species trait Spell Access of the build, cast
 // with the ability chosen for the trait's lineage.
 function projectCharacterBattleSpeciesTraitSpellAccesses(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterBattleSpeciesTraitSpellAccessInit[],
@@ -2283,7 +2291,7 @@ function projectCharacterBattleSpeciesTraitSpellAccesses(input: {
 }
 
 function spellbookRitualSpellAccess(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterBattleSpellbookRitualSpellAccessInit[],
@@ -2355,9 +2363,9 @@ function spellRecordForValidatedId(
 }
 
 function bookOfShadowsSpellAccess(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly spellcastingSources: ReadonlyArray<
-    NonNullable<CharacterBuild["spellcasting"]>["sources"][number]
+    NonNullable<CharacterBuildProjection["spellcasting"]>["sources"][number]
   >;
   readonly unitLibrary: UnitCatalog;
   readonly featurePreparedSpells: readonly CharacterBattleFeaturePreparedSpellInit[];
@@ -2483,7 +2491,7 @@ function bookOfShadowsSpellAccess(input: {
 }
 
 function invocationSpellAccess(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterBattleInvocationSpellAccessInit[],
@@ -2538,7 +2546,7 @@ function invocationSpellAccessForSpell(input: {
 }
 
 function featurePreparedSpellAccess(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly CharacterBattleFeaturePreparedSpellInit[],
@@ -2633,7 +2641,7 @@ function spellcastingSourcesWithOneAbilityAndClass(input: {
       );
 }
 
-function characterBuildLevel(build: CharacterBuild) {
+function characterBuildLevel(build: CharacterBuildProjection) {
   return characterLevel(computeTotalLevel(build.progression));
 }
 

@@ -16,6 +16,7 @@ import {
   SCRYING_TARGET_KNOWLEDGE_FACTS,
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetScryingCasting,
   type CharacterSheetScryingInvocation,
@@ -36,12 +37,12 @@ const SCRYING_CONCENTRATION_MINUTES = 10;
 const SCRYING_SENSOR_TARGET_DISTANCE_FEET = 10;
 const SCRYING_RETRY_LOCKOUT_HOURS = 24;
 
-export function castScrying(input: {
-  readonly sheet: CharacterSheet;
+export function castScrying<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly casting: CharacterSheetScryingCasting;
   readonly target: CharacterSheetScryingTarget;
-}): Result.Result<CharacterSheetScryingResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetScryingResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

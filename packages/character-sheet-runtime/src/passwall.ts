@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetPasswallDimensions,
   type CharacterSheetPasswallInvocation,
@@ -26,12 +27,12 @@ const PASSWALL_MAX_WIDTH_FEET = 5;
 const PASSWALL_MAX_HEIGHT_FEET = 8;
 const PASSWALL_MAX_DEPTH_FEET = 20;
 
-export function castPasswall(input: {
-  readonly sheet: CharacterSheet;
+export function castPasswall<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly surface: CharacterSheetPasswallSurface;
   readonly dimensions: CharacterSheetPasswallDimensions;
-}): Result.Result<CharacterSheetPasswallResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetPasswallResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

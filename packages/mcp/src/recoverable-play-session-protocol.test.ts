@@ -900,34 +900,21 @@ describe("recoverable Play Session protocol", () => {
       name: "create_character_draft",
       arguments: { playSessionId, draftId },
     });
-    const createdHoles = arrayField(operationResult(draftCreated), "holes");
-    const progressionHole = createdHoles.find(
-      (hole) =>
-        isJsonObject(hole) &&
-        hole.holeId === "cc:draft:draft.progression.initial",
-    );
-    if (!isJsonObject(progressionHole)) {
-      throw new Error("Expected the initial Character Progression hole.");
-    }
-    const progressionOption = arrayField(progressionHole, "options")[0];
-    if (!isJsonObject(progressionOption)) {
-      throw new Error("Expected a Character Progression option.");
-    }
-
-    await callStructuredTool(firstConnection.client, {
+    const progressionFill = discoveredProgressionFill(draftCreated, [
+      "class_fighter",
+      "class_wizard",
+    ]);
+    const applied = await callStructuredTool(firstConnection.client, {
       name: "apply_character_creation_choices",
       arguments: {
         playSessionId,
         draftId,
         expectedRevision: 0,
-        fills: [
-          {
-            kind: "choice",
-            holeId: stringField(progressionHole, "holeId"),
-            optionIds: [stringField(progressionOption, "optionId")],
-          },
-        ],
+        fills: [progressionFill],
       },
+    });
+    expect(operationResult(applied)).toMatchObject({
+      result: { tag: "accepted" },
     });
     await firstConnection.close();
     firstRepository.close();
@@ -950,7 +937,21 @@ describe("recoverable Play Session protocol", () => {
         arguments: { playSessionId, draftId },
       });
       expect(operationResult(discovered)).toMatchObject({
-        draft: { draftId, revision: 1 },
+        draft: {
+          draftId,
+          revision: 1,
+          selections: {
+            progression: {
+              startingClass: "class_fighter",
+              advancements: [
+                {
+                  classUnitId: "class_wizard",
+                  hitPointRule: { tag: "fixedHigherLevelGain" },
+                },
+              ],
+            },
+          },
+        },
       });
     } finally {
       await recoveredConnection.close();
@@ -978,36 +979,6 @@ describe("recoverable Play Session protocol", () => {
       name: "create_character_draft",
       arguments: { playSessionId, draftId },
     });
-    const progressionHole = arrayField(
-      operationResult(draftCreated),
-      "holes",
-    ).find(
-      (hole) =>
-        isJsonObject(hole) &&
-        hole.holeId === "cc:draft:draft.progression.initial",
-    );
-    if (!isJsonObject(progressionHole)) {
-      throw new Error("Expected the initial Character Progression hole.");
-    }
-    const progressionOption = arrayField(progressionHole, "options")[0];
-    if (!isJsonObject(progressionOption)) {
-      throw new Error("Expected a Character Progression option.");
-    }
-    await callStructuredTool(firstClient, {
-      name: "apply_character_creation_choices",
-      arguments: {
-        playSessionId,
-        draftId,
-        expectedRevision: 0,
-        fills: [
-          {
-            kind: "choice",
-            holeId: stringField(progressionHole, "holeId"),
-            optionIds: [stringField(progressionOption, "optionId")],
-          },
-        ],
-      },
-    });
     await firstClient.close();
     await close(firstServer);
     firstRepository.close();
@@ -1032,7 +1003,26 @@ describe("recoverable Play Session protocol", () => {
         arguments: { playSessionId, draftId },
       });
       expect(operationResult(discovered)).toMatchObject({
-        draft: { draftId, revision: 1 },
+        draft: { draftId, revision: 0 },
+      });
+      expect(arrayField(operationResult(discovered), "creationInputs")).toEqual(
+        arrayField(operationResult(draftCreated), "creationInputs"),
+      );
+      const progressionFill = discoveredProgressionFill(discovered, [
+        "class_fighter",
+      ]);
+      const applied = await callStructuredTool(recoveredClient, {
+        name: "apply_character_creation_choices",
+        arguments: {
+          playSessionId,
+          draftId,
+          expectedRevision: 0,
+          fills: [progressionFill],
+        },
+      });
+      expect(operationResult(applied)).toMatchObject({
+        result: { tag: "accepted" },
+        storedDraft: { draftId, revision: 1 },
       });
     } finally {
       await recoveredClient.close();
@@ -1060,45 +1050,24 @@ describe("recoverable Play Session protocol", () => {
         name: "create_character_draft",
         arguments: { playSessionId, draftId },
       });
-      const progressionHole = arrayField(
-        operationResult(draftCreated),
-        "holes",
-      ).find(
-        (hole) =>
-          isJsonObject(hole) &&
-          hole.holeId === "cc:draft:draft.progression.initial",
-      );
-      if (!isJsonObject(progressionHole)) {
-        throw new Error("Expected the initial Character Progression hole.");
-      }
-      const options = arrayField(progressionHole, "options").slice(0, 2);
-      if (!isJsonObject(options[0]) || !isJsonObject(options[1])) {
-        throw new Error("Expected two Character Progression options.");
-      }
-      const operation = (optionId: string) => ({
+      const operation = (classPath: readonly string[]) => ({
         name: "apply_character_creation_choices",
         arguments: {
           playSessionId,
           draftId,
           expectedRevision: 0,
-          fills: [
-            {
-              kind: "choice",
-              holeId: stringField(progressionHole, "holeId"),
-              optionIds: [optionId],
-            },
-          ],
+          fills: [discoveredProgressionFill(draftCreated, classPath)],
         },
       });
 
       const results = await Promise.all([
         callStructuredTool(
           firstConnection.client,
-          operation(stringField(options[0], "optionId")),
+          operation(["class_fighter"]),
         ),
         callStructuredTool(
           secondConnection.client,
-          operation(stringField(options[1], "optionId")),
+          operation(["class_wizard"]),
         ),
       ]);
       expect(
@@ -1797,6 +1766,30 @@ async function callStructuredTool(
     });
   }
   return result.structuredContent;
+}
+
+function discoveredProgressionFill(
+  payload: Readonly<Record<string, unknown>>,
+  classPath: readonly string[],
+) {
+  const hole = arrayField(operationResult(payload), "holes").find(
+    (candidate) => isJsonObject(candidate) && candidate.kind === "progression",
+  );
+  if (!isJsonObject(hole))
+    throw new Error("Expected the initial progression hole.");
+  const discoveredClassIds = new Set(
+    arrayField(hole, "classes")
+      .filter(isJsonObject)
+      .map((entry) => stringField(entry, "classUnitId")),
+  );
+  expect(
+    classPath.every((classUnitId) => discoveredClassIds.has(classUnitId)),
+  ).toBe(true);
+  return {
+    kind: "progression",
+    holeId: stringField(hole, "holeId"),
+    classPath,
+  };
 }
 
 async function callToolWithAccess(

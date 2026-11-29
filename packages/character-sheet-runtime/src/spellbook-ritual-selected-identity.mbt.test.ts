@@ -1,3 +1,6 @@
+import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
+import { createFreshCharacterSheetWithStatBlockCatalog } from "./fresh-character-sheet-construction-core.ts";
+import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay spellbook-ritual-invocation wizard_ritual_adept
 // UNIT-IDENTITY-REPLAY: spellbook-ritual-invocation wizard_ritual_adept doInvokeSpellbookRitual doRejectPreparedOnlyRitual
 // KERNEL-COVERAGE: parity-witness SHEET.SPELLBOOK_RITUAL.SPELL_ACCESS_PROJECTION
@@ -10,7 +13,6 @@ import {
   characterBuildFeatureUnitIds,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { Hp } from "@dnd/shared/types";
 import {
@@ -24,10 +26,11 @@ import {
   characterSheetId,
   characterSheetSpellInvocation,
   characterSheetSpellSlots,
-  createFreshCharacterSheet,
-  type CharacterSheet,
   type CharacterSheetSpellbookRitualInvocation,
 } from "./index.ts";
+
+type FixtureSheet = CharacterSheet<undefined>;
+type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const WIZARD_RITUAL_ADEPT_UNIT_ID = authoredUnitId("wizard_ritual_adept");
 const DETECT_MAGIC_SPELL_ID = authoredUnitId("detect_magic");
@@ -363,7 +366,7 @@ function rejectPreparedOnlyRitualProjection(): PreparedOnlyRejectedSpellbookRitu
 }
 
 function projectAcceptedSpellbookRitual(
-  sheet: CharacterSheet,
+  sheet: FixtureSheet,
   invocation: CharacterSheetSpellbookRitualInvocation,
 ): InvokedSpellbookRitualSelectedIdentityProjection {
   if (invocation.featureUnitId !== WIZARD_RITUAL_ADEPT_UNIT_ID) {
@@ -406,9 +409,10 @@ function projectAcceptedSpellbookRitual(
 function spellbookRitualSheet(input: {
   readonly spellbook: readonly string[];
   readonly preparedSpells: readonly string[];
-}): CharacterSheet {
+}): FixtureSheet {
   return requireSuccess(
-    createFreshCharacterSheet({
+    createFreshCharacterSheetWithStatBlockCatalog({
+      statBlockCatalog: srdStatBlockCatalog,
       characterId: characterSheetId("character:wizard-ritual-selected"),
       build: wizardBuild({
         spellbook: input.spellbook,
@@ -426,8 +430,9 @@ function spellbookRitualSheet(input: {
 function wizardBuild(input: {
   readonly spellbook: readonly string[];
   readonly preparedSpells: readonly string[];
-}): CharacterBuild {
+}): FixtureBuild {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(WIZARD_CLASS_UNIT_ID)),
       advancements: [],
@@ -477,7 +482,7 @@ function wizardBuild(input: {
 }
 
 function wizardRitualAdeptFeatureUnitId(
-  sheet: CharacterSheet,
+  sheet: FixtureSheet,
 ): typeof WIZARD_RITUAL_ADEPT_UNIT_ID {
   const featureUnitIds = characterBuildFeatureUnitIds(sheet.build, unitLibrary);
   if (!featureUnitIds.includes(authoredUnitId(WIZARD_RITUAL_ADEPT_UNIT_ID))) {
@@ -486,7 +491,7 @@ function wizardRitualAdeptFeatureUnitId(
   return WIZARD_RITUAL_ADEPT_UNIT_ID;
 }
 
-function firstLevelSpellSlotsExpended(sheet: CharacterSheet): 0 {
+function firstLevelSpellSlotsExpended(sheet: FixtureSheet): 0 {
   const slots = characterSheetSpellSlots(sheet);
   if (slots === undefined) {
     throw new Error("Expected Spell Slot state.");

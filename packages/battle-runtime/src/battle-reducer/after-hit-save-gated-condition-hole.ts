@@ -8,7 +8,10 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
-import { spellSavingThrowOutcomeHole } from "./spells-damage-fills.ts";
+import {
+  NO_SAVE_METAMAGIC_SELECTIONS,
+  spellSavingThrowOutcomeHole,
+} from "./spells-damage-fills.ts";
 
 export function afterHitSaveGatedConditionSavingThrowOutcomeHole(
   state: BattleState,
@@ -19,6 +22,7 @@ export function afterHitSaveGatedConditionSavingThrowOutcomeHole(
   // Large or larger targets have Advantage on this save.
   return {
     ...spellSavingThrowOutcomeHole(state, casterId, invocation, {
+      metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
       procedureRollModes: creatureSizeIsLargeOrLarger(
         combatantEffectiveSize(state, target),
       )

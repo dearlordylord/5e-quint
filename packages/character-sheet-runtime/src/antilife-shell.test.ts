@@ -1,3 +1,4 @@
+import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.antilife-shell-session-invocation
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test table-caller.antilife-shell-barrier-contract
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19E-04-L5-BARRIER-WALL antilife_shell
@@ -9,7 +10,6 @@ import {
   abilityScoreAssignment,
   classUnitId,
   copperPieceAmount,
-  type CharacterBuild,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime";
 import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
@@ -228,7 +228,7 @@ function expectedAntilifeShellProjection(): AntilifeShellSelectedIdentityProject
 function antilifeShellDruidSheet(input: {
   readonly preparedSpells: readonly string[];
   readonly slots: number;
-}): CharacterSheet {
+}): CharacterSheet<undefined> {
   return {
     tag: "available",
     characterId: characterSheetId("character:antilife-shell-druid-9"),
@@ -282,14 +282,15 @@ function antilifeShellDruidSheet(input: {
     ],
     createdSpellSlots: [],
     pactSlotExpenditure: undefined,
-  } as CharacterSheet;
+  };
 }
 
 function armorClassBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];
-}): CharacterBuild {
+}): CharacterSheetInput<undefined>["build"] {
   return {
+    development: undefined,
     progression: {
       startingClass: classUnitId(authoredUnitId(input.startingClass)),
       advancements: (input.advancements ?? []).map((classId) => ({

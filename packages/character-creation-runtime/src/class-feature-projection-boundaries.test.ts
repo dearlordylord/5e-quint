@@ -20,7 +20,7 @@ import {
   fontOfMagicSpellSlotCreationOption,
   copperPieceAmount,
   parseSorcererMetamagicOptionId,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterChoiceSelection,
   type CharacterBuildFeature,
   type UnitCatalog,
@@ -76,7 +76,7 @@ const featureCases = [
 
 function buildWithRetainedFeatures(
   unitIds: readonly UnitRecord["id"][] = [],
-): CharacterBuild {
+): CharacterBuildProjection {
   const features: readonly CharacterBuildFeature[] = unitIds.map((unitId) => ({
     kind: "selectedClassChoice",
     selectedFromUnitId: authoredUnitId("synthetic_feature_source"),
@@ -173,7 +173,7 @@ function catalogReplacing(replacement: UnitRecord): UnitCatalog {
 function levelTwoClassBuild(input: {
   readonly classUnitId: UnitRecord["id"];
   readonly features: readonly CharacterBuildFeature[];
-}): CharacterBuild {
+}): CharacterBuildProjection {
   return {
     ...buildWithRetainedFeatures(),
     progression: {
