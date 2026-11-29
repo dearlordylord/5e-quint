@@ -47,6 +47,7 @@ import {
   spellSavingThrowOutcomeHole,
   spellSlotInvocationRef,
 } from "./unit-profile-admission.test-support.ts";
+import { NO_SAVE_METAMAGIC_SELECTIONS } from "./battle-reducer/spells-damage-fills.ts";
 import type {
   BattleSelectedSpellInvocation,
   BattleState,
@@ -757,6 +758,7 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
         protectedResult.state,
         feySourceId,
         executableCharmInvocation,
+        { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
       ).targetRollModes.filter(
         (projection) => projection.targetId === spellTargetId,
       ),
