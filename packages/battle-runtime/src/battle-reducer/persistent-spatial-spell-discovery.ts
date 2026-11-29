@@ -109,6 +109,7 @@ function singleTargetSavingThrowProjections<Save extends HazardSavingThrow>(
         procedureSources: {
           rollModes:
             heightenedRollMode === undefined ? [] : [heightenedRollMode],
+          automaticSuccessTargetIds: [],
           bonuses: [],
         },
       },

@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Careful Spell grants automatic success on the spell's saving throw even
+  when a condition would cause automatic failure. The saving throw hole lists
+  protected creatures in `targetAutomaticSuccesses`. Submit their outcomes
+  with `succeeded: true` and `withoutRoll: true`.
+
 - Start the battle's opening turn like every other turn, so the first
   participant gets its start-of-turn effects, such as a Death Saving Throw at
   0 Hit Points or Heroic Warrior's Heroic Inspiration. When that start needs a

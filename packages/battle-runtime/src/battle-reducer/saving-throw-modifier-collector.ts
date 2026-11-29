@@ -103,11 +103,13 @@ export type SpellSaveRollModeRuleContext = {
 
 /**
  * Sources that only the save's own procedure knows: Heightened Spell's
- * Disadvantage, a size or damage trigger's Advantage, and the cover the
- * table ruled for a target.
+ * Disadvantage, a size or damage trigger's Advantage, the cover the table
+ * ruled for a target, and Careful Spell's protected targets, which
+ * automatically succeed.
  */
 export type SavingThrowProcedureSources = {
   readonly rollModes: readonly BattleSavingThrowRollModeProjection[];
+  readonly automaticSuccessTargetIds: readonly CombatantId[];
   readonly bonuses: readonly Extract<
     BattleSavingThrowFlatBonusProjection,
     { readonly kind: "cover" }
@@ -414,6 +416,13 @@ export function savingThrowContributions(
   target: BattleCreatureState,
   context: SavingThrowContext,
 ): readonly SavingThrowContribution[] {
+  if (
+    context.procedureSources?.automaticSuccessTargetIds.includes(
+      target.combatantId,
+    ) === true
+  ) {
+    return [];
+  }
   return [
     ...dodgeContributions(state, target, context.ability),
     ...targetCarriedContributions(target, context),
