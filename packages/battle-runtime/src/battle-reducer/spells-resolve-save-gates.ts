@@ -411,8 +411,12 @@ export function saveMetamagicSelectionState(input: {
     ? { tag: "needsHoles", holes }
     : {
         tag: "ok",
-        carefulSpellProtectedTargetIds,
-        heightenedSpellTargetId,
+        ...(isReadonlyArrayNonEmpty(carefulSpellProtectedTargetIds)
+          ? {
+              carefulSpellProtectedTargetIds,
+              heightenedSpellTargetId: undefined,
+            }
+          : { carefulSpellProtectedTargetIds: [], heightenedSpellTargetId }),
       };
 }
 
@@ -3769,24 +3773,20 @@ function validateSavingThrowOutcomeSelections(input: {
     ) {
       return "Careful Spell protected targets must not repeat.";
     }
-    const succeededTargets = new Set(
+    const successesWithoutRoll = new Set(
       input.outcomes
-        .filter((outcome) => outcome.succeeded)
+        .filter((outcome) => outcome.succeeded && outcome.withoutRoll === true)
         .map((outcome) => outcome.targetId),
-    );
-    const outcomeTargets = new Set(
-      input.outcomes.map((outcome) => outcome.targetId),
     );
     if (
       !carefulSpellProtectedTargetIds.every(
         (targetId) =>
           targetId !== input.actorId &&
           input.allowedTargetIds.has(targetId) &&
-          outcomeTargets.has(targetId) &&
-          succeededTargets.has(targetId),
+          successesWithoutRoll.has(targetId),
       )
     ) {
-      return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw.";
+      return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw without rolling.";
     }
   }
   if (heightenedSpellTargetId === undefined) {

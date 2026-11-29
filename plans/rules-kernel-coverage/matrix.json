@@ -18360,6 +18360,7 @@
         "import",
         "variant",
         "record",
+        "record-update",
         "pure-def",
         "constant-def",
         "int",

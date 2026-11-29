@@ -175,18 +175,11 @@ function targetConditionContributions(
     : [];
 }
 
-// A target that automatically succeeds doesn't also fail without rolling: the
-// procedure's success is the exception to the condition's general rule
-// (ASSUMPTIONS.md A75).
 function automaticFailureContributions(
   target: BattleCreatureState,
-  context: SavingThrowContext,
+  ability: Ability,
 ): readonly SavingThrowContribution[] {
-  const { ability, procedureSources } = context;
-  const succeedsAutomatically = (
-    procedureSources?.automaticSuccessTargetIds ?? []
-  ).includes(target.combatantId);
-  return (ability === "str" || ability === "dex") && !succeedsAutomatically
+  return ability === "str" || ability === "dex"
     ? strengthAndDexteritySaveFailingConditions(target.conditions).map(
         (condition) => ({
           role: "automaticFailure" as const,
@@ -406,7 +399,7 @@ function targetCarriedContributions(
   const { ability, avoidsCondition } = context;
   return [
     ...targetConditionContributions(target, ability),
-    ...automaticFailureContributions(target, context),
+    ...automaticFailureContributions(target, ability),
     ...passiveFeatureContributions(target, ability, avoidsCondition),
     ...target.activeEffects.flatMap((effect) =>
       activeEffectRollModeContributions(effect, ability, avoidsCondition),
@@ -423,6 +416,13 @@ export function savingThrowContributions(
   target: BattleCreatureState,
   context: SavingThrowContext,
 ): readonly SavingThrowContribution[] {
+  if (
+    context.procedureSources?.automaticSuccessTargetIds.includes(
+      target.combatantId,
+    ) === true
+  ) {
+    return [];
+  }
   return [
     ...dodgeContributions(state, target, context.ability),
     ...targetCarriedContributions(target, context),
