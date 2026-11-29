@@ -1469,6 +1469,9 @@ function syntheticOngoingFeatureExecution(
     damageModifiers: [],
     resistances: [],
     speedGrants: [],
+    sizeSettings: [],
+    abilityCheckRollModes: [],
+    speedBonuses: [],
   };
 }
 

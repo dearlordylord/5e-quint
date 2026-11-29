@@ -1086,6 +1086,9 @@ export function unitFeatureProcedureExecution(
         damageModifiers: value.damageModifiers,
         resistances: value.resistances,
         speedGrants: value.speedGrants,
+        sizeSettings: value.sizeSettings,
+        abilityCheckRollModes: value.abilityCheckRollModes,
+        speedBonuses: value.speedBonuses,
       }),
       attackDamageRider: (value) =>
         Match.value(value).pipe(

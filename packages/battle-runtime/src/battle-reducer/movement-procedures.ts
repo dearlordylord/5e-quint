@@ -1432,6 +1432,7 @@ function creatureSpaceTraversalOccupantIssue(
     return CREATURE_SPACE_TRAVERSAL_TERMINAL_OCCUPANT_MESSAGE;
   }
   return creatureSpaceTraversalPermissionIssue(
+    state,
     mover,
     occupant,
     largerCreatureSpacePermission,
@@ -1439,6 +1440,7 @@ function creatureSpaceTraversalOccupantIssue(
 }
 
 function creatureSpaceTraversalPermissionIssue(
+  state: BattleState,
   mover: BattleCreatureState,
   occupant: BattleCreatureState,
   largerCreatureSpacePermission: boolean,
@@ -1452,8 +1454,8 @@ function creatureSpaceTraversalPermissionIssue(
   /* v8 ignore start -- @preserve -- Malformed traversal witness: the admitted exceptional table fact includes only creature spaces larger than the mover. */
   if (
     !creatureSizeIsLargerThanSelf(
-      combatantEffectiveSize(mover),
-      combatantEffectiveSize(occupant),
+      combatantEffectiveSize(state, mover),
+      combatantEffectiveSize(state, occupant),
     )
   ) {
     return CREATURE_SPACE_TRAVERSAL_SAME_SIZE_MESSAGE;

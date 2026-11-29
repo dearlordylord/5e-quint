@@ -1967,6 +1967,17 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
     }
   | {
+      /**
+       * The table's answer whether the space around a creature is big enough
+       * for the size an ongoing feature it is starting would give it.
+       */
+      readonly kind: "ongoingFeatureSizeChangeSpace";
+      readonly actorId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly size: Size;
+      readonly bigEnough: boolean;
+    }
+  | {
       readonly kind: "linkedEffectCreaturesDistance";
       readonly casterId: CombatantId;
       readonly targetId: CombatantId;
@@ -5348,6 +5359,24 @@ export type BattleUnitFeatureSphereFactsHole = {
     "targetIds"
   >;
 };
+/**
+ * Asks the table whether a creature starting an ongoing feature that sets its
+ * size has a big enough space for that size.
+ */
+export type BattleOngoingFeatureSizeChangeSpaceFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly sizeChangeSpaceRequest: Omit<
+    Extract<
+      BattleTargetSpatialFact,
+      { readonly kind: "ongoingFeatureSizeChangeSpace" }
+    >,
+    "bigEnough"
+  >;
+};
 export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7627,6 +7656,7 @@ export type BattleHole =
   | BattleTurnConstraintSomaticSpellFailureOutcomeHole
   | BattleLinkedEffectSeparationFactsHole
   | BattleUnitFeatureSphereFactsHole
+  | BattleOngoingFeatureSizeChangeSpaceFactsHole
   | BattleAreaWindStrengthHole
   | BattleObjectTargetChoiceHole
   | BattleObjectContactTargetsHole

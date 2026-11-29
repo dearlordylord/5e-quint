@@ -959,7 +959,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
     ).toContain(spellCasterId);
     expect(sorceryPointsRemaining(resolved.state)).toBe(0);
     expect(
-      combatantEffectiveSize(requireCombatant(resolved.state, spellTargetId)),
+      combatantEffectiveSize(
+        resolved.state,
+        requireCombatant(resolved.state, spellTargetId),
+      ),
     ).toBe("large");
   });
 
@@ -992,7 +995,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
       true,
     );
     expect(
-      combatantEffectiveSize(requireCombatant(resolved.state, spellTargetId)),
+      combatantEffectiveSize(
+        resolved.state,
+        requireCombatant(resolved.state, spellTargetId),
+      ),
     ).toBe("small");
   });
 
@@ -1085,7 +1091,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
     ).toContain(spellCasterId);
     expect(sorceryPointsRemaining(countered.state)).toBe(0);
     expect(
-      combatantEffectiveSize(requireCombatant(countered.state, spellTargetId)),
+      combatantEffectiveSize(
+        countered.state,
+        requireCombatant(countered.state, spellTargetId),
+      ),
     ).toBe("medium");
   });
 
@@ -1146,7 +1155,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
     ).toEqual([spellCasterId]);
     expect(sorceryPointsRemaining(resolved.state)).toBe(0);
     expect(
-      combatantEffectiveSize(requireCombatant(resolved.state, spellTargetId)),
+      combatantEffectiveSize(
+        resolved.state,
+        requireCombatant(resolved.state, spellTargetId),
+      ),
     ).toBe("large");
   });
 
@@ -1229,7 +1241,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
     ).toEqual([spellCasterId]);
     expect(sorceryPointsRemaining(resolved.state)).toBe(0);
     expect(
-      combatantEffectiveSize(requireCombatant(resolved.state, spellTargetId)),
+      combatantEffectiveSize(
+        resolved.state,
+        requireCombatant(resolved.state, spellTargetId),
+      ),
     ).toBe("large");
   });
 
@@ -1298,7 +1313,7 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
         direction: "increase",
       }),
     );
-    expect(combatantEffectiveSize(targetState)).toBe("large");
+    expect(combatantEffectiveSize(resolved.state, targetState)).toBe("large");
     expect(
       requiredAbilityCheckRollMode(resolved.state, spellTargetId, "str"),
     ).toBe("advantage");
@@ -1543,7 +1558,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
       }),
     ]);
     expect(
-      combatantEffectiveSize(requireCombatant(reduced.state, spellCasterId)),
+      combatantEffectiveSize(
+        reduced.state,
+        requireCombatant(reduced.state, spellCasterId),
+      ),
     ).toBe("small");
     expect(
       savingThrowTargetModifiers(
@@ -1589,7 +1607,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
       throw new Error("Expected Tiny Reduce cast to resolve.");
     }
     expect(
-      combatantEffectiveSize(requireCombatant(reduced.state, spellTargetId)),
+      combatantEffectiveSize(
+        reduced.state,
+        requireCombatant(reduced.state, spellTargetId),
+      ),
     ).toBe("tiny");
 
     const enlargeReady = withCombatantSize(state, spellTargetId, "gargantuan");
@@ -1618,7 +1639,10 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
       throw new Error("Expected Gargantuan Enlarge cast to resolve.");
     }
     expect(
-      combatantEffectiveSize(requireCombatant(enlarged.state, spellTargetId)),
+      combatantEffectiveSize(
+        enlarged.state,
+        requireCombatant(enlarged.state, spellTargetId),
+      ),
     ).toBe("gargantuan");
   });
 

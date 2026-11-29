@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 551,
-      "numerator": 406,
+      "denominator": 552,
+      "numerator": 407,
       "percent": "73.7%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 639,
-      "numerator": 461,
-      "percent": "72.1%"
+      "denominator": 640,
+      "numerator": 462,
+      "percent": "72.2%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 462
+      "value": 463
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 250,
-      "numerator": 240,
+      "denominator": 251,
+      "numerator": 241,
       "percent": "96%"
     },
     "profileClassificationCoverage": {
-      "denominator": 462,
-      "numerator": 462,
+      "denominator": 463,
+      "numerator": 463,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 174,
-      "numerator": 169,
+      "denominator": 175,
+      "numerator": 170,
       "percent": "97.1%"
     },
     "qntProofCoverage": {
-      "denominator": 174,
-      "numerator": 166,
+      "denominator": 175,
+      "numerator": 167,
       "percent": "95.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 219,
-      "numerator": 194,
+      "denominator": 220,
+      "numerator": 195,
       "percent": "88.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 219,
-      "numerator": 217,
+      "denominator": 220,
+      "numerator": 218,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 234,
-      "numerator": 192,
+      "denominator": 235,
+      "numerator": 193,
       "percent": "82.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 174,
-      "numerator": 169,
+      "denominator": 175,
+      "numerator": 170,
       "percent": "97.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 174,
-      "numerator": 169,
+      "denominator": 175,
+      "numerator": 170,
       "percent": "97.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 212,
+      "denominator": 213,
       "numerator": 203,
-      "percent": "95.8%"
+      "percent": "95.3%"
     },
     "supportedProfileCoverage": {
-      "denominator": 407,
-      "numerator": 250,
-      "percent": "61.4%"
+      "denominator": 408,
+      "numerator": 251,
+      "percent": "61.5%"
     }
   },
   "metricSemantics": [
@@ -8485,19 +8485,48 @@
           "ownerPath": "packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.ongoing-feature-size-change",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-size-change-space.ts",
+        "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
+        "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts"
+      ],
+      "sourceBoundary": "Species trait Unit authored with a character-level gate, Bonus Action activation, a one-use Long Rest resource, a ten-minute ongoing lifecycle that ends at will with no action, and set-size, Strength check Advantage and Speed increase effects; the table answers whether the space is big enough when it starts.",
+      "taskRefs": [
+        "SPECIES-GOLIATH-LARGE-FORM"
+      ],
+      "title": "Unit feature spends a Bonus Action and Long Rest use in a big enough space for a ten-minute size change with Advantage on Strength checks and a Speed increase",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 219,
-        "numerator": 194,
+        "denominator": 220,
+        "numerator": 195,
         "percent": "88.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 219,
-        "numerator": 217,
+        "denominator": 220,
+        "numerator": 218,
         "percent": "99.1%"
       }
     },
@@ -12285,6 +12314,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.ongoing-feature-size-change",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12295,8 +12340,8 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 234,
-          "numerator": 192,
+          "denominator": 235,
+          "numerator": 193,
           "percent": "82.1%"
         }
       },
@@ -18187,6 +18232,28 @@
                   "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
                 }
               ],
+              "profileId": "unit-feature.ongoing-feature-size-change",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "species_goliath_large_form"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
               "profileId": "unit-feature.passive-ability-check-roll-mode",
               "profileKind": "passive",
               "qntOwners": [
@@ -18837,7 +18904,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 12,
+    "rowCount": 13,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -19010,6 +19077,23 @@
           "tag": "supported-profile"
         },
         "unitId": "species_gnome_gnomish_cunning"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "species_trait",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/species_goliath_large_form.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.ongoing-feature-size-change"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "species_goliath_large_form"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -23986,6 +24070,22 @@
         "unit-feature.ongoing-feature-fly-speed-grant"
       ],
       "taskId": "SPECIES-DRAGONBORN-FLIGHT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Ongoing-feature size change Quint facts cover the character-level gate, the big enough space answer, Bonus Action and one-use Long Rest activation, the set size with a spell's one-category change applied after it, Advantage on Strength checks, the Speed increase, no-action ending and the ten-minute duration.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-size-change"
+      ],
+      "taskId": "SPECIES-GOLIATH-LARGE-FORM"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests cover a sheet-built level 5 Goliath's Large Form act asking whether the space is big enough, becoming Large with Advantage on Strength checks and Speed 45, refusal with nothing spent in too small a space, rejection of an answer for another size, no level 1 act, and no-action ending.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-size-change"
+      ],
+      "taskId": "SPECIES-GOLIATH-LARGE-FORM"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -38331,6 +38431,65 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_human_versatile.json",
       "unitId": "species_human_versatile"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.ongoing-feature-size-change"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-GOLIATH-LARGE-FORM"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "species_trait",
+      "profiles": [
+        {
+          "id": "unit-feature.ongoing-feature-size-change",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/ongoing-feature-size-change-space.ts",
+            "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
+            "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts"
+          ],
+          "sourceBoundary": "Species trait Unit authored with a character-level gate, Bonus Action activation, a one-use Long Rest resource, a ten-minute ongoing lifecycle that ends at will with no action, and set-size, Strength check Advantage and Speed increase effects; the table answers whether the space is big enough when it starts.",
+          "taskRefs": [
+            "SPECIES-GOLIATH-LARGE-FORM"
+          ],
+          "title": "Unit feature spends a Bonus Action and Long Rest use in a big enough space for a ten-minute size change with Advantage on Strength checks and a Speed increase",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/species_goliath_large_form.json",
+      "unitId": "species_goliath_large_form"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

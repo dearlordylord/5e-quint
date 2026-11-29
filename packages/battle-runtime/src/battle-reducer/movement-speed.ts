@@ -439,8 +439,8 @@ export function grappleLinkForTarget(
   // target is no more than one size larger than you".
   if (
     !targetIsNoMoreThanOneSizeLarger(
-      combatantEffectiveSize(hold.grappler),
-      combatantEffectiveSize(hold.target),
+      combatantEffectiveSize(state, hold.grappler),
+      combatantEffectiveSize(state, hold.target),
     )
   ) {
     return {
@@ -578,8 +578,8 @@ export function shoveForTarget(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !targetIsNoMoreThanOneSizeLarger(
-      combatantEffectiveSize(shover),
-      combatantEffectiveSize(target),
+      combatantEffectiveSize(state, shover),
+      combatantEffectiveSize(state, target),
     )
   ) {
     return {
@@ -672,11 +672,12 @@ export function grapplerFastWrestlerDragCostExempt(
 }
 
 export function grappleTargetExemptFromDragCost(
+  state: BattleState,
   grappler: BattleCreatureState,
   target: BattleCreatureState,
 ): boolean {
-  const grapplerSize = combatantEffectiveSize(grappler);
-  const targetSize = combatantEffectiveSize(target);
+  const grapplerSize = combatantEffectiveSize(state, grappler);
+  const targetSize = combatantEffectiveSize(state, target);
   return (
     grappleDragCostExempt(grapplerSize, targetSize) ||
     (combatantHasGrapplerSupportProfile(grappler) &&

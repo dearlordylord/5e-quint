@@ -616,7 +616,7 @@ function creatureSizeChangeProjection(
     casterConcentrating:
       requireCombatant(state.battle, spellCasterId).concentration !== null,
     sizeChangeMode: effect?.direction ?? "none",
-    targetEffectiveSize: combatantEffectiveSize(target),
+    targetEffectiveSize: combatantEffectiveSize(state.battle, target),
     strengthAbilityCheckRollMode:
       requiredAbilityCheckRollMode(state.battle, spellTargetId, "str") ??
       "normal",

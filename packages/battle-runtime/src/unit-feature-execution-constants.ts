@@ -54,6 +54,7 @@ import type {
 import type { BattleMovementSpeedKind } from "./battle-subjects.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Ability } from "@dnd/shared/types";
+import type { Size } from "@dnd/surface/surface/types";
 import type {
   WeaponMasteryName,
   WeaponUsage,
@@ -100,6 +101,15 @@ export type OngoingFeatureSpeedGrant = {
   readonly speedKind: OngoingFeatureSpeedGrantKind;
   readonly speed: "equalToSpeed";
 };
+/** The size an ongoing feature gives its bearer while it lasts (Large Form). */
+export type OngoingFeatureSizeSetting = { readonly size: Size };
+/** A roll mode an ongoing feature gives its bearer's checks (Large Form). */
+export type OngoingFeatureAbilityCheckRollMode = {
+  readonly mode: AttackRollMode;
+  readonly ability: Ability;
+};
+/** A Speed increase while the ongoing feature lasts (Large Form). */
+export type OngoingFeatureSpeedBonus = { readonly deltaFeet: number };
 export type PassiveSpeedBonusCondition =
   | {
       readonly kind: "notWearingArmor";

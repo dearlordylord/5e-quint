@@ -410,7 +410,7 @@ export function combatantSnapshot(
       };
     }),
     armorClass: collectedArmorClass(state, combatant),
-    size: combatantEffectiveSize(combatant),
+    size: combatantEffectiveSize(state, combatant),
     zeroHpLifecycle: combatantZeroHpLifecycleSnapshot(combatant),
     conditions: activeConditions(
       combatant.conditions,

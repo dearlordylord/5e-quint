@@ -509,7 +509,7 @@ function heightenedStepOfTheWindCarryRequestForInput(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!creatureSizeAtMostLarge(carriedCreature)) {
+  if (!creatureSizeAtMostLarge(input.state, carriedCreature)) {
     return {
       tag: "invalid",
       message:
@@ -536,9 +536,13 @@ function heightenedStepOfTheWindCarryRequestForInput(
   return { tag: "carry", carriedCreatureId: first.value };
 }
 
-function creatureSizeAtMostLarge(combatant: BattleCreatureState): boolean {
+function creatureSizeAtMostLarge(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): boolean {
   return (
-    SIZES.indexOf(combatantEffectiveSize(combatant)) <= SIZES.indexOf("large")
+    SIZES.indexOf(combatantEffectiveSize(state, combatant)) <=
+    SIZES.indexOf("large")
   );
 }
 

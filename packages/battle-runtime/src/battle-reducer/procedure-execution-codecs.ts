@@ -13,6 +13,7 @@ import {
   AbilitySchema,
   ActionRestrictionSchema,
   D20_TEST_DIE_MINIMUM_FACE,
+  SizeSchema,
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
 import {
@@ -774,6 +775,14 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
       speed: Schema.Literal("equalToSpeed"),
     }),
   ),
+  sizeSettings: Schema.Array(Schema.Struct({ size: SizeSchema })),
+  abilityCheckRollModes: Schema.Array(
+    Schema.Struct({
+      mode: Schema.Literals(ATTACK_ROLL_MODES),
+      ability: AbilitySchema,
+    }),
+  ),
+  speedBonuses: Schema.Array(Schema.Struct({ deltaFeet: Schema.Finite })),
 });
 
 export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([

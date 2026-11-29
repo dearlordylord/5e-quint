@@ -20169,8 +20169,8 @@
         "group": "species-trait-refs",
         "label": "SRD species trait refs",
         "metrics": {
-          "denominator": 29,
-          "numerator": 29,
+          "denominator": 30,
+          "numerator": 30,
           "percent": "100%"
         },
         "rows": [
@@ -20313,6 +20313,15 @@
             "kind": "species_trait",
             "ownerUnitId": "species_goliath",
             "ready": true,
+            "relation": "species.traits.largeForm",
+            "sourceRecordPath": "packages/surface/content/species_goliath_large_form.json",
+            "status": "installed",
+            "unitId": "species_goliath_large_form"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_goliath",
+            "ready": true,
             "relation": "species.traits.powerfulBuild",
             "sourceRecordPath": "packages/surface/content/species_goliath_powerful_build.json",
             "status": "installed",
@@ -20437,7 +20446,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 29
+          "installed": 30
         }
       },
       {
@@ -21338,8 +21347,8 @@
       }
     ],
     "metrics": {
-      "denominator": 142,
-      "numerator": 142,
+      "denominator": 143,
+      "numerator": 143,
       "percent": "100%"
     },
     "openBlockerCount": 0

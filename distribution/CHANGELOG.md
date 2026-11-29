@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- Add the Goliath's Large Form. From character level 5 a Goliath can use a
+  Bonus Action, once per Long Rest, to become Large for 10 minutes, with
+  Advantage on Strength checks and 10 more feet of Speed. It ends with the
+  `endOngoingFeature` command, which takes no action. Starting it asks the
+  table whether the space is big enough: a `targetSpatialFacts` hole with a
+  `sizeChangeSpaceRequest`, answered by an `ongoingFeatureSizeChangeSpace`
+  fact. In too small a space the act is refused and nothing is spent. A
+  spell's one-category size change applies to the size Large Form sets
+  (ASSUMPTIONS.md A76). A new `set_size_category` Surface effect carries the
+  size. `combatantEffectiveSize` now takes the `BattleState` before the
+  combatant, so an ongoing feature that a condition or worn armor has ended
+  no longer counts.
+
 - Add the Dragonborn's Draconic Flight. From character level 5 a Dragonborn
   can use a Bonus Action, once per Long Rest, for a Fly Speed equal to its
   Speed for 10 minutes. A new `endOngoingFeature` runtime command retracts the

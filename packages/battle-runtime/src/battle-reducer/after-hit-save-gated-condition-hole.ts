@@ -20,7 +20,7 @@ export function afterHitSaveGatedConditionSavingThrowOutcomeHole(
   return {
     ...spellSavingThrowOutcomeHole(state, casterId, invocation, {
       procedureRollModes: creatureSizeIsLargeOrLarger(
-        combatantEffectiveSize(target),
+        combatantEffectiveSize(state, target),
       )
         ? [{ targetId: target.combatantId, rollMode: "advantage" }]
         : [],

@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-creature-size-change
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_SIZE_CHANGE_LIFECYCLE
 import {
@@ -69,6 +70,7 @@ import type {
 import { wildShapeEquipmentDispositionWearsKind } from "./wild-shape-equipment.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import { SKILL_ABILITIES } from "../skill-abilities.ts";
+import { activeOngoingFeatureSizeSetting } from "./creature-state-queries.ts";
 export type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 
 const WILD_SHAPE_BEAST_ABILITY_SCORE_ABILITIES = [
@@ -114,9 +116,25 @@ export function activeDruidWildShape(
   return combatantActiveDruidWildShape(combatant);
 }
 
-export function combatantEffectiveSize(combatant: BattleCreatureState): Size {
+// A size an ongoing feature sets replaces the base size, and a spell's
+// one-step change applies to the result (ASSUMPTIONS.md A76).
+export function combatantEffectiveSize(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): Size {
   const form = activeDruidWildShapeForm(combatant);
-  const baseSize = form === null ? combatant.size : literalStatBlockSize(form);
+  return combatantSizeFromBaseSize(
+    combatant,
+    activeOngoingFeatureSizeSetting(state, combatant)?.size ??
+      (form === null ? combatant.size : literalStatBlockSize(form)),
+  );
+}
+
+/** `baseSize` after the creature's active spell size change, if any. */
+export function combatantSizeFromBaseSize(
+  combatant: BattleCreatureState,
+  baseSize: Size,
+): Size {
   const sizeChange = activeCreatureSizeChangeEffect(combatant);
   return sizeChange === null
     ? baseSize

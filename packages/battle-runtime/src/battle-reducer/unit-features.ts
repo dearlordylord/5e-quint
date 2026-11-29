@@ -66,6 +66,7 @@ import {
 import {
   activeDruidWildShapeEffect,
   assumeDruidWildShapeForm,
+  combatantSizeFromBaseSize,
   dismissDruidWildShapeForm,
 } from "./druid-wild-shape.ts";
 import {
@@ -102,6 +103,7 @@ import {
   extendOngoingFeatureToEndOfNextTurn,
 } from "./ongoing-feature-helpers.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { ongoingFeatureSizeChangeSpace } from "./ongoing-feature-size-change-space.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import { combatantShapeShiftingSuppressed } from "./shape-shifting.ts";
@@ -116,6 +118,7 @@ import {
   wildShapeGroundObjectPlacement,
 } from "./battle-object-lifecycle.ts";
 import type {
+  ActiveOngoingFeatureOccurrence,
   BattleCreatureState,
   BattleDroppedObjectOutcome,
   BattleFill,
@@ -3440,6 +3443,55 @@ export function resolveOngoingFeatureUnitFeature(
     );
   }
 
+  const occurrenceKey = input.subject.procedureRef;
+  const activeOngoingFeature = activeOngoingFeatureOccurrencesForCombatant(
+    input.state,
+    actor,
+  ).get(occurrenceKey);
+  const [sizeSetting] = unitFeature.sizeSettings;
+  if (activeOngoingFeature === undefined && sizeSetting !== undefined) {
+    const space = ongoingFeatureSizeChangeSpace(
+      input,
+      combatantSizeFromBaseSize(actor, sizeSetting.size),
+    );
+    if (Result.isFailure(space)) {
+      return invalidResult(input.state, "invalidFill", space.failure);
+    }
+    if (space.success.kind === "needsTableFact") {
+      return needsHolesResult(input.state, input.subject, [space.success.hole]);
+    }
+    if (!space.success.bigEnough) {
+      return invalidResult(
+        input.state,
+        "unsupportedActOption",
+        "The table ruled that the space isn't big enough for this size change, so the feature can't start.",
+      );
+    }
+    return activateOngoingFeatureUnitFeature(
+      { ...input, fills: space.success.otherFills },
+      actor,
+      resource,
+      unitFeature,
+      undefined,
+    );
+  }
+  return activateOngoingFeatureUnitFeature(
+    input,
+    actor,
+    resource,
+    unitFeature,
+    activeOngoingFeature,
+  );
+}
+
+function activateOngoingFeatureUnitFeature(
+  input: UnitFeatureBattleResolutionInput,
+  actor: CharacterBattleCreatureState,
+  resource: CharacterBattleResourceState,
+  unitFeature: MechanicalUnitFeature<"ongoingFeature">,
+  activeOngoingFeature: ActiveOngoingFeatureOccurrence | undefined,
+): BattleResolutionResult {
+  const occurrenceKey = input.subject.procedureRef;
   const currentTurnResources =
     unitFeature.activationTrigger === "bonusAction"
       ? Result.getOrThrow(
@@ -3448,12 +3500,6 @@ export function resolveOngoingFeatureUnitFeature(
           }),
         )
       : input.state.currentTurnResources;
-
-  const occurrenceKey = input.subject.procedureRef;
-  const activeOngoingFeature = activeOngoingFeatureOccurrencesForCombatant(
-    input.state,
-    actor,
-  ).get(occurrenceKey);
   const nextActiveOngoingFeatureOccurrences = new Map(
     actor.activeOngoingFeatureOccurrences,
   );

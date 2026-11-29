@@ -13,7 +13,11 @@ import type {
 } from "../battle-state-execution.ts";
 import { combatantWearingArmorCategory } from "./creature-state-leaves.ts";
 import type { BoundCharacterWeaponAttackActionOption } from "../battle-action-options.ts";
-import type { OngoingFeatureSpeedGrant } from "../unit-feature-execution-constants.ts";
+import type {
+  OngoingFeatureAbilityCheckRollMode,
+  OngoingFeatureSizeSetting,
+  OngoingFeatureSpeedGrant,
+} from "../unit-feature-execution-constants.ts";
 
 export function isCharacterBattleCreatureState(
   actor: BattleCreatureState | undefined,
@@ -75,18 +79,62 @@ export function activeOngoingFeatureOccurrencesForCombatant(
   );
 }
 
+type OngoingFeatureProfile = Extract<
+  UnitFeatureProcedureExecution,
+  { readonly kind: "ongoingFeature" }
+>;
+
 /**
- * The speeds the combatant's active ongoing features grant (Draconic Flight).
- * A feature that a condition or worn armor has already ended grants none.
+ * The profiles of the combatant's active ongoing features. A feature that a
+ * condition or worn armor has already ended is not active.
  */
+function activeOngoingFeatureProfiles(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): readonly OngoingFeatureProfile[] {
+  return [
+    ...activeOngoingFeatureOccurrencesForCombatant(state, combatant).keys(),
+  ].flatMap((key) => ongoingFeatureProfileForSourceKey(combatant, key) ?? []);
+}
+
+/** The speeds the combatant's active ongoing features grant (Draconic Flight). */
 export function activeOngoingFeatureSpeedGrants(
   state: BattleState,
   combatant: BattleCreatureState,
 ): readonly OngoingFeatureSpeedGrant[] {
-  return [
-    ...activeOngoingFeatureOccurrencesForCombatant(state, combatant).keys(),
-  ].flatMap(
-    (key) =>
-      ongoingFeatureProfileForSourceKey(combatant, key)?.speedGrants ?? [],
+  return activeOngoingFeatureProfiles(state, combatant).flatMap(
+    (profile) => profile.speedGrants,
   );
+}
+
+/** The size the combatant's active ongoing feature gives it (Large Form). */
+export function activeOngoingFeatureSizeSetting(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): OngoingFeatureSizeSetting | null {
+  return (
+    activeOngoingFeatureProfiles(state, combatant)
+      .flatMap((profile) => profile.sizeSettings)
+      .at(0) ?? null
+  );
+}
+
+/** The check roll modes the combatant's active ongoing features give it. */
+export function activeOngoingFeatureAbilityCheckRollModes(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): readonly OngoingFeatureAbilityCheckRollMode[] {
+  return activeOngoingFeatureProfiles(state, combatant).flatMap(
+    (profile) => profile.abilityCheckRollModes,
+  );
+}
+
+/** The Speed increases of the combatant's active ongoing features. */
+export function activeOngoingFeatureSpeedBonusFeet(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): number {
+  return activeOngoingFeatureProfiles(state, combatant)
+    .flatMap((profile) => profile.speedBonuses)
+    .reduce((total, bonus) => total + bonus.deltaFeet, 0);
 }

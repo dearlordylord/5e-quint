@@ -50,7 +50,7 @@ import {
   battleBardicInspirationGrantSupportForUnit,
   battleReactionRollOrDamageReductionSupportForUnit,
   bonusActionDashTemporaryHitPointsProfileForUnit,
-  speciesTraitHasOngoingFeatureSpeedGrantMechanics,
+  speciesTraitHasOngoingFeatureMechanics,
   requireCharacterClassLevel,
   parseSupportedUnitFeatureProfile,
   unitHasAttackActionAreaSaveDamageReplacementResourceShape,
@@ -1278,7 +1278,7 @@ function speciesTraitHasBattleResourceProfile(
   return (
     bonusActionDashTemporaryHitPointsProfileForUnit(unit) !== null ||
     unitHasAttackActionAreaSaveDamageReplacementResourceShape(unit) ||
-    speciesTraitHasOngoingFeatureSpeedGrantMechanics(unit)
+    speciesTraitHasOngoingFeatureMechanics(unit)
   );
 }
 

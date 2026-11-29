@@ -1296,7 +1296,7 @@ function quickenedSpellGovernorProjection(
     creatureSizeIncreased:
       fighter === undefined
         ? false
-        : combatantEffectiveSize(fighter) === "large",
+        : combatantEffectiveSize(state.battle.state, fighter) === "large",
     magicActionAvailable: canSpendAction(resources, "magic"),
     bonusActionAvailable: resources.currentHasBonusAction,
     sorceryPointsRemaining: Number(sorceryPointsRemaining(state.battle.state)),
