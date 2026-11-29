@@ -2240,7 +2240,7 @@ function projectCharacterBattleSpeciesTraitSpellAccesses(input: {
   const projected: CharacterBattleSpeciesTraitSpellAccessInit[] = [];
   for (const access of accesses.success) {
     const sourceUnit = input.unitLibrary.getUnit(access.sourceUnitId);
-    /* v8 ignore next 6 -- @preserve -- The build's species trait Spell Accesses come from its installed species traits. */
+    /* v8 ignore next 9 -- @preserve -- The build's species trait Spell Accesses come from its installed species traits. */
     if (
       Option.isNone(sourceUnit) ||
       sourceUnit.value.kind !== "species_trait"
