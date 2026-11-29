@@ -2327,6 +2327,11 @@ type CombatTurnStartHeroicInspirationMechanicsCodec = Schema.Struct<
 export const CombatTurnStartHeroicInspirationMechanicsSchema: CombatTurnStartHeroicInspirationMechanicsCodec =
   Schema.Struct(combatTurnStartHeroicInspirationMechanicsFields);
 
+const SavingThrowProficiencyGrantMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("saving_throw_proficiency_grant"),
+  abilities: Schema.NonEmptyArray(AbilitySchema),
+});
+
 /* v8 ignore start -- @preserve -- these union declarations only assemble already-tested mechanics schemas during collection */
 const classFeatureMechanicsMembers = codecMembers(
   ClassFeatureComponentMechanicsSchema,
@@ -2369,6 +2374,7 @@ const classFeatureMechanicsMembers = codecMembers(
   AttackRollDefenseChoiceMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,
+  SavingThrowProficiencyGrantMechanicsSchema,
   PotentCantripMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   UseCountResourceRecoveryMechanicsSchema,
@@ -2537,6 +2543,7 @@ const rogueClassFeatureMechanicsMembers = codecMembers(
   SupremeSneakMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,
+  SavingThrowProficiencyGrantMechanicsSchema,
 );
 type RogueClassFeatureMechanicsCodec = Schema.Union<
   typeof rogueClassFeatureMechanicsMembers

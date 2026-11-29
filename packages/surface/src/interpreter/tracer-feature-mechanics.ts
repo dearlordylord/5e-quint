@@ -429,6 +429,16 @@ export function traceClassFeatureMechanics(
         });
         return [steadyAimId];
       },
+      saving_throw_proficiency_grant: (m) => {
+        const proficiencyId = ids("saving-throw-proficiency");
+        nodes.push({
+          id: proficiencyId,
+          category: "effect",
+          atomKind: m.family,
+          label: `${m.family}\n${m.abilities.join(" | ")}`,
+        });
+        return [proficiencyId];
+      },
       d20_test_die_minimum: (m) => {
         const minimumId = ids("d20-test-die-minimum");
         nodes.push({

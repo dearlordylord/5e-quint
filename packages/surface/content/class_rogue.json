@@ -54,6 +54,10 @@
     {
       "level": 10,
       "unitId": "rogue_ability_score_improvement_l10"
+    },
+    {
+      "level": 15,
+      "unitId": "rogue_slippery_mind"
     }
   ],
   "hitPointDie": 8,

@@ -14,12 +14,17 @@ import {
   type BattleSubject,
 } from "@dnd/battle-runtime";
 import {
+  advanceCharacterBuildClassLevel,
+  characterBuildProficiencies,
   classUnitId,
   creationChoiceOptionId,
   finalizeCharacterDraft,
+  restoreCharacterBuild,
+  retainCharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { completeSupportedProgressionDraft } from "@dnd/character-creation-runtime/test-support";
 import { DieRollResult, difficultyClass } from "@dnd/shared/types";
+import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   battleSessionFromSheets,
@@ -27,8 +32,10 @@ import {
   monsterBattleInput,
   requireHole,
   requireResolved,
+  requireSuccess,
   srdStatBlock,
   unitLibrary,
+  type FixtureBuild,
 } from "./sdk-integration.test-support.ts";
 
 const rogueId = combatantId("rogue-7");
@@ -40,7 +47,7 @@ const hide = {
 } satisfies BattleSubject;
 
 /** A real-catalog Rogue built to `level`, proficient in Stealth. */
-function rogueSession(level: number) {
+function rogueBuildAtCreation(level: number) {
   const draft = completeSupportedProgressionDraft({
     draftId: `draft:rogue-${level}`,
     unitLibrary,
@@ -76,13 +83,20 @@ function rogueSession(level: number) {
   });
   const result = finalizeCharacterDraft({ draft, unitLibrary });
   if (result.tag !== "ready") throw new Error(`Rogue creation: ${result.tag}`);
+  return result.build;
+}
+
+function rogueSession(
+  level: number,
+  build: FixtureBuild = rogueBuildAtCreation(level),
+) {
   return battleSessionFromSheets({
     battleIdText: `battle:rogue-${level}`,
     characters: [
       characterSheet({
         characterIdText: `character:rogue-${level}`,
         combatantId: rogueId,
-        build: result.build,
+        build,
         initiative: 20,
       }),
     ],
@@ -206,4 +220,66 @@ defineSelectedIdentityReplayWitness({
       ],
     },
   ],
+});
+
+function retainedRogueBuild(level: number) {
+  const rogueClassId = classUnitId(unitId("class_rogue"));
+  let build = rogueBuildAtCreation(10);
+  for (let gainedLevel = 11; gainedLevel <= level; gainedLevel++) {
+    const advanced = requireSuccess(
+      advanceCharacterBuildClassLevel({
+        build,
+        unitLibrary,
+        levelGain: {
+          tag: "classLevelGain",
+          classUnitId: rogueClassId,
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+        },
+      }),
+    );
+    build = requireSuccess(
+      restoreCharacterBuild({
+        retained: retainCharacterBuild({ build: advanced, unitLibrary }),
+        unitLibrary,
+      }),
+    );
+  }
+  return build;
+}
+
+test.each([
+  { level: 14, savingThrows: ["dex", "int"] },
+  { level: 15, savingThrows: ["dex", "int", "wis", "cha"] },
+])(
+  "retained Rogue $level carries its saving throw proficiencies into battle",
+  ({ level, savingThrows }) => {
+    const build = retainedRogueBuild(level);
+    const origin = rogueSession(level, build).state.combatants.get(
+      rogueId,
+    )?.origin;
+    if (origin?.kind !== "character")
+      throw new Error("Expected the Rogue combatant.");
+    expect(origin.d20Statistics.savingThrowProficiencies).toEqual(savingThrows);
+  },
+);
+
+test("the Slippery Mind projection merges an existing Wisdom saving throw proficiency", () => {
+  const rogueClassId = classUnitId(unitId("class_rogue"));
+  const rogueClass = unitLibrary.requireUnit(rogueClassId);
+  if (rogueClass.kind !== "class") throw new Error("Expected the Rogue class.");
+  const overlapCatalog = {
+    ...unitLibrary,
+    getUnit: (id: string) =>
+      id === rogueClassId
+        ? Option.some({
+            ...rogueClass,
+            savingThrowProficiencies: ["dex", "int", "wis"] as const,
+          })
+        : unitLibrary.getUnit(id),
+  };
+  expect(
+    requireSuccess(
+      characterBuildProficiencies(retainedRogueBuild(15), overlapCatalog),
+    ).savingThrows,
+  ).toEqual(["dex", "int", "wis", "cha"]);
 });
