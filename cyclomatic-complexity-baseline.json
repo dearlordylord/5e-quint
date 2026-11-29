@@ -615,7 +615,6 @@
       "module/binding:parseBardicInspirationGrantUnitFeatureProfile": 35,
       "module/binding:parseExtraActionGrantUnitFeatureProfile": 16,
       "module/binding:parseOngoingFeatureEffects": 40,
-      "module/binding:parseOngoingFeatureUnitFeatureProfile": 28,
       "module/binding:parseSelfBonusActionHealingUnitFeatureProfile": 27,
       "module/binding:parseSupportedUnitFeatureProfile": 42,
       "module/binding:passiveAbilityCheckRollModeProfileForUnit": 25,

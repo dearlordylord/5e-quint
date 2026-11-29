@@ -43,13 +43,13 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 550,
-      "numerator": 405,
-      "percent": "73.6%"
+      "denominator": 551,
+      "numerator": 406,
+      "percent": "73.7%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 638,
-      "numerator": 460,
+      "denominator": 639,
+      "numerator": 461,
       "percent": "72.1%"
     },
     "classicNonSrdExpressionGate": {
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 461
+      "value": 462
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 249,
-      "numerator": 239,
+      "denominator": 250,
+      "numerator": 240,
       "percent": "96%"
     },
     "profileClassificationCoverage": {
-      "denominator": 461,
-      "numerator": 461,
+      "denominator": 462,
+      "numerator": 462,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 173,
-      "numerator": 168,
+      "denominator": 174,
+      "numerator": 169,
       "percent": "97.1%"
     },
     "qntProofCoverage": {
-      "denominator": 173,
-      "numerator": 165,
+      "denominator": 174,
+      "numerator": 166,
       "percent": "95.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 218,
-      "numerator": 193,
-      "percent": "88.5%"
+      "denominator": 219,
+      "numerator": 194,
+      "percent": "88.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 218,
-      "numerator": 216,
+      "denominator": 219,
+      "numerator": 217,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 233,
-      "numerator": 191,
-      "percent": "82%"
+      "denominator": 234,
+      "numerator": 192,
+      "percent": "82.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 173,
-      "numerator": 168,
+      "denominator": 174,
+      "numerator": 169,
       "percent": "97.1%"
     },
     "runtimeParityCoverage": {
-      "denominator": 173,
-      "numerator": 168,
+      "denominator": 174,
+      "numerator": 169,
       "percent": "97.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 211,
+      "denominator": 212,
       "numerator": 203,
-      "percent": "96.2%"
+      "percent": "95.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 406,
-      "numerator": 249,
-      "percent": "61.3%"
+      "denominator": 407,
+      "numerator": 250,
+      "percent": "61.4%"
     }
   },
   "metricSemantics": [
@@ -8457,19 +8457,47 @@
           "ownerPath": "packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.ongoing-feature-fly-speed-grant",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts",
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-dismissal.ts",
+        "packages/battle-runtime/src/battle-reducer/granted-flight-end-fall-cleanup.ts"
+      ],
+      "sourceBoundary": "Species trait Unit authored with a character-level gate, Bonus Action activation, a one-use Long Rest resource, a ten-minute ongoing lifecycle that ends early on Incapacitated or at will with no action, and a Fly Speed grant equal to Speed.",
+      "taskRefs": [
+        "SPECIES-DRAGONBORN-FLIGHT"
+      ],
+      "title": "Unit feature spends a Bonus Action and Long Rest use for a ten-minute Fly Speed equal to Speed",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 218,
-        "numerator": 193,
-        "percent": "88.5%"
+        "denominator": 219,
+        "numerator": 194,
+        "percent": "88.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 218,
-        "numerator": 216,
+        "denominator": 219,
+        "numerator": 217,
         "percent": "99.1%"
       }
     },
@@ -12241,6 +12269,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-d20-test-die-minimum-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.ongoing-feature-fly-speed-grant",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12251,9 +12295,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 233,
-          "numerator": 191,
-          "percent": "82%"
+          "denominator": 234,
+          "numerator": 192,
+          "percent": "82.1%"
         }
       },
       "units": [
@@ -18077,6 +18121,28 @@
                   "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
                 }
               ],
+              "profileId": "unit-feature.ongoing-feature-fly-speed-grant",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "species_dragonborn_draconic_flight"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
               "profileId": "unit-feature.passive-saving-throw-roll-mode",
               "profileKind": "passive",
               "qntOwners": [
@@ -18771,7 +18837,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 11,
+    "rowCount": 12,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -18857,6 +18923,23 @@
           "tag": "supported-profile"
         },
         "unitId": "mastery_slow"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "species_trait",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/species_dragonborn_draconic_flight.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.ongoing-feature-fly-speed-grant"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "species_dragonborn_draconic_flight"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -23887,6 +23970,22 @@
         "unit-feature.passive-damage-resistance"
       ],
       "taskId": "SPECIES-LINEAGES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Ongoing-feature Fly Speed grant Quint facts cover the character-level gate, Bonus Action and one-use Long Rest activation, a Fly Speed equal to Speed while active, no-action dismissal, Incapacitated and ten-minute ends, and the fall question when the Fly Speed ends.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-fly-speed-grant"
+      ],
+      "taskId": "SPECIES-DRAGONBORN-FLIGHT"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests cover a sheet-built level 5 Dragonborn's Draconic Flight act, Bonus Action and use spending, Fly Speed equal to Speed, no level 1 act, no-action dismissal and Incapacitated ends that each leave a granted-flight fall cleanup, and the not-aloft witness clearing it.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-fly-speed-grant"
+      ],
+      "taskId": "SPECIES-DRAGONBORN-FLIGHT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -37154,6 +37253,64 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/species_dragonborn_darkvision.json",
       "unitId": "species_dragonborn_darkvision"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.ongoing-feature-fly-speed-grant"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-DRAGONBORN-FLIGHT"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "species_trait",
+      "profiles": [
+        {
+          "id": "unit-feature.ongoing-feature-fly-speed-grant",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-speed-facts.ts",
+            "packages/battle-runtime/src/battle-reducer/ongoing-feature-dismissal.ts",
+            "packages/battle-runtime/src/battle-reducer/granted-flight-end-fall-cleanup.ts"
+          ],
+          "sourceBoundary": "Species trait Unit authored with a character-level gate, Bonus Action activation, a one-use Long Rest resource, a ten-minute ongoing lifecycle that ends early on Incapacitated or at will with no action, and a Fly Speed grant equal to Speed.",
+          "taskRefs": [
+            "SPECIES-DRAGONBORN-FLIGHT"
+          ],
+          "title": "Unit feature spends a Bonus Action and Long Rest use for a ten-minute Fly Speed equal to Speed",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/species_dragonborn_draconic_flight.json",
+      "unitId": "species_dragonborn_draconic_flight"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

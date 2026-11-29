@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "71f6cf3295a2cf71c52b79ec99e2c39fc5229cc4bd7e441c9bf2cb84af0fd681",
+  "schemaSha256": "4c1541e2d3c6b7573c4447ab496f9063efd5a306f4dd757e7444bf41db8d1b28",
   "dependencyContractSha256": "0a4bd9e4fca26307529afb55a36bacf58321ce3085f95720808a86e08d072033",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "99225d6d9893f5e248f454ba226a70b5acc00fc44c6a7e97acf1936edad44091",
+      "inputSha256": "c2beea7c0c7b1e52121d84d6426ccf725c29d37a0cab04b622b72061dec3ca4b",
       "expected": {
         "tag": "accepted"
       }
@@ -25,7 +25,7 @@
     },
     {
       "name": "non-SRD provenance",
-      "inputSha256": "bb61123a561767f8fcdb99a6d7940f709a6a4604ff246686e837bd74353baa3b",
+      "inputSha256": "11d7aca4f3fd97d5762fa32abe0bf374719070ab2c313f96a4df840ea22dde63",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -38,7 +38,7 @@
     },
     {
       "name": "refinement violation",
-      "inputSha256": "272517a7de97612bfe93099b394b6a1974d0d024aa0b0f1044e48dda9ade4ad5",
+      "inputSha256": "77e5149be5c2bd593a9d8e5f834970ae3133acb0a900aeb52e18f99e246d6c01",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -51,7 +51,7 @@
     },
     {
       "name": "condition immunity overlap",
-      "inputSha256": "ab5fe10b73340faf0c1938cfa84b1d4f438520d4bf4db2743f71904e076dd2d2",
+      "inputSha256": "2d5cc8806448ebfeec1217efba5023e484b01cace7ff171d0a68464949a2915d",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -278,7 +278,7 @@
     },
     {
       "name": "duplicate identity across record families",
-      "inputSha256": "94b5dfb99de8a92c22fcdc4a8347dc6f6e2ad9c61f41b48d0893986eef250f9e",
+      "inputSha256": "91e6d49f05ba5ff32b6d5a90f8dab6143046af7741cd9f39f2c9ba91f8a972e8",
       "expected": {
         "tag": "rejected",
         "issues": [
