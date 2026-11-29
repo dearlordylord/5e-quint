@@ -214,6 +214,7 @@ describe("Tactical Mind's feature die on a Hide check", () => {
     const replaying = withTakenFeatureDie(state, subject, {
       holeId: check.holeId,
       useSpent: false,
+      offeredOn: "failedD20Test",
     });
 
     const failed = requireResolved(
@@ -231,6 +232,7 @@ describe("Tactical Mind's feature die on a Hide check", () => {
     const replaying = withTakenFeatureDie(state, subject, {
       holeId: check.holeId,
       useSpent: true,
+      offeredOn: "failedD20Test",
     });
 
     const hidden = requireResolved(
@@ -254,6 +256,7 @@ describe("Tactical Mind's feature die on a Hide check", () => {
     const replaying = withTakenFeatureDie(state, subject, {
       holeId: holeId("another-ability-check"),
       useSpent: true,
+      offeredOn: "failedD20Test",
     });
 
     expect(
@@ -284,6 +287,7 @@ describe("Tactical Mind's feature die on a Hide check", () => {
     const replaying = withTakenFeatureDie(state, subject, {
       holeId: holeId("another-ability-check"),
       useSpent: false,
+      offeredOn: "failedD20Test",
     });
 
     expect(
@@ -452,6 +456,7 @@ describe("Dark One's Own Luck on a Hide check", () => {
     const replaying = withTakenFeatureDie(state, subject, {
       holeId: holeId("another-ability-check"),
       useSpent: true,
+      offeredOn: "anyD20Test",
     });
 
     expect(
@@ -514,39 +519,69 @@ describe("Dark One's Own Luck on a Hide check", () => {
 });
 
 describe("Tactical Mind and Dark One's Own Luck on one Hide check", () => {
-  test("a check that succeeds is offered Dark One's Own Luck, whichever feature is bound first", () => {
-    const { state, subject, check } = hideCheck({
-      tacticalMindUses: 1,
-      ownLuckUses: 1,
-    });
+  test.each([false, true])(
+    "a check that succeeds is offered Dark One's Own Luck, whichever feature is bound first (Dark One's Own Luck first: %s)",
+    (ownLuckFirst) => {
+      const { state, subject, check } = hideCheck({
+        tacticalMindUses: 1,
+        ownLuckUses: 1,
+        ownLuckFirst,
+      });
 
-    expect(
-      requireResultHole(
+      expect(
+        requireResultHole(
+          resolveBattleSubject({
+            state,
+            subject,
+            fills: [abilityCheckFill(check, 15)],
+          }),
+          "abilityCheck",
+        ),
+      ).toMatchObject({
+        d20TestFeatureDice: [{ rollerId: fighterId, dieSize: 10 }],
+      });
+      const hidden = requireResolved(
         resolveBattleSubject({
           state,
           subject,
-          fills: [abilityCheckFill(check, 15)],
+          fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(5)])],
         }),
-        "abilityCheck",
-      ),
-    ).toMatchObject({
-      d20TestFeatureDice: [{ rollerId: fighterId, dieSize: 10 }],
-    });
-    const hidden = requireResolved(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(5)])],
-      }),
-    ).state;
+      ).state;
 
-    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
-      discoveryDc: difficultyClass(20),
+      expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+        discoveryDc: difficultyClass(20),
+      });
+      expect(characterResourceUses(hidden, fighterId)).toEqual(
+        ownLuckFirst
+          ? [resourceCount(0), resourceCount(1)]
+          : [resourceCount(1), resourceCount(0)],
+      );
+    },
+  );
+
+  test("a decline on a check that succeeds is refused when only Tactical Mind was spent on another roll", () => {
+    const { state, subject, check } = hideCheck({
+      tacticalMindUses: 0,
+      ownLuckUses: 0,
     });
-    expect(characterResourceUses(hidden, fighterId)).toEqual([
-      resourceCount(1),
-      resourceCount(0),
-    ]);
+    const replaying = withTakenFeatureDie(state, subject, {
+      holeId: holeId("another-ability-check"),
+      useSpent: true,
+      offeredOn: "failedD20Test",
+    });
+
+    expect(
+      resolveBattleSubject({
+        state: replaying,
+        subject,
+        fills: [
+          withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_FEATURE_DIE_MESSAGES.notFailed,
+    });
   });
 
   test("a check that fails takes Tactical Mind when Dark One's Own Luck has no use left", () => {
@@ -1494,11 +1529,13 @@ function hideCheck(input: {
   readonly ownLuckUses?: number;
   readonly bardicInspiration?: boolean;
   readonly heroicInspiration?: boolean;
+  /** Bind Dark One's Own Luck before Tactical Mind, when it has both. */
+  readonly ownLuckFirst?: boolean;
 }) {
   const tacticalMindUnit = unitLibrary.requireUnit("fighter_tactical_mind");
   const ownLuckUnit = unitLibrary.requireUnit("warlock_dark_ones_own_luck");
   // A Fighter 2 with Tactical Mind, a Fiend Warlock 6 with Dark One's Own
-  // Luck, or both.
+  // Luck, or both, Tactical Mind bound first unless asked otherwise.
   const tacticalMind =
     input.tacticalMindUses === undefined
       ? undefined
@@ -1518,9 +1555,11 @@ function hideCheck(input: {
           resource: { unit: ownLuckUnit, usesRemaining: input.ownLuckUses },
           unitRef: supportedBattleUnitRef(ownLuckUnit),
         };
-  const [firstFeature, ...otherFeatures] = [tacticalMind, ownLuck].flatMap(
-    (feature) => (feature === undefined ? [] : [feature]),
-  );
+  const [firstFeature, ...otherFeatures] = (
+    input.ownLuckFirst === true
+      ? [ownLuck, tacticalMind]
+      : [tacticalMind, ownLuck]
+  ).flatMap((feature) => (feature === undefined ? [] : [feature]));
   const features = [
     ...(firstFeature === undefined ? [] : [firstFeature]),
     ...otherFeatures,
@@ -1692,12 +1731,16 @@ function savingThrowBardicDie(input: {
 
 /**
  * The state replaying the subject after a first pass that took the Fighter's
- * feature die on the named roll, spending its use only where it says so.
+ * feature die on the named roll, from a feature offered on the rolls it
+ * names, spending its use only where it says so.
  */
 function withTakenFeatureDie(
   state: BattleState,
   subject: BattleSubject,
-  taken: Pick<BattleTakenD20TestFeatureDie, "holeId" | "useSpent">,
+  taken: Pick<
+    BattleTakenD20TestFeatureDie,
+    "holeId" | "useSpent" | "offeredOn"
+  >,
 ): BattleState {
   return {
     ...state,

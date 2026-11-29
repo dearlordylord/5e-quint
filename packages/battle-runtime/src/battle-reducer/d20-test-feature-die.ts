@@ -54,6 +54,7 @@ import {
   battleStateWithD20TestSourceTaken,
   d20TestSourceTakenOnRoll,
   d20TestSourceTakeOnRoll,
+  d20TestSpendPaidByRoller,
   d20TestSpendUnavailability,
   type D20TestSpendRecord,
   type D20TestSpendScope,
@@ -121,17 +122,16 @@ function payableD20TestFeatureDie(
 }
 
 /**
- * The widest offer window among the roller's features for this test: any
- * roll when one of them is offered on any roll. A decline on a replay whose
- * use another roll spent is checked against it, since on the pass that
- * recorded it a feature in that window answered the offer.
+ * The widest offer window among the features that paid for a die on another
+ * roll of the subject: any roll when one of them is offered on any roll. A
+ * decline on a roll whose use another roll spent is checked against it,
+ * since on the pass that recorded the decline that feature answered the
+ * offer.
  */
-function widestD20TestFeatureDieOfferWindow(
-  features: readonly D20TestFeatureDieExecution[],
+function widestPaidD20TestFeatureDieOfferWindow(
+  paid: readonly BattleTakenD20TestFeatureDie[],
 ): D20TestAddedDieOfferWindow {
-  return features.some(
-    (execution) => execution.d20Test.offeredOn === "anyD20Test",
-  )
+  return paid.some((taken) => taken.offeredOn === "anyD20Test")
     ? "anyD20Test"
     : "failedD20Test";
 }
@@ -183,9 +183,7 @@ export function d20TestFeatureDieForRoll(input: {
     return {
       availability: "available",
       dieSize: taken.dieSize,
-      // An earlier pass of the subject checked this roll's decision in the
-      // feature's window, and the replay carries that same decision.
-      offeredOn: "anyD20Test",
+      offeredOn: taken.offeredOn,
       payment: { tag: "settledOnReplay" },
     };
   const actor = state.combatants.get(roll.rollerId);
@@ -195,21 +193,23 @@ export function d20TestFeatureDieForRoll(input: {
     features,
     input.standsFailed,
   );
-  return execution === undefined
-    ? {
-        availability: d20TestSpendUnavailability(spend),
-        offeredOn: widestD20TestFeatureDieOfferWindow(features),
-      }
-    : {
-        availability: "available",
-        dieSize: execution.d20Test.bonus.dieSize,
-        offeredOn: execution.d20Test.offeredOn,
-        payment: {
-          tag: "payable",
-          resourcePoolRef: execution.d20Test.spends.resourcePoolRef,
-          refundSpendOnStillFailed: execution.d20Test.refundSpendOnStillFailed,
-        },
-      };
+  if (execution === undefined)
+    return {
+      availability: d20TestSpendUnavailability(spend),
+      offeredOn: widestPaidD20TestFeatureDieOfferWindow(
+        d20TestSpendPaidByRoller(spend),
+      ),
+    };
+  return {
+    availability: "available",
+    dieSize: execution.d20Test.bonus.dieSize,
+    offeredOn: execution.d20Test.offeredOn,
+    payment: {
+      tag: "payable",
+      resourcePoolRef: execution.d20Test.spends.resourcePoolRef,
+      refundSpendOnStillFailed: execution.d20Test.refundSpendOnStillFailed,
+    },
+  };
 }
 
 /** The option a test's hole is asked again with for this roller's feature die. */
@@ -294,6 +294,7 @@ export function d20TestFeatureDieUseForRoll(input: {
       ...input.roll,
       dieSize: featureDie.dieSize,
       useSpent: input.succeeded || !featureDie.payment.refundSpendOnStillFailed,
+      offeredOn: featureDie.offeredOn,
     },
     resourcePoolRef: featureDie.payment.resourcePoolRef,
   });

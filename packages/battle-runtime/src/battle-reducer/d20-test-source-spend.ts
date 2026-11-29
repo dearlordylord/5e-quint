@@ -148,13 +148,25 @@ export function d20TestSpendUnavailability<
   readonly record: Record;
   readonly roll: BattleD20TestRollKey;
 }): D20TestSpendUnavailability {
-  return takenRolls(input.state, input.scope, input.record).some(
+  return d20TestSpendPaidByRoller(input).length > 0
+    ? "spentOnAnotherRoll"
+    : "unavailable";
+}
+
+/** The records of the subject's rolls by this roller that paid the source's cost. */
+export function d20TestSpendPaidByRoller<
+  Record extends D20TestSpendRecord,
+>(input: {
+  readonly state: BattleState;
+  readonly scope: D20TestSpendScope;
+  readonly record: Record;
+  readonly roll: BattleD20TestRollKey;
+}): readonly D20TestSpendRecordEntry<Record>[] {
+  return takenRolls(input.state, input.scope, input.record).filter(
     (taken) =>
       taken.rollerId === input.roll.rollerId &&
       d20TestSpendRecordEntryPaid(input.record, taken),
-  )
-    ? "spentOnAnotherRoll"
-    : "unavailable";
+  );
 }
 
 /** Where the roller's cost stands for this roll. */

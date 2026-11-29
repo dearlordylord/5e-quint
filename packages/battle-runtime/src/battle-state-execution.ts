@@ -285,6 +285,7 @@ import type {
   StatBlockResourceGraphAdmissionFailure,
 } from "./stat-block-execution-state.ts";
 import type { StatBlockId, UnitId } from "@dnd/shared/game-facts";
+import type { D20TestAddedDieOfferWindow } from "./unit-feature-execution-constants.ts";
 import type { BattleCompanionDurableId } from "./companion-state.ts";
 
 export type BattleStatBlockExecutionCatalog = {
@@ -4634,6 +4635,11 @@ export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
    * test that still fails with every added die.
    */
   readonly useSpent: boolean;
+  /**
+   * The rolls the feature that added the die is offered on, which a decline
+   * on another roll of the subject is checked against once the use is gone.
+   */
+  readonly offeredOn: D20TestAddedDieOfferWindow;
 };
 
 /** Accepted roll and attack outcomes owned by a subject while its resolution can replay. */
