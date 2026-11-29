@@ -23,6 +23,7 @@
 import {
   savingThrowTargetModifiers,
   type SavingThrowContext,
+  type SavingThrowProcedureSources,
 } from "./saving-throw-modifier-collector.ts";
 import {
   directTargetCover,
@@ -41,7 +42,11 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import { type Condition, type DieRollResult } from "@dnd/shared/types";
+import {
+  type Condition,
+  type DieRollResult,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
@@ -1131,6 +1136,42 @@ export function spellSavingThrowOutcomeHoleId(
   return holeId(`battle:spell:saving-throw-outcome:${invocation.procedure}`);
 }
 
+/**
+ * The save-affecting Metamagic its caster selected for one cast: Careful
+ * Spell's protected targets and Heightened Spell's target.
+ */
+export type SaveMetamagicSelections =
+  | {
+      readonly carefulSpellProtectedTargetIds: ReadonlyNonEmptyArray<CombatantId>;
+      readonly heightenedSpellTargetId: undefined;
+    }
+  | {
+      readonly carefulSpellProtectedTargetIds: readonly [];
+      readonly heightenedSpellTargetId: CombatantId | undefined;
+    };
+
+/** A cast with no save-affecting Metamagic, or a save no Metamagic reaches. */
+export const NO_SAVE_METAMAGIC_SELECTIONS: SaveMetamagicSelections = {
+  carefulSpellProtectedTargetIds: [],
+  heightenedSpellTargetId: undefined,
+};
+
+/** What a cast's save-affecting Metamagic adds to each target's save. */
+function saveMetamagicProcedureSources(
+  metamagicSelections: SaveMetamagicSelections,
+): Pick<
+  SavingThrowProcedureSources,
+  "rollModes" | "automaticSuccessTargetIds"
+> {
+  return {
+    rollModes: heightenedRollModeProjections(
+      metamagicSelections.heightenedSpellTargetId,
+    ),
+    automaticSuccessTargetIds:
+      metamagicSelections.carefulSpellProtectedTargetIds,
+  };
+}
+
 export function spellSavingThrowOutcomeHole(
   state: BattleState,
   actorId: CombatantId,
@@ -1162,7 +1203,8 @@ export function spellSavingThrowOutcomeHole(
     >
   >,
   context: {
-    readonly heightenedSpellTargetId?: CombatantId | undefined;
+    /** The cast's save-affecting Metamagic, which every route states. */
+    readonly metamagicSelections: SaveMetamagicSelections;
     readonly relationshipFacts?: readonly BattleSpellTargetListRelationshipFact[];
     /**
      * Complete target evidence for canonical admission, including disposition.
@@ -1171,9 +1213,12 @@ export function spellSavingThrowOutcomeHole(
     readonly targetSelection?: SpellSaveTargetSelection | undefined;
     /** Advantage or Disadvantage that only this spell's procedure gives. */
     readonly procedureRollModes?: readonly BattleSavingThrowRollModeProjection[];
-  } = {},
+  },
 ): BattleSpellSavingThrowOutcomeHole {
-  const { heightenedSpellTargetId, relationshipFacts = [] } = context;
+  const { relationshipFacts = [] } = context;
+  const metamagicSources = saveMetamagicProcedureSources(
+    context.metamagicSelections,
+  );
   const holeKey = `battle:spell:saving-throw-outcome:${invocation.procedure}`;
   const ability = spellSavingThrowAbility(invocation);
   const targeting =
@@ -1239,13 +1284,18 @@ export function spellSavingThrowOutcomeHole(
         ...spellSaveRollModeContext(actorId, invocation, relationshipFacts),
         procedureSources: {
           rollModes: [
-            ...heightenedRollModeProjections(heightenedSpellTargetId),
+            ...metamagicSources.rollModes,
             ...(context.procedureRollModes ?? []),
           ],
+          automaticSuccessTargetIds: metamagicSources.automaticSuccessTargetIds,
           bonuses: cover.flatBonuses,
         },
       },
       "everyCombatant",
+    ),
+    ...nonEmptyArrayProperty(
+      "targetAutomaticSuccesses",
+      metamagicSources.automaticSuccessTargetIds,
     ),
     ...cover.fact,
   };

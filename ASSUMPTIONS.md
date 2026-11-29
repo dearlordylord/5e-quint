@@ -654,3 +654,20 @@ remains the same from round to round." `.references/srd-5.2.1/rules-glossary.md`
 dead creature returning to life. The SRD doesn't say whether a dead creature
 is still a participant that takes turns, or who stops the fighting when
 nobody is left alive.
+
+## A75: Careful Spell's automatic success overrides a condition's automatic failure
+
+**Assumption:** A creature that Careful Spell protects succeeds on its saving
+throw against the spell even when a condition (Paralyzed, Petrified, Stunned or
+Unconscious) would make it fail a Strength or Dexterity save automatically. The
+save needs no roll: its outcome is a success.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Careful Spell": "A
+chosen creature automatically succeeds on its saving throw against the spell".
+`.references/srd-5.2.1/rules-glossary.md`, "Unconscious" (and "Paralyzed",
+"Petrified", "Stunned"): "You automatically fail Strength and Dexterity saving
+throws." `.references/srd-5.2.1/playing-the-game.md`, "Exceptions Supersede
+General Rules": "When an exception and a general rule disagree, the exception
+wins." The SRD doesn't say which of two automatic outcomes wins. The model
+reads the condition as the general rule and Careful Spell, a class feature
+aimed at the chosen creatures and this one spell, as its exception.

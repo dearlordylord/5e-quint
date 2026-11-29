@@ -62,6 +62,7 @@ import {
   saveGateDamageResultForOutcome,
   spellDamageByTypeForTarget,
   spellDamageHole,
+  NO_SAVE_METAMAGIC_SELECTIONS,
   spellSavingThrowOutcomeHole,
   validateSpellDamageFill,
 } from "./spells-holes-fills.ts";
@@ -477,12 +478,16 @@ export function resolveTriggeredReactionSaveGatedDamage(
     input.state,
     input.subject.reactorId,
     input.invocation,
-    { targetSelection: spellFillSetTargetSelection(fillSet) },
+    {
+      metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
+      targetSelection: spellFillSetTargetSelection(fillSet),
+    },
   );
   if (fillSet.savingThrowOutcomes === undefined) {
     return needsHolesResult(input.state, input.subject, [savingThrowHole]);
   }
   const savingThrowValidation = resolveSavingThrowOutcomes({
+    metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
     value: fillSet.savingThrowOutcomes,
     invocation: input.invocation,
     state: input.state,
