@@ -12,21 +12,24 @@ import {
   creationHoleId,
   discoverCreationHoles,
   fillCreationHoles,
+  progressionClassPath,
   parseCreationHoleId,
   unitChoiceSourceKey,
   unitChoiceSourceUnitId,
   type AbilityScoreAssignment,
   type CharacterDraft,
   type CharacterBuild,
-  type CharacterDraftPath,
+  type CharacterDraftChoicePath,
   type CharacterProgression,
   type CreationChoiceOptionId,
   type CreationFill,
   type CreationHole,
   type CreationHoleId,
+  type ProgressionCreationFill,
   type UnitCatalog,
   type UnitChoiceKey,
   type UnitChoiceSource,
+  type LoadoutSource,
   type UnitChoiceSourceKey,
 } from "./index.ts";
 import { parseCharacterProgressionShape } from "./character-progression-algebra.ts";
@@ -40,7 +43,6 @@ import {
   PHASE1_SPECIES_ORC_UNIT_ID,
   SUPPORTED_LANGUAGE_OPTION_IDS,
   WIZARD_SPELLBOOK_CHOICE_KEY,
-  progressionOptionId,
 } from "./phase1-manifest.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
@@ -112,11 +114,16 @@ export function holeSummary(
   return holes.map((hole) => [
     hole.kind,
     hole.holeId,
-    hole.kind === "abilityScores"
-      ? hole.methods
-      : "options" in hole
-        ? hole.options.map((option) => option.optionId)
-        : [],
+    Match.value(hole).pipe(
+      Match.when({ kind: "choice" }, ({ options }) =>
+        options.map((option) => option.optionId),
+      ),
+      Match.when({ kind: "abilityScores" }, ({ methods }) => methods),
+      Match.when({ kind: "progression" }, ({ classes }) =>
+        classes.map((entry) => entry.classUnitId),
+      ),
+      Match.exhaustive,
+    ),
   ]);
 }
 
@@ -226,16 +233,23 @@ export function choiceFill(
   };
 }
 
+export function progressionFill(
+  classPath: ProgressionCreationFill["classPath"],
+): ProgressionCreationFill {
+  return {
+    kind: "progression",
+    holeId: creationHoleId("cc:draft:draft.progression.initial"),
+    classPath,
+  };
+}
+
 export function initialManifestFills(
-  selectedProgressionOptionId: CreationChoiceOptionId,
+  classPath: ProgressionCreationFill["classPath"],
   speciesUnitId: UnitRecord["id"] = PHASE1_SPECIES_ORC_UNIT_ID,
   backgroundUnitId: UnitRecord["id"] = PHASE1_BACKGROUND_SOLDIER_UNIT_ID,
 ): readonly CreationFill[] {
   return [
-    choiceFill(
-      "cc:draft:draft.progression.initial",
-      selectedProgressionOptionId,
-    ),
+    progressionFill(classPath),
     choiceFill("cc:draft:draft.background", backgroundUnitId),
     choiceFill("cc:draft:draft.species", speciesUnitId),
     {
@@ -294,13 +308,13 @@ export function manifestFixtureOptionIds(source: {
 
 export function supportedFillForHole(input: {
   readonly hole: CreationHole;
-  readonly progressionOption: CreationChoiceOptionId;
+  readonly classPath: ProgressionCreationFill["classPath"];
   readonly preferredOptionIdsBySource?: PreferredSupportedFillOptionIdsBySource;
   readonly standardArrayAssignment?: RawAbilityScoreAssignment;
   readonly speciesOptionId?: CreationChoiceOptionId;
   readonly backgroundOptionId?: CreationChoiceOptionId;
   readonly draftPathOptionIds?: Partial<
-    Record<CharacterDraftPath, readonly CreationChoiceOptionId[]>
+    Record<CharacterDraftChoicePath, readonly CreationChoiceOptionId[]>
   >;
   readonly fixtureOptionIds?: SupportedFillFixtureOptionIds;
   /** Require an explicit preference instead of the fixture fallback for this source. */
@@ -309,6 +323,13 @@ export function supportedFillForHole(input: {
   ) => boolean;
 }): CreationFill {
   const hole = input.hole;
+  if (hole.kind === "progression") {
+    return {
+      kind: "progression",
+      holeId: hole.holeId,
+      classPath: input.classPath,
+    };
+  }
   if (hole.kind === "abilityScores") {
     return {
       kind: "abilityScores",
@@ -330,24 +351,22 @@ export function supportedFillForHole(input: {
   const holeOptionIds = hole.options.map((option) => option.optionId);
   const preferredOptionIds = Match.value(hole.source).pipe(
     Match.when({ tag: "draft" }, (source) =>
-      source.path === "draft.progression.initial"
-        ? [input.progressionOption]
-        : source.path === "draft.background"
+      source.path === "draft.background"
+        ? [
+            input.backgroundOptionId ??
+              creationChoiceOptionId(PHASE1_BACKGROUND_SOLDIER_UNIT_ID),
+          ]
+        : source.path === "draft.species"
           ? [
-              input.backgroundOptionId ??
-                creationChoiceOptionId(PHASE1_BACKGROUND_SOLDIER_UNIT_ID),
+              input.speciesOptionId ??
+                creationChoiceOptionId(PHASE1_SPECIES_ORC_UNIT_ID),
             ]
-          : source.path === "draft.species"
-            ? [
-                input.speciesOptionId ??
-                  creationChoiceOptionId(PHASE1_SPECIES_ORC_UNIT_ID),
-              ]
-            : (input.draftPathOptionIds?.[source.path] ??
-              (source.path === "draft.languages"
-                ? SUPPORTED_LANGUAGE_OPTION_IDS
-                : source.path === "draft.alignment"
-                  ? [PHASE1_ALIGNMENT_OPTION_ID]
-                  : undefined)),
+          : (input.draftPathOptionIds?.[source.path] ??
+            (source.path === "draft.languages"
+              ? SUPPORTED_LANGUAGE_OPTION_IDS
+              : source.path === "draft.alignment"
+                ? [PHASE1_ALIGNMENT_OPTION_ID]
+                : undefined)),
     ),
     Match.when({ tag: "unitChoice" }, (source) => {
       const preferred =
@@ -409,14 +428,14 @@ export function completeSupportedProgressionDraft(input: {
   readonly speciesUnitId?: UnitRecord["id"];
   readonly backgroundUnitId?: UnitRecord["id"];
   readonly draftPathOptionIds?: Partial<
-    Record<CharacterDraftPath, readonly CreationChoiceOptionId[]>
+    Record<CharacterDraftChoicePath, readonly CreationChoiceOptionId[]>
   >;
   readonly fixtureOptionIds?: SupportedFillFixtureOptionIds;
   readonly requirePreferredOptionForSource?: (
     source: UnitChoiceSource,
   ) => boolean;
 }): CharacterDraft {
-  const progressionOption = progressionOptionId(input.progression);
+  const classPath = progressionClassPath(input.progression);
 
   return completeCreationDraftWithFill({
     draftId: input.draftId,
@@ -424,7 +443,7 @@ export function completeSupportedProgressionDraft(input: {
     fillForHole: (hole) =>
       supportedFillForHole({
         hole,
-        progressionOption,
+        classPath,
         ...(input.preferredOptionIdsBySource === undefined
           ? {}
           : { preferredOptionIdsBySource: input.preferredOptionIdsBySource }),
@@ -476,12 +495,20 @@ export function completeCreationDraftWithFill(input: {
       return draft;
     }
 
+    const claimedLoadoutSlots = new Set<LoadoutSource["slot"]>();
+    const fills = holes.flatMap((hole) => {
+      if (hole.source.tag === "loadout") {
+        if (claimedLoadoutSlots.has(hole.source.slot)) return [];
+        claimedLoadoutSlots.add(hole.source.slot);
+      }
+      return [input.fillForHole(hole)];
+    });
     draft = requireAcceptedBatch(
       fillCreationHoles({
         draft,
         unitLibrary: input.unitLibrary,
         expectedRevision: draft.revision,
-        fills: holes.map(input.fillForHole),
+        fills,
       }),
     );
   }

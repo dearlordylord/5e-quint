@@ -1,10 +1,5 @@
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
-import {
-  abilityScoreAssignment,
-  classUnitId,
-  copperPieceAmount,
-  type CharacterBuild,
-} from "@dnd/character-creation-runtime";
+import { buildFor } from "../test-support/character-builds.ts";
 import {
   battleAmmunitionStock,
   battleId,
@@ -21,7 +16,7 @@ import {
   characterSheetId,
 } from "@dnd/character-sheet-runtime";
 import { Hp } from "@dnd/shared/types";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { statBlockId } from "@dnd/shared/game-facts";
 import {
   assertSrd521StatBlock,
   buildStatBlockCatalog,
@@ -834,60 +829,8 @@ function deepStoreState(store: ReturnType<typeof createMcpSessionStore>) {
   });
 }
 
-function druidWildShapeBuild(): CharacterBuild {
-  return {
-    progression: {
-      startingClass: classUnitId(unitId("class_druid")),
-      advancements: [
-        {
-          classUnitId: classUnitId(unitId("class_druid")),
-          hitPointRule: { tag: "fixedHigherLevelGain" },
-          constitutionModifierAtGain: 1,
-        },
-      ],
-    },
-    background: unitId("background_soldier"),
-    species: unitId("species_orc"),
-    originLanguages: ["Common", "Dwarvish", "Goblin"],
-    classFeatureLanguages: [],
-    alignment: { order: "lawful", morality: "good" },
-    abilityScores: expectRight(
-      abilityScoreAssignment({
-        str: 10,
-        dex: 14,
-        con: 13,
-        int: 8,
-        wis: 16,
-        cha: 12,
-      }),
-    ),
-    proficiencyChoices: [],
-    features: [],
-    magicInitiateSpellAccesses: [],
-    equipment: {
-      startingEquipmentCurrencyRemainderCp: copperPieceAmount(0),
-      owned: [],
-      loadout: {},
-    },
-    spellcasting: {
-      sources: [
-        {
-          sourceUnitId: unitId("class_druid"),
-          spellcastingAbility: "wis",
-          cantrips: [],
-          spellbook: [],
-          preparedSpells: [],
-          spellcastingFocuses: ["druidic_focus"],
-        },
-      ],
-      slotPools: {
-        spellcasting: {
-          kind: "spellcasting",
-          slots: [{ spellLevel: 1, count: 3 }],
-        },
-      },
-    },
-  };
+function druidWildShapeBuild() {
+  return buildFor("druid", 2);
 }
 
 function expectRight<T, E>(value: Result.Result<T, E>): T {

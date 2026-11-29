@@ -24,6 +24,7 @@ import {
   characterSheetIssue,
   getRequiredUnit,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetContactPatronInvocation,
   type CharacterSheetContactPatronResult,
   type CharacterSheetIssue,
@@ -35,10 +36,13 @@ type ContactPatronFreeCastResource = Extract<
   { readonly tag: "spellAccessFreeCast" }
 >;
 
-export function castContactPatron(input: {
-  readonly sheet: CharacterSheet;
+export function castContactPatron<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<CharacterSheetContactPatronResult, CharacterSheetIssue> {
+}): Result.Result<
+  CharacterSheetContactPatronResult<History>,
+  CharacterSheetIssue
+> {
   const resource = contactPatronFreeCastResource(input);
   /* v8 ignore next -- @preserve -- Malformed retained support state: Contact Patron admission correlates the feature with its projected free-cast resource. */
   if (Result.isFailure(resource)) return Result.fail(resource.failure);
@@ -132,7 +136,7 @@ function hasContactPatronFreeCastProfile(
 }
 
 function contactPatronFreeCastResource(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<ContactPatronFreeCastResource, CharacterSheetIssue> {
   const resources = characterSheetResources(input.sheet, input.unitLibrary);

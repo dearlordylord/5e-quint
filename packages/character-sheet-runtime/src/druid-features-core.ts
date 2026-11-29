@@ -7,7 +7,7 @@ import {
   replaceDruidWildShapeKnownForm,
   validateDruidWildShapeKnownFormIssues,
   type DruidWildShapeKnownFormIssue,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -20,6 +20,7 @@ import {
 } from "@dnd/surface/surface/types";
 import { Result, Match, Option } from "effect";
 
+import { featurePreparedSpellIdsForBuild } from "./class-feature-spells.ts";
 import { projectCharacterSheetClassFeature } from "./character-feature-projection.ts";
 import {
   characterSheetIssue,
@@ -28,6 +29,7 @@ import {
   type CharacterSheetDruidCircleLandPreparedSpellAccess,
   type CharacterSheetDruidWildShapeKnownForms,
   type CharacterSheetInput,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetLongRestInput,
 } from "./sheet-types.ts";
@@ -42,13 +44,13 @@ type DruidWildShapeKnownFormsConstructionIssue =
   | DruidWildShapeKnownFormIssue;
 
 export function characterSheetDruidWildShapeKnownForms(
-  sheet: CharacterSheet,
+  sheet: CharacterSheet<SheetBuildHistory>,
 ): CharacterSheetDruidWildShapeKnownForms | undefined {
   return sheet.druidWildShapeKnownForms;
 }
 
 export function characterSheetDruidCircleLandPreparedSpellAccess(input: {
-  readonly sheet: CharacterSheet;
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   CharacterSheetDruidCircleLandPreparedSpellAccess | undefined,
@@ -63,7 +65,7 @@ export function characterSheetDruidCircleLandPreparedSpellAccess(input: {
 
 export function druidWildShapeKnownFormsFromInputWithStatBlockCatalog(
   input: Pick<
-    CharacterSheetInput,
+    CharacterSheetInput<SheetBuildHistory>,
     "build" | "unitLibrary" | "druidWildShapeKnownFormStatBlockIds"
   > & { readonly statBlockCatalog: StatBlockCatalog },
 ): Result.Result<
@@ -106,7 +108,7 @@ export function druidWildShapeKnownFormsFromInputWithStatBlockCatalog(
 
 export function druidWildShapeKnownFormsConstructionWithStatBlockCatalog(
   input: Pick<
-    CharacterSheetInput,
+    CharacterSheetInput<SheetBuildHistory>,
     "build" | "unitLibrary" | "druidWildShapeKnownFormStatBlockIds"
   > & { readonly statBlockCatalog: StatBlockCatalog },
 ): Result.Result<
@@ -142,7 +144,10 @@ export function druidWildShapeKnownFormsConstructionWithStatBlockCatalog(
 }
 
 export function druidCircleLandFromInput(
-  input: Pick<CharacterSheetInput, "build" | "unitLibrary" | "druidCircleLand">,
+  input: Pick<
+    CharacterSheetInput<SheetBuildHistory>,
+    "build" | "unitLibrary" | "druidCircleLand"
+  >,
 ): Result.Result<
   CharacterSheetDruidCircleLand | undefined,
   CharacterSheetIssue
@@ -183,7 +188,7 @@ export function druidCircleLandFromInput(
 }
 
 export function druidCircleLandChoicesForBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   typeof DRUID_CIRCLE_LAND_CHOICES | undefined,
@@ -205,10 +210,10 @@ export function isDruidCircleLandChoice(
 }
 
 export function druidWildShapeKnownFormsAfterLongRestWithStatBlockCatalog(input: {
-  readonly input: CharacterSheetLongRestInput & {
+  readonly input: CharacterSheetLongRestInput<SheetBuildHistory> & {
     readonly statBlockCatalog: StatBlockCatalog;
   };
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
 }): Result.Result<
   CharacterSheetDruidWildShapeKnownForms | undefined,
   CharacterSheetIssue
@@ -254,8 +259,8 @@ export function druidWildShapeKnownFormsAfterLongRestWithStatBlockCatalog(input:
 }
 
 export function druidCircleLandAfterLongRest(input: {
-  readonly input: CharacterSheetLongRestInput;
-  readonly build: CharacterBuild;
+  readonly input: CharacterSheetLongRestInput<SheetBuildHistory>;
+  readonly build: CharacterBuildProjection;
 }): Result.Result<
   CharacterSheetDruidCircleLand | undefined,
   CharacterSheetIssue
@@ -300,12 +305,11 @@ export function druidCircleLandAfterLongRest(input: {
   }
   /* v8 ignore stop -- @preserve */
   const circleLand: CharacterSheetDruidCircleLand = { land: selectedLand };
-  const duplicateBookOfShadowsIssue =
-    storedBookOfShadowsDruidCircleLandSelectionIssue({
-      build: input.build,
-      unitLibrary: input.input.unitLibrary,
-      circleLand,
-    });
+  const duplicateBookOfShadowsIssue = bookOfShadowsPreparedSpellSelectionIssue({
+    build: input.build,
+    unitLibrary: input.input.unitLibrary,
+    circleLand,
+  });
   if (Result.isFailure(duplicateBookOfShadowsIssue)) {
     return Result.fail(duplicateBookOfShadowsIssue.failure);
   }
@@ -313,7 +317,7 @@ export function druidCircleLandAfterLongRest(input: {
 }
 
 function druidCircleLandPreparedSpellAccessForBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly circleLand: CharacterSheetDruidCircleLand | undefined;
 }): Result.Result<
@@ -371,7 +375,7 @@ function druidCircleLandPreparedSpellAccessForBuild(input: {
 }
 
 function druidCircleLandPreparedSpellAccessGrantsForBuild(input: {
-  readonly build: Pick<CharacterBuild, "progression" | "features">;
+  readonly build: Pick<CharacterBuildProjection, "progression" | "features">;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
   readonly {
@@ -415,7 +419,7 @@ function druidCircleLandPreparedSpellAccessGrantsForBuild(input: {
 }
 
 function druidCircleLandSpellcastingSourceUnitId(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<UnitRecord["id"], CharacterSheetIssue> {
   const druidSourceUnitId = spellcastingSourceUnitIdForClassName({
@@ -438,7 +442,7 @@ function druidCircleLandSpellcastingSourceUnitId(input: {
 }
 
 function spellcastingSourceUnitIdForClassName(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly className: "druid";
 }): Result.Result<UnitRecord["id"] | undefined, CharacterSheetIssue> {
@@ -464,8 +468,8 @@ function spellcastingSourceUnitIdForClassName(input: {
   /* v8 ignore stop -- @preserve */
 }
 
-export function storedBookOfShadowsDruidCircleLandSelectionIssue(input: {
-  readonly build: CharacterBuild;
+export function bookOfShadowsPreparedSpellSelectionIssue(input: {
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly circleLand: CharacterSheetDruidCircleLand | undefined;
 }): Result.Result<void, CharacterSheetIssue> {
@@ -473,24 +477,23 @@ export function storedBookOfShadowsDruidCircleLandSelectionIssue(input: {
   /* v8 ignore next -- @preserve -- Malformed retained Druid state: Circle of the Land access must reproject from its admitted build and catalog. */
   if (Result.isFailure(projectedAccess))
     return Result.fail(projectedAccess.failure);
-  if (projectedAccess.success === undefined) return Result.succeed(undefined);
-  const selectedSpellIds = new Set(projectedAccess.success.spellIds);
-  /* v8 ignore start -- @preserve -- Malformed build correlation: projected Circle Spells access can exist only with the Druid spellcasting source that owns it. */
-  const spellcastingSources = input.build.spellcasting?.sources ?? [];
-  /* v8 ignore stop -- @preserve */
-  for (const source of spellcastingSources) {
+  const duplicate = input.build.spellcasting?.sources.some((source) => {
     const bookOfShadows = source.bookOfShadows;
-    if (bookOfShadows === undefined) continue;
-    const duplicate = [
-      ...bookOfShadows.cantrips,
-      ...bookOfShadows.ritualSpells,
-    ].some((spellId) => selectedSpellIds.has(spellId));
-    if (duplicate) {
-      return characterSheetIssue(
+    if (bookOfShadows === undefined) return false;
+    const preparedOrKnown = new Set([
+      ...featurePreparedSpellIdsForBuild(input.build, input.unitLibrary),
+      ...(projectedAccess.success?.spellIds ?? []),
+      ...source.cantrips,
+      ...source.preparedSpells,
+    ]);
+    return [...bookOfShadows.cantrips, ...bookOfShadows.ritualSpells].some(
+      (spellId) => preparedOrKnown.has(spellId),
+    );
+  });
+  return duplicate
+    ? characterSheetIssue(
         "Character Build Book of Shadows Spell Access cannot select spells the character already has prepared or known.",
-      );
-    }
-  }
-  return Result.succeed(undefined);
+      )
+    : Result.succeed(undefined);
 }
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";

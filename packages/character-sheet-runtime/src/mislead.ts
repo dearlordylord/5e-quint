@@ -10,6 +10,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetMisleadCasting,
   type CharacterSheetMisleadInvocation,
@@ -22,11 +23,11 @@ const MISLEAD_SPELL_ID = "mislead" as const;
 const MISLEAD_SPELL_LEVEL = spellSlotLevel(5);
 const MISLEAD_DURATION_HOURS = 1;
 
-export function castMislead(input: {
-  readonly sheet: CharacterSheet;
+export function castMislead<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly casting: CharacterSheetMisleadCasting;
-}): Result.Result<CharacterSheetMisleadResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetMisleadResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

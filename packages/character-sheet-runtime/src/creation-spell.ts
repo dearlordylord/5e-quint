@@ -14,6 +14,7 @@ import { Result } from "effect";
 import {
   characterSheetIssue,
   type CharacterSheet,
+  type SheetBuildHistory,
   type CharacterSheetCreationInvocation,
   type CharacterSheetCreationObject,
   type CharacterSheetCreationObjectMaterial,
@@ -47,12 +48,12 @@ const CREATION_MATERIAL_DURATION_ORDER = [
   "vegetable_matter",
 ] as const satisfies readonly CharacterSheetCreationObjectMaterial[];
 
-export function castCreation(input: {
-  readonly sheet: CharacterSheet;
+export function castCreation<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly object: CharacterSheetCreationObject;
   readonly castLevel?: SpellSlotLevel;
-}): Result.Result<CharacterSheetCreationResult, CharacterSheetIssue> {
+}): Result.Result<CharacterSheetCreationResult<History>, CharacterSheetIssue> {
   return castPreparedSpell({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,

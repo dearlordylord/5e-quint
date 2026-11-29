@@ -30,7 +30,7 @@ import {
   validateDruidWildShapeKnownFormIssues,
   validateDruidWildShapeKnownFormRecords,
   validateDruidWildShapeKnownForms,
-  type CharacterBuild,
+  type CharacterBuildProjection,
   type CharacterBuildDruidWildShapeFacts,
   type DruidWildShapeKnownFormIssue,
   type UnitCatalog,
@@ -78,7 +78,7 @@ const wildShapeFacts: CharacterBuildDruidWildShapeFacts = {
 
 function retainedFeatureBuild(
   featureUnitIds: readonly UnitRecord["id"][],
-): CharacterBuild {
+): CharacterBuildProjection {
   return {
     progression: {
       startingClass: classUnitId(authoredUnitId("class_fighter")),

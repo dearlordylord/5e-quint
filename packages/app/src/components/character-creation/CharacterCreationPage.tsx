@@ -225,6 +225,7 @@ export function CharacterCreationPage() {
               The UI follows the SRD character-creation step order while submitting real runtime fills.
             </p>
             <CharacterCreationStepContent
+              key={draft.draftId}
               currentStep={currentStep}
               draft={draft}
               finalization={assessment.finalization}
