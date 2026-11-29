@@ -50,6 +50,7 @@ import { optionalProperty } from "./optional-property.ts";
 import {
   currentInterruptCheckpoint,
   interruptDecisionFrontier,
+  isTableFallResolutionFrame,
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -1439,11 +1440,14 @@ function completionForSubject(
   subject: BattleSubject,
   parent: BattlePendingTransactionData | null,
 ): BattlePendingTransactionCompletion {
-  return isBattleReadyTriggerReportSubject(subject)
-    ? parent === null
-      ? { kind: "standaloneClose", parent: null }
-      : { kind: "refreshParentFrontier", parent }
-    : { kind: "replaySubject", parent };
+  const opensIndependentInterrupt =
+    isBattleReadyTriggerReportSubject(subject) ||
+    (subject.tag === "runtimeCommand" &&
+      subject.command === "resolveGrantedFlightEnd");
+  if (!opensIndependentInterrupt) return { kind: "replaySubject", parent };
+  return parent === null
+    ? { kind: "standaloneClose", parent: null }
+    : { kind: "refreshParentFrontier", parent };
 }
 
 export function settleBattleRuntimeTransaction(input: {
@@ -2594,7 +2598,7 @@ function settledStateIssue(
   if (session.state.subjectResolutionPhase.kind === "subjectContinuation") {
     return { tag: "unsettledSubjectContinuation" };
   }
-  return session.state.interruptStack.length === 0
+  return !battleHasUnresolvedInterruptWork(session)
     ? undefined
     : {
         tag: "unsettledInterruptStack",
@@ -2607,7 +2611,15 @@ function runtimeOwnsUnresolvedContinuation(
 ): boolean {
   return (
     session.state.subjectResolutionPhase.kind === "subjectContinuation" ||
-    session.state.interruptStack.length > 0
+    battleHasUnresolvedInterruptWork(session)
+  );
+}
+
+function battleHasUnresolvedInterruptWork(
+  session: BattleRuntimeSession,
+): boolean {
+  return session.state.interruptStack.some(
+    (frame) => !isTableFallResolutionFrame(frame),
   );
 }
 

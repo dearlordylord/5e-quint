@@ -264,6 +264,9 @@ export function battleResolutionResultPayload(
   if (result.tag === "resolved") {
     return {
       tag: "resolved",
+      ...(result.fallLanding === undefined
+        ? {}
+        : { fallLanding: result.fallLanding }),
       ...(result.objectDamages === undefined
         ? {}
         : { objectDamages: result.objectDamages }),

@@ -27,16 +27,16 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 206,
+    "total": 211,
     "bySubject": {
-      "battle-hole-family": 102,
-      "battle-fill-kind": 61,
+      "battle-hole-family": 105,
+      "battle-fill-kind": 63,
       "battle-subject-kind": 43
     },
     "byClassification": {
       "semantic-frontier": 156,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 50,
+      "table-owned-fact": 55,
       "unsupported-dead-branch": 0
     }
   },
@@ -610,7 +610,9 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt",
         "packages/battle-runtime/battle-runtime-brutal-strike-bridge.qnt",
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -5253,19 +5255,23 @@
       "title": "Character Sheet source-and-spell keyed Spell Access projection, exact free-cast spend, Long Rest recovery, and stored grant reconstruction"
     },
     {
-      "id": "BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING",
+      "id": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
       "kind": "state-transition",
       "parityWitnesses": [
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
         }
       ],
-      "profiles": ["battle.spell-access-magic-initiate-casting"],
+      "profiles": ["battle.spell-access-source-scoped-casting"],
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt"
+        "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
       ],
-      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet.",
+      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts, whether a Magic Initiate feat or a species trait grants the spell. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, cap free casts at one per Long Rest or at the Proficiency Bonus for the Forest Gnome, require a slot of at least the spell's level, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/character-battle-resources.ts",
@@ -5273,14 +5279,20 @@
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts",
         "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-        "packages/character-battle-runtime/src/index.ts"
+        "packages/character-battle-runtime/src/index.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/feats.md#Magic Initiate",
-        ".references/srd-5.2.1/spells.md#Casting without Slots"
+        ".references/srd-5.2.1/character-origins.md#Elven Lineage",
+        ".references/srd-5.2.1/character-origins.md#Fiendish Legacy",
+        ".references/srd-5.2.1/character-origins.md#Gnomish Lineage",
+        ".references/srd-5.2.1/character-origins.md#Otherworldly Presence",
+        ".references/srd-5.2.1/spells.md#Casting without Slots",
+        ".references/srd-5.2.1/spells.md#Spell Slots"
       ],
-      "title": "Battle source-scoped Magic Initiate cantrip and prepared level-one casting with independent free-cast and slot cast options"
+      "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
     },
     {
       "id": "CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION",
@@ -7355,6 +7367,15 @@
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
       "holeKind": "targetSpatialFacts",
+      "id": "BattleOngoingFeatureSizeChangeSpaceFactsHole",
+      "reason": "Whether a creature's space is big enough for the size an ongoing feature sets is table spatial evidence. The reducer consumes the answer to admit or refuse the activation, but space measurement remains outside rules-kernel state; the size change itself is covered by the Unit feature procedure profile obligation.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
       "id": "BattleLinkedEffectSeparationFactsHole",
       "reason": "Connected-creature separation is table spatial evidence. The reducer may consume the fact for Warding Bond cleanup, but distance/position derivation remains outside rules-kernel state; linked-effect cleanup parity is covered by the Warding Bond obligation.",
       "subject": "battle-hole-family"
@@ -8741,6 +8762,42 @@
       "subject": "battle-fill-kind"
     },
     {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
+      "holeKind": "fallDamageLanding",
+      "id": "BattleFallDamageLandingHole",
+      "reason": "The table reports landing and supplies the raw fall damage when mitigation still requires a roll.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "fillKind": "fallDamageLanding",
+      "followUpTaskIds": [],
+      "id": "fallDamageLanding",
+      "reason": "The fill carries the landing report or the table's raw damage roll. The reducer computes damage mitigation and Prone.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
+      "holeKind": "grantedFlightEndDisposition",
+      "id": "BattleGrantedFlightEndDispositionHole",
+      "reason": "The table reports whether the subject was aloft and whether an applicable rule stops the fall when its granted flight ends.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "fillKind": "grantedFlightEndDisposition",
+      "followUpTaskIds": [],
+      "id": "grantedFlightEndDisposition",
+      "reason": "The table supplies one disposition for the current granted flight end; the reducer opens the falling Reaction window when a fall begins.",
+      "subject": "battle-fill-kind"
+    },
+    {
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
@@ -8993,11 +9050,12 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
-        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY"
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE"
       ],
       "followUpTaskIds": [],
       "id": "runtimeTableDecision",
-      "reason": "The table reports that a player-authored Ready trigger occurred through a dedicated runtime command; the reducer then opens the ordinary reaction decision without mapping prose onto a closed event taxonomy.",
+      "reason": "The table reports a player-authored Ready trigger, the disposition when granted flight ends, or landing. The reducer opens the relevant Reaction window or applies the landing mitigation for that creature.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeTableDecision"
     },
@@ -9943,8 +10001,8 @@
       "profileId": "character-sheet.class-feature-prepared-spell-access"
     },
     {
-      "obligationIds": ["BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING"],
-      "profileId": "battle.spell-access-magic-initiate-casting"
+      "obligationIds": ["BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING"],
+      "profileId": "battle.spell-access-source-scoped-casting"
     },
     {
       "obligationIds": ["SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION"],
@@ -10306,6 +10364,14 @@
     {
       "obligationIds": ["BATTLE.D20_TEST.DIE_MINIMUM"],
       "profileId": "unit-feature.d20-test-die-minimum"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.ongoing-feature-fly-speed-grant"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.ongoing-feature-size-change"
     }
   ],
   "qntOwnerRoles": [
@@ -13500,14 +13566,14 @@
     },
     {
       "evidence": "Owns source-scoped class and feat Spell Access identity, per-access casting ability, distinct same-spell invocation identity, and independent ordinary-slot versus free-cast payment.",
-      "obligationIds": ["BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt",
+      "obligationIds": ["BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting.qnt",
       "role": "semantic-core"
     },
     {
       "evidence": "Focused executable proofs for distinct sources, per-access ability, free-cast exhaustion, atomic action-plus-payment spending, class-effect isolation, and slot/free payment independence.",
       "obligationIds": [],
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-initiate-spell-access-tests.qnt",
+      "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -14270,6 +14336,42 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt is the covered obligation QNT owner carrying an ongoing feature's level-gated activation, Fly Speed equal to Speed, no-action dismissal, Incapacitated and duration ends, and the fall question when that Fly Speed ends, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.ongoing-feature-fly-speed-grant"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt is assessed generator-readiness proofOnly example evidence for an ongoing feature's Fly Speed grant.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt is the covered obligation QNT owner carrying an ongoing feature's level-gated activation in a big enough space, the size it sets with a spell's one-category change applied after, Advantage on Strength checks, the Speed increase, no-action ending and its ten-minute duration, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.ongoing-feature-size-change"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt is assessed generator-readiness proofOnly example evidence for an ongoing feature's size change.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -14688,11 +14790,6 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-linked-defense-damage-share.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt",
       "role": "semantic-core"
     },
     {
@@ -15283,6 +15380,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-spawned-companion-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-spell-access-casting.qnt",
       "role": "semantic-core"
     },
     {
@@ -15907,6 +16009,26 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/object-interaction-cost-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -17069,6 +17191,26 @@
       ]
     },
     {
+      "profileId": "unit-feature.ongoing-feature-fly-speed-grant",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
+      "profileId": "unit-feature.ongoing-feature-size-change",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.open-hand-technique",
       "qntOwners": [
         {
@@ -17769,7 +17911,9 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core-examples.qnt",
         "packages/battle-runtime/battle-runtime-brutal-strike-bridge-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -17804,7 +17948,9 @@
         "packages/battle-runtime/battle-runtime-fighter-rage-facts.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt",
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -21015,12 +21161,12 @@
         "forall",
         "membership"
       ],
-      "obligationId": "BATTLE.SPELL_ACCESS.MAGIC_INITIATE_CASTING",
+      "obligationId": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
       "proofOnly": [
-        "packages/battle-runtime/battle-runtime-magic-initiate-spell-access-tests.qnt"
+        "packages/battle-runtime/battle-runtime-spell-access-casting-tests.qnt"
       ],
       "semanticCore": [
-        "packages/battle-runtime/battle-runtime-magic-initiate-spell-access.qnt"
+        "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -22331,7 +22477,7 @@
     }
   ],
   "profileIdsSeenFromUnitProfileCoverage": [
-    "battle.spell-access-magic-initiate-casting",
+    "battle.spell-access-source-scoped-casting",
     "character-creation.bard-magical-secrets-spell-access",
     "character-creation.chosen-prepared-spell-access",
     "character-creation.class-feature-advancement-replacement",
@@ -22590,6 +22736,8 @@
     "unit-feature.metamagic-missed-spell-attack-reroll",
     "unit-feature.monk-focus-battle-options",
     "unit-feature.ongoing-feature-activation-movement-rider",
+    "unit-feature.ongoing-feature-fly-speed-grant",
+    "unit-feature.ongoing-feature-size-change",
     "unit-feature.open-hand-technique",
     "unit-feature.paladin-sacred-weapon",
     "unit-feature.passive-ability-check-roll-mode",

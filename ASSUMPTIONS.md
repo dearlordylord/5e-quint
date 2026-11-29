@@ -672,6 +672,49 @@ wins." The SRD doesn't say which of two automatic outcomes wins. The model
 reads the condition as the general rule and Careful Spell, a class feature
 aimed at the chosen creatures and this one spell, as its exception.
 
+## A76: A size an ongoing feature sets comes before a spell's size change
+
+**Assumption:** While an ongoing feature sets its creature's size, such as
+the Goliath's Large Form, that size replaces the creature's own size. A
+spell that makes the creature one size category larger or smaller, such as
+Enlarge/Reduce, then changes that set size. So an enlarged Goliath in Large
+Form is Huge, and a reduced one is Medium. When the feature ends, the spell's
+change applies to the creature's own size again. The question whether the
+creature's space is big enough asks about the size it would end up with.
+
+**Rules basis / gap:** `.references/srd-5.2.1/character-origins.md`, Goliath,
+"Large Form": "you can change your size to Large as a Bonus Action if you're in
+a big enough space." `.references/srd-5.2.1/spells.md`, "Enlarge/Reduce":
+"The target's size increases by one category—from Medium to Large, for
+example", and "The target's size decreases by one category—from Medium to
+Small, for example." Large Form names a size; Enlarge/Reduce changes the size
+the target has. The SRD doesn't say which applies first when both are active.
+Reading the spell as a change to whatever size the creature has keeps both
+effects: applying Large Form last would cancel the spell. The runtime owner is
+`combatantSizeWithSizeSetting` in `druid-wild-shape.ts`, which both the size
+the table is asked about and the size applied come from, and the QNT owner is
+`ongoing-feature-size-change-core.qnt:effectiveSize`.
+
+## A77: A Wild Shape form ends a species trait's ongoing feature
+
+**Assumption:** When a creature takes a Wild Shape form, an ongoing feature
+that one of its species traits started, such as the Goliath's Large Form, ends
+with all of its effects: its size, Speed bonus and Advantage. The trait can't
+be started while the creature is in a form. An ongoing feature that a class
+feature started, such as Rage, is unaffected.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, Wild Shape, "Game
+Statistics": "Your game statistics are replaced by the Beast's stat block, but
+you retain your creature type; Hit Points; Hit Point Dice; Intelligence,
+Wisdom, and Charisma scores; class features; languages; and feats." Species
+traits aren't on that list, so the form doesn't have them. The SRD doesn't say
+what happens to a trait's effect that is already running when the form is
+taken. Reading it as ended, rather than paused, means the effect doesn't come
+back when the form ends, since the creature no longer had the trait while the
+effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
+in `creature-state-queries.ts`, read through the ongoing feature profile's
+`wildShapeRetention`.
+
 ## A78: A feature die on any ability check or saving throw is asked with the other added dice
 
 **Assumption:** A feature that adds its die to an ability check or a saving

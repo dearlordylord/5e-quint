@@ -937,17 +937,21 @@ function brutalStrikeForcefulBlowMovementBudget(
     return { movementBudgetFeet: movementFeet(0), speedKinds: [] };
   }
   /* v8 ignore stop -- @preserve */
-  const speedKinds = representedMovementSpeedKinds(attacker).map((kind) => ({
-    kind,
-    movementBudgetFeet: Match.value(distance).pipe(
-      Match.when("halfSpeed", () =>
-        movementFeet(
-          Math.floor(Number(effectiveMovementSpeed(state, attacker, kind)) / 2),
+  const speedKinds = representedMovementSpeedKinds(state, attacker).map(
+    (kind) => ({
+      kind,
+      movementBudgetFeet: Match.value(distance).pipe(
+        Match.when("halfSpeed", () =>
+          movementFeet(
+            Math.floor(
+              Number(effectiveMovementSpeed(state, attacker, kind)) / 2,
+            ),
+          ),
         ),
+        Match.exhaustive,
       ),
-      Match.exhaustive,
-    ),
-  }));
+    }),
+  );
   return {
     movementBudgetFeet: movementFeet(
       Math.max(

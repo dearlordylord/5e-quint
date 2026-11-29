@@ -12,12 +12,25 @@ export function savingThrowInputInstructions(
   return [
     ...savingThrowCoverInstructions(hole),
     ...savingThrowAutomaticFailureInstructions(hole),
-    ...(hole.kind === "savingThrowOutcome" && "targetAutomaticSuccesses" in hole
-      ? [
-          "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
-        ]
-      : []),
+    ...savingThrowAutomaticSuccessInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
+  ];
+}
+
+function savingThrowAutomaticSuccessInstructions(
+  hole: BattleHole,
+): readonly string[] {
+  if (
+    hole.kind !== "savingThrowOutcome" ||
+    !("targetAutomaticSuccesses" in hole)
+  ) {
+    return [];
+  }
+  return [
+    "areaInput" in hole &&
+    hole.areaInput?.kind === "stagedConditionAreaMembership"
+      ? "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds and omit it from outcomes."
+      : "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
   ];
 }
 

@@ -198,6 +198,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when an effect tries to impose a condition on a creature with an active protective effect. Record the offered attempt so the engine can check that protection.",
   },
+  resolve_fall_damage_landing: {
+    family: "events",
+    description:
+      "Use when the table confirms the falling creature has landed. The result gives the damage after mitigation and whether the creature lands Prone.",
+  },
+  resolve_granted_flight_end: {
+    family: "events",
+    description:
+      "Open the current question about a creature losing its granted Fly Speed. Provide the table's disposition through provide_battle_input.",
+  },
   report_creature_fall: {
     family: "events",
     description:

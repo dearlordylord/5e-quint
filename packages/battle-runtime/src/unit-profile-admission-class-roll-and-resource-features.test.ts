@@ -983,6 +983,7 @@ describe("SRDINV75A Innate Sorcery deterministic Unit profile admission", () => 
           earlyEndConditions: [],
           earlyEndArmorCategories: [],
           extensionTriggers: [],
+          endsAtWill: false,
         },
         actionRestrictions: [],
         rollModifiers: [],

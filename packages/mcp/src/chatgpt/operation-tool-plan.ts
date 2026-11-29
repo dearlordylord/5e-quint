@@ -180,6 +180,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     unitFeatureDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     weaponAttackDamageEnhancementTargetItem:
       CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    fallDamageLanding: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    grantedFlightEndDisposition: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     wildShapeEquipmentDisposition: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
   },
   unitFeatureDecisionChoices: {

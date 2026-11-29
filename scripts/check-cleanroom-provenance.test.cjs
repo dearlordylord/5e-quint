@@ -38,7 +38,7 @@ test("one accumulated result drives deterministic reports and rejection", () => 
   assert.equal(firstJson, secondJson);
   assert.doesNotMatch(firstJson, /generatedAt|timestamp|digest/i);
   assert.match(firstMarkdown, /Status: accepted/);
-  assert.equal(result.metrics.warningCounts["noncanonical-provenance"], 104);
+  assert.equal(result.metrics.warningCounts["noncanonical-provenance"], 98);
   assert.equal(result.metrics.warningCounts["source-visible-reference"], 35);
   const publishedSurface = JSON.parse(
     fs.readFileSync(
@@ -791,5 +791,32 @@ test("SRD hyphenation of Long-strider supports only that authored spell referenc
           "statBlock.actions[3].procedure.groups[2].spells[1].spellId",
     ),
     JSON.stringify(altered.issues, null, 2),
+  );
+});
+
+test("a species trait reference is evidenced by its trait name in the species section", () => {
+  const presence = structuredClone(
+    records.find(
+      (candidate) => candidate.id === "species_tiefling_otherworldly_presence",
+    ),
+  );
+  const reviewed = auditModule.auditRecordDelta(context, presence);
+  assert.ok(
+    !reviewed.issues.some(
+      (issue) => issue.fieldPath === "mechanics.spellcastingAbility.traitId",
+    ),
+    JSON.stringify(reviewed.issues, null, 2),
+  );
+
+  const tieflingSection =
+    "You know the Thaumaturgy cantrip. ... your Fiendish Legacy trait.";
+  assert.ok(
+    !auditModule.sourceContainsIdentity(
+      "species_elf_fiendish_legacy",
+      tieflingSection,
+    ),
+  );
+  assert.ok(
+    !auditModule.sourceContainsIdentity("species_tiefling", "A Legacy."),
   );
 });

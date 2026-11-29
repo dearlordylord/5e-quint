@@ -12,7 +12,7 @@ function areaInputInstructions(
       "Supply the table's originAnchorId and all affectedTargetIds. Omit area.kind for this area request.",
     ]),
     Match.when("stagedConditionAreaMembership", () => [
-      "Supply originAnchorId and affectedTargetIds. Omit area.kind. Include stagedConditionAutomaticSuccessFacts only for selected creatures the table confirms do not sleep.",
+      "Supply originAnchorId and affectedTargetIds. Omit area.kind. Include stagedConditionAutomaticSuccessFacts for selected creatures the table confirms do not sleep when they are not already in targetAutomaticSuccesses. Keep those creatures in affectedTargetIds and omit them from outcomes.",
     ]),
     Match.when("pointOriginSphereSaveDamageArea", () => [
       'Set area.kind to pointOriginSphereSaveDamageArea. Supply originAnchor, affectedTargetIds, and objectIgnitionFacts. Use originAnchor: { kind: "tableSelectedPoint" } for the table-computed point, or { kind: "combatant", combatantId } only when the origin is an existing combatant. Do not invent a combatant id for a free point.',

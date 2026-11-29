@@ -109,6 +109,18 @@ describe("Saving throw cover guidance", () => {
     ).toContain(instruction);
   });
 
+  it("keeps staged automatic-success targets in the area without an outcome", () => {
+    const { instructions } = guidanceFor({
+      ...saveHole,
+      outcomeTargeting: "area",
+      areaInput: { kind: "stagedConditionAreaMembership" },
+      targetAutomaticSuccesses: [combatantId(targetId)],
+    });
+    expect(instructions).toContain(
+      "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds and omit it from outcomes.",
+    );
+  });
+
   it("tells the table a target that fails without rolling has no roll", () => {
     const instruction =
       "Each target in targetAutomaticFailures fails this saving throw without rolling, because of the conditions listed with it. Give its outcome succeeded false and withoutRoll true, with no d20TestRoll.";

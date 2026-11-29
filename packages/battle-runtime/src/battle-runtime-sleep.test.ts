@@ -1790,6 +1790,10 @@ describe("battle runtime: Sleep", () => {
       "savingThrowOutcome",
     );
 
+    expect(savingThrows).toMatchObject({
+      targetAutomaticSuccesses: [skeletonId],
+    });
+
     expect(
       resolveBattleSubject({
         state,

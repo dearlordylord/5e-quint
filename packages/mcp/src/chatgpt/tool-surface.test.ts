@@ -1,3 +1,6 @@
+import { classLevel } from "@dnd/shared/types";
+import { REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE } from "../../../battle-runtime/src/unit-feature-support.ts";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { CHATGPT_APP_VERSION_STORAGE_LIMIT_BYTES } from "../../test-support/tool-catalog-budget.ts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -6,6 +9,8 @@ import {
   BattleFillSchema,
   BattleHoleSchema,
   BattleSubjectSchema,
+  discoverBattleActs,
+  battleFrontierInterruptDecisionForState,
 } from "@dnd/battle-runtime";
 import { describe, expect, it } from "vitest";
 import {
@@ -35,6 +40,10 @@ import {
   goblinId,
   battleProcedureExecutionRefForTest,
   battleEffectExecutionRefForTest,
+  characterBattleFeatureInitForTest,
+  reactionModifierChoice,
+  reactionModifierUnitRefWithProfile,
+  unitLibrary,
 } from "../../../battle-runtime/src/battle-runtime.test-support.ts";
 
 import {
@@ -160,6 +169,251 @@ describe("ChatGPT tool surface", () => {
         }),
       ),
     ).toMatchObject({ result: { tag: "resolved" } });
+  });
+
+  it.each([
+    { kind: "notAloft" },
+    { kind: "canStopFall", reason: "hovering" },
+    { kind: "cannotStopFall", reactionSpellTargetFacts: [] },
+  ])(
+    "offers and resolves the current granted-flight disposition in MCP ($kind)",
+    (witness) => {
+      const root = createMcpPlaySessionRoot();
+      const battle = startBattleSessionRight({
+        battleId: battleId("synthetic-chatgpt-granted-flight-end"),
+        combatants: [
+          characterSeed({ initiative: 20 }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const session = battleRuntimeSessionForTest({
+        context: battle.context,
+        state: {
+          ...battle.state,
+          interruptStack: [
+            {
+              kind: "grantedFlightEndFallCleanup",
+              targetId: fighterId,
+              endedGrant: {
+                kind: "ongoingFeature",
+                sourceKey: battleProcedureExecutionRefForTest(
+                  "synthetic-ended-flight",
+                ),
+              },
+            },
+          ],
+        },
+      });
+      expect(
+        Result.isSuccess(root.sessionStore.storeActiveBattle(session)),
+      ).toBe(true);
+      expect(chatGptBattleGuidance(root)).toMatchObject({
+        kind: "acts",
+        acts: [{ readyCalls: [{ tool: "resolve_granted_flight_end" }] }],
+      });
+      expect(
+        jsonContentPayload(
+          CHATGPT_EXECUTION_TOOLS.report_creature_fall.handle(root, {
+            subject: {
+              tag: "runtimeCommand",
+              command: "creatureFalls",
+              actorId: fighterId,
+              fallingCreatureId: fighterId,
+            },
+            reactionSpellTargetFacts: [],
+          }),
+        ),
+      ).toMatchObject({ result: { tag: "invalid", reason: "staleSubject" } });
+      const [act] = discoverBattleActs(session);
+      const hole = act?.initialHoles[0];
+      if (act === undefined || hole?.kind !== "grantedFlightEndDisposition") {
+        throw new Error("Expected the current granted-flight disposition.");
+      }
+      expect(discoverBattleActs(session)).toHaveLength(1);
+      expect(
+        jsonContentPayload(
+          CHATGPT_EXECUTION_TOOLS.resolve_granted_flight_end.handle(root, {
+            subject: act.subject,
+          }),
+        ),
+      ).toMatchObject({ result: { tag: "needsHoles" } });
+      expect(
+        jsonContentPayload(
+          CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
+            fill: {
+              kind: hole.kind,
+              holeId: hole.holeId,
+              value: witness,
+            },
+          }),
+        ),
+      ).toMatchObject({ result: { tag: "resolved" } });
+      const current = root.sessionStore.battleState;
+      if (current.tag !== "activeBattle")
+        throw new Error("Expected the active battle.");
+      expect(current.session.state.interruptStack).toEqual([]);
+    },
+  );
+
+  it("finishes a granted-flight fall after the Monk takes Slow Fall", () => {
+    const root = createMcpPlaySessionRoot();
+    const slowFall = unitLibrary.requireUnit("monk_slow_fall");
+    const levels = [{ className: "monk", level: classLevel(5) }] as const;
+    const started = startBattleSessionRight({
+      battleId: battleId("synthetic-chatgpt-slow-fall-landing"),
+      combatants: [
+        characterSeed({
+          combatantId: fighterId,
+          displayName: "Monk",
+          initiative: 20,
+          attack: null,
+          classLevels: levels,
+          unitFeatures: [characterBattleFeatureInitForTest(slowFall, levels)],
+          characterUnitRefs: [
+            reactionModifierUnitRefWithProfile(
+              slowFall.id,
+              REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE,
+            ),
+          ],
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const session = battleRuntimeSessionForTest({
+      context: started.context,
+      state: {
+        ...started.state,
+        interruptStack: [
+          {
+            kind: "grantedFlightEndFallCleanup",
+            targetId: fighterId,
+            endedGrant: {
+              kind: "ongoingFeature",
+              sourceKey: battleProcedureExecutionRefForTest(
+                "synthetic-ended-monk-flight",
+              ),
+            },
+          },
+        ],
+      },
+    });
+    expect(Result.isSuccess(root.sessionStore.storeActiveBattle(session))).toBe(
+      true,
+    );
+    const [flight] = discoverBattleActs(session);
+    const flightHole = flight?.initialHoles[0];
+    if (
+      flight === undefined ||
+      flightHole?.kind !== "grantedFlightEndDisposition"
+    ) {
+      throw new Error("Expected the granted-flight disposition.");
+    }
+    expect(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.resolve_granted_flight_end.handle(root, {
+          subject: flight.subject,
+        }),
+      ),
+    ).toMatchObject({ result: { tag: "needsHoles" } });
+    expect(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
+          fill: {
+            kind: flightHole.kind,
+            holeId: flightHole.holeId,
+            value: { kind: "cannotStopFall", reactionSpellTargetFacts: [] },
+          },
+        }),
+      ),
+    ).toMatchObject({ result: { tag: "needsHoles" } });
+    const during = root.sessionStore.battleState;
+    if (during.tag !== "activeBattle")
+      throw new Error("Expected the active battle.");
+    const frontier = battleFrontierInterruptDecisionForState(
+      during.session.state,
+    );
+    if (frontier === null) throw new Error("Expected the Slow Fall Reaction.");
+    const choice = reactionModifierChoice(
+      frontier.choices,
+      slowFall.id,
+      "fallDamageReduction",
+    );
+    expect(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.reduce_fall_damage.handle(root, {
+          fill: {
+            kind: "interruptDecision",
+            holeId: frontier.decisionHole.holeId,
+            value: {
+              kind: "resolve",
+              responderId: fighterId,
+              choice: {
+                kind: "reactionRollOrDamageReduction",
+                procedureRef: choice.modifier.procedureRef,
+                modifierKind: "fallDamageReduction",
+                fills: [],
+              },
+            },
+          },
+        }),
+      ),
+    ).toMatchObject({ result: { tag: "resolved" } });
+    const after = root.sessionStore.battleState;
+    if (after.tag !== "activeBattle")
+      throw new Error("Expected the active battle.");
+    expect(chatGptBattleGuidance(root)).toMatchObject({
+      kind: "acts",
+      acts: [{ readyCalls: [{ tool: "resolve_fall_damage_landing" }] }],
+    });
+    expect(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.report_creature_fall.handle(root, {
+          subject: {
+            tag: "runtimeCommand",
+            command: "creatureFalls",
+            actorId: fighterId,
+            fallingCreatureId: fighterId,
+          },
+          reactionSpellTargetFacts: [],
+        }),
+      ),
+    ).toMatchObject({ result: { tag: "invalid", reason: "staleSubject" } });
+    const [landing] = discoverBattleActs(after.session);
+    const landingHole = landing?.initialHoles[0];
+    if (landing === undefined || landingHole?.kind !== "fallDamageLanding") {
+      throw new Error("Expected the fall landing.");
+    }
+    expect(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.resolve_fall_damage_landing.handle(root, {
+          subject: landing.subject,
+        }),
+      ),
+    ).toMatchObject({ result: { tag: "needsHoles" } });
+    expect(
+      jsonContentPayload(
+        CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, {
+          fill: {
+            kind: landingHole.kind,
+            holeId: landingHole.holeId,
+            value: { kind: "rawFallDamage", amount: 28 },
+          },
+        }),
+      ),
+    ).toMatchObject({
+      result: {
+        tag: "resolved",
+        fallLanding: {
+          targetId: fighterId,
+          effectiveFallDamage: 3,
+          fallingPronePrevented: false,
+        },
+      },
+    });
+    const current = root.sessionStore.battleState;
+    if (current.tag !== "activeBattle")
+      throw new Error("Expected the active battle.");
+    expect(current.session.state.interruptStack).toEqual([]);
   });
 
   it("restricts Reaction modifiers to their single atomic reduction roll", () => {

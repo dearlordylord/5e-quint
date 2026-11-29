@@ -37,6 +37,7 @@ import {
   type BattleSourcedEffectOccurrenceTemplate,
 } from "../effect-execution-ref.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
+import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { isCantripSpellAccess } from "../procedure-execution/spell-invocation-vocabulary.ts";
 import {
   damageDispositionFillFor,
@@ -4105,15 +4106,14 @@ function validateStagedSaveConditionSavingThrowOutcomes(input: {
     }
   }
   const autoSuccessTargetIds = new Set(
-    area.affectedTargetIds.filter((targetId) =>
-      hitPointBudgetConditionTargetAutomaticallySucceeds(
-        input.state,
-        targetId,
-        {
-          doesNotSleep: nonSleeperTargetIds.has(targetId),
-        },
-      ),
-    ),
+    area.affectedTargetIds.filter((targetId) => {
+      const target = input.state.combatants.get(targetId);
+      return (
+        nonSleeperTargetIds.has(targetId) ||
+        (target !== undefined &&
+          stagedSaveConditionTargetAutomaticallySucceeds(target))
+      );
+    }),
   );
   const nonAutomaticTargetIds = area.affectedTargetIds.filter(
     (targetId) => !autoSuccessTargetIds.has(targetId),
@@ -4220,27 +4220,4 @@ function validatePersistentAreaSaveConditionTargets(input: {
     return null;
   }
   return "ground-area prone hazard Saving Throw outcomes must cover every table-supplied ground-area affected target.";
-}
-
-function hitPointBudgetConditionTargetAutomaticallySucceeds(
-  state: BattleState,
-  targetId: CombatantId,
-  facts: { readonly doesNotSleep: boolean },
-): boolean {
-  return (
-    facts.doesNotSleep ||
-    hitPointBudgetConditionTargetHasExhaustionImmunity(state, targetId)
-  );
-}
-
-function hitPointBudgetConditionTargetHasExhaustionImmunity(
-  state: BattleState,
-  targetId: CombatantId,
-): boolean {
-  const target = state.combatants.get(targetId);
-  return (
-    target?.origin.kind === "statBlock" &&
-    target.origin.mechanics.immunities.conditions.includes("exhaustion") ===
-      true
-  );
 }

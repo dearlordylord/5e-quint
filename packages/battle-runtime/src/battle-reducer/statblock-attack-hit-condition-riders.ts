@@ -23,7 +23,11 @@ export function applyStatBlockAttackHitConditionRiders(input: {
   if (rider === undefined) {
     return input.state;
   }
-  const nextTarget = applyStatBlockAttackHitConditionRider(input.target, rider);
+  const nextTarget = applyStatBlockAttackHitConditionRider(
+    input.state,
+    input.target,
+    rider,
+  );
   return nextTarget === input.target
     ? input.state
     : {
@@ -36,6 +40,7 @@ export function applyStatBlockAttackHitConditionRiders(input: {
 }
 
 function applyStatBlockAttackHitConditionRider(
+  state: BattleState,
   target: BattleCreatureState,
   rider: NonNullable<
     StatBlockAttackActionOption["attack"]["onHit"]["conditionRider"]
@@ -43,7 +48,7 @@ function applyStatBlockAttackHitConditionRider(
 ): BattleCreatureState {
   if (
     !creatureSizeIsAtMost(
-      combatantEffectiveSize(target),
+      combatantEffectiveSize(state, target),
       rider.targetSizePredicate.maxCreatureSize,
     ) ||
     conditionApplicationPreventedByConditionImmunity(target, rider.condition)

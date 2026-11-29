@@ -81,6 +81,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "continueSpellCasting":
       return "runtimeSpellCastingProgress";
     case "reportReadyTrigger":
+    case "resolveFallDamageLanding":
+    case "resolveGrantedFlightEnd":
       return "runtimeTableDecision";
     case "releaseGrapple":
       return "runtimeLinkRelease";
@@ -98,6 +100,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endPersistentAreaSaveDamageForEnvironment":
     case "linkedDefenseResistanceDamageShareSeparation":
     case "endConcentration":
+    case "endOngoingFeature":
       return "runtimeEffectCleanup";
     case "directionalPersistentAreaDirectionChange":
     case "movableZoneReposition":

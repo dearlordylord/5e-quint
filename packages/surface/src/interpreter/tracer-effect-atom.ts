@@ -152,6 +152,7 @@ export function traceEffectAtom(
       "jack_of_all_trades_ability_check_bonus",
       "modify_damage_numeric",
       "modify_size_category",
+      "set_size_category",
       "modify_roll_advantage",
       "suppress_roll_disadvantage",
       "remove_equipment_requirement",

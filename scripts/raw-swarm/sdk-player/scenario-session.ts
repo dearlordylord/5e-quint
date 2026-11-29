@@ -2051,7 +2051,10 @@ export function planScenarioMovement(input: {
       message: `Scenario movement actor ${String(input.subject.actorId)} is not a current battle combatant.`,
     });
   }
-  const moverSize = combatantEffectiveSize(moverState);
+  const moverSize = combatantEffectiveSize(
+    input.session.battle.state,
+    moverState,
+  );
   const opportunityAttackEnemyRelationships =
     input.session.battlefield.opportunityAttackEnemyRelationships.filter(
       ({ moverId }) => moverId === input.subject.actorId,
@@ -2070,8 +2073,8 @@ export function planScenarioMovement(input: {
     const reactor = input.session.battle.state.combatants.get(reactorId);
     if (
       reactor !== undefined &&
-      combatantEffectiveSize(reactor) !== "small" &&
-      combatantEffectiveSize(reactor) !== "medium"
+      combatantEffectiveSize(input.session.battle.state, reactor) !== "small" &&
+      combatantEffectiveSize(input.session.battle.state, reactor) !== "medium"
     ) {
       return Result.fail({
         tag: "scenario-movement-rejected",
@@ -2108,7 +2111,10 @@ export function planScenarioMovement(input: {
         },
       ];
     }
-    const occupantSize = combatantEffectiveSize(combatant);
+    const occupantSize = combatantEffectiveSize(
+      input.session.battle.state,
+      combatant,
+    );
     return [
       {
         kind: "livingCreature" as const,

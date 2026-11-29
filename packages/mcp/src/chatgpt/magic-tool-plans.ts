@@ -54,6 +54,11 @@ export const CHATGPT_MAGIC_TOOLS = {
     description:
       "Use when a combatant voluntarily stops concentrating. End its Concentration and update game effects that depend on it.",
   },
+  end_ongoing_feature: {
+    family: "features",
+    description:
+      "Use when a combatant voluntarily ends one of its own active features that it may end at any time. End that feature and resolve any fall it causes.",
+  },
   end_ongoing_spell: {
     family: "spells",
     description:

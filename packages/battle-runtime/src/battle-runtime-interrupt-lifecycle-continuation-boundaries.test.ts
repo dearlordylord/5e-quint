@@ -1,3 +1,4 @@
+import { resolveFlySpeedGrantEndFallCleanup } from "./battle-reducer/environmental-fall-procedures.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -724,6 +725,25 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       targetId: fighterId,
       reductionAmount: damageAmount(1),
     } satisfies BattleFallDamageLandingMitigationFrame;
+    const blocked = { ...afterFlyEnded, interruptStack: [flyFrame, fallFrame] };
+    expect(
+      resolveFlySpeedGrantEndFallCleanup({
+        state: blocked,
+        targetId: spellCasterId,
+        witness: { kind: "notAloft" },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "cleanupFrameMissing",
+      state: blocked,
+    });
+    expect(
+      resolveFlySpeedGrantEndFallCleanup({
+        state: afterFlyEnded,
+        targetId: spellCasterId,
+        witness: { kind: "notAloft" },
+      }),
+    ).toMatchObject({ tag: "notAloft" });
     const replayExecution = ReplayContinuationExecution.fromExecutionRegistry(
       spellProcedureExecutionRegistry(),
       () => ({

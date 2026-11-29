@@ -471,7 +471,7 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
     const saved = saveCharacter("character:recorded-lineage", result.build);
     expect(saved.sheet.build).not.toHaveProperty("speciesChoiceFacts");
     const restored = requireSuccess(parseCharacterSheet(saved, unitLibrary));
-    expect(restored.build.speciesChoiceFacts?.gnomishLineage).toBeDefined();
+    expect(restored.build.speciesChoiceFacts?.speciesLineage).toBeDefined();
     expect(restored.build.speciesChoiceFacts).toEqual(
       result.build.speciesChoiceFacts,
     );

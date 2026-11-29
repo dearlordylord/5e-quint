@@ -23,6 +23,7 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import {
   activeFallingCreatureMitigationDescentRateCapFeetPerRound,
   battleId,
+  battleCheckpointFrontierEnvelope,
   characterId,
   combatantId,
   FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND,
@@ -30,6 +31,7 @@ import {
   openCreatureFallsInterruptWindow,
   openCreatureFallsRuntimeInterruptWindow,
   resolveBattleInterrupt,
+  resolveBattleSubject,
   resolveBattleRuntimeInterrupt,
   resolveFallDamageLanding,
   resolveFallingCreatureMitigationLanding,
@@ -369,6 +371,47 @@ describe("Feather Fall Reaction spell", () => {
         activeFallingCreatureMitigationDescentRateCapFeetPerRound(target),
       ).toBe(FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND);
     }
+  });
+
+  test("offers spell-mitigated landing without requesting a damage roll", () => {
+    const state = castFeatherFallOn([fallingAId, fallingBId]);
+    const { frontier } = battleCheckpointFrontierEnvelope(state);
+    if (frontier.kind !== "acts")
+      throw new Error("Expected current Battle acts.");
+    const offered = frontier.acts.find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "resolveFallDamageLanding" &&
+        subject.targetId === fallingAId,
+    );
+    if (offered === undefined)
+      throw new Error("Expected the mitigated landing.");
+    expect(offered.initialHoles).toEqual([]);
+    const landing = resolveBattleSubject({
+      state,
+      subject: offered.subject,
+      fills: [],
+    });
+    expect(landing).toMatchObject({
+      tag: "resolved",
+      fallLanding: {
+        targetId: fallingAId,
+        effectiveFallDamage: damageAmount(0),
+        fallingPronePrevented: true,
+      },
+    });
+    if (landing.tag !== "resolved")
+      throw new Error("Expected completed landing.");
+    expect(
+      activeFallingCreatureMitigationDescentRateCapFeetPerRound(
+        requireCombatant(landing.state, fallingAId),
+      ),
+    ).toBeNull();
+    expect(
+      activeFallingCreatureMitigationDescentRateCapFeetPerRound(
+        requireCombatant(landing.state, fallingBId),
+      ),
+    ).toBe(FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND);
   });
 
   test("clears mitigation on landing and prevents fall damage plus Falling Prone", () => {

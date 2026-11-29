@@ -201,13 +201,14 @@ function projectCharacterSessionQuery(input: {
       ),
     ),
     Match.when({ kind: "spellAccess" }, (query) =>
-      Result.succeed({
-        kind: query.kind,
-        projection: characterSheetSpellAccessesForBuild({
+      projectCharacterSheetResult(
+        input,
+        query,
+        characterSheetSpellAccessesForBuild({
           build: input.sheet.build,
           unitLibrary: input.unitLibrary,
         }),
-      }),
+      ),
     ),
     Match.when({ kind: "knownForms" }, (query) => {
       const projection = characterSheetDruidWildShapeKnownForms(input.sheet);

@@ -40,6 +40,8 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "conditionChoice",
   "compelledBehaviorOptionChoice",
   "selfTransformationModeChoice",
+  "fallDamageLanding",
+  "grantedFlightEndDisposition",
   "wildShapeEquipmentDisposition",
   "temporaryAbilityCheckRollModeActiveEffectCount",
   "movableLightPlacement",

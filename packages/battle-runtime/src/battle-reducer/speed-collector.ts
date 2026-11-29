@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.SPEED_COLLECTOR
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.ongoing-feature-size-change
 //
 // Every Speed reader asks this collector what changes a creature's Speed.
 // Each source is written once here, with its name.
@@ -42,9 +42,11 @@ import {
   SPEED_HALVED_RATIO,
 } from "./domain-constants.ts";
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
+import { activeOngoingFeatureSpeedBonusFeet } from "./creature-state-queries.ts";
 
 export const SPEED_DELTA_SOURCES = [
   "passiveFeature",
+  "ongoingFeature",
   "spellEffect",
   "weaponMasterySlow",
   "hamstringBlow",
@@ -153,6 +155,10 @@ function deltaContributions(
 ): readonly SpeedContribution[] {
   return [
     ...delta("passiveFeature", passiveSpeedBonusDelta(state, combatant)),
+    ...delta(
+      "ongoingFeature",
+      activeOngoingFeatureSpeedBonusFeet(state, combatant),
+    ),
     ...combatant.activeEffects.flatMap((effect) =>
       effect.kind === "speedDelta"
         ? delta("spellEffect", Number(effect.deltaFeet))

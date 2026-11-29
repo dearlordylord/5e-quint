@@ -1255,6 +1255,12 @@ type EffectAtom =
       readonly steps: 1;
     }
   | {
+      // Change the bearer's size to a named size (SRD 5.2.1
+      // character-origins.md, Large Form: "change your size to Large").
+      readonly kind: "set_size_category";
+      readonly size: Size;
+    }
+  | {
       readonly kind: "modify_crit_range";
       readonly threshold: number;
       readonly attackRollFilter: "weapon_or_unarmed_strike";
@@ -3686,6 +3692,10 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("modify_size_category"),
           direction: Schema.Literals(["increase", "decrease"]),
           steps: Schema.Literal(1),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("set_size_category"),
+          size: SizeSchema,
         }),
         Schema.Struct({
           kind: Schema.Literal("modify_crit_range"),

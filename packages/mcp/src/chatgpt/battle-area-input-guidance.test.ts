@@ -143,6 +143,59 @@ describe("Battle area input guidance", () => {
     );
   });
 
+  it("pins the size-change space answer to the requested size", () => {
+    const sizeChangeSpaceRequest = {
+      kind: "ongoingFeatureSizeChangeSpace",
+      actorId,
+      sourceProcedureRef,
+      size: "large",
+    } as const;
+    const hole = {
+      kind: "targetSpatialFacts",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Synthetic size change space",
+      requiresTableSpatialFact: true,
+      sizeChangeSpaceRequest,
+    } satisfies BattleHole;
+    expect(
+      Result.isSuccess(Schema.decodeUnknownResult(BattleHoleSchema)(hole)),
+    ).toBe(true);
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined)
+      throw new Error("Expected size change space guidance.");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "Size change space fill"),
+    );
+    const fact = { ...sizeChangeSpaceRequest, bigEnough: false };
+    const fill = {
+      kind: "targetSpatialFacts",
+      holeId: hole.holeId,
+      spatialFacts: [fact],
+    };
+    expect(validate(fill).valid).toBe(true);
+    expect(
+      validate({ ...fill, spatialFacts: [{ ...fact, bigEnough: true }] }).valid,
+    ).toBe(true);
+    expect(validate({ ...fill, spatialFacts: [] }).valid).toBe(false);
+    expect(validate({ ...fill, spatialFacts: [fact, fact] }).valid).toBe(false);
+    expect(
+      validate({ ...fill, spatialFacts: [{ ...fact, size: "huge" }] }).valid,
+    ).toBe(false);
+    expect(
+      validate({
+        ...fill,
+        spatialFacts: [{ ...fact, actorId: "another-actor" }],
+      }).valid,
+    ).toBe(false);
+    expect(JSON.stringify(guidance.fillSchema)).not.toContain(
+      "magicActionAreaSaveDamageHealingTargetsInSphere",
+    );
+    expect(guidance.instructions.join(" ")).toContain(
+      "matching sizeChangeSpaceRequest",
+    );
+  });
+
   it("requires the requested visibility witness and excludes unrelated spatial families", () => {
     const targetSpatialFactRequest = {
       kind: "unitFeatureVisibleTargetWithinRange",

@@ -120,7 +120,7 @@ export function eligibleCunningStrikeContexts(input: {
   ) {
     return [];
   }
-  const targetSize = combatantEffectiveSize(target);
+  const targetSize = combatantEffectiveSize(input.state, target);
   const characterOrigin = attacker.origin;
   const execution = characterOrigin.execution;
   const baseCunningStrikeProcedures = execution.procedureBindings.flatMap(

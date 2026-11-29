@@ -207,6 +207,10 @@ const selfAttackAdvantageFeature: Extract<
   spellModifiers: [],
   damageModifiers: [],
   resistances: [],
+  speedGrants: [],
+  wildShapeRetention: "retained",
+  abilityCheckRollModes: [],
+  speedBonuses: [],
 };
 
 function withActiveSelfAttackAdvantage(state: BattleState): BattleState {

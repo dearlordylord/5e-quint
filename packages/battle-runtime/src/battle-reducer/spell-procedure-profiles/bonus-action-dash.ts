@@ -540,7 +540,7 @@ function discoverGrantedAlternateActionCostCastAct(
   if (actor === undefined) {
     return [];
   }
-  return representedMovementSpeedKinds(actor).map((speedKind) => ({
+  return representedMovementSpeedKinds(state, actor).map((speedKind) => ({
     subject: {
       tag: "bonusActionDashSpell" as const,
       actorId,
@@ -596,7 +596,11 @@ function resolveGrantedAlternateActionCost(
     );
   }
   /* v8 ignore start -- @preserve -- Malformed replay subject: ordinary discovery emits one Expeditious Retreat act for each represented movement speed kind and cannot emit an unrelated kind. */
-  if (!representedMovementSpeedKinds(actor).includes(subject.speedKind)) {
+  if (
+    !representedMovementSpeedKinds(input.input.state, actor).includes(
+      subject.speedKind,
+    )
+  ) {
     return invalidResult(
       input.input.state,
       "unsupportedActOption",

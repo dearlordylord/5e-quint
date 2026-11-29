@@ -122,6 +122,10 @@ describe("BattleSubject identity", () => {
       startTurn: {},
       endTurn: {},
       endConcentration: {},
+      endOngoingFeature: {
+        actorId: targetId,
+        procedureRef: targetProcedureRef,
+      },
       startSpellCasting: {
         actorId: targetId,
         procedureRef: targetProcedureRef,
@@ -277,6 +281,8 @@ describe("BattleSubject identity", () => {
       executeCompelledApproach: { effectRef },
       executeCompelledFlee: { effectRef },
       controlledVerticalSuspensionAltitudeControl: { effectRef, targetId },
+      resolveFallDamageLanding: { targetId },
+      resolveGrantedFlightEnd: { targetId },
       creatureFalls: { fallingCreatureId: targetId },
     } as const satisfies Record<
       BattleRuntimeCommand,

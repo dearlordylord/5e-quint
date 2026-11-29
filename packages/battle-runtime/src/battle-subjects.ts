@@ -190,6 +190,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "startTurn",
   "endTurn",
   "endConcentration",
+  "endOngoingFeature",
   "startSpellCasting",
   "continueSpellCasting",
   "move",
@@ -236,6 +237,8 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "executeCompelledApproach",
   "executeCompelledFlee",
   "controlledVerticalSuspensionAltitudeControl",
+  "resolveGrantedFlightEnd",
+  "resolveFallDamageLanding",
   "creatureFalls",
 ] as const;
 export type BattleRuntimeCommand = (typeof BATTLE_RUNTIME_COMMANDS)[number];
@@ -1212,6 +1215,12 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("endOngoingFeature"),
+    procedureRef: BattleProcedureExecutionRef,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("move"),
   }),
   Schema.Struct({
@@ -1493,6 +1502,18 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("resolveFallDamageLanding"),
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("resolveGrantedFlightEnd"),
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("creatureFalls"),
     fallingCreatureId: CombatantId,
   }),
@@ -1572,6 +1593,7 @@ function battleRuntimeCommandProcedureRefs(
       startTurn: noProcedureExecutionReferences,
       endTurn: noProcedureExecutionReferences,
       endConcentration: noProcedureExecutionReferences,
+      endOngoingFeature: (value) => [value.procedureRef],
       startSpellCasting: (v) => [v.procedureRef, v.invocationRef.procedureRef],
       continueSpellCasting: (v) => [
         v.procedureRef,
@@ -1625,6 +1647,8 @@ function battleRuntimeCommandProcedureRefs(
       executeCompelledFlee: noProcedureExecutionReferences,
       controlledVerticalSuspensionAltitudeControl:
         noProcedureExecutionReferences,
+      resolveFallDamageLanding: noProcedureExecutionReferences,
+      resolveGrantedFlightEnd: noProcedureExecutionReferences,
       creatureFalls: noProcedureExecutionReferences,
     }),
   );
@@ -1669,6 +1693,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         startTurn: (v) => v.actorId,
         endTurn: (v) => v.actorId,
         endConcentration: (v) => v.actorId,
+        endOngoingFeature: (v) => v.actorId,
         startSpellCasting: (v) => v.actorId,
         continueSpellCasting: (v) => v.actorId,
         move: (v) => v.actorId,
@@ -1715,6 +1740,8 @@ export function battleSubjectProcedureRefsBelongToOwners(
         executeCompelledApproach: (v) => v.actorId,
         executeCompelledFlee: (v) => v.actorId,
         controlledVerticalSuspensionAltitudeControl: (v) => v.actorId,
+        resolveFallDamageLanding: (v) => v.targetId,
+        resolveGrantedFlightEnd: (v) => v.targetId,
         creatureFalls: (v) => v.fallingCreatureId,
       }),
     );
@@ -1870,6 +1897,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       startTurn: noBoundExecutionReferences,
       endTurn: noBoundExecutionReferences,
       endConcentration: noBoundExecutionReferences,
+      endOngoingFeature: noBoundExecutionReferences,
       startSpellCasting: noBoundExecutionReferences,
       continueSpellCasting: noBoundExecutionReferences,
       move: noBoundExecutionReferences,
@@ -1919,6 +1947,8 @@ function battleRuntimeCommandBoundExecutionReferences(
       executeCompelledApproach: actorEffect,
       executeCompelledFlee: actorEffect,
       controlledVerticalSuspensionAltitudeControl: targetEffect,
+      resolveFallDamageLanding: noBoundExecutionReferences,
+      resolveGrantedFlightEnd: noBoundExecutionReferences,
       creatureFalls: noBoundExecutionReferences,
     }),
   );

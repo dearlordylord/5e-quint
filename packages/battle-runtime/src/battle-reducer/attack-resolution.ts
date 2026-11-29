@@ -378,7 +378,7 @@ export function resolveDash(
   }
   /* v8 ignore stop -- @preserve */
   const speedKind = input.subject.speedKind;
-  if (!representedMovementSpeedKinds(actor).includes(speedKind)) {
+  if (!representedMovementSpeedKinds(input.state, actor).includes(speedKind)) {
     return invalidResult(
       input.state,
       "unsupportedActOption",
@@ -450,7 +450,7 @@ export function resolveBonusActionDash(
   /* v8 ignore stop -- @preserve */
   const actor = input.actor;
   const speedKind = input.subject.speedKind;
-  if (!representedMovementSpeedKinds(actor).includes(speedKind)) {
+  if (!representedMovementSpeedKinds(input.state, actor).includes(speedKind)) {
     return invalidResult(
       input.state,
       "unsupportedActOption",
