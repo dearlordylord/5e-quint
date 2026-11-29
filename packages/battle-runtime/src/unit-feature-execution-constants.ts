@@ -109,7 +109,9 @@ export type OngoingFeatureAbilityCheckRollMode = {
   readonly ability: Ability;
 };
 /** A Speed increase while the ongoing feature lasts (Large Form). */
-export type OngoingFeatureSpeedBonus = { readonly deltaFeet: MovementDeltaFeet };
+export type OngoingFeatureSpeedBonus = {
+  readonly deltaFeet: MovementDeltaFeet;
+};
 /**
  * Whether an ongoing feature keeps working while its bearer is in a Wild Shape
  * form. Wild Shape keeps class features and feats but not species traits

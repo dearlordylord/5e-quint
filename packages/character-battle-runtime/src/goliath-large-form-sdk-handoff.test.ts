@@ -351,7 +351,9 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
   });
 
   test("taking a Wild Shape form ends Large Form, which can't then be started in the form (A77)", () => {
-    const large = withBonusAction(largeGoliath(goliathSession(5, "class_druid")));
+    const large = withBonusAction(
+      largeGoliath(goliathSession(5, "class_druid")),
+    );
     expect(goliathSize(large.state)).toBe("large");
 
     const rat = inWildShape(large);
@@ -380,7 +382,9 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
     state = requireResolved(endTurn({ state, actorId: goliathId })).state;
     expect(goliathSize(state)).toBe("medium");
     expect(walkSpeed(state)).toBe(35);
-    expect(requiredAbilityCheckRollMode(state, goliathId, "str")).toBeUndefined();
+    expect(
+      requiredAbilityCheckRollMode(state, goliathId, "str"),
+    ).toBeUndefined();
   });
 
   test("an answer for another size is rejected", () => {
