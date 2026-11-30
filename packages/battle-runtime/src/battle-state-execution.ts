@@ -4155,6 +4155,7 @@ export type SupportedSpellInvocation = {
               Spell,
               | "id"
               | "name"
+              | "spellCombiningKey"
               | "spellDefinitionRuleFacts"
               | "castingSource"
               | "spellAccessFreeCastResourcePoolRefs"
