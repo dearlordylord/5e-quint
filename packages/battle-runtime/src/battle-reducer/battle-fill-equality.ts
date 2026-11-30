@@ -184,7 +184,8 @@ export function battleContinuationFillEquals(
 
 /**
  * Whether two death saves give the same dice for their roll modifier terms:
- * both give none, or both give the same faces for each term's source.
+ * both give none, or both give the same rolls in the same order. Order counts,
+ * as it does when a resubmitted fill is compared with the accepted one.
  */
 function d20RollModifierDiceEqual(
   left: readonly BattleD20RollModifierDiceRoll[] | undefined,
@@ -192,14 +193,16 @@ function d20RollModifierDiceEqual(
 ): boolean {
   return left === undefined || right === undefined
     ? left === right
-    : sameMultisetBy(
-        left,
-        right,
-        (leftRoll, rightRoll) =>
-          leftRoll.sourceCombatantId === rightRoll.sourceCombatantId &&
-          leftRoll.sourceProcedureRef === rightRoll.sourceProcedureRef &&
-          arrayValuesEqual(leftRoll.results, rightRoll.results),
-      );
+    : left.length === right.length &&
+        left.every((leftRoll, index) => {
+          const rightRoll = right[index];
+          return (
+            rightRoll !== undefined &&
+            leftRoll.sourceCombatantId === rightRoll.sourceCombatantId &&
+            leftRoll.sourceProcedureRef === rightRoll.sourceProcedureRef &&
+            arrayValuesEqual(leftRoll.results, rightRoll.results)
+          );
+        });
 }
 
 export function battleFillPrefixAccumulated(

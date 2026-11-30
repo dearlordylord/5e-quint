@@ -6,7 +6,8 @@
 // save"), "Guidance" ("adds 1d4 to any ability check using the chosen
 // skill") and "Pass without Trace" ("a +10 bonus to Dexterity (Stealth)
 // checks").
-import { DieRollResult } from "@dnd/shared/types";
+import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
+import { d20Roll, DieRollResult } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -36,15 +37,18 @@ import {
   resolveBattleSubject,
   startBattleRight,
   startBattleSessionRight,
+  withBardicInspirationDie,
   targetFill,
   type BattleState,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
 import type { BattleActiveEffectOccurrenceTemplate } from "./effect-execution-ref.ts";
-import type {
-  BattleD20RollModifierDiceRoll,
-  BattleD20RollModifierTerm,
-  BattleFill,
+import {
+  BARDIC_INSPIRATION_DIE_EFFECT_KIND,
+  HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+  type BattleD20RollModifierDiceRoll,
+  type BattleD20RollModifierTerm,
+  type BattleFill,
 } from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
 import {
@@ -530,6 +534,7 @@ const dyingFighterId = combatantId("dying-fighter");
 
 function dyingFighterBattle(
   effects: readonly (readonly [string, RollModifierFixture])[],
+  options: { readonly heroicInspiration?: boolean } = {},
 ): BattleState {
   return withRollModifiers(
     startBattleRight({
@@ -542,6 +547,9 @@ function dyingFighterBattle(
           initiative: 10,
           currentHp: 0,
           attack: null,
+          ...(options.heroicInspiration === true
+            ? { heroicInspiration: HEROIC_INSPIRATION_AVAILABLE }
+            : {}),
         }),
       ],
     }),
@@ -633,6 +641,86 @@ describe("Death Saving Throw roll modifier terms", () => {
     expect(
       dyingFighterAfter(deathSaveWithDice(baned, 20, [dice("bane", 4)])).hp,
     ).toBe(1);
+  });
+
+  test("a Heroic Inspiration reroll keeps Bless's die", () => {
+    const state = dyingFighterBattle([["bless", bless]], {
+      heroicInspiration: true,
+    });
+    const hole = requireResultHole(
+      endTurn({ state, actorId: fighterId }),
+      "deathSavingThrow",
+    );
+    const fill = (
+      d20TestRerolls?: Extract<
+        BattleFill,
+        { readonly kind: "deathSavingThrow" }
+      >["d20TestRerolls"],
+    ): BattleFill => ({
+      kind: "deathSavingThrow",
+      holeId: hole.holeId,
+      value: d20Roll(2),
+      ...(d20TestRerolls === undefined ? {} : { d20TestRerolls }),
+      d20RollModifierDice: [dice("bless", 3)],
+    });
+
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject: endFighterTurn,
+          fills: [fill()],
+        }),
+        "deathSavingThrow",
+      ),
+    ).toMatchObject({
+      heroicInspirationRerolls: [
+        { effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND },
+      ],
+    });
+    expect(
+      dyingFighterAfter(
+        resolveBattleSubject({
+          state,
+          subject: endFighterTurn,
+          fills: [
+            fill([
+              {
+                kind: "reroll",
+                effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                replacement: d20Roll(7),
+              },
+            ]),
+          ],
+        }),
+      ).zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 1, failures: 0 } },
+    });
+  });
+
+  test("a Bardic Inspiration die is offered only while the save with Bless fails", () => {
+    const state = withBardicInspirationDie(
+      dyingFighterBattle([["bless", bless]]),
+      dyingFighterId,
+    );
+
+    expect(
+      dyingFighterAfter(deathSaveWithDice(state, 8, [dice("bless", 2)]))
+        .zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 1, failures: 0 } },
+    });
+    expect(
+      requireResultHole(
+        deathSaveWithDice(state, 6, [dice("bless", 2)]),
+        "deathSavingThrow",
+      ),
+    ).toMatchObject({
+      bardicInspirationDice: [
+        { effectKind: BARDIC_INSPIRATION_DIE_EFFECT_KIND, dieSize: 6 },
+      ],
+    });
   });
 
   test("Bane subtracts its die from the total", () => {

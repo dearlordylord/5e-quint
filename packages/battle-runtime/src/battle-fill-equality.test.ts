@@ -875,6 +875,36 @@ describe("resubmitted fill continuity", () => {
         deathSavingThrow(3),
       ),
     ).toBe(false);
+    const bane = {
+      ...bless(1),
+      sourceProcedureRef: battleProcedureExecutionRef(
+        battleCharacterExecutionScopeRef(
+          battleId("equality-battle"),
+          combatantId("combatant:equality:0"),
+          battleExecutionScopeOrdinal(0),
+        ),
+        NonNegativeInteger(1),
+      ),
+    };
+    const ordered = (
+      d20RollModifierDice: DeathSavingThrowFill["d20RollModifierDice"],
+    ): DeathSavingThrowFill => ({
+      ...deathSavingThrow(undefined),
+      ...(d20RollModifierDice === undefined ? {} : { d20RollModifierDice }),
+    });
+    // Both comparisons read the dice in order, so they agree on a reordering.
+    expect(
+      battleContinuationFillEquals(
+        ordered([bless(2), bane]),
+        ordered([bane, bless(2)]),
+      ),
+    ).toBe(false);
+    expect(
+      battleResubmittedFillKeepsAcceptedFill(
+        ordered([bless(2), bane]),
+        ordered([bane, bless(2)]),
+      ),
+    ).toBe(false);
   });
 
   test("a death saving throw may add an added-die decision after its rerolls", () => {
