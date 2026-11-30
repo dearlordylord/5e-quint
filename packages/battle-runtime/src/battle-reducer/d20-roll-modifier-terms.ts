@@ -57,15 +57,17 @@ function skillFilterMatches(
   );
 }
 
-function reachesRoll(
+function isD20RollModifierEffect(
   effect: BattleActiveEffect,
-  roll: D20RollModifierRoll,
 ): effect is D20RollModifierEffect {
-  return (
-    effect.kind === "d20RollModifier" &&
-    effect.on.includes(roll.kind) &&
-    skillFilterMatches(effect, roll)
-  );
+  return effect.kind === "d20RollModifier";
+}
+
+function reachesRoll(
+  effect: D20RollModifierEffect,
+  roll: D20RollModifierRoll,
+): boolean {
+  return effect.on.includes(roll.kind) && skillFilterMatches(effect, roll);
 }
 
 // How potent a term is, as twice the magnitude of its average: a flat amount,
@@ -93,9 +95,11 @@ function outranksSameSpellCasting(
 
 // RAW: "the effects of the same spell cast multiple times don't combine.
 // Instead, the most potent effect ... applies ... The most recent effect
-// applies if the castings are equally potent". Effects of different spells
-// all apply. The castings stay stored, so the one that applies changes when
-// another ends.
+// applies if the castings are equally potent and their durations overlap".
+// Effects of different spells all apply. Castings combine before any roll is
+// matched, so a casting that applies stops an equally potent earlier one
+// whatever rolls each reaches (ASSUMPTIONS A79). The castings stay stored, so
+// the one that applies changes when another ends.
 function combinedSpellEffects(
   effects: readonly D20RollModifierEffect[],
 ): readonly D20RollModifierEffect[] {
@@ -134,22 +138,24 @@ function exhaustionTerms(
 
 /**
  * The terms the roller's roll modifier effects give this roll: each effect
- * that reaches it as its own term. Castings of the same spell give one term
- * ("Combining Spell Effects"): the most potent, or the most recent when
- * equally potent.
+ * that applies and reaches it as its own term. Of the castings of one spell,
+ * only the most potent applies, or the most recent when equally potent
+ * ("Combining Spell Effects").
  */
 export function d20RollModifierEffectTerms(
   roller: BattleCreatureState,
   roll: D20RollModifierRoll,
 ): readonly BattleD20RollModifierEffectTerm[] {
   return combinedSpellEffects(
-    roller.activeEffects.filter((effect) => reachesRoll(effect, roll)),
-  ).map((effect) => ({
-    source: "rollModifierEffect",
-    sourceCombatantId: effect.sourceCombatantId,
-    sourceProcedureRef: effect.sourceProcedureRef,
-    delta: effect.delta,
-  }));
+    roller.activeEffects.filter(isD20RollModifierEffect),
+  )
+    .filter((effect) => reachesRoll(effect, roll))
+    .map((effect) => ({
+      source: "rollModifierEffect",
+      sourceCombatantId: effect.sourceCombatantId,
+      sourceProcedureRef: effect.sourceProcedureRef,
+      delta: effect.delta,
+    }));
 }
 
 /**
