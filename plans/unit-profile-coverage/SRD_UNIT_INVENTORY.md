@@ -38,45 +38,49 @@ Character level and spell level are separate axes. Class-specific access follows
 
 This is the default `%` for level-1 readiness questions. A row counts only when the Unit/source fact is loaded, character-creation availability is covered where applicable, and battle-relevant behavior is fully usable in battle. Rows with no battle effect count as accepted only through explicit non-runtime or catalog-only closure.
 
-- Accepted: 367/367 (100%)
+- Accepted: 366/367 (99.7%)
 
 #### Level-1 Battle Readiness by Status
 
-- accepted: 282
+- accepted: 281
 - accepted-no-battle-effect: 85
+- partial-battle-runtime: 1
 
 ### Expanded Progress Metric: Character Levels 1-2 Battle Readiness
 
 This is the default `%` for character-level-1 plus character-level-2 readiness questions. It uses the same acceptance rules as the level-1 metric, but includes character-level-2 class-feature rows. It deliberately excludes spell-level-2 pressure.
 
-- Accepted: 400/400 (100%)
+- Accepted: 399/400 (99.8%)
 
 #### Character Levels 1-2 Battle Readiness by Status
 
-- accepted: 301
+- accepted: 300
 - accepted-no-battle-effect: 99
+- partial-battle-runtime: 1
 
 ### Expanded Progress Metric: Character Levels 1-3 Battle Readiness
 
 This is the default `%` for character-level-1 through character-level-3 readiness questions. It includes character-level-3 class/subclass rows and spell-level-2 pressure. It deliberately excludes spell-level-3 pressure.
 
-- Accepted: 610/610 (100%)
+- Accepted: 609/610 (99.8%)
 
 #### Character Levels 1-3 Battle Readiness by Status
 
-- accepted: 449
+- accepted: 448
 - accepted-no-battle-effect: 161
+- partial-battle-runtime: 1
 
 ### Expanded Progress Metric: Character Levels 1-4 Battle Readiness
 
 This is the default `%` for character-level-1 through character-level-4 readiness questions. It includes character-level-4 class-feature rows and spell-level-2 pressure. It deliberately excludes spell-level-3 pressure, which first enters the character-level-5 frontier for full casters.
 
-- Accepted: 635/635 (100%)
+- Accepted: 634/635 (99.8%)
 
 #### Character Levels 1-4 Battle Readiness by Status
 
-- accepted: 462
+- accepted: 461
 - accepted-no-battle-effect: 173
+- partial-battle-runtime: 1
 
 ### Level-3 Class/Subclass Battle Readiness
 
@@ -406,7 +410,7 @@ These batches are generated planning recommendations for future tracker-authorit
 |Monk Martial Arts|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:5130|
 |Monk Unarmored Defense|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:5145|
 |Paladin Lay On Hands|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; character-sheet-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:5619|
-|Ranger Favored Enemy|class feature||current-surface-can-express-source-facts|authored-record-present|installed|profile-subset-supported|catalog-installed-owner-evidence-present|accepted|profile-subset-remaining-mechanics-closed: SRDINV78 later-level scaling|Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:6414|
+|Ranger Favored Enemy|class feature||current-surface-can-express-source-facts|authored-record-present|installed|profile-subset-supported|catalog-installed-owner-evidence-present|partial-battle-runtime||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:6414|
 |Rogue Expertise|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; character-creation-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7033|
 |Rogue Sneak Attack|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7039|
 |Rogue Thieves' Cant|class feature||current-surface-can-express-source-facts|authored-record-present|installed|unsupported-profile|catalog-installed-owner-evidence-present|accepted|character-fact-and-runtime-detached-split: character-creation-runtime and runtime-detached language/communication adjudication owner|Unit catalog/admission: catalog evidence; character-creation-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7045|

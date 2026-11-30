@@ -13015,27 +13015,11 @@
       "levelBand": "level-1",
       "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryEvidence": {
-        "claimTag": "profile-subset-supported",
-        "evidenceTags": [
-          "deterministic-admission-projection",
-          "selected-identity-replay"
-        ],
-        "profileIds": ["spell.invocation-marked-damage-rider"],
-        "profileOwnerBoundaries": ["character-battle-to-battle"],
         "rowEvidenceOwnerBoundaries": ["character-creation"],
-        "source": "unit-profile-owner-evidence",
-        "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": [
-          "character-battle-to-battle",
-          "character-sheet"
-        ],
-        "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/battle-runtime.test-support.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
-        ]
+        "source": "row-owner-evidence"
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "multi-owner-sdk-split",
+      "proposedOwnerBoundary": "character-creation",
       "rowId": "srd521:classes:level-1:class-feature-grant:ranger_favored_enemy",
       "rowKind": "class-feature-grant",
       "sdkInventoryDisposition": "seed-scenario-present",
@@ -13052,14 +13036,10 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "SRDINV78 later-level scaling",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
-          "source": "deferred-mechanics",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
           "state": "installed",
@@ -51307,10 +51287,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "partial-battle-runtime",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -51327,7 +51307,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-later-level-only",
+          "status": "blocked-follow-up-split",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -51524,11 +51504,12 @@
       "levelBands": ["level-1", "spell-level-0", "spell-level-1"],
       "productReadiness": {
         "denominator": 367,
-        "numerator": 367,
-        "percent": "100%",
+        "numerator": 366,
+        "percent": "99.7%",
         "rowsByStatus": {
-          "accepted": 282,
-          "accepted-no-battle-effect": 85
+          "accepted": 281,
+          "accepted-no-battle-effect": 85,
+          "partial-battle-runtime": 1
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-full-support.json",
@@ -51550,8 +51531,8 @@
           "unsupported-profile": 18
         },
         "groupsByStatus": {
+          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 2,
-          "closed-later-level-only": 1,
           "closed-runtime-detached-table-adjudication": 18,
           "supported-profile": 80
         },
@@ -52739,10 +52720,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "partial-battle-runtime",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -52759,7 +52740,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-later-level-only",
+          "status": "blocked-follow-up-split",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -53008,11 +52989,12 @@
       "levelBands": ["level-1", "level-2", "spell-level-0", "spell-level-1"],
       "productReadiness": {
         "denominator": 400,
-        "numerator": 400,
-        "percent": "100%",
+        "numerator": 399,
+        "percent": "99.8%",
         "rowsByStatus": {
-          "accepted": 301,
-          "accepted-no-battle-effect": 99
+          "accepted": 300,
+          "accepted-no-battle-effect": 99,
+          "partial-battle-runtime": 1
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-2-full-support.json",
@@ -53034,9 +53016,9 @@
           "unsupported-profile": 18
         },
         "groupsByStatus": {
+          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 1,
-          "closed-later-level-only": 1,
           "closed-outside-battle-runtime-boundary": 1,
           "closed-runtime-detached-table-adjudication": 19,
           "supported-profile": 96
@@ -55572,10 +55554,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "partial-battle-runtime",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -55592,7 +55574,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-later-level-only",
+          "status": "blocked-follow-up-split",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -56166,11 +56148,12 @@
       ],
       "productReadiness": {
         "denominator": 610,
-        "numerator": 610,
-        "percent": "100%",
+        "numerator": 609,
+        "percent": "99.8%",
         "rowsByStatus": {
-          "accepted": 449,
-          "accepted-no-battle-effect": 161
+          "accepted": 448,
+          "accepted-no-battle-effect": 161,
+          "partial-battle-runtime": 1
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-3-full-support.json",
@@ -56192,9 +56175,10 @@
           "unsupported-profile": 36
         },
         "groupsByStatus": {
+          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
-          "closed-later-level-only": 2,
+          "closed-later-level-only": 1,
           "closed-outside-battle-runtime-boundary": 8,
           "closed-runtime-detached-table-adjudication": 42,
           "supported-profile": 148
@@ -58730,10 +58714,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "partial-battle-runtime",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -58750,7 +58734,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "closed-later-level-only",
+          "status": "blocked-follow-up-split",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -59325,11 +59309,12 @@
       ],
       "productReadiness": {
         "denominator": 635,
-        "numerator": 635,
-        "percent": "100%",
+        "numerator": 634,
+        "percent": "99.8%",
         "rowsByStatus": {
-          "accepted": 462,
-          "accepted-no-battle-effect": 173
+          "accepted": 461,
+          "accepted-no-battle-effect": 173,
+          "partial-battle-runtime": 1
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-4-full-support.json",
@@ -59351,9 +59336,10 @@
           "unsupported-profile": 36
         },
         "groupsByStatus": {
+          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
-          "closed-later-level-only": 2,
+          "closed-later-level-only": 1,
           "closed-outside-battle-runtime-boundary": 8,
           "closed-runtime-detached-table-adjudication": 42,
           "supported-profile": 161
@@ -59370,11 +59356,12 @@
         "nonSupportedFrontier": 21,
         "productReadiness": {
           "denominator": 367,
-          "numerator": 367,
-          "percent": "100%",
+          "numerator": 366,
+          "percent": "99.7%",
           "rowsByStatus": {
-            "accepted": 282,
-            "accepted-no-battle-effect": 85
+            "accepted": 281,
+            "accepted-no-battle-effect": 85,
+            "partial-battle-runtime": 1
           }
         },
         "strictDenominator": 101,
@@ -59388,11 +59375,12 @@
         "nonSupportedFrontier": 26,
         "productReadiness": {
           "denominator": 400,
-          "numerator": 400,
-          "percent": "100%",
+          "numerator": 399,
+          "percent": "99.8%",
           "rowsByStatus": {
-            "accepted": 301,
-            "accepted-no-battle-effect": 99
+            "accepted": 300,
+            "accepted-no-battle-effect": 99,
+            "partial-battle-runtime": 1
           }
         },
         "strictDenominator": 122,
@@ -59406,11 +59394,12 @@
         "nonSupportedFrontier": 58,
         "productReadiness": {
           "denominator": 610,
-          "numerator": 610,
-          "percent": "100%",
+          "numerator": 609,
+          "percent": "99.8%",
           "rowsByStatus": {
-            "accepted": 449,
-            "accepted-no-battle-effect": 161
+            "accepted": 448,
+            "accepted-no-battle-effect": 161,
+            "partial-battle-runtime": 1
           }
         },
         "strictDenominator": 206,
@@ -59424,11 +59413,12 @@
         "nonSupportedFrontier": 58,
         "productReadiness": {
           "denominator": 635,
-          "numerator": 635,
-          "percent": "100%",
+          "numerator": 634,
+          "percent": "99.8%",
           "rowsByStatus": {
-            "accepted": 462,
-            "accepted-no-battle-effect": 173
+            "accepted": 461,
+            "accepted-no-battle-effect": 173,
+            "partial-battle-runtime": 1
           }
         },
         "strictDenominator": 219,
@@ -59488,11 +59478,11 @@
       "character-battle-to-battle": 329,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
-      "character-creation": 28,
+      "character-creation": 29,
       "character-sheet": 10,
       "character-sheet-spell-access": 12,
       "future-runtime-owner-before-sdk": 65,
-      "multi-owner-sdk-split": 8,
+      "multi-owner-sdk-split": 7,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
@@ -65178,7 +65168,7 @@
       "lane": "seed-present",
       "levelBands": ["level-1"],
       "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
+      "proposedOwnerBoundaries": ["character-creation"],
       "rawGroupKey": "[\"L15-SDK-RAW-03\",\"seed-present\",\"level-1:Ranger:ranger_favored_enemy\"]",
       "rawSources": [
         ".references/srd-5.2.1/classes.md:6396-6419",
@@ -65194,7 +65184,7 @@
           "concept": "Ranger Favored Enemy",
           "levelBand": "level-1",
           "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "multi-owner-sdk-split",
+          "proposedOwnerBoundary": "character-creation",
           "rowId": "srd521:classes:level-1:class-feature-grant:ranger_favored_enemy",
           "sdkInventoryDisposition": "seed-scenario-present",
           "source": {

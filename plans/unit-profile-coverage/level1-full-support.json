@@ -1309,12 +1309,12 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "later-level-only"
+        "follow-up-split"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+      "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -1322,7 +1322,7 @@
       "sourceRecordPath": "packages/surface/content/ranger_favored_enemy.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "installed",
           "category": "class feature",
           "concept": "Ranger Favored Enemy",
@@ -1339,7 +1339,7 @@
           "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-later-level-only",
+      "status": "blocked-follow-up-split",
       "strictTargetClosed": true,
       "unitId": "ranger_favored_enemy"
     },
@@ -1711,8 +1711,8 @@
     },
     {
       "count": 1,
-      "description": "The in-scope behavior is complete and every remaining residual is outside this strict accounting scope.",
-      "status": "closed-later-level-only",
+      "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
+      "status": "blocked-follow-up-split",
       "unitIds": [
         "ranger_favored_enemy"
       ]
@@ -1721,11 +1721,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 367,
-      "numerator": 367,
-      "percent": "100%",
+      "numerator": 366,
+      "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 282,
-        "accepted-no-battle-effect": 85
+        "accepted": 281,
+        "accepted-no-battle-effect": 85,
+        "partial-battle-runtime": 1
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -8358,8 +8359,8 @@
       "unsupported-profile": 18
     },
     "groupsByStatus": {
+      "blocked-follow-up-split": 1,
       "closed-character-fact-and-runtime-detached-split": 2,
-      "closed-later-level-only": 1,
       "closed-runtime-detached-table-adjudication": 18,
       "supported-profile": 80
     },

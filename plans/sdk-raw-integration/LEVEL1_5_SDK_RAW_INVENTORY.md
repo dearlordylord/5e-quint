@@ -54,11 +54,11 @@ says what still needs SDK-level scenarios or explicit SDK-scope closure.
 | character-battle-to-battle      |  329 |
 | character-build-to-battle       |   17 |
 | character-build-to-sheet        |  112 |
-| character-creation              |   28 |
+| character-creation              |   29 |
 | character-sheet                 |   10 |
 | character-sheet-spell-access    |   12 |
 | future-runtime-owner-before-sdk |   65 |
-| multi-owner-sdk-split           |    8 |
+| multi-owner-sdk-split           |    7 |
 | spell-effect-owner-review       |  106 |
 | table-only-closure              |   26 |
 
@@ -137,10 +137,10 @@ says what still needs SDK-level scenarios or explicit SDK-scope closure.
 
 | Report               | Bands                                                                           | Strict denominator | Non-supported frontier | Strict target closure | Product readiness | Source                                                 |
 | -------------------- | ------------------------------------------------------------------------------- | -----------------: | ---------------------: | --------------------- | ----------------- | ------------------------------------------------------ |
-| Character Level 1    | level-1, spell-level-0, spell-level-1                                           |                101 |                     21 | 101/101 (100%)        | 367/367 (100%)    | plans/unit-profile-coverage/level1-full-support.json   |
-| Character Levels 1-2 | level-1, level-2, spell-level-0, spell-level-1                                  |                122 |                     26 | 122/122 (100%)        | 400/400 (100%)    | plans/unit-profile-coverage/level1-2-full-support.json |
-| Character Levels 1-3 | level-1, level-2, level-3, spell-level-0, spell-level-1, spell-level-2          |                206 |                     58 | 206/206 (100%)        | 610/610 (100%)    | plans/unit-profile-coverage/level1-3-full-support.json |
-| Character Levels 1-4 | level-1, level-2, level-3, level-4, spell-level-0, spell-level-1, spell-level-2 |                219 |                     58 | 219/219 (100%)        | 635/635 (100%)    | plans/unit-profile-coverage/level1-4-full-support.json |
+| Character Level 1    | level-1, spell-level-0, spell-level-1                                           |                101 |                     21 | 101/101 (100%)        | 366/367 (99.7%)   | plans/unit-profile-coverage/level1-full-support.json   |
+| Character Levels 1-2 | level-1, level-2, spell-level-0, spell-level-1                                  |                122 |                     26 | 122/122 (100%)        | 399/400 (99.8%)   | plans/unit-profile-coverage/level1-2-full-support.json |
+| Character Levels 1-3 | level-1, level-2, level-3, spell-level-0, spell-level-1, spell-level-2          |                206 |                     58 | 206/206 (100%)        | 609/610 (99.8%)   | plans/unit-profile-coverage/level1-3-full-support.json |
+| Character Levels 1-4 | level-1, level-2, level-3, level-4, spell-level-0, spell-level-1, spell-level-2 |                219 |                     58 | 219/219 (100%)        | 634/635 (99.8%)   | plans/unit-profile-coverage/level1-4-full-support.json |
 
 ## Existing SDK Seed Scenario Rows
 

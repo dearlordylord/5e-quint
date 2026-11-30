@@ -31,8 +31,9 @@ Diagnostic product readiness remains a separate lower-layer accounting view. It 
 
 | Diagnostic product-readiness status | Rows |
 | --- | ---: |
-| accepted | 301 |
+| accepted | 300 |
 | accepted-no-battle-effect | 99 |
+| partial-battle-runtime | 1 |
 
 ## QNT, Generator, And Parity
 

@@ -349,38 +349,42 @@
     "levelSixInstalledSpellPressureRows": 16,
     "levelOneBattleReadiness": {
       "denominator": 367,
-      "numerator": 367,
-      "percent": "100%",
+      "numerator": 366,
+      "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 282,
-        "accepted-no-battle-effect": 85
+        "accepted": 281,
+        "accepted-no-battle-effect": 85,
+        "partial-battle-runtime": 1
       }
     },
     "levelOneTwoBattleReadiness": {
       "denominator": 400,
-      "numerator": 400,
-      "percent": "100%",
+      "numerator": 399,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 301,
-        "accepted-no-battle-effect": 99
+        "accepted": 300,
+        "accepted-no-battle-effect": 99,
+        "partial-battle-runtime": 1
       }
     },
     "levelOneThreeBattleReadiness": {
       "denominator": 610,
-      "numerator": 610,
-      "percent": "100%",
+      "numerator": 609,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 449,
-        "accepted-no-battle-effect": 161
+        "accepted": 448,
+        "accepted-no-battle-effect": 161,
+        "partial-battle-runtime": 1
       }
     },
     "levelOneFourBattleReadiness": {
       "denominator": 635,
-      "numerator": 635,
-      "percent": "100%",
+      "numerator": 634,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 462,
-        "accepted-no-battle-effect": 173
+        "accepted": 461,
+        "accepted-no-battle-effect": 173,
+        "partial-battle-runtime": 1
       }
     },
     "levelThreeClassBattleReadiness": {
@@ -4718,12 +4722,6 @@
       },
       "unitProfileDisposition": "profile-subset-supported",
       "finalDisposition": "catalog-installed-owner-evidence-present",
-      "battleReadinessClosure": {
-        "source": "deferred-mechanics",
-        "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "SRDINV78 later-level scaling",
-        "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim."
-      },
       "ownerEvidence": [
         {
           "owner": "Unit catalog/admission",
@@ -4732,12 +4730,12 @@
         },
         {
           "owner": "battle-runtime",
-          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SRDINV87C at packages/battle-runtime/src/battle-runtime.test-support.ts",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING at packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
           "status": "owner evidence present"
         }
       ],
       "nextAction": "Owner-specific operational evidence is classified and present.",
-      "battleReadinessStatus": "accepted"
+      "battleReadinessStatus": "partial-battle-runtime"
     },
     {
       "id": "srd521:classes:level-1:class-feature-grant:rogue_expertise",

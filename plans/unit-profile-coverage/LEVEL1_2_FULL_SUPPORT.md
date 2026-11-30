@@ -18,7 +18,7 @@ Strict level-9 final support blockers: 0.
 | Strict runtime/profile support | 96/122 (78.7%) |
 | Strict target closure | 122/122 (100%) |
 | Selected identity readiness | 104/104 (100%) |
-| Diagnostic product readiness | 400/400 (100%) |
+| Diagnostic product readiness | 399/400 (99.8%) |
 | Strict level-9 final support | 128/128 (100%) |
 | SRD authored product readiness | 110/110 (100%) |
 | Rules-kernel profile join | 73/73 (100%) |
@@ -27,7 +27,7 @@ Strict level-9 final support blockers: 0.
 
 This report records source and Unit-profile dispositions. A passing disposition gate does not assert that every row executes through the default SDK; use the runtime/profile metric and direct SDK witnesses for that claim. Default Character Creation level limits are defined by [the production support gates](../../packages/character-creation-runtime/src/support-gates.ts).
 
-The unit-profile disposition gate uses strict target closure, selected identity readiness, SRD-authored product readiness, and strict final-support blockers. Diagnostic product readiness is a source-row accounting view, so it can report 400/400 (100%) while the disposition gate reports **pass** only when level-9 and spell-level-5 rows have no unsupported, catalog-only, missing-authored, future-owner, or audit-only closure.
+The unit-profile disposition gate uses strict target closure, selected identity readiness, SRD-authored product readiness, and strict final-support blockers. Diagnostic product readiness is a source-row accounting view, so it can report 399/400 (99.8%) while the disposition gate reports **pass** only when level-9 and spell-level-5 rows have no unsupported, catalog-only, missing-authored, future-owner, or audit-only closure.
 
 ### Diagnostic Product Readiness Accounting
 
@@ -35,8 +35,9 @@ Diagnostic product readiness keeps lower-layer planning pressure visible. Rows i
 
 | Status | Rows |
 | --- | ---: |
-| accepted | 301 |
+| accepted | 300 |
 | accepted-no-battle-effect | 99 |
+| partial-battle-runtime | 1 |
 
 ### Selected Identity Replay Accounting
 
@@ -117,8 +118,8 @@ This gate checks authored records and retained Unit references that must resolve
 | supported-profile | 96 | `acid_splash`, `animal_friendship`, `bane`, `barbarian_danger_sense`, `barbarian_rage`, `barbarian_reckless_attack`, `barbarian_unarmored_defense`, `barbarian_weapon_mastery`, `bard_bardic_inspiration`, `bard_expertise`, `bard_jack_of_all_trades`, `bless`, `burning_hands`, `chill_touch`, `chromatic_orb`, `cleric_channel_divinity`, `cleric_divine_order`, `color_spray`, `command`, `cure_wounds`, `dancing_lights`, `dissonant_whispers`, `divine_favor`, `divine_smite`, `druid_primal_order`, `eldritch_blast`, `ensnaring_strike`, `entangle`, `expeditious_retreat`, `faerie_fire`, `false_life`, `feather_fall`, `fighter_action_surge`, `fighter_fighting_style`, `fighter_second_wind`, `fighter_tactical_mind`, `fighter_weapon_mastery`, `fire_bolt`, `fog_cloud`, `grease`, `guidance`, `guiding_bolt`, `healing_word`, `hellish_rebuke`, `heroism`, `hex`, `hideous_laughter`, `hunters_mark`, `ice_knife`, `inflict_wounds`, `jump`, `light`, `longstrider`, `mage_armor`, `magic_missile`, `monk_martial_arts`, `monk_unarmored_defense`, `monk_unarmored_movement`, `monk_uncanny_metabolism`, `paladin_fighting_style`, `paladin_lay_on_hands`, `paladin_paladins_smite`, `paladin_weapon_mastery`, `poison_spray`, `produce_flame`, `protection_from_evil_and_good`, `ranger_deft_explorer`, `ranger_fighting_style`, `ranger_weapon_mastery`, `ray_of_frost`, `ray_of_sickness`, `resistance`, `rogue_cunning_action`, `rogue_expertise`, `rogue_sneak_attack`, `rogue_weapon_mastery`, `sacred_flame`, `sanctuary`, `searing_smite`, `shield`, `shield_of_faith`, `shillelagh`, `shocking_grasp`, `sleep`, `sorcerer_innate_sorcery`, `sorcerous_burst`, `spare_the_dying`, `starry_wisp`, `thunderwave`, `true_strike`, `vicious_mockery`, `warlock_eldritch_invocations`, `warlock_magical_cunning`, `wizard_arcane_recovery`, `wizard_ritual_adept`, `wizard_scholar` |
 | closed-runtime-detached-table-adjudication | 19 | `alarm`, `charm_person`, `comprehend_languages`, `detect_evil_and_good`, `detect_magic`, `detect_poison_and_disease`, `disguise_self`, `druidcraft`, `elementalism`, `identify`, `mage_hand`, `mending`, `message`, `minor_illusion`, `monk_monks_focus`, `prestidigitation`, `silent_image`, `speak_with_animals`, `thaumaturgy` |
 | closed-character-fact-and-runtime-detached-split | 4 | `druid_druidic`, `druid_wild_shape`, `rogue_thieves_cant`, `sorcerer_font_of_magic` |
+| blocked-follow-up-split | 1 | `ranger_favored_enemy` |
 | closed-companion-control-boundary | 1 | `druid_wild_companion` |
-| closed-later-level-only | 1 | `ranger_favored_enemy` |
 | closed-outside-battle-runtime-boundary | 1 | `sorcerer_metamagic` |
 
 ## Open Frontier
@@ -174,7 +175,7 @@ This gate checks authored records and retained Unit references that must resolve
 | `minor_illusion` | closed-runtime-detached-table-adjudication | unsupported-profile | not-required | installed | outside-runtime-presentation-exploration | Sound/image illusion creation, Study adjudication, faint rendering, physical-interaction reveal, and recast expiry are illusion/exploration state outside promoted battle runtime. |
 | `monk_monks_focus` | closed-runtime-detached-table-adjudication | profile-subset-supported | witness-present | installed | outside-runtime-presentation-exploration | The promoted battle-runtime subset consumes the paid Step of the Wind jump-distance multiplier where the runtime has typed movement-replacement witnesses: Jump spell movement replacement. Ordinary Long Jump and High Jump require separate Strength-derived distance, route, obstacle, destination, and landing witnesses that are not part of the promoted battle-runtime movement command surface in this lane. |
 | `prestidigitation` | closed-runtime-detached-table-adjudication | unsupported-profile | not-required | installed | outside-runtime-presentation-exploration | A future owner must apply the authored utility facts to table-owned environment and object state without adding duplicate battle state or dispatching on the spell's authored identity. |
-| `ranger_favored_enemy` | closed-later-level-only | profile-subset-supported | witness-present | installed | later-level-only | The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim. |
+| `ranger_favored_enemy` | blocked-follow-up-split | profile-subset-supported | witness-present | installed | follow-up-split | L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence. |
 | `rogue_thieves_cant` | closed-character-fact-and-runtime-detached-split | unsupported-profile | not-required | installed | character-fact-and-runtime-detached-split | Thieves' Cant communication adjudication is runtime-detached table adjudication outside promoted battle runtime; Thieves' Cant and the additional Character Creation language choice remain character-owned CharacterBuild facts derived from authored Surface content. |
 | `silent_image` | closed-runtime-detached-table-adjudication | unsupported-profile | not-required | not-in-unit-catalog | outside-runtime-presentation-exploration | Silent Image creates table-adjudicated illusion and presentation state; promoted battle runtime does not own image rendering or discovery adjudication. |
 | `sorcerer_font_of_magic` | closed-character-fact-and-runtime-detached-split | profile-subset-supported | witness-present | installed | character-fact-and-runtime-detached-split | RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger. |

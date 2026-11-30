@@ -7549,7 +7549,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Promote Favored Enemy's class-level free-cast count scaling by consuming the Surface grant_spell_free_casts scaling tiers instead of the current fixed base count, including the Ranger level 5 capacity increase to three Hunter's Mark free casts while preserving the existing marked-damage-rider invocation, Concentration, Bonus Action, Long Rest reset, and Spell Slot fallback behavior. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: Supported-profile or profile-subset-supported ranger_favored_enemy claim update with deterministic admission/resource projection evidence, focused Character Sheet and Character Battle runtime tests, and promoted Quint/runtime parity if the battle resource model changes; no authored-identity dispatch or duplicate free-cast state.",
+      "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -7557,7 +7557,7 @@
       "sourceRecordPath": "packages/surface/content/ranger_favored_enemy.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "installed",
           "category": "class feature",
           "concept": "Ranger Favored Enemy",
@@ -10639,11 +10639,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 1070,
-      "numerator": 1070,
-      "percent": "100%",
+      "numerator": 1069,
+      "percent": "99.9%",
       "rowsByStatus": {
-        "accepted": 642,
-        "accepted-no-battle-effect": 428
+        "accepted": 641,
+        "accepted-no-battle-effect": 428,
+        "partial-battle-runtime": 1
       }
     },
     "rulesKernelCoveredProfileJoin": {

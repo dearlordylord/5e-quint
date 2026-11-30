@@ -18,7 +18,7 @@ Strict level-9 final support blockers: 0.
 | Strict runtime/profile support | 161/219 (73.5%) |
 | Strict target closure | 219/219 (100%) |
 | Selected identity readiness | 183/183 (100%) |
-| Diagnostic product readiness | 635/635 (100%) |
+| Diagnostic product readiness | 634/635 (99.8%) |
 | Strict level-9 final support | 225/225 (100%) |
 | SRD authored product readiness | 127/127 (100%) |
 | Rules-kernel profile join | 113/113 (100%) |
@@ -27,7 +27,7 @@ Strict level-9 final support blockers: 0.
 
 This report records source and Unit-profile dispositions. A passing disposition gate does not assert that every row executes through the default SDK; use the runtime/profile metric and direct SDK witnesses for that claim. Default Character Creation level limits are defined by [the production support gates](../../packages/character-creation-runtime/src/support-gates.ts).
 
-The unit-profile disposition gate uses strict target closure, selected identity readiness, SRD-authored product readiness, and strict final-support blockers. Diagnostic product readiness is a source-row accounting view, so it can report 635/635 (100%) while the disposition gate reports **pass** only when level-9 and spell-level-5 rows have no unsupported, catalog-only, missing-authored, future-owner, or audit-only closure.
+The unit-profile disposition gate uses strict target closure, selected identity readiness, SRD-authored product readiness, and strict final-support blockers. Diagnostic product readiness is a source-row accounting view, so it can report 634/635 (99.8%) while the disposition gate reports **pass** only when level-9 and spell-level-5 rows have no unsupported, catalog-only, missing-authored, future-owner, or audit-only closure.
 
 ### Diagnostic Product Readiness Accounting
 
@@ -35,8 +35,9 @@ Diagnostic product readiness keeps lower-layer planning pressure visible. Rows i
 
 | Status | Rows |
 | --- | ---: |
-| accepted | 462 |
+| accepted | 461 |
 | accepted-no-battle-effect | 173 |
+| partial-battle-runtime | 1 |
 
 ### Selected Identity Replay Accounting
 
@@ -120,7 +121,8 @@ This gate checks authored records and retained Unit references that must resolve
 | closed-outside-battle-runtime-boundary | 8 | `continual_flame`, `enlarge_reduce`, `levitate`, `moonbeam`, `phantasmal_force`, `prayer_of_healing`, `rogue_fast_hands`, `sorcerer_metamagic` |
 | closed-character-fact-and-runtime-detached-split | 4 | `druid_druidic`, `druid_wild_shape`, `rogue_thieves_cant`, `sorcerer_font_of_magic` |
 | closed-companion-control-boundary | 2 | `druid_wild_companion`, `find_steed` |
-| closed-later-level-only | 2 | `ranger_favored_enemy`, `wizard_evocation_savant` |
+| blocked-follow-up-split | 1 | `ranger_favored_enemy` |
+| closed-later-level-only | 1 | `wizard_evocation_savant` |
 
 ## Open Frontier
 
@@ -220,7 +222,7 @@ This gate checks authored records and retained Unit references that must resolve
 | `phantasmal_force` | closed-outside-battle-runtime-boundary | unsupported-profile | not-required | installed | outside-battle-runtime | A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity. |
 | `prayer_of_healing` | closed-outside-battle-runtime-boundary | profile-subset-supported | witness-present | installed | outside-battle-runtime | Prayer of Healing application consumes completed-cast recipient eligibility facts; map geometry, range over the entire casting, Magic-action sequencing for the 10-minute cast, and interruption detection are not stored as parallel Character Sheet state. |
 | `prestidigitation` | closed-runtime-detached-table-adjudication | unsupported-profile | not-required | installed | outside-runtime-presentation-exploration | A future owner must apply the authored utility facts to table-owned environment and object state without adding duplicate battle state or dispatching on the spell's authored identity. |
-| `ranger_favored_enemy` | closed-later-level-only | profile-subset-supported | witness-present | installed | later-level-only | The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim. |
+| `ranger_favored_enemy` | blocked-follow-up-split | profile-subset-supported | witness-present | installed | follow-up-split | L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence. |
 | `rogue_fast_hands` | closed-outside-battle-runtime-boundary | profile-subset-supported | not-applicable | installed | outside-battle-runtime | Fast Hands changes the action economy for these Dexterity (Sleight of Hand) checks, but the checks themselves depend on table-owned object and target facts. Current battle runtime has no standalone lock, trap, or pocket BattleSubject whose only missing piece is a Bonus Action wrapper.; Fast Hands delegates action economy only; object use state, object targets, and outcomes belong to the generic Utilize action boundary. A battle-local Fast Hands shell would spend a Bonus Action without an executable object-use procedure.; Fast Hands delegates the action economy for magic-item Magic actions without copying item-specific activation procedures or item state into the Unit feature profile. Current battle runtime cannot promote a magic-item Fast Hands shell independently of a magic-item activation owner. |
 | `rogue_thieves_cant` | closed-character-fact-and-runtime-detached-split | unsupported-profile | not-required | installed | character-fact-and-runtime-detached-split | Thieves' Cant communication adjudication is runtime-detached table adjudication outside promoted battle runtime; Thieves' Cant and the additional Character Creation language choice remain character-owned CharacterBuild facts derived from authored Surface content. |
 | `rope_trick` | closed-runtime-detached-table-adjudication | unsupported-profile | not-required | installed | outside-runtime-presentation-exploration | Rope object attachment, extradimensional-space occupancy, entry/exit climbing, line of sight through the portal, attack/spell/effect boundary blocking, and drop-out placement are table/spatial/object presentation facts outside promoted battle runtime. |

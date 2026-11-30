@@ -18,7 +18,7 @@ Strict level-9 final support blockers: 0.
 | Strict runtime/profile support | 203/353 (57.5%) |
 | Strict target closure | 353/353 (100%) |
 | Selected identity readiness | 264/264 (100%) |
-| Diagnostic product readiness | 1070/1070 (100%) |
+| Diagnostic product readiness | 1069/1070 (99.9%) |
 | Strict level-9 final support | 387/387 (100%) |
 | SRD authored product readiness | 167/167 (100%) |
 | Rules-kernel profile join | 134/134 (100%) |
@@ -27,7 +27,7 @@ Strict level-9 final support blockers: 0.
 
 This report records source and Unit-profile dispositions. A passing disposition gate does not assert that every row executes through the default SDK; use the runtime/profile metric and direct SDK witnesses for that claim. Default Character Creation level limits are defined by [the production support gates](../../packages/character-creation-runtime/src/support-gates.ts).
 
-The unit-profile disposition gate uses strict target closure, selected identity readiness, SRD-authored product readiness, and strict final-support blockers. Diagnostic product readiness is a source-row accounting view, so it can report 1070/1070 (100%) while the disposition gate reports **pass** only when level-9 and spell-level-5 rows have no unsupported, catalog-only, missing-authored, future-owner, or audit-only closure.
+The unit-profile disposition gate uses strict target closure, selected identity readiness, SRD-authored product readiness, and strict final-support blockers. Diagnostic product readiness is a source-row accounting view, so it can report 1069/1070 (99.9%) while the disposition gate reports **pass** only when level-9 and spell-level-5 rows have no unsupported, catalog-only, missing-authored, future-owner, or audit-only closure.
 
 ### Diagnostic Product Readiness Accounting
 
@@ -35,8 +35,9 @@ Diagnostic product readiness keeps lower-layer planning pressure visible. Rows i
 
 | Status | Rows |
 | --- | ---: |
-| accepted | 642 |
+| accepted | 641 |
 | accepted-no-battle-effect | 428 |
+| partial-battle-runtime | 1 |
 
 ### Selected Identity Replay Accounting
 
@@ -287,7 +288,7 @@ This gate checks authored records and retained Unit references that must resolve
 | `prayer_of_healing` | closed-outside-battle-runtime-boundary | profile-subset-supported | witness-present | installed | outside-battle-runtime | Prayer of Healing application consumes completed-cast recipient eligibility facts; map geometry, range over the entire casting, Magic-action sequencing for the 10-minute cast, and interruption detection are not stored as parallel Character Sheet state. |
 | `prestidigitation` | closed-runtime-detached-table-adjudication | unsupported-profile | not-required | installed | outside-runtime-presentation-exploration | A future owner must apply the authored utility facts to table-owned environment and object state without adding duplicate battle state or dispatching on the spell's authored identity. |
 | `raise_dead` | closed-outside-battle-runtime-boundary | profile-subset-supported | witness-present | installed | outside-battle-runtime | The promoted subset returns the dead sheet to life with typed session gates. The recovery penalty and non-represented dead-glossary cleanup must not be silently stored as ad hoc metadata until their sheet owners exist. |
-| `ranger_favored_enemy` | blocked-follow-up-split | profile-subset-supported | witness-present | installed | follow-up-split | L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Promote Favored Enemy's class-level free-cast count scaling by consuming the Surface grant_spell_free_casts scaling tiers instead of the current fixed base count, including the Ranger level 5 capacity increase to three Hunter's Mark free casts while preserving the existing marked-damage-rider invocation, Concentration, Bonus Action, Long Rest reset, and Spell Slot fallback behavior. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: Supported-profile or profile-subset-supported ranger_favored_enemy claim update with deterministic admission/resource projection evidence, focused Character Sheet and Character Battle runtime tests, and promoted Quint/runtime parity if the battle resource model changes; no authored-identity dispatch or duplicate free-cast state. |
+| `ranger_favored_enemy` | blocked-follow-up-split | profile-subset-supported | witness-present | installed | follow-up-split | L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence. |
 | `reincarnate` | closed-outside-battle-runtime-boundary | profile-subset-supported | witness-present | installed | outside-battle-runtime | The Character Sheet runtime returns the SRD species-determination contract but does not own random table rolls or GM playable-species choice.; Species traits and species choices are Character Build facts. Reincarnate must thread a future species replacement operation through that owner rather than duplicating species facts in the spell runtime.; SRD 5.2.1 Dead says a revival effect determines current Hit Points, but Reincarnate's spell text does not state a current Hit Point value. The runtime therefore returns an explicit deferred Hit Point contract instead of inventing one.; The Character Sheet runtime names the cleanup obligation but does not yet own generic Exhaustion and Attunement return-state mutation for revival effects. |
 | `remove_curse` | closed-outside-battle-runtime-boundary | unsupported-profile | not-required | installed | outside-battle-runtime | Remove Curse supplies table-facing all-curses-ending and cursed-item Attunement source facts. Bestow Curse supplies a shared curse-occurrence removal boundary, but promoted battle runtime does not yet own generic all-curses-ending cleanup across active curse occurrences, curse persistence on cursed magic items, or Attunement mutation for cursed objects. |
 | `revivify` | closed-outside-battle-runtime-boundary | unsupported-profile | not-required | installed | outside-battle-runtime | Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup. |

@@ -53,10 +53,11 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 661,
+      "accepted": 660,
       "accepted-no-battle-effect": 571,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 127
+      "owner-evidence-required": 127,
+      "partial-battle-runtime": 1
     },
     "rowsByCatalogAdmission": {
       "installed": 1108,
@@ -1182,14 +1183,10 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "SRDINV78 later-level scaling",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
-          "source": "deferred-mechanics",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
           "state": "installed",

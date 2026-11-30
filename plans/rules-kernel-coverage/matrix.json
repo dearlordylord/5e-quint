@@ -3985,11 +3985,19 @@
           "ownerPath": "packages/character-battle-runtime/src/character-battle-settlement.mbt.test.ts",
           "qntSpecPath": "packages/character-battle-runtime/character-battle-settlement.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "A fixed level-5 Ranger sequence compares the owned Favored Enemy battle pool with the keyed Character Sheet expenditure after three legal casts and settlements, then checks exhaustion, Spell Slot independence, and rest recovery. Each checkpoint has one expected successor.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-battle-runtime/src/character-battle-favored-enemy-free-cast.mbt.test.ts",
+          "qntSpecPath": "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
       "qntOwners": [
-        "packages/character-battle-runtime/character-battle-settlement.mbt.qnt"
+        "packages/character-battle-runtime/character-battle-settlement.mbt.qnt",
+        "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt"
       ],
       "runtime": "character-battle",
       "runtimeOwners": [
@@ -4004,7 +4012,8 @@
         ".references/srd-5.2.1/rules-glossary.md#Condition",
         ".references/srd-5.2.1/spells.md#Spell Slots",
         ".references/srd-5.2.1/classes.md#Level 1: Pact Magic",
-        ".references/srd-5.2.1/classes.md#Level 2: Font of Magic"
+        ".references/srd-5.2.1/classes.md#Level 2: Font of Magic",
+        ".references/srd-5.2.1/classes.md#Level 1: Favored Enemy"
       ],
       "title": "Character battle settlement back to Character Sheet for HP, Temporary Hit Points, conditions, ordinary Spell Slots, preserved Pact Slots, and feature resources"
     },
@@ -5232,12 +5241,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-sheet-runtime/src/spell-access-free-cast.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "A fixed level-5 Ranger sequence compares the owned Favored Enemy battle pool with the keyed Character Sheet expenditure after three legal casts and settlements, then checks exhaustion, Spell Slot independence, and rest recovery. Each checkpoint has one expected successor.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-battle-runtime/src/character-battle-favored-enemy-free-cast.mbt.test.ts",
+          "qntSpecPath": "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/spell-access-free-cast.qnt",
-        "packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt"
+        "packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt",
+        "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt"
       ],
       "reason": "The generic Spell Access projection derives class-feature always-prepared and Magic Initiate learned/always-prepared facts from canonical build sources. Free-cast expenditure is keyed by source Unit plus Spell Unit, spends exactly one matching key without changing Spell Slots, survives Short Rest, clears every keyed entry on Long Rest, and restoration rederives grant access before checking saved expenditure keys. The creation owner rejects duplicate background and species grants for a spell list and accepts distinct lists.",
       "runtime": "character-sheet",
@@ -5250,7 +5267,8 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/feats.md#Magic Initiate",
-        ".references/srd-5.2.1/spells.md#Casting without Slots"
+        ".references/srd-5.2.1/spells.md#Casting without Slots",
+        ".references/srd-5.2.1/classes.md#Level 1: Favored Enemy"
       ],
       "title": "Character Sheet source-and-spell keyed Spell Access projection, exact free-cast spend, Long Rest recovery, and stored grant reconstruction"
     },
@@ -13541,13 +13559,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns source-and-spell keyed state, exact one-use per-key free-cast spend, Spell Slot independence, Short Rest preservation, and Long Rest recovery across every keyed entry.",
+      "evidence": "Owns finite source-and-spell keyed free-cast capacity, exact spend, settlement from battle remaining uses, Spell Slot independence, and rest recovery.",
       "obligationIds": ["SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-access-free-cast.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Focused executable proofs for compound identity, per-key isolation, exhaustion, slot independence, and rest lifecycle.",
+      "evidence": "Focused runs cover compound identity, per-key isolation, exhaustion, explicit three-use settlement observations, invalid and repeated settlement, Spell Slot independence, and rest lifecycle.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-access-free-cast-tests.qnt",
       "role": "proof-only"
@@ -13556,6 +13574,15 @@
       "evidence": "Bounded deterministic replay of the Character Sheet free-cast spend and rest lifecycle; reusable semantics live in the shared rule core.",
       "obligationIds": ["SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE"],
       "ownerPath": "packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Deterministic three-use Favored Enemy battle-to-sheet settlement, exhaustion, Spell Slot independence, and rest recovery.",
+      "obligationIds": [
+        "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+        "SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE"
+      ],
+      "ownerPath": "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt",
       "role": "mbt-fixture"
     },
     {
@@ -21124,7 +21151,8 @@
         "boolean-connective",
         "all-block",
         "forall",
-        "membership"
+        "membership",
+        "let-binding"
       ],
       "obligationId": "SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE",
       "proofOnly": [
