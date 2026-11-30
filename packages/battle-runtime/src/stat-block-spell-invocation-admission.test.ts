@@ -3,7 +3,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
 import { statBlockSpellcastingGroupOrdinal } from "./identity.ts";
-import { unitId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { admitStatBlockSpellInvocations } from "./stat-block-spell-invocation-admission.ts";
 import { PositiveInteger } from "@dnd/shared/types";
 import { StatBlockProcedureResourceOrdinalSchema } from "@dnd/surface/surface/schema";
@@ -13,10 +13,13 @@ import { describe, expect, it } from "vitest";
 import { StatBlockExecutionSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
 import { restoreAuthoredStatBlockExecutionAdmission } from "./index.ts";
 import { restoreStatBlockExecutionAdmission } from "./stat-block-execution.ts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { startBattle } from "./battle-start.ts";
 import {
   battleId,
   admittedStatBlockSource,
+  statBlockCatalog,
   statBlockCreatureInit,
   statBlockRecord,
   unitLibrary,
@@ -58,6 +61,65 @@ function casterRecord() {
 }
 
 describe("Stat Block invocation production admission", () => {
+  it("reports the canonical Oni's self-only Invisibility admission blocker", () => {
+    const actorId = combatantId("oni");
+    const oni = assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_oni"),
+    );
+    const { state, context } = Result.getOrThrow(
+      startBattle({
+        battleId: battleId("oni-invisibility-admission"),
+        combatants: [
+          statBlockCreatureInit({
+            combatantId: actorId,
+            statBlock: oni,
+            initiative: 20,
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      }),
+    );
+    const actor = state.combatants.get(actorId);
+    if (actor?.origin.kind !== "statBlock")
+      throw new Error("Expected the canonical Oni combatant");
+    const bonusSpellcasting = actor.origin.execution.procedureBindings.find(
+      ({ procedure }) =>
+        procedure.kind === "spellcasting" &&
+        procedure.section === "bonusActions",
+    );
+    expect(bonusSpellcasting?.procedure).toMatchObject({
+      groups: [
+        {
+          kind: "at_will",
+          invocations: [
+            {
+              kind: "restricted",
+              deltas: [{ kind: "target_limit", target: "self" }],
+              dispatch: {
+                kind: "unsupported",
+                reason: "unsupportedRestriction",
+              },
+            },
+          ],
+        },
+      ],
+    });
+    expect(
+      context.statBlocks
+        .get(actorId)
+        ?.spellPresentationSources.some(
+          ({ invocation }) => invocation.spell.id === "invisibility",
+        ),
+    ).toBe(false);
+    expect(
+      discoverBattleActCandidates(state).some(
+        ({ subject }) =>
+          subject.tag === "bonusActionSpell" && subject.actorId === actorId,
+      ),
+    ).toBe(false);
+  });
+
   it("consumes the caller catalog once and retains only executable mechanical facts", () => {
     const casterId = combatantId("synthetic-spellcaster");
     const started = startBattle({
