@@ -47,30 +47,28 @@ import { activeOngoingFeatureSpeedBonusFeet } from "./creature-state-queries.ts"
 import { exhaustionSpeedReductionFeet } from "./exhaustion.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import {
-  SPEED_MODIFIER_FEATURES,
-  type SpeedModifier,
+  SPEED_REDUCTION_CAP_FEET,
+  type FeatureSpeedModifier,
   type SpeedModifierChange,
-  type SpeedModifierFeature,
+  type SpeedReductionCapFeature,
 } from "../active-effect/speed-modifier.ts";
 
-/** The spell or feature a Speed modifier effect came from. */
-export const SPEED_MODIFIER_SOURCES = [
-  "spellEffect",
-  ...SPEED_MODIFIER_FEATURES,
-] as const;
-export type SpeedModifierSource = (typeof SPEED_MODIFIER_SOURCES)[number];
-
+// A feature's Speed modifiers name it as their source, in the role of its
+// change: the compiler rejects a feature missing from its role's list.
 export const SPEED_DELTA_SOURCES = [
   "passiveFeature",
   "ongoingFeature",
-  ...SPEED_MODIFIER_SOURCES,
+  "spellEffect",
+  "weaponMasterySlow",
+  "hamstringBlow",
   "heavyArmorStrength",
   "exhaustion",
 ] as const;
 export type SpeedDeltaSource = (typeof SPEED_DELTA_SOURCES)[number];
 
 export const SPEED_RATIO_SOURCES = [
-  ...SPEED_MODIFIER_SOURCES,
+  "spellEffect",
+  "stunningStrike",
   "turnConstraint",
 ] as const;
 export type SpeedRatioSource = (typeof SPEED_RATIO_SOURCES)[number];
@@ -78,7 +76,8 @@ export type SpeedRatioSource = (typeof SPEED_RATIO_SOURCES)[number];
 export const SPEED_ZERO_SOURCES = [
   "grappleLink",
   "targetCondition",
-  ...SPEED_MODIFIER_SOURCES,
+  "spellEffect",
+  "steadyAim",
   "areaControlEffect",
 ] as const;
 export type SpeedZeroSource = (typeof SPEED_ZERO_SOURCES)[number];
@@ -167,6 +166,18 @@ type SpeedModifierEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "speedModifier" }
 >;
+type SpellSpeedModifierEffect = Extract<
+  SpeedModifierEffect,
+  { readonly overlap: { readonly kind: "sameSpell" } }
+>;
+type FeatureSpeedModifierEffect = Exclude<
+  SpeedModifierEffect,
+  SpellSpeedModifierEffect
+>;
+type CappedSpeedReductionEffect = Extract<
+  SpeedModifierEffect,
+  { readonly overlap: { readonly kind: "reductionCap" } }
+>;
 
 function isSpeedModifierEffect(
   effect: BattleActiveEffect,
@@ -174,35 +185,74 @@ function isSpeedModifierEffect(
   return effect.kind === "speedModifier";
 }
 
-type CappedSpeedReduction = SpeedModifierEffect &
-  Extract<
-    SpeedModifier,
-    { readonly overlap: { readonly kind: "reductionCap" } }
-  >;
-
-function isCappedSpeedReduction(
+function isSpellSpeedModifierEffect(
   modifier: SpeedModifierEffect,
-): modifier is CappedSpeedReduction {
+): modifier is SpellSpeedModifierEffect {
+  return modifier.overlap.kind === "sameSpell";
+}
+
+function isFeatureSpeedModifierEffect(
+  modifier: SpeedModifierEffect,
+): modifier is FeatureSpeedModifierEffect {
+  return modifier.overlap.kind !== "sameSpell";
+}
+
+function isCappedSpeedReductionEffect(
+  modifier: FeatureSpeedModifierEffect,
+): modifier is CappedSpeedReductionEffect {
   return modifier.overlap.kind === "reductionCap";
 }
 
-function modifierContribution(
-  source: SpeedModifierSource,
-  change: SpeedModifierChange,
-): SpeedContribution {
+function spellContribution(change: SpeedModifierChange): SpeedContribution {
   return Match.value(change).pipe(
     Match.when({ kind: "delta" }, ({ deltaFeet }) => ({
       role: "delta" as const,
-      source,
+      source: "spellEffect" as const,
       deltaFeet,
     })),
     Match.when({ kind: "ratio" }, ({ numerator, denominator }) => ({
       role: "ratio" as const,
-      source,
+      source: "spellEffect" as const,
       numerator,
       denominator,
     })),
-    Match.when({ kind: "zero" }, () => ({ role: "zero" as const, source })),
+    Match.when({ kind: "zero" }, () => ({
+      role: "zero" as const,
+      source: "spellEffect" as const,
+    })),
+    Match.exhaustive,
+  );
+}
+
+// A feature's modifier names its feature, in the role of its change.
+function featureContribution(
+  modifier: FeatureSpeedModifier,
+): SpeedContribution {
+  return Match.value(modifier).pipe(
+    Match.when(
+      { change: { kind: "delta" } },
+      ({ overlap, change }): SpeedContribution => ({
+        role: "delta",
+        source: overlap.feature,
+        deltaFeet: change.deltaFeet,
+      }),
+    ),
+    Match.when(
+      { change: { kind: "ratio" } },
+      ({ overlap, change }): SpeedContribution => ({
+        role: "ratio",
+        source: overlap.feature,
+        numerator: change.numerator,
+        denominator: change.denominator,
+      }),
+    ),
+    Match.when(
+      { change: { kind: "zero" } },
+      ({ overlap }): SpeedContribution => ({
+        role: "zero",
+        source: overlap.feature,
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -228,59 +278,69 @@ function speedChangePotency(change: SpeedModifierChange): number {
 // each kind of change, only the most potent applies, or the most recent of
 // equally potent castings.
 function spellModifierContributions(
-  modifiers: readonly SpeedModifierEffect[],
+  modifiers: readonly SpellSpeedModifierEffect[],
 ): readonly SpeedContribution[] {
-  const castings = modifiers.flatMap((modifier) =>
-    modifier.overlap.kind === "sameSpell"
-      ? [
-          {
-            spellCombiningKey: modifier.overlap.spellCombiningKey,
-            change: modifier.change,
-          },
-        ]
-      : [],
-  );
-  const changeKinds = [...new Set(castings.map(({ change }) => change.kind))];
+  const changeKinds = [...new Set(modifiers.map(({ change }) => change.kind))];
   return changeKinds.flatMap((kind) =>
     combinedSpellEffects(
-      castings.filter((casting) => casting.change.kind === kind),
+      modifiers
+        .filter(({ change }) => change.kind === kind)
+        .map(({ overlap, change }) => ({
+          spellCombiningKey: overlap.spellCombiningKey,
+          change,
+        })),
       (casting) => speedChangePotency(casting.change),
-    ).map((casting) => modifierContribution("spellEffect", casting.change)),
+    ).map((casting) => spellContribution(casting.change)),
   );
 }
 
-// A feature's modifiers overlap as its text states: only the most recent
-// applies (Hamstring Blow), or together they reduce Speed by no more than a
-// cap (Slow). Each modifier of a feature whose text states neither applies
-// (Stunning Strike).
-function featureModifierContributions(
-  modifiers: readonly SpeedModifierEffect[],
-  feature: SpeedModifierFeature,
+// Of a feature whose text names only the most recent (Hamstring Blow, Steady
+// Aim), the last to begin applies.
+function mostRecentContributions(
+  modifiers: readonly FeatureSpeedModifierEffect[],
 ): readonly SpeedContribution[] {
-  const mostRecent = modifiers.filter(
-    (modifier) =>
-      modifier.overlap.kind === "mostRecentOnly" &&
-      modifier.overlap.feature === feature,
+  return modifiers.flatMap((modifier, index) =>
+    modifier.overlap.kind === "mostRecentOnly" &&
+    !modifiers
+      .slice(index + 1)
+      .some((later) => later.overlap.feature === modifier.overlap.feature)
+      ? [featureContribution(modifier)]
+      : [],
   );
-  const capped = modifiers
-    .filter(isCappedSpeedReduction)
-    .filter((modifier) => modifier.overlap.feature === feature);
-  const each = modifiers.filter(
-    (modifier) =>
-      modifier.overlap.kind === "eachApplies" &&
-      modifier.overlap.feature === feature,
-  );
-  const latest = mostRecent.at(-1);
-  const cappedReduction = Math.min(
-    Math.max(0, ...capped.map(({ overlap }) => Number(overlap.capFeet))),
-    capped.reduce((total, { change }) => total - Number(change.deltaFeet), 0),
-  );
+}
+
+// A capped feature's reductions together reduce Speed by no more than its
+// cap: two Slows reduce it by 10 feet.
+function cappedReductionContributions(
+  modifiers: readonly FeatureSpeedModifierEffect[],
+): readonly SpeedContribution[] {
+  const capped = modifiers.filter(isCappedSpeedReductionEffect);
+  const features: readonly SpeedReductionCapFeature[] = [
+    ...new Set(capped.map(({ overlap }) => overlap.feature)),
+  ];
+  return features.flatMap((feature) => {
+    const reduction = capped
+      .filter(({ overlap }) => overlap.feature === feature)
+      .reduce((total, { change }) => total - Number(change.deltaFeet), 0);
+    return delta(
+      feature,
+      -Math.min(Number(SPEED_REDUCTION_CAP_FEET[feature]), reduction),
+    );
+  });
+}
+
+// A feature's modifiers overlap as its text states: only the most recent
+// applies, or together they reduce Speed by no more than a cap. Each
+// modifier of a feature whose text states neither applies (Stunning Strike).
+function featureModifierContributions(
+  modifiers: readonly FeatureSpeedModifierEffect[],
+): readonly SpeedContribution[] {
   return [
-    ...(latest === undefined
-      ? []
-      : [modifierContribution(feature, latest.change)]),
-    ...each.map(({ change }) => modifierContribution(feature, change)),
-    ...delta(feature, -cappedReduction),
+    ...mostRecentContributions(modifiers),
+    ...modifiers
+      .filter(({ overlap }) => overlap.kind === "eachApplies")
+      .map(featureContribution),
+    ...cappedReductionContributions(modifiers),
   ];
 }
 
@@ -289,9 +349,9 @@ function speedModifierContributions(
 ): readonly SpeedContribution[] {
   const modifiers = combatant.activeEffects.filter(isSpeedModifierEffect);
   return [
-    ...spellModifierContributions(modifiers),
-    ...SPEED_MODIFIER_FEATURES.flatMap((feature) =>
-      featureModifierContributions(modifiers, feature),
+    ...spellModifierContributions(modifiers.filter(isSpellSpeedModifierEffect)),
+    ...featureModifierContributions(
+      modifiers.filter(isFeatureSpeedModifierEffect),
     ),
   ];
 }

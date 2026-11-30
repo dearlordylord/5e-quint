@@ -1,10 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.SPEED_COLLECTOR
 import { abilityScore } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
-import type {
-  SpeedModifierChange,
-  SpeedModifierFeature,
-} from "./active-effect/speed-modifier.ts";
+import type { FeatureSpeedModifier } from "./active-effect/speed-modifier.ts";
 import {
   battleId,
   battleObjectId,
@@ -18,7 +15,6 @@ import {
   heavyArmorClassState,
   longswordWeaponMasterySelections,
   movementDeltaFeet,
-  movementFeet,
   startBattleRight,
   statBlockCreatureInit,
   tacticalMasterReplacementUnitRefs,
@@ -81,11 +77,7 @@ function withSlowFrom(
       sourceProcedureRef: fighterSlowProcedureRef(state),
       sourceCombatantId: attackerId,
       change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
-      overlap: {
-        kind: "reductionCap",
-        feature: "weaponMasterySlow",
-        capFeet: movementFeet(10),
-      },
+      overlap: { kind: "reductionCap", feature: "weaponMasterySlow" },
       expiresAt: { kind: "startOfTurn", combatantId: attackerId },
     },
   });
@@ -181,25 +173,21 @@ describe("Speed collector", () => {
 function goblinWithFeatureModifiers(
   modifiers: readonly {
     readonly casterId: CombatantId;
-    readonly change: SpeedModifierChange;
-    readonly feature: SpeedModifierFeature;
-    readonly overlap: "mostRecentOnly" | "eachApplies";
+    readonly modifier: FeatureSpeedModifier;
   }[],
 ): BattleState {
   return battleStateWithAllocatedEffectOccurrencesForTest({
     state: fighterVsGoblinBattle(),
-    occurrences: modifiers.map((modifier, index) => ({
+    occurrences: modifiers.map(({ casterId, modifier }, index) => ({
       kind: "activeEffect" as const,
       ownerId: goblinId,
       effect: {
         kind: "speedModifier" as const,
         sourceProcedureRef: battleProcedureExecutionRefForTest(
-          `${modifier.feature}-${index}`,
+          `${modifier.overlap.feature}-${index}`,
         ),
-        sourceCombatantId: modifier.casterId,
-        change: modifier.change,
-        overlap: { kind: modifier.overlap, feature: modifier.feature },
-        expiresAt: { kind: "startOfSourceTurn" as const },
+        sourceCombatantId: casterId,
+        ...modifier,
       },
     })),
   }).state;
@@ -211,15 +199,25 @@ describe("Speed modifiers of features", () => {
   const baseSpeed = goblinSpeed(fighterVsGoblinBattle());
   const hamstring = (casterId: CombatantId, feet: number) => ({
     casterId,
-    change: { kind: "delta" as const, deltaFeet: movementDeltaFeet(-feet) },
-    feature: "hamstringBlow" as const,
-    overlap: "mostRecentOnly" as const,
+    modifier: {
+      change: { kind: "delta" as const, deltaFeet: movementDeltaFeet(-feet) },
+      overlap: {
+        kind: "mostRecentOnly" as const,
+        feature: "hamstringBlow" as const,
+      },
+      expiresAt: { kind: "startOfSourceTurn" as const },
+    },
   });
   const stunningStrikeHalving = (casterId: CombatantId) => ({
     casterId,
-    change: { kind: "ratio" as const, numerator: 1, denominator: 2 },
-    feature: "stunningStrike" as const,
-    overlap: "eachApplies" as const,
+    modifier: {
+      change: { kind: "ratio" as const, numerator: 1, denominator: 2 },
+      overlap: {
+        kind: "eachApplies" as const,
+        feature: "stunningStrike" as const,
+      },
+      expiresAt: { kind: "startOfTurn" as const, combatantId: casterId },
+    },
   });
 
   test("of two Hamstring Blows, only the most recent reduces Speed", () => {

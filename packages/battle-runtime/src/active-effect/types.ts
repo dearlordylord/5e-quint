@@ -23,7 +23,7 @@ import type { SpellCombiningKey } from "../procedure-execution/spell-combining-k
 import type {
   SpeedModifier,
   SpeedModifierChange,
-  SpeedModifierOverlap,
+  SpellSpeedModifier,
 } from "./speed-modifier.ts";
 import type { ArmorClass } from "@dnd/shared-algebras/armor-class-values";
 import type { AttackOnceOrDashDisengageHideUtilizeActionRestriction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -121,9 +121,6 @@ export type BattleEffectOccurrenceTemplate<E> = E extends unknown
     }
   : never;
 export type BattleSpellEffectBase = BattleActiveEffectSource;
-export type BattleSourceTurnActiveEffectExpiration = {
-  readonly kind: "startOfSourceTurn";
-};
 export type MarkedDamageRiderFindingAdvantage = {
   readonly kind: "findingAdvantage";
   readonly ability: "wis";
@@ -412,9 +409,6 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect &
       SpeedModifier & {
         readonly kind: "speedModifier";
-        readonly expiresAt:
-          | BattleActiveEffectExpiration
-          | BattleSourceTurnActiveEffectExpiration;
       })
   | (BattleSpellEffectBase & {
       readonly kind: "specialSpeedGrant";
@@ -1128,15 +1122,7 @@ export type DirectConditionSpellActiveEffectTemplate = Omit<
 export type BattleSpellSpeedModifierEffect<
   Change extends SpeedModifierChange["kind"],
 > = BattleActiveEffectSource &
-  BattleReplayAddressableEffect & {
-    readonly kind: "speedModifier";
-    readonly change: Extract<SpeedModifierChange, { readonly kind: Change }>;
-    readonly overlap: Extract<
-      SpeedModifierOverlap,
-      { readonly kind: "sameSpell" }
-    >;
-    readonly expiresAt: Extract<
-      BattleActiveEffect,
-      { readonly kind: "speedModifier" }
-    >["expiresAt"];
-  };
+  BattleReplayAddressableEffect &
+  SpellSpeedModifier<
+    Extract<SpeedModifierChange, { readonly kind: Change }>
+  > & { readonly kind: "speedModifier" };

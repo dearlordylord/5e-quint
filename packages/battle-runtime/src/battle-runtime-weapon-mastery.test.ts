@@ -684,11 +684,7 @@ describe("battle runtime: Weapon Mastery", () => {
         sourceProcedureRef: slowProcedureRef,
         sourceCombatantId: fighterId,
         change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
-        overlap: {
-          kind: "reductionCap",
-          feature: "weaponMasterySlow",
-          capFeet: movementFeet(10),
-        },
+        overlap: { kind: "reductionCap", feature: "weaponMasterySlow" },
         expiresAt: { kind: "startOfTurn", combatantId: fighterId },
       }),
     );

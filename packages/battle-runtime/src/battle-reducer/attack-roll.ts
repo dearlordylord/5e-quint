@@ -30,7 +30,6 @@ import {
 import {
   abilityModifier,
   movementDeltaFeet,
-  movementFeet,
   SIZES,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -765,13 +764,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
         kind: "delta",
         deltaFeet: movementDeltaFeet(-WEAPON_MASTERY_SPEED_REDUCTION_FEET),
       },
-      // RAW: "If the creature is hit more than once by weapons that have
-      // this property, the Speed reduction doesn't exceed 10 feet."
-      overlap: {
-        kind: "reductionCap",
-        feature: "weaponMasterySlow",
-        capFeet: movementFeet(WEAPON_MASTERY_SPEED_REDUCTION_FEET),
-      },
+      overlap: { kind: "reductionCap", feature: "weaponMasterySlow" },
       expiresAt: { kind: "startOfTurn", combatantId: attackerId },
     },
   });
