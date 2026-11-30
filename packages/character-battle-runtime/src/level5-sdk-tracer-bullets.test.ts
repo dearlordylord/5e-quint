@@ -14,6 +14,7 @@ import {
   battleFrontierInterruptDecisionForState,
   ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE,
   PASSIVE_SPEED_BONUS_SUPPORT_PROFILE,
+  SpellCombiningKeySchema,
   REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE,
   combatantId,
   characterProcedureBinding,
@@ -4198,6 +4199,9 @@ function stateWithSleetStormTargetConcentration(
     ownerId: sleetStormTargetId,
     effect: {
       kind: "spellArmorClassBonus",
+      spellCombiningKey: SpellCombiningKeySchema.make(
+        "synthetic-armor-class-bonus",
+      ),
       sourceProcedureRef: concentrationProcedureRef,
       sourceCombatantId: sleetStormTargetId,
       bonus: 1,

@@ -4382,6 +4382,7 @@ function expectedLevelOneShieldOfFaithEffectFacts(
 > {
   return {
     kind: "spellArmorClassBonus",
+    spellCombiningKey: SpellCombiningKeySchema.make(shieldOfFaithSpellId),
     sourceProcedureRef,
     sourceCombatantId: casterId,
     bonus: 2,
