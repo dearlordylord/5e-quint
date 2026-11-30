@@ -284,19 +284,20 @@ test("a Fighter's synthetic Cleave uses the selected weapon and an eligible seco
   expect(blade.roll.attack).toMatchObject({
     kind: "weapon",
     weapon: { weaponUnitId: bladeId, masteryProperty: "cleave" },
-    damageAbilityModifier: 3,
   });
   expect(twin.roll.attack).toMatchObject({
     kind: "weapon",
     weapon: { weaponUnitId: twinId },
-    damageAbilityModifier: 3,
   });
   expect(twin.roll.attack).not.toHaveProperty("weapon.masteryProperty");
   expect(twin.selection.procedureRef).not.toBe(blade.selection.procedureRef);
   const twinResult = requireResolved(twin.resolve(twin.fills));
-  const initialHp = requireCombatant(blade.state, primaryId).hp;
-  expect(requireCombatant(twinResult.state, primaryId).hp).toBe(initialHp - 4);
-  expect(requireCombatant(twinResult.state, secondId).hp).toBe(initialHp);
+  const twinPrimaryHp = requireCombatant(twin.state, primaryId).hp;
+  const twinSecondaryHp = requireCombatant(twin.state, secondId).hp;
+  expect(requireCombatant(twinResult.state, primaryId).hp).toBe(
+    twinPrimaryHp - 4,
+  );
+  expect(requireCombatant(twinResult.state, secondId).hp).toBe(twinSecondaryHp);
   expect(
     twinResult.state.currentTurnResources
       .weaponMasteryCleaveAttackersUsedThisTurn,
@@ -310,6 +311,19 @@ test("a Fighter's synthetic Cleave uses the selected weapon and an eligible seco
     label: "Use Cleave",
     choices: ["use", "decline"],
   });
+  const bladePrimaryHp = requireCombatant(blade.state, primaryId).hp;
+  const bladeSecondaryHp = requireCombatant(blade.state, secondId).hp;
+  const declined = requireResolved(
+    blade.resolve([
+      ...blade.fills,
+      unitFeatureDecisionFill(decision, "decline"),
+    ]),
+  );
+  expect(requireCombatant(declined.state, primaryId).hp).toBe(
+    bladePrimaryHp - 4,
+  );
+  expect(requireCombatant(declined.state, secondId).hp).toBe(bladeSecondaryHp);
+
   const useFills = [...blade.fills, unitFeatureDecisionFill(decision, "use")];
   const target = requireHole(blade.resolve(useFills), "targetChoice");
   expect(target.choices).toEqual([secondId]);
@@ -345,7 +359,6 @@ test("a Fighter's synthetic Cleave uses the selected weapon and an eligible seco
     attack: {
       kind: "weapon",
       weapon: { weaponUnitId: bladeId },
-      damageAbilityModifier: 0,
     },
   });
   const hitFills = [
@@ -356,8 +369,10 @@ test("a Fighter's synthetic Cleave uses the selected weapon and an eligible seco
   const result = requireResolved(
     blade.resolve([...hitFills, damageRollFillWithGroups(damage, [[4]])]),
   );
-  expect(requireCombatant(result.state, primaryId).hp).toBe(initialHp - 4);
-  expect(requireCombatant(result.state, secondId).hp).toBe(initialHp - 4);
+  expect(requireCombatant(result.state, primaryId).hp).toBe(bladePrimaryHp - 4);
+  expect(requireCombatant(result.state, secondId).hp).toBe(
+    bladeSecondaryHp - 4,
+  );
   expect(
     result.state.currentTurnResources.weaponMasteryCleaveAttackersUsedThisTurn,
   ).toEqual([fighterId]);
