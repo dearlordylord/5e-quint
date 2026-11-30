@@ -186,7 +186,13 @@ export const CHARACTER_BATTLE_INIT_MAX_HP_EXCEEDS_BUILD_MAX_MESSAGE =
 
 export type CharacterBattleInitiativeProficiencyChoice = "add" | "omit";
 
-/** Query selected passive Initiative facts before the caller rolls and fixes turn order. */
+/**
+ * Query selected passive Initiative facts before the caller rolls and fixes
+ * turn order. This reads the build alone, before the character is in a
+ * battle, so it can't see the character's conditions or effects. Once the
+ * character is admitted, `requiredInitiativeRollModeForCombatant` gives the
+ * whole roll mode from the ability check collector, Poisoned included.
+ */
 export function characterBattleInitiativeRollMode(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;

@@ -13,7 +13,9 @@
 // The ability checks a battle asks for, and Initiative, ask this collector
 // which Advantage and Disadvantage reach them. Each source is written once
 // here. Dispel Magic's spellcasting ability check doesn't ask it yet: its
-// hole carries the caster's modifier but not which ability that is.
+// hole carries the caster's modifier but not which ability that is. The
+// character SDK's pre-battle Initiative query reads the build alone, before
+// any condition applies, so it doesn't either.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Poisoned" ("You have
 // Disadvantage on attack rolls and ability checks"), "Advantage" and
 // "Disadvantage" (one of each cancels, however many there are), and "Help

@@ -24,7 +24,7 @@ import {
   type DifficultyClass,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { Ability, Skill } from "@dnd/surface/surface/types";
+import type { Skill } from "@dnd/surface/surface/types";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import type {
