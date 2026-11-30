@@ -46,6 +46,7 @@ import {
   WeaponUsageSchema,
 } from "./schema-base.ts";
 import { ForbiddenValueSchema, exactOptional } from "./schema-helpers.ts";
+import { SELF_RESTORATION_CONDITIONS } from "./surface-vocabulary.ts";
 import { MAGIC_INITIATE_SPELL_LISTS } from "./nonspell-vocabulary.ts";
 
 import {
@@ -1961,6 +1962,20 @@ export const AcrobaticMovementMechanicsSchema: AcrobaticMovementMechanicsCodec =
   Schema.Struct(acrobaticMovementMechanicsFields);
 /* v8 ignore stop -- @preserve */
 
+const selfRestorationMechanicsFields = codecFields({
+  family: Schema.Literal("self_restoration"),
+  timing: Schema.Literal("end_of_your_turn"),
+  removableConditions: Schema.Tuple([
+    Schema.Literal(SELF_RESTORATION_CONDITIONS[0]),
+    Schema.Literal(SELF_RESTORATION_CONDITIONS[1]),
+    Schema.Literal(SELF_RESTORATION_CONDITIONS[2]),
+  ]),
+  foodAndDrinkExhaustionPrevented: Schema.Literal(true),
+});
+const SelfRestorationMechanicsSchema: Schema.Struct<
+  typeof selfRestorationMechanicsFields
+> = Schema.Struct(selfRestorationMechanicsFields);
+
 const supremeSneakMechanicsFields = codecFields({
   family: Schema.Literal("cunning_strike_option_grant"),
   sourceUnitId: surfaceExactDependency(
@@ -2362,6 +2377,7 @@ const classFeatureMechanicsMembers = codecMembers(
   TacticalMasterMechanicsSchema,
   AbjureFoesMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
+  SelfRestorationMechanicsSchema,
   SupremeSneakMechanicsSchema,
   SacredWeaponMechanicsSchema,
   HuntersPreyMechanicsSchema,
@@ -2493,6 +2509,7 @@ const monkClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   MonkInitiativeFocusRecoveryMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
+  SelfRestorationMechanicsSchema,
   OpenHandTechniqueMechanicsSchema,
   StunningStrikeMechanicsSchema,
 );

@@ -212,6 +212,7 @@ import type {
   SpellMechanics,
   WeaponProficiency,
 } from "@dnd/surface/surface/types";
+import { SELF_RESTORATION_CONDITIONS } from "@dnd/surface/surface/surface-vocabulary";
 import type {
   SpellCastingSource,
   SpellDefinitionRuleFacts,
@@ -1640,7 +1641,28 @@ export type BattleMovementFillValueCommon = {
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
 };
+export type BattleCarriedCreaturePlacement = {
+  readonly combatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly destinationId: BattleTablePositionId;
+  readonly areaCrossing:
+    | "none"
+    | {
+        readonly kind: "movementDistanceDamage";
+        readonly sources: readonly [
+          Extract<
+            BattleAreaDifficultTerrainSource,
+            { readonly kind: "areaMovementDistanceDamage" }
+          >,
+          ...Extract<
+            BattleAreaDifficultTerrainSource,
+            { readonly kind: "areaMovementDistanceDamage" }
+          >[],
+        ];
+      };
+};
 export type BattleOrdinaryMovementFillValue = BattleMovementFillValueCommon & {
+  readonly carriedCreaturePlacement?: BattleCarriedCreaturePlacement;
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
   readonly compelledApproach?: BattleCompelledApproachMovementFact;
@@ -1650,6 +1672,7 @@ export type BattleOrdinaryMovementFillValue = BattleMovementFillValueCommon & {
 };
 export type BattleBrutalStrikeForcefulBlowMovementFillValue =
   BattleMovementFillValueCommon & {
+    readonly carriedCreaturePlacement?: never;
     readonly fixedCostMovementReplacement?: never;
     readonly controlledVerticalSuspensionMovement?: never;
     readonly compelledApproach?: never;
@@ -2428,6 +2451,7 @@ export type BattleAbilityCheckSpatialFact = Extract<
   { readonly kind: "spellRestraintEscapeActorWithinTargetReach" }
 >;
 export type BattleResolvedMovement = {
+  readonly carriedCreaturePlacement?: BattleCarriedCreaturePlacement;
   readonly moverId: CombatantId;
   readonly speedKind: BattleMovementSpeedKind;
   readonly movementCostFeet: MovementFeet;
@@ -2438,6 +2462,14 @@ export type BattleResolvedMovement = {
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
+};
+export type BattleMovementOutcome = Omit<
+  BattleResolvedMovement,
+  "carriedCreaturePlacement"
+> & {
+  readonly carriedCreature?: BattleCarriedCreaturePlacement & {
+    readonly provokesOpportunityAttacks: false;
+  };
 };
 type ArmorOfShadowsSpellAccess = { readonly tag: "armorOfShadows" };
 type SpellEffectSpellAccess = {
@@ -7336,11 +7368,7 @@ export type BattlePersistentAreaSourceTurnTranslationHole = {
   readonly directionRequirement: "awayFromSource";
   readonly requiresTableSpatialFact: true;
 };
-export const SELF_RESTORATION_CONDITIONS = [
-  "charmed",
-  "frightened",
-  "poisoned",
-] as const;
+export { SELF_RESTORATION_CONDITIONS };
 export type SelfRestorationCondition =
   (typeof SELF_RESTORATION_CONDITIONS)[number];
 export type BattleSelfRestorationChoiceHole = {
@@ -7474,8 +7502,15 @@ type BattleMovementHoleCommon = {
 };
 export type BattleMovementHole = BattleMovementHoleCommon &
   (
-    | { readonly brutalStrikeForcefulBlow?: never }
     | {
+        readonly brutalStrikeForcefulBlow?: never;
+        readonly carriedCreature?: Pick<
+          BattleCarriedCreaturePlacement,
+          "combatantId" | "sourceProcedureRef"
+        >;
+      }
+    | {
+        readonly carriedCreature?: never;
         readonly brutalStrikeForcefulBlow: BattleBrutalStrikeForcefulBlowMovementFact;
       }
   );
@@ -8791,7 +8826,7 @@ export type BattleResolutionResult =
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
       readonly shovePushes?: readonly BattleShovePushOutcome[];
       readonly teleports?: readonly BattleTeleportOutcome[];
-      readonly movements?: readonly BattleResolvedMovement[];
+      readonly movements?: readonly BattleMovementOutcome[];
     }
   | {
       readonly tag: "needsHoles";

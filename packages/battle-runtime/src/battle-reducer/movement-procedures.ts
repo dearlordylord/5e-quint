@@ -30,6 +30,7 @@ import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleAcrobaticMovementFact,
+  BattleAreaDifficultTerrainMovementFact,
   BattleAreaDifficultTerrainSource,
   BattleBrutalStrikeForcefulBlowMovementFact,
   BattleCompelledApproachMovementFact,
@@ -44,6 +45,7 @@ import type {
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleResolvedMovement,
+  BattleMovementOutcome,
   BattleAreaMovementDistanceDamageRollHole,
   BattleState,
   BattleTargetSpatialFact,
@@ -55,7 +57,7 @@ import {
   type BattleSubject,
 } from "../battle-subjects.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
-import { CombatantId } from "../identity.ts";
+import { CombatantId, type BattleEffectExecutionRef } from "../identity.ts";
 import {
   attackActionOptionsForActor,
   damageDispositionFillFor,
@@ -91,7 +93,11 @@ import {
   boundFixedCostMovementReplacementEffect,
   type BoundFixedCostMovementReplacementEffect,
 } from "./spell-modifier-binding.ts";
-import { movementHole } from "./movement-holes.ts";
+import {
+  activeStepOfTheWindCarry,
+  movementHole,
+  ordinaryMoveHole,
+} from "./movement-holes.ts";
 import {
   battleMovementPathCostFeet,
   battleMovementPathDragsGrappledCreature,
@@ -188,7 +194,7 @@ function resolveMoveCommand(
   }
   if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [
-      movementHole(input.state, input.subject.actorId),
+      ordinaryMoveHole(input.state, input.subject.actorId),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -704,6 +710,16 @@ export function parseBattleMovement(
   }
   /* v8 ignore stop -- @preserve */
   const movementCostFeet = fixedCostMovementReplacement.costFeet;
+  const placementIssue = carriedCreaturePlacementIssue(
+    state,
+    moverId,
+    mode,
+    fill.value,
+    pathCost.distanceFeet,
+  );
+  if (placementIssue !== null)
+    return { tag: "invalid", message: placementIssue };
+
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Number(movementCostFeet) > Number(movementBudgetFeet)) {
     return {
@@ -778,6 +794,10 @@ export function parseBattleMovement(
     tag: "ok",
     movement: {
       moverId,
+      ...optionalProperty(
+        "carriedCreaturePlacement",
+        fill.value.carriedCreaturePlacement,
+      ),
       speedKind: fill.value.speedKind,
       movementCostFeet,
       provokedOpportunityAttacks,
@@ -806,6 +826,47 @@ export function parseBattleMovement(
       ),
     },
   };
+}
+
+function carriedCreaturePlacementIssue(
+  state: BattleState,
+  moverId: CombatantId,
+  mode: BattleMovementParseMode,
+  fill: BattleMovementFillValue,
+  distanceFeet: MovementFeet,
+): string | null {
+  const placement = fill.carriedCreaturePlacement;
+  const carry = activeStepOfTheWindCarry(state, moverId);
+  if (carry === undefined || distanceFeet <= 0) {
+    return placement === undefined
+      ? null
+      : "Movement has no active carried creature placement.";
+  }
+  if (
+    mode.kind !== "turnMovement" ||
+    fill.fixedCostMovementReplacement !== undefined ||
+    fill.controlledVerticalSuspensionMovement !== undefined ||
+    fill.acrobaticMovement?.paths.includes("alongVerticalSurface") === true
+  )
+    return "This Movement route does not admit a carried creature placement.";
+  if (
+    placement?.combatantId !== carry.carriedCreatureId ||
+    placement.sourceProcedureRef !== carry.sourceProcedureRef
+  )
+    return "Movement requires the active carried creature's destination and area crossing evidence.";
+  if (placement.areaCrossing === "none") return null;
+  const seen = new Set<BattleEffectExecutionRef>();
+  for (const source of placement.areaCrossing.sources) {
+    if (
+      source.damageDistanceFeet <= 0 ||
+      source.damageDistanceFeet > distanceFeet ||
+      seen.has(source.effectRef) ||
+      areaMovementDistanceDamageEffectFor(state, source) === undefined
+    )
+      return "Carried creature crossing requires a distinct live area and distance within this Move.";
+    seen.add(source.effectRef);
+  }
+  return null;
 }
 
 function opportunityAttackThreatAttackIssue(
@@ -844,6 +905,7 @@ function opportunityAttackThreatIdentityKey(
 type AreaMovementDistanceDamageEffect = BoundAreaMovementDistanceDamageEffect;
 
 type AreaMovementDistanceDamageRequest = {
+  readonly targetId: CombatantId;
   readonly effect: AreaMovementDistanceDamageEffect;
   readonly distanceFeet: MovementFeet;
   readonly damage: AreaMovementDistanceDamageEffect["damage"];
@@ -894,11 +956,34 @@ function areaMovementDistanceDamageRequests(
   state: BattleState,
   movement: BattleResolvedMovement,
 ): readonly AreaMovementDistanceDamageRequest[] {
-  const areaDifficultTerrain = movement.areaDifficultTerrain;
-  if (areaDifficultTerrain === undefined) {
-    return [];
-  }
-  return areaDifficultTerrain.sources.flatMap((source) => {
+  const carrier = movement.areaDifficultTerrain?.sources ?? [];
+  const placement = movement.carriedCreaturePlacement;
+  const companion = placement?.areaCrossing;
+  return [
+    ...movementDistanceDamageRequestsForTarget(
+      state,
+      movement.moverId,
+      carrier,
+    ),
+    ...(placement === undefined ||
+    companion === undefined ||
+    companion === "none"
+      ? []
+      : movementDistanceDamageRequestsForTarget(
+          state,
+          placement.combatantId,
+          companion.sources,
+        )),
+  ];
+}
+
+// SRD 5.2.1 spells.md, Spike Growth: damage follows the creature that travels within the area.
+function movementDistanceDamageRequestsForTarget(
+  state: BattleState,
+  targetId: CombatantId,
+  sources: BattleAreaDifficultTerrainMovementFact["sources"],
+): readonly AreaMovementDistanceDamageRequest[] {
+  return sources.flatMap((source) => {
     if (source.kind !== "areaMovementDistanceDamage") {
       return [];
     }
@@ -914,6 +999,7 @@ function areaMovementDistanceDamageRequests(
       ? []
       : [
           {
+            targetId,
             effect,
             distanceFeet: source.damageDistanceFeet,
             damage,
@@ -1048,10 +1134,11 @@ export function resolveMovementEffectsAfterMovement(input: {
   const consumedFills = new Set<BattleFill>();
 
   const movedState = applyBattleMovement(input.state, input.movement);
-  const requests = areaMovementDistanceDamageRequests(
-    movedState,
-    input.movement,
-  );
+  const requests =
+    movedState === input.state &&
+    input.movement.carriedCreaturePlacement !== undefined
+      ? []
+      : areaMovementDistanceDamageRequests(movedState, input.movement);
   if (requests.length === 0) {
     return {
       tag: "resolved",
@@ -1062,7 +1149,7 @@ export function resolveMovementEffectsAfterMovement(input: {
 
   let nextState = movedState;
   for (const request of requests) {
-    const target = nextState.combatants.get(input.movement.moverId);
+    const target = nextState.combatants.get(request.targetId);
     /* v8 ignore start -- @preserve -- Internal resolved-movement invariant: callers admit movement while its mover exists, applyBattleMovement preserves combatant keys, and area movement-distance damage damage never removes a combatant. This fallback only protects a direct malformed continuation call. */
     if (target === undefined) {
       return {
@@ -1075,7 +1162,7 @@ export function resolveMovementEffectsAfterMovement(input: {
     }
     /* v8 ignore stop -- @preserve */
     const damageHole = areaMovementDistanceDamageRollHole(
-      input.movement.moverId,
+      request.targetId,
       request,
     );
     const unconsumedRolledDiceFills = rolledDiceFills.filter(
@@ -1200,7 +1287,7 @@ export function resolveMovementEffectsAfterMovement(input: {
 
     nextState = applyPreparedSlotSpellDamage(
       nextState,
-      input.movement.moverId,
+      request.targetId,
       damageAmount,
       {
         damageSourceId: request.effect.sourceCombatantId,
@@ -1208,7 +1295,7 @@ export function resolveMovementEffectsAfterMovement(input: {
         damageDisposition: damageDispositionForTarget(
           damageDispositionHoles,
           damageDispositionFills,
-          input.movement.moverId,
+          request.targetId,
         ),
         linkedDefenseResistanceDamageShareConcentrationSavingThrows: [],
         saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
@@ -1266,8 +1353,49 @@ export function resolveMoveAfterMovement(input: {
     tag: "resolved",
     state: movementEffects.state,
     snapshot: snapshotBattle(movementEffects.state),
-    movements: [input.movement],
+    movements: [
+      settledMoveOutcome(input.state, movementEffects.state, input.movement),
+    ],
   };
+}
+
+// SRD 5.2.1 classes.md, Heightened Focus: the carried creature moves with
+// the Monk and does not provoke Opportunity Attacks from that movement.
+function settledMoveOutcome(
+  before: BattleState,
+  after: BattleState,
+  movement: BattleResolvedMovement,
+): BattleMovementOutcome {
+  const { carriedCreaturePlacement, ...outcome } = movement;
+  const { moverId, movementCostFeet } = outcome;
+  if (
+    !movement.spendsTurnMovement ||
+    movementCostFeet <= 0 ||
+    moverId !== currentActorId(before) ||
+    movement.fixedCostMovementReplacement !== undefined ||
+    movement.controlledVerticalSuspensionMovement !== undefined ||
+    movement.acrobaticMovement?.paths.includes("alongVerticalSurface") === true
+  )
+    return outcome;
+  const moverBefore = before.combatants.get(moverId);
+  const moverAfter = after.combatants.get(moverId);
+  if (
+    moverBefore === undefined ||
+    moverAfter === undefined ||
+    moverAfter.movementSpentFeet - moverBefore.movementSpentFeet !==
+      movementCostFeet
+  )
+    return outcome;
+
+  return carriedCreaturePlacement === undefined
+    ? outcome
+    : {
+        ...outcome,
+        carriedCreature: {
+          ...carriedCreaturePlacement,
+          provokesOpportunityAttacks: false,
+        },
+      };
 }
 
 const ACROBATIC_MOVEMENT_REPEATED_PATH_MESSAGE =

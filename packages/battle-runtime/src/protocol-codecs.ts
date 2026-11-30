@@ -4,6 +4,7 @@
  */
 export {
   BattleActPresentationSchema,
+  BattleCarriedCreaturePlacementOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
   BattleFillSchema,
   BattleHoleSchema,

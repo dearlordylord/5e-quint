@@ -3947,6 +3947,12 @@ const BattleHolePayloadMembers = [
   ),
   pairedBattleHoleMember({
     ...BattleMovementHoleCommonFieldsSchema,
+    carriedCreature: Schema.optionalKey(
+      Schema.Struct({
+        combatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
     brutalStrikeForcefulBlow: Schema.optionalKey(Schema.Never),
   }),
   pairedBattleHoleMember({
@@ -5669,6 +5675,15 @@ const BattleMovementPathSegmentSchema = Schema.Struct({
   draggedGrappledTargetIds: Schema.Array(CombatantId),
 });
 
+const BattleMovementDistanceDamageSourceSchema = Schema.Struct({
+  kind: Schema.Literal("areaMovementDistanceDamage"),
+  effectRef: BattleEffectExecutionRef,
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  areaId: BattleAreaId,
+  damageDistanceFeet: MovementFeet,
+});
+
 const BattleMovementFillValueCommonSchemaFields = {
   speedKind: Schema.Literals(BATTLE_MOVEMENT_SPEED_KINDS),
   path: Schema.NonEmptyArray(BattleMovementPathSegmentSchema),
@@ -5721,14 +5736,7 @@ const BattleMovementFillValueCommonSchemaFields = {
             sourceProcedureRef: BattleProcedureExecutionRef,
             areaId: BattleAreaId,
           }),
-          Schema.Struct({
-            kind: Schema.Literal("areaMovementDistanceDamage"),
-            effectRef: BattleEffectExecutionRef,
-            sourceCombatantId: CombatantId,
-            sourceProcedureRef: BattleProcedureExecutionRef,
-            areaId: BattleAreaId,
-            damageDistanceFeet: MovementFeet,
-          }),
+          BattleMovementDistanceDamageSourceSchema,
         ]),
       ),
     }),
@@ -5770,7 +5778,28 @@ const BattleMovementFillValueCommonSchema = Schema.Struct(
   BattleMovementFillValueCommonSchemaFields,
 );
 
+const BattleCarriedCreaturePlacementFields = {
+  combatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  destinationId: BattleTablePositionId,
+  areaCrossing: Schema.Union([
+    Schema.Literal("none"),
+    Schema.Struct({
+      kind: Schema.Literal("movementDistanceDamage"),
+      sources: Schema.NonEmptyArray(BattleMovementDistanceDamageSourceSchema),
+    }),
+  ]),
+} as const;
+
+export const BattleCarriedCreaturePlacementOutcomeSchema = Schema.Struct({
+  ...BattleCarriedCreaturePlacementFields,
+  provokesOpportunityAttacks: Schema.Literal(false),
+});
+
 const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
+  carriedCreaturePlacement: Schema.optionalKey(
+    Schema.Struct(BattleCarriedCreaturePlacementFields),
+  ),
   ...BattleMovementFillValueCommonSchemaFields,
   compelledApproach: Schema.optionalKey(
     Schema.Struct({
@@ -5822,6 +5851,7 @@ const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
 });
 
 const BattleBrutalStrikeForcefulBlowMovementValueSchema = Schema.Struct({
+  carriedCreaturePlacement: Schema.optionalKey(Schema.Never),
   ...BattleMovementFillValueCommonSchemaFields,
   compelledApproach: Schema.optionalKey(Schema.Never),
   compelledFlee: Schema.optionalKey(Schema.Never),

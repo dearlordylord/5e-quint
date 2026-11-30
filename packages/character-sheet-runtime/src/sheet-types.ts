@@ -73,6 +73,7 @@ import type {
   SpawnedCompanionCreatureTypeOverrideChoice,
   PactOfTheChainSpawnedCompanionFormSelection,
 } from "@dnd/surface/surface/find-familiar-forms";
+import type { SELF_RESTORATION_CONDITIONS } from "@dnd/surface/surface/surface-vocabulary";
 import {
   type ChargePoolResource,
   type CreatureType,
@@ -684,11 +685,7 @@ export type CharacterSheetAuraOfCourage = {
 
 export type CharacterSheetSelfRestoration = {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly turnEndRemovableConditions: readonly [
-    "charmed",
-    "frightened",
-    "poisoned",
-  ];
+  readonly turnEndRemovableConditions: typeof SELF_RESTORATION_CONDITIONS;
   readonly foodAndDrinkExhaustionPrevented: true;
 };
 

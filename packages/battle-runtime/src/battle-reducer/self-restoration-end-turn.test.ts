@@ -11,8 +11,10 @@ import {
   goblinId,
   startBattleRight,
   statBlockCreatureInit,
+  supportedBattleUnitRef,
   unitLibrary,
 } from "../battle-runtime.test-support.ts";
+import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import { battleId } from "../identity.ts";
 import { requireResultHole } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { savingThrowOutcomeFill } from "../unit-profile-admission-spell-fill.test-support.ts";
@@ -22,7 +24,6 @@ function opening(input: {
   readonly withProcedure: boolean;
   readonly withSave: boolean;
 }) {
-  const unit = unitLibrary.requireUnit("monk_self_restoration");
   const state = startBattleRight({
     battleId: battleId("seeded-self-restoration"),
     combatants: [
@@ -31,7 +32,11 @@ function opening(input: {
         classLevels: [{ className: "monk", level: classLevel(10) }],
         conditions: ["charmed", "poisoned"],
         characterUnitRefs: input.withProcedure
-          ? [{ unit, supportProfiles: ["selfRestorationAtTurnEnd"] }]
+          ? [
+              supportedBattleUnitRef(
+                unitLibrary.requireUnit("monk_self_restoration"),
+              ),
+            ]
           : [],
       }),
       statBlockCreatureInit({ initiative: 10 }),
@@ -69,7 +74,7 @@ function resolve(state: BattleState, ...fills: BattleFill[]) {
   return endTurn({ state, actorId: fighterId, fills });
 }
 
-test("orders seeded Self-Restoration and an exact ordinary outgoing spell save", () => {
+test("orders admitted Self-Restoration and an exact ordinary outgoing spell save", () => {
   const state = opening({ withProcedure: true, withSave: true });
   const order = requireResultHole(resolve(state), "endTurnOccurrenceOrder");
   expect(order.sourceTurn).toEqual({ actorId: fighterId, round: Round(1) });
@@ -149,7 +154,7 @@ test("orders seeded Self-Restoration and an exact ordinary outgoing spell save",
   }
 });
 
-test("keeps ordinary End Turn and offers a cost-free choice when unopposed", () => {
+test("admits the installed Self-Restoration Unit into an ordinary End Turn choice", () => {
   const ordinary = opening({ withProcedure: false, withSave: false });
   expect(resolve(ordinary).tag).toBe("resolved");
   expect(
@@ -160,6 +165,18 @@ test("keeps ordinary End Turn and offers a cost-free choice when unopposed", () 
   ).toBe("savingThrowOutcome");
   const alone = opening({ withProcedure: true, withSave: false });
   const choice = requireResultHole(resolve(alone), "selfRestorationChoice");
+  const origin = alone.combatants.get(fighterId)?.origin;
+  if (origin?.kind !== "character") {
+    throw new Error("Expected the Monk's Battle execution.");
+  }
+  expect(characterUnitProcedureBindings(origin.execution)).toContainEqual({
+    procedureRef: choice.sourceProcedureRef,
+    procedure: {
+      kind: "unitSupportProfile",
+      source: { kind: "intrinsic" },
+      execution: "selfRestorationAtTurnEnd",
+    },
+  });
   expect(choice.conditions).toEqual(["charmed", "poisoned"]);
   const declined = resolve(alone, {
     kind: "selfRestorationChoice",

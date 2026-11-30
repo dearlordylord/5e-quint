@@ -10,6 +10,7 @@ import {
   type BattlePresentedCheckpointFrontierEnvelope,
 } from "@dnd/battle-runtime";
 import { Result } from "effect";
+import { isReadonlyArrayNonEmpty } from "effect/Array";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import { battleStateSnapshot } from "./battle-state-snapshot.ts";
@@ -262,8 +263,17 @@ export function battleResolutionResultPayload(
   result: BattleRuntimeResolutionResult,
 ): BattleResolutionResultPayload {
   if (result.tag === "resolved") {
+    const carriedCreaturePlacements = (result.movements ?? []).flatMap(
+      ({ moverId, carriedCreature }) =>
+        carriedCreature === undefined
+          ? []
+          : [{ carrierId: moverId, carriedCreature }],
+    );
     return {
       tag: "resolved",
+      ...(isReadonlyArrayNonEmpty(carriedCreaturePlacements)
+        ? { carriedCreaturePlacements }
+        : {}),
       ...(result.fallLanding === undefined
         ? {}
         : { fallLanding: result.fallLanding }),

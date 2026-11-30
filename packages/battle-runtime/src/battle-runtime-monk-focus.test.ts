@@ -18,6 +18,7 @@ import {
   actionSurgeResource,
   applyCondition,
   assertBattleSnapshotCodecRoundTripForTest,
+  attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   battleId,
   BattleCheckpointFrontierEnvelopeSchema,
@@ -30,6 +31,7 @@ import {
   endTurn,
   fighterAttackSubject,
   fighterId,
+  goblinAttackSubject,
   goblinId,
   grappleOutcomeFill,
   monksFocusResource,
@@ -54,7 +56,11 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { spellSlotInvocationRef } from "./index.ts";
-import { battleProcedureExecutionRef } from "./identity.ts";
+import {
+  battleProcedureExecutionRef,
+  battleTablePositionId,
+  combatantId,
+} from "./identity.ts";
 
 describe("battle runtime: Monk's Focus battle options", () => {
   test("rejects an unbound execution ref", () => {
@@ -400,8 +406,21 @@ describe("battle runtime: Monk's Focus battle options", () => {
     });
   });
 
-  test("Heightened Focus Step of the Wind carries a willing nearby creature for the turn", () => {
-    const state = monkFocusBattle({ usesRemaining: 10, classLevel: 10 });
+  test("Heightened Focus Step of the Wind moves the carried creature without spending its Movement or provoking", () => {
+    const ordinaryMoverId = combatantId("independent-mover");
+    const state = startBattleRight({
+      battleId: battleId("heightened-step-carried-movement"),
+      combatants: [
+        characterSeed({
+          combatantId: fighterId,
+          initiative: 20,
+          classLevels: [{ className: "monk", level: 10 }],
+          resources: [monksFocusResource({ usesRemaining: 10 })],
+        }),
+        characterSeed({ combatantId: ordinaryMoverId, initiative: 15 }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
     const act = discoverBattleActCandidates(state).find(
       (candidate) =>
         candidate.subject.tag === "monkFocusOption" &&
@@ -455,12 +474,124 @@ describe("battle runtime: Monk's Focus battle options", () => {
     expect(resolved.snapshot.turn.disengaged).toBe(true);
     expect(monkFocusUsesRemaining(resolved.snapshot)).toBe(9);
 
+    const move = discoverBattleActCandidates(resolved.state).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "move" &&
+        subject.actorId === fighterId,
+    );
+    const moveHole = move?.initialHoles.find(
+      (hole) => hole.kind === "movement",
+    );
+    if (
+      move === undefined ||
+      moveHole === undefined ||
+      act.subject.tag !== "monkFocusOption"
+    )
+      throw new Error(
+        "Expected the carrier's issued Move and Step of the Wind source.",
+      );
+    const placement = {
+      combatantId: goblinId,
+      sourceProcedureRef: act.subject.procedureRef,
+      destinationId: battleTablePositionId("carried-monks-destination"),
+      areaCrossing: "none",
+    } as const;
+    expect(moveHole).toMatchObject({
+      carriedCreature: {
+        combatantId: goblinId,
+        sourceProcedureRef: placement.sourceProcedureRef,
+      },
+    });
+    const movement: Extract<BattleFill, { readonly kind: "movement" }> = {
+      kind: "movement",
+      holeId: moveHole.holeId,
+      value: {
+        speedKind: "walk",
+        path: ordinaryMovementPath(movementFeet(10)),
+        provokedOpportunityAttacks: [],
+      },
+    };
+    const moving = (fill: BattleFill) =>
+      resolveBattleSubject({
+        state: resolved.state,
+        subject: move.subject,
+        fills: [fill],
+      });
+    expect(moving(movement)).toMatchObject({
+      tag: "invalid",
+      message:
+        "Movement requires the active carried creature's destination and area crossing evidence.",
+    });
+    const moved = requireResolved(
+      moving({
+        ...movement,
+        value: { ...movement.value, carriedCreaturePlacement: placement },
+      }),
+    );
+    expect(moved.movements).toEqual([
+      expect.objectContaining({
+        moverId: fighterId,
+        movementCostFeet: 10,
+        carriedCreature: { ...placement, provokesOpportunityAttacks: false },
+      }),
+    ]);
+    expect(moved.state.combatants.get(fighterId)?.movementSpentFeet).toBe(10);
+    const carriedBefore = resolved.state.combatants.get(goblinId);
+    const carriedAfter = moved.state.combatants.get(goblinId);
+    expect(carriedBefore).toMatchObject({
+      movementSpentFeet: 0,
+      reactionAvailable: true,
+    });
+    expect(carriedAfter).toMatchObject({
+      movementSpentFeet: 0,
+      reactionAvailable: true,
+    });
+    expect(monkFocusUsesRemaining(moved.snapshot)).toBe(9);
+
     const nextTurn = requireResolved(
-      endTurn({ state: resolved.state, actorId: fighterId }),
+      endTurn({ state: moved.state, actorId: fighterId }),
     );
     expect(
       nextTurn.snapshot.turn.heightenedStepOfTheWindCarriedCreatures,
     ).toEqual([]);
+    const independentMove = discoverBattleActCandidates(nextTurn.state).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "move" &&
+        subject.actorId === ordinaryMoverId,
+    );
+    const independentHole = independentMove?.initialHoles.find(
+      (hole) => hole.kind === "movement",
+    );
+    if (independentMove === undefined || independentHole === undefined)
+      throw new Error("Expected the unrelated combatant's ordinary Move.");
+    expect(independentHole).not.toHaveProperty("carriedCreature");
+    const threatened = resolveBattleSubject({
+      state: nextTurn.state,
+      subject: independentMove.subject,
+      fills: [
+        {
+          kind: "movement",
+          holeId: independentHole.holeId,
+          value: {
+            speedKind: "walk",
+            path: ordinaryMovementPath(movementFeet(10)),
+            provokedOpportunityAttacks: [
+              {
+                reactorId: goblinId,
+                distanceFeet: movementFeet(5),
+                ...attackExecutionSelectionForSubjectForTest(
+                  goblinAttackSubject(nextTurn.state, "Scimitar"),
+                ),
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const reaction = requireHole(threatened, "interruptDecision");
+    expect(reaction).toMatchObject({ eligibleResponders: [goblinId] });
   });
 
   test("Heightened Focus Step of the Wind rejects carry without eligibility facts", () => {

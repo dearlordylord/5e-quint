@@ -365,6 +365,25 @@ export function traceClassFeatureMechanics(
         });
         return [abjureId];
       },
+      self_restoration: (m) => {
+        const conditionRemovalId = ids("self-restoration-condition-removal");
+        const exhaustionPreventionId = ids("self-restoration-exhaustion-prevention");
+        nodes.push(
+          {
+            id: conditionRemovalId,
+            category: "procedure",
+            atomKind: "self_restoration_condition_removal",
+            label: `self_restoration_condition_removal\n${m.timing}\n${m.removableConditions.join(" | ")}`,
+          },
+          {
+            id: exhaustionPreventionId,
+            category: "effect",
+            atomKind: "self_restoration_exhaustion_prevention",
+            label: "self_restoration_exhaustion_prevention\nfood_and_drink",
+          },
+        );
+        return [conditionRemovalId, exhaustionPreventionId];
+      },
       acrobatic_movement: (m) => {
         const acrobaticId = ids("acrobatic-movement");
         nodes.push({

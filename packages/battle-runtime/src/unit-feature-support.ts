@@ -1416,6 +1416,13 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
   ];
 
+  if (
+    input.unit.kind === "class_feature" &&
+    input.unit.mechanics.family === "self_restoration"
+  ) {
+    supportProfiles.push("selfRestorationAtTurnEnd");
+  }
+
   const bonusActionStandardActionSupport =
     battleBonusActionStandardActionSupportForUnit(input.unit);
   /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
