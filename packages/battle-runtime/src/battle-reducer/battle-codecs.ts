@@ -3867,6 +3867,7 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("deathSavingThrow"),
       combatantId: CombatantId,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleD20RollModifierTermsField,
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -4583,6 +4584,12 @@ type BattleMovementFillValueEncoded =
 type BattleReadyResponseEncoded = Schema.Codec.Encoded<
   typeof BattleReadyResponseSchema
 >;
+
+type BattleD20RollModifierDiceRollEncoded = {
+  readonly sourceCombatantId: string;
+  readonly sourceProcedureRef: string;
+  readonly results: readonly [number, ...number[]];
+};
 
 type BattleFillEncoded =
   | {
@@ -5400,6 +5407,10 @@ type BattleFillEncoded =
       readonly kind: "deathSavingThrow";
       readonly holeId: string;
       readonly value: number;
+      readonly d20RollModifierDice?: readonly [
+        BattleD20RollModifierDiceRollEncoded,
+        ...BattleD20RollModifierDiceRollEncoded[],
+      ];
       readonly d20TestRerolls?: Schema.Codec.Encoded<
         typeof BattleDeathSavingThrowD20TestRerollDecisionsSchema
       >;
@@ -6581,6 +6592,15 @@ export const BattleFillSchema: Schema.Codec<
       kind: Schema.Literal("deathSavingThrow"),
       holeId: BattleHoleIdSchema,
       value: D20Roll,
+      d20RollModifierDice: Schema.optionalKey(
+        Schema.NonEmptyArray(
+          Schema.Struct({
+            sourceCombatantId: CombatantId,
+            sourceProcedureRef: BattleProcedureExecutionRef,
+            results: Schema.NonEmptyArray(BattleDieRollResultSchema),
+          }),
+        ),
+      ),
       d20TestRerolls: Schema.optionalKey(
         BattleDeathSavingThrowD20TestRerollDecisionsSchema,
       ),
@@ -9458,7 +9478,8 @@ function serializedBattleHoleExecutionReferences(
         ...savingThrowBonusReferences(value.targetBonuses),
       ],
       cunningStrikeEndTurnCoverFacts: noSerializedExecutionReferences,
-      deathSavingThrow: noSerializedExecutionReferences,
+      deathSavingThrow: (value) =>
+        d20RollModifierTermReferences(value.d20RollModifiers),
       spawnedCompanionConnection: noSerializedExecutionReferences,
       grappleOutcome: (value) =>
         Match.value(value).pipe(

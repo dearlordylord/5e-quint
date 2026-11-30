@@ -75,4 +75,30 @@ module d20RollModifierTermsCoreExamples {
     assert(not(hasFixedNumber(d4))),
     assert(fixedNumber(d4) == 0),
   }
+
+  run termsAddTheirDiceAndFixedNumbers = all {
+    assert(
+      termsTotal(
+        [bless, bane, passWithoutTrace],
+        [{ source: "bless", results: [3] }, { source: "bane", results: [1] }],
+      ) == TermsTotalOf(12)
+    ),
+    assert(termsTotal([passWithoutTrace, enthrall], []) == TermsTotalOf(0)),
+    assert(termsTotal([], []) == TermsTotalOf(0)),
+  }
+
+  run diceThatDontFitTheTermsAreRefused = all {
+    assert(termsTotal([bless], []) == DiceDontFit),
+    assert(termsTotal([bless], [{ source: "bless", results: [5] }]) == DiceDontFit),
+    assert(termsTotal([bless], [{ source: "bless", results: [1, 2] }]) == DiceDontFit),
+    assert(
+      termsTotal([bless], [{ source: "bless", results: [1] }, { source: "bless", results: [2] }])
+        == DiceDontFit
+    ),
+    assert(
+      termsTotal([bless], [{ source: "bless", results: [1] }, { source: "bane", results: [2] }])
+        == DiceDontFit
+    ),
+    assert(termsTotal([passWithoutTrace], [{ source: "passWithoutTrace", results: [1] }]) == DiceDontFit),
+  }
 }

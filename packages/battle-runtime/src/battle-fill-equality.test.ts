@@ -218,6 +218,28 @@ const naturalOneRerollDieDecisionArbitrary: fc.Arbitrary<
       }) as const,
   ),
 );
+const d20RollModifierDiceRollArbitrary = fc.record({
+  sourceCombatantId: combatantIdArbitrary,
+  sourceProcedureRef: fc
+    .integer({ min: 0, max: 2 })
+    .map((ordinal) =>
+      battleProcedureExecutionRef(
+        battleCharacterExecutionScopeRef(
+          battleId("equality-battle"),
+          combatantId("combatant:equality:0"),
+          battleExecutionScopeOrdinal(0),
+        ),
+        NonNegativeInteger(ordinal),
+      ),
+    ),
+  results: fc.tuple(fc.integer({ min: 1, max: 4 }).map(DieRollResult)),
+});
+const d20RollModifierDiceArbitrary = fc
+  .tuple(
+    d20RollModifierDiceRollArbitrary,
+    fc.array(d20RollModifierDiceRollArbitrary, { maxLength: 1 }),
+  )
+  .map(([first, rest]) => [first, ...rest] as const);
 const rolledDiceGroupArbitrary = fc.record({
   results: fc.array(dieRollArbitrary, { minLength: 1, maxLength: 3 }),
 });
@@ -351,6 +373,12 @@ const comparableBattleFillArbitrary: fc.Arbitrary<BattleContinuationComparableFi
         holeId: battleHoleIdArbitrary,
         value: d20RollArbitrary,
         d20TestRerolls: fc.tuple(naturalOneRerollDieDecisionArbitrary),
+      }),
+      fc.record({
+        kind: fc.constant("deathSavingThrow" as const),
+        holeId: battleHoleIdArbitrary,
+        value: d20RollArbitrary,
+        d20RollModifierDice: d20RollModifierDiceArbitrary,
       }),
     ),
   );
@@ -803,6 +831,48 @@ describe("resubmitted fill continuity", () => {
       battleResubmittedFillKeepsAcceptedFill(
         deathSavingThrow(1),
         deathSavingThrow(2, reroll),
+      ),
+    ).toBe(false);
+  });
+
+  test("death saving throws differ when their roll modifier dice differ", () => {
+    const bless = (face: number) => ({
+      sourceCombatantId: combatantId("combatant:equality:0"),
+      sourceProcedureRef: battleProcedureExecutionRef(
+        battleCharacterExecutionScopeRef(
+          battleId("equality-battle"),
+          combatantId("combatant:equality:0"),
+          battleExecutionScopeOrdinal(0),
+        ),
+        NonNegativeInteger(0),
+      ),
+      results: [DieRollResult(face)] as const,
+    });
+    const deathSavingThrow = (
+      face: number | undefined,
+    ): DeathSavingThrowFill => ({
+      kind: "deathSavingThrow",
+      holeId: holeId("continuity-hole:death-save-dice"),
+      value: d20Roll(8),
+      ...(face === undefined ? {} : { d20RollModifierDice: [bless(face)] }),
+    });
+
+    expect(
+      battleContinuationFillEquals(deathSavingThrow(2), deathSavingThrow(2)),
+    ).toBe(true);
+    expect(
+      battleContinuationFillEquals(deathSavingThrow(2), deathSavingThrow(3)),
+    ).toBe(false);
+    expect(
+      battleContinuationFillEquals(
+        deathSavingThrow(2),
+        deathSavingThrow(undefined),
+      ),
+    ).toBe(false);
+    expect(
+      battleResubmittedFillKeepsAcceptedFill(
+        deathSavingThrow(2),
+        deathSavingThrow(3),
       ),
     ).toBe(false);
   });

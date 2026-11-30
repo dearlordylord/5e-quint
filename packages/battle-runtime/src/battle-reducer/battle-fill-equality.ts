@@ -1,5 +1,6 @@
 import type {
   BattleAttackRollResult,
+  BattleD20RollModifierDiceRoll,
   BattleD20TestAddedDieDecision,
   BattleD20TestDieRerollDecision,
   BattleD20TestOutcomeAddedDieDecision,
@@ -153,6 +154,10 @@ export function battleContinuationFillEquals(
         b.kind === "deathSavingThrow" &&
         left.holeId === b.holeId &&
         left.value === b.value &&
+        d20RollModifierDiceEqual(
+          left.d20RollModifierDice,
+          b.d20RollModifierDice,
+        ) &&
         rerollDecisionListsEqual(
           left.d20TestRerolls,
           b.d20TestRerolls,
@@ -175,6 +180,26 @@ export function battleContinuationFillEquals(
         ),
     }),
   );
+}
+
+/**
+ * Whether two death saves give the same dice for their roll modifier terms:
+ * both give none, or both give the same faces for each term's source.
+ */
+function d20RollModifierDiceEqual(
+  left: readonly BattleD20RollModifierDiceRoll[] | undefined,
+  right: readonly BattleD20RollModifierDiceRoll[] | undefined,
+): boolean {
+  return left === undefined || right === undefined
+    ? left === right
+    : sameMultisetBy(
+        left,
+        right,
+        (leftRoll, rightRoll) =>
+          leftRoll.sourceCombatantId === rightRoll.sourceCombatantId &&
+          leftRoll.sourceProcedureRef === rightRoll.sourceProcedureRef &&
+          arrayValuesEqual(leftRoll.results, rightRoll.results),
+      );
 }
 
 export function battleFillPrefixAccumulated(

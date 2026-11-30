@@ -7166,7 +7166,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt"
       ],
-      "reason": "The QNT owner models which of a creature's roll modifier effects reach one D20 Test: an effect reaches the roll kinds it names, a skill filter narrows it to checks with that skill, a skill still to be chosen reaches nothing, and each reaching effect stays its own term with its source; a flat amount or dice of size 1 has a fixed signed number. The runtime module applies that rule to the roller's active effects and gives each hole its terms: weapon, Stat Block and spell attack roll holes, skill check and escape check holes, and the spellcasting ability check hole carry an optional non-empty list, and saving throw holes the table judges, Concentration among them, list each term as a target bonus. The table rolls the dice and supplies the total or the outcome, so the terms tell it what to add. Not yet covered: Death Saving Throws, whose outcome the engine judges from the d20 alone, so a term there needs the fill to carry its dice; Exhaustion's d20 penalty, since the battle has no Exhaustion state; and Combining Spell Effects (the same spell cast twice on one target gives its benefit once), since active effects carry no same-spell fact, so two casters' Bless still give two terms. The contract tests pin Bless and Bane on a weapon attack, Bless on a spell attack with the frontier codec keeping it and refusing a term whose source creature doesn't own its procedure, no terms without an effect, Guidance and Pass without Trace on a Stealth check while Bless and a Perception Guidance stay off it, an Athletics Guidance on the Athletics escape check only, Bless as a target bonus on Bane's save and on a Concentration save, a check-wide modifier on Dispel Magic's spellcasting ability check while an Arcana one stays off it, and the signed fixed numbers.",
+      "reason": "The QNT owner models which of a creature's roll modifier effects reach one D20 Test: an effect reaches the roll kinds it names, a skill filter narrows it to checks with that skill, a skill still to be chosen reaches nothing, and each reaching effect stays its own term with its source; a flat amount or dice of size 1 has a fixed signed number. The runtime module applies that rule to the roller's active effects and gives each hole its terms: weapon, Stat Block and spell attack roll holes, skill check and escape check holes, and the spellcasting ability check hole carry an optional non-empty list, and saving throw holes the table judges, Concentration among them, list each term as a target bonus. The table rolls the dice and supplies the total or the outcome, so the terms tell it what to add. The engine judges a Death Saving Throw itself, so its hole lists the terms too and its fill gives the faces for each term with dice, one roll per term with one face per die from 1 to the die's size; the QNT owner and the runtime add those faces and each fixed number, and refuse dice that are missing, extra, short or too high. That total is the save's bonus: it counts toward 10, a 1 or a 20 on the d20 still decides first, and a reroll keeps it (ASSUMPTIONS A69). Not yet covered: Exhaustion's d20 penalty, since the battle has no Exhaustion state; and Combining Spell Effects (the same spell cast twice on one target gives its benefit once), since active effects carry no same-spell fact, so two casters' Bless still give two terms. The contract tests pin Bless and Bane on a weapon attack, Bless on a spell attack with the frontier codec keeping it and refusing a term whose source creature doesn't own its procedure, no terms without an effect, Guidance and Pass without Trace on a Stealth check while Bless and a Perception Guidance stay off it, an Athletics Guidance on the Athletics escape check only, Bless as a target bonus on Bane's save and on a Concentration save, a check-wide modifier on Dispel Magic's spellcasting ability check while an Arcana one stays off it, the signed fixed numbers, and a Blessed or Baned dying creature's Death Saving Throw: Bless's die turning a natural 8 into a success, Bane's die turning a 10 into a failure, a natural 1 and a natural 20 deciding whatever the dice add, a fixed term needing no dice, invalid dice refused, and the frontier codec keeping the caster's Bless on the hole.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/d20-roll-modifier-terms.ts"
@@ -7178,9 +7178,11 @@
         ".references/srd-5.2.1/spells.md#Guidance",
         ".references/srd-5.2.1/spells.md#Pass without Trace",
         ".references/srd-5.2.1/spells.md#Enthrall",
-        "UBIQUITOUS_LANGUAGE.md#D20-Rolls"
+        ".references/srd-5.2.1/playing-the-game.md#Death Saving Throws",
+        "UBIQUITOUS_LANGUAGE.md#D20-Rolls",
+        "ASSUMPTIONS.md#a69-a-bonus-to-a-death-saving-throw-counts-toward-10-after-the-d20s-1-or-20"
       ],
-      "title": "Every attack roll, ability check and table-judged saving throw hole lists the roll modifier effects on the roller that reach that roll, such as Bless, Bane, Guidance and Pass without Trace, so the table that rolls the dice can't miss a term"
+      "title": "Every attack roll, ability check and saving throw hole lists the roll modifier effects on the roller that reach that roll, such as Bless, Bane, Guidance and Pass without Trace, so the table that rolls the dice can't miss a term, and a Death Saving Throw adds the dice the fill gives for its terms"
     }
   ],
   "battleHoleFrontier": [
@@ -22476,7 +22478,8 @@
         "pattern-match",
         "set",
         "list",
-        "membership"
+        "membership",
+        "fold"
       ],
       "obligationId": "BATTLE.D20_TEST.ROLL_MODIFIER_TERMS",
       "proofOnly": [

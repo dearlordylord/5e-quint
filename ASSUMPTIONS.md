@@ -573,7 +573,8 @@ regains 1 Hit Point. A later reroll of that d20 by another source replaces only
 the d20 and keeps the bonus, as a reroll keeps a save's other modifiers. A die
 added to a failed Death Saving Throw (Bardic Inspiration, after its rerolls as
 A68 sets) is a bonus the same way: it counts toward 10, and it can't change a 1
-or a 20.
+or a 20. So is a roll modifier effect that reaches saving throws (Bless's 1d4,
+Bane's minus 1d4), which the creature adds from the start and a reroll keeps.
 
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Death
 Saving Throws": "Roll 1d20. If the roll is 10 or higher, you succeed" and "When
@@ -588,7 +589,9 @@ doesn't say whether a reroll of the d20 by another source keeps a bonus
 Indomitable added; the model keeps it, since the reroll replaces the die and
 not the saving throw's modifiers. Bardic Inspiration adds "the number rolled to
 the d20", which the model reads the same way as any bonus: it adds to the roll's
-total, and the d20 still shows its face.
+total, and the d20 still shows its face. `.references/srd-5.2.1/spells.md`,
+"Bless": "the target adds 1d4 to the attack roll or save", and "Bane": "must
+subtract 1d4 from the attack roll or save"; the model reads them the same way.
 
 ## A70: A die added to a missed attack roll answers the Armor Class as it stands
 

@@ -23,6 +23,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
+import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
   applyCondition,
@@ -1619,14 +1620,16 @@ export function applyStartTurnDeathSavingThrow(
 }
 
 export function deathSavingThrowHole(
-  actorId: CombatantId,
+  actor: BattleCreatureState,
 ): BattleDeathSavingThrowHole {
   return {
     kind: "deathSavingThrow",
     holeInstanceKey: DEATH_SAVING_THROW_HOLE_INSTANCE,
     holeId: DEATH_SAVING_THROW_HOLE_ID,
     label: "Death Saving Throw",
-    combatantId: actorId,
+    combatantId: actor.combatantId,
+    // A Death Saving Throw is a saving throw: Bless's d4 reaches it.
+    ...d20RollModifierHoleField(actor, { kind: "saving_throw" }),
   };
 }
 

@@ -7048,6 +7048,13 @@ export type BattleD20RollModifierTerm = BattleActiveEffectSource & {
   readonly delta: BattleD20RollModifierDelta;
 };
 /**
+ * The dice the roller rolled for one roll modifier term whose outcome the
+ * engine judges (a Death Saving Throw): the term's effect and each face.
+ */
+export type BattleD20RollModifierDiceRoll = BattleActiveEffectSource & {
+  readonly results: ReadonlyNonEmptyArray<DieRollResult>;
+};
+/**
  * A bonus or penalty the target adds to its saving throw: a flat number from
  * a creature's effect, the degree of cover the table ruled for the target, or
  * a roll modifier effect's number or dice.
@@ -7292,6 +7299,12 @@ export type BattleDeathSavingThrowHole = {
   readonly label: string;
   readonly combatantId: CombatantId;
   readonly rollMode?: AttackRollMode;
+  /**
+   * The roll modifier effects that reach this roll, when any does. The engine
+   * judges a Death Saving Throw, so the fill gives the dice of each term that
+   * has them.
+   */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -8250,6 +8263,8 @@ export type BattleFill =
       readonly kind: "deathSavingThrow";
       readonly holeId: BattleHoleId;
       readonly value: D20Roll;
+      /** One entry for each of the hole's roll modifier terms with dice. */
+      readonly d20RollModifierDice?: ReadonlyNonEmptyArray<BattleD20RollModifierDiceRoll>;
       readonly d20TestRerolls?: BattleDeathSavingThrowD20TestRerollDecisions;
       readonly d20TestAddedDice?: BattleDeathSavingThrowAddedDieDecisions;
     }

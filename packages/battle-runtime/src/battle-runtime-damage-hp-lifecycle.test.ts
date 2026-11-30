@@ -270,7 +270,7 @@ describe("damage and hit point lifecycle helpers", () => {
       unmodifiedDeathSavingThrowRoll(d20Roll(1)),
     ).get(fighterId);
     expect(failedSave?.hp).toBe(zeroFighter.hp);
-    expect(deathSavingThrowHole(fighterId)).toMatchObject({
+    expect(deathSavingThrowHole(zeroFighter)).toMatchObject({
       kind: "deathSavingThrow",
       combatantId: fighterId,
     });

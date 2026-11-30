@@ -174,6 +174,8 @@ export function savingThrowAfterRollDecisions<T extends BattleD20TestOutcome>(
 export function deathSavingThrowAfterRollDecisions(
   input: D20TestAfterRollContext & {
     readonly fill: Extract<BattleFill, { readonly kind: "deathSavingThrow" }>;
+    /** What the roll modifier terms that reach the roll add (Bless's d4). */
+    readonly rollModifierBonus: number;
   },
 ): D20TestAfterRoll<
   DeathSavingThrowRoll,

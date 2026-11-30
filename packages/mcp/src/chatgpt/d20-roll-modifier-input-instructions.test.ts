@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import type { BattleHole } from "@dnd/battle-runtime";
+import {
+  battleProcedureExecutionRefForTest,
+  fighterId,
+  goblinTurnBattle,
+  testQuarterstaffAttack,
+} from "../../../battle-runtime/src/battle-runtime.test-support.ts";
+import { attackRollHole } from "../../../battle-runtime/src/battle-reducer/attack-roll.ts";
+import { deathSavingThrowHole } from "../../../battle-runtime/src/battle-reducer/damage-apply.ts";
+import {
+  createDraft2020JsonSchemaValidator,
+  requireJsonSchema,
+} from "../../test-support/json-schema.ts";
+import { battleInputGuidance } from "./battle-input-guidance.ts";
+
+const blessTerm = {
+  sourceCombatantId: fighterId,
+  sourceProcedureRef: battleProcedureExecutionRefForTest("bless-guidance"),
+  delta: { dice: 1, dieSize: 4, sign: "+" },
+} as const;
+
+function guidanceFor(hole: BattleHole) {
+  const [guidance] = battleInputGuidance(hole);
+  if (guidance === undefined) throw new Error("Expected input guidance");
+  return guidance;
+}
+
+function fighter() {
+  const creature = goblinTurnBattle().combatants.get(fighterId);
+  if (creature === undefined) throw new Error("Expected the fighter");
+  return creature;
+}
+
+describe("roll modifier input guidance", () => {
+  it("asks for an attack roll's terms inside the total", () => {
+    const hole: BattleHole = {
+      ...attackRollHole(undefined, testQuarterstaffAttack(), "normal"),
+      d20RollModifiers: [blessTerm],
+    };
+    expect(guidanceFor(hole).instructions.join(" ")).toContain(
+      "Roll modifier effects reach this roll: +1d4. Roll each term's dice",
+    );
+  });
+
+  it("asks a Death Saving Throw for each term's dice beside the d20", () => {
+    const hole: BattleHole = {
+      ...deathSavingThrowHole(fighter()),
+      d20RollModifiers: [blessTerm],
+    };
+    const guidance = guidanceFor(hole);
+    expect(guidance.instructions.join(" ")).toContain(
+      "Roll modifier effects reach this Death Saving Throw: +1d4. Keep value as the d20's face.",
+    );
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "death save fill"),
+    );
+    expect(
+      validate({
+        kind: "deathSavingThrow",
+        holeId: hole.holeId,
+        value: 8,
+        d20RollModifierDice: [
+          {
+            sourceCombatantId: blessTerm.sourceCombatantId,
+            sourceProcedureRef: blessTerm.sourceProcedureRef,
+            results: [3],
+          },
+        ],
+      }).valid,
+    ).toBe(true);
+  });
+
+  it("says nothing of terms when none reach the roll", () => {
+    expect(
+      guidanceFor(deathSavingThrowHole(fighter())).instructions.join(" "),
+    ).not.toContain("Roll modifier effects");
+  });
+});

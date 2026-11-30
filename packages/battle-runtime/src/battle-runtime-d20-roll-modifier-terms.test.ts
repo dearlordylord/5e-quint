@@ -6,6 +6,7 @@
 // save"), "Guidance" ("adds 1d4 to any ability check using the chosen
 // skill") and "Pass without Trace" ("a +10 bonus to Dexterity (Stealth)
 // checks").
+import { DieRollResult } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -19,6 +20,7 @@ import {
   characterSeed,
   combatantId,
   damageRollFill,
+  deathSavingThrowFill,
   elapsedTimeTicks,
   endTurn,
   fighterAttackSubject,
@@ -32,17 +34,23 @@ import {
   requireCharacterSpellProcedureRefForTest,
   requireResolved,
   resolveBattleSubject,
+  startBattleRight,
   startBattleSessionRight,
   targetFill,
   type BattleState,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
 import type { BattleActiveEffectOccurrenceTemplate } from "./effect-execution-ref.ts";
-import type { BattleD20RollModifierTerm } from "./battle-state-execution.ts";
+import type {
+  BattleD20RollModifierDiceRoll,
+  BattleD20RollModifierTerm,
+  BattleFill,
+} from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
 import {
   d20RollModifierTermFixedNumber,
   d20RollModifierTerms,
+  d20RollModifierTermsTotal,
 } from "./battle-reducer/d20-roll-modifier-terms.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -515,5 +523,237 @@ describe("D20 Test roll modifier terms", () => {
     expect(save.targetBonuses).toEqual([
       { kind: "rollModifier", targetId: goblinId, ...term("bless", bless) },
     ]);
+  });
+});
+
+const dyingFighterId = combatantId("dying-fighter");
+
+function dyingFighterBattle(
+  effects: readonly (readonly [string, RollModifierFixture])[],
+): BattleState {
+  return withRollModifiers(
+    startBattleRight({
+      battleId: battleId("battle-death-save-roll-modifier-terms"),
+      combatants: [
+        characterSeed({ initiative: 20 }),
+        characterSeed({
+          combatantId: dyingFighterId,
+          displayName: "Dying Fighter",
+          initiative: 10,
+          currentHp: 0,
+          attack: null,
+        }),
+      ],
+    }),
+    dyingFighterId,
+    fighterId,
+    effects,
+  );
+}
+
+const endFighterTurn = {
+  tag: "runtimeCommand",
+  actorId: fighterId,
+  command: "endTurn",
+} satisfies BattleSubject;
+
+function dice(
+  name: string,
+  ...faces: readonly [number, ...number[]]
+): BattleD20RollModifierDiceRoll {
+  const [first, ...rest] = faces;
+  return {
+    sourceCombatantId: fighterId,
+    sourceProcedureRef: sourceRef(name),
+    results: [DieRollResult(first), ...rest.map(DieRollResult)],
+  };
+}
+
+function deathSaveWithDice(
+  state: BattleState,
+  roll: number,
+  d20RollModifierDice?: readonly [
+    BattleD20RollModifierDiceRoll,
+    ...BattleD20RollModifierDiceRoll[],
+  ],
+) {
+  const hole = requireResultHole(
+    endTurn({ state, actorId: fighterId }),
+    "deathSavingThrow",
+  );
+  const fill: BattleFill = {
+    ...deathSavingThrowFill(hole, roll),
+    ...(d20RollModifierDice === undefined ? {} : { d20RollModifierDice }),
+  };
+  return resolveBattleSubject({
+    state,
+    subject: endFighterTurn,
+    fills: [fill],
+  });
+}
+
+function dyingFighterAfter(result: ReturnType<typeof deathSaveWithDice>) {
+  return requireCombatant(requireResolved(result).state, dyingFighterId);
+}
+
+describe("Death Saving Throw roll modifier terms", () => {
+  test("a Blessed dying creature's hole lists Bless and the fill gives its die", () => {
+    const state = dyingFighterBattle([["bless", bless]]);
+
+    expect(
+      requireResultHole(
+        endTurn({ state, actorId: fighterId }),
+        "deathSavingThrow",
+      ).d20RollModifiers,
+    ).toEqual([term("bless", bless, fighterId)]);
+    expect(
+      dyingFighterAfter(deathSaveWithDice(state, 8, [dice("bless", 2)]))
+        .zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 1, failures: 0 } },
+    });
+    expect(
+      dyingFighterAfter(deathSaveWithDice(state, 7, [dice("bless", 2)]))
+        .zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 0, failures: 1 } },
+    });
+  });
+
+  test("a 1 or a 20 on the d20 decides first, whatever Bless or Bane adds", () => {
+    const blessed = dyingFighterBattle([["bless", bless]]);
+    const baned = dyingFighterBattle([["bane", bane]]);
+
+    expect(
+      dyingFighterAfter(deathSaveWithDice(blessed, 1, [dice("bless", 4)]))
+        .zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 0, failures: 2 } },
+    });
+    expect(
+      dyingFighterAfter(deathSaveWithDice(baned, 20, [dice("bane", 4)])).hp,
+    ).toBe(1);
+  });
+
+  test("Bane subtracts its die from the total", () => {
+    expect(
+      dyingFighterAfter(
+        deathSaveWithDice(dyingFighterBattle([["bane", bane]]), 10, [
+          dice("bane", 1),
+        ]),
+      ).zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 0, failures: 1 } },
+    });
+  });
+
+  test("a fixed-number term needs no dice", () => {
+    const fixedBonus: RollModifierFixture = {
+      on: ["saving_throw"],
+      delta: { kind: "fixedNumber", amount: 2, sign: "+" },
+      skillFilter: { kind: "none" },
+    };
+    expect(
+      dyingFighterAfter(
+        deathSaveWithDice(dyingFighterBattle([["fixed", fixedBonus]]), 8),
+      ).zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 1, failures: 0 } },
+    });
+  });
+
+  test("missing, extra, short or oversized dice are an invalid fill", () => {
+    const state = dyingFighterBattle([["bless", bless]]);
+    const invalid = {
+      tag: "invalid",
+      reason: "invalidFill",
+    };
+
+    expect(deathSaveWithDice(state, 8)).toMatchObject(invalid);
+    expect(
+      deathSaveWithDice(state, 8, [dice("bless", 2), dice("bane", 2)]),
+    ).toMatchObject(invalid);
+    expect(deathSaveWithDice(state, 8, [dice("bless", 5)])).toMatchObject(
+      invalid,
+    );
+    expect(
+      deathSaveWithDice(state, 8, [dice("bless", 1), dice("bless", 1)]),
+    ).toMatchObject(invalid);
+    expect(
+      d20RollModifierTermsTotal(
+        [
+          term(
+            "bless",
+            { ...bless, delta: { dice: 2, dieSize: 4, sign: "+" } },
+            fighterId,
+          ),
+        ],
+        [dice("bless", 3)],
+      ),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      d20RollModifierTermsTotal(
+        [
+          term("bless", bless, fighterId),
+          term("bane", bane, fighterId),
+          term("pass-without-trace", passWithoutTrace, fighterId),
+        ],
+        [dice("bless", 3), dice("bane", 1)],
+      ),
+    ).toEqual({ tag: "total", total: 12 });
+  });
+
+  test("a death save hole with the caster's Bless passes the frontier codec", () => {
+    const base = spellBattle({
+      preparedSpells: [spellRecord(blessUnitId)],
+      targetHp: 0,
+    });
+    const blessRef = requireCharacterSpellProcedureRefForTest(
+      base,
+      spellCasterId,
+      spellSlotInvocationRef(blessUnitId, 1, "rollModifier"),
+    );
+    const state = battleStateWithAllocatedEffectOccurrencesForTest({
+      state: base.state,
+      occurrences: [
+        {
+          kind: "activeEffect",
+          ownerId: spellTargetId,
+          effect: {
+            kind: "d20RollModifier",
+            sourceProcedureRef: blessRef,
+            sourceCombatantId: spellCasterId,
+            ...bless,
+            expiresAt: {
+              kind: "duration",
+              durationTicks: elapsedTimeTicks(600),
+            },
+          },
+        },
+      ],
+    }).state;
+    const awaitingSave = endTurn({ state, actorId: spellCasterId });
+    if (awaitingSave.tag !== "needsHoles") {
+      throw new Error("Expected End Turn to await the Death Saving Throw.");
+    }
+
+    expect(
+      requireResultHole(awaitingSave, "deathSavingThrow").d20RollModifiers,
+    ).toEqual([
+      {
+        sourceCombatantId: spellCasterId,
+        sourceProcedureRef: blessRef,
+        delta: bless.delta,
+      },
+    ]);
+    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+      snapshot: awaitingSave.snapshot,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: spellCasterId,
+        command: "endTurn",
+      },
+      holes: battleResolutionHolesForTest(awaitingSave),
+    });
   });
 });

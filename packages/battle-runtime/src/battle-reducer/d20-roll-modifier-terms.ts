@@ -16,6 +16,7 @@ import type { Skill } from "@dnd/surface/surface/types";
 import type {
   BattleActiveEffect,
   BattleCreatureState,
+  BattleD20RollModifierDiceRoll,
   BattleD20RollModifierTerm,
 } from "../battle-state-execution.ts";
 import type { BattleD20RollModifierKind } from "./domain-constants.ts";
@@ -115,4 +116,73 @@ export function d20RollModifierTermFixedNumber(
         : undefined;
   if (magnitude === undefined) return undefined;
   return term.delta.sign === "-" ? -magnitude : magnitude;
+}
+
+/** The signed number a set of terms adds, or why the dice given don't fit. */
+export type D20RollModifierTermsTotal =
+  | { readonly tag: "total"; readonly total: number }
+  | { readonly tag: "invalid"; readonly issue: string };
+
+function sameTermSource(
+  term: BattleD20RollModifierTerm,
+  roll: BattleD20RollModifierDiceRoll,
+): boolean {
+  return (
+    term.sourceCombatantId === roll.sourceCombatantId &&
+    term.sourceProcedureRef === roll.sourceProcedureRef
+  );
+}
+
+function diceTermTotal(
+  term: BattleD20RollModifierTerm & {
+    readonly delta: { readonly dice: number; readonly dieSize: number };
+  },
+  rolls: readonly BattleD20RollModifierDiceRoll[],
+): number | undefined {
+  const matching = rolls.filter((roll) => sameTermSource(term, roll));
+  const [roll] = matching;
+  if (
+    roll === undefined ||
+    matching.length !== 1 ||
+    roll.results.length !== term.delta.dice ||
+    roll.results.some((result) => result > term.delta.dieSize)
+  ) {
+    return undefined;
+  }
+  const sum = roll.results.reduce((total, result) => total + result, 0);
+  return term.delta.sign === "-" ? -sum : sum;
+}
+
+/**
+ * What a roll's terms add when the engine judges the roll: each fixed number,
+ * and the dice the roller rolled for each other term, given once per term
+ * with as many faces as the term has dice and none above its die size.
+ */
+export function d20RollModifierTermsTotal(
+  terms: readonly BattleD20RollModifierTerm[],
+  rolls: readonly BattleD20RollModifierDiceRoll[],
+): D20RollModifierTermsTotal {
+  const diceTerms = terms.filter(
+    (term) => d20RollModifierTermFixedNumber(term) === undefined,
+  );
+  const everyRollHasATerm = rolls.every((roll) =>
+    diceTerms.some((term) => sameTermSource(term, roll)),
+  );
+  const totals = terms.map(
+    (term) =>
+      d20RollModifierTermFixedNumber(term) ??
+      ("dieSize" in term.delta
+        ? diceTermTotal({ ...term, delta: term.delta }, rolls)
+        : undefined),
+  );
+  return everyRollHasATerm && totals.every((total) => total !== undefined)
+    ? {
+        tag: "total",
+        total: totals.reduce<number>((sum, total) => sum + (total ?? 0), 0),
+      }
+    : {
+        tag: "invalid",
+        issue:
+          "Give one dice roll for each roll modifier term with dice, with one face per die from 1 to its size.",
+      };
 }
