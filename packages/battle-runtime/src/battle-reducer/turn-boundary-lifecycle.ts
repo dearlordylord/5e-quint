@@ -82,6 +82,7 @@ import type {
   BattleSaveGatedConditionRepeatSavingThrowOutcomeHole,
   BattleHole,
   BattleHoleId,
+  BattleOrdinaryHole,
   BattleObjectOutcomeAccumulation,
   BattleResolutionInput,
   BattleResolutionResult,
@@ -5534,7 +5535,7 @@ function resolveSeededSelfRestorationEndTurn(input: {
     ]);
     return routeEvents === undefined ? result : { ...result, routeEvents };
   };
-  const request = (hole: BattleHole): BattleResolutionResult =>
+  const request = (hole: BattleOrdinaryHole): BattleResolutionResult =>
     fills.every((fill) => accepted.some(acceptsEndTurnFill(fill)))
       ? withRoutes(
           turnBoundaryNeedsHolesResult({
@@ -5816,7 +5817,7 @@ type SeededOutgoingEffectStep =
   | { readonly kind: "invalid" }
   | {
       readonly kind: "needsHole";
-      readonly hole: BattleHole;
+      readonly hole: BattleOrdinaryHole;
       readonly accepted: readonly EndTurnFillIdentity[];
     }
   | {

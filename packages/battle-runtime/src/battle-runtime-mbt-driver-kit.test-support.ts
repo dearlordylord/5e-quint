@@ -18851,6 +18851,8 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Battle runtime MBT does not model damage type holes.",
           );
         }),
+      )
+      .pipe(
         Match.when({ kind: "interruptDecision" }, () => {
           throw new Error("Battle runtime MBT does not model reaction holes.");
         }),

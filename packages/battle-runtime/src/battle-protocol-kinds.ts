@@ -138,6 +138,8 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "savingThrowOutcome",
         () => "savingThrowOutcome" as const,
       ),
+    )
+    .pipe(
       byBattleFillKind(
         "selfTransformationModeChoice",
         () => "selfTransformationModeChoice" as const,
