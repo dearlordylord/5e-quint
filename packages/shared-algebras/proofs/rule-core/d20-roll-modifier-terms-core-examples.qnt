@@ -41,6 +41,11 @@ module d20RollModifierTermsCoreExamples {
     skillFilter: FixedSkill("perception"),
     delta: minusTen,
   }
+  pure val perceptionGuidance: RollModifierEffect = {
+    ...stealthGuidance,
+    source: "perceptionGuidance",
+    skillFilter: FixedSkill("perception"),
+  }
   pure val unchosenGuidance: RollModifierEffect = {
     ...stealthGuidance,
     source: "unchosenGuidance",
@@ -48,7 +53,7 @@ module d20RollModifierTermsCoreExamples {
   }
 
   pure val everyEffect: List[RollModifierEffect] =
-    [bless, bane, stealthGuidance, passWithoutTrace, enthrall, unchosenGuidance]
+    [bless, bane, stealthGuidance, passWithoutTrace, enthrall]
 
   // A d4 from a second creature's effect of another spell: the same delta as
   // Bless.
@@ -102,8 +107,13 @@ module d20RollModifierTermsCoreExamples {
     assert(rollModifierTerms([secondBless], attack) == [secondBless]),
   }
 
-  run aCastingThatDoesntReachTheRollLeavesTheOtherInPlace = all {
-    assert(rollModifierTerms([stealthGuidance, unchosenGuidance], stealthCheck) == [stealthGuidance]),
+  // Guidance cast for Perception after Guidance for Stealth: equally potent,
+  // so the more recent applies, and Stealth checks get neither.
+  run theMostRecentCastingAppliesEvenToRollsItDoesntReach = all {
+    assert(rollModifierTerms([stealthGuidance, perceptionGuidance], stealthCheck) == []),
+    assert(rollModifierTerms([stealthGuidance, perceptionGuidance], perceptionCheck) == [perceptionGuidance]),
+    assert(rollModifierTerms([perceptionGuidance, stealthGuidance], stealthCheck) == [stealthGuidance]),
+    assert(rollModifierTerms([perceptionGuidance, stealthGuidance], perceptionCheck) == []),
   }
 
   run aSkillFilterReachesOnlyChecksWithThatSkill = all {

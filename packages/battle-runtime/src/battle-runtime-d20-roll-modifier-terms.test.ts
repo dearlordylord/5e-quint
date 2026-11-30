@@ -114,6 +114,12 @@ const perceptionGuidance: RollModifierFixture = {
   delta: { dice: 1, dieSize: 4, sign: "+" },
   skillFilter: { kind: "fixed", skill: "perception" },
 };
+const perceptionEnthrall: RollModifierFixture = {
+  spellCombiningKey: SpellCombiningKeySchema.make("enthrall"),
+  on: ["ability_check"],
+  delta: { kind: "fixedNumber", amount: 10, sign: "-" },
+  skillFilter: { kind: "fixed", skill: "perception" },
+};
 const passWithoutTrace: RollModifierFixture = {
   spellCombiningKey: SpellCombiningKeySchema.make("pass-without-trace"),
   on: ["ability_check"],
@@ -174,7 +180,7 @@ function fighterWithEveryModifier(): BattleState {
     [
       ["bless", bless],
       ["stealth-guidance", stealthGuidance],
-      ["perception-guidance", perceptionGuidance],
+      ["enthrall", perceptionEnthrall],
       ["pass-without-trace", passWithoutTrace],
     ],
   );
@@ -621,24 +627,43 @@ describe("Combining Spell Effects", () => {
     }
   });
 
-  test("a casting that doesn't reach the roll leaves the other casting's term", () => {
-    const fighter = requireCombatant(fighterWithEveryModifier(), fighterId);
-
-    expect(
-      d20RollModifierTerms(fighter, {
-        kind: "ability_check",
-        skill: "perception",
-      }),
-    ).toEqual([term("perception-guidance", perceptionGuidance)]);
-    expect(
-      d20RollModifierTerms(fighter, {
-        kind: "ability_check",
-        skill: "stealth",
-      }),
-    ).toEqual([
-      term("stealth-guidance", stealthGuidance),
-      term("pass-without-trace", passWithoutTrace),
+  // ASSUMPTIONS A79: castings combine before any roll is matched.
+  test("the more recent Guidance applies, even to checks only the earlier one reaches", () => {
+    function guidedFighter(
+      effects: readonly (readonly [string, RollModifierFixture])[],
+    ) {
+      return requireCombatant(
+        withRollModifiers(
+          fighterVsGoblinBattle(),
+          fighterId,
+          goblinId,
+          effects,
+        ),
+        fighterId,
+      );
+    }
+    const stealthCheck = { kind: "ability_check", skill: "stealth" } as const;
+    const perceptionCheck = {
+      kind: "ability_check",
+      skill: "perception",
+    } as const;
+    const perceptionLast = guidedFighter([
+      ["stealth-guidance", stealthGuidance],
+      ["perception-guidance", perceptionGuidance],
     ]);
+    const stealthLast = guidedFighter([
+      ["perception-guidance", perceptionGuidance],
+      ["stealth-guidance", stealthGuidance],
+    ]);
+
+    expect(d20RollModifierTerms(perceptionLast, stealthCheck)).toEqual([]);
+    expect(d20RollModifierTerms(perceptionLast, perceptionCheck)).toEqual([
+      term("perception-guidance", perceptionGuidance),
+    ]);
+    expect(d20RollModifierTerms(stealthLast, stealthCheck)).toEqual([
+      term("stealth-guidance", stealthGuidance),
+    ]);
+    expect(d20RollModifierTerms(stealthLast, perceptionCheck)).toEqual([]);
   });
 
   test("casting Bless on a creature another caster blessed leaves it one Bless term", () => {

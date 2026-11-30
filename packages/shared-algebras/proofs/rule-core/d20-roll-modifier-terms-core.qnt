@@ -17,7 +17,7 @@
 //   the same spell cast multiple times don't combine. Instead, the most potent
 //   effect—such as the highest bonus—from those castings applies while their
 //   durations overlap. The most recent effect applies if the castings are
-//   equally potent".
+//   equally potent and their durations overlap".
 //
 // Scope: which of a creature's roll modifier effects reach one D20 Test, the
 // fixed number a term adds when it has one, and what the terms add when the
@@ -91,20 +91,23 @@ module d20RollModifierTermsCore {
       ))
 
   // Effects of different spells all apply; of the castings of one spell, only
-  // the most potent, or the most recent of the equally potent. The castings
-  // stay on the creature, so the one that applies changes when another ends.
+  // the most potent, or the most recent of the equally potent, whatever rolls
+  // each reaches. The castings stay on the creature, so the one that applies
+  // changes when another ends.
   pure def combinedSpellEffects(effects: List[RollModifierEffect]): List[RollModifierEffect] =
     range(0, effects.length()).foldl([], (kept, index) =>
       if (appliesAmongCastings(effects, index)) kept.append(effects[index]) else kept)
 
-  // The terms the hole for this roll carries: one for each effect that reaches
-  // it and applies, in the creature's order, each keeping its source, so two
-  // effects of different spells with the same delta stay two terms.
+  // The terms the hole for this roll carries: one for each effect that applies
+  // and reaches it, in the creature's order, each keeping its source, so two
+  // effects of different spells with the same delta stay two terms. Castings
+  // combine before any roll is matched, so a casting that applies stops an
+  // equally potent earlier one even on rolls only the earlier one reaches.
   pure def rollModifierTerms(
     effects: List[RollModifierEffect],
     roll: D20Roll,
   ): List[RollModifierEffect] =
-    combinedSpellEffects(effects.select(effect => reachesRoll(effect, roll)))
+    combinedSpellEffects(effects).select(effect => reachesRoll(effect, roll))
 
   // A flat amount, or dice of size 1, always adds the same number.
   pure def hasFixedNumber(delta: RollModifierDelta): bool =
