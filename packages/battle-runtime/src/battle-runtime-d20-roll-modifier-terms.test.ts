@@ -51,6 +51,7 @@ import {
   type BattleFill,
 } from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
+import type { BattleExhaustionConditionLevel } from "./battle-reducer/exhaustion.ts";
 import {
   d20RollModifierTermFixedNumber,
   d20RollModifierTerms,
@@ -156,6 +157,7 @@ function term(
   sourceCombatantId: CombatantId = goblinId,
 ): BattleD20RollModifierTerm {
   return {
+    source: "rollModifierEffect",
     sourceCombatantId,
     sourceProcedureRef: sourceRef(name),
     delta: effect.delta,
@@ -308,6 +310,7 @@ describe("D20 Test roll modifier terms", () => {
       requireResultHole(awaitingRoll, "attackRoll").d20RollModifiers,
     ).toEqual([
       {
+        source: "rollModifierEffect",
         sourceCombatantId: spellCasterId,
         sourceProcedureRef: blessRef,
         delta: bless.delta,
@@ -680,6 +683,7 @@ describe("Combining Spell Effects", () => {
     ).toHaveLength(2);
     expect(d20RollModifierTerms(target, { kind: "attack_roll" })).toEqual([
       {
+        source: "rollModifierEffect",
         sourceCombatantId: spellCasterId,
         sourceProcedureRef: act.subject.procedureRef,
         delta: bless.delta,
@@ -692,23 +696,35 @@ const dyingFighterId = combatantId("dying-fighter");
 
 function dyingFighterBattle(
   effects: readonly (readonly [string, RollModifierFixture])[],
-  options: { readonly heroicInspiration?: boolean } = {},
+  options: {
+    readonly heroicInspiration?: boolean;
+    readonly exhaustionLevel?: BattleExhaustionConditionLevel;
+  } = {},
 ): BattleState {
+  const dyingFighter = characterSeed({
+    combatantId: dyingFighterId,
+    displayName: "Dying Fighter",
+    initiative: 10,
+    currentHp: 0,
+    attack: null,
+    ...(options.heroicInspiration === true
+      ? { heroicInspiration: HEROIC_INSPIRATION_AVAILABLE }
+      : {}),
+  });
   return withRollModifiers(
     startBattleRight({
       battleId: battleId("battle-death-save-roll-modifier-terms"),
       combatants: [
         characterSeed({ initiative: 20 }),
-        characterSeed({
-          combatantId: dyingFighterId,
-          displayName: "Dying Fighter",
-          initiative: 10,
-          currentHp: 0,
-          attack: null,
-          ...(options.heroicInspiration === true
-            ? { heroicInspiration: HEROIC_INSPIRATION_AVAILABLE }
-            : {}),
-        }),
+        options.exhaustionLevel === undefined
+          ? dyingFighter
+          : {
+              ...dyingFighter,
+              creatureInit: {
+                ...dyingFighter.creatureInit,
+                exhaustionLevel: options.exhaustionLevel,
+              },
+            },
       ],
     }),
     dyingFighterId,
@@ -988,6 +1004,7 @@ describe("Death Saving Throw roll modifier terms", () => {
       requireResultHole(awaitingSave, "deathSavingThrow").d20RollModifiers,
     ).toEqual([
       {
+        source: "rollModifierEffect",
         sourceCombatantId: spellCasterId,
         sourceProcedureRef: blessRef,
         delta: bless.delta,
@@ -1001,6 +1018,151 @@ describe("Death Saving Throw roll modifier terms", () => {
         command: "endTurn",
       },
       holes: battleResolutionHolesForTest(awaitingSave),
+    });
+  });
+});
+
+describe("Exhaustion on D20 Tests", () => {
+  // rules-glossary.md, "Exhaustion [Condition]": "When you make a D20 Test,
+  // the roll is reduced by 2 times your Exhaustion level."
+  const exhaustionTwo: BattleD20RollModifierTerm = {
+    source: "exhaustion",
+    delta: { kind: "fixedNumber", sign: "-", amount: 4 },
+  };
+
+  function exhaustedFighterAttack(
+    effects: readonly (readonly [string, RollModifierFixture])[],
+  ) {
+    const base = fighterVsGoblinBattle();
+    const fighter = requireCombatant(base, fighterId);
+    const exhausted = withRollModifiers(
+      {
+        ...base,
+        combatants: new Map(base.combatants).set(fighterId, {
+          ...fighter,
+          exhaustionLevel: 2,
+        }),
+      },
+      fighterId,
+      goblinId,
+      effects,
+    );
+    const subject = fighterAttackSubject(exhausted, "Longsword");
+    const targetHole = attackInitialTargetHole(exhausted, subject);
+    if (targetHole.kind !== "targetChoice") {
+      throw new Error("Expected the attack to ask for a target.");
+    }
+    return {
+      subject,
+      awaitingRoll: resolveBattleSubject({
+        state: exhausted,
+        subject,
+        fills: [targetFill(targetHole, goblinId)],
+      }),
+    };
+  }
+
+  test("a weapon attack roll hole carries Bless and then Exhaustion", () => {
+    const { awaitingRoll } = exhaustedFighterAttack([["bless", bless]]);
+
+    expect(
+      requireResultHole(awaitingRoll, "attackRoll").d20RollModifiers,
+    ).toEqual([term("bless", bless), exhaustionTwo]);
+  });
+
+  test("the frontier codec keeps an Exhaustion term, which names no source creature", () => {
+    const { subject, awaitingRoll } = exhaustedFighterAttack([]);
+
+    expect(
+      requireResultHole(awaitingRoll, "attackRoll").d20RollModifiers,
+    ).toEqual([exhaustionTwo]);
+    if (awaitingRoll.tag !== "needsHoles") {
+      throw new Error("Expected the attack to await its attack roll.");
+    }
+    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+      snapshot: awaitingRoll.snapshot,
+      subject,
+      holes: battleResolutionHolesForTest(awaitingRoll),
+    });
+  });
+
+  test("a saving throw hole lists an exhausted target's Exhaustion as a target bonus", () => {
+    const base = spellBattle({ preparedSpells: [spellRecord(baneUnitId)] });
+    const target = requireCombatant(base.state, spellTargetId);
+    const session = battleRuntimeSessionForTest({
+      ...base,
+      state: {
+        ...base.state,
+        combatants: new Map(base.state.combatants).set(spellTargetId, {
+          ...target,
+          exhaustionLevel: 2,
+        }),
+      },
+    });
+    const act = spellAct({ session, spellId: baneUnitId });
+    const saveHole = requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          spellTargetListFill(
+            requireHole(act.initialHoles, "spellTargetList"),
+            spellCasterId,
+            baneUnitId,
+            [spellTargetId],
+          ),
+        ],
+      }),
+      "savingThrowOutcome",
+    );
+
+    expect(saveHole.targetBonuses).toEqual([
+      { kind: "rollModifier", targetId: spellTargetId, ...exhaustionTwo },
+    ]);
+  });
+
+  test("an exhausted dying creature's Death Saving Throw is reduced with no dice to give", () => {
+    const state = dyingFighterBattle([], { exhaustionLevel: 1 });
+
+    expect(
+      requireResultHole(
+        endTurn({ state, actorId: fighterId }),
+        "deathSavingThrow",
+      ).d20RollModifiers,
+    ).toEqual([
+      {
+        source: "exhaustion",
+        delta: { kind: "fixedNumber", sign: "-", amount: 2 },
+      },
+    ]);
+    expect(
+      dyingFighterAfter(deathSaveWithDice(state, 11)).zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 0, failures: 1 } },
+    });
+    expect(
+      dyingFighterAfter(deathSaveWithDice(state, 12)).zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 1, failures: 0 } },
+    });
+  });
+
+  test("Bless's die and Exhaustion's penalty both count toward 10", () => {
+    const state = dyingFighterBattle([["bless", bless]], {
+      exhaustionLevel: 2,
+    });
+
+    expect(
+      dyingFighterAfter(deathSaveWithDice(state, 12, [dice("bless", 1)]))
+        .zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 0, failures: 1 } },
+    });
+    expect(
+      dyingFighterAfter(deathSaveWithDice(state, 12, [dice("bless", 2)]))
+        .zeroHpLifecycle,
+    ).toMatchObject({
+      deathSaves: { tag: "dying", deathSaves: { successes: 1, failures: 0 } },
     });
   });
 });

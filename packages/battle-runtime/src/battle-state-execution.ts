@@ -282,8 +282,16 @@ import type {
   StatBlockExecutionSnapshot,
   StatBlockResourceGraphAdmissionFailure,
 } from "./stat-block-execution-state.ts";
-import type { StatBlockId, UnitId } from "@dnd/shared/game-facts";
+import type {
+  StatBlockId,
+  SurfaceCondition,
+  UnitId,
+} from "@dnd/shared/game-facts";
 import type { SpellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
+import type {
+  BattleExhaustionLevel,
+  ExhaustionD20TestPenalty,
+} from "./battle-reducer/exhaustion.ts";
 import type { BattleCompanionDurableId } from "./companion-state.ts";
 
 export type BattleStatBlockExecutionCatalog = {
@@ -4565,6 +4573,8 @@ type BattleCreatureStateCommon = {
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;
+  /** The creature's Exhaustion level, which no battle procedure changes. */
+  readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
   readonly movementSpentFeet: MovementFeet;
   readonly ammunitionStocks: readonly BattleAmmunitionStock[];
@@ -4795,7 +4805,8 @@ export type BattleStateInitIssueFacts =
   | {
       readonly kind: "initialConditionImmune";
       readonly combatantId: CombatantId;
-      readonly condition: Condition;
+      /** The condition, or Exhaustion when the creature starts with a level. */
+      readonly condition: SurfaceCondition;
     }
   | {
       /**
@@ -7038,15 +7049,42 @@ export type BattleSavingThrowRollModeProjection = {
   readonly targetId: CombatantId;
   readonly rollMode: AttackRollMode;
 };
+/** Where a D20 Test's roll modifier term comes from. */
+export const BATTLE_D20_ROLL_MODIFIER_TERM_SOURCES = [
+  "rollModifierEffect",
+  "exhaustion",
+] as const;
+export type BattleD20RollModifierTermSource =
+  (typeof BATTLE_D20_ROLL_MODIFIER_TERM_SOURCES)[number];
+
 /**
- * A roll modifier effect that reaches a D20 Test (Bless's d4, Bane's d4,
- * Guidance's d4 on its skill, Pass without Trace's +10 on Stealth): the
- * number or dice the roller adds or subtracts, and the effect that gives it.
+ * A number or dice the roller adds to or subtracts from a D20 Test, and what
+ * gives it:
+ * - a roll modifier effect that reaches the roll (Bless's d4, Bane's d4,
+ *   Guidance's d4 on its skill, Pass without Trace's +10 on Stealth);
+ * - the roller's Exhaustion, which reduces every D20 Test by 2 times its
+ *   level.
  * The table rolls any dice and includes them in the total it supplies.
  */
-export type BattleD20RollModifierTerm = BattleActiveEffectSource & {
-  readonly delta: BattleD20RollModifierDelta;
-};
+export type BattleD20RollModifierTerm =
+  | (BattleActiveEffectSource & {
+      readonly source: "rollModifierEffect";
+      readonly delta: BattleD20RollModifierDelta;
+    })
+  | {
+      readonly source: "exhaustion";
+      readonly delta: {
+        readonly kind: "fixedNumber";
+        readonly sign: "-";
+        readonly amount: ExhaustionD20TestPenalty;
+      };
+    };
+
+/** A term from a roll modifier effect, which names the effect's procedure. */
+export type BattleD20RollModifierEffectTerm = Extract<
+  BattleD20RollModifierTerm,
+  { readonly source: "rollModifierEffect" }
+>;
 /**
  * The dice the roller rolled for one roll modifier term whose outcome the
  * engine judges (a Death Saving Throw): the term's effect and each face.
@@ -8903,6 +8941,7 @@ type BattleCreatureSnapshotCommon = {
   }[];
   readonly armorClass: ArmorClass;
   readonly size: Size;
+  readonly exhaustionLevel: BattleExhaustionLevel;
   readonly zeroHpLifecycle: BattleCreatureZeroHpLifecycleSnapshot;
   readonly conditions: readonly Condition[];
   readonly concentrating: boolean;

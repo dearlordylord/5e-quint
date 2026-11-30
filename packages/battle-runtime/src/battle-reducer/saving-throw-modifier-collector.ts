@@ -67,6 +67,7 @@ export type SavingThrowRollModeSource =
 /** Where a saving throw's bonus or penalty comes from. */
 export const SAVING_THROW_BONUS_SOURCES = [
   "rollModifierEffect",
+  "exhaustion",
   "linkedDefense",
   "turnConstraint",
   "cover",
@@ -369,11 +370,12 @@ function targetBonusContributions(
   context: SavingThrowContext,
 ): readonly SavingThrowContribution[] {
   return [
-    // Bless's d4, Bane's d4 and the like, which the table rolls.
+    // Bless's d4, Bane's d4 and the like, which the table rolls, and the
+    // target's Exhaustion.
     ...d20RollModifierTerms(target, { kind: "saving_throw" }).map(
       (term): SavingThrowContribution => ({
         role: "bonus",
-        source: "rollModifierEffect",
+        source: term.source,
         bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
       }),
     ),

@@ -19,6 +19,9 @@
 // - .references/srd-5.2.1/classes.md, "Hamstring Blow": "The target's Speed
 //   is reduced by 15 feet ... A target can be affected by only one Hamstring
 //   Blow at a time".
+// - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
+//   "Your Speed is reduced by a number of feet equal to 5 times your
+//   Exhaustion level."
 import { Match } from "effect";
 import { movementDeltaFeet, type MovementDeltaFeet } from "@dnd/shared/types";
 import {
@@ -43,6 +46,7 @@ import {
 } from "./domain-constants.ts";
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
 import { activeOngoingFeatureSpeedBonusFeet } from "./creature-state-queries.ts";
+import { exhaustionSpeedReductionFeet } from "./exhaustion.ts";
 
 export const SPEED_DELTA_SOURCES = [
   "passiveFeature",
@@ -51,6 +55,7 @@ export const SPEED_DELTA_SOURCES = [
   "weaponMasterySlow",
   "hamstringBlow",
   "heavyArmorStrength",
+  "exhaustion",
 ] as const;
 export type SpeedDeltaSource = (typeof SPEED_DELTA_SOURCES)[number];
 
@@ -171,6 +176,10 @@ function deltaContributions(
         : [],
     ),
     ...delta("heavyArmorStrength", heavyArmorStrengthDelta(state, combatant)),
+    ...delta(
+      "exhaustion",
+      -exhaustionSpeedReductionFeet(combatant.exhaustionLevel),
+    ),
   ];
 }
 

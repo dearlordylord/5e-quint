@@ -12,6 +12,7 @@ module speedCollectorCoreExamples {
     armorStrengthRequirement: 0,
     ratios: [],
     speedZero: false,
+    exhaustionLevel: 0,
   }
 
   run twoSlowsReduceSpeedByTenFeet = all {
@@ -57,6 +58,17 @@ module speedCollectorCoreExamples {
       armorStrengthRequirement: 13,
     }
     assert(creatureSpeed(slowArmored) == 0)
+  }
+
+  run eachExhaustionLevelReducesSpeedByFiveFeet = all {
+    val exhausted = { ...walker, exhaustionLevel: 3 }
+    all {
+      assert(creatureSpeed({ ...walker, exhaustionLevel: 1 }) == 25),
+      assert(creatureSpeed(exhausted) == 15),
+      assert(fixedSpecialSpeed(exhausted, 60) == 45),
+      assert(creatureSpeed({ ...exhausted, ratios: [{ numerator: 1, denominator: 2 }] }) == 7),
+      assert(creatureSpeed({ ...walker, ordinarySpeed: 20, exhaustionLevel: 5 }) == 0),
+    }
   }
 
   run aSpecialSpeedChangesByTheSameAmount = all {

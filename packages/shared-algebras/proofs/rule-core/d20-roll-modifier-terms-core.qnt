@@ -18,9 +18,12 @@
 //   effect—such as the highest bonus—from those castings applies while their
 //   durations overlap. The most recent effect applies if the castings are
 //   equally potent".
+// - .references/srd-5.2.1/rules-glossary.md#Exhaustion [Condition]: "When
+//   you make a D20 Test, the roll is reduced by 2 times your Exhaustion
+//   level."
 //
 // Scope: which of a creature's roll modifier effects reach one D20 Test, the
-// fixed number a term adds when it has one, and what the terms add when the
+// term its Exhaustion level gives every D20 Test, the fixed number a term adds when it has one, and what the terms add when the
 // engine judges the roll (a Death Saving Throw) from the dice the roller
 // gives. Which spell gives an effect, and how long it lasts, is owned by that
 // spell's lifecycle; for other rolls the table rolls any dice and supplies the
@@ -46,6 +49,28 @@ module d20RollModifierTermsCore {
     skillFilter: SkillFilter,
     delta: RollModifierDelta,
   }
+
+  // A term a D20 Test's hole carries: an effect's, named by the effect's
+  // source, or the creature's Exhaustion.
+  type RollModifierTerm = { source: str, delta: RollModifierDelta }
+
+  pure val ExhaustionSource: str = "exhaustion"
+
+  // rules-glossary.md#Exhaustion [Condition]: 2 times the level.
+  pure val ExhaustionD20TestPenaltyPerLevel = 2
+
+  pure def effectTerm(effect: RollModifierEffect): RollModifierTerm =
+    { source: effect.source, delta: effect.delta }
+
+  // Every D20 Test of a creature with Exhaustion is reduced; a level of 0 is
+  // no Exhaustion and gives no term.
+  pure def exhaustionTerms(exhaustionLevel: int): List[RollModifierTerm] =
+    if (exhaustionLevel > 0)
+      [{
+        source: ExhaustionSource,
+        delta: FixedAmount({ sign: -1, amount: ExhaustionD20TestPenaltyPerLevel * exhaustionLevel }),
+      }]
+    else []
 
   // A check's skill, when it uses one: the empty string for none.
   type D20Roll = { kind: D20RollKind, skill: str }
@@ -97,14 +122,25 @@ module d20RollModifierTermsCore {
     range(0, effects.length()).foldl([], (kept, index) =>
       if (appliesAmongCastings(effects, index)) kept.append(effects[index]) else kept)
 
-  // The terms the hole for this roll carries: one for each effect that reaches
-  // it and applies, in the creature's order, each keeping its source, so two
-  // effects of different spells with the same delta stay two terms.
-  pure def rollModifierTerms(
+  // The effects that reach this roll and apply, in the creature's order.
+  pure def appliedRollModifierEffects(
     effects: List[RollModifierEffect],
     roll: D20Roll,
   ): List[RollModifierEffect] =
     combinedSpellEffects(effects.select(effect => reachesRoll(effect, roll)))
+
+  // The terms the hole for this roll carries: one for each effect that reaches
+  // it and applies, in the creature's order, each keeping its source, so two
+  // effects of different spells with the same delta stay two terms; then the
+  // creature's Exhaustion, which reaches every D20 Test.
+  pure def rollModifierTerms(
+    effects: List[RollModifierEffect],
+    exhaustionLevel: int,
+    roll: D20Roll,
+  ): List[RollModifierTerm] =
+    appliedRollModifierEffects(effects, roll)
+      .foldl([], (terms, effect) => terms.append(effectTerm(effect)))
+      .concat(exhaustionTerms(exhaustionLevel))
 
   // A flat amount, or dice of size 1, always adds the same number.
   pure def hasFixedNumber(delta: RollModifierDelta): bool =
@@ -140,17 +176,17 @@ module d20RollModifierTermsCore {
 
   // A term with a fixed number needs no dice; any other needs exactly one
   // roll that fits its dice.
-  pure def termHasItsDice(term: RollModifierEffect, rolls: List[DiceRoll]): bool =
+  pure def termHasItsDice(term: RollModifierTerm, rolls: List[DiceRoll]): bool =
     hasFixedNumber(term.delta) or (
       rollsFor(term.source, rolls).length() == 1 and
       rollsFor(term.source, rolls).foldl(true, (fits, roll) => fits and rollFitsDice(term.delta, roll))
     )
 
-  pure def rollHasADiceTerm(roll: DiceRoll, terms: List[RollModifierEffect]): bool =
+  pure def rollHasADiceTerm(roll: DiceRoll, terms: List[RollModifierTerm]): bool =
     terms.select(term => term.source == roll.source and not(hasFixedNumber(term.delta))).length() > 0
 
   // The signed number one term adds: its fixed number, or its rolled faces.
-  pure def termValue(term: RollModifierEffect, rolls: List[DiceRoll]): int =
+  pure def termValue(term: RollModifierTerm, rolls: List[DiceRoll]): int =
     match term.delta {
       | FixedAmount(f) => f.sign * f.amount
       | Dice(d) =>
@@ -159,7 +195,7 @@ module d20RollModifierTermsCore {
             sum + roll.results.foldl(0, (faces, face) => faces + face))
     }
 
-  pure def termsTotal(terms: List[RollModifierEffect], rolls: List[DiceRoll]): TermsTotal =
+  pure def termsTotal(terms: List[RollModifierTerm], rolls: List[DiceRoll]): TermsTotal =
     if (
       terms.foldl(true, (fits, term) => fits and termHasItsDice(term, rolls)) and
       rolls.foldl(true, (fits, roll) => fits and rollHasADiceTerm(roll, terms))

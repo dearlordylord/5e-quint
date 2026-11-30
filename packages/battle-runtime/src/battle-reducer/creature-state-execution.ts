@@ -411,6 +411,7 @@ export function combatantSnapshot(
     }),
     armorClass: collectedArmorClass(state, combatant),
     size: combatantEffectiveSize(state, combatant),
+    exhaustionLevel: combatant.exhaustionLevel,
     zeroHpLifecycle: combatantZeroHpLifecycleSnapshot(combatant),
     conditions: activeConditions(
       combatant.conditions,

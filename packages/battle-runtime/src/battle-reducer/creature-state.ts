@@ -152,6 +152,7 @@ export {
 import { applyInitialZeroHpLifecycle } from "./damage-apply.ts";
 import { statBlockExecutionAdmissionCohort } from "../stat-block-execution.ts";
 import type { StatBlockExecutionAdmission } from "../stat-block-execution-state.ts";
+import { startingExhaustionLevel } from "./exhaustion.ts";
 import { druidWildShapeAvailableFormsIssueForProfile } from "./druid-wild-shape.ts";
 import { admitCharacterAttackExecution } from "../attack-execution.ts";
 import {
@@ -546,6 +547,7 @@ export function battleCreatureStateAdmissionFromInit(
     dodging: false,
     hidden: null,
     zeroHpLifecycle,
+    exhaustionLevel: startingExhaustionLevel(creatureInit.exhaustionLevel),
     reactionAvailable: true,
     movementSpentFeet: movementFeet(0),
     ammunitionStocks: creatureInit.ammunitionStocks,

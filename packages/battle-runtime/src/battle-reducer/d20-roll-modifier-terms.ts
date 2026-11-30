@@ -10,7 +10,8 @@
 // or save"), "Guidance" ("adds 1d4 to any ability check using the chosen
 // skill"), "Pass without Trace" ("a +10 bonus to Dexterity (Stealth)
 // checks") and "Enthrall" ("a −10 penalty to Wisdom (Perception) checks");
-// "Combining Spell Effects" for castings of one spell.
+// "Combining Spell Effects" for castings of one spell; rules-glossary.md,
+// "Exhaustion [Condition]" for the roller's Exhaustion.
 import { Match } from "effect";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { Skill } from "@dnd/surface/surface/types";
@@ -18,10 +19,12 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleD20RollModifierDiceRoll,
+  BattleD20RollModifierEffectTerm,
   BattleD20RollModifierTerm,
 } from "../battle-state-execution.ts";
 import type { BattleD20RollModifierKind } from "./domain-constants.ts";
 import { sameSpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
+import { exhaustionD20TestPenalty } from "./exhaustion.ts";
 
 /** The D20 Test a roll modifier effect may reach. */
 export type D20RollModifierRoll =
@@ -112,22 +115,46 @@ function combinedSpellEffects(
   );
 }
 
+// RAW: .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
+// "When you make a D20 Test, the roll is reduced by 2 times your Exhaustion
+// level."
+function exhaustionTerms(
+  roller: BattleCreatureState,
+): readonly BattleD20RollModifierTerm[] {
+  const amount = exhaustionD20TestPenalty(roller.exhaustionLevel);
+  return amount === undefined
+    ? []
+    : [
+        {
+          source: "exhaustion",
+          delta: { kind: "fixedNumber", sign: "-", amount },
+        },
+      ];
+}
+
 /**
- * The roll modifier effects on the roller that reach this roll, each as its
- * own term. Castings of the same spell give one term ("Combining Spell
- * Effects"): the most potent, or the most recent when equally potent.
+ * The terms that reach this roll of the roller's: each roll modifier effect
+ * on it as its own term, then its Exhaustion, which reaches every D20 Test.
+ * Castings of the same spell give one term ("Combining Spell Effects"): the
+ * most potent, or the most recent when equally potent.
  */
 export function d20RollModifierTerms(
   roller: BattleCreatureState,
   roll: D20RollModifierRoll,
 ): readonly BattleD20RollModifierTerm[] {
-  return combinedSpellEffects(
-    roller.activeEffects.filter((effect) => reachesRoll(effect, roll)),
-  ).map((effect) => ({
-    sourceCombatantId: effect.sourceCombatantId,
-    sourceProcedureRef: effect.sourceProcedureRef,
-    delta: effect.delta,
-  }));
+  return [
+    ...combinedSpellEffects(
+      roller.activeEffects.filter((effect) => reachesRoll(effect, roll)),
+    ).map(
+      (effect): BattleD20RollModifierTerm => ({
+        source: "rollModifierEffect",
+        sourceCombatantId: effect.sourceCombatantId,
+        sourceProcedureRef: effect.sourceProcedureRef,
+        delta: effect.delta,
+      }),
+    ),
+    ...exhaustionTerms(roller),
+  ];
 }
 
 /**
@@ -172,13 +199,14 @@ function sameTermSource(
   roll: BattleD20RollModifierDiceRoll,
 ): boolean {
   return (
+    term.source === "rollModifierEffect" &&
     term.sourceCombatantId === roll.sourceCombatantId &&
     term.sourceProcedureRef === roll.sourceProcedureRef
   );
 }
 
 function diceTermTotal(
-  term: BattleD20RollModifierTerm & {
+  term: BattleD20RollModifierEffectTerm & {
     readonly delta: { readonly dice: number; readonly dieSize: number };
   },
   rolls: readonly BattleD20RollModifierDiceRoll[],
@@ -215,7 +243,7 @@ export function d20RollModifierTermsTotal(
   const totals = terms.map(
     (term) =>
       d20RollModifierTermFixedNumber(term) ??
-      ("dieSize" in term.delta
+      (term.source === "rollModifierEffect" && "dieSize" in term.delta
         ? diceTermTotal({ ...term, delta: term.delta }, rolls)
         : undefined),
   );

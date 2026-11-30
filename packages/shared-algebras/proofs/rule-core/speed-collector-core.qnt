@@ -19,6 +19,9 @@
 // - .references/srd-5.2.1/spells.md#Haste ("doubled"), #Slow ("halved") and
 //   .references/srd-5.2.1/classes.md#Stunning Strike ("Speed is halved"):
 //   ratios of the Speed.
+// - .references/srd-5.2.1/rules-glossary.md#Exhaustion [Condition]: "Your
+//   Speed is reduced by a number of feet equal to 5 times your Exhaustion
+//   level."
 //
 // Scope: how the sources that change one creature's Speed combine. Which
 // effects a creature has is owned by the runtime; this core takes each
@@ -28,6 +31,8 @@ module speedCollectorCore {
   // equipment.md#Strength and #Slow: both reduce Speed by 10 feet.
   pure val HeavyArmorStrengthReduction = 10
   pure val WeaponMasterySlowReduction = 10
+  // rules-glossary.md#Exhaustion [Condition]: 5 feet per level.
+  pure val ExhaustionSpeedReductionPerLevel = 5
 
   type Ratio = { numerator: int, denominator: int }
 
@@ -43,6 +48,8 @@ module speedCollectorCore {
     armorStrengthRequirement: int,
     ratios: List[Ratio],
     speedZero: bool,
+    // 0 is no Exhaustion.
+    exhaustionLevel: int,
   }
 
   pure def sumOf(values: List[int]): int =
@@ -61,8 +68,12 @@ module speedCollectorCore {
   pure def slowDelta(c: SpeedCircumstances): int =
     -maxOf(c.slowReductions, 0)
 
+  // Each Exhaustion level reduces Speed by 5 feet.
+  pure def exhaustionDelta(c: SpeedCircumstances): int =
+    -(ExhaustionSpeedReductionPerLevel * c.exhaustionLevel)
+
   pure def totalDelta(c: SpeedCircumstances): int =
-    sumOf(c.deltas) + slowDelta(c) + heavyArmorDelta(c)
+    sumOf(c.deltas) + slowDelta(c) + heavyArmorDelta(c) + exhaustionDelta(c)
 
   pure def numeratorOf(c: SpeedCircumstances): int =
     foldl(c.ratios, 1, (product, ratio) => product * ratio.numerator)

@@ -68,6 +68,12 @@ module d20RollModifierTermsCoreExamples {
     delta: Dice({ sign: 1, dice: 2, dieSize: 4 }),
   }
 
+  pure def termsOf(effects: List[RollModifierEffect]): List[RollModifierTerm] =
+    effects.foldl([], (terms, effect) => terms.append(effectTerm(effect)))
+
+  pure val exhaustionThree: RollModifierTerm =
+    { source: ExhaustionSource, delta: FixedAmount({ sign: -1, amount: 6 }) }
+
   pure val attack: D20Roll = { kind: AttackRollKind, skill: NoSkill }
   pure val save: D20Roll = { kind: SavingThrowKind, skill: NoSkill }
   pure val stealthCheck: D20Roll = { kind: AbilityCheckKind, skill: "stealth" }
@@ -75,41 +81,41 @@ module d20RollModifierTermsCoreExamples {
   pure val checkWithoutSkill: D20Roll = { kind: AbilityCheckKind, skill: NoSkill }
 
   run blessAndBaneReachAttackRollsAndSaves = all {
-    assert(rollModifierTerms(everyEffect, attack) == [bless, bane]),
-    assert(rollModifierTerms(everyEffect, save) == [bless, bane]),
+    assert(appliedRollModifierEffects(everyEffect, attack) == [bless, bane]),
+    assert(appliedRollModifierEffects(everyEffect, save) == [bless, bane]),
   }
 
   run equalDeltasStaySeparateTerms = all {
-    assert(rollModifierTerms([bless, otherD4], attack) == [bless, otherD4]),
+    assert(appliedRollModifierEffects([bless, otherD4], attack) == [bless, otherD4]),
   }
 
   run castingsOfOneSpellGiveOneTerm = all {
-    assert(rollModifierTerms([bless, secondBless], attack) == [secondBless]),
-    assert(rollModifierTerms([secondBless, bless], attack) == [bless]),
-    assert(rollModifierTerms([bless, bane, secondBless], save) == [bane, secondBless]),
+    assert(appliedRollModifierEffects([bless, secondBless], attack) == [secondBless]),
+    assert(appliedRollModifierEffects([secondBless, bless], attack) == [bless]),
+    assert(appliedRollModifierEffects([bless, bane, secondBless], save) == [bane, secondBless]),
   }
 
   run theMostPotentCastingAppliesWhateverItsOrder = all {
-    assert(rollModifierTerms([strongerBless, bless], attack) == [strongerBless]),
-    assert(rollModifierTerms([bless, strongerBless], attack) == [strongerBless]),
+    assert(appliedRollModifierEffects([strongerBless, bless], attack) == [strongerBless]),
+    assert(appliedRollModifierEffects([bless, strongerBless], attack) == [strongerBless]),
     assert(doubledPotency(d4) == 5),
     assert(doubledPotency(minusTen) == 20),
     assert(doubledPotency(plusTen) == 20),
   }
 
   run theOtherCastingAppliesOnceOneEnds = all {
-    assert(rollModifierTerms([bless], attack) == [bless]),
-    assert(rollModifierTerms([secondBless], attack) == [secondBless]),
+    assert(appliedRollModifierEffects([bless], attack) == [bless]),
+    assert(appliedRollModifierEffects([secondBless], attack) == [secondBless]),
   }
 
   run aCastingThatDoesntReachTheRollLeavesTheOtherInPlace = all {
-    assert(rollModifierTerms([stealthGuidance, unchosenGuidance], stealthCheck) == [stealthGuidance]),
+    assert(appliedRollModifierEffects([stealthGuidance, unchosenGuidance], stealthCheck) == [stealthGuidance]),
   }
 
   run aSkillFilterReachesOnlyChecksWithThatSkill = all {
-    assert(rollModifierTerms(everyEffect, stealthCheck) == [stealthGuidance, passWithoutTrace]),
-    assert(rollModifierTerms(everyEffect, perceptionCheck) == [enthrall]),
-    assert(rollModifierTerms(everyEffect, checkWithoutSkill) == []),
+    assert(appliedRollModifierEffects(everyEffect, stealthCheck) == [stealthGuidance, passWithoutTrace]),
+    assert(appliedRollModifierEffects(everyEffect, perceptionCheck) == [enthrall]),
+    assert(appliedRollModifierEffects(everyEffect, checkWithoutSkill) == []),
   }
 
   run anUnchosenSkillReachesNoCheck = all {
@@ -126,26 +132,46 @@ module d20RollModifierTermsCoreExamples {
   run termsAddTheirDiceAndFixedNumbers = all {
     assert(
       termsTotal(
-        [bless, bane, passWithoutTrace],
+        termsOf([bless, bane, passWithoutTrace]),
         [{ source: "bless", results: [3] }, { source: "bane", results: [1] }],
       ) == TermsTotalOf(12)
     ),
-    assert(termsTotal([passWithoutTrace, enthrall], []) == TermsTotalOf(0)),
-    assert(termsTotal([], []) == TermsTotalOf(0)),
+    assert(termsTotal(termsOf([passWithoutTrace, enthrall]), []) == TermsTotalOf(0)),
+    assert(termsTotal(termsOf([]), []) == TermsTotalOf(0)),
   }
 
   run diceThatDontFitTheTermsAreRefused = all {
-    assert(termsTotal([bless], []) == DiceDontFit),
-    assert(termsTotal([bless], [{ source: "bless", results: [5] }]) == DiceDontFit),
-    assert(termsTotal([bless], [{ source: "bless", results: [1, 2] }]) == DiceDontFit),
+    assert(termsTotal(termsOf([bless]), []) == DiceDontFit),
+    assert(termsTotal(termsOf([bless]), [{ source: "bless", results: [5] }]) == DiceDontFit),
+    assert(termsTotal(termsOf([bless]), [{ source: "bless", results: [1, 2] }]) == DiceDontFit),
     assert(
-      termsTotal([bless], [{ source: "bless", results: [1] }, { source: "bless", results: [2] }])
+      termsTotal(termsOf([bless]), [{ source: "bless", results: [1] }, { source: "bless", results: [2] }])
         == DiceDontFit
     ),
     assert(
-      termsTotal([bless], [{ source: "bless", results: [1] }, { source: "bane", results: [2] }])
+      termsTotal(termsOf([bless]), [{ source: "bless", results: [1] }, { source: "bane", results: [2] }])
         == DiceDontFit
     ),
-    assert(termsTotal([passWithoutTrace], [{ source: "passWithoutTrace", results: [1] }]) == DiceDontFit),
+    assert(termsTotal(termsOf([passWithoutTrace]), [{ source: "passWithoutTrace", results: [1] }]) == DiceDontFit),
+  }
+
+  run exhaustionReducesEveryD20TestByTwicePerLevel = all {
+    assert(rollModifierTerms(everyEffect, 3, attack) == termsOf([bless, bane]).append(exhaustionThree)),
+    assert(rollModifierTerms([], 3, save) == [exhaustionThree]),
+    assert(rollModifierTerms([], 3, checkWithoutSkill) == [exhaustionThree]),
+    assert(rollModifierTerms(everyEffect, 0, perceptionCheck) == termsOf([enthrall])),
+    assert(exhaustionTerms(0) == []),
+    assert(exhaustionTerms(5) == [{ source: ExhaustionSource, delta: FixedAmount({ sign: -1, amount: 10 }) }]),
+  }
+
+  run exhaustionNeedsNoDiceAndCombinesWithEveryEffect = all {
+    assert(
+      termsTotal(
+        rollModifierTerms([bless, secondBless], 2, save),
+        [{ source: "secondBless", results: [4] }],
+      ) == TermsTotalOf(0)
+    ),
+    assert(termsTotal(exhaustionTerms(1), []) == TermsTotalOf(-2)),
+    assert(termsTotal(exhaustionTerms(1), [{ source: ExhaustionSource, results: [1] }]) == DiceDontFit),
   }
 }

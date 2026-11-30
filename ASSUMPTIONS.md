@@ -741,3 +741,22 @@ bonus as its example of potency but doesn't say how dice compare with each
 other or with a flat number, nor whether castings whose effects differ (one
 spell's choice of skill) combine for every roll or only where they overlap.
 The model compares averages and combines per roll.
+
+## A80: Exhaustion leaves Passive Perception, and a battle keeps the level it starts with
+
+**Assumption:** Exhaustion's penalty applies to the D20 Test roll, so it is a
+term on every attack roll, saving throw and ability check, Death Saving
+Throws among them, but not on Passive Perception, which is a score and not a
+roll. A creature keeps the Exhaustion level it starts the battle with, since
+no battle procedure gives or removes a level. A Character Sheet at level 6 is
+refused at the battle handoff, since its death of Exhaustion has no lifecycle
+state for the battle to start from.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
+"Exhaustion [Condition]": "When you make a D20 Test, the roll is reduced by 2
+times your Exhaustion level." "You die if your Exhaustion level is 6."
+"Passive Perception": "A creature's Passive Perception equals 10 plus the
+creature's Wisdom (Perception) check bonus. If the creature has Advantage on
+such checks, increase the score by 5." The SRD says what Advantage does to
+the score but not whether a penalty to the roll changes it, and doesn't say
+how a creature dead of Exhaustion enters a battle.

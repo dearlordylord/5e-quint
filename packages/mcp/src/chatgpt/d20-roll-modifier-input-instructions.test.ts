@@ -15,6 +15,7 @@ import {
 import { battleInputGuidance } from "./battle-input-guidance.ts";
 
 const blessTerm = {
+  source: "rollModifierEffect",
   sourceCombatantId: fighterId,
   sourceProcedureRef: battleProcedureExecutionRefForTest("bless-guidance"),
   delta: { dice: 1, dieSize: 4, sign: "+" },
@@ -39,7 +40,23 @@ describe("roll modifier input guidance", () => {
       d20RollModifiers: [blessTerm],
     };
     expect(guidanceFor(hole).instructions.join(" ")).toContain(
-      "Roll modifier effects reach this roll: +1d4. Roll each term's dice",
+      "Roll modifier terms reach this roll: +1d4. Roll each term's dice",
+    );
+  });
+
+  it("names an Exhaustion term among the roll's terms", () => {
+    const hole: BattleHole = {
+      ...attackRollHole(undefined, testQuarterstaffAttack(), "normal"),
+      d20RollModifiers: [
+        blessTerm,
+        {
+          source: "exhaustion",
+          delta: { kind: "fixedNumber", sign: "-", amount: 4 },
+        },
+      ],
+    };
+    expect(guidanceFor(hole).instructions.join(" ")).toContain(
+      "Roll modifier terms reach this roll: +1d4, -4 (Exhaustion).",
     );
   });
 
@@ -50,7 +67,7 @@ describe("roll modifier input guidance", () => {
     };
     const guidance = guidanceFor(hole);
     expect(guidance.instructions.join(" ")).toContain(
-      "Roll modifier effects reach this Death Saving Throw: +1d4. Keep value as the d20's face.",
+      "Roll modifier terms reach this Death Saving Throw: +1d4. Keep value as the d20's face.",
     );
     const validate = createDraft2020JsonSchemaValidator().getValidator(
       requireJsonSchema(guidance.fillSchema, "death save fill"),
@@ -74,6 +91,6 @@ describe("roll modifier input guidance", () => {
   it("says nothing of terms when none reach the roll", () => {
     expect(
       guidanceFor(deathSavingThrowHole(fighter())).instructions.join(" "),
-    ).not.toContain("Roll modifier effects");
+    ).not.toContain("Roll modifier terms");
   });
 });

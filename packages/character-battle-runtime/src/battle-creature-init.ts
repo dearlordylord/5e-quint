@@ -129,6 +129,7 @@ export type CharacterBuildCreatureInput = {
   readonly bookOfShadowsPresence?: CharacterBattleBookOfShadowsPresence;
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
+  readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
   readonly druidWildShapeAvailableForms?: readonly StatBlockRecord[];
   readonly ammunitionStocks: CharacterBattleCreatureInit["ammunitionStocks"];
   readonly armorClassBaseChoices?:
@@ -170,6 +171,7 @@ export type CharacterSheetBattleInitInput = Omit<
   | "bookOfShadowsPresence"
   | "resourceExpenditures"
   | "heroicInspiration"
+  | "exhaustionLevel"
   | "druidWildShapeAvailableForms"
 > & {
   readonly sheet: CharacterSheet<BattleSheetHistory>;
@@ -580,6 +582,7 @@ export function battleCreatureInitFromCharacterBuild(
         unitFeatures,
         resources,
         ...heroicInspirationInit(input.heroicInspiration),
+        ...exhaustionLevelInit(input.exhaustionLevel),
         ...(metamagic === undefined ? {} : { metamagic }),
         ...(spellcasting === undefined ? {} : { spellcasting }),
         ...(druidWildShapeAvailableForms === undefined
@@ -1300,6 +1303,12 @@ function otherOwnedWeaponsInit(
   return EffectArray.isReadonlyArrayNonEmpty(otherOwnedWeapons)
     ? { otherOwnedWeapons }
     : {};
+}
+
+function exhaustionLevelInit(
+  exhaustionLevel: CharacterBattleCreatureInit["exhaustionLevel"],
+): Pick<CharacterBattleCreatureInit, "exhaustionLevel"> {
+  return exhaustionLevel === undefined ? {} : { exhaustionLevel };
 }
 
 function heroicInspirationInit(
