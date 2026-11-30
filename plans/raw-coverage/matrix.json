@@ -25515,13 +25515,13 @@
     "fluffSpans": 1236,
     "nonFluffSpans": 22730,
     "closedNonFluffSpans": 22730,
-    "requirements": 76,
-    "executableRequirements": 26,
-    "qntModeled": 21,
-    "qntProved": 21,
-    "runtimeMapped": 21,
+    "requirements": 77,
+    "executableRequirements": 27,
+    "qntModeled": 22,
+    "qntProved": 22,
+    "runtimeMapped": 22,
     "runtimeTested": 11,
-    "runtimeParityCovered": 17,
+    "runtimeParityCovered": 18,
     "outOfScopeSpans": 1725,
     "ambiguousSpans": 0,
     "rawReviewedSections": 2920
@@ -52159,6 +52159,22 @@
       "ownerPath": "packages/battle-runtime/src/battle-runtime-multiattack-drop-prone.test.ts",
       "requirementIds": [
         "RAW-STAT-BLOCK-MULTIATTACK-001"
+      ]
+    },
+    {
+      "evidenceId": "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF",
+      "coverageMetric": "qnt-proof",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
+      "requirementIds": [
+        "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001"
+      ]
+    },
+    {
+      "evidenceId": "SB-SELF-ONLY-AT-WILL-CONDITION-MBT",
+      "coverageMetric": "runtime-parity",
+      "ownerPath": "packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts",
+      "requirementIds": [
+        "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001"
       ]
     }
   ],
@@ -81640,6 +81656,25 @@
       "evidenceClaims": [
         "SB-SPELLCASTING-CONCENTRATION-1",
         "SB-SPELLCASTING-CONCENTRATION-2"
+      ],
+      "trackerClaims": []
+    },
+    {
+      "id": "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001",
+      "title": "Oni self-only at-will Invisibility Bonus Action",
+      "coverageKind": "executable",
+      "sourceSpanIds": [
+        "SRD521-MONSTERS-MONSTERS-M-O-0856-002",
+        "SRD521-MONSTERS-MONSTERS-M-O-0856-003"
+      ],
+      "qntModeled": true,
+      "qntProved": true,
+      "runtimeMapped": true,
+      "runtimeTested": false,
+      "runtimeParityCovered": true,
+      "evidenceClaims": [
+        "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF",
+        "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
       ],
       "trackerClaims": []
     }

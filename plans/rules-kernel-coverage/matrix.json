@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 193,
-    "covered": 182,
+    "total": 194,
+    "covered": 183,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 153,
+      "battle": 154,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 182,
+      "covered": 183,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -6090,6 +6090,40 @@
       "title": "Restricted Stat Block spell invocation"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+      "kind": "profile-procedure",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/stat-block-self-only-at-will-condition.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": [
+        "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+      ],
+      "reason": "Scoped to the published Oni self-only at-will Invisibility Bonus Action and its actual retained Battle replay. Remaining restricted invocations stay under the broader open obligation.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-spell-invocation-admission.ts",
+        "packages/battle-runtime/src/stat-block-spell-invocation-selection.ts",
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Oni",
+        ".references/srd-5.2.1/spells.md#Invisibility",
+        ".references/srd-5.2.1/monsters.md#Parts-of-a-Stat-Block"
+      ],
+      "title": "Self-only at-will Stat Block condition invocation"
+    },
+    {
       "followUpTaskIds": ["GH-425"],
       "id": "BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT",
       "kind": "profile-procedure",
@@ -9965,6 +9999,12 @@
     {
       "obligationIds": ["BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED"],
       "profileId": "stat-block.spell-invocation.restricted"
+    },
+    {
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION"
+      ],
+      "profileId": "stat-block.spell-invocation.restricted-self-only-at-will-condition"
     },
     {
       "obligationIds": ["BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT"],
@@ -14366,6 +14406,20 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the bounded invocation admission, Bonus Action spend and application of source-owned Concentration.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Checks focused settlement, rejection atomicity and Concentration cleanup of the bounded invocation.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -16404,6 +16458,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-resource-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt",
       "role": "semantic-core"
     },
     {
@@ -22320,6 +22384,30 @@
         "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "comparison",
+        "boolean-connective",
+        "list"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+      ],
+      "status": "semantic-core-candidate"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -22650,6 +22738,7 @@
     "stat-block.resource-lifecycle",
     "stat-block.save-procedure",
     "stat-block.spell-invocation.restricted",
+    "stat-block.spell-invocation.restricted-self-only-at-will-condition",
     "stat-block.spell-invocation.unrestricted",
     "stat-block.spellcasting.at-will-group",
     "stat-block.spellcasting.limited-group",
