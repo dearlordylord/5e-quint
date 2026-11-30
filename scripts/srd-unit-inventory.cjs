@@ -706,6 +706,18 @@ const classFeatureSurfaceBlockers = new Map();
 
 const spellAccessSurfaceBlockers = new Map();
 
+const installedSpellUnitCatalogOnlyClosures = new Map([
+  [
+    "illusory_script",
+    {
+      kind: "catalog-only-closure",
+      owner: "document/exploration adjudication",
+      reason:
+        "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+    },
+  ],
+]);
+
 const spellUnitMissingClassifications = new Map([
   [
     "create_or_destroy_water",
@@ -729,14 +741,6 @@ const spellUnitMissingClassifications = new Map([
       kind: "catalog-only-closure",
       reason:
         "Created consumable berries, nourishment, inventory persistence, and later Bonus Action consumption are item/character-sheet pressure outside current promoted runtime owners.",
-    },
-  ],
-  [
-    "illusory_script",
-    {
-      kind: "catalog-only-closure",
-      reason:
-        "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
     },
   ],
   [
@@ -2615,6 +2619,12 @@ function installedSpellUnitOwnerClassification(
     isBattleReadinessClosure(claim.battleReadinessClosure)
       ? claim.battleReadinessClosure
       : undefined;
+  const catalogOnlyClosure = installedSpellUnitCatalogOnlyClosures.get(
+    row.candidateUnitId,
+  );
+  if (isInstalled && claim === undefined && catalogOnlyClosure !== undefined) {
+    return catalogOnlyClosure;
+  }
   const followUpTasks = claimFollowUpTasks(claim);
   if (battleReadinessClosure && isInstalled) {
     return {
@@ -6756,6 +6766,30 @@ function validateSrdUnitInventory(report) {
     if (installedClosureInvalid && authoredNotInstalledClosureInvalid) {
       issues.push(
         `Spell Unit catalog-only closure ${row.candidateUnitId} must reference either an authored, installed Spell Unit row classified catalog-only/dead-for-now or an authored not-installed Spell Unit row classified catalog-only/dead-for-now.`,
+      );
+    }
+  }
+  const observedInstalledCatalogOnlySpellIds = new Set();
+  for (const row of report.rows) {
+    if (row.rowKind !== "spell-unit-pressure") continue;
+    if (!installedSpellUnitCatalogOnlyClosures.has(row.candidateUnitId))
+      continue;
+    observedInstalledCatalogOnlySpellIds.add(row.candidateUnitId);
+    if (
+      row.authoredContent.state !== "authored-record-present" ||
+      row.catalogAdmission.state !== "installed" ||
+      row.unitProfileDisposition !== undefined ||
+      row.finalDisposition !== "catalog-only/dead-for-now"
+    ) {
+      issues.push(
+        `${row.id} must reference an authored, installed, catalog-only Spell Unit without a profile claim.`,
+      );
+    }
+  }
+  for (const unitId of installedSpellUnitCatalogOnlyClosures.keys()) {
+    if (!observedInstalledCatalogOnlySpellIds.has(unitId)) {
+      issues.push(
+        `Installed Spell Unit catalog-only closure references unknown row ${unitId}.`,
       );
     }
   }

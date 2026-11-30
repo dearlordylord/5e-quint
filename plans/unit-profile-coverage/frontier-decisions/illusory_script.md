@@ -1,6 +1,40 @@
-# Illusory Script Frontier Decision
+# Illusory Script frontier decision
 
-## RAW Sources
+## Decision
+
+Publish `illusory_script` as a catalog-only Spell Definition. The authored
+[Surface record](../../../packages/surface/content/illusory_script.dhall)
+defines the written illusion. The Bard, Warlock, and Wizard spell-list entries
+remain SRD pressure outside the strict executable denominator.
+
+The spell's effects belong to document and exploration adjudication. A runtime
+owner would need to retain a document's message, the caster's reader
+designations, and the presentation visible to each reader. The owner would also
+need to apply Truesight to the hidden message and erase both the original writing
+and the illusion on dispel. This decision assigns no runtime owner.
+
+## Expected published state
+
+The authored record and catalog membership are in source. The following
+generated results are pending regeneration and the owner checks.
+
+- The Surface publication contains the `illusory_script` Spell Definition.
+- The [SRD Unit inventory](../srd-unit-inventory.json) reports the three spell
+  pressure rows as `authored-record-present`, `installed`, and
+  `catalog-only/dead-for-now`. Their Battle readiness remains
+  `accepted-no-battle-effect`.
+- The [Level 1 support report](../LEVEL1_FULL_SUPPORT.md) lists the spell under
+  No Matrix SRD Pressure. The [Unit matrix](../unit-matrix.json) has no row for
+  this Spell Definition. The spell has no Unit claim, runtime profile, or
+  runtime support evidence.
+
+## Promotion gate
+
+Revisit the no-matrix decision if a runtime owner takes responsibility for the
+document effect described above. Use the existing acceptance requirements for
+any Unit claim, runtime profile, or strict support change.
+
+## RAW sources
 
 - `.references/srd-5.2.1/spells.md:3299` defines
   Illusory Script as a level 1 Illusion spell for Bard, Warlock, and Wizard.
@@ -34,104 +68,3 @@
 - `UBIQUITOUS_LANGUAGE.md:270` defines Illusion as deception magic.
 - `UBIQUITOUS_LANGUAGE.md:288` defines Truesight as a special sense that can
   detect visual illusions.
-
-## Current Generated State
-
-- Unit pressure id: `illusory_script`.
-- `plans/unit-profile-coverage/srd-unit-inventory.json` has three level-1 spell
-  pressure rows: Bard, Warlock, and Wizard.
-- Each row has `surface.state: outside-surface-runtime-mechanics`,
-  `authoredContent.state: missing-authored-record`,
-  `catalogAdmission.state: not-installed`, no owner evidence, and
-  `finalDisposition: catalog-only/dead-for-now`.
-- Each row has `battleReadinessStatus: accepted-no-battle-effect`.
-- `plans/unit-profile-coverage/unit-matrix.json` has no `illusory_script` Unit
-  matrix row.
-- `packages/surface/content/illusory_script.json` and
-  `packages/surface/content/illusory_script.dhall` do not exist.
-- `plans/unit-profile-coverage/unit-claims.jsonl`,
-  `plans/unit-profile-coverage/profiles.jsonl`,
-  `plans/unit-profile-coverage/unit-evidence.jsonl`, and
-  `plans/unit-profile-coverage/task-claims.jsonl` have no `illusory_script`
-  rows.
-- `plans/unit-profile-coverage/LEVEL1_FULL_SUPPORT.md` lists
-  `illusory_script` under No Matrix SRD Pressure, outside the strict executable
-  denominator.
-
-## Owner Classification
-
-- `packageOwner: null`
-- `closureKind: catalog-only/no-runtime-profile`
-
-No promoted runtime package currently owns authored document state, hidden
-message text, designated-reader access, altered text meaning, handwriting or
-language presentation, document cleanup when a spell is dispelled, or
-Truesight-based reading of written illusions. Existing battle-runtime vision
-work owns executable combat-facing senses and conditions where a UnitRecord
-exists; it does not own durable document contents, social/exploration reading
-permissions, or table-facing interpretation of written text.
-
-## Effect Classification
-
-| RAW effect                                                          | Classification                                                  | Rationale                                                                                                                                                                                          |
-| ------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Writing illusion on parchment, paper, or suitable material          | Runtime-detached document/illusion adjudication                 | The spell creates a persistent written-message presentation on a document-like object. No current runtime owner stores document contents or presentation variants.                                 |
-| Designated readers see normal writing and intended meaning          | Runtime-detached access/knowledge adjudication                  | Reader designation and message comprehension are table-facing access and knowledge facts, not battle-owned Spell Effect state.                                                                     |
-| Non-designated readers see unintelligible unknown or magical script | Runtime-detached presentation                                   | The altered appearance is document text presentation with no attack, save, damage, condition, movement, targeting, light, or obscurement consequence.                                              |
-| Alternate altered meaning, handwriting, and language                | Runtime-detached document/illusion adjudication                 | The alternate mode changes presentation and meaning of written text, including a known-language constraint, which belongs with a future document or language/presentation owner if one is created. |
-| Dispel cleanup removes original script and illusion                 | Future document owner pressure only if such an owner is created | Cleanup changes persistent document contents. Without a document subsystem, there is no runtime state to update.                                                                                   |
-| Truesight reads the hidden message                                  | Runtime-detached sense/reading adjudication                     | Truesight has a rules interaction with visual illusions, but reading hidden document text is a document/illusion adjudication result rather than a promoted battle-runtime reducer boundary.       |
-
-## Decision
-
-Keep `illusory_script` as no-matrix spell pressure with no runtime profile. Its
-SRD mechanics are persistent written illusion, reader-specific presentation,
-hidden-message comprehension, and dispel-time document cleanup. Those facts are
-document, language, and exploration adjudication outside the promoted runtime
-owner boundary.
-
-The existing Strict Level 1 report treatment is correct: the Bard, Warlock, and
-Wizard spell-list pressures are product readiness accepted/no-battle-effect
-pressure and remain outside strict support accounting because no executable Unit
-matrix row exists.
-
-## Promotion Gate
-
-Do not promote this pressure into a Unit claim or strict-support closure until
-the base Unit gates are true:
-
-- a SRD-provenance `illusory_script` Surface UnitRecord exists;
-- the UnitRecord is admitted into the relevant catalog boundary;
-
-After those gates, promotion still needs one of these owner decisions:
-
-- a document/illusion owner explicitly accepts hidden message contents,
-  designated-reader access, altered writing presentation, dispel cleanup, and
-  Truesight reading as durable runtime state; or
-- the decider chooses to close an admitted Unit as runtime-detached document and
-  illusion adjudication.
-
-Without those gates, adding a Unit claim, support profile, evidence row, or
-runtime behavior would treat a spell-list pressure row as a Unit that does not
-exist.
-
-## Follow-Up Tasks
-
-None for the current plan. A future document/illusion subsystem would be a new
-product boundary, not a Task 10 prerequisite. If that boundary is created later,
-add a separate implementation atom to author/admit `illusory_script` before
-adding any Unit claim, runtime closure, or runtime behavior.
-
-## Verification
-
-- RAW checked against `.references/srd-5.2.1/spells.md:3299`
-  through `.references/srd-5.2.1/spells.md:3312`.
-- Spell-list pressure checked against `.references/srd-5.2.1/classes.md:178`,
-  `.references/srd-5.2.1/classes.md:9357`, and
-  `.references/srd-5.2.1/classes.md:180`.
-- Rules glossary checked for Illusions and Truesight.
-- Ubiquitous language checked for Spell Definition, Spell Access, Spell
-  Invocation, Spell Effect, Illusion, and Truesight terminology.
-- Generated state checked against `srd-unit-inventory.json`,
-  `unit-matrix.json`, `LEVEL1_FULL_SUPPORT.md`, Surface content paths, and
-  existing claim/profile/evidence row files.
