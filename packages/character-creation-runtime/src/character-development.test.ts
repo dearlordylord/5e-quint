@@ -1,5 +1,6 @@
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
-import { DieRollResult } from "@dnd/shared/types";
+import { DieRollResult, PositiveInteger } from "@dnd/shared/types";
+import { HELD_ITEM_LAST_CHARGE_DESTRUCTION } from "@dnd/surface/surface/schema";
 import { Array, Option, Result } from "effect";
 import { expect, test } from "vitest";
 import {
@@ -19,6 +20,11 @@ import {
   type CharacterBuildClassLevelGain,
   type StoredCharacterBuild,
 } from "./index.ts";
+import { characterBuildEquipmentIssueMessage } from "./consumer-protocol.ts";
+import {
+  characterEquipmentItemId,
+  characterEquipmentItemUnitId,
+} from "./types.ts";
 import { characterBuildFeaturesWithWeaponMasterySelections } from "./mutable-class-choices.ts";
 import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
@@ -317,6 +323,96 @@ test("retained shared charge copies require an admitted authored destruction pol
       }),
     );
   }
+});
+
+test("restores one held last-charge copy only while its selected hand is free", () => {
+  const { unitCatalog, first } = ownedChargedItemFixture(
+    unitLibrary,
+    HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  );
+  const retained = retain(buildFor("fighter", 1));
+  const shield = characterEquipmentItemId({
+    slot: "shield",
+    unitId: success(characterEquipmentItemUnitId(unitId("equipment_shield"))),
+  });
+  const heldItem = { instanceId: first.instanceId, hand: "left" } as const;
+  const ownedShield = {
+    kind: "catalogItem",
+    itemId: shield,
+    quantity: PositiveInteger(1),
+  } as const;
+  const restoreEquipment = (equipment: {
+    readonly owned: readonly (typeof first | typeof ownedShield)[];
+    readonly loadout: {
+      readonly heldItem: typeof heldItem;
+      readonly shield?: typeof shield;
+    };
+  }) =>
+    restoreCharacterBuild({
+      retained: success(decodeStoredCharacterBuild({ ...retained, equipment })),
+      unitLibrary: unitCatalog,
+    });
+
+  expect(
+    success(restoreEquipment({ owned: [first], loadout: { heldItem } }))
+      .equipment.loadout.heldItem,
+  ).toEqual(heldItem);
+
+  for (const [equipment, cause, message] of [
+    [
+      { owned: [], loadout: { heldItem } },
+      { tag: "heldItemNotOwned", ...heldItem },
+      "Held item instance copy:one is not owned.",
+    ],
+    [
+      { owned: [first, ownedShield], loadout: { shield, heldItem } },
+      { tag: "heldItemHandOccupied", ...heldItem },
+      "Held item instance copy:one requires the left hand to be free.",
+    ],
+  ] as const) {
+    const result = restoreEquipment(equipment);
+    expect(result).toEqual(
+      Result.fail({ tag: "invalidRetainedEquipment", causes: [cause] }),
+    );
+    if (
+      Result.isSuccess(result) ||
+      result.failure.tag !== "invalidRetainedEquipment"
+    )
+      throw new Error("Expected retained equipment rejection.");
+    expect(
+      result.failure.causes.map(characterBuildEquipmentIssueMessage),
+    ).toEqual([message]);
+  }
+});
+
+test("rejects a last-charge copy when its Magic action has compound healing", () => {
+  const { unitCatalog, first } = ownedChargedItemFixture(
+    unitLibrary,
+    HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+    true,
+  );
+  const build = retain(buildFor("fighter", 1));
+  const retained = success(
+    decodeStoredCharacterBuild({
+      ...build,
+      equipment: {
+        ...build.equipment,
+        owned: [...build.equipment.owned, first],
+      },
+    }),
+  );
+  expect(restoreCharacterBuild({ retained, unitLibrary: unitCatalog })).toEqual(
+    Result.fail({
+      tag: "invalidRetainedEquipment",
+      causes: [
+        {
+          tag: "ownedItemDefinitionUnsupported",
+          instanceId: first.instanceId,
+          definitionId: first.definitionId,
+        },
+      ],
+    }),
+  );
 });
 
 test("retains an untrained starting shield but rejects changed untrained equipment", () => {

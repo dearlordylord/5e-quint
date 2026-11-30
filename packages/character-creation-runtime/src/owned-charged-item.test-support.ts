@@ -6,7 +6,13 @@ import { Option } from "effect";
 export function ownedChargedItemFixture(
   unitLibrary: UnitCatalog,
   destruction: ItemDestructionPolicy = { kind: "none" },
+  additionalHealingEffect = false,
 ) {
+  const healingEffect = {
+    kind: "heal_hp",
+    amount: { kind: "fixed", expr: { dice: 1, dieSize: 4 } },
+    target: "self",
+  };
   const activation = (activationId: string, chargeCost: number) => ({
     activationId,
     poolId: "glimmer",
@@ -16,13 +22,9 @@ export function ownedChargedItemFixture(
     phase: {
       kind: "direct",
       attachment: { kind: "self" },
-      effects: [
-        {
-          kind: "heal_hp",
-          amount: { kind: "fixed", expr: { dice: 1, dieSize: 4 } },
-          target: "self",
-        },
-      ],
+      effects: additionalHealingEffect
+        ? [healingEffect, healingEffect]
+        : [healingEffect],
     },
   });
   const definition = decodeMagicItemRecordSync({
