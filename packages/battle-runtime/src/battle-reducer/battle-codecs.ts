@@ -3018,6 +3018,7 @@ const BattleHolePayloadMembers = [
       attack: SupportedAttackActionOptionSchema,
       attackBonus: AttackBonus,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      forfeitsAdvantage: Schema.optionalKey(Schema.Literal(true)),
       relationshipFactRequest: Schema.optionalKey(
         BattleAttackRollRelationshipFactRequestSchema,
       ),

@@ -13,6 +13,15 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import { resolveBattleRuntimeSubjectWithTableD20TestCircumstances } from "./battle-session-execution.ts";
+import {
+  admitTableD20TestCircumstanceDecisions,
+  battleHolesWithTableD20TestCircumstances,
+  d20TestResolutionId,
+  type TableD20TestCircumstanceDecision,
+  type TableD20TestCircumstanceSource,
+} from "./d20-test-circumstance.ts";
 import { castFlyAndAdvanceToCasterTurnForTest } from "./spell-effect-fixture.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.rogue-steady-aim
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.brutal-strike
@@ -22,7 +31,7 @@ import { castFlyAndAdvanceToCasterTurnForTest } from "./spell-effect-fixture.tes
 import { classLevel } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { CreatureNamedAttackRoll } from "@dnd/surface/surface/types";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import {
   battleActUnitPresentation,
   battleActSpellPresentation,
@@ -101,6 +110,7 @@ import { BRUTAL_STRIKE_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 import { activeRageDamageBonusForFrenzy } from "./battle-reducer/barbarian-frenzy.ts";
 import { ongoingFeatureDamageModifier } from "./battle-reducer/damage-helpers.ts";
 import { resolveSelectedAttackProcedure } from "./battle-reducer/attack-main.ts";
+import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { attackFillsForAttackHitReplay } from "./battle-reducer/attack-damage-events.ts";
 import { FRENZY_DAMAGE_TYPE_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -2713,10 +2723,13 @@ describe("battle runtime: class action features", () => {
       combatants: [
         characterSeed({
           initiative: 20,
-          classLevels: [{ className: "barbarian", level: 5 }],
+          classLevels: [{ className: "barbarian", level: 9 }],
           unitFeatures: [recklessAttackFeature()],
           characterUnitRefs: [
             testSlingUnitRef(),
+            supportedBattleUnitRef(
+              unitLibrary.requireUnit("barbarian_brutal_strike"),
+            ),
             supportedBattleUnitRef(
               unitLibrary.requireUnit("barbarian_extra_attack"),
             ),
@@ -2764,13 +2777,77 @@ describe("battle runtime: class action features", () => {
     ).state;
     const unarmed = fighterAttackSubject(afterOpening, "Unarmed Strike");
     expect(unarmed.attackAbility).toBe("str");
-    expect(
-      attackRollHoleAfterTarget(
-        afterOpening,
-        attackInitialTargetHole(afterOpening, unarmed),
-        unarmed,
+    const nextTarget = targetFill(
+      attackInitialTargetHole(afterOpening, unarmed),
+      goblinId,
+    );
+    const brutalStrike = requireHole(
+      resolveBattleSubject({
+        state: afterOpening,
+        subject: unarmed,
+        fills: [nextTarget],
+      }),
+      "unitFeatureDecision",
+    );
+    expect(brutalStrike.label).toBe("Use Brutal Strike");
+    const recklessRoll = requireHole(
+      resolveBattleSubject({
+        state: afterOpening,
+        subject: unarmed,
+        fills: [nextTarget, unitFeatureDecisionFill(brutalStrike, "decline")],
+      }),
+      "attackRoll",
+    );
+    expect(recklessRoll.rollMode).toBe("advantage");
+
+    const fighter = afterOpening.combatants.get(fighterId);
+    if (fighter === undefined) throw new Error("Expected the Barbarian.");
+    const poisoned = {
+      ...afterOpening,
+      combatants: new Map(afterOpening.combatants).set(
+        fighterId,
+        testBattleCreatureStateWithConditions(
+          fighter,
+          applyCondition(fighter.conditions, "poisoned"),
+        ),
       ),
-    ).toMatchObject({ rollMode: "advantage" });
+    };
+    const normalRoll = requireHole(
+      resolveBattleSubject({
+        state: poisoned,
+        subject: unarmed,
+        fills: [nextTarget],
+      }),
+      "attackRoll",
+    );
+    expect(normalRoll.rollMode).toBe("normal");
+    const miss = attackRollFill(normalRoll, {
+      total: 1,
+      naturalD20: 1,
+      rollMode: "normal",
+    });
+    const afterNormalMiss = requireResolved(
+      resolveBattleSubject({
+        state: poisoned,
+        subject: unarmed,
+        fills: [nextTarget, miss],
+      }),
+    ).state;
+    expect(afterNormalMiss.currentTurnResources.brutalStrike.kind).toBe(
+      "available",
+    );
+    expect(
+      resolveBattleSubject({
+        state: poisoned,
+        subject: unarmed,
+        fills: [nextTarget, unitFeatureDecisionFill(brutalStrike, "use"), miss],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Brutal Strike is only valid for an eligible Reckless Strength attack.",
+    });
 
     const goblinTurn = requireResolved(
       endTurn({ state: afterOpening, actorId: fighterId }),
@@ -3785,6 +3862,138 @@ describe("battle runtime: class action features", () => {
     );
     expect(secondRoll).not.toHaveProperty("rollMode");
     expect(secondRoll).not.toHaveProperty("ongoingFeatureActivations");
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeSync(BattleHoleSchema)(secondRoll),
+      ),
+    ).toMatchObject({ kind: "attackRoll", forfeitsAdvantage: true });
+    expect(
+      resolveBattleSubject({
+        state: afterRecklessMiss,
+        subject: attackSubject,
+        fills: [
+          targetFill(secondTarget, goblinId),
+          unitFeatureDecisionFill(secondDecision, "use"),
+          attackRollFill(secondRoll, {
+            total: 15,
+            naturalD20: 10,
+            rollMode: "advantage",
+          }),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Brutal Strike requires Advantage to forgo and an attack roll matching the remaining circumstances.",
+    });
+
+    const tableSession = battleRuntimeSessionWithState(
+      session,
+      afterRecklessMiss,
+    );
+    const resolutionId = d20TestResolutionId("brutal-strike-table");
+    const selected = [
+      targetFill(secondTarget, goblinId),
+      unitFeatureDecisionFill(secondDecision, "use"),
+    ];
+    const tableRoll = resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+      session: tableSession,
+      subject: attackSubject,
+      fills: selected,
+      d20TestResolutionId: resolutionId,
+      tableD20TestCircumstanceDecisions: [],
+    });
+    if (
+      tableRoll.tag !== "needsHoles" ||
+      tableRoll.envelope.frontier.kind !== "holes"
+    ) {
+      throw new Error("Expected the Brutal Strike roll frontier.");
+    }
+    const request = tableRoll.d20TestCircumstanceRequests.find(
+      ({ testKind }) => testKind === "attackRoll",
+    );
+    if (request === undefined) {
+      throw new Error("Expected the Brutal Strike Table request.");
+    }
+    const submitTableRoll = (
+      source: TableD20TestCircumstanceSource,
+      rollMode: "normal" | "advantage",
+    ) =>
+      resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+        session: tableSession,
+        subject: attackSubject,
+        fills: [
+          ...selected,
+          attackRollFill(secondRoll, { total: 15, naturalD20: 10, rollMode }),
+        ],
+        d20TestResolutionId: resolutionId,
+        tableD20TestCircumstanceDecisions: [
+          {
+            requestRef: request.requestRef,
+            testKind: request.testKind,
+            source,
+          },
+        ],
+      });
+    const rejectedTableRoll = {
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Brutal Strike requires Advantage to forgo and an attack roll matching the remaining circumstances.",
+    };
+    expect(submitTableRoll("disadvantage", "normal")).toMatchObject(
+      rejectedTableRoll,
+    );
+    expect(submitTableRoll("advantage", "advantage")).toMatchObject(
+      rejectedTableRoll,
+    );
+    const tableAdvantage = {
+      requestRef: request.requestRef,
+      testKind: request.testKind,
+      source: "advantage",
+    } satisfies TableD20TestCircumstanceDecision;
+    const admitted = Result.getOrThrow(
+      admitTableD20TestCircumstanceDecisions({
+        requests: tableRoll.d20TestCircumstanceRequests,
+        decisions: [tableAdvantage],
+      }),
+    );
+    const playerHoles = battleHolesWithTableD20TestCircumstances({
+      holes: tableRoll.envelope.frontier.holes,
+      requests: tableRoll.d20TestCircumstanceRequests,
+      admitted,
+    });
+    const playerRoll = findHole(playerHoles, "attackRoll");
+    if (playerRoll.rollMode !== "normal") {
+      throw new Error("Expected one d20 after forgoing Advantage.");
+    }
+    const forfeitedTableAdvantage =
+      resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+        session: tableSession,
+        subject: attackSubject,
+        fills: [
+          ...selected,
+          attackRollFill(playerRoll, {
+            total: 15,
+            naturalD20: 10,
+            rollMode: playerRoll.rollMode,
+          }),
+        ],
+        d20TestResolutionId: resolutionId,
+        tableD20TestCircumstanceDecisions: [tableAdvantage],
+      });
+    expect(forfeitedTableAdvantage).toMatchObject({
+      tag: "needsHoles",
+      envelope: {
+        frontier: {
+          kind: "holes",
+          holes: expect.arrayContaining([
+            expect.objectContaining({ label: "Choose a Brutal Strike effect" }),
+          ]),
+        },
+      },
+    });
 
     const afterSecondRoll = resolveBattleSubject({
       state: afterRecklessMiss,

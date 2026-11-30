@@ -1,5 +1,14 @@
 import { qualifiedAttackRollMode } from "./attack-roll.ts";
 import * as Result from "effect/Result";
+import {
+  d20TestRollMode,
+  type AttackRollMode,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  admittedAttackRollTableSource,
+  combineD20TestRollMode,
+  mechanicalD20TestRollModeSources,
+} from "../d20-test-circumstance.ts";
 // Main Attack action resolution extracted from attack-resolution.ts.
 
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
@@ -390,10 +399,16 @@ function brutalStrikeDecisionHoleForAttack(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
+  rollMode: AttackRollMode | undefined,
 ): BattleUnitFeatureDecisionHole | null {
   if (
     state.currentTurnResources.brutalStrike.kind !== "available" ||
-    !recklessAttackIsAvailableOrActiveForBrutalStrike(state, attackerId, attack)
+    !recklessAttackCanSupplyBrutalStrikeAdvantage(
+      state,
+      attackerId,
+      attack,
+      rollMode,
+    )
   ) {
     return null;
   }
@@ -409,27 +424,33 @@ function brutalStrikeDecisionHoleForAttack(
       };
 }
 
-function recklessAttackIsAvailableOrActiveForBrutalStrike(
+function recklessAttackCanSupplyBrutalStrikeAdvantage(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
+  rollMode: AttackRollMode | undefined,
 ): boolean {
   const attacker = state.combatants.get(attackerId);
   return (
     attacker !== undefined &&
     (attackRollOngoingFeatureActivations(state, attackerId, attack).some(
-      ({ procedureRef }) => {
+      ({ procedureRef, rollMode: activationRollMode }) => {
         const profile = ongoingFeatureProfileForSourceKey(
           attacker,
           procedureRef,
         );
         return (
           profile !== null &&
-          ongoingFeatureProfileIsRecklessAttackForFrenzy(profile)
+          ongoingFeatureProfileIsRecklessAttackForFrenzy(profile) &&
+          attackRollModeWithOptionalOngoingFeature(
+            rollMode,
+            activationRollMode,
+          ) === "advantage"
         );
       },
     ) ||
-      recklessAttackIsActiveForBrutalStrike(state, attackerId))
+      (rollMode === "advantage" &&
+        recklessAttackIsActiveForBrutalStrike(state, attackerId)))
   );
 }
 
@@ -1999,10 +2020,25 @@ export function resolveSelectedAttackProcedure<
   /* v8 ignore stop -- @preserve */
   attack = tacticalMasterAttack.attack;
 
+  const initialRequiredRollMode = requiredAttackRollMode(
+    input.state,
+    attackerId,
+    target,
+    attack,
+    fillSet.targetSpatialFacts,
+    targetAdmission.enemyProximity,
+  );
+  if (typeof initialRequiredRollMode === "object")
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      initialRequiredRollMode.message,
+    );
   const brutalStrikeDecisionHole = brutalStrikeDecisionHoleForAttack(
     input.state,
     attackerId,
     attack,
+    initialRequiredRollMode,
   );
   const brutalStrikeSupportSelection = brutalStrikeSelection(
     input.state,
@@ -2095,20 +2131,6 @@ export function resolveSelectedAttackProcedure<
   }
   /* v8 ignore stop -- @preserve */
 
-  const initialRequiredRollMode = requiredAttackRollMode(
-    input.state,
-    attackerId,
-    target,
-    attack,
-    fillSet.targetSpatialFacts,
-    targetAdmission.enemyProximity,
-  );
-  if (typeof initialRequiredRollMode === "object")
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      initialRequiredRollMode.message,
-    );
   const baselineRollMode = attackRollModeAfterBrutalStrike(
     initialRequiredRollMode,
     brutalStrikeSelected,
@@ -2129,11 +2151,14 @@ export function resolveSelectedAttackProcedure<
     }
     /* v8 ignore stop -- @preserve */
     return needsHolesResult(input.state, input.subject, [
-      attackRollHole(
-        input.state.combatants.get(attackerId),
-        attack,
-        baselineRollMode,
-        attackRollOngoingFeatureActivations(input.state, attackerId, attack),
+      attackRollHoleWithBrutalStrikeForfeiture(
+        attackRollHole(
+          input.state.combatants.get(attackerId),
+          attack,
+          baselineRollMode,
+          attackRollOngoingFeatureActivations(input.state, attackerId, attack),
+        ),
+        brutalStrikeSelected,
       ),
     ]);
   }
@@ -2185,7 +2210,6 @@ export function resolveSelectedAttackProcedure<
     activatedOngoingFeatureProfile?.rollMode,
   );
 
-  const baselineRequiredRollMode = initialRequiredRollMode;
   const resolvedRequiredRollMode = attackRollModeAfterBrutalStrike(
     requiredRollMode,
     brutalStrikeSelected,
@@ -2232,14 +2256,13 @@ export function resolveSelectedAttackProcedure<
   if (
     !attackRollModeWasEstablishedBeforeReplay &&
     brutalStrikeSelected &&
-    (baselineRequiredRollMode === "disadvantage" ||
-      !attackRollModeMatches(fillSet.attackRoll, undefined))
+    !brutalStrikeAttackRollModeMatches(fillSet.attackRoll, requiredRollMode)
   ) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.state,
       "invalidFill",
-      "Brutal Strike forgoes Advantage and cannot be used on an attack roll with Disadvantage.",
+      "Brutal Strike requires Advantage to forgo and an attack roll matching the remaining circumstances.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -2288,11 +2311,18 @@ export function resolveSelectedAttackProcedure<
   if (afterRoll.tag === "decisionsRequired") {
     return needsHolesResult(input.state, input.subject, [
       attackRollHoleAskedAfterRoll(
-        attackRollHole(
-          attacker,
-          attack,
-          resolvedRequiredRollMode,
-          attackRollOngoingFeatureActivations(input.state, attackerId, attack),
+        attackRollHoleWithBrutalStrikeForfeiture(
+          attackRollHole(
+            attacker,
+            attack,
+            resolvedRequiredRollMode,
+            attackRollOngoingFeatureActivations(
+              input.state,
+              attackerId,
+              attack,
+            ),
+          ),
+          brutalStrikeSelected,
         ),
         afterRoll.ask,
       ),
@@ -6099,6 +6129,27 @@ function hordeBreakerFillIsAbsent(
     additionalWeaponAttackFillsAreAbsent(
       huntersPreyHordeBreakerAdditionalWeaponAttackFills(fillSet),
     )
+  );
+}
+
+function attackRollHoleWithBrutalStrikeForfeiture(
+  hole: BattleAttackRollHole,
+  selected: boolean,
+): BattleAttackRollHole {
+  return selected ? { ...hole, forfeitsAdvantage: true } : hole;
+}
+
+function brutalStrikeAttackRollModeMatches(
+  roll: Parameters<typeof attackRollModeMatches>[0],
+  mechanicalMode: AttackRollMode | undefined,
+): boolean {
+  const preForfeitMode = combineD20TestRollMode(
+    mechanicalD20TestRollModeSources(mechanicalMode),
+    admittedAttackRollTableSource(roll),
+  );
+  return (
+    preForfeitMode === "advantage" &&
+    d20TestRollMode(roll.d20TestRoll) === "normal"
   );
 }
 
