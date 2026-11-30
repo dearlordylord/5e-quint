@@ -6,7 +6,7 @@ import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
 } from "@dnd/shared/game-facts";
-import { classLevel, DieRollResult } from "@dnd/shared/types";
+import { classLevel, DieRollResult, Hp } from "@dnd/shared/types";
 import {
   armorClass,
   defaultArmorClassState,
@@ -361,6 +361,38 @@ describe("battle runtime transaction completion unwind", () => {
         battleRuntimeSessionWithState(original, { ...original.state }),
       ),
     ).toEqual({ tag: "transactionSessionMismatch" });
+  });
+
+  test("preserves the owner when repeatedly asking for an unanswered movement hole", () => {
+    const session = readyMovementSession();
+    const subject = moveSubjectFor(session, goblinId);
+    const operation = { kind: "ordinarySubject", subject, fills: [] } as const;
+    const pending = requireNeedsHoles(
+      settleBattleRuntimeTransaction({ session, transaction: null, operation }),
+      "movement owner",
+    );
+    expect(requireHole(pending, "movement")).toBeDefined();
+    const input = {
+      session: pending.resolution.session,
+      transaction: pending.transaction,
+      operation,
+    };
+    for (let repeat = 0; repeat < 3; repeat++) {
+      const again = requireNeedsHoles(
+        settleBattleRuntimeTransaction(input),
+        "same unanswered movement",
+      );
+      expect(again.transaction).toBe(pending.transaction);
+      expect(again.resolution.session).toBe(pending.resolution.session);
+      expect(again.frontier).toEqual(pending.frontier);
+    }
+    const retained = retainBattleRuntimeContinuation(
+      input.session,
+      input.transaction,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    expect(retained.success.pendingReplay?.operations).toEqual([operation]);
+    savedFrontier(pending);
   });
 
   test("compares private ownership only after validating both exact sessions", () => {
@@ -1365,10 +1397,32 @@ describe("battle runtime transaction completion unwind", () => {
     );
     expect(opened.frontier.kind).toBe("interruptDecision");
 
+    const retained = Result.getOrThrow(
+      retainBattleRuntimeContinuation(
+        opened.resolution.session,
+        opened.transaction,
+      ),
+    );
+    expect(retained.pendingReplay?.operations).toEqual([
+      {
+        kind: "creatureFalls",
+        fallingCreatureId: fighterId,
+        reactionSpellTargetFacts: [],
+      },
+    ]);
+    const reopened = savedFrontier(opened);
     const declined = settledByDeclining(opened, fighterId);
+    const restoredDecline = settledByDeclining(reopened, fighterId);
 
     expect(declined.tag).toBe("settled");
-    if (declined.tag !== "settled") return;
+    expect(restoredDecline.tag).toBe("settled");
+    if (declined.tag !== "settled" || restoredDecline.tag !== "settled") return;
+    expect(restoredDecline.resolution.session.state).toEqual(
+      declined.resolution.session.state,
+    );
+    expect(restoredDecline.resolution.envelope).toEqual(
+      declined.resolution.envelope,
+    );
     expect(declined.resolution.session.state.interruptStack).toEqual([]);
     expect(declined.resolution.envelope.frontier.kind).toBe("acts");
   });
@@ -1557,6 +1611,57 @@ describe("battle runtime transaction completion unwind", () => {
     expect(resumed.frontier.holes.map((hole) => hole.kind)).toEqual([
       "rolledDice",
     ]);
+    savedFrontier(released);
+    savedFrontier(resumed);
+
+    const retained = retainBattleRuntimeContinuation(
+      resumed.resolution.session,
+      resumed.transaction,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    const archivedReplay = retained.success.pendingReplay;
+    if (archivedReplay === null) throw new Error("Expected retained replay.");
+    const originalOperations = structuredClone(archivedReplay.operations);
+    expect(Reflect.deleteProperty(archivedReplay.operations, "0")).toBe(false);
+    const retainedAgain = retainBattleRuntimeContinuation(
+      resumed.resolution.session,
+      resumed.transaction,
+    );
+    if (Result.isFailure(retainedAgain)) throw new Error(retainedAgain.failure);
+    expect(retainedAgain.success.pendingReplay?.operations).toEqual(
+      originalOperations,
+    );
+    const damaged = structuredClone(retained.success);
+    const replay = damaged.pendingReplay;
+    if (replay === null) throw new Error("Expected the owning attack inputs.");
+    const before =
+      damaged.sessions[replay.rootSession]?.state.combatants.get(
+        failedTargetId,
+      );
+    const after =
+      damaged.sessions[damaged.currentSession]?.state.combatants.get(
+        failedTargetId,
+      );
+    if (before === undefined || after === undefined)
+      throw new Error("Expected the paid reaction damage target.");
+    const paidHp = after.hp;
+    expect(paidHp).toBe(before.hp - 4);
+    for (const snapshot of damaged.sessions) {
+      const target = snapshot.state.combatants.get(failedTargetId);
+      if (target?.hp === paidHp)
+        Object.assign(target, { hp: Hp(before.hp - 3) });
+    }
+    expect(restoreBattleRuntimeContinuation(damaged)).toMatchObject({
+      _tag: "Failure",
+      failure:
+        "Saved pending Battle transaction differs from its replayed predecessor.",
+    });
+    const omitted = structuredClone(retained.success);
+    expect(Reflect.deleteProperty(omitted, "pendingReplay")).toBe(true);
+    expect(restoreBattleRuntimeContinuation(omitted)).toMatchObject({
+      _tag: "Failure",
+      failure: "Saved pending Battle transaction has no owning inputs.",
+    });
   });
 
   test("keeps the next Ready responder after the first attack-hit decline", () => {

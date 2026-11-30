@@ -16,12 +16,14 @@ import type {
 } from "./session-store-types.ts";
 import type { BattleActionSelectionId } from "./battle-action-selection-id.ts";
 
-type BattleCheckpoint = Omit<BattleRuntimeContinuation, "pending"> & {
-  readonly pending: null;
-};
-type PendingBattleContinuation = Omit<BattleRuntimeContinuation, "pending"> & {
-  readonly pending: NonNullable<BattleRuntimeContinuation["pending"]>;
-};
+type BattleCheckpoint = Extract<
+  BattleRuntimeContinuation,
+  { readonly pending: null }
+>;
+type PendingBattleContinuation = Extract<
+  BattleRuntimeContinuation,
+  { readonly pending: NonNullable<BattleRuntimeContinuation["pending"]> }
+>;
 
 type BattleContinuation =
   | { readonly tag: "none" }
@@ -81,7 +83,7 @@ export function retainPlaySessionContinuation(
               );
             return Result.succeed({
               tag: "activeBattle" as const,
-              battle: { ...battle, pending: null },
+              battle,
               selectionId: null,
             });
           }
@@ -91,7 +93,7 @@ export function retainPlaySessionContinuation(
             );
           return Result.succeed({
             tag: "activeBattle" as const,
-            battle: { ...battle, pending: battle.pending },
+            battle,
             selectionId: selection.selectionId,
           });
         },
@@ -109,7 +111,7 @@ export function retainPlaySessionContinuation(
           battle.pending === null
             ? Result.succeed({
                 tag: "initialInitiativeSetup" as const,
-                battle: { ...battle, pending: null },
+                battle,
                 consumedSwapSources: retained.consumedSwapSources,
               })
             : Result.fail(
