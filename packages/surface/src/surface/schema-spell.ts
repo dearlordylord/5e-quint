@@ -5326,6 +5326,8 @@ export const WrittenIllusionMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
       duration: Schema.Struct({
         kind: Schema.Literal("timed"),
         value: DurationValueSchema,
+        earlyEnd: optionalExact(ForbiddenValueSchema),
+        permanentAfter: optionalExact(ForbiddenValueSchema),
       }),
       substrate: Schema.Literal("suitable_writing_material"),
       normalWriting: Schema.Struct({

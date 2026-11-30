@@ -16,6 +16,7 @@ import {
   AnchoredTriggerMechanicsSchema,
   AnchorTargetSchema,
   CreatureSpeedSchema,
+  DurationSchema,
   ModalActivationMechanicsSchema,
   PassiveHitInterceptMechanicsSchema,
   SixAbilityScoresSchema,
@@ -137,6 +138,36 @@ describe("Surface spell schema readers", () => {
           decodeWrittenIllusion({ ...mechanics, ...unsupported }),
         ),
       ).toBe(true);
+    }
+  });
+
+  test("written illusion readers reject endings permitted on other timed spells", () => {
+    const { mechanics } = illusoryScriptInput;
+    const readDuration = Schema.decodeUnknownResult(DurationSchema);
+    const readWriting = Schema.decodeUnknownResult(
+      WrittenIllusionMechanicsSchema,
+    );
+    const readStrictWriting = Schema.decodeUnknownResult(
+      WrittenIllusionMechanicsSchema,
+      { onExcessProperty: "error" },
+    );
+    for (const ending of [
+      { earlyEnd: [{ kind: "caster_recasts_spell" }] },
+      {
+        permanentAfter: {
+          kind: "repeated_casts",
+          cadence: "daily",
+          count: 30,
+          target: "same_target",
+          endsOn: ["dispel"],
+        },
+      },
+    ]) {
+      const duration = { ...mechanics.duration, ...ending };
+      const writing = { ...mechanics, duration };
+      expect(Result.isSuccess(readDuration(duration))).toBe(true);
+      expect(Result.isFailure(readWriting(writing))).toBe(true);
+      expect(Result.isFailure(readStrictWriting(writing))).toBe(true);
     }
   });
 
