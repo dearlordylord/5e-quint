@@ -1585,7 +1585,9 @@ function spellTurnStartDamageEffects(
     (effect): effect is SpellTurnStartDamageEffect =>
       (effect.kind === "condition" &&
         effect.turnStartDamage !== null &&
-        hasCondition(combatantConditions(combatant), effect.condition)) ||
+        effect.conditions.some((condition) =>
+          hasCondition(combatantConditions(combatant), condition),
+        )) ||
       effect.kind === "spellTurnStartDamageAndSave",
   );
 }
@@ -1757,7 +1759,7 @@ function spellTurnStartDamageTrigger(
   effect: SpellTurnStartDamageEffect,
 ): BattleSpellTurnStartDamageRollHole["spellTurnStartDamage"]["trigger"] {
   if (effect.kind === "condition") {
-    return { kind: "condition", condition: effect.condition };
+    return { kind: "condition", conditions: effect.conditions };
   }
   return {
     kind: "saveToEnd",
@@ -2119,7 +2121,7 @@ function conditionEndTurnSavingThrowOutcomeHole(
     targetId,
     effect.sourceCombatantId,
     effect.sourceProcedureRef,
-    effect.condition,
+    effect.conditions.join("+"),
   ]
     .map(String)
     .join(":");
@@ -2127,12 +2129,12 @@ function conditionEndTurnSavingThrowOutcomeHole(
     kind: "savingThrowOutcome",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: `${effect.condition} end-turn save`,
+    label: `${effect.conditions.join(" and ")} end-turn save`,
     conditionEndTurnSave: {
       targetId,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
-      condition: effect.condition,
+      conditions: effect.conditions,
       save: effect.end.save,
     },
     ability: effect.end.save.ability,
@@ -2142,7 +2144,7 @@ function conditionEndTurnSavingThrowOutcomeHole(
       state,
       {
         ability: effect.end.save.ability,
-        avoidsCondition: effect.condition,
+        avoidsConditions: effect.conditions,
         procedureSources: {
           rollModes: conditionEndTurnSaveHeightenedRollModeProjection(
             effect,
@@ -2186,7 +2188,7 @@ function conditionCountedEndTurnSavingThrowOutcomeHole(
     targetId,
     effect.sourceCombatantId,
     effect.sourceProcedureRef,
-    effect.condition,
+    effect.conditions.join("+"),
   ]
     .map(String)
     .join(":");
@@ -2194,12 +2196,12 @@ function conditionCountedEndTurnSavingThrowOutcomeHole(
     kind: "savingThrowOutcome",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: `${effect.condition} counted end-turn save`,
+    label: `${effect.conditions.join(" and ")} counted end-turn save`,
     conditionCountedEndTurnSave: {
       targetId,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
-      condition: effect.condition,
+      conditions: effect.conditions,
       save: effect.end.save,
       successes: effect.end.successes,
       failures: effect.end.failures,
@@ -2211,7 +2213,10 @@ function conditionCountedEndTurnSavingThrowOutcomeHole(
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
-      { ability: effect.end.save.ability, avoidsCondition: effect.condition },
+      {
+        ability: effect.end.save.ability,
+        avoidsConditions: effect.conditions,
+      },
       [targetId],
     ),
   };

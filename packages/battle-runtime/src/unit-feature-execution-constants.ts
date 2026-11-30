@@ -270,7 +270,7 @@ export type PassiveSavingThrowRollModeProfile =
 export function passiveSavingThrowRollModeDisposition(
   profile: PassiveSavingThrowRollModeProfile,
   ability: Ability,
-  condition: Condition | undefined,
+  avoidsConditions: readonly Condition[],
   targetIncapacitated: boolean,
 ): "projected" | "suppressed" | null {
   return Match.value(profile.scope).pipe(
@@ -285,7 +285,7 @@ export function passiveSavingThrowRollModeDisposition(
           : "projected",
     ),
     Match.when({ kind: "condition" }, (scope) =>
-      scope.condition === condition ? "projected" : null,
+      avoidsConditions.includes(scope.condition) ? "projected" : null,
     ),
     Match.exhaustive,
   );

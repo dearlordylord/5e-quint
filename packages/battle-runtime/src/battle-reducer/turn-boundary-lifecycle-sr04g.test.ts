@@ -179,9 +179,10 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
               "sr04g-move-action-or-bonus-action-restriction",
             ),
             sourceCombatantId: fighterId,
-            condition: "frightened",
+            conditions: ["frightened"],
             end: { kind: "expiry" as const },
             turnRestriction: { kind: "moveActionOrBonusAction" },
+            speed: null,
             expiresAt: {
               kind: "duration",
               durationTicks: elapsedTimeTicks(2),

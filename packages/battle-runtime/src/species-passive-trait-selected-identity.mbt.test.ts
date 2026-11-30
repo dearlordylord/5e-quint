@@ -362,7 +362,7 @@ function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
     ownerId: poisonedDwarvenResilienceTargetId,
     effect: {
       kind: "condition",
-      condition: "poisoned",
+      conditions: ["poisoned"],
       end: {
         kind: "endTurnSave" as const,
         save: {
@@ -377,6 +377,7 @@ function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
       },
       turnStartDamage: null,
       turnRestriction: null,
+      speed: null,
     },
   });
   const target = allocated.state.combatants.get(
@@ -409,12 +410,12 @@ function projectDwarvenResilience(
   }
   const poisonedSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsCondition: "poisoned" },
+    { ability: "con", avoidsConditions: ["poisoned"] },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   const charmedSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsCondition: "charmed" },
+    { ability: "con", avoidsConditions: ["charmed"] },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   return expectedProjection({
@@ -483,17 +484,17 @@ function projectHalflingBrave(
   }
   const frightenedAvoidSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "wis", avoidsCondition: "frightened" },
+    { ability: "wis", avoidsConditions: ["frightened"] },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   const frightenedEndSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsCondition: "frightened" },
+    { ability: "con", avoidsConditions: ["frightened"] },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   const poisonedSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsCondition: "poisoned" },
+    { ability: "con", avoidsConditions: ["poisoned"] },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   return expectedProjection({

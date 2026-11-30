@@ -711,7 +711,7 @@ describe("damage and hit point lifecycle helpers", () => {
           spellSlotInvocationRef("charm_person", 1, "saveGatedCondition"),
         ),
         sourceCombatantId: fighterId,
-        condition: "charmed",
+        conditions: ["charmed"],
         end: {
           kind: "escape" as const,
           escape: { kind: "targetDamagedByCasterOrAlly" },
@@ -722,6 +722,7 @@ describe("damage and hit point lifecycle helpers", () => {
           durationTicks: elapsedTimeTicks(Number(requireElapsedHours(1)) - 4),
         },
         turnRestriction: null,
+        speed: null,
       },
     });
     const targetWithEscape = {

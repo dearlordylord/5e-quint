@@ -1282,7 +1282,7 @@ function stateWithSyntheticExhaleEndedInvisibilityInteraction(
     kind: "condition",
     sourceProcedureRef: invisibilityProcedureRef,
     sourceCombatantId: spellTargetId,
-    condition: "invisible",
+    conditions: ["invisible"],
     end: { kind: "targetAction" as const },
     expiresAt: {
       kind: "concentration",
@@ -1291,6 +1291,7 @@ function stateWithSyntheticExhaleEndedInvisibilityInteraction(
     },
     turnStartDamage: null,
     turnRestriction: null,
+    speed: null,
   } as const;
   const conditionedState: BattleState = {
     ...state,

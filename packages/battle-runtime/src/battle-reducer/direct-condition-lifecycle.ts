@@ -2,7 +2,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE
 
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
-import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import {
+  givesSameConditions,
+  isConditionActiveEffectEndingBy,
+} from "../active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
   BattleExecutableSpellInvocation,
@@ -37,7 +40,7 @@ export function applyDirectConditionSpellEffects(
         effect,
         actorId,
         invocation.sourceProcedureRef,
-        invocation.activeEffect.condition,
+        invocation.activeEffect.conditions,
       ),
     );
     const allocation = allocateBattleEffectOccurrenceForCreature({
@@ -91,13 +94,13 @@ function sameDirectConditionSpellEffect(
   effect: BattleActiveEffect,
   sourceCombatantId: CombatantId,
   sourceProcedureRef: DirectConditionSpellInvocation["sourceProcedureRef"],
-  condition: DirectConditionSpellInvocation["activeEffect"]["condition"],
+  conditions: DirectConditionSpellInvocation["activeEffect"]["conditions"],
 ): boolean {
   return (
     isConditionActiveEffectEndingBy(effect, "targetAction") &&
     effect.sourceProcedureRef === sourceProcedureRef &&
     effect.sourceCombatantId === sourceCombatantId &&
-    effect.condition === condition
+    givesSameConditions(effect, conditions)
   );
 }
 

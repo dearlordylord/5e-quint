@@ -1,5 +1,8 @@
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
-import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import {
+  givesCondition,
+  isConditionActiveEffectEndingBy,
+} from "../active-effect/condition-ledger.ts";
 import type {
   AdmittedBattleResolutionInput,
   AttackSpellDamageAddition,
@@ -358,7 +361,7 @@ function isAfterHitEscapeAbilityCheckSubject(
       (effect) =>
         isConditionActiveEffectEndingBy(effect, "escape") &&
         spellActiveEffectExecutionRef(effect) === subject.effectRef &&
-        effect.condition === "restrained" &&
+        givesCondition(effect, "restrained") &&
         effect.turnStartDamage !== null &&
         effect.end.escape.kind === "abilityCheck",
     ) ?? false

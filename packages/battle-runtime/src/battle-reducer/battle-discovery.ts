@@ -121,7 +121,7 @@ import {
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import {
-  saveGatedAreaControlShakeAwakeTargetChoices,
+  conditionShakeTargetChoices,
   protectionRelevantEffectSavingThrowOutcomeHole,
   protectionRelevantEffectsForTarget,
   hitPointBudgetConditionShakeAwakeTargetChoices,
@@ -156,7 +156,10 @@ import {
   type MovablePersistentAreaEffect,
 } from "./persistent-spatial-spell-discovery.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
-import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import {
+  givesCondition,
+  isConditionActiveEffectEndingBy,
+} from "../active-effect/condition-ledger.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 import {
   boundDirectionalPersistentAreaEffect,
@@ -789,7 +792,7 @@ function discoverBattleActsWithoutRouteEvents(
   if (
     combatantCanTakeActions(state.combatants.get(actorId)) &&
     hasTurnActionResource(state.currentTurnResources) &&
-    saveGatedAreaControlShakeAwakeTargetChoices(state, actorId).length > 0
+    conditionShakeTargetChoices(state, actorId, "physicalReach").length > 0
   ) {
     acts.push({
       subject: {
@@ -1673,7 +1676,7 @@ function persistentAreaSaveConditionEscapeDepartureActs(
     (effect): readonly BattleActDiscoveryCandidate[] => {
       if (
         !isConditionActiveEffectEndingBy(effect, "escape") ||
-        effect.condition !== "restrained" ||
+        !givesCondition(effect, "restrained") ||
         effect.end.escape.kind !== "abilityCheck"
       ) {
         return [];

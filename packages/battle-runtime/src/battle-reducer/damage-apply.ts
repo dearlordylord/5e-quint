@@ -140,7 +140,7 @@ import {
 } from "./staged-condition-repeat-save.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
-  removeSaveGatedAreaControlEffectsFromTarget,
+  removeShakeEndedConditionEffectsFromTarget,
   removeSaveGatedConditionWithRepeatEffectFromTarget,
   removeHitPointBudgetConditionEffectsFromTarget,
 } from "./spell-condition-effects-helpers.ts";
@@ -547,23 +547,24 @@ export function applyBattleHitPointDamage(input: {
           targetId,
         )
       : afterTargetActionEarlyEnd;
-  const afterSaveGatedAreaControl =
+  const afterShakeEndedConditions =
     input.damageAmount > 0
-      ? removeSaveGatedAreaControlEffectsFromTarget(
+      ? removeShakeEndedConditionEffectsFromTarget(
           afterHitPointBudgetConditionRemoval,
           targetId,
+          "damage",
         )
       : afterHitPointBudgetConditionRemoval;
   const afterSaveGatedConditionWithRepeat =
     input.damageAmount > 0 &&
     input.saveGatedConditionDamageRepeatSave.kind === "repeatSave"
       ? applySaveGatedConditionWithRepeatDamageRepeatSaves(
-          afterSaveGatedAreaControl,
+          afterShakeEndedConditions,
           targetId,
           input.saveGatedConditionDamageRepeatSave.fills,
           input.saveGatedConditionDamageRepeatSave.occurrenceKey,
         )
-      : afterSaveGatedAreaControl;
+      : afterShakeEndedConditions;
   const afterEnemyZeroHitPointTemporaryHitPoints =
     input.damageAmount > 0
       ? applyEnemyZeroHitPointTemporaryHitPointsAwards({

@@ -301,7 +301,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   hitPointMaximumIncrease: nonSpatialActiveEffectOccurrence,
   speedModifier: nonSpatialActiveEffectOccurrence,
   hitPointRegainPrevented: nonSpatialActiveEffectOccurrence,
-  saveGatedAreaControl: nonSpatialActiveEffectOccurrence,
   invisibleBenefitDenied: nonSpatialActiveEffectOccurrence,
   fixedCostMovementReplacement: nonSpatialActiveEffectOccurrence,
   duplicateHitInterception: nonSpatialActiveEffectOccurrence,

@@ -1348,7 +1348,7 @@ function fighterSpellConditionEndTurnSaveEffect(): Extract<
 > {
   return {
     kind: "condition",
-    condition: "poisoned",
+    conditions: ["poisoned"],
     end: {
       kind: "endTurnSave" as const,
       save: {
@@ -1360,6 +1360,7 @@ function fighterSpellConditionEndTurnSaveEffect(): Extract<
     expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
     turnStartDamage: null,
     turnRestriction: null,
+    speed: null,
   };
 }
 

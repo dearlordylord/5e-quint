@@ -177,7 +177,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
       ownerId: spellTargetId,
       effect: {
         kind: "condition",
-        condition: "paralyzed",
+        conditions: ["paralyzed"],
         end: {
           kind: "endTurnSave" as const,
           save: {
@@ -192,6 +192,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
         },
         turnStartDamage: null,
         turnRestriction: null,
+        speed: null,
       },
     });
   const allocated = battleStateWithLowLevelSourceOwnedEffectOccurrenceForTest({
@@ -200,7 +201,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
     ownerId: spellTargetId,
     effect: {
       kind: "condition",
-      condition: "poisoned",
+      conditions: ["poisoned"],
       end: { kind: "expiry" as const },
       turnStartDamage: null,
       expiresAt: {
@@ -208,6 +209,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
         durationTicks: elapsedTimeTicks(10),
       },
       turnRestriction: null,
+      speed: null,
     },
   });
   const state: BattleState = allocated.state;
@@ -254,7 +256,7 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
     kind: "condition" as const,
     sourceProcedureRef: holdPersonProcedureRef,
     sourceCombatantId: spellCasterId,
-    condition: "paralyzed" as const,
+    conditions: ["paralyzed"] as const,
     end: {
       kind: "endTurnSave" as const,
       save: {
@@ -270,6 +272,7 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
     },
     turnStartDamage: null,
     turnRestriction: null,
+    speed: null,
   };
   const allocated = battleStateWithAllocatedEffectOccurrencesForTest({
     state: baseState,
@@ -336,7 +339,7 @@ function resolveProtectionFromPoisonBattle(): {
     ownerId: spellTargetId,
     effect: {
       kind: "condition" as const,
-      condition: "poisoned" as const,
+      conditions: ["poisoned"] as const,
       end: { kind: "expiry" as const },
       turnStartDamage: null,
       expiresAt: {
@@ -344,6 +347,7 @@ function resolveProtectionFromPoisonBattle(): {
         durationTicks: elapsedTimeTicks(10),
       },
       turnRestriction: null,
+      speed: null,
     },
   });
   const state: BattleState = allocated.state;

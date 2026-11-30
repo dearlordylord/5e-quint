@@ -1,4 +1,5 @@
 import type { BattleSpellSpeedModifierEffect } from "./active-effect/types.ts";
+import { givesCondition } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -3425,7 +3426,7 @@ function ensnaringStrikeRestrainsTarget(state: BattleState): boolean {
       (effect) =>
         effect.kind === "condition" &&
         effect.sourceCombatantId === casterId &&
-        effect.condition === "restrained" &&
+        givesCondition(effect, "restrained") &&
         effect.turnStartDamage?.damageType === "piercing" &&
         effect.turnStartDamage.expr.dice === 1 &&
         effect.turnStartDamage.expr.dieSize === 6,

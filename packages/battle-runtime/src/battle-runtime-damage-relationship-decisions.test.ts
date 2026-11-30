@@ -88,7 +88,7 @@ describe("damage relationship decision protocol", () => {
         "synthetic-relationship-source",
       ),
       sourceCombatantId: fighterId,
-      condition: "charmed",
+      conditions: ["charmed"],
       end: {
         kind: "escape" as const,
         escape: { kind: "targetDamagedByCasterOrAlly" as const },
@@ -99,6 +99,7 @@ describe("damage relationship decision protocol", () => {
         durationTicks: elapsedTimeTicks(1),
       },
       turnRestriction: null,
+      speed: null,
     } as const satisfies BattleActiveEffect;
     const duplicateConditionEffect = {
       ...conditionEffect,

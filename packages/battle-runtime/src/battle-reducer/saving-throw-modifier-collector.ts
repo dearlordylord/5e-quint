@@ -17,7 +17,7 @@ import {
   type StrengthAndDexteritySaveFailingCondition,
   strengthAndDexteritySaveFailingConditions,
 } from "@dnd/shared-algebras/conditions-algebra";
-import type { Condition } from "@dnd/shared/types";
+import type { Condition, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { Ability } from "@dnd/surface/surface/types";
 import type { CombatantId } from "../identity.ts";
 import type {
@@ -122,8 +122,8 @@ export type SavingThrowProcedureSources = {
 
 export type SavingThrowContext = {
   readonly ability: Ability;
-  /** The condition this save avoids or ends, when it names one. */
-  readonly avoidsCondition?: Condition;
+  /** The conditions this save avoids or ends, when it names any. */
+  readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
   readonly spellSaveRollModeRule?: SpellSaveRollModeRuleContext;
   readonly procedureSources?: SavingThrowProcedureSources;
 };
@@ -198,7 +198,7 @@ function automaticFailureContributions(
 function passiveFeatureContributions(
   target: BattleCreatureState,
   ability: Ability,
-  avoidsCondition: Condition | undefined,
+  avoidsConditions: readonly Condition[],
 ): readonly RollModeContribution[] {
   if (target.origin.kind !== "character") return [];
   const targetIncapacitated = isIncapacitated(combatantConditions(target));
@@ -210,7 +210,7 @@ function passiveFeatureContributions(
       passiveSavingThrowRollModeDisposition(
         savingThrow,
         ability,
-        avoidsCondition,
+        avoidsConditions,
         targetIncapacitated,
       ) === "projected",
   );
@@ -222,7 +222,7 @@ function passiveFeatureContributions(
 type EffectRollModeSource = (
   effect: BattleActiveEffect,
   ability: Ability,
-  avoidsCondition: Condition | undefined,
+  avoidsConditions: readonly Condition[],
 ) => readonly RollModeContribution[];
 
 const savingThrowRollModeEffect: EffectRollModeSource = (effect, ability) =>
@@ -246,10 +246,10 @@ const countedConditionEffect: EffectRollModeSource = (effect, ability) =>
 const conditionAvoidanceEffect: EffectRollModeSource = (
   effect,
   _ability,
-  avoidsCondition,
+  avoidsConditions,
 ) =>
   effect.kind === "conditionSavingThrowRollMode" &&
-  effect.condition === avoidsCondition
+  avoidsConditions.includes(effect.condition)
     ? rollModeContributions("conditionAvoidanceEffect", effect.mode)
     : [];
 
@@ -265,10 +265,10 @@ const EFFECT_ROLL_MODE_SOURCES: readonly EffectRollModeSource[] = [
 function activeEffectRollModeContributions(
   effect: BattleActiveEffect,
   ability: Ability,
-  avoidsCondition: Condition | undefined,
+  avoidsConditions: readonly Condition[],
 ): readonly RollModeContribution[] {
   return EFFECT_ROLL_MODE_SOURCES.flatMap((source) =>
-    source(effect, ability, avoidsCondition),
+    source(effect, ability, avoidsConditions),
   );
 }
 
@@ -409,13 +409,13 @@ function targetCarriedContributions(
   target: BattleCreatureState,
   context: SavingThrowContext,
 ): readonly SavingThrowContribution[] {
-  const { ability, avoidsCondition } = context;
+  const { ability, avoidsConditions = [] } = context;
   return [
     ...targetConditionContributions(target, ability),
     ...automaticFailureContributions(target, ability),
-    ...passiveFeatureContributions(target, ability, avoidsCondition),
+    ...passiveFeatureContributions(target, ability, avoidsConditions),
     ...target.activeEffects.flatMap((effect) =>
-      activeEffectRollModeContributions(effect, ability, avoidsCondition),
+      activeEffectRollModeContributions(effect, ability, avoidsConditions),
     ),
     ...sizeChangeContributions(target, ability),
     ...procedureRollModeContributions(target, context.procedureSources),
@@ -569,9 +569,9 @@ export function savingThrowTargetModifiersWhenStateKnown(
 export function strengthOrDexteritySavingThrowChoices(
   state: BattleState,
   targetId: CombatantId,
-  avoidsCondition?: Condition,
+  avoidsConditions?: ReadonlyNonEmptyArray<Condition>,
 ): BattleStrengthOrDexteritySavingThrowChoices {
-  const context = avoidsCondition === undefined ? {} : { avoidsCondition };
+  const context = avoidsConditions === undefined ? {} : { avoidsConditions };
   return [
     {
       ability: "str",

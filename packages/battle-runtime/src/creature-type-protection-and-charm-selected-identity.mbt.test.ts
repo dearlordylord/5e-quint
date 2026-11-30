@@ -1,4 +1,7 @@
-import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
+import {
+  givesCondition,
+  isConditionActiveEffectEndingBy,
+} from "./active-effect/condition-ledger.ts";
 import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -2146,7 +2149,7 @@ function spellConditionPresentOnProtectedTarget(
           effect.kind === "condition" &&
           effect.sourceProcedureRef === sourceProcedureRef &&
           effect.sourceCombatantId === sourceCombatantId &&
-          effect.condition === condition,
+          givesCondition(effect, condition),
       ) ?? false
   );
 }
@@ -2157,7 +2160,7 @@ function protectionRelevantCharmEffect(): Omit<
 > {
   return {
     kind: "condition",
-    condition: "charmed",
+    conditions: ["charmed"],
     end: {
       kind: "repeatSave" as const,
       save: { ability: "wis", dc: { kind: "fixed", dc: difficultyClass(13) } },
@@ -2165,6 +2168,7 @@ function protectionRelevantCharmEffect(): Omit<
     expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
     turnStartDamage: null,
     turnRestriction: null,
+    speed: null,
   };
 }
 
@@ -2291,7 +2295,7 @@ function animalFriendshipEffectPresentOnBeastTarget(
         (effect) =>
           effect.kind === "condition" &&
           effect.sourceCombatantId === casterId &&
-          effect.condition === "charmed",
+          givesCondition(effect, "charmed"),
       ) ?? false
   );
 }

@@ -136,7 +136,7 @@ describe("battle runtime: spell riders, invocations, and codecs", () => {
       activeEffects: [
         expect.objectContaining({
           kind: "condition",
-          condition: "poisoned",
+          conditions: ["poisoned"],
           expiresAt: {
             kind: "endOfTurn",
             combatantId: wizardId,
@@ -513,7 +513,7 @@ describe("battle runtime: spell riders, invocations, and codecs", () => {
         expect.objectContaining({
           kind: "condition",
           sourceCombatantId: secondWizardId,
-          condition: "poisoned",
+          conditions: ["poisoned"],
         }),
       ],
     });

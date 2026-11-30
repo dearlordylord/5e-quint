@@ -602,7 +602,7 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
         expect.objectContaining({
           kind: "condition",
           sourceCombatantId: spellCasterId,
-          condition: "charmed",
+          conditions: ["charmed"],
         }),
       ]),
     });
@@ -710,7 +710,7 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
         expect.objectContaining({
           kind: "condition",
           sourceCombatantId: undeadSourceId,
-          condition: "charmed",
+          conditions: ["charmed"],
         }),
       ]),
     });

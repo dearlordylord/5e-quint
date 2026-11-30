@@ -155,8 +155,8 @@ import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
 
 import {
-  saveGatedAreaControlShakeAwakeTargetChoices,
-  removeSaveGatedAreaControlEffectsFromTarget,
+  conditionShakeTargetChoices,
+  removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffect,
   removeHitPointBudgetConditionEffectsFromTarget,
   spellRestraintEffectFor,
@@ -924,9 +924,10 @@ export function resolveShakeAwakeFromSaveGatedAreaControl(
   const targetId = targetFill.value;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
-    !saveGatedAreaControlShakeAwakeTargetChoices(
+    !conditionShakeTargetChoices(
       input.state,
       input.subject.actorId,
+      "physicalReach",
     ).includes(targetId) ||
     !hasSaveGatedAreaControlShakeAwakePhysicalReachability(
       targetFill.spatialFacts ?? [],
@@ -950,9 +951,10 @@ export function resolveShakeAwakeFromSaveGatedAreaControl(
       "Save-gated area-control condition shake-awake is no longer available.",
     );
   }
-  const nextState = removeSaveGatedAreaControlEffectsFromTarget(
+  const nextState = removeShakeEndedConditionEffectsFromTarget(
     { ...input.state, currentTurnResources: spent.success },
     targetId,
+    "physicalReach",
   );
   return {
     tag: "resolved",

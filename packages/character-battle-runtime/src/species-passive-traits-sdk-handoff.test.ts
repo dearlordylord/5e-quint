@@ -149,13 +149,13 @@ describe("species passive traits real-catalog SDK handoff", () => {
     expect(
       saveRollModes("species_halfling", {
         ability: "wis",
-        avoidsCondition: "frightened",
+        avoidsConditions: ["frightened"],
       }),
     ).toEqual([{ targetId: halflingId, rollMode: "advantage" }]);
     expect(
       saveRollModes("species_orc", {
         ability: "wis",
-        avoidsCondition: "frightened",
+        avoidsConditions: ["frightened"],
       }),
     ).toEqual([]);
   });
@@ -164,7 +164,7 @@ describe("species passive traits real-catalog SDK handoff", () => {
     expect(
       saveRollModes("species_dwarf", {
         ability: "con",
-        avoidsCondition: "poisoned",
+        avoidsConditions: ["poisoned"],
       }),
     ).toEqual([
       {

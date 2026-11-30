@@ -405,7 +405,7 @@ function directConditionInvocation(
     activeEffect: {
       kind: "condition",
       sourceCombatantId: spellCasterId,
-      condition: "invisible",
+      conditions: ["invisible"],
       end: { kind: "targetAction" as const },
       expiresAt: {
         kind: "concentration",
@@ -414,6 +414,7 @@ function directConditionInvocation(
       },
       turnStartDamage: null,
       turnRestriction: null,
+      speed: null,
     },
     rangeFeet: movementFeet(5),
   };

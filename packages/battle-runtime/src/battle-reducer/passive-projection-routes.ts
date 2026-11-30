@@ -4,7 +4,11 @@ import {
 } from "../active-effect/condition-ledger.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import type { Ability, Condition } from "@dnd/shared/types";
+import type {
+  Ability,
+  Condition,
+  ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type {
   AdmittedBattleResolutionInput,
   BattleActDiscoveryCandidate,
@@ -297,7 +301,7 @@ function passiveSavingThrowRollModeRouteDisposition(input: {
     const disposition = passiveSavingThrowRollModeDispositionForTarget(
       target,
       input.ability,
-      input.condition,
+      input.condition === undefined ? [] : [input.condition],
     );
     if (disposition === "projected") return "projected";
     suppressed ||= disposition === "suppressed";
@@ -308,7 +312,7 @@ function passiveSavingThrowRollModeRouteDisposition(input: {
 function passiveSavingThrowRollModeDispositionForTarget(
   target: BattleCreatureState,
   ability: Ability,
-  condition: Condition | undefined,
+  avoidsConditions: readonly Condition[],
 ): PassiveSavingThrowRollModeRouteDisposition | null {
   if (target.origin.kind !== "character") return null;
 
@@ -321,7 +325,7 @@ function passiveSavingThrowRollModeDispositionForTarget(
     const disposition = passiveSavingThrowRollModeDisposition(
       savingThrow,
       ability,
-      condition,
+      avoidsConditions,
       targetIncapacitated,
     );
     if (disposition === "projected") return "projected";
@@ -330,9 +334,12 @@ function passiveSavingThrowRollModeDispositionForTarget(
   return suppressed ? "suppressed" : null;
 }
 
-function passiveSavingThrowEndTurnRouteContext(
-  state: BattleState,
-): { readonly ability: Ability; readonly condition: Condition } | undefined {
+function passiveSavingThrowEndTurnRouteContext(state: BattleState):
+  | {
+      readonly ability: Ability;
+      readonly conditions: ReadonlyNonEmptyArray<Condition>;
+    }
+  | undefined {
   const actorId = currentActorId(state);
   const actor = actorId === null ? undefined : state.combatants.get(actorId);
   if (actor === undefined) return undefined;
@@ -343,10 +350,13 @@ function passiveSavingThrowEndTurnRouteContext(
       passiveSavingThrowRollModeDispositionForTarget(
         actor,
         effect.end.save.ability,
-        effect.condition,
+        effect.conditions,
       ) === "projected"
     ) {
-      return { ability: effect.end.save.ability, condition: effect.condition };
+      return {
+        ability: effect.end.save.ability,
+        conditions: effect.conditions,
+      };
     }
   }
   return undefined;

@@ -158,7 +158,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
         kind: "condition",
         sourceProcedureRef: ensnaringProcedureRef,
         sourceCombatantId: ensnaringSourceId,
-        condition: "restrained",
+        conditions: ["restrained"],
         end: {
           kind: "escape" as const,
           escape: {
@@ -178,6 +178,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
           combatantId: ensnaringSourceId,
         },
         turnRestriction: null,
+        speed: null,
       },
     });
     const targetWithConditionOccurrence = {

@@ -38,7 +38,7 @@ function syntheticEffect(
     ),
     sourceProcedureRef,
     sourceCombatantId: sourceId,
-    condition,
+    conditions: [condition],
     end: { kind: "expiry" as const },
     turnStartDamage: null,
     expiresAt: {
@@ -46,6 +46,7 @@ function syntheticEffect(
       durationTicks: elapsedTimeTicks(60),
     },
     turnRestriction: null,
+    speed: null,
   };
 }
 
@@ -57,7 +58,7 @@ function syntheticEffectTemplate(
     kind: "condition",
     sourceProcedureRef,
     sourceCombatantId: sourceId,
-    condition,
+    conditions: [condition],
     end: { kind: "expiry" as const },
     turnStartDamage: null,
     expiresAt: {
@@ -65,6 +66,7 @@ function syntheticEffectTemplate(
       durationTicks: elapsedTimeTicks(60),
     },
     turnRestriction: null,
+    speed: null,
   };
 }
 

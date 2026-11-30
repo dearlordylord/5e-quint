@@ -64,7 +64,7 @@ export function weaponMasteryToppleSavingThrowHole({
     targetIds: [target.combatantId],
     ...savingThrowTargetModifiers(
       state,
-      { ability: "con", avoidsCondition: "prone" },
+      { ability: "con", avoidsConditions: ["prone"] },
       "everyCombatant",
     ),
   };

@@ -1049,7 +1049,7 @@ describe("L3MSPEC species battle support", () => {
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsCondition: "poisoned" },
+        { ability: "con", avoidsConditions: ["poisoned"] },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
@@ -1060,14 +1060,14 @@ describe("L3MSPEC species battle support", () => {
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsCondition: "charmed" },
+        { ability: "con", avoidsConditions: ["charmed"] },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([]);
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "wis", avoidsCondition: "poisoned" },
+        { ability: "wis", avoidsConditions: ["poisoned"] },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
@@ -1209,7 +1209,7 @@ describe("L3MSPEC species battle support", () => {
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "wis", avoidsCondition: "frightened" },
+        { ability: "wis", avoidsConditions: ["frightened"] },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
@@ -1226,14 +1226,14 @@ describe("L3MSPEC species battle support", () => {
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsCondition: "frightened" },
+        { ability: "con", avoidsConditions: ["frightened"] },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsCondition: "poisoned" },
+        { ability: "con", avoidsConditions: ["poisoned"] },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([]);

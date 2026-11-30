@@ -79,7 +79,7 @@ export const SPEED_ZERO_SOURCES = [
   "targetCondition",
   "spellEffect",
   "steadyAim",
-  "areaControlEffect",
+  "conditionEffect",
 ] as const;
 export type SpeedZeroSource = (typeof SPEED_ZERO_SOURCES)[number];
 
@@ -449,9 +449,9 @@ function zeroContributions(
     })),
     ...withRole(modifiers, "zero"),
     ...(combatant.activeEffects.some(
-      (effect) => effect.kind === "saveGatedAreaControl",
+      (effect) => effect.kind === "condition" && effect.speed?.kind === "zero",
     )
-      ? [{ role: "zero" as const, source: "areaControlEffect" as const }]
+      ? [{ role: "zero" as const, source: "conditionEffect" as const }]
       : []),
   ];
 }

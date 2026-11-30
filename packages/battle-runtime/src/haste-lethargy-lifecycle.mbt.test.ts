@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  givesCondition,
+} from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -434,7 +437,7 @@ function hasHasteLethargyCondition(combatant: BattleCreatureState): boolean {
     (effect) =>
       effect.kind === "condition" &&
       effect.sourceCombatantId === spellCasterId &&
-      effect.condition === "incapacitated",
+      givesCondition(effect, "incapacitated"),
   );
 }
 

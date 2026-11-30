@@ -335,7 +335,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
           kind: "condition",
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: spellCasterId,
-          condition: "restrained",
+          conditions: ["restrained"],
           end: {
             kind: "escape",
             escape: {

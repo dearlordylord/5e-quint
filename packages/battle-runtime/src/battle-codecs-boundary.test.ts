@@ -1128,7 +1128,7 @@ const savingThrowCases: readonly CodecCase[] = [
     "conditionEndTurnSave",
     saving("conditionEndTurnSave", "conditionEndTurnSave", "dex", {
       ...source,
-      condition: "restrained",
+      conditions: ["restrained"],
       save: save("dex"),
     }),
   ),
@@ -1351,7 +1351,7 @@ const rolledDiceCases: readonly CodecCase[] = [
       spellTurnStartDamage: {
         ...source,
         effectRef: fixture.spellTurnStartEffectRef,
-        trigger: { kind: "condition", condition: "poisoned" },
+        trigger: { kind: "condition", conditions: ["poisoned"] },
         damage,
       },
     }),

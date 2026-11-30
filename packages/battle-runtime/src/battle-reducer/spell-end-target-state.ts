@@ -109,10 +109,11 @@ function battleCreatureWithSpellEndTargetStatePromotion(
         kind: "condition",
         sourceProcedureRef: effect.sourceProcedureRef,
         sourceCombatantId: effect.sourceCombatantId,
-        condition: effect.condition,
+        conditions: [effect.condition],
         end: { kind: "expiry" },
         turnStartDamage: null,
         turnRestriction: null,
+        speed: null,
         expiresAt,
       },
       {

@@ -31,7 +31,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
 export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.ts";
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  givesCondition,
+} from "../active-effect/condition-ledger.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
@@ -1738,7 +1741,7 @@ export function applyFailedSaveSpellConditionEffects(
       (activeEffect) =>
         activeEffect.kind === "condition" &&
         sourceRefsMatch(activeEffect, sourceProcedureRef, sourceCombatantId) &&
-        activeEffect.condition === appliedEffect.condition,
+        givesCondition(activeEffect, appliedEffect.condition),
     );
     const expiresAt = activeEffectExpirationForPostDamageRider(
       state,
@@ -1751,8 +1754,9 @@ export function applyFailedSaveSpellConditionEffects(
         kind: "condition" as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
-        condition: appliedEffect.condition,
+        conditions: [appliedEffect.condition] as const,
         turnRestriction: null,
+        speed: null,
         expiresAt,
       };
       if (appliedEffect.repeatSave === null) {
@@ -2903,7 +2907,7 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
     (candidate) =>
       candidate.kind === "condition" &&
       activeEffectSourceMatches(candidate, effect) &&
-      candidate.condition === "restrained",
+      givesCondition(candidate, "restrained"),
   );
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
@@ -2911,7 +2915,7 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
       kind: "condition",
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
-      condition: "restrained",
+      conditions: ["restrained"],
       end: {
         kind: "escape",
         escape: {
@@ -2924,6 +2928,7 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
       },
       turnStartDamage: null,
       turnRestriction: null,
+      speed: null,
       expiresAt: effect.expiresAt,
     },
   });
@@ -2953,7 +2958,7 @@ export function removePersistentAreaSaveConditionEscapeRestrainedCondition(input
     (candidate): candidate is BattleActiveEffect & ConditionActiveEffect =>
       candidate.kind === "condition" &&
       activeEffectSourceMatches(candidate, input) &&
-      candidate.condition === "restrained",
+      givesCondition(candidate, "restrained"),
   );
   return effect === undefined
     ? input.state
@@ -3294,10 +3299,11 @@ function spellPostDamageRiderActiveEffect(input: {
       kind: "condition" as const,
       sourceProcedureRef: input.sourceProcedureRef,
       sourceCombatantId: input.actorId,
-      condition: rider.condition,
+      conditions: [rider.condition] as const,
       end: { kind: "expiry" as const },
       turnStartDamage: null,
       turnRestriction: null,
+      speed: null,
       expiresAt,
     })),
     Match.when({ kind: "opportunityAttackDenied" }, () => ({

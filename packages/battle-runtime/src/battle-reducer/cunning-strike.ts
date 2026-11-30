@@ -3,7 +3,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 
-import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
+import {
+  battleCreatureWithActiveEffects,
+  givesCondition,
+} from "../active-effect/condition-ledger.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -735,7 +738,7 @@ function cunningStrikeSavingThrowHole(
         ability: save.ability,
         ...(save.condition === undefined
           ? {}
-          : { avoidsCondition: save.condition }),
+          : { avoidsConditions: [save.condition] }),
       },
       [context.targetId],
     ),
@@ -816,7 +819,7 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
       kind: "condition",
       sourceProcedureRef: context.procedureRef,
       sourceCombatantId: context.attackerId,
-      condition: effect.onFail.condition,
+      conditions: [effect.onFail.condition],
       end: {
         kind: "endTurnSave",
         save: {
@@ -827,6 +830,7 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
       },
       turnStartDamage: null,
       turnRestriction: null,
+      speed: null,
       expiresAt: {
         kind: "duration",
         durationTicks: effect.onFail.durationTicks,
@@ -844,7 +848,7 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
               candidate.kind === "condition" &&
               candidate.sourceProcedureRef === context.procedureRef &&
               candidate.sourceCombatantId === context.attackerId &&
-              candidate.condition === effect.onFail.condition
+              givesCondition(candidate, effect.onFail.condition)
             ),
         ),
         allocation.effect,

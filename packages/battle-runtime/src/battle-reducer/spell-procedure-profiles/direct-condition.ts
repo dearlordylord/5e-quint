@@ -153,7 +153,7 @@ type DirectConditionDurationEnding = NonNullable<
 type DirectConditionAppliedCondition = Extract<
   DirectConditionInvocation["activeEffect"],
   { readonly kind: "condition" }
->["condition"];
+>["conditions"][number];
 type DirectConditionMechanicsFacts = Omit<
   SpellDefinitionRuleFacts,
   "range" | "duration"
@@ -447,10 +447,11 @@ function admitDirectCondition(
           activeEffect: {
             kind: "condition",
             sourceCombatantId: ctx.actor.combatantId,
-            condition: facts.condition,
+            conditions: [facts.condition],
             end: { kind: "targetAction" },
             turnStartDamage: null,
             turnRestriction: null,
+            speed: null,
             expiresAt: {
               kind: "concentration",
               combatantId: ctx.actor.combatantId,
@@ -1078,10 +1079,11 @@ const DirectConditionInvocationSchema = spellProcedureExecutionSchema(
       ...BattleEffectOccurrenceTemplateSchemaFields,
       kind: Schema.Literal("condition"),
       sourceCombatantId: CombatantId,
-      condition: Schema.Literal("invisible"),
+      conditions: Schema.Tuple([Schema.Literal("invisible")]),
       end: Schema.Struct({ kind: Schema.Literal("targetAction") }),
       turnStartDamage: Schema.Null,
       turnRestriction: Schema.Null,
+      speed: Schema.Null,
       expiresAt: Schema.Struct({
         kind: Schema.Literal("concentration"),
         combatantId: CombatantId,

@@ -272,10 +272,11 @@ function applyStunningStrikeFailure(
       kind: "condition",
       sourceProcedureRef: hit.procedureRef,
       sourceCombatantId: hit.actorId,
-      condition: hit.execution.stunningStrike.onFail.condition,
+      conditions: [hit.execution.stunningStrike.onFail.condition],
       end: { kind: "expiry" },
       turnStartDamage: null,
       turnRestriction: null,
+      speed: null,
       expiresAt: { kind: "startOfTurn", combatantId: hit.actorId },
     },
   });

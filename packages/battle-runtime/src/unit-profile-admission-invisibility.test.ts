@@ -114,7 +114,7 @@ describe("L12G-SPELL-INVISIBILITY deterministic Invisibility admission", () => {
         activeEffect: expect.objectContaining({
           kind: "condition",
           sourceCombatantId: spellCasterId,
-          condition: "invisible",
+          conditions: ["invisible"],
           end: expect.objectContaining({ kind: "targetAction" }),
           expiresAt: {
             kind: "concentration",
@@ -942,7 +942,7 @@ function expectInvisibilityEffect(
     expect.objectContaining({
       kind: "condition",
       sourceCombatantId: spellCasterId,
-      condition: "invisible",
+      conditions: ["invisible"],
       end: expect.objectContaining({ kind: "targetAction" }),
       expiresAt: {
         kind: "concentration",

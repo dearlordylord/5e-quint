@@ -4763,7 +4763,7 @@ function assertLevelOneAnimalFriendship(input: {
         kind: "condition",
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: input.casterId,
-        condition: "charmed",
+        conditions: ["charmed"],
         end: {
           kind: "escape",
           escape: { kind: "targetDamagedByCasterOrAlly" },
@@ -6556,7 +6556,7 @@ function assertLevelOneRayOfSickness(input: {
         kind: "condition",
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: input.casterId,
-        condition: "poisoned",
+        conditions: ["poisoned"],
         end: { kind: "expiry" },
         turnStartDamage: null,
         expiresAt: expect.objectContaining({
@@ -6606,7 +6606,7 @@ function assertLevelOneRayOfSickness(input: {
     expect.objectContaining({
       kind: "condition",
       sourceProcedureRef: act.subject.procedureRef,
-      condition: "poisoned",
+      conditions: ["poisoned"],
     }),
   );
 }

@@ -130,7 +130,7 @@ describe("battle runtime: Color Spray and Entangle", () => {
         kind: "condition",
         sourceProcedureRef: holeProcedureRef(savingThrows),
         sourceCombatantId: wizardId,
-        condition: "blinded",
+        conditions: ["blinded"],
         expiresAt: { kind: "endOfTurn", combatantId: wizardId, round: 2 },
       }),
     );
@@ -281,7 +281,7 @@ describe("battle runtime: Color Spray and Entangle", () => {
         kind: "condition",
         sourceProcedureRef: holeProcedureRef(savingThrows),
         sourceCombatantId: wizardId,
-        condition: "restrained",
+        conditions: ["restrained"],
         expiresAt: {
           kind: "concentration",
           combatantId: wizardId,

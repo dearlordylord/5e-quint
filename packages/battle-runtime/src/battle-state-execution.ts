@@ -6243,7 +6243,10 @@ export type BattleSpellTurnStartDamageRollHole = Extract<
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly sourceCombatantId: CombatantId;
     readonly trigger:
-      | { readonly kind: "condition"; readonly condition: Condition }
+      | {
+          readonly kind: "condition";
+          readonly conditions: ReadonlyNonEmptyArray<Condition>;
+        }
       | {
           readonly kind: "saveToEnd";
           readonly ability: Ability;
@@ -6344,7 +6347,7 @@ export type BattleConditionCountedEndTurnSavingThrowOutcomeHole = {
     readonly targetId: CombatantId;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly sourceCombatantId: CombatantId;
-    readonly condition: Condition;
+    readonly conditions: ReadonlyNonEmptyArray<Condition>;
     readonly save: SpellConditionRepeatSave;
     readonly successes: number;
     readonly failures: number;
@@ -6584,7 +6587,7 @@ export type BattleConditionEndTurnSavingThrowOutcomeHole = {
     readonly targetId: CombatantId;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly sourceCombatantId: CombatantId;
-    readonly condition: Condition;
+    readonly conditions: ReadonlyNonEmptyArray<Condition>;
     readonly save: SpellConditionRepeatSave;
   };
   readonly ability: Ability;

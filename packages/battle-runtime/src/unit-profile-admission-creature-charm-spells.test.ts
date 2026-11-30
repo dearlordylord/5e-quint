@@ -112,7 +112,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
         kind: "condition",
         sourceProcedureRef: spellProcedureRef(act),
         sourceCombatantId: spellCasterId,
-        condition: "charmed",
+        conditions: ["charmed"],
         expiresAt: expect.objectContaining({ kind: "duration" }),
       }),
     );
@@ -593,7 +593,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
         kind: "condition",
         sourceProcedureRef: spellProcedureRef(act),
         sourceCombatantId: spellCasterId,
-        condition: "charmed",
+        conditions: ["charmed"],
         end: {
           kind: "escape",
           escape: { kind: "targetDamagedByCasterOrAlly" },

@@ -122,7 +122,7 @@ describe("battle runtime: Stunning Strike", () => {
           kind: "condition",
           sourceProcedureRef: stunningStrikeProcedureRef(window.state),
           sourceCombatantId: fighterId,
-          condition: "stunned",
+          conditions: ["stunned"],
           expiresAt: { kind: "startOfTurn", combatantId: fighterId },
         }),
       ]),

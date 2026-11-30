@@ -259,7 +259,7 @@ describe("Potent Cantrip runtime", () => {
         "potent-cantrip-relationship-source",
       ),
       sourceCombatantId: charmSourceId,
-      condition: "charmed",
+      conditions: ["charmed"],
       end: {
         kind: "escape" as const,
         escape: { kind: "targetDamagedByCasterOrAlly" },
@@ -270,6 +270,7 @@ describe("Potent Cantrip runtime", () => {
         durationTicks: elapsedTimeTicks(1),
       },
       turnRestriction: null,
+      speed: null,
     } as const satisfies BattleActiveEffect;
     const state = {
       ...session.state,

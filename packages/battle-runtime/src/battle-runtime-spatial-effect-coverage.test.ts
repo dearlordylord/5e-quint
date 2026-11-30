@@ -1,4 +1,5 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
+import { givesCondition } from "./active-effect/condition-ledger.ts";
 import { describe, expect, test } from "vitest";
 
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -177,7 +178,7 @@ describe("battle runtime spatial-effect coverage", () => {
       spellTargetId,
     ).activeEffects.filter(
       (effect) =>
-        effect.kind === "condition" && effect.condition === "restrained",
+        effect.kind === "condition" && givesCondition(effect, "restrained"),
     );
     expect(restrainedEffects).toHaveLength(1);
     expect(

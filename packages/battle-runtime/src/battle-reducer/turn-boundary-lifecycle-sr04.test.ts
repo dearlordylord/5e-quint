@@ -155,7 +155,7 @@ describe("turn-boundary lifecycle SR-04 coverage", () => {
       expect.arrayContaining([
         expect.objectContaining({
           kind: "condition",
-          condition: "incapacitated",
+          conditions: ["incapacitated"],
           expiresAt: expect.objectContaining({
             kind: "endOfTurn",
             combatantId: fighterId,

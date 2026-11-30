@@ -1,6 +1,7 @@
 import {
   battleCreatureWithActiveEffects,
   combatantConditions,
+  givesCondition,
 } from "../active-effect/condition-ledger.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider
@@ -2560,10 +2561,11 @@ function applyMagicActionSaveGatedConditionFailures(
         kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
-        condition: unitFeature.condition.onFail.condition,
+        conditions: [unitFeature.condition.onFail.condition],
         end: { kind: "anyDamage" },
         turnStartDamage: null,
         turnRestriction: { kind: "moveActionOrBonusAction" },
+        speed: null,
         expiresAt: {
           kind: "duration",
           durationTicks: unitFeature.condition.onFail.durationTicks,
@@ -2577,7 +2579,7 @@ function applyMagicActionSaveGatedConditionFailures(
             candidate.kind === "condition" &&
             candidate.sourceProcedureRef === sourceProcedureRef &&
             candidate.sourceCombatantId === actorId &&
-            candidate.condition === unitFeature.condition.onFail.condition
+            givesCondition(candidate, unitFeature.condition.onFail.condition)
           ),
       ),
       allocation.effect,

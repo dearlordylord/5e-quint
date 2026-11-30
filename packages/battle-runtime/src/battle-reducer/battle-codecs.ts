@@ -1703,7 +1703,7 @@ const BattleSpellTurnStartDamageSourceSchema = Schema.Struct({
   trigger: Schema.Union([
     Schema.Struct({
       kind: Schema.Literal("condition"),
-      condition: Schema.Literals(ALL_CONDITIONS),
+      conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
     }),
     Schema.Struct({
       kind: Schema.Literal("saveToEnd"),
@@ -2390,7 +2390,7 @@ const GenericSavingThrowHoleBaseMembers = [
     label: Schema.String,
     conditionEndTurnSave: Schema.Struct({
       ...BattleProcedureSourceSchema,
-      condition: Schema.Literals(ALL_CONDITIONS),
+      conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
       save: SpellConditionRepeatSaveSchema,
     }),
     ability: AbilitySchema,
@@ -2408,7 +2408,7 @@ const GenericSavingThrowHoleBaseMembers = [
     label: Schema.String,
     conditionCountedEndTurnSave: Schema.Struct({
       ...BattleProcedureSourceSchema,
-      condition: Schema.Literals(ALL_CONDITIONS),
+      conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
       save: SpellConditionRepeatSaveSchema,
       successes: Schema.Finite,
       failures: Schema.Finite,
@@ -3507,7 +3507,7 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("savingThrowOutcome"),
       conditionEndTurnSave: Schema.Struct({
         ...BattleProcedureSourceSchema,
-        condition: Schema.Literals(ALL_CONDITIONS),
+        conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
         save: SpellConditionRepeatSaveSchema,
       }),
       ability: AbilitySchema,
@@ -3527,7 +3527,7 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("savingThrowOutcome"),
       conditionCountedEndTurnSave: Schema.Struct({
         ...BattleProcedureSourceSchema,
-        condition: Schema.Literals(ALL_CONDITIONS),
+        conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
         save: SpellConditionRepeatSaveSchema,
         successes: Schema.Finite,
         failures: Schema.Finite,

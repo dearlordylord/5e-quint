@@ -36,6 +36,7 @@ import type {
   Condition,
   DamageDieSize,
   MovementFeet,
+  ReadonlyNonEmptyArray,
   Round as RoundType,
 } from "@dnd/shared/types";
 import type { GlyphStoredSpellRelease } from "../procedure-execution/glyph-stored-spell.ts";
@@ -382,8 +383,22 @@ export type ConditionEffectEscapeEnd = {
   readonly kind: "escape";
   readonly escape: SpellConditionEscape;
 };
+/**
+ * Where a creature must be to shake another out of a condition effect: within
+ * 5 feet of it, or able to reach it physically.
+ */
+export type ConditionEffectShakerReach = "within5Feet" | "physicalReach";
 /** A condition effect that ends when the creature takes any damage. */
 export type ConditionEffectAnyDamageEnd = { readonly kind: "anyDamage" };
+/**
+ * A condition effect that ends when the creature takes any damage, or when
+ * another creature takes an action to shake it out.
+ */
+export type ConditionEffectShakeEnd = {
+  readonly kind: "shake";
+  /** Where the creature that shakes it must be. */
+  readonly shakerReach: ConditionEffectShakerReach;
+};
 /** A condition effect that ends when the creature takes an action to end it. */
 export type ConditionEffectTargetActionEnd = { readonly kind: "targetAction" };
 /** A condition effect the creature can save against again when a rule offers it. */
@@ -416,6 +431,7 @@ export type ConditionEffectEnd =
   | ConditionEffectExpiryEnd
   | ConditionEffectEscapeEnd
   | ConditionEffectAnyDamageEnd
+  | ConditionEffectShakeEnd
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
   | ConditionEffectEndTurnSaveEnd
@@ -430,31 +446,36 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
     readonly turnRestriction: null | {
       readonly kind: "moveActionOrBonusAction";
     };
+    /** Sets the creature's Speed while it lasts. */
+    readonly speed: null | { readonly kind: "zero" };
   };
 
 /**
- * An active effect that gives a creature one condition until it expires or
- * its ending clause ends it.
+ * An active effect that gives a creature one or more conditions until it
+ * expires or its ending clause ends it.
  */
 export type ConditionActiveEffect = ConditionActiveEffectFields &
   (
     | {
-        readonly condition: Condition;
+        readonly conditions: ReadonlyNonEmptyArray<Condition>;
         readonly end:
           | ConditionEffectExpiryEnd
           | ConditionEffectEscapeEnd
           | ConditionEffectAnyDamageEnd
+          | ConditionEffectShakeEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
     | {
-        readonly condition: Condition;
+        readonly conditions: ReadonlyNonEmptyArray<Condition>;
         readonly end: ConditionEffectTargetActionEnd;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       }
     | {
-        readonly condition: CreatureTypeProtectionPreventedCondition;
+        readonly conditions: readonly [
+          CreatureTypeProtectionPreventedCondition,
+        ];
         readonly end: ConditionEffectRepeatSaveEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
@@ -621,15 +642,6 @@ export type BattleActiveEffect = (
         BattleActiveEffectExpiration,
         { readonly kind: "concentration" }
       > & { readonly durationTicks: ElapsedTimeTicks };
-    })
-  | (BattleSpellEffectBase & {
-      readonly kind: "saveGatedAreaControl";
-      readonly expiresAt:
-        | (Extract<
-            BattleActiveEffectExpiration,
-            { readonly kind: "concentration" }
-          > & { readonly durationTicks: ElapsedTimeTicks })
-        | Extract<BattleActiveEffectExpiration, { readonly kind: "duration" }>;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "saveGatedTurnConstraintBundle";
@@ -1060,7 +1072,6 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "saveGatedConditionWithRepeat",
   "hitPointMaximumIncrease",
   "hitPointRegainPrevented",
-  "saveGatedAreaControl",
   "invisibleBenefitDenied",
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",

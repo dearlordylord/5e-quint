@@ -86,12 +86,12 @@ function charmedSaveRollModes(species: "species_elf" | "species_orc") {
   return {
     charmed: savingThrowTargetModifiers(
       session.state,
-      { ability: "wis", avoidsCondition: "charmed" },
+      { ability: "wis", avoidsConditions: ["charmed"] },
       "everyCombatant",
     ).targetRollModes,
     frightened: savingThrowTargetModifiers(
       session.state,
-      { ability: "wis", avoidsCondition: "frightened" },
+      { ability: "wis", avoidsConditions: ["frightened"] },
       "everyCombatant",
     ).targetRollModes,
   };

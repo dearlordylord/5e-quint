@@ -18,6 +18,7 @@ import { Match } from "effect";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import type {
   BattleActiveEffect,
+  ConditionActiveEffect,
   ConditionActiveEffectEndingBy,
   ConditionEffectEnd,
 } from "./types.ts";
@@ -26,32 +27,18 @@ const SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS = [
   "prone",
   "incapacitated",
 ] as const satisfies ReadonlyArray<Condition>;
-const SAVE_GATED_AREA_CONTROL_CONDITIONS = [
-  "charmed",
-  "incapacitated",
-] as const satisfies ReadonlyArray<Condition>;
 
 const CONDITION_APPLYING_ACTIVE_EFFECT_KINDS = [
   "condition",
   "stagedSaveConditionPendingRepeat",
   "stagedSaveConditionApplied",
   "saveGatedConditionWithRepeat",
-  "saveGatedAreaControl",
 ] as const satisfies ReadonlyArray<BattleActiveEffect["kind"]>;
 
 /** An active effect that gives its creature one or more conditions while it lasts. */
 export type ConditionApplyingActiveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: (typeof CONDITION_APPLYING_ACTIVE_EFFECT_KINDS)[number] }
->;
-
-/** A condition-giving active effect that gives exactly one condition. */
-export type SingleConditionApplyingActiveEffect = Exclude<
-  ConditionApplyingActiveEffect,
-  Extract<
-    BattleActiveEffect,
-    { readonly kind: "saveGatedConditionWithRepeat" | "saveGatedAreaControl" }
-  >
 >;
 
 /** Whether this active effect gives its creature conditions. */
@@ -75,30 +62,41 @@ export function isConditionActiveEffectEndingBy<
   return effect.kind === "condition" && effect.end.kind === end;
 }
 
-/** The one condition this active effect gives. */
-export function activeEffectCondition(
-  effect: SingleConditionApplyingActiveEffect,
-): Condition {
-  return Match.value(effect).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      condition: ({ condition }) => condition,
-      stagedSaveConditionPendingRepeat: (): Condition => "incapacitated",
-      stagedSaveConditionApplied: (): Condition => "unconscious",
-    }),
-  );
-}
-
 /** The conditions this active effect gives. */
 export function activeEffectConditions(
   effect: ConditionApplyingActiveEffect,
 ): readonly Condition[] {
-  if (effect.kind === "saveGatedConditionWithRepeat") {
-    return SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS;
-  }
-  if (effect.kind === "saveGatedAreaControl") {
-    return SAVE_GATED_AREA_CONTROL_CONDITIONS;
-  }
-  return [activeEffectCondition(effect)];
+  return Match.value(effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      condition: ({ conditions }) => conditions,
+      stagedSaveConditionPendingRepeat: () => ["incapacitated" as const],
+      stagedSaveConditionApplied: () => ["unconscious" as const],
+      saveGatedConditionWithRepeat: () =>
+        SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS,
+    }),
+  );
+}
+
+/** Whether this condition effect gives this condition. */
+export function givesCondition(
+  effect: ConditionActiveEffect,
+  condition: Condition,
+): boolean {
+  const conditions: readonly Condition[] = effect.conditions;
+  return conditions.includes(condition);
+}
+
+/** Whether this condition effect gives exactly these conditions, in this order. */
+export function givesSameConditions(
+  effect: ConditionActiveEffect,
+  conditions: readonly Condition[],
+): boolean {
+  return (
+    effect.conditions.length === conditions.length &&
+    effect.conditions.every(
+      (condition, index) => condition === conditions[index],
+    )
+  );
 }
 
 /** The stored facts a creature's conditions derive from. */
