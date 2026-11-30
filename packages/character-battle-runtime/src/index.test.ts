@@ -499,18 +499,21 @@ describe("Character Sheet battle handoff", () => {
           unitLibrary: unitCatalog,
         }),
       );
-      const sheet = expectSuccess(
-        rebuildCharacterSheetFixture({
-          characterId: characterSheetId("character:held-charge"),
-          build: {
-            ...stockedBuild,
-            equipment: { ...stockedBuild.equipment, loadout },
-          },
-          currentHp: Hp(5),
-          tempHp: Hp(0),
-          unitLibrary: unitCatalog,
-        }),
-      );
+      function buildOpeningSheet(owned: typeof stockedBuild.equipment.owned) {
+        return expectSuccess(
+          rebuildCharacterSheetFixture({
+            characterId: characterSheetId("character:held-charge"),
+            build: {
+              ...stockedBuild,
+              equipment: { ...stockedBuild.equipment, loadout, owned },
+            },
+            currentHp: Hp(5),
+            tempHp: Hp(0),
+            unitLibrary: unitCatalog,
+          }),
+        );
+      }
+      const sheet = buildOpeningSheet(stockedBuild.equipment.owned);
       const actorId = combatantId("held-charge");
       const session = expectSuccess(
         startBattle({
@@ -609,22 +612,14 @@ describe("Character Sheet battle handoff", () => {
       );
       expect(restored.build.equipment).toEqual(settled.build.equipment);
       if (roll === 1) {
-        const equipment = sheet.build.equipment;
-        const poorOpening = {
-          ...sheet,
-          build: {
-            ...sheet.build,
-            equipment: {
-              ...equipment,
-              owned: equipment.owned.map((item) =>
-                item.kind === "itemInstance" &&
-                item.instanceId === second.instanceId
-                  ? { ...item, remaining: resourceCount(1) }
-                  : item,
-              ),
-            },
-          },
-        };
+        const poorOpening = buildOpeningSheet(
+          sheet.build.equipment.owned.map((item) =>
+            item.kind === "itemInstance" &&
+            item.instanceId === second.instanceId
+              ? { ...item, remaining: resourceCount(1) }
+              : item,
+          ),
+        );
         expect(
           Result.isFailure(
             settleCharacterSheetFromBattle({
