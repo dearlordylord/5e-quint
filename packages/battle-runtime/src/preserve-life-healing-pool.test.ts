@@ -439,9 +439,9 @@ function healingPoolSession(
   },
   unit: typeof preserveLifeUnit,
 ) {
-  const classLevels: CharacterBattleClassLevelInits = [
+  const classLevels = [
     { className: "cleric", level: classLevel(3) },
-  ];
+  ] satisfies CharacterBattleClassLevelInits;
   const unitRef = battleUnitRefWithSupportProfiles({
     unitRef: { unitId: parseSharedUnitId(unit.id) },
     unit,
