@@ -10,6 +10,11 @@ import {
   abilityCheckRoll,
   type SkillAbilityCheckContext,
 } from "./ability-check-roll-mode-collector.ts";
+import {
+  d20RollModifierHoleField,
+  d20RollModifierTermFixedNumber,
+  d20RollModifierTerms,
+} from "./d20-roll-modifier-terms.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -206,6 +211,10 @@ function skillCheck(
       skill: check.skill,
       dc: hole.dc,
       ...optionalProperty("rollMode", rollMode),
+      ...d20RollModifierHoleField(state.combatants.get(actorId), {
+        kind: "ability_check",
+        skill: check.skill,
+      }),
       ...optionalProperty(
         "requiresTableSpatialFact",
         hole.requiresTableSpatialFact,
@@ -326,6 +335,8 @@ export function passivePerceptionModifierDelta(
   });
 }
 
+// Passive Perception counts only a term's fixed number: there is no roll to
+// add a die to.
 function activeFixedAbilityCheckModifierDelta(
   state: BattleState,
   actorId: CombatantId,
@@ -334,36 +345,15 @@ function activeFixedAbilityCheckModifierDelta(
   },
 ): number {
   const actor = state.combatants.get(actorId);
-  return (
-    actor?.activeEffects.reduce((total, effect) => {
-      const skillMatches =
-        effect.kind === "d20RollModifier"
-          ? Match.value(effect.skillFilter).pipe(
-              Match.when({ kind: "none" }, () => true),
-              Match.when(
-                { kind: "fixed" },
-                ({ skill }) => skill === context.skill,
-              ),
-              Match.when({ kind: "choice" }, () => false),
-              Match.exhaustive,
-            )
-          : false;
-      if (
-        effect.kind !== "d20RollModifier" ||
-        !effect.on.includes("ability_check") ||
-        !skillMatches
-      ) {
-        return total;
-      }
-      const magnitude =
-        "amount" in effect.delta
-          ? effect.delta.amount
-          : effect.delta.dieSize === 1
-            ? effect.delta.dice
-            : 0;
-      return total + (effect.delta.sign === "-" ? -magnitude : magnitude);
-    }, 0) ?? 0
-  );
+  return actor === undefined
+    ? 0
+    : d20RollModifierTerms(actor, {
+        kind: "ability_check",
+        skill: context.skill,
+      }).reduce(
+        (total, term) => total + (d20RollModifierTermFixedNumber(term) ?? 0),
+        0,
+      );
 }
 
 export function deduplicateBattleHolesById<Hole extends BattleHole>(
@@ -672,6 +662,10 @@ export function escapeGrappleCheck(
       dc: link.escapeDc,
       mode: "escapeCheck",
       ...optionalProperty("rollMode", rollMode),
+      ...d20RollModifierHoleField(state.combatants.get(actorId), {
+        kind: "ability_check",
+        skill,
+      }),
     },
     stateAfterCheck,
   };

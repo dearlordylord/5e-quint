@@ -21,6 +21,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
+import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
   savingThrowTargetModifiers,
   type SavingThrowContext,
@@ -94,7 +95,7 @@ import {
   type BattleFill,
   type BattleHoleId,
   type BattleSpellTargetListRelationshipFact,
-  type BattleSavingThrowFlatBonusProjection,
+  type BattleSavingThrowBonusProjection,
   type BattleSpellSaveCover,
   type BattleSavingThrowRollModeProjection,
   type BattleSpellAttackRollHole,
@@ -307,12 +308,17 @@ export function spellAttackRollHole(
   rollMode?: AttackRollMode,
 ): BattleSpellAttackRollHole {
   return {
-    ...spellAttackRollHoleBase(invocation, rollMode),
+    ...spellAttackRollHoleBase(
+      state.combatants.get(attackerId),
+      invocation,
+      rollMode,
+    ),
     ...attackRollMissToHitReplacementHolePayload(state, attackerId),
   };
 }
 
 export function spellAttackSequencePartAttackRollHole(
+  attacker: BattleCreatureState | undefined,
   invocation: BattleExecutableSpellInvocation<
     Extract<
       RuntimeSpellProcedure,
@@ -335,6 +341,7 @@ export function spellAttackSequencePartAttackRollHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     attackBonus: invocation.attackBonus,
     ...optionalProperty("rollMode", rollMode),
+    ...d20RollModifierHoleField(attacker, { kind: "attack_roll" }),
   };
 }
 
@@ -361,6 +368,7 @@ function spellAttackSequencePartAttackRollProtocolId(
 }
 
 export function spellObjectAttackRollHole(
+  attacker: BattleCreatureState | undefined,
   invocation: BattleExecutableSpellInvocation<
     Extract<
       RuntimeSpellProcedure,
@@ -369,10 +377,11 @@ export function spellObjectAttackRollHole(
   >,
   rollMode?: AttackRollMode,
 ): BattleSpellAttackRollHole {
-  return spellAttackRollHoleBase(invocation, rollMode);
+  return spellAttackRollHoleBase(attacker, invocation, rollMode);
 }
 
 function spellAttackRollHoleBase(
+  attacker: BattleCreatureState | undefined,
   invocation: BattleExecutableSpellInvocation<
     Extract<
       RuntimeSpellProcedure,
@@ -396,6 +405,7 @@ function spellAttackRollHoleBase(
     sourceProcedureRef: invocation.sourceProcedureRef,
     attackBonus: invocation.attackBonus,
     ...optionalProperty("rollMode", rollMode),
+    ...d20RollModifierHoleField(attacker, { kind: "attack_roll" }),
   };
 }
 
@@ -597,6 +607,9 @@ export function chainedSpellAttackRollHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     attackBonus: invocation.attackBonus,
     ...optionalProperty("rollMode", rollMode),
+    ...d20RollModifierHoleField(state.combatants.get(attackerId), {
+      kind: "attack_roll",
+    }),
     ...attackRollMissToHitReplacementHolePayload(state, attackerId),
   };
 }
@@ -1335,7 +1348,7 @@ function spellSaveCover(input: {
 }): {
   readonly fact: { readonly saveCover?: BattleSpellSaveCover };
   readonly flatBonuses: readonly Extract<
-    BattleSavingThrowFlatBonusProjection,
+    BattleSavingThrowBonusProjection,
     { readonly kind: "cover" }
   >[];
 } {

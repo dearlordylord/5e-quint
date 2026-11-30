@@ -811,7 +811,7 @@ describe("battle boundary admission owners", () => {
         dc: { kind: "fixed", dc: 12 },
         areaChoices: [],
         targetRollModes: [],
-        targetFlatBonuses: [],
+        targetBonuses: [],
         targetAutomaticFailures: [],
       });
     const codecRolled = (name: string, value: object) =>
@@ -845,7 +845,7 @@ describe("battle boundary admission owners", () => {
         dc: { kind: "fixed", dc: 12 },
         areaChoices: [],
         targetRollModes: [],
-        targetFlatBonuses: [],
+        targetBonuses: [],
         targetAutomaticFailures: [],
       }),
       codecSaving("condition", "spellConditionEndTurnSave", {
@@ -866,7 +866,7 @@ describe("battle boundary admission owners", () => {
         dc: { kind: "fixed", dc: 12 },
         targetIds: [goblinId],
         targetRollModes: [],
-        targetFlatBonuses: [],
+        targetBonuses: [],
         targetAutomaticFailures: [],
       }),
       codecRolled("sourceRider", {

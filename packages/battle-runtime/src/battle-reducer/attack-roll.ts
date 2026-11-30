@@ -153,6 +153,7 @@ import {
 } from "./ranged-attack-close-combat.ts";
 
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
+import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 export { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import {
   attackRollTargetIsEnemy,
@@ -202,6 +203,7 @@ export function attackRollHole(
     attack: unboundAttackActionOption(attack),
     attackBonus: attackActionBonusWithPassiveFeatureBonus(attacker, attack),
     ...optionalProperty("rollMode", rollMode),
+    ...d20RollModifierHoleField(attacker, { kind: "attack_roll" }),
     ...nonEmptyArrayProperty(
       "ongoingFeatureActivations",
       ongoingFeatureActivations ?? [],

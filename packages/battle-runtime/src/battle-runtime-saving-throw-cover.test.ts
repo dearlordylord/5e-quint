@@ -279,7 +279,7 @@ function procedureAdmission(spell: SpellRecord) {
 
 function coverBonuses(hole: BattleHole) {
   if (hole.kind !== "savingThrowOutcome") throw new Error("Expected a save.");
-  return hole.targetFlatBonuses.filter((bonus) => bonus.kind === "cover");
+  return hole.targetBonuses.filter((bonus) => bonus.kind === "cover");
 }
 
 describe("battle runtime: Cover on Dexterity saving throws", () => {
@@ -668,7 +668,7 @@ describe("battle runtime: Cover on Dexterity saving throws", () => {
         Result.isSuccess(
           Schema.decodeUnknownResult(BattleHoleSchema)({
             ...hole,
-            targetFlatBonuses: [
+            targetBonuses: [
               { kind: "cover", targetId: skeletonId, cover, bonus },
             ],
           }),
@@ -685,7 +685,7 @@ describe("battle runtime: Cover on Dexterity saving throws", () => {
         Result.isFailure(
           Schema.decodeUnknownResult(BattleHoleSchema)({
             ...hole,
-            targetFlatBonuses: [
+            targetBonuses: [
               { kind: "cover", targetId: skeletonId, cover, bonus },
             ],
           }),

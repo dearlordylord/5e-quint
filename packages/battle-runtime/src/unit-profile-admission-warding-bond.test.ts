@@ -645,7 +645,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
         resolved.state,
         { ability: "wis" },
         "everyCombatant",
-      ).targetFlatBonuses,
+      ).targetBonuses,
     ).toEqual([
       {
         kind: "effect",
@@ -724,7 +724,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     ).toEqual([
       expect.objectContaining({
         combatantId: spellTargetId,
-        targetFlatBonuses: expect.arrayContaining([
+        targetBonuses: expect.arrayContaining([
           {
             kind: "effect",
             targetId: spellTargetId,

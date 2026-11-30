@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 194,
-    "covered": 183,
+    "total": 195,
+    "covered": 184,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 154,
+      "battle": 155,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 183,
+      "covered": 184,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7148,6 +7148,35 @@
         "ASSUMPTIONS.md#A70-A-die-added-to-a-missed-attack-roll-answers-the-Armor-Class-as-it-stands"
       ],
       "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+    },
+    {
+      "id": "BATTLE.D20_TEST.ROLL_MODIFIER_TERMS",
+      "kind": "boundary-protocol",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-d20-roll-modifier-terms.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt"
+      ],
+      "reason": "The QNT owner models which of a creature's roll modifier effects reach one D20 Test: an effect reaches the roll kinds it names, a skill filter narrows it to checks with that skill, and a skill still to be chosen reaches nothing; a flat amount or dice of size 1 has a fixed signed number. The runtime module applies that rule to the roller's active effects and gives each hole its terms: weapon, Stat Block and spell attack roll holes, skill check and escape check holes, and the spellcasting ability check hole carry an optional non-empty list, and a saving throw hole lists each term as a target bonus. The table rolls the dice and supplies the total or the outcome, so the terms tell it what to add. The contract test pins Bless and Bane on a weapon attack, Bless on a spell attack with the frontier codec keeping it, no terms without an effect, Guidance and Pass without Trace on a Stealth check while Bless and a Perception Guidance stay off it, Bless as a target bonus on Bane's save, and the signed fixed numbers.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/d20-roll-modifier-terms.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Bless",
+        ".references/srd-5.2.1/spells.md#Bane",
+        ".references/srd-5.2.1/spells.md#Guidance",
+        ".references/srd-5.2.1/spells.md#Pass without Trace",
+        ".references/srd-5.2.1/spells.md#Enthrall",
+        "UBIQUITOUS_LANGUAGE.md#D20-Rolls"
+      ],
+      "title": "Every attack roll, saving throw and ability check hole lists the roll modifier effects on the roller that reach that roll, such as Bless, Bane, Guidance and Pass without Trace, so the table that rolls the dice can't miss a term"
     }
   ],
   "battleHoleFrontier": [
@@ -14420,6 +14449,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns which of a creature's roll modifier effects reach one D20 Test: the roll kinds an effect names, a skill filter narrowing it to checks with that skill, a skill still to be chosen reaching nothing, and the signed fixed number of a flat amount or dice of size 1. Which spell gives an effect and how long it lasts is owned by that spell's lifecycle.",
+      "obligationIds": ["BATTLE.D20_TEST.ROLL_MODIFIER_TERMS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover Bless and Bane on attack rolls and saves, Guidance and Pass without Trace on a Stealth check, Enthrall on a Perception check, nothing on a check without a skill, an unchosen skill reaching no check, and signed fixed numbers.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -15902,6 +15943,16 @@
       "classification": "exempt",
       "evidence": "Shared creature size order leaf imported by registered movement and Unit feature procedure owners.",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/creature-size-order.qnt"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt",
+      "role": "semantic-core"
     },
     {
       "classification": "qnt-owner-role",
@@ -22402,6 +22453,34 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "constant-val",
+        "int",
+        "bool",
+        "arithmetic",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "set",
+        "filter",
+        "map",
+        "membership"
+      ],
+      "obligationId": "BATTLE.D20_TEST.ROLL_MODIFIER_TERMS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

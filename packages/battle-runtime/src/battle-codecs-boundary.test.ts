@@ -980,7 +980,7 @@ const saving = (
     dc: { kind: "caster_spell_save_dc" },
     areaChoices: [],
     targetRollModes: [],
-    targetFlatBonuses: [],
+    targetBonuses: [],
     targetAutomaticFailures: [],
   });
 const rolled = (name: string, value: object) =>
@@ -1219,7 +1219,7 @@ const savingThrowCases: readonly CodecCase[] = [
       dc: { kind: "caster_spell_save_dc" },
       targetIds: [skeletonId],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     }),
   ),
@@ -1269,7 +1269,7 @@ const savingThrowCases: readonly CodecCase[] = [
       dc: { kind: "caster_spell_save_dc" },
       areaChoices: [],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     }),
   ),
@@ -1503,7 +1503,7 @@ const cases: readonly CodecCase[] = [
       dc: { kind: "caster_spell_save_dc" },
       areaChoices: [],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     }),
   ),
@@ -2687,7 +2687,7 @@ describe("battle codec execution-reference boundaries", () => {
       dc: { kind: "caster_spell_save_dc" },
       areaChoices: [],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     });
     expect(Result.isFailure(decoded)).toBe(true);

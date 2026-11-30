@@ -157,7 +157,7 @@ import {
   isLinkedDefenseResistanceDamageShareEffect,
 } from "./linked-defense-damage-share.ts";
 import {
-  savingThrowFlatBonusesFromContributions,
+  savingThrowBonusesFromContributions,
   savingThrowRollModeFromContributions,
   targetCarriedSavingThrowContributions,
 } from "./saving-throw-modifier-collector.ts";
@@ -1712,7 +1712,7 @@ export function concentrationSavingThrowHole(
     combatantId: combatant.combatantId,
     dc: concentrationSavingThrowDc(effectiveDamage),
     damageAmount: toDamageAmount(effectiveDamage),
-    targetFlatBonuses: savingThrowFlatBonusesFromContributions(contributions),
+    targetBonuses: savingThrowBonusesFromContributions(contributions),
     ...optionalProperty(
       "rollMode",
       savingThrowRollModeFromContributions(contributions),

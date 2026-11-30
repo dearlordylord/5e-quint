@@ -92,6 +92,7 @@ import {
   spellProcedureExecutionSchema,
 } from "./profile.ts";
 import {
+  BattleD20RollModifierDeltaSchema,
   BATTLE_SURFACE_ABILITIES,
   BATTLE_SURFACE_SKILLS,
   CantripSpellAccessSchema,
@@ -103,7 +104,6 @@ import {
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
 import {
-  BATTLE_D20_ROLL_MODIFIER_DIE_SIZES,
   BATTLE_D20_ROLL_MODIFIER_KINDS,
   type BattleD20RollModifierKind,
 } from "../domain-constants.ts";
@@ -154,18 +154,7 @@ const D20RollModifierEffectSchema = Schema.Struct({
   kind: Schema.Literal("d20RollModifier"),
   sourceCombatantId: CombatantId,
   on: Schema.Array(Schema.Literals(BATTLE_D20_ROLL_MODIFIER_KINDS)),
-  delta: Schema.Union([
-    Schema.Struct({
-      kind: Schema.Literal("fixedNumber"),
-      amount: Schema.Finite,
-      sign: Schema.Literals(["+", "-"]),
-    }),
-    Schema.Struct({
-      dice: Schema.Finite,
-      dieSize: Schema.Literals(BATTLE_D20_ROLL_MODIFIER_DIE_SIZES),
-      sign: Schema.Literals(["+", "-"]),
-    }),
-  ]),
+  delta: BattleD20RollModifierDeltaSchema,
   skillFilter: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("none") }),
     Schema.Struct({

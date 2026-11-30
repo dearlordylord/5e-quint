@@ -448,7 +448,7 @@ describe("Dragon's Breath initial cast admission", () => {
       targetId: spellCasterId,
       rollMode: "advantage",
     });
-    expect(saveHole.targetFlatBonuses).toContainEqual({
+    expect(saveHole.targetBonuses).toContainEqual({
       kind: "effect",
       targetId: spellCasterId,
       sourceCombatantId: spellTargetId,

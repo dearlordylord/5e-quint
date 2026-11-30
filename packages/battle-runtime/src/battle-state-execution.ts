@@ -353,6 +353,7 @@ import type {
   BattleMagicSuppressionEmanationMembership,
   BattleMagicSuppressionOngoingSpellEffectRef,
   BattleCompelledBehaviorOption,
+  BattleD20RollModifierDelta,
   BattleOngoingSpellEffectRef,
   BattleOngoingSpellOccurrenceRef,
   BattleMovementPathActivity,
@@ -5283,7 +5284,7 @@ export type BattleObjectContactSavingThrowOutcomeHole = {
   readonly dc: Extract<DcSource, { readonly kind: "caster_spell_save_dc" }>;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleObjectDropResolution =
@@ -5724,6 +5725,8 @@ export type BattleAttackRollHole = Extract<
   readonly attack: SupportedAttackActionOption;
   readonly attackBonus: AttackBonus;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly ongoingFeatureActivations?: ReadonlyNonEmptyArray<AttackRollFeatureActivation>;
   readonly missToHitReplacements?: ReadonlyNonEmptyArray<AttackRollMissToHitReplacement>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
@@ -6098,6 +6101,8 @@ export type BattleSpellAttackRollHole = Extract<
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly attackBonus: AttackBonus;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly missToHitReplacements?: ReadonlyNonEmptyArray<AttackRollMissToHitReplacement>;
   readonly spellAttackRerolls?: readonly BattleSpellAttackRerollOption[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
@@ -6257,7 +6262,7 @@ export type BattleSpellTurnStartSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
@@ -6278,7 +6283,7 @@ export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleSaveGatedConditionRepeatTrigger = "endTurn" | "damage";
@@ -6309,7 +6314,7 @@ export type BattleSaveGatedConditionRepeatSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleSpellConditionCountedEndTurnSavingThrowOutcomeHole = {
@@ -6332,7 +6337,7 @@ export type BattleSpellConditionCountedEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveConditionTrigger =
@@ -6359,7 +6364,7 @@ export type BattlePersistentAreaSaveConditionSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveConditionEscapeTrigger =
@@ -6386,7 +6391,7 @@ export type BattlePersistentAreaSaveConditionEscapeSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveCompositeTrigger =
@@ -6422,7 +6427,7 @@ export type BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
@@ -6447,7 +6452,7 @@ export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole = {
@@ -6472,7 +6477,7 @@ export type BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
@@ -6537,7 +6542,7 @@ export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleDirectionalPersistentAreaDirectionChoiceHole = {
@@ -6568,7 +6573,7 @@ export type BattleSpellConditionEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleUnitFeatureConditionEndTurnSavingThrowOutcomeHole = {
@@ -6587,7 +6592,7 @@ export type BattleUnitFeatureConditionEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleTurnConstraintEndTurnSavingThrowOutcomeHole = {
@@ -6608,7 +6613,7 @@ export type BattleTurnConstraintEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole = {
@@ -6627,7 +6632,7 @@ export type BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleCollisionRepositionPersistentAreaSaveDamageTrigger =
@@ -6684,7 +6689,7 @@ export type BattleCollisionRepositionPersistentAreaSaveDamageSavingThrowOutcomeH
     readonly dc: DcSource;
     readonly areaChoices: readonly [];
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-    readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleCollisionRepositionPersistentAreaSaveDamageRollHole = Extract<
@@ -6729,7 +6734,7 @@ export type BattleDirectedRepositionPersistentAreaSaveDamageSavingThrowOutcomeHo
     readonly dc: DcSource;
     readonly areaChoices: readonly [];
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-    readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleDirectedRepositionPersistentAreaSaveDamageRollHole = Extract<
@@ -6782,7 +6787,7 @@ export type BattleProtectionRelevantEffectSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleSpellHealingRollHole = Extract<
@@ -7034,10 +7039,24 @@ export type BattleSavingThrowRollModeProjection = {
   readonly rollMode: AttackRollMode;
 };
 /**
- * A flat bonus the target adds to its saving throw: from a creature's effect,
- * or from the degree of cover the table ruled for the target.
+ * A roll modifier effect that reaches a D20 Test (Bless's d4, Bane's d4,
+ * Guidance's d4 on its skill, Pass without Trace's +10 on Stealth): the
+ * number or dice the roller adds or subtracts, and the effect that gives it.
+ * The table rolls any dice and includes them in the total it supplies.
  */
-export type BattleSavingThrowFlatBonusProjection =
+export type BattleD20RollModifierTerm = BattleActiveEffectSource & {
+  readonly delta: BattleD20RollModifierDelta;
+};
+/**
+ * A bonus or penalty the target adds to its saving throw: a flat number from
+ * a creature's effect, the degree of cover the table ruled for the target, or
+ * a roll modifier effect's number or dice.
+ */
+export type BattleSavingThrowBonusProjection =
+  | ({
+      readonly kind: "rollModifier";
+      readonly targetId: CombatantId;
+    } & BattleD20RollModifierTerm)
   | {
       readonly kind: "effect";
       readonly targetId: CombatantId;
@@ -7071,7 +7090,7 @@ export type BattleSpellAreaInputRequest = {
  * - ruledOnSpellTargets: the targets whose cover against the effect the
  *   table already ruled on their spellTarget fact, with or without a degree.
  *   Their outcomes carry no cover; a degree's bonus shows in the hole's
- *   targetFlatBonuses.
+ *   targetBonuses.
  */
 export type BattleSpellSaveCover =
   | { readonly kind: "denied" }
@@ -7089,7 +7108,7 @@ export type BattleSpellSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly BattleSpellAreaChoice[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   /**
    * Selected targets that succeed without rolling. For staged condition areas,
@@ -7136,7 +7155,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly BattleSpellAreaChoice[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7163,7 +7182,7 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly targetIds: readonly CombatantId[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7183,7 +7202,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly targetIds: readonly CombatantId[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7303,7 +7322,7 @@ export type BattleConcentrationSavingThrowHole = {
   readonly combatantId: CombatantId;
   readonly dc: DifficultyClass;
   readonly damageAmount: DamageAmount;
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly rollMode?: AttackRollMode;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7457,6 +7476,8 @@ export type BattleAbilityCheckHole = {
   readonly skill: Skill;
   readonly dc: DifficultyClass;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly requiresTableSpatialFact?: boolean;
   /** Present when the roller has a d20 minimum for this check. */
   readonly d20TestDieMinimum?: BattleD20TestDieMinimumOption;
@@ -7472,6 +7493,8 @@ export type BattleSpellcastingAbilityCheckHole = {
   readonly label: string;
   readonly dc: DifficultyClass;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly spellcastingAbilityCheck: {
     readonly casterId: CombatantId;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -7509,7 +7532,7 @@ export type BattleSpellcastingAbilityCheckHole = {
 export type BattleSavingThrowChoice<SaveAbility extends Ability> = {
   readonly ability: SaveAbility;
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 };
 /**
@@ -7538,6 +7561,8 @@ export type BattleGrappleOutcomeHole = {
   | {
       readonly mode: "escapeCheck";
       readonly rollMode?: AttackRollMode;
+      /** The roll modifier effects that reach the check, when any does. */
+      readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
       readonly targetSavingThrowChoices?: never;
     }
 );

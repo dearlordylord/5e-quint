@@ -281,7 +281,11 @@ function resolveObjectTargetSpellAttackCore(
     attackRoll: input.fillSet.attackRoll,
     requestRoll: (requiredRollMode) =>
       needsHolesResult(input.input.state, input.input.subject, [
-        spellObjectAttackRollHole(input.invocation, requiredRollMode),
+        spellObjectAttackRollHole(
+          input.input.state.combatants.get(input.actorId),
+          input.invocation,
+          requiredRollMode,
+        ),
       ]),
   });
   if (rollInput.tag === "result") return rollInput.result;
@@ -333,7 +337,11 @@ function resolveObjectTargetSpellAttackCore(
   if (afterRoll.tag === "decisionsRequired") {
     return needsHolesResult(input.input.state, input.input.subject, [
       attackRollHoleAskedAfterRoll(
-        spellObjectAttackRollHole(input.invocation, requiredRollMode),
+        spellObjectAttackRollHole(
+          input.input.state.combatants.get(input.actorId),
+          input.invocation,
+          requiredRollMode,
+        ),
         afterRoll.ask,
       ),
     ]);

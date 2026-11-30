@@ -847,7 +847,7 @@ describe("battle runtime: spell riders, invocations, and codecs", () => {
       dc: { kind: "caster_spell_save_dc" },
       areaChoices: [],
       targetRollModes: [{ targetId: goblinId, rollMode: "advantage" }],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
       relationshipFactRequest: {
         kind: "savingThrowTargetIsEnemy",

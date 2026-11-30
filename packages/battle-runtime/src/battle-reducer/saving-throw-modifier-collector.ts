@@ -24,7 +24,7 @@ import type {
   BattleCreatureState,
   BattleExecutableSpellInvocation,
   BattleSavingThrowAutomaticFailureProjection,
-  BattleSavingThrowFlatBonusProjection,
+  BattleSavingThrowBonusProjection,
   BattleSavingThrowRollModeProjection,
   BattleSpellTargetListRelationshipFact,
   BattleState,
@@ -45,6 +45,7 @@ import { spellTargetIsHostileToCaster } from "./roll-trigger-relationship-facts.
 import { battleCreatureType } from "./domain-helpers.ts";
 import { uniqueSavingThrowRollModeProjections } from "./saving-throw-roll-mode-projections.ts";
 import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
+import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 /** Where a saving throw's Advantage or Disadvantage comes from. */
@@ -63,8 +64,9 @@ export const SAVING_THROW_ROLL_MODE_SOURCES = [
 export type SavingThrowRollModeSource =
   (typeof SAVING_THROW_ROLL_MODE_SOURCES)[number];
 
-/** Where a saving throw's flat bonus or penalty comes from. */
+/** Where a saving throw's bonus or penalty comes from. */
 export const SAVING_THROW_BONUS_SOURCES = [
+  "rollModifierEffect",
   "linkedDefense",
   "turnConstraint",
   "cover",
@@ -81,7 +83,7 @@ export type SavingThrowContribution =
   | {
       readonly role: "bonus";
       readonly source: SavingThrowBonusSource;
-      readonly bonus: BattleSavingThrowFlatBonusProjection;
+      readonly bonus: BattleSavingThrowBonusProjection;
     }
   | {
       readonly role: "automaticFailure";
@@ -111,7 +113,7 @@ export type SavingThrowProcedureSources = {
   readonly rollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly automaticSuccessTargetIds: readonly CombatantId[];
   readonly bonuses: readonly Extract<
-    BattleSavingThrowFlatBonusProjection,
+    BattleSavingThrowBonusProjection,
     { readonly kind: "cover" }
   >[];
 };
@@ -126,7 +128,7 @@ export type SavingThrowContext = {
 
 export type SavingThrowTargetModifiers = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 };
 
@@ -367,6 +369,14 @@ function targetBonusContributions(
   context: SavingThrowContext,
 ): readonly SavingThrowContribution[] {
   return [
+    // Bless's d4, Bane's d4 and the like, which the table rolls.
+    ...d20RollModifierTerms(target, { kind: "saving_throw" }).map(
+      (term): SavingThrowContribution => ({
+        role: "bonus",
+        source: "rollModifierEffect",
+        bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
+      }),
+    ),
     ...linkedDefenseResistanceDamageShareSavingThrowFlatBonusProjectionsForTarget(
       target,
     ).map(
@@ -464,10 +474,10 @@ export function savingThrowRollModeFromContributions(
   });
 }
 
-/** The flat bonuses among one target's contributions. */
-export function savingThrowFlatBonusesFromContributions(
+/** The bonuses and penalties among one target's contributions. */
+export function savingThrowBonusesFromContributions(
   contributions: readonly SavingThrowContribution[],
-): readonly BattleSavingThrowFlatBonusProjection[] {
+): readonly BattleSavingThrowBonusProjection[] {
   return contributions.flatMap((entry) =>
     entry.role === "bonus" ? [entry.bonus] : [],
   );
@@ -486,7 +496,7 @@ function targetsFor(
 }
 
 /**
- * The roll mode, flat bonuses and automatic failure a saving throw hole
+ * The roll mode, bonuses and automatic failure a saving throw hole
  * carries for each target, from the collector's contributions.
  */
 export function savingThrowTargetModifiers(
@@ -506,8 +516,8 @@ export function savingThrowTargetModifiers(
         ),
       ),
     ),
-    targetFlatBonuses: contributions.flatMap(({ contributions: entries }) =>
-      savingThrowFlatBonusesFromContributions(entries),
+    targetBonuses: contributions.flatMap(({ contributions: entries }) =>
+      savingThrowBonusesFromContributions(entries),
     ),
     targetAutomaticFailures: contributions.flatMap(
       ({ targetId, contributions: entries }) => {
@@ -542,7 +552,7 @@ export function savingThrowTargetModifiersWhenStateKnown(
         targetIds.includes(projection.targetId),
       ),
     ),
-    targetFlatBonuses: [],
+    targetBonuses: [],
     targetAutomaticFailures: [],
   };
 }

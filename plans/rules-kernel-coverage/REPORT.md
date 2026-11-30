@@ -6,14 +6,14 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 
 ## Summary
 
-- Total obligations: 194
-- Covered obligations: 183
+- Total obligations: 195
+- Covered obligations: 184
 - Open transitional obligations: 5
 - Boundary or unsupported obligations: 6
 
 | Status                   | Count |
 | ------------------------ | ----: |
-| covered                  |   183 |
+| covered                  |   184 |
 | needs-qnt-owner          |     5 |
 | needs-parity-witness     |     0 |
 | needs-surface-evidence   |     0 |
@@ -23,7 +23,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | Runtime            | Count |
 | ------------------ | ----: |
 | shared-algebras    |     1 |
-| battle             |   154 |
+| battle             |   155 |
 | character-creation |    20 |
 | character-sheet    |    15 |
 | character-battle   |     4 |
@@ -226,6 +226,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `BATTLE.MOVEMENT.SPEED_COLLECTOR`                                 | battle             | covered                  | _direct reducer entrypoint_                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `BATTLE.D20_TEST.DIE_MINIMUM`                                     | battle             | covered                  | `unit-feature.d20-test-die-minimum`                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE`                       | battle             | covered                  | `unit-feature.bardic-inspiration-failed-d20-test`, `unit-feature.failed-ability-check-resource-boost`                                                                                                                                                                                                                                                                                                                                            |
+| `BATTLE.D20_TEST.ROLL_MODIFIER_TERMS`                             | battle             | covered                  | _direct reducer entrypoint_                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Battle Hole Frontier
 
@@ -1020,6 +1021,8 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt`                       | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt`                                    | semantic-core           | profile-scoped: `unit-feature.ongoing-feature-size-change` (`BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt`                           | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt`                                        | semantic-core           | `BATTLE.D20_TEST.ROLL_MODIFIER_TERMS`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core-examples.qnt`                               | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## QNT Registry
 
@@ -1317,6 +1320,8 @@ Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `
 | `packages/shared-algebras/proofs/rule-core/cover-defense-core-examples.qnt`                                         | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/cover-defense-core.qnt`                                                  | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/creature-size-order.qnt`                                                 | exempt         | leaf-type-vocabulary: Shared creature size order leaf imported by registered movement and Unit feature procedure owners.                                                                                 |
+| `packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core-examples.qnt`                               | qnt-owner-role | proof-only                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt`                                        | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/d20-test-circumstance-core-examples.qnt`                                 | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/d20-test-circumstance-core.qnt`                                          | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core-examples.qnt`                       | qnt-owner-role | proof-only                                                                                                                                                                                               |
@@ -1750,6 +1755,7 @@ Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for prof
 | `BATTLE.MOVEMENT.SPEED_COLLECTOR`                                 | generation-subset-clean | `import`, `record`, `record-update`, `pure-def`, `constant-val`, `int`, `bool`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `arithmetic`, `all-block`, `list`, `fold`                                                                                                                      |          |           |
 | `BATTLE.D20_TEST.DIE_MINIMUM`                                     | generation-subset-clean | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `comparison`, `boolean-connective`, `pattern-match`, `let-binding`, `list`, `fold`, `arithmetic`                                                                                                                                        |          |           |
 | `BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE`                       | generation-subset-clean | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `let-binding`, `arithmetic`, `comparison`, `boolean-connective`, `pattern-match`, `record-update`, `all-block`, `list`, `fold`                                                                                                          |          |           |
+| `BATTLE.D20_TEST.ROLL_MODIFIER_TERMS`                             | generation-subset-clean | `variant`, `record`, `pure-def`, `constant-val`, `int`, `bool`, `arithmetic`, `if-expression`, `comparison`, `boolean-connective`, `pattern-match`, `set`, `filter`, `map`, `membership`                                                                                                                           |          |           |
 
 ### Generator Readiness Backlog
 
