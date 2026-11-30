@@ -1,5 +1,6 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-healing-pool
 import { describe, expect, test } from "vitest";
 
@@ -7,12 +8,15 @@ import { Hp, movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import {
+  snapshotBattle,
   type BattleFill,
   type BattleHitPointHealingPoolDistributionHole,
   type BattleResolutionResult,
   type BattleState,
   type CombatantId,
 } from "./index.ts";
+import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import {
   clericChannelDivinityUnitId,
   clericPreserveLifeUnitId,
@@ -41,7 +45,6 @@ const preserveLifeUnit = unitLibrary.requireUnit(clericPreserveLifeUnitId);
 const channelDivinityUnit = unitLibrary.requireUnit(
   clericChannelDivinityUnitId,
 );
-const preserveLifeUnitRef = requirePreserveLifeUnitRef();
 const secondTargetId = combatantId("preserve-life-second-target");
 
 describe("Preserve Life Magic Action healing pool", () => {
@@ -263,15 +266,185 @@ describe("Preserve Life Magic Action healing pool", () => {
   });
 });
 
+describe("Synthetic Mending Reserve recipient commitment", () => {
+  test("rejects combined overspend, commits an exact budget, and rejects replay after the Magic action is spent", () => {
+    const session = syntheticMendingReserveSession();
+    const { state } = session;
+    const { subject } = preserveLifeAct(state);
+    const initial = resolveBattleRuntimeSubject({
+      session,
+      subject,
+      fills: [],
+    });
+    if (
+      initial.tag !== "needsHoles" ||
+      initial.envelope.frontier.kind !== "holes"
+    ) {
+      throw new Error("Expected an ordinary healing distribution frontier.");
+    }
+    expect(initial.envelope.frontier.continuation).toEqual({
+      kind: "ordinaryReplay",
+    });
+    const hole = requireHole(
+      initial.envelope.frontier.holes,
+      "hitPointHealingDistribution",
+    );
+    expect(hole.healingPool.poolHitPoints).toBe(15);
+    const overspend = preserveLifeDistributionFill(state, hole, [
+      { targetId: spellCasterId, hitPoints: 8 },
+      { targetId: spellTargetId, hitPoints: 8 },
+    ]);
+    const rejected = resolveBattleRuntimeSubject({
+      session,
+      subject,
+      fills: [overspend],
+    });
+    expect(rejected).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Magic Action healing allocations exceed the healing pool.",
+    });
+    if (rejected.tag !== "invalid") return;
+    expect(rejected.session.state).toBe(state);
+    expect(rejected.envelope).toEqual(initial.envelope);
+
+    const fill = preserveLifeDistributionFill(state, hole, [
+      { targetId: spellCasterId, hitPoints: 8 },
+      { targetId: spellTargetId, hitPoints: 7 },
+    ]);
+    const committed = resolveBattleRuntimeSubject({
+      session: rejected.session,
+      subject,
+      fills: [fill],
+    });
+    expect(committed.tag).toBe("resolved");
+    if (committed.tag !== "resolved") return;
+    const settled = committed.session.state;
+    expect(currentHp(settled, spellCasterId)).toBe(10);
+    expect(currentHp(settled, spellTargetId)).toBe(9);
+    expect(settled.combatants.get(secondTargetId)).toEqual(
+      state.combatants.get(secondTargetId),
+    );
+    expect(channelDivinityUsesRemaining(settled)).toBe(1);
+    expect(settled.currentTurnResources.actionResources).toHaveLength(0);
+
+    const replay = resolveBattleRuntimeSubject({
+      session: committed.session,
+      subject,
+      fills: [fill],
+    });
+    expect(replay).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+    expect(replay.session.state).toBe(settled);
+    const replayed = replay.session.state;
+    expect(currentHp(replayed, spellCasterId)).toBe(10);
+    expect(currentHp(replayed, spellTargetId)).toBe(9);
+    expect(channelDivinityUsesRemaining(replayed)).toBe(1);
+    expect(replayed.currentTurnResources.actionResources).toHaveLength(0);
+  });
+
+  test("revalidates live recipient headroom before applying any share or cost", () => {
+    const session = syntheticMendingReserveSession();
+    const { state } = session;
+    const { subject, initialHoles } = preserveLifeAct(state);
+    const hole = requireHole(initialHoles, "hitPointHealingDistribution");
+    const fill = preserveLifeDistributionFill(state, hole, [
+      { targetId: spellCasterId, hitPoints: 8 },
+      { targetId: spellTargetId, hitPoints: 7 },
+    ]);
+    const target = state.combatants.get(spellTargetId);
+    if (target === undefined) throw new Error("Expected the healing target.");
+    const combatants = new Map(state.combatants);
+    combatants.set(spellTargetId, { ...target, hp: Hp(4) });
+    const interveningState = { ...state, combatants };
+    const interveningSession = battleRuntimeSessionWithState(
+      session,
+      interveningState,
+    );
+
+    const rejected = resolveBattleRuntimeSubject({
+      session: interveningSession,
+      subject,
+      fills: [fill],
+    });
+    expect(rejected).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: expect.stringContaining("above half its Hit Point Maximum"),
+    });
+    if (rejected.tag !== "invalid") return;
+    expect(rejected.session.state).toBe(interveningState);
+    expect(rejected.envelope.checkpoint).toEqual(
+      snapshotBattle(interveningState),
+    );
+    expect(rejected.envelope).toEqual(
+      resolveBattleRuntimeSubject({
+        session: interveningSession,
+        subject,
+        fills: [],
+      }).envelope,
+    );
+
+    const committed = resolveBattleRuntimeSubject({
+      session: rejected.session,
+      subject,
+      fills: [
+        preserveLifeDistributionFill(interveningState, hole, [
+          { targetId: spellCasterId, hitPoints: 8 },
+          { targetId: spellTargetId, hitPoints: 6 },
+        ]),
+      ],
+    });
+    expect(committed.tag).toBe("resolved");
+    if (committed.tag !== "resolved") return;
+    const settled = committed.session.state;
+    expect(currentHp(settled, spellCasterId)).toBe(10);
+    expect(currentHp(settled, spellTargetId)).toBe(10);
+    expect(channelDivinityUsesRemaining(settled)).toBe(1);
+    expect(settled.currentTurnResources.actionResources).toHaveLength(0);
+  });
+});
+
+function syntheticMendingReserveSession() {
+  const unit = decodeUnitRecordSync({
+    kind: "class_feature",
+    id: "synthetic_mending_reserve",
+    name: "Synthetic Mending Reserve",
+    className: "cleric",
+    acquiredAtLevel: 3,
+    provenance: { kind: "synthetic-test", section: "recipient commitment" },
+    mechanics: preserveLifeUnit.mechanics,
+  });
+  return healingPoolSession({ casterHp: 2 }, unit);
+}
+
 function preserveLifeBattle(
+  input: Parameters<typeof healingPoolSession>[0] = {},
+): BattleState {
+  return healingPoolSession(input, preserveLifeUnit).state;
+}
+
+function healingPoolSession(
   input: {
     readonly casterHp?: number;
     readonly targetHp?: number;
     readonly targetMaxHp?: number;
     readonly secondTargetHp?: number;
     readonly channelDivinityUsesRemaining?: number;
-  } = {},
-): BattleState {
+  },
+  unit: typeof preserveLifeUnit,
+) {
+  const classLevels = [{ className: "cleric" as const, level: classLevel(3) }];
+  const unitRef = battleUnitRefWithSupportProfiles({
+    unitRef: { unitId: parseSharedUnitId(unit.id) },
+    unit,
+    classLevels,
+  });
+  if (Result.isFailure(unitRef)) {
+    throw new Error(unitRef.failure.message);
+  }
+  expect(unitRef.success.supportProfiles).toContainEqual(
+    requiredMagicActionHealingPoolSupportProfile(unit),
+  );
   const result = startBattle({
     battleId: battleId("preserve-life-healing-pool"),
     combatants: [
@@ -279,15 +452,11 @@ function preserveLifeBattle(
         combatantId: spellCasterId,
         displayName: "Life Cleric",
         initiative: 20,
-        classLevels: [{ className: "cleric", level: classLevel(3) }],
+        classLevels,
         currentHp: input.casterHp ?? 20,
         maxHp: 20,
-        characterUnitRefs: [preserveLifeUnitRef],
-        unitFeatures: [
-          characterBattleFeatureInitForTest(preserveLifeUnit, [
-            { className: "cleric", level: classLevel(3) },
-          ]),
-        ],
+        characterUnitRefs: [unitRef.success],
+        unitFeatures: [characterBattleFeatureInitForTest(unit, classLevels)],
         resources: [
           {
             unit: channelDivinityUnit,
@@ -314,7 +483,7 @@ function preserveLifeBattle(
   if (Result.isFailure(result)) {
     throw new Error(battleInitializationIssueMessage(result.failure));
   }
-  return result.success.state;
+  return result.success;
 }
 
 function preserveLifeAct(state: BattleState) {
@@ -446,19 +615,4 @@ function requiredMagicActionHealingPoolSupportProfile(
     throw new Error("Expected Preserve Life healing-pool support.");
   }
   return support;
-}
-
-function requirePreserveLifeUnitRef() {
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: parseSharedUnitId(clericPreserveLifeUnitId) },
-    unit: preserveLifeUnit,
-    classLevels: [{ className: "cleric", level: classLevel(3) }],
-  });
-  if (Result.isFailure(unitRef)) {
-    throw new Error(unitRef.failure.message);
-  }
-  expect(unitRef.success.supportProfiles).toContainEqual(
-    requiredMagicActionHealingPoolSupportProfile(preserveLifeUnit),
-  );
-  return unitRef.success;
 }
