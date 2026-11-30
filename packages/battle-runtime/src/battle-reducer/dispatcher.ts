@@ -904,7 +904,7 @@ function isSpatialMeleeSpellAttackProxySubject(
   return subject.tag === "actionSpell" || subject.tag === "bonusActionSpell";
 }
 
-function routeImmediateRuntimeCommand(
+function routeImmediateBattleSubject(
   input: Extract<
     AdmittedBattleResolutionInput,
     { readonly admissionKind: "general" }
@@ -977,10 +977,10 @@ function resolveBattleSubjectAfterD20TestRerolls(
       resolveSpecializedAdmission(input),
     );
   }
-  const commandRoute = routeImmediateRuntimeCommand(input);
-  if (commandRoute.kind === "immediate") return commandRoute.result;
+  const subjectRoute = routeImmediateBattleSubject(input);
+  if (subjectRoute.kind === "immediate") return subjectRoute.result;
   const result = (() => {
-    const subject = commandRoute.subject;
+    const subject = subjectRoute.subject;
     if (isLongCastingCommandSubject(subject)) {
       return resolveLongCastingCommand(
         { ...input, subject },
