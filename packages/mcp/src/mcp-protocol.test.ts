@@ -919,7 +919,11 @@ describe("MCP protocol server", () => {
       });
       expect(operationResult(isolated).characters).toEqual([]);
 
-      for (let spend = 0; spend < 3; spend += 1) {
+      const favoredEnemyCast = {
+        sourceUnitId: "ranger_favored_enemy",
+        spellId: "hunters_mark",
+      };
+      const spendFavoredEnemyCast = async () => {
         const result = await callRawTool(client, {
           name: "apply_character_session_operation",
           arguments: {
@@ -927,8 +931,7 @@ describe("MCP protocol server", () => {
             characterId: rangerCharacterId,
             operation: {
               kind: "spendSpellAccessFreeCast",
-              sourceUnitId: "ranger_favored_enemy",
-              spellId: "hunters_mark",
+              ...favoredEnemyCast,
             },
           },
         });
@@ -936,22 +939,62 @@ describe("MCP protocol server", () => {
         if (!isJsonObject(result.structuredContent))
           throw new Error("Expected typed resource result.");
         expect(validateOutput(result.structuredContent).valid).toBe(true);
-        if (spend === 2) {
-          expect(result.isError).toBe(true);
-          expect(result.structuredContent).toMatchObject({
-            operation: {
-              result: {
-                details: {
-                  operationKind: "spendSpellAccessFreeCast",
-                  message: "Spell Access free cast is exhausted.",
-                },
+        return result;
+      };
+
+      const levelNineFavoredEnemyCastLimit = 4;
+      for (let spend = 0; spend < levelNineFavoredEnemyCastLimit; spend += 1) {
+        const result = await spendFavoredEnemyCast();
+        expect(result.isError, JSON.stringify(result)).not.toBe(true);
+        expect(result.structuredContent).toMatchObject({
+          operation: {
+            result: {
+              result: { tag: "spellAccessFreeCastSpent", ...favoredEnemyCast },
+            },
+          },
+        });
+      }
+
+      const exhausted = await spendFavoredEnemyCast();
+      expect(exhausted.isError).toBe(true);
+      expect(exhausted.structuredContent).toMatchObject({
+        operation: {
+          result: {
+            details: {
+              operationKind: "spendSpellAccessFreeCast",
+              message: "Spell Access free cast is exhausted.",
+            },
+          },
+        },
+      });
+
+      const rangerAfter = await callStructuredTool(client, {
+        name: "inspect_character_session",
+        arguments: { playSessionId, characterId: rangerCharacterId },
+      });
+      expect(rangerAfter).toMatchObject({
+        operation: {
+          result: {
+            detail: {
+              sheetProjection: {
+                resources: expect.arrayContaining([
+                  {
+                    tag: "spellAccessFreeCast",
+                    ...favoredEnemyCast,
+                    count: levelNineFavoredEnemyCastLimit,
+                    expended: levelNineFavoredEnemyCastLimit,
+                  },
+                ]),
+                spellSlots: [
+                  { spellLevel: 1, count: 4, expended: 0 },
+                  { spellLevel: 2, count: 3, expended: 0 },
+                  { spellLevel: 3, count: 2, expended: 0 },
+                ],
               },
             },
-          });
-        } else {
-          expect(result.isError, JSON.stringify(result)).not.toBe(true);
-        }
-      }
+          },
+        },
+      });
     } finally {
       await Promise.allSettled([client.close(), host.server.close()]);
     }
