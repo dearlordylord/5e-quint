@@ -26,11 +26,7 @@ import {
   retainCharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { completeSupportedProgressionDraft } from "@dnd/character-creation-runtime/test-support";
-import {
-  DieRollResult,
-  difficultyClass,
-  movementFeet,
-} from "@dnd/shared/types";
+import { DieRollResult, difficultyClass } from "@dnd/shared/types";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -325,7 +321,7 @@ test.each([
                 kind: "saveGatedTurnConstraintBundleArea",
                 originAnchorId: bardId,
                 affectedTargetIds: [rogueId],
-                cubeSideFeet: movementFeet(40),
+                cubeSideFeet: 40,
                 affectedCreatureWitnesses: [
                   { targetId: rogueId, inCube: true, chosenByCaster: true },
                 ],
