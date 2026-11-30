@@ -69,16 +69,25 @@ function speedDelta(
   };
 }
 
-function haste(casting: CastingFixture): BattleActiveEffectOccurrenceTemplate {
+function speedRatio(
+  casting: CastingFixture,
+  numerator: number,
+  denominator: number,
+  spell: string,
+): BattleActiveEffectOccurrenceTemplate {
   return {
     kind: "speedRatio",
-    spellCombiningKey: SpellCombiningKeySchema.make("haste"),
+    spellCombiningKey: SpellCombiningKeySchema.make(spell),
     sourceProcedureRef: sourceRef(casting.name),
     sourceCombatantId: casting.casterId,
-    numerator: 2,
-    denominator: 1,
+    numerator,
+    denominator,
     expiresAt: untilDispelled,
   };
+}
+
+function haste(casting: CastingFixture): BattleActiveEffectOccurrenceTemplate {
+  return speedRatio(casting, 2, 1, "haste");
 }
 
 function aid(
@@ -200,6 +209,14 @@ describe("Combining Spell Effects on numeric spell effects", () => {
     expect(
       goblinSpeed(goblinWith([haste(fighterCasting), haste(goblinCasting)])),
     ).toBe(baseSpeed * 2);
+  });
+
+  test("doubling and halving Speed are equally potent, so the most recent applies", () => {
+    const doubling = speedRatio(fighterCasting, 2, 1, "synthetic-speed-ratio");
+    const halving = speedRatio(goblinCasting, 1, 2, "synthetic-speed-ratio");
+
+    expect(goblinSpeed(goblinWith([doubling, halving]))).toBe(baseSpeed / 2);
+    expect(goblinSpeed(goblinWith([halving, doubling]))).toBe(baseSpeed * 2);
   });
 
   test("two casters' Aid raise the hit point maximum by the larger increase", () => {

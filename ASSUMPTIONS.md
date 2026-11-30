@@ -769,8 +769,8 @@ effect on its own: an Armor Class bonus, a Speed change in feet, a Speed
 ratio and a hit point maximum increase. An Armor Class bonus and a hit point
 maximum increase are as potent as their amount. A Speed change in feet is as
 potent as the feet it adds or removes, so a reduction compares by its size. A
-Speed ratio is as potent as its distance from 1, so doubling and halving are
-equally potent. Of equally potent castings the most recent applies, as in
+Speed ratio is as potent as the factor it changes Speed by, up or down, so
+doubling and halving are equally potent. Of equally potent castings the most recent applies, as in
 A79.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell

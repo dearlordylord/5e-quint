@@ -227,6 +227,15 @@ function heavyArmorStrengthDelta(
     : 0;
 }
 
+// A Speed ratio is as potent as the factor it changes Speed by, up or down,
+// so doubling and halving are equally potent (ASSUMPTIONS A81).
+function speedRatioPotency(
+  effect: Extract<BattleActiveEffect, { readonly kind: "speedRatio" }>,
+): number {
+  const ratio = effect.numerator / effect.denominator;
+  return Math.max(ratio, 1 / ratio);
+}
+
 function ratioContributions(
   state: BattleState,
   combatant: BattleCreatureState,
@@ -242,7 +251,7 @@ function ratioContributions(
   return [
     ...combinedSpellEffects(
       combatant.activeEffects.filter(isSpeedRatioEffect),
-      (effect) => Math.abs(effect.numerator / effect.denominator - 1),
+      speedRatioPotency,
     ).map(
       (effect): SpeedContribution => ({
         role: "ratio",
