@@ -1192,24 +1192,13 @@ function characterBattlePersistedUsesRemaining(
 
   const freeCastGrants = supportedClassFeatureSpellFreeCastGrantsForUnit(unit);
   if (freeCastGrants !== null) {
-    const expended =
-      resourceExpenditures.find(
-        (expenditure) =>
-          expenditure.tag === "spellAccessFreeCast" &&
-          expenditure.sourceUnitId === unit.id &&
-          expenditure.spellId === freeCastGrants.profile.spellId,
-      )?.expended ?? 0;
-    const maxUses = characterBattleResourceMaxUsesForExecutionFacts({
+    return persistedSpellAccessFreeCastUsesRemaining({
       unit,
       resource: battleResource,
       classLevels,
+      resourceExpenditures,
+      spellId: freeCastGrants.profile.spellId,
     });
-    if (maxUses === undefined || expended > maxUses) {
-      return battleCreatureInitIssue(
-        "Spell Access free-cast expenditure exceeds its battle resource cap.",
-      );
-    }
-    return Result.succeed(maxUses - expended);
   }
   const useCountExpenditure = resourceExpenditures.find(
     (expenditure) =>
@@ -1246,6 +1235,29 @@ function characterBattlePersistedUsesRemaining(
     );
   }
   return Result.succeed(Number(maxUses) - Number(useCountExpenditure.expended));
+}
+
+function persistedSpellAccessFreeCastUsesRemaining(
+  input: Parameters<
+    typeof characterBattleResourceMaxUsesForExecutionFacts
+  >[0] & {
+    readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
+    readonly spellId: UnitRecord["id"];
+  },
+): Result.Result<number, BattleCreatureInitIssue> {
+  const expended =
+    input.resourceExpenditures.find(
+      (expenditure) =>
+        expenditure.tag === "spellAccessFreeCast" &&
+        expenditure.sourceUnitId === input.unit.id &&
+        expenditure.spellId === input.spellId,
+    )?.expended ?? 0;
+  const maxUses = characterBattleResourceMaxUsesForExecutionFacts(input);
+  return maxUses === undefined || expended > maxUses
+    ? battleCreatureInitIssue(
+        "Spell Access free-cast expenditure exceeds its battle resource cap.",
+      )
+    : Result.succeed(maxUses - expended);
 }
 
 function characterBattleFeatures(
