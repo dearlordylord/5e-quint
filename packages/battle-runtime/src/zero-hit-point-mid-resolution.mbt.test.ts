@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -589,6 +590,7 @@ function battleWithConcentratingShieldOfFaithSource(): BattleState {
   const source = requireCombatant(base, skeletonId);
   const shieldOfFaithEffect = {
     kind: "spellArmorClassBonus",
+    spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
     sourceProcedureRef: battleProcedureExecutionRefForTest(
       String(spellId(shieldOfFaithUnitId)),
     ),

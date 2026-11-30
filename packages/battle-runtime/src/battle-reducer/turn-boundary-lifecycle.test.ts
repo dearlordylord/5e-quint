@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "../battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { classLevel, movementDeltaFeet, movementFeet } from "@dnd/shared/types";
@@ -221,6 +222,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
     } as const;
     const expiringConcentrationEffect = {
       kind: "speedDelta" as const,
+      spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
       sourceProcedureRef: concentrationSourceProcedureRef,
       sourceCombatantId: fighterId,
       deltaFeet: movementDeltaFeet(10),
@@ -299,6 +301,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
     );
     const effect = {
       kind: "speedDelta" as const,
+      spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
       sourceProcedureRef,
       sourceCombatantId: wizardId,
       deltaFeet: movementDeltaFeet(10),

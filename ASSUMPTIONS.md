@@ -761,3 +761,20 @@ creature's Wisdom (Perception) check bonus. If the creature has Advantage on
 such checks, increase the score by 5." The SRD says what Advantage does to
 the score but not whether a penalty to the roll changes it, and doesn't say
 how a creature dead of Exhaustion enters a battle.
+
+## A81: A numeric spell effect is as potent as the size of its change
+
+**Assumption:** Castings of one spell combine for each kind of numeric
+effect on its own: an Armor Class bonus, a Speed change in feet, a Speed
+ratio and a hit point maximum increase. An Armor Class bonus and a hit point
+maximum increase are as potent as their amount. A Speed change in feet is as
+potent as the feet it adds or removes, so a reduction compares by its size. A
+Speed ratio is as potent as its distance from 1, so doubling and halving are
+equally potent. Of equally potent castings the most recent applies, as in
+A79.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the most potent effect—such as the highest bonus—from those
+castings applies while their durations overlap." The SRD gives the highest
+bonus as its example, but doesn't say how a penalty or a ratio compares, and
+one spell's castings only differ in amount when cast at different levels.

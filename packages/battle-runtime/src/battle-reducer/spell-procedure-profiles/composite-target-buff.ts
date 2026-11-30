@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.ts";
@@ -982,12 +983,14 @@ function admitCompositeTargetBuffWithAftermath(
                 speedRatio: {
                   kind: "speedRatio",
                   sourceCombatantId: actorId,
+                  spellCombiningKey: spell.spellCombiningKey,
                   ...facts.speedRatio,
                   expiresAt,
                 },
                 armorClassBonus: {
                   kind: "spellArmorClassBonus",
                   sourceCombatantId: actorId,
+                  spellCombiningKey: spell.spellCombiningKey,
                   bonus: facts.armorClassBonus,
                   negatesRepeatedDamageAllocation: false,
                   expiresAt,
@@ -1227,6 +1230,7 @@ const CompositeTargetBuffWithAftermathInvocationSchema =
           ...BattleEffectOccurrenceTemplateSchemaFields,
           kind: Schema.Literal("speedRatio"),
           sourceCombatantId: CombatantId,
+          spellCombiningKey: SpellCombiningKeySchema,
           numerator: Schema.Finite,
           denominator: Schema.Finite,
           expiresAt: CompositeTargetBuffWithAftermathExpirationSchema,
@@ -1235,6 +1239,7 @@ const CompositeTargetBuffWithAftermathInvocationSchema =
           ...BattleEffectOccurrenceTemplateSchemaFields,
           kind: Schema.Literal("spellArmorClassBonus"),
           sourceCombatantId: CombatantId,
+          spellCombiningKey: SpellCombiningKeySchema,
           bonus: Schema.Finite,
           negatesRepeatedDamageAllocation: Schema.Literal(false),
           expiresAt: CompositeTargetBuffWithAftermathExpirationSchema,

@@ -31,6 +31,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
 export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.ts";
 
+import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
 import {
@@ -393,6 +394,7 @@ export function applySpellActiveEffects(
           actorId,
           target: application.target,
           sourceProcedureRef: invocation.sourceProcedureRef,
+          spellCombiningKey: invocation.spellCombiningKey,
           rider,
         });
         return {
@@ -3292,6 +3294,7 @@ function spellPostDamageRiderActiveEffect(input: {
   readonly actorId: CombatantId;
   readonly target: BattleCreatureState;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly spellCombiningKey: SpellCombiningKey;
   readonly rider: SpellActiveEffectPostDamageRider;
 }): {
   readonly state: BattleState;
@@ -3309,6 +3312,7 @@ function spellPostDamageRiderActiveEffect(input: {
       kind: "speedDelta" as const,
       sourceProcedureRef: input.sourceProcedureRef,
       sourceCombatantId: input.actorId,
+      spellCombiningKey: input.spellCombiningKey,
       deltaFeet: rider.deltaFeet,
       expiresAt,
     })),
@@ -3536,6 +3540,7 @@ export function applyTriggeredArmorDefenseSpellActiveEffect(
       kind: "spellArmorClassBonus",
       sourceProcedureRef: invocation.sourceProcedureRef,
       sourceCombatantId: reactorId,
+      spellCombiningKey: invocation.spellCombiningKey,
       bonus: invocation.armorClassBonus,
       negatesRepeatedDamageAllocation:
         invocation.negatesRepeatedDamageAllocation,

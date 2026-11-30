@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import fc from "fast-check";
 import { Match, Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
@@ -200,6 +201,7 @@ function occurrenceTemplate(input: {
           kind: "activeEffect",
           effect: {
             kind: "speedDelta",
+            spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
             sourceCombatantId,
             sourceProcedureRef,
             deltaFeet: movementDeltaFeet(10),

@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import type {
@@ -608,6 +609,7 @@ describe("battle runtime: Eldritch Blast", () => {
       ownerId: secondWizardId,
       effect: {
         kind: "spellArmorClassBonus",
+        spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
         sourceProcedureRef: concentratingProcedureRef,
         sourceCombatantId: skeletonId,
         bonus: 2,

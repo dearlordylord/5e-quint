@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
@@ -502,6 +503,7 @@ function stateWithSyntheticTargetConcentration(
   const target = requireCombatant(state, spellTargetId);
   const concentrationEffect = {
     kind: "spellArmorClassBonus",
+    spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
     sourceProcedureRef: syntheticTargetConcentrationProcedureRef,
     sourceCombatantId: spellTargetId,
     bonus: 1,

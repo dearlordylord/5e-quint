@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -605,6 +606,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "speedDelta",
+        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         deltaFeet: movementDeltaFeet(10),
@@ -2061,6 +2063,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       expect.arrayContaining([
         expect.objectContaining({
           kind: "hitPointMaximumIncrease",
+          spellCombiningKey: SpellCombiningKeySchema.make("aid"),
           sourceCombatantId: spellCasterId,
           amount: 5,
         }),
@@ -2188,6 +2191,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "hitPointMaximumIncrease",
+        spellCombiningKey: SpellCombiningKeySchema.make("aid"),
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         amount: 10,
@@ -2314,6 +2318,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "spellArmorClassBonus",
+        spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         bonus: 2,
@@ -2329,6 +2334,9 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "spellArmorClassBonus",
+        spellCombiningKey: SpellCombiningKeySchema.make(
+          "synthetic-armor-class-bonus",
+        ),
         sourceProcedureRef: unrelatedSource,
         sourceCombatantId: spellCasterId,
         bonus: 1,

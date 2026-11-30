@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 195,
-    "covered": 184,
+    "total": 196,
+    "covered": 185,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 155,
+      "battle": 156,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 184,
+      "covered": 185,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7200,6 +7200,37 @@
         "ASSUMPTIONS.md#a80-exhaustion-leaves-passive-perception-and-a-battle-keeps-the-level-it-starts-with"
       ],
       "title": "Every attack roll, ability check and saving throw hole lists the roll modifier effects on the roller that reach that roll, such as Bless, Bane, Guidance and Pass without Trace, and the roller's Exhaustion, so the table that rolls the dice can't miss a term, castings of one spell give one term, and a Death Saving Throw adds the dice the fill gives for its terms"
+    },
+    {
+      "id": "BATTLE.SPELL_EFFECTS.COMBINING",
+      "kind": "composition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-combining-spell-effects.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core.qnt"
+      ],
+      "reason": "The QNT owner models which castings of a creature's effects of one kind apply: a casting applies unless another casting of the same spell is more potent, or as potent and more recent, so castings of different spells all add and the other casting applies once one ends. The D20 Test roll modifier terms slice uses it for roll modifiers (ASSUMPTIONS A79). The runtime module applies the same rule, with a potency per kind, to Armor Class bonuses in the Armor Class collector, to Speed changes in feet and Speed ratios in the Speed collector, and to hit point maximum increases (ASSUMPTIONS A81). Each of those effects carries the spell it comes from, projected once when the spell is admitted; Shield's and a spell attack's executions carry it for the Armor Class bonus and the Speed change they make. The contract tests pin two casters' Shield of Faith adding +2 while another spell's bonus still adds, the highest bonus applying whichever casting began first, two casters' Longstrider adding 10 feet while Ray of Frost still applies, two casters' Ray of Frost reducing Speed by 10 feet, two casters' Haste doubling Speed once, two casters' Aid adding the larger increase, and the other casting applying once the one that applies ends.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/spells.md#Shield of Faith",
+        ".references/srd-5.2.1/spells.md#Longstrider",
+        ".references/srd-5.2.1/spells.md#Ray of Frost",
+        ".references/srd-5.2.1/spells.md#Haste",
+        ".references/srd-5.2.1/spells.md#Aid",
+        "ASSUMPTIONS.md#a79-one-casting-of-a-spell-applies-at-a-time-and-potency-is-the-average",
+        "ASSUMPTIONS.md#a81-a-numeric-spell-effect-is-as-potent-as-the-size-of-its-change"
+      ],
+      "title": "Of the castings of one spell on a creature, only the most potent numeric effect of each kind applies, or the most recent of equally potent castings, while effects of different spells add up"
     }
   ],
   "battleHoleFrontier": [
@@ -14484,6 +14515,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns which castings of a creature's effects of one kind apply under Combining Spell Effects: a casting applies unless another casting of the same spell is more potent, or as potent and more recent, and the applying castings' amounts add up. How potent an effect of a kind is, and what it then adds, is owned by the slice that reads that kind.",
+      "obligationIds": ["BATTLE.SPELL_EFFECTS.COMBINING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover two castings of one spell adding once, castings of different spells adding up, the most potent casting applying whichever began first, the most recent of equally potent castings applying, and the other casting applying once one ends.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -15944,6 +15987,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/combat-turn-start-heroic-inspiration-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -22505,6 +22558,30 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/d20-roll-modifier-terms-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "arithmetic",
+        "if-expression",
+        "let-binding",
+        "comparison",
+        "boolean-connective",
+        "list",
+        "fold"
+      ],
+      "obligationId": "BATTLE.SPELL_EFFECTS.COMBINING",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

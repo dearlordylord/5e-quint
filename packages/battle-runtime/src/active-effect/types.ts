@@ -414,6 +414,8 @@ export type BattleActiveEffect = (
     })
   | (BattleSpellEffectBase & {
       readonly kind: "speedDelta";
+      /** The spell that made it: castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
       readonly deltaFeet: MovementDeltaFeet;
       readonly expiresAt: BattleActiveEffectExpiration;
     })
@@ -437,6 +439,8 @@ export type BattleActiveEffect = (
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
         readonly kind: "speedRatio";
+        /** The spell that made it: castings of one spell don't combine. */
+        readonly spellCombiningKey: SpellCombiningKey;
         readonly numerator: number;
         readonly denominator: number;
         readonly expiresAt: BattleActiveEffectExpiration;
@@ -476,6 +480,8 @@ export type BattleActiveEffect = (
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
         readonly kind: "spellArmorClassBonus";
+        /** The spell that made it: castings of one spell don't combine. */
+        readonly spellCombiningKey: SpellCombiningKey;
         readonly bonus: number;
         readonly negatesRepeatedDamageAllocation: boolean;
         readonly expiresAt: BattleActiveEffectExpiration;
@@ -487,6 +493,8 @@ export type BattleActiveEffect = (
     })
   | (BattleSpellEffectBase & {
       readonly kind: "hitPointMaximumIncrease";
+      /** The spell that made it: castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
       readonly amount: number;
       readonly expiresAt: BattleActiveEffectExpiration;
     })

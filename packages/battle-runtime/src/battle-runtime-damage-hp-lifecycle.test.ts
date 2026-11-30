@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { unmodifiedDeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
 import {
   applyCondition,
@@ -124,6 +125,7 @@ describe("damage and hit point lifecycle helpers", () => {
       owner: target,
       effect: {
         kind: "hitPointMaximumIncrease",
+        spellCombiningKey: SpellCombiningKeySchema.make("aid"),
         sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
           session,
           aidCasterId,
@@ -157,6 +159,7 @@ describe("damage and hit point lifecycle helpers", () => {
         owner: increased,
         effect: {
           kind: "hitPointMaximumIncrease",
+          spellCombiningKey: SpellCombiningKeySchema.make("aid"),
           sourceProcedureRef: hpMaximumEffect.sourceProcedureRef,
           sourceCombatantId: aidCasterId,
           amount: 5,

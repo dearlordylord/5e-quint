@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3-FOLLOWUP-SLEET-STORM-AREA-HAZARD-RUNTIME sleet_storm
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-SLEET-STORM-AREA-HAZARD-RUNTIME sleet_storm
@@ -126,6 +127,7 @@ function stateWithTargetConcentration(state: BattleState): BattleState {
   const target = requireCombatant(state, spellTargetId);
   const concentrationEffect = {
     kind: "spellArmorClassBonus",
+    spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
     sourceProcedureRef: battleProcedureExecutionRefForTest(
       String(syntheticTargetConcentrationSpellId),
     ),

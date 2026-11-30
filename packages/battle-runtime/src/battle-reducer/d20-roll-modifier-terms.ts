@@ -23,7 +23,7 @@ import type {
   BattleD20RollModifierTerm,
 } from "../battle-state-execution.ts";
 import type { BattleD20RollModifierKind } from "./domain-constants.ts";
-import { sameSpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { exhaustionD20TestPenalty } from "./exhaustion.ts";
 
 /** The D20 Test a roll modifier effect may reach. */
@@ -78,47 +78,6 @@ function doubledPotency(effect: D20RollModifierEffect): number {
     : effect.delta.dice * (effect.delta.dieSize + 1);
 }
 
-// Whether an effect applies over another casting of the same spell: it is more
-// potent, or as potent and more recent. A creature's effects are in the order
-// they began, so a later index is more recent.
-function outranksSameSpellCasting(
-  effect: { readonly effect: D20RollModifierEffect; readonly index: number },
-  other: { readonly effect: D20RollModifierEffect; readonly index: number },
-): boolean {
-  const potency = doubledPotency(effect.effect);
-  const otherPotency = doubledPotency(other.effect);
-  return (
-    potency > otherPotency ||
-    (potency === otherPotency && effect.index > other.index)
-  );
-}
-
-// RAW: "the effects of the same spell cast multiple times don't combine.
-// Instead, the most potent effect ... applies ... The most recent effect
-// applies if the castings are equally potent and their durations overlap".
-// Effects of different spells all apply. Castings combine before any roll is
-// matched, so a casting that applies stops an equally potent earlier one
-// whatever rolls each reaches (ASSUMPTIONS A79). The castings stay stored, so
-// the one that applies changes when another ends.
-function combinedSpellEffects(
-  effects: readonly D20RollModifierEffect[],
-): readonly D20RollModifierEffect[] {
-  return effects.filter((effect, index) =>
-    effects.every(
-      (other, otherIndex) =>
-        otherIndex === index ||
-        !sameSpellCombiningKey(
-          effect.spellCombiningKey,
-          other.spellCombiningKey,
-        ) ||
-        outranksSameSpellCasting(
-          { effect, index },
-          { effect: other, index: otherIndex },
-        ),
-    ),
-  );
-}
-
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
 // "When you make a D20 Test, the roll is reduced by 2 times your Exhaustion
 // level."
@@ -146,8 +105,12 @@ export function d20RollModifierEffectTerms(
   roller: BattleCreatureState,
   roll: D20RollModifierRoll,
 ): readonly BattleD20RollModifierEffectTerm[] {
+  // Castings combine before any roll is matched, so a casting that applies
+  // stops an equally potent earlier one whatever rolls each reaches
+  // (ASSUMPTIONS A79).
   return combinedSpellEffects(
     roller.activeEffects.filter(isD20RollModifierEffect),
+    doubledPotency,
   )
     .filter((effect) => reachesRoll(effect, roll))
     .map((effect) => ({

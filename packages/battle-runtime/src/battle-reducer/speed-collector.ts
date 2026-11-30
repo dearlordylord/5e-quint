@@ -30,6 +30,7 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { SpeedChange } from "@dnd/shared-algebras/speed-algebra";
 import type {
+  BattleActiveEffect,
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
@@ -47,6 +48,7 @@ import {
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
 import { activeOngoingFeatureSpeedBonusFeet } from "./creature-state-queries.ts";
 import { exhaustionSpeedReductionFeet } from "./exhaustion.ts";
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
 
 export const SPEED_DELTA_SOURCES = [
   "passiveFeature",
@@ -154,6 +156,21 @@ function delta(
     : [{ role: "delta", source, deltaFeet: movementDeltaFeet(deltaFeet) }];
 }
 
+function isSpeedDeltaEffect(
+  effect: BattleActiveEffect,
+): effect is Extract<BattleActiveEffect, { readonly kind: "speedDelta" }> {
+  return effect.kind === "speedDelta";
+}
+
+function isSpeedRatioEffect(
+  effect: BattleActiveEffect,
+): effect is Extract<BattleActiveEffect, { readonly kind: "speedRatio" }> {
+  return effect.kind === "speedRatio";
+}
+
+// RAW: "Combining Spell Effects": of the castings of one spell, only the most
+// potent applies. A spell's Speed change is as potent as the feet it adds or
+// removes, or as far as its ratio is from 1.
 function deltaContributions(
   state: BattleState,
   combatant: BattleCreatureState,
@@ -164,11 +181,10 @@ function deltaContributions(
       "ongoingFeature",
       activeOngoingFeatureSpeedBonusFeet(state, combatant),
     ),
-    ...combatant.activeEffects.flatMap((effect) =>
-      effect.kind === "speedDelta"
-        ? delta("spellEffect", Number(effect.deltaFeet))
-        : [],
-    ),
+    ...combinedSpellEffects(
+      combatant.activeEffects.filter(isSpeedDeltaEffect),
+      (effect) => Math.abs(Number(effect.deltaFeet)),
+    ).flatMap((effect) => delta("spellEffect", Number(effect.deltaFeet))),
     ...delta("weaponMasterySlow", masterySpeedReductionDelta(combatant)),
     ...combatant.activeEffects.flatMap((effect) =>
       effect.kind === "brutalStrikeHamstring"
@@ -224,18 +240,16 @@ function ratioContributions(
     (effect) => effect.kind === "speedHalved",
   );
   return [
-    ...combatant.activeEffects.flatMap(
-      (effect): readonly SpeedContribution[] =>
-        effect.kind === "speedRatio"
-          ? [
-              {
-                role: "ratio",
-                source: "spellEffect",
-                numerator: effect.numerator,
-                denominator: effect.denominator,
-              },
-            ]
-          : [],
+    ...combinedSpellEffects(
+      combatant.activeEffects.filter(isSpeedRatioEffect),
+      (effect) => Math.abs(effect.numerator / effect.denominator - 1),
+    ).map(
+      (effect): SpeedContribution => ({
+        role: "ratio",
+        source: "spellEffect",
+        numerator: effect.numerator,
+        denominator: effect.denominator,
+      }),
     ),
     ...(turnConstraint === undefined
       ? []

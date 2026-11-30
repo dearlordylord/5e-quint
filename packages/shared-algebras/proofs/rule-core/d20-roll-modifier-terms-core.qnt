@@ -30,6 +30,8 @@
 // total or the outcome.
 
 module d20RollModifierTermsCore {
+  import combiningSpellEffectsCore.* from "./combining-spell-effects-core"
+
   type D20RollKind = AttackRollKind | SavingThrowKind | AbilityCheckKind
 
   // A skill choice is made when the spell is cast, so an effect in the battle
@@ -95,25 +97,13 @@ module d20RollModifierTermsCore {
       | Dice(d) => d.dice * (d.dieSize + 1)
     }
 
-  // Whether the effect at one position applies over another casting of the
-  // same spell: it is more potent, or as potent and more recent. A creature's
-  // effects are in the order they began, so a later position is more recent.
-  pure def outranksSameSpellCasting(
-    effects: List[RollModifierEffect],
-    index: int,
-    otherIndex: int,
-  ): bool =
-    val potency = doubledPotency(effects[index].delta)
-    val otherPotency = doubledPotency(effects[otherIndex].delta)
-    potency > otherPotency or (potency == otherPotency and index > otherIndex)
-
-  pure def appliesAmongCastings(effects: List[RollModifierEffect], index: int): bool =
-    range(0, effects.length()).foldl(true, (applies, otherIndex) =>
-      applies and (
-        otherIndex == index or
-        effects[otherIndex].spellCombiningKey != effects[index].spellCombiningKey or
-        outranksSameSpellCasting(effects, index, otherIndex)
-      ))
+  // Each effect as a casting of its spell, as potent as its doubled average.
+  pure def rollModifierCastings(effects: List[RollModifierEffect]): List[SpellCasting] =
+    effects.foldl([], (castings, effect) =>
+      castings.append({
+        spellCombiningKey: effect.spellCombiningKey,
+        potency: doubledPotency(effect.delta),
+      }))
 
   // Effects of different spells all apply; of the castings of one spell, only
   // the most potent, or the most recent of the equally potent, whatever rolls
@@ -121,7 +111,9 @@ module d20RollModifierTermsCore {
   // changes when another ends.
   pure def combinedSpellEffects(effects: List[RollModifierEffect]): List[RollModifierEffect] =
     range(0, effects.length()).foldl([], (kept, index) =>
-      if (appliesAmongCastings(effects, index)) kept.append(effects[index]) else kept)
+      if (appliesAmongCastings(rollModifierCastings(effects), index))
+        kept.append(effects[index])
+      else kept)
 
   // The effects that apply and reach this roll, in the creature's order.
   // Castings combine before any roll is matched, so a casting that applies

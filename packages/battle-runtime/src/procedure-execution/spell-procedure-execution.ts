@@ -1,4 +1,5 @@
 import type { SpellInvocationCastingFacts } from "./spell-invocation-casting-facts.ts";
+import type { SpellCombiningKey } from "./spell-combining-key.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { SaveCoverBenefit } from "@dnd/shared-algebras/cover-algebra";
 import type { CreatureType } from "@dnd/shared/game-facts";
@@ -1232,6 +1233,8 @@ export type TriggeredArmorDefenseSpellProcedureExecution =
     readonly negatesRepeatedDamageAllocation: true;
     readonly procedure: "triggeredArmorDefense";
     readonly resource: LeveledSpellInvocationResource;
+    /** The spell, for "Combining Spell Effects" with its Armor Class bonus. */
+    readonly spellCombiningKey: SpellCombiningKey;
   };
 
 export const StagedSaveConditionAutomaticSuccessPredicatesSchema = Schema.Tuple(
@@ -1333,6 +1336,8 @@ export type SpellAttackDamageClassCantripSpellProcedureExecution =
     readonly postDamageRiders: readonly SpellPostDamageRider[];
     readonly procedure: "spellAttackDamage";
     readonly rangeFeet: MovementFeet;
+    /** The spell, for "Combining Spell Effects" between its riders' effects. */
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly resource: CantripSpellInvocationResource;
     readonly targeting: SpellAttackDamageTargeting;
   };
@@ -1349,6 +1354,8 @@ export type SpellAttackDamagePreparedSpellProcedureExecution =
     readonly postDamageRiders: readonly SpellPostDamageRider[];
     readonly procedure: "spellAttackDamage";
     readonly rangeFeet: MovementFeet;
+    /** The spell, for "Combining Spell Effects" between its riders' effects. */
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: SpellAttackDamageTargeting;
   };

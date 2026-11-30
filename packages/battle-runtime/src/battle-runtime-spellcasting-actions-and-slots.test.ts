@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { isSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
@@ -1990,6 +1991,7 @@ describe("battle runtime: spellcasting actions and slots", () => {
         activeEffects: [
           {
             kind: "speedDelta",
+            spellCombiningKey: SpellCombiningKeySchema.make("ray_of_frost"),
             sourceProcedureRef: rayProcedureRef,
             sourceCombatantId: wizardId,
             deltaFeet: movementDeltaFeet(-10),
@@ -2021,6 +2023,9 @@ describe("battle runtime: spellcasting actions and slots", () => {
       ownerId: skeletonId,
       effect: {
         kind: "speedDelta",
+        spellCombiningKey: SpellCombiningKeySchema.make(
+          "synthetic-speed-reduction",
+        ),
         sourceProcedureRef: existingSpeedDeltaProcedureRef,
         sourceCombatantId: wizardId,
         deltaFeet: movementDeltaFeet(-10),
@@ -2064,6 +2069,9 @@ describe("battle runtime: spellcasting actions and slots", () => {
       activeEffects: [
         {
           kind: "speedDelta",
+          spellCombiningKey: SpellCombiningKeySchema.make(
+            "synthetic-speed-reduction",
+          ),
           effectRef: existingSpeedDelta.effectRef,
           sourceProcedureRef: existingSpeedDeltaProcedureRef,
           sourceCombatantId: wizardId,
@@ -2075,6 +2083,7 @@ describe("battle runtime: spellcasting actions and slots", () => {
         },
         {
           kind: "speedDelta",
+          spellCombiningKey: SpellCombiningKeySchema.make("ray_of_frost"),
           sourceProcedureRef: rayProcedureRef,
           sourceCombatantId: wizardId,
           deltaFeet: movementDeltaFeet(-10),

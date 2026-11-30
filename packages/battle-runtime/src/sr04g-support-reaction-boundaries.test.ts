@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { describe, expect, test } from "vitest";
 
 import { movementFeet, spellSlotLevel } from "@dnd/shared/types";
@@ -301,6 +302,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       kind: "activeEffect",
       activeEffect: {
         kind: "speedDelta",
+        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
         sourceCombatantId: spellCasterId,
         deltaFeet: 10,
         expiresAt: { kind: "duration", durationTicks: 600 },
@@ -321,6 +323,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       kind: "activeEffect",
       activeEffect: {
         kind: "spellArmorClassBonus",
+        spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
         sourceCombatantId: spellCasterId,
         bonus: 2,
         negatesRepeatedDamageAllocation: false,
@@ -366,6 +369,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       kind: "hitPointMaximumIncrease",
       activeEffect: {
         kind: "hitPointMaximumIncrease",
+        spellCombiningKey: SpellCombiningKeySchema.make("aid"),
         sourceCombatantId: spellCasterId,
         amount: 15,
         expiresAt: { kind: "duration", durationTicks: 4800 },

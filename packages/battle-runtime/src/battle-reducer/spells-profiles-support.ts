@@ -179,7 +179,7 @@ function spellTargetRequiredDisposition(
 
 export function scalarBuffSpellEffect(
   actorId: CombatantId,
-  _spell: BattleSpellAdmissionSource,
+  spell: BattleSpellAdmissionSource,
   effect: EffectAtom | OngoingEffect,
   duration: BattleSpellAdmissionSource["mechanics"]["duration"],
   spellLevel: number,
@@ -257,6 +257,7 @@ export function scalarBuffSpellEffect(
       activeEffect: {
         kind: "speedDelta",
         sourceCombatantId: actorId,
+        spellCombiningKey: spell.spellCombiningKey,
         deltaFeet: movementDeltaFeet(effect.delta),
         expiresAt,
       },
@@ -273,6 +274,7 @@ export function scalarBuffSpellEffect(
       activeEffect: {
         kind: "spellArmorClassBonus",
         sourceCombatantId: actorId,
+        spellCombiningKey: spell.spellCombiningKey,
         bonus: effect.delta.dice,
         negatesRepeatedDamageAllocation: false,
         expiresAt,
@@ -307,6 +309,7 @@ export function scalarBuffSpellEffect(
           activeEffect: {
             kind: "hitPointMaximumIncrease",
             sourceCombatantId: actorId,
+            spellCombiningKey: spell.spellCombiningKey,
             amount,
             expiresAt,
           },

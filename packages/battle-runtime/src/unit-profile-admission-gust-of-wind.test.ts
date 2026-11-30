@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { PRONE_MOVEMENT_PATH_MESSAGE } from "./battle-reducer/movement-path.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -1363,6 +1364,7 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
     const laterTurnBase = advanceToCasterLaterTurn(cast.state);
     const unrelatedEffect = {
       kind: "speedDelta",
+      spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-gust-of-wind-composition",
       ),

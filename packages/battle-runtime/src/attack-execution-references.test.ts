@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   movementDeltaFeet,
   movementFeet,
@@ -136,6 +137,7 @@ describe("character attack execution references", () => {
           ownerId: goblinId,
           effect: {
             kind: "speedDelta",
+            spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
             sourceProcedureRef,
             sourceCombatantId: fighterId,
             deltaFeet: movementDeltaFeet(10),

@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -1340,6 +1341,7 @@ describe("L12G deterministic Spiritual Weapon admission", () => {
       owner: casterBeforeCast,
       effect: {
         kind: "speedDelta",
+        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
         sourceProcedureRef: battleProcedureExecutionRefForTest(
           "synthetic-spiritual-weapon-composition",
         ),

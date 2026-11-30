@@ -120,6 +120,10 @@ import {
 } from "../codec-building-blocks.ts";
 import { discoverSubtleSpellMetamagicSelections } from "../metamagic.ts";
 import {
+  SpellCombiningKeySchema,
+  type SpellCombiningKey,
+} from "../../procedure-execution/spell-combining-key.ts";
+import {
   admitSpellAreaAttachment,
   admitSpellTargetAttachment,
   isSpellCanonicalDurationValue,
@@ -167,6 +171,7 @@ const ScalarBuffActiveEffectTemplateSchema = Schema.Union([
   Schema.Struct({
     sourceCombatantId: CombatantId,
     kind: Schema.Literal("speedDelta"),
+    spellCombiningKey: SpellCombiningKeySchema,
     deltaFeet: MovementDeltaFeet,
     expiresAt: BattleActiveEffectExpirationSchema,
     ...BattleEffectOccurrenceTemplateSchemaFields,
@@ -198,6 +203,7 @@ const ScalarBuffActiveEffectTemplateSchema = Schema.Union([
   Schema.Struct({
     sourceCombatantId: CombatantId,
     kind: Schema.Literal("spellArmorClassBonus"),
+    spellCombiningKey: SpellCombiningKeySchema,
     bonus: ArmorClassDeltaSchema,
     negatesRepeatedDamageAllocation: Schema.Boolean,
     expiresAt: BattleActiveEffectExpirationSchema,
@@ -215,6 +221,7 @@ const ScalarBuffActiveEffectTemplateSchema = Schema.Union([
 const HitPointMaximumIncreaseTemplateSchema = Schema.Struct({
   sourceCombatantId: CombatantId,
   kind: Schema.Literal("hitPointMaximumIncrease"),
+  spellCombiningKey: SpellCombiningKeySchema,
   amount: Schema.Finite,
   expiresAt: BattleActiveEffectExpirationSchema,
   ...BattleEffectOccurrenceTemplateSchemaFields,
@@ -1729,6 +1736,7 @@ function scalarBuffExpirationForEffect(
 
 function scalarBuffEffectForCast(
   actorId: CombatantId,
+  spellCombiningKey: SpellCombiningKey,
   facts: ScalarBuffMechanicsFacts,
   slotLevel: SpellSlotLevel,
 ): ScalarBuffInvocation["effect"] {
@@ -1740,14 +1748,25 @@ function scalarBuffEffectForCast(
       },
     })),
     Match.when({ branchKind: "nonInstant" }, ({ duration, effect }) =>
-      scalarBuffNonInstantEffectForCast(actorId, effect, duration, slotLevel),
+      scalarBuffNonInstantEffectForCast(
+        { actorId, spellCombiningKey },
+        effect,
+        duration,
+        slotLevel,
+      ),
     ),
     Match.exhaustive,
   );
 }
 
 function scalarBuffNonInstantEffectForCast(
-  actorId: CombatantId,
+  {
+    actorId,
+    spellCombiningKey,
+  }: {
+    readonly actorId: CombatantId;
+    readonly spellCombiningKey: SpellCombiningKey;
+  },
   effect: ScalarBuffNonTemporaryEffect,
   duration: ScalarBuffNonInstantDuration,
   slotLevel: SpellSlotLevel,
@@ -1780,6 +1799,7 @@ function scalarBuffNonInstantEffectForCast(
       activeEffect: {
         kind: "speedDelta" as const,
         sourceCombatantId: actorId,
+        spellCombiningKey,
         deltaFeet,
         expiresAt: scalarBuffExpirationForEffect(actorId, duration, false),
       },
@@ -1789,6 +1809,7 @@ function scalarBuffNonInstantEffectForCast(
       activeEffect: {
         kind: "spellArmorClassBonus" as const,
         sourceCombatantId: actorId,
+        spellCombiningKey,
         bonus,
         negatesRepeatedDamageAllocation: false,
         expiresAt: scalarBuffExpirationForEffect(actorId, duration, false),
@@ -1808,6 +1829,7 @@ function scalarBuffNonInstantEffectForCast(
       activeEffect: {
         kind: "hitPointMaximumIncrease" as const,
         sourceCombatantId: actorId,
+        spellCombiningKey,
         amount:
           amount.base +
           amount.perLevel * Math.max(0, slotLevel - amount.startingAtLevel),
@@ -1843,6 +1865,7 @@ function admitScalarBuff(
           ),
           effect: scalarBuffEffectForCast(
             ctx.actor.combatantId,
+            spell.spellCombiningKey,
             facts,
             slot.spellLevel,
           ),
