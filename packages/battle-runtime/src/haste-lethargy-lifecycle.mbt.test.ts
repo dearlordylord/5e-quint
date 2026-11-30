@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -389,7 +390,10 @@ function hasteLethargyProjection(
     positiveEffectCount: positiveHasteEffectCount(target),
     lethargyConditionActive: hasHasteLethargyCondition(target),
     lethargySpeedZeroActive: hasHasteSpeedZero(target),
-    targetIncapacitated: hasCondition(target.conditions, "incapacitated"),
+    targetIncapacitated: hasCondition(
+      combatantConditions(target),
+      "incapacitated",
+    ),
     targetWalkSpeedFeet: Number(effectiveWalkSpeed(state.battle, target)),
     targetConcentrating:
       target.concentration?.effectKind === "spellEffect" &&
@@ -403,7 +407,7 @@ function hasteLethargyProjection(
     ),
     preexistingIncapacitatedPreserved:
       state.preexistingIncapacitatedPreserved &&
-      hasCondition(target.conditions, "incapacitated") &&
+      hasCondition(combatantConditions(target), "incapacitated") &&
       !hasHasteLethargyCondition(target) &&
       !hasHasteSpeedZero(target),
   };
@@ -491,7 +495,10 @@ function stateWithDirectIncapacitated(
     ...state,
     combatants: new Map(state.combatants).set(combatantId, {
       ...combatant,
-      conditions: applyCondition(combatant.conditions, "incapacitated"),
+      standaloneConditions: applyCondition(
+        combatant.standaloneConditions,
+        "incapacitated",
+      ),
     }),
   };
 }

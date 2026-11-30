@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
   BattleInputFrontier,
@@ -947,7 +948,11 @@ export function testBattleCreatureStateWithConditions(
   if (combatant.positiveHpUnconscious !== null) {
     throw new Error("Test fixture must not rewrite Knocked Out conditions.");
   }
-  return { ...combatant, conditions, positiveHpUnconscious: null };
+  return {
+    ...combatant,
+    standaloneConditions: conditions,
+    positiveHpUnconscious: null,
+  };
 }
 
 export function addBattleCombatantRight(
@@ -2075,7 +2080,7 @@ export function attackDamageHoleAfterHit(
   const attackRollWithExpectedProneMode =
     attackRoll.rollMode === undefined &&
     target !== undefined &&
-    hasCondition(target.conditions, "prone")
+    hasCondition(combatantConditions(target), "prone")
       ? { ...attackRoll, rollMode: "advantage" as const }
       : attackRoll;
   return requireHole(
@@ -2103,7 +2108,7 @@ export function criticalAttackDamageResult(
   });
   const target = state.combatants.get(targetId);
   const rollMode =
-    target !== undefined && hasCondition(target.conditions, "prone")
+    target !== undefined && hasCondition(combatantConditions(target), "prone")
       ? ("advantage" as const)
       : undefined;
 
@@ -5671,9 +5676,9 @@ export function bardicInspirationBattle(input: {
     }
     combatants = combatants.set(goblinId, {
       ...target,
-      conditions: input.targetConditions.reduce(
+      standaloneConditions: input.targetConditions.reduce(
         (conditions, condition) => applyCondition(conditions, condition),
-        target.conditions,
+        combatantConditions(target),
       ),
     });
   }

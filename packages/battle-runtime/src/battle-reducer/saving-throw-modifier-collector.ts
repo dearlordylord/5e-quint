@@ -9,6 +9,7 @@
 // cancels, however many there are), and "Paralyzed", "Petrified", "Stunned"
 // and "Unconscious" ("You automatically fail Strength and Dexterity saving
 // throws").
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { Match } from "effect";
 import {
   hasCondition,
@@ -173,7 +174,8 @@ function targetConditionContributions(
   target: BattleCreatureState,
   ability: Ability,
 ): readonly RollModeContribution[] {
-  return ability === "dex" && hasCondition(target.conditions, "restrained")
+  return ability === "dex" &&
+    hasCondition(combatantConditions(target), "restrained")
     ? rollModeContributions("targetCondition", "disadvantage")
     : [];
 }
@@ -183,13 +185,13 @@ function automaticFailureContributions(
   ability: Ability,
 ): readonly SavingThrowContribution[] {
   return ability === "str" || ability === "dex"
-    ? strengthAndDexteritySaveFailingConditions(target.conditions).map(
-        (condition) => ({
-          role: "automaticFailure" as const,
-          source: "targetCondition" as const,
-          condition,
-        }),
-      )
+    ? strengthAndDexteritySaveFailingConditions(
+        combatantConditions(target),
+      ).map((condition) => ({
+        role: "automaticFailure" as const,
+        source: "targetCondition" as const,
+        condition,
+      }))
     : [];
 }
 
@@ -199,7 +201,7 @@ function passiveFeatureContributions(
   avoidsCondition: Condition | undefined,
 ): readonly RollModeContribution[] {
   if (target.origin.kind !== "character") return [];
-  const targetIncapacitated = isIncapacitated(target.conditions);
+  const targetIncapacitated = isIncapacitated(combatantConditions(target));
   const execution = characterUnitProcedureExecutionsOfKind(
     target.origin.execution,
     "passiveSavingThrowRollMode",

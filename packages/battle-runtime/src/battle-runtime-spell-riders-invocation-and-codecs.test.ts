@@ -1,3 +1,4 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleObjectId } from "./identity.ts";
@@ -128,7 +129,9 @@ describe("battle runtime: spell riders, invocations, and codecs", () => {
         ],
       }),
     );
-    expect(sick.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(sick.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ poisoned: true }),
       activeEffects: [
         expect.objectContaining({
@@ -502,7 +505,9 @@ describe("battle runtime: spell riders, invocations, and codecs", () => {
     const firstSpellExpired = requireResolved(
       endTurn({ state: nextWizardTurn, actorId: wizardId }),
     ).state;
-    expect(firstSpellExpired.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(firstSpellExpired.combatants.get(skeletonId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ poisoned: true }),
       activeEffects: [
         expect.objectContaining({

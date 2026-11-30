@@ -31,7 +31,7 @@ function goblinWith(condition: Condition): BattleState {
       goblinId,
       testBattleCreatureStateWithConditions(
         goblin,
-        applyCondition(goblin.conditions, condition),
+        applyCondition(goblin.standaloneConditions, condition),
       ),
     ),
   };

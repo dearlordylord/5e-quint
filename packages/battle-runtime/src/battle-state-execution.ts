@@ -3107,14 +3107,11 @@ type DirectConditionSpellInvocationShape = {
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
   readonly targeting: SpellTargetListTargeting;
-  readonly activeEffect: Omit<
-    BattleSpellActiveEffectTemplate<
-      Extract<
-        BattleActiveEffect,
-        { readonly kind: "targetActionEndedSpellCondition" }
-      >
-    >,
-    "conditionHadNonSpellSource"
+  readonly activeEffect: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "targetActionEndedSpellCondition" }
+    >
   >;
   readonly rangeFeet: MovementFeet;
 };
@@ -4533,15 +4530,23 @@ export type KnockOutEligibleBattleCreatureState = BattleCreatureState & {
   readonly zeroHpLifecycle: KnockOutEligibleZeroHpLifecycle;
 };
 
+/**
+ * A creature's Hit Points with its standalone conditions: the conditions that
+ * no active effect, grapple link or hiding gives, such as Prone from Topple
+ * or a fall, Unconscious at 0 Hit Points, or a condition the battle starts
+ * with. They last until a rule ends them, such as standing up. A knocked-out
+ * creature is Unconscious at 1 Hit Point. Its effects' conditions are derived
+ * from its active effects (`combatantConditions`).
+ */
 export type BattleCreatureKnockOutLifecycle =
   | {
       readonly hp: Hp;
-      readonly conditions: ConditionState;
+      readonly standaloneConditions: ConditionState;
       readonly positiveHpUnconscious: null;
     }
   | {
       readonly hp: KnockedOutOneHp;
-      readonly conditions: KnockedOutConditionState;
+      readonly standaloneConditions: KnockedOutConditionState;
       readonly positiveHpUnconscious: BattlePositiveHpUnconscious;
     };
 

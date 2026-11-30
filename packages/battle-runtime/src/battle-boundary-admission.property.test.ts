@@ -592,8 +592,6 @@ describe("battle boundary admission owners", () => {
               kind: "saveGatedConditionWithRepeat",
               sourceProcedureRef: codecProcedureRef,
               sourceCombatantId: wizardId,
-              conditionHadNonSpellProneSource: false,
-              conditionHadNonSpellIncapacitatedSource: false,
               repeatSaveRollMode: null,
               expiresAt: {
                 kind: "concentration",
@@ -1504,7 +1502,7 @@ describe("battle boundary admission owners", () => {
         goblinId,
         testBattleCreatureStateWithConditions(
           goblinCombatant,
-          applyCondition(goblinCombatant.conditions, "blinded"),
+          applyCondition(goblinCombatant.standaloneConditions, "blinded"),
         ),
       ),
     };

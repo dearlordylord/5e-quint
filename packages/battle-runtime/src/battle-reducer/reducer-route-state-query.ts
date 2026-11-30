@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
   BattleState,
@@ -70,12 +71,13 @@ export function combatantsConditionsChanged(
   after: BattleState,
 ): boolean {
   return [...after.combatants.values()].some((combatant) => {
-    const beforeConditions = before.combatants.get(
-      combatant.combatantId,
-    )?.conditions;
+    const beforeCombatant = before.combatants.get(combatant.combatantId);
     return (
-      beforeConditions !== undefined &&
-      !conditionStatesEqual(beforeConditions, combatant.conditions)
+      beforeCombatant !== undefined &&
+      !conditionStatesEqual(
+        combatantConditions(beforeCombatant),
+        combatantConditions(combatant),
+      )
     );
   });
 }

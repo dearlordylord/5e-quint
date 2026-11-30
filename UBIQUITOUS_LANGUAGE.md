@@ -146,6 +146,12 @@ Use one consequence-indexed question per rules surface rather than scattering co
 
 This table is a support-layer projection of the SRD condition text. Quint remains the semantic authority.
 
+### Standalone Conditions
+
+- A creature's **Conditions** derive from what gives each one: its **Standalone Conditions**, and the conditions its active effects give while they last, less any it is immune to.
+- A **Standalone Condition** is one no active effect gives: it lasts until a rule ends it, such as Prone from a fall until the creature stands up, or the Prone an effect's Unconscious leaves behind ("When this condition ends, you remain Prone").
+- The runtime stores only Standalone Conditions and derives the rest with `combatantConditions` (`active-effect/condition-ledger.ts`). An effect's condition is never written into Standalone Conditions.
+
 ### Action Resource Modeling
 
 - The Attack action and attacks made as part of that action are distinct RAW resources: spend an Action to take the Attack action, then spend attacks produced by that action.

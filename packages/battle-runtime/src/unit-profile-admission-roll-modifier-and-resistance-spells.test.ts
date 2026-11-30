@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import {
   battleFrontierInterruptDecisionForState,
   interruptDecisionFill,
@@ -2374,7 +2375,6 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
                 ),
                 sourceCombatantId: spellCasterId,
                 condition: "poisoned" as const,
-                conditionHadNonSpellSource: true,
                 escape: null,
                 turnStartDamage: null,
                 expiresAt: {
@@ -2384,7 +2384,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
               },
             ],
           },
-          applyCondition(target.conditions, "poisoned"),
+          applyCondition(target.standaloneConditions, "poisoned"),
         ),
       ),
     };
@@ -2431,7 +2431,9 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       throw new Error("Expected Protection from Poison to resolve.");
     }
     const protectedTarget = requireCombatant(resolved.state, spellTargetId);
-    expect(hasCondition(protectedTarget.conditions, "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(protectedTarget), "poisoned")).toBe(
+      false,
+    );
     expect(
       protectedTarget.activeEffects.some(
         (effect) =>
@@ -2547,7 +2549,6 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
 
   test("protection_from_poison projects Advantage on Poisoned end-condition saves", () => {
     const baseSession = spellBattle({ spellSlots: [] });
-    const target = requireCombatant(baseSession.state, spellTargetId);
     const allocatedState = battleStateWithAllocatedEffectOccurrencesForTest({
       state: baseSession.state,
       occurrences: [
@@ -2561,7 +2562,6 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
             ),
             sourceCombatantId: spellCasterId,
             condition: "poisoned",
-            conditionHadNonSpellSource: false,
             heightenedSpellTargetDisadvantage: null,
             save: {
               ability: "con",
@@ -2597,10 +2597,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       ...allocatedState,
       combatants: new Map(allocatedState.combatants).set(
         spellTargetId,
-        battleCreatureStateWithKnockOutPreservedConditions(
-          allocatedTarget,
-          applyCondition(target.conditions, "poisoned"),
-        ),
+        allocatedTarget,
       ),
     };
     const targetTurn = endTurn({ state, actorId: spellCasterId });
@@ -2641,7 +2638,9 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       throw new Error("Expected Poisoned end-condition save to resolve.");
     }
     const savedTarget = requireCombatant(saved.state, spellTargetId);
-    expect(hasCondition(savedTarget.conditions, "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(savedTarget), "poisoned")).toBe(
+      false,
+    );
     expect(
       savedTarget.activeEffects.some(
         (effect) => effect.kind === "spellConditionEndTurnSave",

@@ -2,8 +2,8 @@
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.stunning-strike
 
+import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
-import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { isMonkWeapon } from "@dnd/shared-algebras/martial-arts-algebra";
 import { difficultyClass, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { Match } from "effect";
@@ -40,7 +40,6 @@ import {
   resourceHasUsesRemaining,
   spendCharacterResourceUse,
 } from "../character-battle-resource-execution.ts";
-import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import {
   monkFocusResourceForActor,
@@ -48,7 +47,6 @@ import {
   type MonkFocusResourceFact,
 } from "./monk-focus.ts";
 import { combatantProficiencyBonus } from "./movement-speed.ts";
-import { conditionHadNonSpellSourceBeforeSpellEffect } from "./spell-condition-effects-helpers.ts";
 import {
   stateWithUnitFeatureSavingThrowRelationships,
   unitFeatureSingleTargetSavingThrowProjection,
@@ -275,10 +273,6 @@ function applyStunningStrikeFailure(
       sourceProcedureRef: hit.procedureRef,
       sourceCombatantId: hit.actorId,
       condition: hit.execution.stunningStrike.onFail.condition,
-      conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
-        target,
-        hit.execution.stunningStrike.onFail.condition,
-      ),
       earlyEnd: null,
       turnRestriction: null,
       expiresAt: { kind: "startOfTurn", combatantId: hit.actorId },
@@ -286,16 +280,13 @@ function applyStunningStrikeFailure(
   });
   return {
     ...state,
-    combatants: new Map(state.combatants).set(hit.targetId, {
-      ...battleCreatureStateWithKnockOutPreservedConditions(
-        allocation.owner,
-        applyCondition(
-          target.conditions,
-          hit.execution.stunningStrike.onFail.condition,
-        ),
-      ),
-      activeEffects: [...allocation.owner.activeEffects, allocation.effect],
-    }),
+    combatants: new Map(state.combatants).set(
+      hit.targetId,
+      battleCreatureWithActiveEffects(allocation.owner, [
+        ...allocation.owner.activeEffects,
+        allocation.effect,
+      ]),
+    ),
   };
 }
 

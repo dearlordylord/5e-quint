@@ -1259,7 +1259,7 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
     const goblin = hiddenFighterState.combatants.get(goblinId)!;
     const poisonedGoblin = {
       ...goblin,
-      conditions: { ...goblin.conditions, poisoned: true },
+      standaloneConditions: { ...goblin.standaloneConditions, poisoned: true },
     } as typeof goblin;
     const fighter = hiddenFighterState.combatants.get(fighterId)!;
     const searchWith = (state: BattleState) => {

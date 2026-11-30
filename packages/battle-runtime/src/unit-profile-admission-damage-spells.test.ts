@@ -2496,8 +2496,6 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
       kind: "saveGatedConditionWithRepeat" as const,
       sourceProcedureRef: saveGatedConditionWithRepeatProcedureRef,
       sourceCombatantId: spellCasterId,
-      conditionHadNonSpellProneSource: false,
-      conditionHadNonSpellIncapacitatedSource: false,
       repeatSaveRollMode: null,
       save: {
         ability: "wis" as const,

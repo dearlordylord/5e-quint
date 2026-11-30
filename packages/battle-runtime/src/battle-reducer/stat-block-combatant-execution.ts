@@ -87,7 +87,7 @@ export function addBattleStatBlockCombatant(input: {
     hp: combatant.currentHp,
     maxHp,
     tempHp: combatant.tempHp,
-    conditions: EMPTY_CONDITION_STATE,
+    standaloneConditions: EMPTY_CONDITION_STATE,
     positiveHpUnconscious: null,
     activeEffects: [],
     nextEffectOrdinal: battleEffectExecutionOrdinal(0),

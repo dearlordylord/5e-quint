@@ -216,12 +216,12 @@ function testCharacterId(draftId: string) {
 
 function testBattleCreatureStateWithoutKnockOut(
   combatant: BattleCreatureState,
-  input: Pick<BattleCreatureState, "hp" | "conditions">,
+  input: Pick<BattleCreatureState, "hp" | "standaloneConditions">,
 ): BattleCreatureState {
   return {
     ...combatant,
     hp: input.hp,
-    conditions: input.conditions,
+    standaloneConditions: input.standaloneConditions,
     positiveHpUnconscious: null,
   };
 }
@@ -8725,7 +8725,7 @@ describe("MCP server route", () => {
           combatants: new Map(battleState.state.combatants).set(fighterId, {
             ...testBattleCreatureStateWithoutKnockOut(fighter, {
               hp: Hp(0),
-              conditions: fighter.conditions,
+              standaloneConditions: fighter.standaloneConditions,
             }),
             zeroHpLifecycle: {
               ...fighter.zeroHpLifecycle,
@@ -8831,7 +8831,10 @@ describe("MCP server route", () => {
           combatants: new Map(battleState.state.combatants).set(vicId, {
             ...testBattleCreatureStateWithoutKnockOut(fighter, {
               hp: Hp(0),
-              conditions: applyCondition(fighter.conditions, "unconscious"),
+              standaloneConditions: applyCondition(
+                fighter.standaloneConditions,
+                "unconscious",
+              ),
             }),
             zeroHpLifecycle: {
               ...fighter.zeroHpLifecycle,
@@ -8979,7 +8982,7 @@ describe("MCP server route", () => {
             fighterId,
             testBattleCreatureStateWithoutKnockOut(fighter, {
               hp: Hp(3),
-              conditions: fighter.conditions,
+              standaloneConditions: fighter.standaloneConditions,
             }),
           ),
         },
@@ -9153,7 +9156,10 @@ describe("MCP server route", () => {
             fighterId,
             testBattleCreatureStateWithoutKnockOut(fighter, {
               hp: Hp(1),
-              conditions: applyCondition(fighter.conditions, "unconscious"),
+              standaloneConditions: applyCondition(
+                fighter.standaloneConditions,
+                "unconscious",
+              ),
             }),
           ),
         },
@@ -9506,7 +9512,7 @@ describe("MCP server route", () => {
           combatants: new Map(battleState.state.combatants).set(fighterId, {
             ...testBattleCreatureStateWithoutKnockOut(fighter, {
               hp: Hp(0),
-              conditions: fighter.conditions,
+              standaloneConditions: fighter.standaloneConditions,
             }),
             zeroHpLifecycle: {
               ...fighter.zeroHpLifecycle,
@@ -10738,7 +10744,7 @@ describe("MCP server route", () => {
             {
               ...testBattleCreatureStateWithoutKnockOut(targetCombatant, {
                 hp: Hp(0),
-                conditions: targetCombatant.conditions,
+                standaloneConditions: targetCombatant.standaloneConditions,
               }),
               zeroHpLifecycle: {
                 ...targetCombatant.zeroHpLifecycle,

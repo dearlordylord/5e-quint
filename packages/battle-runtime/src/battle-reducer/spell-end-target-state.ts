@@ -15,7 +15,6 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { conditionHadNonSpellSourceBeforeSpellEffect } from "./spell-condition-effects-helpers.ts";
 
 type SpellEndTargetStateActiveEffect = Extract<
   BattleActiveEffect,
@@ -111,10 +110,6 @@ function battleCreatureWithSpellEndTargetStatePromotion(
         sourceProcedureRef: effect.sourceProcedureRef,
         sourceCombatantId: effect.sourceCombatantId,
         condition: effect.condition,
-        conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
-          combatant,
-          effect.condition,
-        ),
         escape: null,
         turnStartDamage: null,
         expiresAt,

@@ -41,6 +41,7 @@ import {
   type BattleTrackedOngoingSpellLightEmitter,
   type CombatantId,
   type SpellSlotProcedure,
+  combatantConditions,
 } from "@dnd/battle-runtime";
 import {
   battleRuntimeSessionForTest,
@@ -698,7 +699,9 @@ describe("level 5 SDK tracer bullets", () => {
 
     expect(stunningStrikeProcedureRef).toBeDefined();
 
-    expect(hasCondition(targetAfterStrike.conditions, "stunned")).toBe(true);
+    expect(
+      hasCondition(combatantConditions(targetAfterStrike), "stunned"),
+    ).toBe(true);
     const targetTurn = requireResolved(
       endTurn({ state: resolved.state, actorId: monkId }),
     ).state;
@@ -896,7 +899,7 @@ describe("level 5 SDK tracer bullets", () => {
 
     expect(
       hasCondition(
-        requireCombatant(resolved.state, monsterId).conditions,
+        combatantConditions(requireCombatant(resolved.state, monsterId)),
         "prone",
       ),
     ).toBe(true);
@@ -1159,7 +1162,9 @@ describe("level 5 SDK tracer bullets", () => {
       );
       const lethargic = requireCombatant(ended, hasteCase.casterId);
 
-      expect(hasCondition(lethargic.conditions, "incapacitated")).toBe(true);
+      expect(
+        hasCondition(combatantConditions(lethargic), "incapacitated"),
+      ).toBe(true);
       expect(snapshotBattle(ended).combatants).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
@@ -1506,7 +1511,9 @@ describe("level 5 SDK tracer bullets", () => {
         sleetStormTargetId,
       );
 
-      expect(hasCondition(targetAfterSave.conditions, "prone")).toBe(true);
+      expect(hasCondition(combatantConditions(targetAfterSave), "prone")).toBe(
+        true,
+      );
       expect(targetAfterSave.concentration).toBeNull();
       expect(
         targetAfterSave.activeEffects.some(

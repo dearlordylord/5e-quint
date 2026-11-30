@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { Schema } from "effect";
 import { SpatialMeleeSpellAttackProxyRepeatTargetingSchema } from "./active-effect/codecs.ts";
 import { admittedSpellInvocationCastingFacts } from "./battle-reducer/spell-procedure-profiles/profile.ts";
@@ -1594,9 +1595,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       requireCombatant(released.state, spellTargetId).concentration,
     ).toBeNull();
     expect(casterSpellSlotExpended(released.state, 2)).toBe(0);
-    expect(requireCombatant(released.state, spellTargetId).conditions).toEqual(
-      expect.objectContaining({ paralyzed: true }),
-    );
+    expect(
+      combatantConditions(requireCombatant(released.state, spellTargetId)),
+    ).toEqual(expect.objectContaining({ paralyzed: true }));
     expect(
       requireCombatant(released.state, spellTargetId).activeEffects,
     ).toEqual(
@@ -2727,8 +2728,10 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       > => effect.kind === "saveGatedAreaControl",
     );
 
-    expect(hasCondition(target.conditions, "charmed")).toBe(true);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(released.state, target))).toBe(0);
     expect(control).toMatchObject({
       kind: "saveGatedAreaControl",
@@ -2780,8 +2783,12 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
         (effect) => effect.kind === "saveGatedAreaControl",
       ),
     ).toBe(false);
-    expect(hasCondition(expiredTarget.conditions, "charmed")).toBe(false);
-    expect(hasCondition(expiredTarget.conditions, "incapacitated")).toBe(false);
+    expect(hasCondition(combatantConditions(expiredTarget), "charmed")).toBe(
+      false,
+    );
+    expect(
+      hasCondition(combatantConditions(expiredTarget), "incapacitated"),
+    ).toBe(false);
     expect(
       Number(
         effectiveWalkSpeed(
@@ -2914,8 +2921,10 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       > => effect.kind === "saveGatedAreaControl",
     );
 
-    expect(hasCondition(target.conditions, "charmed")).toBe(true);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(afterDecline.state, target))).toBe(0);
     expect(control).toMatchObject({
       kind: "saveGatedAreaControl",
@@ -3864,7 +3873,6 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       ),
       sourceCombatantId: spatialMeleeSpellAttackProxyRelationshipSourceId,
       condition: "charmed" as const,
-      conditionHadNonSpellSource: false,
       escape: { kind: "targetDamagedByCasterOrAlly" as const },
       turnStartDamage: null,
       expiresAt: {
@@ -3884,7 +3892,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     };
     expect(
       hasCondition(
-        requireCombatant(state, spellTargetId).conditions,
+        combatantConditions(requireCombatant(state, spellTargetId)),
         "charmed",
       ),
     ).toBe(true);
@@ -3908,7 +3916,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     if (resolved.tag !== "released") return;
     const damagedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(Number(damagedTarget.hp)).toBe(12);
-    expect(hasCondition(damagedTarget.conditions, "charmed")).toBe(false);
+    expect(hasCondition(combatantConditions(damagedTarget), "charmed")).toBe(
+      false,
+    );
     expect(
       damagedTarget.activeEffects.some(
         (effect) =>
@@ -4000,7 +4010,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     if (resolved.tag !== "released") return;
     const target = requireCombatant(resolved.state, spellTargetId);
     expect(Number(target.hp)).toBe(1);
-    expect(hasCondition(target.conditions, "unconscious")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "unconscious")).toBe(
+      false,
+    );
     if (target.origin.kind !== "character") {
       throw new Error("Expected Relentless Endurance target character.");
     }
@@ -6414,8 +6426,6 @@ function stateWithTargetStagedCondition(
     kind: "saveGatedConditionWithRepeat",
     sourceProcedureRef,
     sourceCombatantId: spellCasterId,
-    conditionHadNonSpellProneSource: false,
-    conditionHadNonSpellIncapacitatedSource: false,
     repeatSaveRollMode: null,
     expiresAt: {
       kind: "concentration",

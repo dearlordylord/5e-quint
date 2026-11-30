@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
@@ -535,7 +536,7 @@ function resolveEldritchBlast(
   );
   const zeroHpAppliedBeforeSecondBeam =
     Number(source.hp) === 0 &&
-    source.conditions.unconscious === true &&
+    combatantConditions(source).unconscious === true &&
     source.concentration === null;
   const teardownBeforeSecondBeam = !shieldOfFaithPresent;
   return {
@@ -699,7 +700,7 @@ function zeroHitPointMidResolutionProjection(
   return {
     scenario: state.scenario,
     sourceHp: Number(source.hp),
-    sourceUnconscious: source.conditions.unconscious === true,
+    sourceUnconscious: combatantConditions(source).unconscious === true,
     sourceConcentrating: source.concentration !== null,
     shieldOfFaithPresent: shieldOfFaithPresentOnProtectedTarget(state.battle),
     protectedTargetHp: Number(protectedTarget.hp),

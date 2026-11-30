@@ -509,8 +509,6 @@ function codecFixture() {
           kind: "saveGatedConditionWithRepeat",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
-          conditionHadNonSpellProneSource: false,
-          conditionHadNonSpellIncapacitatedSource: false,
           repeatSaveRollMode: null,
           expiresAt: {
             kind: "concentration",

@@ -610,7 +610,10 @@ describe("Barbarian level 7 real-catalog SDK handoff", () => {
       ...fixture.state,
       combatants: new Map(fixture.state.combatants).set(fixture.actorId, {
         ...actor,
-        conditions: { ...actor.conditions, restrained: true },
+        standaloneConditions: {
+          ...actor.standaloneConditions,
+          restrained: true,
+        },
       }),
     };
     // Restrained reduces Speed to zero while still permitting a Bonus Action.

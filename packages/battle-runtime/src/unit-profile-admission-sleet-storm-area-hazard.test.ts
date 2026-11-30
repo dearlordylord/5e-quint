@@ -1,3 +1,4 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3-FOLLOWUP-SLEET-STORM-AREA-HAZARD-RUNTIME sleet_storm
@@ -472,7 +473,9 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
       throw new Error("Expected Sleet Storm entry save to resolve.");
     }
 
-    expect(requireCombatant(failed.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(failed.state, spellTargetId)),
+    ).toMatchObject({
       concentration: null,
       conditions: expect.objectContaining({ prone: true }),
       activeEffects: [],
@@ -518,7 +521,9 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
       },
     });
     const declined = declineTargetReadiedSpellAfterFailedSave(awaitingReaction);
-    expect(requireCombatant(declined.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(declined.state, spellTargetId)),
+    ).toMatchObject({
       concentration: null,
       conditions: expect.objectContaining({ prone: true }),
     });
@@ -559,7 +564,9 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
         ],
       }),
     ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-    expect(requireCombatant(targetTurn, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(targetTurn, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ prone: false }),
       activeEffects: [],
     });
@@ -634,7 +641,9 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
     if (succeeded.tag !== "resolved") {
       throw new Error("Expected Sleet Storm start-turn save to resolve.");
     }
-    expect(requireCombatant(succeeded.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(succeeded.state, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ prone: false }),
     });
     expect(

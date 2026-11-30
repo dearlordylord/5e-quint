@@ -310,12 +310,10 @@ export type AbilityCheckRollModeSpellEffect = Omit<
   "ability"
 >;
 
-export type ConditionImmunityActiveEffectTemplate = Omit<
+export type ConditionImmunityActiveEffectTemplate =
   BattleSpellActiveEffectTemplate<
     Extract<BattleActiveEffect, { readonly kind: "conditionImmunity" }>
-  >,
-  "conditionHadNonSpellSource"
->;
+  >;
 
 export type HeldLightHurlMechanicalFacts = {
   readonly targeting: Extract<

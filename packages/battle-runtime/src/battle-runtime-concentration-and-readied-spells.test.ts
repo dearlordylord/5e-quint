@@ -1,13 +1,12 @@
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type {
   BattleState,
   BattleSubject,
 } from "./battle-runtime.test-support.ts";
-import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Round } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
-import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-hit-point-state.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 import {
   attackDamageDispositionFill,
@@ -251,8 +250,6 @@ describe("battle runtime: Concentration and readied spells", () => {
         kind: "saveGatedConditionWithRepeat",
         sourceProcedureRef,
         sourceCombatantId: wizardId,
-        conditionHadNonSpellProneSource: false,
-        conditionHadNonSpellIncapacitatedSource: false,
         repeatSaveRollMode: null,
         save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
         expiresAt: {
@@ -273,13 +270,7 @@ describe("battle runtime: Concentration and readied spells", () => {
           },
         })
         .set(skeletonId, {
-          ...battleCreatureStateWithKnockOutPreservedConditions(
-            allocatedEffect.owner,
-            applyCondition(
-              applyCondition(skeleton.conditions, "prone"),
-              "incapacitated",
-            ),
-          ),
+          ...allocatedEffect.owner,
           activeEffects: [allocatedEffect.effect],
         }),
     } satisfies BattleState;
@@ -291,9 +282,12 @@ describe("battle runtime: Concentration and readied spells", () => {
       { combatantId: skeletonId },
     ]);
     expect(broken.combatants.get(skeletonId)?.activeEffects).toEqual([]);
-    expect(broken.combatants.get(skeletonId)?.conditions.prone).toBe(false);
     expect(
-      broken.combatants.get(skeletonId)?.conditions.directIncapacitated,
+      optionalCombatantConditions(broken.combatants.get(skeletonId))?.prone,
+    ).toBe(false);
+    expect(
+      optionalCombatantConditions(broken.combatants.get(skeletonId))
+        ?.directIncapacitated,
     ).toBe(false);
   });
 
@@ -903,8 +897,6 @@ describe("battle runtime: Concentration and readied spells", () => {
             ),
           ),
           sourceCombatantId: secondWizardId,
-          conditionHadNonSpellProneSource: false,
-          conditionHadNonSpellIncapacitatedSource: false,
           repeatSaveRollMode: null,
           save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
           expiresAt: {
@@ -980,13 +972,7 @@ describe("battle runtime: Concentration and readied spells", () => {
           },
         })
         .set(goblinId, {
-          ...battleCreatureStateWithKnockOutPreservedConditions(
-            saveGatedConditionWithRepeat.owner,
-            applyCondition(
-              applyCondition(target.conditions, "prone"),
-              "incapacitated",
-            ),
-          ),
+          ...saveGatedConditionWithRepeat.owner,
           activeEffects: [
             ...target.activeEffects,
             saveGatedConditionWithRepeat.effect,
@@ -1123,11 +1109,13 @@ describe("battle runtime: Concentration and readied spells", () => {
           (effect) => effect.kind === "saveGatedConditionWithRepeat",
         ),
     ).toBe(false);
-    expect(released.state.combatants.get(goblinId)?.conditions.prone).toBe(
-      false,
-    );
     expect(
-      released.state.combatants.get(goblinId)?.conditions.directIncapacitated,
+      optionalCombatantConditions(released.state.combatants.get(goblinId))
+        ?.prone,
+    ).toBe(false);
+    expect(
+      optionalCombatantConditions(released.state.combatants.get(goblinId))
+        ?.directIncapacitated,
     ).toBe(false);
     expect(released.state.combatants.get(wizardId)?.concentration).toBeNull();
   });

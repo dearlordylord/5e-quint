@@ -1,3 +1,7 @@
+import {
+  battleCreatureWithActiveEffects,
+  combatantConditions,
+} from "../active-effect/condition-ledger.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider
 import { resolveOngoingFeatureActivationMovement } from "./ongoing-feature-activation-movement.ts";
@@ -23,10 +27,7 @@ import {
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { elapsedTimeTicksFromTimeSpanDuration } from "@dnd/shared-algebras/elapsed-time-algebra";
-import {
-  applyCondition,
-  hasCondition,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
@@ -59,7 +60,6 @@ import {
 } from "./creature-state-leaves.ts";
 import {
   activeOngoingFeatureOccurrencesForCombatant,
-  battleCreatureStateWithKnockOutPreservedConditions,
   combatantCanTakeReactions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
@@ -1503,13 +1503,13 @@ export function resolveBardicInspirationGrantUnitFeature(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !(
-      (!hasCondition(target.conditions, "blinded") &&
+      (!hasCondition(combatantConditions(target), "blinded") &&
         combatantCanSee(
           input.state,
           target.combatantId,
           input.subject.actorId,
         )) ||
-      (!hasCondition(target.conditions, "deafened") &&
+      (!hasCondition(combatantConditions(target), "deafened") &&
         (targetFill.value.spatialFacts ?? []).some(
           (fact) =>
             fact.kind === "bardicInspirationTargetCanHear" &&
@@ -2561,10 +2561,6 @@ function applyMagicActionSaveGatedConditionFailures(
         sourceProcedureRef,
         sourceCombatantId: actorId,
         condition: unitFeature.condition.onFail.condition,
-        conditionHadNonSpellSource: hasCondition(
-          target.conditions,
-          unitFeature.condition.onFail.condition,
-        ),
         earlyEnd: { kind: "targetTakesAnyDamage" },
         turnRestriction: { kind: "moveActionOrBonusAction" },
         expiresAt: {
@@ -2573,27 +2569,18 @@ function applyMagicActionSaveGatedConditionFailures(
         },
       },
     });
-    const nextTarget = {
-      ...battleCreatureStateWithKnockOutPreservedConditions(
-        allocation.owner,
-        applyCondition(
-          target.conditions,
-          unitFeature.condition.onFail.condition,
-        ),
+    const nextTarget = battleCreatureWithActiveEffects(allocation.owner, [
+      ...allocation.owner.activeEffects.filter(
+        (candidate) =>
+          !(
+            candidate.kind === "unitFeatureCondition" &&
+            candidate.sourceProcedureRef === sourceProcedureRef &&
+            candidate.sourceCombatantId === actorId &&
+            candidate.condition === unitFeature.condition.onFail.condition
+          ),
       ),
-      activeEffects: [
-        ...allocation.owner.activeEffects.filter(
-          (candidate) =>
-            !(
-              candidate.kind === "unitFeatureCondition" &&
-              candidate.sourceProcedureRef === sourceProcedureRef &&
-              candidate.sourceCombatantId === actorId &&
-              candidate.condition === unitFeature.condition.onFail.condition
-            ),
-        ),
-        allocation.effect,
-      ],
-    };
+      allocation.effect,
+    ]);
     combatants.set(targetId, nextTarget);
     if (targetId === currentActorId(state)) {
       currentTurnResources = enableMovementActionBonusActionExclusion(

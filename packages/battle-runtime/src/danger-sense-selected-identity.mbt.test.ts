@@ -195,7 +195,7 @@ function incapacitatedDangerSenseBattle(): BattleState {
     combatants: new Map(state.combatants).set(spellTargetId, {
       ...battleCreatureStateWithKnockOutPreservedConditions(
         target,
-        applyCondition(target.conditions, "incapacitated"),
+        applyCondition(target.standaloneConditions, "incapacitated"),
       ),
     }),
   };

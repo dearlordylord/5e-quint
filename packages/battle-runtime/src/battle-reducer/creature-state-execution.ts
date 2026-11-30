@@ -10,6 +10,7 @@ import {
   type ConditionState,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { type Condition } from "@dnd/shared/types";
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { Match } from "effect";
 import { CONDITIONS as ALL_CONDITIONS } from "@dnd/shared/types";
 import { characterProcedureBindingSnapshots } from "../character-execution-queries.ts";
@@ -408,7 +409,7 @@ export function combatantSnapshot(
     exhaustionLevel: combatant.exhaustionLevel,
     zeroHpLifecycle: combatantZeroHpLifecycleSnapshot(combatant),
     conditions: activeConditions(
-      combatant.conditions,
+      combatantConditions(combatant),
       sourceGrapple !== null,
       combatant.hidden !== null && !combatantInvisibleBenefitDenied(combatant),
     ),

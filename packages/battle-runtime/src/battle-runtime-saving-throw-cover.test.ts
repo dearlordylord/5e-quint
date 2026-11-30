@@ -4,6 +4,7 @@
 // the effect, either on its spellTarget fact or on its save outcome, and the
 // runtime derives the bonus. Sacred Flame: "The target gains no benefit from
 // Half Cover or Three-Quarters Cover for this save."
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import type { BonusCoverType, RuledCoverType } from "@dnd/shared/types";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
@@ -535,11 +536,13 @@ describe("battle runtime: Cover on Dexterity saving throws", () => {
         ],
       }),
     );
-    expect(resolved.state.combatants.get(skeletonId)?.conditions).toMatchObject(
-      { blinded: true },
-    );
     expect(
-      resolved.state.combatants.get(secondSkeletonId)?.conditions,
+      optionalCombatantConditions(resolved.state.combatants.get(skeletonId)),
+    ).toMatchObject({ blinded: true });
+    expect(
+      optionalCombatantConditions(
+        resolved.state.combatants.get(secondSkeletonId),
+      ),
     ).not.toHaveProperty("blinded", true);
   });
 

@@ -23,6 +23,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
@@ -135,7 +136,6 @@ import {
 } from "./staged-condition-repeat-save.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
-  conditionsAfterExpiringSpellConditionEffects,
   removeSaveGatedAreaControlEffectsFromTarget,
   removeSaveGatedConditionWithRepeatEffectFromTarget,
   removeHitPointBudgetConditionEffectsFromTarget,
@@ -287,7 +287,7 @@ export function battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
     const combatant = nextState.combatants.get(combatantId);
     return combatant !== undefined &&
       combatant.concentration !== null &&
-      hasCondition(combatant.conditions, "incapacitated")
+      hasCondition(combatantConditions(combatant), "incapacitated")
       ? breakBattleConcentration(nextState, combatantId)
       : nextState;
   }, state);
@@ -425,7 +425,7 @@ export function applyHitPointMaximumIncreaseExpiration(
   const updated = battleCreatureStateWithoutKnockOut(
     combatant,
     nextHp,
-    combatant.conditions,
+    combatant.standaloneConditions,
   );
   return Number(nextHp) > 0 ? updated : applyInitialZeroHpLifecycle(updated);
 }
@@ -449,7 +449,7 @@ function battleCreatureStateAfterHitPointIncrease(
       ...battleCreatureStateWithoutKnockOut(
         combatant,
         nextHp,
-        removeCondition(combatant.conditions, "unconscious"),
+        removeCondition(combatant.standaloneConditions, "unconscious"),
       ),
       zeroHpLifecycle:
         combatant.zeroHpLifecycle.policy === "usesDeathSavingThrows"
@@ -464,13 +464,13 @@ function battleCreatureStateAfterHitPointIncrease(
     return battleCreatureStateWithoutKnockOut(
       combatant,
       nextHp,
-      removeCondition(combatant.conditions, "unconscious"),
+      removeCondition(combatant.standaloneConditions, "unconscious"),
     );
   }
   return battleCreatureStateWithoutKnockOut(
     combatant,
     nextHp,
-    combatant.conditions,
+    combatant.standaloneConditions,
   );
 }
 
@@ -1173,18 +1173,7 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   const activeEffects = target.activeEffects.filter(
     (effect) => !expiring.some((expired) => expired === effect),
   );
-  const nextCombatant: BattleCreatureState =
-    target.positiveHpUnconscious === null
-      ? {
-          ...target,
-          activeEffects,
-          conditions: conditionsAfterExpiringSpellConditionEffects(
-            target.conditions,
-            activeEffects,
-            expiring,
-          ),
-        }
-      : { ...target, activeEffects };
+  const nextCombatant: BattleCreatureState = { ...target, activeEffects };
   return {
     ...state,
     combatants: new Map(state.combatants).set(targetId, nextCombatant),
@@ -1414,7 +1403,7 @@ function applyZeroHitPointReplacement(
     ...battleCreatureStateWithoutKnockOut(
       combatant,
       Hp(1),
-      combatant.conditions,
+      combatant.standaloneConditions,
     ),
     tempHp: Hp(projection.currentTempHp - projection.tempHpAbsorbed),
   };
@@ -1437,7 +1426,9 @@ function battleCreatureStateWithKnockedOutUnconsciousFields(
   return {
     ...combatant,
     hp: knockedOutOneHp(),
-    conditions: knockedOutConditionState(combatant.conditions),
+    standaloneConditions: knockedOutConditionState(
+      combatant.standaloneConditions,
+    ),
     positiveHpUnconscious: KNOCKED_OUT_UNCONSCIOUS,
   };
 }
@@ -1500,7 +1491,7 @@ export function applyInitialZeroHpLifecycle<
     Match.when({ policy: "usesDeathSavingThrows" }, () => ({
       ...battleCreatureStateWithKnockOutPreservedConditions(
         combatant,
-        applyCondition(combatant.conditions, "unconscious"),
+        applyCondition(combatant.standaloneConditions, "unconscious"),
       ),
     })),
     Match.exhaustive,
@@ -1516,14 +1507,14 @@ function applyDropToZeroHpLifecycle(
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
         combatant.hp,
-        combatant.conditions,
+        combatant.standaloneConditions,
       ),
     })),
     Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) => ({
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
         combatant.hp,
-        applyCondition(combatant.conditions, "unconscious"),
+        applyCondition(combatant.standaloneConditions, "unconscious"),
       ),
       zeroHpLifecycle: {
         ...lifecycle,
@@ -1543,14 +1534,14 @@ function applyDamageAtZeroHp(
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
         combatant.hp,
-        combatant.conditions,
+        combatant.standaloneConditions,
       ),
     })),
     Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) => ({
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
         combatant.hp,
-        applyCondition(combatant.conditions, "unconscious"),
+        applyCondition(combatant.standaloneConditions, "unconscious"),
       ),
       zeroHpLifecycle: {
         ...lifecycle,
@@ -1607,8 +1598,8 @@ export function applyStartTurnDeathSavingThrow(
       combatant,
       recoveredHitPoint ? Hp(1) : combatant.hp,
       recoveredHitPoint
-        ? removeCondition(combatant.conditions, "unconscious")
-        : combatant.conditions,
+        ? removeCondition(combatant.standaloneConditions, "unconscious")
+        : combatant.standaloneConditions,
     ),
     zeroHpLifecycle: {
       ...combatant.zeroHpLifecycle,
@@ -1751,14 +1742,14 @@ function applyInstantDeath(
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
         combatant.hp,
-        combatant.conditions,
+        combatant.standaloneConditions,
       ),
     })),
     Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) => ({
       ...battleCreatureStateWithoutKnockOut(
         withoutConcentration(combatant),
         combatant.hp,
-        applyCondition(combatant.conditions, "unconscious"),
+        applyCondition(combatant.standaloneConditions, "unconscious"),
       ),
       zeroHpLifecycle: {
         ...lifecycle,
@@ -1827,25 +1818,11 @@ export function breakCombatantConcentration(
       const activeEffects = combatant.activeEffects.filter(
         (effect) => !expiring.includes(effect),
       );
-      const nextCombatantBase =
-        combatant.positiveHpUnconscious === null
-          ? {
-              ...combatant,
-              concentration:
-                id === combatantId ? null : combatant.concentration,
-              activeEffects,
-              conditions: conditionsAfterExpiringSpellConditionEffects(
-                combatant.conditions,
-                activeEffects,
-                expiring,
-              ),
-            }
-          : {
-              ...combatant,
-              concentration:
-                id === combatantId ? null : combatant.concentration,
-              activeEffects,
-            };
+      const nextCombatantBase = {
+        ...combatant,
+        concentration: id === combatantId ? null : combatant.concentration,
+        activeEffects,
+      };
       const nextCombatantWithEndState =
         battleCreatureWithSpellEndTargetStatePromotions({
           state,

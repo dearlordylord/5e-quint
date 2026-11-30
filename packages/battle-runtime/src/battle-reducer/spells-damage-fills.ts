@@ -20,6 +20,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
@@ -2386,7 +2387,7 @@ export function saveDamageReplacementForInvocation(
   if (
     target?.origin.kind !== "character" ||
     invocation.successDamage !== "half" ||
-    isIncapacitated(target.conditions)
+    isIncapacitated(combatantConditions(target))
   ) {
     return null;
   }

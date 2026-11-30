@@ -22,6 +22,7 @@
 // - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
 //   "Your Speed is reduced by a number of feet equal to 5 times your
 //   Exhaustion level."
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { Match } from "effect";
 import { movementDeltaFeet, type MovementDeltaFeet } from "@dnd/shared/types";
 import {
@@ -440,7 +441,7 @@ function zeroContributions(
       ? [{ role: "zero" as const, source: "grappleLink" as const }]
       : []),
     ...SPEED_ZERO_CONDITIONS.filter((condition) =>
-      hasCondition(combatant.conditions, condition),
+      hasCondition(combatantConditions(combatant), condition),
     ).map((condition) => ({
       role: "zero" as const,
       source: "targetCondition" as const,

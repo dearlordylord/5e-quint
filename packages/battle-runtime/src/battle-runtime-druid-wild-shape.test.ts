@@ -3901,7 +3901,10 @@ test("projects automatic reversion when Wild Shape ends from Incapacitated", () 
   const activeDruid = requireCharacter(assumed.state, druidId);
   const incapacitatedDruid: BattleCreatureState = {
     ...activeDruid,
-    conditions: applyCondition(activeDruid.conditions, "incapacitated"),
+    standaloneConditions: applyCondition(
+      activeDruid.standaloneConditions,
+      "incapacitated",
+    ),
     positiveHpUnconscious: null,
   };
   const state: BattleState = {

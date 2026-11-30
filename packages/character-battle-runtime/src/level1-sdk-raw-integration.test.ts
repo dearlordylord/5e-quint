@@ -2,6 +2,7 @@ import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import {
   ordinaryMovementPath,
   SpellCombiningKeySchema,
+  combatantConditions,
 } from "@dnd/battle-runtime";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
@@ -4755,7 +4756,7 @@ function assertLevelOneAnimalFriendship(input: {
   const caster = requireCharacterCombatant(resolved.state, input.casterId);
   const beast = requireCombatant(resolved.state, animalFriendshipBeastId);
 
-  expect(hasCondition(beast.conditions, "charmed")).toBe(true);
+  expect(hasCondition(combatantConditions(beast), "charmed")).toBe(true);
   expect(beast.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -4773,7 +4774,9 @@ function assertLevelOneAnimalFriendship(input: {
   );
   expect(
     hasCondition(
-      requireCombatant(resolved.state, animalFriendshipNonBeastId).conditions,
+      combatantConditions(
+        requireCombatant(resolved.state, animalFriendshipNonBeastId),
+      ),
       "charmed",
     ),
   ).toBe(false);
@@ -6541,7 +6544,9 @@ function assertLevelOneRayOfSickness(input: {
   const poisonedTarget = requireCombatant(resolved.state, monsterId);
 
   expect(poisonedTarget.hp).toBe(Hp(8));
-  expect(hasCondition(poisonedTarget.conditions, "poisoned")).toBe(true);
+  expect(hasCondition(combatantConditions(poisonedTarget), "poisoned")).toBe(
+    true,
+  );
   expect(poisonedTarget.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -6568,7 +6573,7 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      requireCombatant(afterCasterTurn, monsterId).conditions,
+      combatantConditions(requireCombatant(afterCasterTurn, monsterId)),
       "poisoned",
     ),
   ).toBe(true);
@@ -6578,7 +6583,7 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      requireCombatant(afterGoblinTurn, monsterId).conditions,
+      combatantConditions(requireCombatant(afterGoblinTurn, monsterId)),
       "poisoned",
     ),
   ).toBe(true);
@@ -6588,7 +6593,7 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      requireCombatant(afterNextCasterTurn, monsterId).conditions,
+      combatantConditions(requireCombatant(afterNextCasterTurn, monsterId)),
       "poisoned",
     ),
   ).toBe(false);

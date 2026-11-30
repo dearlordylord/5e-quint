@@ -1,3 +1,5 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
@@ -849,7 +851,9 @@ describe("battle runtime: Weapon Mastery", () => {
     if (resolvedFailureTarget === undefined) {
       throw new Error("Expected Goblin after Topple resolution.");
     }
-    expect(hasCondition(resolvedFailureTarget.conditions, "prone")).toBe(true);
+    expect(
+      hasCondition(combatantConditions(resolvedFailureTarget), "prone"),
+    ).toBe(true);
 
     for (const toppleFill of [
       savingThrowOutcomeFill(saveHole, [
@@ -2560,7 +2564,9 @@ describe("battle runtime: Weapon Mastery", () => {
       throw new Error(result.message);
     }
     const resolved = requireResolved(result);
-    expect(resolved.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(resolved.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       hp: Hp(1),
       conditions: expect.objectContaining({
         unconscious: true,
@@ -2712,14 +2718,18 @@ describe("battle runtime: Weapon Mastery", () => {
         ],
       }),
     );
-    expect(resolved.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(resolved.state.combatants.get(goblinId)),
+    ).toMatchObject({
       hp: Hp(1),
       conditions: expect.objectContaining({
         unconscious: true,
         prone: true,
       }),
     });
-    expect(resolved.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(resolved.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       hp: Hp(1),
       conditions: expect.objectContaining({
         unconscious: true,

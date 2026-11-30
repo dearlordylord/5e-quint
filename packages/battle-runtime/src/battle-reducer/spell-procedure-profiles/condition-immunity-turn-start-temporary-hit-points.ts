@@ -52,7 +52,6 @@ import { spellSelectionResolution } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { ATTACK_TARGET_HOLE_ID } from "../battle-runtime-protocol.ts";
-import { conditionHadNonSpellSourceBeforeSpellEffect } from "../spell-condition-effects-helpers.ts";
 import {
   saveGateTargetCountFactsFromSelection,
   saveGatedConditionTargetingFromFacts,
@@ -1699,11 +1698,6 @@ function applyConditionImmunityAndTurnStartTemporaryHitPointsEffects(
           ...conditionImmunity,
           sourceProcedureRef: invocation.sourceProcedureRef,
           sourceCombatantId: actorId,
-          conditionHadNonSpellSource:
-            conditionHadNonSpellSourceBeforeSpellEffect(
-              target,
-              conditionImmunity.condition,
-            ),
         },
         {
           ...turnStartTemporaryHitPoints,

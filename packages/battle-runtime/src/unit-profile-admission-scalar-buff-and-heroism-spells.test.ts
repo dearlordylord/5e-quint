@@ -1,3 +1,5 @@
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -1994,7 +1996,9 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(Number(target.hp)).toBe(5);
     expect(Number(target.maxHp)).toBe(12);
-    expect(hasCondition(target.conditions, "unconscious")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "unconscious")).toBe(
+      false,
+    );
     expect(target.positiveHpUnconscious).toBeNull();
     expect(target.zeroHpLifecycle).toMatchObject({
       policy: "usesDeathSavingThrows",
@@ -2063,7 +2067,9 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(Number(restored.hp)).toBe(6);
     expect(Number(restored.maxHp)).toBe(12);
-    expect(hasCondition(restored.conditions, "unconscious")).toBe(false);
+    expect(hasCondition(combatantConditions(restored), "unconscious")).toBe(
+      false,
+    );
     expect(restored.positiveHpUnconscious).toBeNull();
     expect(restored.zeroHpLifecycle).toEqual(target.zeroHpLifecycle);
     expect(restored.activeEffects).toEqual(
@@ -3496,7 +3502,10 @@ describe("SRDINV30D deterministic Heroism Spell Unit admission", () => {
       ...baseState,
       combatants: new Map(baseState.combatants).set(spellCasterId, {
         ...target,
-        conditions: applyCondition(target.conditions, "frightened"),
+        standaloneConditions: applyCondition(
+          target.standaloneConditions,
+          "frightened",
+        ),
       }),
     };
     const session = battleRuntimeSessionForTest({
@@ -3534,9 +3543,9 @@ describe("SRDINV30D deterministic Heroism Spell Unit admission", () => {
     if (resolved.tag !== "resolved") {
       throw new Error("Expected Heroism to resolve.");
     }
-    expect(resolved.state.combatants.get(spellCasterId)?.conditions).toEqual(
-      expect.objectContaining({ frightened: false }),
-    );
+    expect(
+      optionalCombatantConditions(resolved.state.combatants.get(spellCasterId)),
+    ).toEqual(expect.objectContaining({ frightened: false }));
   });
 
   test("heroism scales target count by slot level while limiting choices to known-willing targets", () => {
@@ -3605,7 +3614,6 @@ describe("SRDINV30D deterministic Heroism Spell Unit admission", () => {
         sourceProcedureRef: unrelatedSource,
         sourceCombatantId: spellCasterId,
         condition: "frightened" as const,
-        conditionHadNonSpellSource: false,
         expiresAt: {
           kind: "duration" as const,
           durationTicks: elapsedTimeTicks(10),

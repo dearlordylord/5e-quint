@@ -15,10 +15,6 @@
     "packages/app/src/battle-scene/InitiativeTracker.tsx": {
       "module/binding:InitiativeTracker/call:creatures.map:argument-0": 29
     },
-    "packages/battle-runtime/src/active-effect/lifecycle.ts": {
-      "module/binding:activeEffectCondition": 9,
-      "module/binding:isConditionApplyingActiveEffect": 11
-    },
     "packages/battle-runtime/src/battle-act-composition.ts": {
       "module/binding:directSpellProcedurePresentationText": 13,
       "module/binding:intrinsicActPresentation": 17,
@@ -311,8 +307,7 @@
       "module/binding:passiveSpeedBonusDelta": 12
     },
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts": {
-      "module/binding:activeEffectDirectlyAppliesCondition": 24,
-      "module/binding:conditionHadNonSpellSourceBeforeSpellEffect/call:combatant.activeEffects.some:argument-0": 10
+      "module/binding:activeEffectDirectlyAppliesCondition": 24
     },
     "packages/battle-runtime/src/battle-reducer/spell-defense-routes.ts": {
       "module/binding:areaEffectBypassesWardedTargetInterdiction": 12,
@@ -505,7 +500,6 @@
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:expireConcentrationDurationSourceWithFlySpeedGrantEndFallCleanupFrames/call:[...combatants].map:argument-0": 10,
       "module/binding:resolveEndTurnCommandForParent": 42
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {

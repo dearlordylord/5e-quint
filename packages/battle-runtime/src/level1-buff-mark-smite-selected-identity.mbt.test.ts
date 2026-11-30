@@ -1531,8 +1531,8 @@ function withFrightenedCaster(state: BattleState): BattleState {
     ...state,
     combatants: new Map(state.combatants).set(casterId, {
       ...caster,
-      conditions: KnockedOutConditionState(
-        applyCondition(caster.conditions, "frightened"),
+      standaloneConditions: KnockedOutConditionState(
+        applyCondition(caster.standaloneConditions, "frightened"),
       ),
     }),
   };
@@ -1763,8 +1763,8 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       ...state,
       combatants: new Map(state.combatants).set(casterId, {
         ...caster,
-        conditions: KnockedOutConditionState(
-          applyCondition(caster.conditions, "frightened"),
+        standaloneConditions: KnockedOutConditionState(
+          applyCondition(caster.standaloneConditions, "frightened"),
         ),
       }),
     };

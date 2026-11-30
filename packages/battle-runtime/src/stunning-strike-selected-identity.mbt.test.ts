@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.stunning-strike
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME monk_stunning_strike
 // UNIT-IDENTITY-REPLAY: L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME monk_stunning_strike doFailedSave doSuccessfulSave doDecline doSecondUseGate
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import type { BattleResolutionResult } from "./index.ts";
@@ -190,7 +191,7 @@ function projectResolved(
   }
   const procedureRef = stunningStrikeProcedureRef(result.state);
   return expectedProjection({
-    targetStunned: hasCondition(target.conditions, "stunned"),
+    targetStunned: hasCondition(combatantConditions(target), "stunned"),
     targetSpeedHalved: target.activeEffects.some(
       (effect) =>
         effect.kind === "speedModifier" &&

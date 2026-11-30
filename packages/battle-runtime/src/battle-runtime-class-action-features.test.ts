@@ -2070,7 +2070,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "incapacitated"),
+          applyCondition(barbarian.standaloneConditions, "incapacitated"),
         ),
       ),
     };
@@ -2143,7 +2143,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "incapacitated"),
+          applyCondition(barbarian.standaloneConditions, "incapacitated"),
         ),
       ),
     };
@@ -2160,7 +2160,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "unconscious"),
+          applyCondition(barbarian.standaloneConditions, "unconscious"),
         ),
       ),
     };
@@ -2585,7 +2585,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "incapacitated"),
+          applyCondition(barbarian.standaloneConditions, "incapacitated"),
         ),
       ),
     };

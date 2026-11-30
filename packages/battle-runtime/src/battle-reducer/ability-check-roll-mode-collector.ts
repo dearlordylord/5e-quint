@@ -22,6 +22,7 @@
 // [Action]" (the ally "has Advantage on the next ability check they make with
 // the chosen skill or tool"); .references/srd-5.2.1/playing-the-game.md,
 // "Initiative" ("they make a Dexterity check").
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { Match } from "effect";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -119,7 +120,7 @@ function rollerConditionContributions(
   roller: BattleCreatureState,
 ): readonly AbilityCheckRollModeContribution[] {
   return contributionsWhen(
-    hasCondition(roller.conditions, "poisoned"),
+    hasCondition(combatantConditions(roller), "poisoned"),
     "rollerCondition",
     "disadvantage",
   );

@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -965,7 +966,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const ended = breakBattleConcentration(resolved.state, spellCasterId);
     const caster = requireCombatant(ended, spellCasterId);
     expect(caster.concentration).toBeNull();
-    expect(hasCondition(caster.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(caster), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended, caster))).toBe(0);
     expect(
       caster.activeEffects.some(
@@ -1005,7 +1008,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(caster.concentration).toBeNull();
     expect(hasHastePositiveEffects(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1045,7 +1050,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(target.concentration).toBeNull();
     expect(hasSyntheticTargetConcentrationEffect(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1118,10 +1125,14 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const caster = requireCombatant(ended.state, spellCasterId);
     const target = requireCombatant(ended.state, spellTargetId);
     expect(caster.concentration).toBeNull();
-    expect(hasCondition(caster.conditions, "incapacitated")).toBe(false);
+    expect(hasCondition(combatantConditions(caster), "incapacitated")).toBe(
+      false,
+    );
     expect(target.concentration).toBeNull();
     expect(hasSyntheticTargetConcentrationEffect(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended.state, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1155,7 +1166,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(hasHasteLethargyCondition(target)).toBe(false);
     expect(hasHasteSpeedZero(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(afterTargetTurn, target))).toBe(30);
   });
 
@@ -1187,7 +1200,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(caster.concentration).toBeNull();
     expect(hasHastePositiveEffects(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(nextRound, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1229,7 +1244,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHastePositiveEffects(target)).toBe(false);
     expect(hasHasteLethargyCondition(target)).toBe(false);
     expect(hasHasteSpeedZero(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      false,
+    );
     expect(Number(effectiveWalkSpeed(afterTargetTurn, target))).toBe(30);
   });
 
@@ -1294,7 +1311,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHastePositiveEffects(target)).toBe(true);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(second.state, target))).toBe(0);
     expect(secondHasteRefs).toHaveLength(5);
     expect(secondHasteRefs.every((ref) => !firstHasteRefs.includes(ref))).toBe(
@@ -1471,7 +1490,10 @@ function stateWithDirectIncapacitated(
     ...state,
     combatants: new Map(state.combatants).set(combatantId, {
       ...combatant,
-      conditions: applyCondition(combatant.conditions, "incapacitated"),
+      standaloneConditions: applyCondition(
+        combatant.standaloneConditions,
+        "incapacitated",
+      ),
     }),
   };
 }
@@ -1602,7 +1624,9 @@ defineSelectedIdentityReplayWitness({
                 requireCombatant(resolved.state, spellTargetId),
               ),
               targetLethargic: hasCondition(
-                requireCombatant(resolved.state, spellTargetId).conditions,
+                combatantConditions(
+                  requireCombatant(resolved.state, spellTargetId),
+                ),
                 "incapacitated",
               ),
             };
@@ -1627,7 +1651,10 @@ defineSelectedIdentityReplayWitness({
               unitId: hasteUnitId,
               procedure: "hasteLethargy",
               targetHasHaste: hasHastePositiveEffects(target),
-              targetLethargic: hasCondition(target.conditions, "incapacitated"),
+              targetLethargic: hasCondition(
+                combatantConditions(target),
+                "incapacitated",
+              ),
             };
           },
         },

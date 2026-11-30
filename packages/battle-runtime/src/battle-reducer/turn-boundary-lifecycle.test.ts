@@ -1,3 +1,5 @@
+import { optionalCombatantConditions } from "../condition-ledger.test-support.ts";
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "../battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -337,7 +339,9 @@ describe("turn-boundary active-effect occurrence updates", () => {
       positiveHpUnconscious: KNOCKED_OUT_UNCONSCIOUS,
       activeEffects: [],
     });
-    expect(expired.get(fighterId)?.conditions).toEqual(target.conditions);
+    expect(optionalCombatantConditions(expired.get(fighterId))).toEqual(
+      combatantConditions(target),
+    );
   });
 
   test("starting a new turn refreshes spell reduction and jump use markers", () => {

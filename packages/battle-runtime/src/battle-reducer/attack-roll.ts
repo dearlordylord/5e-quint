@@ -852,7 +852,7 @@ export function applyWeaponMasteryToppleSavingThrow(
       combatants: new Map(savingThrowExtendedState.combatants).set(targetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(target.conditions, "prone"),
+          applyCondition(target.standaloneConditions, "prone"),
         ),
       }),
     },

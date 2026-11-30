@@ -1150,7 +1150,7 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
         mover.combatantId,
         testBattleCreatureStateWithConditions(
           mover,
-          applyCondition(mover.conditions, "prone"),
+          applyCondition(mover.standaloneConditions, "prone"),
         ),
       ),
     };

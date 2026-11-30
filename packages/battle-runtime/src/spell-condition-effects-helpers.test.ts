@@ -1,9 +1,13 @@
 import {
   applyCondition,
   hasCondition,
-  removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { describe, expect, test } from "vitest";
+
+import {
+  battleCreatureWithActiveEffects,
+  combatantConditions,
+} from "./active-effect/condition-ledger.ts";
 
 import type {
   BattleActiveEffect,
@@ -31,9 +35,6 @@ import {
   combatantHasHitPointBudgetConditionEffect,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   concentrationSpellEffectSourcesDirectlyApplyingCondition,
-  conditionsAfterExpiringSpellConditionEffects,
-  conditionHadNonSpellSourceBeforeSpellEffect,
-  conditionHasNonSpellSource,
   saveGatedAreaControlShakeAwakeTargetChoices,
   protectionRelevantEffectsForTarget,
   removeSaveGatedConditionWithRepeatEffectFromTarget,
@@ -68,7 +69,7 @@ function allocateActiveEffectForTest<
 }
 
 describe("spell condition effect source ownership", () => {
-  test("an Unconscious unit-feature effect also owns its derived Prone condition", () => {
+  test("an Unconscious unit-feature effect gives Prone, which outlasts it", () => {
     const target = fighterVsGoblinBattle().combatants.get(goblinId);
     if (target === undefined || target.positiveHpUnconscious !== null) {
       throw new Error("Expected the conscious synthetic target.");
@@ -80,33 +81,33 @@ describe("spell condition effect source ownership", () => {
       ),
       sourceCombatantId: fighterId,
       condition: "unconscious",
-      conditionHadNonSpellSource: false,
       earlyEnd: null,
       turnRestriction: null,
       expiresAt: { kind: "startOfTurn", combatantId: goblinId },
     } as const;
-    const withEffect = allocateActiveEffectForTest(
-      {
-        ...target,
-        conditions: applyCondition(target.conditions, "unconscious"),
-      },
-      unconsciousEffect,
-    ).owner;
+    const allocation = allocateBattleEffectOccurrenceForCreature({
+      owner: target,
+      effect: unconsciousEffect,
+    });
+    const withEffect = battleCreatureWithActiveEffects(allocation.owner, [
+      ...allocation.owner.activeEffects,
+      allocation.effect,
+    ]);
 
-    expect(conditionHasNonSpellSource(withEffect, "unconscious")).toBe(false);
-    expect(conditionHasNonSpellSource(withEffect, "prone")).toBe(false);
-    const afterUnconsciousEnds: BattleCreatureState = {
-      ...withEffect,
-      conditions: removeCondition(withEffect.conditions, "unconscious"),
-      activeEffects: target.activeEffects,
-    };
-    expect(hasCondition(afterUnconsciousEnds.conditions, "unconscious")).toBe(
-      false,
-    );
-    expect(hasCondition(afterUnconsciousEnds.conditions, "prone")).toBe(true);
-    expect(conditionHasNonSpellSource(afterUnconsciousEnds, "prone")).toBe(
+    expect(hasCondition(combatantConditions(withEffect), "unconscious")).toBe(
       true,
     );
+    expect(hasCondition(combatantConditions(withEffect), "prone")).toBe(true);
+    const afterUnconsciousEnds = battleCreatureWithActiveEffects(
+      withEffect,
+      target.activeEffects,
+    );
+    expect(
+      hasCondition(combatantConditions(afterUnconsciousEnds), "unconscious"),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditions(afterUnconsciousEnds), "prone"),
+    ).toBe(true);
   });
 
   test("condition cleanup preserves knocked-out state and deduplicates concentration sources", () => {
@@ -124,7 +125,6 @@ describe("spell condition effect source ownership", () => {
       sourceProcedureRef,
       sourceCombatantId: fighterId,
       condition: "unconscious",
-      conditionHadNonSpellSource: false,
       escape: null,
       turnStartDamage: null,
       expiresAt: {
@@ -175,40 +175,18 @@ describe("spell condition effect source ownership", () => {
       ...duplicateSourceTarget,
       hp: knockedOutOneHp(),
       positiveHpUnconscious: KNOCKED_OUT_UNCONSCIOUS,
-      conditions: knockedOutConditionState(
-        applyCondition(target.conditions, "unconscious"),
+      standaloneConditions: knockedOutConditionState(
+        target.standaloneConditions,
       ),
     };
     const removed = battleCreatureAfterConditionRemoval(
       knockedOutTarget,
       "unconscious",
     );
-    expect(hasCondition(removed.conditions, "unconscious")).toBe(true);
-    expect(removed.activeEffects).toEqual([]);
-
-    const withExpiringCondition = applyCondition(
-      target.conditions,
-      "unconscious",
+    expect(hasCondition(combatantConditions(removed), "unconscious")).toBe(
+      true,
     );
-    const afterSpellConditionExpires =
-      conditionsAfterExpiringSpellConditionEffects(
-        withExpiringCondition,
-        [],
-        [spellConditionEffect],
-      );
-    expect(hasCondition(afterSpellConditionExpires, "unconscious")).toBe(false);
-    expect(hasCondition(afterSpellConditionExpires, "prone")).toBe(true);
-    const nonSpellSourceEffect = {
-      ...spellConditionEffect,
-      conditionHadNonSpellSource: true,
-    } as const satisfies BattleActiveEffect;
-    expect(
-      conditionsAfterExpiringSpellConditionEffects(
-        withExpiringCondition,
-        [],
-        [nonSpellSourceEffect],
-      ),
-    ).toEqual(withExpiringCondition);
+    expect(removed.activeEffects).toEqual([]);
 
     const withSpellEffectState: BattleState = {
       ...state,
@@ -239,10 +217,12 @@ describe("spell condition effect source ownership", () => {
     ).toBe(state);
     expect(
       hasCondition(
-        battleCreatureStateWithKnockOutPreservedConditions(
-          knockedOutTarget,
-          target.conditions,
-        ).conditions,
+        combatantConditions(
+          battleCreatureStateWithKnockOutPreservedConditions(
+            knockedOutTarget,
+            target.standaloneConditions,
+          ),
+        ),
         "unconscious",
       ),
     ).toBe(true);
@@ -261,7 +241,6 @@ describe("spell condition effect source ownership", () => {
       ),
       sourceCombatantId: fighterId,
       condition: "charmed",
-      conditionHadNonSpellSource: false,
       escape: null,
       turnStartDamage: null,
       expiresAt: {
@@ -276,23 +255,28 @@ describe("spell condition effect source ownership", () => {
       ),
       sourceCombatantId: fighterId,
       condition: "charmed",
-      conditionHadNonSpellSource: true,
       expiresAt: { kind: "untilDispelled" as const },
     } as const;
     const charmedAllocation = allocateActiveEffectForTest(
       {
         ...target,
-        conditions: applyCondition(target.conditions, "charmed"),
+        standaloneConditions: applyCondition(
+          target.standaloneConditions,
+          "charmed",
+        ),
       },
       charmedSourceEffect,
     );
-    const sourceTarget = allocateActiveEffectForTest(
+    expect(
+      hasCondition(combatantConditions(charmedAllocation.owner), "charmed"),
+    ).toBe(true);
+    const immuneTarget = allocateActiveEffectForTest(
       charmedAllocation.owner,
       immunityEffect,
     ).owner;
-    expect(
-      conditionHadNonSpellSourceBeforeSpellEffect(sourceTarget, "charmed"),
-    ).toBe(true);
+    expect(hasCondition(combatantConditions(immuneTarget), "charmed")).toBe(
+      false,
+    );
 
     const repeatSaveEffect = {
       kind: "spellConditionRepeatSave",
@@ -302,7 +286,6 @@ describe("spell condition effect source ownership", () => {
       ),
       sourceCombatantId: fighterId,
       condition: "charmed",
-      conditionHadNonSpellSource: false,
       save: {
         ability: "wis" as const,
         dc: { kind: "fixed" as const, dc: difficultyClass(13) },
@@ -386,18 +369,13 @@ describe("spell condition effect source ownership", () => {
       effectRef: battleEffectExecutionRefForTest("synthetic-sleep-unconscious"),
       sourceProcedureRef: battleProcedureExecutionRefForTest("synthetic-sleep"),
       sourceCombatantId: fighterId,
-      conditionHadNonSpellSource: false,
       expiresAt: {
         kind: "concentration" as const,
         combatantId: fighterId,
         durationTicks: elapsedTimeTicks(10),
       },
     } as const satisfies BattleActiveEffect;
-    const sleeping = {
-      ...target,
-      conditions: applyCondition(target.conditions, "unconscious"),
-      activeEffects: [sleepEffect],
-    };
+    const sleeping = battleCreatureWithActiveEffects(target, [sleepEffect]);
     const sleepingState: BattleState = {
       ...state,
       combatants: new Map(state.combatants).set(goblinId, sleeping),
@@ -415,7 +393,9 @@ describe("spell condition effect source ownership", () => {
       ...sleeping,
       hp: knockedOutOneHp(),
       positiveHpUnconscious: KNOCKED_OUT_UNCONSCIOUS,
-      conditions: knockedOutConditionState(sleeping.conditions),
+      standaloneConditions: knockedOutConditionState(
+        sleeping.standaloneConditions,
+      ),
     };
     expect(
       removeHitPointBudgetConditionEffectsFromTarget(
@@ -435,21 +415,13 @@ describe("spell condition effect source ownership", () => {
       sourceProcedureRef:
         battleProcedureExecutionRefForTest("synthetic-hypnotic"),
       sourceCombatantId: fighterId,
-      conditionHadNonSpellCharmedSource: false,
-      conditionHadNonSpellIncapacitatedSource: false,
       expiresAt: {
         kind: "duration" as const,
         durationTicks: elapsedTimeTicks(1),
       },
     } as const;
     const hypnotized = allocateActiveEffectForTest(
-      {
-        ...target,
-        conditions: applyCondition(
-          applyCondition(target.conditions, "charmed"),
-          "incapacitated",
-        ),
-      },
+      target,
       hypnoticEffect,
     ).owner;
     const hypnotizedState: BattleState = {
@@ -472,8 +444,6 @@ describe("spell condition effect source ownership", () => {
         "synthetic-hideous-laughter",
       ),
       sourceCombatantId: fighterId,
-      conditionHadNonSpellProneSource: false,
-      conditionHadNonSpellIncapacitatedSource: false,
       repeatSaveRollMode: null,
       save: {
         ability: "wis" as const,
@@ -486,13 +456,7 @@ describe("spell condition effect source ownership", () => {
       },
     } as const;
     const laughterAllocation = allocateActiveEffectForTest(
-      {
-        ...target,
-        conditions: applyCondition(
-          applyCondition(target.conditions, "prone"),
-          "incapacitated",
-        ),
-      },
+      target,
       saveGatedConditionWithRepeatEffect,
     );
     const laughing = laughterAllocation.owner;
@@ -511,7 +475,9 @@ describe("spell condition effect source ownership", () => {
       ...laughing,
       hp: knockedOutOneHp(),
       positiveHpUnconscious: KNOCKED_OUT_UNCONSCIOUS,
-      conditions: knockedOutConditionState(laughing.conditions),
+      standaloneConditions: knockedOutConditionState(
+        laughing.standaloneConditions,
+      ),
     };
     expect(
       removeSaveGatedConditionWithRepeatEffectFromTarget(
@@ -542,9 +508,9 @@ describe("spell condition effect source ownership", () => {
     const allocation = allocateActiveEffectForTest(
       {
         ...target,
-        conditions: applyCondition(
-          applyCondition(target.conditions, "prone"),
-          "incapacitated",
+        standaloneConditions: applyCondition(
+          target.standaloneConditions,
+          "prone",
         ),
       },
       {
@@ -553,8 +519,6 @@ describe("spell condition effect source ownership", () => {
           "synthetic-stale-laughter-source",
         ),
         sourceCombatantId: fighterId,
-        conditionHadNonSpellProneSource: false,
-        conditionHadNonSpellIncapacitatedSource: false,
         repeatSaveRollMode: null,
         expiresAt: {
           kind: "concentration",
@@ -570,8 +534,6 @@ describe("spell condition effect source ownership", () => {
     const currentEffect = {
       ...staleClone,
       sourceProcedureRef: currentProcedureRef,
-      conditionHadNonSpellProneSource: true,
-      conditionHadNonSpellIncapacitatedSource: true,
     };
     const currentState: BattleState = {
       ...state,
@@ -595,16 +557,16 @@ describe("spell condition effect source ownership", () => {
       staleClone.effectRef,
     );
     const cleanedTarget = cleaned.combatants.get(goblinId);
-    expect(cleanedTarget?.activeEffects).toEqual([]);
+    if (cleanedTarget === undefined) {
+      throw new Error("Expected the cleaned synthetic target.");
+    }
+    expect(cleanedTarget.activeEffects).toEqual([]);
+    expect(hasCondition(combatantConditions(cleanedTarget), "prone")).toBe(
+      true,
+    );
     expect(
-      hasCondition(cleanedTarget?.conditions ?? target.conditions, "prone"),
-    ).toBe(true);
-    expect(
-      hasCondition(
-        cleanedTarget?.conditions ?? target.conditions,
-        "incapacitated",
-      ),
-    ).toBe(true);
+      hasCondition(combatantConditions(cleanedTarget), "incapacitated"),
+    ).toBe(false);
     expect(cleaned.combatants.get(fighterId)?.concentration).toBeNull();
   });
 });

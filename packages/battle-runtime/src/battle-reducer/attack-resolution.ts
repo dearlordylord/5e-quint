@@ -17,6 +17,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-haste-positive
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import {
   stateWithWeaponChangeAfterAttackAllowance,
   stateWithWeaponChangeAfterUnarmedStrikeOption,
@@ -1996,7 +1997,7 @@ function applyShoveOutcome(input: {
           input.targetId,
           battleCreatureStateWithKnockOutPreservedConditions(
             target,
-            applyCondition(target.conditions, "prone"),
+            applyCondition(target.standaloneConditions, "prone"),
           ),
         ),
       };
@@ -2404,7 +2405,8 @@ export function attackRollHitIsCritical(input: {
 }): boolean {
   if (!input.hit) return false;
   if (attackRollIsCriticalHit(input.roll, input.criticalThreshold)) return true;
-  if (!hasCondition(input.target.conditions, "unconscious")) return false;
+  if (!hasCondition(combatantConditions(input.target), "unconscious"))
+    return false;
 
   const distanceFeet = attackTargetDistanceFeet(
     input.targetSpatialFacts,

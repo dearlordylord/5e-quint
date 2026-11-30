@@ -260,7 +260,6 @@ describe("Potent Cantrip runtime", () => {
       ),
       sourceCombatantId: charmSourceId,
       condition: "charmed",
-      conditionHadNonSpellSource: false,
       escape: { kind: "targetDamagedByCasterOrAlly" },
       turnStartDamage: null,
       expiresAt: {

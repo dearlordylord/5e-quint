@@ -3,6 +3,7 @@
 // Concentration saves, ability checks and Death Saving Throws (SRD 5.2.1
 // Rules Glossary, "Heroic Inspiration"), alongside a natural-1 reroll on the
 // same roll (ASSUMPTIONS.md A55).
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
@@ -798,10 +799,10 @@ describe("Heroic Inspiration on a repeat save at the end of a turn", () => {
       throw new Error(`Expected the repeat save to resolve, got ${freed.tag}.`);
     }
     expect(
-      requireCombatant(targetTurn.session.state, goblinId).conditions,
+      combatantConditions(requireCombatant(targetTurn.session.state, goblinId)),
     ).toMatchObject({ paralyzed: true });
     expect(
-      requireCombatant(freed.session.state, goblinId).conditions,
+      combatantConditions(requireCombatant(freed.session.state, goblinId)),
     ).not.toMatchObject({ paralyzed: true });
     expect(heroicInspiration(freed.session.state, goblinId)).toEqual(
       NO_HEROIC_INSPIRATION,

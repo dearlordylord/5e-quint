@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleStateWithAllocatedEffectOccurrencesForTest } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
@@ -179,7 +180,6 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
       effect: {
         kind: "spellConditionEndTurnSave",
         condition: "paralyzed",
-        conditionHadNonSpellSource: false,
         heightenedSpellTargetDisadvantage: null,
         save: {
           ability: "wis",
@@ -198,7 +198,6 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
     effect: {
       kind: "spellCondition",
       condition: "poisoned",
-      conditionHadNonSpellSource: false,
       escape: null,
       turnStartDamage: null,
       expiresAt: {
@@ -217,7 +216,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
           ...target,
         },
         applyCondition(
-          applyCondition(target.conditions, "paralyzed"),
+          applyCondition(target.standaloneConditions, "paralyzed"),
           "poisoned",
         ),
       ),
@@ -267,7 +266,6 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
     sourceProcedureRef: holdPersonProcedureRef,
     sourceCombatantId: spellCasterId,
     condition: "paralyzed" as const,
-    conditionHadNonSpellSource: false,
     heightenedSpellTargetDisadvantage: null,
     save: {
       ability: "wis" as const,
@@ -307,7 +305,7 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
           {
             ...target,
           },
-          applyCondition(target.conditions, "paralyzed"),
+          applyCondition(target.standaloneConditions, "paralyzed"),
         ),
       ),
   };
@@ -356,7 +354,6 @@ function resolveProtectionFromPoisonBattle(): {
     effect: {
       kind: "spellCondition" as const,
       condition: "poisoned" as const,
-      conditionHadNonSpellSource: true,
       escape: null,
       turnStartDamage: null,
       expiresAt: {
@@ -374,7 +371,7 @@ function resolveProtectionFromPoisonBattle(): {
         {
           ...target,
         },
-        applyCondition(target.conditions, "poisoned"),
+        applyCondition(target.standaloneConditions, "poisoned"),
       ),
     ),
   };
@@ -424,8 +421,8 @@ function projectConditionRemovalProtectionSelectedIdentityState(
       effect.sourceProcedureRef === protectionProcedureRef,
   );
   return {
-    targetParalyzed: hasCondition(target.conditions, "paralyzed"),
-    targetPoisoned: hasCondition(target.conditions, "poisoned"),
+    targetParalyzed: hasCondition(combatantConditions(target), "paralyzed"),
+    targetPoisoned: hasCondition(combatantConditions(target), "poisoned"),
     targetEffectCount: target.activeEffects.length,
     casterConcentrating: caster.concentration !== null,
     targetHasPoisonResistance:
