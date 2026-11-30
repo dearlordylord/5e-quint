@@ -173,7 +173,7 @@ import { combatantCanSee } from "./battle-reducer/creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import { spellFillSet } from "./battle-reducer/spells-resolve-fill-set.ts";
@@ -7022,7 +7022,7 @@ export {
   PACT_OF_THE_CHAIN_FIND_FAMILIAR_INVOCATION_MODE,
   pactOfTheChainSpawnedCompanionFormEligibilityForSpell,
   removeCondition,
-  requiredAbilityCheckRollMode,
+  collectedAbilityCheckRollMode,
   resolveBattleConcentrationDamage,
   resolveBattleInterrupt,
   resolveBattleSubject,

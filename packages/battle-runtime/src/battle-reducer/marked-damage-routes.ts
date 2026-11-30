@@ -8,7 +8,10 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { requiredAbilityCheckRollMode } from "./hole-helpers.ts";
+import {
+  abilityCheckRollModeContributions,
+  abilityCheckRollModeFromContributions,
+} from "./ability-check-roll-mode-collector.ts";
 import {
   spellSlotFallbackActiveEffectRouteNextDiscoveryOwner,
   battleReducerRouteFill,
@@ -294,10 +297,15 @@ export function markedDamageRiderAbilityCheckRollModeRouteForResolution(
     return undefined;
   }
   const fill = input.fills.at(-1);
+  const contributions =
+    fill?.kind === "abilityCheck"
+      ? abilityCheckRollModeContributions(input.state, input.subject.actorId, {
+          ability: "wis",
+        })
+      : [];
   if (
-    fill?.kind !== "abilityCheck" ||
-    requiredAbilityCheckRollMode(input.state, input.subject.actorId, "wis") !==
-      "disadvantage"
+    !contributions.some(({ source }) => source === "markingCreatureRider") ||
+    abilityCheckRollModeFromContributions(contributions) !== "disadvantage"
   ) {
     return undefined;
   }

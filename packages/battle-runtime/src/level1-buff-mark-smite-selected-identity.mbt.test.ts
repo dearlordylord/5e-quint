@@ -104,7 +104,7 @@ import {
   breakBattleConcentration,
 } from "./battle-reducer/damage-apply.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { attackActionOptionName } from "./battle-reducer/statblock-attacks.ts";
 import {
   assertWitnessProtocolConsistentWithScenario,
@@ -4277,7 +4277,7 @@ function hexAbilityCheckRollModeFor(
   if (actorId === undefined) {
     return "none";
   }
-  const mode = requiredAbilityCheckRollMode(state, actorId, ability);
+  const mode = collectedAbilityCheckRollMode(state, actorId, ability);
   if (mode === undefined || mode === "normal") {
     return "normal";
   }

@@ -960,7 +960,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-state-execution.ts",
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts"
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
       ],
       "sourceBoundary": "Surface passive Ability Check roll-mode facts are admitted by typed roll target and condition-ending scope. Battle runtime consumes the selected Unit support profile to project Advantage on the existing Escape Grapple outcome hole when the Ability Check is made to end Grappled; carrying capacity remains outside this battle profile.",
       "taskRefs": [
@@ -3235,7 +3235,7 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/creature-size-change-effects.ts",
         "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts",
         "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts"
@@ -4479,7 +4479,7 @@
         "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
         "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
         "packages/battle-runtime/src/battle-reducer/spells-discovery.ts",
         "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
@@ -5191,7 +5191,7 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
         "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
         "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
       ],
@@ -5723,7 +5723,7 @@
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-reducer/creature-state.ts",
         "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts",
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
         "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.ts",
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
         "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts",
@@ -8497,7 +8497,7 @@
         "packages/battle-runtime/src/battle-reducer/ongoing-feature-size-change-space.ts",
         "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
         "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts"
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
       ],
       "sourceBoundary": "Species trait Unit authored with a character-level gate, Bonus Action activation, a one-use Long Rest resource, a ten-minute ongoing lifecycle that ends at will with no action, and set-size, Strength check Advantage and Speed increase effects; the table answers whether the space is big enough when it starts.",
       "taskRefs": [
@@ -25868,7 +25868,7 @@
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-reducer/creature-state.ts",
             "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
             "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.ts",
             "packages/battle-runtime/src/battle-reducer/attack-main.ts",
             "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts",
@@ -38469,7 +38469,7 @@
             "packages/battle-runtime/src/battle-reducer/ongoing-feature-size-change-space.ts",
             "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
             "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
           ],
           "sourceBoundary": "Species trait Unit authored with a character-level gate, Bonus Action activation, a one-use Long Rest resource, a ten-minute ongoing lifecycle that ends at will with no action, and set-size, Strength check Advantage and Speed increase effects; the table answers whether the space is big enough when it starts.",
           "taskRefs": [
@@ -38546,7 +38546,7 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-state-execution.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
           ],
           "sourceBoundary": "Surface passive Ability Check roll-mode facts are admitted by typed roll target and condition-ending scope. Battle runtime consumes the selected Unit support profile to project Advantage on the existing Escape Grapple outcome hole when the Ability Check is made to end Grappled; carrying capacity remains outside this battle profile.",
           "taskRefs": [
@@ -44169,7 +44169,7 @@
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/creature-size-change-effects.ts",
             "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts",
             "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts"
@@ -46217,7 +46217,7 @@
             "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
             "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
             "packages/battle-runtime/src/battle-reducer/spells-profiles.ts",
             "packages/battle-runtime/src/battle-reducer/spells-discovery.ts",
             "packages/battle-runtime/src/battle-reducer/spells-targeting.ts",
@@ -49090,7 +49090,7 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
             "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
             "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
           ],

@@ -1,47 +1,28 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES
 // KERNEL-COVERAGE: runtime-owner BATTLE.HELP.ABILITY_CHECK_ASSIST
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_SIZE_CHANGE_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ORDINARY_OBJECT_PROCEDURE BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.DIE_MINIMUM
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-d20-lifecycle
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-creature-size-change
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-ability-check-roll-mode
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
-import {
-  consumeHelpAbilityChecks,
-  helpAbilityCheckGrantsAdvantage,
-} from "./help-ability-check.ts";
+import { abilityCheckRoll } from "./ability-check-roll-mode-collector.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   holeId,
   holeInstanceKey,
-  type AttackRollMode,
   type HoleInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { battleFillKind } from "../battle-protocol-kinds.ts";
 import {
   difficultyClass,
-  type Condition,
   type DifficultyClass,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type { Ability, Skill } from "@dnd/surface/surface/types";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
-import {
-  D20TestRollModeSourcesMonoid,
-  mechanicalD20TestRollMode,
-  type D20TestRollModeSources,
-} from "../d20-test-circumstance.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import type {
   BattleEffectExecutionRef,
@@ -59,8 +40,6 @@ import {
   type EscapeGrappleSkill,
 } from "../battle-subjects.ts";
 import {
-  characterUnitProcedureBindings,
-  characterUnitProcedureExecutionsOfKind,
   type UnitFeatureProcedureExecution,
   type UnitSupportProcedureExecution,
 } from "../character-execution-queries.ts";
@@ -74,12 +53,7 @@ import {
   resourceHasUsesRemaining,
   type CharacterBattleUseCountResourceState,
 } from "../character-battle-resource-execution.ts";
-import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
-import {
-  activeCreatureSizeChangeEffect,
-  creatureSizeChangeStrengthRollMode,
-} from "./creature-size-change-effects.ts";
 import {
   BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
   HIDE_ACTION_OBSCUREMENT_PERMISSION_SUPPORT_PROFILE,
@@ -151,7 +125,6 @@ import {
   combatantCanTakeActions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
-import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-queries.ts";
 import {
   saveGatedAreaControlShakeAwakeTargetChoices,
   hitPointBudgetConditionShakeAwakeTargetChoices,
@@ -207,53 +180,6 @@ export interface BattleSkillCheck {
   readonly stateAfterCheck: BattleState;
 }
 
-/**
- * The roll mode of an ability check with a skill, and the state once it is
- * made: the one operation every check with a skill goes through, so a Help
- * benefit for the skill gives the check Advantage and is used up by it. A
- * check made to end a condition also counts the roll mode sources for ending
- * that condition.
- */
-interface SkillCheckRoll {
-  readonly rollMode: AttackRollMode | undefined;
-  readonly stateAfterCheck: BattleState;
-}
-
-function skillCheckRoll(
-  state: BattleState,
-  actorId: CombatantId,
-  check: {
-    readonly ability: Ability;
-    readonly skill: Skill;
-    readonly targetId?: CombatantId;
-    readonly endingCondition?: Condition;
-  },
-): SkillCheckRoll {
-  return {
-    rollMode: mechanicalD20TestRollMode(
-      D20TestRollModeSourcesMonoid.combineAll([
-        abilityCheckRollModeSources(state, actorId, check.ability, check),
-        check.endingCondition === undefined
-          ? { advantage: false, disadvantage: false }
-          : conditionEndAbilityCheckRollModeSources(
-              state,
-              actorId,
-              check.endingCondition,
-            ),
-        {
-          advantage: helpAbilityCheckGrantsAdvantage(
-            state,
-            actorId,
-            check.skill,
-          ),
-          disadvantage: false,
-        },
-      ]),
-    ),
-    stateAfterCheck: consumeHelpAbilityChecks(state, actorId, check.skill),
-  };
-}
-
 function skillCheck(
   state: BattleState,
   actorId: CombatantId,
@@ -270,7 +196,7 @@ function skillCheck(
     readonly requiresTableSpatialFact?: true;
   },
 ): BattleSkillCheck {
-  const { rollMode, stateAfterCheck } = skillCheckRoll(state, actorId, check);
+  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, check);
   return {
     hole: {
       holeInstanceKey: hole.holeInstanceKey,
@@ -390,119 +316,6 @@ export function temporaryAbilityCheckRollModeInfluenceSkillCheck(
   );
 }
 
-export function requiredAbilityCheckRollMode(
-  state: BattleState,
-  actorId: CombatantId,
-  ability: Ability,
-  context?: {
-    readonly skill?: Skill;
-    readonly targetId?: CombatantId;
-  },
-): AttackRollMode | undefined {
-  return mechanicalD20TestRollMode(
-    abilityCheckRollModeSources(state, actorId, ability, context),
-  );
-}
-
-/**
- * Whether an ability check has a source of Advantage and of Disadvantage,
- * leaving out a Help benefit: a check uses that benefit up, so only
- * `skillCheckRoll`, which also returns the state after the check, counts it.
- */
-function abilityCheckRollModeSources(
-  state: BattleState,
-  actorId: CombatantId,
-  ability: Ability,
-  context?: {
-    readonly skill?: Skill;
-    readonly targetId?: CombatantId;
-  },
-): D20TestRollModeSources {
-  const hasDisadvantage =
-    activeAbilityCheckRollModeEffectMatches(
-      state,
-      actorId,
-      ability,
-      "disadvantage",
-    ) ||
-    [...state.combatants.values()].some((combatant) =>
-      combatant.activeEffects.some(
-        (effect) =>
-          effect.kind === "spellMarkedDamageRider" &&
-          effect.targetCombatantId === actorId &&
-          effect.abilityCheckBehavior.kind === "abilityDisadvantage" &&
-          effect.abilityCheckBehavior.ability === ability,
-      ),
-    );
-  const hasAdvantage =
-    activeAbilityCheckRollModeEffectMatches(
-      state,
-      actorId,
-      ability,
-      "advantage",
-    ) ||
-    (context?.skill !== undefined &&
-      skillAbilityCheckAdvantageMatches(state, actorId, ability, {
-        skill: context.skill,
-        ...optionalProperty("targetId", context.targetId),
-      }));
-  return { advantage: hasAdvantage, disadvantage: hasDisadvantage };
-}
-
-/** Advantage sources that apply only to an ability check with a named skill. */
-function skillAbilityCheckAdvantageMatches(
-  state: BattleState,
-  actorId: CombatantId,
-  ability: Ability,
-  context: { readonly skill: Skill; readonly targetId?: CombatantId },
-): boolean {
-  return (
-    activeTemporaryAbilityCheckRollModeAdvantageMatches(
-      state,
-      actorId,
-      ability,
-      context.skill,
-    ) ||
-    (context.targetId !== undefined &&
-      activeMarkedDamageRiderFindingAdvantageMatches(
-        state,
-        actorId,
-        ability,
-        context.skill,
-        context.targetId,
-      )) ||
-    activeRemarkableAthleteAbilityCheckAdvantageMatches(
-      state,
-      actorId,
-      ability,
-      context.skill,
-    )
-  );
-}
-
-/**
- * Roll mode sources of a check made to end `condition` beyond those of its
- * ability and skill: a feature's Advantage on checks to end that condition,
- * and Poisoned's Disadvantage. Poisoned gives Disadvantage on every ability
- * check, but `abilityCheckRollModeSources` doesn't count it yet, so for now
- * only checks to end a condition do.
- */
-function conditionEndAbilityCheckRollModeSources(
-  state: BattleState,
-  actorId: CombatantId,
-  condition: Condition,
-): D20TestRollModeSources {
-  return {
-    advantage: passiveConditionEndAbilityCheckRollModeMatches(
-      state,
-      actorId,
-      condition,
-      "advantage",
-    ),
-    disadvantage: poisonedAbilityCheckDisadvantageMatches(state, actorId),
-  };
-}
-
 export function passivePerceptionModifierDelta(
   state: BattleState,
   actorId: CombatantId,
@@ -549,147 +362,6 @@ function activeFixedAbilityCheckModifierDelta(
             : 0;
       return total + (effect.delta.sign === "-" ? -magnitude : magnitude);
     }, 0) ?? 0
-  );
-}
-
-function activeAbilityCheckRollModeEffectMatches(
-  state: BattleState,
-  actorId: CombatantId,
-  ability: Ability,
-  mode: AttackRollMode,
-): boolean {
-  const actor = state.combatants.get(actorId);
-  const sizeChange = activeCreatureSizeChangeEffect(actor);
-  return (
-    (ability === "str" &&
-      sizeChange !== null &&
-      creatureSizeChangeStrengthRollMode(sizeChange) === mode) ||
-    ongoingFeatureAbilityCheckRollModeMatches(state, actor, ability, mode) ||
-    (actor?.activeEffects.some(
-      (effect) =>
-        ((effect.kind === "abilityCheckRollMode" &&
-          effect.ability === ability) ||
-          (effect.kind === "abilityD20TestRollModeEndTurnSave" &&
-            effect.ability === ability) ||
-          (effect.kind === "selfAttackRollAndAbilityCheckRollMode" &&
-            !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(state, {
-              kind: "spellActiveEffect",
-              activeEffectKind: "spellObjectContactDamage",
-              effectRef: effect.sourceEffectRef,
-            }))) &&
-        effect.mode === mode,
-    ) ??
-      false)
-  );
-}
-
-// An active ongoing feature's roll mode on the actor's checks of the ability
-// (Large Form: "Advantage on Strength checks").
-function ongoingFeatureAbilityCheckRollModeMatches(
-  state: BattleState,
-  actor: BattleCreatureState | undefined,
-  ability: Ability,
-  mode: AttackRollMode,
-): boolean {
-  return (
-    actor !== undefined &&
-    activeOngoingFeatureAbilityCheckRollModes(state, actor).some(
-      (rollMode) => rollMode.ability === ability && rollMode.mode === mode,
-    )
-  );
-}
-
-function poisonedAbilityCheckDisadvantageMatches(
-  state: BattleState,
-  actorId: CombatantId,
-): boolean {
-  const actor = state.combatants.get(actorId);
-  return actor === undefined
-    ? false
-    : hasCondition(actor.conditions, "poisoned");
-}
-
-function passiveConditionEndAbilityCheckRollModeMatches(
-  state: BattleState,
-  actorId: CombatantId,
-  condition: Condition,
-  mode: AttackRollMode,
-): boolean {
-  const actor = state.combatants.get(actorId);
-  if (actor?.origin.kind !== "character") {
-    return false;
-  }
-  return characterUnitProcedureExecutionsOfKind(
-    actor.origin.execution,
-    "passiveAbilityCheckRollMode",
-  ).some(
-    ({ abilityCheck }) =>
-      abilityCheck.mode === mode &&
-      abilityCheck.scope.kind === "endingCondition" &&
-      abilityCheck.scope.condition === condition,
-  );
-}
-
-function activeTemporaryAbilityCheckRollModeAdvantageMatches(
-  state: BattleState,
-  actorId: CombatantId,
-  ability: Ability,
-  skill: Skill,
-): boolean {
-  const actor = state.combatants.get(actorId);
-  return (
-    ability === "cha" &&
-    skill === TEMPORARY_ABILITY_CHECK_ROLL_MODE_SKILL &&
-    (actor?.activeEffects.some(
-      (effect) =>
-        effect.kind === "temporaryAbilityCheckRollMode" &&
-        effect.sourceCombatantId === actorId,
-    ) ??
-      false)
-  );
-}
-
-function activeMarkedDamageRiderFindingAdvantageMatches(
-  state: BattleState,
-  actorId: CombatantId,
-  ability: Ability,
-  skill: Skill,
-  targetId: CombatantId,
-): boolean {
-  const actor = state.combatants.get(actorId);
-  return (
-    actor?.activeEffects.some(
-      (effect) =>
-        effect.kind === "spellMarkedDamageRider" &&
-        effect.sourceCombatantId === actorId &&
-        effect.targetCombatantId === targetId &&
-        effect.abilityCheckBehavior.kind === "findingAdvantage" &&
-        effect.abilityCheckBehavior.ability === ability &&
-        effect.abilityCheckBehavior.skills.some(
-          (candidate) => candidate === skill,
-        ),
-    ) ?? false
-  );
-}
-
-function activeRemarkableAthleteAbilityCheckAdvantageMatches(
-  state: BattleState,
-  actorId: CombatantId,
-  ability: Ability,
-  skill: Skill,
-): boolean {
-  const actor = state.combatants.get(actorId);
-  if (actor?.origin.kind !== "character") {
-    return false;
-  }
-  return characterUnitProcedureBindings(actor.origin.execution).some(
-    ({ procedure }) =>
-      procedure.kind === "unitFeature" &&
-      procedure.execution.kind === "remarkableAthlete" &&
-      procedure.execution.remarkableAthlete.abilityCheck.kind ===
-        "rollAdvantage" &&
-      procedure.execution.remarkableAthlete.abilityCheck.ability === ability &&
-      procedure.execution.remarkableAthlete.abilityCheck.skill === skill,
   );
 }
 
@@ -983,7 +655,7 @@ export function escapeGrappleCheck(
   readonly stateAfterCheck: BattleState;
 } {
   const ability = SKILL_ABILITIES[skill];
-  const { rollMode, stateAfterCheck } = skillCheckRoll(state, actorId, {
+  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, {
     ability,
     skill,
     endingCondition: "grappled",

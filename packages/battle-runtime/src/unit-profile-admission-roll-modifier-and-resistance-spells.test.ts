@@ -108,10 +108,8 @@ import type {
   BattleState,
 } from "./unit-profile-admission.test-support.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
-import {
-  passivePerceptionModifierDelta,
-  requiredAbilityCheckRollMode,
-} from "./battle-reducer/hole-helpers.ts";
+import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { BattleHoleSchema } from "./index.ts";
 import { Result, Schema } from "effect";
 import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
@@ -942,12 +940,12 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
       }),
     );
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "dex", {
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "dex", {
         skill: "stealth",
       }),
     ).toBe("advantage");
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "str", {
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "str", {
         skill: "athletics",
       }),
     ).toBeUndefined();

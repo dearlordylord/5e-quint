@@ -48,7 +48,7 @@ import {
   Hp,
   movementFeet,
   rageResource,
-  requiredAbilityCheckRollMode,
+  collectedAbilityCheckRollMode,
   requireHole,
   requireCharacterSpellProcedureRefForTest,
   requireResolved,
@@ -567,31 +567,31 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
     ).state;
 
     expect(
-      requiredAbilityCheckRollMode(marked, fighterId, "wis", {
+      collectedAbilityCheckRollMode(marked, fighterId, "wis", {
         skill: "perception",
         targetId: goblinId,
       }),
     ).toBe("advantage");
     expect(
-      requiredAbilityCheckRollMode(marked, fighterId, "wis", {
+      collectedAbilityCheckRollMode(marked, fighterId, "wis", {
         skill: "survival",
         targetId: goblinId,
       }),
     ).toBe("advantage");
     expect(
-      requiredAbilityCheckRollMode(marked, fighterId, "wis", {
+      collectedAbilityCheckRollMode(marked, fighterId, "wis", {
         skill: "athletics",
         targetId: goblinId,
       }),
     ).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(marked, goblinId, "wis", {
+      collectedAbilityCheckRollMode(marked, goblinId, "wis", {
         skill: "perception",
         targetId: fighterId,
       }),
     ).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(marked, fighterId, "wis", {
+      collectedAbilityCheckRollMode(marked, fighterId, "wis", {
         skill: "perception",
         targetId: skeletonId,
       }),
@@ -672,13 +672,13 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
       }),
     ).state;
     expect(
-      requiredAbilityCheckRollMode(transferred, fighterId, "wis", {
+      collectedAbilityCheckRollMode(transferred, fighterId, "wis", {
         skill: "perception",
         targetId: goblinId,
       }),
     ).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(transferred, fighterId, "wis", {
+      collectedAbilityCheckRollMode(transferred, fighterId, "wis", {
         skill: "perception",
         targetId: skeletonId,
       }),
@@ -686,7 +686,7 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
 
     const broken = breakBattleConcentration(transferred, fighterId);
     expect(
-      requiredAbilityCheckRollMode(broken, fighterId, "wis", {
+      collectedAbilityCheckRollMode(broken, fighterId, "wis", {
         skill: "perception",
         targetId: skeletonId,
       }),
