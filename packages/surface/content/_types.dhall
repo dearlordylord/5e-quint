@@ -186,7 +186,16 @@ let defaultPhase : Phase =
 let SharedChargePoolMagicItemMechanics : Type =
       { family : Text
       , pool :
-          { kind : Text, poolId : Text, cap : { kind : Text, uses : Natural } }
+          { kind : Text
+          , poolId : Text
+          , cap : { kind : Text, uses : Natural }
+          , recharge :
+              Optional
+                { kind : Text
+                , regain :
+                    { kind : Text, expr : { dice : Natural, dieSize : Natural } }
+                }
+          }
       , activations :
           List
             { activationId : Text

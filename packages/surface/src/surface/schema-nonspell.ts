@@ -5380,6 +5380,18 @@ const SharedItemChargePoolSchema = Schema.Struct({
     ...FixedCountCapSchema.fields,
     uses: ItemChargeCountSchema,
   }),
+  recharge: exactOptional(
+    Schema.Struct({
+      kind: Schema.Literal("dawn"),
+      regain: Schema.Struct({
+        kind: Schema.Literal("fixed"),
+        expr: Schema.Struct({
+          dice: ItemChargeCountSchema,
+          dieSize: ItemChargeCountSchema,
+        }),
+      }),
+    }),
+  ),
 });
 const ItemChargeActivationSchema = Schema.Struct({
   activationId: ItemChargeActivationIdSchema,

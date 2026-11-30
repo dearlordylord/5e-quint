@@ -39,6 +39,8 @@ export function traceSharedChargePoolMagicItem(
   ids: IdGen,
 ): TraceNodeId[] {
   const poolId = traceActivationResource(mechanics.pool, nodes, edges, ids);
+  if (mechanics.pool.recharge !== undefined)
+    traceResetCadence(mechanics.pool.recharge, poolId, nodes, edges, ids);
   return mechanics.activations.map((activation) => {
     const procId = ids("act");
     nodes.push({

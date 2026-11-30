@@ -316,3 +316,12 @@ export type {
 } from "./fresh-character-sheet.ts";
 
 export { restoreUseCountResourceWithSpellSlot } from "./use-count-resource-recovery.ts";
+
+export {
+  applyCharacterSheetOwnedItemDawnRecharge,
+  discoverCharacterSheetOwnedItemDawnRecharge,
+  type CharacterSheetOwnedItemDawnRechargeHole,
+  type CharacterSheetOwnedItemDawnRechargeInput,
+  type CharacterSheetOwnedItemDawnRechargeIssue,
+  type CheckedDawnOccurrence,
+} from "./owned-item-dawn-recharge.ts";

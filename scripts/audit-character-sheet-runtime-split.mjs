@@ -13,6 +13,12 @@ const indexFile = path.join(repoRoot, indexPath);
 const baseRef = process.argv[2] ?? null;
 
 const EXPECTED_EXPORTS = [
+  "applyCharacterSheetOwnedItemDawnRecharge",
+  "discoverCharacterSheetOwnedItemDawnRecharge",
+  "CharacterSheetOwnedItemDawnRechargeHole",
+  "CharacterSheetOwnedItemDawnRechargeInput",
+  "CharacterSheetOwnedItemDawnRechargeIssue",
+  "CheckedDawnOccurrence",
   "druidCircleLandChoicesForBuild",
   "CHARACTER_SHEET_FEATURE_EVIDENCE_BRANCHES",
   "CHARACTER_SHEET_FEATURE_PATH_DISPOSITIONS",
@@ -307,6 +313,36 @@ const EXPECTED_MOVED_FUNCTIONS = [
   },
 ];
 const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
+  {
+    name: "applyCharacterSheetOwnedItemDawnRecharge",
+    reason:
+      "Sheet applies the exact recharge fill to the owned copy through the canonical inventory transition.",
+  },
+  {
+    name: "discoverCharacterSheetOwnedItemDawnRecharge",
+    reason:
+      "Sheet exposes the recharge roll requested for an owned copy and an attested occurrence.",
+  },
+  {
+    name: "CharacterSheetOwnedItemDawnRechargeHole",
+    reason:
+      "Consumers reuse the Sheet roll reference and authored dice expression.",
+  },
+  {
+    name: "CharacterSheetOwnedItemDawnRechargeInput",
+    reason:
+      "Discovery and application share the Sheet, owned copy, catalog, and occurrence contract.",
+  },
+  {
+    name: "CharacterSheetOwnedItemDawnRechargeIssue",
+    reason:
+      "Consumers can distinguish invalid fill references from inventory transition failures.",
+  },
+  {
+    name: "CheckedDawnOccurrence",
+    reason:
+      "The table or time owner supplies the attested recharge occurrence through this typed input.",
+  },
   {
     name: "retainCharacterSheet",
     reason:

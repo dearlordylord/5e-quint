@@ -2,7 +2,10 @@ import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Option } from "effect";
 
-export function ownedChargedItemFixture(unitLibrary: UnitCatalog) {
+export function ownedChargedItemFixture(
+  unitLibrary: UnitCatalog,
+  options?: { readonly dawnRecharge: true },
+) {
   const definition = decodeMagicItemRecordSync({
     kind: "magic_item",
     id: "synthetic_glimmer_coil",
@@ -20,6 +23,14 @@ export function ownedChargedItemFixture(unitLibrary: UnitCatalog) {
         kind: "charge_pool",
         poolId: "glimmer",
         cap: { kind: "fixed", uses: 4 },
+        ...(options === undefined
+          ? {}
+          : {
+              recharge: {
+                kind: "dawn",
+                regain: { kind: "fixed", expr: { dice: 1, dieSize: 3 } },
+              },
+            }),
       },
       activations: [
         {
