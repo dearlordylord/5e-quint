@@ -196,6 +196,21 @@ export function resolveReadiedSpellObjectTarget(
   return resolvedObjectTargetSpellAttackResult(coreResult);
 }
 
+function stateWithObjectTargetAttackRollRecorded(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    currentTurnResources: {
+      ...state.currentTurnResources,
+      attackRollMadeThisTurn:
+        currentActorId(state) === actorId ||
+        state.currentTurnResources.attackRollMadeThisTurn,
+    },
+  };
+}
+
 function resolveObjectTargetSpellAttackCore(
   input: ObjectTargetSpellAttackCoreInput,
 ): ObjectTargetSpellAttackCoreResult {
@@ -367,15 +382,7 @@ function resolveObjectTargetSpellAttackCore(
     afterRoll.uses,
   );
   const attackRolledState = consumeSelfAttackRollEffects(
-    {
-      ...spentState,
-      currentTurnResources: {
-        ...spentState.currentTurnResources,
-        attackRollMadeThisTurn:
-          currentActorId(spentState) === input.actorId ||
-          spentState.currentTurnResources.attackRollMadeThisTurn,
-      },
-    },
+    stateWithObjectTargetAttackRollRecorded(spentState, input.actorId),
     input.actorId,
   );
   const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
