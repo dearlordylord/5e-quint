@@ -10,7 +10,7 @@ import {
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING dispel_magic
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-ongoing-spell-ending
-// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE BATTLE.D20_TEST.ROLL_MODIFIER_TERMS
 // RAW: .references/srd-5.2.1/spells.md#Dispel-Magic
 import {
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
@@ -2929,3 +2929,92 @@ function abilityCheckFill(
 ): Extract<BattleFill, { readonly kind: "abilityCheck" }> {
   return { kind: "abilityCheck", holeId: hole.holeId, value: { total } };
 }
+
+describe("Dispel Magic's spellcasting ability check and roll modifier effects", () => {
+  // .references/srd-5.2.1/spells.md, "Guidance": "adds 1d4 to any ability
+  // check using the chosen skill". A spellcasting ability check uses no skill.
+  test("the check lists a roll modifier on every ability check, but not one on a skill", () => {
+    const objectId = battleObjectId("dispel-roll-modifier-object");
+    const base = spellBattle({
+      preparedSpells: [
+        spellRecord(dispelMagicUnitId),
+        spellRecord(continualFlameUnitId),
+      ],
+      spellSlots: [
+        { spellLevel: 3, count: 1 },
+        { spellLevel: 4, count: 1 },
+      ],
+    });
+    const continualFlameRef = requireCharacterSpellProcedureRefForTest(
+      base,
+      spellCasterId,
+      spellSlotInvocationRef(continualFlameUnitId, 4, "objectLight"),
+    );
+    const everyCheck = {
+      kind: "d20RollModifier" as const,
+      sourceProcedureRef: continualFlameRef,
+      sourceCombatantId: spellCasterId,
+      on: ["ability_check" as const],
+      delta: { dice: 1, dieSize: 4 as const, sign: "+" as const },
+      skillFilter: { kind: "none" as const },
+      expiresAt: {
+        kind: "duration" as const,
+        durationTicks: elapsedTimeTicks(600),
+      },
+    };
+    const allocated = battleStateWithAllocatedEffectOccurrencesForTest({
+      state: base.state,
+      occurrences: [
+        {
+          kind: "storedLightEmitter",
+          ownerId: spellCasterId,
+          emitter: objectSpellEmitter({
+            objectId,
+            sourceProcedureRef: continualFlameRef,
+            sourceCombatantId: spellCasterId,
+            sourceSpellLevel: 4,
+          }),
+        },
+        { kind: "activeEffect", ownerId: spellCasterId, effect: everyCheck },
+        {
+          kind: "activeEffect",
+          ownerId: spellCasterId,
+          effect: {
+            ...everyCheck,
+            skillFilter: { kind: "fixed", skill: "arcana" },
+          },
+        },
+      ],
+    });
+    const state = battleRuntimeSessionForTest({
+      ...base,
+      state: allocated.state,
+    });
+    const act = spellAct({
+      session: state,
+      spellId: dispelMagicUnitId,
+      slotLevel: 3,
+    });
+    const checkHole = requireResultHole(
+      resolveBattleSubject({
+        state: state.state,
+        subject: act.subject,
+        fills: [
+          ongoingSpellTargetFill({
+            hole: requireHole(act.initialHoles, "ongoingSpellTargetChoice"),
+            target: { kind: "object", objectId },
+          }),
+        ],
+      }),
+      "spellcastingAbilityCheck",
+    );
+
+    expect(checkHole.d20RollModifiers).toEqual([
+      {
+        sourceCombatantId: spellCasterId,
+        sourceProcedureRef: continualFlameRef,
+        delta: everyCheck.delta,
+      },
+    ]);
+  });
+});

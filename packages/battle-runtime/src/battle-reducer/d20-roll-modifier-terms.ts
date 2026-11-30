@@ -62,7 +62,12 @@ function reachesRoll(
   );
 }
 
-/** Every roll modifier effect on the roller that reaches this roll. */
+/**
+ * Every roll modifier effect on the roller that reaches this roll, each as its
+ * own term. Two castings of the same spell on one creature stay two terms:
+ * RAW gives the benefit once ("Combining Spell Effects"), but an active effect
+ * carries no same-spell fact yet.
+ */
 export function d20RollModifierTerms(
   roller: BattleCreatureState,
   roll: D20RollModifierRoll,

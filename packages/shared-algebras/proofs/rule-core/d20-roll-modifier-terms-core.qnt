@@ -30,7 +30,9 @@ module d20RollModifierTermsCore {
     | FixedAmount({ sign: int, amount: int })
     | Dice({ sign: int, dice: int, dieSize: int })
 
+  // The spell or feature procedure that gave the effect, and its creature.
   type RollModifierEffect = {
+    source: str,
     on: Set[D20RollKind],
     skillFilter: SkillFilter,
     delta: RollModifierDelta,
@@ -51,12 +53,14 @@ module d20RollModifierTermsCore {
   pure def reachesRoll(effect: RollModifierEffect, roll: D20Roll): bool =
     effect.on.contains(roll.kind) and skillFilterMatches(effect.skillFilter, roll)
 
-  // The terms the hole for this roll carries.
+  // The terms the hole for this roll carries: one for each effect that reaches
+  // it, in the creature's order, each keeping its source, so two effects with
+  // the same delta stay two terms.
   pure def rollModifierTerms(
-    effects: Set[RollModifierEffect],
+    effects: List[RollModifierEffect],
     roll: D20Roll,
-  ): Set[RollModifierDelta] =
-    effects.filter(effect => reachesRoll(effect, roll)).map(effect => effect.delta)
+  ): List[RollModifierEffect] =
+    effects.select(effect => reachesRoll(effect, roll))
 
   // A flat amount, or dice of size 1, always adds the same number.
   pure def hasFixedNumber(delta: RollModifierDelta): bool =

@@ -11,17 +11,28 @@ import { describe, expect, test } from "vitest";
 import {
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   attackInitialTargetHole,
+  attackRollFill,
+  battleId,
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
+  characterSeed,
+  combatantId,
+  damageRollFill,
   elapsedTimeTicks,
+  endTurn,
   fighterAttackSubject,
   fighterId,
   fighterVsGoblinBattle,
+  findAct,
+  findHole,
   goblinId,
+  grappleOutcomeFill,
   hidePrerequisites,
   requireCharacterSpellProcedureRefForTest,
+  requireResolved,
   resolveBattleSubject,
+  startBattleSessionRight,
   targetFill,
   type BattleState,
   type BattleSubject,
@@ -284,11 +295,30 @@ describe("D20 Test roll modifier terms", () => {
     if (awaitingRoll.tag !== "needsHoles") {
       throw new Error("Expected Ray of Frost to await its attack roll.");
     }
+    const holes = battleResolutionHolesForTest(awaitingRoll);
     assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
       snapshot: awaitingRoll.snapshot,
       subject: act.subject,
-      holes: battleResolutionHolesForTest(awaitingRoll),
+      holes,
     });
+    // The target doesn't own the caster's Bless procedure.
+    const misattributed = holes.map((hole) =>
+      hole.kind === "attackRoll" && hole.d20RollModifiers !== undefined
+        ? {
+            ...hole,
+            d20RollModifiers: [
+              { ...hole.d20RollModifiers[0], sourceCombatantId: spellTargetId },
+            ] as const,
+          }
+        : hole,
+    );
+    expect(() =>
+      assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+        snapshot: awaitingRoll.snapshot,
+        subject: act.subject,
+        holes: misattributed,
+      }),
+    ).toThrow("must be bound to the checkpoint");
   });
 
   test("an attack roll with no roll modifier effect has no terms", () => {
@@ -357,6 +387,133 @@ describe("D20 Test roll modifier terms", () => {
         targetId: spellTargetId,
         ...term("bless", bless, spellCasterId),
       },
+    ]);
+  });
+
+  test("an escape check carries Guidance only for the escape's skill", () => {
+    const rogueId = combatantId("roll-modifier-rogue");
+    const session = startBattleSessionRight({
+      battleId: battleId("d20-roll-modifier-escape"),
+      combatants: [
+        characterSeed({ initiative: 20 }),
+        characterSeed({
+          combatantId: rogueId,
+          displayName: "Rogue",
+          initiative: 5,
+          attack: null,
+        }),
+      ],
+    });
+    const grapple: BattleSubject = {
+      tag: "action",
+      actorId: fighterId,
+      action: "grapple",
+    };
+    const target = requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: grapple,
+        fills: [],
+      }),
+      "targetChoice",
+    );
+    const targetFillValue = targetFill(target, rogueId);
+    const outcome = requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: grapple,
+        fills: [targetFillValue],
+      }),
+      "grappleOutcome",
+    );
+    const grappled = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: grapple,
+        fills: [targetFillValue, grappleOutcomeFill(outcome, false)],
+      }),
+    ).state;
+    const rogueTurn = withRollModifiers(
+      requireResolved(endTurn({ state: grappled, actorId: fighterId })).state,
+      rogueId,
+      rogueId,
+      [
+        [
+          "athletics-guidance",
+          {
+            ...stealthGuidance,
+            skillFilter: { kind: "fixed", skill: "athletics" },
+          },
+        ],
+      ],
+    );
+    const escapeHole = (skill: "athletics" | "acrobatics") => {
+      const hole = findHole(
+        findAct(rogueTurn, {
+          tag: "action",
+          actorId: rogueId,
+          action: "escapeGrapple",
+          skill,
+        }).initialHoles,
+        "grappleOutcome",
+      );
+      if (hole.mode !== "escapeCheck") {
+        throw new Error("Expected an escape check.");
+      }
+      return hole;
+    };
+
+    expect(escapeHole("athletics").d20RollModifiers).toEqual([
+      term("athletics-guidance", stealthGuidance, rogueId),
+    ]);
+    expect(escapeHole("acrobatics")).not.toHaveProperty("d20RollModifiers");
+  });
+
+  test("a Concentration save lists Bless's die as a target bonus", () => {
+    const base = withRollModifiers(
+      fighterVsGoblinBattle(),
+      goblinId,
+      goblinId,
+      [["bless", bless]],
+    );
+    const goblin = requireCombatant(base, goblinId);
+    const state: BattleState = {
+      ...base,
+      combatants: new Map(base.combatants).set(goblinId, {
+        ...goblin,
+        concentration: {
+          sourceProcedureRef: sourceRef("goblin-concentration"),
+          effectKind: "spellEffect",
+        },
+      }),
+    };
+    const subject = fighterAttackSubject(state, "Longsword");
+    const targetHole = attackInitialTargetHole(state, subject);
+    if (targetHole.kind !== "targetChoice") {
+      throw new Error("Expected the attack to ask for a target.");
+    }
+    const target = targetFill(targetHole, goblinId);
+    const hit = attackRollFill(
+      requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+        "attackRoll",
+      ),
+      { total: 20, naturalD20: 10 },
+    );
+    const damage = damageRollFill(
+      requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [target, hit] }),
+        "rolledDice",
+      ),
+      1,
+    );
+    const save = requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [target, hit, damage] }),
+      "concentrationSavingThrow",
+    );
+
+    expect(save.targetBonuses).toEqual([
+      { kind: "rollModifier", targetId: goblinId, ...term("bless", bless) },
     ]);
   });
 });

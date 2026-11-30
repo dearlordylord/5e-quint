@@ -9,29 +9,40 @@ module d20RollModifierTermsCoreExamples {
   pure val minusTen: RollModifierDelta = FixedAmount({ sign: -1, amount: 10 })
 
   pure val bless: RollModifierEffect = {
+    source: "bless",
     on: Set(AttackRollKind, SavingThrowKind),
     skillFilter: NoSkillFilter,
     delta: d4,
   }
-  pure val bane: RollModifierEffect = { ...bless, delta: minusD4 }
+  pure val bane: RollModifierEffect = { ...bless, source: "bane", delta: minusD4 }
   pure val stealthGuidance: RollModifierEffect = {
+    source: "stealthGuidance",
     on: Set(AbilityCheckKind),
     skillFilter: FixedSkill("stealth"),
     delta: d4,
   }
-  pure val passWithoutTrace: RollModifierEffect = { ...stealthGuidance, delta: plusTen }
+  pure val passWithoutTrace: RollModifierEffect = {
+    ...stealthGuidance,
+    source: "passWithoutTrace",
+    delta: plusTen,
+  }
   pure val enthrall: RollModifierEffect = {
+    source: "enthrall",
     on: Set(AbilityCheckKind),
     skillFilter: FixedSkill("perception"),
     delta: minusTen,
   }
   pure val unchosenGuidance: RollModifierEffect = {
     ...stealthGuidance,
+    source: "unchosenGuidance",
     skillFilter: SkillStillToChoose,
   }
 
-  pure val everyEffect: Set[RollModifierEffect] =
-    Set(bless, bane, stealthGuidance, passWithoutTrace, enthrall, unchosenGuidance)
+  pure val everyEffect: List[RollModifierEffect] =
+    [bless, bane, stealthGuidance, passWithoutTrace, enthrall, unchosenGuidance]
+
+  // A d4 from a second creature's effect: the same delta as Bless.
+  pure val otherD4: RollModifierEffect = { ...bless, source: "otherD4" }
 
   pure val attack: D20Roll = { kind: AttackRollKind, skill: NoSkill }
   pure val save: D20Roll = { kind: SavingThrowKind, skill: NoSkill }
@@ -40,14 +51,18 @@ module d20RollModifierTermsCoreExamples {
   pure val checkWithoutSkill: D20Roll = { kind: AbilityCheckKind, skill: NoSkill }
 
   run blessAndBaneReachAttackRollsAndSaves = all {
-    assert(rollModifierTerms(everyEffect, attack) == Set(d4, minusD4)),
-    assert(rollModifierTerms(everyEffect, save) == Set(d4, minusD4)),
+    assert(rollModifierTerms(everyEffect, attack) == [bless, bane]),
+    assert(rollModifierTerms(everyEffect, save) == [bless, bane]),
+  }
+
+  run equalDeltasStaySeparateTerms = all {
+    assert(rollModifierTerms([bless, otherD4], attack) == [bless, otherD4]),
   }
 
   run aSkillFilterReachesOnlyChecksWithThatSkill = all {
-    assert(rollModifierTerms(everyEffect, stealthCheck) == Set(d4, plusTen)),
-    assert(rollModifierTerms(everyEffect, perceptionCheck) == Set(minusTen)),
-    assert(rollModifierTerms(everyEffect, checkWithoutSkill) == Set()),
+    assert(rollModifierTerms(everyEffect, stealthCheck) == [stealthGuidance, passWithoutTrace]),
+    assert(rollModifierTerms(everyEffect, perceptionCheck) == [enthrall]),
+    assert(rollModifierTerms(everyEffect, checkWithoutSkill) == []),
   }
 
   run anUnchosenSkillReachesNoCheck = all {

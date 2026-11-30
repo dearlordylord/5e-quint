@@ -40,7 +40,10 @@ export function combatantHasLinkedDefenseResistanceDamageShareResistance(
 
 export function linkedDefenseResistanceDamageShareSavingThrowFlatBonusProjectionsForTarget(
   target: BattleCreatureState,
-): readonly BattleSavingThrowBonusProjection[] {
+): readonly Extract<
+  BattleSavingThrowBonusProjection,
+  { readonly kind: "effect" }
+>[] {
   const effect = target.activeEffects.find(
     isLinkedDefenseResistanceDamageShareEffect,
   );

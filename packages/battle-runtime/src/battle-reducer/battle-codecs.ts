@@ -9461,11 +9461,16 @@ function serializedBattleHoleExecutionReferences(
       deathSavingThrow: noSerializedExecutionReferences,
       spawnedCompanionConnection: noSerializedExecutionReferences,
       grappleOutcome: (value) =>
-        value.mode === "escapeCheck"
-          ? d20RollModifierTermReferences(value.d20RollModifiers)
-          : value.targetSavingThrowChoices.flatMap((choice) =>
-              savingThrowBonusReferences(choice.targetBonuses),
-            ),
+        Match.value(value).pipe(
+          Match.discriminatorsExhaustive("mode")({
+            escapeCheck: (escape) =>
+              d20RollModifierTermReferences(escape.d20RollModifiers),
+            grappleSave: (save) =>
+              save.targetSavingThrowChoices.flatMap((choice) =>
+                savingThrowBonusReferences(choice.targetBonuses),
+              ),
+          }),
+        ),
       interruptDecision: noSerializedExecutionReferences,
       controlledVerticalSuspensionAltitudeChange: (value) => [
         boundOccurrence(
