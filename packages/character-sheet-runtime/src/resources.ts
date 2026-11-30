@@ -967,35 +967,17 @@ function classFeatureUseCountResourcesForBuild(
     const unit = getRequiredUnit(unitLibrary, resource.unitId);
     /* v8 ignore next -- @preserve -- An admitted point-pool resource id must resolve in the same Unit catalog. */
     if (Result.isFailure(unit)) return Result.fail(unit.failure);
-    const projection = projectCharacterSheetClassFeature(unit.success);
-    const restExhaustionActivation = Option.isSome(projection)
-      ? shortRestExhaustionActivation(projection.value.mechanics)
-      : undefined;
-    if (
-      restExhaustionActivation === undefined &&
-      !isCharacterSheetUseCountResourceUnitId(resource.unitId)
-    )
-      continue;
-    const baseResetCadence =
-      restExhaustionActivation?.resetCadence ??
-      restResetCadenceForUseCountResourceUnit(unit.success);
-    const recoveryFeature = characterBuildFeatureUnitIds(
+    const baseResetCadence = admittedUseCountResourceResetCadence(
+      unit.success,
+      resource.unitId,
+    );
+    if (Option.isNone(baseResetCadence)) continue;
+    const resetCadence = resetCadenceWithUseCountResourceRecovery(
       build,
       unitLibrary,
-    ).flatMap((featureUnitId) => {
-      const featureUnit = unitLibrary.getUnit(featureUnitId);
-      if (Option.isNone(featureUnit)) return [];
-      const projection = projectCharacterSheetClassFeature(featureUnit.value);
-      return Option.isSome(projection) &&
-        projection.value.mechanics.family === "use_count_resource_recovery" &&
-        projection.value.mechanics.resourceUnitId === resource.unitId
-        ? [projection.value.mechanics]
-        : [];
-    });
-    const resetCadence =
-      recoveryFeature.length > 0
-        ? recoveryFeature[0]?.restRecovery.resetCadence
-        : baseResetCadence;
+      resource.unitId,
+      baseResetCadence.value,
+    );
     /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: an admitted use-count resource lacks its installed rest-reset feature shape. */
     if (resource.resource.kind !== "use_count" || resetCadence === undefined) {
       return characterSheetIssue(
@@ -1010,6 +992,46 @@ function classFeatureUseCountResourcesForBuild(
     });
   }
   return Result.succeed(resources);
+}
+
+function admittedUseCountResourceResetCadence(
+  unit: UnitRecord,
+  resourceUnitId: CharacterBuildResource["unitId"],
+): Option.Option<RestResetCadence | undefined> {
+  const projection = projectCharacterSheetClassFeature(unit);
+  const restExhaustionActivation = Option.isSome(projection)
+    ? shortRestExhaustionActivation(projection.value.mechanics)
+    : undefined;
+  if (restExhaustionActivation !== undefined) {
+    return Option.some(restExhaustionActivation.resetCadence);
+  }
+  if (!isCharacterSheetUseCountResourceUnitId(resourceUnitId))
+    return Option.none();
+  return Option.some(restResetCadenceForUseCountResourceUnit(unit));
+}
+
+function resetCadenceWithUseCountResourceRecovery(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+  resourceUnitId: CharacterBuildResource["unitId"],
+  baseResetCadence: RestResetCadence | undefined,
+): RestResetCadence | undefined {
+  const recoveryFeatures = characterBuildFeatureUnitIds(
+    build,
+    unitLibrary,
+  ).flatMap((featureUnitId) => {
+    const featureUnit = unitLibrary.getUnit(featureUnitId);
+    if (Option.isNone(featureUnit)) return [];
+    const projection = projectCharacterSheetClassFeature(featureUnit.value);
+    return Option.isSome(projection) &&
+      projection.value.mechanics.family === "use_count_resource_recovery" &&
+      projection.value.mechanics.resourceUnitId === resourceUnitId
+      ? [projection.value.mechanics]
+      : [];
+  });
+  return recoveryFeatures.length > 0
+    ? recoveryFeatures[0]?.restRecovery.resetCadence
+    : baseResetCadence;
 }
 
 function classFeaturePointPoolResourcesForBuild(

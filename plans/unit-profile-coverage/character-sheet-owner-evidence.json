@@ -925,6 +925,7 @@
       "packages/character-sheet-runtime/src/resources.ts:characterSheetResources",
       "packages/character-sheet-runtime/src/resources.ts:useRangerTirelessTemporaryHitPoints",
       "packages/character-sheet-runtime/src/healing-rest-benefit.ts:completeShortRestBenefitsBeforeArcaneRecovery",
+      "packages/character-sheet-runtime/src/healing-rest-benefit.ts:recoverShortRestExhaustion",
       "packages/character-sheet-runtime/src/rests.ts:completeShortRest",
       "packages/character-sheet-runtime/src/rests.ts:completeLongRest",
       "packages/character-sheet-runtime/src/sheet-lifecycle.ts:parseCharacterSheet"

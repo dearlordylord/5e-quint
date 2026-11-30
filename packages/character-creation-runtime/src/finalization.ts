@@ -6543,15 +6543,15 @@ function supportedCharacterBuildResourceForUnit(
   }
   if (!supportsCharacterBuildResourceUnitId(unit.id, supportProfile))
     return undefined;
-  if (
-    mechanics.family !== "activation" &&
-    mechanics.family !== "resource_container" &&
-    mechanics.family !== "resource_pool"
-  )
-    return undefined;
-  return mechanics.resource === undefined
-    ? undefined
-    : { unitId: unit.id, resource: mechanics.resource };
+  const resource = Match.value(mechanics).pipe(
+    Match.when(
+      { family: Match.is("activation", "resource_container", "resource_pool") },
+      (mechanics) => mechanics.resource,
+    ),
+    Match.option,
+    Option.getOrUndefined,
+  );
+  return resource === undefined ? undefined : { unitId: unit.id, resource };
 }
 
 export function unitRefs(

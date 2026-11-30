@@ -3,6 +3,7 @@ import type {
   StatBlockMechanicsPath as SurfaceStatBlockMechanicsPath,
   UnitMechanicsPath as SurfaceUnitMechanicsPath,
 } from "./mechanics-graph-path.ts";
+import type { ActivatedAbilityMechanics } from "./schema-nonspell.ts";
 import type { SrdStatBlockRecord } from "./stat-block-types.ts";
 import type { ClassFeatureRecord, SrdSurface, SrdUnitRecord } from "./types.ts";
 
@@ -96,16 +97,28 @@ export function shortRestExhaustionActivation(
   ) {
     return undefined;
   }
-  const { activationCost, resource, resetCadence, phases } = activation;
+  const effects = selfMagicActionEffects(activation);
+  if (effects === undefined) return undefined;
+  const usage = wisdomUseCountWithLongRestReset(activation);
+  if (usage === undefined) return undefined;
+  const grant = temporaryHitPointGrant(effects);
+  if (grant === undefined) return undefined;
+  return {
+    resource: usage.resource,
+    resetCadence: usage.resetCadence,
+    dieSize: grant.dieSize,
+    ability: grant.ability,
+  };
+}
+
+function selfMagicActionEffects({
+  activationCost,
+  phases,
+}: ActivatedAbilityMechanics) {
   const [phase] = phases;
   if (
     activationCost.kind !== "standard_action" ||
     activationCost.action !== "magic" ||
-    resource?.kind !== "use_count" ||
-    resource.cap.kind !== "ability_modifier" ||
-    resource.cap.ability !== "wis" ||
-    resource.cap.minimum !== 1 ||
-    resetCadence?.kind !== "long_rest" ||
     phases.length !== 1 ||
     phase.kind !== "direct" ||
     phase.attachment.kind !== "self" ||
@@ -113,7 +126,29 @@ export function shortRestExhaustionActivation(
   ) {
     return undefined;
   }
-  const [effect] = phase.effects;
+  return phase.effects;
+}
+
+function wisdomUseCountWithLongRestReset({
+  resource,
+  resetCadence,
+}: ActivatedAbilityMechanics) {
+  if (
+    resource?.kind !== "use_count" ||
+    resource.cap.kind !== "ability_modifier" ||
+    resource.cap.ability !== "wis" ||
+    resource.cap.minimum !== 1 ||
+    resetCadence?.kind !== "long_rest"
+  ) {
+    return undefined;
+  }
+  return { resource, resetCadence };
+}
+
+function temporaryHitPointGrant(
+  effects: NonNullable<ReturnType<typeof selfMagicActionEffects>>,
+) {
+  const [effect] = effects;
   if (
     effect?.kind !== "grant_temp_hp" ||
     effect.amount.kind !== "fixed" ||
@@ -124,8 +159,6 @@ export function shortRestExhaustionActivation(
     return undefined;
   }
   return {
-    resource,
-    resetCadence,
     dieSize: effect.amount.expr.dieSize,
     ability: effect.amount.expr.abilityModifier,
   };

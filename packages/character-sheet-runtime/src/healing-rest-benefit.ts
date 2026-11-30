@@ -511,12 +511,23 @@ function completeShortRestBenefitsBeforeArcaneRecovery<
   if (Result.isFailure(sorceryPointsRecovered)) {
     return Result.fail(sorceryPointsRecovered.failure);
   }
-  const rested = sorceryPointsRecovered.success;
+  return Result.succeed(
+    recoverShortRestExhaustion(
+      sorceryPointsRecovered.success,
+      input.unitLibrary,
+    ),
+  );
+}
+
+function recoverShortRestExhaustion<History extends SheetBuildHistory>(
+  rested: CharacterSheet<History>,
+  unitLibrary: UnitCatalog,
+): CharacterSheet<History> {
   for (const unitId of characterBuildFeatureUnitIds(
     rested.build,
-    input.unitLibrary,
+    unitLibrary,
   )) {
-    const unit = input.unitLibrary.getUnit(unitId);
+    const unit = unitLibrary.getUnit(unitId);
     if (Option.isNone(unit)) continue;
     const projection = projectCharacterSheetClassFeature(unit.value);
     if (Option.isNone(projection)) continue;
@@ -528,13 +539,13 @@ function completeShortRestBenefitsBeforeArcaneRecovery<
           (part) => part.family === "rest_triggered_exhaustion_reduction",
         ))
     ) {
-      return Result.succeed({
+      return {
         ...rested,
         exhaustionLevel: decreaseExhaustionLevel(rested.exhaustionLevel),
-      });
+      };
     }
   }
-  return Result.succeed(rested);
+  return rested;
 }
 
 export function characterSheetHitDice(
