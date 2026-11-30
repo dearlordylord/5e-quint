@@ -459,7 +459,7 @@ function isConcentrationSpellEffectDirectlyApplyingCondition(
   );
 }
 
-/** A spell's condition effect that the creature, or another, can escape. */
+/** A condition effect that the creature, or another, can escape. */
 export type EscapableConditionEffect = ConditionActiveEffectEndingBy<"escape">;
 
 export function spellRestraintEffects(
