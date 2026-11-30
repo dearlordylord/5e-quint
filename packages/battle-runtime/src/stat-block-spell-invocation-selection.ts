@@ -205,6 +205,42 @@ function executionResourceMatchesGroup(
   );
 }
 
+function executionHasNoSpellComponents(
+  facts: import("./stat-block-spell-invocation-dispatch.ts").StatBlockSpellCastProcedureExecution["spellRuleFacts"],
+): boolean {
+  const { components } = facts;
+  return (
+    !components.verbal &&
+    !components.somatic &&
+    !components.hasMaterial &&
+    !components.hasPricedOrConsumedMaterial
+  );
+}
+
+function executionTargetingMatchesInvocation(
+  execution: import("./stat-block-spell-invocation-dispatch.ts").StatBlockSpellCastProcedureExecution,
+  procedure: StatBlockSpellcastingProcedure,
+  group: StatBlockSpellcastingProcedure["groups"][number],
+  invocation: StatBlockSpellcastingInvocationOutcome,
+): boolean {
+  const selfTargetOnly =
+    execution.procedure === "directCondition" &&
+    execution.targeting.kind === "self";
+  if (invocation.kind === "unrestricted") return !selfTargetOnly;
+  const { spellRuleFacts, resource } = execution;
+  return (
+    selfTargetOnly &&
+    hasOnlySelfTargetLimit(invocation.deltas) &&
+    isAtWillComponentFreeBonusSpellcasting(
+      procedure,
+      group.kind === "at_will" ? "atWill" : "limited",
+      spellRuleFacts.castingSource.castingTime,
+    ) &&
+    resource.castLevel === spellRuleFacts.level &&
+    executionHasNoSpellComponents(spellRuleFacts)
+  );
+}
+
 /** Persisted child facts must retain their owning invocation and pool. */
 export function statBlockSpellDispatchBindingsAreValid(
   bindings: readonly import("./stat-block-execution-state.ts").StatBlockProcedureBindingSnapshot[],
@@ -239,24 +275,11 @@ export function statBlockSpellDispatchBindingsAreValid(
             return false;
           if (!executionResourceMatchesGroup(execution, group, invocation))
             return false;
-          const selfTargetOnly =
-            execution.procedure === "directCondition" &&
-            execution.targeting.kind === "self";
-          if (invocation.kind === "unrestricted") return !selfTargetOnly;
-          const { spellRuleFacts, resource } = execution;
-          return (
-            selfTargetOnly &&
-            hasOnlySelfTargetLimit(invocation.deltas) &&
-            isAtWillComponentFreeBonusSpellcasting(
-              procedure,
-              group.kind === "at_will" ? "atWill" : "limited",
-              spellRuleFacts.castingSource.castingTime,
-            ) &&
-            resource.castLevel === spellRuleFacts.level &&
-            !spellRuleFacts.components.verbal &&
-            !spellRuleFacts.components.somatic &&
-            !spellRuleFacts.components.hasMaterial &&
-            !spellRuleFacts.components.hasPricedOrConsumedMaterial
+          return executionTargetingMatchesInvocation(
+            execution,
+            procedure,
+            group,
+            invocation,
           );
         });
       }),

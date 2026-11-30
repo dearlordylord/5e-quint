@@ -1075,9 +1075,6 @@ function resolveDirectCondition(
   const resourced = spendConfiguredSpellCastResources({
     resolution: input,
     state: input.input.state,
-    ...(input.storedGlyphRelease === undefined
-      ? {}
-      : { startConcentration: false }),
   });
   if (resourced.tag === "invalid") {
     return resourced;

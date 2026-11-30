@@ -28,6 +28,7 @@ import {
   type SelectedStatBlockSpellInvocation,
 } from "./stat-block-spell-invocation-selection.ts";
 import { admitRegisteredSpellProcedureMechanics } from "./battle-reducer/spell-procedure-profiles/admission-registry.ts";
+import type { RegisteredAdmittedSpellMechanics } from "./battle-reducer/spell-procedure-profiles/registry.ts";
 import {
   spellAdmissionBattleProjection,
   type SpellAdmissionContext,
@@ -126,6 +127,70 @@ function selectedStatBlockCastingSourceFacts(
   };
 }
 
+type JoinedStatBlockSpellDefinition = Extract<
+  StatBlockSpellDefinitionJoin,
+  { readonly kind: "joined" }
+>["value"];
+
+function selectedInvocationHasSupportedSelfRestriction(
+  selection: SelectedStatBlockSpellInvocation,
+  joined: JoinedStatBlockSpellDefinition,
+): boolean {
+  const { continuation } = joined;
+  return (
+    selection.invocation.kind === "restricted" &&
+    continuation.kind === "restricted" &&
+    hasOnlySelfTargetLimit(selection.invocation.deltas) &&
+    hasOnlySelfTargetLimit(continuation.deltas) &&
+    isAtWillComponentFreeBonusSpellcasting(
+      selection.procedure,
+      selection.resource.kind,
+      joined.castingTime,
+    ) &&
+    joined.castLevel === joined.definitionRuleFacts.level
+  );
+}
+
+function selectedInvocationTargetLimit(
+  selection: SelectedStatBlockSpellInvocation,
+  joined: JoinedStatBlockSpellDefinition,
+): "unrestricted" | "self" | "unsupported" {
+  if (
+    selection.invocation.kind !== "restricted" &&
+    joined.continuation.kind !== "restricted"
+  )
+    return "unrestricted";
+  return selectedInvocationHasSupportedSelfRestriction(selection, joined)
+    ? "self"
+    : "unsupported";
+}
+
+function missingStatBlockSpellCasterFacts(
+  procedures: readonly RegisteredAdmittedSpellMechanics[],
+  castingSource: ReturnType<typeof selectedStatBlockCastingSourceFacts>,
+):
+  | "missingCasterAttackBonusAndSaveDc"
+  | "missingCasterAttackBonus"
+  | "missingCasterSaveDc"
+  | undefined {
+  const requirements = procedures.flatMap((procedure) =>
+    procedure.binding === "static" ? [] : [procedure.casterRequirements],
+  );
+  const missingAttackBonus =
+    Option.isNone(castingSource.spellAttackBonus) &&
+    requirements.some(
+      ({ spellAttackBonus }) => spellAttackBonus === "required",
+    );
+  const missingSaveDc =
+    Option.isNone(castingSource.spellSaveDc) &&
+    requirements.some(({ spellSaveDc }) => spellSaveDc === "required");
+  if (missingAttackBonus && missingSaveDc)
+    return "missingCasterAttackBonusAndSaveDc";
+  if (missingAttackBonus) return "missingCasterAttackBonus";
+  if (missingSaveDc) return "missingCasterSaveDc";
+  return undefined;
+}
+
 export function admitSelectedStatBlockSpellInvocation(input: {
   readonly actor: StatBlockBattleCreatureState;
   readonly state: BattleState;
@@ -136,25 +201,11 @@ export function admitSelectedStatBlockSpellInvocation(input: {
   if (joined.kind !== "joined")
     return unsupportedSpellInvocationAdmission(joined.kind);
   const { selection } = input;
-  const continuation = joined.value.continuation;
-  const selfTargetOnly =
-    selection.invocation.kind === "restricted" &&
-    continuation.kind === "restricted" &&
-    hasOnlySelfTargetLimit(selection.invocation.deltas) &&
-    hasOnlySelfTargetLimit(continuation.deltas) &&
-    isAtWillComponentFreeBonusSpellcasting(
-      selection.procedure,
-      selection.resource.kind,
-      joined.value.castingTime,
-    ) &&
-    joined.value.castLevel === joined.value.definitionRuleFacts.level;
-  if (
-    !selfTargetOnly &&
-    (selection.invocation.kind === "restricted" ||
-      continuation.kind === "restricted")
-  ) {
+  const targetLimit = selectedInvocationTargetLimit(selection, joined.value);
+  if (targetLimit === "unsupported") {
     return unsupportedSpellInvocationAdmission("unsupportedRestriction");
   }
+  const selfTargetOnly = targetLimit === "self";
   const castingSourceFacts = selectedStatBlockCastingSourceFacts(input);
   const castingSource = Match.value(joined.value.castingTime).pipe(
     Match.when({ kind: Match.is("minutes", "hours") }, (castingTime) => ({
@@ -244,29 +295,12 @@ export function admitSelectedStatBlockSpellInvocation(input: {
           : admittedProcedures;
         if (procedures.length === 0)
           return unsupportedSpellInvocationAdmission("unsupportedRestriction");
-        const casterRequirements = procedures.flatMap((procedure) =>
-          procedure.binding === "static" ? [] : [procedure.casterRequirements],
+        const missingFacts = missingStatBlockSpellCasterFacts(
+          procedures,
+          castingSource,
         );
-        const missingAttackBonus =
-          Option.isNone(castingSource.spellAttackBonus) &&
-          casterRequirements.some(
-            (requirements) => requirements.spellAttackBonus === "required",
-          );
-        const missingSaveDc =
-          Option.isNone(castingSource.spellSaveDc) &&
-          casterRequirements.some(
-            (requirements) => requirements.spellSaveDc === "required",
-          );
-        if (missingAttackBonus && missingSaveDc)
-          return unsupportedSpellInvocationAdmission(
-            "missingCasterAttackBonusAndSaveDc",
-          );
-        if (missingAttackBonus)
-          return unsupportedSpellInvocationAdmission(
-            "missingCasterAttackBonus",
-          );
-        if (missingSaveDc)
-          return unsupportedSpellInvocationAdmission("missingCasterSaveDc");
+        if (missingFacts !== undefined)
+          return unsupportedSpellInvocationAdmission(missingFacts);
         const executionSource = battleSpellExecutionSourceFromAdmission(source);
         const invocations = procedures.flatMap(
           (
