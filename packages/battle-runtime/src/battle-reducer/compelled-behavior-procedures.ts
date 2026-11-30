@@ -622,6 +622,14 @@ function resolveExecuteCompelledDropCommand(
   }
   /* v8 ignore stop -- @preserve */
 
+  return finishCompelledDrop(input, effect, objectIds);
+}
+
+function finishCompelledDrop(
+  input: CompelledDropInput,
+  effect: CompelledNextTurnBehaviorEffect,
+  objectIds: readonly BattleDroppedObjectOutcome["objectId"][],
+): BattleResolutionResult {
   const source = {
     kind: "spell",
     sourceCombatantId: effect.sourceCombatantId,
@@ -685,21 +693,15 @@ function placeCompelledHeldItem(
     (fill) => fill.kind === "compelledDropPosition",
   );
   const fill = fills[0];
-  if (hole === undefined && fill === undefined) {
-    return { tag: "applied", state: input.state };
+  if (fill === undefined) {
+    return hole === undefined
+      ? { tag: "applied", state: input.state }
+      : {
+          tag: "unresolved",
+          resolution: needsHolesResult(input.state, input.subject, [hole]),
+        };
   }
-  if (hole !== undefined && fill === undefined) {
-    return {
-      tag: "unresolved",
-      resolution: needsHolesResult(input.state, input.subject, [hole]),
-    };
-  }
-  if (
-    hole === undefined ||
-    fill === undefined ||
-    fill.holeId !== hole.holeId ||
-    fills.length !== 1
-  ) {
+  if (hole === undefined || fill.holeId !== hole.holeId || fills.length !== 1) {
     return {
       tag: "unresolved",
       resolution: invalidResult(

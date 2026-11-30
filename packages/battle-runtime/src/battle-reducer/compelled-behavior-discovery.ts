@@ -1,3 +1,4 @@
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -90,7 +91,7 @@ export function compelledDropPositionHole(
   >,
 ): BattleCompelledDropPositionHole | undefined {
   const actor = state.combatants.get(subject.actorId);
-  if (actor?.origin.kind !== "character") return undefined;
+  if (!isCharacterBattleCreatureState(actor)) return undefined;
   const objectId = canonicalHeldOwnedItemObjectId(state, actor);
   if (objectId === undefined) return undefined;
   return {
@@ -124,7 +125,7 @@ export function canonicalHeldObjectIdsForActor(
   actorId: CombatantId,
 ): readonly BattleObjectId[] | null {
   const actor = state.combatants.get(actorId);
-  if (actor?.origin.kind !== "character") {
+  if (!isCharacterBattleCreatureState(actor)) {
     return null;
   }
   const loadout = characterEffectiveLoadoutFromOrigin(

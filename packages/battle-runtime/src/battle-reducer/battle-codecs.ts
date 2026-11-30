@@ -1,3 +1,4 @@
+import { BattleHoleIdSchema } from "../identity.ts";
 import { StatBlockSpellInvocationDeltasSchema } from "@dnd/surface/surface/schema";
 import { statBlockSpellDispatchBindingsAreValid } from "../stat-block-spell-invocation-selection.ts";
 import { statBlockSpellInvocationProcedureRef } from "../identity.ts";
@@ -401,9 +402,7 @@ export const ActiveOngoingFeatureOccurrenceSnapshotSchema = Schema.Union([
   }),
 ]);
 
-export const BattleHoleIdSchema = NonEmptyTrimmedStringSchema.pipe(
-  Schema.brand("HoleId"),
-);
+export { BattleHoleIdSchema } from "../identity.ts";
 const BattleHoleInstanceKeySchema = NonEmptyTrimmedStringSchema.pipe(
   Schema.brand("HoleInstanceKey"),
 );

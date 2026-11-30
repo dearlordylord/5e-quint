@@ -281,6 +281,44 @@ test("restores separate charged item copies and rejects invalid owned rows", () 
   }
 });
 
+test("retained shared charge copies require an admitted authored destruction policy", () => {
+  const build = retain(buildFor("fighter", 1));
+  for (const destruction of [
+    { kind: "permanent_on_empty" },
+    { kind: "becomes_nonmagical_on_hit" },
+    { kind: "last_charge_roll", die: 12, destroyOn: 1 },
+    { kind: "last_charge_roll", die: 20, destroyOn: 2 },
+  ] as const) {
+    const { unitCatalog, first } = ownedChargedItemFixture(
+      unitLibrary,
+      destruction,
+    );
+    const retained = success(
+      decodeStoredCharacterBuild({
+        ...build,
+        equipment: {
+          ...build.equipment,
+          owned: [...build.equipment.owned, first],
+        },
+      }),
+    );
+    expect(
+      restoreCharacterBuild({ retained, unitLibrary: unitCatalog }),
+    ).toEqual(
+      Result.fail({
+        tag: "invalidRetainedEquipment",
+        causes: [
+          {
+            tag: "ownedItemDefinitionUnsupported",
+            instanceId: first.instanceId,
+            definitionId: first.definitionId,
+          },
+        ],
+      }),
+    );
+  }
+});
+
 test("retains an untrained starting shield but rejects changed untrained equipment", () => {
   const wizard = unitId("class_wizard");
   const draft = completeSupportedProgressionDraft({

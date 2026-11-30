@@ -1533,6 +1533,9 @@ describe("QMBT14 deterministic Command control option admission", () => {
           subject: dropSubject,
           fills: [],
         });
+        if (awaitingPosition.tag !== "needsHoles") {
+          throw new Error("Expected Command Drop's position frontier.");
+        }
         expect(awaitingPosition).toMatchObject({
           tag: "needsHoles",
           frontier: {

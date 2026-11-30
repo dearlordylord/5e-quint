@@ -1,10 +1,10 @@
-import { isDeepStrictEqual } from "node:util";
-import { validateCharacterBattleHeldItemOwnership } from "@dnd/character-battle-runtime";
+import { validateCharacterBattleHeldItemChargePool } from "@dnd/character-battle-runtime";
 import { characterSessionsOwnBattleState } from "./battle-session-store-commit.ts";
 import {
   restoreBattleRuntimeContinuation,
   restoreInitialInitiativeSetup,
   type BattleRuntimeContinuation,
+  type BattleRuntimeSessionContinuation,
   type CharacterBattleCreatureState,
 } from "@dnd/battle-runtime";
 import { Match, Option, Result } from "effect";
@@ -18,12 +18,12 @@ import {
   type DiceSeed,
 } from "./dice-sampling-service.ts";
 import { disabledAdminMirrorPublication } from "./admin-mirror.ts";
-import {
-  restoreCharacterSheet,
-  type CharacterSheet,
-} from "@dnd/character-sheet-runtime";
+import { restoreCharacterSheet } from "@dnd/character-sheet-runtime";
 import { selectionOrdinalOwnsId } from "./battle-action-selection-store.ts";
-import type { CharacterSession } from "./session-store-types.ts";
+import type {
+  CharacterSession,
+  InBattleCharacterSession,
+} from "./session-store-types.ts";
 import type { PlaySessionContinuation } from "./play-session-continuation.ts";
 
 export function restorePlaySessionContinuation(
@@ -40,7 +40,8 @@ export function restorePlaySessionContinuation(
           characters,
           services.unitLibrary,
         );
-        if (Result.isFailure(heldItemOwnership)) return heldItemOwnership;
+        if (Result.isFailure(heldItemOwnership))
+          return Result.fail(heldItemOwnership.failure);
       }
       const battle = Match.value(continuation.battle).pipe(
         Match.when({ tag: "none" }, () =>
@@ -150,36 +151,15 @@ function validateContinuationHeldItemOwnership(
     for (const [combatantId, { origin }] of state.combatants) {
       if (origin.kind !== "character") continue;
       characterCount += 1;
-      const opening = openingCharacters.get(origin.characterId);
-      if (opening === undefined || opening.battleId !== state.battleId)
-        return Result.fail(
-          `Saved Character Session Battle ownership is contradictory: no attached opening Sheet for ${origin.characterId}.`,
-        );
-      const currentOrigin = current.state.combatants.get(combatantId)?.origin;
-      if (
-        currentOrigin?.kind !== "character" ||
-        currentOrigin.characterId !== origin.characterId ||
-        currentOrigin.execution.scopeRef !== origin.execution.scopeRef
-      ) {
-        return Result.fail(
-          `Saved Battle replay admission is contradictory for ${combatantId}.`,
-        );
-      }
-      const ownership = validateCharacterBattleHeldItemOwnership({
-        openingHeld: opening.sheet.build.equipment.loadout.heldItem,
-        battleHeld: origin.selectedLoadout.heldItem,
-      });
-      if (Result.isFailure(ownership)) {
-        return Result.fail(
-          `Saved Battle held-item ownership is contradictory: ${ownership.failure.message}`,
-        );
-      }
-      const chargeOwnership = validateContinuationHeldItemChargePool(
+      const ownership = validateArchivedCharacterHeldItem({
         origin,
-        opening.sheet.build.equipment,
+        combatantId,
+        battleId: state.battleId,
+        opening: openingCharacters.get(origin.characterId),
+        current,
         unitLibrary,
-      );
-      if (Result.isFailure(chargeOwnership)) return chargeOwnership;
+      });
+      if (Result.isFailure(ownership)) return ownership;
     }
     if (characterCount !== openingCharacters.size)
       return Result.fail(
@@ -189,40 +169,40 @@ function validateContinuationHeldItemOwnership(
   return Result.succeed(undefined);
 }
 
-function validateContinuationHeldItemChargePool(
-  origin: CharacterBattleCreatureState["origin"],
-  equipment: CharacterSheet["build"]["equipment"],
-  unitLibrary: McpApplicationServices["unitLibrary"],
-): Result.Result<void, string> {
-  const held = origin.selectedLoadout.heldItem;
-  const pool = origin.heldItemChargePool;
-  if (held === undefined && pool === undefined)
-    return Result.succeed(undefined);
-
-  const invalid = () =>
-    Result.fail(
-      `Saved Battle held-item charge pool is contradictory for ${origin.characterId}.`,
+function validateArchivedCharacterHeldItem(input: {
+  readonly origin: CharacterBattleCreatureState["origin"];
+  readonly combatantId: CharacterBattleCreatureState["combatantId"];
+  readonly battleId: InBattleCharacterSession["battleId"];
+  readonly opening: InBattleCharacterSession | undefined;
+  readonly current: BattleRuntimeSessionContinuation;
+  readonly unitLibrary: McpApplicationServices["unitLibrary"];
+}): Result.Result<void, string> {
+  const { origin, combatantId, opening } = input;
+  if (opening === undefined || opening.battleId !== input.battleId)
+    return Result.fail(
+      `Saved Character Session Battle ownership is contradictory: no attached opening Sheet for ${origin.characterId}.`,
     );
-  if (held === undefined || pool === undefined) return invalid();
-  const copy = equipment.owned.find(
-    (item) => item.kind === "itemInstance" && item.instanceId === held.instanceId,
-  );
-  if (copy?.kind !== "itemInstance" || copy.definitionId !== pool.definitionId)
-    return invalid();
-
-  const definition = unitLibrary.getUnit(copy.definitionId);
-  if (Option.isNone(definition)) return invalid();
-  const unit = definition.value;
+  const currentOrigin = input.current.state.combatants.get(combatantId)?.origin;
   if (
-    unit.kind !== "magic_item" ||
-    !("mechanics" in unit) ||
-    unit.mechanics.family !== "shared_charge_pool" ||
-    !isDeepStrictEqual(pool.mechanics, unit.mechanics) ||
-    pool.remaining > copy.remaining ||
-    pool.remaining > unit.mechanics.pool.cap.uses
+    currentOrigin?.kind !== "character" ||
+    currentOrigin.characterId !== origin.characterId ||
+    currentOrigin.execution.scopeRef !== origin.execution.scopeRef
   )
-    return invalid();
-  return Result.succeed(undefined);
+    return Result.fail(
+      `Saved Battle replay admission is contradictory for ${combatantId}.`,
+    );
+  return Result.mapBoth(
+    validateCharacterBattleHeldItemChargePool({
+      origin,
+      equipment: opening.sheet.build.equipment,
+      unitLibrary: input.unitLibrary,
+    }),
+    {
+      onFailure: (issue) =>
+        `Saved Battle held-item ownership is contradictory for ${origin.characterId}: ${issue.message}`,
+      onSuccess: () => undefined,
+    },
+  );
 }
 
 function restoreContinuationOwnership(

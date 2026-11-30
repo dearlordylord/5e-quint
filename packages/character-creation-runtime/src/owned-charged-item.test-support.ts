@@ -1,15 +1,37 @@
 import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
+import type { ItemDestructionPolicy } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Option } from "effect";
 
-export function ownedChargedItemFixture(unitLibrary: UnitCatalog) {
+export function ownedChargedItemFixture(
+  unitLibrary: UnitCatalog,
+  destruction: ItemDestructionPolicy = { kind: "none" },
+) {
+  const activation = (activationId: string, chargeCost: number) => ({
+    activationId,
+    poolId: "glimmer",
+    chargeCost,
+    activationCost: { kind: "standard_action", action: "magic" },
+    condition: { kind: "holding_item" },
+    phase: {
+      kind: "direct",
+      attachment: { kind: "self" },
+      effects: [
+        {
+          kind: "heal_hp",
+          amount: { kind: "fixed", expr: { dice: 1, dieSize: 4 } },
+          target: "self",
+        },
+      ],
+    },
+  });
   const definition = decodeMagicItemRecordSync({
     kind: "magic_item",
     id: "synthetic_glimmer_coil",
     name: "Synthetic Glimmer Coil",
     rarity: "uncommon",
     requiresAttunement: false,
-    destruction: { kind: "none" },
+    destruction,
     provenance: {
       kind: "synthetic-test",
       section: "Owned item replay fixture",
@@ -22,24 +44,8 @@ export function ownedChargedItemFixture(unitLibrary: UnitCatalog) {
         cap: { kind: "fixed", uses: 4 },
       },
       activations: [
-        {
-          activationId: "restore_spark",
-          poolId: "glimmer",
-          chargeCost: 1,
-          activationCost: { kind: "standard_action", action: "magic" },
-          condition: { kind: "holding_item" },
-          phase: {
-            kind: "direct",
-            attachment: { kind: "self" },
-            effects: [
-              {
-                kind: "heal_hp",
-                amount: { kind: "fixed", expr: { dice: 1, dieSize: 4 } },
-                target: "self",
-              },
-            ],
-          },
-        },
+        activation("restore_spark", 1),
+        activation("restore_flare", 3),
       ],
     },
   });

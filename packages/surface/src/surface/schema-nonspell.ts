@@ -5476,6 +5476,12 @@ type ItemDestructionPolicyCodec = Schema.Union<
 export const ItemDestructionPolicySchema: ItemDestructionPolicyCodec =
   Schema.Union(itemDestructionPolicyMembers);
 
+export const HELD_ITEM_LAST_CHARGE_DESTRUCTION = {
+  kind: "last_charge_roll",
+  die: 20,
+  destroyOn: 1,
+} as const satisfies Schema.Schema.Type<ItemDestructionPolicyCodec>;
+
 const magicItemAttunementMembers = codecMembers(
   Schema.Struct({ requiresAttunement: Schema.Literal(false) }),
   Schema.Struct({

@@ -2238,6 +2238,12 @@
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2276,6 +2282,12 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -2316,6 +2328,12 @@
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2354,6 +2372,12 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
           "stepAction": "step"
         }
       ],

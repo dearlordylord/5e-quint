@@ -32,7 +32,11 @@ function carriedOwnedItem(
   origin: CharacterBattleCreatureState["origin"],
 ): Pick<CharacterBattleLoadoutRef, "heldItem"> {
   const item = origin.selectedLoadout.heldItem;
-  if (item === undefined) return {};
+  if (
+    item === undefined ||
+    origin.heldItemChargePool?.disposition.kind === "destroyed"
+  )
+    return {};
   const objectId = heldItemBattleObjectId(
     origin.execution.scopeRef,
     item.instanceId,

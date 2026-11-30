@@ -526,6 +526,7 @@ export {
   UnitRecordSchema,
   UNIT_RECORD_MEMBER_SCHEMAS,
   WeaponMasteryChoiceMechanicsSchema,
+  HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   ItemDestructionPolicySchema,
   MagicItemSpawnedCreatureMechanicsSchema,
   WeaponTemplateRecordSchema,

@@ -1,4 +1,13 @@
-import { heldChargePaymentUnchanged } from "./battle-reducer/held-item-charge-activation.ts";
+import {
+  heldChargeActivationSubmissionIssue,
+  heldChargeDestructionOccurrenceMatches,
+  heldChargePaymentUnchanged,
+  isHeldChargeActivationSubject,
+} from "./battle-reducer/held-item-charge-activation.ts";
+import type {
+  BattleHoleId,
+  CharacterBattleCreatureState,
+} from "./battle-state-execution.ts";
 import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
@@ -78,7 +87,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   retainedAttackRollTableSource,
   retainAdmittedAttackRollTableSource,
@@ -295,6 +304,10 @@ const battlePendingTransactionData = new WeakMap<
 >();
 
 type RetainedTransactionFrontier =
+  | {
+      readonly kind: "heldChargeRoll";
+      readonly holeId: BattleHoleId;
+    }
   | Pick<
       Extract<
         BattlePendingTransactionFrontier,
@@ -416,10 +429,13 @@ export function retainBattleRuntimeContinuation(
       subject: data.subject,
       fills: data.fills,
       frontier: Match.value(data.frontier).pipe(
-        Match.when({ kind: "ordinaryHoles" }, ({ kind, continuation }) => ({
-          kind,
-          continuation,
-        })),
+        Match.when(
+          { kind: "ordinaryHoles" },
+          ({ kind, continuation, holes }) =>
+            isHeldChargeActivationSubject(data.subject)
+              ? { kind: "heldChargeRoll" as const, holeId: holes[0].holeId }
+              : { kind, continuation },
+        ),
         Match.when({ kind: "interruptDecision" }, ({ kind }) => ({ kind })),
         Match.exhaustive,
       ),
@@ -475,14 +491,12 @@ export function retainBattleRuntimeContinuation(
 }
 
 function validateRetainedHeldChargePayment(
-  { subject, frontier }: RetainedTransactionLayer,
+  { subject }: RetainedTransactionLayer,
   baseSession: BattleRuntimeSession,
   currentSession: BattleRuntimeSession,
 ): Result.Result<void, string> {
   if (
-    frontier.kind === "ordinaryHoles" &&
-    subject.tag === "runtimeCommand" &&
-    subject.command === "activateHeldItemCharge" &&
+    isHeldChargeActivationSubject(subject) &&
     !heldChargePaymentUnchanged(
       baseSession.state,
       currentSession.state,
@@ -506,18 +520,63 @@ function validateRetainedCombatants(
     if (origin.kind !== "character") continue;
     if (Result.isFailure(parseCharacterBattleClassLevels(origin.classLevels)))
       return Result.fail("Saved character class-level facts are invalid.");
-    const held = origin.selectedLoadout.heldItem;
-    const poolIssue = heldItemChargePoolIssue(held, origin.heldItemChargePool);
-    if (poolIssue !== null) return Result.fail(poolIssue);
-    if (held === undefined) continue;
-    const objectId = heldItemBattleObjectId(
-      origin.execution.scopeRef,
-      held.instanceId,
-    );
-    if (retained.state.objectCustody.get(id)?.get(objectId)?.kind === "stowed")
-      return Result.fail("Saved Battle held item cannot be stowed.");
+    const itemIssue = retainedHeldItemIssue(retained.state, id, origin);
+    if (itemIssue !== null) return Result.fail(itemIssue);
   }
   return Result.succeed(undefined);
+}
+
+function retainedHeldItemIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  id: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+): string | null {
+  const held = origin.selectedLoadout.heldItem;
+  const pool = origin.heldItemChargePool;
+  const poolIssue = heldItemChargePoolIssue(held, pool);
+  if (poolIssue !== null || held === undefined) return poolIssue;
+  return retainedHeldItemCustodyIssue(state, id, origin, held);
+}
+
+function retainedHeldItemCustodyIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  id: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+  held: HeldOwnedItem,
+): string | null {
+  const pool = origin.heldItemChargePool;
+  const objectId = heldItemBattleObjectId(
+    origin.execution.scopeRef,
+    held.instanceId,
+  );
+  const custody = state.objectCustody.get(id)?.get(objectId);
+  if (pool?.disposition.kind === "destroyed") {
+    if (
+      !heldChargeDestructionOccurrenceMatches(
+        state.battleId,
+        origin,
+        held,
+        pool,
+      )
+    )
+      return "Saved Battle held item destruction has the wrong roll occurrence.";
+    return retainedDestructionCustodyIssue(
+      custody !== undefined,
+      pool.disposition.round > state.initiative.round,
+    );
+  }
+  return custody?.kind === "stowed"
+    ? "Saved Battle held item cannot be stowed."
+    : null;
+}
+
+function retainedDestructionCustodyIssue(
+  stillInCustody: boolean,
+  afterCurrentRound: boolean,
+): string | null {
+  return stillInCustody || afterCurrentRound
+    ? "Saved Battle held item destruction contradicts custody or initiative."
+    : null;
 }
 
 function validateRetainedLiveScopes(
@@ -832,6 +891,7 @@ export function restoreBattleRuntimeContinuation(
         restoreRetainedTransactionFrontier({
           retained: retained.frontier,
           derived: frontier.success,
+          subject: retained.subject,
         }),
         () =>
           `Saved ${retained.frontier.kind} transaction derived ${frontier.success.kind} for ${retained.subject.tag}; checkpoint stack ${currentSession.state.interruptStack.length}.`,
@@ -1513,6 +1573,22 @@ export function settleBattleRuntimeTransaction(input: {
       input.transaction,
     );
   }
+  const { operation } = operationAdmission;
+  if (operation.kind === "ordinarySubject") {
+    const issue = heldChargeActivationSubmissionIssue(
+      operation.subject,
+      operation.fills,
+    );
+    if (issue !== null) {
+      return transactionInvalidResult(
+        invalidTransactionRetryResolution(input.session, input.transaction, {
+          reason: "invalidFill",
+          message: issue,
+        }),
+        input.transaction,
+      );
+    }
+  }
   const resolution = rebaseResolutionToSession(
     resolveOperation({
       ...input,
@@ -1789,7 +1865,7 @@ function resolvePendingTransactionSubject(input: {
   readonly fills: readonly BattleFill[];
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }) {
-  return resolveBattleRuntimeSubject({
+  return resolveBattleRuntimeSubjectForReplay({
     session: battleTransactionReplaySession(input.transaction),
     subject: input.subject,
     fills: input.fills,
@@ -2062,21 +2138,29 @@ function battlePendingTransactionFrontierForResolution(
 function restoreRetainedTransactionFrontier(input: {
   readonly retained: RetainedTransactionFrontier;
   readonly derived: BattlePendingTransactionFrontier;
+  readonly subject: BattleSubject;
 }): Result.Result<
   BattlePendingTransactionFrontier,
   { readonly tag: "frontierKindMismatch" }
 > {
-  return Match.value(input.derived).pipe(
+  const { retained, derived, subject } = input;
+  if (isHeldChargeActivationSubject(subject)) {
+    return retained.kind === "heldChargeRoll" &&
+      derived.kind === "ordinaryHoles" &&
+      derived.holes.length === 1 &&
+      derived.holes[0].kind === "rolledDice" &&
+      retained.holeId === derived.holes[0].holeId
+      ? Result.succeed(derived)
+      : Result.fail({ tag: "frontierKindMismatch" });
+  }
+  return Match.value(derived).pipe(
     Match.when({ kind: "ordinaryHoles" }, (derived) =>
-      input.retained.kind === "ordinaryHoles"
-        ? Result.succeed({
-            ...derived,
-            continuation: input.retained.continuation,
-          })
+      retained.kind === "ordinaryHoles"
+        ? Result.succeed({ ...derived, continuation: retained.continuation })
         : Result.fail({ tag: "frontierKindMismatch" as const }),
     ),
     Match.when({ kind: "interruptDecision" }, (derived) =>
-      input.retained.kind === "interruptDecision"
+      retained.kind === "interruptDecision"
         ? Result.succeed(derived)
         : Result.fail({ tag: "frontierKindMismatch" as const }),
     ),

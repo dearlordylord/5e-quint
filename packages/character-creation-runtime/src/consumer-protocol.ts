@@ -152,6 +152,7 @@ export {
   retainCharacterBuild,
   restoreCharacterBuild,
   restoreCharacterBuildPlayState,
+  validateRetainedCharacterEquipment,
   restoreCharacterDevelopment,
 } from "./character-development.ts";
 export {
@@ -179,6 +180,7 @@ export type {
 } from "./character-development-types.ts";
 
 export {
+  ownedItemChargePoolDefinition,
   characterBuildEquipmentIssueMessage,
   characterBuildEquipmentLoadoutIssueMessage,
   characterBuildHeldItemLoadoutIssue,

@@ -1,4 +1,7 @@
-import { heldItemChargePoolIssue } from "../held-item-charge-pool.ts";
+import {
+  heldItemChargePoolInitIssue,
+  initializeHeldItemChargePool,
+} from "../held-item-charge-pool.ts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { admitVersatileMeleeDamage } from "../weapon-melee-grip-damage.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -459,6 +462,12 @@ function wildShapePresentationsProjection(
       };
 }
 
+function initializeAdmittedHeldItemChargePool(
+  init: CharacterBattleCreatureInit["heldItemChargePool"],
+) {
+  return init === undefined ? undefined : initializeHeldItemChargePool(init);
+}
+
 export function battleCreatureStateAdmissionFromInit(
   battleId: BattleId,
   input: BattleCreatureAdmissionInit,
@@ -775,7 +784,7 @@ export function battleCreatureStateAdmissionFromInit(
         selectedLoadout: creatureInit.selectedLoadout,
         ...optionalProperty(
           "heldItemChargePool",
-          creatureInit.heldItemChargePool,
+          initializeAdmittedHeldItemChargePool(creatureInit.heldItemChargePool),
         ),
         unarmoredArmorClassBases:
           creatureInit.unarmoredArmorClassBases ??
@@ -1206,7 +1215,7 @@ function characterBattleHeldItemHandIssues(
   creatureInit: CharacterBattleCreatureInit,
 ): BattleStateInitLeafIssue[] {
   const { heldItem } = creatureInit.selectedLoadout;
-  const poolIssue = heldItemChargePoolIssue(
+  const poolIssue = heldItemChargePoolInitIssue(
     heldItem,
     creatureInit.heldItemChargePool,
   );

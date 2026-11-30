@@ -7,8 +7,11 @@ import {
 } from "@dnd/shared-algebras/armor-class-algebra";
 import type {
   ArmorTrainingCategory,
+  MagicItemMechanics,
+  ItemDestructionPolicy,
   UnitRecord,
 } from "@dnd/surface/surface/types";
+import { HELD_ITEM_LAST_CHARGE_DESTRUCTION } from "@dnd/surface/surface/schema";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   characterBuildArmorTraining,
@@ -133,20 +136,54 @@ function ownedItemDefinitionIssue(
   if (Option.isNone(definition)) {
     return { tag: "ownedItemDefinitionMissing", instanceId, definitionId };
   }
-  const unit = definition.value;
+  const admitted = ownedItemChargePoolDefinition(definition.value);
+  if (admitted === undefined)
+    return { tag: "ownedItemDefinitionUnsupported", instanceId, definitionId };
+  const cap = admitted.mechanics.pool.cap.uses;
+  return remaining > cap
+    ? { tag: "ownedItemBalanceAboveCap", instanceId, remaining, cap }
+    : undefined;
+}
+
+function rollsForHeldItemDestruction(policy: ItemDestructionPolicy): boolean {
+  return (
+    policy.kind === HELD_ITEM_LAST_CHARGE_DESTRUCTION.kind &&
+    policy.die === HELD_ITEM_LAST_CHARGE_DESTRUCTION.die &&
+    policy.destroyOn === HELD_ITEM_LAST_CHARGE_DESTRUCTION.destroyOn
+  );
+}
+
+export function ownedItemChargePoolDefinition(unit: UnitRecord):
+  | {
+      readonly definitionId: UnitRecord["id"];
+      readonly mechanics: Extract<
+        MagicItemMechanics,
+        { family: "shared_charge_pool" }
+      >;
+      readonly lastChargeDestruction?: typeof HELD_ITEM_LAST_CHARGE_DESTRUCTION;
+    }
+  | undefined {
   if (
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
     unit.requiresAttunement ||
-    unit.destruction.kind !== "none" ||
     unit.mechanics.family !== "shared_charge_pool"
-  ) {
-    return { tag: "ownedItemDefinitionUnsupported", instanceId, definitionId };
-  }
-  const cap = unit.mechanics.pool.cap.uses;
-  return remaining > cap
-    ? { tag: "ownedItemBalanceAboveCap", instanceId, remaining, cap }
-    : undefined;
+  )
+    return undefined;
+  const definition = { definitionId: unit.id, mechanics: unit.mechanics };
+  const policy = unit.destruction;
+  if (policy.kind === "none") return definition;
+  if (
+    !rollsForHeldItemDestruction(policy) ||
+    !unit.mechanics.activations.every(
+      (activation) => activation.phase.effects.length === 1,
+    )
+  )
+    return undefined;
+  return {
+    ...definition,
+    lastChargeDestruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  };
 }
 
 export function validateCharacterBuildEquipmentLoadout(input: {

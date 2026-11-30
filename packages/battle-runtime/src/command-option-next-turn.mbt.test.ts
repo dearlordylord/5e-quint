@@ -312,7 +312,10 @@ function physicalDropFixture() {
       candidate.kind === "compelledNextTurnBehavior" &&
       candidate.option === "drop",
   );
-  if (target.origin.kind !== "character" || effect === undefined) {
+  if (
+    target.origin.kind !== "character" ||
+    effect?.kind !== "compelledNextTurnBehavior"
+  ) {
     throw new Error("Expected a Character target with pending Command Drop.");
   }
   const objectId = heldItemBattleObjectId(
@@ -391,6 +394,8 @@ function physicalDropFixture() {
   };
   const openPosition = () => {
     const result = resolve([]);
+    if (result.tag !== "needsHoles")
+      throw new Error("Expected Command Drop's position frontier.");
     expect(requireResultHole(result, "compelledDropPosition")).toEqual(offered);
     return observe(result.state, "needsPosition", true);
   };
@@ -398,8 +403,11 @@ function physicalDropFixture() {
     const result = resolve([
       { ...position, holeId: holeId("wrong-drop-position") },
     ]);
-    expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-    return observe(result.state, "invalidPosition");
+    if (result.tag !== "invalid")
+      throw new Error("Expected an invalid Command Drop position.");
+    expect(result.reason).toBe("invalidFill");
+    expect(result.snapshot).toEqual(snapshotBattle(withSave));
+    return observe(withSave, "invalidPosition");
   };
   function awaitEndTurnSave() {
     const result = resolve([position]);

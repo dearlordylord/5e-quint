@@ -12,6 +12,7 @@ import {
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { expect, test } from "vitest";
+import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
 import { Option, Result, Schema } from "effect";
 import { CharacterSessionDetailOutputSchema } from "./character-tool-output.ts";
 import { characterFinalizationInput } from "./character-finalization-input.ts";
@@ -36,14 +37,22 @@ import {
   resourceCount,
 } from "@dnd/shared/types";
 import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
-import type { MagicItemRecord, WeaponRecord } from "@dnd/surface/surface/types";
+import type {
+  ItemDestructionPolicy,
+  MagicItemRecord,
+  WeaponRecord,
+} from "@dnd/surface/surface/types";
 import { decodeDiceSeed, type DiceSeed } from "./dice-sampling-service.ts";
 import {
   decodePlaySessionContinuation,
   encodePlaySessionContinuation,
   parseContinuationGraph,
 } from "./play-session-continuation-codec.ts";
-import { encodeContinuationGraph } from "./continuation-graph.ts";
+import {
+  decodeContinuationGraph,
+  encodeContinuationGraph,
+} from "./continuation-graph.ts";
+import { parseCanonicalContinuation } from "./continuation-validation.ts";
 import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
 import { handleToolCall } from "./server.ts";
 import { characterIdFromDraftId } from "./session-store.ts";
@@ -57,6 +66,8 @@ import { resolvePublicBattleSelection } from "./chatgpt/battle-public-selection.
 import { ChatGptBattleGuidanceSchema } from "./chatgpt/battle-guidance-schema.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
+import { decodePrincipalId } from "./play-session-access.ts";
+import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
 import { jsonContentPayload } from "./tool-content.ts";
 
 function fixture(
@@ -510,14 +521,16 @@ test("a Versatile weapon can be equipped with the two-handed grip, which leaves 
   );
 });
 
-function syntheticHeldChargeDefinition() {
+function syntheticHeldChargeDefinition(
+  destruction: ItemDestructionPolicy = { kind: "none" },
+) {
   return decodeMagicItemRecordSync({
     kind: "magic_item",
     id: "synthetic_glimmer_coil",
     name: "Synthetic Glimmer Coil",
     rarity: "uncommon",
     requiresAttunement: false,
-    destruction: { kind: "none" },
+    destruction,
     provenance: {
       kind: "synthetic-test",
       section: "Held item hand fixture",
@@ -729,7 +742,10 @@ test("a held copy blocks a two-handed grip and keeps its own charges through Bat
       );
       const wrongPools = [
         { ...pool, definitionId: unitId("synthetic_foreign_pool") },
-        { ...pool, remaining: resourceCount(4) },
+        {
+          ...pool,
+          disposition: { kind: "live" as const, remaining: resourceCount(4) },
+        },
         {
           ...pool,
           mechanics: {
@@ -742,7 +758,8 @@ test("a held copy blocks a two-handed grip and keeps its own charges through Bat
         },
       ].map((heldItemChargePool) => ({
         origin: { ...openingOrigin, heldItemChargePool },
-        issue: "Saved Battle held-item charge pool is contradictory",
+        issue:
+          "Battle held item charge pool does not match the opening owned item instance",
       }));
       for (const { origin, issue } of [...wrongCopies, ...wrongPools]) {
         const malformed = Result.getOrThrow(
@@ -1063,7 +1080,7 @@ test.each(["regular", "chatgpt"] as const)(
               const actor = session.state.combatants.get(holderId);
               assert(actor?.origin.kind === "character");
               const pool = actor.origin.heldItemChargePool;
-              assert(pool !== undefined);
+              assert(pool?.disposition.kind === "live");
               return {
                 state: session.state,
                 pending: sessionRoot.sessionStore.getPendingBattleTransaction(),
@@ -1071,7 +1088,7 @@ test.each(["regular", "chatgpt"] as const)(
                   sessionRoot.sessionStore.nextBattleActionSelectionId,
                 round: session.state.initiative.round,
                 hp: actor.hp,
-                remaining: pool.remaining,
+                remaining: pool.disposition.remaining,
                 magicAvailable: canSpendAction(
                   session.state.currentTurnResources,
                   "magic",
@@ -1281,4 +1298,479 @@ test.each(["regular", "chatgpt"] as const)(
       await host.server.close();
     }
   },
+);
+
+test.each([
+  { toolSurface: "regular", terminalFace: 1 },
+  { toolSurface: "chatgpt", terminalFace: 20 },
+] as const)(
+  "registered $toolSurface restores both last-charge rolls and settles the selected copy",
+  async ({ toolSurface, terminalFace }) => {
+    const { root, characterId, withCopies, spear } = heldChargeFixture(
+      syntheticHeldChargeDefinition({
+        kind: "last_charge_roll",
+        die: 20,
+        destroyOn: 1,
+      }),
+      2,
+    );
+    const repository = Result.getOrThrow(
+      openSqlitePlaySessionRepository(":memory:", root),
+    );
+    const requestIdentity = {
+      tag: "authenticated",
+      principalId: Result.getOrThrow(
+        decodePrincipalId("principal:last-charge-witness"),
+      ),
+    } as const;
+    const host = createDndMcpProtocolServer(root, undefined, {
+      toolSurface,
+      requestIdentity,
+      playSessionRepository: repository,
+    });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const client = new Client({
+      name: "last-charge-recovery",
+      version: "1.0.0",
+    });
+    try {
+      await host.server.connect(serverTransport);
+      await client.connect(clientTransport);
+      const created = await client.callTool({
+        name: "create_play_session",
+        arguments: {},
+      });
+      expect(created.isError).not.toBe(true);
+      const { playSessionId } = Schema.decodeUnknownSync(
+        Schema.Struct({ playSessionId: PlaySessionIdSchema }),
+      )(created.structuredContent);
+      const call = (name: string, args: Record<string, unknown> = {}) =>
+        client.callTool({ name, arguments: { playSessionId, ...args } });
+      const seed = withCopies.success;
+      assert(seed.hitPoints.tag === "positive");
+      const injured = {
+        ...seed,
+        hitPoints: { ...seed.hitPoints, currentHp: Hp(1) },
+      };
+      Result.getOrThrow(
+        await host.playSessions.run(
+          playSessionId,
+          requestIdentity,
+          (sessionRoot) => sessionRoot.sessionStore.characters.set(injured),
+        ),
+      );
+      const equipmentTool =
+        toolSurface === "regular"
+          ? "apply_character_session_operation"
+          : "set_equipment_loadout";
+      const equipmentArgs = {
+        characterId,
+        operation: {
+          kind: "setEquipmentLoadout",
+          loadout: { weapon: { itemId: spear, grip: "one_handed" }, heldItem },
+        },
+      };
+      expect((await call(equipmentTool, equipmentArgs)).isError).not.toBe(true);
+      expect(
+        (await call("start_battle", heldChargeBattleArgs(characterId))).isError,
+      ).not.toBe(true);
+      const readRoot = async () =>
+        Result.getOrThrow(
+          await host.playSessions.run(
+            playSessionId,
+            requestIdentity,
+            (sessionRoot) => sessionRoot,
+          ),
+        ).value;
+      const direct = await readRoot();
+      const discovery = Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+        jsonContentPayload(handleToolCall(direct, "discover_battle_acts", {})),
+      ).envelope?.frontier;
+      assert(discovery?.kind === "acts");
+      const act = discovery.acts.find(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "activateHeldItemCharge" &&
+          subject.instanceId === heldItem.instanceId &&
+          subject.activationId === "restore_spark",
+      );
+      assert(act !== undefined);
+      const subject = act.subject;
+      const [firstHole] = act.initialHoles;
+      assert(firstHole?.kind === "rolledDice");
+      const discoveryResponse = await call(
+        toolSurface === "regular"
+          ? "discover_battle_acts"
+          : "read_battle_state",
+      );
+      expect(discoveryResponse.isError).not.toBe(true);
+      async function initialHealingInput() {
+        if (toolSurface === "regular") {
+          const read = Schema.decodeUnknownSync(
+            Schema.Struct({
+              operation: Schema.Struct({ result: BattleSessionOutputSchema }),
+            }),
+          )(discoveryResponse.structuredContent);
+          const frontier = read.operation.result.envelope?.frontier;
+          assert(frontier?.kind === "acts");
+          const offered = frontier.acts.find(
+            (item) =>
+              item.subject.tag === "runtimeCommand" &&
+              item.subject.command === "activateHeldItemCharge" &&
+              item.subject.instanceId === heldItem.instanceId,
+          );
+          assert(offered !== undefined);
+          expect(offered.subject).toEqual(subject);
+          expect(offered.initialHoles).toEqual([firstHole]);
+          const [hole] = offered.initialHoles;
+          assert(hole?.kind === "rolledDice");
+          return {
+            kind: "rolledDice" as const,
+            holeId: hole.holeId,
+            value: [{ results: [3] }],
+          };
+        }
+        const guidance = registeredBattleGuidance(
+          discoveryResponse.structuredContent,
+        ).chatGptBattleOperations;
+        assert(guidance.kind === "acts");
+        const ready = guidance.acts
+          .flatMap((act) => (act.kind === "ready" ? act.readyCalls : []))
+          .find((call) => call.tool === heldChargeTool);
+        assert(ready !== undefined);
+        const directOpen = Schema.decodeUnknownSync(
+          BattleResolutionOutputSchema,
+        )(
+          jsonContentPayload(
+            CHATGPT_EXECUTION_TOOLS[heldChargeTool].handle(direct, { subject }),
+          ),
+        );
+        return nextRoll(
+          await call(heldChargeTool, ready.arguments),
+          directOpen,
+          3,
+        );
+      }
+      function nextRoll(
+        response: Awaited<ReturnType<typeof call>>,
+        directResult: typeof BattleResolutionOutputSchema.Type,
+        die: number,
+      ) {
+        expect(response.isError).not.toBe(true);
+        const result = registeredBattleResolution(response.structuredContent)
+          .operation.result;
+        expect(result.result).toEqual({ tag: "needsHoles" });
+        const frontier = result.envelope.frontier;
+        assert(frontier.kind === "holes");
+        expect(frontier).toEqual(directResult.envelope.frontier);
+        expect(frontier.replaySubject).toEqual(subject);
+        expect(frontier.holes).toHaveLength(1);
+        const hole = frontier.holes[0];
+        assert(hole?.kind === "rolledDice");
+        if (toolSurface === "chatgpt") {
+          const guidance = registeredBattleGuidance(
+            response.structuredContent,
+          ).chatGptBattleOperations;
+          assert(guidance.kind === "ordinaryContinuation");
+          expect(guidance.inputs.map((input) => input.holeId)).toEqual([
+            hole.holeId,
+          ]);
+        }
+        return {
+          kind: "rolledDice" as const,
+          holeId: hole.holeId,
+          value: [{ results: [die] }],
+        };
+      }
+      const fill = (answer: ReturnType<typeof nextRoll>) =>
+        toolSurface === "regular"
+          ? call("fill_battle_hole", { subject, fill: answer })
+          : call("provide_battle_input", { fill: answer });
+      function directFill(answer: ReturnType<typeof nextRoll>) {
+        return Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
+          jsonContentPayload(
+            handleToolCall(direct, "fill_battle_hole", {
+              subject,
+              fill: answer,
+            }),
+          ),
+        );
+      }
+      async function unpaid(
+        answer: ReturnType<typeof nextRoll>,
+        phase: "acts" | "holes",
+      ) {
+        const reopened = await readRoot();
+        const session = reopened.sessionStore.battleSession;
+        const actor = session?.state.combatants.get(holderId);
+        assert(session !== null && actor?.origin.kind === "character");
+        expect(actor.hp).toBe(1);
+        expect(actor.origin.heldItemChargePool?.disposition).toEqual({
+          kind: "live",
+          remaining: 2,
+        });
+        expect(
+          canSpendAction(session.state.currentTurnResources, "magic"),
+        ).toBe(true);
+        const read = await call("read_battle_state");
+        expect(read.isError).not.toBe(true);
+        const {
+          operation: { result },
+        } = Schema.decodeUnknownSync(
+          Schema.Struct({
+            operation: Schema.Struct({ result: BattleSessionOutputSchema }),
+          }),
+        )(read.structuredContent);
+        const frontier = result.envelope?.frontier;
+        if (phase === "acts") {
+          assert(frontier?.kind === "acts");
+          expect(frontier.acts).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({
+                subject,
+                initialHoles: [
+                  expect.objectContaining({ holeId: answer.holeId }),
+                ],
+              }),
+            ]),
+          );
+        } else {
+          assert(frontier?.kind === "holes");
+          expect(frontier.holes.map((hole) => hole.holeId)).toEqual([
+            answer.holeId,
+          ]);
+        }
+      }
+      const healing = await initialHealingInput();
+      expect(healing.holeId).toBe(firstHole.holeId);
+      await unpaid(healing, toolSurface === "regular" ? "acts" : "holes");
+      if (toolSurface === "chatgpt") {
+        const firstPending = Result.getOrThrow(repository.load(playSessionId));
+        assert(firstPending.tag === "found");
+        const { continuation, diceReplay } = firstPending.record;
+        const originalBytes = JSON.stringify(continuation);
+        const original = Result.getOrThrow(
+          parseContinuationGraph(JSON.parse(originalBytes)),
+        );
+        const restored = Result.getOrThrow(
+          decodePlaySessionContinuation(root, diceReplay.seed, original),
+        );
+        const frontier = Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+          jsonContentPayload(handleToolCall(restored, "read_battle_state", {})),
+        ).envelope?.frontier;
+        assert(frontier?.kind === "holes");
+        expect(frontier.replaySubject).toEqual(subject);
+        expect(
+          frontier.holes.map(({ kind, holeId }) => ({ kind, holeId })),
+        ).toEqual([{ kind: "rolledDice", holeId: healing.holeId }]);
+
+        const decoded = Result.getOrThrow(
+          decodeContinuationGraph(root, original),
+        );
+        const saved = Result.getOrThrow(parseCanonicalContinuation(decoded));
+        assert(saved.battle.tag === "activeBattle");
+        const pending = saved.battle.battle.pending;
+        assert(pending !== null);
+        expect(pending.subject).toEqual(subject);
+        expect(pending.fills).toEqual([]);
+        expect(pending.frontier).toEqual({
+          kind: "heldChargeRoll",
+          holeId: healing.holeId,
+        });
+        const predecessorFrontier = {
+          kind: "ordinaryHoles",
+          continuation: { kind: "ordinaryReplay" },
+        } as const;
+        assert(Reflect.set(pending, "frontier", predecessorFrontier));
+        const oldFrontierGraph = Result.getOrThrow(
+          parseContinuationGraph(
+            JSON.parse(
+              JSON.stringify(
+                Result.getOrThrow(encodeContinuationGraph(root, saved)),
+              ),
+            ),
+          ),
+        );
+        const reparsed = Result.getOrThrow(
+          parseCanonicalContinuation(
+            Result.getOrThrow(decodeContinuationGraph(root, oldFrontierGraph)),
+          ),
+        );
+        assert(reparsed.battle.tag === "activeBattle");
+        expect(reparsed.battle.battle.pending?.frontier).toEqual(
+          predecessorFrontier,
+        );
+        expect(
+          decodePlaySessionContinuation(
+            root,
+            diceReplay.seed,
+            oldFrontierGraph,
+          ),
+        ).toEqual(
+          Result.fail(
+            "Saved ordinaryHoles transaction derived ordinaryHoles for runtimeCommand; checkpoint stack 0.",
+          ),
+        );
+        expect(Result.getOrThrow(repository.load(playSessionId))).toEqual(
+          firstPending,
+        );
+        expect(JSON.stringify(continuation)).toBe(originalBytes);
+      }
+      const directTerminal = directFill(healing);
+      const terminal = nextRoll(
+        await fill(healing),
+        directTerminal,
+        terminalFace,
+      );
+      expect(terminal.holeId).not.toBe(healing.holeId);
+      await unpaid(terminal, "holes");
+      expect((await fill(healing)).isError).toBe(true);
+      await unpaid(terminal, "holes");
+      const pendingRecord = Result.getOrThrow(repository.load(playSessionId));
+      assert(pendingRecord.tag === "found");
+      const prior = pendingRecord.record;
+      const originalBytes = JSON.stringify(prior.continuation);
+      const original = Result.getOrThrow(
+        parseContinuationGraph(JSON.parse(originalBytes)),
+      );
+      const restored = Result.getOrThrow(
+        decodePlaySessionContinuation(root, prior.diceReplay.seed, original),
+      );
+      const restoredState = Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+        jsonContentPayload(handleToolCall(restored, "read_battle_state", {})),
+      ).envelope?.frontier;
+      assert(restoredState?.kind === "holes");
+      expect(restoredState.holes.map((hole) => hole.holeId)).toEqual([
+        terminal.holeId,
+      ]);
+
+      const decoded = Result.getOrThrow(
+        decodeContinuationGraph(root, original),
+      );
+      const canonical = Result.getOrThrow(parseCanonicalContinuation(decoded));
+      assert(canonical.battle.tag === "activeBattle");
+      const pendingFrontier = canonical.battle.battle.pending?.frontier;
+      assert(pendingFrontier?.kind === "heldChargeRoll");
+      expect(pendingFrontier.holeId).toBe(terminal.holeId);
+      assert(Reflect.deleteProperty(pendingFrontier, "holeId"));
+      const withoutIssuedHole = Result.getOrThrow(
+        parseContinuationGraph(
+          JSON.parse(
+            JSON.stringify(
+              Result.getOrThrow(encodeContinuationGraph(root, canonical)),
+            ),
+          ),
+        ),
+      );
+      const decodedWithoutIssuedHole = Result.getOrThrow(
+        decodeContinuationGraph(root, withoutIssuedHole),
+      );
+      const missingHole =
+        "Saved canonical state is invalid at continuation.battle.battle.pending.frontier.holeId.";
+      expect(parseCanonicalContinuation(decodedWithoutIssuedHole)).toEqual(
+        Result.fail(missingHole),
+      );
+      expect(
+        decodePlaySessionContinuation(
+          root,
+          prior.diceReplay.seed,
+          withoutIssuedHole,
+        ),
+      ).toEqual(Result.fail(missingHole));
+      expect(JSON.stringify(prior.continuation)).toBe(originalBytes);
+
+      const changedCatalog = fixture(
+        false,
+        syntheticHeldChargeDefinition(),
+      ).root;
+      const changedPolicy = decodePlaySessionContinuation(
+        changedCatalog,
+        prior.diceReplay.seed,
+        prior.continuation,
+      );
+      expect(
+        Result.isFailure(changedPolicy) && changedPolicy.failure,
+      ).toContain(
+        "Battle held item charge pool does not match the opening owned item instance",
+      );
+      const resolved = await fill(terminal);
+      expect(resolved.isError).not.toBe(true);
+      expect(
+        registeredBattleResolution(resolved.structuredContent).operation.result,
+      ).toEqual(directFill(terminal));
+      const paid = (await readRoot()).sessionStore.battleSession;
+      assert(paid !== null);
+      expect(paid.state).toEqual(direct.sessionStore.battleSession?.state);
+      const actor = paid.state.combatants.get(holderId);
+      assert(actor?.origin.kind === "character");
+      expect(actor.hp).toBe(4);
+      expect(canSpendAction(paid.state.currentTurnResources, "magic")).toBe(
+        false,
+      );
+      expect(actor.origin.heldItemChargePool?.disposition).toMatchObject(
+        terminalFace === 1
+          ? {
+              kind: "destroyed",
+              activationId: "restore_spark",
+              result: 1,
+              preSpendRemaining: 2,
+              holeId: terminal.holeId,
+            }
+          : { kind: "live", remaining: 0 },
+      );
+      expect((await call("end_battle")).isError).not.toBe(true);
+      expect(handleToolCall(direct, "end_battle", {})).not.toHaveProperty(
+        "isError",
+        true,
+      );
+      const ended = Result.getOrThrow(repository.load(playSessionId));
+      assert(ended.tag === "found");
+      expect(
+        Result.getOrThrow(
+          repository.commit(prior, {
+            tenure: prior.tenure,
+            continuation: prior.continuation,
+          }),
+        ),
+      ).toEqual({ tag: "revisionConflict" });
+      expect(Result.getOrThrow(repository.load(playSessionId))).toEqual(ended);
+      expect((await fill(terminal)).isError).toBe(true);
+      const released = await readRoot();
+      expect(released.sessionStore.battleSession).toBeNull();
+      const sheet = released.sessionStore.characters.get(characterId);
+      assert(sheet?.tag === "available");
+      expect(sheet).toEqual(direct.sessionStore.characters.get(characterId));
+      expect(sheet.hitPoints).toMatchObject({ tag: "positive", currentHp: 4 });
+      expect(sheet.build.equipment.loadout.heldItem).toEqual(
+        terminalFace === 1 ? undefined : heldItem,
+      );
+      const selected = sheet.build.equipment.owned.filter(
+        (item) => item.kind === "itemInstance",
+      );
+      expect(selected).toEqual([
+        ...(terminalFace === 1
+          ? []
+          : [
+              {
+                kind: "itemInstance",
+                instanceId: heldItem.instanceId,
+                definitionId: "synthetic_glimmer_coil",
+                remaining: 0,
+              },
+            ]),
+        {
+          kind: "itemInstance",
+          instanceId: sibling,
+          definitionId: "synthetic_glimmer_coil",
+          remaining: 4,
+        },
+      ]);
+    } finally {
+      await client.close();
+      await host.server.close();
+      repository.close();
+    }
+  },
+  SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
 );

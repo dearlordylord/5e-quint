@@ -2224,158 +2224,167 @@ function battleSubjectKey(subject: BattleSubject): string {
       ]),
     ),
     Match.orElse((remainingSubject) =>
-      Match.value(remainingSubject).pipe(
-        Match.when({ tag: "action", action: "attack" }, (attack) =>
-          JSON.stringify([
-            attack.tag,
-            attack.actorId,
-            attack.action,
-            attackExecutionSelectionKey(attack),
-            "weaponChange" in attack ? (attack.weaponChange ?? null) : null,
-          ]),
-        ),
-        Match.when({ tag: "action", action: "dash" }, (action) =>
-          JSON.stringify([
-            action.tag,
-            action.actorId,
-            action.action,
-            action.speedKind,
-          ]),
-        ),
-        Match.when({ tag: "action", action: "disengage" }, (action) =>
-          JSON.stringify([action.tag, action.actorId, action.action]),
-        ),
-        Match.when({ tag: "action", action: "dodge" }, (action) =>
-          JSON.stringify([action.tag, action.actorId, action.action]),
-        ),
-        Match.when({ tag: "action", action: "helpAttack" }, (action) =>
-          JSON.stringify([action.tag, action.actorId, action.action]),
-        ),
-        Match.when({ tag: "action", action: "helpAbilityCheck" }, (action) =>
-          JSON.stringify([action.tag, action.actorId, action.action]),
-        ),
-        Match.when({ tag: "action", action: "hide" }, (action) =>
-          JSON.stringify([action.tag, action.actorId, action.action]),
-        ),
-        Match.when({ tag: "action", action: "multiattack" }, (action) =>
-          JSON.stringify([
-            action.tag,
-            action.actorId,
-            action.action,
-            action.procedureRef,
-          ]),
-        ),
-        Match.when({ tag: "action", action: "ready" }, (action) =>
-          JSON.stringify([action.tag, action.actorId, action.action]),
-        ),
-        Match.when({ tag: "action", action: "search" }, (action) =>
-          JSON.stringify([action.tag, action.actorId, action.action]),
-        ),
-        Match.when({ tag: "action", action: "grapple" }, (action) =>
-          JSON.stringify([
-            action.tag,
-            action.actorId,
-            action.action,
-            "weaponChange" in action ? (action.weaponChange ?? null) : null,
-          ]),
-        ),
-        Match.when({ tag: "action", action: "escapeGrapple" }, (action) =>
-          JSON.stringify([
-            action.tag,
-            action.actorId,
-            action.action,
-            action.skill,
-          ]),
-        ),
-        Match.when(
-          { tag: "action", action: "escapeSpellRestraint" },
-          (action) =>
+      Match.value(remainingSubject)
+        .pipe(
+          Match.when({ tag: "action", action: "attack" }, (attack) =>
+            JSON.stringify([
+              attack.tag,
+              attack.actorId,
+              attack.action,
+              attackExecutionSelectionKey(attack),
+              "weaponChange" in attack ? (attack.weaponChange ?? null) : null,
+            ]),
+          ),
+          Match.when({ tag: "action", action: "dash" }, (action) =>
             JSON.stringify([
               action.tag,
               action.actorId,
               action.action,
-              action.targetId,
-              action.effectRef,
+              action.speedKind,
             ]),
-        ),
-        Match.when(
-          { tag: "bonusAction", action: "statBlockActionOption" },
-          (action) =>
+          ),
+          Match.when({ tag: "action", action: "disengage" }, (action) =>
+            JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when({ tag: "action", action: "dodge" }, (action) =>
+            JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when({ tag: "action", action: "helpAttack" }, (action) =>
+            JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when({ tag: "action", action: "helpAbilityCheck" }, (action) =>
+            JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when({ tag: "action", action: "hide" }, (action) =>
+            JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when({ tag: "action", action: "multiattack" }, (action) =>
             JSON.stringify([
               action.tag,
               action.actorId,
               action.action,
               action.procedureRef,
-              action.standardAction,
             ]),
-        ),
-        Match.when({ tag: "bonusActionStandardAction" }, (action) =>
-          JSON.stringify([
-            action.tag,
-            action.actorId,
-            action.procedureRef,
-            action.action,
-            "speedKind" in action ? action.speedKind : null,
-          ]),
-        ),
-        Match.when({ tag: "actionSpell" }, (spell) =>
-          JSON.stringify([
-            spell.tag,
-            spell.actorId,
-            spell.procedureRef,
-            spellSubjectModeKey(spell.mode),
-            spellMetamagicSelectionKey(spell.metamagic),
-          ]),
-        ),
-        Match.when({ tag: "bonusActionSpell" }, (spell) =>
-          JSON.stringify([
-            spell.tag,
-            spell.actorId,
-            spell.procedureRef,
-            spellSubjectModeKey(spell.mode),
-            spellMetamagicSelectionKey(spell.metamagic),
-          ]),
-        ),
-        Match.when({ tag: "unitFeature" }, (feature) =>
-          JSON.stringify([feature.tag, feature.actorId, feature.procedureRef]),
-        ),
-        Match.when(
-          { tag: "runtimeCommand", command: "activateHeldItemCharge" },
-          (command) =>
+          ),
+          Match.when({ tag: "action", action: "ready" }, (action) =>
+            JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when({ tag: "action", action: "search" }, (action) =>
+            JSON.stringify([action.tag, action.actorId, action.action]),
+          ),
+          Match.when({ tag: "action", action: "grapple" }, (action) =>
+            JSON.stringify([
+              action.tag,
+              action.actorId,
+              action.action,
+              "weaponChange" in action ? (action.weaponChange ?? null) : null,
+            ]),
+          ),
+          Match.when({ tag: "action", action: "escapeGrapple" }, (action) =>
+            JSON.stringify([
+              action.tag,
+              action.actorId,
+              action.action,
+              action.skill,
+            ]),
+          ),
+          Match.when(
+            { tag: "action", action: "escapeSpellRestraint" },
+            (action) =>
+              JSON.stringify([
+                action.tag,
+                action.actorId,
+                action.action,
+                action.targetId,
+                action.effectRef,
+              ]),
+          ),
+          Match.when(
+            { tag: "bonusAction", action: "statBlockActionOption" },
+            (action) =>
+              JSON.stringify([
+                action.tag,
+                action.actorId,
+                action.action,
+                action.procedureRef,
+                action.standardAction,
+              ]),
+          ),
+          Match.when({ tag: "bonusActionStandardAction" }, (action) =>
+            JSON.stringify([
+              action.tag,
+              action.actorId,
+              action.procedureRef,
+              action.action,
+              "speedKind" in action ? action.speedKind : null,
+            ]),
+          ),
+          Match.when({ tag: "actionSpell" }, (spell) =>
+            JSON.stringify([
+              spell.tag,
+              spell.actorId,
+              spell.procedureRef,
+              spellSubjectModeKey(spell.mode),
+              spellMetamagicSelectionKey(spell.metamagic),
+            ]),
+          ),
+          Match.when({ tag: "bonusActionSpell" }, (spell) =>
+            JSON.stringify([
+              spell.tag,
+              spell.actorId,
+              spell.procedureRef,
+              spellSubjectModeKey(spell.mode),
+              spellMetamagicSelectionKey(spell.metamagic),
+            ]),
+          ),
+          Match.when({ tag: "unitFeature" }, (feature) =>
+            JSON.stringify([
+              feature.tag,
+              feature.actorId,
+              feature.procedureRef,
+            ]),
+          ),
+        )
+        .pipe(
+          Match.when(
+            { tag: "runtimeCommand", command: "activateHeldItemCharge" },
+            (command) =>
+              JSON.stringify([
+                command.tag,
+                command.actorId,
+                command.command,
+                command.instanceId,
+                command.activationId,
+              ]),
+          ),
+          Match.when({ tag: "runtimeCommand" }, (command) =>
             JSON.stringify([
               command.tag,
               command.actorId,
               command.command,
-              command.instanceId,
-              command.activationId,
+              ...runtimeCommandReferenceKey(command),
+              "procedureRef" in command ? command.procedureRef : null,
+              "attackAbility" in command
+                ? (command.attackAbility ?? null)
+                : null,
+              "attackDamageType" in command
+                ? (command.attackDamageType ?? null)
+                : null,
+              "sourceCombatantId" in command ? command.sourceCombatantId : null,
+              "condition" in command ? command.condition : null,
+              "mode" in command ? command.mode : null,
+              "naturalWeaponDamageType" in command
+                ? command.naturalWeaponDamageType
+                : null,
+              "areaId" in command ? command.areaId : null,
+              runtimeCommandEffectOccurrenceKey(command),
+              "trigger" in command ? command.trigger : null,
+              runtimeCommandAreaMembershipTrigger(command),
+              "relevantEffect" in command ? command.relevantEffect : null,
             ]),
+          ),
+          Match.exhaustive,
         ),
-        Match.when({ tag: "runtimeCommand" }, (command) =>
-          JSON.stringify([
-            command.tag,
-            command.actorId,
-            command.command,
-            ...runtimeCommandReferenceKey(command),
-            "procedureRef" in command ? command.procedureRef : null,
-            "attackAbility" in command ? (command.attackAbility ?? null) : null,
-            "attackDamageType" in command
-              ? (command.attackDamageType ?? null)
-              : null,
-            "sourceCombatantId" in command ? command.sourceCombatantId : null,
-            "condition" in command ? command.condition : null,
-            "mode" in command ? command.mode : null,
-            "naturalWeaponDamageType" in command
-              ? command.naturalWeaponDamageType
-              : null,
-            "areaId" in command ? command.areaId : null,
-            runtimeCommandEffectOccurrenceKey(command),
-            "trigger" in command ? command.trigger : null,
-            runtimeCommandAreaMembershipTrigger(command),
-            "relevantEffect" in command ? command.relevantEffect : null,
-          ]),
-        ),
-        Match.exhaustive,
-      ),
     ),
   );
 }

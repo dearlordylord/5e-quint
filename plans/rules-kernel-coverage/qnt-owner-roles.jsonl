@@ -560,3 +560,4 @@
 {"ownerPath":"packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt","role":"semantic-core","evidence":"Owns affordability, occurrence admission, and atomic selected-copy charge cost, capped healing and Magic action use."}
 {"ownerPath":"packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt","role":"proof-only","evidence":"Focused run examples for repeated input, exhaustion, and insufficient balances."}
 {"ownerPath":"packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt","role":"mbt-fixture","evidence":"Deterministic runtime replay for retained unanswered payment, stale input on a later turn and copy exhaustion."}
+{"ownerPath":"packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt","role":"mbt-fixture","evidence":"Deterministic replay of both retained phases, earlier terminal roll rejection, survival and destruction."}

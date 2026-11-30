@@ -904,36 +904,44 @@ function isSpatialMeleeSpellAttackProxySubject(
   return subject.tag === "actionSpell" || subject.tag === "bonusActionSpell";
 }
 
-function resolveImmediateRuntimeCommand(
-  input: AdmittedBattleResolutionInput,
-): BattleResolutionResult | null {
-  const admittedSubject = input.subject;
-  if (admittedSubject.tag === "runtimeCommand") {
-    if (admittedSubject.command === "activateHeldItemCharge") {
-      return consumeOrCloseLegendaryActionWindow(
-        admittedSubject,
-        resolveHeldItemChargeActivation({ ...input, subject: admittedSubject }),
-      );
+function routeImmediateRuntimeCommand(
+  input: Extract<
+    AdmittedBattleResolutionInput,
+    { readonly admissionKind: "general" }
+  >,
+) {
+  const subject = input.subject;
+  if (subject.tag === "runtimeCommand") {
+    if (subject.command === "activateHeldItemCharge") {
+      return {
+        kind: "immediate",
+        result: consumeOrCloseLegendaryActionWindow(
+          subject,
+          resolveHeldItemChargeActivation({ ...input, subject }),
+        ),
+      } as const;
     }
-    if (admittedSubject.command === "resolveFallDamageLanding") {
-      return consumeOrCloseLegendaryActionWindow(
-        admittedSubject,
-        resolveFallDamageLandingSubject({
-          ...input,
-          subject: admittedSubject,
-          frame: null,
-        }),
-      );
+    if (subject.command === "resolveFallDamageLanding") {
+      return {
+        kind: "immediate",
+        result: consumeOrCloseLegendaryActionWindow(
+          subject,
+          resolveFallDamageLandingSubject({ ...input, subject, frame: null }),
+        ),
+      } as const;
     }
-    if (admittedSubject.command === "resolveGrantedFlightEnd") {
-      return invalidResult(
-        input.state,
-        "staleSubject",
-        "There is no current granted flight end to resolve.",
-      );
+    if (subject.command === "resolveGrantedFlightEnd") {
+      return {
+        kind: "immediate",
+        result: invalidResult(
+          input.state,
+          "staleSubject",
+          "There is no current granted flight end to resolve.",
+        ),
+      } as const;
     }
   }
-  return null;
+  return { kind: "deferred", subject } as const;
 }
 
 function resolveBattleSubjectAfterD20TestRerolls(
@@ -969,11 +977,10 @@ function resolveBattleSubjectAfterD20TestRerolls(
       resolveSpecializedAdmission(input),
     );
   }
-  const admittedSubject = input.subject;
-  const immediateRuntimeResult = resolveImmediateRuntimeCommand(input);
-  if (immediateRuntimeResult !== null) return immediateRuntimeResult;
+  const commandRoute = routeImmediateRuntimeCommand(input);
+  if (commandRoute.kind === "immediate") return commandRoute.result;
   const result = (() => {
-    const subject = admittedSubject;
+    const subject = commandRoute.subject;
     if (isLongCastingCommandSubject(subject)) {
       return resolveLongCastingCommand(
         { ...input, subject },

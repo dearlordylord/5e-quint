@@ -63,6 +63,8 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "compelledDropPosition",
         () => "compelledDropPosition" as const,
       ),
+    )
+    .pipe(
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
         "helpAttackAllyDecision",

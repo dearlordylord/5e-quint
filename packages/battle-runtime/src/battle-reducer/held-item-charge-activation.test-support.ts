@@ -15,17 +15,22 @@ import {
 } from "../battle-runtime-transaction.ts";
 import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
 import type { BattleRolledDiceFill } from "../battle-state-execution.ts";
+import type { HeldItemLastChargeDestruction } from "../held-item-charge-pool.ts";
 import type { BattleHeldItemChargeActivationSubject } from "./held-item-charge-activation.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 
-export function fixture(remaining: number, maxHp = 20) {
+export function fixture(
+  remaining: number,
+  maxHp = 20,
+  lastChargeDestruction?: HeldItemLastChargeDestruction,
+) {
   const definition = decodeMagicItemRecordSync({
     kind: "magic_item",
     id: "synthetic_held_restorative_coil",
     name: "Synthetic Held Restorative Coil",
     rarity: "uncommon",
     requiresAttunement: false,
-    destruction: { kind: "none" },
+    destruction: lastChargeDestruction ?? { kind: "none" },
     provenance: { kind: "synthetic-test", section: "Held charge activation" },
     mechanics: {
       family: "shared_charge_pool",
@@ -64,6 +69,9 @@ export function fixture(remaining: number, maxHp = 20) {
             definitionId: definition.id,
             mechanics: definition.mechanics,
             remaining: resourceCount(remaining),
+            ...(lastChargeDestruction === undefined
+              ? {}
+              : { lastChargeDestruction }),
           },
         },
       },
@@ -79,6 +87,17 @@ export function activations(session: BattleRuntimeSession) {
       ? [subject]
       : [],
   );
+}
+
+export function livePool(
+  session: BattleRuntimeSession,
+  actorId: ReturnType<typeof combatantId>,
+) {
+  const disposition = actorState(session, actorId).origin.heldItemChargePool
+    ?.disposition;
+  if (disposition?.kind !== "live")
+    throw new Error("Expected a live charge Pool.");
+  return disposition;
 }
 
 export function actorState(

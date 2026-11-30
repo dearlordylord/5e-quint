@@ -133,7 +133,7 @@ export function restoreCharacterBuildPlayState(input: {
       preparedSpells,
       unitLibrary,
     );
-    yield* validateRetainedEquipment({
+    yield* validateRetainedCharacterEquipment({
       build: prepared,
       equipment,
       unitLibrary,
@@ -155,8 +155,11 @@ export function restoreCharacterBuildPlayState(input: {
   });
 }
 
-function validateRetainedEquipment(input: {
-  readonly build: CharacterBuild;
+export function validateRetainedCharacterEquipment(input: {
+  readonly build: Pick<
+    CharacterBuildProjection,
+    "progression" | "proficiencyChoices" | "equipment"
+  >;
   readonly equipment: RetainedCharacterEquipment;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<void, RetainedEquipmentIssue> {

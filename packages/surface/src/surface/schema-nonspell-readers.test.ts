@@ -25,12 +25,13 @@ import {
   WizardClassRecordSchema,
 } from "./schema-nonspell.ts";
 import { decodeMagicItemRecordSync } from "./schema.ts";
+import type { ItemDestructionPolicy } from "./types.ts";
 
 const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface non-spell schema readers", () => {
-  test("admits and traces two held Magic activations spending from one charge Pool", () => {
+  function sharedChargeItemFixture() {
     const activation = {
       activationId: "restore_spark",
       poolId: "glimmer",
@@ -77,6 +78,50 @@ describe("Surface non-spell schema readers", () => {
       mechanics,
     };
 
+    return { record, mechanics, activation, second };
+  }
+
+  test("reads the synthetic held item's last-charge d20 policy separately from its activations", () => {
+    const { record, mechanics, activation, second } = sharedChargeItemFixture();
+    const destruction = {
+      kind: "last_charge_roll",
+      die: 20,
+      destroyOn: 1,
+    } as const satisfies ItemDestructionPolicy;
+    const item = {
+      ...record,
+      destruction,
+      mechanics: {
+        ...mechanics,
+        activations: [activation, { ...second, chargeCost: 3 }],
+      },
+    };
+    expect(decodeMagicItemRecordSync(item)).toEqual(item);
+    const withoutRoll = { ...item, destruction: record.destruction };
+    expect(decodeMagicItemRecordSync(withoutRoll)).toEqual(withoutRoll);
+    for (const invalid of [
+      { kind: "last_charge_roll", die: 20 },
+      { ...destruction, die: "20" },
+      { ...destruction, kind: "permanent_on_empty" },
+      { ...destruction, rolled: 1 },
+    ]) {
+      expect(() =>
+        decodeMagicItemRecordSync({ ...item, destruction: invalid }),
+      ).toThrow(/destruction/);
+    }
+    expect(() =>
+      decodeMagicItemRecordSync({
+        ...item,
+        mechanics: {
+          ...item.mechanics,
+          pool: { ...mechanics.pool, destruction },
+        },
+      }),
+    ).toThrow(/pool/);
+  });
+
+  test("admits and traces two held Magic activations spending from one charge Pool", () => {
+    const { record, mechanics, activation, second } = sharedChargeItemFixture();
     const decoded = decodeMagicItemRecordSync(record);
     expect(decoded).toMatchObject({ mechanics });
     const trace = traceMagicItemUnit(decoded);

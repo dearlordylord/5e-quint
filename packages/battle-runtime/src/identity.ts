@@ -126,6 +126,10 @@ export const SpellId = NonEmptyTrimmedStringSchema.pipe(
 export type SpellId = typeof SpellId.Type;
 export const spellId: (value: string) => SpellId = SpellId.make;
 
+export const BattleHoleIdSchema = NonEmptyTrimmedStringSchema.pipe(
+  Schema.brand("HoleId"),
+);
+
 export const BattleId = NonEmptyTrimmedStringSchema.pipe(
   Schema.brand("BattleId"),
 );

@@ -1,3 +1,9 @@
+export type {
+  HeldItemChargePool,
+  HeldItemChargePoolInit,
+  HeldItemLastChargeDestruction,
+} from "./held-item-charge-pool.ts";
+
 export { RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS } from "./battle-state-execution.ts";
 export { D20_TEST_DIE_MINIMUM_EFFECT_KIND } from "./battle-state-execution.ts";
 export { creatureSpellProcedure } from "./creature-spell-procedure.ts";

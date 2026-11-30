@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 193,
-    "covered": 182,
+    "total": 195,
+    "covered": 184,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 153,
+      "battle": 155,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 182,
+      "covered": 184,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -27,16 +27,16 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 211,
+    "total": 214,
     "bySubject": {
-      "battle-hole-family": 105,
-      "battle-fill-kind": 63,
-      "battle-subject-kind": 43
+      "battle-hole-family": 106,
+      "battle-fill-kind": 64,
+      "battle-subject-kind": 44
     },
     "byClassification": {
-      "semantic-frontier": 156,
+      "semantic-frontier": 157,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 55,
+      "table-owned-fact": 57,
       "unsupported-dead-branch": 0
     }
   },
@@ -1104,6 +1104,12 @@
           "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-druid-wild-shape-form-lifecycle.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/wild-shape-ground-object-lifecycle.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt",
+          "stepAction": "stepOwnedCopy"
         }
       ],
       "profiles": ["unit-feature.druid-wild-shape-known-form"],
@@ -1111,7 +1117,7 @@
         "packages/battle-runtime/battle-runtime-druid-wild-shape.qnt",
         "packages/battle-runtime/battle-runtime-shape-shifting.qnt"
       ],
-      "reason": "The existing equipment resolution owner also counts fallen carried spare weapons using the same disposition input and leaves their presence out of held-loadout projections. The runtime contract authors fall/merge/wear choices for a carried spare, checks discovery/resolution candidate agreement, no implicit equip or attack, and persistent fallen custody after reversion. Existing focused MBT scopes remain unchanged; no execution is claimed by this mapping.",
+      "reason": "The existing equipment resolution owner also counts fallen carried spare weapons using the same disposition input and leaves their presence out of held-loadout projections. The runtime contract authors fall/merge/wear choices for a carried spare, checks discovery/resolution candidate agreement, no implicit equip or attack, and persistent fallen custody after reversion. The independent owned-copy MBT models held, retained, and grounded custody with reversion; no execution is claimed by this mapping.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
@@ -2996,6 +3002,12 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -7106,6 +7118,72 @@
         "ASSUMPTIONS.md#A70-A-die-added-to-a-missed-attack-roll-answers-the-Armor-Class-as-it-stands"
       ],
       "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+    },
+    {
+      "id": "BATTLE.ITEM.HELD_CHARGE_HEALING",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "A four-transition replay resumes a pending roll, pays the first activation, rejects its earlier roll on an affordable later turn, and pays a fresh roll to zero. It compares current copy custody, balance, capped Hit Points and Magic action availability against the formal transition.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["magic-item.held-charge-healing"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "reason": "The admitted non-consumable charge Pool binds one held copy to an authored fixed-cost immediate self-healing Magic action. An unanswered roll preserves the Pool and its original occurrence. Valid settlement debits once and caps healing; reaching zero does not remove the physical copy. Recharge and destructive policies are outside this operation.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Activating-a-Magic-Item",
+        ".references/srd-5.2.1/rules-glossary.md#Magic-[Action]",
+        ".references/srd-5.2.1/playing-the-game.md#Healing"
+      ],
+      "title": "Ordinary held item charge expenditure and capped self-healing"
+    },
+    {
+      "id": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "Two four-transition replays restore both issued rolls, reject an actual earlier occurrence, and settle the last charge with a destructive or surviving result. Each step compares Hit Points, Magic action availability, custody, usable balance and terminal-roll availability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["magic-item.held-last-charge-destruction"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "reason": "An admitted held copy asks for a d20 after a valid healing roll for an exact-balance spend. The unanswered roll preserves pre-payment state. A matching terminal roll pays and heals once. A result of one destroys the copy and two through twenty leave it held at zero.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Wand-of-Magic-Missiles",
+        ".references/srd-5.2.1/rules-glossary.md#Magic-[Action]",
+        ".references/srd-5.2.1/playing-the-game.md#Healing"
+      ],
+      "title": "Last held charge asks for a destruction roll before atomic settlement"
     }
   ],
   "battleHoleFrontier": [
@@ -7905,11 +7983,15 @@
     },
     {
       "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "coveredByObligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.ITEM.HELD_CHARGE_HEALING",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleUnitFeatureRollHole",
-      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation.",
+      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions.",
       "subject": "battle-hole-family"
     },
     {
@@ -9356,6 +9438,30 @@
       "subject": "battle-fill-kind"
     },
     {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.COMMAND.OPTION_AND_NEXT_TURN"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "compelledDropPosition",
+      "id": "BattleCompelledDropPositionHole",
+      "reason": "During Command’s Drop, Battle identifies the held item and asks the Table where it lands in the compelled creature’s space.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.COMMAND.OPTION_AND_NEXT_TURN"
+      ],
+      "fillKind": "compelledDropPosition",
+      "followUpTaskIds": [],
+      "id": "compelledDropPosition",
+      "reason": "The Table gives the position for the identified item. Battle accepts one answer for that Command effect and item, grounds the held copy, and continues the compelled turn ending.",
+      "subject": "battle-fill-kind"
+    },
+    {
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY"],
       "followUpTaskIds": [],
@@ -9381,6 +9487,19 @@
       "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeWeaponGrip"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.ITEM.HELD_CHARGE_HEALING",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeHeldItemChargeActivation",
+      "reason": "The admitted runtime command selects one owned held copy and an authored activation. The owning transition binds its rolled-dice frontier to that same occurrence and settles the charge, healing and Magic action together.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeHeldItemChargeActivation"
     }
   ],
   "profileObligations": [
@@ -10366,6 +10485,14 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ongoing-feature-size-change"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_HEALING"],
+      "profileId": "magic-item.held-charge-healing"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"],
+      "profileId": "magic-item.held-last-charge-destruction"
     }
   ],
   "qntOwnerRoles": [
@@ -14366,6 +14493,33 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns affordability, occurrence admission, and atomic selected-copy charge cost, capped healing and Magic action use.",
+      "obligationIds": [
+        "BATTLE.ITEM.HELD_CHARGE_HEALING",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run examples for repeated input, exhaustion, and insufficient balances.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Deterministic runtime replay for retained unanswered payment, stale input on a later turn and copy exhaustion.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Deterministic replay of both retained phases, earlier terminal roll rejection, survival and destruction.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [
@@ -14689,6 +14843,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-gust-of-wind.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
       "role": "semantic-core"
     },
     {
@@ -18273,10 +18437,12 @@
         "int",
         "bool",
         "if-expression",
+        "let-binding",
         "arithmetic",
         "comparison",
         "boolean-connective",
         "pattern-match",
+        "set",
         "fold",
         "list"
       ],
@@ -22320,6 +22486,54 @@
         "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.ITEM.HELD_CHARGE_HEALING",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+        "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -22553,6 +22767,8 @@
     "character-sheet.wall-of-stone-session-invocation",
     "character-sheet.weapon-mastery-class-level-reselection",
     "character-sheet.weapon-mastery-reselection",
+    "magic-item.held-charge-healing",
+    "magic-item.held-last-charge-destruction",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",
