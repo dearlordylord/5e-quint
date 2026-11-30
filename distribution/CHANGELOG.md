@@ -2,6 +2,30 @@
 
 ## 0.2.0 — unreleased
 
+- Hypnotic Pattern, Sleep and Hideous Laughter now give their conditions
+  through the `condition` active effect, which can give more than one
+  condition: its `condition` field is now a non-empty `conditions` list, and it
+  gains a `speed` field (`null` or `{ kind: "zero" }`). This replaces the
+  `saveGatedAreaControl`, `stagedSaveConditionApplied`,
+  `stagedSaveConditionPendingRepeat` and `saveGatedConditionWithRepeat` kinds.
+  Two ending clauses are new: `shake`, ended by another creature's shake
+  action within its `shakerReach` or by any damage, with an optional
+  `followUpSave` that swaps the conditions on a failed save at the end of the
+  target's next turn (Sleep), and a `damageSave` on `endTurnSave`, offered
+  each time the target takes damage (Hideous Laughter). The turn restriction
+  `cannotEndProneOnItself` stops the target standing up. Hideous Laughter's
+  end-of-turn save now asks through the `conditionEndTurnSave` hole, and the
+  damage save hole's `saveGatedConditionRepeatSave` no longer carries a
+  `trigger`; its save, and the staged condition repeat save, take any ability.
+  Condition end-turn save hole keys now include the effect. The end-turn and
+  counted end-turn save holes carry `conditions` instead of `condition`, as
+  does the `spellTurnStartDamage` trigger. The saving-throw modifier input `avoidsCondition` is now
+  `avoidsConditions`, and the Speed-zero source `areaControlEffect` is
+  `conditionEffect`. Sleep now ends the caster's Concentration when its last
+  effect ends, as Hypnotic Pattern already did. Saved battles and
+  continuations that store the old kinds, fields, holes or hole keys must be
+  migrated by hand.
+
 - Conditions that an effect gives now share one active effect kind,
   `condition`, whose `end` clause says what ends it early: nothing before it
   expires (`expiry`), an escape, any damage, the target's own action, a

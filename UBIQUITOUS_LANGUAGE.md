@@ -152,7 +152,9 @@ This table is a support-layer projection of the SRD condition text. Quint remain
 - A **Standalone Condition** is one no active effect gives: it lasts until a rule ends it, such as Prone from a fall until the creature stands up, or the Prone an effect's Unconscious leaves behind ("When this condition ends, you remain Prone").
 - The runtime stores only Standalone Conditions and derives the rest. A condition an effect gives is never stored as Standalone, except the Prone its Unconscious leaves behind, which is stored when the effect is applied so that it outlasts the effect.
 - A condition the creature is immune to doesn't affect it while the Immunity lasts (ASSUMPTIONS.md A83).
-- A **Condition Effect** is an active effect that gives one condition, whatever spell or feature applies it. Its **Ending Clause** says what can end it before its duration does: nothing, an escape, any damage, the target's own action, a repeated save, a save at the end of each of its turns, or a counted series of such saves. The source decides the clause; the clause, not the source, decides how the effect ends.
+- A **Condition Effect** is an active effect that gives one or more conditions, whatever spell or feature applies it. Its **Ending Clause** says what can end it before its duration does: nothing, an escape, any damage, the target's own action, a repeated save, a save at the end of each of its turns (which may also be offered when it takes damage, as a **Damage Save**), a counted series of such saves, or a **Shake** (another creature uses an action to shake or slap the target awake, within reach or within 5 feet, or any damage). The source decides the clause; the clause, not the source, decides how the effect ends.
+- A Shake clause may carry a **Follow-Up Save**: a save at the end of the target's next turn that, failed, swaps the effect's conditions for others and drops the follow-up (Sleep's Incapacitated becomes Unconscious).
+- A Condition Effect may also set the target's Speed to 0 while it lasts, or limit what the target can do on its turns, such as not ending Prone on its own (so it can't stand up).
 
 ### Action Resource Modeling
 
