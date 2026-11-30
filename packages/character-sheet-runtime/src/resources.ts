@@ -967,10 +967,7 @@ function classFeatureUseCountResourcesForBuild(
     const unit = getRequiredUnit(unitLibrary, resource.unitId);
     /* v8 ignore next -- @preserve -- An admitted point-pool resource id must resolve in the same Unit catalog. */
     if (Result.isFailure(unit)) return Result.fail(unit.failure);
-    const baseResetCadence = admittedUseCountResourceResetCadence(
-      unit.success,
-      resource.unitId,
-    );
+    const baseResetCadence = admittedUseCountResourceResetCadence(unit.success);
     if (Option.isNone(baseResetCadence)) continue;
     const resetCadence = resetCadenceWithUseCountResourceRecovery(
       build,
@@ -996,7 +993,6 @@ function classFeatureUseCountResourcesForBuild(
 
 function admittedUseCountResourceResetCadence(
   unit: UnitRecord,
-  resourceUnitId: CharacterBuildResource["unitId"],
 ): Option.Option<RestResetCadence | undefined> {
   const projection = projectCharacterSheetClassFeature(unit);
   const restExhaustionActivation = Option.isSome(projection)
@@ -1005,8 +1001,7 @@ function admittedUseCountResourceResetCadence(
   if (restExhaustionActivation !== undefined) {
     return Option.some(restExhaustionActivation.resetCadence);
   }
-  if (!isCharacterSheetUseCountResourceUnitId(resourceUnitId))
-    return Option.none();
+  if (!isCharacterSheetUseCountResourceUnitId(unit.id)) return Option.none();
   return Option.some(restResetCadenceForUseCountResourceUnit(unit));
 }
 
