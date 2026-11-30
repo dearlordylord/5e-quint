@@ -23,7 +23,9 @@ import {
   resolveBattleRuntimeSubject,
   resolveBattleSubject,
   endTurn,
+  type CharacterBattleResourceState,
 } from "@dnd/battle-runtime";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
   characterSheetResources,
   parseCharacterSheet,
@@ -248,6 +250,76 @@ describe("Hunter Ranger public SDK route", () => {
     });
     expect(settled.spellSlotExpenditures).toEqual(
       advanced.sheet.spellSlotExpenditures,
+    );
+  });
+
+  test("settlement rejects a Favored Enemy pool without a finite remaining use count", () => {
+    const fixture = ranger("escape_the_horde", 5);
+    const battleSession = battleSessionFromSheets({
+      battleIdText: "battle:hunter-free-cast-without-remaining-uses",
+      characters: [fixture],
+      monsters: [
+        monsterBattleInput(
+          preyId,
+          10,
+          srdStatBlock(statBlockId("stat_block_skeleton")),
+        ),
+      ],
+    });
+    const handoff = {
+      sheet: fixture.sheet,
+      combatantId: rangerId,
+      unitLibrary,
+    };
+    const settled = Result.getOrThrow(
+      settleCharacterSheetFromBattle({ ...handoff, battleSession }),
+    );
+    expect(settled.resourceExpenditures).toEqual(
+      fixture.sheet.resourceExpenditures,
+    );
+
+    const combatant = battleSession.state.combatants.get(rangerId);
+    const ownership = battleSession.context.characters
+      .get(rangerId)
+      ?.resourceOwnership.find(
+        ({ unit }) => unit.id === favoredEnemyMark.sourceUnitId,
+      );
+    if (combatant?.origin.kind !== "character" || ownership === undefined)
+      throw new Error("Expected the Ranger and its owned Favored Enemy pool.");
+    const resources = combatant.origin.resources.map(
+      (resource): CharacterBattleResourceState =>
+        resource.resourcePoolRef === ownership.resourcePoolRef
+          ? {
+              resourcePoolRef: resource.resourcePoolRef,
+              resource: { kind: "use_count", cap: { kind: "unlimited" } },
+              usedThisTurn: false,
+            }
+          : resource,
+    );
+    const invalidBattleSession = battleRuntimeSessionForTest({
+      state: {
+        ...battleSession.state,
+        combatants: new Map(battleSession.state.combatants).set(rangerId, {
+          ...combatant,
+          origin: { ...combatant.origin, resources },
+        }),
+      },
+      context: battleSession.context,
+    });
+
+    expect(
+      settleCharacterSheetFromBattle({
+        ...handoff,
+        battleSession: invalidBattleSession,
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "characterSheetBattleHandoffIssue",
+        message:
+          "Class feature free casts require a finite battle resource during battle handoff.",
+        handoffReason: "validation",
+        check: "spellAccessFreeCastCapShapeInvalid",
+      }),
     );
   });
 
