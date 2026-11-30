@@ -1039,7 +1039,7 @@ function replayPendingTransaction(input: {
   let transaction: BattlePendingTransaction | null = null;
   const catalog = optionalProperty("statBlockCatalog", input.statBlockCatalog);
   for (const operation of input.operations) {
-    const step =
+    const step: BattleRuntimeTransactionResult =
       operation.kind === "creatureFalls"
         ? settleCreatureFallsRuntimeTransaction({
             ...operation,
