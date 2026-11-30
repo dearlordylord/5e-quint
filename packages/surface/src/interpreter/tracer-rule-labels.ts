@@ -63,6 +63,7 @@ export function procedureForFamily(
   return Match.value(f).pipe(
     Match.when("triggered_reaction", () => "respond" as const),
     Match.when("anchored_trigger", () => "store" as const),
+    Match.when("written_illusion", () => "activate" as const),
     Match.when("glyph_warding", () => "store" as const),
     Match.when("magic_circle_ward", () => "activate" as const),
     Match.when("stone_merge", () => "activate" as const),

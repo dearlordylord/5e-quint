@@ -296,6 +296,7 @@ function isConditionImmunityTemporaryHitPointsRepresentation(
       { family: "triggered_reaction" },
       { family: "passive_hit_intercept" },
       { family: "anchored_trigger" },
+      { family: "written_illusion" },
       { family: "magic_circle_ward" },
       { family: "stone_merge" },
       { family: "glyph_warding" },

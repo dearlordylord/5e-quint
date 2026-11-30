@@ -71,7 +71,6 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("alarm"),
   unitId("comprehend_languages"),
   unitId("floating_disk"),
-  unitId("illusory_script"),
   unitId("silent_image"),
   unitId("unseen_servant"),
   unitId("arcane_lock"),
@@ -442,6 +441,19 @@ describe("spell cast hole frontier catalog", () => {
         ],
       }),
     );
+  });
+
+  test("keeps the published Illusory Script definition outside Battle procedure admission", () => {
+    const spell = unitLibrary.requireUnit("illusory_script");
+    expect(spell).toMatchObject({
+      kind: "spell",
+      mechanics: { family: "written_illusion" },
+    });
+    if (spell.kind !== "spell") throw new Error("Expected a Spell Definition.");
+    expect(inspectRegisteredSpellMechanicsForTest(spell)).toEqual({
+      tag: "notBattleOwned",
+      reason: { kind: "noMatchingBattleProcedure" },
+    });
   });
 
   test("catalogs exact first frontiers and canonical replay outcomes across runtime-attached level 0-5 Wizard SRD loadouts", () => {
