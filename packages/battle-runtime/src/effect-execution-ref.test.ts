@@ -16,7 +16,7 @@ import {
   removeBattleCombatants,
 } from "./battle-reducer/api-lifecycle.ts";
 import { Result } from "effect";
-import type { SpellActiveEffect } from "./effect-execution-ref.ts";
+import type { ReplayAddressableActiveEffect } from "./effect-execution-ref.ts";
 import {
   allocateBattleEffectOccurrencesForCreature,
   allocateBattleEffectExecutionRef,
@@ -30,7 +30,7 @@ const sourceId = combatantId("effect-source");
 function syntheticEffect(
   sourceProcedureRef: BattleProcedureExecutionRef,
   condition: "charmed" | "frightened",
-): SpellActiveEffect {
+): ReplayAddressableActiveEffect {
   return {
     kind: "condition",
     effectRef: battleEffectExecutionRefForTest(

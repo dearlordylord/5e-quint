@@ -13,8 +13,12 @@
   saves now ask through one `conditionEndTurnSave` saving-throw hole (the
   counted series through `conditionCountedEndTurnSave`), and
   `BattleSpellConditionEndTurnSavingThrowOutcomeHole` is renamed
-  `BattleConditionEndTurnSavingThrowOutcomeHole`. Saved battles that store the
-  old kinds or holes must be migrated by hand.
+  `BattleConditionEndTurnSavingThrowOutcomeHole`. Their hole keys now start
+  `battle:condition-end-turn-save` and `battle:condition-counted-end-turn-save`
+  (were `battle:spell-condition-…`; the `battle:unit-feature-condition-end-turn-save`
+  key is gone), and the start-turn occurrence `spellConditionTurnStartDamage` is
+  `conditionTurnStartDamage`. Saved battles and continuations that store the old
+  kinds, holes, hole keys or occurrence must be migrated by hand.
 
 - A creature's conditions now derive from what gives each one. Battle state
   stores only a creature's standalone conditions, as

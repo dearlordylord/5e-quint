@@ -161,7 +161,7 @@ import {
   removeHitPointBudgetConditionEffectsFromTarget,
   spellRestraintEffectFor,
   hitPointBudgetConditionShakeAwakeTargetChoices,
-  type SpellRestraintEffect,
+  type EscapableConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 
 import {
@@ -1828,17 +1828,17 @@ function resolveSuccessfulEscapeSpellRestraint(
   );
 }
 
-type AbilityCheckSpellConditionEffect = SpellRestraintEffect & {
+type AbilityCheckSpellConditionEffect = EscapableConditionEffect & {
   readonly end: {
     readonly escape: Extract<
-      SpellRestraintEffect["end"]["escape"],
+      EscapableConditionEffect["end"]["escape"],
       { readonly kind: "abilityCheck" }
     >;
   };
 };
 
 function isAbilityCheckSpellConditionEffect(
-  effect: SpellRestraintEffect,
+  effect: EscapableConditionEffect,
 ): effect is AbilityCheckSpellConditionEffect {
   return effect.end.escape.kind === "abilityCheck";
 }

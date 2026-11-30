@@ -1,3 +1,4 @@
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
@@ -64,6 +65,7 @@ import {
   reactionChoiceWithSubject,
   requireCharacterUnitProcedureRefForTest,
   requireHole,
+  requireNeedsHoles,
   requireOrdinaryFrontier,
   requireResolved,
   resolveBattleInterrupt,
@@ -851,6 +853,153 @@ describe("battle runtime: Cunning Strike", () => {
     expect(hasCondition(combatantConditions(recoveredTarget), "poisoned")).toBe(
       false,
     );
+  });
+
+  test("asks every end-of-turn condition save together, then counted saves", () => {
+    const window = cunningStrikeDamageWindow("poison");
+    const kit = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: window.damageAppliedFills,
+      }),
+      "toolPossessionFacts",
+    );
+    const needsSave = resolveBattleSubject({
+      state: window.state,
+      subject: window.subject,
+      fills: [
+        ...window.damageAppliedFills,
+        toolPossessionFactsFill(kit, ["poisoners_kit"]),
+      ],
+    });
+    const save = requireHole(needsSave, "savingThrowOutcome");
+    const poisoned = requireResolved(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [
+          ...window.damageAppliedFills,
+          toolPossessionFactsFill(kit, ["poisoners_kit"]),
+          savingThrowOutcomeFill(save, [
+            {
+              targetId: goblinId,
+              succeeded: false,
+              withoutRoll: true as const,
+            },
+          ]),
+        ],
+      }),
+    ).state;
+    const spellSave = {
+      ability: "wis",
+      dc: { kind: "fixed", dc: difficultyClass(12) },
+    } as const;
+    const withSpellConditions = [
+      {
+        kind: "condition" as const,
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "synthetic_end_turn_save_spell",
+        ),
+        sourceCombatantId: fighterId,
+        condition: "frightened" as const,
+        end: {
+          kind: "endTurnSave" as const,
+          save: spellSave,
+          heightenedSpellTargetDisadvantage: null,
+        },
+        turnStartDamage: null,
+        turnRestriction: null,
+        expiresAt: {
+          kind: "duration" as const,
+          durationTicks: elapsedTimeTicks(10),
+        },
+      },
+      {
+        kind: "condition" as const,
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "synthetic_counted_save_spell",
+        ),
+        sourceCombatantId: fighterId,
+        condition: "blinded" as const,
+        end: {
+          kind: "countedEndTurnSave" as const,
+          save: spellSave,
+          successes: 0,
+          failures: 0,
+          successThreshold: 3,
+          failureThreshold: 3,
+          savingThrowDisadvantageAbility: "con" as const,
+          lockedIn: false,
+        },
+        turnStartDamage: null,
+        turnRestriction: null,
+        expiresAt: {
+          kind: "duration" as const,
+          durationTicks: elapsedTimeTicks(10),
+        },
+      },
+    ].reduce(
+      (state, effect) =>
+        battleStateWithAllocatedEffectForTest({
+          state,
+          ownerId: goblinId,
+          effect,
+        }),
+      poisoned,
+    );
+    const targetTurn = requireResolved(
+      endTurn({ state: withSpellConditions, actorId: fighterId }),
+    ).state;
+
+    const endTurnSaves = endTurn({ state: targetTurn, actorId: goblinId });
+    const endTurnSaveHoles = battleResolutionHolesForTest(
+      requireNeedsHoles(endTurnSaves),
+    );
+    expect(endTurnSaveHoles).toEqual([
+      expect.objectContaining({
+        conditionEndTurnSave: expect.objectContaining({
+          condition: "poisoned",
+        }),
+      }),
+      expect.objectContaining({
+        conditionEndTurnSave: expect.objectContaining({
+          condition: "frightened",
+        }),
+      }),
+    ]);
+
+    const countedSave = endTurn({
+      state: targetTurn,
+      actorId: goblinId,
+      fills: endTurnSaveHoles
+        .filter(
+          (
+            hole,
+          ): hole is Extract<
+            BattleHole,
+            { readonly kind: "savingThrowOutcome" }
+          > => hole.kind === "savingThrowOutcome",
+        )
+        .map((hole) =>
+          savingThrowOutcomeFill(hole, [
+            {
+              targetId: goblinId,
+              succeeded: false,
+              withoutRoll: true as const,
+            },
+          ]),
+        ),
+    });
+    expect(
+      battleResolutionHolesForTest(requireNeedsHoles(countedSave)),
+    ).toEqual([
+      expect.objectContaining({
+        conditionCountedEndTurnSave: expect.objectContaining({
+          condition: "blinded",
+        }),
+      }),
+    ]);
   });
 
   test("Withdraw moves up to half Speed after damage without provoking Opportunity Attacks or spending turn movement", () => {

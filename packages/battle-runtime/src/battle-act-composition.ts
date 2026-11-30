@@ -31,7 +31,7 @@ import type {
 } from "./identity.ts";
 import {
   spellActiveEffectForExecutionRef,
-  type ReplayAddressableSpellActiveEffect,
+  type ReplayAddressableActiveEffect,
 } from "./effect-execution-ref.ts";
 import { boundAttackExecutionSelectionMatchesOption } from "./battle-action-options.ts";
 import {
@@ -746,7 +746,7 @@ function fixedCostMovementReplacementPresentationText(
 function spellActiveEffectInBattle(
   state: BattleState,
   effectRef: BattleEffectExecutionRef,
-): ReplayAddressableSpellActiveEffect | undefined {
+): ReplayAddressableActiveEffect | undefined {
   for (const combatant of state.combatants.values()) {
     const effect = spellActiveEffectForExecutionRef(
       combatant.activeEffects,

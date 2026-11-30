@@ -460,12 +460,12 @@ function isConcentrationSpellEffectDirectlyApplyingCondition(
 }
 
 /** A spell's condition effect that the creature, or another, can escape. */
-export type SpellRestraintEffect = ConditionActiveEffectEndingBy<"escape">;
+export type EscapableConditionEffect = ConditionActiveEffectEndingBy<"escape">;
 
 export function spellRestraintEffects(
   state: BattleState,
   combatantId: CombatantId,
-): readonly SpellRestraintEffect[] {
+): readonly EscapableConditionEffect[] {
   const combatant = state.combatants.get(combatantId);
   if (
     combatant === undefined ||
@@ -474,7 +474,7 @@ export function spellRestraintEffects(
     return [];
   }
   return combatant.activeEffects.filter(
-    (effect): effect is BattleActiveEffect & SpellRestraintEffect =>
+    (effect): effect is BattleActiveEffect & EscapableConditionEffect =>
       isConditionActiveEffectEndingBy(effect, "escape") &&
       effect.condition === "restrained",
   );
@@ -482,7 +482,7 @@ export function spellRestraintEffects(
 
 export type SpellRestraintEffectEntry = {
   readonly targetId: CombatantId;
-  readonly effect: SpellRestraintEffect;
+  readonly effect: EscapableConditionEffect;
 };
 
 export function spellRestraintEffectEntries(
@@ -500,7 +500,7 @@ export function spellRestraintEffectFor(
   state: BattleState,
   combatantId: CombatantId,
   effectRef: BattleEffectExecutionRef,
-): SpellRestraintEffect | undefined {
+): EscapableConditionEffect | undefined {
   return spellRestraintEffects(state, combatantId).find(
     (effect) => spellActiveEffectExecutionRef(effect) === effectRef,
   );

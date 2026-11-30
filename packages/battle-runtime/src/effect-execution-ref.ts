@@ -17,7 +17,7 @@ import type {
   BattleStoredLightEmitterTemplate,
 } from "./battle-state-execution.ts";
 
-export type ReplayAddressableSpellActiveEffect = Extract<
+export type ReplayAddressableActiveEffect = Extract<
   BattleActiveEffect,
   {
     readonly kind:
@@ -40,7 +40,6 @@ export type ReplayAddressableSpellActiveEffect = Extract<
       | "linkedDefenseResistanceDamageShare";
   }
 >;
-export type SpellActiveEffect = ReplayAddressableSpellActiveEffect;
 export type BattleSourcedEffectOccurrence = Extract<
   BattleActiveEffect,
   BattleActiveEffectSource & BattleEffectOccurrenceIdentity
@@ -93,7 +92,7 @@ export type BattleAllocatedEffectOccurrence =
       readonly emitter: BattleStoredLightEmitter;
     };
 export function spellActiveEffectExecutionRef(
-  effect: ReplayAddressableSpellActiveEffect,
+  effect: ReplayAddressableActiveEffect,
 ): BattleEffectExecutionRef {
   return effect.effectRef;
 }
@@ -101,9 +100,9 @@ export function spellActiveEffectExecutionRef(
 export function spellActiveEffectForExecutionRef(
   effects: readonly BattleActiveEffect[],
   effectRef: BattleEffectExecutionRef,
-): ReplayAddressableSpellActiveEffect | undefined {
+): ReplayAddressableActiveEffect | undefined {
   return effects.find(
-    (effect): effect is ReplayAddressableSpellActiveEffect =>
+    (effect): effect is ReplayAddressableActiveEffect =>
       effect.effectRef === effectRef,
   );
 }

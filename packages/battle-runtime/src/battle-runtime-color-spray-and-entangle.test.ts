@@ -30,7 +30,7 @@ import {
   spellSlotInvocationRef,
 } from "./battle-runtime.test-support.ts";
 import { spellActiveEffectExecutionRef } from "./effect-execution-ref.ts";
-import type { SpellActiveEffect } from "./effect-execution-ref.ts";
+import type { ReplayAddressableActiveEffect } from "./effect-execution-ref.ts";
 import { describe, expect, test } from "vitest";
 import type {
   BattleSubject,
@@ -548,11 +548,11 @@ describe("battle runtime: Color Spray and Entangle", () => {
     const skeletonEffects =
       skeletonTurn.combatants.get(skeletonId)?.activeEffects;
     const wizardRestraint = skeletonEffects?.find(
-      (effect): effect is SpellActiveEffect =>
+      (effect): effect is ReplayAddressableActiveEffect =>
         "sourceProcedureRef" in effect && effect.sourceCombatantId === wizardId,
     );
     const secondWizardRestraint = skeletonEffects?.find(
-      (effect): effect is SpellActiveEffect =>
+      (effect): effect is ReplayAddressableActiveEffect =>
         "sourceProcedureRef" in effect &&
         effect.sourceCombatantId === secondWizardId,
     );
