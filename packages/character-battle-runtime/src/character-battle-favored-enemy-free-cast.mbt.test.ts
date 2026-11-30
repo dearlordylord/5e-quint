@@ -31,6 +31,7 @@ import {
   discoverFavoredEnemyCast,
   endFavoredEnemyMark,
   favoredEnemyMark,
+  favoredEnemyMarkSpellId,
   preyId,
   ranger,
   rangerId,
@@ -208,7 +209,7 @@ function createDriver({
               act.subject.tag === "bonusActionSpell" &&
               act.subject.actorId === rangerId &&
               invocation?.tag === "spellSlot" &&
-              invocation.spellId === favoredEnemyMark.spellId
+              invocation.spellId === favoredEnemyMarkSpellId
             );
           }),
         ).toBe(true);

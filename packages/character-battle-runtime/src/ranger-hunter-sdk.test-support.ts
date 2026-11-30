@@ -3,6 +3,7 @@ import {
   combatantId,
   discoverBattleActs,
   resolveBattleRuntimeSubject,
+  spellId,
 } from "@dnd/battle-runtime";
 import {
   creationChoiceOptionId,
@@ -25,10 +26,13 @@ import {
 
 export const rangerId = combatantId("ranger:hunter-sdk");
 export const preyId = combatantId("prey:hunter-sdk");
+const markSpell = unitLibrary.requireUnit("hunters_mark");
+if (markSpell.kind !== "spell") throw new Error("Expected Hunter's Mark.");
+export const favoredEnemyMarkSpellId = spellId(markSpell.id);
 export const favoredEnemyMark = {
   tag: "spellAccessFreeCast",
   sourceUnitId: unitId("ranger_favored_enemy"),
-  spellId: unitId("hunters_mark"),
+  spellId: markSpell.id,
 } as const;
 
 export function ranger(
@@ -109,7 +113,7 @@ export function discoverFavoredEnemyCast(
       act.subject.actorId === rangerId &&
       invocation?.tag === "spellAccessFreeCast" &&
       invocation.resourcePoolRef === pool.resourcePoolRef &&
-      invocation.spellId === favoredEnemyMark.spellId
+      invocation.spellId === favoredEnemyMarkSpellId
     );
   });
 }

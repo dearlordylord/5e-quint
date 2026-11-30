@@ -58,6 +58,7 @@ import {
   discoverFavoredEnemyCast,
   endFavoredEnemyMark,
   favoredEnemyMark,
+  favoredEnemyMarkSpellId,
   preyId,
   ranger,
   rangerId,
@@ -361,7 +362,7 @@ describe("Hunter Ranger public SDK route", () => {
     });
     const invocations = discoverBattleActs(nextBattle).flatMap((act) => {
       const invocation = battleActSpellPresentation(act)?.invocation;
-      return invocation?.spellId === favoredEnemyMark.spellId
+      return invocation?.spellId === favoredEnemyMarkSpellId
         ? [invocation.tag]
         : [];
     });

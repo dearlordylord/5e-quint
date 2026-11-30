@@ -54,11 +54,11 @@ says what still needs SDK-level scenarios or explicit SDK-scope closure.
 | character-battle-to-battle      |  329 |
 | character-build-to-battle       |   17 |
 | character-build-to-sheet        |  112 |
-| character-creation              |   29 |
+| character-creation              |   28 |
 | character-sheet                 |   10 |
 | character-sheet-spell-access    |   12 |
 | future-runtime-owner-before-sdk |   65 |
-| multi-owner-sdk-split           |    7 |
+| multi-owner-sdk-split           |    8 |
 | spell-effect-owner-review       |  106 |
 | table-only-closure              |   26 |
 

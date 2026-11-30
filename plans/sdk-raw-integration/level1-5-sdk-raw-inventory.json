@@ -13015,11 +13015,29 @@
       "levelBand": "level-1",
       "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryEvidence": {
+        "claimTag": "profile-subset-supported",
+        "evidenceTags": [
+          "deterministic-admission-projection",
+          "selected-identity-replay"
+        ],
+        "profileIds": ["spell.invocation-marked-damage-rider"],
+        "profileOwnerBoundaries": ["character-battle-to-battle"],
         "rowEvidenceOwnerBoundaries": ["character-creation"],
-        "source": "row-owner-evidence"
+        "source": "unit-profile-owner-evidence",
+        "unclassifiedProfileIds": [],
+        "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
+          "character-battle-to-battle",
+          "character-sheet"
+        ],
+        "unitEvidenceOwnerPaths": [
+          "packages/battle-runtime/src/battle-runtime.test-support.ts",
+          "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+        ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-creation",
+      "proposedOwnerBoundary": "multi-owner-sdk-split",
       "rowId": "srd521:classes:level-1:class-feature-grant:ranger_favored_enemy",
       "rowKind": "class-feature-grant",
       "sdkInventoryDisposition": "seed-scenario-present",
@@ -59478,11 +59496,11 @@
       "character-battle-to-battle": 329,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
-      "character-creation": 29,
+      "character-creation": 28,
       "character-sheet": 10,
       "character-sheet-spell-access": 12,
       "future-runtime-owner-before-sdk": 65,
-      "multi-owner-sdk-split": 7,
+      "multi-owner-sdk-split": 8,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
@@ -65168,7 +65186,7 @@
       "lane": "seed-present",
       "levelBands": ["level-1"],
       "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-creation"],
+      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
       "rawGroupKey": "[\"L15-SDK-RAW-03\",\"seed-present\",\"level-1:Ranger:ranger_favored_enemy\"]",
       "rawSources": [
         ".references/srd-5.2.1/classes.md:6396-6419",
@@ -65184,7 +65202,7 @@
           "concept": "Ranger Favored Enemy",
           "levelBand": "level-1",
           "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-creation",
+          "proposedOwnerBoundary": "multi-owner-sdk-split",
           "rowId": "srd521:classes:level-1:class-feature-grant:ranger_favored_enemy",
           "sdkInventoryDisposition": "seed-scenario-present",
           "source": {
