@@ -14,7 +14,7 @@
 // - .references/srd-5.2.1/classes.md, "Stunning Strike": "On a successful
 //   save, the target's Speed is halved until the start of your next turn".
 //   The SRD has no rule for two uses of one feature on the same creature, so
-//   each halving applies.
+//   each halving applies (ASSUMPTIONS A82).
 // - .references/srd-5.2.1/classes.md, "Steady Aim": "your Speed is 0 until
 //   the end of the current turn."
 import {

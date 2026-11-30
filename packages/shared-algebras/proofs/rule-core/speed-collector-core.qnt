@@ -29,7 +29,7 @@
 //   equally potent castings (combining-spell-effects-core).
 // - .references/srd-5.2.1/classes.md#Stunning Strike: "On a successful save,
 //   the target's Speed is halved". The SRD has no rule for two uses of one
-//   feature on the same creature, so each halving applies.
+//   feature on the same creature, so each halving applies (ASSUMPTIONS A82).
 //
 // Scope: how the sources that change one creature's Speed combine. Which
 // effects a creature has is owned by the runtime; this core takes each
