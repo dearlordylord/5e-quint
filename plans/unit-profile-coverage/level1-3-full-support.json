@@ -12562,8 +12562,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 3",
         "metrics": {
-          "denominator": 48,
-          "numerator": 48,
+          "denominator": 50,
+          "numerator": 50,
           "percent": "100%"
         },
         "rows": [
@@ -12593,6 +12593,24 @@
             "sourceRecordPath": "packages/surface/content/barbarian_weapon_mastery.json",
             "status": "installed",
             "unitId": "barbarian_weapon_mastery"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_danger_sense.json",
+            "status": "installed",
+            "unitId": "barbarian_danger_sense"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_reckless_attack.json",
+            "status": "installed",
+            "unitId": "barbarian_reckless_attack"
           },
           {
             "kind": "class_feature",
@@ -13001,7 +13019,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 48
+          "installed": 50
         }
       },
       {
@@ -13192,8 +13210,8 @@
       }
     ],
     "metrics": {
-      "denominator": 114,
-      "numerator": 114,
+      "denominator": 116,
+      "numerator": 116,
       "percent": "100%"
     },
     "openBlockerCount": 0
