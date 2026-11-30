@@ -333,6 +333,7 @@ import type {
 import type {
   SpawnedCompanionLifecycleExecutionFacts,
   CreateSpatialMeleeSpellAttackProxySpellProcedureExecution,
+  DirectConditionSpellProcedureExecution,
   GrantedAreaSaveDamageActionSpellProcedureExecution,
   SaveGatedConditionWithRepeatSpellProcedureExecution,
   SpellRuleExecutionFactsOwner,
@@ -3097,7 +3098,7 @@ type DirectConditionSpellInvocationShape = {
   readonly procedure: "directCondition";
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
-  readonly targeting: SpellTargetListTargeting;
+  readonly targeting: DirectConditionSpellProcedureExecution["targeting"];
   readonly activeEffect: Omit<
     BattleSpellActiveEffectTemplate<
       Extract<

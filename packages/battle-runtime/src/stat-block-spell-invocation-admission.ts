@@ -1,3 +1,6 @@
+// RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
+// UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.restricted-self-only-at-will-condition
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
@@ -39,8 +42,12 @@ import {
   isStatBlockSpellCastProcedureExecution,
   type StatBlockSpellInvocationDispatch,
 } from "./stat-block-spell-invocation-dispatch.ts";
-import { admittedStatBlockExecutionState } from "./stat-block-execution-state.ts";
-import { statBlockSpellInvocationActionCost } from "./stat-block-execution-state.ts";
+import {
+  admittedStatBlockExecutionState,
+  isAtWillComponentFreeBonusSpellcasting,
+  statBlockSpellInvocationActionCost,
+} from "./stat-block-execution-state.ts";
+import { hasOnlySelfTargetLimit } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 
 type StatBlockSpellInvocationAdmission =
@@ -128,13 +135,26 @@ export function admitSelectedStatBlockSpellInvocation(input: {
   const joined = input.definitionJoin;
   if (joined.kind !== "joined")
     return unsupportedSpellInvocationAdmission(joined.kind);
+  const { selection } = input;
+  const continuation = joined.value.continuation;
+  const selfTargetOnly =
+    selection.invocation.kind === "restricted" &&
+    continuation.kind === "restricted" &&
+    hasOnlySelfTargetLimit(selection.invocation.deltas) &&
+    hasOnlySelfTargetLimit(continuation.deltas) &&
+    isAtWillComponentFreeBonusSpellcasting(
+      selection.procedure,
+      selection.resource.kind,
+      joined.value.castingTime,
+    ) &&
+    joined.value.castLevel === joined.value.definitionRuleFacts.level;
   if (
-    input.selection.invocation.kind === "restricted" ||
-    joined.value.continuation.kind === "restricted"
+    !selfTargetOnly &&
+    (selection.invocation.kind === "restricted" ||
+      continuation.kind === "restricted")
   ) {
     return unsupportedSpellInvocationAdmission("unsupportedRestriction");
   }
-  const { selection } = input;
   const castingSourceFacts = selectedStatBlockCastingSourceFacts(input);
   const castingSource = Match.value(joined.value.castingTime).pipe(
     Match.when({ kind: Match.is("minutes", "hours") }, (castingTime) => ({
@@ -195,6 +215,7 @@ export function admitSelectedStatBlockSpellInvocation(input: {
             resourcePoolRef: selection.resource.resourcePoolRef,
           },
     castingSource,
+    ...(selfTargetOnly ? { targetLimit: "self" as const } : {}),
     battle: spellAdmissionBattleProjection(input.state),
   };
   const staticAdmission = admitRegisteredSpellProcedureMechanics({
@@ -205,10 +226,24 @@ export function admitSelectedStatBlockSpellInvocation(input: {
     Match.discriminatorsExhaustive("tag")({
       notBattleOwned: (admission) =>
         unsupportedSpellInvocationAdmission(
-          notBattleOwnedUnsupportedReason(admission.reason),
+          selfTargetOnly
+            ? "unsupportedRestriction"
+            : notBattleOwnedUnsupportedReason(admission.reason),
         ),
-      rejected: () => unsupportedSpellInvocationAdmission("unsupportedProfile"),
-      admitted: ({ procedures }): StatBlockSpellInvocationAdmission => {
+      rejected: () =>
+        unsupportedSpellInvocationAdmission(
+          selfTargetOnly ? "unsupportedRestriction" : "unsupportedProfile",
+        ),
+      admitted: ({
+        procedures: admittedProcedures,
+      }): StatBlockSpellInvocationAdmission => {
+        const procedures = selfTargetOnly
+          ? admittedProcedures.filter(
+              ({ procedure }) => procedure === "directCondition",
+            )
+          : admittedProcedures;
+        if (procedures.length === 0)
+          return unsupportedSpellInvocationAdmission("unsupportedRestriction");
         const casterRequirements = procedures.flatMap((procedure) =>
           procedure.binding === "static" ? [] : [procedure.casterRequirements],
         );

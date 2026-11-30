@@ -1,7 +1,14 @@
+// RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
+// UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.restricted-self-only-at-will-condition
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
-import { statBlockSpellInvocationActionCost } from "./stat-block-execution-state.ts";
+import {
+  isAtWillComponentFreeBonusSpellcasting,
+  statBlockSpellInvocationActionCost,
+} from "./stat-block-execution-state.ts";
+import { hasOnlySelfTargetLimit } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { Match, Option } from "effect";
 import { isStatBlockSpellCastProcedureExecution } from "./stat-block-spell-invocation-dispatch.ts";
 import type { BattleExecutableSpellInvocation } from "./battle-state-execution.ts";
@@ -221,20 +228,37 @@ export function statBlockSpellDispatchBindingsAreValid(
           (execution) => execution.procedure,
         );
         if (new Set(procedures).size !== procedures.length) return false;
-        return (
-          invocation.kind === "unrestricted" &&
-          invocation.dispatch.executions.every((execution) => {
-            if (
-              !isStatBlockSpellCastProcedureExecution(execution) ||
-              !sameRef(execution.access.invocationRef) ||
-              !sameRef(execution.spellRuleFacts.castingSource.invocationRef)
-            )
-              return false;
-            if (!executionCastingHeaderMatches(execution, procedure))
-              return false;
-            return executionResourceMatchesGroup(execution, group, invocation);
-          })
-        );
+        return invocation.dispatch.executions.every((execution) => {
+          if (
+            !isStatBlockSpellCastProcedureExecution(execution) ||
+            !sameRef(execution.access.invocationRef) ||
+            !sameRef(execution.spellRuleFacts.castingSource.invocationRef)
+          )
+            return false;
+          if (!executionCastingHeaderMatches(execution, procedure))
+            return false;
+          if (!executionResourceMatchesGroup(execution, group, invocation))
+            return false;
+          const selfTargetOnly =
+            execution.procedure === "directCondition" &&
+            execution.targeting.kind === "self";
+          if (invocation.kind === "unrestricted") return !selfTargetOnly;
+          const { spellRuleFacts, resource } = execution;
+          return (
+            selfTargetOnly &&
+            hasOnlySelfTargetLimit(invocation.deltas) &&
+            isAtWillComponentFreeBonusSpellcasting(
+              procedure,
+              group.kind === "at_will" ? "atWill" : "limited",
+              spellRuleFacts.castingSource.castingTime,
+            ) &&
+            resource.castLevel === spellRuleFacts.level &&
+            !spellRuleFacts.components.verbal &&
+            !spellRuleFacts.components.somatic &&
+            !spellRuleFacts.components.hasMaterial &&
+            !spellRuleFacts.components.hasPricedOrConsumedMaterial
+          );
+        });
       }),
     );
   });

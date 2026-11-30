@@ -498,7 +498,7 @@ export type DirectConditionSpellProcedureExecution =
     readonly procedure: "directCondition";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
-    readonly targeting: SpellTargetListTargeting;
+    readonly targeting: SpellTargetListTargeting | { readonly kind: "self" };
   };
 
 export type DirectConditionRemovalSpellProcedureExecution =
