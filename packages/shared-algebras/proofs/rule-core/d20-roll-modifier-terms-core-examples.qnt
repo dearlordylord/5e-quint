@@ -10,13 +10,20 @@ module d20RollModifierTermsCoreExamples {
 
   pure val bless: RollModifierEffect = {
     source: "bless",
+    spellCombiningKey: "bless",
     on: Set(AttackRollKind, SavingThrowKind),
     skillFilter: NoSkillFilter,
     delta: d4,
   }
-  pure val bane: RollModifierEffect = { ...bless, source: "bane", delta: minusD4 }
+  pure val bane: RollModifierEffect = {
+    ...bless,
+    source: "bane",
+    spellCombiningKey: "bane",
+    delta: minusD4,
+  }
   pure val stealthGuidance: RollModifierEffect = {
     source: "stealthGuidance",
+    spellCombiningKey: "guidance",
     on: Set(AbilityCheckKind),
     skillFilter: FixedSkill("stealth"),
     delta: d4,
@@ -24,10 +31,12 @@ module d20RollModifierTermsCoreExamples {
   pure val passWithoutTrace: RollModifierEffect = {
     ...stealthGuidance,
     source: "passWithoutTrace",
+    spellCombiningKey: "passWithoutTrace",
     delta: plusTen,
   }
   pure val enthrall: RollModifierEffect = {
     source: "enthrall",
+    spellCombiningKey: "enthrall",
     on: Set(AbilityCheckKind),
     skillFilter: FixedSkill("perception"),
     delta: minusTen,
@@ -41,8 +50,23 @@ module d20RollModifierTermsCoreExamples {
   pure val everyEffect: List[RollModifierEffect] =
     [bless, bane, stealthGuidance, passWithoutTrace, enthrall, unchosenGuidance]
 
-  // A d4 from a second creature's effect: the same delta as Bless.
-  pure val otherD4: RollModifierEffect = { ...bless, source: "otherD4" }
+  // A d4 from a second creature's effect of another spell: the same delta as
+  // Bless.
+  pure val otherD4: RollModifierEffect = {
+    ...bless,
+    source: "otherD4",
+    spellCombiningKey: "otherD4",
+  }
+
+  // Bless cast on the same creature by a second caster.
+  pure val secondBless: RollModifierEffect = { ...bless, source: "secondBless" }
+
+  // A more potent casting of the same spell: two dice where Bless has one.
+  pure val strongerBless: RollModifierEffect = {
+    ...bless,
+    source: "strongerBless",
+    delta: Dice({ sign: 1, dice: 2, dieSize: 4 }),
+  }
 
   pure val attack: D20Roll = { kind: AttackRollKind, skill: NoSkill }
   pure val save: D20Roll = { kind: SavingThrowKind, skill: NoSkill }
@@ -57,6 +81,29 @@ module d20RollModifierTermsCoreExamples {
 
   run equalDeltasStaySeparateTerms = all {
     assert(rollModifierTerms([bless, otherD4], attack) == [bless, otherD4]),
+  }
+
+  run castingsOfOneSpellGiveOneTerm = all {
+    assert(rollModifierTerms([bless, secondBless], attack) == [secondBless]),
+    assert(rollModifierTerms([secondBless, bless], attack) == [bless]),
+    assert(rollModifierTerms([bless, bane, secondBless], save) == [bane, secondBless]),
+  }
+
+  run theMostPotentCastingAppliesWhateverItsOrder = all {
+    assert(rollModifierTerms([strongerBless, bless], attack) == [strongerBless]),
+    assert(rollModifierTerms([bless, strongerBless], attack) == [strongerBless]),
+    assert(doubledPotency(d4) == 5),
+    assert(doubledPotency(minusTen) == 20),
+    assert(doubledPotency(plusTen) == 20),
+  }
+
+  run theOtherCastingAppliesOnceOneEnds = all {
+    assert(rollModifierTerms([bless], attack) == [bless]),
+    assert(rollModifierTerms([secondBless], attack) == [secondBless]),
+  }
+
+  run aCastingThatDoesntReachTheRollLeavesTheOtherInPlace = all {
+    assert(rollModifierTerms([stealthGuidance, unchosenGuidance], stealthCheck) == [stealthGuidance]),
   }
 
   run aSkillFilterReachesOnlyChecksWithThatSkill = all {

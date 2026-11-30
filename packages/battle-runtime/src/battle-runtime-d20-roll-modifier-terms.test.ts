@@ -58,6 +58,10 @@ import {
 } from "./battle-reducer/d20-roll-modifier-terms.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  spellCombiningKey,
+  SpellCombiningKeySchema,
+} from "./procedure-execution/spell-combining-key.ts";
+import {
   requireCombatant,
   requireHole,
   requireResultHole,
@@ -83,30 +87,35 @@ type RollModifierFixture = Pick<
     BattleActiveEffectOccurrenceTemplate,
     { readonly kind: "d20RollModifier" }
   >,
-  "on" | "delta" | "skillFilter"
+  "spellCombiningKey" | "on" | "delta" | "skillFilter"
 >;
 
 const bless: RollModifierFixture = {
+  spellCombiningKey: SpellCombiningKeySchema.make("bless"),
   on: ["attack_roll", "saving_throw"],
   delta: { dice: 1, dieSize: 4, sign: "+" },
   skillFilter: { kind: "none" },
 };
 const bane: RollModifierFixture = {
+  spellCombiningKey: SpellCombiningKeySchema.make("bane"),
   on: ["attack_roll", "saving_throw"],
   delta: { dice: 1, dieSize: 4, sign: "-" },
   skillFilter: { kind: "none" },
 };
 const stealthGuidance: RollModifierFixture = {
+  spellCombiningKey: SpellCombiningKeySchema.make("guidance"),
   on: ["ability_check"],
   delta: { dice: 1, dieSize: 4, sign: "+" },
   skillFilter: { kind: "fixed", skill: "stealth" },
 };
 const perceptionGuidance: RollModifierFixture = {
+  spellCombiningKey: SpellCombiningKeySchema.make("guidance"),
   on: ["ability_check"],
   delta: { dice: 1, dieSize: 4, sign: "+" },
   skillFilter: { kind: "fixed", skill: "perception" },
 };
 const passWithoutTrace: RollModifierFixture = {
+  spellCombiningKey: SpellCombiningKeySchema.make("pass-without-trace"),
   on: ["ability_check"],
   delta: { dice: 10, dieSize: 1, sign: "+" },
   skillFilter: { kind: "fixed", skill: "stealth" },
@@ -530,6 +539,154 @@ describe("D20 Test roll modifier terms", () => {
   });
 });
 
+// RAW: .references/srd-5.2.1/spells.md, "Combining Spell Effects": "the
+// effects of the same spell cast multiple times don't combine. Instead, the
+// most potent effect ... applies while their durations overlap. The most
+// recent effect applies if the castings are equally potent".
+describe("Combining Spell Effects", () => {
+  const strongerBless: RollModifierFixture = {
+    ...bless,
+    delta: { dice: 2, dieSize: 4, sign: "+" },
+  };
+
+  function fighterWith(
+    effects: readonly (readonly [string, RollModifierFixture, CombatantId])[],
+  ): BattleState {
+    return effects.reduce(
+      (state, [name, effect, sourceCombatantId]) =>
+        withRollModifiers(state, fighterId, sourceCombatantId, [
+          [name, effect],
+        ]),
+      fighterVsGoblinBattle(),
+    );
+  }
+
+  test("two casters' Bless give one term, the most recent, while Bane still applies", () => {
+    const fighter = requireCombatant(
+      fighterWith([
+        ["goblin-bless", bless, goblinId],
+        ["bane", bane, goblinId],
+        ["fighter-bless", bless, fighterId],
+      ]),
+      fighterId,
+    );
+
+    for (const kind of ["attack_roll", "saving_throw"] as const) {
+      expect(d20RollModifierTerms(fighter, { kind })).toEqual([
+        term("bane", bane),
+        term("fighter-bless", bless, fighterId),
+      ]);
+    }
+  });
+
+  test("once the more recent Bless ends, the other casting applies", () => {
+    const fighter = requireCombatant(
+      fighterWith([
+        ["goblin-bless", bless, goblinId],
+        ["fighter-bless", bless, fighterId],
+      ]),
+      fighterId,
+    );
+    const laterBlessRef = sourceRef("fighter-bless");
+    const afterItEnds = {
+      ...fighter,
+      activeEffects: fighter.activeEffects.filter(
+        (effect) =>
+          effect.kind !== "d20RollModifier" ||
+          effect.sourceProcedureRef !== laterBlessRef,
+      ),
+    };
+
+    expect(d20RollModifierTerms(afterItEnds, { kind: "attack_roll" })).toEqual([
+      term("goblin-bless", bless),
+    ]);
+  });
+
+  test("the most potent casting applies whichever began first", () => {
+    for (const [first, second] of [
+      [
+        ["stronger-bless", strongerBless, goblinId],
+        ["bless", bless, fighterId],
+      ],
+      [
+        ["bless", bless, fighterId],
+        ["stronger-bless", strongerBless, goblinId],
+      ],
+    ] as const) {
+      const fighter = requireCombatant(fighterWith([first, second]), fighterId);
+
+      expect(d20RollModifierTerms(fighter, { kind: "attack_roll" })).toEqual([
+        term("stronger-bless", strongerBless),
+      ]);
+    }
+  });
+
+  test("a casting that doesn't reach the roll leaves the other casting's term", () => {
+    const fighter = requireCombatant(fighterWithEveryModifier(), fighterId);
+
+    expect(
+      d20RollModifierTerms(fighter, {
+        kind: "ability_check",
+        skill: "perception",
+      }),
+    ).toEqual([term("perception-guidance", perceptionGuidance)]);
+    expect(
+      d20RollModifierTerms(fighter, {
+        kind: "ability_check",
+        skill: "stealth",
+      }),
+    ).toEqual([
+      term("stealth-guidance", stealthGuidance),
+      term("pass-without-trace", passWithoutTrace),
+    ]);
+  });
+
+  test("casting Bless on a creature another caster blessed leaves it one Bless term", () => {
+    const base = spellBattle({ preparedSpells: [spellRecord(blessUnitId)] });
+    const session = battleRuntimeSessionForTest({
+      ...base,
+      state: withRollModifiers(base.state, spellTargetId, spellTargetId, [
+        [
+          "other-caster-bless",
+          {
+            ...bless,
+            spellCombiningKey: spellCombiningKey(spellRecord(blessUnitId).id),
+          },
+        ],
+      ]),
+    });
+    const act = spellAct({ session, spellId: blessUnitId });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          spellTargetListFill(
+            requireHole(act.initialHoles, "spellTargetList"),
+            spellCasterId,
+            blessUnitId,
+            [spellTargetId],
+          ),
+        ],
+      }),
+    );
+    const target = requireCombatant(resolved.state, spellTargetId);
+
+    expect(
+      target.activeEffects.filter(
+        (effect) => effect.kind === "d20RollModifier",
+      ),
+    ).toHaveLength(2);
+    expect(d20RollModifierTerms(target, { kind: "attack_roll" })).toEqual([
+      {
+        sourceCombatantId: spellCasterId,
+        sourceProcedureRef: act.subject.procedureRef,
+        delta: bless.delta,
+      },
+    ]);
+  });
+});
+
 const dyingFighterId = combatantId("dying-fighter");
 
 function dyingFighterBattle(
@@ -737,6 +894,7 @@ describe("Death Saving Throw roll modifier terms", () => {
 
   test("a fixed-number term needs no dice", () => {
     const fixedBonus: RollModifierFixture = {
+      spellCombiningKey: SpellCombiningKeySchema.make("fixed-bonus"),
       on: ["saving_throw"],
       delta: { kind: "fixedNumber", amount: 2, sign: "+" },
       skillFilter: { kind: "none" },

@@ -228,6 +228,11 @@ import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 export type BattleSpellAdmissionSource = {
   readonly id: UnitId;
   readonly name: string;
+  /**
+   * Which spell this is, for "Combining Spell Effects": projected once here
+   * from `id`, so execution compares two spells' effects without reading ids.
+   */
+  readonly spellCombiningKey: SpellCombiningKey;
   readonly mechanics: SpellMechanics;
   /** Projected exactly once while authored spell admission is still in scope. */
   readonly spellDefinitionRuleFacts: SpellDefinitionRuleFacts;
@@ -285,6 +290,7 @@ import type {
   StatBlockResourceGraphAdmissionFailure,
 } from "./stat-block-execution-state.ts";
 import type { StatBlockId, UnitId } from "@dnd/shared/game-facts";
+import type { SpellCombiningKey } from "./procedure-execution/spell-combining-key.ts";
 import type { BattleCompanionDurableId } from "./companion-state.ts";
 
 export type BattleStatBlockExecutionCatalog = {

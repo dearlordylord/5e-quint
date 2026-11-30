@@ -512,7 +512,7 @@ function rollModifierAbilityCheckUsesRejectedFact(
 
 export function rollModifierActiveEffect(
   actorId: CombatantId,
-  _spell: BattleSpellAdmissionSource,
+  spell: BattleSpellAdmissionSource,
   effect: Extract<EffectAtom, { readonly kind: "modify_roll_numeric" }>,
   expiresAt: BattleActiveEffectExpiration,
 ): D20RollModifierSpellEffect | null {
@@ -526,6 +526,7 @@ export function rollModifierActiveEffect(
   }
   return {
     kind: "d20RollModifier",
+    spellCombiningKey: spell.spellCombiningKey,
     sourceCombatantId: actorId,
     on: effect.on,
     delta,

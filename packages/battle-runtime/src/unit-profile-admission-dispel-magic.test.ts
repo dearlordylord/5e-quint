@@ -1,4 +1,5 @@
 import { spellProcedureExecution } from "./character-execution-admission.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   abilityCheckFill as rolledAbilityCheckFill,
   battleResolutionHolesForTest,
@@ -2952,6 +2953,7 @@ describe("Dispel Magic's spellcasting ability check and roll modifier effects", 
     );
     const everyCheck = {
       kind: "d20RollModifier" as const,
+      spellCombiningKey: SpellCombiningKeySchema.make("every-check-fixture"),
       sourceProcedureRef: continualFlameRef,
       sourceCombatantId: spellCasterId,
       on: ["ability_check" as const],
@@ -2981,6 +2983,7 @@ describe("Dispel Magic's spellcasting ability check and roll modifier effects", 
           ownerId: spellCasterId,
           effect: {
             ...everyCheck,
+            spellCombiningKey: SpellCombiningKeySchema.make("arcana-fixture"),
             skillFilter: { kind: "fixed", skill: "arcana" },
           },
         },

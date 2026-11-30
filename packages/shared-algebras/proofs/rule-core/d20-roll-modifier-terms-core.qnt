@@ -13,6 +13,11 @@
 // - .references/srd-5.2.1/spells.md#Pass without Trace: "a +10 bonus to
 //   Dexterity (Stealth) checks"; #Enthrall: "a -10 penalty to Wisdom
 //   (Perception) checks".
+// - .references/srd-5.2.1/spells.md#Combining Spell Effects: "the effects of
+//   the same spell cast multiple times don't combine. Instead, the most potent
+//   effect—such as the highest bonus—from those castings applies while their
+//   durations overlap. The most recent effect applies if the castings are
+//   equally potent".
 //
 // Scope: which of a creature's roll modifier effects reach one D20 Test, the
 // fixed number a term adds when it has one, and what the terms add when the
@@ -32,9 +37,11 @@ module d20RollModifierTermsCore {
     | FixedAmount({ sign: int, amount: int })
     | Dice({ sign: int, dice: int, dieSize: int })
 
-  // The spell or feature procedure that gave the effect, and its creature.
+  // The spell or feature procedure that gave the effect, and its creature;
+  // and the spell it comes from, which is the same for every casting of it.
   type RollModifierEffect = {
     source: str,
+    spellCombiningKey: str,
     on: Set[D20RollKind],
     skillFilter: SkillFilter,
     delta: RollModifierDelta,
@@ -55,14 +62,49 @@ module d20RollModifierTermsCore {
   pure def reachesRoll(effect: RollModifierEffect, roll: D20Roll): bool =
     effect.on.contains(roll.kind) and skillFilterMatches(effect.skillFilter, roll)
 
+  // How potent an effect is, as twice the magnitude of its average: a flat
+  // amount, or the average of its dice. Doubling keeps a die's half whole.
+  pure def doubledPotency(delta: RollModifierDelta): int =
+    match delta {
+      | FixedAmount(f) => 2 * f.amount
+      | Dice(d) => d.dice * (d.dieSize + 1)
+    }
+
+  // Whether the effect at one position applies over another casting of the
+  // same spell: it is more potent, or as potent and more recent. A creature's
+  // effects are in the order they began, so a later position is more recent.
+  pure def outranksSameSpellCasting(
+    effects: List[RollModifierEffect],
+    index: int,
+    otherIndex: int,
+  ): bool =
+    val potency = doubledPotency(effects[index].delta)
+    val otherPotency = doubledPotency(effects[otherIndex].delta)
+    potency > otherPotency or (potency == otherPotency and index > otherIndex)
+
+  pure def appliesAmongCastings(effects: List[RollModifierEffect], index: int): bool =
+    range(0, effects.length()).foldl(true, (applies, otherIndex) =>
+      applies and (
+        otherIndex == index or
+        effects[otherIndex].spellCombiningKey != effects[index].spellCombiningKey or
+        outranksSameSpellCasting(effects, index, otherIndex)
+      ))
+
+  // Effects of different spells all apply; of the castings of one spell, only
+  // the most potent, or the most recent of the equally potent. The castings
+  // stay on the creature, so the one that applies changes when another ends.
+  pure def combinedSpellEffects(effects: List[RollModifierEffect]): List[RollModifierEffect] =
+    range(0, effects.length()).foldl([], (kept, index) =>
+      if (appliesAmongCastings(effects, index)) kept.append(effects[index]) else kept)
+
   // The terms the hole for this roll carries: one for each effect that reaches
-  // it, in the creature's order, each keeping its source, so two effects with
-  // the same delta stay two terms.
+  // it and applies, in the creature's order, each keeping its source, so two
+  // effects of different spells with the same delta stay two terms.
   pure def rollModifierTerms(
     effects: List[RollModifierEffect],
     roll: D20Roll,
   ): List[RollModifierEffect] =
-    effects.select(effect => reachesRoll(effect, roll))
+    combinedSpellEffects(effects.select(effect => reachesRoll(effect, roll)))
 
   // A flat amount, or dice of size 1, always adds the same number.
   pure def hasFixedNumber(delta: RollModifierDelta): bool =

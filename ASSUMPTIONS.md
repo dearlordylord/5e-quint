@@ -717,3 +717,27 @@ back when the form ends, since the creature no longer had the trait while the
 effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
 in `creature-state-queries.ts`, read through the ongoing feature profile's
 `wildShapeRetention`.
+
+## A79: Castings of one spell combine per roll, and potency is the average
+
+**Assumption:** A roll modifier effect carries the spell it comes from, and
+the castings of one spell on a creature combine for each D20 Test on its own:
+of the castings that reach the roll, only the most potent gives a term, and
+of equally potent castings the most recent. A casting that doesn't reach the
+roll, such as a Guidance cast for another skill, leaves the other casting's
+term on that roll, so two Guidance castings for different skills each still
+add to checks with their own skill. Potency is the size of the average the
+effect adds: a flat amount, or the average of its dice. Every casting stays
+on the creature until it ends, so the other casting applies once the one that
+applied ends. The spell is the spell record the casting comes from, whoever
+casts it and whether from a character's spellcasting or a Stat Block.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine.
+Instead, the most potent effect—such as the highest bonus—from those castings
+applies while their durations overlap. The most recent effect applies if the
+castings are equally potent and their durations overlap." The SRD gives a
+bonus as its example of potency but doesn't say how dice compare with each
+other or with a flat number, nor whether castings whose effects differ (one
+spell's choice of skill) combine for every roll or only where they overlap.
+The model compares averages and combines per roll.

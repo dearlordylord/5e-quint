@@ -3,6 +3,7 @@ import type {
   ClassName,
   SpellRecord,
 } from "@dnd/surface/surface/types";
+import { spellCombiningKey } from "./procedure-execution/spell-combining-key.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { expect } from "vitest";
 import { type CharacterBattleCombatantInit } from "./index.ts";
@@ -36,6 +37,7 @@ export function spellAdmissionSource(
   return {
     id: spell.id,
     name: spell.name,
+    spellCombiningKey: spellCombiningKey(spell.id),
     mechanics: spell.mechanics,
     spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(spell.mechanics),
     castingSource: {

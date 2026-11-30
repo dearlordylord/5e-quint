@@ -170,6 +170,10 @@ export {
 export { interruptChoiceResponderId } from "./battle-state-execution.ts";
 export { ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY } from "./battle-reducer/spells-damage-fills.ts";
 export {
+  SpellCombiningKeySchema,
+  type SpellCombiningKey,
+} from "./procedure-execution/spell-combining-key.ts";
+export {
   SAVING_THROW_COVER_RULINGS,
   savingThrowCoverRuling,
   type SavingThrowCoverRuling,

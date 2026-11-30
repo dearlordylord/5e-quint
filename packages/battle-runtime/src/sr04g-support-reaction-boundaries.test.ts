@@ -444,6 +444,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       ),
     ).toEqual({
       kind: "d20RollModifier",
+      spellCombiningKey: spellRecord("bless").id,
       sourceCombatantId: spellCasterId,
       on: ["attack_roll", "saving_throw"],
       delta: { dice: 1, dieSize: 4, sign: "+" },
@@ -463,6 +464,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       ),
     ).toEqual({
       kind: "d20RollModifier",
+      spellCombiningKey: spellRecord("bane").id,
       sourceCombatantId: spellCasterId,
       on: ["attack_roll", "saving_throw"],
       delta: { dice: 1, dieSize: 4, sign: "-" },

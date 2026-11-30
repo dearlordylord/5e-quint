@@ -2,6 +2,7 @@ import type {
   AuthoredCantripCastingFacts,
   AuthoredLeveledCastingFacts,
 } from "./profile.ts";
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { cantripSpellInvocationFacts } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -152,6 +153,7 @@ import { persistentAreaDurationChildPaths } from "./persistent-area-save-evidenc
 const D20RollModifierEffectSchema = Schema.Struct({
   ...BattleEffectOccurrenceTemplateSchemaFields,
   kind: Schema.Literal("d20RollModifier"),
+  spellCombiningKey: SpellCombiningKeySchema,
   sourceCombatantId: CombatantId,
   on: Schema.Array(Schema.Literals(BATTLE_D20_ROLL_MODIFIER_KINDS)),
   delta: BattleD20RollModifierDeltaSchema,
@@ -2154,11 +2156,13 @@ function rollModifierActiveEffectExpiration(
 
 function rollModifierNumericActiveEffect(
   actorId: CombatantId,
+  spell: BattleSpellExecutionSource,
   effect: RollModifierNumericEffectProjection,
   expiresAt: BattleActiveEffectExpiration,
 ): RollModifierD20Effect {
   return {
     kind: "d20RollModifier",
+    spellCombiningKey: spell.spellCombiningKey,
     sourceCombatantId: actorId,
     on: effect.on,
     delta: effect.delta,
@@ -2217,6 +2221,7 @@ function admitRollModifier(
         saveGate: facts.saveGate,
         effect: rollModifierNumericActiveEffect(
           ctx.actor.combatantId,
+          spell,
           facts.effect,
           expiresAt,
         ),

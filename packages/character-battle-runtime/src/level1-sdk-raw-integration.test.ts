@@ -1,5 +1,8 @@
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
-import { ordinaryMovementPath } from "@dnd/battle-runtime";
+import {
+  ordinaryMovementPath,
+  SpellCombiningKeySchema,
+} from "@dnd/battle-runtime";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
@@ -4162,8 +4165,11 @@ function assertLevelOneBless(input: {
     input.casterId,
     battleProcedureExecutionRefForHole(targetList),
   );
-  const { sourceProcedureRef: _sourceProcedureRef, ...discoveryEffect } =
-    expectedEffectFacts;
+  const {
+    sourceProcedureRef: _sourceProcedureRef,
+    spellCombiningKey: _spellCombiningKey,
+    ...discoveryEffect
+  } = expectedEffectFacts;
 
   expect(act.subject).toMatchObject({
     tag: "actionSpell",
@@ -4246,6 +4252,7 @@ function expectedLevelOneBlessEffectFacts(
 > {
   return {
     kind: "d20RollModifier",
+    spellCombiningKey: SpellCombiningKeySchema.make(blessSpellId),
     sourceProcedureRef,
     sourceCombatantId: casterId,
     on: ["attack_roll", "saving_throw"],

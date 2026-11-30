@@ -7,6 +7,7 @@ import {
   resolveBattleInterrupt,
   battleResolutionHolesForTest,
 } from "./battle-runtime.test-support.ts";
+import { spellCombiningKey } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV30B bane bless guidance
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-SPELL-PASS-WITHOUT-TRACE pass_without_trace
@@ -255,6 +256,7 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     ).toContainEqual(
       expect.objectContaining({
         kind: "d20RollModifier",
+        spellCombiningKey: spellCombiningKey(spellRecord(blessUnitId).id),
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         on: ["attack_roll", "saving_throw"],
@@ -276,6 +278,7 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     const act = spellAct({ session: state, spellId: blessUnitId });
     const priorBlessEffect = {
       kind: "d20RollModifier" as const,
+      spellCombiningKey: spellCombiningKey(spellRecord(blessUnitId).id),
       sourceProcedureRef: act.subject.procedureRef,
       sourceCombatantId: spellCasterId,
       on: ["attack_roll", "saving_throw"] as const,
@@ -2102,6 +2105,9 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
           ownerId: spellCasterId,
           effect: {
             kind: "d20RollModifier",
+            spellCombiningKey: spellCombiningKey(
+              spellRecord(guidanceUnitId).id,
+            ),
             sourceProcedureRef: act.subject.procedureRef,
             sourceCombatantId: spellCasterId,
             on: ["ability_check"],
@@ -2118,6 +2124,9 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
           ownerId: spellCasterId,
           effect: {
             kind: "d20RollModifier",
+            spellCombiningKey: spellCombiningKey(
+              spellRecord(guidanceUnitId).id,
+            ),
             sourceProcedureRef: unrelatedSource,
             sourceCombatantId: spellCasterId,
             on: ["ability_check"],

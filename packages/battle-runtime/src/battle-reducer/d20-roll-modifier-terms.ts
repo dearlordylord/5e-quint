@@ -9,7 +9,8 @@
 // the attack roll or save"), "Bane" ("must subtract 1d4 from the attack roll
 // or save"), "Guidance" ("adds 1d4 to any ability check using the chosen
 // skill"), "Pass without Trace" ("a +10 bonus to Dexterity (Stealth)
-// checks") and "Enthrall" ("a −10 penalty to Wisdom (Perception) checks").
+// checks") and "Enthrall" ("a −10 penalty to Wisdom (Perception) checks");
+// "Combining Spell Effects" for castings of one spell.
 import { Match } from "effect";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { Skill } from "@dnd/surface/surface/types";
@@ -20,6 +21,7 @@ import type {
   BattleD20RollModifierTerm,
 } from "../battle-state-execution.ts";
 import type { BattleD20RollModifierKind } from "./domain-constants.ts";
+import { sameSpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 
 /** The D20 Test a roll modifier effect may reach. */
 export type D20RollModifierRoll =
@@ -63,27 +65,69 @@ function reachesRoll(
   );
 }
 
+// How potent a term is, as twice the magnitude of its average: a flat amount,
+// or the average of its dice. Doubling keeps a die's half in whole numbers.
+function doubledPotency(effect: D20RollModifierEffect): number {
+  return "amount" in effect.delta
+    ? 2 * effect.delta.amount
+    : effect.delta.dice * (effect.delta.dieSize + 1);
+}
+
+// Whether an effect applies over another casting of the same spell: it is more
+// potent, or as potent and more recent. A creature's effects are in the order
+// they began, so a later index is more recent.
+function outranksSameSpellCasting(
+  effect: { readonly effect: D20RollModifierEffect; readonly index: number },
+  other: { readonly effect: D20RollModifierEffect; readonly index: number },
+): boolean {
+  const potency = doubledPotency(effect.effect);
+  const otherPotency = doubledPotency(other.effect);
+  return (
+    potency > otherPotency ||
+    (potency === otherPotency && effect.index > other.index)
+  );
+}
+
+// RAW: "the effects of the same spell cast multiple times don't combine.
+// Instead, the most potent effect ... applies ... The most recent effect
+// applies if the castings are equally potent". Effects of different spells
+// all apply. The castings stay stored, so the one that applies changes when
+// another ends.
+function combinedSpellEffects(
+  effects: readonly D20RollModifierEffect[],
+): readonly D20RollModifierEffect[] {
+  return effects.filter((effect, index) =>
+    effects.every(
+      (other, otherIndex) =>
+        otherIndex === index ||
+        !sameSpellCombiningKey(
+          effect.spellCombiningKey,
+          other.spellCombiningKey,
+        ) ||
+        outranksSameSpellCasting(
+          { effect, index },
+          { effect: other, index: otherIndex },
+        ),
+    ),
+  );
+}
+
 /**
- * Every roll modifier effect on the roller that reaches this roll, each as its
- * own term. Two castings of the same spell on one creature stay two terms:
- * RAW gives the benefit once ("Combining Spell Effects"), but an active effect
- * carries no same-spell fact yet.
+ * The roll modifier effects on the roller that reach this roll, each as its
+ * own term. Castings of the same spell give one term ("Combining Spell
+ * Effects"): the most potent, or the most recent when equally potent.
  */
 export function d20RollModifierTerms(
   roller: BattleCreatureState,
   roll: D20RollModifierRoll,
 ): readonly BattleD20RollModifierTerm[] {
-  return roller.activeEffects.flatMap((effect) =>
-    reachesRoll(effect, roll)
-      ? [
-          {
-            sourceCombatantId: effect.sourceCombatantId,
-            sourceProcedureRef: effect.sourceProcedureRef,
-            delta: effect.delta,
-          },
-        ]
-      : [],
-  );
+  return combinedSpellEffects(
+    roller.activeEffects.filter((effect) => reachesRoll(effect, roll)),
+  ).map((effect) => ({
+    sourceCombatantId: effect.sourceCombatantId,
+    sourceProcedureRef: effect.sourceProcedureRef,
+    delta: effect.delta,
+  }));
 }
 
 /**
