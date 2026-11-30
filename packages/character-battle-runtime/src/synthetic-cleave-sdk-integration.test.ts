@@ -240,6 +240,9 @@ function primaryAttack(
   }
   const targetFill = attackTargetFill(target, fighterId, primaryId, selection);
   const roll = requireHole(resolve([targetFill]), "attackRoll");
+  if (!("attack" in roll)) {
+    throw new Error("Expected an ordinary weapon attack roll.");
+  }
   const hit = { naturalD20: 15, total: 15 + roll.attackBonus };
   const prefixFills = [targetFill, attackRollFill(roll, hit)];
   const damage = requireHole(resolve(prefixFills), "rolledDice");
