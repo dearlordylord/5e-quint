@@ -3,7 +3,7 @@ import type {
   UnitMechanicsPath as SurfaceUnitMechanicsPath,
 } from "./mechanics-graph-path.ts";
 import type { SrdStatBlockRecord } from "./stat-block-types.ts";
-import type { SrdSurface, SrdUnitRecord } from "./types.ts";
+import type { ClassFeatureRecord, SrdSurface, SrdUnitRecord } from "./types.ts";
 
 export const SURFACE_MECHANICS_ADMISSION_REASONS = [
   "unsupported_mechanics",
@@ -77,3 +77,55 @@ export type SurfaceMechanicsAdmission<
     readonly surface: SrdSurface;
   }) => StatBlockMechanicsAdmissionResult<StatBlockMechanicsPath>;
 };
+
+export function shortRestExhaustionActivation(
+  mechanics: ClassFeatureRecord["mechanics"],
+) {
+  if (mechanics.family !== "composite" || mechanics.parts.length !== 2) {
+    return undefined;
+  }
+  const activation = mechanics.parts.find(
+    (part) => part.family === "activation",
+  );
+  if (
+    activation === undefined ||
+    !mechanics.parts.some(
+      (part) => part.family === "rest_triggered_exhaustion_reduction",
+    )
+  ) {
+    return undefined;
+  }
+  const { activationCost, resource, resetCadence, phases } = activation;
+  const [phase] = phases;
+  if (
+    activationCost.kind !== "standard_action" ||
+    activationCost.action !== "magic" ||
+    resource?.kind !== "use_count" ||
+    resource.cap.kind !== "ability_modifier" ||
+    resource.cap.ability !== "wis" ||
+    resource.cap.minimum !== 1 ||
+    resetCadence?.kind !== "long_rest" ||
+    phases.length !== 1 ||
+    phase.kind !== "direct" ||
+    phase.attachment.kind !== "self" ||
+    phase.effects?.length !== 1
+  ) {
+    return undefined;
+  }
+  const [effect] = phase.effects;
+  if (
+    effect?.kind !== "grant_temp_hp" ||
+    effect.amount.kind !== "fixed" ||
+    effect.amount.expr.dice !== 1 ||
+    effect.amount.expr.dieSize !== 8 ||
+    effect.amount.expr.abilityModifier !== "wis"
+  ) {
+    return undefined;
+  }
+  return {
+    resource,
+    resetCadence,
+    dieSize: effect.amount.expr.dieSize,
+    ability: effect.amount.expr.abilityModifier,
+  };
+}

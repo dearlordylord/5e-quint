@@ -57,6 +57,7 @@ import {
   LAY_ON_HANDS_POISONED_REMOVAL_COST,
   SPELL_RECIPIENT_REST_LOCKOUT_TAG,
   characterSheetIssue,
+  decreaseExhaustionLevel,
   getRequiredUnit,
   type CharacterSheet,
   type SheetBuildHistory,
@@ -509,7 +510,30 @@ function completeShortRestBenefitsBeforeArcaneRecovery<
   if (Result.isFailure(sorceryPointsRecovered)) {
     return Result.fail(sorceryPointsRecovered.failure);
   }
-  return Result.succeed(sorceryPointsRecovered.success);
+  const rested = sorceryPointsRecovered.success;
+  for (const unitId of characterBuildFeatureUnitIds(
+    rested.build,
+    input.unitLibrary,
+  )) {
+    const unit = input.unitLibrary.getUnit(unitId);
+    if (Option.isNone(unit)) continue;
+    const projection = projectCharacterSheetClassFeature(unit.value);
+    if (Option.isNone(projection)) continue;
+    const { mechanics } = projection.value;
+    if (
+      mechanics.family === "rest_triggered_exhaustion_reduction" ||
+      (mechanics.family === "composite" &&
+        mechanics.parts.some(
+          (part) => part.family === "rest_triggered_exhaustion_reduction",
+        ))
+    ) {
+      return Result.succeed({
+        ...rested,
+        exhaustionLevel: decreaseExhaustionLevel(rested.exhaustionLevel),
+      });
+    }
+  }
+  return Result.succeed(rested);
 }
 
 export function characterSheetHitDice(

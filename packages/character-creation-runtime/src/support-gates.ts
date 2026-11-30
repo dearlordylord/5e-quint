@@ -326,7 +326,6 @@ const CHARACTER_BUILD_RESOURCE_UNIT_IDS = [
   authoredUnitId("monk_monks_focus"),
   authoredUnitId("paladin_channel_divinity"),
   authoredUnitId("paladin_lay_on_hands"),
-  authoredUnitId("ranger_tireless"),
   authoredUnitId("sorcerer_font_of_magic"),
   authoredUnitId("sorcerer_innate_sorcery"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;

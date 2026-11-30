@@ -47,6 +47,7 @@ import {
   type SurfaceReadIssue,
   type UnitReaderResult,
 } from "@dnd/surface/surface/character-creation-readers";
+import { shortRestExhaustionActivation } from "@dnd/surface/surface/mechanics-admission";
 import { SKILLS } from "@dnd/surface/surface/types";
 import type {
   Ability,
@@ -6534,9 +6535,13 @@ function supportedCharacterBuildResourceForUnit(
     projection.value.kind !== "class_feature"
   )
     return undefined;
+  const mechanics = projection.value.facts.mechanics;
+  const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
+  if (restExhaustionActivation !== undefined) {
+    return { unitId: unit.id, resource: restExhaustionActivation.resource };
+  }
   if (!supportsCharacterBuildResourceUnitId(unit.id, supportProfile))
     return undefined;
-  const mechanics = projection.value.facts.mechanics;
   if (
     mechanics.family !== "activation" &&
     mechanics.family !== "resource_container" &&

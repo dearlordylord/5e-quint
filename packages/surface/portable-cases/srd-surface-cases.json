@@ -9918,41 +9918,57 @@
             "acquiredAtLevel": 10,
             "className": "ranger",
             "mechanics": {
-              "resource": {
-                "kind": "use_count",
-                "cap": {
-                  "kind": "ability_modifier",
-                  "ability": "wis",
-                  "minimum": 1
-                }
-              },
-              "resetCadence": {
-                "kind": "long_rest"
-              },
-              "activationCost": {
-                "kind": "standard_action",
-                "action": "magic"
-              },
-              "family": "activation",
-              "phases": [
+              "family": "composite",
+              "parts": [
                 {
-                  "kind": "direct",
-                  "attachment": {
-                    "kind": "self"
+                  "resource": {
+                    "kind": "use_count",
+                    "cap": {
+                      "kind": "ability_modifier",
+                      "ability": "wis",
+                      "minimum": 1
+                    }
                   },
-                  "effects": [
+                  "resetCadence": {
+                    "kind": "long_rest"
+                  },
+                  "activationCost": {
+                    "kind": "standard_action",
+                    "action": "magic"
+                  },
+                  "family": "activation",
+                  "phases": [
                     {
-                      "kind": "grant_temp_hp",
-                      "amount": {
-                        "kind": "fixed",
-                        "expr": {
-                          "dice": 1,
-                          "dieSize": 8,
-                          "abilityModifier": "wis"
+                      "kind": "direct",
+                      "attachment": {
+                        "kind": "self"
+                      },
+                      "effects": [
+                        {
+                          "kind": "grant_temp_hp",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 8,
+                              "abilityModifier": "wis"
+                            }
+                          }
                         }
-                      }
+                      ]
                     }
                   ]
+                },
+                {
+                  "family": "rest_triggered_exhaustion_reduction",
+                  "trigger": {
+                    "kind": "finish_rest",
+                    "rest": "short"
+                  },
+                  "effect": {
+                    "kind": "decrease_exhaustion",
+                    "levels": 1
+                  }
                 }
               ]
             },

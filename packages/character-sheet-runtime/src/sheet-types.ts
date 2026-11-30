@@ -716,6 +716,12 @@ export const CHARACTER_SHEET_EXHAUSTION_LEVELS = [0, 1, 2, 3, 4, 5, 6] as const;
 export type CharacterSheetExhaustionLevel =
   (typeof CHARACTER_SHEET_EXHAUSTION_LEVELS)[number];
 
+export function decreaseExhaustionLevel(
+  exhaustionLevel: CharacterSheetExhaustionLevel,
+): CharacterSheetExhaustionLevel {
+  return CHARACTER_SHEET_EXHAUSTION_LEVELS[exhaustionLevel - 1] ?? 0;
+}
+
 export type CharacterSheet<
   History extends SheetBuildHistory = CanonicalDevelopment,
 > =
