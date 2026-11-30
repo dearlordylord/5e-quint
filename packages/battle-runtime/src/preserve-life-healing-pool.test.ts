@@ -13,6 +13,7 @@ import {
   type BattleHitPointHealingPoolDistributionHole,
   type BattleResolutionResult,
   type BattleState,
+  type CharacterBattleClassLevelInits,
   type CombatantId,
 } from "./index.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
@@ -352,7 +353,9 @@ describe("Synthetic Mending Reserve recipient commitment", () => {
       { targetId: spellTargetId, hitPoints: 7 },
     ]);
     const target = state.combatants.get(spellTargetId);
-    if (target === undefined) throw new Error("Expected the healing target.");
+    if (target === undefined || target.positiveHpUnconscious !== null) {
+      throw new Error("Expected the healing target without Knockout.");
+    }
     const combatants = new Map(state.combatants);
     combatants.set(spellTargetId, { ...target, hp: Hp(4) });
     const interveningState = { ...state, combatants };
@@ -405,6 +408,9 @@ describe("Synthetic Mending Reserve recipient commitment", () => {
 });
 
 function syntheticMendingReserveSession() {
+  if (preserveLifeUnit.kind !== "class_feature") {
+    throw new Error("Expected Preserve Life to be a Class Feature.");
+  }
   const unit = decodeUnitRecordSync({
     kind: "class_feature",
     id: "synthetic_mending_reserve",
@@ -433,7 +439,9 @@ function healingPoolSession(
   },
   unit: typeof preserveLifeUnit,
 ) {
-  const classLevels = [{ className: "cleric" as const, level: classLevel(3) }];
+  const classLevels: CharacterBattleClassLevelInits = [
+    { className: "cleric", level: classLevel(3) },
+  ];
   const unitRef = battleUnitRefWithSupportProfiles({
     unitRef: { unitId: parseSharedUnitId(unit.id) },
     unit,
