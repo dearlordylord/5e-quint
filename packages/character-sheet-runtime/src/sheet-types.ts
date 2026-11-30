@@ -115,6 +115,8 @@ export const CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS = [
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("cleric_divine_intervention"),
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("paladin_channel_divinity"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("ranger_tireless"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export type CharacterSheetUseCountResourceUnitId =
