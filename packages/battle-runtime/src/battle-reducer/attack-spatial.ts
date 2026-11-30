@@ -35,13 +35,18 @@ export function attackExecutionSelectionMatchesOption(
   return boundAttackExecutionSelectionMatchesOption(selection, attack);
 }
 
+type CreatureAttackTargetAdmission = {
+  readonly cover: DirectTargetCover;
+  readonly distanceFeet: MovementFeet;
+};
+
 export function attackTargetAdmission(
   state: BattleState,
   actorId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
   facts: readonly BattleTargetSpatialFact[],
-): { readonly cover: DirectTargetCover } | null {
+): CreatureAttackTargetAdmission | null {
   const target = state.combatants.get(targetId);
   return target === undefined
     ? null
@@ -59,7 +64,7 @@ export function creatureAttackTargetAdmission(
   target: BattleCreatureState,
   attack: SupportedAttackActionOption,
   facts: readonly BattleTargetSpatialFact[],
-): { readonly cover: DirectTargetCover } | null {
+): CreatureAttackTargetAdmission | null {
   const targetId = target.combatantId;
   const constraint = attackTargetConstraint(attack);
   const distanceFeet = attackTargetDistanceFeet(
@@ -77,7 +82,7 @@ export function creatureAttackTargetAdmission(
     (constraint.kind === "meleeReach"
       ? Number(distanceFeet) <= Number(constraint.reachFeet)
       : attackTargetRangeBand(facts, actorId, targetId, attack) !== null)
-    ? { cover }
+    ? { cover, distanceFeet }
     : null;
 }
 
@@ -172,6 +177,7 @@ export function qualifyAttackTargetFacts(
   | SpatialQualificationIssue
   | {
       readonly cover: DirectTargetCover;
+      readonly distanceFeet: MovementFeet;
       readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
     } {
   const admission = attackTargetAdmission(

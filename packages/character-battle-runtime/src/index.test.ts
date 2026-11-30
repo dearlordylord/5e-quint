@@ -70,6 +70,8 @@ import {
   characterBattleResourceForUnit,
   characterId,
   combatantId,
+  combatantCanSeeWithBlindsight,
+  combatantPerceptionCommunicationProjection,
   castSpawnedCompanion,
   castRetainedSpawnedCompanionRuntime,
   discoverBattleActs,
@@ -77,6 +79,8 @@ import {
   KNOCKED_OUT_UNCONSCIOUS,
   parseCharacterBattleClassLevels,
   resolveBattleSubject,
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
   spendCharacterPointPoolResource,
   startBattle,
   snapshotBattle,
@@ -6335,6 +6339,101 @@ describe("Character Sheet battle handoff", () => {
           },
         },
       });
+    },
+  );
+
+  test.each([{ admitted: false }, { admitted: true }])(
+    "projects a build-owned class sense only once earned (admitted: $admitted)",
+    ({ admitted }) => {
+      const { library, feature } = unitLibraryWithSyntheticClassBlindsight();
+      const progressed = {
+        ...build,
+        progression: {
+          ...build.progression,
+          advancements: admitted
+            ? [
+                {
+                  classUnitId: build.progression.startingClass,
+                  hitPointRule: { tag: "fixedHigherLevelGain" as const },
+                  constitutionModifierAtGain: 1,
+                },
+              ]
+            : [],
+        },
+      } satisfies FixtureBuild;
+      const observerId = combatantId("synthetic-class-sense-observer");
+      const sheet = expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("synthetic-class-sense-character"),
+          build: progressed,
+          currentHp: Hp(1),
+          tempHp: Hp(0),
+          conditions: ["blinded"],
+          unitLibrary: library,
+        }),
+      );
+      const init = expectSuccess(
+        characterSheetBattleInit({
+          sheet,
+          unitLibrary: library,
+          statBlockCatalog,
+          combatantId: observerId,
+          displayName: "Synthetic Class Sense Observer",
+          initiative: initiativeScore(10),
+          ammunitionStocks: [],
+        }),
+      );
+      if (init.creatureInit.kind !== "character")
+        throw new Error("Expected character-owned Battle admission.");
+      expect(
+        init.creatureInit.characterUnitRefs?.some(
+          ({ unit }) => unit.id === feature.id,
+        ) ?? false,
+      ).toBe(admitted);
+      const battle = expectSuccess(
+        startBattle({
+          battleId: battleId("synthetic-class-sense-battle"),
+          combatants: [init],
+        }),
+      );
+      const retained = expectSuccess(
+        retainBattleRuntimeContinuation(battle, null),
+      );
+      const restored = expectSuccess(
+        restoreBattleRuntimeContinuation(retained),
+      );
+      for (const session of [battle, restored.session]) {
+        const combatant = requireCombatant(session.state, observerId);
+        expect(combatant.conditions.blinded).toBe(true);
+        expect(
+          combatantPerceptionCommunicationProjection(combatant, session.context)
+            .specialSenses,
+        ).toEqual(admitted ? [{ kind: "blindsight", rangeFeet: 30 }] : []);
+        expect(
+          combatantCanSeeWithBlindsight({
+            session,
+            observerId,
+            distanceFeet: movementFeet(30),
+            cover: "threeQuarters",
+          }),
+        ).toBe(admitted);
+        expect(
+          combatantCanSeeWithBlindsight({
+            session,
+            observerId,
+            distanceFeet: movementFeet(31),
+            cover: "none",
+          }),
+        ).toBe(false);
+        expect(
+          combatantCanSeeWithBlindsight({
+            session,
+            observerId,
+            distanceFeet: movementFeet(5),
+            cover: "total",
+          }),
+        ).toBe(false);
+      }
     },
   );
 
@@ -15200,6 +15299,49 @@ function retainedCompanionSheetWithManifestation(
       },
     }),
   );
+}
+
+function unitLibraryWithSyntheticClassBlindsight() {
+  const fighter = unitLibrary.requireUnit("class_fighter");
+  if (fighter.kind !== "class" || fighter.className !== "fighter") {
+    throw new Error("Expected Fighter class fixture.");
+  }
+  const feature = {
+    kind: "class_feature",
+    id: authoredUnitId("synthetic_class_blindsight"),
+    name: "Synthetic Class Blindsight",
+    provenance: { kind: "synthetic-test", section: "Synthetic test fixture" },
+    className: "fighter",
+    acquiredAtLevel: PositiveInteger(2),
+    mechanics: {
+      family: "passive",
+      grants: [{ kind: "grant_sense", sense: "blindsight", rangeFeet: 30 }],
+    },
+  } satisfies UnitRecord;
+  const fighterWithSense = {
+    ...fighter,
+    featureGrants: [
+      ...fighter.featureGrants,
+      { level: feature.acquiredAtLevel, unitId: feature.id },
+    ],
+  } satisfies UnitRecord;
+  const lookup = (id: string) => {
+    if (id === feature.id) return Option.some(feature);
+    if (id === fighter.id) return Option.some(fighterWithSense);
+    return unitLibrary.getUnit(id);
+  };
+  const library: UnitCatalog = {
+    getUnit: lookup,
+    listUnits: () => [
+      ...unitLibrary
+        .listUnits()
+        .map((unit) => (unit.id === fighter.id ? fighterWithSense : unit)),
+      feature,
+    ],
+    requireUnit: (id) =>
+      Option.getOrElse(lookup(id), () => unitLibrary.requireUnit(id)),
+  };
+  return { library, feature };
 }
 
 function unitLibraryWithSyntheticFamiliarFormCatalog(): UnitCatalog {

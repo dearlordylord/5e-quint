@@ -8302,6 +8302,7 @@ export type BattleFill =
     };
 
 export type BattleResolutionCandidateInput = {
+  readonly perceptionSession?: import("./battle-runtime-context.ts").BattleRuntimeSession;
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];

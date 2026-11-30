@@ -303,6 +303,7 @@ import {
   resolveFollowUpAttackDamageChoice,
   validateAttackDamageFill,
 } from "./attack-resolution.ts";
+import { combatantCanSeeWithBlindsight } from "../creature-perception-communication.ts";
 import { resolveAttackWithWeaponChange } from "./attack-weapon-change.ts";
 
 export function resolveAttack(
@@ -2084,6 +2085,12 @@ export function resolveSelectedAttackProcedure<
     attack,
     fillSet.targetSpatialFacts,
     targetAdmission.enemyProximity,
+    false,
+    attackObserverUsesBlindsight(
+      input.perceptionSession,
+      attackerId,
+      targetAdmission,
+    ),
   );
   if (typeof initialRequiredRollMode === "object")
     return invalidResult(
@@ -6080,6 +6087,20 @@ function hordeBreakerFillIsAbsent(
     additionalWeaponAttackFillsAreAbsent(
       huntersPreyHordeBreakerAdditionalWeaponAttackFills(fillSet),
     )
+  );
+}
+
+function attackObserverUsesBlindsight(
+  session: AttackProcedureResolutionInput["perceptionSession"],
+  observerId: CombatantId,
+  spatial: Pick<
+    Parameters<typeof combatantCanSeeWithBlindsight>[0],
+    "cover" | "distanceFeet"
+  >,
+): boolean {
+  return (
+    session !== undefined &&
+    combatantCanSeeWithBlindsight({ session, observerId, ...spatial })
   );
 }
 

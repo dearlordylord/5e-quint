@@ -142,6 +142,7 @@ export type AttackRollModeContext = {
   readonly means: AttackRollModeMeans;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly ranged: RangedAttackRollCircumstances;
+  readonly attackerSeesWithBlindsight?: true;
 };
 
 type CollectorFacts = AttackRollModeContext & {
@@ -200,7 +201,10 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
     advantageIf(combatantHasHiddenAttackRollBenefit(facts.attacker)),
   hiddenTarget: (facts) =>
     forCreatureTarget(facts, (target) =>
-      disadvantageIf(combatantHasHiddenAttackRollBenefit(target)),
+      disadvantageIf(
+        facts.attackerSeesWithBlindsight !== true &&
+          combatantHasHiddenAttackRollBenefit(target),
+      ),
     ),
   dodgingTarget: (facts) =>
     forCreatureTarget(facts, (target) =>
@@ -425,12 +429,13 @@ function attackerGrappledByOther(facts: CollectorFacts): boolean {
 // target you can't see, you have Disadvantage."
 function attackerCannotSeeTarget(facts: CollectorFacts): boolean {
   return facts.target.kind === "creature"
-    ? hasAttackSightFact(
-        facts.targetSpatialFacts,
-        "attackAttackerCannotSeeTarget",
-        facts.attackerId,
-        facts.target.creature.combatantId,
-      )
+    ? facts.attackerSeesWithBlindsight !== true &&
+        hasAttackSightFact(
+          facts.targetSpatialFacts,
+          "attackAttackerCannotSeeTarget",
+          facts.attackerId,
+          facts.target.creature.combatantId,
+        )
     : !facts.target.attackerCanSeeObject;
 }
 
@@ -562,6 +567,7 @@ function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
 
 function attackerCanSeeTarget(facts: CollectorFacts): boolean | undefined {
   if (facts.target.kind === "object") return facts.target.attackerCanSeeObject;
+  if (facts.attackerSeesWithBlindsight === true) return true;
   return (
     facts.attacker !== undefined &&
     !attackerCannotSeeTarget(facts) &&

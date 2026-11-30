@@ -1,12 +1,25 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Language } from "@dnd/shared/game-facts";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type {
+  CoverType,
+  MovementFeet,
+  ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { StatBlockCommunication } from "@dnd/surface/surface/types";
 
 import type { BattleCreatureState } from "./battle-state-execution.ts";
-import type { BattleRuntimeContext } from "./battle-runtime-context.ts";
+import type {
+  BattleRuntimeContext,
+  BattleRuntimeSession,
+} from "./battle-runtime-context.ts";
+import type { CombatantId } from "./identity.ts";
+import type { CharacterBattleClassLevel } from "./character-class-level.ts";
+import {
+  findCharacterClassLevel,
+  type BattleUnitSupportSource,
+} from "./unit-feature-support.ts";
 import {
   activeDruidWildShapeForm,
   combatantSkillModifier,
@@ -55,7 +68,7 @@ export function combatantPerceptionCommunicationProjection(
   context: BattleRuntimeContext,
 ): BattleCreaturePerceptionCommunicationProjection {
   return {
-    specialSenses: combatantSpecialSenses(combatant),
+    specialSenses: combatantSpecialSenses(combatant, context),
     passivePerception: combatantPassivePerception(combatant),
     communication: combatantCommunicationProjection(combatant, context),
   };
@@ -70,17 +83,63 @@ function combatantPassivePerception(combatant: BattleCreatureState): number {
   return 10 + combatantSkillModifier(combatant, "perception");
 }
 
+export function combatantCanSeeWithBlindsight(input: {
+  readonly session: BattleRuntimeSession;
+  readonly observerId: CombatantId;
+  readonly distanceFeet: MovementFeet;
+  readonly cover: CoverType;
+}): boolean {
+  const observer = input.session.state.combatants.get(input.observerId);
+  return (
+    observer !== undefined &&
+    input.cover !== "total" &&
+    combatantSpecialSenses(observer, input.session.context).some(
+      (sense) =>
+        sense.kind === "blindsight" && input.distanceFeet <= sense.rangeFeet,
+    )
+  );
+}
+
 function combatantSpecialSenses(
   combatant: BattleCreatureState,
+  context: BattleRuntimeContext,
 ): readonly BattleCreatureSpecialSense[] {
-  const activeForm = activeDruidWildShapeForm(combatant);
-  if (activeForm !== null) {
-    return activeForm.statBlock.senses ?? [];
-  }
   if (combatant.origin.kind === "statBlock") {
     return combatant.origin.mechanics.specialSenses;
   }
-  return [];
+  const classLevels = combatant.origin.classLevels;
+  const classSenses =
+    context.characters
+      .get(combatant.combatantId)
+      ?.unitPresentationSources.flatMap(({ unit }) =>
+        passiveClassFeatureSenses(unit, classLevels),
+      ) ?? [];
+  const activeForm = activeDruidWildShapeForm(combatant);
+  return [...(activeForm?.statBlock.senses ?? []), ...classSenses];
+}
+
+function passiveClassFeatureSenses(
+  unit: BattleUnitSupportSource,
+  classLevels: readonly CharacterBattleClassLevel[],
+): readonly BattleCreatureSpecialSense[] {
+  if (
+    unit.kind !== "class_feature" ||
+    !("className" in unit) ||
+    unit.mechanics.family !== "passive" ||
+    unit.mechanics.condition !== undefined ||
+    unit.mechanics.suppressedBy !== undefined
+  ) {
+    return [];
+  }
+  const classLevel = findCharacterClassLevel(classLevels, unit.className);
+  if (classLevel === undefined || classLevel < unit.acquiredAtLevel) {
+    return [];
+  }
+  return unit.mechanics.grants.flatMap((grant) =>
+    grant.kind === "grant_sense" && grant.rangeFeet > 0
+      ? [{ kind: grant.sense, rangeFeet: grant.rangeFeet }]
+      : [],
+  );
 }
 
 function combatantCommunicationProjection(

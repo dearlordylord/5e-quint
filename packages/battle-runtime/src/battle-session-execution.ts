@@ -465,6 +465,7 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
         state: input.session.state,
         subject: input.subject,
         fills: input.fills,
+        perceptionSession: input.session,
       },
       input.handledInterruptOccurrence,
     ),
@@ -833,10 +834,12 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
   );
 }
 
-export function resolveBattleSubject(
-  input: BattleResolutionInput,
-): BattleResolutionResult {
-  return resolveBattleSubjectWithInterruptRoute(input);
+export function resolveBattleSubject({
+  state,
+  subject,
+  fills,
+}: Omit<BattleResolutionInput, "perceptionSession">): BattleResolutionResult {
+  return resolveBattleSubjectWithInterruptRoute({ state, subject, fills });
 }
 
 function resolveBattleSubjectWithInterruptRoute(

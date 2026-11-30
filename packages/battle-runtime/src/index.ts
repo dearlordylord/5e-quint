@@ -344,6 +344,7 @@ export {
 } from "./stat-block-presentation.ts";
 
 export {
+  combatantCanSeeWithBlindsight,
   combatantPerceptionCommunicationProjection,
   type BattleCharacterSpeechProjection,
   type BattleCreatureCommunicationProjection,

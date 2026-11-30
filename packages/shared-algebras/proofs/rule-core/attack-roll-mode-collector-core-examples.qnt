@@ -33,6 +33,7 @@ module attackRollModeCollectorCoreExamples {
   pure val everyCreatureSideAdvantage: AttackRollCircumstances = {
     ...plainCircumstances,
     target: {
+      blinded: true,
       paralyzed: true,
       petrified: true,
       prone: true,
@@ -117,7 +118,20 @@ module attackRollModeCollectorCoreExamples {
       attacker: { ...noAttackerAttackRollConditions, restrained: true },
       target: { ...noTargetAttackRollConditions, prone: true },
     }
+    val blindedAttacker = {
+      ...plainCircumstances,
+      attacker: { ...noAttackerAttackRollConditions, blinded: true },
+    }
+    val blindedTarget = {
+      ...plainCircumstances,
+      target: { ...noTargetAttackRollConditions, blinded: true },
+    }
     all {
+      assert(collectedAttackRollMode(blindedAttacker) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode({ ...blindedAttacker, attackerCanSeeTarget: false }) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode(blindedTarget) == AdvantageD20TestRoll),
+      assert(collectedAttackRollMode({ ...blindedTarget, targetCanSeeAttacker: false }) == AdvantageD20TestRoll),
+      assert(collectedAttackRollMode({ ...blindedAttacker, target: blindedTarget.target }) == NormalD20TestRoll),
       assert(collectedAttackRollMode(restrainedAgainstProne) == NormalD20TestRoll),
       assert(collectedAttackRollMode(againstObject(restrainedAgainstProne)) == DisadvantageD20TestRoll),
       assert(collectedAttackRollMode({ ...restrainedAgainstProne, targetDistanceFeet: 10 }) == DisadvantageD20TestRoll),
