@@ -936,7 +936,8 @@ test.each([
       instanceId: OwnedItemInstanceIdSchema.make("copy:one"),
       hand: "left",
     } as const;
-    const initial = druidWildShapeBattle({ selectedLoadout: { heldItem } });
+    const session = druidWildShapeSession({ selectedLoadout: { heldItem } });
+    const initial = session.state;
     const druid = requireCharacter(initial, druidId);
     const objectId = heldItemBattleObjectId(
       druid.origin.execution.scopeRef,
@@ -1016,8 +1017,20 @@ test.each([
     expect(wildShapeEquipmentObjectRefs(assumed.state, active)).toEqual(
       falls ? [] : [item],
     );
+    const retained = retainBattleRuntimeContinuation(
+      battleRuntimeSessionForTest({
+        state: assumed.state,
+        context: session.context,
+      }),
+      null,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    const resumed = restoreBattleRuntimeContinuation(
+      structuredClone(retained.success),
+    );
+    if (Result.isFailure(resumed)) throw new Error(resumed.failure);
     const goblinTurn = requireResolved(
-      endTurn({ state: assumed.state, actorId: druidId }),
+      endTurn({ state: resumed.success.session.state, actorId: druidId }),
     ).state;
     const nextTurn = requireResolved(
       endTurn({ state: goblinTurn, actorId: goblinId }),

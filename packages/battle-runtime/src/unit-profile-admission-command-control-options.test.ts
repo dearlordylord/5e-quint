@@ -1,4 +1,10 @@
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import {
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
+import { Result } from "effect";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV50D2 command
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-command-drop-held-object spell.invocation-command-halt-grovel
 import {
@@ -15,7 +21,10 @@ import {
 } from "@dnd/shared/types";
 import { combatantHandUses } from "./battle-reducer/creature-state-leaves.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
-import { battleGroundObjectPlacements } from "./battle-reducer/battle-object-lifecycle.ts";
+import {
+  battleGroundObjectPlacements,
+  battleStateWithObjectCustody,
+} from "./battle-reducer/battle-object-lifecycle.ts";
 import { battleTablePositionId } from "./identity.ts";
 import type { SpellMechanics, SpellRecord } from "@dnd/surface/surface/types";
 import {
@@ -1577,6 +1586,80 @@ describe("QMBT14 deterministic Command control option admission", () => {
       expect(awaitingEndTurnSave.snapshot).toEqual(
         snapshotBattle(awaitingEndTurnSave.state),
       );
+      if (heldKind === "ownedItem") {
+        const beforeDrop = battleRuntimeSessionForTest({
+          state: committedWithSave,
+          context: session.context,
+        });
+        const pendingDrop = settleBattleRuntimeTransaction({
+          session: beforeDrop,
+          transaction: null,
+          operation: {
+            kind: "ordinarySubject",
+            subject: dropSubject,
+            fills: dropFills,
+          },
+        });
+        if (pendingDrop.tag !== "needsHoles")
+          throw new Error("Expected the pending Command Drop transaction.");
+        const pending = retainBattleRuntimeContinuation(
+          pendingDrop.resolution.session,
+          pendingDrop.transaction,
+        );
+        const standalone = retainBattleRuntimeContinuation(beforeDrop, null);
+        if (Result.isFailure(pending)) throw new Error(pending.failure);
+        if (Result.isFailure(standalone)) throw new Error(standalone.failure);
+        const layer = pending.success.pending;
+        const beforeDropArchive =
+          standalone.success.sessions[standalone.success.currentSession];
+        if (layer === null || beforeDropArchive === undefined)
+          throw new Error(
+            "Expected the pending Drop layer and pre-drop state.",
+          );
+        const archiveIndex = pending.success.sessions.length;
+        const withArchive = {
+          ...pending.success,
+          sessions: [...pending.success.sessions, beforeDropArchive],
+          pending: { ...layer, baseSession: archiveIndex },
+        };
+        expect(
+          Result.isSuccess(
+            restoreBattleRuntimeContinuation(structuredClone(withArchive)),
+          ),
+        ).toBe(true);
+        for (const { continuation, index, label } of [
+          {
+            continuation: standalone.success,
+            index: standalone.success.currentSession,
+            label: "current session without a pending action",
+          },
+          {
+            continuation: withArchive,
+            index: archiveIndex,
+            label: "archived replay base",
+          },
+        ]) {
+          const restored = restoreBattleRuntimeContinuation({
+            ...continuation,
+            sessions: continuation.sessions.map((retained, sessionIndex) =>
+              sessionIndex === index
+                ? {
+                    ...retained,
+                    state: battleStateWithObjectCustody(
+                      retained.state,
+                      spellTargetId,
+                      objectId,
+                      { kind: "stowed" },
+                    ),
+                  }
+                : retained,
+            ),
+          });
+          expect
+            .soft(Result.isFailure(restored) ? restored.failure : null, label)
+            .toBe("Saved Battle held item cannot be stowed.");
+        }
+      }
       const endTurnSave = requireResultHole(
         awaitingEndTurnSave,
         "savingThrowOutcome",

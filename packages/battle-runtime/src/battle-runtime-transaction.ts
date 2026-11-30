@@ -54,6 +54,7 @@ import {
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import {
   interruptCheckpointIdentity,
   restoreInterruptCheckpointIdentity,
@@ -477,13 +478,18 @@ function validateRetainedCombatants(
   for (const [id, combatant] of retained.state.combatants) {
     if (id !== combatant.combatantId)
       return Result.fail("Saved combatant ownership is contradictory.");
-    if (
-      combatant.origin.kind === "character" &&
-      Result.isFailure(
-        parseCharacterBattleClassLevels(combatant.origin.classLevels),
-      )
-    )
+    const { origin } = combatant;
+    if (origin.kind !== "character") continue;
+    if (Result.isFailure(parseCharacterBattleClassLevels(origin.classLevels)))
       return Result.fail("Saved character class-level facts are invalid.");
+    const held = origin.selectedLoadout.heldItem;
+    if (held === undefined) continue;
+    const objectId = heldItemBattleObjectId(
+      origin.execution.scopeRef,
+      held.instanceId,
+    );
+    if (retained.state.objectCustody.get(id)?.get(objectId)?.kind === "stowed")
+      return Result.fail("Saved Battle held item cannot be stowed.");
   }
   return Result.succeed(undefined);
 }
