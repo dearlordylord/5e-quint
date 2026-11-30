@@ -10,6 +10,7 @@ import {
   movementFeet,
   requireCharacterSpellProcedureRefForTest,
   requireHole,
+  requireNeedsHoles,
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
@@ -43,7 +44,7 @@ describe("single-target object Spell Attack turn bookkeeping", () => {
           preparedSpells: [],
         }),
       });
-      const cast: BattleSubject = {
+      const cast = {
         tag: "actionSpell",
         actorId: spellCasterId,
         procedureRef: requireCharacterSpellProcedureRefForTest(
@@ -52,7 +53,7 @@ describe("single-target object Spell Attack turn bookkeeping", () => {
           cantripSpellInvocationRef(fireBolt.id, "spellAttackDamage"),
         ),
         mode: { tag: "cast" },
-      };
+      } satisfies BattleSubject;
       function openAttack() {
         if (!readied) {
           return {
@@ -99,6 +100,11 @@ describe("single-target object Spell Attack turn bookkeeping", () => {
           },
           fills: [],
         });
+        if (awaiting.tag === "invalid") {
+          throw new Error(
+            `Could not open the readied release: ${awaiting.message}`,
+          );
+        }
         const decision = battleFrontierInterruptDecisionForState(
           awaiting.state,
         );
@@ -131,7 +137,8 @@ describe("single-target object Spell Attack turn bookkeeping", () => {
         };
       }
 
-      const { subject, opened } = openAttack();
+      const { subject, opened: opening } = openAttack();
+      const opened = requireNeedsHoles(opening);
       const objectId = battleObjectId("spell-attack-turn-object");
       const target = spellObjectTargetFill({
         hole: requireHole(opened, "objectTargetChoice"),
@@ -143,11 +150,9 @@ describe("single-target object Spell Attack turn bookkeeping", () => {
         distanceFeet: movementFeet(30),
         ignitionDisposition: { kind: "notFlammable" },
       });
-      const targeted = resolveBattleSubject({
-        state: opened.state,
-        subject,
-        fills: [target],
-      });
+      const targeted = requireNeedsHoles(
+        resolveBattleSubject({ state: opened.state, subject, fills: [target] }),
+      );
       const roll = requireHole(targeted, "attackRoll");
       expect(targeted.state.currentTurnResources.attackRollMadeThisTurn).toBe(
         alreadyRolled,
@@ -156,13 +161,14 @@ describe("single-target object Spell Attack turn bookkeeping", () => {
         roll,
         hit ? { total: 18, naturalD20: 12 } : { total: 1, naturalD20: 1 },
       );
-      const rolled = resolveBattleSubject({
+      const attackResult = resolveBattleSubject({
         state: opened.state,
         subject,
         fills: [target, rollFill],
       });
-      if (hit) requireHole(rolled, "rolledDice");
-      else requireResolved(rolled);
+      const rolled = hit
+        ? requireNeedsHoles(attackResult)
+        : requireResolved(attackResult);
       expect(rolled.state.currentTurnResources.attackRollMadeThisTurn).toBe(
         !readied || alreadyRolled,
       );
