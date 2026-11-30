@@ -1,96 +1,23 @@
-import { longRestPreparationSource } from "@dnd/character-creation-runtime/consumer-protocol";
 import { unitId } from "@dnd/shared/game-facts";
-import { Hp, spellSlotLevel } from "@dnd/shared/types";
+import { spellSlotLevel } from "@dnd/shared/types";
 import { expect, test } from "vitest";
-import {
-  buildFor,
-  unitLibrary,
-} from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { characterSheetClassFeaturePreparedSpellAccessesForBuild } from "./class-feature-spells.ts";
-import { completeLongRest, finishLongRest, startLongRest } from "./rests.ts";
 import {
-  createFreshCharacterSheet,
   parseCharacterSheet,
   parseFreshCharacterSheet,
 } from "./sheet-lifecycle.ts";
-import {
-  characterSheetId,
-  type CharacterSheet,
-  type CharacterSheetLongRestInput,
-} from "./sheet-types.ts";
+import type { CharacterSheetLongRestInput } from "./sheet-types.ts";
 import { spendCharacterSheetSpellSlot } from "./spell-slots.ts";
 import { retainCharacterSheet } from "./stored-character-sheet.ts";
-import { druidWildShapeFixtureKnownFormStatBlockIds } from "./test-support.test-support.ts";
 import { success } from "./prepared-spell-rest-replacement.test-support.ts";
 
-function sheetFor(name: string) {
-  return success(
-    createFreshCharacterSheet({
-      characterId: characterSheetId("character:prepared-spells"),
-      build: buildFor(name, 1),
-      unitLibrary,
-      tempHp: Hp(0),
-      hitPointMaximumReduction: Hp(0),
-      conditions: [],
-    }),
-  );
-}
-
-function rested(
-  sheet: CharacterSheet,
-  preparedSpellReplacements?: CharacterSheetLongRestInput["preparedSpellReplacements"],
-) {
-  const rest = success(
-    startLongRest({ sheet, timing: { tag: "noPriorLongRest" } }),
-  );
-  const completion = success(
-    finishLongRest({ rest, restedTicks: rest.requiredRestTicks }),
-  );
-  return completeLongRest({
-    completion,
-    unitLibrary,
-    ...(preparedSpellReplacements === undefined
-      ? {}
-      : { preparedSpellReplacements }),
-  });
-}
-
-function fixture(name: string) {
-  const sheet = sheetFor(name);
-  const spellcastingSourceUnitId = sheet.build.progression.startingClass;
-  const rules = success(
-    longRestPreparationSource({
-      build: sheet.build,
-      unitLibrary,
-      sourceUnitId: spellcastingSourceUnitId,
-    }),
-  );
-  const selected = rules.source.preparedSpells;
-  const auto = characterSheetClassFeaturePreparedSpellAccessesForBuild({
-    build: sheet.build,
-    unitLibrary,
-  }).flatMap((row) => row.spellIds);
-  const [first, second] = selected;
-  const [added, other] = [...rules.eligible].filter(
-    (spellId) => !selected.includes(spellId) && !auto.includes(spellId),
-  );
-  if (
-    first === undefined ||
-    second === undefined ||
-    added === undefined ||
-    other === undefined
-  )
-    throw new Error(
-      "Expected two selected and two additional eligible spells.",
-    );
-  return {
-    sheet,
-    selected,
-    spellcastingSourceUnitId,
-    first: { removedSpellUnitId: first, addedSpellUnitId: added },
-    second: { removedSpellUnitId: second, addedSpellUnitId: other },
-  };
-}
+import {
+  fixture,
+  incomingPolarGrantFixture,
+  rested,
+  sheetFor,
+} from "./long-rest-prepared-spells.test-support.ts";
 
 test.each(["ranger", "paladin", "cleric", "druid"])(
   "%s keeps ordered choices in the completed rest and canonical save",
@@ -255,62 +182,14 @@ test("an unlimited source still requires distinct additions and distinct removed
 });
 
 test("Circle of the Land's incoming polar spells stay outside the selected Druid positions", () => {
-  const sheet = success(
-    createFreshCharacterSheet({
-      characterId: characterSheetId("character:polar-circle"),
-      build: buildFor("druid", 3),
-      unitLibrary,
-      tempHp: Hp(0),
-      hitPointMaximumReduction: Hp(0),
-      conditions: [],
-      druidWildShapeKnownFormStatBlockIds:
-        druidWildShapeFixtureKnownFormStatBlockIds,
-      druidCircleLand: { land: "temperate" },
-    }),
-  );
-  const rest = success(
-    startLongRest({ sheet, timing: { tag: "noPriorLongRest" } }),
-  );
-  const completion = success(
-    finishLongRest({ rest, restedTicks: rest.requiredRestTicks }),
-  );
-  const source = success(
-    longRestPreparationSource({
-      build: sheet.build,
-      unitLibrary,
-      sourceUnitId: sheet.build.progression.startingClass,
-    }),
-  );
-  const addedSpellUnitId = [unitId("hold_person"), unitId("fog_cloud")].find(
-    (id) =>
-      source.eligible.has(id) && !source.source.preparedSpells.includes(id),
-  );
-  const removedSpellUnitId = source.source.preparedSpells[0];
-  if (addedSpellUnitId === undefined || removedSpellUnitId === undefined)
-    throw new Error("Expected an unselected polar spell on the Druid list.");
-  const preparedSpellReplacements = [
-    {
-      spellcastingSourceUnitId: source.source.sourceUnitId,
-      replacements: [{ removedSpellUnitId, addedSpellUnitId }],
-    },
+  const { sheet, spellcastingSourceUnitId, replacement } =
+    incomingPolarGrantFixture();
+  const groups = [
+    { spellcastingSourceUnitId, replacements: [replacement] },
   ] as const;
+  expect(rested(sheet, groups, "polar")._tag).toBe("Failure");
   expect(
-    completeLongRest({
-      completion,
-      unitLibrary,
-      preparedSpellReplacements,
-      druidCircleLandChoice: "polar",
-    })._tag,
-  ).toBe("Failure");
-  const differentLand = success(
-    completeLongRest({
-      completion,
-      unitLibrary,
-      preparedSpellReplacements,
-      druidCircleLandChoice: "temperate",
-    }),
-  );
-  expect(
-    differentLand.build.spellcasting?.sources[0]?.preparedSpells,
-  ).toContain(addedSpellUnitId);
+    success(rested(sheet, groups, "temperate")).build.spellcasting?.sources[0]
+      ?.preparedSpells,
+  ).toContain(replacement.addedSpellUnitId);
 });

@@ -1,5 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.prepared-spell-rest-replacement
-// KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT
+// KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT
 import {
   longRestPreparationSource,
   replaceCharacterBuildPreparedSpell,

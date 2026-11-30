@@ -24,9 +24,11 @@ import { advanceWithRequiredClassChoices } from "./class-level-gain-required-cho
 import { characterBuildFeaturesWithWeaponMasterySelections } from "./mutable-class-choices.ts";
 import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
+  CLASS_CANTRIP_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
   CLASS_SUBCLASS_CHOICE_KEY,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
+  PALADIN_FIGHTING_STYLE_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
   completeSupportedProgressionDraft,
@@ -779,16 +781,39 @@ test("restoring with the caller's support profile checks the original class path
   });
 });
 
+function buildWithPreparedChoices(
+  sourceUnitId: ReturnType<typeof unitId>,
+  level: number,
+  spellIds: readonly ReturnType<typeof unitId>[],
+): CharacterBuild {
+  const draft = completeSupportedProgressionDraft({
+    draftId: `rest-preparation-${sourceUnitId}-${spellIds.join("-")}`,
+    unitLibrary,
+    progression: testProgression(unitLibrary, sourceUnitId, level),
+    fixtureOptionIds: ({ choiceKey }) =>
+      choiceKey === "class_prepared_spell_choices"
+        ? spellIds.map(creationChoiceOptionId)
+        : undefined,
+  });
+  const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+  if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
+  return finalized.build;
+}
+
 test("Ranger replay applies preparation between gains and accepts reselecting an earlier gained spell", () => {
-  const starting = buildFor("ranger", 2);
+  const mark = unitId("hunters_mark");
+  const starting = buildWithPreparedChoices(unitId("class_ranger"), 2, [
+    unitId("cure_wounds"),
+    unitId("ensnaring_strike"),
+    unitId("goodberry"),
+  ]);
   const sourceUnitId = starting.progression.startingClass;
   const sourceFor = (build: CharacterBuild) =>
     success(longRestPreparationSource({ build, sourceUnitId, unitLibrary }));
   const startingSource = sourceFor(starting);
   const startingIds = startingSource.source.preparedSpells;
   const [earlierGain, replacement] = [...startingSource.eligible].filter(
-    (spellId) =>
-      !startingIds.includes(spellId) && spellId !== unitId("hunters_mark"),
+    (spellId) => !startingIds.includes(spellId) && spellId !== mark,
   );
   if (earlierGain === undefined || replacement === undefined)
     throw new Error("Ranger fixture needs two unprepared class spells.");
@@ -908,6 +933,29 @@ test("Ranger replay applies preparation between gains and accepts reselecting an
       cause: { sourceUnitId, message: expect.stringContaining("must differ") },
     },
   });
+  expect(
+    restore({
+      ...retained,
+      development: {
+        ...retained.development,
+        levelGains: [
+          first,
+          { ...second, preparedSpellIdsBeforeGain: [...startingIds, mark] },
+        ],
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidLevelGainPreparation",
+      cause: {
+        sourceUnitId,
+        message: expect.stringContaining(
+          "hunters_mark, which is already prepared",
+        ),
+      },
+    },
+  });
   const { preparedSpellIdsBeforeGain: _, ...withoutCheckpoint } = second;
   expect(
     restore({
@@ -983,23 +1031,10 @@ test("Ranger retained preparation rejects newly selected automatic spells and pr
   const cure = unitId("cure_wounds");
   const ensnaringStrike = unitId("ensnaring_strike");
   const goodberry = unitId("goodberry");
-  const retainedWithChoices = (firstSpell: typeof cure) => {
-    const draft = completeSupportedProgressionDraft({
-      draftId: `ranger-rest-preparation-${firstSpell}`,
-      unitLibrary,
-      progression: testProgression(unitLibrary, sourceUnitId, 1),
-      fixtureOptionIds: ({ choiceKey }) =>
-        choiceKey === "class_prepared_spell_choices"
-          ? [
-              creationChoiceOptionId(firstSpell),
-              creationChoiceOptionId(ensnaringStrike),
-            ]
-          : undefined,
-    });
-    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
-    if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
-    return retain(finalized.build);
-  };
+  const retainedWithChoices = (firstSpell: typeof cure) =>
+    retain(
+      buildWithPreparedChoices(sourceUnitId, 1, [firstSpell, ensnaringStrike]),
+    );
 
   const withoutOverlap = retainedWithChoices(cure);
   expect(
@@ -1022,6 +1057,69 @@ test("Ranger retained preparation rejects newly selected automatic spells and pr
     preparedSpells: [{ sourceUnitId, preparedSpellIds: [mark, goodberry] }],
   };
   expect(retain(success(restore(changed)))).toEqual(changed);
+});
+
+test("Paladin retained preparation preserves Divine Smite selected before its automatic grant", () => {
+  const fightingStyle = unitId("paladin_fighting_style");
+  const smite = unitId("divine_smite");
+  const bless = unitId("bless");
+  const command = unitId("command");
+  const cure = unitId("cure_wounds");
+  const starting = buildWithPreparedChoices(unitId("class_paladin"), 1, [
+    smite,
+    bless,
+  ]);
+  const sourceUnitId = starting.progression.startingClass;
+  const sourceFor = (build: CharacterBuild) =>
+    success(longRestPreparationSource({ build, sourceUnitId, unitLibrary }));
+  expect(sourceFor(starting).source.preparedSpells).toEqual([smite, bless]);
+  expect(sourceFor(starting).alwaysPrepared.has(smite)).toBe(false);
+
+  const advanced = success(
+    advanceCharacterBuildClassLevel({
+      build: starting,
+      unitLibrary,
+      levelGain: {
+        tag: "classLevelGainWithListPreparedSpellcasting",
+        classUnitId: sourceUnitId,
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: { gainedPreparedSpells: [command] },
+        gainedChoices: [
+          {
+            kind: "unitChoice",
+            featureUnitId: fightingStyle,
+            choiceKey: PALADIN_FIGHTING_STYLE_CHOICE_KEY,
+            optionIds: [creationChoiceOptionId("blessed_warrior")],
+          },
+          {
+            kind: "unitChoice",
+            featureUnitId: fightingStyle,
+            choiceKey: CLASS_CANTRIP_CHOICE_KEY,
+            optionIds: [
+              creationChoiceOptionId("guidance"),
+              creationChoiceOptionId("sacred_flame"),
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  expect(sourceFor(advanced).source.preparedSpells).toEqual([
+    smite,
+    bless,
+    command,
+  ]);
+  expect(sourceFor(advanced).alwaysPrepared.has(smite)).toBe(true);
+
+  const preparedSpellIds = [smite, cure, command];
+  const changed = {
+    ...retain(advanced),
+    preparedSpells: [{ sourceUnitId, preparedSpellIds }],
+  };
+  const restored = success(restore(changed));
+  expect(sourceFor(restored).source.preparedSpells).toEqual(preparedSpellIds);
+  expect(sourceFor(restored).alwaysPrepared.has(smite)).toBe(true);
+  expect(retain(restored)).toEqual(changed);
 });
 
 test("a live prep change requires the saved source to exist in the current catalog", () => {
