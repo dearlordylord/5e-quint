@@ -229,6 +229,16 @@ module battleRuntimeFeatureBridgeExamples {
   }
 
   run test_reaction_modifier_runtime_projection_uses_feature_profile = {
+    val reduction = resolveDeflectAttacksReductionReaction(initialTurnProcedureState, {
+      incomingDamage: 8,
+      hitDamageTypes: Set(SlashingDamage),
+      realizedDamageTypes: Set(SlashingDamage),
+      deflectRoll: 5,
+      dexterityModifier: 0,
+      monkLevel: 3,
+    })
+    val failed = RedirectSaveFailed({ typeDecision: NoRedirectTypeDecision, dice: RolledRedirectDice({ first: 5, second: 5 }) })
+    val redirect = battleRuntimeDeflectAttacksRedirectProjection(reduction, 3, true, failed, 0)
     all {
       assert(battleRuntimeCuttingWordsRollTotal(12, 3) == 9),
       assert(battleRuntimeCuttingWordsAbilityCheckAdmitted(15, 14, 3, true, true, true, 1)),
@@ -236,8 +246,11 @@ module battleRuntimeFeatureBridgeExamples {
       assert(battleRuntimeDeflectAttacksDamage(8, 2, 3, 3) == 0),
       assert(battleRuntimeDeflectAttacksRedirectTargetEligible(true, true, true, false, true)),
       assert(not(battleRuntimeDeflectAttacksRedirectTargetEligible(true, false, false, true, true))),
-      assert(battleRuntimeDeflectAttacksRedirectDamage(0, 3, true, false, 5, 5, 0) == 10),
-      assert(battleRuntimeDeflectAttacksRedirectFocusRemaining(0, 3, true) == 2),
+      assert(redirect == DeflectRedirectDamage({
+        pool: { usesRemaining: 2, maximumUses: 3 },
+        damageType: SlashingDamage,
+        amount: 10,
+      })),
     }
   }
 

@@ -12,6 +12,7 @@ import {
   requireHole,
   findHole,
   targetFill,
+  unitFeatureDecisionFill,
   attackRollFill,
   interruptDecisionFill,
   savingThrowOutcomeFill,
@@ -48,9 +49,9 @@ import {
 import { classLevel, damageAmount } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+import type { BattleFill, BattleSubject } from "./consumer-protocol.ts";
 import type { BattleReactionModifierChoice } from "./battle-state-execution.ts";
 import {
-  attackDamageReductionOriginalDamageType,
   reactionModifierReductionRoll,
   reactionReductionResourceDieRollTotal,
 } from "./battle-reducer/reaction-modifiers.ts";
@@ -93,12 +94,6 @@ describe("battle runtime: Deflect Attacks", () => {
         rollTotal: 0,
       }),
     ).toMatchObject({ tag: "invalid" });
-    expect(
-      attackDamageReductionOriginalDamageType(
-        ["slashing", "fire"],
-        "sameTypeDealtByAttack",
-      ),
-    ).toBe("slashing");
   });
 
   test("Deflect Attacks redirect support comes from authored mechanics", () => {
@@ -184,22 +179,32 @@ describe("battle runtime: Deflect Attacks", () => {
       tag: "needsHoles",
       frontier: {
         kind: "holes",
-        holes: [
-          {
-            kind: "targetChoice",
-            label: "Attack damage reduction redirect target",
-          },
-          {
-            kind: "savingThrowOutcome",
-            label: "Attack damage reduction redirect Dexterity saving throw",
-          },
-          {
-            kind: "rolledDice",
-            label: "Attack damage reduction redirected damage",
-          },
-        ],
+        holes: [{ kind: "unitFeatureDecision", choices: ["use", "decline"] }],
       },
     });
+    const decision = requireHole(awaitingRedirect, "unitFeatureDecision");
+    const declined = resolveBattleSubject({
+      state: afterReaction.state,
+      subject: setup.subject,
+      fills: [
+        ...setup.prefixFills,
+        damageRollFill(damage, 6),
+        unitFeatureDecisionFill(decision, "decline"),
+      ],
+    });
+    if (declined.tag !== "resolved")
+      throw new Error("Expected the reduced hit to settle.");
+    const monk = declined.state.combatants.get(fighterId);
+    if (monk?.origin.kind !== "character")
+      throw new Error("Expected the Monk.");
+    expect(monk.hp).toBe(Hp(12));
+    expect(monk.reactionAvailable).toBe(false);
+    expect(
+      monk.origin.resources.find(
+        (resource) =>
+          resource.resourcePoolRef === redirectResourcePoolRef(choice),
+      )?.usesRemaining,
+    ).toBe(3);
   });
 
   test("Deflect Attacks does not redirect when Resistance alone lowers reduced damage to 0", () => {
@@ -374,20 +379,16 @@ describe("battle runtime: Deflect Attacks", () => {
     if (awaitingRedirect.tag !== "needsHoles") {
       throw new Error("Expected Deflect Attacks redirect holes.");
     }
-    const redirectTarget = findHole(
-      battleResolutionHolesForTest(awaitingRedirect),
-      "targetChoice",
-    );
-    const redirectSave = findHole(
-      battleResolutionHolesForTest(awaitingRedirect),
-      "savingThrowOutcome",
-    );
-    const redirectDamage = findHole(
-      battleResolutionHolesForTest(awaitingRedirect),
-      "rolledDice",
-    );
-    const redirectSaveFill = savingThrowOutcomeFill(redirectSave, [
-      { targetId: skeletonId, succeeded: false, withoutRoll: true as const },
+    const {
+      target,
+      save,
+      damage: redirectDamage,
+    } = meleeRedirectInputs(awaitingRedirect, setup.subject, [
+      ...setup.prefixFills,
+      damageRollFill(damage, 6),
+    ]);
+    const redirectSaveFill = savingThrowOutcomeFill(save, [
+      { targetId: skeletonId, succeeded: false, withoutRoll: true },
     ]);
     expect("area" in redirectSaveFill.value).toBe(false);
     const resolved = resolveBattleSubject({
@@ -396,13 +397,7 @@ describe("battle runtime: Deflect Attacks", () => {
       fills: [
         ...setup.prefixFills,
         damageRollFill(damage, 6),
-        targetFill(redirectTarget, skeletonId, [
-          {
-            kind: "meleeRedirectTargetWithin5Feet",
-            sourceId: fighterId,
-            targetId: skeletonId,
-          },
-        ]),
+        target,
         redirectSaveFill,
         damageRollFillWithGroups(redirectDamage, [[5, 5]]),
       ],
@@ -543,27 +538,13 @@ describe("battle runtime: Deflect Attacks", () => {
     if (awaitingRedirect.tag !== "needsHoles") {
       throw new Error("Expected Deflect Attacks redirect holes.");
     }
-    const redirectTargetHole = findHole(
-      battleResolutionHolesForTest(awaitingRedirect),
-      "targetChoice",
-    );
-    const redirectSaveHole = findHole(
-      battleResolutionHolesForTest(awaitingRedirect),
-      "savingThrowOutcome",
-    );
-    const redirectDamageHole = findHole(
-      battleResolutionHolesForTest(awaitingRedirect),
-      "rolledDice",
-    );
-    const redirectTargetFill = targetFill(redirectTargetHole, skeletonId, [
-      {
-        kind: "meleeRedirectTargetWithin5Feet",
-        sourceId: fighterId,
-        targetId: skeletonId,
-      },
-    ]);
-    const redirectSaveFill = savingThrowOutcomeFill(redirectSaveHole, [
-      { targetId: skeletonId, succeeded: false, withoutRoll: true as const },
+    const {
+      target: redirectTargetFill,
+      failedSave: redirectSaveFill,
+      damage: redirectDamageHole,
+    } = meleeRedirectInputs(awaitingRedirect, setup.subject, [
+      ...setup.prefixFills,
+      attackDamageFill,
     ]);
     const redirectDamageFill = damageRollFillWithGroups(redirectDamageHole, [
       [5, 5],
@@ -691,46 +672,20 @@ describe("battle runtime: Deflect Attacks", () => {
     if (awaitingRedirect.tag !== "needsHoles") {
       throw new Error("Expected Deflect Attacks redirect holes.");
     }
+    const attackFills = [...setup.prefixFills, damageRollFill(damage, 6)];
+    const redirect = meleeRedirectInputs(
+      awaitingRedirect,
+      setup.subject,
+      attackFills,
+    );
     const rejected = resolveBattleSubject({
       state: awaitingRedirect.state,
       subject: setup.subject,
       fills: [
-        ...setup.prefixFills,
-        damageRollFill(damage, 6),
-        targetFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "targetChoice",
-          ),
-          skeletonId,
-          [
-            {
-              kind: "meleeRedirectTargetWithin5Feet",
-              sourceId: fighterId,
-              targetId: skeletonId,
-            },
-          ],
-        ),
-        savingThrowOutcomeFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "savingThrowOutcome",
-          ),
-          [
-            {
-              targetId: skeletonId,
-              succeeded: false,
-              withoutRoll: true as const,
-            },
-          ],
-        ),
-        damageRollFillWithGroups(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "rolledDice",
-          ),
-          [[99, 99]],
-        ),
+        ...attackFills,
+        redirect.target,
+        redirect.failedSave,
+        damageRollFillWithGroups(redirect.damage, [[99, 99]]),
       ],
     });
 
@@ -810,46 +765,22 @@ describe("battle runtime: Deflect Attacks", () => {
     if (awaitingRedirect.tag !== "needsHoles") {
       throw new Error("Expected Deflect Attacks redirect holes.");
     }
+    const attackFills = [...setup.prefixFills, damageRollFill(damage, 6)];
+    const redirect = meleeRedirectInputs(
+      awaitingRedirect,
+      setup.subject,
+      attackFills,
+    );
     const resolved = resolveBattleSubject({
       state: awaitingRedirect.state,
       subject: setup.subject,
       fills: [
-        ...setup.prefixFills,
-        damageRollFill(damage, 6),
-        targetFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "targetChoice",
-          ),
-          skeletonId,
-          [
-            {
-              kind: "meleeRedirectTargetWithin5Feet",
-              sourceId: fighterId,
-              targetId: skeletonId,
-            },
-          ],
-        ),
-        savingThrowOutcomeFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "savingThrowOutcome",
-          ),
-          [
-            {
-              targetId: skeletonId,
-              succeeded: true,
-              withoutRoll: true as const,
-            },
-          ],
-        ),
-        damageRollFillWithGroups(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "rolledDice",
-          ),
-          [[5, 5]],
-        ),
+        ...attackFills,
+        redirect.target,
+        savingThrowOutcomeFill(redirect.save, [
+          { targetId: skeletonId, succeeded: true, withoutRoll: true },
+        ]),
+        damageRollFillWithGroups(redirect.damage, [[5, 5]]),
       ],
     });
 
@@ -956,47 +887,33 @@ describe("battle runtime: Deflect Attacks", () => {
     if (awaitingRedirect.tag !== "needsHoles") {
       throw new Error("Expected Deflect Attacks redirect holes.");
     }
+    const use = unitFeatureDecisionFill(
+      requireHole(awaitingRedirect, "unitFeatureDecision"),
+      "use",
+    );
+    const prefix = [
+      targetFill(target, fighterId),
+      attackRollFill(attackRoll, { total: 20, naturalD20: 15 }),
+      damageRollFill(damage, 6),
+      use,
+    ];
+    const awaitingTarget = resolveBattleSubject({
+      state: awaitingRedirect.state,
+      subject,
+      fills: prefix,
+    });
     const rejected = resolveBattleSubject({
       state: awaitingRedirect.state,
       subject,
       fills: [
-        targetFill(target, fighterId),
-        attackRollFill(attackRoll, { total: 20, naturalD20: 15 }),
-        damageRollFill(damage, 6),
-        targetFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "targetChoice",
-          ),
-          goblinId,
-          [
-            {
-              kind: "meleeRedirectTargetWithin5Feet",
-              sourceId: fighterId,
-              targetId: goblinId,
-            },
-          ],
-        ),
-        savingThrowOutcomeFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "savingThrowOutcome",
-          ),
-          [
-            {
-              targetId: goblinId,
-              succeeded: false,
-              withoutRoll: true as const,
-            },
-          ],
-        ),
-        damageRollFillWithGroups(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "rolledDice",
-          ),
-          [[5, 5]],
-        ),
+        ...prefix,
+        targetFill(requireHole(awaitingTarget, "targetChoice"), goblinId, [
+          {
+            kind: "meleeRedirectTargetWithin5Feet",
+            sourceId: fighterId,
+            targetId: goblinId,
+          },
+        ]),
       ],
     });
 
@@ -1007,6 +924,43 @@ describe("battle runtime: Deflect Attacks", () => {
     });
   });
 });
+
+function meleeRedirectInputs(
+  decision: Extract<
+    ReturnType<typeof resolveBattleSubject>,
+    { tag: "needsHoles" }
+  >,
+  subject: BattleSubject,
+  attackFills: readonly BattleFill[],
+) {
+  const replay = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state: decision.state,
+      subject,
+      fills: [...attackFills, ...fills],
+    });
+  const use = unitFeatureDecisionFill(
+    requireHole(decision, "unitFeatureDecision"),
+    "use",
+  );
+  const target = targetFill(
+    requireHole(replay([use]), "targetChoice"),
+    skeletonId,
+    [
+      {
+        kind: "meleeRedirectTargetWithin5Feet",
+        sourceId: fighterId,
+        targetId: skeletonId,
+      },
+    ],
+  );
+  const save = requireHole(replay([use, target]), "savingThrowOutcome");
+  const failedSave = savingThrowOutcomeFill(save, [
+    { targetId: skeletonId, succeeded: false, withoutRoll: true },
+  ]);
+  const damage = requireHole(replay([use, target, failedSave]), "rolledDice");
+  return { target, save, failedSave, damage };
+}
 
 function redirectResourcePoolRef(
   choice: ReturnType<typeof reactionModifierChoice>,

@@ -2,7 +2,11 @@
 import fc from "fast-check";
 import { Match, Result, Schema, SchemaIssue } from "effect";
 import { describe, expect, test } from "vitest";
-import { PositiveInteger, resourceCount } from "@dnd/shared/types";
+import {
+  PositiveInteger,
+  damageAmount,
+  resourceCount,
+} from "@dnd/shared/types";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { decodeStatBlockRecordResult } from "@dnd/surface/surface/schema";
@@ -60,7 +64,6 @@ import {
   reactionModifierResourceAvailable,
   reactionModifierResourceSpend,
   reactionModifierRollHole,
-  attackDamageReductionOriginalDamageType,
   reactionRollOrDamageReductionChoiceForProfile,
   reactionRollOrDamageReductionChoices,
   reactionReductionResourceDieLabel,
@@ -176,6 +179,7 @@ import {
   goblinAttacksReactionModifierCharacter,
   monkDeflectAttacksFocusResource,
   targetFill,
+  unitFeatureDecisionFill,
   savingThrowOutcomeFill,
   statBlockCreatureInit,
   statBlockRecord,
@@ -1661,18 +1665,6 @@ describe("battle boundary admission owners", () => {
       }),
     ).toBe("2d8-1");
     expect(
-      attackDamageReductionOriginalDamageType(
-        ["poison"],
-        "sameTypeDealtByAttack",
-      ),
-    ).toBe("bludgeoning");
-    expect(
-      attackDamageReductionOriginalDamageType(
-        ["piercing", "poison"],
-        "sameTypeDealtByAttack",
-      ),
-    ).toBe("piercing");
-    expect(
       reactionModifierProcedureSource(
         setup.result.state,
         goblinId,
@@ -1785,7 +1777,6 @@ describe("battle boundary admission owners", () => {
         melee: "visibleWithin5Feet" as const,
         ranged: "visibleWithin60FeetWithoutTotalCover" as const,
       },
-      originalDamageType: "bludgeoning" as const,
     } as AttackDamageReductionZeroDamageRedirectOffer;
     const offer = {
       reactorId: fighterId,
@@ -1810,9 +1801,14 @@ describe("battle boundary admission owners", () => {
         redirect,
       ),
     ).toBeUndefined();
-    expect(attackDamageReductionZeroDamageRedirectHoles(state, offer)).toEqual(
-      [],
-    );
+    expect(
+      attackDamageReductionZeroDamageRedirectHoles(
+        state,
+        offer,
+        { next: "target" },
+        { kind: "single", damageType: "bludgeoning" },
+      ),
+    ).toEqual([]);
     expect(
       hasAttackDamageReductionRedirectTargetSpatialFact(
         [
@@ -1838,11 +1834,13 @@ describe("battle boundary admission owners", () => {
         state,
         reactorId: fighterId,
         offer: redirect,
+        realizedDamage: { kind: "single", damageType: "bludgeoning" },
         target: undefined,
         save: undefined,
         damage: undefined,
+        damageType: undefined,
       }),
-    ).toEqual({ tag: "ok", value: undefined });
+    ).toEqual({ tag: "pending", pending: { next: "target" } });
 
     const monkUnit = unitLibrary.requireUnit("monk_deflect_attacks");
     if (monkUnit.kind !== "class_feature") {
@@ -1887,29 +1885,36 @@ describe("battle boundary admission owners", () => {
     const monkOffer = {
       reactorId: fighterId,
       ...monkSource,
+      procedureRef: monkChoice.modifier.procedureRef,
       redirect: monkRedirect,
-    } as never;
-    const redirectHoles = attackDamageReductionZeroDamageRedirectHoles(
-      monkSetup.result.state,
-      monkOffer,
+    };
+    const redirectHoles = (
+      pending: Parameters<
+        typeof attackDamageReductionZeroDamageRedirectHoles
+      >[2],
+    ) =>
+      attackDamageReductionZeroDamageRedirectHoles(
+        monkSetup.result.state,
+        monkOffer,
+        pending,
+        { kind: "single", damageType: "slashing" },
+      );
+    const redirectDecisionHole = findHole(
+      redirectHoles({ next: "decision" }),
+      "unitFeatureDecision",
     );
-    expect(redirectHoles).toHaveLength(3);
-    const redirectTargetHole = redirectHoles.find(
-      (hole) => hole.kind === "targetChoice",
+    const redirectTargetHole = findHole(
+      redirectHoles({ next: "target" }),
+      "targetChoice",
     );
-    const redirectSaveHole = redirectHoles.find(
-      (hole) => hole.kind === "savingThrowOutcome",
+    const redirectSaveHole = findHole(
+      redirectHoles({ next: "save", targetId: goblinId }),
+      "savingThrowOutcome",
     );
-    const redirectDamageHole = redirectHoles.find(
-      (hole) => hole.kind === "rolledDice",
+    const redirectDamageHole = findHole(
+      redirectHoles({ next: "damage" }),
+      "rolledDice",
     );
-    if (
-      redirectTargetHole === undefined ||
-      redirectSaveHole === undefined ||
-      redirectDamageHole === undefined
-    ) {
-      throw new Error("Expected complete redirect hole contract.");
-    }
     const monkTarget = targetFill(redirectTargetHole, goblinId, [
       {
         kind: "meleeRedirectTargetWithin5Feet",
@@ -1926,13 +1931,15 @@ describe("battle boundary admission owners", () => {
         state: monkSetup.result.state,
         reactorId: fighterId,
         offer: monkRedirect,
-        target: monkTarget as Extract<BattleFill, { kind: "targetChoice" }>,
-        save: monkSave as Extract<BattleFill, { kind: "savingThrowOutcome" }>,
-        damage: monkDamage as Extract<BattleFill, { kind: "rolledDice" }>,
+        realizedDamage: { kind: "single", damageType: "slashing" },
+        target: monkTarget,
+        save: monkSave,
+        damage: monkDamage,
+        damageType: undefined,
       }),
     ).toMatchObject({
-      tag: "ok",
-      value: { targetId: goblinId, savingThrowSucceeded: true },
+      tag: "saved",
+      targetId: goblinId,
     });
     const relationshipParse = DamageRelationshipDecisionsByHole.parse({
       fills: [],
@@ -1942,41 +1949,157 @@ describe("battle boundary admission owners", () => {
     if (relationshipParse.tag !== "ok") {
       throw new Error("Expected empty redirect relationship decisions.");
     }
-    const resolvedRedirect =
-      resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
-        state: monkSetup.result.state,
-        reductions: [
-          {
-            reactorId: fighterId,
-            procedureRef: monkChoice.modifier.procedureRef,
-            reduction: monkChoice.modifier.reduction,
-            reductionAmount: 0,
-            zeroDamageRedirect: monkRedirect,
-          },
+    const redirectInput = {
+      state: monkSetup.result.state,
+      reductions: [
+        {
+          reactorId: fighterId,
+          procedureRef: monkChoice.modifier.procedureRef,
+          reduction: monkChoice.modifier.reduction,
+          reductionAmount: 2,
+          zeroDamageRedirect: monkRedirect,
+        },
+      ],
+      originalDamageEvent: {
+        kind: "aggregateDamage",
+        damageByTypeBeforeTargetAdjustments: [
+          { damageType: "slashing", amount: 1 },
+          { damageType: "cold", amount: 1 },
         ],
-        reducedDamageBeforeTargetAdjustments: 0 as never,
-        redirectTarget: monkTarget as Extract<
-          BattleFill,
-          { kind: "targetChoice" }
-        >,
-        redirectSave: monkSave as Extract<
-          BattleFill,
-          { kind: "savingThrowOutcome" }
-        >,
-        redirectDamage: monkDamage as Extract<
-          BattleFill,
-          { kind: "rolledDice" }
-        >,
-        saveGatedConditionWithRepeatDamageRepeatSaves: [],
-        damageRelationshipDecisions:
-          relationshipParse.decisionsByRelationshipHole,
-      });
-    expect(resolvedRedirect).toMatchObject({ tag: "ok" });
+      },
+      reducedDamageBeforeTargetAdjustments: damageAmount(0),
+      redirectDamageType: undefined,
+      redirectDecision: unitFeatureDecisionFill(redirectDecisionHole, "use"),
+      redirectTarget: monkTarget,
+      redirectSave: monkSave,
+      redirectDamage: undefined,
+      saveGatedConditionWithRepeatDamageRepeatSaves: [],
+      damageRelationshipDecisions:
+        relationshipParse.decisionsByRelationshipHole,
+    } satisfies Parameters<
+      typeof resolveAttackDamageReductionZeroDamageRedirectAfterReduction
+    >[0];
+    const settleRedirect =
+      resolveAttackDamageReductionZeroDamageRedirectAfterReduction;
+    const beforeRedirect = snapshotBattle(redirectInput.state);
+    const election = {
+      ...redirectInput,
+      redirectDecision: undefined,
+      redirectTarget: undefined,
+      redirectSave: undefined,
+    };
+    expect(settleRedirect(election)).toMatchObject({
+      tag: "needsHoles",
+      holes: [{ kind: "unitFeatureDecision", choices: ["use", "decline"] }],
+    });
+    const decline = unitFeatureDecisionFill(redirectDecisionHole, "decline");
+    expect(settleRedirect({ ...election, redirectDecision: decline })).toEqual({
+      tag: "ok",
+      state: election.state,
+      damageRepeatSaveHoleIds: [],
+    });
+    expect(
+      settleRedirect({
+        ...election,
+        redirectDecision: decline,
+        redirectTarget: monkTarget,
+      }),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      settleRedirect({
+        ...election,
+        redirectDecision: redirectInput.redirectDecision,
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      holes: [{ kind: "targetChoice" }],
+    });
+
+    const targetOnly = settleRedirect({
+      ...redirectInput,
+      redirectSave: undefined,
+    });
+    expect(targetOnly).toMatchObject({
+      tag: "needsHoles",
+      holes: [{ kind: "savingThrowOutcome", targetIds: [goblinId] }],
+    });
+    if (targetOnly.tag !== "needsHoles")
+      throw new Error("Expected the chosen target's save.");
+    expect(targetOnly.state).toBe(redirectInput.state);
+    const saved = settleRedirect(redirectInput);
+    if (saved.tag !== "ok")
+      throw new Error("Expected the mixed hit's successful save to settle.");
+    expect(
+      attackDamageReductionRedirectResource(
+        saved.state.combatants.get(fighterId),
+        monkRedirect,
+      )?.usesRemaining,
+    ).toBe(1);
+    expect(saved.state.combatants.get(goblinId)?.hp).toBe(
+      redirectInput.state.combatants.get(goblinId)?.hp,
+    );
+    const failedSave = savingThrowOutcomeFill(redirectSaveHole, [
+      { targetId: goblinId, succeeded: false, withoutRoll: true },
+    ]);
+    expect(
+      settleRedirect({ ...redirectInput, redirectSave: failedSave }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "damageTypeChoice",
+          sourceProcedureRef: monkChoice.modifier.procedureRef,
+          choices: ["slashing", "cold"],
+        },
+      ],
+    });
+    expect(
+      settleRedirect({
+        ...redirectInput,
+        originalDamageEvent: { kind: "rolledDamage", damageRollByType: [] },
+      }),
+    ).toMatchObject({ tag: "unsupported" });
+    const singleton = {
+      ...redirectInput,
+      originalDamageEvent: {
+        kind: "rolledDamage",
+        damageRollByType: [
+          { damageType: "slashing", amount: 0 },
+          { damageType: "force", amount: 2 },
+        ],
+      },
+      redirectSave: failedSave,
+    } satisfies Parameters<typeof settleRedirect>[0];
+    expect(settleRedirect(singleton)).toMatchObject({
+      tag: "needsHoles",
+      holes: [{ kind: "rolledDice" }],
+    });
+    expect(
+      settleRedirect({ ...singleton, redirectTarget: undefined }),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      settleRedirect({
+        ...singleton,
+        redirectSave: undefined,
+        redirectDamage: monkDamage,
+      }),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      settleRedirect({ ...singleton, redirectDamage: monkDamage }),
+    ).toMatchObject({ tag: "ok" });
+    expect(snapshotBattle(redirectInput.state)).toEqual(beforeRedirect);
     expect(
       resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
         state: monkSetup.result.state,
         reductions: [],
-        reducedDamageBeforeTargetAdjustments: 1 as never,
+        originalDamageEvent: {
+          kind: "aggregateDamage",
+          damageByTypeBeforeTargetAdjustments: [
+            { damageType: "slashing", amount: 1 },
+          ],
+        },
+        reducedDamageBeforeTargetAdjustments: damageAmount(1),
+        redirectDecision: undefined,
         redirectTarget: undefined,
         redirectSave: undefined,
         redirectDamage: undefined,

@@ -8269,7 +8269,6 @@ const BattleReactionModifierChoiceSchema = Schema.Union([
           melee: Schema.Literal("visibleWithin5Feet"),
           ranged: Schema.Literal("visibleWithin60FeetWithoutTotalCover"),
         }),
-        originalDamageType: DamageTypeSchema,
       }),
     ),
   }),

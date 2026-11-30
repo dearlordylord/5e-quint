@@ -1191,41 +1191,18 @@ export function unitFeatureProcedureExecution(
                     };
               },
               attackDamageReduction: (variant) => {
-                const redirect = variant.zeroDamageRedirect;
-                if (redirect === undefined) {
-                  return {
-                    kind: variant.kind,
-                    ...(variant.requiresVisibleAttacker === undefined
-                      ? {}
-                      : {
-                          requiresVisibleAttacker:
-                            variant.requiresVisibleAttacker,
-                        }),
-                    ...optionalProperty(
-                      "damageIncludes",
-                      variant.damageIncludes,
-                    ),
-                    reduction: variant.reduction,
-                  };
+                if (variant.zeroDamageRedirect === undefined) {
+                  const { zeroDamageRedirect: _, ...modifier } = variant;
+                  return modifier;
                 }
+                const redirect = variant.zeroDamageRedirect;
                 const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
                   redirect.spends.resourceUnitId,
                 );
                 return resourcePoolRef === undefined
                   ? undefined
                   : {
-                      kind: variant.kind,
-                      ...(variant.requiresVisibleAttacker === undefined
-                        ? {}
-                        : {
-                            requiresVisibleAttacker:
-                              variant.requiresVisibleAttacker,
-                          }),
-                      ...optionalProperty(
-                        "damageIncludes",
-                        variant.damageIncludes,
-                      ),
-                      reduction: variant.reduction,
+                      ...variant,
                       zeroDamageRedirect: {
                         spends: {
                           resourcePoolRef,

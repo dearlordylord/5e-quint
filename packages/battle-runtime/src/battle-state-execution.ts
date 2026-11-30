@@ -1118,6 +1118,7 @@ export type BattlePendingAttackDamageReduction = {
   readonly zeroDamageRedirect?: AttackDamageReductionZeroDamageRedirectOffer;
 };
 export type AttackDamageReductionZeroDamageRedirectAvailableOffer = {
+  readonly procedureRef: BattleProcedureExecutionRef;
   readonly reactorId: CombatantId;
   readonly source: CharacterUnitProcedureSource;
   readonly execution: Extract<
@@ -1155,13 +1156,15 @@ export type AttackDamageReductionZeroDamageRedirectOffer = {
   readonly attackKind: BattleAttackKindForRedirect;
   readonly targetGate: AttackDamageReductionRedirectTargetGate;
   readonly damageAbilityModifier: AbilityModifier;
-  readonly originalDamageType: DamageType;
 };
-export type AttackDamageReductionZeroDamageRedirectSelection = {
-  readonly targetId: CombatantId;
-  readonly savingThrowSucceeded: boolean;
-  readonly redirectedDamageRoll: number;
-};
+export type AttackDamageReductionZeroDamageRedirectSelection =
+  | { readonly tag: "saved"; readonly targetId: CombatantId }
+  | {
+      readonly tag: "damage";
+      readonly targetId: CombatantId;
+      readonly damageType: DamageType;
+      readonly redirectedDamageRoll: number;
+    };
 type BattleAttackDamageContinuation = Extract<
   BattleInterruptedProcedure,
   { readonly kind: "attackDamage" }
@@ -1187,19 +1190,7 @@ export type BattleReactionModifierChoice =
             readonly flatModifier: number;
             readonly dieSize: 10;
           };
-      readonly zeroDamageRedirect?: {
-        readonly spends: BattleReactionResourceSpend;
-        readonly saveAbility: "dex";
-        readonly saveDc: DifficultyClass;
-        readonly damageDice: {
-          readonly dice: 2;
-          readonly dieSize: DamageDieSize;
-        };
-        readonly damageAbilityModifier: AbilityModifier;
-        readonly attackKind: BattleAttackKindForRedirect;
-        readonly targetGate: AttackDamageReductionRedirectTargetGate;
-        readonly originalDamageType: DamageType;
-      };
+      readonly zeroDamageRedirect?: AttackDamageReductionZeroDamageRedirectOffer;
     }
   | {
       readonly kind: "fallDamageReduction";

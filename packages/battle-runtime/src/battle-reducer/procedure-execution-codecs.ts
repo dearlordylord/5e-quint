@@ -863,15 +863,23 @@ const AttackDamageReductionZeroDamageRedirectProcedureExecutionSchema =
 const AttackDamageReductionProcedureExecutionFields = {
   kind: Schema.Literal("attackDamageReduction"),
   requiresVisibleAttacker: Schema.optionalKey(Schema.Literal(true)),
-  damageIncludes: Schema.optionalKey(Schema.Array(DamageTypeSchema)),
+  damageFilter: Schema.optionalKey(Schema.Never),
+} as const;
+
+const AttackDamageReductionRollProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("dicePlusAbilityModifierPlusClassLevel"),
+  dieSize: Schema.Literal(10),
+  ability: Schema.Literal("dex"),
+});
+
+const ListedAttackDamageReductionFields = {
+  ...AttackDamageReductionProcedureExecutionFields,
   reduction: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("halfDamage") }),
-    Schema.Struct({
-      kind: Schema.Literal("dicePlusAbilityModifierPlusClassLevel"),
-      dieSize: Schema.Literal(10),
-      ability: Schema.Literal("dex"),
-    }),
+    AttackDamageReductionRollProcedureExecutionSchema,
   ]),
+  damageIncludes: Schema.optionalKey(Schema.Array(DamageTypeSchema)),
+  acceptsAnyDamageType: Schema.optionalKey(Schema.Never),
 } as const;
 
 const ReactionRollOrDamageReductionModifierProcedureExecutionSchema =
@@ -894,9 +902,20 @@ const ReactionRollOrDamageReductionModifierProcedureExecutionSchema =
       requiresVisibleCreature: Schema.Literal(true),
       reduction: ResourceDieReductionProcedureExecutionSchema,
     }),
-    Schema.Struct(AttackDamageReductionProcedureExecutionFields),
+    Schema.Struct({
+      ...ListedAttackDamageReductionFields,
+      zeroDamageRedirect: Schema.optionalKey(Schema.Never),
+    }),
+    Schema.Struct({
+      ...ListedAttackDamageReductionFields,
+      zeroDamageRedirect:
+        AttackDamageReductionZeroDamageRedirectProcedureExecutionSchema,
+    }),
     Schema.Struct({
       ...AttackDamageReductionProcedureExecutionFields,
+      reduction: AttackDamageReductionRollProcedureExecutionSchema,
+      damageIncludes: Schema.NonEmptyArray(DamageTypeSchema),
+      acceptsAnyDamageType: Schema.Literal(true),
       zeroDamageRedirect:
         AttackDamageReductionZeroDamageRedirectProcedureExecutionSchema,
     }),

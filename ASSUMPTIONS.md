@@ -714,3 +714,16 @@ back when the form ends, since the creature no longer had the trait while the
 effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
 in `creature-state-queries.ts`, read through the ongoing feature profile's
 `wildShapeRetention`.
+
+## A78: Mixed damage after a failed Deflect Attacks redirect save is a Table Decision
+
+**Assumption:** When the original hit dealt multiple damage types and the
+redirect target fails its saving throw, the table chooses the redirected
+damage type from the original hit's distinct, positive damage components.
+A hit that dealt a single type uses that type automatically.
+
+**Rules basis / gap:** SRD 5.2.1, `classes.md`, Level 3 Deflect Attacks
+requires the redirected damage to be the same type dealt by the attack
+and gives one damage amount. It does not select a type when the hit
+dealt several. The table supplies the choice from types actually dealt;
+the hit's component order supplies no tie-breaker.

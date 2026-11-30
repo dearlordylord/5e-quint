@@ -197,7 +197,11 @@ function reactionTriggerFieldOmissionVariant(
       modifier.trigger.damageIncludes !== undefined
     ) {
       matchedModifiers += 1;
-      const { damageIncludes: _omitted, ...trigger } = modifier.trigger;
+      const {
+        damageIncludes: _omitted,
+        anyDamageTypeAtClassLevel: _threshold,
+        ...trigger
+      } = modifier.trigger;
       return { ...modifier, trigger };
     }
     return modifier;

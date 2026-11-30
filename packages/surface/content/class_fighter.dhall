@@ -35,6 +35,7 @@ let fighter =
         , { level = 9, unitId = "fighter_indomitable" }
         , { level = 9, unitId = "fighter_tactical_master" }
         , { level = 11, unitId = "fighter_two_extra_attacks" }
+        , { level = 12, unitId = "fighter_ability_score_improvement_l4" }
         , { level = 20, unitId = "fighter_three_extra_attacks" }
         ]
       , hitPointDie = 10
