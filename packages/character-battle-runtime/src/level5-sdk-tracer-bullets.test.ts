@@ -680,9 +680,9 @@ describe("level 5 SDK tracer bullets", () => {
     const monk = requireCharacterCombatant(resolved.state, monkId);
     const targetAfterStrike = requireCombatant(resolved.state, monsterId);
     const stunningStrikeEffect = targetAfterStrike.activeEffects.find(
-      (effect) => effect.kind === "unitFeatureCondition",
+      (effect) => effect.kind === "condition",
     );
-    if (stunningStrikeEffect?.kind !== "unitFeatureCondition") {
+    if (stunningStrikeEffect?.kind !== "condition") {
       throw new Error("Expected Stunning Strike active effect.");
     }
     const stunningStrikeProcedureRef =
@@ -734,7 +734,7 @@ describe("level 5 SDK tracer bullets", () => {
     expect(targetAfterStrike.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "unitFeatureCondition",
+          kind: "condition",
           sourceProcedureRef: stunningStrikeProcedureRef,
           sourceCombatantId: monkId,
           condition: "stunned",

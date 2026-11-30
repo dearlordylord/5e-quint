@@ -846,7 +846,7 @@ describe("battle boundary admission owners", () => {
         targetBonuses: [],
         targetAutomaticFailures: [],
       }),
-      codecSaving("condition", "spellConditionEndTurnSave", {
+      codecSaving("condition", "conditionEndTurnSave", {
         ...codecSource,
         condition: "restrained",
         save: { ability: "dex", dc: { kind: "fixed", dc: 12 } },

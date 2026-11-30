@@ -504,8 +504,8 @@ describe("Table-authored per-test D20 circumstances", () => {
       { saveGatedConditionRepeatSave: { targetId: firstTargetId } },
     ],
     [
-      "spellConditionCountedEndTurnSave",
-      { spellConditionCountedEndTurnSave: { targetId: firstTargetId } },
+      "conditionCountedEndTurnSave",
+      { conditionCountedEndTurnSave: { targetId: firstTargetId } },
     ],
     [
       "persistentAreaSaveCondition",
@@ -532,12 +532,8 @@ describe("Table-authored per-test D20 circumstances", () => {
       { directionalPersistentArea: { targetId: firstTargetId } },
     ],
     [
-      "spellConditionEndTurnSave",
-      { spellConditionEndTurnSave: { targetId: firstTargetId } },
-    ],
-    [
-      "unitFeatureConditionEndTurnSave",
-      { unitFeatureConditionEndTurnSave: { targetId: firstTargetId } },
+      "conditionEndTurnSave",
+      { conditionEndTurnSave: { targetId: firstTargetId } },
     ],
     [
       "turnConstraintEndTurnSave",

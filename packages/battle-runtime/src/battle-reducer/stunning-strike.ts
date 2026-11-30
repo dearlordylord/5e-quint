@@ -269,11 +269,12 @@ function applyStunningStrikeFailure(
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
-      kind: "unitFeatureCondition",
+      kind: "condition",
       sourceProcedureRef: hit.procedureRef,
       sourceCombatantId: hit.actorId,
       condition: hit.execution.stunningStrike.onFail.condition,
-      earlyEnd: null,
+      end: { kind: "expiry" },
+      turnStartDamage: null,
       turnRestriction: null,
       expiresAt: { kind: "startOfTurn", combatantId: hit.actorId },
     },

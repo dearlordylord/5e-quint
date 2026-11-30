@@ -251,7 +251,7 @@ describe("Potent Cantrip runtime", () => {
       throw new Error("Expected the cantrip target.");
     }
     const charmEffect = {
-      kind: "spellCondition",
+      kind: "condition",
       effectRef: battleEffectExecutionRefForTest(
         "potent-cantrip-relationship-effect",
       ),
@@ -260,12 +260,16 @@ describe("Potent Cantrip runtime", () => {
       ),
       sourceCombatantId: charmSourceId,
       condition: "charmed",
-      escape: { kind: "targetDamagedByCasterOrAlly" },
+      end: {
+        kind: "escape" as const,
+        escape: { kind: "targetDamagedByCasterOrAlly" },
+      },
       turnStartDamage: null,
       expiresAt: {
         kind: "duration",
         durationTicks: elapsedTimeTicks(1),
       },
+      turnRestriction: null,
     } as const satisfies BattleActiveEffect;
     const state = {
       ...session.state,

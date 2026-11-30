@@ -405,7 +405,8 @@ describe("Dragon's Breath initial cast admission", () => {
       conditions: expect.not.objectContaining({ invisible: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
-          kind: "targetActionEndedSpellCondition",
+          kind: "condition",
+          end: expect.objectContaining({ kind: "targetAction" }),
           sourceProcedureRef: expect.any(String),
         }),
       ]),
@@ -1278,15 +1279,18 @@ function stateWithSyntheticExhaleEndedInvisibilityInteraction(
     "synthetic-dragons-breath-interaction-invisibility",
   );
   const effect = {
-    kind: "targetActionEndedSpellCondition",
+    kind: "condition",
     sourceProcedureRef: invisibilityProcedureRef,
     sourceCombatantId: spellTargetId,
     condition: "invisible",
+    end: { kind: "targetAction" as const },
     expiresAt: {
       kind: "concentration",
       combatantId: spellTargetId,
       durationTicks: elapsedTimeTicks(10),
     },
+    turnStartDamage: null,
+    turnRestriction: null,
   } as const;
   const conditionedState: BattleState = {
     ...state,

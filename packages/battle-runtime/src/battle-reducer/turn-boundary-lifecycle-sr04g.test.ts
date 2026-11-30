@@ -174,18 +174,19 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
           kind: "activeEffect",
           ownerId: goblinId,
           effect: {
-            kind: "unitFeatureCondition",
+            kind: "condition",
             sourceProcedureRef: battleProcedureExecutionRefForTest(
               "sr04g-move-action-or-bonus-action-restriction",
             ),
             sourceCombatantId: fighterId,
             condition: "frightened",
-            earlyEnd: null,
+            end: { kind: "expiry" as const },
             turnRestriction: { kind: "moveActionOrBonusAction" },
             expiresAt: {
               kind: "duration",
               durationTicks: elapsedTimeTicks(2),
             },
+            turnStartDamage: null,
           },
         },
       ],

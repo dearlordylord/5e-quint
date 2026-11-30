@@ -1,4 +1,5 @@
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import type {
   AdmittedBattleResolutionInput,
   AttackSpellDamageAddition,
@@ -355,11 +356,11 @@ function isAfterHitEscapeAbilityCheckSubject(
   return (
     target?.activeEffects.some(
       (effect) =>
-        effect.kind === "spellCondition" &&
+        isConditionActiveEffectEndingBy(effect, "escape") &&
         spellActiveEffectExecutionRef(effect) === subject.effectRef &&
         effect.condition === "restrained" &&
         effect.turnStartDamage !== null &&
-        effect.escape?.kind === "abilityCheck",
+        effect.end.escape.kind === "abilityCheck",
     ) ?? false
   );
 }
@@ -522,8 +523,8 @@ function battleHasAfterHitEscapeAbilityCheck(state: BattleState): boolean {
     combatant.activeEffects.some(
       (effect) =>
         isAfterHitTurnBoundaryEffect(effect) &&
-        effect.kind === "spellCondition" &&
-        effect.escape?.kind === "abilityCheck",
+        isConditionActiveEffectEndingBy(effect, "escape") &&
+        effect.end.escape.kind === "abilityCheck",
     ),
   );
 }
@@ -532,7 +533,7 @@ function isAfterHitTurnBoundaryEffect(effect: BattleActiveEffect): boolean {
   return (
     (effect.kind === "spellTurnStartDamageAndSave" &&
       effect.source === "afterHitTimedDamageAndSave") ||
-    (effect.kind === "spellCondition" && effect.turnStartDamage !== null)
+    (effect.kind === "condition" && effect.turnStartDamage !== null)
   );
 }
 

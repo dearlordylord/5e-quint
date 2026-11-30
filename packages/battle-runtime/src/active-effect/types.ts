@@ -375,6 +375,104 @@ export type ObjectContactPenaltyActiveEffect = BattleSpellEffectBase & {
     { readonly kind: "startOfTurn" }
   >;
 };
+/** A condition effect that ends only when it expires. */
+export type ConditionEffectExpiryEnd = { readonly kind: "expiry" };
+/** A condition effect the creature, or another, can escape. */
+export type ConditionEffectEscapeEnd = {
+  readonly kind: "escape";
+  readonly escape: SpellConditionEscape;
+};
+/** A condition effect that ends when the creature takes any damage. */
+export type ConditionEffectAnyDamageEnd = { readonly kind: "anyDamage" };
+/** A condition effect that ends when the creature takes an action to end it. */
+export type ConditionEffectTargetActionEnd = { readonly kind: "targetAction" };
+/** A condition effect the creature can save against again when a rule offers it. */
+export type ConditionEffectRepeatSaveEnd = {
+  readonly kind: "repeatSave";
+  readonly save: SpellConditionRepeatSave;
+};
+/** A condition effect that ends when the creature succeeds on a save at the end of its turn. */
+export type ConditionEffectEndTurnSaveEnd = {
+  readonly kind: "endTurnSave";
+  readonly save: SpellConditionRepeatSave;
+  readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
+};
+/**
+ * A condition effect whose end-of-turn saves are counted: enough successes
+ * end it, and enough failures lock it in for its duration.
+ */
+export type ConditionEffectCountedEndTurnSaveEnd = {
+  readonly kind: "countedEndTurnSave";
+  readonly save: SpellConditionRepeatSave;
+  readonly successes: number;
+  readonly failures: number;
+  readonly successThreshold: number;
+  readonly failureThreshold: number;
+  readonly savingThrowDisadvantageAbility: Ability;
+  readonly lockedIn: boolean;
+};
+/** How a condition effect ends before it expires. */
+export type ConditionEffectEnd =
+  | ConditionEffectExpiryEnd
+  | ConditionEffectEscapeEnd
+  | ConditionEffectAnyDamageEnd
+  | ConditionEffectTargetActionEnd
+  | ConditionEffectRepeatSaveEnd
+  | ConditionEffectEndTurnSaveEnd
+  | ConditionEffectCountedEndTurnSaveEnd;
+
+type ConditionActiveEffectFields = BattleActiveEffectSource &
+  BattleReplayAddressableEffect & {
+    readonly kind: "condition";
+    /** Damage the creature takes at the start of each of its turns. */
+    readonly turnStartDamage: SpellTurnStartDamage | null;
+    /** Limits what the creature can do on its turns. */
+    readonly turnRestriction: null | {
+      readonly kind: "moveActionOrBonusAction";
+    };
+  };
+
+/**
+ * An active effect that gives a creature one condition until it expires or
+ * its ending clause ends it.
+ */
+export type ConditionActiveEffect = ConditionActiveEffectFields &
+  (
+    | {
+        readonly condition: Condition;
+        readonly end:
+          | ConditionEffectExpiryEnd
+          | ConditionEffectEscapeEnd
+          | ConditionEffectAnyDamageEnd
+          | ConditionEffectEndTurnSaveEnd
+          | ConditionEffectCountedEndTurnSaveEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
+    | {
+        readonly condition: Condition;
+        readonly end: ConditionEffectTargetActionEnd;
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      }
+    | {
+        readonly condition: CreatureTypeProtectionPreventedCondition;
+        readonly end: ConditionEffectRepeatSaveEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
+  );
+
+/** A condition effect whose ending clause is of one kind. */
+export type ConditionActiveEffectEndingBy<
+  End extends ConditionEffectEnd["kind"],
+> = ConditionActiveEffect extends infer Effect
+  ? Effect extends ConditionActiveEffect
+    ? Effect extends { readonly end: infer EffectEnd }
+      ? EffectEnd extends { readonly kind: End }
+        ? Omit<Effect, "end"> & { readonly end: EffectEnd }
+        : never
+      : never
+    : never
+  : never;
+
 export type BattleActiveEffect = (
   | (BattleUnitFeatureEffectBase & {
       readonly kind: "bardicInspirationDie";
@@ -476,60 +574,7 @@ export type BattleActiveEffect = (
             >;
           }
       ))
-  | (BattleSpellEffectBase &
-      BattleReplayAddressableEffect & {
-        readonly kind: "spellCondition";
-        readonly condition: Condition;
-        readonly escape: SpellConditionEscape | null;
-        readonly turnStartDamage: SpellTurnStartDamage | null;
-        readonly expiresAt: BattleActiveEffectExpiration;
-      })
-  | (BattleUnitFeatureEffectBase & {
-      readonly kind: "unitFeatureCondition";
-      readonly condition: Condition;
-      readonly earlyEnd: null | { readonly kind: "targetTakesAnyDamage" };
-      readonly turnRestriction: null | {
-        readonly kind: "moveActionOrBonusAction";
-      };
-      readonly expiresAt: BattleActiveEffectExpiration;
-    })
-  | (BattleUnitFeatureEffectBase & {
-      readonly kind: "unitFeatureConditionEndTurnSave";
-      readonly condition: Condition;
-      readonly save: SpellConditionRepeatSave;
-      readonly expiresAt: BattleActiveEffectExpiration;
-    })
-  | (BattleSpellEffectBase & {
-      readonly kind: "targetActionEndedSpellCondition";
-      readonly condition: Condition;
-      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
-    })
-  | (BattleSpellEffectBase &
-      BattleReplayAddressableEffect & {
-        readonly kind: "spellConditionRepeatSave";
-        readonly condition: CreatureTypeProtectionPreventedCondition;
-        readonly save: SpellConditionRepeatSave;
-        readonly expiresAt: BattleActiveEffectExpiration;
-      })
-  | (BattleSpellEffectBase & {
-      readonly kind: "spellConditionEndTurnSave";
-      readonly condition: Condition;
-      readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
-      readonly save: SpellConditionRepeatSave;
-      readonly expiresAt: BattleActiveEffectExpiration;
-    })
-  | (BattleSpellEffectBase & {
-      readonly kind: "spellConditionCountedEndTurnSave";
-      readonly condition: Condition;
-      readonly save: SpellConditionRepeatSave;
-      readonly successes: number;
-      readonly failures: number;
-      readonly successThreshold: number;
-      readonly failureThreshold: number;
-      readonly savingThrowDisadvantageAbility: Ability;
-      readonly lockedIn: boolean;
-      readonly expiresAt: BattleActiveEffectExpiration;
-    })
+  | ConditionActiveEffect
   | (BattleSpellEffectBase & {
       readonly kind: "abilityD20TestRollModeEndTurnSave";
       readonly ability: Ability;
@@ -995,6 +1040,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "perceptionGatedAttackRollDefense",
   "persistentAreaSaveDamage",
   "compelledNextTurnBehavior",
+  "condition",
   "conditionImmunity",
   "conditionSavingThrowRollMode",
   "creatureTypeProtection",
@@ -1041,10 +1087,6 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellArmorClassFloor",
   "spellBaseArmorClass",
   "spellConcentrationDuration",
-  "spellCondition",
-  "spellConditionCountedEndTurnSave",
-  "spellConditionEndTurnSave",
-  "spellConditionRepeatSave",
   "spellCreatedHeldObject",
   "spellCreatureSizeChange",
   "spellDamageReduction",
@@ -1062,11 +1104,8 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellWeaponDamageRider",
   "areaMovementDistanceDamage",
   "spatialMeleeSpellAttackProxy",
-  "targetActionEndedSpellCondition",
   "temporaryAbilityCheckRollMode",
   "turnStartTemporaryHitPoints",
-  "unitFeatureCondition",
-  "unitFeatureConditionEndTurnSave",
   "linkedDefenseResistanceDamageShare",
   "persistentAreaSaveConditionEscape",
 ] as const satisfies readonly BattleActiveEffect["kind"][];
@@ -1096,10 +1135,7 @@ export type SpellMarkedDamageRider = Extract<
 
 export type DirectConditionSpellActiveEffectTemplate =
   BattleSpellActiveEffectTemplate<
-    Extract<
-      BattleActiveEffect,
-      { readonly kind: "targetActionEndedSpellCondition" }
-    >
+    ConditionActiveEffectEndingBy<"targetAction">
   >;
 
 /** A spell's Speed modifier effect, whose change is of one kind. */

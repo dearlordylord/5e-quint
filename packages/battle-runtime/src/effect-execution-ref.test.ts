@@ -32,19 +32,20 @@ function syntheticEffect(
   condition: "charmed" | "frightened",
 ): SpellActiveEffect {
   return {
-    kind: "spellCondition",
+    kind: "condition",
     effectRef: battleEffectExecutionRefForTest(
       `${sourceProcedureRef}:${condition}`,
     ),
     sourceProcedureRef,
     sourceCombatantId: sourceId,
     condition,
-    escape: null,
+    end: { kind: "expiry" as const },
     turnStartDamage: null,
     expiresAt: {
       kind: "duration",
       durationTicks: elapsedTimeTicks(60),
     },
+    turnRestriction: null,
   };
 }
 
@@ -53,16 +54,17 @@ function syntheticEffectTemplate(
   condition: "charmed" | "frightened",
 ): BattleSourcedEffectOccurrenceTemplate {
   return {
-    kind: "spellCondition",
+    kind: "condition",
     sourceProcedureRef,
     sourceCombatantId: sourceId,
     condition,
-    escape: null,
+    end: { kind: "expiry" as const },
     turnStartDamage: null,
     expiresAt: {
       kind: "duration",
       durationTicks: elapsedTimeTicks(60),
     },
+    turnRestriction: null,
   };
 }
 
@@ -128,8 +130,8 @@ describe("spell active-effect execution references", () => {
       allocation.effects[1]?.effectRef,
     );
     expect(allocation.effects.map((effect) => effect.kind)).toEqual([
-      "spellCondition",
-      "spellCondition",
+      "condition",
+      "condition",
     ]);
     expect(Number(allocation.owner.nextEffectOrdinal)).toBe(
       Number(owner.nextEffectOrdinal) + 2,

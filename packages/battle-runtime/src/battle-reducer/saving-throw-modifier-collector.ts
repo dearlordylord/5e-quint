@@ -237,8 +237,9 @@ const abilityD20TestRollModeEffect: EffectRollModeSource = (effect, ability) =>
     : [];
 
 const countedConditionEffect: EffectRollModeSource = (effect, ability) =>
-  effect.kind === "spellConditionCountedEndTurnSave" &&
-  effect.savingThrowDisadvantageAbility === ability
+  effect.kind === "condition" &&
+  effect.end.kind === "countedEndTurnSave" &&
+  effect.end.savingThrowDisadvantageAbility === ability
     ? rollModeContributions("countedConditionEffect", "disadvantage")
     : [];
 

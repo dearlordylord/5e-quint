@@ -152,7 +152,7 @@ type DirectConditionDurationEnding = NonNullable<
 >[number];
 type DirectConditionAppliedCondition = Extract<
   DirectConditionInvocation["activeEffect"],
-  { readonly kind: "targetActionEndedSpellCondition" }
+  { readonly kind: "condition" }
 >["condition"];
 type DirectConditionMechanicsFacts = Omit<
   SpellDefinitionRuleFacts,
@@ -445,9 +445,12 @@ function admitDirectCondition(
           actionCost: spellAdmissionActionCost(ctx, "magicAction"),
           targeting: { kind: "targetList", minTargets: 1, maxTargets },
           activeEffect: {
-            kind: "targetActionEndedSpellCondition",
+            kind: "condition",
             sourceCombatantId: ctx.actor.combatantId,
             condition: facts.condition,
+            end: { kind: "targetAction" },
+            turnStartDamage: null,
+            turnRestriction: null,
             expiresAt: {
               kind: "concentration",
               combatantId: ctx.actor.combatantId,
@@ -1073,9 +1076,12 @@ const DirectConditionInvocationSchema = spellProcedureExecutionSchema(
     }),
     activeEffect: Schema.Struct({
       ...BattleEffectOccurrenceTemplateSchemaFields,
-      kind: Schema.Literal("targetActionEndedSpellCondition"),
+      kind: Schema.Literal("condition"),
       sourceCombatantId: CombatantId,
       condition: Schema.Literal("invisible"),
+      end: Schema.Struct({ kind: Schema.Literal("targetAction") }),
+      turnStartDamage: Schema.Null,
+      turnRestriction: Schema.Null,
       expiresAt: Schema.Struct({
         kind: Schema.Literal("concentration"),
         combatantId: CombatantId,

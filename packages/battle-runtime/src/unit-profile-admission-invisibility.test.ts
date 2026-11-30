@@ -1,3 +1,5 @@
+import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
+import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -62,7 +64,6 @@ import {
 } from "./unit-profile-admission.test-support.ts";
 import {
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
-  type BattleActiveEffect,
   type BattleCreatureInit,
   type CharacterBattleCreatureInit,
   type BattleFill,
@@ -111,9 +112,10 @@ describe("L12G-SPELL-INVISIBILITY deterministic Invisibility admission", () => {
         procedure: "directCondition",
         targeting: { kind: "targetList", minTargets: 1, maxTargets: 2 },
         activeEffect: expect.objectContaining({
-          kind: "targetActionEndedSpellCondition",
+          kind: "condition",
           sourceCombatantId: spellCasterId,
           condition: "invisible",
+          end: expect.objectContaining({ kind: "targetAction" }),
           expiresAt: {
             kind: "concentration",
             combatantId: spellCasterId,
@@ -938,9 +940,10 @@ function expectInvisibilityEffect(
   expect(hasCondition(combatantConditions(target), "invisible")).toBe(true);
   expect(invisibilityEffects(state, targetId)).toEqual([
     expect.objectContaining({
-      kind: "targetActionEndedSpellCondition",
+      kind: "condition",
       sourceCombatantId: spellCasterId,
       condition: "invisible",
+      end: expect.objectContaining({ kind: "targetAction" }),
       expiresAt: {
         kind: "concentration",
         combatantId: spellCasterId,
@@ -962,18 +965,11 @@ function expectNoInvisibilityEffect(
 function invisibilityEffects(
   state: BattleState,
   targetId: CombatantId,
-): readonly Extract<
-  BattleActiveEffect,
-  { readonly kind: "targetActionEndedSpellCondition" }
->[] {
+): readonly ConditionActiveEffectEndingBy<"targetAction">[] {
   return requireCombatant(state, targetId).activeEffects.filter(
-    (
-      effect,
-    ): effect is Extract<
-      BattleActiveEffect,
-      { readonly kind: "targetActionEndedSpellCondition" }
-    > =>
-      effect.kind === "targetActionEndedSpellCondition" &&
+    (effect): effect is ConditionActiveEffectEndingBy<"targetAction"> =>
+      effect.kind === "condition" &&
+      effect.end.kind === "targetAction" &&
       effect.sourceCombatantId === spellCasterId,
   );
 }
@@ -987,7 +983,7 @@ function combatantsWithInvisibilityDurationTicks(
     return new Map(combatants).set(targetId, {
       ...target,
       activeEffects: target.activeEffects.map((effect) =>
-        effect.kind === "targetActionEndedSpellCondition" &&
+        isConditionActiveEffectEndingBy(effect, "targetAction") &&
         effect.sourceCombatantId === spellCasterId
           ? {
               ...effect,

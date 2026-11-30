@@ -3423,7 +3423,7 @@ function ensnaringStrikeRestrainsTarget(state: BattleState): boolean {
     ) &&
     target.activeEffects.some(
       (effect) =>
-        effect.kind === "spellCondition" &&
+        effect.kind === "condition" &&
         effect.sourceCombatantId === casterId &&
         effect.condition === "restrained" &&
         effect.turnStartDamage?.damageType === "piercing" &&

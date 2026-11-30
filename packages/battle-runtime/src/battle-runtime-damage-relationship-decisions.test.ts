@@ -80,7 +80,7 @@ describe("damage relationship decision protocol", () => {
       throw new Error("Expected the conscious synthetic target.");
     }
     const conditionEffect = {
-      kind: "spellCondition",
+      kind: "condition",
       effectRef: battleEffectExecutionRefForTest(
         "synthetic-relationship-condition-1",
       ),
@@ -89,12 +89,16 @@ describe("damage relationship decision protocol", () => {
       ),
       sourceCombatantId: fighterId,
       condition: "charmed",
-      escape: { kind: "targetDamagedByCasterOrAlly" as const },
+      end: {
+        kind: "escape" as const,
+        escape: { kind: "targetDamagedByCasterOrAlly" as const },
+      },
       turnStartDamage: null,
       expiresAt: {
         kind: "duration" as const,
         durationTicks: elapsedTimeTicks(1),
       },
+      turnRestriction: null,
     } as const satisfies BattleActiveEffect;
     const duplicateConditionEffect = {
       ...conditionEffect,

@@ -23,7 +23,11 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import type { ConditionActiveEffect } from "../active-effect/types.ts";
+import {
+  combatantConditions,
+  isConditionActiveEffectEndingBy,
+} from "../active-effect/condition-ledger.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
@@ -1148,14 +1152,9 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
     return state;
   }
   const expiring = target.activeEffects.filter(
-    (
-      effect,
-    ): effect is Extract<
-      BattleActiveEffect,
-      { readonly kind: "spellCondition" | "unitFeatureCondition" }
-    > =>
-      (effect.kind === "spellCondition" &&
-        effect.escape?.kind === "targetDamagedByCasterOrAlly" &&
+    (effect): effect is ConditionActiveEffect =>
+      (isConditionActiveEffectEndingBy(effect, "escape") &&
+        effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
         (damageSourceId === effect.sourceCombatantId ||
           relationshipDecisions.some(
             (decision) =>
@@ -1164,8 +1163,7 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
               decision.effectSourceId === effect.sourceCombatantId &&
               decision.sourceIsAlly,
           ))) ||
-      (effect.kind === "unitFeatureCondition" &&
-        effect.earlyEnd?.kind === "targetTakesAnyDamage"),
+      isConditionActiveEffectEndingBy(effect, "anyDamage"),
   );
   if (expiring.length === 0) {
     return state;

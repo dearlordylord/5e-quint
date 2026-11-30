@@ -746,7 +746,8 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
       resolved.state.combatants
         .get(fighterId)
         ?.activeEffects.some(
-          (effect) => effect.kind === "targetActionEndedSpellCondition",
+          (effect) =>
+            effect.kind === "condition" && effect.end.kind === "targetAction",
         ),
     ).toBe(true);
   });

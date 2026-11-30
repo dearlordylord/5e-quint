@@ -434,8 +434,6 @@ export const CUNNING_STRIKE_END_TURN_COVER_HOLE_ID = holeId(
 export const CUNNING_STRIKE_END_TURN_COVER_HOLE_INSTANCE = holeInstanceKey(
   "battle:unit-feature:cunning-strike:end-turn-cover",
 );
-export const UNIT_FEATURE_CONDITION_END_TURN_SAVE_HOLE_KEY_PREFIX =
-  "battle:unit-feature-condition-end-turn-save:";
 export const DIRECT_CONDITION_REMOVAL_CONDITIONS = [
   "blinded",
   "deafened",

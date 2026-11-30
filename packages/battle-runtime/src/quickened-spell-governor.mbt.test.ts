@@ -1287,7 +1287,8 @@ function quickenedSpellGovernorProjection(
       state.battle.state.combatants
         .get(fighterId)
         ?.activeEffects.some(
-          (effect) => effect.kind === "targetActionEndedSpellCondition",
+          (effect) =>
+            effect.kind === "condition" && effect.end.kind === "targetAction",
         ) ?? false,
     blessActive:
       state.battle.state.combatants

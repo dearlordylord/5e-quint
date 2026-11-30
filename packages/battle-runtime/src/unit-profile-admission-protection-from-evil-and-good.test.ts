@@ -579,7 +579,7 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
       conditions: expect.not.objectContaining({ charmed: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           condition: "charmed",
         }),
       ]),
@@ -600,7 +600,7 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
       conditions: expect.objectContaining({ charmed: true }),
       activeEffects: expect.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceCombatantId: spellCasterId,
           condition: "charmed",
         }),
@@ -708,7 +708,7 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
       conditions: expect.objectContaining({ charmed: true }),
       activeEffects: expect.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceCombatantId: undeadSourceId,
           condition: "charmed",
         }),

@@ -1156,7 +1156,7 @@ export function resolveHeightenedSaveGatedConditionEndTurnSave(
   if (endTurnSave.kind !== "savingThrowOutcome") {
     throw new Error("Expected Heightened Blindness/Deafness repeat save hole.");
   }
-  if (!("spellConditionEndTurnSave" in endTurnSave)) {
+  if (!("conditionEndTurnSave" in endTurnSave)) {
     throw new Error(
       "Expected Heightened Blindness/Deafness spell condition repeat save hole.",
     );
@@ -1164,8 +1164,7 @@ export function resolveHeightenedSaveGatedConditionEndTurnSave(
   if (
     !endTurnSave.targetRollModes.some(
       (projection) =>
-        projection.targetId ===
-          endTurnSave.spellConditionEndTurnSave.targetId &&
+        projection.targetId === endTurnSave.conditionEndTurnSave.targetId &&
         projection.rollMode === "disadvantage",
     )
   ) {

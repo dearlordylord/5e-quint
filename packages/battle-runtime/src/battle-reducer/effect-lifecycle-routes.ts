@@ -43,7 +43,7 @@ import {
   spellBaseArmorClassEffectResolveWithoutFill,
 } from "./spell-defense-routes.ts";
 import {
-  conditionSpellEndTurnRepeatSaveHoleIds,
+  conditionEndTurnRepeatSaveHoleIds,
   hitPointBudgetConditionRepeatSaveSavingThrowHoleIds,
   spellTurnStartSavingThrowOutcomeHoleId,
 } from "./turn-boundary-lifecycle.ts";
@@ -637,10 +637,7 @@ function fillsIncludeRepeatSaveConditionEffect(
     return false;
   }
   const repeatSaveHoleIds = new Set([
-    ...conditionSpellEndTurnRepeatSaveHoleIds(
-      input.state,
-      input.subject.actorId,
-    ),
+    ...conditionEndTurnRepeatSaveHoleIds(input.state, input.subject.actorId),
     ...hitPointBudgetConditionRepeatSaveSavingThrowHoleIds(
       input.state,
       input.subject.actorId,
@@ -677,7 +674,7 @@ function repeatSaveConditionEffectRouteHoles(
 function isRepeatSaveConditionEffectHole(hole: BattleHole): boolean {
   return (
     "stagedConditionRepeatSave" in hole ||
-    "spellConditionEndTurnSave" in hole ||
+    "conditionEndTurnSave" in hole ||
     "saveGatedConditionRepeatSave" in hole
   );
 }
@@ -956,7 +953,7 @@ function isTurnBoundaryLifecycleEffect(effect: BattleActiveEffect): boolean {
   return (
     effect.kind === "spellTurnStartDamageAndSave" ||
     effect.kind === "spellTurnEndDamage" ||
-    (effect.kind === "spellCondition" && effect.turnStartDamage !== null)
+    (effect.kind === "condition" && effect.turnStartDamage !== null)
   );
 }
 

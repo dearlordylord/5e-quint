@@ -555,7 +555,7 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
           activeEffects: [
             ...damagedTarget.activeEffects,
             {
-              kind: "spellCondition" as const,
+              kind: "condition" as const,
               sourceProcedureRef: battleProcedureExecutionRefForTest(
                 "unrelated-escapable-condition",
               ),
@@ -564,18 +564,22 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
                 "unrelated-escapable-condition",
               ),
               condition: "restrained" as const,
-              escape: {
-                kind: "abilityCheck" as const,
-                ability: "str" as const,
-                skill: "athletics" as const,
-                allowedActor: "target" as const,
-                successEnds: "condition" as const,
+              end: {
+                kind: "escape" as const,
+                escape: {
+                  kind: "abilityCheck" as const,
+                  ability: "str" as const,
+                  skill: "athletics" as const,
+                  allowedActor: "target" as const,
+                  successEnds: "condition" as const,
+                },
               },
               turnStartDamage: null,
               expiresAt: {
                 kind: "duration" as const,
                 durationTicks: elapsedTimeTicks(600),
               },
+              turnRestriction: null,
             },
           ],
         },

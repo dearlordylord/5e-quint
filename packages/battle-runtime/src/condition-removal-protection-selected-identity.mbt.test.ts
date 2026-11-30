@@ -176,17 +176,22 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
       sourceCombatantId: spellCasterId,
       ownerId: spellTargetId,
       effect: {
-        kind: "spellConditionEndTurnSave",
+        kind: "condition",
         condition: "paralyzed",
-        heightenedSpellTargetDisadvantage: null,
-        save: {
-          ability: "wis",
-          dc: { kind: "fixed", dc: difficultyClass(11) },
+        end: {
+          kind: "endTurnSave" as const,
+          save: {
+            ability: "wis",
+            dc: { kind: "fixed", dc: difficultyClass(11) },
+          },
+          heightenedSpellTargetDisadvantage: null,
         },
         expiresAt: {
           kind: "duration",
           durationTicks: elapsedTimeTicks(10),
         },
+        turnStartDamage: null,
+        turnRestriction: null,
       },
     });
   const allocated = battleStateWithLowLevelSourceOwnedEffectOccurrenceForTest({
@@ -194,14 +199,15 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
     sourceCombatantId: spellCasterId,
     ownerId: spellTargetId,
     effect: {
-      kind: "spellCondition",
+      kind: "condition",
       condition: "poisoned",
-      escape: null,
+      end: { kind: "expiry" as const },
       turnStartDamage: null,
       expiresAt: {
         kind: "duration",
         durationTicks: elapsedTimeTicks(10),
       },
+      turnRestriction: null,
     },
   });
   const state: BattleState = allocated.state;
@@ -245,20 +251,25 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
     slotLevel: 2,
   }).subject.procedureRef;
   const paralyzedEffect = {
-    kind: "spellConditionEndTurnSave" as const,
+    kind: "condition" as const,
     sourceProcedureRef: holdPersonProcedureRef,
     sourceCombatantId: spellCasterId,
     condition: "paralyzed" as const,
-    heightenedSpellTargetDisadvantage: null,
-    save: {
-      ability: "wis" as const,
-      dc: { kind: "caster_spell_save_dc" as const },
+    end: {
+      kind: "endTurnSave" as const,
+      save: {
+        ability: "wis" as const,
+        dc: { kind: "caster_spell_save_dc" as const },
+      },
+      heightenedSpellTargetDisadvantage: null,
     },
     expiresAt: {
       kind: "concentration" as const,
       combatantId: spellCasterId,
       durationTicks: holdPersonDurationTicks,
     },
+    turnStartDamage: null,
+    turnRestriction: null,
   };
   const allocated = battleStateWithAllocatedEffectOccurrencesForTest({
     state: baseState,
@@ -324,14 +335,15 @@ function resolveProtectionFromPoisonBattle(): {
     sourceCombatantId: spellCasterId,
     ownerId: spellTargetId,
     effect: {
-      kind: "spellCondition" as const,
+      kind: "condition" as const,
       condition: "poisoned" as const,
-      escape: null,
+      end: { kind: "expiry" as const },
       turnStartDamage: null,
       expiresAt: {
         kind: "duration" as const,
         durationTicks: elapsedTimeTicks(10),
       },
+      turnRestriction: null,
     },
   });
   const state: BattleState = allocated.state;

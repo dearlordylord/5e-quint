@@ -27,14 +27,14 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 211,
+    "total": 210,
     "bySubject": {
-      "battle-hole-family": 105,
+      "battle-hole-family": 104,
       "battle-fill-kind": 63,
       "battle-subject-kind": 43
     },
     "byClassification": {
-      "semantic-frontier": 156,
+      "semantic-frontier": 155,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 55,
       "unsupported-dead-branch": 0
@@ -7435,7 +7435,7 @@
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
-      "id": "BattleSpellConditionCountedEndTurnSavingThrowOutcomeHole",
+      "id": "BattleConditionCountedEndTurnSavingThrowOutcomeHole",
       "reason": "Counted end-turn spell-condition saves consume reducer-owned active spell-condition state and caller-supplied Saving Throw outcomes to count failures or successes before either applying the terminal condition branch or cleaning up the tracked spell condition. Target identity, save DC, and condition state are reducer semantics; the die result itself remains a standard table/player fill.",
       "subject": "battle-hole-family"
     },
@@ -7959,12 +7959,13 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
-        "BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION"
+        "BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
-      "id": "BattleSpellConditionEndTurnSavingThrowOutcomeHole",
-      "reason": "End-turn condition Saving Throw outcomes decide whether a spell-owned condition persists or is removed through the save-gated condition lifecycle obligation. Poisoned end-condition saves also consume Protection from Poison's condition-scoped Saving Throw Advantage projection.",
+      "id": "BattleConditionEndTurnSavingThrowOutcomeHole",
+      "reason": "End-turn condition Saving Throw outcomes decide whether a condition effect persists or is removed, whether a spell or a supported Unit feature such as Cunning Strike Poison applied it, through the save-gated condition lifecycle and feature procedure obligations. Poisoned end-condition saves also consume Protection from Poison's condition-scoped Saving Throw Advantage projection.",
       "subject": "battle-hole-family"
     },
     {
@@ -9315,15 +9316,6 @@
       "holeKind": "toolPossessionFacts",
       "id": "BattleToolPossessionFactsHole",
       "reason": "Tool possession facts are caller/table inventory evidence consumed by Cunning Strike Poison. The reducer owns the Poison option consequences through the feature procedure profile, while equipment location derivation remains boundary state.",
-      "subject": "battle-hole-family"
-    },
-    {
-      "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-      "followUpTaskIds": [],
-      "holeKind": "savingThrowOutcome",
-      "id": "BattleUnitFeatureConditionEndTurnSavingThrowOutcomeHole",
-      "reason": "Feature-owned end-turn condition Saving Throw outcomes decide whether a supported Unit feature condition persists or is removed. Cunning Strike Poison uses this lifecycle through the feature procedure obligation rather than adding spell-owned repeat-save state.",
       "subject": "battle-hole-family"
     },
     {

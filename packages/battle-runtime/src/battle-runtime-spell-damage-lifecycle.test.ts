@@ -277,10 +277,10 @@ describe("battle runtime: spell damage lifecycle replay", () => {
       .get(fighterId)
       ?.activeEffects.find(
         (effect) =>
-          effect.kind === "spellCondition" &&
+          effect.kind === "condition" &&
           effect.sourceProcedureRef === charmAct.subject.procedureRef,
       );
-    if (relationshipEffect?.kind !== "spellCondition") {
+    if (relationshipEffect?.kind !== "condition") {
       throw new Error("Expected the production Charm Person effect.");
     }
     const charmEndTurnNeedsSave = endTurn({

@@ -127,7 +127,7 @@ describe("battle runtime: Color Spray and Entangle", () => {
       result.state.combatants.get(skeletonId)?.activeEffects,
     ).toContainEqual(
       expect.objectContaining({
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: holeProcedureRef(savingThrows),
         sourceCombatantId: wizardId,
         condition: "blinded",
@@ -278,7 +278,7 @@ describe("battle runtime: Color Spray and Entangle", () => {
       result.state.combatants.get(skeletonId)?.activeEffects,
     ).toContainEqual(
       expect.objectContaining({
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: holeProcedureRef(savingThrows),
         sourceCombatantId: wizardId,
         condition: "restrained",
@@ -595,7 +595,7 @@ describe("battle runtime: Color Spray and Entangle", () => {
       escapedSecondDruidRestraint.combatants
         .get(skeletonId)
         ?.activeEffects.map((effect) =>
-          effect.kind === "spellCondition" ? effect.sourceCombatantId : null,
+          effect.kind === "condition" ? effect.sourceCombatantId : null,
         ),
     ).toEqual([wizardId]);
     expect(
@@ -691,7 +691,7 @@ describe("battle runtime: Color Spray and Entangle", () => {
         .get(skeletonId)
         ?.activeEffects.filter(
           (effect) =>
-            effect.kind === "spellCondition" &&
+            effect.kind === "condition" &&
             effect.sourceCombatantId === wizardId,
         ),
     ).toHaveLength(1);

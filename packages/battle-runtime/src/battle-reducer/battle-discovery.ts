@@ -156,6 +156,7 @@ import {
   type MovablePersistentAreaEffect,
 } from "./persistent-spatial-spell-discovery.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 import {
   boundDirectionalPersistentAreaEffect,
@@ -824,8 +825,8 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...escapeGrappleActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
-      effect.escape?.kind === "abilityCheck" &&
-      effect.escape.allowedActor === "target" &&
+      effect.end.escape.kind === "abilityCheck" &&
+      effect.end.escape.allowedActor === "target" &&
       actorId !== targetId
     ) {
       continue;
@@ -1671,9 +1672,9 @@ function persistentAreaSaveConditionEscapeDepartureActs(
   return actor.activeEffects.flatMap(
     (effect): readonly BattleActDiscoveryCandidate[] => {
       if (
-        effect.kind !== "spellCondition" ||
+        !isConditionActiveEffectEndingBy(effect, "escape") ||
         effect.condition !== "restrained" ||
-        effect.escape?.kind !== "abilityCheck"
+        effect.end.escape.kind !== "abilityCheck"
       ) {
         return [];
       }

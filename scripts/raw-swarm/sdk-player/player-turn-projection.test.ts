@@ -725,7 +725,12 @@ describe("player current-turn projection", () => {
     fighter.hp = 6;
     fighter.standaloneConditions.prone = true;
     fighter.activeEffects = [
-      { kind: "unitFeatureCondition", condition: "blinded" },
+      {
+        kind: "condition",
+        condition: "blinded",
+        turnStartDamage: null,
+        turnRestriction: null,
+      },
     ];
     fighter.reactionAvailable = false;
     fighter.movementSpentFeet = 10;
@@ -897,8 +902,13 @@ describe("player current-turn projection", () => {
 
   test("refuses a combatant whose conditions can't be read from its effects", () => {
     for (const malformedEffect of [
-      { kind: "spellCondition" },
-      { kind: "spellCondition", condition: "dazed" },
+      { kind: "condition", turnStartDamage: null, turnRestriction: null },
+      {
+        kind: "condition",
+        condition: "dazed",
+        turnStartDamage: null,
+        turnRestriction: null,
+      },
       { kind: "conditionImmunity", condition: 3 },
     ]) {
       const malformed = mutableClone(beforeSession);

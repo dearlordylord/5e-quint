@@ -1015,7 +1015,7 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
     const lethargyRefs = target.activeEffects.flatMap((effect) =>
-      (effect.kind === "spellCondition" ||
+      (effect.kind === "condition" ||
         (effect.kind === "speedModifier" && effect.change.kind === "zero")) &&
       "effectRef" in effect
         ? [effect.effectRef]
@@ -1414,7 +1414,7 @@ function isHastePositiveEffect(effect: BattleActiveEffect): boolean {
 function hasHasteLethargyCondition(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      effect.kind === "spellCondition" &&
+      effect.kind === "condition" &&
       effect.sourceCombatantId === spellCasterId &&
       effect.condition === "incapacitated",
   );

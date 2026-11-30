@@ -2,10 +2,12 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE
 
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
   BattleExecutableSpellInvocation,
   BattleState,
+  ConditionActiveEffectEndingBy,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
@@ -16,10 +18,8 @@ type DirectConditionSpellInvocation = Extract<
   { readonly procedure: "directCondition" }
 >;
 
-type TargetActionEndedSpellConditionEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "targetActionEndedSpellCondition" }
->;
+type TargetActionEndedConditionEffect =
+  ConditionActiveEffectEndingBy<"targetAction">;
 
 export function applyDirectConditionSpellEffects(
   state: BattleState,
@@ -73,11 +73,13 @@ export function battleStateAfterDirectConditionTargetActionEarlyEndForActor(
   }
   const targetActionConditionSources = actor.activeEffects
     .filter(
-      (effect): effect is TargetActionEndedSpellConditionEffect =>
-        effect.kind === "targetActionEndedSpellCondition",
+      (
+        effect,
+      ): effect is BattleActiveEffect & TargetActionEndedConditionEffect =>
+        isConditionActiveEffectEndingBy(effect, "targetAction"),
     )
     .reduce<
-      readonly TargetActionEndedSpellConditionEffect[]
+      readonly TargetActionEndedConditionEffect[]
     >((sources, effect) => (sources.some((source) => sameTargetActionConditionSource(effect, source)) ? sources : [...sources, effect]), []);
   return targetActionConditionSources.reduce(
     battleStateAfterTargetActionConditionSourceEarlyEnd,
@@ -92,7 +94,7 @@ function sameDirectConditionSpellEffect(
   condition: DirectConditionSpellInvocation["activeEffect"]["condition"],
 ): boolean {
   return (
-    effect.kind === "targetActionEndedSpellCondition" &&
+    isConditionActiveEffectEndingBy(effect, "targetAction") &&
     effect.sourceProcedureRef === sourceProcedureRef &&
     effect.sourceCombatantId === sourceCombatantId &&
     effect.condition === condition
@@ -101,10 +103,10 @@ function sameDirectConditionSpellEffect(
 
 function sameTargetActionConditionSource(
   effect: BattleActiveEffect,
-  source: TargetActionEndedSpellConditionEffect,
+  source: TargetActionEndedConditionEffect,
 ): boolean {
   return (
-    effect.kind === "targetActionEndedSpellCondition" &&
+    isConditionActiveEffectEndingBy(effect, "targetAction") &&
     effect.sourceCombatantId === source.sourceCombatantId &&
     effect.sourceProcedureRef === source.sourceProcedureRef
   );
@@ -112,7 +114,7 @@ function sameTargetActionConditionSource(
 
 function battleStateAfterTargetActionConditionSourceEarlyEnd(
   state: BattleState,
-  source: TargetActionEndedSpellConditionEffect,
+  source: TargetActionEndedConditionEffect,
 ): BattleState {
   const combatants = new Map(
     [...state.combatants].map(([combatantId, combatant]) => {

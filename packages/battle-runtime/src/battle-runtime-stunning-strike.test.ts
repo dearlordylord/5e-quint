@@ -107,7 +107,7 @@ describe("battle runtime: Stunning Strike", () => {
     }
     const targetBefore = window.state.combatants.get(goblinId);
     const failedEffectRefs = target.activeEffects.flatMap((effect) =>
-      effect.kind === "unitFeatureCondition" && "effectRef" in effect
+      effect.kind === "condition" && "effectRef" in effect
         ? [effect.effectRef]
         : [],
     );
@@ -119,7 +119,7 @@ describe("battle runtime: Stunning Strike", () => {
     expect(target?.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "unitFeatureCondition",
+          kind: "condition",
           sourceProcedureRef: stunningStrikeProcedureRef(window.state),
           sourceCombatantId: fighterId,
           condition: "stunned",

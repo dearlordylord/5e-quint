@@ -1,3 +1,5 @@
+import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
+import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockId as parseSharedStatBlockId } from "@dnd/shared/game-facts";
@@ -41,7 +43,6 @@ import {
   resolveBattlePossessionAttempt,
   snapshotBattle,
   spellActiveEffectExecutionRef,
-  type BattleActiveEffect,
   type BattleAttackExecutionSelection,
   type BattleCreatureInit,
   type CharacterBattleCombatantInit,
@@ -77,7 +78,6 @@ import {
   run,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import type { BattleActiveEffectOccurrenceTemplate } from "./effect-execution-ref.ts";
 import {
   battleProcedureExecutionRefForTest,
   battleSubjectUsesOnlyStatBlockDamageComponentNotationForTest,
@@ -131,10 +131,8 @@ type ProtectionFromEvilAndGoodEvidence = {
   readonly relevantCharmSaveCleared: boolean;
   readonly relevantCharmSiblingPreserved: boolean;
 };
-type ProtectionRelevantCharmActiveEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "spellConditionRepeatSave" }
->;
+type ProtectionRelevantCharmActiveEffect =
+  ConditionActiveEffectEndingBy<"repeatSave">;
 type CreatureTypeProtectionAndCharmSelectedIdentityProjection = {
   readonly beastTargetAdmitted: boolean;
   readonly humanoidTargetAdmitted: boolean;
@@ -761,7 +759,7 @@ describe("Protection relevant-effect selected occurrence identity", () => {
                               ...binding,
                               procedure: {
                                 ...binding.procedure,
-                                effectKind: "spellCondition" as const,
+                                effectKind: "spellTurnEndDamage" as const,
                               },
                             },
                     ),
@@ -1020,8 +1018,8 @@ function publicAnimalFriendshipCasterDamageBreakRoute(): readonly ReducerRouteEv
       .get(beastTargetId)
       ?.activeEffects.some(
         (effect) =>
-          effect.kind === "spellCondition" &&
-          effect.escape?.kind === "targetDamagedByCasterOrAlly",
+          isConditionActiveEffectEndingBy(effect, "escape") &&
+          effect.end.escape.kind === "targetDamagedByCasterOrAlly",
       ),
   ).toBe(false);
   return [
@@ -2145,7 +2143,7 @@ function spellConditionPresentOnProtectedTarget(
       .get(protectedTargetId)
       ?.activeEffects.some(
         (effect) =>
-          effect.kind === "spellCondition" &&
+          effect.kind === "condition" &&
           effect.sourceProcedureRef === sourceProcedureRef &&
           effect.sourceCombatantId === sourceCombatantId &&
           effect.condition === condition,
@@ -2154,17 +2152,19 @@ function spellConditionPresentOnProtectedTarget(
 }
 
 function protectionRelevantCharmEffect(): Omit<
-  Extract<
-    BattleActiveEffectOccurrenceTemplate,
-    { readonly kind: "spellConditionRepeatSave" }
-  >,
-  "sourceProcedureRef" | "sourceCombatantId"
+  ConditionActiveEffectEndingBy<"repeatSave">,
+  "effectRef" | "sourceProcedureRef" | "sourceCombatantId"
 > {
   return {
-    kind: "spellConditionRepeatSave",
+    kind: "condition",
     condition: "charmed",
-    save: { ability: "wis", dc: { kind: "fixed", dc: difficultyClass(13) } },
+    end: {
+      kind: "repeatSave" as const,
+      save: { ability: "wis", dc: { kind: "fixed", dc: difficultyClass(13) } },
+    },
     expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
+    turnStartDamage: null,
+    turnRestriction: null,
   };
 }
 
@@ -2199,8 +2199,10 @@ function stateWithProtectionRelevantCharmOccurrences(state: BattleState): {
     (effect) => effect.effectRef === siblingAllocation.effectRef,
   );
   if (
-    selectedOccurrence?.kind !== "spellConditionRepeatSave" ||
-    siblingOccurrence?.kind !== "spellConditionRepeatSave"
+    selectedOccurrence === undefined ||
+    !isConditionActiveEffectEndingBy(selectedOccurrence, "repeatSave") ||
+    siblingOccurrence === undefined ||
+    !isConditionActiveEffectEndingBy(siblingOccurrence, "repeatSave")
   ) {
     throw new Error("Expected two allocated relevant-charm occurrences.");
   }
@@ -2287,7 +2289,7 @@ function animalFriendshipEffectPresentOnBeastTarget(
       .get(beastTargetId)
       ?.activeEffects.some(
         (effect) =>
-          effect.kind === "spellCondition" &&
+          effect.kind === "condition" &&
           effect.sourceCombatantId === casterId &&
           effect.condition === "charmed",
       ) ?? false

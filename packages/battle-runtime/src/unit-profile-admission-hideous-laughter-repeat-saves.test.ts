@@ -155,16 +155,19 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const conditionAllocation = allocateBattleEffectOccurrenceForCreature({
       owner: targetWithConditions,
       effect: {
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: ensnaringProcedureRef,
         sourceCombatantId: ensnaringSourceId,
         condition: "restrained",
-        escape: {
-          kind: "abilityCheck",
-          ability: "str",
-          skill: "athletics",
-          allowedActor: "targetOrCreatureWithinReach",
-          successEnds: "condition",
+        end: {
+          kind: "escape" as const,
+          escape: {
+            kind: "abilityCheck",
+            ability: "str",
+            skill: "athletics",
+            allowedActor: "targetOrCreatureWithinReach",
+            successEnds: "condition",
+          },
         },
         turnStartDamage: {
           expr: { dice: 1, dieSize: 6 },
@@ -174,6 +177,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
           kind: "concentration",
           combatantId: ensnaringSourceId,
         },
+        turnRestriction: null,
       },
     });
     const targetWithConditionOccurrence = {

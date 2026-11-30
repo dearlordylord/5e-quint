@@ -361,17 +361,22 @@ function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
     sourceCombatantId: wizardId,
     ownerId: poisonedDwarvenResilienceTargetId,
     effect: {
-      kind: "spellConditionEndTurnSave",
+      kind: "condition",
       condition: "poisoned",
-      heightenedSpellTargetDisadvantage: null,
-      save: {
-        ability: "con",
-        dc: { kind: "fixed", dc: difficultyClass(10) },
+      end: {
+        kind: "endTurnSave" as const,
+        save: {
+          ability: "con",
+          dc: { kind: "fixed", dc: difficultyClass(10) },
+        },
+        heightenedSpellTargetDisadvantage: null,
       },
       expiresAt: {
         kind: "duration",
         durationTicks: elapsedTimeTicks(10),
       },
+      turnStartDamage: null,
+      turnRestriction: null,
     },
   });
   const target = allocated.state.combatants.get(

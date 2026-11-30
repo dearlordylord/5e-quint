@@ -16,7 +16,11 @@ import {
 import type { Condition } from "@dnd/shared/types";
 import { Match } from "effect";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
-import type { BattleActiveEffect } from "./types.ts";
+import type {
+  BattleActiveEffect,
+  ConditionActiveEffectEndingBy,
+  ConditionEffectEnd,
+} from "./types.ts";
 
 const SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS = [
   "prone",
@@ -28,13 +32,7 @@ const SAVE_GATED_AREA_CONTROL_CONDITIONS = [
 ] as const satisfies ReadonlyArray<Condition>;
 
 const CONDITION_APPLYING_ACTIVE_EFFECT_KINDS = [
-  "spellCondition",
-  "unitFeatureCondition",
-  "unitFeatureConditionEndTurnSave",
-  "targetActionEndedSpellCondition",
-  "spellConditionRepeatSave",
-  "spellConditionEndTurnSave",
-  "spellConditionCountedEndTurnSave",
+  "condition",
   "stagedSaveConditionPendingRepeat",
   "stagedSaveConditionApplied",
   "saveGatedConditionWithRepeat",
@@ -67,19 +65,23 @@ export function isConditionApplyingActiveEffect(
   ).includes(effect.kind);
 }
 
+/** Whether this active effect is a condition effect with this kind of ending clause. */
+export function isConditionActiveEffectEndingBy<
+  End extends ConditionEffectEnd["kind"],
+>(
+  effect: BattleActiveEffect,
+  end: End,
+): effect is BattleActiveEffect & ConditionActiveEffectEndingBy<End> {
+  return effect.kind === "condition" && effect.end.kind === end;
+}
+
 /** The one condition this active effect gives. */
 export function activeEffectCondition(
   effect: SingleConditionApplyingActiveEffect,
 ): Condition {
   return Match.value(effect).pipe(
     Match.discriminatorsExhaustive("kind")({
-      spellCondition: ({ condition }) => condition,
-      unitFeatureCondition: ({ condition }) => condition,
-      unitFeatureConditionEndTurnSave: ({ condition }) => condition,
-      targetActionEndedSpellCondition: ({ condition }) => condition,
-      spellConditionRepeatSave: ({ condition }) => condition,
-      spellConditionEndTurnSave: ({ condition }) => condition,
-      spellConditionCountedEndTurnSave: ({ condition }) => condition,
+      condition: ({ condition }) => condition,
       stagedSaveConditionPendingRepeat: (): Condition => "incapacitated",
       stagedSaveConditionApplied: (): Condition => "unconscious",
     }),

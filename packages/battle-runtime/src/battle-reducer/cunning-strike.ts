@@ -813,14 +813,20 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
-      kind: "unitFeatureConditionEndTurnSave",
+      kind: "condition",
       sourceProcedureRef: context.procedureRef,
       sourceCombatantId: context.attackerId,
       condition: effect.onFail.condition,
-      save: {
-        ability: effect.save.ability,
-        dc: requireCunningStrikeSaveDc(state, context),
+      end: {
+        kind: "endTurnSave",
+        save: {
+          ability: effect.save.ability,
+          dc: requireCunningStrikeSaveDc(state, context),
+        },
+        heightenedSpellTargetDisadvantage: null,
       },
+      turnStartDamage: null,
+      turnRestriction: null,
       expiresAt: {
         kind: "duration",
         durationTicks: effect.onFail.durationTicks,
@@ -835,7 +841,7 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
         ...allocation.owner.activeEffects.filter(
           (candidate) =>
             !(
-              candidate.kind === "unitFeatureConditionEndTurnSave" &&
+              candidate.kind === "condition" &&
               candidate.sourceProcedureRef === context.procedureRef &&
               candidate.sourceCombatantId === context.attackerId &&
               candidate.condition === effect.onFail.condition

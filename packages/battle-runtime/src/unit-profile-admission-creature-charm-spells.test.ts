@@ -109,7 +109,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       resolved.state.combatants.get(beastId)?.activeEffects,
     ).toContainEqual(
       expect.objectContaining({
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: spellProcedureRef(act),
         sourceCombatantId: spellCasterId,
         condition: "charmed",
@@ -276,7 +276,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       conditions: expect.not.objectContaining({ charmed: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceProcedureRef: spellProcedureRef(act),
         }),
       ]),
@@ -318,7 +318,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       conditions: expect.not.objectContaining({ charmed: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceProcedureRef,
         }),
       ]),
@@ -352,9 +352,12 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       conditions: expect.objectContaining({ charmed: true }),
       activeEffects: expect.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
+          end: {
+            kind: "escape",
+            escape: { kind: "targetDamagedByCasterOrAlly" },
+          },
           sourceProcedureRef,
-          escape: { kind: "targetDamagedByCasterOrAlly" },
         }),
       ]),
     });
@@ -383,9 +386,9 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
     ]);
     const target = requireCombatant(charmed, beastId);
     const firstEffect = target.activeEffects.find(
-      (effect) => effect.kind === "spellCondition",
+      (effect) => effect.kind === "condition",
     );
-    if (firstEffect?.kind !== "spellCondition") {
+    if (firstEffect?.kind !== "condition") {
       throw new Error("Expected Animal Friendship effect.");
     }
     const secondCharmed = resolvedAnimalFriendshipState(
@@ -398,10 +401,10 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       beastId,
     ).activeEffects.find(
       (effect) =>
-        effect.kind === "spellCondition" &&
+        effect.kind === "condition" &&
         effect.sourceCombatantId === secondCasterId,
     );
-    if (secondEffect?.kind !== "spellCondition") {
+    if (secondEffect?.kind !== "condition") {
       throw new Error("Expected second-caster Animal Friendship effect.");
     }
     const twoEffectState = {
@@ -432,7 +435,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       conditions: expect.objectContaining({ charmed: true }),
       activeEffects: [
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceCombatantId: secondCasterId,
           sourceProcedureRef: secondEffect.sourceProcedureRef,
         }),
@@ -444,14 +447,19 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
     const charmed = resolvedAnimalFriendshipState(beastId, []);
     const effect = requireCombatant(charmed, beastId).activeEffects.find(
       (candidate) =>
-        candidate.kind === "spellCondition" &&
+        candidate.kind === "condition" &&
         candidate.sourceCombatantId === spellCasterId,
     );
 
     expect(effect).toMatchObject({
-      kind: "spellCondition",
+      kind: "condition",
+      end: {
+        kind: "escape" as const,
+        escape: { kind: "targetDamagedByCasterOrAlly" },
+      },
       sourceCombatantId: spellCasterId,
-      escape: { kind: "targetDamagedByCasterOrAlly" },
+      turnStartDamage: null,
+      turnRestriction: null,
     });
     expect(effect).not.toEqual(
       expect.objectContaining({ allyIds: expect.anything() }),
@@ -582,11 +590,14 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       resolved.state.combatants.get(spellTargetId)?.activeEffects,
     ).toContainEqual(
       expect.objectContaining({
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: spellProcedureRef(act),
         sourceCombatantId: spellCasterId,
         condition: "charmed",
-        escape: { kind: "targetDamagedByCasterOrAlly" },
+        end: {
+          kind: "escape",
+          escape: { kind: "targetDamagedByCasterOrAlly" },
+        },
         expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
       }),
     );
@@ -630,7 +641,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       conditions: expect.not.objectContaining({ charmed: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceProcedureRef: spellProcedureRef(act),
         }),
       ]),
@@ -787,7 +798,7 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       conditions: expect.not.objectContaining({ charmed: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceProcedureRef: spellProcedureRef(act),
         }),
       ]),
@@ -840,10 +851,10 @@ function spellConditionProcedureRef(
 ) {
   const effect = requireCombatant(state, targetId).activeEffects.find(
     (candidate) =>
-      candidate.kind === "spellCondition" &&
+      candidate.kind === "condition" &&
       candidate.sourceCombatantId === sourceCombatantId,
   );
-  if (effect?.kind !== "spellCondition") {
+  if (effect?.kind !== "condition") {
     throw new Error("Expected admitted spell-condition execution binding.");
   }
   return effect.sourceProcedureRef;

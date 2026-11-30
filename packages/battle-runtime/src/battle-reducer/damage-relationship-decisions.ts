@@ -1,4 +1,5 @@
 import { optionalProperty } from "../optional-property.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -236,8 +237,8 @@ function damageRelationshipQuestions(input: {
   const target = input.state.combatants.get(input.targetId);
   for (const effect of target?.activeEffects ?? []) {
     if (
-      effect.kind === "spellCondition" &&
-      effect.escape?.kind === "targetDamagedByCasterOrAlly" &&
+      isConditionActiveEffectEndingBy(effect, "escape") &&
+      effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
       effect.sourceCombatantId !== input.damageSourceId &&
       !questions.some(
         (question) =>

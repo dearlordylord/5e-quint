@@ -1,3 +1,4 @@
+import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
@@ -57,11 +58,7 @@ import {
   spellAdmissionSource,
   spellRecord,
 } from "./unit-profile-admission-spell-record.test-support.ts";
-import type {
-  BattleActiveEffect,
-  BattleState,
-  SupportedSpellInvocation,
-} from "./index.ts";
+import type { BattleState, SupportedSpellInvocation } from "./index.ts";
 import type { BattleExecutableSpellInvocation } from "./battle-state-execution.ts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
 
@@ -314,18 +311,11 @@ function directConditionTargetProjection(
 
 function directConditionEffects(
   battle: BattleState,
-): readonly Extract<
-  BattleActiveEffect,
-  { readonly kind: "targetActionEndedSpellCondition" }
->[] {
+): readonly ConditionActiveEffectEndingBy<"targetAction">[] {
   return requireCombatant(battle, spellTargetId).activeEffects.filter(
-    (
-      effect,
-    ): effect is Extract<
-      BattleActiveEffect,
-      { readonly kind: "targetActionEndedSpellCondition" }
-    > =>
-      effect.kind === "targetActionEndedSpellCondition" &&
+    (effect): effect is ConditionActiveEffectEndingBy<"targetAction"> =>
+      effect.kind === "condition" &&
+      effect.end.kind === "targetAction" &&
       effect.sourceCombatantId === spellCasterId,
   );
 }
@@ -373,7 +363,8 @@ function battleWithDirectConditionDuration(
     combatants: new Map(battle.combatants).set(spellTargetId, {
       ...target,
       activeEffects: target.activeEffects.map((effect) =>
-        effect.kind === "targetActionEndedSpellCondition" &&
+        effect.kind === "condition" &&
+        effect.end.kind === "targetAction" &&
         effect.sourceCombatantId === spellCasterId &&
         effect.expiresAt.kind === "concentration"
           ? {
@@ -412,14 +403,17 @@ function directConditionInvocation(
     actionCost: "magicAction",
     targeting: { kind: "targetList", minTargets: 1, maxTargets: 1 },
     activeEffect: {
-      kind: "targetActionEndedSpellCondition",
+      kind: "condition",
       sourceCombatantId: spellCasterId,
       condition: "invisible",
+      end: { kind: "targetAction" as const },
       expiresAt: {
         kind: "concentration",
         combatantId: spellCasterId,
         durationTicks: elapsedTimeTicks(10),
       },
+      turnStartDamage: null,
+      turnRestriction: null,
     },
     rangeFeet: movementFeet(5),
   };

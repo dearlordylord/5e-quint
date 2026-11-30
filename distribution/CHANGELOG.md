@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Conditions that an effect gives now share one active effect kind,
+  `condition`, whose `end` clause says what ends it early: nothing before it
+  expires (`expiry`), an escape, any damage, the target's own action, a
+  repeated save, a save at the end of each turn, or a counted series of such
+  saves. This replaces the `spellCondition`, `unitFeatureCondition`,
+  `unitFeatureConditionEndTurnSave`, `targetActionEndedSpellCondition`,
+  `spellConditionRepeatSave`, `spellConditionEndTurnSave` and
+  `spellConditionCountedEndTurnSave` kinds. Spell and class-feature end-of-turn
+  saves now ask through one `conditionEndTurnSave` saving-throw hole (the
+  counted series through `conditionCountedEndTurnSave`), and
+  `BattleSpellConditionEndTurnSavingThrowOutcomeHole` is renamed
+  `BattleConditionEndTurnSavingThrowOutcomeHole`. Saved battles that store the
+  old kinds or holes must be migrated by hand.
+
 - A creature's conditions now derive from what gives each one. Battle state
   stores only a creature's standalone conditions, as
   `BattleCreatureState.standaloneConditions` (renamed from `conditions`), and

@@ -4,9 +4,7 @@ export const EFFECT_OCCURRENCE_SOURCE_KINDS = [
   "nextAttackRollBySelf",
   "stagedConditionPendingRepeatSave",
   "stagedSaveConditionPendingRepeat",
-  "spellCondition",
-  "spellConditionEndTurnSave",
-  "spellConditionRepeatSave",
+  "condition",
   "spellTurnEndDamage",
   "spellTurnStartDamageAndSave",
 ] as const;

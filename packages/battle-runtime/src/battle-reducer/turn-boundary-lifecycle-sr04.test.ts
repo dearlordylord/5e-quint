@@ -154,7 +154,7 @@ describe("turn-boundary lifecycle SR-04 coverage", () => {
     expect(promotedTarget?.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           condition: "incapacitated",
           expiresAt: expect.objectContaining({
             kind: "endOfTurn",

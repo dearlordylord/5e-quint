@@ -474,7 +474,7 @@ const GLYPH_STORED_SINGLE_CREATURE_ACTIVE_EFFECT_RELEASE_CASES: ReadonlyArray<Gl
       spellId: invisibilityUnitId,
       slotLevel: 2,
       procedure: "directCondition",
-      effectKinds: ["targetActionEndedSpellCondition"],
+      effectKinds: ["condition"],
       targetFacts: (sourceProcedureRef) =>
         storedSingleCreatureSpellTargetFacts(spellTargetId, sourceProcedureRef),
     },
@@ -1603,7 +1603,8 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     ).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "spellConditionEndTurnSave",
+          kind: "condition",
+          end: expect.objectContaining({ kind: "endTurnSave" }),
           sourceProcedureRef: storedSpellProcedureRefInState(
             state,
             storedInvocation,
@@ -2122,7 +2123,8 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       spellTargetId,
     ).activeEffects.filter(
       (effect) =>
-        effect.kind === "targetActionEndedSpellCondition" &&
+        effect.kind === "condition" &&
+        effect.end.kind === "targetAction" &&
         effect.sourceProcedureRef === storedProcedureRef,
     );
     expect(ordinaryEffects).toHaveLength(1);
@@ -2156,7 +2158,8 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       spellTargetId,
     ).activeEffects.filter(
       (effect) =>
-        effect.kind === "targetActionEndedSpellCondition" &&
+        effect.kind === "condition" &&
+        effect.end.kind === "targetAction" &&
         effect.sourceProcedureRef === storedProcedureRef,
     );
     expect(releasedEffects).toEqual([
@@ -2185,7 +2188,8 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
         spellTargetId,
       ).activeEffects.filter(
         (effect) =>
-          effect.kind === "targetActionEndedSpellCondition" &&
+          effect.kind === "condition" &&
+          effect.end.kind === "targetAction" &&
           effect.sourceProcedureRef === storedProcedureRef,
       ),
     ).toEqual(releasedEffects);
@@ -3864,7 +3868,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     });
     const target = requireCombatant(release.state, spellTargetId);
     const relationshipEffect = {
-      kind: "spellCondition" as const,
+      kind: "condition" as const,
       effectRef: battleEffectExecutionRefForTest(
         "spiritual-weapon-relationship-condition",
       ),
@@ -3873,12 +3877,16 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       ),
       sourceCombatantId: spatialMeleeSpellAttackProxyRelationshipSourceId,
       condition: "charmed" as const,
-      escape: { kind: "targetDamagedByCasterOrAlly" as const },
+      end: {
+        kind: "escape" as const,
+        escape: { kind: "targetDamagedByCasterOrAlly" as const },
+      },
       turnStartDamage: null,
       expiresAt: {
         kind: "duration",
         durationTicks: elapsedTimeTicks(1),
       },
+      turnRestriction: null,
     } satisfies BattleActiveEffect;
     const state: BattleState = {
       ...release.state,
@@ -3922,7 +3930,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(
       damagedTarget.activeEffects.some(
         (effect) =>
-          effect.kind === "spellCondition" &&
+          effect.kind === "condition" &&
           effect.effectRef === relationshipEffect.effectRef,
       ),
     ).toBe(false);

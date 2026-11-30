@@ -250,7 +250,7 @@ describe("GH-227 active spell lifecycle coverage", () => {
       conditions: { restrained: true },
       activeEffects: expect.arrayContaining([
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           condition: "restrained",
           sourceCombatantId: spellCasterId,
         }),

@@ -332,16 +332,19 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
       conditions: expect.objectContaining({ restrained: true }),
       activeEffects: [
         expect.objectContaining({
-          kind: "spellCondition",
+          kind: "condition",
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: spellCasterId,
           condition: "restrained",
-          escape: {
-            kind: "abilityCheck",
-            ability: "str",
-            skill: "athletics",
-            allowedActor: "target",
-            successEnds: "condition",
+          end: {
+            kind: "escape",
+            escape: {
+              kind: "abilityCheck",
+              ability: "str",
+              skill: "athletics",
+              allowedActor: "target",
+              successEnds: "condition",
+            },
           },
         }),
       ],

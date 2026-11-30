@@ -280,8 +280,8 @@ function savingThrowHoleTargetsB(
   hole: Extract<BattleHole, { kind: "savingThrowOutcome" }>,
 ): readonly CombatantId[] {
   return [
-    ...("spellConditionCountedEndTurnSave" in hole
-      ? [hole.spellConditionCountedEndTurnSave.targetId]
+    ...("conditionCountedEndTurnSave" in hole
+      ? [hole.conditionCountedEndTurnSave.targetId]
       : []),
     ...("persistentAreaSaveCondition" in hole
       ? [hole.persistentAreaSaveCondition.targetId]
@@ -305,11 +305,8 @@ function savingThrowHoleTargetsC(
   hole: Extract<BattleHole, { kind: "savingThrowOutcome" }>,
 ): readonly CombatantId[] {
   return [
-    ...("spellConditionEndTurnSave" in hole
-      ? [hole.spellConditionEndTurnSave.targetId]
-      : []),
-    ...("unitFeatureConditionEndTurnSave" in hole
-      ? [hole.unitFeatureConditionEndTurnSave.targetId]
+    ...("conditionEndTurnSave" in hole
+      ? [hole.conditionEndTurnSave.targetId]
       : []),
     ...("turnConstraintEndTurnSave" in hole
       ? [hole.turnConstraintEndTurnSave.targetId]

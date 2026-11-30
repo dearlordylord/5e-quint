@@ -2252,9 +2252,7 @@ type GlyphStoredSpellFullDurationEffect = Exclude<
     BattleActiveEffect,
     {
       readonly kind:
-        | "spellCondition"
-        | "spellConditionRepeatSave"
-        | "spellConditionEndTurnSave"
+        | "condition"
         | "spellConcentrationDuration"
         | "spatialMeleeSpellAttackProxy"
         | "persistentAreaTrait"
@@ -2273,7 +2271,6 @@ type GlyphStoredSpellFullDurationEffect = Exclude<
         | "abilityCheckRollMode"
         | "spellCreatureSizeChange"
         | "controlledVerticalSuspension"
-        | "targetActionEndedSpellCondition"
         | "creatureTypeProtection"
         | "savingThrowRollMode"
         | "spellGrantedActionResource"
@@ -2369,9 +2366,7 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
   effect: BattleActiveEffect,
 ): effect is GlyphStoredSpellFullDurationEffect {
   return (
-    effect.kind === "spellCondition" ||
-    effect.kind === "spellConditionRepeatSave" ||
-    effect.kind === "spellConditionEndTurnSave" ||
+    effect.kind === "condition" ||
     effect.kind === "spellConcentrationDuration" ||
     effect.kind === "spatialMeleeSpellAttackProxy" ||
     effect.kind === "persistentAreaTrait" ||
@@ -2390,7 +2385,6 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "abilityCheckRollMode" ||
     effect.kind === "spellCreatureSizeChange" ||
     effect.kind === "controlledVerticalSuspension" ||
-    effect.kind === "targetActionEndedSpellCondition" ||
     effect.kind === "creatureTypeProtection" ||
     effect.kind === "savingThrowRollMode" ||
     effect.kind === "spellGrantedActionResource" ||

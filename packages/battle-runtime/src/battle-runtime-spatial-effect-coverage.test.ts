@@ -177,7 +177,7 @@ describe("battle runtime spatial-effect coverage", () => {
       spellTargetId,
     ).activeEffects.filter(
       (effect) =>
-        effect.kind === "spellCondition" && effect.condition === "restrained",
+        effect.kind === "condition" && effect.condition === "restrained",
     );
     expect(restrainedEffects).toHaveLength(1);
     expect(

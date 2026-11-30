@@ -10,8 +10,13 @@
 import {
   activeEffectConditions,
   combatantConditions,
+  isConditionActiveEffectEndingBy,
   isConditionApplyingActiveEffect,
 } from "../active-effect/condition-ledger.ts";
+import type {
+  ConditionActiveEffect,
+  ConditionActiveEffectEndingBy,
+} from "../active-effect/types.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   hasCondition,
@@ -50,7 +55,7 @@ import { battleCreatureType } from "./domain-helpers.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
 type ProtectionRelevantCondition = CreatureTypeProtectionPreventedCondition;
 type ProtectionRelevantEffect =
-  | Extract<BattleActiveEffect, { readonly kind: "spellConditionRepeatSave" }>
+  | ConditionActiveEffectEndingBy<"repeatSave">
   | Extract<BattleActiveEffect, { readonly kind: "possession" }>;
 type ProtectionRelevantEffectKind = ProtectionRelevantCondition | "possession";
 
@@ -229,6 +234,7 @@ export function protectionRelevantEffectSavingThrowOutcomeHole(
   effect: ProtectionRelevantEffect,
 ): BattleProtectionRelevantEffectSavingThrowOutcomeHole {
   const relevantEffect = protectionRelevantEffectKind(effect);
+  const save = protectionRelevantEffectRepeatSave(effect);
   const key = [
     "battle:protection-relevant-effect-save:",
     targetId,
@@ -250,15 +256,15 @@ export function protectionRelevantEffectSavingThrowOutcomeHole(
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
       relevantEffect,
-      save: effect.save,
+      save,
     },
-    ability: effect.save.ability,
-    dc: effect.save.dc,
+    ability: save.ability,
+    dc: save.dc,
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
       {
-        ability: effect.save.ability,
+        ability: save.ability,
         procedureSources: {
           rollModes: targetHasProtectionRelevantEffectSaveAdvantage(
             state,
@@ -299,8 +305,8 @@ export function applyProtectionRelevantEffectSaveOutcome(
   if (!succeeded) {
     return state;
   }
-  return effect.kind === "spellConditionRepeatSave"
-    ? removeSpellConditionEffect(state, targetId, effect)
+  return effect.kind === "condition"
+    ? removeConditionEffect(state, targetId, effect)
     : removePossessionEffect(state, targetId, effect);
 }
 
@@ -320,16 +326,15 @@ function isProtectionRelevantEffect(
   effect: BattleActiveEffect,
 ): effect is ProtectionRelevantEffect {
   return (
-    effect.kind === "spellConditionRepeatSave" || effect.kind === "possession"
+    isConditionActiveEffectEndingBy(effect, "repeatSave") ||
+    effect.kind === "possession"
   );
 }
 
 function protectionRelevantEffectKind(
   effect: ProtectionRelevantEffect,
 ): ProtectionRelevantEffectKind {
-  return effect.kind === "spellConditionRepeatSave"
-    ? effect.condition
-    : effect.kind;
+  return effect.kind === "condition" ? effect.condition : effect.kind;
 }
 
 function targetHasProtectionRelevantEffectSaveAdvantage(
@@ -399,13 +404,25 @@ function possessionApplicationPreventedByCreatureTypeProtection(
   );
 }
 
+/** The repeated save that can end a protection-relevant effect. */
+function protectionRelevantEffectRepeatSave(
+  effect: ProtectionRelevantEffect,
+): ConditionActiveEffectEndingBy<"repeatSave">["end"]["save"] {
+  return Match.value(effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      possession: ({ save }) => save,
+      condition: ({ end }) => end.save,
+    }),
+  );
+}
+
 function protectionRelevantEffectQuery(
   effect: ProtectionRelevantEffect,
 ): CreatureTypeProtectionRelevantEffect {
   return Match.value(effect).pipe(
     Match.discriminatorsExhaustive("kind")({
       possession: () => ({ kind: "possession" as const }),
-      spellConditionRepeatSave: ({ condition }) => ({
+      condition: ({ condition }) => ({
         kind: "condition" as const,
         condition,
       }),
@@ -442,10 +459,13 @@ function isConcentrationSpellEffectDirectlyApplyingCondition(
   );
 }
 
+/** A spell's condition effect that the creature, or another, can escape. */
+export type SpellRestraintEffect = ConditionActiveEffectEndingBy<"escape">;
+
 export function spellRestraintEffects(
   state: BattleState,
   combatantId: CombatantId,
-): readonly Extract<BattleActiveEffect, { readonly kind: "spellCondition" }>[] {
+): readonly SpellRestraintEffect[] {
   const combatant = state.combatants.get(combatantId);
   if (
     combatant === undefined ||
@@ -454,24 +474,15 @@ export function spellRestraintEffects(
     return [];
   }
   return combatant.activeEffects.filter(
-    (
-      effect,
-    ): effect is Extract<
-      BattleActiveEffect,
-      { readonly kind: "spellCondition" }
-    > =>
-      effect.kind === "spellCondition" &&
-      effect.condition === "restrained" &&
-      effect.escape !== null,
+    (effect): effect is BattleActiveEffect & SpellRestraintEffect =>
+      isConditionActiveEffectEndingBy(effect, "escape") &&
+      effect.condition === "restrained",
   );
 }
 
 export type SpellRestraintEffectEntry = {
   readonly targetId: CombatantId;
-  readonly effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "spellCondition" }
-  >;
+  readonly effect: SpellRestraintEffect;
 };
 
 export function spellRestraintEffectEntries(
@@ -489,27 +500,16 @@ export function spellRestraintEffectFor(
   state: BattleState,
   combatantId: CombatantId,
   effectRef: BattleEffectExecutionRef,
-):
-  | Extract<BattleActiveEffect, { readonly kind: "spellCondition" }>
-  | undefined {
+): SpellRestraintEffect | undefined {
   return spellRestraintEffects(state, combatantId).find(
     (effect) => spellActiveEffectExecutionRef(effect) === effectRef,
   );
 }
 
-export function removeSpellConditionEffect(
+export function removeConditionEffect(
   state: BattleState,
   combatantId: CombatantId,
-  effect: Extract<
-    BattleActiveEffect,
-    {
-      readonly kind:
-        | "spellCondition"
-        | "spellConditionRepeatSave"
-        | "spellConditionEndTurnSave"
-        | "spellConditionCountedEndTurnSave";
-    }
-  >,
+  effect: ConditionActiveEffect,
 ): BattleState {
   const combatant = state.combatants.get(combatantId);
   if (combatant === undefined) {

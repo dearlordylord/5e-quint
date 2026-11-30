@@ -704,7 +704,7 @@ describe("damage and hit point lifecycle helpers", () => {
     const escapeEffect = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
           session,
           fighterId,
@@ -712,12 +712,16 @@ describe("damage and hit point lifecycle helpers", () => {
         ),
         sourceCombatantId: fighterId,
         condition: "charmed",
-        escape: { kind: "targetDamagedByCasterOrAlly" },
+        end: {
+          kind: "escape" as const,
+          escape: { kind: "targetDamagedByCasterOrAlly" },
+        },
         turnStartDamage: null,
         expiresAt: {
           kind: "duration",
           durationTicks: elapsedTimeTicks(Number(requireElapsedHours(1)) - 4),
         },
+        turnRestriction: null,
       },
     });
     const targetWithEscape = {

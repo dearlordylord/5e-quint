@@ -568,7 +568,7 @@ export {
   type BattleSpellAreaOriginAnchor,
   type BattleSpellAttackRollHole,
   type BattleSpellConditionChoiceHole,
-  type BattleSpellConditionEndTurnSavingThrowOutcomeHole,
+  type BattleConditionEndTurnSavingThrowOutcomeHole,
   type BattleSpellDamageRollHole,
   type BattleAllocatedSpellDamageRollHole,
   type BattleDamageTypeChoiceHole,

@@ -432,7 +432,7 @@ function isHastePositiveEffect(effect: BattleActiveEffect): boolean {
 function hasHasteLethargyCondition(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      effect.kind === "spellCondition" &&
+      effect.kind === "condition" &&
       effect.sourceCombatantId === spellCasterId &&
       effect.condition === "incapacitated",
   );

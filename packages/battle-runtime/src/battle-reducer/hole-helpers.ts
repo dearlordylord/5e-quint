@@ -6,6 +6,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
+import type { SpellRestraintEffect } from "./spell-condition-effects-helpers.ts";
 import {
   abilityCheckRoll,
   type SkillAbilityCheckContext,
@@ -71,7 +72,6 @@ import {
 import {
   type BattleActDiscoveryCandidate,
   type BattleAbilityCheckHole,
-  type BattleActiveEffect,
   type BattleFill,
   type BattleHoleId,
   type BattleCreatureState,
@@ -275,7 +275,7 @@ export function searchSkillCheck(
 
 export function escapeSpellRestraintSkillCheck(
   state: BattleState,
-  effect: Extract<BattleActiveEffect, { readonly kind: "spellCondition" }>,
+  effect: SpellRestraintEffect,
   input: { readonly actorId: CombatantId; readonly targetId: CombatantId },
 ): BattleSkillCheck {
   const dc = spellSaveDcForCaster(

@@ -40,7 +40,7 @@ import {
   removeSaveGatedConditionWithRepeatEffectFromTarget,
   removeSaveGatedAreaControlEffectsFromTarget,
   removeHitPointBudgetConditionEffectsFromTarget,
-  removeSpellConditionEffect,
+  removeConditionEffect,
   hitPointBudgetConditionShakeAwakeTargetChoices,
   spellConcentrationEffectSourceFromEffect,
   validateProtectionRelevantEffectSavingThrowOutcome,
@@ -75,15 +75,16 @@ describe("spell condition effect source ownership", () => {
       throw new Error("Expected the conscious synthetic target.");
     }
     const unconsciousEffect = {
-      kind: "unitFeatureCondition",
+      kind: "condition",
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-unconscious-unit-feature",
       ),
       sourceCombatantId: fighterId,
       condition: "unconscious",
-      earlyEnd: null,
+      end: { kind: "expiry" as const },
       turnRestriction: null,
       expiresAt: { kind: "startOfTurn", combatantId: goblinId },
+      turnStartDamage: null,
     } as const;
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
@@ -127,15 +128,16 @@ describe("spell condition effect source ownership", () => {
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: immune,
       effect: {
-        kind: "unitFeatureCondition",
+        kind: "condition",
         sourceProcedureRef: battleProcedureExecutionRefForTest(
           "synthetic-unconscious-unit-feature",
         ),
         sourceCombatantId: fighterId,
         condition: "unconscious",
-        earlyEnd: null,
+        end: { kind: "expiry" as const },
         turnRestriction: null,
         expiresAt: { kind: "startOfTurn", combatantId: goblinId },
+        turnStartDamage: null,
       } as const,
     });
     const withEffect = battleCreatureWithActiveEffects(allocation.owner, [
@@ -191,18 +193,19 @@ describe("spell condition effect source ownership", () => {
       "synthetic-condition-source",
     );
     const spellConditionEffect = {
-      kind: "spellCondition",
+      kind: "condition",
       effectRef: battleEffectExecutionRefForTest("synthetic-condition-effect"),
       sourceProcedureRef,
       sourceCombatantId: fighterId,
       condition: "unconscious",
-      escape: null,
+      end: { kind: "expiry" as const },
       turnStartDamage: null,
       expiresAt: {
         kind: "concentration" as const,
         combatantId: fighterId,
         durationTicks: elapsedTimeTicks(1),
       },
+      turnRestriction: null,
     } as const;
     const sharedSenseEffect = {
       kind: "spawnedCompanionSharedSenses",
@@ -267,7 +270,7 @@ describe("spell condition effect source ownership", () => {
       }),
     };
     expect(
-      removeSpellConditionEffect(
+      removeConditionEffect(
         withSpellEffectState,
         target.combatantId,
         spellConditionEffect,
@@ -306,18 +309,19 @@ describe("spell condition effect source ownership", () => {
       throw new Error("Expected the conscious synthetic target.");
     }
     const charmedSourceEffect = {
-      kind: "spellCondition",
+      kind: "condition",
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-charmed-procedure",
       ),
       sourceCombatantId: fighterId,
       condition: "charmed",
-      escape: null,
+      end: { kind: "expiry" as const },
       turnStartDamage: null,
       expiresAt: {
         kind: "duration" as const,
         durationTicks: elapsedTimeTicks(1),
       },
+      turnRestriction: null,
     } as const;
     const immunityEffect = {
       kind: "conditionImmunity",
@@ -350,21 +354,26 @@ describe("spell condition effect source ownership", () => {
     );
 
     const repeatSaveEffect = {
-      kind: "spellConditionRepeatSave",
+      kind: "condition",
       effectRef: battleEffectExecutionRefForTest("synthetic-repeat-save"),
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-repeat-save-procedure",
       ),
       sourceCombatantId: fighterId,
       condition: "charmed",
-      save: {
-        ability: "wis" as const,
-        dc: { kind: "fixed" as const, dc: difficultyClass(13) },
+      end: {
+        kind: "repeatSave" as const,
+        save: {
+          ability: "wis" as const,
+          dc: { kind: "fixed" as const, dc: difficultyClass(13) },
+        },
       },
       expiresAt: {
         kind: "duration" as const,
         durationTicks: elapsedTimeTicks(1),
       },
+      turnStartDamage: null,
+      turnRestriction: null,
     } as const satisfies BattleActiveEffect;
     const possessionEffect = {
       kind: "possession",
@@ -421,14 +430,12 @@ describe("spell condition effect source ownership", () => {
       ),
     ).toContain("exactly once");
     expect(
-      removeSpellConditionEffect(
-        state,
+      removeConditionEffect(state, goblinId, repeatSaveEffect).combatants.get(
         goblinId,
-        repeatSaveEffect,
-      ).combatants.get(goblinId)?.activeEffects,
+      )?.activeEffects,
     ).toEqual([]);
     expect(
-      removeSpellConditionEffect(
+      removeConditionEffect(
         state,
         combatantId("missing-target"),
         repeatSaveEffect,

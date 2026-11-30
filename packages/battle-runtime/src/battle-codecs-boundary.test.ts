@@ -1125,8 +1125,8 @@ const savingThrowCases: readonly CodecCase[] = [
     ),
   ),
   successCase(
-    "spellConditionEndTurnSave",
-    saving("spellConditionEndTurnSave", "spellConditionEndTurnSave", "dex", {
+    "conditionEndTurnSave",
+    saving("conditionEndTurnSave", "conditionEndTurnSave", "dex", {
       ...source,
       condition: "restrained",
       save: save("dex"),

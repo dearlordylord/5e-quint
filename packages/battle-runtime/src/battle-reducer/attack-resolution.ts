@@ -157,10 +157,11 @@ import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-
 import {
   saveGatedAreaControlShakeAwakeTargetChoices,
   removeSaveGatedAreaControlEffectsFromTarget,
-  removeSpellConditionEffect,
+  removeConditionEffect,
   removeHitPointBudgetConditionEffectsFromTarget,
   spellRestraintEffectFor,
   hitPointBudgetConditionShakeAwakeTargetChoices,
+  type SpellRestraintEffect,
 } from "./spell-condition-effects-helpers.ts";
 
 import {
@@ -191,7 +192,6 @@ import type {
 
 import type {
   AttackDamageRider,
-  BattleActiveEffect,
   BattleAttackDamageContinuationWithoutConcentration,
   BattleAttackHostSubject,
   BattleConcentrationSavingThrowHole,
@@ -1722,7 +1722,7 @@ export function resolveEscapeSpellRestraint(
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Discovered-subject invariant: target-only escape discovery emits the restrained target as actor; the effect's allowed-actor rule cannot change in place. */
   if (
-    effect.escape.allowedActor === "target" &&
+    effect.end.escape.allowedActor === "target" &&
     input.subject.actorId !== input.subject.targetId
   ) {
     return invalidResult(
@@ -1768,7 +1768,7 @@ export function resolveEscapeSpellRestraint(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     input.subject.actorId !== input.subject.targetId &&
-    effect.escape.allowedActor === "targetOrCreatureWithinReach" &&
+    effect.end.escape.allowedActor === "targetOrCreatureWithinReach" &&
     !spellRestraintEscapeActorWithinTargetReach(
       check.value.spatialFacts ?? [],
       input.subject.actorId,
@@ -1817,9 +1817,9 @@ function resolveSuccessfulEscapeSpellRestraint(
   targetId: CombatantId,
   effect: AbilityCheckSpellConditionEffect,
 ): BattleState {
-  return Match.value(effect.escape.successEnds).pipe(
+  return Match.value(effect.end.escape.successEnds).pipe(
     Match.when("condition", () =>
-      removeSpellConditionEffect(state, targetId, effect),
+      removeConditionEffect(state, targetId, effect),
     ),
     Match.when("spell", () =>
       breakBattleConcentration(state, effect.sourceCombatantId),
@@ -1828,20 +1828,19 @@ function resolveSuccessfulEscapeSpellRestraint(
   );
 }
 
-type AbilityCheckSpellConditionEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "spellCondition" }
-> & {
-  readonly escape: Extract<
-    Extract<BattleActiveEffect, { readonly kind: "spellCondition" }>["escape"],
-    { readonly kind: "abilityCheck" }
-  >;
+type AbilityCheckSpellConditionEffect = SpellRestraintEffect & {
+  readonly end: {
+    readonly escape: Extract<
+      SpellRestraintEffect["end"]["escape"],
+      { readonly kind: "abilityCheck" }
+    >;
+  };
 };
 
 function isAbilityCheckSpellConditionEffect(
-  effect: Extract<BattleActiveEffect, { readonly kind: "spellCondition" }>,
+  effect: SpellRestraintEffect,
 ): effect is AbilityCheckSpellConditionEffect {
-  return effect.escape?.kind === "abilityCheck";
+  return effect.end.escape.kind === "abilityCheck";
 }
 
 function spellRestraintEscapeActorWithinTargetReach(

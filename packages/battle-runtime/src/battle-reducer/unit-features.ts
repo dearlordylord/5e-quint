@@ -2557,11 +2557,12 @@ function applyMagicActionSaveGatedConditionFailures(
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
-        kind: "unitFeatureCondition",
+        kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
         condition: unitFeature.condition.onFail.condition,
-        earlyEnd: { kind: "targetTakesAnyDamage" },
+        end: { kind: "anyDamage" },
+        turnStartDamage: null,
         turnRestriction: { kind: "moveActionOrBonusAction" },
         expiresAt: {
           kind: "duration",
@@ -2573,7 +2574,7 @@ function applyMagicActionSaveGatedConditionFailures(
       ...allocation.owner.activeEffects.filter(
         (candidate) =>
           !(
-            candidate.kind === "unitFeatureCondition" &&
+            candidate.kind === "condition" &&
             candidate.sourceProcedureRef === sourceProcedureRef &&
             candidate.sourceCombatantId === actorId &&
             candidate.condition === unitFeature.condition.onFail.condition

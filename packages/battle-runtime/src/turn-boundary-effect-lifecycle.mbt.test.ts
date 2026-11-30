@@ -453,7 +453,7 @@ describe("turn-boundary effect lifecycle MBT", () => {
     expect(
       Result.isFailure(
         Schema.decodeUnknownResult(BattleSnapshotSchema)(
-          encodedWithEffectKind("spellCondition"),
+          encodedWithEffectKind("spellTurnEndDamage"),
         ),
       ),
     ).toBe(true);
@@ -1344,17 +1344,22 @@ function battleWithCurrentActorEndTurnDamageAndConcentration(): BattleState {
 
 function fighterSpellConditionEndTurnSaveEffect(): Extract<
   LowLevelEffectOccurrenceTemplate,
-  { readonly kind: "spellConditionEndTurnSave" }
+  { readonly kind: "condition" }
 > {
   return {
-    kind: "spellConditionEndTurnSave",
+    kind: "condition",
     condition: "poisoned",
-    heightenedSpellTargetDisadvantage: null,
-    save: {
-      ability: "con",
-      dc: { kind: "fixed", dc: difficultyClass(11) },
+    end: {
+      kind: "endTurnSave" as const,
+      save: {
+        ability: "con",
+        dc: { kind: "fixed", dc: difficultyClass(11) },
+      },
+      heightenedSpellTargetDisadvantage: null,
     },
     expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+    turnStartDamage: null,
+    turnRestriction: null,
   };
 }
 
@@ -1722,7 +1727,7 @@ function findSpellConditionEndTurnSaveHole(
   BattleHole,
   {
     readonly kind: "savingThrowOutcome";
-    readonly spellConditionEndTurnSave: unknown;
+    readonly conditionEndTurnSave: unknown;
   }
 > {
   const hole = holes.find(
@@ -1732,11 +1737,11 @@ function findSpellConditionEndTurnSaveHole(
       BattleHole,
       {
         readonly kind: "savingThrowOutcome";
-        readonly spellConditionEndTurnSave: unknown;
+        readonly conditionEndTurnSave: unknown;
       }
     > =>
       candidate.kind === "savingThrowOutcome" &&
-      "spellConditionEndTurnSave" in candidate,
+      "conditionEndTurnSave" in candidate,
   );
   if (hole === undefined) {
     throw new Error("Expected spell condition end-turn save hole.");

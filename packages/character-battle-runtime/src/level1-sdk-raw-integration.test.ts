@@ -4760,15 +4760,18 @@ function assertLevelOneAnimalFriendship(input: {
   expect(beast.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: input.casterId,
         condition: "charmed",
+        end: {
+          kind: "escape",
+          escape: { kind: "targetDamagedByCasterOrAlly" },
+        },
         expiresAt: {
           kind: "duration",
           durationTicks: animalFriendshipDurationTicks,
         },
-        escape: { kind: "targetDamagedByCasterOrAlly" },
       }),
     ]),
   );
@@ -6550,11 +6553,11 @@ function assertLevelOneRayOfSickness(input: {
   expect(poisonedTarget.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        kind: "spellCondition",
+        kind: "condition",
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: input.casterId,
         condition: "poisoned",
-        escape: null,
+        end: { kind: "expiry" },
         turnStartDamage: null,
         expiresAt: expect.objectContaining({
           kind: "endOfTurn",
@@ -6601,7 +6604,7 @@ function assertLevelOneRayOfSickness(input: {
     requireCombatant(afterNextCasterTurn, monsterId).activeEffects,
   ).not.toContainEqual(
     expect.objectContaining({
-      kind: "spellCondition",
+      kind: "condition",
       sourceProcedureRef: act.subject.procedureRef,
       condition: "poisoned",
     }),

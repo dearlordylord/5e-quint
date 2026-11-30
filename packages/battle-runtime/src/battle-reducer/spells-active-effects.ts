@@ -79,10 +79,12 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByCreatureTypeProtection,
-  removeSpellConditionEffect,
+  removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 import {
   type BattleActiveEffect,
+  type ConditionActiveEffect,
+  type ConditionEffectEnd,
   type BattleActiveEffectExpiration,
   type BattleCompelledBehaviorOption,
   type BattleCreatureState,
@@ -1734,9 +1736,7 @@ export function applyFailedSaveSpellConditionEffects(
     }
     const replacing = target.activeEffects.filter(
       (activeEffect) =>
-        (activeEffect.kind === "spellCondition" ||
-          activeEffect.kind === "spellConditionEndTurnSave" ||
-          activeEffect.kind === "spellConditionCountedEndTurnSave") &&
+        activeEffect.kind === "condition" &&
         sourceRefsMatch(activeEffect, sourceProcedureRef, sourceCombatantId) &&
         activeEffect.condition === appliedEffect.condition,
     );
@@ -1747,47 +1747,50 @@ export function applyFailedSaveSpellConditionEffects(
       appliedEffect.expiresAt,
     );
     const selectedEffectTemplate = (() => {
+      const base = {
+        kind: "condition" as const,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+        sourceCombatantId: actorId,
+        condition: appliedEffect.condition,
+        turnRestriction: null,
+        expiresAt,
+      };
       if (appliedEffect.repeatSave === null) {
         return {
-          kind: "spellCondition" as const,
-          sourceProcedureRef: invocation.sourceProcedureRef,
-          sourceCombatantId: actorId,
-          condition: appliedEffect.condition,
-          escape: appliedEffect.escape,
+          ...base,
+          end:
+            appliedEffect.escape === null
+              ? { kind: "expiry" as const }
+              : { kind: "escape" as const, escape: appliedEffect.escape },
           turnStartDamage: appliedEffect.turnStartDamage,
-          expiresAt,
         };
       }
-      return isCountedSpellConditionRepeatSave(appliedEffect.repeatSave)
-        ? {
-            kind: "spellConditionCountedEndTurnSave" as const,
-            sourceProcedureRef: invocation.sourceProcedureRef,
-            sourceCombatantId: actorId,
-            condition: appliedEffect.condition,
-            save: appliedEffect.repeatSave.save,
-            successes: 0,
-            failures: 0,
-            successThreshold: appliedEffect.repeatSave.successThreshold,
-            failureThreshold: appliedEffect.repeatSave.failureThreshold,
-            savingThrowDisadvantageAbility:
-              savingThrowDisadvantageAbilityChoice ??
-              appliedEffect.repeatSave.savingThrowDisadvantageAbilities[0],
-            lockedIn: false,
-            expiresAt,
-          }
-        : {
-            kind: "spellConditionEndTurnSave" as const,
-            sourceProcedureRef: invocation.sourceProcedureRef,
-            sourceCombatantId: actorId,
-            condition: appliedEffect.condition,
-            heightenedSpellTargetDisadvantage:
-              spellConditionEndTurnSaveHeightenedRollMode(
-                targetId,
-                heightenedSpellTargetId,
-              ),
-            save: appliedEffect.repeatSave,
-            expiresAt,
-          };
+      return {
+        ...base,
+        turnStartDamage: null,
+        end: isCountedSpellConditionRepeatSave(appliedEffect.repeatSave)
+          ? {
+              kind: "countedEndTurnSave" as const,
+              save: appliedEffect.repeatSave.save,
+              successes: 0,
+              failures: 0,
+              successThreshold: appliedEffect.repeatSave.successThreshold,
+              failureThreshold: appliedEffect.repeatSave.failureThreshold,
+              savingThrowDisadvantageAbility:
+                savingThrowDisadvantageAbilityChoice ??
+                appliedEffect.repeatSave.savingThrowDisadvantageAbilities[0],
+              lockedIn: false,
+            }
+          : {
+              kind: "endTurnSave" as const,
+              heightenedSpellTargetDisadvantage:
+                conditionEndTurnSaveHeightenedRollMode(
+                  targetId,
+                  heightenedSpellTargetId,
+                ),
+              save: appliedEffect.repeatSave,
+            },
+      };
     })();
     const selectedEffect = allocateBattleEffectOccurrenceForCreature({
       owner: target,
@@ -1823,12 +1826,12 @@ export function applyFailedSaveSpellConditionEffects(
   );
 }
 
-function spellConditionEndTurnSaveHeightenedRollMode(
+function conditionEndTurnSaveHeightenedRollMode(
   targetId: CombatantId,
   heightenedSpellTargetId: CombatantId | undefined,
 ): Extract<
-  BattleActiveEffect,
-  { readonly kind: "spellConditionEndTurnSave" }
+  ConditionEffectEnd,
+  { readonly kind: "endTurnSave" }
 >["heightenedSpellTargetDisadvantage"] {
   return targetId === heightenedSpellTargetId
     ? { kind: "heightenedSpellTargetDisadvantage" }
@@ -2898,25 +2901,29 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
   /* v8 ignore stop -- @preserve */
   const replacing = target.activeEffects.filter(
     (candidate) =>
-      candidate.kind === "spellCondition" &&
+      candidate.kind === "condition" &&
       activeEffectSourceMatches(candidate, effect) &&
       candidate.condition === "restrained",
   );
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
-      kind: "spellCondition",
+      kind: "condition",
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
       condition: "restrained",
-      escape: {
-        kind: "abilityCheck",
-        ability: "str",
-        skill: "athletics",
-        allowedActor: "target",
-        successEnds: "condition",
+      end: {
+        kind: "escape",
+        escape: {
+          kind: "abilityCheck",
+          ability: "str",
+          skill: "athletics",
+          allowedActor: "target",
+          successEnds: "condition",
+        },
       },
       turnStartDamage: null,
+      turnRestriction: null,
       expiresAt: effect.expiresAt,
     },
   });
@@ -2943,19 +2950,14 @@ export function removePersistentAreaSaveConditionEscapeRestrainedCondition(input
 }): BattleState {
   const target = input.state.combatants.get(input.targetId);
   const effect = target?.activeEffects.find(
-    (
-      candidate,
-    ): candidate is Extract<
-      BattleActiveEffect,
-      { readonly kind: "spellCondition" }
-    > =>
-      candidate.kind === "spellCondition" &&
+    (candidate): candidate is BattleActiveEffect & ConditionActiveEffect =>
+      candidate.kind === "condition" &&
       activeEffectSourceMatches(candidate, input) &&
       candidate.condition === "restrained",
   );
   return effect === undefined
     ? input.state
-    : removeSpellConditionEffect(input.state, input.targetId, effect);
+    : removeConditionEffect(input.state, input.targetId, effect);
 }
 
 export function applyPersistentAreaSaveConditionProneToTarget(
@@ -3196,7 +3198,7 @@ export function activeEffectKindForSpellPostDamageRider(
 ): BattleActiveEffect["kind"] {
   return Match.value(rider).pipe(
     Match.when({ kind: "speedDelta" }, () => "speedModifier" as const),
-    Match.when({ kind: "condition" }, () => "spellCondition" as const),
+    Match.when({ kind: "condition" }, () => "condition" as const),
     Match.when(
       { kind: "opportunityAttackDenied" },
       () => "opportunityAttackDenied" as const,
@@ -3222,7 +3224,7 @@ type SpellPostDamageRiderActiveEffect = Extract<
   {
     readonly kind:
       | "speedModifier"
-      | "spellCondition"
+      | "condition"
       | "opportunityAttackDenied"
       | "nextAttackRollAgainstSelf"
       | "hitPointRegainPrevented"
@@ -3289,12 +3291,13 @@ function spellPostDamageRiderActiveEffect(input: {
       expiresAt,
     })),
     Match.when({ kind: "condition" }, (rider) => ({
-      kind: "spellCondition" as const,
+      kind: "condition" as const,
       sourceProcedureRef: input.sourceProcedureRef,
       sourceCombatantId: input.actorId,
       condition: rider.condition,
-      escape: null,
+      end: { kind: "expiry" as const },
       turnStartDamage: null,
+      turnRestriction: null,
       expiresAt,
     })),
     Match.when({ kind: "opportunityAttackDenied" }, () => ({

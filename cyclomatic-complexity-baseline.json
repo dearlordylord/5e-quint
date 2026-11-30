@@ -97,7 +97,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": {
       "module/binding:companionAttackActs": 9,
-      "module/binding:discoverBattleActsWithoutRouteEvents": 53
+      "module/binding:discoverBattleActsWithoutRouteEvents": 52
     },
     "packages/battle-runtime/src/battle-reducer/battle-movement.ts": {
       "module/binding:applyBattleMovement": 11
@@ -147,7 +147,7 @@
       "module/binding:applyAvailableSourceDamageRollPenalty": 9
     },
     "packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts": {
-      "module/binding:damageRelationshipQuestions": 14
+      "module/binding:damageRelationshipQuestions": 13
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
       "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 66
@@ -169,7 +169,7 @@
       "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 17,
       "module/binding:glyphExplosiveRuneReleaseWitnessValidation": 10,
       "module/binding:glyphExplosiveRuneSavingThrowCheck": 9,
-      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 29,
+      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 26,
       "module/binding:glyphStoredSpellHostilePlacementValidation": 17,
       "module/binding:glyphStoredSpellReleaseWitnessValidation": 16,
       "module/binding:glyphWardingExplosiveRuneSupported": 16,
@@ -497,7 +497,7 @@
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:resolveEndTurnCommandForParent": 42
+      "module/binding:resolveEndTurnCommandForParent": 40
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,

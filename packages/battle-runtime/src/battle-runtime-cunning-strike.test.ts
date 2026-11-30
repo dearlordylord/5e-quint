@@ -766,10 +766,11 @@ describe("battle runtime: Cunning Strike", () => {
     expect(poisonedTarget.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "unitFeatureConditionEndTurnSave",
+          kind: "condition",
           sourceProcedureRef: poisonProcedureRef,
           sourceCombatantId: fighterId,
           condition: "poisoned",
+          end: expect.objectContaining({ kind: "endTurnSave" }),
           expiresAt: {
             kind: "duration",
             durationTicks: elapsedTimeTicks(10),
@@ -821,7 +822,8 @@ describe("battle runtime: Cunning Strike", () => {
     expect(maintainedTarget.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "unitFeatureConditionEndTurnSave",
+          kind: "condition",
+          end: expect.objectContaining({ kind: "endTurnSave" }),
           sourceProcedureRef: poisonProcedureRef,
         }),
       ]),

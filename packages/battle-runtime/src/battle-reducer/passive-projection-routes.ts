@@ -1,4 +1,7 @@
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  isConditionActiveEffectEndingBy,
+} from "../active-effect/condition-ledger.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Ability, Condition } from "@dnd/shared/types";
@@ -335,15 +338,15 @@ function passiveSavingThrowEndTurnRouteContext(
   if (actor === undefined) return undefined;
 
   for (const effect of actor.activeEffects) {
-    if (effect.kind !== "spellConditionEndTurnSave") continue;
+    if (!isConditionActiveEffectEndingBy(effect, "endTurnSave")) continue;
     if (
       passiveSavingThrowRollModeDispositionForTarget(
         actor,
-        effect.save.ability,
+        effect.end.save.ability,
         effect.condition,
       ) === "projected"
     ) {
-      return { ability: effect.save.ability, condition: effect.condition };
+      return { ability: effect.end.save.ability, condition: effect.condition };
     }
   }
   return undefined;

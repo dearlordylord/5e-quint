@@ -2366,7 +2366,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
             activeEffects: [
               ...target.activeEffects,
               {
-                kind: "spellCondition" as const,
+                kind: "condition" as const,
                 effectRef: battleEffectExecutionRefForTest(
                   "poison-spell-condition",
                 ),
@@ -2375,12 +2375,13 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
                 ),
                 sourceCombatantId: spellCasterId,
                 condition: "poisoned" as const,
-                escape: null,
+                end: { kind: "expiry" as const },
                 turnStartDamage: null,
                 expiresAt: {
                   kind: "duration" as const,
                   durationTicks: elapsedTimeTicks(600),
                 },
+                turnRestriction: null,
               },
             ],
           },
@@ -2437,7 +2438,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
     expect(
       protectedTarget.activeEffects.some(
         (effect) =>
-          effect.kind === "spellCondition" && effect.condition === "poisoned",
+          effect.kind === "condition" && effect.condition === "poisoned",
       ),
     ).toBe(false);
     expect(protectedTarget.activeEffects).toContainEqual(
@@ -2556,21 +2557,26 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
           kind: "activeEffect",
           ownerId: spellTargetId,
           effect: {
-            kind: "spellConditionEndTurnSave",
+            kind: "condition",
             sourceProcedureRef: battleProcedureExecutionRefForTest(
               "poison-end-save-fixture",
             ),
             sourceCombatantId: spellCasterId,
             condition: "poisoned",
-            heightenedSpellTargetDisadvantage: null,
-            save: {
-              ability: "con",
-              dc: { kind: "caster_spell_save_dc" },
+            end: {
+              kind: "endTurnSave" as const,
+              save: {
+                ability: "con",
+                dc: { kind: "caster_spell_save_dc" },
+              },
+              heightenedSpellTargetDisadvantage: null,
             },
             expiresAt: {
               kind: "duration",
               durationTicks: elapsedTimeTicks(600),
             },
+            turnStartDamage: null,
+            turnRestriction: null,
           },
         },
         {
@@ -2612,7 +2618,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
     });
     const save = requireResultHole(awaitingSave, "savingThrowOutcome");
     expect(save).toMatchObject({
-      spellConditionEndTurnSave: {
+      conditionEndTurnSave: {
         targetId: spellTargetId,
         condition: "poisoned",
       },
@@ -2643,7 +2649,8 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
     );
     expect(
       savedTarget.activeEffects.some(
-        (effect) => effect.kind === "spellConditionEndTurnSave",
+        (effect) =>
+          effect.kind === "condition" && effect.end.kind === "endTurnSave",
       ),
     ).toBe(false);
   });
