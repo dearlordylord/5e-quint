@@ -193,6 +193,7 @@ import {
   BATTLE_ATTACK_RANGE_BANDS,
   PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES,
   COMPELLED_BEHAVIOR_OPTIONS,
+  CreatureRevealLightFactsSchema,
   DUPLICATE_HIT_INTERCEPTION_DUPLICATE_COUNTS,
   DUPLICATE_HIT_INTERCEPTION_DIE_SIZE,
   DUPLICATE_HIT_INTERCEPTION_SUCCESS_AT_LEAST,
@@ -8507,11 +8508,25 @@ const BattleStoredSpellLightEmitterSchema = Schema.Union([
     ...BattleStoredSpellLightEmitterFields,
     sourceEffectId: BattleSpellEffectOccurrenceId,
     sourceSpellLevel: BattleSpellEffectLevel,
+    revealEffectRef: Schema.optionalKey(Schema.Never),
   }),
   Schema.Struct({
     ...BattleStoredSpellLightEmitterFields,
     sourceEffectId: Schema.optionalKey(Schema.Never),
     sourceSpellLevel: Schema.optionalKey(Schema.Never),
+    revealEffectRef: Schema.optionalKey(Schema.Never),
+  }),
+  Schema.Struct({
+    ...BattleStoredSpellLightEmitterFields,
+    attachment: Schema.Struct({
+      kind: Schema.Literal("combatant"),
+      combatantId: CombatantId,
+    }),
+    ...CreatureRevealLightFactsSchema.fields,
+    expiresAt: BattleLightEmitterEndOfTurnExpirationSchema,
+    sourceEffectId: Schema.optionalKey(Schema.Never),
+    sourceSpellLevel: Schema.optionalKey(Schema.Never),
+    revealEffectRef: BattleEffectExecutionRef,
   }),
 ]);
 
@@ -10998,6 +11013,23 @@ function serializedStoredLightEmitterIsValid(
     ),
   );
   const owner = owners[0];
+  if (
+    emitter.kind === "spellLightEmitter" &&
+    emitter.revealEffectRef !== undefined
+  ) {
+    const targetId = emitter.attachment.combatantId;
+    const target = combatants.find(
+      ({ combatantId }) => combatantId === targetId,
+    );
+    if (
+      !target?.activeEffectOccurrences.some(
+        (effect) =>
+          effect.effectRef === emitter.revealEffectRef &&
+          effect.activeEffectKind === "invisibleBenefitDenied",
+      )
+    )
+      return false;
+  }
   return (
     owners.length === 1 &&
     owner !== undefined &&

@@ -69,7 +69,11 @@ import {
   spellTargetFill,
   spellTargetListFill,
 } from "../unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "../unit-profile-admission-spell-record.test-support.ts";
+import {
+  decodeSpellRecordForTest,
+  spellRecord,
+} from "../unit-profile-admission-spell-record.test-support.ts";
+import type { SpellRecord } from "@dnd/surface/surface/types";
 
 type Pending = Extract<
   BattleRuntimeTransactionResult,
@@ -835,72 +839,94 @@ const crossHolderAttackRiders = [
     effectKind: "nextAttackRollAgainstSelf",
     damageDice: [1, 1, 1, 1],
   },
+  {
+    spellId: "starry_wisp",
+    spellcastingClass: "druid",
+    slotLevel: undefined,
+    effectKind: "invisibleBenefitDenied",
+    damageDice: [1, 1, 1],
+  },
 ] as const;
+
+function castCrossHolderAttackSpell(input: {
+  readonly spell: SpellRecord;
+  readonly spellcastingClass: "wizard" | "cleric" | "druid";
+  readonly slotLevel: 1 | undefined;
+  readonly damageDice: readonly number[];
+  readonly additionalCantrips?: readonly SpellRecord[];
+}) {
+  const { spell, spellcastingClass, slotLevel, damageDice } = input;
+  const spellId = spell.id;
+  const session = spellBattle({
+    casterClassLevels: [
+      { className: "monk", level: classLevel(10) },
+      { className: spellcastingClass, level: classLevel(1) },
+    ],
+    casterSpellcastingSourceClassName: spellcastingClass,
+    casterProficiencyBonus: proficiencyBonus(4),
+    casterConditions: ["charmed"],
+    casterUnitRefs: [
+      supportedBattleUnitRef(unitLibrary.requireUnit("monk_self_restoration")),
+    ],
+    ...(slotLevel === undefined
+      ? { cantrips: [spell, ...(input.additionalCantrips ?? [])] }
+      : {
+          preparedSpells: [spell],
+          spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+        }),
+  });
+  const { subject } = spellAct({
+    session,
+    spellId,
+    ...(slotLevel === undefined ? {} : { slotLevel }),
+  });
+  const targeting = pending(start(session, subject));
+  const target = spellTargetFill(
+    hole(targeting, "targetChoice"),
+    spellId,
+    spellCasterId,
+    spellTargetId,
+  );
+  const rolling = pending(
+    answer(targeting, subject, {
+      ...target,
+      spatialFacts: (target.spatialFacts ?? []).map((fact) =>
+        fact.kind === "spellTarget" && spellId === "chill_touch"
+          ? { ...fact, distanceFeet: movementFeet(5) }
+          : fact,
+      ),
+    }),
+  );
+  const attack = hole(rolling, "attackRoll");
+  const damage = pending(
+    answer(
+      rolling,
+      subject,
+      attackRollFill(attack, {
+        naturalD20: 15,
+        total: 15 + attack.attackBonus,
+      }),
+    ),
+  );
+  const hit = settled(
+    answer(
+      damage,
+      subject,
+      damageRollFillWithGroups(hole(damage, "rolledDice"), [damageDice]),
+    ),
+  );
+  return { hit, subject, initial: session };
+}
 
 test.each(crossHolderAttackRiders)(
   "reopens the caster's ordered End Turn with the $spellId rider on another creature",
   ({ spellId, spellcastingClass, slotLevel, effectKind, damageDice }) => {
-    const spell = spellRecord(spellId);
-    const session = spellBattle({
-      casterClassLevels: [
-        { className: "monk", level: classLevel(10) },
-        { className: spellcastingClass, level: classLevel(1) },
-      ],
-      casterSpellcastingSourceClassName: spellcastingClass,
-      casterProficiencyBonus: proficiencyBonus(4),
-      casterConditions: ["charmed"],
-      casterUnitRefs: [
-        supportedBattleUnitRef(
-          unitLibrary.requireUnit("monk_self_restoration"),
-        ),
-      ],
-      ...(slotLevel === undefined
-        ? { cantrips: [spell] }
-        : {
-            preparedSpells: [spell],
-            spellSlots: [{ spellLevel: slotLevel, count: 1 }],
-          }),
+    const { hit, subject } = castCrossHolderAttackSpell({
+      spell: spellRecord(spellId),
+      spellcastingClass,
+      slotLevel,
+      damageDice,
     });
-    const { subject } = spellAct({
-      session,
-      spellId,
-      ...(slotLevel === undefined ? {} : { slotLevel }),
-    });
-    const targeting = pending(start(session, subject));
-    const target = spellTargetFill(
-      hole(targeting, "targetChoice"),
-      spellId,
-      spellCasterId,
-      spellTargetId,
-    );
-    const rolling = pending(
-      answer(targeting, subject, {
-        ...target,
-        spatialFacts: (target.spatialFacts ?? []).map((fact) =>
-          fact.kind === "spellTarget" && slotLevel === undefined
-            ? { ...fact, distanceFeet: movementFeet(5) }
-            : fact,
-        ),
-      }),
-    );
-    const attack = hole(rolling, "attackRoll");
-    const damage = pending(
-      answer(
-        rolling,
-        subject,
-        attackRollFill(attack, {
-          naturalD20: 15,
-          total: 15 + attack.attackBonus,
-        }),
-      ),
-    );
-    const hit = settled(
-      answer(
-        damage,
-        subject,
-        damageRollFillWithGroups(hole(damage, "rolledDice"), [damageDice]),
-      ),
-    );
     const rider = requireCombatant(hit.state, spellTargetId).activeEffects.find(
       (effect) =>
         effect.kind === effectKind &&
@@ -909,6 +935,126 @@ test.each(crossHolderAttackRiders)(
     );
     if (rider === undefined)
       throw new Error("Expected the spell's live rider.");
+    const emitter = hit.state.lightEmitters.find(
+      (light) =>
+        light.kind === "spellLightEmitter" &&
+        light.revealEffectRef === rider.effectRef,
+    );
+    if (spellId === "starry_wisp") {
+      if (emitter === undefined)
+        throw new Error("Expected Starry Wisp's paired light.");
+      expect(emitter).toMatchObject({
+        kind: "spellLightEmitter",
+        attachment: { kind: "combatant", combatantId: spellTargetId },
+        emission: { kind: "dim", radiusFeet: movementFeet(10) },
+      });
+      const retained = Result.getOrThrow(
+        retainBattleRuntimeContinuation(hit, null),
+      );
+      const pristine = Result.getOrThrow(
+        restoreBattleRuntimeContinuation(structuredClone(retained)),
+      );
+      expect(pristine.session.state.lightEmitters).toContainEqual(emitter);
+      expect(
+        requireCombatant(pristine.session.state, spellTargetId).activeEffects,
+      ).toContainEqual(rider);
+      for (const malformedField of ["radius", "cover"] as const) {
+        const malformed = structuredClone(retained);
+        const linked = malformed.sessions[
+          malformed.currentSession
+        ]?.state.lightEmitters.find(
+          (light) =>
+            light.kind === "spellLightEmitter" &&
+            light.revealEffectRef === rider.effectRef,
+        );
+        if (
+          linked?.kind !== "spellLightEmitter" ||
+          linked.revealEffectRef === undefined
+        ) {
+          throw new Error("Expected the saved linked emitter.");
+        }
+        if (malformedField === "radius") {
+          Reflect.set(linked.emission, "radiusFeet", movementFeet(5));
+        } else {
+          Reflect.set(linked.opaqueCoverInteraction, "kind", "blocksEmission");
+        }
+        expect(restoreBattleRuntimeContinuation(malformed)).toEqual(
+          Result.fail(
+            "Saved creature light and reveal effects do not have a valid pairing.",
+          ),
+        );
+      }
+      const downgraded = {
+        ...retained,
+        sessions: retained.sessions.map((session) => ({
+          ...session,
+          state: {
+            ...session.state,
+            combatants: new Map(
+              [...session.state.combatants].map(([id, creature]) => [
+                id,
+                {
+                  ...creature,
+                  activeEffects: creature.activeEffects.filter(
+                    (effect) => effect.effectRef !== rider.effectRef,
+                  ),
+                },
+              ]),
+            ),
+            lightEmitters: session.state.lightEmitters.map((light) => {
+              if (
+                light.kind !== "spellLightEmitter" ||
+                light.revealEffectRef !== rider.effectRef
+              )
+                return light;
+              const { revealEffectRef, ...ordinaryLight } = light;
+              void revealEffectRef;
+              return ordinaryLight;
+            }),
+          },
+        })),
+      };
+      expect(restoreBattleRuntimeContinuation(downgraded)).toEqual(
+        Result.fail("Saved creature light is missing its paired reveal."),
+      );
+      const wrongRef = {
+        ...retained,
+        sessions: retained.sessions.map((session) => ({
+          ...session,
+          state: {
+            ...session.state,
+            lightEmitters: session.state.lightEmitters.map((light) =>
+              light.kind === "spellLightEmitter" &&
+              light.revealEffectRef === rider.effectRef
+                ? { ...light, revealEffectRef: emitter.effectRef }
+                : light,
+            ),
+          },
+        })),
+      };
+      expect(restoreBattleRuntimeContinuation(wrongRef)).toEqual(
+        Result.fail(
+          "Saved creature light and reveal effects do not have a valid pairing.",
+        ),
+      );
+      const withoutLight = {
+        ...retained,
+        sessions: retained.sessions.map((session) => ({
+          ...session,
+          state: {
+            ...session.state,
+            lightEmitters: session.state.lightEmitters.filter(
+              (light) => light.effectRef !== emitter.effectRef,
+            ),
+          },
+        })),
+      };
+      expect(restoreBattleRuntimeContinuation(withoutLight)).toEqual(
+        Result.fail(
+          "Saved creature reveal effect is missing its paired light.",
+        ),
+      );
+    }
 
     const end = subjectAtEndOfTurn(spellCasterId);
     const firstTurn = pending(start(hit, end));
@@ -939,7 +1085,11 @@ test.each(crossHolderAttackRiders)(
       (entry) => entry.kind === "selfRestoration",
     );
     const expiry = order.occurrences.find(
-      (entry) => entry.kind === "spellAttackRiderTurnEndExpiry",
+      (entry) =>
+        entry.kind ===
+        (spellId === "starry_wisp"
+          ? "creatureRevealTurnEndExpiry"
+          : "spellAttackRiderTurnEndExpiry"),
     );
     if (restoration === undefined || expiry === undefined) {
       throw new Error("Expected the restoration and the cross-holder expiry.");
@@ -951,7 +1101,7 @@ test.each(crossHolderAttackRiders)(
           expiry.kind,
           spellCasterId,
           casterTurn.state.initiative.round,
-          rider.effectRef,
+          emitter?.effectRef ?? rider.effectRef,
         ]),
       ),
     );
@@ -981,12 +1131,125 @@ test.each(crossHolderAttackRiders)(
       expect(
         requireCombatant(completed.state, spellTargetId).activeEffects,
       ).not.toContainEqual(rider);
+      if (emitter !== undefined) {
+        expect(reopened.session.state.lightEmitters).toContainEqual(emitter);
+        expect(completed.state.lightEmitters).not.toContainEqual(emitter);
+      }
       expect(
         hasCondition(
           requireCombatant(completed.state, spellCasterId).conditions,
           "charmed",
         ),
       ).toBe(false);
+    }
+  },
+);
+
+function standaloneVisibilitySpell(
+  riderKind:
+    | "emit_dim_illumination_until_end_of_caster_next_turn"
+    | "suppress_condition_benefit",
+) {
+  const name =
+    riderKind === "suppress_condition_benefit" ? "reveal" : "dim light";
+  const template = spellRecord("starry_wisp");
+  if (template.mechanics.family !== "activation") {
+    throw new Error("Expected activation mechanics.");
+  }
+  return decodeSpellRecordForTest({
+    ...template,
+    id:
+      riderKind === "suppress_condition_benefit"
+        ? "synthetic_standalone_reveal"
+        : "synthetic_standalone_dim_light",
+    name: "Synthetic " + name,
+    mechanics: {
+      ...template.mechanics,
+      phases: template.mechanics.phases.map((phase) =>
+        phase.kind === "attack_roll"
+          ? {
+              ...phase,
+              onHit: phase.onHit.filter(
+                (effect) =>
+                  effect.kind === "damage" || effect.kind === riderKind,
+              ),
+            }
+          : phase,
+      ),
+    },
+  });
+}
+
+test.each([
+  ["ordinary light", "emit_dim_illumination_until_end_of_caster_next_turn"],
+  ["ordinary reveal", "suppress_condition_benefit"],
+] as const)(
+  "preserves %s from an independently admitted spell",
+  (name, riderKind) => {
+    const spell = standaloneVisibilitySpell(riderKind);
+    const lightSpell = standaloneVisibilitySpell(
+      "emit_dim_illumination_until_end_of_caster_next_turn",
+    );
+    const { hit, initial } = castCrossHolderAttackSpell({
+      spell,
+      spellcastingClass: "druid",
+      slotLevel: undefined,
+      damageDice: [1, 1, 1],
+      ...(riderKind === "suppress_condition_benefit"
+        ? { additionalCantrips: [lightSpell] }
+        : {}),
+    });
+    const retained = Result.getOrThrow(
+      retainBattleRuntimeContinuation(hit, null),
+    );
+    const reopened = Result.getOrThrow(
+      restoreBattleRuntimeContinuation(structuredClone(retained)),
+    );
+    const lights = reopened.session.state.lightEmitters;
+    const effects = requireCombatant(
+      reopened.session.state,
+      spellTargetId,
+    ).activeEffects;
+    if (riderKind === "suppress_condition_benefit") {
+      expect(lights).toEqual([]);
+      expect(effects).toEqual([
+        expect.objectContaining({ kind: "invisibleBenefitDenied" }),
+      ]);
+      const lightSource = spellAct({ session: initial, spellId: lightSpell.id })
+        .subject.procedureRef;
+      const forged = {
+        ...retained,
+        sessions: retained.sessions.map((session) => ({
+          ...session,
+          state: {
+            ...session.state,
+            combatants: new Map(
+              [...session.state.combatants].map(([id, creature]) => [
+                id,
+                id === spellTargetId
+                  ? {
+                      ...creature,
+                      activeEffects: creature.activeEffects.map((effect) =>
+                        effect.kind === "invisibleBenefitDenied"
+                          ? { ...effect, sourceProcedureRef: lightSource }
+                          : effect,
+                      ),
+                    }
+                  : creature,
+              ]),
+            ),
+          },
+        })),
+      };
+      expect(restoreBattleRuntimeContinuation(forged)).toEqual(
+        Result.fail("Saved creature reveal effect has no admitted source."),
+      );
+    } else {
+      expect(lights).toEqual([
+        expect.objectContaining({ kind: "spellLightEmitter" }),
+      ]);
+      expect(lights[0]).not.toHaveProperty("revealEffectRef");
+      expect(effects).toEqual([]);
     }
   },
 );

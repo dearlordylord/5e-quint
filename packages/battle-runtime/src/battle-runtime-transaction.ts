@@ -44,8 +44,15 @@ import {
   battleAttackExecutionScopeRefBelongsToBattle,
   battleAttackExecutionScopeRefBelongsToCombatant,
   type CombatantId,
+  type BattleEffectExecutionRef,
   type BattleReplayStackDepth,
 } from "./identity.ts";
+import { CreatureRevealLightFactsSchema } from "./battle-reducer/domain-constants.ts";
+import {
+  spellAttackRidersIncludeCreatureRevealPair,
+  spellOccurrenceSourceIncludesCreatureRevealPair,
+  spellProcedureBoundToOccurrenceSource,
+} from "./battle-reducer/spell-active-effect-binding.ts";
 import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
@@ -626,6 +633,86 @@ function validateRetainedProcedureBindings(
   return Result.succeed(undefined);
 }
 
+const isCreatureRevealLight = Schema.is(CreatureRevealLightFactsSchema);
+
+function validateRetainedCreatureRevealPairs(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  const { state } = retained;
+  const pairedRefs = new Set<BattleEffectExecutionRef>();
+  for (const emitter of state.lightEmitters) {
+    if (
+      emitter.kind !== "spellLightEmitter" ||
+      emitter.attachment.kind !== "combatant"
+    ) {
+      continue;
+    }
+    const sourceRequiresPair = spellOccurrenceSourceIncludesCreatureRevealPair(
+      state,
+      emitter,
+    );
+    if (emitter.revealEffectRef === undefined) {
+      if (sourceRequiresPair)
+        return Result.fail(
+          "Saved creature light is missing its paired reveal.",
+        );
+      continue;
+    }
+    const holder = state.combatants.get(emitter.attachment.combatantId);
+    const reveal = holder?.activeEffects.find(
+      (effect) => effect.effectRef === emitter.revealEffectRef,
+    );
+    if (
+      !sourceRequiresPair ||
+      !isCreatureRevealLight({
+        emission: emitter.emission,
+        opaqueCoverInteraction: emitter.opaqueCoverInteraction,
+      }) ||
+      pairedRefs.has(emitter.revealEffectRef) ||
+      reveal?.kind !== "invisibleBenefitDenied" ||
+      reveal.sourceProcedureRef !== emitter.sourceProcedureRef ||
+      reveal.sourceCombatantId !== emitter.sourceCombatantId ||
+      reveal.expiresAt.kind !== "endOfTurn" ||
+      reveal.expiresAt.combatantId !== emitter.sourceCombatantId ||
+      emitter.expiresAt.kind !== "endOfTurn" ||
+      emitter.expiresAt.combatantId !== reveal.expiresAt.combatantId ||
+      emitter.expiresAt.round !== reveal.expiresAt.round
+    ) {
+      return Result.fail(
+        "Saved creature light and reveal effects do not have a valid pairing.",
+      );
+    }
+    pairedRefs.add(emitter.revealEffectRef);
+  }
+  for (const combatant of state.combatants.values()) {
+    for (const effect of combatant.activeEffects) {
+      if (
+        effect.kind !== "invisibleBenefitDenied" ||
+        pairedRefs.has(effect.effectRef)
+      ) {
+        continue;
+      }
+      const source = spellProcedureBoundToOccurrenceSource(state, effect);
+      if (
+        source?.procedure !== "spellAttackDamage" ||
+        !source.postDamageRiders.some(
+          ({ kind }) => kind === "invisibleBenefitDenied",
+        )
+      ) {
+        return Result.fail(
+          "Saved creature reveal effect has no admitted source.",
+        );
+      }
+      if (spellAttackRidersIncludeCreatureRevealPair(source.postDamageRiders)) {
+        return Result.fail(
+          "Saved creature reveal effect is missing its paired light.",
+        );
+      }
+    }
+  }
+  return Result.succeed(undefined);
+}
+
 function validateRetainedSession(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -634,6 +721,7 @@ function validateRetainedSession(
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
+    yield* validateRetainedCreatureRevealPairs(retained);
   });
 }
 
