@@ -7,6 +7,8 @@ import {
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
   advanceCharacterBuildClassLevel,
+  characterEquipmentItemId,
+  characterEquipmentItemUnitId,
   creationChoiceOptionId,
   decodeStoredCharacterBuild,
   finalizeCharacterDraft,
@@ -18,6 +20,7 @@ import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
+import { setCharacterSheetEquipmentLoadout } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
@@ -80,13 +83,24 @@ function barbarianBuild(level: 1 | 2) {
 }
 
 function barbarianBattle(build: ReturnType<typeof barbarianBuild>) {
+  const dagger = characterEquipmentItemId({
+    slot: "main",
+    unitId: success(characterEquipmentItemUnitId(unitId("weapon_dagger"))),
+  });
+  const loadout = success(
+    setCharacterSheetEquipmentLoadout({
+      build,
+      unitLibrary,
+      patch: { weapon: { itemId: dagger, grip: "one_handed" } },
+    }),
+  );
   return battleSessionFromSheets({
     battleIdText: "battle:barbarian-level-2-grants",
     characters: [
       characterSheet({
         characterIdText: "character:barbarian",
         combatantId: actorId,
-        build,
+        build: { ...build, equipment: { ...build.equipment, loadout } },
         initiative: 20,
       }),
     ],
@@ -101,25 +115,37 @@ function barbarianBattle(build: ReturnType<typeof barbarianBuild>) {
 }
 
 function openingAttack(session: ReturnType<typeof barbarianBattle>) {
-  const attack = discoverBattleActs(session).find(
-    ({ subject }) =>
+  const acts = discoverBattleActs(session);
+  const attack = acts.find(
+    ({ subject, initialHoles }) =>
       subject.actorId === actorId &&
       subject.tag === "action" &&
       subject.action === "attack" &&
-      subject.attackAbility === "dex",
+      subject.attackAbility === "dex" &&
+      initialHoles.some(
+        (hole) =>
+          hole.kind === "targetChoice" &&
+          hole.attack?.targetConstraint.kind === "meleeReach",
+      ),
   );
   if (attack === undefined)
-    throw new Error("Expected a Dexterity weapon attack.");
+    throw new Error(
+      "Expected a Dexterity melee weapon attack. Issued choices: " +
+        JSON.stringify(
+          acts
+            .filter(({ subject }) => subject.actorId === actorId)
+            .map(({ subject, initialHoles }) => ({ subject, initialHoles })),
+        ),
+    );
   const target = requireHoleFromList(attack.initialHoles, "targetChoice");
   const selected = attackTargetFill(target, actorId, opponentId, "Dagger");
-  const roll = requireHole(
-    resolveBattleSubject({
-      state: session.state,
-      subject: attack.subject,
-      fills: [selected],
-    }),
-    "attackRoll",
-  );
+  const aimed = resolveBattleSubject({
+    state: session.state,
+    subject: attack.subject,
+    fills: [selected],
+  });
+  if (aimed.tag === "invalid") throw new Error(aimed.message);
+  const roll = requireHole(aimed, "attackRoll");
   if (!("attack" in roll)) throw new Error("Expected a weapon attack roll.");
   expect(roll.attack).toMatchObject({
     kind: "weapon",
@@ -244,10 +270,15 @@ function incomingAttackRollMode(
     context: session.context,
   });
   const opponentAttack = discoverBattleActs(opponentSession).find(
-    ({ subject }) =>
+    ({ subject, initialHoles }) =>
       subject.actorId === opponentId &&
       subject.tag === "action" &&
-      subject.action === "attack",
+      subject.action === "attack" &&
+      initialHoles.some(
+        (hole) =>
+          hole.kind === "targetChoice" &&
+          hole.attack?.targetConstraint.kind === "meleeReach",
+      ),
   );
   if (opponentAttack === undefined)
     throw new Error("Expected an ordinary Skeleton attack.");
