@@ -370,6 +370,7 @@ function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
           dc: { kind: "fixed", dc: difficultyClass(10) },
         },
         heightenedSpellTargetDisadvantage: null,
+        damageSave: null,
       },
       expiresAt: {
         kind: "duration",

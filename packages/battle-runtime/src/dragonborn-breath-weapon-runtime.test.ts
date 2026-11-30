@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-area-save-damage-replacement
 
@@ -116,15 +117,24 @@ describe("Dragonborn Breath Weapon runtime", () => {
       },
       ownerId: spellTargetId,
       effect: {
-        kind: "saveGatedConditionWithRepeat",
+        kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: spellCasterId,
-        repeatSaveRollMode: null,
         expiresAt: {
           kind: "concentration",
           combatantId: spellCasterId,
           durationTicks: saveGatedConditionWithRepeatDurationTicks,
         },
+        conditions: ["prone", "incapacitated"],
+        end: {
+          kind: "endTurnSave",
+          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+          heightenedSpellTargetDisadvantage: null,
+          damageSave: { rollMode: "advantage" },
+        },
+        turnStartDamage: null,
+        turnRestriction: { kind: "cannotEndProneOnItself" },
+        speed: null,
       },
     });
     const saveHole = requireHole(
@@ -170,7 +180,6 @@ describe("Dragonborn Breath Weapon runtime", () => {
     expect(repeatSaveHole).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: spellTargetId,
-        trigger: "damage",
       },
     });
 
@@ -201,9 +210,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
     expect(
       failedRepeatSave.state.combatants
         .get(spellTargetId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "saveGatedConditionWithRepeat",
-        ),
+        ?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(true);
 
     const successfulRepeatSave = resolveBattleSubject({
@@ -233,9 +240,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
     expect(
       successfulRepeatSave.state.combatants
         .get(spellTargetId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "saveGatedConditionWithRepeat",
-        ),
+        ?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
 

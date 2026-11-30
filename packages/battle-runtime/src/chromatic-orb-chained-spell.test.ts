@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./battle-reducer/reaction-triggered-spells.ts";
 import { enemyZeroHitPointTemporaryHitPointsTriggerApplies } from "./battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts";
@@ -850,9 +851,7 @@ describe("Chromatic Orb chained spell attack", () => {
     expect(
       resolved.state.combatants
         .get(secondTargetId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "saveGatedConditionWithRepeat",
-        ),
+        ?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
     expect(
       optionalCombatantConditions(resolved.state.combatants.get(secondTargetId))
@@ -953,7 +952,6 @@ describe("Chromatic Orb chained spell attack", () => {
       saveGatedConditionWithRepeatHole.saveGatedConditionRepeatSave,
     ).toMatchObject({
       targetId: linkedDefenseResistanceDamageShareCasterId,
-      trigger: "damage",
     });
     const resolved = resolveResolved(state, damage.subject, [
       ...damage.fills,
@@ -977,9 +975,7 @@ describe("Chromatic Orb chained spell attack", () => {
       effectKind: "spellEffect",
     });
     expect(
-      caster?.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      caster?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
     expect(optionalCombatantConditions(caster)?.prone).toBe(false);
     expect(optionalCombatantConditions(caster)?.directIncapacitated).toBe(
@@ -1651,16 +1647,24 @@ function withTargetConcentration(): BattleState {
   const laughter = allocateBattleEffectOccurrenceForCreature({
     owner: laughterTarget,
     effect: {
-      kind: "saveGatedConditionWithRepeat",
+      kind: "condition",
       sourceProcedureRef,
       sourceCombatantId: firstTargetId,
-      repeatSaveRollMode: null,
-      save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
       expiresAt: {
         kind: "concentration",
         combatantId: firstTargetId,
         durationTicks: elapsedTimeTicks(9),
       },
+      conditions: ["prone", "incapacitated"],
+      end: {
+        kind: "endTurnSave",
+        save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+        heightenedSpellTargetDisadvantage: null,
+        damageSave: { rollMode: "advantage" },
+      },
+      turnStartDamage: null,
+      turnRestriction: { kind: "cannotEndProneOnItself" },
+      speed: null,
     },
   });
   return {
@@ -1856,16 +1860,24 @@ function withWardingBondSharedCasterLifecycle() {
     allocateBattleEffectOccurrenceForCreature({
       owner: caster,
       effect: {
-        kind: "saveGatedConditionWithRepeat",
+        kind: "condition",
         sourceProcedureRef: saveGatedConditionWithRepeatProcedureRef,
         sourceCombatantId: secondTargetId,
-        repeatSaveRollMode: null,
-        save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
         expiresAt: {
           kind: "concentration",
           combatantId: secondTargetId,
           durationTicks: elapsedTimeTicks(9),
         },
+        conditions: ["prone", "incapacitated"],
+        end: {
+          kind: "endTurnSave",
+          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+          heightenedSpellTargetDisadvantage: null,
+          damageSave: { rollMode: "advantage" },
+        },
+        turnStartDamage: null,
+        turnRestriction: { kind: "cannotEndProneOnItself" },
+        speed: null,
       },
     });
   return {

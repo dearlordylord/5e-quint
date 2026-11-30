@@ -1228,7 +1228,13 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       requireCombatant(repeatConditionCast.state, spellTargetId).activeEffects,
     ).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ kind: "saveGatedConditionWithRepeat" }),
+        expect.objectContaining({
+          kind: "condition",
+          end: expect.objectContaining({
+            kind: "endTurnSave",
+            damageSave: { rollMode: "advantage" },
+          }),
+        }),
       ]),
     );
     const spikeGrowthCasterTurn = endTurn({
@@ -1306,7 +1312,6 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       expect.objectContaining({
         saveGatedConditionRepeatSave: expect.objectContaining({
           targetId: spellTargetId,
-          trigger: "damage",
         }),
         targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
       }),
@@ -1353,7 +1358,13 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       requireCombatant(resolved.state, spellTargetId).activeEffects,
     ).not.toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ kind: "saveGatedConditionWithRepeat" }),
+        expect.objectContaining({
+          kind: "condition",
+          end: expect.objectContaining({
+            kind: "endTurnSave",
+            damageSave: { rollMode: "advantage" },
+          }),
+        }),
       ]),
     );
   });

@@ -907,6 +907,7 @@ describe("battle runtime: Cunning Strike", () => {
           kind: "endTurnSave" as const,
           save: spellSave,
           heightenedSpellTargetDisadvantage: null,
+          damageSave: null,
         },
         turnStartDamage: null,
         turnRestriction: null,

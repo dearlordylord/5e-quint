@@ -5,7 +5,6 @@ import type {
 import type {
   FixedCostMovementReplacementSpellProcedureExecution,
   GrantedAreaSaveDamageActionSpellProcedureExecution,
-  SaveGatedConditionWithRepeatSpellProcedureExecution,
   SaveGatedTurnConstraintBundleSpellProcedureExecution,
   TargetingSaveInterdictionSpellProcedureExecution,
   WeaponAttackDamageEnhancementSpellProcedureExecution,
@@ -53,20 +52,6 @@ type WisdomSave<
 > = {
   readonly save: Pick<Execution, "ability" | "dc">;
 };
-
-export type BoundSaveGatedConditionWithRepeatEffect =
-  EffectOf<"saveGatedConditionWithRepeat"> &
-    WisdomSave<SaveGatedConditionWithRepeatSpellProcedureExecution>;
-
-export function boundSaveGatedConditionWithRepeatEffect(
-  state: BattleState,
-  effect: EffectOf<"saveGatedConditionWithRepeat">,
-): BoundSaveGatedConditionWithRepeatEffect | undefined {
-  const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "saveGatedConditionWithRepeat"
-    ? { ...effect, save: { ability: facts.ability, dc: facts.dc } }
-    : undefined;
-}
 
 export type BoundSaveGatedTurnConstraintBundleEffect =
   EffectOf<"saveGatedTurnConstraintBundle"> &

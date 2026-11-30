@@ -297,7 +297,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   fallingCreatureMitigationReaction: nonSpatialActiveEffectOccurrence,
   spawnedCompanionSharedSenses: nonSpatialActiveEffectOccurrence,
   heldLight: nonSpatialActiveEffectOccurrence,
-  saveGatedConditionWithRepeat: nonSpatialActiveEffectOccurrence,
   hitPointMaximumIncrease: nonSpatialActiveEffectOccurrence,
   speedModifier: nonSpatialActiveEffectOccurrence,
   hitPointRegainPrevented: nonSpatialActiveEffectOccurrence,

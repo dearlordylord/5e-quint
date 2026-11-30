@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./staged-condition-repeat-save.ts";
 import { describe, expect, test } from "vitest";
 import { Round } from "@dnd/shared/types";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -672,9 +673,7 @@ describe("effect lifecycle route boundary", () => {
     expect(
       retained.state.combatants
         .get(spellTargetId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "saveGatedConditionWithRepeat",
-        ),
+        ?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(true);
   });
 

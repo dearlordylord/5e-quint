@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { resolveFlySpeedGrantEndFallCleanup } from "./battle-reducer/environmental-fall-procedures.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -1265,7 +1266,6 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     expect(repeatSave).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: goblinId,
-        trigger: "damage",
       },
     });
 
@@ -1312,9 +1312,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         : hasCondition(combatantConditions(resolvedTarget), "prone"),
     ).toBe(false);
     expect(
-      resolvedTarget?.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      resolvedTarget?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
 });

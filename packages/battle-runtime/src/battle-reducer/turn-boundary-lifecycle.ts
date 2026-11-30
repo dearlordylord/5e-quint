@@ -177,7 +177,6 @@ import {
 import {
   saveGatedConditionDamageOccurrenceKeyForHole,
   saveGatedConditionDamageOccurrenceKeyForStartTurn,
-  saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole,
   type SaveGatedConditionDamageOccurrenceKey,
 } from "./staged-condition-repeat-save.ts";
 import {
@@ -205,7 +204,6 @@ export type { SaveGatedTurnConstraintBundleEffect } from "./save-gated-turn-cons
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources,
-  combatantsAfterSaveGatedConditionWithRepeatSpellEndedIfNoEffects,
   spellConcentrationEffectSourceFromEffect,
 } from "./spell-condition-effects-helpers.ts";
 import { battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects } from "./spell-created-held-object.ts";
@@ -227,8 +225,6 @@ import {
 } from "./spells-active-effects.ts";
 import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
-import type { SaveGatedConditionWithRepeatEffect } from "./staged-condition-repeat-save.ts";
-import { saveGatedConditionWithRepeatEffects } from "./staged-condition-repeat-save.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 import {
   collectTurnBoundaryHoleFills,
@@ -1092,10 +1088,6 @@ type OutgoingTurnFills = {
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
   >[];
-  readonly saveGatedConditionWithRepeatRepeatSaves: readonly Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[];
   readonly conditionEndTurnSaves: readonly Extract<
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
@@ -1153,15 +1145,8 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
       round,
       fills.hitPointBudgetConditionRepeatSaves,
     );
-  const combatantsAfterSaveGatedConditionWithRepeatRepeatSaves =
-    applySaveGatedConditionWithRepeatRepeatSaveFills(
-      stateAfterHitPointBudgetConditionRepeatSaves,
-      stateAfterHitPointBudgetConditionRepeatSaves.combatants,
-      actorId,
-      fills.saveGatedConditionWithRepeatRepeatSaves,
-    );
   const combatantsAfterConditionEndTurnSaves = applyConditionEndTurnSaveFills(
-    combatantsAfterSaveGatedConditionWithRepeatRepeatSaves,
+    stateAfterHitPointBudgetConditionRepeatSaves.combatants,
     actorId,
     fills.conditionEndTurnSaves,
   );
@@ -2069,14 +2054,6 @@ export function conditionEndTurnRepeatSaveHoleIds(
   const actor = state.combatants.get(actorId);
   return new Set(
     [
-      ...saveGatedConditionWithRepeatEffects(state, actor).map((effect) =>
-        saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-          actorId,
-          effect,
-          { trigger: "endTurn" },
-          state,
-        ),
-      ),
       ...conditionEndTurnSaveEffects(actor).map((effect) =>
         conditionEndTurnSavingThrowOutcomeHole(actorId, effect, state),
       ),
@@ -2121,6 +2098,7 @@ function conditionEndTurnSavingThrowOutcomeHole(
     effect.sourceCombatantId,
     effect.sourceProcedureRef,
     effect.conditions.join("+"),
+    effect.effectRef,
   ]
     .map(String)
     .join(":");
@@ -2188,6 +2166,7 @@ function conditionCountedEndTurnSavingThrowOutcomeHole(
     effect.sourceCombatantId,
     effect.sourceProcedureRef,
     effect.conditions.join("+"),
+    effect.effectRef,
   ]
     .map(String)
     .join(":");
@@ -2333,16 +2312,6 @@ function abilityD20TestRollModeEndTurnSavingThrowOutcomeFor(
   return savingThrowOutcomeFillThatStandsFor(fills, hole);
 }
 
-function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeFor(
-  fills: readonly Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[],
-  hole: BattleSaveGatedConditionRepeatSavingThrowOutcomeHole,
-): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> | undefined {
-  return savingThrowOutcomeFillThatStandsFor(fills, hole);
-}
-
 function validateSingleTargetSavingThrowOutcome(
   value: BattleSavingThrowOutcomeValue,
   targetId: CombatantId,
@@ -2466,44 +2435,6 @@ function applyHitPointBudgetConditionRepeatSaveFills(
       broken.spellEndTargetStatePromotionIds,
     );
   }, state);
-}
-
-function applySaveGatedConditionWithRepeatRepeatSaveFills(
-  state: BattleState,
-  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
-  actorId: CombatantId,
-  saves: readonly Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[],
-): ReadonlyMap<CombatantId, BattleCreatureState> {
-  const actor = combatants.get(actorId);
-  const effects = saveGatedConditionWithRepeatEffects(
-    { ...state, combatants },
-    actor,
-  );
-  if (actor === undefined || effects.length === 0) {
-    return combatants;
-  }
-  return effects.reduce((nextCombatants, effect) => {
-    const hole = saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-      actorId,
-      effect,
-      { trigger: "endTurn" },
-    );
-    const save = saveGatedConditionWithRepeatRepeatSavingThrowOutcomeFor(
-      saves,
-      hole,
-    );
-    if (save?.value.outcomes[0]?.succeeded !== true) {
-      return nextCombatants;
-    }
-    return removeSaveGatedConditionWithRepeatEffectFromCombatants(
-      nextCombatants,
-      actorId,
-      effect,
-    );
-  }, combatants);
 }
 
 function applyConditionEndTurnSaveFills(
@@ -2746,31 +2677,6 @@ function removeSaveGatedTurnConstraintBundleEffectFromCombatants(
     ),
     (updatedCombatants) =>
       combatantsAfterConcentrationSpellEffectsEndedIfNoEffects(
-        updatedCombatants,
-        expiringEffect,
-      ),
-  );
-}
-
-function removeSaveGatedConditionWithRepeatEffectFromCombatants(
-  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
-  targetId: CombatantId,
-  expiringEffect: SaveGatedConditionWithRepeatEffect,
-): ReadonlyMap<CombatantId, BattleCreatureState> {
-  return afterActiveEffectOccurrenceUpdate(
-    updateCombatantWithActiveEffectOccurrence(
-      combatants,
-      targetId,
-      expiringEffect,
-      (target) => {
-        const activeEffects = target.activeEffects.filter(
-          (effect) => effect.effectRef !== expiringEffect.effectRef,
-        );
-        return battleCreatureWithActiveEffects(target, activeEffects);
-      },
-    ),
-    (updatedCombatants) =>
-      combatantsAfterSaveGatedConditionWithRepeatSpellEndedIfNoEffects(
         updatedCombatants,
         expiringEffect,
       ),
@@ -5113,20 +5019,6 @@ function resolveEndTurnCommandForParent(
     }));
   const hitPointBudgetConditionRepeatSaveHoles =
     hitPointBudgetConditionRepeatSaveRequests.map((request) => request.hole);
-  const saveGatedConditionWithRepeatRepeatSaveRequests =
-    saveGatedConditionWithRepeatEffects(input.state, actor).map((effect) => ({
-      effect,
-      hole: saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-        actorId,
-        effect,
-        { trigger: "endTurn" },
-        input.state,
-      ),
-    }));
-  const saveGatedConditionWithRepeatRepeatSaveHoles =
-    saveGatedConditionWithRepeatRepeatSaveRequests.map(
-      (request) => request.hole,
-    );
   const conditionEndTurnSaveRequests = conditionEndTurnSaveEffects(actor).map(
     (effect) => ({
       effect,
@@ -5192,7 +5084,6 @@ function resolveEndTurnCommandForParent(
   };
   const initialHoles = [
     ...hitPointBudgetConditionRepeatSaveHoles,
-    ...saveGatedConditionWithRepeatRepeatSaveHoles,
     ...conditionEndTurnSaveHoles,
     ...saveGatedTurnConstraintBundleEndTurnSaveHoles,
     ...abilityD20TestEndTurnSaveHoles,
@@ -5277,19 +5168,6 @@ function resolveEndTurnCommandForParent(
     hitPointBudgetConditionRepeatSaveCollection.resolved.map(
       ({ fill }) => fill,
     );
-  const saveGatedConditionWithRepeatRepeatSaveCollection =
-    collectTurnBoundaryHoleFills(
-      saveGatedConditionWithRepeatRepeatSaveRequests,
-      (hole) =>
-        saveGatedConditionWithRepeatRepeatSavingThrowOutcomeFor(
-          savingThrowOutcomeFills,
-          hole,
-        ),
-    );
-  const saveGatedConditionWithRepeatRepeatSaves =
-    saveGatedConditionWithRepeatRepeatSaveCollection.resolved.map(
-      ({ fill }) => fill,
-    );
   const conditionEndTurnSaveCollection = collectTurnBoundaryHoleFills(
     conditionEndTurnSaveRequests,
     (hole) =>
@@ -5334,8 +5212,6 @@ function resolveEndTurnCommandForParent(
   const missingEndTurnSaveHoles = firstMissingEndTurnSaveHoleFrontier({
     hitPointBudgetConditionRepeat:
       hitPointBudgetConditionRepeatSaveCollection.missingHoles,
-    saveGatedConditionWithRepeatRepeat:
-      saveGatedConditionWithRepeatRepeatSaveCollection.missingHoles,
     condition: conditionEndTurnSaveCollection.missingHoles,
     countedCondition: conditionCountedEndTurnSaveCollection.missingHoles,
     saveGatedTurnConstraintBundle:
@@ -5490,7 +5366,6 @@ function resolveEndTurnCommandForParent(
   const savingThrowOutcomeHoleIds = new Set<BattleHoleId>(
     [
       ...hitPointBudgetConditionRepeatSaveHoles,
-      ...saveGatedConditionWithRepeatRepeatSaveHoles,
       ...conditionEndTurnSaveHoles,
       ...conditionCountedEndTurnSaveRequests.map((request) => request.hole),
       ...saveGatedTurnConstraintBundleEndTurnSaveHoles,
@@ -5504,7 +5379,6 @@ function resolveEndTurnCommandForParent(
       savingThrowOutcomeHoleIds.has(fill.holeId),
     ).length !==
     hitPointBudgetConditionRepeatSaves.length +
-      saveGatedConditionWithRepeatRepeatSaves.length +
       conditionEndTurnSaves.length +
       conditionCountedEndTurnSaves.length +
       saveGatedTurnConstraintBundleEndTurnSaves.length +
@@ -5537,19 +5411,6 @@ function resolveEndTurnCommandForParent(
         fill.value,
         actorId,
       );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (validation !== null) {
-      return invalidResult(input.state, "invalidFill", validation);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
-  for (const {
-    fill,
-  } of saveGatedConditionWithRepeatRepeatSaveCollection.resolved) {
-    const validation = validateSingleTargetSavingThrowOutcome(
-      fill.value,
-      actorId,
-    );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (validation !== null) {
       return invalidResult(input.state, "invalidFill", validation);
@@ -5726,7 +5587,6 @@ function resolveEndTurnCommandForParent(
   const outgoing = finishOutgoingTurn({
     state: input.state,
     hitPointBudgetConditionRepeatSaves,
-    saveGatedConditionWithRepeatRepeatSaves,
     conditionEndTurnSaves,
     conditionCountedEndTurnSaves,
     saveGatedTurnConstraintBundleEndTurnSaves,

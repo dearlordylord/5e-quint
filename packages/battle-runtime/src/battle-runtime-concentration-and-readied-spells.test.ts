@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type {
@@ -247,16 +248,24 @@ describe("battle runtime: Concentration and readied spells", () => {
     const allocatedEffect = allocateBattleEffectOccurrenceForCreature({
       owner: skeleton,
       effect: {
-        kind: "saveGatedConditionWithRepeat",
+        kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: wizardId,
-        repeatSaveRollMode: null,
-        save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
         expiresAt: {
           kind: "concentration",
           combatantId: wizardId,
           durationTicks: elapsedTimeTicks(9),
         },
+        conditions: ["prone", "incapacitated"],
+        end: {
+          kind: "endTurnSave",
+          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+          heightenedSpellTargetDisadvantage: null,
+          damageSave: { rollMode: "advantage" },
+        },
+        turnStartDamage: null,
+        turnRestriction: { kind: "cannotEndProneOnItself" },
+        speed: null,
       },
     });
     const concentrating = {
@@ -886,7 +895,7 @@ describe("battle runtime: Concentration and readied spells", () => {
       allocateBattleEffectOccurrenceForCreature({
         owner: target,
         effect: {
-          kind: "saveGatedConditionWithRepeat",
+          kind: "condition",
           sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
             session,
             secondWizardId,
@@ -897,13 +906,21 @@ describe("battle runtime: Concentration and readied spells", () => {
             ),
           ),
           sourceCombatantId: secondWizardId,
-          repeatSaveRollMode: null,
-          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
           expiresAt: {
             kind: "concentration",
             combatantId: secondWizardId,
             durationTicks: elapsedTimeTicks(9),
           },
+          conditions: ["prone", "incapacitated"],
+          end: {
+            kind: "endTurnSave",
+            save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+            heightenedSpellTargetDisadvantage: null,
+            damageSave: { rollMode: "advantage" },
+          },
+          turnStartDamage: null,
+          turnRestriction: { kind: "cannotEndProneOnItself" },
+          speed: null,
         },
       });
     const sourceD20TestRollMode = allocateBattleEffectOccurrenceForCreature({
@@ -1083,7 +1100,7 @@ describe("battle runtime: Concentration and readied spells", () => {
       "savingThrowOutcome",
     );
     expect(laughterHole).toMatchObject({
-      saveGatedConditionRepeatSave: { targetId: goblinId, trigger: "damage" },
+      saveGatedConditionRepeatSave: { targetId: goblinId },
     });
     const released = requireResolved(
       resolveBattleSubject({
@@ -1105,9 +1122,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     expect(
       released.state.combatants
         .get(goblinId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "saveGatedConditionWithRepeat",
-        ),
+        ?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
     expect(
       optionalCombatantConditions(released.state.combatants.get(goblinId))

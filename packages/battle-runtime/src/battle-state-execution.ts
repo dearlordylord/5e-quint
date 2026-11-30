@@ -6304,7 +6304,6 @@ export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
-export type BattleSaveGatedConditionRepeatTrigger = "endTurn" | "damage";
 export type BattleDamageOccurrenceSource =
   | { readonly kind: "untrackedDamage" }
   | {
@@ -6322,13 +6321,9 @@ export type BattleSaveGatedConditionRepeatSavingThrowOutcomeHole = {
     readonly effectRef: BattleEffectExecutionRef;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly sourceCombatantId: CombatantId;
-    readonly trigger: BattleSaveGatedConditionRepeatTrigger;
-    readonly save: {
-      readonly ability: Extract<Ability, "wis">;
-      readonly dc: DcSource;
-    };
+    readonly save: SpellConditionRepeatSave;
   };
-  readonly ability: Extract<Ability, "wis">;
+  readonly ability: Ability;
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];

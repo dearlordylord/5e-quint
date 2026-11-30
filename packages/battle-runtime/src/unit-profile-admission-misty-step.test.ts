@@ -257,7 +257,7 @@ describe("L12G-SPELL-MISTY-STEP deterministic Misty Step admission", () => {
       saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
         spellTargetId,
         {
-          kind: "saveGatedConditionWithRepeat",
+          kind: "condition",
           effectRef: battleEffectExecutionRefForTest(
             "stale-misty-step-hideous-laughter",
           ),
@@ -265,20 +265,25 @@ describe("L12G-SPELL-MISTY-STEP deterministic Misty Step admission", () => {
             String(saveGatedConditionWithRepeatUnitId),
           ),
           sourceCombatantId: spellCasterId,
-          repeatSaveRollMode: null,
-          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
           expiresAt: {
             kind: "concentration",
             combatantId: spellCasterId,
             durationTicks: saveGatedConditionWithRepeatDurationTicks,
           },
+          conditions: ["prone", "incapacitated"],
+          end: {
+            kind: "endTurnSave",
+            save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+            heightenedSpellTargetDisadvantage: null,
+            damageSave: { rollMode: "advantage" },
+          },
+          turnStartDamage: null,
+          turnRestriction: { kind: "cannotEndProneOnItself" },
+          speed: null,
         },
-        {
-          trigger: "damage",
-          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-            holeId("stale-misty-step-hideous-laughter-damage-save"),
-          ),
-        },
+        saveGatedConditionDamageOccurrenceKeyForHole(
+          holeId("stale-misty-step-hideous-laughter-damage-save"),
+        ),
       );
 
     expect(

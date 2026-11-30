@@ -1356,6 +1356,7 @@ function fighterSpellConditionEndTurnSaveEffect(): Extract<
         dc: { kind: "fixed", dc: difficultyClass(11) },
       },
       heightenedSpellTargetDisadvantage: null,
+      damageSave: null,
     },
     expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
     turnStartDamage: null,

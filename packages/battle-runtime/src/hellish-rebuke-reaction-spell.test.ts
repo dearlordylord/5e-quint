@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -467,7 +468,7 @@ describe("Hellish Rebuke Reaction spell", () => {
     const laughterCaster = requireCombatant(laughed.state, laughterCasterId);
     const laughingDamager = requireCombatant(laughed.state, damagerId);
     const laughterEffect = laughingDamager.activeEffects.find(
-      (effect) => effect.kind === "saveGatedConditionWithRepeat",
+      isSaveGatedConditionWithRepeatEffect,
     );
     expect(laughterCaster.concentration).toMatchObject({
       sourceProcedureRef: laughterAct.subject.procedureRef,
@@ -605,7 +606,6 @@ describe("Hellish Rebuke Reaction spell", () => {
             kind: "savingThrowOutcome",
             saveGatedConditionRepeatSave: {
               targetId: damagerId,
-              trigger: "damage",
             },
             targetRollModes: [{ targetId: damagerId, rollMode: "advantage" }],
           },

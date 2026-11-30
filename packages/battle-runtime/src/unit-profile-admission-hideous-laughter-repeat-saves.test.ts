@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -35,7 +36,7 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
-import { removeSaveGatedConditionWithRepeatEffectFromTarget } from "./battle-reducer/spell-condition-effects-helpers.ts";
+import { removeConditionEffectFromTarget } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   savingThrowOutcomeFill,
   spellAct,
@@ -105,16 +106,24 @@ function saveGatedConditionWithRepeatEffectTemplate(
   >,
 ) {
   return {
-    kind: "saveGatedConditionWithRepeat",
+    kind: "condition",
     sourceProcedureRef,
     sourceCombatantId: spellCasterId,
-    repeatSaveRollMode: null,
-    save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
     expiresAt: {
       kind: "concentration",
       combatantId: spellCasterId,
       durationTicks: saveGatedConditionWithRepeatDurationTicks,
     },
+    conditions: ["prone", "incapacitated"],
+    end: {
+      kind: "endTurnSave",
+      save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+      heightenedSpellTargetDisadvantage: null,
+      damageSave: { rollMode: "advantage" },
+    },
+    turnStartDamage: null,
+    turnRestriction: { kind: "cannotEndProneOnItself" },
+    speed: null,
   } as const;
 }
 
@@ -242,7 +251,6 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
         saveGatedConditionRepeatSave: expect.objectContaining({
           targetId: spellTargetId,
           effectRef: laughterAllocation.effect.effectRef,
-          trigger: "damage",
         }),
         targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
       }),
@@ -275,9 +283,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
     ).toBe(false);
     expect(
-      resolvedTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      resolvedTarget.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
 
@@ -384,9 +390,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       (
         hole,
       ): hole is Extract<BattleHole, { readonly kind: "savingThrowOutcome" }> =>
-        hole.kind === "savingThrowOutcome" &&
-        "saveGatedConditionRepeatSave" in hole &&
-        hole.saveGatedConditionRepeatSave.trigger === "endTurn",
+        hole.kind === "savingThrowOutcome" && "conditionEndTurnSave" in hole,
     );
     if (endTurnRepeatSave === undefined) {
       throw new Error("Expected Hideous Laughter end-turn repeat save.");
@@ -407,7 +411,6 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     expect(damageRepeatSave).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: spellCasterId,
-        trigger: "damage",
       },
       targetRollModes: [{ targetId: spellCasterId, rollMode: "advantage" }],
     });
@@ -538,7 +541,6 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       expect.objectContaining({
         saveGatedConditionRepeatSave: expect.objectContaining({
           targetId: spellTargetId,
-          trigger: "damage",
         }),
         targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
       }),
@@ -594,7 +596,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       String(firstRepeatSave.holeId),
     );
 
-    const removedState = removeSaveGatedConditionWithRepeatEffectFromTarget(
+    const removedState = removeConditionEffectFromTarget(
       state,
       spellTargetId,
       allocation.effect.effectRef,
@@ -696,9 +698,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
     ).toBe(false);
     expect(
-      resolvedTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      resolvedTarget.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
     expect(
       requireCombatant(resolved.state, spellCasterId).concentration,
@@ -795,7 +795,6 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       expect.objectContaining({
         saveGatedConditionRepeatSave: expect.objectContaining({
           targetId: spellTargetId,
-          trigger: "damage",
         }),
         targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
       }),
@@ -890,9 +889,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
     ).toBe(false);
     expect(
-      resolvedTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      resolvedTarget.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
   test("Hideous Laughter ordinary weapon damage repeat save can end the effect", () => {
@@ -999,7 +996,6 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       expect.objectContaining({
         saveGatedConditionRepeatSave: expect.objectContaining({
           targetId: spellTargetId,
-          trigger: "damage",
         }),
         targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
       }),
@@ -1033,9 +1029,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
       hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
     ).toBe(false);
     expect(
-      resolvedTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      resolvedTarget.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
   test("repeat-save phases are rejected by non-repeat save-gate profiles", () => {

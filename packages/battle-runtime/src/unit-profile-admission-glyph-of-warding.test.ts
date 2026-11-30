@@ -5476,7 +5476,6 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(repeatSave).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: spellTargetId,
-        trigger: "damage",
       },
     });
     const repeatSaveFill = repeatSavingThrowOutcomeFill(repeatSave, [
@@ -6427,15 +6426,24 @@ function stateWithTargetStagedCondition(
   sourceProcedureRef: BattleProcedureExecutionRef,
 ): BattleState {
   const saveGatedConditionWithRepeatEffect = {
-    kind: "saveGatedConditionWithRepeat",
+    kind: "condition",
     sourceProcedureRef,
     sourceCombatantId: spellCasterId,
-    repeatSaveRollMode: null,
     expiresAt: {
       kind: "concentration",
       combatantId: spellCasterId,
       durationTicks: elapsedTimeTicks(60),
     },
+    conditions: ["prone", "incapacitated"],
+    end: {
+      kind: "endTurnSave",
+      save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+      heightenedSpellTargetDisadvantage: null,
+      damageSave: { rollMode: "advantage" },
+    },
+    turnStartDamage: null,
+    turnRestriction: { kind: "cannotEndProneOnItself" },
+    speed: null,
   } as const;
   return battleStateWithAllocatedEffectForTest({
     state,

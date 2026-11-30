@@ -506,15 +506,24 @@ function codecFixture() {
         kind: "activeEffect",
         ownerId: skeletonId,
         effect: {
-          kind: "saveGatedConditionWithRepeat",
+          kind: "condition",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
-          repeatSaveRollMode: null,
           expiresAt: {
             kind: "concentration",
             combatantId: wizardId,
             durationTicks: elapsedTimeTicks(10),
           },
+          conditions: ["prone", "incapacitated"],
+          end: {
+            kind: "endTurnSave",
+            save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+            heightenedSpellTargetDisadvantage: null,
+            damageSave: { rollMode: "advantage" },
+          },
+          turnStartDamage: null,
+          turnRestriction: { kind: "cannotEndProneOnItself" },
+          speed: null,
         },
       },
       {
@@ -921,9 +930,7 @@ function codecFixture() {
     ),
     markedDamageRiderEffectRef: activeEffectRef("spellMarkedDamageRider"),
     spellTurnStartEffectRef: activeEffectRef("spellTurnStartDamageAndSave"),
-    saveGatedConditionWithRepeatEffectRef: activeEffectRef(
-      "saveGatedConditionWithRepeat",
-    ),
+    saveGatedConditionWithRepeatEffectRef: activeEffectRef("condition"),
     protectionRelevantEffectRef: activeEffectRef("possession"),
     greaseEffectRef: activeEffectRef("persistentAreaSaveCondition"),
     sleetStormEffectRef: activeEffectRef("persistentAreaSaveComposite"),
@@ -1119,7 +1126,6 @@ const savingThrowCases: readonly CodecCase[] = [
       {
         ...source,
         effectRef: fixture.saveGatedConditionWithRepeatEffectRef,
-        trigger: "endTurn",
         save: save("wis"),
       },
     ),
@@ -1514,7 +1520,6 @@ const cases: readonly CodecCase[] = [
       {
         ...source,
         effectRef: fixture.effectRef,
-        trigger: "damage",
         save: save("wis"),
       },
     ),
@@ -2678,7 +2683,6 @@ describe("battle codec execution-reference boundaries", () => {
       damageOccurrence: { kind: "untrackedDamage" },
       saveGatedConditionRepeatSave: {
         ...source,
-        trigger: "damage",
         save: save("wis"),
       },
       ability: "wis",

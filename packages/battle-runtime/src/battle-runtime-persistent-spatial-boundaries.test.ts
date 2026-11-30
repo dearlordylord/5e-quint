@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -736,7 +737,6 @@ describe("persistent spatial spell boundary procedures", () => {
     expect(repeatSave).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: spellTargetId,
-        trigger: "damage",
       },
     });
 
@@ -765,9 +765,7 @@ describe("persistent spatial spell boundary procedures", () => {
         : hasCondition(combatantConditions(target), "prone"),
     ).toBe(false);
     expect(
-      target?.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      target?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
 

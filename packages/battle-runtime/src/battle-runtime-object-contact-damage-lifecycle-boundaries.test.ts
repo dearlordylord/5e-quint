@@ -336,7 +336,6 @@ describe("object-contact damage public lifecycle boundaries", () => {
     expect(laughterSave).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: spellTargetId,
-        trigger: "damage",
       },
       targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
     });
@@ -389,7 +388,13 @@ describe("object-contact damage public lifecycle boundaries", () => {
       requireCombatant(resolved.state, spellTargetId).activeEffects,
     ).not.toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ kind: "saveGatedConditionWithRepeat" }),
+        expect.objectContaining({
+          kind: "condition",
+          end: expect.objectContaining({
+            kind: "endTurnSave",
+            damageSave: { rollMode: "advantage" },
+          }),
+        }),
       ]),
     );
   });

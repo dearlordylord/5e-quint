@@ -141,8 +141,6 @@ export const CHAINED_SPELL_ATTACK_CONTINUATION_LIMIT_KINDS = [
   "max_leaps_from_slot_level",
   "exclude_already_targeted_in_same_cast",
 ] as const;
-export const STAGED_CONDITION_END_TURN_REPEAT_SAVE_HOLE_KEY_PREFIX =
-  "battle:staged-condition-repeat-save:end-turn:";
 export const STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX =
   "battle:staged-condition-repeat-save:damage:";
 

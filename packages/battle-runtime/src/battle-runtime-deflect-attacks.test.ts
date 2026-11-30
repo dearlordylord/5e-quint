@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   requireCharacterUnitProcedureRefForTest,
@@ -489,15 +490,24 @@ describe("battle runtime: Deflect Attacks", () => {
       },
       ownerId: skeletonId,
       effect: {
-        kind: "saveGatedConditionWithRepeat",
+        kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: laughterSourceId,
-        repeatSaveRollMode: null,
         expiresAt: {
           kind: "concentration",
           combatantId: laughterSourceId,
           durationTicks: saveGatedConditionWithRepeatDurationTicks,
         },
+        conditions: ["prone", "incapacitated"],
+        end: {
+          kind: "endTurnSave",
+          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+          heightenedSpellTargetDisadvantage: null,
+          damageSave: { rollMode: "advantage" },
+        },
+        turnStartDamage: null,
+        turnRestriction: { kind: "cannotEndProneOnItself" },
+        speed: null,
       },
     });
     const setup = goblinScimitarHitReactionSetup(state);
@@ -587,7 +597,6 @@ describe("battle runtime: Deflect Attacks", () => {
     expect(repeatSaveHole).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: skeletonId,
-        trigger: "damage",
       },
     });
     expect(needsRepeatSave.state.combatants.get(skeletonId)?.hp).toBe(Hp(13));
@@ -615,9 +624,7 @@ describe("battle runtime: Deflect Attacks", () => {
     expect(
       resolved.state.combatants
         .get(skeletonId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "saveGatedConditionWithRepeat",
-        ),
+        ?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
 

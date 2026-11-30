@@ -185,6 +185,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
             dc: { kind: "fixed", dc: difficultyClass(11) },
           },
           heightenedSpellTargetDisadvantage: null,
+          damageSave: null,
         },
         expiresAt: {
           kind: "duration",
@@ -264,6 +265,7 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
         dc: { kind: "caster_spell_save_dc" as const },
       },
       heightenedSpellTargetDisadvantage: null,
+      damageSave: null,
     },
     expiresAt: {
       kind: "concentration" as const,

@@ -136,6 +136,7 @@ import {
   ongoingSpellEffectRefKey,
 } from "./magic-suppression-ongoing-effect.ts";
 import {
+  SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS,
   SPELL_CREATED_HELD_OBJECT_MELEE_REACH_FEET,
   STAGED_SAVE_CONDITION_AUTHORED_FACTS,
 } from "./domain-constants.ts";
@@ -1796,6 +1797,7 @@ export function applyFailedSaveSpellConditionEffects(
                   heightenedSpellTargetId,
                 ),
               save: appliedEffect.repeatSave,
+              damageSave: null,
             },
       };
     })();
@@ -1977,13 +1979,31 @@ export function applySaveGatedConditionWithRepeatEffects(
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
-        kind: "saveGatedConditionWithRepeat" as const,
+        kind: "condition" as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
-        repeatSaveRollMode: saveGatedConditionWithRepeatRepeatSaveRollMode(
-          targetId,
-          heightenedSpellTargetId,
-        ),
+        conditions: [
+          SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS.phase.failureEffects
+            .prone.condition,
+          SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS.phase.failureEffects
+            .incapacitated.condition,
+        ],
+        end: {
+          kind: "endTurnSave" as const,
+          save: { ability: invocation.ability, dc: invocation.dc },
+          heightenedSpellTargetDisadvantage:
+            targetId === heightenedSpellTargetId
+              ? { kind: "heightenedSpellTargetDisadvantage" as const }
+              : null,
+          damageSave: {
+            rollMode:
+              SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS.phase.repeats
+                .onDamage.rollMode,
+          },
+        },
+        turnStartDamage: null,
+        turnRestriction: { kind: "cannotEndProneOnItself" as const },
+        speed: null,
         expiresAt: {
           kind: "concentration" as const,
           combatantId: actorId,
@@ -2013,16 +2033,6 @@ export function applySaveGatedConditionWithRepeatEffects(
     (nextState, targetId) => breakBattleConcentration(nextState, targetId),
     effected,
   );
-}
-
-function saveGatedConditionWithRepeatRepeatSaveRollMode(
-  targetId: CombatantId,
-  heightenedSpellTargetId: CombatantId | undefined,
-): Extract<
-  BattleActiveEffect,
-  { readonly kind: "saveGatedConditionWithRepeat" }
->["repeatSaveRollMode"] {
-  return targetId === heightenedSpellTargetId ? "disadvantage" : null;
 }
 
 export function applyPersistentAreaSaveConditionCastEffects(input: {

@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   battleFrontierInterruptDecisionForState,
   interruptDecisionFill,
@@ -1301,7 +1302,6 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     expect(repeatSave).toMatchObject({
       saveGatedConditionRepeatSave: {
         targetId: spellTargetId,
-        trigger: "damage",
       },
       targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
     });
@@ -1328,7 +1328,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     }
     expect(
       requireCombatant(resolved.state, spellTargetId).activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
+        isSaveGatedConditionWithRepeatEffect,
       ),
     ).toBe(false);
   });
@@ -1615,9 +1615,8 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
         hole,
       ): hole is Extract<BattleHole, { readonly kind: "savingThrowOutcome" }> =>
         hole.kind === "savingThrowOutcome" &&
-        "saveGatedConditionRepeatSave" in hole &&
-        hole.saveGatedConditionRepeatSave.targetId === spellCasterId &&
-        hole.saveGatedConditionRepeatSave.trigger === "endTurn",
+        "conditionEndTurnSave" in hole &&
+        hole.conditionEndTurnSave.targetId === spellCasterId,
     );
     if (endTurnRepeatSave === undefined) {
       throw new Error("Expected Hideous Laughter end-turn save.");
@@ -1675,7 +1674,6 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       saveGatedConditionRepeatSave: {
         targetId: spellCasterId,
         sourceProcedureRef: expect.any(String),
-        trigger: "damage",
       },
       targetRollModes: [{ targetId: spellCasterId, rollMode: "advantage" }],
     });
@@ -1719,7 +1717,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     }
     expect(
       requireCombatant(resolved.state, spellCasterId).activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
+        isSaveGatedConditionWithRepeatEffect,
       ),
     ).toBe(false);
   });
@@ -2078,15 +2076,24 @@ function withStagedConditionOnTarget(state: BattleState): BattleState {
     state: prepared,
     ownerId: spellTargetId,
     effect: {
-      kind: "saveGatedConditionWithRepeat" as const,
+      kind: "condition" as const,
       sourceProcedureRef,
       sourceCombatantId: spellCasterId,
-      repeatSaveRollMode: null,
       expiresAt: {
         kind: "concentration" as const,
         combatantId: spellCasterId,
         durationTicks: saveGatedConditionWithRepeatDurationTicks,
       },
+      conditions: ["prone", "incapacitated"] as const,
+      end: {
+        kind: "endTurnSave" as const,
+        save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+        heightenedSpellTargetDisadvantage: null,
+        damageSave: { rollMode: "advantage" as const },
+      },
+      turnStartDamage: null,
+      turnRestriction: { kind: "cannotEndProneOnItself" as const },
+      speed: null,
     },
   });
 }
@@ -2116,15 +2123,24 @@ function withStagedConditionOnCaster(state: BattleState): BattleState {
     state: prepared,
     ownerId: spellCasterId,
     effect: {
-      kind: "saveGatedConditionWithRepeat" as const,
+      kind: "condition" as const,
       sourceProcedureRef,
       sourceCombatantId: spellCasterId,
-      repeatSaveRollMode: null,
       expiresAt: {
         kind: "concentration" as const,
         combatantId: spellCasterId,
         durationTicks: saveGatedConditionWithRepeatDurationTicks,
       },
+      conditions: ["prone", "incapacitated"] as const,
+      end: {
+        kind: "endTurnSave" as const,
+        save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+        heightenedSpellTargetDisadvantage: null,
+        damageSave: { rollMode: "advantage" as const },
+      },
+      turnStartDamage: null,
+      turnRestriction: { kind: "cannotEndProneOnItself" as const },
+      speed: null,
     },
   });
 }

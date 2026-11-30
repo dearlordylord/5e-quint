@@ -1,3 +1,4 @@
+import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
@@ -59,22 +60,31 @@ import {
   battleStateWithAllocatedEffectOccurrencesForTest,
   requireCharacterSpellProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
-import { boundSaveGatedConditionWithRepeatEffect } from "./battle-reducer/spell-modifier-binding.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./battle-reducer/staged-condition-repeat-save.ts";
+import type { SaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 
-function requireBoundStagedConditionEffect(
-  state: BattleState,
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "saveGatedConditionWithRepeat" }
-  >,
-) {
-  const bound = boundSaveGatedConditionWithRepeatEffect(state, effect);
-  if (bound === undefined) {
-    throw new Error("Expected bound Hideous Laughter procedure facts.");
+function requireDamageSaveConditionEffect(
+  effect: BattleActiveEffect,
+): SaveGatedConditionWithRepeatEffect {
+  if (!isSaveGatedConditionWithRepeatEffect(effect)) {
+    throw new Error("Expected a Hideous Laughter condition effect.");
   }
-  return bound;
+  return effect;
+}
+
+function conditionEndTurnSaveHoles(
+  result: ReturnType<typeof endTurn>,
+): readonly Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>[] {
+  if (result.tag !== "needsHoles") {
+    throw new Error("Expected end-turn repeat save holes.");
+  }
+  return battleResolutionHolesForTest(result).filter(
+    (
+      hole,
+    ): hole is Extract<BattleHole, { readonly kind: "savingThrowOutcome" }> =>
+      hole.kind === "savingThrowOutcome" && "conditionEndTurnSave" in hole,
+  );
 }
 
 function heightenedStagedConditionFixture() {
@@ -244,7 +254,15 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     );
     expect(laughed.activeEffects).toEqual([
       expect.objectContaining({
-        kind: "saveGatedConditionWithRepeat",
+        kind: "condition",
+        conditions: ["prone", "incapacitated"],
+        end: {
+          kind: "endTurnSave",
+          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+          heightenedSpellTargetDisadvantage: null,
+          damageSave: { rollMode: "advantage" },
+        },
+        turnRestriction: { kind: "cannotEndProneOnItself" },
         sourceProcedureRef: expect.any(String),
         sourceCombatantId: spellCasterId,
         expiresAt: {
@@ -280,9 +298,9 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const repeatSave = requireResultHole(needsRepeatSave, "savingThrowOutcome");
     expect(repeatSave).toEqual(
       expect.objectContaining({
-        saveGatedConditionRepeatSave: expect.objectContaining({
+        conditionEndTurnSave: expect.objectContaining({
           targetId: spellTargetId,
-          trigger: "endTurn",
+          conditions: ["prone", "incapacitated"],
         }),
         targetRollModes: [],
       }),
@@ -318,7 +336,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     ).toBeNull();
 
     const saveGatedConditionWithRepeatEffect = laughed.activeEffects.find(
-      (effect) => effect.kind === "saveGatedConditionWithRepeat",
+      isSaveGatedConditionWithRepeatEffect,
     );
     if (saveGatedConditionWithRepeatEffect === undefined) {
       throw new Error("Expected Hideous Laughter active effect.");
@@ -326,16 +344,10 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const damageSaveHole =
       saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
         spellTargetId,
-        requireBoundStagedConditionEffect(
-          cast.state,
-          saveGatedConditionWithRepeatEffect,
+        requireDamageSaveConditionEffect(saveGatedConditionWithRepeatEffect),
+        saveGatedConditionDamageOccurrenceKeyForHole(
+          holeId("hideous-laughter-damage-save"),
         ),
-        {
-          trigger: "damage",
-          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-            holeId("hideous-laughter-damage-save"),
-          ),
-        },
       );
     expect(damageSaveHole.targetRollModes).toEqual([
       { targetId: spellTargetId, rollMode: "advantage" },
@@ -343,16 +355,10 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const laterDamageSaveHole =
       saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
         spellTargetId,
-        requireBoundStagedConditionEffect(
-          cast.state,
-          saveGatedConditionWithRepeatEffect,
+        requireDamageSaveConditionEffect(saveGatedConditionWithRepeatEffect),
+        saveGatedConditionDamageOccurrenceKeyForHole(
+          holeId("later-hideous-laughter-damage-save"),
         ),
-        {
-          trigger: "damage",
-          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-            holeId("later-hideous-laughter-damage-save"),
-          ),
-        },
       );
     expect(laterDamageSaveHole.holeId).not.toBe(damageSaveHole.holeId);
     const zeroDamage = applyBattleHitPointDamage({
@@ -436,15 +442,12 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     if (expiringTargetTurn.tag !== "resolved") {
       throw new Error("Expected caster End Turn to resolve.");
     }
-    const expiringRepeatSaveHole =
-      saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-        spellTargetId,
-        requireBoundStagedConditionEffect(
-          expiringTargetTurn.state,
-          expiringEffect,
-        ),
-        { trigger: "endTurn" },
-      );
+    const [expiringRepeatSaveHole] = conditionEndTurnSaveHoles(
+      endTurn({ state: expiringTargetTurn.state, actorId: spellTargetId }),
+    );
+    if (expiringRepeatSaveHole === undefined) {
+      throw new Error("Expected Hideous Laughter end-turn repeat save.");
+    }
     const expired = endTurn({
       state: expiringTargetTurn.state,
       actorId: spellTargetId,
@@ -471,9 +474,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       hasCondition(combatantConditions(expiredTarget), "incapacitated"),
     ).toBe(false);
     expect(
-      expiredTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      expiredTarget.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
 
     const fireBoltSpell = spellRecord(fireBoltUnitId);
@@ -619,7 +620,6 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       expect.objectContaining({
         saveGatedConditionRepeatSave: expect.objectContaining({
           targetId: spellTargetId,
-          trigger: "damage",
         }),
         targetRollModes: [{ targetId: spellTargetId, rollMode: "advantage" }],
       }),
@@ -721,7 +721,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       true,
     );
     expect(target.activeEffects).toContainEqual(
-      expect.objectContaining({ kind: "saveGatedConditionWithRepeat" }),
+      expect.objectContaining({
+        kind: "condition",
+        end: expect.objectContaining({
+          kind: "endTurnSave",
+          damageSave: { rollMode: "advantage" },
+        }),
+      }),
     );
   });
 
@@ -729,17 +735,14 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const resolved = castHeightenedStagedCondition();
     const laughed = requireCombatant(resolved.state, spellTargetId);
     const effect = laughed.activeEffects.find(
-      (
-        candidate,
-      ): candidate is Extract<
-        BattleActiveEffect,
-        { readonly kind: "saveGatedConditionWithRepeat" }
-      > => candidate.kind === "saveGatedConditionWithRepeat",
+      isSaveGatedConditionWithRepeatEffect,
     );
     if (effect === undefined) {
       throw new Error("Expected Heightened Hideous Laughter active effect.");
     }
-    expect(effect.repeatSaveRollMode).toBe("disadvantage");
+    expect(effect.end.heightenedSpellTargetDisadvantage).toEqual({
+      kind: "heightenedSpellTargetDisadvantage",
+    });
 
     const targetTurn = endTurn({
       state: resolved.state,
@@ -760,9 +763,9 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const repeatSave = requireResultHole(needsRepeatSave, "savingThrowOutcome");
     expect(repeatSave).toEqual(
       expect.objectContaining({
-        saveGatedConditionRepeatSave: expect.objectContaining({
+        conditionEndTurnSave: expect.objectContaining({
           targetId: spellTargetId,
-          trigger: "endTurn",
+          conditions: ["prone", "incapacitated"],
         }),
         targetRollModes: [
           { targetId: spellTargetId, rollMode: "disadvantage" },
@@ -802,12 +805,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const resolved = castHeightenedStagedCondition();
     const laughed = requireCombatant(resolved.state, spellTargetId);
     const effect = laughed.activeEffects.find(
-      (
-        candidate,
-      ): candidate is Extract<
-        BattleActiveEffect,
-        { readonly kind: "saveGatedConditionWithRepeat" }
-      > => candidate.kind === "saveGatedConditionWithRepeat",
+      isSaveGatedConditionWithRepeatEffect,
     );
     if (effect === undefined) {
       throw new Error("Expected Heightened Hideous Laughter active effect.");
@@ -816,13 +814,10 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const damageSaveHole =
       saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
         spellTargetId,
-        requireBoundStagedConditionEffect(resolved.state, effect),
-        {
-          trigger: "damage",
-          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-            holeId("heightened-hideous-laughter-damage-save"),
-          ),
-        },
+        requireDamageSaveConditionEffect(effect),
+        saveGatedConditionDamageOccurrenceKeyForHole(
+          holeId("heightened-hideous-laughter-damage-save"),
+        ),
       );
     expect(damageSaveHole.targetRollModes).toEqual([
       { targetId: spellTargetId, rollMode: "normal" },
@@ -878,9 +873,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       false,
     );
     expect(
-      target.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      target.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
     ).toBe(false);
   });
   test("Hideous Laughter applies each condition independently of condition immunity", () => {
@@ -958,7 +951,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     ).toBe(true);
     expect(
       proneImmuneTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
+        isSaveGatedConditionWithRepeatEffect,
       ),
     ).toBe(true);
 
@@ -975,7 +968,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     ).toBe(false);
     expect(
       incapacitatedImmuneTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
+        isSaveGatedConditionWithRepeatEffect,
       ),
     ).toBe(true);
   });
@@ -996,15 +989,24 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       ),
     );
     const firstEffectTemplate = {
-      kind: "saveGatedConditionWithRepeat",
+      kind: "condition",
       sourceProcedureRef,
       sourceCombatantId: spellCasterId,
-      repeatSaveRollMode: null,
       expiresAt: {
         kind: "concentration",
         combatantId: spellCasterId,
         durationTicks: saveGatedConditionWithRepeatDurationTicks,
       },
+      conditions: ["prone", "incapacitated"],
+      end: {
+        kind: "endTurnSave",
+        save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+        heightenedSpellTargetDisadvantage: null,
+        damageSave: { rollMode: "advantage" },
+      },
+      turnStartDamage: null,
+      turnRestriction: { kind: "cannotEndProneOnItself" },
+      speed: null,
     } as const;
     const secondEffectTemplate = {
       ...firstEffectTemplate,
@@ -1034,9 +1036,9 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const [firstOccurrence, secondOccurrence] = allocated.occurrences;
     if (
       firstOccurrence?.kind !== "activeEffect" ||
-      firstOccurrence.effect.kind !== "saveGatedConditionWithRepeat" ||
+      !isSaveGatedConditionWithRepeatEffect(firstOccurrence.effect) ||
       secondOccurrence?.kind !== "activeEffect" ||
-      secondOccurrence.effect.kind !== "saveGatedConditionWithRepeat"
+      !isSaveGatedConditionWithRepeatEffect(secondOccurrence.effect)
     ) {
       throw new Error("Expected two allocated Hideous Laughter occurrences.");
     }
@@ -1047,13 +1049,10 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const damageSaveHole =
       saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
         spellTargetId,
-        requireBoundStagedConditionEffect(state, firstEffect),
-        {
-          trigger: "damage",
-          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-            holeId("first-allocated-hideous-laughter-damage-save"),
-          ),
-        },
+        requireDamageSaveConditionEffect(firstEffect),
+        saveGatedConditionDamageOccurrenceKeyForHole(
+          holeId("first-allocated-hideous-laughter-damage-save"),
+        ),
       );
     const afterDamage = applyBattleHitPointDamage({
       state,
@@ -1078,9 +1077,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     });
     const damageTarget = requireCombatant(afterDamage, spellTargetId);
     expect(
-      damageTarget.activeEffects.filter(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      damageTarget.activeEffects.filter(isSaveGatedConditionWithRepeatEffect),
     ).toEqual([expect.objectContaining({ sourceCombatantId: spellCasterId })]);
     expect(hasCondition(combatantConditions(damageTarget), "prone")).toBe(true);
     expect(
@@ -1090,13 +1087,10 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const secondDamageSaveHole =
       saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
         spellTargetId,
-        requireBoundStagedConditionEffect(state, secondEffect),
-        {
-          trigger: "damage",
-          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-            holeId("first-allocated-hideous-laughter-damage-save"),
-          ),
-        },
+        requireDamageSaveConditionEffect(secondEffect),
+        saveGatedConditionDamageOccurrenceKeyForHole(
+          holeId("first-allocated-hideous-laughter-damage-save"),
+        ),
       );
     const afterAllDamageSaves = applyBattleHitPointDamage({
       state,
@@ -1132,7 +1126,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     );
     expect(
       allDamageSavesTarget.activeEffects.some(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
+        isSaveGatedConditionWithRepeatEffect,
       ),
     ).toBe(false);
     expect(
@@ -1146,18 +1140,12 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     if (targetTurn.tag !== "resolved") {
       throw new Error("Expected caster End Turn to resolve.");
     }
-    const firstEndTurnHole =
-      saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-        spellTargetId,
-        requireBoundStagedConditionEffect(state, firstEffect),
-        { trigger: "endTurn" },
-      );
-    const secondEndTurnHole =
-      saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-        spellTargetId,
-        requireBoundStagedConditionEffect(state, secondEffect),
-        { trigger: "endTurn" },
-      );
+    const [firstEndTurnHole, secondEndTurnHole] = conditionEndTurnSaveHoles(
+      endTurn({ state: targetTurn.state, actorId: spellTargetId }),
+    );
+    if (firstEndTurnHole === undefined || secondEndTurnHole === undefined) {
+      throw new Error("Expected two Hideous Laughter end-turn repeat saves.");
+    }
     const afterEndTurn = endTurn({
       state: targetTurn.state,
       actorId: spellTargetId,
@@ -1183,9 +1171,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     }
     const endTurnTarget = requireCombatant(afterEndTurn.state, spellTargetId);
     expect(
-      endTurnTarget.activeEffects.filter(
-        (effect) => effect.kind === "saveGatedConditionWithRepeat",
-      ),
+      endTurnTarget.activeEffects.filter(isSaveGatedConditionWithRepeatEffect),
     ).toEqual([expect.objectContaining({ sourceCombatantId: spellCasterId })]);
     expect(hasCondition(combatantConditions(endTurnTarget), "prone")).toBe(
       true,

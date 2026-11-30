@@ -2196,13 +2196,9 @@ const GenericSavingThrowHoleBaseMembers = [
       effectRef: BattleEffectExecutionRef,
       sourceProcedureRef: BattleProcedureExecutionRef,
       sourceCombatantId: CombatantId,
-      trigger: Schema.Literals(["endTurn", "damage"]),
-      save: Schema.Struct({
-        ability: Schema.Literal("wis"),
-        dc: DcSourceSchema,
-      }),
+      save: SpellConditionRepeatSaveSchema,
     }),
-    ability: Schema.Literal("wis"),
+    ability: AbilitySchema,
     dc: DcSourceSchema,
     areaChoices: Schema.Tuple([]),
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
@@ -8858,7 +8854,7 @@ function serializedBattleHoleExecutionReferences(
                 ...occurrenceSource(
                   matched.saveGatedConditionRepeatSave,
                   matched.saveGatedConditionRepeatSave.targetId,
-                  activeEffect("saveGatedConditionWithRepeat"),
+                  activeEffect("condition"),
                 ),
                 ...damageOccurrenceReferences(
                   matched.damageOccurrence,

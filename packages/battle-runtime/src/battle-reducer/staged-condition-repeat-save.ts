@@ -20,18 +20,24 @@ import type {
 } from "../identity.ts";
 import type { Index, ReadonlyNonEmptyArray, Round } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
-import {
-  STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX,
-  STAGED_CONDITION_END_TURN_REPEAT_SAVE_HOLE_KEY_PREFIX,
-} from "./domain-constants.ts";
+import { STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX } from "./domain-constants.ts";
 import { uniqueSavingThrowRollModeProjections } from "./saving-throw-roll-mode-projections.ts";
-import {
-  boundSaveGatedConditionWithRepeatEffect,
-  type BoundSaveGatedConditionWithRepeatEffect,
-} from "./spell-modifier-binding.ts";
-
-export type SaveGatedConditionWithRepeatEffect =
-  BoundSaveGatedConditionWithRepeatEffect;
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import type {
+  ConditionActiveEffectEndingBy,
+  ConditionEffectEndTurnSaveEnd,
+} from "../active-effect/types.ts";
+/** A condition effect whose save is offered at the end of each turn and on damage. */
+export type SaveGatedConditionWithRepeatEffect = Omit<
+  ConditionActiveEffectEndingBy<"endTurnSave">,
+  "end"
+> & {
+  readonly end: ConditionActiveEffectEndingBy<"endTurnSave">["end"] & {
+    readonly damageSave: NonNullable<
+      ConditionEffectEndTurnSaveEnd["damageSave"]
+    >;
+  };
+};
 
 export type SaveGatedConditionDamageOccurrenceKey = string &
   Brand.Brand<"SaveGatedConditionDamageOccurrenceKey">;
@@ -151,14 +157,6 @@ export function saveGatedConditionDamageOccurrenceKeyForAttackResume(input: {
   });
 }
 
-type SaveGatedConditionRepeatSaveTrigger =
-  BattleSaveGatedConditionRepeatSavingThrowOutcomeHole["saveGatedConditionRepeatSave"]["trigger"];
-type SaveGatedConditionRepeatSaveOccurrence =
-  | { readonly trigger: "endTurn" }
-  | {
-      readonly trigger: "damage";
-      readonly occurrenceKey: SaveGatedConditionDamageOccurrenceKey;
-    };
 type SavingThrowOutcomeFill = Extract<
   BattleFill,
   { readonly kind: "savingThrowOutcome" }
@@ -177,57 +175,38 @@ type SaveGatedConditionWithRepeatDamageRepeatSaveFillCheckResult =
 const STAGED_CONDITION_DAMAGE_REPEAT_SAVE_FILL_HOLE_MISMATCH_MESSAGE =
   "save-gated condition damage repeat save fills must match every requested damaged target exactly once.";
 
+/** Whether an active effect is a condition effect that the target may also shake off by saving when damaged. */
+export function isSaveGatedConditionWithRepeatEffect(
+  effect: BattleCreatureState["activeEffects"][number],
+): effect is BattleCreatureState["activeEffects"][number] &
+  SaveGatedConditionWithRepeatEffect {
+  return (
+    isConditionActiveEffectEndingBy(effect, "endTurnSave") &&
+    effect.end.damageSave !== null
+  );
+}
+
 export function saveGatedConditionWithRepeatEffects(
-  state: BattleState,
   combatant: BattleCreatureState | undefined,
 ): readonly SaveGatedConditionWithRepeatEffect[] {
   return combatant === undefined
     ? []
-    : combatant.activeEffects.flatMap((effect) => {
-        if (effect.kind !== "saveGatedConditionWithRepeat") {
-          return [];
-        }
-        const boundEffect = boundSaveGatedConditionWithRepeatEffect(
-          state,
-          effect,
-        );
-        return boundEffect === undefined ? [] : [boundEffect];
-      });
+    : combatant.activeEffects.filter(isSaveGatedConditionWithRepeatEffect);
 }
 
 function repeatSaveKeyPart(value: string): string {
   return encodeURIComponent(value);
 }
 
-function saveGatedConditionRepeatSaveHoleKeyPrefix(
-  trigger: SaveGatedConditionRepeatSaveTrigger,
-): string {
-  return Match.value(trigger).pipe(
-    Match.when(
-      "endTurn",
-      () => STAGED_CONDITION_END_TURN_REPEAT_SAVE_HOLE_KEY_PREFIX,
-    ),
-    Match.when(
-      "damage",
-      () => STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX,
-    ),
-    Match.exhaustive,
-  );
-}
-
 export function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
   targetId: CombatantId,
   effect: SaveGatedConditionWithRepeatEffect,
-  occurrence: SaveGatedConditionRepeatSaveOccurrence,
+  occurrenceKey: SaveGatedConditionDamageOccurrenceKey,
   state?: BattleState,
 ): BattleSaveGatedConditionRepeatSavingThrowOutcomeHole {
   const key = [
-    saveGatedConditionRepeatSaveHoleKeyPrefix(occurrence.trigger),
-    [
-      targetId,
-      effect.effectRef,
-      ...(occurrence.trigger === "damage" ? [occurrence.occurrenceKey] : []),
-    ]
+    STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX,
+    [targetId, effect.effectRef, occurrenceKey]
       .map(repeatSaveKeyPart)
       .join(":"),
   ].join("");
@@ -236,28 +215,27 @@ export function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
     damageOccurrence: { kind: "untrackedDamage" },
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: "Repeat WIS save",
+    label: `Repeat ${effect.end.save.ability.toUpperCase()} save`,
     saveGatedConditionRepeatSave: {
       targetId,
       effectRef: effect.effectRef,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
-      trigger: occurrence.trigger,
-      save: effect.save,
+      save: effect.end.save,
     },
-    ability: effect.save.ability,
-    dc: effect.save.dc,
+    ability: effect.end.save.ability,
+    dc: effect.end.save.dc,
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
       {
-        ability: effect.save.ability,
+        ability: effect.end.save.ability,
+        avoidsConditions: effect.conditions,
         procedureSources: {
           rollModes:
             saveGatedConditionWithRepeatRepeatSavingThrowRollModeProjections(
               targetId,
               effect,
-              occurrence.trigger,
             ),
           automaticSuccessTargetIds: [],
           bonuses: [],
@@ -271,15 +249,12 @@ export function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
 function saveGatedConditionWithRepeatRepeatSavingThrowRollModeProjections(
   targetId: CombatantId,
   effect: SaveGatedConditionWithRepeatEffect,
-  trigger: SaveGatedConditionRepeatSaveTrigger,
 ): readonly BattleSavingThrowRollModeProjection[] {
-  const damageRepeatSaveRollModeProjections: readonly BattleSavingThrowRollModeProjection[] =
-    trigger === "damage" ? [{ targetId, rollMode: "advantage" }] : [];
   return uniqueSavingThrowRollModeProjections([
-    ...damageRepeatSaveRollModeProjections,
-    ...(effect.repeatSaveRollMode === null
+    { targetId, rollMode: effect.end.damageSave.rollMode },
+    ...(effect.end.heightenedSpellTargetDisadvantage === null
       ? []
-      : [{ targetId, rollMode: effect.repeatSaveRollMode }]),
+      : [{ targetId, rollMode: "disadvantage" as const }]),
   ]);
 }
 
@@ -288,22 +263,14 @@ export function saveGatedConditionWithRepeatDamageRepeatSaveHoles(
   target: BattleCreatureState,
   occurrenceKey: SaveGatedConditionDamageOccurrenceKey,
 ): BattleSaveGatedConditionRepeatSavingThrowOutcomeHole[] {
-  return target.activeEffects.flatMap((effect) => {
-    const boundEffect =
-      effect.kind === "saveGatedConditionWithRepeat"
-        ? boundSaveGatedConditionWithRepeatEffect(state, effect)
-        : undefined;
-    return boundEffect !== undefined
-      ? [
-          saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-            target.combatantId,
-            boundEffect,
-            { trigger: "damage", occurrenceKey },
-            state,
-          ),
-        ]
-      : [];
-  });
+  return saveGatedConditionWithRepeatEffects(target).map((effect) =>
+    saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
+      target.combatantId,
+      effect,
+      occurrenceKey,
+      state,
+    ),
+  );
 }
 
 export function isSaveGatedConditionWithRepeatDamageRepeatSaveFill(

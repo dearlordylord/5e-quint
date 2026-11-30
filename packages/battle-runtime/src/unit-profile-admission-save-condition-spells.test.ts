@@ -503,6 +503,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         end: expect.objectContaining({
           kind: "endTurnSave",
           heightenedSpellTargetDisadvantage: null,
+          damageSave: null,
         }),
       }),
     );
@@ -1749,6 +1750,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
           dc: { kind: "caster_spell_save_dc" as const },
         },
         heightenedSpellTargetDisadvantage: null,
+        damageSave: null,
       },
       expiresAt: {
         kind: "duration" as const,
@@ -1772,6 +1774,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
           dc: { kind: "caster_spell_save_dc" as const },
         },
         heightenedSpellTargetDisadvantage: null,
+        damageSave: null,
       },
       expiresAt: {
         kind: "duration" as const,
@@ -1927,6 +1930,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
           dc: { kind: "caster_spell_save_dc" as const },
         },
         heightenedSpellTargetDisadvantage: null,
+        damageSave: null,
       },
       expiresAt: {
         kind: "concentration" as const,

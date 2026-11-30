@@ -14,7 +14,6 @@ import {
   type ConditionState,
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition } from "@dnd/shared/types";
-import { Match } from "effect";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import type {
   BattleActiveEffect,
@@ -23,31 +22,11 @@ import type {
   ConditionEffectEnd,
 } from "./types.ts";
 
-const SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS = [
-  "prone",
-  "incapacitated",
-] as const satisfies ReadonlyArray<Condition>;
-
-const CONDITION_APPLYING_ACTIVE_EFFECT_KINDS = [
-  "condition",
-  "saveGatedConditionWithRepeat",
-] as const satisfies ReadonlyArray<BattleActiveEffect["kind"]>;
-
-/** An active effect that gives its creature one or more conditions while it lasts. */
-export type ConditionApplyingActiveEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: (typeof CONDITION_APPLYING_ACTIVE_EFFECT_KINDS)[number] }
->;
-
 /** Whether this active effect gives its creature conditions. */
-export function isConditionApplyingActiveEffect(
+export function isConditionActiveEffect(
   effect: BattleActiveEffect,
-): effect is ConditionApplyingActiveEffect {
-  return (
-    CONDITION_APPLYING_ACTIVE_EFFECT_KINDS as ReadonlyArray<
-      BattleActiveEffect["kind"]
-    >
-  ).includes(effect.kind);
+): effect is BattleActiveEffect & ConditionActiveEffect {
+  return effect.kind === "condition";
 }
 
 /** Whether this active effect is a condition effect with this kind of ending clause. */
@@ -58,19 +37,6 @@ export function isConditionActiveEffectEndingBy<
   end: End,
 ): effect is BattleActiveEffect & ConditionActiveEffectEndingBy<End> {
   return effect.kind === "condition" && effect.end.kind === end;
-}
-
-/** The conditions this active effect gives. */
-export function activeEffectConditions(
-  effect: ConditionApplyingActiveEffect,
-): readonly Condition[] {
-  return Match.value(effect).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      condition: ({ conditions }) => conditions,
-      saveGatedConditionWithRepeat: () =>
-        SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS,
-    }),
-  );
 }
 
 /** Whether this condition effect gives this condition. */
@@ -131,8 +97,8 @@ export function combatantConditions(
     creature.standaloneConditions,
   );
   return creature.activeEffects
-    .filter(isConditionApplyingActiveEffect)
-    .flatMap(activeEffectConditions)
+    .filter(isConditionActiveEffect)
+    .flatMap((effect) => effect.conditions)
     .filter(
       (condition) =>
         !immunities.some((immunity) => immunity.condition === condition),
@@ -158,8 +124,8 @@ export function standaloneConditionsWithActiveEffects<
   return !immuneToUnconscious &&
     !standaloneConditions.prone &&
     activeEffects
-      .filter(isConditionApplyingActiveEffect)
-      .some((effect) => activeEffectConditions(effect).includes("unconscious"))
+      .filter(isConditionActiveEffect)
+      .some((effect) => givesCondition(effect, "unconscious"))
     ? { ...standaloneConditions, prone: true }
     : standaloneConditions;
 }

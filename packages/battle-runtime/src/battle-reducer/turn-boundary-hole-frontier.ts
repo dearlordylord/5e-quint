@@ -162,7 +162,6 @@ export function collectTurnBoundaryHoleFills<
 
 type EndTurnSaveHoleFrontiers = {
   readonly hitPointBudgetConditionRepeat: readonly BattleOrdinaryHole[];
-  readonly saveGatedConditionWithRepeatRepeat: readonly BattleOrdinaryHole[];
   readonly condition: readonly BattleOrdinaryHole[];
   readonly countedCondition: readonly BattleOrdinaryHole[];
   readonly saveGatedTurnConstraintBundle: readonly BattleOrdinaryHole[];
@@ -174,7 +173,6 @@ export function firstMissingEndTurnSaveHoleFrontier(
 ): readonly BattleOrdinaryHole[] {
   return firstNonEmptyFrontier([
     frontiers.hitPointBudgetConditionRepeat,
-    frontiers.saveGatedConditionWithRepeatRepeat,
     frontiers.condition,
     frontiers.countedCondition,
     frontiers.saveGatedTurnConstraintBundle,

@@ -2493,19 +2493,27 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
         ),
       );
     const saveGatedConditionWithRepeat = {
-      kind: "saveGatedConditionWithRepeat" as const,
+      kind: "condition" as const,
       sourceProcedureRef: saveGatedConditionWithRepeatProcedureRef,
       sourceCombatantId: spellCasterId,
-      repeatSaveRollMode: null,
-      save: {
-        ability: "wis" as const,
-        dc: { kind: "caster_spell_save_dc" as const },
-      },
       expiresAt: {
         kind: "concentration" as const,
         combatantId: spellCasterId,
         durationTicks: saveGatedConditionWithRepeatDurationTicks,
       },
+      conditions: ["prone", "incapacitated"] as const,
+      end: {
+        kind: "endTurnSave" as const,
+        save: {
+          ability: "wis" as const,
+          dc: { kind: "caster_spell_save_dc" as const },
+        },
+        heightenedSpellTargetDisadvantage: null,
+        damageSave: { rollMode: "advantage" as const },
+      },
+      turnStartDamage: null,
+      turnRestriction: { kind: "cannotEndProneOnItself" as const },
+      speed: null,
     } as const;
     const concentratingState: BattleState = {
       ...baseSession.state,
@@ -2572,7 +2580,6 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
       kind: "savingThrowOutcome",
       saveGatedConditionRepeatSave: expect.objectContaining({
         targetId: spellTargetId,
-        trigger: "damage",
       }),
     });
   });

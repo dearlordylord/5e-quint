@@ -827,6 +827,7 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
           dc: requireCunningStrikeSaveDc(state, context),
         },
         heightenedSpellTargetDisadvantage: null,
+        damageSave: null,
       },
       turnStartDamage: null,
       turnRestriction: null,

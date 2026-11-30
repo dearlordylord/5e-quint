@@ -2064,7 +2064,7 @@ describe("Stat Block execution references", () => {
                   {
                     kind: "activeEffect" as const,
                     effectRef,
-                    activeEffectKind: "saveGatedConditionWithRepeat" as const,
+                    activeEffectKind: "condition" as const,
                     location: { kind: "nonSpatial" as const },
                   },
                 ],
@@ -2123,8 +2123,7 @@ describe("Stat Block execution references", () => {
                       {
                         kind: "activeEffect" as const,
                         effectRef: fighterEffectRef,
-                        activeEffectKind:
-                          "saveGatedConditionWithRepeat" as const,
+                        activeEffectKind: "condition" as const,
                         location: { kind: "nonSpatial" as const },
                       },
                     ],

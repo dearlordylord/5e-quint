@@ -998,7 +998,6 @@ describe("battle runtime: Opportunity Attack interrupt boundaries", () => {
             kind: "savingThrowOutcome",
             saveGatedConditionRepeatSave: {
               targetId: goblinId,
-              trigger: "damage",
             },
           },
         ],

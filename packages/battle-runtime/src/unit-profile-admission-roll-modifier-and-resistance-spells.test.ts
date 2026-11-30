@@ -2574,6 +2574,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
                 dc: { kind: "caster_spell_save_dc" },
               },
               heightenedSpellTargetDisadvantage: null,
+              damageSave: null,
             },
             expiresAt: {
               kind: "duration",

@@ -37,7 +37,7 @@ import {
   conditionShakeTargetChoices,
   protectionRelevantEffectsForTarget,
   removeShakeEndedConditionEffectsFromTarget,
-  removeSaveGatedConditionWithRepeatEffectFromTarget,
+  removeConditionEffectFromTarget,
   removeConditionEffect,
   spellConcentrationEffectSourceFromEffect,
   validateProtectionRelevantEffectSavingThrowOutcome,
@@ -547,21 +547,29 @@ describe("spell condition effect source ownership", () => {
     }
 
     const saveGatedConditionWithRepeatEffect = {
-      kind: "saveGatedConditionWithRepeat",
+      kind: "condition",
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-hideous-laughter",
       ),
       sourceCombatantId: fighterId,
-      repeatSaveRollMode: null,
-      save: {
-        ability: "wis" as const,
-        dc: { kind: "fixed" as const, dc: difficultyClass(13) },
-      },
       expiresAt: {
         kind: "concentration" as const,
         combatantId: fighterId,
         durationTicks: elapsedTimeTicks(10),
       },
+      conditions: ["prone", "incapacitated"],
+      end: {
+        kind: "endTurnSave",
+        save: {
+          ability: "wis" as const,
+          dc: { kind: "fixed" as const, dc: difficultyClass(13) },
+        },
+        heightenedSpellTargetDisadvantage: null,
+        damageSave: { rollMode: "advantage" },
+      },
+      turnStartDamage: null,
+      turnRestriction: { kind: "cannotEndProneOnItself" },
+      speed: null,
     } as const;
     const laughterAllocation = allocateActiveEffectForTest(
       target,
@@ -573,7 +581,7 @@ describe("spell condition effect source ownership", () => {
       combatants: new Map(state.combatants).set(goblinId, laughing),
     };
     expect(
-      removeSaveGatedConditionWithRepeatEffectFromTarget(
+      removeConditionEffectFromTarget(
         laughingState,
         goblinId,
         laughterAllocation.effect.effectRef,
@@ -588,7 +596,7 @@ describe("spell condition effect source ownership", () => {
       ),
     };
     expect(
-      removeSaveGatedConditionWithRepeatEffectFromTarget(
+      removeConditionEffectFromTarget(
         {
           ...state,
           combatants: new Map(state.combatants).set(
@@ -622,17 +630,26 @@ describe("spell condition effect source ownership", () => {
         ),
       },
       {
-        kind: "saveGatedConditionWithRepeat",
+        kind: "condition",
         sourceProcedureRef: battleProcedureExecutionRefForTest(
           "synthetic-stale-laughter-source",
         ),
         sourceCombatantId: fighterId,
-        repeatSaveRollMode: null,
         expiresAt: {
           kind: "concentration",
           combatantId: fighterId,
           durationTicks: elapsedTimeTicks(10),
         },
+        conditions: ["prone", "incapacitated"],
+        end: {
+          kind: "endTurnSave",
+          save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+          heightenedSpellTargetDisadvantage: null,
+          damageSave: { rollMode: "advantage" },
+        },
+        turnStartDamage: null,
+        turnRestriction: { kind: "cannotEndProneOnItself" },
+        speed: null,
       },
     );
     const staleClone = allocation.effect;
@@ -659,7 +676,7 @@ describe("spell condition effect source ownership", () => {
         }),
     };
 
-    const cleaned = removeSaveGatedConditionWithRepeatEffectFromTarget(
+    const cleaned = removeConditionEffectFromTarget(
       currentState,
       goblinId,
       staleClone.effectRef,

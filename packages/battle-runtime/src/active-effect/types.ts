@@ -426,6 +426,8 @@ export type ConditionEffectEndTurnSaveEnd = {
   readonly kind: "endTurnSave";
   readonly save: SpellConditionRepeatSave;
   readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
+  /** Whether taking damage also offers the save, and with what roll mode. */
+  readonly damageSave: null | { readonly rollMode: "advantage" };
 };
 /**
  * A condition effect whose end-of-turn saves are counted: enough successes
@@ -458,9 +460,10 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
     /** Damage the creature takes at the start of each of its turns. */
     readonly turnStartDamage: SpellTurnStartDamage | null;
     /** Limits what the creature can do on its turns. */
-    readonly turnRestriction: null | {
-      readonly kind: "moveActionOrBonusAction";
-    };
+    readonly turnRestriction:
+      | null
+      | { readonly kind: "moveActionOrBonusAction" }
+      | { readonly kind: "cannotEndProneOnItself" };
     /** Sets the creature's Speed while it lasts. */
     readonly speed: null | { readonly kind: "zero" };
   };
@@ -627,17 +630,6 @@ export type BattleActiveEffect = (
         readonly save: SpellConditionRepeatSave;
         readonly expiresAt: BattleActiveEffectExpiration;
       })
-  | (BattleSpellEffectBase & {
-      readonly kind: "saveGatedConditionWithRepeat";
-      readonly repeatSaveRollMode: Extract<
-        AttackRollMode,
-        "disadvantage"
-      > | null;
-      readonly expiresAt: Extract<
-        BattleActiveEffectExpiration,
-        { readonly kind: "concentration" }
-      > & { readonly durationTicks: ElapsedTimeTicks };
-    })
   | (BattleSpellEffectBase & {
       readonly kind: "saveGatedTurnConstraintBundle";
       readonly expiresAt: Extract<
@@ -1064,7 +1056,6 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "persistentAreaSaveCondition",
   "directionalPersistentArea",
   "heldLight",
-  "saveGatedConditionWithRepeat",
   "hitPointMaximumIncrease",
   "hitPointRegainPrevented",
   "invisibleBenefitDenied",

@@ -141,7 +141,7 @@ import {
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
   removeShakeEndedConditionEffectsFromTarget,
-  removeSaveGatedConditionWithRepeatEffectFromTarget,
+  removeConditionEffectFromTarget,
 } from "./spell-condition-effects-helpers.ts";
 import { battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects } from "./spell-created-held-object.ts";
 import {
@@ -964,36 +964,31 @@ function applySaveGatedConditionWithRepeatDamageRepeatSaves(
   if (target === undefined) {
     return state;
   }
-  const succeededEffects = saveGatedConditionWithRepeatEffects(
-    state,
-    target,
-  ).filter((effect) => {
-    const hole = saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
-      targetId,
-      effect,
-      { trigger: "damage", occurrenceKey: damageOccurrenceKey },
-    );
-    const fill = fills.find((candidate) => candidate.holeId === hole.holeId);
-    if (
-      fill === undefined ||
-      validateSaveGatedConditionWithRepeatRepeatSavingThrowOutcome(
-        fill.value,
+  const succeededEffects = saveGatedConditionWithRepeatEffects(target).filter(
+    (effect) => {
+      const hole = saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
         targetId,
-      ) !== null
-    ) {
-      return false;
-    }
-    return (
-      savingThrowOutcomesThatStand(fill.value).outcomes[0]?.succeeded === true
-    );
-  });
+        effect,
+        damageOccurrenceKey,
+      );
+      const fill = fills.find((candidate) => candidate.holeId === hole.holeId);
+      if (
+        fill === undefined ||
+        validateSaveGatedConditionWithRepeatRepeatSavingThrowOutcome(
+          fill.value,
+          targetId,
+        ) !== null
+      ) {
+        return false;
+      }
+      return (
+        savingThrowOutcomesThatStand(fill.value).outcomes[0]?.succeeded === true
+      );
+    },
+  );
   return succeededEffects.reduce(
     (nextState, effect) =>
-      removeSaveGatedConditionWithRepeatEffectFromTarget(
-        nextState,
-        targetId,
-        effect.effectRef,
-      ),
+      removeConditionEffectFromTarget(nextState, targetId, effect.effectRef),
     state,
   );
 }
