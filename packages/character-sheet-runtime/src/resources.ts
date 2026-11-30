@@ -41,6 +41,7 @@ import {
 } from "@dnd/shared/types";
 import { shortRestExhaustionActivation } from "@dnd/surface/surface/mechanics-admission";
 import {
+  numericSpellFreeCastCap,
   type ChargePoolResource,
   type RestResetCadence,
   type SorcererSorcerousRestorationMechanics,
@@ -808,9 +809,15 @@ function spellAccessFreeCastResourcesForBuild(
     const unit = unitLibrary.getUnit(featureUnitId);
     /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: every feature id returned from this admitted build must resolve in the same catalog. */
     if (Option.isNone(unit)) continue;
-    for (const resource of classFeatureSpellFreeCastResourcesForUnit(
+    const featureResources = classFeatureSpellFreeCastResourcesForUnit(
       unit.value,
-    )) {
+      build,
+      unitLibrary,
+    );
+    if (Result.isFailure(featureResources)) {
+      return Result.fail(featureResources.failure);
+    }
+    for (const resource of featureResources.success) {
       resources.push({ sourceUnitId: featureUnitId, ...resource });
     }
   }
@@ -867,45 +874,60 @@ export function characterSheetSpeciesTraitSpellFreeCastResources(
 
 function classFeatureSpellFreeCastResourcesForUnit(
   unit: UnitRecord,
-): readonly Pick<
-  CharacterSheetSpellAccessFreeCastResource,
-  "tag" | "spellId" | "count"
->[] {
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+): Result.Result<
+  readonly Pick<
+    CharacterSheetSpellAccessFreeCastResource,
+    "tag" | "spellId" | "count"
+  >[],
+  CharacterSheetIssue
+> {
   const projection = projectCharacterSheetClassFeature(unit);
   if (
     Option.isNone(projection) ||
     projection.value.mechanics.family !== "passive"
   ) {
-    return [];
+    return Result.succeed([]);
   }
-  const mechanics = projection.value.mechanics;
+  const feature = projection.value;
+  const grants = projection.value.mechanics.grants;
   const preparedSpellIds = new Set(
-    mechanics.grants.flatMap((grant) =>
+    grants.flatMap((grant) =>
       grant.kind === "grant_spell_access" && grant.mode === "prepared"
         ? [grant.spellId]
         : [],
     ),
   );
-  return mechanics.grants.flatMap(
-    (
-      grant,
-    ): readonly Pick<
-      CharacterSheetSpellAccessFreeCastResource,
-      "tag" | "spellId" | "count"
-    >[] =>
-      grant.kind === "grant_spell_free_casts" &&
-      typeof grant.count === "number" &&
-      grant.resetCadence === "long_rest" &&
-      preparedSpellIds.has(grant.spellId)
-        ? [
-            {
-              tag: "spellAccessFreeCast",
-              spellId: authoredUnitId(grant.spellId),
-              count: resourceCount(grant.count),
-            },
-          ]
-        : [],
+  const preparedFreeCasts = grants.flatMap((grant) =>
+    grant.kind === "grant_spell_free_casts" &&
+    typeof grant.count === "number" &&
+    grant.resetCadence === "long_rest" &&
+    preparedSpellIds.has(grant.spellId)
+      ? [{ ...grant, count: grant.count }]
+      : [],
   );
+  const resources: Pick<
+    CharacterSheetSpellAccessFreeCastResource,
+    "tag" | "spellId" | "count"
+  >[] = [];
+  for (const grant of preparedFreeCasts) {
+    const cap = numericSpellFreeCastCap(grant);
+    const count =
+      cap.kind === "fixed"
+        ? Result.succeed(cap.uses)
+        : Result.map(
+            classFeatureOwnerLevel({ build, unitLibrary }, feature),
+            (level) => thresholdTierValueAtClassLevel(cap, level),
+          );
+    if (Result.isFailure(count)) return Result.fail(count.failure);
+    resources.push({
+      tag: "spellAccessFreeCast",
+      spellId: authoredUnitId(grant.spellId),
+      count: resourceCount(count.success),
+    });
+  }
+  return Result.succeed(resources);
 }
 
 export function spendCharacterSheetSpellAccessFreeCast<

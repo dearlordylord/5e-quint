@@ -209,6 +209,7 @@
 {"unitId":"hunters_mark","evidence":{"tag":"selected-identity-replay","taskId":"L1E-HUNTERS-MARK","ownerPath":"packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts"}}
 {"unitId":"ranger_favored_enemy","evidence":{"tag":"deterministic-admission-projection","taskId":"SRDINV87C","ownerPath":"packages/battle-runtime/src/battle-runtime.test-support.ts"}}
 {"unitId":"ranger_favored_enemy","evidence":{"tag":"selected-identity-replay","taskId":"B5-CLASS-FEATURE-IDENTITY-BATCH-2","ownerPath":"packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"}}
+{"unitId":"ranger_favored_enemy","evidence":{"tag":"deterministic-admission-projection","taskId":"L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING","ownerPath":"packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"}}
 {"unitId":"ranger_expertise","evidence":{"tag":"deterministic-admission-projection","taskId":"L19C-02-RANGER-EXPERTISE-GENERIC-OWNER","ownerPath":"packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"}}
 {"unitId":"ranger_expertise","evidence":{"tag":"selected-identity-replay","taskId":"L19C-02-RANGER-EXPERTISE-GENERIC-OWNER","ownerPath":"packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"}}
 {"unitId":"ranger_ability_score_improvement_l8","evidence":{"tag":"deterministic-admission-projection","taskId":"L19C-02-RANGER-EXPERTISE-GENERIC-OWNER","ownerPath":"packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"}}

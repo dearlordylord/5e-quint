@@ -998,6 +998,7 @@ function characterSheetUnitUseCountExpenditureFromBattle(input: {
 
 function characterSheetClassFeatureFreeCastExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleUnitResource;
+  readonly classLevels: CharacterBattleClassLevels;
   readonly sheetResources: readonly CharacterSheetResourceState[];
   readonly spellId: UnitRecord["id"];
 }): Result.Result<
@@ -1007,26 +1008,38 @@ function characterSheetClassFeatureFreeCastExpenditureFromBattle(input: {
   > | null,
   CharacterSheetBattleHandoffIssue
 > {
-  if (!isFixedUseCountBattleResourceState(input.resource.state)) {
+  const executionFacts = ownedResourceExecutionFacts(input.resource);
+  const maxUses = characterBattleResourceMaxUsesForExecutionFacts({
+    unit: input.resource.ownership.unit,
+    resource: executionFacts,
+    classLevels: input.classLevels,
+  });
+  const remaining = input.resource.state.usesRemaining;
+  if (maxUses === undefined || remaining === undefined) {
     return characterBattleHandoffValidationIssue(
       "spellAccessFreeCastCapShapeInvalid",
-      "Spell Access free casts must use a fixed battle resource cap during battle handoff.",
+      "Class feature free casts require a finite battle resource during battle handoff.",
     );
   }
-  const fixedUses = input.resource.state.resource.cap.uses;
   const sheetCount = sheetFreeCastResourceCapacity({
     sheetResources: input.sheetResources,
     sourceUnitId: input.resource.ownership.unit.id,
     spellId: input.spellId,
   });
   if (Result.isFailure(sheetCount)) return Result.fail(sheetCount.failure);
-  if (fixedUses !== sheetCount.success) {
+  if (
+    maxUses !== sheetCount.success ||
+    !characterBattleResourceExecutionFactsEqual(
+      input.resource.state.resource,
+      executionFacts,
+    )
+  ) {
     return characterBattleHandoffValidationIssue(
       "spellAccessFreeCastCapacityMismatch",
       "Spell Access free-cast battle capacity must match Character Sheet resource capacity.",
     );
   }
-  const expended = fixedUses - input.resource.state.usesRemaining;
+  const expended = maxUses - remaining;
   if (expended < 0) {
     return characterBattleHandoffValidationIssue(
       "spellAccessFreeCastRemainingUsesInvalid",

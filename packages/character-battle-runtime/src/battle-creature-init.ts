@@ -1199,12 +1199,17 @@ function characterBattlePersistedUsesRemaining(
           expenditure.sourceUnitId === unit.id &&
           expenditure.spellId === freeCastGrants.profile.spellId,
       )?.expended ?? 0;
-    if (expended > freeCastGrants.freeCastGrant.count) {
+    const maxUses = characterBattleResourceMaxUsesForExecutionFacts({
+      unit,
+      resource: battleResource,
+      classLevels,
+    });
+    if (maxUses === undefined || expended > maxUses) {
       return battleCreatureInitIssue(
         "Spell Access free-cast expenditure exceeds its battle resource cap.",
       );
     }
-    return Result.succeed(freeCastGrants.freeCastGrant.count - expended);
+    return Result.succeed(maxUses - expended);
   }
   const useCountExpenditure = resourceExpenditures.find(
     (expenditure) =>

@@ -323,29 +323,43 @@ describe("battle runtime: Favored Enemy", () => {
     );
   });
 
-  test("Favored Enemy initializes at its level-1 Long Rest use cap", () => {
-    const session = startBattleSessionRight({
-      battleId: battleId("battle-favored-enemy-long-rest-cap"),
-      combatants: [
-        characterSeed({
-          initiative: 20,
-          classLevels: [{ className: "ranger", level: 17 }],
-          resources: [rangerFavoredEnemyResource()],
-        }),
-        statBlockCreatureInit({ initiative: 10 }),
-      ],
-    });
-    const ranger = session.state.combatants.get(fighterId);
+  test.each([
+    [1, 2],
+    [4, 2],
+    [5, 3],
+    [8, 3],
+    [9, 4],
+    [12, 4],
+    [13, 5],
+    [16, 5],
+    [17, 6],
+    [20, 6],
+  ])(
+    "Favored Enemy starts with %i Ranger levels and %i free casts",
+    (level, count) => {
+      const session = startBattleSessionRight({
+        battleId: battleId("battle-favored-enemy-long-rest-cap"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [{ className: "ranger", level }],
+            resources: [rangerFavoredEnemyResource()],
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const ranger = session.state.combatants.get(fighterId);
 
-    expect(ranger?.origin.kind).toBe("character");
-    if (ranger?.origin.kind !== "character") {
-      throw new Error("Expected Ranger caster.");
-    }
-    expect(
-      characterResourceForUnit(session, fighterId, "ranger_favored_enemy")
-        ?.usesRemaining,
-    ).toBe(resourceCount(2));
-  });
+      expect(ranger?.origin.kind).toBe("character");
+      if (ranger?.origin.kind !== "character") {
+        throw new Error("Expected Ranger caster.");
+      }
+      expect(
+        characterResourceForUnit(session, fighterId, "ranger_favored_enemy")
+          ?.usesRemaining,
+      ).toBe(resourceCount(count));
+    },
+  );
 
   test("Favored Enemy free-cast support requires Hunter's Mark grant identity", () => {
     const favoredEnemy = unitLibrary.requireUnit("ranger_favored_enemy");
