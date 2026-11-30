@@ -2755,6 +2755,9 @@ describe("battle runtime: class action features", () => {
       resolveBattleSubject({ state, subject: sling, fills: [selectedTarget] }),
       "attackRoll",
     );
+    if (!("attack" in roll)) {
+      throw new Error("Expected weapon attack-roll hole.");
+    }
     expect(roll.ongoingFeatureActivations).toEqual([
       { procedureRef, rollMode: "normal" },
     ]);

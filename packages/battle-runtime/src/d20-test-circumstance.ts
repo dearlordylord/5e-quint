@@ -401,7 +401,7 @@ function attackRollRequests(
   const testOrdinal = testOrdinalForHole(input.hole, input.resolvedFills);
   const targetId = attackRollTargetId(input.hole, input.resolvedFills);
   const forfeitsAdvantage =
-    "forfeitsAdvantage" in input.hole && input.hole.forfeitsAdvantage === true;
+    "attack" in input.hole ? input.hole.forfeitsAdvantage : undefined;
   return [
     {
       requestRef: requestRef({
@@ -416,7 +416,7 @@ function attackRollRequests(
       holeInstanceKey: input.hole.holeInstanceKey,
       ...(targetId === undefined ? {} : { targetId }),
       mechanicalSources: mechanicalD20TestRollModeSources(input.hole.rollMode),
-      ...(forfeitsAdvantage ? { forfeitsAdvantage: true } : {}),
+      ...(forfeitsAdvantage === true ? { forfeitsAdvantage } : {}),
     },
   ];
 }
