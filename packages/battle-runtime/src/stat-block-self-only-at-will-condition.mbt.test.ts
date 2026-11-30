@@ -98,9 +98,10 @@ function startReplay() {
     }),
   );
   const { state: initialState } = session;
-  const actor = initialState.combatants.get(actorId);
-  if (!isStatBlockBattleCreatureState(actor))
+  const combatant = initialState.combatants.get(actorId);
+  if (!isStatBlockBattleCreatureState(combatant))
     throw new Error("Expected the canonical Oni combatant");
+  const actor = combatant;
 
   const { acts } = discoverBattleActsWithStatBlockProjectionIssues(session);
   const casts = acts.filter(
@@ -124,10 +125,13 @@ function startReplay() {
     },
   });
   expect(cast.initialHoles).toEqual([]);
-  const invocation = statBlockSpellProcedure(
+  const selectedProcedure = statBlockSpellProcedure(
     actor.origin.execution,
     procedureRef,
   );
+  if (selectedProcedure?.access.tag !== "statBlockLeveled")
+    throw new Error("Expected the selected Stat Block spell invocation");
+  const invocation = selectedProcedure;
   expect(invocation).toMatchObject({
     procedure: "directCondition",
     actionCost: "bonusAction",
@@ -137,9 +141,7 @@ function startReplay() {
       components: { verbal: false, somatic: false, hasMaterial: false },
     },
   });
-  if (invocation?.access.tag !== "statBlockLeveled")
-    throw new Error("Expected the selected Stat Block spell invocation");
-  const { invocationRef } = invocation.access;
+  const { invocationRef } = selectedProcedure.access;
   expect(cast.presentation).toMatchObject({
     invocation: { invocationRef },
   });
@@ -397,11 +399,9 @@ function startReplay() {
     const other = state.combatants.get(otherId);
     if (caster === undefined || other === undefined)
       throw new Error("Expected both replay combatants.");
-    const effects = caster.activeEffects.filter(
-      (effect) =>
-        effect.kind === "targetActionEndedSpellCondition" &&
-        effect.condition === "invisible",
-    );
+    const effects = caster.activeEffects
+      .filter((effect) => effect.kind === "targetActionEndedSpellCondition")
+      .filter((effect) => effect.condition === "invisible");
     const active = stage === "Cast" || stage === "Resumed";
     expect(effects).toHaveLength(active ? 1 : 0);
     expect(
