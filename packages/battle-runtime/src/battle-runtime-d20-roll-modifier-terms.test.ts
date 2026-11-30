@@ -56,6 +56,7 @@ import {
   d20RollModifierTerms,
   d20RollModifierTermsTotal,
 } from "./battle-reducer/d20-roll-modifier-terms.ts";
+import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   spellAdmissionIdentity,
@@ -664,6 +665,124 @@ describe("Combining Spell Effects", () => {
       term("stealth-guidance", stealthGuidance),
     ]);
     expect(d20RollModifierTerms(stealthLast, perceptionCheck)).toEqual([]);
+  });
+
+  // ASSUMPTIONS A79: castings combine before any roll is matched.
+  describe("castings for different skills", () => {
+    const stealthCheck = { kind: "ability_check", skill: "stealth" } as const;
+    const perceptionCheck = {
+      kind: "ability_check",
+      skill: "perception",
+    } as const;
+    const strongerStealthGuidance: RollModifierFixture = {
+      ...stealthGuidance,
+      delta: { dice: 2, dieSize: 4, sign: "+" },
+    };
+
+    test("a more potent earlier casting stops a later, weaker one for another skill", () => {
+      const fighter = requireCombatant(
+        withRollModifiers(fighterVsGoblinBattle(), fighterId, goblinId, [
+          ["stronger-stealth-guidance", strongerStealthGuidance],
+          ["perception-guidance", perceptionGuidance],
+        ]),
+        fighterId,
+      );
+
+      expect(d20RollModifierTerms(fighter, stealthCheck)).toEqual([
+        term("stronger-stealth-guidance", strongerStealthGuidance),
+      ]);
+      expect(d20RollModifierTerms(fighter, perceptionCheck)).toEqual([]);
+    });
+
+    test("once the later casting ends, the earlier one applies to its skill again", () => {
+      const fighter = requireCombatant(
+        withRollModifiers(fighterVsGoblinBattle(), fighterId, goblinId, [
+          ["stealth-guidance", stealthGuidance],
+          ["perception-guidance", perceptionGuidance],
+        ]),
+        fighterId,
+      );
+      const laterRef = sourceRef("perception-guidance");
+      const afterItEnds = {
+        ...fighter,
+        activeEffects: fighter.activeEffects.filter(
+          (effect) =>
+            effect.kind !== "d20RollModifier" ||
+            effect.sourceProcedureRef !== laterRef,
+        ),
+      };
+
+      expect(d20RollModifierTerms(fighter, stealthCheck)).toEqual([]);
+      expect(d20RollModifierTerms(afterItEnds, stealthCheck)).toEqual([
+        term("stealth-guidance", stealthGuidance),
+      ]);
+    });
+
+    test("a Stealth check hole drops a Guidance a later Perception Guidance stops", () => {
+      const hideHole = requireResultHole(
+        resolveBattleSubject({
+          state: withRollModifiers(
+            fighterVsGoblinBattle({
+              hidePrerequisites: hidePrerequisites([
+                [fighterId, { kind: "heavilyObscuredOutOfEnemyLineOfSight" }],
+              ]),
+            }),
+            fighterId,
+            goblinId,
+            [
+              ["stealth-guidance", stealthGuidance],
+              ["pass-without-trace", passWithoutTrace],
+              ["perception-guidance", perceptionGuidance],
+            ],
+          ),
+          subject: hide,
+          fills: [],
+        }),
+        "abilityCheck",
+      );
+
+      expect(hideHole.d20RollModifiers).toEqual([
+        term("pass-without-trace", passWithoutTrace),
+      ]);
+    });
+
+    // A synthetic spell that gives a flat bonus to a chosen skill, since
+    // Passive Perception counts only fixed numbers.
+    test("Passive Perception drops a flat bonus a later casting for another skill stops", () => {
+      const perceptionFocus: RollModifierFixture = {
+        spellCombiningKey: SpellCombiningKeySchema.make("synthetic-focus"),
+        on: ["ability_check"],
+        delta: { kind: "fixedNumber", amount: 5, sign: "+" },
+        skillFilter: { kind: "fixed", skill: "perception" },
+      };
+      const stealthFocus: RollModifierFixture = {
+        ...perceptionFocus,
+        skillFilter: { kind: "fixed", skill: "stealth" },
+      };
+      function passivePerceptionDelta(
+        effects: readonly (readonly [string, RollModifierFixture])[],
+      ): number {
+        return passivePerceptionModifierDelta(
+          withRollModifiers(
+            fighterVsGoblinBattle(),
+            fighterId,
+            goblinId,
+            effects,
+          ),
+          fighterId,
+        );
+      }
+
+      expect(
+        passivePerceptionDelta([["perception-focus", perceptionFocus]]),
+      ).toBe(5);
+      expect(
+        passivePerceptionDelta([
+          ["perception-focus", perceptionFocus],
+          ["stealth-focus", stealthFocus],
+        ]),
+      ).toBe(0);
+    });
   });
 
   test("casting Bless on a creature another caster blessed leaves it one Bless term", () => {
