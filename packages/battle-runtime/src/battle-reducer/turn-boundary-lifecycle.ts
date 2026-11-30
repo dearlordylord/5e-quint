@@ -8,7 +8,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reroll
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
-import { d20RollModifierTermsTotal } from "./d20-roll-modifier-terms.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
@@ -3988,20 +3987,6 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
     };
   }
   const fill = fills[0]!;
-  const rollModifiers = d20RollModifierTermsTotal(
-    hole.d20RollModifiers ?? [],
-    fill.d20RollModifierDice ?? [],
-  );
-  if (rollModifiers.tag === "invalid") {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.resultState,
-        "invalidFill",
-        rollModifiers.issue,
-      ),
-    };
-  }
   // The start-turn occurrence resolves in one step with the turn boundary, so
   // a reroll's or an added die's spend needs no replay record.
   const afterRoll = deathSavingThrowAfterRollDecisions({
@@ -4009,7 +3994,7 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
     scope: { kind: "oneStep" },
     roll: { rollerId: input.input.sourceTurn.actorId, holeId: hole.holeId },
     fill,
-    rollModifierBonus: rollModifiers.total,
+    rollModifiers: hole.d20RollModifiers ?? [],
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {

@@ -12,9 +12,11 @@ import type { D20TestDieMinimumFace } from "./d20-test-die-minimum.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { DifficultyClass } from "@dnd/shared/types";
 import type { DeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
+import { d20RollModifierTermsTotal } from "./d20-roll-modifier-terms.ts";
 
 import type {
   BattleAbilityCheckAddedDieHoleOptions,
+  BattleD20RollModifierTerm,
   BattleFill,
   BattleD20TestOutcome,
   BattleD20TestRerollHoleOptions,
@@ -169,21 +171,30 @@ export function savingThrowAfterRollDecisions<T extends BattleD20TestOutcome>(
 
 /**
  * A rolled Death Saving Throw after its after-roll decisions: the roll that
- * stands, which the engine judges.
+ * stands, which the engine judges. The roll modifier terms that reach it
+ * (Bless's d4) add the dice the fill gives for them from the start.
  */
 export function deathSavingThrowAfterRollDecisions(
   input: D20TestAfterRollContext & {
     readonly fill: Extract<BattleFill, { readonly kind: "deathSavingThrow" }>;
-    /** What the roll modifier terms that reach the roll add (Bless's d4). */
-    readonly rollModifierBonus: number;
+    /** The roll modifier terms the Death Saving Throw hole lists. */
+    readonly rollModifiers: readonly BattleD20RollModifierTerm[];
   },
 ): D20TestAfterRoll<
   DeathSavingThrowRoll,
   SavingThrowAfterRollAsk,
   SavingThrowAfterRollUses
 > {
+  const rollModifiers = d20RollModifierTermsTotal(
+    input.rollModifiers,
+    input.fill.d20RollModifierDice ?? [],
+  );
+  if (rollModifiers.tag === "invalid") return rollModifiers;
   return afterRollDecisions(
-    d20TestDeathSavingThrowRerolls(input),
+    d20TestDeathSavingThrowRerolls({
+      ...input,
+      rollModifierBonus: rollModifiers.total,
+    }),
     input.fill.d20TestAddedDice !== undefined,
     (deathSavingThrowRoll) =>
       deathSavingThrowAddedDice({
