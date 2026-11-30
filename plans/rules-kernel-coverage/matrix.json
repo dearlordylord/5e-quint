@@ -6981,13 +6981,21 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-escape-grapple-help.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-help-ability-check.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, which the check uses up, and the other counted Advantage and Disadvantage sources, with one of each cancelling. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, a feature on checks to end a condition, and Help), and every ability check hole with a named ability asks it. The contract tests pin Poisoned on a Hide check, Help cancelling it and being used up, Help for another skill staying, and an escape check's Help and Poisoned.",
+      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
@@ -6998,9 +7006,10 @@
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Advantage",
         ".references/srd-5.2.1/rules-glossary.md#Disadvantage",
+        ".references/srd-5.2.1/playing-the-game.md#Initiative",
         "UBIQUITOUS_LANGUAGE.md#D20-Rolls"
       ],
-      "title": "Every ability check asks one collector which Advantage and Disadvantage reach it, so Poisoned, features, effects, marks, a feature's Advantage on checks to end a condition and Help combine the same way on every check"
+      "title": "The ability checks a battle asks for, and Initiative, ask one collector which Advantage and Disadvantage reach them, so Poisoned, features, effects, marks, a feature's Advantage on checks to end a condition and Help combine the same way on each"
     },
     {
       "id": "BATTLE.MOVEMENT.SPEED_COLLECTOR",
@@ -14307,13 +14316,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, which the check uses up, and counted Advantage and Disadvantage with one of each cancelling, over the D20 Test circumstance core's combination.",
+      "evidence": "Owns how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and counted Advantage and Disadvantage with one of each cancelling, over the D20 Test circumstance core's combination. When Help is used up is owned by the Help core.",
       "obligationIds": ["BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Executable closed examples cover a plain check, Poisoned's Disadvantage, Help cancelling Poisoned and being used up, two Advantage sources not stacking, and one source of each cancelling.",
+      "evidence": "Executable closed examples cover a plain check, Poisoned's Disadvantage, Help cancelling Poisoned, two Advantage sources not stacking, one source of each cancelling, and one Advantage cancelling several Disadvantages.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core-examples.qnt",
       "role": "proof-only"

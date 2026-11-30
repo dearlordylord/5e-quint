@@ -1,15 +1,18 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
-// Every ability check asks one collector which Advantage and Disadvantage
-// reach it. RAW: .references/srd-5.2.1/rules-glossary.md, "Poisoned" ("You
-// have Disadvantage on attack rolls and ability checks"), "Help [Action]"
-// ("That ally has Advantage on the next ability check they make with the
-// chosen skill or tool"), and "Advantage" and "Disadvantage" (a roll with
-// both has neither).
+// The ability checks a battle asks for, and Initiative, ask one collector
+// which Advantage and Disadvantage reach them. RAW:
+// .references/srd-5.2.1/rules-glossary.md, "Poisoned" ("You have
+// Disadvantage on attack rolls and ability checks"), "Help [Action]" ("That
+// ally has Advantage on the next ability check they make with the chosen
+// skill or tool"), and "Advantage" and "Disadvantage" (a roll with both has
+// neither); .references/srd-5.2.1/playing-the-game.md, "Initiative" ("they
+// make a Dexterity check").
 import { describe, expect, test } from "vitest";
 
 import {
   battleId,
   characterSeed,
+  difficultyClass,
   fighterId,
   hidePrerequisites,
   resolveBattleSubject,
@@ -19,6 +22,8 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
+import { requiredInitiativeRollModeForCombatant } from "./battle-reducer/api-lifecycle.ts";
+import { temporaryAbilityCheckRollModeInfluenceSkillCheck } from "./battle-reducer/hole-helpers.ts";
 import { requireResultHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   abilityCheckRoll,
@@ -118,5 +123,24 @@ describe("ability check roll mode collector", () => {
     expect(roll.stateAfterCheck.helpAbilityChecks).toEqual(
       state.helpAbilityChecks,
     );
+  });
+
+  test("Poisoned gives Disadvantage on an Influence check and on Initiative", () => {
+    const poisoned = fighterBattle({ poisoned: true });
+    const plain = fighterBattle({ poisoned: false });
+
+    expect(
+      temporaryAbilityCheckRollModeInfluenceSkillCheck(
+        poisoned,
+        fighterId,
+        difficultyClass(10),
+      ).hole.rollMode,
+    ).toBe("disadvantage");
+    expect(requiredInitiativeRollModeForCombatant(poisoned, fighterId)).toBe(
+      "disadvantage",
+    );
+    expect(
+      requiredInitiativeRollModeForCombatant(plain, fighterId),
+    ).toBeUndefined();
   });
 });

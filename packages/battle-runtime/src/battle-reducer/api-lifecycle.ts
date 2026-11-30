@@ -52,7 +52,6 @@ import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import { battleStatBlockProjectionFailureMessage } from "../stat-block-projection-failure.ts";
 
 import {
-  characterUnitProcedureBindings,
   characterExecutionWithSpellInvocations,
   bindAuthoredSelectedSpellInvocation,
   characterSpellProcedureExecution,
@@ -66,6 +65,7 @@ import {
   positiveHpUnconsciousInitIssue,
 } from "./creature-state.ts";
 import { characterBoundWeaponAttacks } from "./creature-state-queries.ts";
+import { initiativeRollMode } from "./ability-check-roll-mode-collector.ts";
 import { admittedSpellActs } from "./spells-profiles.ts";
 import { spellProcedureMapNonEmpty } from "./spell-procedure-profiles/spell-mechanics-admission.ts";
 import type {
@@ -750,23 +750,12 @@ function initialInitiativeSetupState(
   return new InitialInitiativeSetupWorkflow(session);
 }
 
+/** The roll mode of the combatant's Initiative, from the check collector. */
 export function requiredInitiativeRollModeForCombatant(
   state: BattleState,
   combatantId: CombatantId,
 ): AttackRollMode | undefined {
-  const combatant = state.combatants.get(combatantId);
-  if (combatant?.origin.kind !== "character") {
-    return undefined;
-  }
-  const hasAdvantage = characterUnitProcedureBindings(
-    combatant.origin.execution,
-  ).some(
-    ({ procedure }) =>
-      procedure.kind === "unitSupportProfile" &&
-      typeof procedure.execution !== "string" &&
-      procedure.execution.kind === "passiveInitiativeRollMode",
-  );
-  return hasAdvantage ? "advantage" : undefined;
+  return initiativeRollMode(state, combatantId);
 }
 
 type ValidBattleCreatureAdmission = Extract<

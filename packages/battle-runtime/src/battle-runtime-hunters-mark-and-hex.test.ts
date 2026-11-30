@@ -11,6 +11,7 @@ import {
   battleActSpellPresentation,
 } from "./battle-act-composition.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER
+// KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-marked-damage-rider
 import { describe, expect, test } from "vitest";
 import type {
@@ -68,6 +69,13 @@ import {
   supportedBattleUnitRef,
 } from "./battle-runtime.test-support.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./index.ts";
+
+const hexSearchRoute = {
+  kind: "resolveBattleSubjectWithoutFill",
+  subject: "markedDamageRiderEffect",
+  holes: [],
+  owner: "battleAbilityCheckRollMode",
+} as const;
 
 describe("battle runtime: Hunter's Mark and Hex", () => {
   test("Hunter's Mark adds Force damage to attack-roll hits against the mark and transfers after the mark drops", () => {
@@ -1243,15 +1251,69 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
       ],
     });
     expect(searched.routeEvents).toEqual(
-      expect.arrayContaining([
-        {
-          kind: "resolveBattleSubjectWithoutFill",
-          subject: "markedDamageRiderEffect",
-          holes: [],
-          owner: "battleAbilityCheckRollMode",
-        },
-      ]),
+      expect.arrayContaining([hexSearchRoute]),
     );
+
+    // The route follows the Search check the goblin rolls: Poisoned alone
+    // isn't Hex, and Help's Advantage cancels Hex's Disadvantage.
+    const goblin = hiddenFighterState.combatants.get(goblinId)!;
+    const poisonedGoblin = {
+      ...goblin,
+      conditions: { ...goblin.conditions, poisoned: true },
+    } as typeof goblin;
+    const fighter = hiddenFighterState.combatants.get(fighterId)!;
+    const searchWith = (state: BattleState) => {
+      const check = requireHole(
+        resolveBattleSubject({
+          state,
+          subject: searchSubject,
+          fills: [targetFill(searchTarget, fighterId)],
+        }),
+        "abilityCheck",
+      );
+      return {
+        rollMode: check.rollMode,
+        routeEvents:
+          resolveBattleSubject({
+            state,
+            subject: searchSubject,
+            fills: [
+              targetFill(searchTarget, fighterId),
+              abilityCheckFill(check, 10),
+            ],
+          }).routeEvents ?? [],
+      };
+    };
+    const poisonedNotHexed = searchWith({
+      ...hiddenFighterState,
+      combatants: new Map(hiddenFighterState.combatants)
+        .set(goblinId, poisonedGoblin)
+        .set(fighterId, {
+          ...fighter,
+          activeEffects: fighter.activeEffects.filter(
+            (effect) => effect.kind !== "spellMarkedDamageRider",
+          ),
+        }),
+    });
+    expect(poisonedNotHexed.rollMode).toBe("disadvantage");
+    expect(poisonedNotHexed.routeEvents).not.toContainEqual(hexSearchRoute);
+    const poisonedAndHexed = searchWith({
+      ...hiddenFighterState,
+      combatants: new Map(hiddenFighterState.combatants).set(
+        goblinId,
+        poisonedGoblin,
+      ),
+    });
+    expect(poisonedAndHexed.rollMode).toBe("disadvantage");
+    expect(poisonedAndHexed.routeEvents).toContainEqual(hexSearchRoute);
+    const helpedAndHexed = searchWith({
+      ...hiddenFighterState,
+      helpAbilityChecks: [
+        { helperId: fighterId, allyId: goblinId, skill: "perception" },
+      ],
+    });
+    expect(helpedAndHexed.rollMode).toBe("normal");
+    expect(helpedAndHexed.routeEvents).not.toContainEqual(hexSearchRoute);
   });
 
   test("Hex retarget waits until a later turn after the cursed target drops", () => {

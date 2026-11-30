@@ -8311,6 +8311,7 @@
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/character-execution-admission.ts",
         "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
         "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
       "sourceBoundary": "Selected class-feature admission consumes parsed Surface facts. Execution uses generic passive Initiative or ongoing-feature activation movement facts and existing movement validation without authored identity dispatch.",
@@ -55389,6 +55390,7 @@
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/character-execution-admission.ts",
             "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
           "sourceBoundary": "Selected class-feature admission consumes parsed Surface facts. Execution uses generic passive Initiative or ongoing-feature activation movement facts and existing movement validation without authored identity dispatch.",

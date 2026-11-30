@@ -6,7 +6,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
-import { abilityCheckRoll } from "./ability-check-roll-mode-collector.ts";
+import {
+  abilityCheckRoll,
+  type SkillAbilityCheckContext,
+} from "./ability-check-roll-mode-collector.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -183,11 +186,7 @@ export interface BattleSkillCheck {
 function skillCheck(
   state: BattleState,
   actorId: CombatantId,
-  check: {
-    readonly ability: Ability;
-    readonly skill: Skill;
-    readonly targetId?: CombatantId;
-  },
+  check: SkillAbilityCheckContext,
   hole: {
     readonly holeInstanceKey: HoleInstanceKey;
     readonly holeId: BattleHoleId;
@@ -240,27 +239,29 @@ export function hideSkillCheck(
   );
 }
 
+/** Search's Wisdom (Perception) check, looking for the target if it has one. */
+export function searchAbilityCheck(
+  targetId?: CombatantId,
+): SkillAbilityCheckContext {
+  return {
+    ability: "wis",
+    skill: "perception",
+    ...optionalProperty("targetId", targetId),
+  };
+}
+
 export function searchSkillCheck(
   dc: DifficultyClass,
   state: BattleState,
   actorId: CombatantId,
   targetId?: CombatantId,
 ): BattleSkillCheck {
-  return skillCheck(
-    state,
-    actorId,
-    {
-      ability: "wis",
-      skill: "perception",
-      ...optionalProperty("targetId", targetId),
-    },
-    {
-      holeInstanceKey: SEARCH_ABILITY_CHECK_HOLE_INSTANCE,
-      holeId: SEARCH_ABILITY_CHECK_HOLE_ID,
-      label: `Search Wisdom (Perception) check (DC ${dc})`,
-      dc,
-    },
-  );
+  return skillCheck(state, actorId, searchAbilityCheck(targetId), {
+    holeInstanceKey: SEARCH_ABILITY_CHECK_HOLE_INSTANCE,
+    holeId: SEARCH_ABILITY_CHECK_HOLE_ID,
+    label: `Search Wisdom (Perception) check (DC ${dc})`,
+    dc,
+  });
 }
 
 export function escapeSpellRestraintSkillCheck(

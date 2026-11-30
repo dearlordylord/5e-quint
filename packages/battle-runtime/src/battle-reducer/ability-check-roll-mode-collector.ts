@@ -8,13 +8,18 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-ability-check-roll-mode
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 //
-// Every ability check asks this collector which Advantage and Disadvantage
-// reach it. Each source is written once here.
+// The ability checks a battle asks for, and Initiative, ask this collector
+// which Advantage and Disadvantage reach them. Each source is written once
+// here. Dispel Magic's spellcasting ability check doesn't ask it yet: its
+// hole carries the caster's modifier but not which ability that is.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Poisoned" ("You have
 // Disadvantage on attack rolls and ability checks"), "Advantage" and
-// "Disadvantage" (one of each cancels, however many there are), and "Help"
-// (the ally's next ability check with the chosen skill has Advantage).
+// "Disadvantage" (one of each cancels, however many there are), and "Help
+// [Action]" (the ally "has Advantage on the next ability check they make with
+// the chosen skill or tool"); .references/srd-5.2.1/playing-the-game.md,
+// "Initiative" ("they make a Dexterity check").
 import { Match } from "effect";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -54,6 +59,7 @@ export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "temporaryRollModeEffect",
   "skillFeature",
   "conditionEndFeature",
+  "initiativeFeature",
   "help",
 ] as const;
 export type AbilityCheckRollModeSource =
@@ -61,23 +67,32 @@ export type AbilityCheckRollModeSource =
 
 export type AbilityCheckRollModeContribution = {
   readonly source: AbilityCheckRollModeSource;
-  readonly mode: "advantage" | "disadvantage";
+  readonly mode: Exclude<AttackRollMode, "normal">;
 };
 
-/** What the check is: its ability, and what it names beyond that. */
-export type AbilityCheckContext = {
+type AbilityCheckContextBase = {
   readonly ability: Ability;
-  readonly skill?: Skill;
-  /** The creature the check looks for, when a source names one. */
-  readonly targetId?: CombatantId;
   /** The condition the check is made to end, when it is made to end one. */
   readonly endingCondition?: Condition;
 };
 
-/** A check with a skill, which a Help benefit for that skill can reach. */
-export type SkillAbilityCheckContext = AbilityCheckContext & {
-  readonly skill: Skill;
+/** A check of an ability alone, with no skill and nothing it looks for. */
+export type AbilityOnlyCheckContext = AbilityCheckContextBase & {
+  readonly skill?: never;
+  readonly targetId?: never;
 };
+
+/** A check with a skill, which a Help benefit for that skill can reach. */
+export type SkillAbilityCheckContext = AbilityCheckContextBase & {
+  readonly skill: Skill;
+  /** The creature the check looks for, when a source names one. */
+  readonly targetId?: CombatantId;
+};
+
+/** What the check is: its ability, and what it names beyond that. */
+export type AbilityCheckContext =
+  | AbilityOnlyCheckContext
+  | SkillAbilityCheckContext;
 
 // A source whose roll mode is "normal" gives neither Advantage nor
 // Disadvantage.
@@ -265,9 +280,8 @@ function skillContributions(
   rollerId: CombatantId,
   context: AbilityCheckContext,
 ): readonly AbilityCheckRollModeContribution[] {
-  const skill = context.skill;
-  if (skill === undefined) return [];
-  const check = { ...context, skill };
+  if (context.skill === undefined) return [];
+  const check: SkillAbilityCheckContext = context;
   return [
     ...markedTargetFindingContributions(roller, rollerId, check),
     ...temporaryRollModeContributions(roller, rollerId, check),
@@ -332,18 +346,79 @@ export function collectedAbilityCheckRollMode(
   state: BattleState,
   rollerId: CombatantId,
   ability: Ability,
-  context?: {
-    readonly skill?: Skill;
+  skillCheck?: {
+    readonly skill: Skill;
     readonly targetId?: CombatantId;
   },
 ): AttackRollMode | undefined {
   return abilityCheckRollModeFromContributions(
-    abilityCheckRollModeContributions(state, rollerId, {
-      ability,
-      ...optionalProperty("skill", context?.skill),
-      ...optionalProperty("targetId", context?.targetId),
-    }),
+    abilityCheckRollModeContributions(
+      state,
+      rollerId,
+      skillCheck === undefined
+        ? { ability }
+        : {
+            ability,
+            skill: skillCheck.skill,
+            ...optionalProperty("targetId", skillCheck.targetId),
+          },
+    ),
   );
+}
+
+/**
+ * Every source that reaches a check with a skill, a Help benefit for the
+ * skill included. Reading it doesn't use the benefit up: `abilityCheckRoll`
+ * does that when the check is made.
+ */
+export function abilityCheckRollContributions(
+  state: BattleState,
+  rollerId: CombatantId,
+  check: SkillAbilityCheckContext,
+): readonly AbilityCheckRollModeContribution[] {
+  return [
+    ...abilityCheckRollModeContributions(state, rollerId, check),
+    ...contributionsWhen(
+      helpAbilityCheckGrantsAdvantage(state, rollerId, check.skill),
+      "help",
+      "advantage",
+    ),
+  ];
+}
+
+// A feature's Advantage on Initiative (Feral Instinct).
+function initiativeFeatureContributions(
+  combatant: BattleCreatureState,
+): readonly AbilityCheckRollModeContribution[] {
+  return contributionsWhen(
+    combatant.origin.kind === "character" &&
+      characterUnitProcedureBindings(combatant.origin.execution).some(
+        ({ procedure }) =>
+          procedure.kind === "unitSupportProfile" &&
+          typeof procedure.execution !== "string" &&
+          procedure.execution.kind === "passiveInitiativeRollMode",
+      ),
+    "initiativeFeature",
+    "advantage",
+  );
+}
+
+/**
+ * The roll mode of the combatant's Initiative, a Dexterity check. Surprise,
+ * which gives Disadvantage on it, is the host's to set, so it isn't counted.
+ */
+export function initiativeRollMode(
+  state: BattleState,
+  combatantId: CombatantId,
+): AttackRollMode | undefined {
+  const combatant = state.combatants.get(combatantId);
+  if (combatant === undefined) return undefined;
+  return abilityCheckRollModeFromContributions([
+    ...abilityCheckRollModeContributions(state, combatantId, {
+      ability: "dex",
+    }),
+    ...initiativeFeatureContributions(combatant),
+  ]);
 }
 
 /**
@@ -363,14 +438,9 @@ export function abilityCheckRoll(
   check: SkillAbilityCheckContext,
 ): AbilityCheckRoll {
   return {
-    rollMode: abilityCheckRollModeFromContributions([
-      ...abilityCheckRollModeContributions(state, rollerId, check),
-      ...contributionsWhen(
-        helpAbilityCheckGrantsAdvantage(state, rollerId, check.skill),
-        "help",
-        "advantage",
-      ),
-    ]),
+    rollMode: abilityCheckRollModeFromContributions(
+      abilityCheckRollContributions(state, rollerId, check),
+    ),
     stateAfterCheck: consumeHelpAbilityChecks(state, rollerId, check.skill),
   };
 }

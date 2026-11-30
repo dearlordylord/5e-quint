@@ -12,25 +12,35 @@ module abilityCheckRollModeCollectorCoreExamples {
   }
 
   run plainCheckIsNormal = all {
-    assert(abilityCheckRoll(plainCheck) == { mode: NormalD20TestRoll, helpUsed: false })
+    assert(abilityCheckRollMode(plainCheck) == NormalD20TestRoll)
   }
 
   run poisonedHasDisadvantageOnEveryCheck = all {
-    assert(abilityCheckRoll({ ...plainCheck, poisoned: true }).mode == DisadvantageD20TestRoll)
+    assert(abilityCheckRollMode({ ...plainCheck, poisoned: true }) == DisadvantageD20TestRoll)
   }
 
-  run helpCancelsPoisonedAndIsUsedUp = all {
+  run helpCancelsPoisoned = all {
     val helpedWhilePoisoned = { ...plainCheck, poisoned: true, helpBenefit: true }
-    assert(abilityCheckRoll(helpedWhilePoisoned) == { mode: NormalD20TestRoll, helpUsed: true })
+    assert(abilityCheckRollMode(helpedWhilePoisoned) == NormalD20TestRoll)
   }
 
   run manySourcesOfOneKindDoNotStack = all {
     val twiceAdvantaged = { ...plainCheck, helpBenefit: true, otherAdvantageSources: 2 }
-    assert(abilityCheckRoll(twiceAdvantaged).mode == AdvantageD20TestRoll)
+    assert(abilityCheckRollMode(twiceAdvantaged) == AdvantageD20TestRoll)
   }
 
   run oneSourceOfEachCancels = all {
-    val hexedWithLargeForm = { ...plainCheck, otherAdvantageSources: 1, otherDisadvantageSources: 2 }
-    assert(abilityCheckRoll(hexedWithLargeForm).mode == NormalD20TestRoll)
+    val hexedWithLargeForm = { ...plainCheck, otherAdvantageSources: 1, otherDisadvantageSources: 1 }
+    assert(abilityCheckRollMode(hexedWithLargeForm) == NormalD20TestRoll)
+  }
+
+  run oneAdvantageCancelsSeveralDisadvantages = all {
+    val helpedHexedAndPoisoned = {
+      ...plainCheck,
+      poisoned: true,
+      helpBenefit: true,
+      otherDisadvantageSources: 1,
+    }
+    assert(abilityCheckRollMode(helpedHexedAndPoisoned) == NormalD20TestRoll)
   }
 }
