@@ -2,7 +2,9 @@ import { Option } from "effect";
 import { expect, test } from "vitest";
 import {
   combatantId,
+  discoverBattleActs,
   resolveBattleSubject,
+  snapshotBattle,
   type BattleFill,
 } from "@dnd/battle-runtime";
 import {
@@ -33,7 +35,6 @@ import {
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import {
   attackRollFill,
-  attackSubject,
   attackTargetFill,
   battleSessionFromSheets,
   characterSheet,
@@ -207,11 +208,29 @@ function primaryAttack(
     ],
   });
   const { state } = session;
-  const subject = attackSubject(
-    session,
-    fighterId,
-    catalog.requireUnit(weaponId).name,
+  const actor = snapshotBattle(state).combatants.find(
+    ({ combatantId }) => combatantId === fighterId,
   );
+  if (actor?.origin.kind !== "character") {
+    throw new Error("Expected the Fighter's admitted attack execution.");
+  }
+  const { attackProcedureRef } = actor.origin.attackExecution;
+  const attacks = discoverBattleActs(session).flatMap(({ subject }) =>
+    subject.tag === "action" &&
+    subject.action === "attack" &&
+    subject.attackAbility !== undefined &&
+    subject.actorId === fighterId &&
+    subject.procedureRef === attackProcedureRef &&
+    subject.weaponChange === undefined &&
+    subject.weaponDelivery === undefined
+      ? [subject]
+      : [],
+  );
+  expect(attacks).toHaveLength(1);
+  const [subject] = attacks;
+  if (subject === undefined) {
+    throw new Error("Expected an ordinary attack with the equipped weapon.");
+  }
   const resolve = (fills: readonly BattleFill[]) =>
     resolveBattleSubject({ state, subject, fills });
   const target = requireHole(resolve([]), "targetChoice");
