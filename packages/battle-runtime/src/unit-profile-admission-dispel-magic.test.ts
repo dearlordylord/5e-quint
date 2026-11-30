@@ -68,6 +68,7 @@ import type {
 import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   battleSpellExecutionSourceFromAdmission,
+  type BattleReactionReductionRangeFactRequest,
   type BattleStoredLightEmitterTemplate,
 } from "./battle-state-execution.ts";
 import {
@@ -97,6 +98,7 @@ import {
   spellRecord,
 } from "./unit-profile-admission-spell-record.test-support.ts";
 import { ongoingSpellEndProfile } from "./battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts";
+import { ABILITY_CHECK_REACTION_RANGE_FACT_UNREQUESTED_MESSAGE } from "./battle-reducer/ability-check-success-window.ts";
 import type { SpellMechanicsAdmissionSource } from "./battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts";
 import type { CharacterSpellAdmissionActor } from "./battle-reducer/spell-procedure-profiles/profile.ts";
 import {
@@ -3039,9 +3041,153 @@ describe("Cutting Words on Dispel Magic's spellcasting ability check", () => {
     }
     expect(bard.origin.resources[0]?.usesRemaining).toBe(0);
   });
+
+  // Each spell's check is judged against its own DC, so lowering one leaves
+  // the other check, already rolled, as it stands.
+  test("a reduction on one spell's check keeps the other spell's check", () => {
+    const { session, act, targetFill, checkHoles, emitters } =
+      dispelCheckWithCuttingWordsBard({ spellCount: 2 });
+    const [firstHole, secondHole] = checkHoles;
+    if (firstHole === undefined || secondHole === undefined) {
+      throw new Error("Expected a check for each higher-level spell.");
+    }
+    const rolled = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [targetFill, ...fills],
+      });
+    const secondCheck = rolledAbilityCheckFill(secondHole, {
+      total: 16,
+      naturalD20: 13,
+    });
+    const request = requireResultHole(
+      rolled([
+        rolledAbilityCheckFill(firstHole, { total: 15, naturalD20: 12 }),
+        secondCheck,
+      ]),
+      "spellcastingAbilityCheck",
+    ).reactionReductionRangeFactRequests?.[0];
+    if (request === undefined) {
+      throw new Error("Expected the Bard's range request.");
+    }
+    const window = rolled([
+      placedDispelCheck(firstHole, 15, request),
+      secondCheck,
+    ]);
+    if (window.tag !== "needsHoles") {
+      throw new Error("Expected the Cutting Words Reaction window.");
+    }
+    const decision = battleFrontierInterruptDecisionForState(window.state);
+    if (decision === null || decision === undefined) {
+      throw new Error("Expected the Cutting Words decision.");
+    }
+    const choice = reactionModifierChoice(
+      decision.choices,
+      "bard_cutting_words",
+      "abilityCheckReduction",
+    );
+    const reductionHole = choice.initialHoles[0];
+    if (reductionHole === undefined) {
+      throw new Error("Expected the reduction die hole.");
+    }
+
+    const resolved = requireResolved(
+      resolveBattleInterrupt({
+        state: window.state,
+        fill: interruptDecisionFill(decision.decisionHole, {
+          kind: "resolve",
+          responderId: spellTargetId,
+          choice: {
+            kind: "reactionRollOrDamageReduction",
+            procedureRef: choice.modifier.procedureRef,
+            modifierKind: "abilityCheckReduction",
+            fills: [
+              {
+                kind: "rolledDice",
+                holeId: reductionHole.holeId,
+                value: [rolledDiceGroup([4])],
+              },
+            ],
+          },
+        }),
+      }),
+    ).state;
+
+    // The lowered check leaves its spell; the other check still ends its own.
+    const remaining = emitters.filter((emitter) =>
+      resolved.lightEmitters.some(
+        (candidate) =>
+          candidate.kind === "spellLightEmitter" &&
+          candidate.sourceEffectId === emitter.sourceEffectId,
+      ),
+    );
+    expect(remaining).toHaveLength(1);
+  });
+
+  test("a range reported for a creature the check didn't ask about is refused", () => {
+    const { session, act, targetFill, checkHole } =
+      dispelCheckWithCuttingWordsBard();
+    const request = requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          targetFill,
+          rolledAbilityCheckFill(checkHole, { total: 15, naturalD20: 12 }),
+        ],
+      }),
+      "spellcastingAbilityCheck",
+    ).reactionReductionRangeFactRequests?.[0];
+    if (request === undefined) {
+      throw new Error("Expected the Bard's range request.");
+    }
+
+    expect(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          targetFill,
+          placedDispelCheck(checkHole, 15, {
+            ...request,
+            reactorId: spellCasterId,
+          }),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: ABILITY_CHECK_REACTION_RANGE_FACT_UNREQUESTED_MESSAGE,
+    });
+  });
 });
 
-function dispelCheckWithCuttingWordsBard() {
+function placedDispelCheck(
+  checkHole: Parameters<typeof rolledAbilityCheckFill>[0],
+  total: number,
+  request: BattleReactionReductionRangeFactRequest,
+) {
+  return {
+    ...rolledAbilityCheckFill(checkHole, { total, naturalD20: 12 }),
+    reactionReductionRangeFacts: [
+      {
+        kind: "reactionRollOrDamageReductionTargetWithinRange" as const,
+        reactorId: request.reactorId,
+        targetId: spellCasterId,
+        sourceProcedureRef: request.sourceProcedureRef,
+        rangeFeet: request.rangeFeet,
+      },
+    ],
+  };
+}
+
+function dispelCheckWithCuttingWordsBard(
+  input: {
+    /** Higher-level spells on the object, each with its own check. */
+    readonly spellCount?: number;
+  } = {},
+) {
   const objectId = battleObjectId("dispel-cutting-words-object");
   const cuttingWords = cuttingWordsUnit();
   const base = spellBattle({
@@ -3057,21 +3203,29 @@ function dispelCheckWithCuttingWordsBard() {
     targetResources: [cuttingWordsResource({ unit: cuttingWords })],
     targetUnitRefs: [reactionModifierUnitRef(cuttingWords.id)],
   });
-  const emitter = objectSpellEmitter({
-    objectId,
-    sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-      base,
-      spellCasterId,
-      spellSlotInvocationRef(continualFlameUnitId, 4, "objectLight"),
-    ),
-    sourceCombatantId: spellCasterId,
-    sourceSpellLevel: 4,
-  });
+  const sourceProcedureRef = requireCharacterSpellProcedureRefForTest(
+    base,
+    spellCasterId,
+    spellSlotInvocationRef(continualFlameUnitId, 4, "objectLight"),
+  );
+  const emitters = Array.from({ length: input.spellCount ?? 1 }, (_, index) =>
+    objectSpellEmitter({
+      objectId,
+      sourceProcedureRef,
+      sourceEffectId: `dispel-cutting-words-flame-${index}`,
+      sourceCombatantId: spellCasterId,
+      sourceSpellLevel: 4,
+    }),
+  );
+  const [emitter] = emitters;
+  if (emitter === undefined) throw new Error("Expected a spell on the object.");
   const allocated = battleStateWithAllocatedEffectOccurrencesForTest({
     state: base.state,
-    occurrences: [
-      { kind: "storedLightEmitter", ownerId: spellCasterId, emitter },
-    ],
+    occurrences: emitters.map((spellEmitter) => ({
+      kind: "storedLightEmitter" as const,
+      ownerId: spellCasterId,
+      emitter: spellEmitter,
+    })),
   });
   const bard = requireCombatant(allocated.state, spellTargetId);
   const session = battleRuntimeSessionForTest({
@@ -3093,13 +3247,17 @@ function dispelCheckWithCuttingWordsBard() {
     hole: requireHole(act.initialHoles, "ongoingSpellTargetChoice"),
     target: { kind: "object", objectId },
   });
-  const checkHole = requireResultHole(
-    resolveBattleSubject({
-      state: session.state,
-      subject: act.subject,
-      fills: [targetFill],
-    }),
-    "spellcastingAbilityCheck",
-  );
-  return { session, act, targetFill, checkHole, emitter };
+  const asked = resolveBattleSubject({
+    state: session.state,
+    subject: act.subject,
+    fills: [targetFill],
+  });
+  const checkHole = requireResultHole(asked, "spellcastingAbilityCheck");
+  const checkHoles =
+    asked.tag === "needsHoles" && asked.frontier.kind === "holes"
+      ? asked.frontier.holes.filter(
+          (hole) => hole.kind === "spellcastingAbilityCheck",
+        )
+      : [];
+  return { session, act, targetFill, checkHole, checkHoles, emitter, emitters };
 }

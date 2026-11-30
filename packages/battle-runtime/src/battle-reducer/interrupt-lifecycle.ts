@@ -3,6 +3,7 @@
 
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   readiedAttackWeaponChangesEqual,
   sameBattleSubject,
@@ -11,7 +12,6 @@ import { interruptChoiceResponderId } from "../battle-state-execution.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleAttackDamageEvent,
-  BattleAbilityCheckSucceededContinuation,
   BattleReactionRollReduction,
   BattleAttackHitContinuation,
   BattleFill,
@@ -1088,7 +1088,7 @@ const frameAfterAbilityCheckReduction: ReactionModifierFrameChange<
           ...frame.abilityCheck,
           total: frame.abilityCheck.total - reduction,
         },
-        continuation: abilityCheckReducedContinuation(
+        continuation: continuationWithReactionRollReduction(
           frame.continuation,
           { holeId: frame.abilityCheck.holeId, amount: reduction },
           frame.abilityCheckDependentFillHoleIds,
@@ -1143,48 +1143,21 @@ const frameAfterDamageRollReduction: ReactionModifierFrameChange<
   };
 };
 
-/** Retain the reduction as subject-owned evidence; accepted raw rolls do not change. */
-function reactionLoweredContinuation(
-  continuation: BattleAttackHitContinuation,
-  reduction: BattleReactionRollReduction,
-  dependentFillHoleIds: readonly BattleFill["holeId"][],
-): BattleAttackHitContinuation {
-  const withReduction = <
-    Continuation extends Exclude<
-      BattleAttackHitContinuation,
-      { readonly kind: "resolved" }
-    >,
-  >(
-    retained: Continuation,
-  ): Continuation => ({
-    ...retained,
-    fills: retained.fills.filter(
-      (fill) => !dependentFillHoleIds.includes(fill.holeId),
-    ),
-    acceptedReactionRollReductions: [
-      ...(retained.acceptedReactionRollReductions ?? []),
-      reduction,
-    ],
-  });
-  return Match.value(continuation).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      replay: withReduction,
-      weaponMasteryCleave: withReduction,
-      huntersPreyHordeBreaker: withReduction,
-      resolved: (retained) => retained,
-    }),
-  );
-}
-
 /**
- * Retain an ability check's reduction as subject-owned evidence. The fills
- * after the check assumed its success, so the replay asks for them again.
+ * A subject's continuation with a Reaction's reduction of one of its rolls
+ * retained as its evidence. Accepted raw rolls don't change; the fills that
+ * assumed the roll's result are dropped, so the replay asks for them again.
  */
-function abilityCheckReducedContinuation(
-  continuation: BattleAbilityCheckSucceededContinuation,
+function continuationWithReactionRollReduction<
+  Continuation extends {
+    readonly fills: readonly BattleFill[];
+    readonly acceptedReactionRollReductions?: ReadonlyNonEmptyArray<BattleReactionRollReduction>;
+  },
+>(
+  continuation: Continuation,
   reduction: BattleReactionRollReduction,
   dependentFillHoleIds: readonly BattleFill["holeId"][],
-): BattleAbilityCheckSucceededContinuation {
+): Continuation {
   return {
     ...continuation,
     fills: continuation.fills.filter(
@@ -1195,6 +1168,35 @@ function abilityCheckReducedContinuation(
       reduction,
     ],
   };
+}
+
+/** An attack roll's reduction, retained on each continuation that replays the attack. */
+function reactionLoweredContinuation(
+  continuation: BattleAttackHitContinuation,
+  reduction: BattleReactionRollReduction,
+  dependentFillHoleIds: readonly BattleFill["holeId"][],
+): BattleAttackHitContinuation {
+  const withReduction = <
+    Retained extends Exclude<
+      BattleAttackHitContinuation,
+      { readonly kind: "resolved" }
+    >,
+  >(
+    retained: Retained,
+  ): Retained =>
+    continuationWithReactionRollReduction(
+      retained,
+      reduction,
+      dependentFillHoleIds,
+    );
+  return Match.value(continuation).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      replay: withReduction,
+      weaponMasteryCleave: withReduction,
+      huntersPreyHordeBreaker: withReduction,
+      resolved: (retained) => retained,
+    }),
+  );
 }
 
 type AdmittedInterruptChoice =

@@ -18,10 +18,12 @@ import type {
   BattleHole,
   BattleHoleId,
   BattleInterruptRouteOptions,
+  BattleReactionReductionRangeFact,
   BattleReactionReductionRangeFactRequest,
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
@@ -37,6 +39,11 @@ export type StandingAbilityCheck = {
     BattleHole,
     { readonly kind: "abilityCheck" | "spellcastingAbilityCheck" }
   >;
+  /**
+   * The holes the subject asked with the check, its own included. A later
+   * fill that answers one of them doesn't depend on the check's result.
+   */
+  readonly askedWithHoleIds: readonly BattleHoleId[];
   /** The total after the check's rerolls, added dice and accepted reductions. */
   readonly total: number;
   /** The state before the check's own decisions spend anything. */
@@ -54,11 +61,37 @@ export type AbilityCheckSuccessWindow =
       >;
     }
   | {
+      /** The check's fill reports a range no reactor of the check was asked for. */
+      readonly tag: "invalidRangeFacts";
+      readonly message: string;
+    }
+  | {
       /** The check's hole is asked again, for the range of each reactor it lists. */
       readonly tag: "rangeRequired";
       readonly check: StandingAbilityCheck;
       readonly requests: ReadonlyNonEmptyArray<BattleReactionReductionRangeFactRequest>;
     };
+
+export const ABILITY_CHECK_REACTION_RANGE_FACT_UNREQUESTED_MESSAGE =
+  "An ability check's Reaction range facts must answer the check hole's range requests for its roller.";
+
+/** Each reported range answers one of the check's requests, about its roller. */
+function rangeFactsAnswerRequests(
+  facts: readonly BattleReactionReductionRangeFact[],
+  requests: readonly BattleReactionReductionRangeFactRequest[],
+  rollerId: CombatantId,
+): boolean {
+  return facts.every(
+    (fact) =>
+      fact.targetId === rollerId &&
+      requests.some(
+        (request) =>
+          request.reactorId === fact.reactorId &&
+          request.sourceProcedureRef === fact.sourceProcedureRef &&
+          request.rangeFeet === fact.rangeFeet,
+      ),
+  );
+}
 
 type ResumedRouteOccurrence =
   | {
@@ -168,6 +201,18 @@ function checkSuccessWindow(input: {
       requests: [firstRequest, ...otherRequests],
     };
   }
+  if (
+    !rangeFactsAnswerRequests(
+      rangeFacts,
+      [firstRequest, ...otherRequests],
+      rollerId,
+    )
+  ) {
+    return {
+      tag: "invalidRangeFacts",
+      message: ABILITY_CHECK_REACTION_RANGE_FACT_UNREQUESTED_MESSAGE,
+    };
+  }
   const windowState: BattleState = {
     ...state,
     subjectResolutionPhase: {
@@ -187,7 +232,8 @@ function checkSuccessWindow(input: {
       },
       abilityCheckDependentFillHoleIds: fills
         .slice(check.fillIndex + 1)
-        .map((fill) => fill.holeId),
+        .map((fill) => fill.holeId)
+        .filter((holeId) => !check.askedWithHoleIds.includes(holeId)),
       reactionReductionRangeFacts: rangeFacts,
       continuation: abilityCheckSucceededContinuation(
         input.resolutionInput,

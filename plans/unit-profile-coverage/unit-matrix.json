@@ -654,7 +654,7 @@
         "packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts",
         "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts"
       ],
-      "sourceBoundary": "On attack rolls, ability checks, saving throws and rolled Death Saving Throws the die is offered on the battle's D20 Test holes once the test's rerolls are decided and while the test as it stands fails, and expended when rolled; an attack roll that a Reaction turns into a miss is offered the die when the attack replays.",
+      "sourceBoundary": "On attack rolls, ability checks, saving throws and rolled Death Saving Throws the die is offered on the battle's D20 Test holes once the test's rerolls are decided and while the test as it stands fails, and expended when rolled; an attack roll that a Reaction turns into a miss, or an ability check that Cutting Words turns into a failure, is offered the die when its subject replays.",
       "taskRefs": [
         "SRDINV72B"
       ],
@@ -675,6 +675,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/attack-roll-added-dice.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
         }
       ]
     },
@@ -26963,7 +26967,7 @@
             "packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts",
             "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts"
           ],
-          "sourceBoundary": "On attack rolls, ability checks, saving throws and rolled Death Saving Throws the die is offered on the battle's D20 Test holes once the test's rerolls are decided and while the test as it stands fails, and expended when rolled; an attack roll that a Reaction turns into a miss is offered the die when the attack replays.",
+          "sourceBoundary": "On attack rolls, ability checks, saving throws and rolled Death Saving Throws the die is offered on the battle's D20 Test holes once the test's rerolls are decided and while the test as it stands fails, and expended when rolled; an attack roll that a Reaction turns into a miss, or an ability check that Cutting Words turns into a failure, is offered the die when its subject replays.",
           "taskRefs": [
             "SRDINV72B"
           ],
@@ -26984,6 +26988,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/attack-roll-added-dice.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
             }
           ]
         }

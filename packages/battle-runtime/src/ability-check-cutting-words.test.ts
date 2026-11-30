@@ -1,4 +1,5 @@
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.reaction-roll-or-damage-reduction
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.reaction-roll-or-damage-reduction unit-feature.bardic-inspiration-failed-d20-test
+// KERNEL-COVERAGE: parity-witness BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // Cutting Words on an ability check through the battle. SRD 5.2.1, Cutting
 // Words: "When a creature that you can see within 60 feet of yourself ...
 // succeeds on an ability check ..., you can take a Reaction to expend one
