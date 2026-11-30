@@ -478,7 +478,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
     const expiringTarget = {
       ...target,
       activeEffects: target.activeEffects.map((effect) =>
-        effect.kind === "speedDelta" &&
+        effect.kind === "speedModifier" &&
         effect.sourceCombatantId === spellCasterId
           ? {
               ...effect,
@@ -605,11 +605,14 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       state,
       ownerId: spellTargetId,
       effect: {
-        kind: "speedDelta",
-        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        },
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
-        deltaFeet: movementDeltaFeet(10),
         expiresAt: {
           kind: "duration",
           durationTicks: elapsedTimeTicks(600),
@@ -651,7 +654,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
         .get(spellTargetId)
         ?.activeEffects.filter(
           (effect) =>
-            effect.kind === "speedDelta" &&
+            effect.kind === "speedModifier" &&
             effect.sourceCombatantId === spellCasterId,
         ) ?? [];
     expect(speedEffects).toEqual([

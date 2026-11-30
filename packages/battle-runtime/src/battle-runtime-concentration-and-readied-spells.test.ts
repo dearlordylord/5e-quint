@@ -826,7 +826,7 @@ describe("battle runtime: Concentration and readied spells", () => {
     expect(
       requireResolved(released).state.combatants.get(goblinId),
     ).toMatchObject({
-      activeEffects: [{ kind: "speedDelta" }],
+      activeEffects: [{ kind: "speedModifier" }],
     });
   });
 

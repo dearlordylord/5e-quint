@@ -4,13 +4,13 @@ module combiningSpellEffectsCoreExamples {
   import combiningSpellEffectsCore.* from "./combining-spell-effects-core"
 
   // Shield of Faith: +2 Armor Class, as potent as its bonus.
-  pure val shieldOfFaith: SpellCasting = { spellCombiningKey: "shieldOfFaith", potency: 2 }
+  pure val shieldOfFaith: SpellCasting = { spellCombiningKey: "shieldOfFaith", potency: wholePotency(2) }
   // A stronger casting of a synthetic Armor Class bonus spell, and a weaker one.
-  pure val strongWard: SpellCasting = { spellCombiningKey: "ward", potency: 3 }
-  pure val weakWard: SpellCasting = { spellCombiningKey: "ward", potency: 1 }
+  pure val strongWard: SpellCasting = { spellCombiningKey: "ward", potency: wholePotency(3) }
+  pure val weakWard: SpellCasting = { spellCombiningKey: "ward", potency: wholePotency(1) }
   // Longstrider (+10 feet) and Ray of Frost (-10 feet): as potent as the feet.
-  pure val longstrider: SpellCasting = { spellCombiningKey: "longstrider", potency: 10 }
-  pure val rayOfFrost: SpellCasting = { spellCombiningKey: "rayOfFrost", potency: 10 }
+  pure val longstrider: SpellCasting = { spellCombiningKey: "longstrider", potency: wholePotency(10) }
+  pure val rayOfFrost: SpellCasting = { spellCombiningKey: "rayOfFrost", potency: wholePotency(10) }
 
   run twoCastingsOfOneSpellAddOnce = all {
     assert(appliedAmountTotal([shieldOfFaith, shieldOfFaith], [2, 2]) == 2),

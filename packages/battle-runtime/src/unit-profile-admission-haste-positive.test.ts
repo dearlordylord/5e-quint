@@ -230,7 +230,7 @@ describe("compositeTargetBuffWithAftermath static mechanics admission", () => {
       procedure: "compositeTargetBuffWithAftermath",
       rangeFeet: 30,
       activeEffects: {
-        speedRatio: { numerator: 2, denominator: 1 },
+        speedRatio: { change: { kind: "ratio", numerator: 2, denominator: 1 } },
         armorClassBonus: { bonus: 2 },
         dexteritySavingThrowAdvantage: {
           ability: "dex",
@@ -621,14 +621,14 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(Number(effectiveWalkSpeed(resolved.state, target))).toBe(60);
     expect(target.activeEffects.map((effect) => effect.kind)).toEqual(
       expect.arrayContaining([
-        "speedRatio",
+        "speedModifier",
         "spellArmorClassBonus",
         "savingThrowRollMode",
         "spellGrantedActionResource",
       ]),
     );
     const hasteEffects = target.activeEffects.filter((effect) =>
-      isHastePositiveEffectKind(effect.kind),
+      isHastePositiveEffect(effect),
     );
     expect(hasteEffects).toHaveLength(5);
     expect(hasteEffects.every((effect) => "effectRef" in effect)).toBe(true);
@@ -1010,7 +1010,8 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
     const lethargyRefs = target.activeEffects.flatMap((effect) =>
-      (effect.kind === "spellCondition" || effect.kind === "spellSpeedZero") &&
+      (effect.kind === "spellCondition" ||
+        (effect.kind === "speedModifier" && effect.change.kind === "zero")) &&
       "effectRef" in effect
         ? [effect.effectRef]
         : [],
@@ -1253,7 +1254,7 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     });
     const firstTarget = requireCombatant(first.state, spellTargetId);
     const firstHasteRefs = firstTarget.activeEffects.flatMap((effect) =>
-      isHastePositiveEffectKind(effect.kind) && "effectRef" in effect
+      isHastePositiveEffect(effect) && "effectRef" in effect
         ? [effect.effectRef]
         : [],
     );
@@ -1279,7 +1280,7 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const caster = requireCombatant(second.state, spellCasterId);
     const target = requireCombatant(second.state, spellTargetId);
     const secondHasteRefs = target.activeEffects.flatMap((effect) =>
-      isHastePositiveEffectKind(effect.kind) && "effectRef" in effect
+      isHastePositiveEffect(effect) && "effectRef" in effect
         ? [effect.effectRef]
         : [],
     );
@@ -1375,19 +1376,19 @@ function expectEndTurn(state: BattleState, actorId: CombatantId): BattleState {
 function hasHastePositiveEffects(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      isHastePositiveEffectKind(effect.kind) &&
+      isHastePositiveEffect(effect) &&
       "sourceProcedureRef" in effect &&
       effect.sourceCombatantId === spellCasterId,
   );
 }
 
-function isHastePositiveEffectKind(kind: BattleActiveEffect["kind"]): boolean {
+function isHastePositiveEffect(effect: BattleActiveEffect): boolean {
   return (
-    kind === "speedRatio" ||
-    kind === "spellArmorClassBonus" ||
-    kind === "savingThrowRollMode" ||
-    kind === "spellGrantedActionResource" ||
-    kind === "spellEndTargetState"
+    (effect.kind === "speedModifier" && effect.change.kind === "ratio") ||
+    effect.kind === "spellArmorClassBonus" ||
+    effect.kind === "savingThrowRollMode" ||
+    effect.kind === "spellGrantedActionResource" ||
+    effect.kind === "spellEndTargetState"
   );
 }
 
@@ -1403,7 +1404,8 @@ function hasHasteLethargyCondition(combatant: BattleCreatureState): boolean {
 function hasHasteSpeedZero(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      effect.kind === "spellSpeedZero" &&
+      effect.kind === "speedModifier" &&
+      effect.change.kind === "zero" &&
       effect.sourceCombatantId === spellCasterId,
   );
 }

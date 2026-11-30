@@ -136,11 +136,14 @@ describe("character attack execution references", () => {
           kind: "activeEffect",
           ownerId: goblinId,
           effect: {
-            kind: "speedDelta",
-            spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+            kind: "speedModifier",
+            change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+            overlap: {
+              kind: "sameSpell",
+              spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+            },
             sourceProcedureRef,
             sourceCombatantId: fighterId,
-            deltaFeet: movementDeltaFeet(10),
             expiresAt: { kind: "untilDispelled" },
           },
         },

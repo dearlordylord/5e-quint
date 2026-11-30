@@ -1114,7 +1114,7 @@ describe("level 5 SDK tracer bullets", () => {
       expect(caster.activeEffects).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            kind: "speedRatio",
+            kind: "speedModifier",
             sourceProcedureRef: act.subject.procedureRef,
           }),
           expect.objectContaining({

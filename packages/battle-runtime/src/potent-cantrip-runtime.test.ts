@@ -107,7 +107,7 @@ describe("Potent Cantrip runtime", () => {
     const targetAfter = resolved.state.combatants.get(skeletonId);
     expect(targetAfter?.hp).toBe(11);
     expect(targetAfter?.activeEffects).not.toContainEqual(
-      expect.objectContaining({ kind: "speedDelta" }),
+      expect.objectContaining({ kind: "speedModifier" }),
     );
     expect(resolved.snapshot.turn.actionResources).toEqual([]);
   });

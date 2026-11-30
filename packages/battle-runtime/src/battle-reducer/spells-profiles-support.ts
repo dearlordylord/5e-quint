@@ -255,10 +255,13 @@ export function scalarBuffSpellEffect(
     return {
       kind: "activeEffect",
       activeEffect: {
-        kind: "speedDelta",
+        kind: "speedModifier",
         sourceCombatantId: actorId,
-        spellCombiningKey: spell.spellCombiningKey,
-        deltaFeet: movementDeltaFeet(effect.delta),
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(effect.delta) },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: spell.spellCombiningKey,
+        },
         expiresAt,
       },
     };

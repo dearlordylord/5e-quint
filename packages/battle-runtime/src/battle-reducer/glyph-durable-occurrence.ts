@@ -2260,8 +2260,7 @@ type GlyphStoredSpellFullDurationEffect = Extract<
       | "persistentAreaSaveConditionEscape"
       | "directionalPersistentArea"
       | "saveGatedAreaControl"
-      | "speedDelta"
-      | "speedRatio"
+      | "speedModifier"
       | "specialSpeedGrant"
       | "spellArmorClassBonus"
       | "spellArmorClassFloor"
@@ -2376,8 +2375,7 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "persistentAreaSaveConditionEscape" ||
     effect.kind === "directionalPersistentArea" ||
     effect.kind === "saveGatedAreaControl" ||
-    effect.kind === "speedDelta" ||
-    effect.kind === "speedRatio" ||
+    effect.kind === "speedModifier" ||
     effect.kind === "specialSpeedGrant" ||
     effect.kind === "spellArmorClassBonus" ||
     effect.kind === "spellArmorClassFloor" ||

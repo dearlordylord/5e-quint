@@ -541,9 +541,11 @@ function resolveRogueSteadyAimUnitFeature(
         },
       },
       {
-        kind: "selfSpeedZero",
+        kind: "speedModifier",
         sourceProcedureRef: input.subject.procedureRef,
         sourceCombatantId: actor.combatantId,
+        change: { kind: "zero" },
+        overlap: { kind: "mostRecentOnly", feature: "steadyAim" },
         expiresAt: {
           kind: "endOfTurn",
           combatantId: actor.combatantId,
@@ -560,7 +562,7 @@ function resolveRogueSteadyAimUnitFeature(
           effect.sourceProcedureRef === input.subject.procedureRef &&
           effect.sourceCombatantId === actor.combatantId &&
           (effect.kind === "nextAttackRollBySelf" ||
-            effect.kind === "selfSpeedZero")
+            effect.kind === "speedModifier")
         ),
     ),
     ...allocation.effects,

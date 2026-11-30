@@ -3,6 +3,7 @@ import type {
   BattleInputFrontier,
   BattleOrdinaryHoleFrontier,
 } from "./battle-state-execution.ts";
+import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 
@@ -7055,3 +7056,15 @@ export type {
   CombatantId,
   OngoingFeatureSourceKey,
 };
+
+/** Whether an effect is a Speed modifier from the given feature. */
+export function isFeatureSpeedModifierForTest(
+  effect: BattleActiveEffect,
+  feature: SpeedModifierFeature,
+): effect is Extract<BattleActiveEffect, { readonly kind: "speedModifier" }> {
+  return (
+    effect.kind === "speedModifier" &&
+    effect.overlap.kind !== "sameSpell" &&
+    effect.overlap.feature === feature
+  );
+}

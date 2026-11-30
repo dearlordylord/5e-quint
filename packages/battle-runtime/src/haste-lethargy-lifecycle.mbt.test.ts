@@ -376,8 +376,7 @@ function hasteLethargyProjection(
   const caster = requireCombatant(state.battle, spellCasterId);
   const target = requireCombatant(state.battle, spellTargetId);
   const hasteEffect = target.activeEffects.find(
-    (effect) =>
-      isHastePositiveEffectKind(effect.kind) && effectIsOwnedByHaste(effect),
+    (effect) => isHastePositiveEffect(effect) && effectIsOwnedByHaste(effect),
   );
   return {
     scenario: state.scenario,
@@ -412,18 +411,17 @@ function hasteLethargyProjection(
 
 function positiveHasteEffectCount(combatant: BattleCreatureState): number {
   return combatant.activeEffects.filter(
-    (effect) =>
-      isHastePositiveEffectKind(effect.kind) && effectIsOwnedByHaste(effect),
+    (effect) => isHastePositiveEffect(effect) && effectIsOwnedByHaste(effect),
   ).length;
 }
 
-function isHastePositiveEffectKind(kind: BattleActiveEffect["kind"]): boolean {
+function isHastePositiveEffect(effect: BattleActiveEffect): boolean {
   return (
-    kind === "speedRatio" ||
-    kind === "spellArmorClassBonus" ||
-    kind === "savingThrowRollMode" ||
-    kind === "spellGrantedActionResource" ||
-    kind === "spellEndTargetState"
+    (effect.kind === "speedModifier" && effect.change.kind === "ratio") ||
+    effect.kind === "spellArmorClassBonus" ||
+    effect.kind === "savingThrowRollMode" ||
+    effect.kind === "spellGrantedActionResource" ||
+    effect.kind === "spellEndTargetState"
   );
 }
 
@@ -439,7 +437,8 @@ function hasHasteLethargyCondition(combatant: BattleCreatureState): boolean {
 function hasHasteSpeedZero(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      effect.kind === "spellSpeedZero" &&
+      effect.kind === "speedModifier" &&
+      effect.change.kind === "zero" &&
       effect.sourceCombatantId === spellCasterId,
   );
 }

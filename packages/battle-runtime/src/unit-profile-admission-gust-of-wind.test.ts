@@ -1363,13 +1363,16 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
     ).toBe(false);
     const laterTurnBase = advanceToCasterLaterTurn(cast.state);
     const unrelatedEffect = {
-      kind: "speedDelta",
-      spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+      kind: "speedModifier",
+      change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+      overlap: {
+        kind: "sameSpell",
+        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+      },
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-gust-of-wind-composition",
       ),
       sourceCombatantId: spellCasterId,
-      deltaFeet: movementDeltaFeet(10),
       expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
     } as const;
     const laterTurn = battleStateWithAllocatedEffectForTest({

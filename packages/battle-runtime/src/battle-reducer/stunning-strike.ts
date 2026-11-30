@@ -30,6 +30,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
+  SPEED_HALVED_RATIO,
   STUNNING_STRIKE_DECISION_HOLE_ID,
   STUNNING_STRIKE_DECISION_HOLE_INSTANCE,
   STUNNING_STRIKE_SAVE_HOLE_ID,
@@ -307,9 +308,12 @@ function applyStunningStrikeSuccess(
     owner: target,
     effects: [
       {
-        kind: "speedHalved",
+        kind: "speedModifier",
         sourceProcedureRef: hit.procedureRef,
         sourceCombatantId: hit.actorId,
+        change: { kind: "ratio", ...SPEED_HALVED_RATIO },
+        // Two Stunning Strikes halve Speed once (ASSUMPTIONS A82).
+        overlap: { kind: "mostRecentOnly", feature: "stunningStrike" },
         expiresAt: { kind: "startOfTurn", combatantId: hit.actorId },
       },
       {

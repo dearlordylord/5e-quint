@@ -60,11 +60,14 @@ function speedDelta(
   spell: string,
 ): BattleActiveEffectOccurrenceTemplate {
   return {
-    kind: "speedDelta",
-    spellCombiningKey: SpellCombiningKeySchema.make(spell),
+    kind: "speedModifier",
+    change: { kind: "delta", deltaFeet: movementDeltaFeet(feet) },
+    overlap: {
+      kind: "sameSpell",
+      spellCombiningKey: SpellCombiningKeySchema.make(spell),
+    },
     sourceProcedureRef: sourceRef(casting.name),
     sourceCombatantId: casting.casterId,
-    deltaFeet: movementDeltaFeet(feet),
     expiresAt: untilDispelled,
   };
 }
@@ -76,12 +79,14 @@ function speedRatio(
   spell: string,
 ): BattleActiveEffectOccurrenceTemplate {
   return {
-    kind: "speedRatio",
-    spellCombiningKey: SpellCombiningKeySchema.make(spell),
+    kind: "speedModifier",
+    change: { kind: "ratio", numerator: numerator, denominator: denominator },
+    overlap: {
+      kind: "sameSpell",
+      spellCombiningKey: SpellCombiningKeySchema.make(spell),
+    },
     sourceProcedureRef: sourceRef(casting.name),
     sourceCombatantId: casting.casterId,
-    numerator,
-    denominator,
     expiresAt: untilDispelled,
   };
 }

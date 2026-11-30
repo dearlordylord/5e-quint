@@ -29,6 +29,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   abilityModifier,
+  movementDeltaFeet,
   movementFeet,
   SIZES,
   type ReadonlyNonEmptyArray,
@@ -757,10 +758,20 @@ export function applyWeaponMasterySlowAfterDamage(input: {
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
-      kind: "weaponMasterySpeedReduction",
+      kind: "speedModifier",
       sourceProcedureRef: selection.procedureRef,
       sourceCombatantId: attackerId,
-      reductionFeet: movementFeet(WEAPON_MASTERY_SPEED_REDUCTION_FEET),
+      change: {
+        kind: "delta",
+        deltaFeet: movementDeltaFeet(-WEAPON_MASTERY_SPEED_REDUCTION_FEET),
+      },
+      // RAW: "If the creature is hit more than once by weapons that have
+      // this property, the Speed reduction doesn't exceed 10 feet."
+      overlap: {
+        kind: "reductionCap",
+        feature: "weaponMasterySlow",
+        capFeet: movementFeet(WEAPON_MASTERY_SPEED_REDUCTION_FEET),
+      },
       expiresAt: { kind: "startOfTurn", combatantId: attackerId },
     },
   });
@@ -768,7 +779,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
     ...allocation.owner.activeEffects.filter(
       (effect) =>
         !(
-          effect.kind === "weaponMasterySpeedReduction" &&
+          effect.kind === "speedModifier" &&
           "sourceProcedureRef" in effect &&
           effect.sourceProcedureRef === selection.procedureRef
         ),

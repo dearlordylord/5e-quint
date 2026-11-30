@@ -1,9 +1,15 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.SPEED_COLLECTOR
 import { abilityScore } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import type {
+  SpeedModifierChange,
+  SpeedModifierFeature,
+} from "./active-effect/speed-modifier.ts";
 import {
   battleId,
   battleObjectId,
+  battleProcedureExecutionRefForTest,
+  battleStateWithAllocatedEffectOccurrencesForTest,
   characterSeed,
   fighterGrapplesGoblin,
   fighterId,
@@ -71,10 +77,15 @@ function withSlowFrom(
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: requireCreature(state, targetId),
     effect: {
-      kind: "weaponMasterySpeedReduction",
+      kind: "speedModifier",
       sourceProcedureRef: fighterSlowProcedureRef(state),
       sourceCombatantId: attackerId,
-      reductionFeet: movementFeet(10),
+      change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+      overlap: {
+        kind: "reductionCap",
+        feature: "weaponMasterySlow",
+        capFeet: movementFeet(10),
+      },
       expiresAt: { kind: "startOfTurn", combatantId: attackerId },
     },
   });
@@ -122,9 +133,7 @@ describe("Speed collector", () => {
     const goblin = requireCreature(twoSlows, goblinId);
 
     expect(
-      goblin.activeEffects.filter(
-        (effect) => effect.kind === "weaponMasterySpeedReduction",
-      ),
+      goblin.activeEffects.filter((effect) => effect.kind === "speedModifier"),
     ).toHaveLength(2);
     expect(
       effectiveWalkSpeed(oneSlow, requireCreature(oneSlow, goblinId)),
@@ -165,5 +174,92 @@ describe("Speed collector", () => {
     expect(speedContributions(grappled.state, goblin)).toEqual([
       { role: "zero", source: "grappleLink" },
     ]);
+  });
+});
+
+// Speed modifiers of one feature, on the goblin in the order they began.
+function goblinWithFeatureModifiers(
+  modifiers: readonly {
+    readonly casterId: CombatantId;
+    readonly change: SpeedModifierChange;
+    readonly feature: SpeedModifierFeature;
+  }[],
+): BattleState {
+  return battleStateWithAllocatedEffectOccurrencesForTest({
+    state: fighterVsGoblinBattle(),
+    occurrences: modifiers.map((modifier, index) => ({
+      kind: "activeEffect" as const,
+      ownerId: goblinId,
+      effect: {
+        kind: "speedModifier" as const,
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          `${modifier.feature}-${index}`,
+        ),
+        sourceCombatantId: modifier.casterId,
+        change: modifier.change,
+        overlap: { kind: "mostRecentOnly" as const, feature: modifier.feature },
+        expiresAt: { kind: "startOfSourceTurn" as const },
+      },
+    })),
+  }).state;
+}
+
+describe("Speed modifiers that apply only when most recent", () => {
+  const goblinSpeed = (state: BattleState) =>
+    Number(effectiveWalkSpeed(state, requireCreature(state, goblinId)));
+  const baseSpeed = goblinSpeed(fighterVsGoblinBattle());
+  const hamstring = (casterId: CombatantId, feet: number) => ({
+    casterId,
+    change: { kind: "delta" as const, deltaFeet: movementDeltaFeet(-feet) },
+    feature: "hamstringBlow" as const,
+  });
+  const stunningStrikeHalving = (casterId: CombatantId) => ({
+    casterId,
+    change: { kind: "ratio" as const, numerator: 1, denominator: 2 },
+    feature: "stunningStrike" as const,
+  });
+
+  test("of two Hamstring Blows, only the most recent reduces Speed", () => {
+    expect(
+      goblinSpeed(
+        goblinWithFeatureModifiers([
+          hamstring(fighterId, 15),
+          hamstring(wizardId, 5),
+        ]),
+      ),
+    ).toBe(baseSpeed - 5);
+    expect(
+      goblinSpeed(
+        goblinWithFeatureModifiers([
+          hamstring(wizardId, 5),
+          hamstring(fighterId, 15),
+        ]),
+      ),
+    ).toBe(baseSpeed - 15);
+  });
+
+  test("two Stunning Strikes halve Speed once, and a Hamstring Blow still applies", () => {
+    const state = goblinWithFeatureModifiers([
+      stunningStrikeHalving(fighterId),
+      stunningStrikeHalving(wizardId),
+      hamstring(fighterId, 10),
+    ]);
+
+    expect(speedContributions(state, requireCreature(state, goblinId))).toEqual(
+      [
+        {
+          role: "delta",
+          source: "hamstringBlow",
+          deltaFeet: movementDeltaFeet(-10),
+        },
+        {
+          role: "ratio",
+          source: "stunningStrike",
+          numerator: 1,
+          denominator: 2,
+        },
+      ],
+    );
+    expect(goblinSpeed(state)).toBe((baseSpeed - 10) / 2);
   });
 });

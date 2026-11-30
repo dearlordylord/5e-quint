@@ -15,9 +15,21 @@
 // an applying effect then adds, is owned by the slice that reads that kind.
 
 module combiningSpellEffectsCore {
-  // One casting's effect: the spell it came from and how potent it is, a larger
-  // number being more potent.
-  type SpellCasting = { spellCombiningKey: str, potency: int }
+  // How potent a casting's effect is, as a fraction with a positive
+  // denominator: a larger fraction is more potent.
+  type Potency = { numerator: int, denominator: int }
+
+  // One casting's effect: the spell it came from and how potent it is.
+  type SpellCasting = { spellCombiningKey: str, potency: Potency }
+
+  // A whole-number potency.
+  pure def wholePotency(amount: int): Potency = { numerator: amount, denominator: 1 }
+
+  pure def morePotent(potency: Potency, other: Potency): bool =
+    potency.numerator * other.denominator > other.numerator * potency.denominator
+
+  pure def equallyPotent(potency: Potency, other: Potency): bool =
+    potency.numerator * other.denominator == other.numerator * potency.denominator
 
   // Whether the casting at one position applies over another casting of the
   // same spell: it is more potent, or as potent and more recent. A creature's
@@ -29,7 +41,8 @@ module combiningSpellEffectsCore {
   ): bool =
     val potency = castings[index].potency
     val otherPotency = castings[otherIndex].potency
-    potency > otherPotency or (potency == otherPotency and index > otherIndex)
+    morePotent(potency, otherPotency) or
+      (equallyPotent(potency, otherPotency) and index > otherIndex)
 
   // Whether the casting at this position applies: no other casting of its
   // spell outranks it. Castings of different spells all apply, and the

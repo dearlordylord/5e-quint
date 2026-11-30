@@ -120,9 +120,14 @@ function battleCreatureWithSpellEndTargetStatePromotion(
         expiresAt,
       },
       {
-        kind: "spellSpeedZero",
+        kind: "speedModifier",
         sourceProcedureRef: effect.sourceProcedureRef,
         sourceCombatantId: effect.sourceCombatantId,
+        change: { kind: "zero" },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: effect.spellCombiningKey,
+        },
         expiresAt,
       },
     ],

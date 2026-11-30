@@ -235,7 +235,7 @@ function verifyHastePositiveEffects(input: {
     ),
   ).toEqual(
     expect.arrayContaining([
-      "speedRatio",
+      "speedModifier",
       "spellArmorClassBonus",
       "savingThrowRollMode",
       "spellGrantedActionResource",

@@ -273,7 +273,7 @@ export type ScalarBuffSpellEffect =
           BattleActiveEffect,
           {
             readonly kind:
-              | "speedDelta"
+              | "speedModifier"
               | "specialSpeedGrant"
               | "spellArmorClassBonus"
               | "spellArmorClassFloor";

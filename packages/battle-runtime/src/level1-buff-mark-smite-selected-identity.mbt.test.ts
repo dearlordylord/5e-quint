@@ -1,3 +1,4 @@
+import type { BattleSpellSpeedModifierEffect } from "./active-effect/types.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -258,10 +259,7 @@ type HeroismTurnStartTemporaryHitPointsEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "turnStartTemporaryHitPoints" }
 >;
-type LongstriderSpeedDeltaEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "speedDelta" }
->;
+type LongstriderSpeedDeltaEffect = BattleSpellSpeedModifierEffect<"delta">;
 type SearingSmiteTurnStartDamageAndSaveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellTurnStartDamageAndSave" }
@@ -4016,7 +4014,9 @@ function longstriderSpeedEffectProjection(
       trackedEffect?.effect,
     ),
     longstriderSpeedEffectTarget: trackedEffect?.target ?? "none",
-    longstriderSpeedDeltaFeet: Number(trackedEffect?.effect.deltaFeet ?? 0),
+    longstriderSpeedDeltaFeet: Number(
+      trackedEffect?.effect.change.deltaFeet ?? 0,
+    ),
   };
 }
 
@@ -4032,7 +4032,9 @@ function longstriderSpeedEffect(state: BattleState):
   }
   const effect = target.activeEffects.find(
     (candidate): candidate is LongstriderSpeedDeltaEffect =>
-      candidate.kind === "speedDelta" &&
+      candidate.kind === "speedModifier" &&
+      candidate.change.kind === "delta" &&
+      candidate.overlap.kind === "sameSpell" &&
       candidate.sourceCombatantId === casterId,
   );
   return effect === undefined ? undefined : { target: "target", effect };

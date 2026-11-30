@@ -5863,10 +5863,10 @@ function assertLevelOneRayOfFrost(input: {
     hp: Hp(9),
     activeEffects: [
       {
-        kind: "speedDelta",
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: input.casterId,
-        deltaFeet: movementDeltaFeet(-10),
         expiresAt: {
           kind: "startOfTurn",
           combatantId: input.casterId,
@@ -5889,7 +5889,7 @@ function assertLevelOneRayOfFrost(input: {
   expect(requireCombatant(afterCasterTurn.state, monsterId)).toMatchObject({
     activeEffects: [
       expect.objectContaining({
-        kind: "speedDelta",
+        kind: "speedModifier",
         sourceProcedureRef: act.subject.procedureRef,
       }),
     ],

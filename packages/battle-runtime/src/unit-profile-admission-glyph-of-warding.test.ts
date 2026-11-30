@@ -483,7 +483,7 @@ const GLYPH_STORED_SINGLE_CREATURE_ACTIVE_EFFECT_RELEASE_CASES: ReadonlyArray<Gl
       slotLevel: 3,
       procedure: "compositeTargetBuffWithAftermath",
       effectKinds: [
-        "speedRatio",
+        "speedModifier",
         "spellArmorClassBonus",
         "savingThrowRollMode",
         "spellGrantedActionResource",

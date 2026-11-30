@@ -102,7 +102,7 @@ module d20RollModifierTermsCore {
     effects.foldl([], (castings, effect) =>
       castings.append({
         spellCombiningKey: effect.spellCombiningKey,
-        potency: doubledPotency(effect.delta),
+        potency: wholePotency(doubledPotency(effect.delta)),
       }))
 
   // Effects of different spells all apply; of the castings of one spell, only

@@ -221,11 +221,14 @@ describe("turn-boundary active-effect occurrence updates", () => {
       },
     } as const;
     const expiringConcentrationEffect = {
-      kind: "speedDelta" as const,
-      spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+      kind: "speedModifier" as const,
+      change: { kind: "delta" as const, deltaFeet: movementDeltaFeet(10) },
+      overlap: {
+        kind: "sameSpell" as const,
+        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+      },
       sourceProcedureRef: concentrationSourceProcedureRef,
       sourceCombatantId: fighterId,
-      deltaFeet: movementDeltaFeet(10),
       expiresAt: {
         kind: "concentration" as const,
         combatantId: fighterId,
@@ -300,11 +303,14 @@ describe("turn-boundary active-effect occurrence updates", () => {
       "knockout-duration-expiry",
     );
     const effect = {
-      kind: "speedDelta" as const,
-      spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+      kind: "speedModifier" as const,
+      change: { kind: "delta" as const, deltaFeet: movementDeltaFeet(10) },
+      overlap: {
+        kind: "sameSpell" as const,
+        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+      },
       sourceProcedureRef,
       sourceCombatantId: wizardId,
-      deltaFeet: movementDeltaFeet(10),
       expiresAt: {
         kind: "concentration" as const,
         combatantId: wizardId,

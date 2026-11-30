@@ -2,7 +2,12 @@ import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.fighter-tactical-master unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow
-import { attackBonus, classLevel, DieRollResult } from "@dnd/shared/types";
+import {
+  attackBonus,
+  classLevel,
+  DieRollResult,
+  movementDeltaFeet,
+} from "@dnd/shared/types";
 import { Result } from "effect";
 import {
   characterBattleFeatureInitForTest,
@@ -675,10 +680,15 @@ describe("battle runtime: Weapon Mastery", () => {
 
     expect(hit.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
       expect.objectContaining({
-        kind: "weaponMasterySpeedReduction",
+        kind: "speedModifier",
         sourceProcedureRef: slowProcedureRef,
         sourceCombatantId: fighterId,
-        reductionFeet: movementFeet(10),
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+        overlap: {
+          kind: "reductionCap",
+          feature: "weaponMasterySlow",
+          capFeet: movementFeet(10),
+        },
         expiresAt: { kind: "startOfTurn", combatantId: fighterId },
       }),
     );

@@ -193,7 +193,7 @@ function projectResolved(
     targetStunned: hasCondition(target.conditions, "stunned"),
     targetSpeedHalved: target.activeEffects.some(
       (effect) =>
-        effect.kind === "speedHalved" &&
+        effect.kind === "speedModifier" &&
         effect.sourceProcedureRef === procedureRef,
     ),
     targetAttackAdvantage: target.activeEffects.some(

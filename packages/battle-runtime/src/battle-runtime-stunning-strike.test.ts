@@ -215,7 +215,7 @@ describe("battle runtime: Stunning Strike", () => {
     }
     const targetBefore = window.state.combatants.get(goblinId);
     const successfulEffectRefs = target.activeEffects.flatMap((effect) =>
-      (effect.kind === "speedHalved" ||
+      (effect.kind === "speedModifier" ||
         effect.kind === "nextAttackRollAgainstSelf") &&
       "effectRef" in effect
         ? [effect.effectRef]

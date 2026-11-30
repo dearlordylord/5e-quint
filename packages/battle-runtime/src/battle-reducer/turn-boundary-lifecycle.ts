@@ -1556,11 +1556,11 @@ function expireStartOfTurnEffects(
   actorId: CombatantId,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
   const shouldExpire = (effect: BattleActiveEffect) =>
-    effect.kind === "brutalStrikeHamstring"
+    "expiresAt" in effect &&
+    (effect.expiresAt.kind === "startOfSourceTurn"
       ? effect.sourceCombatantId === actorId
-      : "expiresAt" in effect &&
-        effect.expiresAt.kind === "startOfTurn" &&
-        effect.expiresAt.combatantId === actorId;
+      : effect.expiresAt.kind === "startOfTurn" &&
+        effect.expiresAt.combatantId === actorId);
   const expiringSpellSources = [...combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.filter(
       (

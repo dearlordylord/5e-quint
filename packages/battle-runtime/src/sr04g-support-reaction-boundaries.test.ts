@@ -301,10 +301,13 @@ describe("SR-04G support and reaction projection boundaries", () => {
     ).toEqual({
       kind: "activeEffect",
       activeEffect: {
-        kind: "speedDelta",
-        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: 10 },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        },
         sourceCombatantId: spellCasterId,
-        deltaFeet: 10,
         expiresAt: { kind: "duration", durationTicks: 600 },
       },
     });

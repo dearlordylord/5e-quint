@@ -29,6 +29,7 @@ import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
   BattleSpellActiveEffectTemplate,
+  BattleSpellSpeedModifierEffect,
   DirectConditionSpellActiveEffectTemplate,
   MarkedDamageRiderRetargetTiming,
   PersistentArmorSpellActiveEffect,
@@ -659,7 +660,7 @@ export type CompositeTargetBuffWithAftermathSpellProcedureExecution =
     readonly actionCost: "magicAction" | "bonusAction";
     readonly activeEffects: {
       readonly speedRatio: BattleSpellActiveEffectTemplate<
-        Extract<BattleActiveEffect, { readonly kind: "speedRatio" }>
+        BattleSpellSpeedModifierEffect<"ratio">
       >;
       readonly armorClassBonus: BattleSpellActiveEffectTemplate<
         Extract<BattleActiveEffect, { readonly kind: "spellArmorClassBonus" }>

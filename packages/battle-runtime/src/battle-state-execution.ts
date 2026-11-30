@@ -412,6 +412,7 @@ import type {
   BattleEffectOccurrenceIdentity,
   BattleSpellEffectBase,
   BattleSpellActiveEffectTemplate,
+  BattleSpellSpeedModifierEffect,
   MarkedDamageRiderRetargetTiming,
   PersistentArmorSpellActiveEffect,
   SelfTransformationNaturalWeaponFacts,
@@ -3044,7 +3045,7 @@ type CompositeTargetBuffWithAftermathSpellInvocationShape = {
   };
   readonly activeEffects: {
     readonly speedRatio: BattleSpellActiveEffectTemplate<
-      Extract<BattleActiveEffect, { readonly kind: "speedRatio" }>
+      BattleSpellSpeedModifierEffect<"ratio">
     >;
     readonly armorClassBonus: BattleSpellActiveEffectTemplate<
       Extract<BattleActiveEffect, { readonly kind: "spellArmorClassBonus" }>

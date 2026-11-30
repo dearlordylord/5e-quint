@@ -200,11 +200,14 @@ function occurrenceTemplate(input: {
         ({
           kind: "activeEffect",
           effect: {
-            kind: "speedDelta",
-            spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+            kind: "speedModifier",
+            change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+            overlap: {
+              kind: "sameSpell",
+              spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+            },
             sourceCombatantId,
             sourceProcedureRef,
-            deltaFeet: movementDeltaFeet(10),
             expiresAt: {
               kind: "duration",
               durationTicks: elapsedTimeTicks(600),

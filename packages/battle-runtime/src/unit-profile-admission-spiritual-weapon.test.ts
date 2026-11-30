@@ -1340,13 +1340,16 @@ describe("L12G deterministic Spiritual Weapon admission", () => {
     const unrelatedEffect = allocateBattleEffectOccurrenceForCreature({
       owner: casterBeforeCast,
       effect: {
-        kind: "speedDelta",
-        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        },
         sourceProcedureRef: battleProcedureExecutionRefForTest(
           "synthetic-spiritual-weapon-composition",
         ),
         sourceCombatantId: spellCasterId,
-        deltaFeet: movementDeltaFeet(10),
         expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
       },
     });

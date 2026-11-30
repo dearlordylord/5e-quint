@@ -6,7 +6,7 @@ module speedCollectorCoreExamples {
   pure val walker: SpeedCircumstances = {
     ordinarySpeed: 30,
     deltas: [],
-    slowReductions: [],
+    modifiers: [],
     wearingArmor: false,
     strengthScore: 10,
     armorStrengthRequirement: 0,
@@ -15,9 +15,50 @@ module speedCollectorCoreExamples {
     exhaustionLevel: 0,
   }
 
+  pure val slow: SpeedModifier = {
+    change: Delta(-WeaponMasterySlowReduction),
+    overlap: ReductionCap({ feature: "weaponMasterySlow", capFeet: WeaponMasterySlowReduction }),
+  }
+
+  pure def hamstring(feet: int): SpeedModifier =
+    { change: Delta(-feet), overlap: MostRecentOnly("hamstringBlow") }
+
+  pure def spellDelta(spell: str, feet: int): SpeedModifier =
+    { change: Delta(feet), overlap: SameSpell(spell) }
+
+  pure def spellRatio(spell: str, numerator: int, denominator: int): SpeedModifier =
+    { change: RatioChange({ numerator: numerator, denominator: denominator }), overlap: SameSpell(spell) }
+
   run twoSlowsReduceSpeedByTenFeet = all {
-    assert(creatureSpeed({ ...walker, slowReductions: [10] }) == 20),
-    assert(creatureSpeed({ ...walker, slowReductions: [10, 10] }) == 20),
+    assert(creatureSpeed({ ...walker, modifiers: [slow] }) == 20),
+    assert(creatureSpeed({ ...walker, modifiers: [slow, slow] }) == 20),
+  }
+
+  run onlyTheMostRecentHamstringBlowApplies = all {
+    assert(creatureSpeed({ ...walker, modifiers: [hamstring(15), hamstring(5)] }) == 25),
+    assert(creatureSpeed({ ...walker, modifiers: [hamstring(5), hamstring(15)] }) == 15),
+  }
+
+  run castingsOfOneSpellDontCombine = all {
+    val longstriders = [spellDelta("longstrider", 10), spellDelta("longstrider", 10)]
+    all {
+      assert(creatureSpeed({ ...walker, modifiers: longstriders }) == 40),
+      assert(creatureSpeed({ ...walker, modifiers: longstriders.append(spellDelta("rayOfFrost", -10)) }) == 30),
+      assert(creatureSpeed({ ...walker, modifiers: [spellRatio("haste", 2, 1), spellRatio("haste", 2, 1)] }) == 60),
+    }
+  }
+
+  run doublingAndHalvingFromOneSpellAreEquallyPotent = all {
+    assert(creatureSpeed({ ...walker, modifiers: [spellRatio("s", 2, 1), spellRatio("s", 1, 2)] }) == 15),
+    assert(creatureSpeed({ ...walker, modifiers: [spellRatio("s", 1, 2), spellRatio("s", 2, 1)] }) == 60),
+  }
+
+  run aZeroModifierHoldsEverySpeed = all {
+    val aimed = { ...walker, modifiers: [{ change: Zero, overlap: MostRecentOnly("steadyAim") }] }
+    all {
+      assert(creatureSpeed(aimed) == 0),
+      assert(fixedSpecialSpeed(aimed, 60) == 0),
+    }
   }
 
   run heavyArmorSlowsAWearerBelowItsStrength = all {
@@ -31,9 +72,9 @@ module speedCollectorCoreExamples {
   }
 
   run deltasAddThenRatiosApply = all {
-    val hamstrung = { ...walker, deltas: [-15] }
-    val hasted = { ...walker, deltas: [10], ratios: [{ numerator: 2, denominator: 1 }] }
-    val halved = { ...walker, slowReductions: [10], ratios: [{ numerator: 1, denominator: 2 }] }
+    val hamstrung = { ...walker, modifiers: [hamstring(15)] }
+    val hasted = { ...walker, deltas: [10], modifiers: [spellRatio("haste", 2, 1)] }
+    val halved = { ...walker, modifiers: [slow, spellRatio("slow", 1, 2)] }
     all {
       assert(creatureSpeed(hamstrung) == 15),
       assert(creatureSpeed(hasted) == 80),
@@ -53,7 +94,7 @@ module speedCollectorCoreExamples {
     val slowArmored = {
       ...walker,
       ordinarySpeed: 15,
-      slowReductions: [10],
+      modifiers: [slow],
       wearingArmor: true,
       armorStrengthRequirement: 13,
     }
@@ -72,7 +113,7 @@ module speedCollectorCoreExamples {
   }
 
   run aSpecialSpeedChangesByTheSameAmount = all {
-    val slowed = { ...walker, slowReductions: [10] }
+    val slowed = { ...walker, modifiers: [slow] }
     assert(fixedSpecialSpeed(slowed, 60) == 50)
   }
 }
