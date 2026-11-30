@@ -17,6 +17,7 @@ import { Result, Schema } from "effect";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
 import { afterEach, describe, expect, test } from "vitest";
 import { characterDraftId } from "@dnd/character-creation-runtime";
+import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared/elapsed-time";
 
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS as TEST_TIMEOUT } from "../../../scripts/shared-host-test-policy.mjs";
 import {
@@ -27,6 +28,7 @@ import {
   attackSubjectFromActs,
   attackTargetFill,
   createAndFinalizeElfWizardFiveWithCounterspell,
+  createAndFinalizeOrcRangerNineWithExpertise,
   createBaselineCharacterSession,
   rolledDiceFill,
 } from "../test-support/mcp-acceptance-scenarios.ts";
@@ -86,6 +88,175 @@ afterEach(async () => {
 });
 
 describe("recoverable Play Session protocol", () => {
+  test(
+    "keeps direct and resumed Ranger Long Rest preparation through SQLite recovery",
+    async () => {
+      const directory = await mkdtemp(
+        join(tmpdir(), "dnd-long-rest-preparation-"),
+      );
+      temporaryDirectories.push(directory);
+      const databasePath = join(directory, "play-sessions.sqlite");
+      const draftId = "draft:recoverable-ranger-long-rest";
+      const characterId = characterIdFromDraftId(characterDraftId(draftId));
+      const selections = (
+        removedSpellUnitId: string,
+        addedSpellUnitId: string,
+      ) => [
+        {
+          spellcastingSourceUnitId: "class_ranger",
+          replacements: [{ removedSpellUnitId, addedSpellUnitId }],
+        },
+      ];
+      const regularRepository = openRepository(databasePath);
+      const regular = await connectClient(regularRepository);
+      let playSessionId: string;
+      try {
+        playSessionId = await acceptancePlaySessionId(regular.client);
+        await createAndFinalizeOrcRangerNineWithExpertise(
+          regular.client,
+          draftId,
+        );
+        const replaced = await callStructuredTool(regular.client, {
+          name: "apply_character_session_operation",
+          arguments: {
+            playSessionId,
+            characterId,
+            operation: {
+              kind: "completeLongRest",
+              timing: { tag: "noPriorLongRest" },
+              restedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 8,
+              preparedSpellReplacements: selections(
+                "ensnaring_strike",
+                "goodberry",
+              ),
+            },
+          },
+        });
+        expect(operationResult(replaced)).toMatchObject({
+          result: { tag: "longRestCompleted" },
+          character: {
+            build: {
+              spellcasting: {
+                sources: [
+                  { preparedSpells: expect.arrayContaining(["goodberry"]) },
+                ],
+              },
+            },
+          },
+        });
+      } finally {
+        await regular.close();
+        regularRepository.close();
+      }
+
+      const chatgptRepository = openRepository(databasePath);
+      const chatgpt = await connectClient(chatgptRepository, "chatgpt");
+      const resumedRest = (replacement: string) => ({
+        playSessionId,
+        characterId,
+        operation: {
+          kind: "interruptLongRest",
+          timing: {
+            tag: "elapsedSinceLastLongRest",
+            elapsedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 24,
+          },
+          interruptionSegments: [
+            {
+              interruption: "takeDamage",
+              cumulativeRestedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
+            },
+          ],
+          completion: {
+            cumulativeRestedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 9,
+            preparedSpellReplacements: selections("goodberry", replacement),
+          },
+        },
+      });
+      const savedRow = () => {
+        const db = new DatabaseSync(databasePath, { readOnly: true });
+        try {
+          return db
+            .prepare(
+              "SELECT revision, continuation_json, operations_json FROM play_sessions WHERE play_session_id = ?",
+            )
+            .get(playSessionId);
+        } finally {
+          db.close();
+        }
+      };
+      try {
+        const before = savedRow();
+        expect(before).toBeDefined();
+        const rejected = await callToolWithAccess(chatgpt.client, {
+          name: "interrupt_long_rest",
+          arguments: resumedRest("cure_wounds"),
+        });
+        expect(rejected.isError).toBe(true);
+        expect(rejected.structuredContent).toMatchObject({
+          operation: {
+            result: {
+              details: {
+                code: "CHARACTER_SESSION_OPERATION_INVALID",
+                message: expect.stringContaining(
+                  "not already prepared by the chosen class",
+                ),
+              },
+            },
+          },
+        });
+        expect(savedRow()).toEqual(before);
+        const resumed = await callStructuredTool(chatgpt.client, {
+          name: "interrupt_long_rest",
+          arguments: resumedRest("jump"),
+        });
+        expect(operationResult(resumed)).toMatchObject({
+          result: { tag: "longRestCompleted" },
+        });
+      } finally {
+        await chatgpt.close();
+        chatgptRepository.close();
+      }
+
+      const reopened = openRepository(databasePath);
+      const read = await connectClient(reopened);
+      try {
+        const inspection = await callStructuredTool(read.client, {
+          name: "inspect_character_session",
+          arguments: { playSessionId, characterId },
+        });
+        expect(operationResult(inspection)).toMatchObject({
+          detail: {
+            characterId,
+            build: {
+              spellcasting: {
+                sources: [
+                  {
+                    sourceUnitId: "class_ranger",
+                    preparedSpells: [
+                      "cure_wounds",
+                      "jump",
+                      "hunters_mark",
+                      "aid",
+                      "barkskin",
+                      "lesser_restoration",
+                      "magic_weapon",
+                      "protection_from_energy",
+                      "dispel_magic",
+                    ],
+                  },
+                ],
+              },
+            },
+          },
+        });
+      } finally {
+        await read.close();
+        reopened.close();
+      }
+    },
+    TEST_TIMEOUT,
+  );
+
   test(
     "retains the original cancellation identity after recovering an unanswered selection",
     async () => {

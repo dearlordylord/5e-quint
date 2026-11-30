@@ -2,7 +2,10 @@ import {
   applyAttackRollDefenseSelection,
   applyWeaponMasterySelection,
 } from "@dnd/character-creation-runtime";
-import { characterSheetWithPreparedSpellRestReplacement } from "./prepared-spell-rest-replacement.ts";
+import {
+  characterSheetWithLongRestPreparedSpells,
+  characterSheetWithPreparedSpellRestReplacement,
+} from "./prepared-spell-rest-replacement.ts";
 // KERNEL-COVERAGE: runtime-owner SHEET.HP_REST_HIT_DICE.TRANSITIONS
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS
@@ -344,7 +347,9 @@ export function finishLongRest<History extends SheetBuildHistory>(
 export function completeLongRest<History extends SheetBuildHistory>(
   input: CharacterSheetLongRestInput<History>,
 ): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
-  const sheet = input.completion.startedRest.sheet;
+  const preparation = characterSheetWithLongRestPreparedSpells(input);
+  if (Result.isFailure(preparation)) return Result.fail(preparation.failure);
+  const sheet = preparation.success;
   /* v8 ignore start -- @preserve -- Malformed Long Rest input: a rest cannot complete while the character has zero HP. */
   if (characterSheetCurrentHp(sheet) < Hp(1)) {
     return characterSheetIssue(

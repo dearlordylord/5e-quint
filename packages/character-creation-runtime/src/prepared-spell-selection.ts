@@ -1,11 +1,18 @@
 import { Array, Option, Result } from "effect";
 import { readClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type {
+  ClassSpellcastingCreation,
+  UnitRecord,
+} from "@dnd/surface/surface/types";
+import { classFeaturePreparedSpellAccessesWithSpellcastingSource } from "./class-feature-prepared-spells.ts";
 import { classLevelForUnit } from "./character-progression-types.ts";
 import { characterBuildFeatureUnitIds } from "./finalization.ts";
 import {
   availableSpellSlotLevels,
   classSpellcastingCreationAtLevel,
+  isListPreparedSpellcastingCreation,
+  listPreparedSpellOptionsAvailableToSpellcasting,
+  type ListPreparedReadableSpellcasting,
 } from "./class-spellcasting.ts";
 import type {
   CharacterPreparationIssue,
@@ -29,7 +36,44 @@ type PreparationReplacementSource = {
   readonly spellcasting: CharacterBuildSpellcasting;
   readonly source: CharacterBuildSpellcastingSource;
   readonly eligible: ReadonlySet<UnitRecord["id"]>;
-};
+} & (
+  | { readonly kind: "shortRest" }
+  | {
+      readonly kind: "longRest";
+      readonly replacementCount: Extract<
+        ListPreparedReadableSpellcasting["preparedAccess"]["changeOn"],
+        { readonly kind: "long_rest" }
+      >["replacementCount"];
+      readonly preparedCount: number;
+      readonly alwaysPrepared: ReadonlySet<UnitRecord["id"]>;
+    }
+);
+
+export function samePreparedSpellOrder(
+  left: readonly UnitRecord["id"][],
+  right: readonly UnitRecord["id"][],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every((spellId, index) => spellId === right[index])
+  );
+}
+
+export function longRestPreparationSource(
+  input: PreparationSourceInput,
+): Result.Result<
+  Extract<PreparationReplacementSource, { readonly kind: "longRest" }>,
+  CharacterPreparationIssue
+> {
+  return Result.flatMap(preparationReplacementSource(input), (source) =>
+    source.kind === "longRest"
+      ? Result.succeed(source)
+      : preparationIssue(
+          input.sourceUnitId,
+          "Prepared Spell replacement requires a Long Rest Spellcasting source.",
+        ),
+  );
+}
 
 export function preparationReplacementSource(
   input: PreparationSourceInput,
@@ -44,36 +88,75 @@ export function preparationReplacementSource(
       sourceUnitId,
       "Prepared Spell replacement requires an owned Spellcasting source.",
     );
-  return Result.map(
-    eligiblePreparationReplacementSpells(input),
-    (eligible) => ({ spellcasting, source, eligible }),
+  const classUnit = Option.getOrUndefined(
+    input.unitLibrary.getUnit(sourceUnitId),
   );
-}
-
-function eligiblePreparationReplacementSpells(
-  input: PreparationSourceInput,
-): Result.Result<ReadonlySet<UnitRecord["id"]>, CharacterPreparationIssue> {
-  const { build, unitLibrary, sourceUnitId } = input;
-  const classUnit = Option.getOrUndefined(unitLibrary.getUnit(sourceUnitId));
   if (classUnit === undefined)
     return preparationIssue(
       sourceUnitId,
       "Prepared Spell replacement requires an owned Spellcasting source.",
     );
-  const facts = readSpellbookClassFacts(classUnit);
-  if (facts === undefined)
+
+  const facts = readClassCreationFacts(classUnit);
+  if (facts.tag !== "readable")
     return preparationIssue(
       sourceUnitId,
       "Prepared Spell replacement requires Spellbook Spellcasting.",
     );
-
   const classLevel = classLevelForUnit(build.progression, sourceUnitId);
+  const row = classSpellcastingCreationAtLevel(
+    facts.value.spellcasting,
+    classLevel,
+  );
+  if (
+    row !== undefined &&
+    isListPreparedSpellcastingCreation(row) &&
+    row.preparedAccess.changeOn.kind === "long_rest"
+  ) {
+    return Result.succeed({
+      kind: "longRest",
+      spellcasting,
+      source,
+      replacementCount: row.preparedAccess.changeOn.replacementCount,
+      preparedCount: row.preparedAccess.choose,
+      alwaysPrepared: new Set(
+        classFeaturePreparedSpellAccessesWithSpellcastingSource(input).flatMap(
+          (grant) =>
+            grant.spellcastingSource === source ? grant.access.spellIds : [],
+        ),
+      ),
+      eligible: new Set(
+        listPreparedSpellOptionsAvailableToSpellcasting(row).map(
+          (spell) => spell.spellId,
+        ),
+      ),
+    });
+  }
+
+  if (facts.value.spellcasting?.kind !== "wizard_spellcasting_creation")
+    return preparationIssue(
+      sourceUnitId,
+      "Prepared Spell replacement requires Spellbook Spellcasting.",
+    );
+  return Result.map(
+    eligibleShortRestSpells(input, facts.value.className, classLevel, row),
+    (eligible) => ({ kind: "shortRest", spellcasting, source, eligible }),
+  );
+}
+
+function eligibleShortRestSpells(
+  input: PreparationSourceInput,
+  className: string,
+  classLevel: number,
+  row: ClassSpellcastingCreation | undefined,
+): Result.Result<ReadonlySet<UnitRecord["id"]>, CharacterPreparationIssue> {
+  const { build, unitLibrary, sourceUnitId } = input;
   const rules = characterBuildFeatureUnitIds(build, unitLibrary).flatMap(
     (featureId) => {
       const feature = Option.getOrUndefined(unitLibrary.getUnit(featureId));
       return feature?.kind === "class_feature" &&
         feature.mechanics.family === "prepared_spell_rest_replacement" &&
-        feature.className === facts.className &&
+        feature.className === className &&
         classLevel >= feature.acquiredAtLevel
         ? [feature.mechanics]
         : [];
@@ -85,21 +168,17 @@ function eligiblePreparationReplacementSpells(
       sourceUnitId,
       "Prepared Spell replacement requires one owned Short Rest replacement feature.",
     );
-  const owningSpellcasting = classSpellcastingCreationAtLevel(
-    facts.spellcasting,
-    classLevel,
-  );
-  if (owningSpellcasting?.kind !== "wizard_spellcasting_creation")
+  if (row?.kind !== "wizard_spellcasting_creation")
     return preparationIssue(
       sourceUnitId,
       "Prepared Spell replacement requires an admitted Spellcasting table row.",
     );
 
   const availableLevels = availableSpellSlotLevels(
-    owningSpellcasting.spellSlotProjection.slots,
+    row.spellSlotProjection.slots,
   );
   const eligible = new Set(
-    owningSpellcasting.spellbookAccess.spells
+    row.spellbookAccess.spells
       .filter(
         (spell) =>
           spell.spellLevel >= rule.minimumSpellLevel &&
@@ -108,15 +187,6 @@ function eligiblePreparationReplacementSpells(
       .map((spell) => spell.spellId),
   );
   return Result.succeed(eligible);
-}
-
-function readSpellbookClassFacts(unit: UnitRecord) {
-  const facts = readClassCreationFacts(unit);
-  if (facts.tag !== "readable") return undefined;
-  const { className, spellcasting } = facts.value;
-  return spellcasting?.kind === "wizard_spellcasting_creation"
-    ? { className, spellcasting }
-    : undefined;
 }
 
 export function replaceCharacterBuildPreparedSpell<
@@ -137,6 +207,11 @@ export function replaceCharacterBuildPreparedSpell<
   if (Result.isFailure(replacement)) return Result.fail(replacement.failure);
   const { source, eligible } = replacement.success;
   const { sourceUnitId, removedSpellUnitId, addedSpellUnitId } = input;
+  if (replacement.success.kind !== "shortRest")
+    return preparationIssue(
+      sourceUnitId,
+      "Prepared Spell replacement requires Spellbook Spellcasting.",
+    );
   if (
     !source.preparedSpells.includes(removedSpellUnitId) ||
     !eligible.has(removedSpellUnitId)
@@ -174,7 +249,11 @@ export function restoreCharacterPreparedSpellSelection(
   if (Result.isFailure(replacement)) return Result.fail(replacement.failure);
   const { source, eligible } = replacement.success;
   const { preparedSpellIds, sourceUnitId } = input;
-  if (preparedSpellIds.length !== source.preparedSpells.length)
+  const preparedCount =
+    replacement.success.kind === "longRest"
+      ? replacement.success.preparedCount
+      : source.preparedSpells.length;
+  if (preparedSpellIds.length !== preparedCount)
     return preparationIssue(
       sourceUnitId,
       "Retained preparation must preserve the source's earned number of prepared spells.",
@@ -184,6 +263,13 @@ export function restoreCharacterPreparedSpellSelection(
       sourceUnitId,
       "Retained preparation must contain distinct spells.",
     );
+  if (replacement.success.kind === "longRest")
+    return restoreLongRestPreparation(
+      input.build,
+      replacement.success,
+      preparedSpellIds,
+    );
+
   const invalidSpell = preparedSpellIds.find((spellId, index) => {
     const previousSpell = source.preparedSpells[index];
     return (
@@ -202,6 +288,42 @@ export function restoreCharacterPreparedSpellSelection(
 
   return Result.succeed(
     withPreparedSpells(input.build, replacement.success, preparedSpellIds),
+  );
+}
+
+function restoreLongRestPreparation(
+  build: CharacterBuildProjection,
+  replacement: Extract<
+    PreparationReplacementSource,
+    { readonly kind: "longRest" }
+  >,
+  preparedSpellIds: readonly UnitRecord["id"][],
+): Result.Result<CharacterBuildProjection, CharacterPreparationIssue> {
+  const { source, eligible, alwaysPrepared } = replacement;
+  const { sourceUnitId } = source;
+  if (samePreparedSpellOrder(source.preparedSpells, preparedSpellIds))
+    return preparationIssue(
+      sourceUnitId,
+      "Retained Long Rest preparation must differ from the derived preparation.",
+    );
+  const ineligible = preparedSpellIds.find((spellId) => !eligible.has(spellId));
+  if (ineligible !== undefined)
+    return preparationIssue(
+      sourceUnitId,
+      `Retained preparation spell ${ineligible} must be eligible at the owning class level.`,
+    );
+
+  const newlySelectedGrant = preparedSpellIds.find(
+    (spellId) =>
+      alwaysPrepared.has(spellId) && !source.preparedSpells.includes(spellId),
+  );
+  if (newlySelectedGrant !== undefined)
+    return preparationIssue(
+      sourceUnitId,
+      `Retained preparation cannot newly select ${newlySelectedGrant}, which is already prepared by the owning class.`,
+    );
+  return Result.succeed(
+    withPreparedSpells(build, replacement, preparedSpellIds),
   );
 }
 

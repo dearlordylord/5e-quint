@@ -832,7 +832,7 @@ export function savedCharacterSheetFixture(input: {
       unitLibrary,
     }),
   );
-  return retainCharacterSheet({ sheet, unitLibrary });
+  return requireSuccess(retainCharacterSheet({ sheet, unitLibrary }));
 }
 
 export type ActivationSpellMechanics = Extract<

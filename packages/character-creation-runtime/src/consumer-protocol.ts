@@ -163,7 +163,10 @@ export {
   decodeStoredCharacterBuild,
 } from "./character-development-schema.ts";
 export { RetainedCharacterEquipmentSchema } from "./character-build-value-schemas.ts";
-export { replaceCharacterBuildPreparedSpell } from "./prepared-spell-selection.ts";
+export {
+  longRestPreparationSource,
+  replaceCharacterBuildPreparedSpell,
+} from "./prepared-spell-selection.ts";
 export type {
   AcceptedCharacterLevelGain,
   CharacterCreationChoiceDecision,
@@ -183,3 +186,8 @@ export {
   type CharacterBuildEquipmentLoadoutIssue,
   validateCharacterBuildEquipmentLoadout,
 } from "./character-build-equipment.ts";
+
+export {
+  classFeaturePreparedSpellAccessesForBuild,
+  classFeaturePreparedSpellAccessesWithSpellcastingSource,
+} from "./class-feature-prepared-spells.ts";

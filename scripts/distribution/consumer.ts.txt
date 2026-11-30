@@ -133,10 +133,13 @@ if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
 const persistedFighter = {
   tag: "available",
   characterId: "character:gh539-fighter",
-  build: creation.retainCharacterBuild({
-    build: finalized.build,
-    unitLibrary: unitCatalog,
-  }),
+  build: requireSuccess(
+    creation.retainCharacterBuild({
+      build: finalized.build,
+      unitLibrary: unitCatalog,
+    }),
+    "retain fighter build",
+  ),
   hitPointMaximumReduction: 0,
   exhaustionLevel: 0,
   hitPoints: { tag: "positive", currentHp: 11, tempHp: 0 },
@@ -181,10 +184,13 @@ const incomingSheet = requireSuccess(
   ),
   "incoming sheet",
 );
-const savedFighter = sheet.retainCharacterSheet({
-  sheet: fighterSheet,
-  unitLibrary: unitCatalog,
-});
+const savedFighter = requireSuccess(
+  sheet.retainCharacterSheet({
+    sheet: fighterSheet,
+    unitLibrary: unitCatalog,
+  }),
+  "retain fighter sheet",
+);
 assert.deepEqual(
   requireSuccess(
     sheet.parseCharacterSheet(

@@ -3359,7 +3359,7 @@ async function createAndFinalizeOrcRogueSixWithExpertise(
   return callTool(client, "finalize_character", { draftId });
 }
 
-async function createAndFinalizeOrcRangerNineWithExpertise(
+export async function createAndFinalizeOrcRangerNineWithExpertise(
   client: Client,
   draftId: string,
 ) {

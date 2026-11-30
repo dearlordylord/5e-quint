@@ -202,7 +202,9 @@ describe("Hunter Ranger public SDK route", () => {
       parseCharacterSheet(
         JSON.parse(
           JSON.stringify(
-            retainCharacterSheet({ sheet: fixture.sheet, unitLibrary }),
+            Result.getOrThrow(
+              retainCharacterSheet({ sheet: fixture.sheet, unitLibrary }),
+            ),
           ),
         ),
         unitLibrary,

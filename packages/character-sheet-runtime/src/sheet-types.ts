@@ -1093,10 +1093,19 @@ export type CharacterSheetAttackRollDefenseReplacement = {
   >;
 };
 
-export type CharacterSheetPreparedSpellRestReplacement = {
-  readonly spellcastingSourceUnitId: UnitRecord["id"];
+type PreparedSpellReplacement = {
   readonly removedSpellUnitId: UnitRecord["id"];
   readonly addedSpellUnitId: UnitRecord["id"];
+};
+
+export type CharacterSheetPreparedSpellRestReplacement =
+  PreparedSpellReplacement & {
+    readonly spellcastingSourceUnitId: UnitRecord["id"];
+  };
+
+export type CharacterSheetLongRestPreparationSourceChoice = {
+  readonly spellcastingSourceUnitId: UnitRecord["id"];
+  readonly replacements: ReadonlyNonEmptyArray<PreparedSpellReplacement>;
 };
 
 export type CharacterSheetShortRestInput<
@@ -1222,6 +1231,7 @@ export type CharacterSheetLongRestInput<
   History extends SheetBuildHistory = CanonicalDevelopment,
 > = {
   readonly completion: CharacterSheetLongRestCompletion<History>;
+  readonly preparedSpellReplacements?: ReadonlyNonEmptyArray<CharacterSheetLongRestPreparationSourceChoice>;
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteryReselections?: ReadonlyNonEmptyArray<CharacterSheetWeaponMasteryReselection>;
   readonly druidWildShapeKnownFormReplacement?: CharacterSheetDruidWildShapeKnownFormReplacement;

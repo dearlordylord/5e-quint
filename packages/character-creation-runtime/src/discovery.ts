@@ -158,6 +158,7 @@ import {
   isListPreparedSpellcastingCreation,
   isPactMagicSpellcastingCreation,
   isWizardSpellcastingCreation,
+  listPreparedSpellOptionsAvailableToSpellcasting,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
 import {
@@ -555,24 +556,6 @@ export function classSpellcastingChoiceHoles(
         })),
     }),
   ]);
-}
-
-function listPreparedSpellOptionsAvailableToSpellcasting(
-  spellcasting: Extract<
-    ReadableClassSpellcasting,
-    {
-      readonly kind:
-        | "list_prepared_spellcasting_creation"
-        | "list_prepared_spellcasting_progression_creation";
-    }
-  >,
-): readonly { readonly spellId: string; readonly spellLevel: number }[] {
-  const slotLevels = availableSpellSlotLevels(
-    spellcasting.spellSlotProjection.slots,
-  );
-  return spellcasting.preparedAccess.spells.filter((spell) =>
-    slotLevels.has(spell.spellLevel),
-  );
 }
 
 function pactMagicSpellOptionsAvailableToSpellcasting(

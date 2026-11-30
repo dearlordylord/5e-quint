@@ -177,7 +177,7 @@ describe("Character Sheet runtime / companions", () => {
     expect(
       requireSuccess(
         parseCharacterSheet(
-          retainCharacterSheet({ sheet, unitLibrary }),
+          requireSuccess(retainCharacterSheet({ sheet, unitLibrary })),
           unitLibrary,
         ),
       ),
@@ -1116,7 +1116,7 @@ describe("Character Sheet runtime / companions", () => {
     expect(companion.tag).toBe("retainedOneAtATime");
     if (companion.tag !== "retainedOneAtATime") return;
 
-    const save = retainCharacterSheet({ sheet, unitLibrary });
+    const save = requireSuccess(retainCharacterSheet({ sheet, unitLibrary }));
     const storedSheet = {
       ...save.sheet,
       companion: {
