@@ -24,6 +24,7 @@ import {
   diceGroupsValue,
 } from "./battle-dice-input-schema.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
+import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
 
 export const BattleInputGuidanceSchema = Schema.Struct({
@@ -125,42 +126,6 @@ function attackDiceInstructions(hole: BattleHole): readonly string[] {
     `The current attack roll mode is ${hole.rollMode}. Normal uses one natural d20; advantage/disadvantage uses two ordered natural d20 faces with that rollMode. Include the total after the attack bonus. Optional feature activations can change the mode; choose them before rolling.`,
   ];
 }
-type D20RollModifierDelta = NonNullable<
-  Extract<BattleHole, { readonly kind: "attackRoll" }>["d20RollModifiers"]
->[number]["delta"];
-
-function d20RollModifierDeltaText(delta: D20RollModifierDelta): string {
-  return "amount" in delta
-    ? `${delta.sign}${delta.amount}`
-    : `${delta.sign}${delta.dice}d${delta.dieSize}`;
-}
-
-// Bless, Bane, Guidance and the like reach the roll as terms the table adds.
-function d20RollModifierInstructions(hole: BattleHole): readonly string[] {
-  const rollTerms =
-    "d20RollModifiers" in hole && hole.d20RollModifiers !== undefined
-      ? hole.d20RollModifiers
-      : [];
-  const saveTerms =
-    "targetBonuses" in hole
-      ? hole.targetBonuses.flatMap((bonus) =>
-          bonus.kind === "rollModifier" ? [bonus] : [],
-        )
-      : [];
-  return [
-    ...(rollTerms.length === 0
-      ? []
-      : [
-          `Roll modifier effects reach this roll: ${rollTerms.map((term) => d20RollModifierDeltaText(term.delta)).join(", ")}. Roll each term's dice and add or subtract it, with any fixed amount, in the total you supply.`,
-        ]),
-    ...(saveTerms.length === 0
-      ? []
-      : [
-          "Each rollModifier entry in targetBonuses is a roll modifier effect on that target: roll its dice and add or subtract it, with any fixed amount, before deciding succeeded.",
-        ]),
-  ];
-}
-
 function damageDiceInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind !== "rolledDice" || !("damageDice" in hole)) return [];
   return Match.value(hole.damageDice).pipe(
