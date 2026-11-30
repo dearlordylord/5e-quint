@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
 import type {
   StatBlockMechanicsPath as SurfaceStatBlockMechanicsPath,
   UnitMechanicsPath as SurfaceUnitMechanicsPath,

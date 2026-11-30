@@ -5,6 +5,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.short-rest-spell-slot-recovery
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.spell-rest-benefit-application
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.sorcerous-restoration-sorcery-point-recovery
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
 import {
   characterBuildFeatureUnitIds,
   characterBuildHitPoints,

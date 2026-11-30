@@ -6941,10 +6941,12 @@
       "profileKind": "character-sheet",
       "qntOwners": [],
       "runtimeOwners": [
-        "packages/character-creation-runtime/src/support-gates.ts",
+        "packages/character-creation-runtime/src/finalization.ts",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/resources.ts",
         "packages/character-sheet-runtime/src/rests.ts",
-        "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+        "packages/surface/src/surface/mechanics-admission.ts"
       ],
       "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
       "taskRefs": [
@@ -30734,10 +30736,12 @@
           "profileKind": "character-sheet",
           "qntOwners": [],
           "runtimeOwners": [
-            "packages/character-creation-runtime/src/support-gates.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
             "packages/character-sheet-runtime/src/resources.ts",
             "packages/character-sheet-runtime/src/rests.ts",
-            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+            "packages/surface/src/surface/mechanics-admission.ts"
           ],
           "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
           "taskRefs": [

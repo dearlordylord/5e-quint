@@ -12,6 +12,7 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
 // KERNEL-COVERAGE: runtime-owner CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.feat-grant-occurrences
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
 import {
   selectedPreparedSpellAccess,
   CHOSEN_PREPARED_SPELL_ACCESS_CHOICE_KEY,
