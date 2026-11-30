@@ -149,10 +149,17 @@ describe("battle runtime: Sleep", () => {
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [
         expect.objectContaining({
-          kind: "stagedSaveConditionPendingRepeat",
+          kind: "condition",
+          conditions: ["incapacitated"],
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: wizardId,
-          repeatAt: { kind: "endOfTurn", combatantId: goblinId, round: 1 },
+          end: expect.objectContaining({
+            kind: "shake",
+            shakerReach: "within5Feet",
+            followUpSave: expect.objectContaining({
+              at: { kind: "endOfTurn", combatantId: goblinId, round: 1 },
+            }),
+          }),
           expiresAt: {
             kind: "concentration",
             combatantId: wizardId,
@@ -248,7 +255,12 @@ describe("battle runtime: Sleep", () => {
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [
         expect.objectContaining({
-          kind: "stagedSaveConditionPendingRepeat",
+          kind: "condition",
+          conditions: ["incapacitated"],
+          end: expect.objectContaining({
+            kind: "shake",
+            followUpSave: expect.anything(),
+          }),
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: wizardId,
         }),
@@ -617,7 +629,13 @@ describe("battle runtime: Sleep", () => {
       }),
       activeEffects: [
         expect.objectContaining({
-          kind: "stagedSaveConditionApplied",
+          kind: "condition",
+          conditions: ["unconscious"],
+          end: {
+            kind: "shake",
+            shakerReach: "within5Feet",
+            followUpSave: null,
+          },
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: wizardId,
           expiresAt: {
@@ -823,7 +841,13 @@ describe("battle runtime: Sleep", () => {
       conditions: expect.objectContaining({ unconscious: true }),
       activeEffects: [
         expect.objectContaining({
-          kind: "stagedSaveConditionApplied",
+          kind: "condition",
+          conditions: ["unconscious"],
+          end: {
+            kind: "shake",
+            shakerReach: "within5Feet",
+            followUpSave: null,
+          },
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: wizardId,
         }),
@@ -1246,7 +1270,12 @@ describe("battle runtime: Sleep", () => {
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [
         expect.objectContaining({
-          kind: "stagedSaveConditionPendingRepeat",
+          kind: "condition",
+          conditions: ["incapacitated"],
+          end: expect.objectContaining({
+            kind: "shake",
+            followUpSave: expect.anything(),
+          }),
         }),
       ],
     });

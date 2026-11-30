@@ -524,26 +524,6 @@ export function removeConditionEffect(
   };
 }
 
-export function combatantHasHitPointBudgetConditionEffect(
-  combatant: BattleCreatureState | undefined,
-): combatant is BattleCreatureState {
-  return (
-    combatant?.activeEffects.some(isHitPointBudgetConditionEffect) === true
-  );
-}
-
-export function hitPointBudgetConditionShakeAwakeTargetChoices(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly CombatantId[] {
-  return [...state.combatants]
-    .filter(
-      ([id, combatant]) =>
-        id !== actorId && combatantHasHitPointBudgetConditionEffect(combatant),
-    )
-    .map(([id]) => id);
-}
-
 /**
  * The creatures another creature can shake out of a condition effect that
  * needs its shaker to be where this reach says.
@@ -564,35 +544,6 @@ export function conditionShakeTargetChoices(
         ),
     )
     .map(([id]) => id);
-}
-
-export function removeHitPointBudgetConditionEffectsFromTarget(
-  state: BattleState,
-  targetId: CombatantId,
-): BattleState {
-  const target = state.combatants.get(targetId);
-  if (target === undefined) {
-    return state;
-  }
-  const expiring = target.activeEffects.filter(isHitPointBudgetConditionEffect);
-  if (expiring.length === 0) {
-    return state;
-  }
-  const activeEffects = target.activeEffects.filter(
-    (effect) => !expiring.some((expired) => expired === effect),
-  );
-  const nextCombatant: BattleCreatureState = { ...target, activeEffects };
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(targetId, nextCombatant),
-  };
-}
-
-function isHitPointBudgetConditionEffect(effect: BattleActiveEffect): boolean {
-  return (
-    effect.kind === "stagedSaveConditionPendingRepeat" ||
-    effect.kind === "stagedSaveConditionApplied"
-  );
 }
 
 /**

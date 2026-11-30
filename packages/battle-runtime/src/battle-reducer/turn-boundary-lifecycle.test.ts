@@ -1,5 +1,8 @@
 import { optionalCombatantConditions } from "../condition-ledger.test-support.ts";
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  isConditionActiveEffectEndingBy,
+} from "../active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "../battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -490,7 +493,9 @@ describe("turn-boundary active-effect occurrence updates", () => {
     const pendingSleepOccurrence = sleepingState.combatants
       .get(spellTargetId)
       ?.activeEffects.find(
-        (effect) => effect.kind === "stagedSaveConditionPendingRepeat",
+        (effect) =>
+          isConditionActiveEffectEndingBy(effect, "shake") &&
+          effect.end.followUpSave !== null,
       );
     if (pendingSleepOccurrence === undefined) {
       throw new Error("Expected the admitted pending Sleep occurrence.");
@@ -551,7 +556,9 @@ describe("turn-boundary active-effect occurrence updates", () => {
     if (failed.tag !== "resolved") return;
     expect(failed.state.combatants.get(spellTargetId)?.activeEffects).toEqual([
       expect.objectContaining({
-        kind: "stagedSaveConditionApplied",
+        kind: "condition",
+        conditions: ["unconscious"],
+        end: { kind: "shake", shakerReach: "within5Feet", followUpSave: null },
         effectRef: pendingSleepOccurrence.effectRef,
       }),
     ]);

@@ -6295,12 +6295,9 @@ export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
     readonly targetId: CombatantId;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly sourceCombatantId: CombatantId;
-    readonly save: {
-      readonly ability: Extract<Ability, "wis">;
-      readonly dc: DcSource;
-    };
+    readonly save: SpellConditionRepeatSave;
   };
-  readonly ability: Extract<Ability, "wis">;
+  readonly ability: Ability;
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];

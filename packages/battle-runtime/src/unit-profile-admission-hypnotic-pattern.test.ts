@@ -462,7 +462,11 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     expect(target.activeEffects).toEqual([
       expect.objectContaining({
         kind: "condition",
-        end: { kind: "shake", shakerReach: "physicalReach" },
+        end: {
+          kind: "shake",
+          shakerReach: "physicalReach",
+          followUpSave: null,
+        },
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         expiresAt: {
@@ -919,7 +923,11 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     expect(controlled.activeEffects).toEqual([
       expect.objectContaining({
         kind: "condition",
-        end: { kind: "shake", shakerReach: "physicalReach" },
+        end: {
+          kind: "shake",
+          shakerReach: "physicalReach",
+          followUpSave: null,
+        },
         effectRef: expect.any(String),
       }),
     ]);
@@ -1188,6 +1196,7 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
             end: {
               kind: "shake" as const,
               shakerReach: "physicalReach" as const,
+              followUpSave: null,
             },
             turnStartDamage: null,
             turnRestriction: null,
@@ -1228,7 +1237,11 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     expect(freshControl).toEqual(
       expect.objectContaining({
         kind: "condition",
-        end: { kind: "shake", shakerReach: "physicalReach" },
+        end: {
+          kind: "shake",
+          shakerReach: "physicalReach",
+          followUpSave: null,
+        },
         sourceCombatantId: spellCasterId,
         expiresAt: expect.objectContaining({ kind: "concentration" }),
       }),

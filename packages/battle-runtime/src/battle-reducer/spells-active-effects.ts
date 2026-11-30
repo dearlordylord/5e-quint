@@ -135,7 +135,10 @@ import {
   ongoingSpellEffectRefForEmitter,
   ongoingSpellEffectRefKey,
 } from "./magic-suppression-ongoing-effect.ts";
-import { SPELL_CREATED_HELD_OBJECT_MELEE_REACH_FEET } from "./domain-constants.ts";
+import {
+  SPELL_CREATED_HELD_OBJECT_MELEE_REACH_FEET,
+  STAGED_SAVE_CONDITION_AUTHORED_FACTS,
+} from "./domain-constants.ts";
 import {
   battleCreatureWithSpellCreatedHeldObjectHand,
   spellCreatedHeldObjectFreeHand,
@@ -1906,14 +1909,32 @@ export function applyStagedSaveConditionPendingRepeatEffects(
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
-        kind: "stagedSaveConditionPendingRepeat" as const,
+        kind: "condition" as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
-        repeatAt: endOfNextTurnExpiration(
-          state,
-          targetId,
-          END_OF_NEXT_TURN_DURING_TURN,
-        ),
+        conditions: [
+          STAGED_SAVE_CONDITION_AUTHORED_FACTS.phase.failureEffects.condition
+            .condition,
+        ],
+        end: {
+          kind: "shake" as const,
+          shakerReach: "within5Feet" as const,
+          followUpSave: {
+            at: endOfNextTurnExpiration(
+              state,
+              targetId,
+              END_OF_NEXT_TURN_DURING_TURN,
+            ),
+            save: { ability: invocation.ability, dc: invocation.dc },
+            failedSaveConditions: [
+              STAGED_SAVE_CONDITION_AUTHORED_FACTS.phase.repeat.onFailAgain
+                .condition,
+            ],
+          },
+        },
+        turnStartDamage: null,
+        turnRestriction: null,
+        speed: null,
         expiresAt: {
           kind: "concentration" as const,
           combatantId: actorId,

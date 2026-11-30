@@ -1,6 +1,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
 import { Round } from "@dnd/shared/types";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import type { ConditionActiveEffectEndingBy } from "../active-effect/types.ts";
 import type {
   BattleActDiscoveryCandidate,
   BattleActiveEffect,
@@ -1043,8 +1045,8 @@ function combatantOwnsPendingHitPointBudgetConditionRepeatSaveEffect(
   return [...state.combatants.values()].some((combatant) =>
     combatant.activeEffects.some(
       (effect) =>
-        effect.kind === "stagedSaveConditionPendingRepeat" &&
-        effect.expiresAt.combatantId === combatantId,
+        isConcentrationShakeEndedConditionEffect(effect, combatantId) &&
+        effect.end.followUpSave !== null,
     ),
   );
 }
@@ -1055,10 +1057,8 @@ function hitPointBudgetConditionRepeatSaveEffectCount(
   return [...state.combatants.values()].reduce(
     (count, combatant) =>
       count +
-      combatant.activeEffects.filter(
-        (effect) =>
-          effect.kind === "stagedSaveConditionPendingRepeat" ||
-          effect.kind === "stagedSaveConditionApplied",
+      combatant.activeEffects.filter((effect) =>
+        isConditionActiveEffectEndingBy(effect, "shake"),
       ).length,
     0,
   );
@@ -1069,12 +1069,20 @@ function combatantOwnsHitPointBudgetConditionRepeatSaveEffect(
   combatantId: CombatantId,
 ): boolean {
   return [...state.combatants.values()].some((combatant) =>
-    combatant.activeEffects.some(
-      (effect) =>
-        (effect.kind === "stagedSaveConditionPendingRepeat" ||
-          effect.kind === "stagedSaveConditionApplied") &&
-        effect.expiresAt.combatantId === combatantId,
+    combatant.activeEffects.some((effect) =>
+      isConcentrationShakeEndedConditionEffect(effect, combatantId),
     ),
+  );
+}
+
+function isConcentrationShakeEndedConditionEffect(
+  effect: BattleActiveEffect,
+  concentratingCombatantId: CombatantId,
+): effect is BattleActiveEffect & ConditionActiveEffectEndingBy<"shake"> {
+  return (
+    isConditionActiveEffectEndingBy(effect, "shake") &&
+    effect.expiresAt.kind === "concentration" &&
+    effect.expiresAt.combatantId === concentratingCombatantId
   );
 }
 

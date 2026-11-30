@@ -32,16 +32,13 @@ import { difficultyClass } from "./unit-profile-admission.test-support.ts";
 import {
   applyProtectionRelevantEffectSaveOutcome,
   battleCreatureAfterConditionRemoval,
-  combatantHasHitPointBudgetConditionEffect,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   concentrationSpellEffectSourcesDirectlyApplyingCondition,
   conditionShakeTargetChoices,
   protectionRelevantEffectsForTarget,
   removeShakeEndedConditionEffectsFromTarget,
   removeSaveGatedConditionWithRepeatEffectFromTarget,
-  removeHitPointBudgetConditionEffectsFromTarget,
   removeConditionEffect,
-  hitPointBudgetConditionShakeAwakeTargetChoices,
   spellConcentrationEffectSourceFromEffect,
   validateProtectionRelevantEffectSavingThrowOutcome,
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
@@ -287,9 +284,10 @@ describe("spell condition effect source ownership", () => {
     ).toBe(withSpellEffectState.combatants);
 
     expect(
-      removeHitPointBudgetConditionEffectsFromTarget(
+      removeShakeEndedConditionEffectsFromTarget(
         state,
         combatantId("missing"),
+        "damage",
       ),
     ).toBe(state);
     expect(
@@ -448,10 +446,15 @@ describe("spell condition effect source ownership", () => {
     ).toBe(state);
 
     const sleepEffect = {
-      kind: "stagedSaveConditionApplied",
+      kind: "condition",
       effectRef: battleEffectExecutionRefForTest("synthetic-sleep-unconscious"),
       sourceProcedureRef: battleProcedureExecutionRefForTest("synthetic-sleep"),
       sourceCombatantId: fighterId,
+      conditions: ["unconscious"],
+      end: { kind: "shake", shakerReach: "within5Feet", followUpSave: null },
+      turnStartDamage: null,
+      turnRestriction: null,
+      speed: null,
       expiresAt: {
         kind: "concentration" as const,
         combatantId: fighterId,
@@ -463,12 +466,15 @@ describe("spell condition effect source ownership", () => {
       ...state,
       combatants: new Map(state.combatants).set(goblinId, sleeping),
     };
-    expect(combatantHasHitPointBudgetConditionEffect(sleeping)).toBe(true);
     expect(
-      hitPointBudgetConditionShakeAwakeTargetChoices(sleepingState, fighterId),
+      conditionShakeTargetChoices(sleepingState, fighterId, "within5Feet"),
     ).toEqual([goblinId]);
     expect(
-      removeHitPointBudgetConditionEffectsFromTarget(sleepingState, goblinId),
+      removeShakeEndedConditionEffectsFromTarget(
+        sleepingState,
+        goblinId,
+        "within5Feet",
+      ),
     ).toMatchObject({
       combatants: expect.any(Map),
     });
@@ -481,7 +487,7 @@ describe("spell condition effect source ownership", () => {
       ),
     };
     expect(
-      removeHitPointBudgetConditionEffectsFromTarget(
+      removeShakeEndedConditionEffectsFromTarget(
         {
           ...state,
           combatants: new Map(state.combatants).set(
@@ -490,6 +496,7 @@ describe("spell condition effect source ownership", () => {
           ),
         },
         goblinId,
+        "damage",
       ).combatants.get(goblinId)?.activeEffects,
     ).toEqual([]);
 
@@ -499,7 +506,7 @@ describe("spell condition effect source ownership", () => {
         battleProcedureExecutionRefForTest("synthetic-hypnotic"),
       sourceCombatantId: fighterId,
       conditions: ["charmed", "incapacitated"],
-      end: { kind: "shake", shakerReach: "physicalReach" },
+      end: { kind: "shake", shakerReach: "physicalReach", followUpSave: null },
       turnStartDamage: null,
       turnRestriction: null,
       speed: { kind: "zero" },

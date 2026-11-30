@@ -7,7 +7,6 @@ import type {
   GrantedAreaSaveDamageActionSpellProcedureExecution,
   SaveGatedConditionWithRepeatSpellProcedureExecution,
   SaveGatedTurnConstraintBundleSpellProcedureExecution,
-  StagedSaveConditionSpellProcedureExecution,
   TargetingSaveInterdictionSpellProcedureExecution,
   WeaponAttackDamageEnhancementSpellProcedureExecution,
 } from "../procedure-execution/spell-procedure-execution.ts";
@@ -54,20 +53,6 @@ type WisdomSave<
 > = {
   readonly save: Pick<Execution, "ability" | "dc">;
 };
-
-export type BoundStagedSaveConditionPendingRepeatEffect =
-  EffectOf<"stagedSaveConditionPendingRepeat"> &
-    WisdomSave<StagedSaveConditionSpellProcedureExecution>;
-
-export function boundStagedSaveConditionPendingRepeatEffect(
-  state: BattleState,
-  effect: EffectOf<"stagedSaveConditionPendingRepeat">,
-): BoundStagedSaveConditionPendingRepeatEffect | undefined {
-  const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "stagedSaveCondition"
-    ? { ...effect, save: { ability: facts.ability, dc: facts.dc } }
-    : undefined;
-}
 
 export type BoundSaveGatedConditionWithRepeatEffect =
   EffectOf<"saveGatedConditionWithRepeat"> &

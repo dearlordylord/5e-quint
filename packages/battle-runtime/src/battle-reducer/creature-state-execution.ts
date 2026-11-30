@@ -315,8 +315,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   selfAttackRollAndAbilityCheckRollMode: nonSpatialActiveEffectOccurrence,
   selfTransformation: nonSpatialActiveEffectOccurrence,
   afterHitDamageAndIllumination: nonSpatialActiveEffectOccurrence,
-  stagedSaveConditionPendingRepeat: nonSpatialActiveEffectOccurrence,
-  stagedSaveConditionApplied: nonSpatialActiveEffectOccurrence,
   saveGatedTurnConstraintBundle: nonSpatialActiveEffectOccurrence,
   sourceDamageRollPenalty: nonSpatialActiveEffectOccurrence,
   specialSpeedGrant: nonSpatialActiveEffectOccurrence,

@@ -2737,7 +2737,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(Number(effectiveWalkSpeed(released.state, target))).toBe(0);
     expect(control).toMatchObject({
       kind: "condition",
-      end: { kind: "shake", shakerReach: "physicalReach" },
+      end: { kind: "shake", shakerReach: "physicalReach", followUpSave: null },
       sourceCombatantId: spellCasterId,
       expiresAt: {
         kind: "duration",
@@ -2926,7 +2926,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(Number(effectiveWalkSpeed(afterDecline.state, target))).toBe(0);
     expect(control).toMatchObject({
       kind: "condition",
-      end: { kind: "shake", shakerReach: "physicalReach" },
+      end: { kind: "shake", shakerReach: "physicalReach", followUpSave: null },
       sourceProcedureRef: storedSpellProcedureRefInState(
         state,
         storedInvocation,

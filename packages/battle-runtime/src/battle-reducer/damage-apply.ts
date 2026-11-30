@@ -142,7 +142,6 @@ import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-i
 import {
   removeShakeEndedConditionEffectsFromTarget,
   removeSaveGatedConditionWithRepeatEffectFromTarget,
-  removeHitPointBudgetConditionEffectsFromTarget,
 } from "./spell-condition-effects-helpers.ts";
 import { battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects } from "./spell-created-held-object.ts";
 import {
@@ -540,21 +539,14 @@ export function applyBattleHitPointDamage(input: {
           input.damageSourceId,
         )
       : afterCasterOrAllyDamageEscapes;
-  const afterHitPointBudgetConditionRemoval =
-    input.damageAmount > 0
-      ? removeHitPointBudgetConditionEffectsFromTarget(
-          afterTargetActionEarlyEnd,
-          targetId,
-        )
-      : afterTargetActionEarlyEnd;
   const afterShakeEndedConditions =
     input.damageAmount > 0
       ? removeShakeEndedConditionEffectsFromTarget(
-          afterHitPointBudgetConditionRemoval,
+          afterTargetActionEarlyEnd,
           targetId,
           "damage",
         )
-      : afterHitPointBudgetConditionRemoval;
+      : afterTargetActionEarlyEnd;
   const afterSaveGatedConditionWithRepeat =
     input.damageAmount > 0 &&
     input.saveGatedConditionDamageRepeatSave.kind === "repeatSave"

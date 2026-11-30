@@ -2461,7 +2461,11 @@ describe("level 5 SDK tracer bullets", () => {
           expect.objectContaining({
             kind: "condition",
             conditions: ["charmed", "incapacitated"],
-            end: { kind: "shake", shakerReach: "physicalReach" },
+            end: {
+              kind: "shake",
+              shakerReach: "physicalReach",
+              followUpSave: null,
+            },
             speed: { kind: "zero" },
             sourceProcedureRef: act.subject.procedureRef,
             sourceCombatantId: hypnoticPatternCase.casterId,

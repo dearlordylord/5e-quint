@@ -398,6 +398,21 @@ export type ConditionEffectShakeEnd = {
   readonly kind: "shake";
   /** Where the creature that shakes it must be. */
   readonly shakerReach: ConditionEffectShakerReach;
+  /** The one save still to come before the effect settles, if any. */
+  readonly followUpSave: ConditionEffectFollowUpSave | null;
+};
+/**
+ * A save a condition effect asks for once, at the end of a set turn: a
+ * success ends the effect, and a failure makes it give these other
+ * conditions for the rest of its duration.
+ */
+export type ConditionEffectFollowUpSave = {
+  readonly at: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "endOfTurn" }
+  >;
+  readonly save: SpellConditionRepeatSave;
+  readonly failedSaveConditions: ReadonlyNonEmptyArray<Condition>;
 };
 /** A condition effect that ends when the creature takes an action to end it. */
 export type ConditionEffectTargetActionEnd = { readonly kind: "targetAction" };
@@ -611,26 +626,6 @@ export type BattleActiveEffect = (
         readonly kind: "possession";
         readonly save: SpellConditionRepeatSave;
         readonly expiresAt: BattleActiveEffectExpiration;
-      })
-  | (BattleSpellEffectBase &
-      BattleReplayAddressableEffect & {
-        readonly kind: "stagedSaveConditionPendingRepeat";
-        readonly repeatAt: Extract<
-          BattleActiveEffectExpiration,
-          { readonly kind: "endOfTurn" }
-        >;
-        readonly expiresAt: Extract<
-          BattleActiveEffectExpiration,
-          { readonly kind: "concentration" }
-        > & { readonly durationTicks: ElapsedTimeTicks };
-      })
-  | (BattleSpellEffectBase &
-      BattleReplayAddressableEffect & {
-        readonly kind: "stagedSaveConditionApplied";
-        readonly expiresAt: Extract<
-          BattleActiveEffectExpiration,
-          { readonly kind: "concentration" }
-        > & { readonly durationTicks: ElapsedTimeTicks };
       })
   | (BattleSpellEffectBase & {
       readonly kind: "saveGatedConditionWithRepeat";
@@ -1087,8 +1082,6 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "selfAttackRollAndAbilityCheckRollMode",
   "selfTransformation",
   "afterHitDamageAndIllumination",
-  "stagedSaveConditionPendingRepeat",
-  "stagedSaveConditionApplied",
   "persistentAreaSaveComposite",
   "saveGatedTurnConstraintBundle",
   "sourceDamageRollPenalty",

@@ -158,9 +158,7 @@ import {
   conditionShakeTargetChoices,
   removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffect,
-  removeHitPointBudgetConditionEffectsFromTarget,
   spellRestraintEffectFor,
-  hitPointBudgetConditionShakeAwakeTargetChoices,
   type EscapableConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 
@@ -850,9 +848,10 @@ export function resolveShakeAwakeFromHitPointBudgetCondition(
   const targetId = targetFill.value;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
-    !hitPointBudgetConditionShakeAwakeTargetChoices(
+    !conditionShakeTargetChoices(
       input.state,
       input.subject.actorId,
+      "within5Feet",
     ).includes(targetId) ||
     !hasHitPointBudgetConditionShakeAwakeSpatialFact(
       targetFill.spatialFacts ?? [],
@@ -876,9 +875,10 @@ export function resolveShakeAwakeFromHitPointBudgetCondition(
       "Hit-point-budget condition shake-awake is no longer available.",
     );
   }
-  const nextState = removeHitPointBudgetConditionEffectsFromTarget(
+  const nextState = removeShakeEndedConditionEffectsFromTarget(
     { ...input.state, currentTurnResources: spent.success },
     targetId,
+    "within5Feet",
   );
   return {
     tag: "resolved",

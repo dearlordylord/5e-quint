@@ -30,8 +30,6 @@ const SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS = [
 
 const CONDITION_APPLYING_ACTIVE_EFFECT_KINDS = [
   "condition",
-  "stagedSaveConditionPendingRepeat",
-  "stagedSaveConditionApplied",
   "saveGatedConditionWithRepeat",
 ] as const satisfies ReadonlyArray<BattleActiveEffect["kind"]>;
 
@@ -69,8 +67,6 @@ export function activeEffectConditions(
   return Match.value(effect).pipe(
     Match.discriminatorsExhaustive("kind")({
       condition: ({ conditions }) => conditions,
-      stagedSaveConditionPendingRepeat: () => ["incapacitated" as const],
-      stagedSaveConditionApplied: () => ["unconscious" as const],
       saveGatedConditionWithRepeat: () =>
         SAVE_GATED_CONDITION_WITH_REPEAT_CONDITIONS,
     }),

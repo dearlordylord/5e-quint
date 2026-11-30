@@ -124,7 +124,6 @@ import {
   conditionShakeTargetChoices,
   protectionRelevantEffectSavingThrowOutcomeHole,
   protectionRelevantEffectsForTarget,
-  hitPointBudgetConditionShakeAwakeTargetChoices,
   spellRestraintEffectEntries,
 } from "./spell-condition-effects-helpers.ts";
 import { discoverSupportedSpellInvocations } from "./spells-discovery.ts";
@@ -776,7 +775,7 @@ function discoverBattleActsWithoutRouteEvents(
   if (
     combatantCanTakeActions(state.combatants.get(actorId)) &&
     hasTurnActionResource(state.currentTurnResources) &&
-    hitPointBudgetConditionShakeAwakeTargetChoices(state, actorId).length > 0
+    conditionShakeTargetChoices(state, actorId, "within5Feet").length > 0
   ) {
     acts.push({
       subject: {

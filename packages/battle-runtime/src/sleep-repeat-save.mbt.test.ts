@@ -1,4 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import { sameBattleSubject } from "./battle-subjects.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-sleep-repeat-save-lifecycle
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE
@@ -476,12 +477,16 @@ describe("Sleep repeat-save MBT parity", () => {
     const target = repeatSaveFailure.state.combatants.get(skeletonId);
     expect(
       target?.activeEffects.some(
-        (effect) => effect.kind === "stagedSaveConditionPendingRepeat",
+        (effect) =>
+          isConditionActiveEffectEndingBy(effect, "shake") &&
+          effect.end.followUpSave !== null,
       ),
     ).toBe(false);
     expect(
       target?.activeEffects.some(
-        (effect) => effect.kind === "stagedSaveConditionApplied",
+        (effect) =>
+          isConditionActiveEffectEndingBy(effect, "shake") &&
+          effect.end.followUpSave === null,
       ),
     ).toBe(true);
 

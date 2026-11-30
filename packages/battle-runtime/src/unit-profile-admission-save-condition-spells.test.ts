@@ -1698,7 +1698,12 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [
         expect.objectContaining({
-          kind: "stagedSaveConditionPendingRepeat",
+          kind: "condition",
+          conditions: ["incapacitated"],
+          end: expect.objectContaining({
+            kind: "shake",
+            followUpSave: expect.anything(),
+          }),
         }),
       ],
     });
