@@ -15,8 +15,11 @@ import {
   StatBlockAttackDamageSelection,
   type StatBlockAttackDamageSelection as StatBlockAttackDamageSelectionType,
 } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
+import { combatantConditions } from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
+import type { ConditionState } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
 import {
   BATTLE_INVALID_REASON_CODES,
+  type BattleActiveEffect,
   type BattleHole,
   type BattleInvalidReasonCode,
 } from "../../../packages/battle-runtime/src/battle-state-execution.ts";
@@ -769,20 +772,53 @@ function zeroHitPointLifecycleProjection(
       };
 }
 
+/** Stored condition flags in SDK evidence: the runtime's own creature state. */
+function isConditionStateEvidence(
+  value: JsonValue | undefined,
+): value is JsonObject & ConditionState {
+  return (
+    isJsonObject(value) &&
+    Object.values(value).every((active) => typeof active === "boolean")
+  );
+}
+
+/** An active effect in SDK evidence: the runtime's own effect record. */
+function isActiveEffectEvidence(
+  value: JsonValue,
+): value is JsonObject & BattleActiveEffect {
+  return isJsonObject(value) && typeof value.kind === "string";
+}
+
+/**
+ * The conditions of a creature in SDK evidence. They derive from its
+ * standalone conditions and its active effects, as the runtime derives them.
+ */
+function combatantConditionsFromEvidence(
+  value: JsonObject,
+): readonly string[] | null {
+  const standaloneConditions = value.standaloneConditions;
+  const activeEffects = value.activeEffects;
+  if (
+    !isConditionStateEvidence(standaloneConditions) ||
+    !Array.isArray(activeEffects) ||
+    !activeEffects.every(isActiveEffectEvidence)
+  )
+    return null;
+  const conditions = combatantConditions({
+    standaloneConditions,
+    activeEffects,
+  });
+  return Object.entries(conditions)
+    .filter(([, active]) => active === true)
+    .map(([condition]) => condition)
+    .sort();
+}
+
 function combatantProjection(
   value: JsonValue,
 ): PlayerCombatantProjection | undefined {
   if (!isJsonObject(value)) return undefined;
-  const conditions = isJsonObject(value.conditions)
-    ? Object.values(value.conditions).every(
-        (active) => typeof active === "boolean",
-      )
-      ? Object.entries(value.conditions)
-          .filter(([, active]) => active === true)
-          .map(([condition]) => condition)
-          .sort()
-      : null
-    : null;
+  const conditions = combatantConditionsFromEvidence(value);
   const origin = isJsonObject(value.origin) ? value.origin : undefined;
   const execution = isJsonObject(origin?.execution)
     ? origin.execution

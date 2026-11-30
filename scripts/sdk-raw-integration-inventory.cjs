@@ -4333,7 +4333,7 @@ function animalFriendshipSdkHelperNeedles() {
         "targetId: animalFriendshipBeastId",
         "succeeded: false",
         "withoutRoll: true",
-        'hasCondition(beast.conditions, "charmed")',
+        'hasCondition(combatantConditions(beast), "charmed")',
         "expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);",
         "spellSlotUsesThisTurn",
         "{ spellLevel: 1, count: 2, expended: 1 }",

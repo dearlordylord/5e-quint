@@ -60,7 +60,8 @@ const beforeSession = {
               hp: 10,
               maxHp: 10,
               tempHp: 0,
-              conditions: { prone: false },
+              standaloneConditions: { prone: false },
+              activeEffects: [],
               reactionAvailable: true,
               movementSpentFeet: 0,
               zeroHpLifecycle: {
@@ -707,7 +708,10 @@ describe("player current-turn projection", () => {
     const afterSession = mutableClone(beforeSession);
     const fighter = afterSession.battle.state.combatants.$map[0][1];
     fighter.hp = 6;
-    fighter.conditions.prone = true;
+    fighter.standaloneConditions.prone = true;
+    fighter.activeEffects = [
+      { kind: "unitFeatureCondition", condition: "blinded" },
+    ];
     fighter.reactionAvailable = false;
     fighter.movementSpentFeet = 10;
     fighter.ammunitionStocks[0].remaining = 1;
@@ -805,7 +809,7 @@ describe("player current-turn projection", () => {
             id: "fighter",
             after: {
               hitPoints: { current: 6, maximum: 10, temporary: 0 },
-              activeConditions: ["prone"],
+              activeConditions: ["blinded", "prone"],
               reactionAvailable: false,
               movementSpentFeet: 10,
               ammunition: [{ kind: "arrow", remaining: 1 }],
