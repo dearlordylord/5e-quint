@@ -5365,11 +5365,13 @@ const ItemChargeHealingAmountSchema = Schema.Struct({
     ),
   }),
 });
-const ItemChargePoolIdSchema = NonEmptyStringSchema.pipe(
-  Schema.brand("ItemChargePoolId"),
+const ItemChargePoolIdSchema = surfaceProtocol(
+  NonEmptyStringSchema.pipe(Schema.brand("ItemChargePoolId")),
+  "itemChargePoolId",
 );
-const ItemChargeActivationIdSchema = NonEmptyStringSchema.pipe(
-  Schema.brand("ItemChargeActivationId"),
+const ItemChargeActivationIdSchema = surfaceProtocol(
+  NonEmptyStringSchema.pipe(Schema.brand("ItemChargeActivationId")),
+  "itemChargeActivationId",
 );
 const SharedItemChargePoolSchema = Schema.Struct({
   kind: ChargePoolResourceSchema.fields.kind,
