@@ -2334,13 +2334,24 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       );
       const turnStartDamage =
         requireSpellTurnStartDamageRollHole(awaitingTurnStart);
-      const turnStartSave =
-        requireSpellTurnStartSavingThrowOutcomeHole(awaitingTurnStart);
+      const turnStartDamageFill = damageRollFillWithGroups(turnStartDamage, [
+        [4],
+      ]);
+      const awaitingTurnStartSave = requireNeedsHoles(
+        endTurn({
+          state: afterWeaponDamage.state,
+          actorId: casterId,
+          fills: [turnStartDamageFill],
+        }),
+      );
+      const turnStartSave = requireSpellTurnStartSavingThrowOutcomeHole(
+        awaitingTurnStartSave,
+      );
       const successfulSave = endTurn({
         state: afterWeaponDamage.state,
         actorId: casterId,
         fills: [
-          damageRollFillWithGroups(turnStartDamage, [[4]]),
+          turnStartDamageFill,
           savingThrowOutcomeFill(turnStartSave, [
             { targetId, succeeded: true, withoutRoll: true as const },
           ]),
@@ -2351,6 +2362,7 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
         afterSearingSmite,
         afterWeaponDamage,
         awaitingTurnStart,
+        awaitingTurnStartSave,
         successfulSave,
       );
       recordResolvedResult(successfulSave, "searingSmite");

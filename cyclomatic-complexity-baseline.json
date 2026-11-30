@@ -139,7 +139,7 @@
       "module/binding:resolveCunningStrikePostDamageMovement": 9
     },
     "packages/battle-runtime/src/battle-reducer/damage-apply.ts": {
-      "module/binding:applyBattleHitPointDamage": 22,
+      "module/binding:applyBattleHitPointDamage": 21,
       "module/binding:applyHpDamage": 16,
       "module/binding:concentrationBrokenEffectFrom": 10
     },
@@ -169,7 +169,7 @@
       "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 17,
       "module/binding:glyphExplosiveRuneReleaseWitnessValidation": 10,
       "module/binding:glyphExplosiveRuneSavingThrowCheck": 9,
-      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 26,
+      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 25,
       "module/binding:glyphStoredSpellHostilePlacementValidation": 17,
       "module/binding:glyphStoredSpellReleaseWitnessValidation": 16,
       "module/binding:glyphWardingExplosiveRuneSupported": 16,
@@ -497,7 +497,7 @@
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:resolveEndTurnCommandForParent": 40
+      "module/binding:resolveEndTurnCommandForParent": 38
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,
