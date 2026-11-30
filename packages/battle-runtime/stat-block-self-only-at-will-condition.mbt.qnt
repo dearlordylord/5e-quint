@@ -1,9 +1,16 @@
 module statBlockSelfOnlyAtWillConditionMbt {
   type Stage = | Initial | ReactionRejected | TargetRejected | Cast | Resumed | Ended
+  type Projection = {
+    actionAvailable: bool,
+    bonusAvailable: bool,
+    casterInvisible: bool,
+    otherInvisible: bool,
+    sourceMatches: bool,
+  }
   var qStage: Stage
-  var qProjection: { actionAvailable: bool, bonusAvailable: bool, casterInvisible: bool, otherInvisible: bool, sourceMatches: bool }
+  var qProjection: Projection
 
-  pure def projection(bonusAvailable: bool, active: bool) = {
+  pure def projection(bonusAvailable: bool, active: bool): Projection = {
     actionAvailable: true, bonusAvailable: bonusAvailable,
     casterInvisible: active, otherInvisible: false, sourceMatches: active,
   }
