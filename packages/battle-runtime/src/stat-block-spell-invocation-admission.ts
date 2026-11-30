@@ -24,6 +24,7 @@ import type {
 } from "./battle-state-execution.ts";
 import { type StatBlockSpellDefinitionJoin } from "./procedure-admission/stat-block-spell-definition.ts";
 import {
+  hasOnlySelfTargetLimit,
   selectStatBlockSpellInvocation,
   type SelectedStatBlockSpellInvocation,
 } from "./stat-block-spell-invocation-selection.ts";
@@ -48,7 +49,6 @@ import {
   isAtWillComponentFreeBonusSpellcasting,
   statBlockSpellInvocationActionCost,
 } from "./stat-block-execution-state.ts";
-import { hasOnlySelfTargetLimit } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 
 type StatBlockSpellInvocationAdmission =

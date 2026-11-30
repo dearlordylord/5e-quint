@@ -8,7 +8,6 @@ import {
   isAtWillComponentFreeBonusSpellcasting,
   statBlockSpellInvocationActionCost,
 } from "./stat-block-execution-state.ts";
-import { hasOnlySelfTargetLimit } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { Match, Option } from "effect";
 import { isStatBlockSpellCastProcedureExecution } from "./stat-block-spell-invocation-dispatch.ts";
 import type { BattleExecutableSpellInvocation } from "./battle-state-execution.ts";
@@ -22,6 +21,19 @@ import type {
   StatBlockSpellcastingInvocationOutcome,
   StatBlockSpellcastingProcedure,
 } from "./stat-block-execution-state.ts";
+
+export function hasOnlySelfTargetLimit(
+  deltas: Extract<
+    StatBlockSpellcastingInvocationOutcome,
+    { kind: "restricted" }
+  >["deltas"],
+): boolean {
+  return (
+    deltas.length === 1 &&
+    deltas[0].kind === "target_limit" &&
+    deltas[0].target === "self"
+  );
+}
 
 export type SelectedStatBlockSpellInvocationResource =
   | { readonly kind: "atWill" }

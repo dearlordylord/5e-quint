@@ -8018,7 +8018,6 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/stat-block-spell-invocation-admission.ts",
         "packages/battle-runtime/src/stat-block-spell-invocation-selection.ts",
-        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
         "packages/battle-runtime/src/stat-block-execution-state.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts"
       ],

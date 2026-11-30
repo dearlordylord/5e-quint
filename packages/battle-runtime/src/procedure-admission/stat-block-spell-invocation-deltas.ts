@@ -1,22 +1,9 @@
-// RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001
-// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
-// UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.restricted-self-only-at-will-condition
 import type {
   StatBlockSpellInvocationDelta,
   StatBlockSpellInvocationDeltas,
 } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
-
-export function hasOnlySelfTargetLimit(
-  deltas: StatBlockSpellInvocationDeltas,
-): boolean {
-  return (
-    deltas.length === 1 &&
-    deltas[0].kind === "target_limit" &&
-    deltas[0].target === "self"
-  );
-}
 
 type DeltaOfKind<Kind extends StatBlockSpellInvocationDelta["kind"]> = Extract<
   StatBlockSpellInvocationDelta,
