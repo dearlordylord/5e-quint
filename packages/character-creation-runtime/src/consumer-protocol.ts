@@ -181,6 +181,7 @@ export type {
 export {
   characterBuildEquipmentIssueMessage,
   characterBuildEquipmentLoadoutIssueMessage,
+  characterBuildHeldItemLoadoutIssue,
   type CharacterBuildEquipmentLoadoutIssue,
   validateCharacterBuildEquipmentLoadout,
 } from "./character-build-equipment.ts";

@@ -1672,6 +1672,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    compelledDropPosition: account(
+      "continuation",
+      "compelledDropPosition",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     weaponDropPosition: account(
       "continuation",
       "weaponDropPosition",

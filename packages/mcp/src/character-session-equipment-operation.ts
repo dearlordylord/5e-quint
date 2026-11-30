@@ -11,7 +11,7 @@ import {
   type CharacterSheetEquipmentLoadoutPatch,
   type CharacterSheetId,
 } from "@dnd/character-sheet-runtime";
-import type { WeaponGrip } from "@dnd/shared/types";
+import type { HeldOwnedItem, WeaponGrip } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
@@ -21,6 +21,7 @@ import type { AvailableCharacterSession } from "./session-store.ts";
 import { errorContent } from "./tool-content.ts";
 
 type EquipmentLoadoutPatchInput = {
+  readonly heldItem?: HeldOwnedItem | null;
   readonly armor?: string | null;
   readonly shield?: string | null;
   readonly weapon?: {
@@ -122,6 +123,11 @@ function parseEquipmentLoadoutPatch(
   }
 
   const patch: CharacterSheetEquipmentLoadoutPatch = {
+    ...equipmentLoadoutPatchProperty(
+      "heldItem",
+      Object.prototype.hasOwnProperty.call(input, "heldItem"),
+      input.heldItem,
+    ),
     ...equipmentLoadoutPatchProperty(
       "armor",
       Object.prototype.hasOwnProperty.call(input, "armor"),
@@ -239,39 +245,6 @@ function equipmentLoadoutIssueMessage(
       (matched) =>
         `Equipment item reference ${matched.itemId} cannot fill the ${matched.slot} slot.`,
     ),
-    Match.when({ tag: "emptyEquipmentLoadoutPatch" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "equipmentItemUnknown" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "equipmentItemNotOwned" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "equipmentItemWrongKind" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "armorTrainingRequired" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "shieldTrainingRequired" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "twoHandedWeaponInOffHand" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "twoHandedGripHandConflict" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "shieldAndOffHandWeaponConflict" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "equipmentQuantityInsufficient" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.when({ tag: "armorTrainingUnavailable" }, (matched) =>
-      characterSheetEquipmentLoadoutIssueMessage(matched),
-    ),
-    Match.exhaustive,
+    Match.orElse(characterSheetEquipmentLoadoutIssueMessage),
   );
 }

@@ -38,6 +38,7 @@ import {
   isCopperPieceAmount,
   type AbilityScore as AbilityScoreValue,
   type CopperPieceAmount,
+  type HeldOwnedItem,
   type HP,
   type Index as IndexType,
   type NonNegativeInteger as NonNegativeIntegerType,
@@ -1600,6 +1601,7 @@ export type CharacterBuildSpellSlotCapacity = {
 };
 
 export type CharacterBuildLoadout = {
+  readonly heldItem?: HeldOwnedItem;
   readonly armor?: CharacterEquipmentItemId<"armor">;
   readonly shield?: CharacterEquipmentItemId<"shield">;
   readonly weapon?: CharacterBuildHeldWeapon;

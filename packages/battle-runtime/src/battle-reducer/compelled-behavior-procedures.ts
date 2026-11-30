@@ -8,6 +8,7 @@ import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleDroppedObjectOutcome,
+  BattleDroppedObjectSource,
   BattleFill,
   BattleObjectOutcomeAccumulation,
   BattleResolutionInputForSubject,
@@ -50,10 +51,13 @@ import { applyExecuteCompelledGrovelProneToTarget } from "./spells-active-effect
 import type { CompelledNextTurnBehaviorEffect } from "./compelled-behavior-discovery.ts";
 import {
   canonicalHeldObjectIdsForActor,
+  compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   executeCompelledDropHeldObjectFactsHoleId,
   compelledNextTurnBehaviorEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
+
+import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 
 const COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION = {
   approach: "executeCompelledApproach",
@@ -508,17 +512,19 @@ function resolveExecuteCompelledGrovelCommand(
   });
 }
 
+type CompelledDropInput = BattleResolutionInputForSubject<
+  Extract<
+    BattleSubject,
+    {
+      readonly tag: "runtimeCommand";
+      readonly command: "executeCompelledDrop";
+    }
+  >
+> &
+  CompelledBehaviorReplayRoute;
+
 function resolveExecuteCompelledDropCommand(
-  input: BattleResolutionInputForSubject<
-    Extract<
-      BattleSubject,
-      {
-        readonly tag: "runtimeCommand";
-        readonly command: "executeCompelledDrop";
-      }
-    >
-  > &
-    CompelledBehaviorReplayRoute,
+  input: CompelledDropInput,
 ): BattleResolutionResult {
   const effect = compelledNextTurnBehaviorEffectForSubject(
     input.state,
@@ -548,14 +554,17 @@ function resolveExecuteCompelledDropCommand(
   }
   /* v8 ignore stop -- @preserve */
   const unsupportedFill = input.fills.find(
-    (fill) => fill.kind !== "heldObjectFacts" && !isEndTurnFillKind(fill.kind),
+    (fill) =>
+      fill.kind !== "heldObjectFacts" &&
+      fill.kind !== "compelledDropPosition" &&
+      !isEndTurnFillKind(fill.kind),
   );
   /* v8 ignore start -- @preserve -- Malformed fill set: compelled drop behavior exposes only its held-object-facts hole and the delegated End Turn holes. */
   if (unsupportedFill !== undefined) {
     return invalidResult(
       input.state,
       "invalidFill",
-      "compelled drop behavior only accepts held-object facts and End Turn fills.",
+      "compelled drop behavior only accepts held-object facts, the held item drop position, and End Turn fills.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -613,16 +622,19 @@ function resolveExecuteCompelledDropCommand(
   }
   /* v8 ignore stop -- @preserve */
 
+  const source = {
+    kind: "spell",
+    sourceCombatantId: effect.sourceCombatantId,
+    sourceProcedureRef: effect.sourceProcedureRef,
+  } satisfies BattleDroppedObjectSource;
+  const placed = placeCompelledHeldItem(input, source);
+  if (placed.tag !== "applied") return placed.resolution;
   const droppedObjects: readonly BattleDroppedObjectOutcome[] = objectIds.map(
     (objectId) => ({
       kind: "objectDropped",
       actorId: input.subject.actorId,
       objectId,
-      source: {
-        kind: "spell",
-        sourceCombatantId: effect.sourceCombatantId,
-        sourceProcedureRef: effect.sourceProcedureRef,
-      },
+      source,
     }),
   );
   const replayObjectOutcomes: BattleObjectOutcomeAccumulation = {
@@ -630,7 +642,7 @@ function resolveExecuteCompelledDropCommand(
   };
 
   const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
-    input.state,
+    placed.state,
     input.subject.actorId,
     effect,
   );
@@ -646,7 +658,7 @@ function resolveExecuteCompelledDropCommand(
         actorId: input.subject.actorId,
         command: "endTurn",
       },
-      fills: input.fills.filter((fill) => fill.kind !== "heldObjectFacts"),
+      fills: input.fills.filter((fill) => isEndTurnFillKind(fill.kind)),
     },
   );
   return Match.value(endTurnResult).pipe(
@@ -657,6 +669,64 @@ function resolveExecuteCompelledDropCommand(
     ),
     Match.exhaustive,
   );
+}
+
+function placeCompelledHeldItem(
+  input: CompelledDropInput,
+  source: Extract<BattleDroppedObjectSource, { readonly kind: "spell" }>,
+):
+  | { readonly tag: "applied"; readonly state: BattleState }
+  | {
+      readonly tag: "unresolved";
+      readonly resolution: BattleResolutionResult;
+    } {
+  const hole = compelledDropPositionHole(input.state, input.subject);
+  const fills = input.fills.filter(
+    (fill) => fill.kind === "compelledDropPosition",
+  );
+  const fill = fills[0];
+  if (hole === undefined && fill === undefined) {
+    return { tag: "applied", state: input.state };
+  }
+  if (hole !== undefined && fill === undefined) {
+    return {
+      tag: "unresolved",
+      resolution: needsHolesResult(input.state, input.subject, [hole]),
+    };
+  }
+  if (
+    hole === undefined ||
+    fill === undefined ||
+    fill.holeId !== hole.holeId ||
+    fills.length !== 1
+  ) {
+    return {
+      tag: "unresolved",
+      resolution: invalidResult(
+        input.state,
+        "invalidFill",
+        "Compelled Drop requires one position for the discovered held item.",
+      ),
+    };
+  }
+  const placement = battleStateWithGroundObjects(input.state, [
+    {
+      actorId: hole.actorId,
+      objectId: hole.objectId,
+      positionId: fill.value.positionId,
+      source,
+    },
+  ]);
+  return placement.tag === "applied"
+    ? placement
+    : {
+        tag: "unresolved",
+        resolution: invalidResult(
+          input.state,
+          "invalidFill",
+          placement.message,
+        ),
+      };
 }
 
 function resolveCompelledApproachCommand(

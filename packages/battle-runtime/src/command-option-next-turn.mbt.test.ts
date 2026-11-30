@@ -2,6 +2,13 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-command-halt-grovel spell.invocation-command-drop-held-object spell.invocation-command-approach-route spell.invocation-command-flee-route
 
 import { isDeepStrictEqual } from "node:util";
+import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
+import { battleStateWithSyntheticWeakeningEndTurnSave } from "./command-delegated-end-turn.test-support.ts";
+import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
+import { combatantHandUses } from "./battle-reducer/creature-state-leaves.ts";
+import { battleGroundObjectState } from "./battle-reducer/object-custody-queries.ts";
+import { battleTablePositionId } from "./identity.ts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -15,6 +22,9 @@ import {
   mbtTraceCount,
   numberFromQuintInt,
   quintField,
+  quintRecordField,
+  quintVariantTag,
+  quintVariantValue,
   quintVariantMappedValue,
   run,
   stateCheck,
@@ -258,6 +268,297 @@ describe("Command option and next-turn MBT", () => {
           commandOptionNextTurnReplayScenarios.length + 1,
         ),
         stateCheck: commandOptionNextTurnStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+});
+
+const physicalDropStatuses = [
+  "init",
+  "needsPosition",
+  "invalidPosition",
+  "needsEndTurnSave",
+  "resolved",
+] as const;
+type PhysicalDropStatus = (typeof physicalDropStatuses)[number];
+
+type PhysicalDropObservation = {
+  readonly status: PhysicalDropStatus;
+  readonly actor: CommandOptionNextTurnProjection["currentActor"];
+  readonly pendingDrop: boolean;
+  readonly custody:
+    | { readonly kind: "held"; readonly copyId: string }
+    | {
+        readonly kind: "grounded";
+        readonly copyId: string;
+        readonly position: string;
+      };
+  readonly positionOffered: boolean;
+  readonly commandOutcome: boolean;
+};
+
+function physicalDropFixture() {
+  const heldItem = {
+    instanceId: OwnedItemInstanceIdSchema.make("copy:command-mbt"),
+    hand: "left",
+  } as const;
+  const state = commandTargetTurn("drop", {
+    targetSelectedLoadout: { heldItem },
+  });
+  const target = requireCombatant(state, spellTargetId);
+  const effect = target.activeEffects.find(
+    (candidate) =>
+      candidate.kind === "compelledNextTurnBehavior" &&
+      candidate.option === "drop",
+  );
+  if (target.origin.kind !== "character" || effect === undefined) {
+    throw new Error("Expected a Character target with pending Command Drop.");
+  }
+  const objectId = heldItemBattleObjectId(
+    target.origin.execution.scopeRef,
+    heldItem.instanceId,
+  );
+  const command = requireRuntimeCommand(state, "executeCompelledDrop");
+  const offered = requireHole(command.initialHoles, "compelledDropPosition");
+  expect(offered).toMatchObject({ actorId: spellTargetId, objectId });
+  const source = {
+    kind: "spell",
+    sourceCombatantId: spellCasterId,
+    sourceProcedureRef: effect.sourceProcedureRef,
+  } as const;
+  const withSave = battleStateWithSyntheticWeakeningEndTurnSave(
+    state,
+    spellCasterId,
+    spellTargetId,
+    effect.sourceProcedureRef,
+  );
+  function resolve(fills: readonly BattleFill[]) {
+    return resolveBattleSubject({
+      state: withSave,
+      subject: command.subject,
+      fills,
+    });
+  }
+  function observe(
+    state: BattleState,
+    status: PhysicalDropStatus,
+    positionOffered = false,
+    commandOutcome = false,
+  ): PhysicalDropObservation {
+    const actor = requireCombatant(state, spellTargetId);
+    if (
+      actor.origin.kind !== "character" ||
+      actor.origin.selectedLoadout.heldItem === undefined
+    ) {
+      throw new Error(
+        "Expected the admitted physical copy on the target loadout.",
+      );
+    }
+    const copyId = actor.origin.selectedLoadout.heldItem.instanceId;
+    const hand = combatantHandUses(state, actor, state.grapples)[heldItem.hand];
+    const ground = battleGroundObjectState(state, spellTargetId, objectId);
+    if (ground === undefined) {
+      expect(
+        state.objectCustody.get(spellTargetId)?.has(objectId) ?? false,
+      ).toBe(false);
+      expect(hand).toBe("ownedItem");
+    } else {
+      expect(hand).toBe("free");
+      expect(ground.source).toEqual(source);
+    }
+    return {
+      status,
+      actor: actorName(snapshotBattle(state).currentActorId),
+      pendingDrop: pendingCommandOption(actor.activeEffects) === "drop",
+      custody:
+        ground === undefined
+          ? { kind: "held", copyId }
+          : { kind: "grounded", copyId, position: ground.positionId },
+      positionOffered,
+      commandOutcome,
+    };
+  }
+  const position: BattleFill = {
+    kind: "compelledDropPosition",
+    holeId: offered.holeId,
+    value: { positionId: battleTablePositionId("command-target-space") },
+  };
+  let continuation: ReturnType<typeof awaitEndTurnSave> | undefined;
+  const initial = () => {
+    continuation = undefined;
+    return observe(withSave, "init");
+  };
+  const openPosition = () => {
+    const result = resolve([]);
+    expect(requireResultHole(result, "compelledDropPosition")).toEqual(offered);
+    return observe(result.state, "needsPosition", true);
+  };
+  const rejectWrongPosition = () => {
+    const result = resolve([
+      { ...position, holeId: holeId("wrong-drop-position") },
+    ]);
+    expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    return observe(result.state, "invalidPosition");
+  };
+  function awaitEndTurnSave() {
+    const result = resolve([position]);
+    if (result.tag !== "needsHoles" || result.frontier.kind !== "holes") {
+      throw new Error("Expected Command Drop's delegated End Turn frontier.");
+    }
+    const { replaySubject } = result.frontier;
+    expect(replaySubject).toEqual(command.subject);
+    const save = requireHole(result.frontier.holes, "savingThrowOutcome");
+    expect(result).not.toHaveProperty("droppedObjects");
+    return { state: result.state, replaySubject, save };
+  }
+  const placeAndAwaitEndTurn = () => {
+    continuation = awaitEndTurnSave();
+    return observe(continuation.state, "needsEndTurnSave");
+  };
+  const finishEndTurn = () => {
+    if (continuation === undefined) {
+      throw new Error(
+        "Expected the previously observed End Turn continuation.",
+      );
+    }
+    const { replaySubject, save } = continuation;
+    const result = requireResolved(
+      resolveBattleSubject({
+        state: withSave,
+        subject: replaySubject,
+        fills: [
+          position,
+          savingThrowOutcomeFill(save, [
+            { targetId: spellTargetId, succeeded: true, withoutRoll: true },
+          ]),
+        ],
+      }),
+    );
+    expect(result.droppedObjects).toEqual([
+      {
+        kind: "objectDropped",
+        actorId: spellTargetId,
+        objectId,
+        source,
+      },
+    ]);
+    return observe(result.state, "resolved", false, true);
+  };
+  return {
+    initial,
+    openPosition,
+    rejectWrongPosition,
+    placeAndAwaitEndTurn,
+    finishEndTurn,
+  };
+}
+
+const physicalDropDriverSchema = {
+  init: {},
+  openPosition: {},
+  rejectWrongPosition: {},
+  placeAndAwaitEndTurn: {},
+  finishEndTurn: {},
+  complete: {},
+  step: {},
+} as const;
+
+function physicalDropDriver() {
+  return defineDriver(physicalDropDriverSchema, () => {
+    const fixture = physicalDropFixture();
+    let observation = fixture.initial();
+    const next = {
+      init: fixture.openPosition,
+      needsPosition: fixture.rejectWrongPosition,
+      invalidPosition: fixture.placeAndAwaitEndTurn,
+      needsEndTurnSave: fixture.finishEndTurn,
+      resolved: () => observation,
+    } satisfies Record<PhysicalDropStatus, () => PhysicalDropObservation>;
+    return {
+      init: () => {
+        observation = fixture.initial();
+      },
+      openPosition: () => {
+        observation = fixture.openPosition();
+      },
+      rejectWrongPosition: () => {
+        observation = fixture.rejectWrongPosition();
+      },
+      placeAndAwaitEndTurn: () => {
+        observation = fixture.placeAndAwaitEndTurn();
+      },
+      finishEndTurn: () => {
+        observation = fixture.finishEndTurn();
+      },
+      complete: () => {},
+      step: () => {
+        observation = next[observation.status]();
+      },
+      getState: () => observation,
+    };
+  });
+}
+
+function physicalDropObservation(raw: unknown): PhysicalDropObservation {
+  if (raw == null || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new Error("Expected Quint Command physical-drop state.");
+  }
+  const fields = quintRecordField(
+    Object.fromEntries(Object.entries(raw)),
+    "qObservation",
+  );
+  const status = physicalDropStatuses.find(
+    (value) => value === fields["status"],
+  );
+  if (status === undefined) {
+    throw new Error("Expected Command physical-drop status.");
+  }
+  return {
+    status,
+    actor: currentActorField(fields["actor"]),
+    pendingDrop: booleanValue(fields["pendingDrop"], "pendingDrop"),
+    custody: physicalDropCustody(quintField(fields, "custody")),
+    positionOffered: booleanValue(fields["positionOffered"], "positionOffered"),
+    commandOutcome: booleanValue(fields["commandOutcome"], "commandOutcome"),
+  };
+}
+
+function physicalDropCustody(raw: unknown): PhysicalDropObservation["custody"] {
+  const tag = quintVariantTag(raw);
+  const payload = quintVariantValue(raw, tag, "custody");
+  if (tag === "HeldCopy" && typeof payload === "string") {
+    return { kind: "held", copyId: payload };
+  }
+  if (
+    tag === "GroundedCopy" &&
+    payload !== null &&
+    typeof payload === "object"
+  ) {
+    const { copyId, position } = Object.fromEntries(Object.entries(payload));
+    if (typeof copyId === "string" && typeof position === "string") {
+      return { kind: "grounded", copyId, position };
+    }
+  }
+  throw new Error("Expected canonical Command physical-copy custody.");
+}
+
+describe("Command physical copy MBT", () => {
+  it(
+    "grounds the discovered held copy before the delegated End Turn save",
+    async () => {
+      await run({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-command-physical-drop.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: physicalDropDriver(),
+        backend: "typescript",
+        nTraces: mbtTraceCount(),
+        maxSteps: focusedMbtMaxSteps(physicalDropStatuses.length),
+        stateCheck: stateCheck(physicalDropObservation, isDeepStrictEqual),
       });
     },
     MBT_TEST_TIMEOUT_MS,

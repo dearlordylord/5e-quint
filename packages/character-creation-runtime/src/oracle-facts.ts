@@ -1439,8 +1439,14 @@ function equipmentFact(
       Match.exhaustive,
     ),
   );
-  const { armor, shield, weapon, offHandWeapon, ...unprojectedLoadout } =
-    loadout;
+  const {
+    armor,
+    shield,
+    weapon,
+    offHandWeapon,
+    heldItem,
+    ...unprojectedLoadout
+  } = loadout;
   noUnprojectedFields(unprojectedLoadout);
   const projectedWeapon = weapon;
   const projectedOffHandWeapon =
@@ -1455,6 +1461,7 @@ function equipmentFact(
     startingEquipmentCurrencyRemainderCp,
     owned: projectedOwned,
     loadout: {
+      ...(heldItem === undefined ? {} : { heldItem }),
       ...(armor === undefined ? {} : { armor }),
       ...(shield === undefined ? {} : { shield }),
       ...(projectedWeapon === undefined ? {} : { weapon: projectedWeapon }),

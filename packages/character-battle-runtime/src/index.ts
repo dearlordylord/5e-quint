@@ -4,6 +4,8 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   combatantKnockedOutUnconscious,
+  battleObjectIsOnGround,
+  heldItemBattleObjectId,
   admitResourceFeature,
   combatantHasActiveDruidWildShape,
   classFeatureSpellFreeCastProfileForResource,
@@ -38,6 +40,8 @@ import {
   isCharacterSheetUseCountResourceUnitId,
   replaceCharacterSheetSpellSlotSourceState,
   replaceOrdinarySpellSlotExpenditure,
+  setCharacterSheetEquipmentLoadout,
+  characterSheetEquipmentLoadoutIssueMessage,
   type CharacterPactSlotExpenditure,
   type CharacterSheet,
   type CharacterSheetBookOfShadowsPresence,
@@ -353,8 +357,15 @@ export function settleCharacterSheetFromBattle<
     runtimeContext,
   });
   if (Result.isFailure(settledCharacter)) return settledCharacter;
-  return settleCompanionFromBattle({
+  const settledHolding = settleHeldItemFromBattle({
     sheet: settledCharacter.success,
+    state,
+    combatant,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(settledHolding)) return settledHolding;
+  return settleCompanionFromBattle({
+    sheet: settledHolding.success,
     state,
     ownerCombatantId: combatant.combatantId,
     unitLibrary: input.unitLibrary,
@@ -366,6 +377,67 @@ export function settleCharacterSheetFromBattle<
     ...(input.statBlockCatalog === undefined
       ? {}
       : { statBlockCatalog: input.statBlockCatalog }),
+  });
+}
+
+export function validateCharacterBattleHeldItemOwnership(input: {
+  readonly openingHeld: CharacterSheet<BattleSheetHistory>["build"]["equipment"]["loadout"]["heldItem"];
+  readonly battleHeld: CharacterBattleCreatureState["origin"]["selectedLoadout"]["heldItem"];
+}): Result.Result<void, CharacterSheetBattleHandoffIssue> {
+  if (
+    input.battleHeld?.instanceId !== input.openingHeld?.instanceId ||
+    input.battleHeld?.hand !== input.openingHeld?.hand
+  ) {
+    return characterBattleHandoffValidationIssue(
+      "heldItemOwnershipMismatch",
+      "Battle held item does not match the Character Sheet loadout.",
+    );
+  }
+  return Result.succeed(undefined);
+}
+
+function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
+  readonly state: BattleRuntimeSession["state"];
+  readonly combatant: CharacterBattleCreatureState;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
+  const held = input.combatant.origin.selectedLoadout.heldItem;
+  const ownership = validateCharacterBattleHeldItemOwnership({
+    openingHeld: input.sheet.build.equipment.loadout.heldItem,
+    battleHeld: held,
+  });
+  if (Result.isFailure(ownership)) return ownership;
+  if (
+    held === undefined ||
+    !battleObjectIsOnGround(
+      input.state,
+      input.combatant.combatantId,
+      heldItemBattleObjectId(
+        input.combatant.origin.execution.scopeRef,
+        held.instanceId,
+      ),
+    )
+  ) {
+    return Result.succeed(input.sheet);
+  }
+  const loadout = setCharacterSheetEquipmentLoadout({
+    build: input.sheet.build,
+    patch: { heldItem: null },
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(loadout)) {
+    return characterBattleHandoffValidationIssue(
+      "heldItemLoadoutInvalid",
+      characterSheetEquipmentLoadoutIssueMessage(loadout.failure[0]),
+    );
+  }
+  return Result.succeed({
+    ...input.sheet,
+    build: {
+      ...input.sheet.build,
+      equipment: { ...input.sheet.build.equipment, loadout: loadout.success },
+    },
   });
 }
 

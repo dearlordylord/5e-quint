@@ -165,6 +165,7 @@ import {
 import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
 import {
   canonicalHeldObjectIdsForActor,
+  compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   compelledNextTurnBehaviorEffectsForActor,
   type CompelledNextTurnBehaviorEffect,
@@ -353,12 +354,15 @@ function compelledBehaviorPendingActs(input: {
           input.state,
           input.actorId,
         );
+        const position = compelledDropPositionHole(input.state, subject);
         return {
           subject,
           initialHoles:
             canonicalObjectIds === null
               ? [executeCompelledDropHeldObjectFactsHole(subject)]
-              : [],
+              : position === undefined
+                ? []
+                : [position],
         };
       }),
     ];

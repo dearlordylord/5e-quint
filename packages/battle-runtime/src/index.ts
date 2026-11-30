@@ -738,6 +738,7 @@ export { battleObjectIsOnGround } from "./battle-reducer/object-custody-queries.
 export {
   characterEffectiveLoadout,
   characterEffectiveLoadoutFromOrigin,
+  heldItemBattleObjectId,
 } from "./battle-reducer/character-effective-loadout.ts";
 export {
   type AttackDamageAbilityModifierChoice,

@@ -149,6 +149,7 @@ import {
   spellSlotLevel,
   type ResourceCount,
   type WeaponGrip,
+  OwnedItemInstanceIdSchema,
 } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
@@ -166,7 +167,7 @@ import {
   decodeStatBlockRecordSync,
 } from "@dnd/surface/surface/schema";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import { Result, Option } from "effect";
+import { Result, Option, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -9742,6 +9743,37 @@ describe("Character Build battle projection", () => {
       });
     },
   );
+
+  test("rejects a held item instance missing from the Character Build inventory", () => {
+    const build = defenseBuild({ wearingArmor: false });
+    const heldItem = {
+      instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+        "copy:missing",
+      ),
+      hand: "left" as const,
+    };
+    const invalidBuild = {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        loadout: { ...build.equipment.loadout, heldItem },
+      },
+    };
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        combatantId: combatantId("fighter"),
+        characterId: characterId("character:fighter"),
+        displayName: "Fighter",
+        build: invalidBuild,
+        initiative: initiativeScore(10),
+        ammunitionStocks: [],
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: "Held item instance copy:missing is not owned." },
+    });
+  });
 
   test("threads selected Armor Class base choice through battle initialization", () => {
     const init = expectSuccess(

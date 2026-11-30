@@ -1,4 +1,12 @@
 import assert from "node:assert/strict";
+import {
+  battleObjectIsOnGround,
+  battleStateWithGroundObjects,
+  battleTablePositionId,
+  combatantId,
+  heldItemBattleObjectId,
+} from "@dnd/battle-runtime";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { expect, test } from "vitest";
 import { Option, Result, Schema } from "effect";
 import { CharacterSessionDetailOutputSchema } from "./character-tool-output.ts";
@@ -18,13 +26,26 @@ import {
   createMcpApplicationServices,
   createMcpPlaySessionRoot,
 } from "./composition-root.ts";
-import type { WeaponRecord } from "@dnd/surface/surface/types";
+import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
+import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
+import type { MagicItemRecord, WeaponRecord } from "@dnd/surface/surface/types";
+import { decodeDiceSeed, type DiceSeed } from "./dice-sampling-service.ts";
+import {
+  decodePlaySessionContinuation,
+  encodePlaySessionContinuation,
+  parseContinuationGraph,
+} from "./play-session-continuation-codec.ts";
+import { encodeContinuationGraph } from "./continuation-graph.ts";
+import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
 import { handleToolCall } from "./server.ts";
 import { characterIdFromDraftId } from "./session-store.ts";
 import { CHATGPT_EXECUTION_TOOLS } from "./chatgpt/tool-surface.ts";
 import { jsonContentPayload } from "./tool-content.ts";
 
-function fixture(includeSyntheticFlatWeapon = false) {
+function fixture(
+  includeSyntheticFlatWeapon = false,
+  syntheticItem?: MagicItemRecord,
+) {
   const services = createMcpApplicationServices();
   const catalog = services.unitLibrary;
   const spearRecord = catalog.requireUnit("weapon_spear");
@@ -49,17 +70,21 @@ function fixture(includeSyntheticFlatWeapon = false) {
   const syntheticWeapons: readonly WeaponRecord[] = includeSyntheticFlatWeapon
     ? [unresolvedMasteryWeapon, flatWeapon]
     : [unresolvedMasteryWeapon];
-  const syntheticWeapon = (id: string) =>
-    syntheticWeapons.find((weapon) => weapon.id === id);
+  const syntheticUnits =
+    syntheticItem === undefined
+      ? syntheticWeapons
+      : [...syntheticWeapons, syntheticItem];
+  const syntheticUnit = (id: string) =>
+    syntheticUnits.find((unit) => unit.id === id);
   const root = createMcpPlaySessionRoot({
     ...services,
     unitLibrary: {
       getUnit: (id) =>
-        Option.orElse(Option.fromNullishOr(syntheticWeapon(id)), () =>
+        Option.orElse(Option.fromNullishOr(syntheticUnit(id)), () =>
           catalog.getUnit(id),
         ),
-      listUnits: () => [...catalog.listUnits(), ...syntheticWeapons],
-      requireUnit: (id) => syntheticWeapon(id) ?? catalog.requireUnit(id),
+      listUnits: () => [...catalog.listUnits(), ...syntheticUnits],
+      requireUnit: (id) => syntheticUnit(id) ?? catalog.requireUnit(id),
     },
   });
   const draft = completeSupportedProgressionDraft({
@@ -466,4 +491,336 @@ test("a Versatile weapon can be equipped with the two-handed grip, which leaves 
   expect(JSON.stringify(jsonContentPayload(conflict))).toContain(
     `Weapon ${quarterstaff} is held two-handed, which leaves no hand for a shield or an off-hand weapon.`,
   );
+});
+
+test("a retained held copy blocks the public versatile grip change until cleared", () => {
+  const definition = decodeMagicItemRecordSync({
+    kind: "magic_item",
+    id: "synthetic_glimmer_coil",
+    name: "Synthetic Glimmer Coil",
+    rarity: "uncommon",
+    requiresAttunement: false,
+    destruction: { kind: "none" },
+    provenance: {
+      kind: "synthetic-test",
+      section: "Held item hand fixture",
+    },
+    mechanics: {
+      family: "shared_charge_pool",
+      pool: {
+        kind: "charge_pool",
+        poolId: "glimmer",
+        cap: { kind: "fixed", uses: 4 },
+      },
+      activations: [
+        {
+          activationId: "restore_spark",
+          poolId: "glimmer",
+          chargeCost: 1,
+          activationCost: { kind: "standard_action", action: "magic" },
+          condition: { kind: "holding_item" },
+          phase: {
+            kind: "direct",
+            attachment: { kind: "self" },
+            effects: [
+              {
+                kind: "heal_hp",
+                amount: { kind: "fixed", expr: { dice: 1, dieSize: 4 } },
+                target: "self",
+              },
+            ],
+          },
+        },
+      ],
+    },
+  });
+  const seed = decodeDiceSeed(["12345678", "87654321", "11223344", "55667788"]);
+  assert(Result.isSuccess(seed));
+  const decodeId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema);
+  const heldItem = { instanceId: decodeId("copy:one"), hand: "left" } as const;
+  const sibling = decodeId("copy:two");
+  const subject = {
+    tag: "runtimeCommand",
+    actorId: "rogue",
+    command: "changeWeaponGrip",
+    grip: "two_handed",
+  } as const;
+
+  for (const scenario of ["unheld", "finish", "remove"] as const) {
+    const holding = scenario !== "unheld";
+    const { root, characterId, spear, equip } = fixture(false, definition);
+    const sheet = root.sessionStore.characters.get(characterId);
+    assert(sheet?.tag === "available");
+    const withCopies = rebuildCharacterSheetForOperation(root, {
+      sheet,
+      build: {
+        ...sheet.build,
+        equipment: {
+          ...sheet.build.equipment,
+          owned: [
+            ...sheet.build.equipment.owned,
+            {
+              kind: "itemInstance",
+              instanceId: heldItem.instanceId,
+              definitionId: definition.id,
+              remaining: resourceCount(0),
+            },
+            {
+              kind: "itemInstance",
+              instanceId: sibling,
+              definitionId: definition.id,
+              remaining: resourceCount(4),
+            },
+          ],
+        },
+      },
+    });
+    assert(Result.isSuccess(withCopies));
+    root.sessionStore.characters.set(withCopies.success);
+    expect(
+      equip({ weapon: { itemId: spear, grip: "one_handed" }, heldItem }),
+    ).not.toHaveProperty("isError", true);
+    const unknownCopy = equip({
+      heldItem: { ...heldItem, instanceId: "copy:missing" },
+    });
+    expect(jsonContentPayload(unknownCopy)).toMatchObject({
+      details: {
+        code: "CHARACTER_SESSION_OPERATION_INVALID",
+        issues: [{ tag: "heldItemNotOwned", instanceId: "copy:missing" }],
+      },
+    });
+    const occupiedHand = equip({
+      weapon: { itemId: spear, grip: "two_handed" },
+    });
+    expect(jsonContentPayload(occupiedHand)).toMatchObject({
+      details: {
+        code: "CHARACTER_SESSION_OPERATION_INVALID",
+        issues: [
+          { tag: "heldItemHandOccupied", instanceId: heldItem.instanceId },
+        ],
+      },
+    });
+    if (!holding) {
+      expect(equip({ heldItem: null })).not.toHaveProperty("isError", true);
+    }
+    function roundTrip(
+      sessionRoot: typeof root,
+      diceSeed: DiceSeed,
+    ): typeof root {
+      const encoded = encodePlaySessionContinuation(sessionRoot);
+      assert(Result.isSuccess(encoded));
+      const graph = parseContinuationGraph(
+        JSON.parse(JSON.stringify(encoded.success)),
+      );
+      assert(Result.isSuccess(graph));
+      const decoded = decodePlaySessionContinuation(
+        sessionRoot,
+        diceSeed,
+        graph.success,
+      );
+      assert(Result.isSuccess(decoded));
+      return decoded.success;
+    }
+
+    const restored = roundTrip(root, seed.success);
+    const restoredSheet = restored.sessionStore.characters.get(characterId);
+    assert(restoredSheet?.tag === "available");
+    expect(restoredSheet.build.equipment.loadout.heldItem).toEqual(
+      holding ? heldItem : undefined,
+    );
+    expect(restoredSheet.build.equipment.owned).toEqual(
+      withCopies.success.build.equipment.owned,
+    );
+
+    const characterCombatant = {
+      kind: "characterSession",
+      characterId,
+      combatantId: "rogue",
+      ammunitionStocks: [],
+      initiative: 20,
+    };
+    const battle = handleToolCall(restored, "start_battle", {
+      battleId: "battle:held-item-hands",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          ...characterCombatant,
+        },
+        {
+          kind: "statBlock",
+          statBlockId: "stat_block_goblin_warrior",
+          combatantId: "holding-witness-goblin",
+          initiative: 7,
+          ammunitionStocks: [{ ammunition: "arrow", remaining: 20 }],
+          admissionSource: { kind: "encounterParticipant" },
+        },
+      ],
+    });
+    expect(battle).not.toHaveProperty("isError", true);
+    const active = roundTrip(restored, seed.success);
+    const combatant = active.sessionStore.battleSession?.state.combatants.get(
+      combatantId("rogue"),
+    );
+    assert(combatant?.origin.kind === "character");
+    expect(combatant.origin.selectedLoadout.heldItem).toEqual(
+      holding ? heldItem : undefined,
+    );
+    if (scenario === "finish") {
+      const stored = Result.getOrThrow(retainPlaySessionContinuation(active));
+      assert(stored.battle.tag === "activeBattle");
+      assert(stored.battle.selectionId === null);
+      for (const instanceId of [sibling, decodeId("copy:unowned")]) {
+        const malformed = Result.getOrThrow(
+          encodeContinuationGraph(active, {
+            ...stored,
+            battle: {
+              ...stored.battle,
+              battle: {
+                ...stored.battle.battle,
+                sessions: stored.battle.battle.sessions.map((session) => ({
+                  ...session,
+                  state: {
+                    ...session.state,
+                    combatants: new Map(session.state.combatants).set(
+                      combatant.combatantId,
+                      {
+                        ...combatant,
+                        origin: {
+                          ...combatant.origin,
+                          selectedLoadout: {
+                            ...combatant.origin.selectedLoadout,
+                            heldItem: { ...heldItem, instanceId },
+                          },
+                        },
+                      },
+                    ),
+                  },
+                })),
+              },
+            },
+          }),
+        );
+        expect(
+          decodePlaySessionContinuation(active, seed.success, malformed),
+        ).toMatchObject({
+          _tag: "Failure",
+          failure: expect.stringContaining(
+            "Saved Battle held-item ownership is contradictory",
+          ),
+        });
+      }
+    }
+    const offered = jsonContentPayload(
+      handleToolCall(active, "discover_battle_acts", {}),
+    );
+    const expected = {
+      envelope: {
+        frontier: {
+          acts: expect.arrayContaining([expect.objectContaining({ subject })]),
+        },
+      },
+    };
+    expect(offered).toMatchObject({
+      envelope: { frontier: { kind: "acts", acts: expect.any(Array) } },
+    });
+    const changed = handleToolCall(active, "resolve_battle_act", {
+      subject,
+    });
+    if (holding) {
+      expect(offered).not.toMatchObject(expected);
+      expect(changed).toHaveProperty("isError", true);
+      expect(jsonContentPayload(changed)).toMatchObject({
+        details: { code: "BATTLE_ACT_NOT_AVAILABLE" },
+      });
+    } else {
+      expect(offered).toMatchObject(expected);
+      expect(changed).not.toHaveProperty("isError", true);
+      continue;
+    }
+
+    const activeBattle = active.sessionStore.battleSession;
+    assert(activeBattle !== null);
+    const actorId = combatant.combatantId;
+    const openingScope = combatant.origin.execution.scopeRef;
+    const groundedId = heldItemBattleObjectId(
+      openingScope,
+      heldItem.instanceId,
+    );
+    const grounded = battleStateWithGroundObjects(activeBattle.state, [
+      {
+        actorId,
+        objectId: groundedId,
+        positionId: battleTablePositionId("holding-witness-ground"),
+        source: { kind: "attackWeaponChange" },
+      },
+    ]);
+    assert(grounded.tag === "applied");
+    expect(
+      active.sessionStore.storeActiveBattle(
+        battleRuntimeSessionForTest({
+          state: grounded.state,
+          context: activeBattle.context,
+        }),
+      ),
+    ).toEqual(Result.succeed(undefined));
+
+    const settled =
+      scenario === "finish"
+        ? handleToolCall(active, "end_battle", {})
+        : handleToolCall(active, "battle_lifecycle", {
+            operation: { kind: "removeCombatant", combatantId: actorId },
+          });
+    expect(settled).not.toHaveProperty("isError", true);
+    const available = active.sessionStore.characters.get(characterId);
+    assert(available?.tag === "available");
+    expect(available.build.equipment.loadout.heldItem).toBeUndefined();
+    expect(available.build.equipment.owned).toEqual(
+      withCopies.success.build.equipment.owned,
+    );
+    if (scenario === "finish") continue;
+
+    const reducedBattle = active.sessionStore.battleSession;
+    assert(reducedBattle !== null);
+    expect(
+      battleObjectIsOnGround(reducedBattle.state, actorId, groundedId),
+    ).toBe(true);
+    expect(
+      CHATGPT_EXECUTION_TOOLS.set_equipment_loadout.handle(active, {
+        characterId,
+        operation: { kind: "setEquipmentLoadout", loadout: { heldItem } },
+      }),
+    ).not.toHaveProperty("isError", true);
+    expect(
+      handleToolCall(active, "battle_lifecycle", {
+        operation: { kind: "addCombatant", combatant: characterCombatant },
+      }),
+    ).not.toHaveProperty("isError", true);
+    const readmitted = active.sessionStore.battleSession;
+    assert(readmitted !== null);
+    const returned = readmitted.state.combatants.get(actorId);
+    assert(returned?.origin.kind === "character");
+    expect(returned.origin.execution.scopeRef).not.toEqual(openingScope);
+    expect(returned.origin.selectedLoadout.heldItem).toEqual(heldItem);
+    expect(
+      battleObjectIsOnGround(
+        readmitted.state,
+        actorId,
+        heldItemBattleObjectId(
+          returned.origin.execution.scopeRef,
+          heldItem.instanceId,
+        ),
+      ),
+    ).toBe(false);
+    expect(handleToolCall(active, "end_battle", {})).not.toHaveProperty(
+      "isError",
+      true,
+    );
+    const afterReadmission = active.sessionStore.characters.get(characterId);
+    assert(afterReadmission?.tag === "available");
+    expect(afterReadmission.build.equipment.loadout.heldItem).toEqual(heldItem);
+    expect(afterReadmission.build.equipment.owned).toEqual(
+      withCopies.success.build.equipment.owned,
+    );
+  }
 });

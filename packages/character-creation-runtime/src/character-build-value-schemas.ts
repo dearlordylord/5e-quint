@@ -6,6 +6,8 @@ import {
 } from "@dnd/shared/game-facts";
 import {
   AbilityScore,
+  HeldOwnedItemSchema,
+  OwnedItemInstanceIdSchema,
   ResourceCount,
   WeaponGripSchema,
 } from "@dnd/shared/types";
@@ -91,10 +93,7 @@ const anyEquipmentItemId = characterEquipmentItemIdSchema(
 
 export const OwnedItemInstanceSchema = Schema.Struct({
   kind: Schema.Literal("itemInstance"),
-  instanceId: Schema.Trimmed.pipe(
-    Schema.check(Schema.isNonEmpty()),
-    Schema.brand("OwnedItemInstanceId"),
-  ),
+  instanceId: OwnedItemInstanceIdSchema,
   definitionId: UnitIdSchema,
   remaining: ResourceCount.check(
     Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
@@ -134,6 +133,7 @@ export const RetainedCharacterEquipmentSchema = Schema.Struct({
     ]),
   ),
   loadout: Schema.Struct({
+    heldItem: Schema.optionalKey(HeldOwnedItemSchema),
     armor: Schema.optionalKey(characterEquipmentItemIdSchema("armor")),
     shield: Schema.optionalKey(characterEquipmentItemIdSchema("shield")),
     weapon: Schema.optionalKey(

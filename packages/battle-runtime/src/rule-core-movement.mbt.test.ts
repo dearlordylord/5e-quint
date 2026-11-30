@@ -41,7 +41,6 @@ import {
   Hp,
   movementFeet,
   WEAPON_GRIPS,
-  type HandUse,
   type WeaponGrip,
 } from "@dnd/shared/types";
 
@@ -109,8 +108,8 @@ type RuleCoreMovementProjection = RuleCoreComponentRoutedProjection & {
   readonly grappleEscapeDc: number;
   readonly mainWeaponGrip: WeaponGrip;
   readonly mainWeaponDamageDieSize: number;
-  readonly leftHandUse: HandUse;
-  readonly rightHandUse: HandUse;
+  readonly leftHandUse: ReturnType<typeof combatantHandUses>["left"];
+  readonly rightHandUse: ReturnType<typeof combatantHandUses>["right"];
   readonly holes: readonly RuleCoreMovementMbtHole[];
   readonly pendingOpportunityAttack: boolean;
   readonly lastResult: RuleCoreMovementResult;

@@ -196,6 +196,7 @@ import {
   type RuledCoverType,
   type D6RollResult,
   type DamageDieSize,
+  type EquipmentHand,
   type ReadonlyNonEmptyArray,
   type ResourceCount,
   type Round as RoundType,
@@ -1570,7 +1571,7 @@ export type AttackTargetConstraint =
       readonly longFeet: MovementFeet;
     };
 export type BattleAttackRangeBand = (typeof BATTLE_ATTACK_RANGE_BANDS)[number];
-export type BattleHand = "left" | "right";
+export type BattleHand = EquipmentHand;
 export type BattleGrappleLink = {
   readonly grapplerId: CombatantId;
   readonly targetId: CombatantId;
@@ -5471,6 +5472,16 @@ export type BattleWeaponDropPositionHole = {
   readonly actorId: CombatantId;
   readonly objectId: BattleObjectId;
 };
+
+/** Table position in the compelled actor's space for an admitted held item. */
+export type BattleCompelledDropPositionHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "compelledDropPosition";
+  readonly label: string;
+  readonly actorId: CombatantId;
+  readonly objectId: BattleObjectId;
+};
 export type BattleToolPossessionFactsHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7697,6 +7708,7 @@ export type BattleHole =
   | BattleSpatialMeleeSpellAttackProxyPositionHole
   | BattleHeldObjectFactsHole
   | BattleObjectInteractionRulingHole
+  | BattleCompelledDropPositionHole
   | BattleWeaponDropPositionHole
   | BattleToolPossessionFactsHole
   | BattleCunningStrikeEndTurnCoverFactsHole
@@ -8058,6 +8070,11 @@ export type BattleFill =
       readonly kind: "objectInteractionRuling";
       readonly holeId: BattleHoleId;
       readonly value: ObjectInteractionRuling;
+    }
+  | {
+      readonly kind: "compelledDropPosition";
+      readonly holeId: BattleHoleId;
+      readonly value: { readonly positionId: BattleTablePositionId };
     }
   | {
       readonly kind: "weaponDropPosition";

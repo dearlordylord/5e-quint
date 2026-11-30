@@ -1,7 +1,9 @@
+import { validateCharacterBattleHeldItemOwnership } from "@dnd/character-battle-runtime";
 import { characterSessionsOwnBattleState } from "./battle-session-store-commit.ts";
 import {
   restoreBattleRuntimeContinuation,
   restoreInitialInitiativeSetup,
+  type BattleRuntimeContinuation,
 } from "@dnd/battle-runtime";
 import { Match, Option, Result } from "effect";
 import type {
@@ -27,6 +29,13 @@ export function restorePlaySessionContinuation(
   return Result.flatMap(
     restoreContinuationOwnership(services, continuation),
     (characters) => {
+      if (continuation.battle.tag !== "none") {
+        const heldItemOwnership = validateContinuationHeldItemOwnership(
+          continuation.battle.battle,
+          characters,
+        );
+        if (Result.isFailure(heldItemOwnership)) return heldItemOwnership;
+      }
       const battle = Match.value(continuation.battle).pipe(
         Match.when({ tag: "none" }, () =>
           Result.succeed({
@@ -113,6 +122,58 @@ export function restorePlaySessionContinuation(
       });
     },
   );
+}
+
+function validateContinuationHeldItemOwnership(
+  battle: BattleRuntimeContinuation,
+  characters: readonly CharacterSession[],
+): Result.Result<void, string> {
+  const current = battle.sessions[battle.currentSession];
+  if (current === undefined)
+    return Result.fail("The saved Battle session reference is absent.");
+  const openingCharacters = new Map(
+    characters.flatMap((character) =>
+      character.tag === "inBattle"
+        ? [[character.sheet.characterId, character] as const]
+        : [],
+    ),
+  );
+  for (const { state } of battle.sessions) {
+    let characterCount = 0;
+    for (const [combatantId, { origin }] of state.combatants) {
+      if (origin.kind !== "character") continue;
+      characterCount += 1;
+      const opening = openingCharacters.get(origin.characterId);
+      if (opening === undefined || opening.battleId !== state.battleId)
+        return Result.fail(
+          `Saved Character Session Battle ownership is contradictory: no attached opening Sheet for ${origin.characterId}.`,
+        );
+      const currentOrigin = current.state.combatants.get(combatantId)?.origin;
+      if (
+        currentOrigin?.kind !== "character" ||
+        currentOrigin.characterId !== origin.characterId ||
+        currentOrigin.execution.scopeRef !== origin.execution.scopeRef
+      ) {
+        return Result.fail(
+          `Saved Battle replay admission is contradictory for ${combatantId}.`,
+        );
+      }
+      const ownership = validateCharacterBattleHeldItemOwnership({
+        openingHeld: opening.sheet.build.equipment.loadout.heldItem,
+        battleHeld: origin.selectedLoadout.heldItem,
+      });
+      if (Result.isFailure(ownership)) {
+        return Result.fail(
+          `Saved Battle held-item ownership is contradictory: ${ownership.failure.message}`,
+        );
+      }
+    }
+    if (characterCount !== openingCharacters.size)
+      return Result.fail(
+        "Saved Character Session Battle ownership is contradictory: the archived character roster differs from the opening Sheets.",
+      );
+  }
+  return Result.succeed(undefined);
 }
 
 function restoreContinuationOwnership(

@@ -40,6 +40,8 @@ import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtim
 
 import {
   characterBuildArmorTraining,
+  characterBuildEquipmentLoadoutIssueMessage,
+  characterBuildHeldItemLoadoutIssue,
   characterBuildProficiencies,
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
@@ -881,6 +883,12 @@ export function characterBattleLoadoutFromBuild(input: {
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBattleLoadoutRef, BattleCreatureInitLeafIssue> {
   const { build } = input;
+  const heldItemIssue = characterBuildHeldItemLoadoutIssue(build.equipment);
+  if (heldItemIssue !== undefined) {
+    return battleCreatureInitIssue(
+      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
+    );
+  }
   const armorUnitId = characterBuildEquipmentItemUnitId(
     build.equipment.loadout.armor,
   );
@@ -899,6 +907,9 @@ export function characterBattleLoadoutFromBuild(input: {
     onFailure: ({ message }) => battleCreatureInitIssue(message),
     onSuccess: (armorStrengthRequirement) =>
       Result.succeed({
+        ...(loadout.heldItem === undefined
+          ? {}
+          : { heldItem: loadout.heldItem }),
         ...(loadout.armor == null || armorUnitId == null
           ? {}
           : {

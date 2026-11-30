@@ -59,6 +59,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "directionalPersistentAreaDirectionChoice",
         () => "directionalPersistentAreaDirectionChoice" as const,
       ),
+      byBattleFillKind(
+        "compelledDropPosition",
+        () => "compelledDropPosition" as const,
+      ),
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
         "helpAttackAllyDecision",

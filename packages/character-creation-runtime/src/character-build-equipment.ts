@@ -1,5 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
 import { Match, Option, Result } from "effect";
+import type { HeldOwnedItem } from "@dnd/shared/types";
+import {
+  loadoutHandUse,
+  loadoutHandUses,
+} from "@dnd/shared-algebras/armor-class-algebra";
 import type {
   ArmorTrainingCategory,
   UnitRecord,
@@ -25,6 +30,8 @@ import {
 } from "./types.ts";
 
 export type CharacterBuildEquipmentLoadoutIssue =
+  | ({ readonly tag: "heldItemNotOwned" } & HeldOwnedItem)
+  | ({ readonly tag: "heldItemHandOccupied" } & HeldOwnedItem)
   | {
       readonly tag: "equipmentItemUnknown";
       readonly itemId: CharacterEquipmentItemId;
@@ -200,14 +207,49 @@ export function validateCharacterBuildEquipmentLoadout(input: {
     ),
   );
 
+  const heldIssue = characterBuildHeldItemLoadoutIssue(input.equipment);
+  if (heldIssue !== undefined) issues.push(heldIssue);
+
   const errors = nonEmptyReadonlyArray(issues);
   return errors === undefined ? Result.succeed(undefined) : Result.fail(errors);
+}
+
+export function characterBuildHeldItemLoadoutIssue(
+  equipment: RetainedCharacterEquipment,
+): CharacterBuildEquipmentLoadoutIssue | undefined {
+  const { heldItem, shield, weapon, offHandWeapon } = equipment.loadout;
+  if (heldItem === undefined) return undefined;
+  if (
+    !equipment.owned.some(
+      (item) =>
+        item.kind === "itemInstance" && item.instanceId === heldItem.instanceId,
+    )
+  ) {
+    return { tag: "heldItemNotOwned", ...heldItem };
+  }
+  const hands = loadoutHandUses({
+    holdsShield: shield !== undefined,
+    holdsOffHandWeapon: offHandWeapon !== undefined,
+    mainWeaponGrip: weapon?.grip,
+  });
+  return loadoutHandUse(hands, heldItem.hand) === "free"
+    ? undefined
+    : { tag: "heldItemHandOccupied", ...heldItem };
 }
 
 export function characterBuildEquipmentIssueMessage(
   issue: CharacterBuildEquipmentIssue,
 ): string {
   return Match.value(issue).pipe(
+    Match.when(
+      { tag: "heldItemNotOwned" },
+      ({ instanceId }) => `Held item instance ${instanceId} is not owned.`,
+    ),
+    Match.when(
+      { tag: "heldItemHandOccupied" },
+      ({ instanceId, hand }) =>
+        `Held item instance ${instanceId} requires the ${hand} hand to be free.`,
+    ),
     Match.when(
       { tag: "duplicateOwnedItemInstance" },
       ({ instanceId }) => `Owned item instance ${instanceId} is duplicated.`,

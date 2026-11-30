@@ -508,6 +508,10 @@ const WildShapeEquipmentObjectRefSchemaByKind = {
   shield: WildShapeShieldLoadoutObjectRefSchema,
   mainWeapon: WildShapeMainWeaponLoadoutObjectRefSchema,
   offHandWeapon: WildShapeOffHandWeaponLoadoutObjectRefSchema,
+  ownedItem: Schema.Struct({
+    kind: Schema.Literal("ownedItem"),
+    objectId: BattleObjectId,
+  }),
   carriedWeapon: Schema.Struct({
     kind: Schema.Literal("carriedWeapon"),
     objectId: BattleObjectId,
@@ -2906,6 +2910,12 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("objectInteractionRuling"),
     actorId: CombatantId,
     objectInteraction: Schema.Literals(OBJECT_INTERACTION_STATES),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("compelledDropPosition"),
+    actorId: CombatantId,
+    objectId: BattleObjectId,
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -5320,6 +5330,13 @@ type BattleFillEncoded =
       };
     }
   | {
+      readonly kind: "compelledDropPosition";
+      readonly holeId: string;
+      readonly value: {
+        readonly positionId: string;
+      };
+    }
+  | {
       readonly kind: "weaponDropPosition";
       readonly holeId: string;
       readonly value: {
@@ -6495,6 +6512,13 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
         requiresUtilize: Schema.Boolean,
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("compelledDropPosition"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        positionId: BattleTablePositionId,
       }),
     }),
     Schema.Struct({
@@ -9299,6 +9323,7 @@ function serializedBattleHoleExecutionReferences(
       ],
       heldObjectFacts: noSerializedExecutionReferences,
       objectInteractionRuling: noSerializedExecutionReferences,
+      compelledDropPosition: noSerializedExecutionReferences,
       weaponDropPosition: noSerializedExecutionReferences,
       weaponAttackDamageEnhancementTargetItem: (value) => [
         source(value.sourceProcedureRef),
