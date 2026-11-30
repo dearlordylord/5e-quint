@@ -30491,17 +30491,13 @@
       "claim": {
         "deferredMechanics": [
           {
-            "followUpTaskId": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING",
-            "mechanic": "multi-use Favored Enemy battle-to-sheet settlement replay through an owned Quint/runtime parity lane"
-          }
-        ],
-        "followUpTasks": [
-          {
-            "id": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING",
-            "mechanic": "Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle.",
-            "owner": "Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners",
-            "requiredOutput": "An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
-            "title": "Ranger Favored Enemy Free-Cast Scaling"
+            "battleReadinessClosure": {
+              "firstTriggerCharacterLevel": 13,
+              "kind": "later-level-only",
+              "owner": "Character Creation Ranger progression",
+              "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9."
+            },
+            "mechanic": "normal Character Creation progression and end-to-end SDK acquisition of the higher Favored Enemy free-cast tiers at Ranger levels 13 and 17"
           }
         ],
         "profileIds": [
@@ -30515,7 +30511,8 @@
           "Ranger-level Favored Enemy Long Rest free-cast capacity, including the increase from two uses to three at Ranger level 5 while preserving two prior expenditures through advancement",
           "free-cast Hunter's Mark uses the existing marked damage rider, target gate, Concentration ownership, and Bonus Action cost",
           "normal Spell Slot Hunter's Mark casting remains available when the free-cast resource is exhausted",
-          "finite caster-owned source and spell expenditure settles from battle remaining uses without expending a Spell Slot"
+          "finite caster-owned source and spell expenditure settles from battle remaining uses without expending a Spell Slot",
+          "deterministic level-5 Ranger replay uses all three free casts across fresh encounters initialized from each settled Character Sheet, preserves Spell Slots and idempotent settlement, retains depletion through Short Rest, and restores availability on Long Rest"
         ],
         "tag": "profile-subset-supported"
       },

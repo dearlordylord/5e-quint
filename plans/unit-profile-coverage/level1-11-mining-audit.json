@@ -41,11 +41,10 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 647,
+      "accepted": 648,
       "accepted-no-battle-effect": 459,
       "battle-runtime-required": 27,
-      "owner-evidence-required": 27,
-      "partial-battle-runtime": 1
+      "owner-evidence-required": 27
     },
     "rowsByCatalogAdmission": {
       "installed": 992,
@@ -1162,10 +1161,14 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "Character Creation Ranger progression",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
+          "source": "deferred-mechanics",
+          "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",

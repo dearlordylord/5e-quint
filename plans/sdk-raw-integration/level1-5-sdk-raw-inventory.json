@@ -13054,10 +13054,14 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "Character Creation Ranger progression",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
+          "source": "deferred-mechanics",
+          "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
@@ -51305,10 +51309,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "partial-battle-runtime",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -51325,7 +51329,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "blocked-follow-up-split",
+          "status": "closed-later-level-only",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -51522,12 +51526,11 @@
       "levelBands": ["level-1", "spell-level-0", "spell-level-1"],
       "productReadiness": {
         "denominator": 367,
-        "numerator": 366,
-        "percent": "99.7%",
+        "numerator": 367,
+        "percent": "100%",
         "rowsByStatus": {
-          "accepted": 281,
-          "accepted-no-battle-effect": 85,
-          "partial-battle-runtime": 1
+          "accepted": 282,
+          "accepted-no-battle-effect": 85
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-full-support.json",
@@ -51549,8 +51552,8 @@
           "unsupported-profile": 18
         },
         "groupsByStatus": {
-          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 2,
+          "closed-later-level-only": 1,
           "closed-runtime-detached-table-adjudication": 18,
           "supported-profile": 80
         },
@@ -52738,10 +52741,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "partial-battle-runtime",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -52758,7 +52761,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "blocked-follow-up-split",
+          "status": "closed-later-level-only",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -53007,12 +53010,11 @@
       "levelBands": ["level-1", "level-2", "spell-level-0", "spell-level-1"],
       "productReadiness": {
         "denominator": 400,
-        "numerator": 399,
-        "percent": "99.8%",
+        "numerator": 400,
+        "percent": "100%",
         "rowsByStatus": {
-          "accepted": 300,
-          "accepted-no-battle-effect": 99,
-          "partial-battle-runtime": 1
+          "accepted": 301,
+          "accepted-no-battle-effect": 99
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-2-full-support.json",
@@ -53034,9 +53036,9 @@
           "unsupported-profile": 18
         },
         "groupsByStatus": {
-          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 1,
+          "closed-later-level-only": 1,
           "closed-outside-battle-runtime-boundary": 1,
           "closed-runtime-detached-table-adjudication": 19,
           "supported-profile": 96
@@ -55572,10 +55574,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "partial-battle-runtime",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -55592,7 +55594,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "blocked-follow-up-split",
+          "status": "closed-later-level-only",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -56166,12 +56168,11 @@
       ],
       "productReadiness": {
         "denominator": 610,
-        "numerator": 609,
-        "percent": "99.8%",
+        "numerator": 610,
+        "percent": "100%",
         "rowsByStatus": {
-          "accepted": 448,
-          "accepted-no-battle-effect": 161,
-          "partial-battle-runtime": 1
+          "accepted": 449,
+          "accepted-no-battle-effect": 161
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-3-full-support.json",
@@ -56193,10 +56194,9 @@
           "unsupported-profile": 36
         },
         "groupsByStatus": {
-          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
-          "closed-later-level-only": 1,
+          "closed-later-level-only": 2,
           "closed-outside-battle-runtime-boundary": 8,
           "closed-runtime-detached-table-adjudication": 42,
           "supported-profile": 148
@@ -58732,10 +58732,10 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "partial-battle-runtime",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Ranger Favored Enemy",
@@ -58752,7 +58752,7 @@
               "unitProfileDisposition": "profile-subset-supported"
             }
           ],
-          "status": "blocked-follow-up-split",
+          "status": "closed-later-level-only",
           "unitId": "ranger_favored_enemy"
         },
         {
@@ -59327,12 +59327,11 @@
       ],
       "productReadiness": {
         "denominator": 635,
-        "numerator": 634,
-        "percent": "99.8%",
+        "numerator": 635,
+        "percent": "100%",
         "rowsByStatus": {
-          "accepted": 461,
-          "accepted-no-battle-effect": 173,
-          "partial-battle-runtime": 1
+          "accepted": 462,
+          "accepted-no-battle-effect": 173
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-4-full-support.json",
@@ -59354,10 +59353,9 @@
           "unsupported-profile": 36
         },
         "groupsByStatus": {
-          "blocked-follow-up-split": 1,
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
-          "closed-later-level-only": 1,
+          "closed-later-level-only": 2,
           "closed-outside-battle-runtime-boundary": 8,
           "closed-runtime-detached-table-adjudication": 42,
           "supported-profile": 161
@@ -59374,12 +59372,11 @@
         "nonSupportedFrontier": 21,
         "productReadiness": {
           "denominator": 367,
-          "numerator": 366,
-          "percent": "99.7%",
+          "numerator": 367,
+          "percent": "100%",
           "rowsByStatus": {
-            "accepted": 281,
-            "accepted-no-battle-effect": 85,
-            "partial-battle-runtime": 1
+            "accepted": 282,
+            "accepted-no-battle-effect": 85
           }
         },
         "strictDenominator": 101,
@@ -59393,12 +59390,11 @@
         "nonSupportedFrontier": 26,
         "productReadiness": {
           "denominator": 400,
-          "numerator": 399,
-          "percent": "99.8%",
+          "numerator": 400,
+          "percent": "100%",
           "rowsByStatus": {
-            "accepted": 300,
-            "accepted-no-battle-effect": 99,
-            "partial-battle-runtime": 1
+            "accepted": 301,
+            "accepted-no-battle-effect": 99
           }
         },
         "strictDenominator": 122,
@@ -59412,12 +59408,11 @@
         "nonSupportedFrontier": 58,
         "productReadiness": {
           "denominator": 610,
-          "numerator": 609,
-          "percent": "99.8%",
+          "numerator": 610,
+          "percent": "100%",
           "rowsByStatus": {
-            "accepted": 448,
-            "accepted-no-battle-effect": 161,
-            "partial-battle-runtime": 1
+            "accepted": 449,
+            "accepted-no-battle-effect": 161
           }
         },
         "strictDenominator": 206,
@@ -59431,12 +59426,11 @@
         "nonSupportedFrontier": 58,
         "productReadiness": {
           "denominator": 635,
-          "numerator": 634,
-          "percent": "99.8%",
+          "numerator": 635,
+          "percent": "100%",
           "rowsByStatus": {
-            "accepted": 461,
-            "accepted-no-battle-effect": 173,
-            "partial-battle-runtime": 1
+            "accepted": 462,
+            "accepted-no-battle-effect": 173
           }
         },
         "strictDenominator": 219,

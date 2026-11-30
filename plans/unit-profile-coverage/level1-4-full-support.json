@@ -3087,12 +3087,12 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "later-level-only"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Replay multi-use Favored Enemy casting and battle-to-Character-Sheet settlement against the formal resource lifecycle. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: An owned Quint/runtime replay lane covering the three-use pool, battle settlement, exhaustion, Long Rest recovery, and Spell Slot independence.",
+      "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -3100,7 +3100,7 @@
       "sourceRecordPath": "packages/surface/content/ranger_favored_enemy.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "partial-battle-runtime",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "class feature",
           "concept": "Ranger Favored Enemy",
@@ -3117,7 +3117,7 @@
           "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-later-level-only",
       "strictTargetClosed": true,
       "unitId": "ranger_favored_enemy"
     },
@@ -4098,18 +4098,11 @@
       ]
     },
     {
-      "count": 1,
-      "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
-      "status": "blocked-follow-up-split",
-      "unitIds": [
-        "ranger_favored_enemy"
-      ]
-    },
-    {
-      "count": 1,
+      "count": 2,
       "description": "The in-scope behavior is complete and every remaining residual is outside this strict accounting scope.",
       "status": "closed-later-level-only",
       "unitIds": [
+        "ranger_favored_enemy",
         "wizard_evocation_savant"
       ]
     }
@@ -4117,12 +4110,11 @@
   "metrics": {
     "productReadiness": {
       "denominator": 635,
-      "numerator": 634,
-      "percent": "99.8%",
+      "numerator": 635,
+      "percent": "100%",
       "rowsByStatus": {
-        "accepted": 461,
-        "accepted-no-battle-effect": 173,
-        "partial-battle-runtime": 1
+        "accepted": 462,
+        "accepted-no-battle-effect": 173
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -14012,10 +14004,9 @@
       "unsupported-profile": 36
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 1,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 2,
-      "closed-later-level-only": 1,
+      "closed-later-level-only": 2,
       "closed-outside-battle-runtime-boundary": 8,
       "closed-runtime-detached-table-adjudication": 42,
       "supported-profile": 161
