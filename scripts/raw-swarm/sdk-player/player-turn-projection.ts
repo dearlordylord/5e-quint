@@ -16,9 +16,8 @@ import {
   type StatBlockAttackDamageSelection as StatBlockAttackDamageSelectionType,
 } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import {
-  activeEffectConditions,
   combatantConditions,
-  isConditionApplyingActiveEffect,
+  isConditionActiveEffect,
 } from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
 import type { ConditionState } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
 import {
@@ -812,9 +811,7 @@ function activeEffectEvidenceNamesKnownConditions(
   effect: BattleActiveEffect,
 ): boolean {
   const named: ReadonlyArray<unknown> = [
-    ...(isConditionApplyingActiveEffect(effect)
-      ? activeEffectConditions(effect)
-      : []),
+    ...(isConditionActiveEffect(effect) ? effect.conditions : []),
     ...(effect.kind === "conditionImmunity" ? [effect.condition] : []),
   ];
   return named.every((condition) =>
