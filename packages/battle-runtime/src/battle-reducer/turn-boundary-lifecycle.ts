@@ -5993,6 +5993,7 @@ function resolveSeededOutgoingEffectOccurrence(
       { kind: "conditionTurnEndExpiry" },
       { kind: "commandTurnEndExpiry" },
       { kind: "attackRollPenaltyTurnEndExpiry" },
+      { kind: "spellAttackRiderTurnEndExpiry" },
       ({ expiry }) => resolveTimedOutgoingEffectExpiry(state, turn, expiry),
     ),
     Match.when({ kind: "spellTurnEndDamage" }, ({ effect }) =>
@@ -6277,7 +6278,10 @@ function timedOutgoingConditionExpiries(
 }
 
 type TimedOutgoingSingleEffectExpiry = {
-  readonly kind: "commandTurnEndExpiry" | "attackRollPenaltyTurnEndExpiry";
+  readonly kind:
+    | "commandTurnEndExpiry"
+    | "attackRollPenaltyTurnEndExpiry"
+    | "spellAttackRiderTurnEndExpiry";
   readonly occurrenceId: BattleHoleId;
   readonly expiry: {
     readonly holderId: CombatantId;
@@ -6285,39 +6289,61 @@ type TimedOutgoingSingleEffectExpiry = {
   };
 };
 
-// SRD 5.2.1 spells.md, Command and Vicious Mockery; rules-glossary.md, Simultaneous Effects.
+// SRD 5.2.1 spells.md, Command, Vicious Mockery, Chill Touch and Guiding Bolt.
+function timedOutgoingSingleEffectKind(
+  effect: BattleActiveEffect,
+  holderId: CombatantId,
+  turn: ParticipantTurn,
+): TimedOutgoingSingleEffectExpiry["kind"] | undefined {
+  if (!activeEffectExpiresAtOutgoingTurn(effect, turn)) return undefined;
+  return Match.value(effect).pipe(
+    Match.when({ kind: "compelledNextTurnBehavior" }, () =>
+      holderId === turn.actorId ? "commandTurnEndExpiry" : undefined,
+    ),
+    Match.when({ kind: "nextAttackRollBySelf", mode: "disadvantage" }, () =>
+      holderId === turn.actorId ? "attackRollPenaltyTurnEndExpiry" : undefined,
+    ),
+    Match.whenOr(
+      { kind: "hitPointRegainPrevented" },
+      { kind: "nextAttackRollAgainstSelf", mode: "advantage" },
+      (rider) =>
+        rider.sourceCombatantId === turn.actorId
+          ? "spellAttackRiderTurnEndExpiry"
+          : undefined,
+    ),
+    Match.orElse(() => undefined),
+  );
+}
+
 function timedOutgoingSingleEffectExpiries(
   state: BattleState,
   turn: ParticipantTurn,
 ): readonly TimedOutgoingSingleEffectExpiry[] {
-  const holder = state.combatants.get(turn.actorId);
-  return (holder?.activeEffects ?? []).flatMap(
-    (effect): readonly TimedOutgoingSingleEffectExpiry[] => {
-      if (!activeEffectExpiresAtOutgoingTurn(effect, turn)) return [];
-      const kind = Match.value(effect).pipe(
-        Match.when(
-          { kind: "compelledNextTurnBehavior" },
-          () => "commandTurnEndExpiry" as const,
-        ),
-        Match.when(
-          { kind: "nextAttackRollBySelf", mode: "disadvantage" },
-          () => "attackRollPenaltyTurnEndExpiry" as const,
-        ),
-        Match.orElse(() => undefined),
-      );
-      if (kind === undefined) return [];
-      return [
-        {
-          kind,
-          occurrenceId: seededOutgoingEffectOccurrenceId(
+  return [...state.combatants.values()].flatMap((holder) =>
+    holder.activeEffects.flatMap(
+      (effect): readonly TimedOutgoingSingleEffectExpiry[] => {
+        const kind = timedOutgoingSingleEffectKind(
+          effect,
+          holder.combatantId,
+          turn,
+        );
+        if (kind === undefined) return [];
+        return [
+          {
             kind,
-            turn,
-            effect.effectRef,
-          ),
-          expiry: { holderId: turn.actorId, effectRefs: [effect.effectRef] },
-        },
-      ];
-    },
+            occurrenceId: seededOutgoingEffectOccurrenceId(
+              kind,
+              turn,
+              effect.effectRef,
+            ),
+            expiry: {
+              holderId: holder.combatantId,
+              effectRefs: [effect.effectRef],
+            },
+          },
+        ];
+      },
+    ),
   );
 }
 

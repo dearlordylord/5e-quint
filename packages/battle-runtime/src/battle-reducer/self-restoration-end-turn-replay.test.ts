@@ -24,7 +24,12 @@ import { battleId } from "../identity.ts";
 import { effectiveWalkSpeed } from "./movement-speed.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
-import { Round, classLevel, movementFeet } from "@dnd/shared/types";
+import {
+  Round,
+  classLevel,
+  movementFeet,
+  proficiencyBonus,
+} from "@dnd/shared/types";
 import * as Result from "effect/Result";
 import { expect, test } from "vitest";
 import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
@@ -88,7 +93,7 @@ function settled(result: BattleRuntimeTransactionResult): BattleRuntimeSession {
 
 function hole<K extends BattleHole["kind"]>(result: Pending, kind: K) {
   const frontier = result.resolution.envelope.frontier;
-  if (frontier.kind !== "ordinaryHoles") {
+  if (frontier.kind !== "holes") {
     throw new Error("Expected ordinary holes.");
   }
   return requireHole(frontier.holes, kind);
@@ -814,3 +819,174 @@ test("consuming Vicious Mockery leaves Self-Restoration as the only outgoing cho
     "charmed",
   ]);
 });
+
+const crossHolderAttackRiders = [
+  {
+    spellId: "chill_touch",
+    spellcastingClass: "wizard",
+    slotLevel: undefined,
+    effectKind: "hitPointRegainPrevented",
+    damageDice: [1, 1, 1],
+  },
+  {
+    spellId: "guiding_bolt",
+    spellcastingClass: "cleric",
+    slotLevel: 1,
+    effectKind: "nextAttackRollAgainstSelf",
+    damageDice: [1, 1, 1, 1],
+  },
+] as const;
+
+test.each(crossHolderAttackRiders)(
+  "reopens the caster's ordered End Turn with the $spellId rider on another creature",
+  ({ spellId, spellcastingClass, slotLevel, effectKind, damageDice }) => {
+    const spell = spellRecord(spellId);
+    const session = spellBattle({
+      casterClassLevels: [
+        { className: "monk", level: classLevel(10) },
+        { className: spellcastingClass, level: classLevel(1) },
+      ],
+      casterSpellcastingSourceClassName: spellcastingClass,
+      casterProficiencyBonus: proficiencyBonus(4),
+      casterConditions: ["charmed"],
+      casterUnitRefs: [
+        supportedBattleUnitRef(
+          unitLibrary.requireUnit("monk_self_restoration"),
+        ),
+      ],
+      ...(slotLevel === undefined
+        ? { cantrips: [spell] }
+        : {
+            preparedSpells: [spell],
+            spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+          }),
+    });
+    const { subject } = spellAct({
+      session,
+      spellId,
+      ...(slotLevel === undefined ? {} : { slotLevel }),
+    });
+    const targeting = pending(start(session, subject));
+    const target = spellTargetFill(
+      hole(targeting, "targetChoice"),
+      spellId,
+      spellCasterId,
+      spellTargetId,
+    );
+    const rolling = pending(
+      answer(targeting, subject, {
+        ...target,
+        spatialFacts: (target.spatialFacts ?? []).map((fact) =>
+          fact.kind === "spellTarget" && slotLevel === undefined
+            ? { ...fact, distanceFeet: movementFeet(5) }
+            : fact,
+        ),
+      }),
+    );
+    const attack = hole(rolling, "attackRoll");
+    const damage = pending(
+      answer(
+        rolling,
+        subject,
+        attackRollFill(attack, {
+          naturalD20: 15,
+          total: 15 + attack.attackBonus,
+        }),
+      ),
+    );
+    const hit = settled(
+      answer(
+        damage,
+        subject,
+        damageRollFillWithGroups(hole(damage, "rolledDice"), [damageDice]),
+      ),
+    );
+    const rider = requireCombatant(hit.state, spellTargetId).activeEffects.find(
+      (effect) =>
+        effect.kind === effectKind &&
+        effect.sourceCombatantId === spellCasterId &&
+        effect.sourceProcedureRef === subject.procedureRef,
+    );
+    if (rider === undefined)
+      throw new Error("Expected the spell's live rider.");
+
+    const end = subjectAtEndOfTurn(spellCasterId);
+    const firstTurn = pending(start(hit, end));
+    const firstChoice = hole(firstTurn, "selfRestorationChoice");
+    const decline = {
+      kind: "selfRestorationChoice",
+      holeId: firstChoice.holeId,
+      value: { kind: "decline" },
+    } satisfies BattleFill;
+    const targetTurn = settled(answer(firstTurn, end, decline));
+    expect(
+      requireCombatant(targetTurn.state, spellTargetId).activeEffects,
+    ).toContainEqual(rider);
+    const casterTurn = settled(
+      start(targetTurn, subjectAtEndOfTurn(spellTargetId)),
+    );
+    expect(rider).toMatchObject({
+      expiresAt: {
+        kind: "endOfTurn",
+        combatantId: spellCasterId,
+        round: casterTurn.state.initiative.round,
+      },
+    });
+
+    const choosing = pending(start(casterTurn, end));
+    const order = hole(choosing, "endTurnOccurrenceOrder");
+    const restoration = order.occurrences.find(
+      (entry) => entry.kind === "selfRestoration",
+    );
+    const expiry = order.occurrences.find(
+      (entry) => entry.kind === "spellAttackRiderTurnEndExpiry",
+    );
+    if (restoration === undefined || expiry === undefined) {
+      throw new Error("Expected the restoration and the cross-holder expiry.");
+    }
+    expect(order.occurrences).toHaveLength(2);
+    expect(expiry.occurrenceId).toBe(
+      holeId(
+        JSON.stringify([
+          expiry.kind,
+          spellCasterId,
+          casterTurn.state.initiative.round,
+          rider.effectRef,
+        ]),
+      ),
+    );
+    for (const occurrenceIds of [
+      [expiry.occurrenceId, restoration.occurrenceId],
+      [restoration.occurrenceId, expiry.occurrenceId],
+    ] as const) {
+      const orderFill = {
+        kind: "endTurnOccurrenceOrder",
+        holeId: order.holeId,
+        value: { occurrenceIds },
+      } satisfies BattleFill;
+      const election = pending(answer(choosing, end, orderFill));
+      const choice = hole(election, "selfRestorationChoice");
+      const reopened = restore(election, [orderFill]);
+      expect(
+        requireCombatant(reopened.session.state, spellTargetId).activeEffects,
+      ).toContainEqual(rider);
+      const completed = settled(
+        answer(reopened, end, {
+          kind: "selfRestorationChoice",
+          holeId: choice.holeId,
+          value: { kind: "remove", condition: "charmed" },
+        }),
+      );
+      expect(currentActing(completed.state.initiative)).toBe(spellTargetId);
+      expect(
+        requireCombatant(completed.state, spellTargetId).activeEffects,
+      ).not.toContainEqual(rider);
+      expect(
+        hasCondition(
+          requireCombatant(completed.state, spellCasterId).conditions,
+          "charmed",
+        ),
+      ).toBe(false);
+    }
+  },
+);

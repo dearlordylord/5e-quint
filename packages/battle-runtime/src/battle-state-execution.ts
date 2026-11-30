@@ -7397,6 +7397,7 @@ export const BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS = [
   "steadyAimTurnEndExpiry",
   "commandTurnEndExpiry",
   "attackRollPenaltyTurnEndExpiry",
+  "spellAttackRiderTurnEndExpiry",
   "spellTurnEndDamage",
 ] as const;
 type BattleEndTurnEffectOccurrenceOption = {
