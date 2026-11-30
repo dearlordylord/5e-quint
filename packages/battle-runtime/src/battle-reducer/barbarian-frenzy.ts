@@ -44,24 +44,54 @@ export function ongoingFeatureProfileIsRageForFrenzy(
 export function ongoingFeatureProfileIsRecklessAttackForFrenzy(
   profile: OngoingFeatureProfile,
 ): boolean {
-  const { lifecycle, rollModifiers } = profile;
+  return (
+    hasRecklessAttackLifecycle(profile) &&
+    hasNoRecklessAttackActionOverrides(profile) &&
+    hasNoRecklessAttackFormOverrides(profile) &&
+    hasRecklessAttackRollRiders(profile.rollModifiers)
+  );
+}
+
+function hasRecklessAttackLifecycle(profile: OngoingFeatureProfile): boolean {
+  const { lifecycle } = profile;
   return (
     profile.activationTrigger === "firstAttackRoll" &&
     !profile.spendsUse &&
     lifecycle.kind === "turnBoundary" &&
     lifecycle.initialExpiration === "startOfNextTurn" &&
     lifecycle.earlyEndConditions.length === 0 &&
-    lifecycle.earlyEndArmorCategories.length === 0 &&
+    lifecycle.earlyEndArmorCategories.length === 0
+  );
+}
+
+function hasNoRecklessAttackActionOverrides(
+  profile: OngoingFeatureProfile,
+): boolean {
+  return (
     profile.concentrationEffect === undefined &&
     profile.actionRestrictions.length === 0 &&
     profile.spellModifiers.length === 0 &&
     profile.damageModifiers.length === 0 &&
+    profile.abilityCheckRollModes.length === 0
+  );
+}
+
+function hasNoRecklessAttackFormOverrides(
+  profile: OngoingFeatureProfile,
+): boolean {
+  return (
     profile.resistances.length === 0 &&
     profile.speedGrants.length === 0 &&
     profile.sizeSetting === undefined &&
-    profile.abilityCheckRollModes.length === 0 &&
     profile.speedBonuses.length === 0 &&
-    profile.wildShapeRetention === "retained" &&
+    profile.wildShapeRetention === "retained"
+  );
+}
+
+function hasRecklessAttackRollRiders(
+  rollModifiers: OngoingFeatureProfile["rollModifiers"],
+): boolean {
+  return (
     rollModifiers.length === 2 &&
     rollModifiers.some(
       (modifier) =>

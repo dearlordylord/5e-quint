@@ -381,9 +381,9 @@ type FirstAttackRollActivation = AttackRollFeatureActivation & {
 
 export function attackRollModeWithOptionalOngoingFeature(
   baseline: AttackRollMode | undefined,
-  activationRollMode: FirstAttackRollActivationMode | undefined,
+  activation: Pick<FirstAttackRollActivation, "rollMode"> | null,
 ): AttackRollMode | undefined {
-  if (activationRollMode !== "advantage") return baseline;
+  if (activation?.rollMode !== "advantage") return baseline;
   if (baseline === "normal" || baseline === "disadvantage") return "normal";
   return "advantage";
 }
@@ -410,6 +410,21 @@ function ongoingFeatureActivationRollMode(
     : undefined;
 }
 
+function canTriggerFirstAttackRollActivation(
+  state: BattleState,
+  attackerId: CombatantId,
+  feature: Extract<
+    UnitFeatureProcedureExecution,
+    { readonly kind: "ongoingFeature" }
+  >,
+): boolean {
+  return (
+    feature.activationTrigger === "firstAttackRoll" &&
+    (!ongoingFeatureProfileIsRecklessAttackForFrenzy(feature) ||
+      currentActorId(state) === attackerId)
+  );
+}
+
 export function attackRollOngoingFeatureActivations(
   state: BattleState,
   attackerId: CombatantId,
@@ -434,10 +449,8 @@ export function attackRollOngoingFeatureActivations(
       }
       const unitFeature = procedure.execution;
       if (
-        unitFeature.activationTrigger !== "firstAttackRoll" ||
         unitFeature.spendsUse ||
-        (ongoingFeatureProfileIsRecklessAttackForFrenzy(unitFeature) &&
-          currentActorId(state) !== attackerId) ||
+        !canTriggerFirstAttackRollActivation(state, attackerId, unitFeature) ||
         activeOngoingFeatureOccurrencesForCombatant(state, attacker).has(
           binding.procedureRef,
         )
@@ -486,11 +499,7 @@ export function attackRollOngoingFeatureActivationProfile(
     return null;
   }
   const execution = procedure.execution;
-  if (
-    execution.activationTrigger !== "firstAttackRoll" ||
-    (ongoingFeatureProfileIsRecklessAttackForFrenzy(execution) &&
-      currentActorId(state) !== attackerId)
-  ) {
+  if (!canTriggerFirstAttackRollActivation(state, attackerId, execution)) {
     return null;
   }
   const offeredActivation = attackRollOngoingFeatureActivations(

@@ -612,10 +612,14 @@ describe("battle runtime: attack pipeline boundaries", () => {
       ),
     ).toBe("disadvantage");
     expect(
-      attackRollModeWithOptionalOngoingFeature("disadvantage", "advantage"),
+      attackRollModeWithOptionalOngoingFeature("disadvantage", {
+        rollMode: "advantage",
+      }),
     ).toBe("normal");
     expect(
-      attackRollModeWithOptionalOngoingFeature("disadvantage", "normal"),
+      attackRollModeWithOptionalOngoingFeature("disadvantage", {
+        rollMode: "normal",
+      }),
     ).toBe("disadvantage");
 
     const helperId = combatantId("synthetic-helper");
@@ -665,10 +669,14 @@ describe("battle runtime: attack pipeline boundaries", () => {
       ),
     ).toBe("normal");
     expect(
-      attackRollModeWithOptionalOngoingFeature("normal", "advantage"),
+      attackRollModeWithOptionalOngoingFeature("normal", {
+        rollMode: "advantage",
+      }),
     ).toBe("normal");
     expect(
-      attackRollModeWithOptionalOngoingFeature(undefined, "advantage"),
+      attackRollModeWithOptionalOngoingFeature(undefined, {
+        rollMode: "advantage",
+      }),
     ).toBe("advantage");
     expect(attackRollHole(undefined, attack)).not.toHaveProperty(
       "missToHitReplacement",

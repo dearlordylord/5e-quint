@@ -434,18 +434,16 @@ function recklessAttackCanSupplyBrutalStrikeAdvantage(
   return (
     attacker !== undefined &&
     (attackRollOngoingFeatureActivations(state, attackerId, attack).some(
-      ({ procedureRef, rollMode: activationRollMode }) => {
+      (activation) => {
         const profile = ongoingFeatureProfileForSourceKey(
           attacker,
-          procedureRef,
+          activation.procedureRef,
         );
         return (
           profile !== null &&
           ongoingFeatureProfileIsRecklessAttackForFrenzy(profile) &&
-          attackRollModeWithOptionalOngoingFeature(
-            rollMode,
-            activationRollMode,
-          ) === "advantage"
+          attackRollModeWithOptionalOngoingFeature(rollMode, activation) ===
+            "advantage"
         );
       },
     ) ||
@@ -2207,7 +2205,7 @@ export function resolveSelectedAttackProcedure<
   /* v8 ignore stop -- @preserve */
   const requiredRollMode = attackRollModeWithOptionalOngoingFeature(
     initialRequiredRollMode,
-    activatedOngoingFeatureProfile?.rollMode,
+    activatedOngoingFeatureProfile,
   );
 
   const resolvedRequiredRollMode = attackRollModeAfterBrutalStrike(
