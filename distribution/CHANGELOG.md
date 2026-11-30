@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- A creature's conditions now derive from what gives each one. Battle state
+  stores only a creature's standalone conditions, as
+  `BattleCreatureState.standaloneConditions` (renamed from `conditions`), and
+  the new `combatantConditions` export adds the conditions its active effects
+  give, less any it is immune to (ASSUMPTIONS.md A83). An effect's condition
+  ends when the effect ends, unless a standalone source also gives it. A
+  knocked-out creature now gets the conditions of effects applied to it while
+  it is knocked out. Saved battles that store `conditions` must be migrated by
+  hand.
+
 - Add the Goliath's Large Form. From character level 5 a Goliath can use a
   Bonus Action, once per Long Rest, to become Large for 10 minutes, with
   Advantage on Strength checks and 10 more feet of Speed. It ends with the

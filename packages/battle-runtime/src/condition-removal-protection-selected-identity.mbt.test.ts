@@ -34,8 +34,6 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
-  applyCondition,
-  battleCreatureStateWithKnockOutPreservedConditions,
   elapsedTimeTicks,
   hasCondition,
   type BattleState,
@@ -206,22 +204,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
       },
     },
   });
-  const target = requireCombatant(allocated.state, spellTargetId);
-  const state: BattleState = {
-    ...allocated.state,
-    combatants: new Map(allocated.state.combatants).set(
-      spellTargetId,
-      battleCreatureStateWithKnockOutPreservedConditions(
-        {
-          ...target,
-        },
-        applyCondition(
-          applyCondition(target.standaloneConditions, "paralyzed"),
-          "poisoned",
-        ),
-      ),
-    ),
-  };
+  const state: BattleState = allocated.state;
   const act = bonusSpellAct({
     session: battleRuntimeSessionForTest({ ...session, state }),
     spellId: lesserRestorationUnitId,
@@ -288,26 +271,15 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
     ],
   });
   const caster = requireCombatant(allocated.state, spellCasterId);
-  const target = requireCombatant(allocated.state, spellTargetId);
   const state: BattleState = {
     ...allocated.state,
-    combatants: new Map(allocated.state.combatants)
-      .set(spellCasterId, {
-        ...caster,
-        concentration: {
-          sourceProcedureRef: holdPersonProcedureRef,
-          effectKind: "spellEffect" as const,
-        },
-      })
-      .set(
-        spellTargetId,
-        battleCreatureStateWithKnockOutPreservedConditions(
-          {
-            ...target,
-          },
-          applyCondition(target.standaloneConditions, "paralyzed"),
-        ),
-      ),
+    combatants: new Map(allocated.state.combatants).set(spellCasterId, {
+      ...caster,
+      concentration: {
+        sourceProcedureRef: holdPersonProcedureRef,
+        effectKind: "spellEffect" as const,
+      },
+    }),
   };
   const act = bonusSpellAct({
     session: battleRuntimeSessionForTest({ ...session, state }),
@@ -362,19 +334,7 @@ function resolveProtectionFromPoisonBattle(): {
       },
     },
   });
-  const target = requireCombatant(allocated.state, spellTargetId);
-  const state: BattleState = {
-    ...allocated.state,
-    combatants: new Map(allocated.state.combatants).set(
-      spellTargetId,
-      battleCreatureStateWithKnockOutPreservedConditions(
-        {
-          ...target,
-        },
-        applyCondition(target.standaloneConditions, "poisoned"),
-      ),
-    ),
-  };
+  const state: BattleState = allocated.state;
   const act = spellAct({
     session: battleRuntimeSessionForTest({ ...session, state }),
     spellId: protectionFromPoisonUnitId,

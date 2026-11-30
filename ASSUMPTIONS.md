@@ -793,3 +793,18 @@ two uses of one feature on the same creature. Hamstring Blow ("only one
 Hamstring Blow at a time—the most recent one") and Slow ("the Speed reduction
 doesn't exceed 10 feet") each state their own overlap; Stunning Strike states
 none, so the model applies each halving.
+
+## A83: A condition a creature becomes immune to is suppressed, not ended
+
+**Assumption:** When a creature that already has a condition gains Immunity to
+it, the condition stops affecting the creature while the Immunity lasts, and
+affects it again when the Immunity ends if nothing has ended the condition in
+the meantime. A condition the creature is immune to when it would be applied
+is never applied.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Immunity":
+"If you have Immunity to a damage type or a condition, it doesn't affect you in
+any way." The SRD doesn't say whether gaining Immunity ends a condition the
+creature already has. "Condition" says that "various rules define how to end a
+condition", and Immunity isn't one of them, so the model keeps the condition
+and only stops it affecting the creature.

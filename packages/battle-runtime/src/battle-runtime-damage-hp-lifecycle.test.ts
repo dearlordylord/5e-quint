@@ -2,10 +2,7 @@ import { optionalCombatantConditions } from "./condition-ledger.test-support.ts"
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { unmodifiedDeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
-import {
-  applyCondition,
-  hasCondition,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { d20Roll, damageAmount, Hp, Round } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -725,7 +722,6 @@ describe("damage and hit point lifecycle helpers", () => {
     });
     const targetWithEscape = {
       ...escapeEffect.owner,
-      conditions: applyCondition(target.standaloneConditions, "charmed"),
       activeEffects: [escapeEffect.effect],
     };
     const escaped = removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(

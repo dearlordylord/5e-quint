@@ -147,7 +147,8 @@ export function combatantConditions(
 /**
  * Standalone conditions once a creature has these active effects. An effect
  * that gives Unconscious also gives Prone, which outlasts it: "When this
- * condition ends, you remain Prone."
+ * condition ends, you remain Prone." An effect's Unconscious that the creature
+ * is immune to doesn't affect it, so it leaves no Prone behind.
  */
 export function standaloneConditionsWithActiveEffects<
   Conditions extends ConditionState,
@@ -155,10 +156,14 @@ export function standaloneConditionsWithActiveEffects<
   standaloneConditions: Conditions,
   activeEffects: readonly BattleActiveEffect[],
 ): Conditions {
-  return activeEffects
-    .filter(isConditionApplyingActiveEffect)
-    .some((effect) => activeEffectConditions(effect).includes("unconscious")) &&
-    !standaloneConditions.prone
+  const immuneToUnconscious = conditionImmunities(activeEffects).some(
+    (immunity) => immunity.condition === "unconscious",
+  );
+  return !immuneToUnconscious &&
+    !standaloneConditions.prone &&
+    activeEffects
+      .filter(isConditionApplyingActiveEffect)
+      .some((effect) => activeEffectConditions(effect).includes("unconscious"))
     ? { ...standaloneConditions, prone: true }
     : standaloneConditions;
 }
@@ -171,6 +176,9 @@ export function battleCreatureWithActiveEffects(
   combatant: BattleCreatureState,
   activeEffects: readonly BattleActiveEffect[],
 ): BattleCreatureState {
+  // The two branches are the same update. They are split so that each keeps
+  // its knock-out lifecycle: a knocked-out creature's standalone conditions
+  // stay `KnockedOutConditionState`, which one object over the union loses.
   return combatant.positiveHpUnconscious === null
     ? {
         ...combatant,

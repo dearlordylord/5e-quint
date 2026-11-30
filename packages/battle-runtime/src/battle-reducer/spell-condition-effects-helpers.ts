@@ -7,7 +7,11 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  activeEffectConditions,
+  combatantConditions,
+  isConditionApplyingActiveEffect,
+} from "../active-effect/condition-ledger.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   hasCondition,
@@ -414,27 +418,8 @@ function activeEffectDirectlyAppliesCondition(
   condition: Condition,
 ): boolean {
   return (
-    (effect.kind === "spellCondition" && effect.condition === condition) ||
-    (effect.kind === "unitFeatureCondition" &&
-      effect.condition === condition) ||
-    (effect.kind === "unitFeatureConditionEndTurnSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "targetActionEndedSpellCondition" &&
-      effect.condition === condition) ||
-    (effect.kind === "spellConditionRepeatSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "spellConditionEndTurnSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "spellConditionCountedEndTurnSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "stagedSaveConditionPendingRepeat" &&
-      condition === "incapacitated") ||
-    (effect.kind === "stagedSaveConditionApplied" &&
-      condition === "unconscious") ||
-    (effect.kind === "saveGatedConditionWithRepeat" &&
-      (condition === "prone" || condition === "incapacitated")) ||
-    (effect.kind === "saveGatedAreaControl" &&
-      (condition === "charmed" || condition === "incapacitated"))
+    isConditionApplyingActiveEffect(effect) &&
+    activeEffectConditions(effect).includes(condition)
   );
 }
 

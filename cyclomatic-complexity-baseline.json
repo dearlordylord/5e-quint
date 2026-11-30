@@ -306,9 +306,6 @@
     "packages/battle-runtime/src/battle-reducer/speed-collector.ts": {
       "module/binding:passiveSpeedBonusDelta": 12
     },
-    "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts": {
-      "module/binding:activeEffectDirectlyAppliesCondition": 24
-    },
     "packages/battle-runtime/src/battle-reducer/spell-defense-routes.ts": {
       "module/binding:areaEffectBypassesWardedTargetInterdiction": 12,
       "module/binding:spellBaseArmorClassEffectRouteForResolution": 9,

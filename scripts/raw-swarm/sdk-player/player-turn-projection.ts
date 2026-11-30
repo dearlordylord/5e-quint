@@ -15,7 +15,11 @@ import {
   StatBlockAttackDamageSelection,
   type StatBlockAttackDamageSelection as StatBlockAttackDamageSelectionType,
 } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
-import { combatantConditions } from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
+import {
+  activeEffectConditions,
+  combatantConditions,
+  isConditionApplyingActiveEffect,
+} from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
 import type { ConditionState } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
 import {
   BATTLE_INVALID_REASON_CODES,
@@ -25,6 +29,7 @@ import {
 } from "../../../packages/battle-runtime/src/battle-state-execution.ts";
 import { BattleSubjectSchema } from "../../../packages/battle-runtime/src/battle-subjects.ts";
 import {
+  CONDITIONS,
   Hp,
   ResourceCount,
   type ReadonlyNonEmptyArray,
@@ -772,13 +777,22 @@ function zeroHitPointLifecycleProjection(
       };
 }
 
-/** Stored condition flags in SDK evidence: the runtime's own creature state. */
+const CONDITION_STATE_FLAG_KEYS: ReadonlyArray<string> = [
+  ...CONDITIONS.filter((condition) => condition !== "incapacitated"),
+  "directIncapacitated",
+];
+
+/**
+ * Stored condition flags in SDK evidence: the runtime's own creature state,
+ * one boolean for each flag.
+ */
 function isConditionStateEvidence(
   value: JsonValue | undefined,
 ): value is JsonObject & ConditionState {
   return (
     isJsonObject(value) &&
-    Object.values(value).every((active) => typeof active === "boolean")
+    Object.keys(value).length === CONDITION_STATE_FLAG_KEYS.length &&
+    CONDITION_STATE_FLAG_KEYS.every((flag) => typeof value[flag] === "boolean")
   );
 }
 
@@ -787,6 +801,25 @@ function isActiveEffectEvidence(
   value: JsonValue,
 ): value is JsonObject & BattleActiveEffect {
   return isJsonObject(value) && typeof value.kind === "string";
+}
+
+/**
+ * Whether every condition an evidence effect gives, or makes its creature
+ * immune to, is one of the SRD's conditions. A malformed effect is refused
+ * here rather than read.
+ */
+function activeEffectEvidenceNamesKnownConditions(
+  effect: BattleActiveEffect,
+): boolean {
+  const named: ReadonlyArray<unknown> = [
+    ...(isConditionApplyingActiveEffect(effect)
+      ? activeEffectConditions(effect)
+      : []),
+    ...(effect.kind === "conditionImmunity" ? [effect.condition] : []),
+  ];
+  return named.every((condition) =>
+    (CONDITIONS as ReadonlyArray<unknown>).includes(condition),
+  );
 }
 
 /**
@@ -801,7 +834,8 @@ function combatantConditionsFromEvidence(
   if (
     !isConditionStateEvidence(standaloneConditions) ||
     !Array.isArray(activeEffects) ||
-    !activeEffects.every(isActiveEffectEvidence)
+    !activeEffects.every(isActiveEffectEvidence) ||
+    !activeEffects.every(activeEffectEvidenceNamesKnownConditions)
   )
     return null;
   const conditions = combatantConditions({
