@@ -179,6 +179,7 @@ export type {
 } from "./character-development-types.ts";
 
 export {
+  characterBuildEquipmentIssueMessage,
   characterBuildEquipmentLoadoutIssueMessage,
   type CharacterBuildEquipmentLoadoutIssue,
   validateCharacterBuildEquipmentLoadout,

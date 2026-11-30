@@ -9,6 +9,7 @@ import clericInput from "../../content/class_cleric.json";
 import warlockInput from "../../content/class_warlock.json";
 import wizardInput from "../../content/class_wizard.json";
 import wizardArcaneRecoveryInput from "../../content/wizard_arcane_recovery.json";
+import { traceMagicItemUnit } from "../interpreter/tracer-feature-sources.ts";
 import {
   BarbarianClassFeatureRecordSchema,
   BardClassFeatureRecordSchema,
@@ -23,11 +24,188 @@ import {
   WizardClassFeatureRecordSchema,
   WizardClassRecordSchema,
 } from "./schema-nonspell.ts";
+import { decodeMagicItemRecordSync } from "./schema.ts";
 
 const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface non-spell schema readers", () => {
+  test("admits and traces two held Magic activations spending from one charge Pool", () => {
+    const activation = {
+      activationId: "restore_spark",
+      poolId: "glimmer",
+      chargeCost: 1,
+      activationCost: { kind: "standard_action", action: "magic" },
+      condition: { kind: "holding_item" },
+      phase: {
+        kind: "direct",
+        attachment: { kind: "self" },
+        effects: [
+          {
+            kind: "heal_hp",
+            amount: { kind: "fixed", expr: { dice: 1, dieSize: 4 } },
+            target: "self",
+          },
+        ],
+      },
+    };
+    const second = {
+      ...activation,
+      activationId: "restore_flare",
+      chargeCost: 2,
+    };
+    const mechanics = {
+      family: "shared_charge_pool",
+      pool: {
+        kind: "charge_pool",
+        poolId: "glimmer",
+        cap: { kind: "fixed", uses: 4 },
+      },
+      activations: [activation, second],
+    };
+    const record = {
+      kind: "magic_item",
+      id: "synthetic_glimmer_coil",
+      name: "Synthetic Glimmer Coil",
+      rarity: "uncommon",
+      requiresAttunement: false,
+      destruction: { kind: "none" },
+      provenance: {
+        kind: "synthetic-test",
+        section: "Shared charge Pool fixture",
+      },
+      mechanics,
+    };
+
+    const decoded = decodeMagicItemRecordSync(record);
+    expect(decoded).toMatchObject({ mechanics });
+    const trace = traceMagicItemUnit(decoded);
+    const pools = trace.nodes.filter((node) => node.atomKind === "charge");
+    const procedures = trace.nodes.filter(
+      (node) => node.atomKind === "activate",
+    );
+    const spends = trace.edges.filter((edge) => edge.relation === "spends");
+    expect(pools).toHaveLength(1);
+    expect(procedures.map((node) => node.label)).toEqual([
+      "activate\nrestore_spark\ncharge cost 1",
+      "activate\nrestore_flare\ncharge cost 2",
+    ]);
+    expect(spends.map((edge) => edge.from)).toEqual(
+      procedures.map((node) => node.id),
+    );
+    expect(new Set(spends.map((edge) => edge.to))).toEqual(
+      new Set(pools.map((node) => node.id)),
+    );
+
+    const rejectsActivation = (invalid: unknown, issue: RegExp) => {
+      expect(() =>
+        decodeMagicItemRecordSync({
+          ...record,
+          mechanics: { ...mechanics, activations: [activation, invalid] },
+        }),
+      ).toThrow(issue);
+    };
+    rejectsActivation(
+      { ...second, poolId: "missing" },
+      /declared charge Pool\s+at \["mechanics"\]\["activations"\]\[1\]\["poolId"\]/,
+    );
+    rejectsActivation(
+      { ...second, activationId: activation.activationId },
+      /Duplicate activation ID\s+at \["mechanics"\]\["activations"\]\[1\]\["activationId"\]/,
+    );
+    rejectsActivation(
+      { ...second, chargeCost: 5 },
+      /exceeds the Pool cap\s+at \["mechanics"\]\["activations"\]\[1\]\["chargeCost"\]/,
+    );
+    rejectsActivation({ ...second, chargeCost: 0 }, /chargeCost/);
+    rejectsActivation({ ...second, chargeCost: 0.5 }, /chargeCost/);
+    rejectsActivation(
+      { ...second, condition: { kind: "wearing_item" } },
+      /condition/,
+    );
+    rejectsActivation(
+      { ...second, activationCost: { kind: "bonus_action" } },
+      /activationCost/,
+    );
+    rejectsActivation(
+      { ...second, phase: { ...second.phase, kind: "save_gate" } },
+      /phase/,
+    );
+    rejectsActivation({ ...second, recharge: {} }, /recharge/);
+
+    const activationWithAmount = (amount: unknown) => ({
+      ...second,
+      phase: {
+        ...second.phase,
+        effects: [{ kind: "heal_hp", amount, target: "self" }],
+      },
+    });
+    const fixedAmount = (expr: unknown) => ({ kind: "fixed", expr });
+    const signedAmount = fixedAmount({ dice: 2, dieSize: 6, flat: -1 });
+    const signedActivation = activationWithAmount(signedAmount);
+    expect(
+      decodeMagicItemRecordSync({
+        ...record,
+        mechanics: {
+          ...mechanics,
+          activations: [activation, signedActivation],
+        },
+      }),
+    ).toMatchObject({
+      mechanics: { activations: [activation, signedActivation] },
+    });
+
+    rejectsActivation(
+      activationWithAmount({
+        kind: "linked",
+        link: { kind: "damage_dealt", scale: "full" },
+      }),
+      /amount/,
+    );
+    rejectsActivation(
+      activationWithAmount({ kind: "resource_spent" }),
+      /amount/,
+    );
+    for (const dice of [0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      rejectsActivation(
+        activationWithAmount(fixedAmount({ dice, dieSize: 4 })),
+        /dice/,
+      );
+    }
+    rejectsActivation(
+      activationWithAmount(fixedAmount({ dice: 1, dieSize: 7 })),
+      /dieSize/,
+    );
+    for (const flat of [
+      0.5,
+      Number.MIN_SAFE_INTEGER - 1,
+      Number.MAX_SAFE_INTEGER + 1,
+    ]) {
+      rejectsActivation(
+        activationWithAmount(fixedAmount({ dice: 1, dieSize: 4, flat })),
+        /flat/,
+      );
+    }
+    rejectsActivation(
+      activationWithAmount(
+        fixedAmount({ dice: 1, dieSize: 4, abilityModifier: "wis" }),
+      ),
+      /abilityModifier/,
+    );
+
+    for (const uses of [0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() =>
+        decodeMagicItemRecordSync({
+          ...record,
+          mechanics: {
+            ...mechanics,
+            pool: { ...mechanics.pool, cap: { ...mechanics.pool.cap, uses } },
+          },
+        }),
+      ).toThrow(/uses/);
+    }
+  });
+
   test("reads each class-record ownership slice directly", () => {
     expect(decode(WizardClassRecordSchema, wizardInput)).toMatchObject({
       className: "wizard",

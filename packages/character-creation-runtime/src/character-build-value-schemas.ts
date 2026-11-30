@@ -4,7 +4,11 @@ import {
   UnitId as UnitIdSchema,
   type CharacterStartingLanguages,
 } from "@dnd/shared/game-facts";
-import { AbilityScore, WeaponGripSchema } from "@dnd/shared/types";
+import {
+  AbilityScore,
+  ResourceCount,
+  WeaponGripSchema,
+} from "@dnd/shared/types";
 import { hasDuplicateStructuralValues } from "@dnd/shared/structural-value";
 import { Schema } from "effect";
 import {
@@ -85,9 +89,22 @@ const anyEquipmentItemId = characterEquipmentItemIdSchema(
   ...CHARACTER_EQUIPMENT_ITEM_SLOTS,
 );
 
+export const OwnedItemInstanceSchema = Schema.Struct({
+  kind: Schema.Literal("itemInstance"),
+  instanceId: Schema.Trimmed.pipe(
+    Schema.check(Schema.isNonEmpty()),
+    Schema.brand("OwnedItemInstanceId"),
+  ),
+  definitionId: UnitIdSchema,
+  remaining: ResourceCount.check(
+    Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+  ),
+});
+
 export const RetainedCharacterEquipmentSchema = Schema.Struct({
   owned: Schema.Array(
     Schema.Union([
+      OwnedItemInstanceSchema,
       Schema.Struct({
         kind: Schema.Literal("catalogItem"),
         itemId: anyEquipmentItemId,

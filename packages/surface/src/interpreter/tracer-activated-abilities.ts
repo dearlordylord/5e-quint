@@ -3,6 +3,7 @@ import type {
   ActivationResource,
   ClassFeatureActivationCost,
   ClassFeatureMechanics,
+  MagicItemMechanics,
   MagicItemSpawnedCreatureMechanics,
   ResetCadence,
   StandardActionKind,
@@ -30,6 +31,41 @@ import { traceSpawnedCreature } from "./tracer-creature-actions.ts";
 
 import { tracePhases } from "./tracer-activation.ts";
 import { traceDecisionCommit } from "./tracer-decision.ts";
+
+export function traceSharedChargePoolMagicItem(
+  mechanics: Extract<MagicItemMechanics, { family: "shared_charge_pool" }>,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId[] {
+  const poolId = traceActivationResource(mechanics.pool, nodes, edges, ids);
+  return mechanics.activations.map((activation) => {
+    const procId = ids("act");
+    nodes.push({
+      id: procId,
+      category: "procedure",
+      atomKind: "activate",
+      label: `activate\n${activation.activationId}\ncharge cost ${activation.chargeCost}`,
+    });
+    for (const conditionId of traceEquipmentPredicate(
+      activation.condition,
+      nodes,
+      ids,
+    )) {
+      edges.push({ from: procId, to: conditionId, relation: "requires" });
+    }
+    traceActivationCost(activation.activationCost, procId, nodes, edges, ids);
+    edges.push({ from: procId, to: poolId, relation: "spends" });
+    tracePhases(
+      [activation.phase],
+      { procId, slotId: null, range: { kind: "self" } },
+      nodes,
+      edges,
+      ids,
+    );
+    return procId;
+  });
+}
 
 export function traceActivatedAbility(
   m: ActivatedAbilityMechanics,

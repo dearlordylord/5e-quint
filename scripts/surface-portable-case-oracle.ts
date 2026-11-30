@@ -389,6 +389,77 @@ function schemaIssues(
   return { issues, invalidRecordPaths };
 }
 
+function hasInvalidChargeActivation(
+  activations: readonly unknown[],
+  poolId: unknown,
+  cap: number,
+): boolean {
+  const activationIds = new Set<unknown>();
+  for (const activation of activations) {
+    if (
+      !isObject(activation) ||
+      activation.poolId !== poolId ||
+      typeof activation.chargeCost !== "number" ||
+      activation.chargeCost > cap ||
+      activationIds.has(activation.activationId)
+    ) {
+      return true;
+    }
+    activationIds.add(activation.activationId);
+  }
+  return false;
+}
+
+function hasInvalidItemChargePool(mechanics: unknown): boolean {
+  if (!isObject(mechanics) || mechanics.family !== "shared_charge_pool") {
+    return false;
+  }
+  const { pool, activations } = mechanics;
+  if (
+    !isObject(pool) ||
+    !isObject(pool.cap) ||
+    typeof pool.cap.uses !== "number" ||
+    !Array.isArray(activations)
+  ) {
+    return true;
+  }
+  return hasInvalidChargeActivation(activations, pool.poolId, pool.cap.uses);
+}
+
+function itemMechanicsPaths(kind: unknown): readonly string[] {
+  switch (kind) {
+    case "magic_item":
+      return ["mechanics", "variants[].mechanics"];
+    case "armor_template":
+    case "shield_template":
+    case "weapon_template":
+      return ["variants[].magic.mechanics"];
+    default:
+      return [];
+  }
+}
+
+function invalidChargePoolRecordPaths(
+  value: unknown,
+  invalidRecordPaths: ReadonlySet<string>,
+): string[] {
+  const paths: string[] = [];
+  for (const { record, index } of validFamilyRecords(
+    value,
+    "units",
+    invalidRecordPaths,
+  )) {
+    const path = `$.units[${index}]`;
+    const mechanics = itemMechanicsPaths(record.kind).flatMap((mechanicsPath) =>
+      valuesAtPath(record, path, mechanicsPath),
+    );
+    if (mechanics.some(({ value }) => hasInvalidItemChargePool(value))) {
+      paths.push(path);
+    }
+  }
+  return paths;
+}
+
 function identityIssues(
   value: unknown,
   invalidRecordPaths: ReadonlySet<string>,
@@ -519,11 +590,20 @@ export class PortableSurfaceOracle {
     contract: readonly PortableDependencyRole[],
   ): PortableOracleResult {
     const structural = schemaIssues(value, this.#validate);
+    const invalidChargePools = invalidChargePoolRecordPaths(
+      value,
+      structural.invalidRecordPaths,
+    );
+    const invalidRecordPaths = new Set([
+      ...structural.invalidRecordPaths,
+      ...invalidChargePools,
+    ]);
     const issues = [
       ...shapeIssues(value),
       ...structural.issues,
-      ...identityIssues(value, structural.invalidRecordPaths),
-      ...dependencyIssues(value, contract, structural.invalidRecordPaths),
+      ...invalidChargePools.map((path) => ({ code: "schema" as const, path })),
+      ...identityIssues(value, invalidRecordPaths),
+      ...dependencyIssues(value, contract, invalidRecordPaths),
     ];
     if (issues.length > 0) return rejected(issues);
     return isObject(value)

@@ -1395,6 +1395,13 @@ function equipmentFact(
   noUnprojectedFields(unprojected);
   const projectedOwned = owned.map((item) =>
     Match.value(item).pipe(
+      Match.when(
+        { kind: "itemInstance" },
+        ({ kind, instanceId, definitionId, remaining, ...unprojectedItem }) => {
+          noUnprojectedFields(unprojectedItem);
+          return { kind, instanceId, definitionId, remaining };
+        },
+      ),
       Match.when({ kind: "catalogItem" }, (catalogItem) => {
         const { kind, itemId, quantity, ...unprojectedItem } = catalogItem;
         noUnprojectedFields(unprojectedItem);

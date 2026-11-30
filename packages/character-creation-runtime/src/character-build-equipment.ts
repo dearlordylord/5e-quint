@@ -15,6 +15,7 @@ import {
   nonEmptyReadonlyArray,
   type CharacterBuildEquipment,
   type CharacterBuildLoadout,
+  type CharacterBuildOwnedItemInstance,
   type CharacterBuildProjection,
   type CharacterEquipmentItemId,
   type CharacterEquipmentItemSlot,
@@ -71,6 +72,75 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly tag: "armorTrainingUnavailable";
       readonly message: string;
     };
+
+type OwnedItemInstanceIssue =
+  | {
+      readonly tag: "duplicateOwnedItemInstance";
+      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+    }
+  | ({
+      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+      readonly definitionId: CharacterBuildOwnedItemInstance["definitionId"];
+    } & (
+      | { readonly tag: "ownedItemDefinitionMissing" }
+      | { readonly tag: "ownedItemDefinitionUnsupported" }
+    ))
+  | {
+      readonly tag: "ownedItemBalanceAboveCap";
+      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+      readonly remaining: number;
+      readonly cap: number;
+    };
+
+export type CharacterBuildEquipmentIssue =
+  | CharacterBuildEquipmentLoadoutIssue
+  | OwnedItemInstanceIssue;
+
+export function ownedItemInstanceIssues(
+  owned: RetainedCharacterEquipment["owned"],
+  unitLibrary: UnitCatalog,
+): readonly OwnedItemInstanceIssue[] {
+  const seen = new Set<CharacterBuildOwnedItemInstance["instanceId"]>();
+  const issues: OwnedItemInstanceIssue[] = [];
+  for (const item of owned) {
+    if (item.kind !== "itemInstance") continue;
+    if (seen.has(item.instanceId)) {
+      issues.push({
+        tag: "duplicateOwnedItemInstance",
+        instanceId: item.instanceId,
+      });
+    }
+    seen.add(item.instanceId);
+    const issue = ownedItemDefinitionIssue(item, unitLibrary);
+    if (issue !== undefined) issues.push(issue);
+  }
+  return issues;
+}
+
+function ownedItemDefinitionIssue(
+  item: CharacterBuildOwnedItemInstance,
+  unitLibrary: UnitCatalog,
+): OwnedItemInstanceIssue | undefined {
+  const { instanceId, definitionId, remaining } = item;
+  const definition = unitLibrary.getUnit(definitionId);
+  if (Option.isNone(definition)) {
+    return { tag: "ownedItemDefinitionMissing", instanceId, definitionId };
+  }
+  const unit = definition.value;
+  if (
+    unit.kind !== "magic_item" ||
+    !("mechanics" in unit) ||
+    unit.requiresAttunement ||
+    unit.destruction.kind !== "none" ||
+    unit.mechanics.family !== "shared_charge_pool"
+  ) {
+    return { tag: "ownedItemDefinitionUnsupported", instanceId, definitionId };
+  }
+  const cap = unit.mechanics.pool.cap.uses;
+  return remaining > cap
+    ? { tag: "ownedItemBalanceAboveCap", instanceId, remaining, cap }
+    : undefined;
+}
 
 export function validateCharacterBuildEquipmentLoadout(input: {
   readonly build: Pick<
@@ -134,10 +204,29 @@ export function validateCharacterBuildEquipmentLoadout(input: {
   return errors === undefined ? Result.succeed(undefined) : Result.fail(errors);
 }
 
-export function characterBuildEquipmentLoadoutIssueMessage(
-  issue: CharacterBuildEquipmentLoadoutIssue,
+export function characterBuildEquipmentIssueMessage(
+  issue: CharacterBuildEquipmentIssue,
 ): string {
   return Match.value(issue).pipe(
+    Match.when(
+      { tag: "duplicateOwnedItemInstance" },
+      ({ instanceId }) => `Owned item instance ${instanceId} is duplicated.`,
+    ),
+    Match.when(
+      { tag: "ownedItemDefinitionMissing" },
+      ({ instanceId, definitionId }) =>
+        `Owned item instance ${instanceId} references unknown Unit ${definitionId}.`,
+    ),
+    Match.when(
+      { tag: "ownedItemDefinitionUnsupported" },
+      ({ instanceId, definitionId }) =>
+        `Owned item instance ${instanceId} references unsupported Unit ${definitionId}.`,
+    ),
+    Match.when(
+      { tag: "ownedItemBalanceAboveCap" },
+      ({ instanceId, remaining, cap }) =>
+        `Owned item instance ${instanceId} has ${remaining} charges and its cap is ${cap}.`,
+    ),
     Match.when(
       { tag: "equipmentItemUnknown" },
       (matched) =>
@@ -187,6 +276,10 @@ export function characterBuildEquipmentLoadoutIssueMessage(
     Match.exhaustive,
   );
 }
+
+export const characterBuildEquipmentLoadoutIssueMessage: (
+  issue: CharacterBuildEquipmentLoadoutIssue,
+) => string = characterBuildEquipmentIssueMessage;
 
 type SelectedLoadoutItem =
   | {

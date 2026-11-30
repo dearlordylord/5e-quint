@@ -1,3 +1,4 @@
+import type { OwnedItemInstanceSchema } from "./character-build-value-schemas.ts";
 import {
   AttackRollDefenseSelectionSchema,
   CharacterClassLevelSchema,
@@ -1653,7 +1654,11 @@ export type CharacterBuildSelectedToolEquipmentItem = {
   readonly quantity: PositiveIntegerType;
 };
 
+export type CharacterBuildOwnedItemInstance =
+  typeof OwnedItemInstanceSchema.Type;
+
 export type CharacterBuildOwnedEquipmentItem =
+  | CharacterBuildOwnedItemInstance
   | CharacterBuildCatalogEquipmentItem
   | CharacterBuildAuthoredCatalogEquipmentItem
   | CharacterBuildAuthoredStartingEquipmentItem

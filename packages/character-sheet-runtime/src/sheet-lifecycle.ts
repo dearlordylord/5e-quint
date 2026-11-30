@@ -7,7 +7,7 @@ import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { CharacterCreationSupportProfile } from "@dnd/character-creation-runtime";
 import {
-  characterBuildEquipmentLoadoutIssueMessage,
+  characterBuildEquipmentIssueMessage,
   characterBuildMonkUncannyMetabolismFacts,
   characterCreationIssueMessage,
   decodeStoredCharacterBuild,
@@ -605,7 +605,7 @@ function characterDevelopmentIssueMessage(
         `Retained preparation for ${cause.sourceUnitId} is invalid. ${cause.message}`,
     ),
     Match.when({ tag: "invalidRetainedEquipment" }, ({ causes }) =>
-      causes.map(characterBuildEquipmentLoadoutIssueMessage).join(" "),
+      causes.map(characterBuildEquipmentIssueMessage).join(" "),
     ),
     Match.when(
       { tag: "invalidLevelGainMastery" },

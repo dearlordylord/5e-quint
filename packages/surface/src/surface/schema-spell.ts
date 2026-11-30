@@ -3409,6 +3409,12 @@ export const CreatureTypeProtectionSchema = Schema.Struct({
   ...CreatureTypeProtectionPolicySchema.fields,
 });
 
+export const HealHitPointsEffectSchema = Schema.Struct({
+  kind: Schema.Literal("heal_hp"),
+  amount: DiceAmountSchema,
+  target: Schema.Literals(["self", "target_creature"]),
+});
+
 export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
   Schema.suspend(
     (): Schema.Codec<EffectAtom, unknown, never, never> =>
@@ -3503,11 +3509,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           condition: ConditionSchema,
           untilEndedBy: surfaceProse(Schema.String),
         }),
-        Schema.Struct({
-          kind: Schema.Literal("heal_hp"),
-          amount: DiceAmountSchema,
-          target: Schema.Literals(["self", "target_creature"]),
-        }),
+        HealHitPointsEffectSchema,
         Schema.Struct({
           kind: Schema.Literal("grant_rest_benefit"),
           benefit: Schema.Literal("short_rest"),
