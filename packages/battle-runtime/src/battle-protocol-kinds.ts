@@ -531,6 +531,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeAttackWeaponChange" as const,
       ),
       byCommand("changeWeaponGrip", () => "runtimeWeaponGrip" as const),
+      byCommand(
+        "activateHeldItemCharge",
+        () => "runtimeHeldItemChargeActivation" as const,
+      ),
       Match.exhaustive,
     );
 }

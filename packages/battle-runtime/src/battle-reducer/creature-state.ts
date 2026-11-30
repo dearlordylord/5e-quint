@@ -1,3 +1,4 @@
+import { heldItemChargePoolIssue } from "../held-item-charge-pool.ts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { admitVersatileMeleeDamage } from "../weapon-melee-grip-damage.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -772,6 +773,10 @@ export function battleCreatureStateAdmissionFromInit(
         ...admittedWildShapeFormsProjection(wildShapeAdmission),
         weaponProficiencies: creatureInit.weaponProficiencies ?? [],
         selectedLoadout: creatureInit.selectedLoadout,
+        ...optionalProperty(
+          "heldItemChargePool",
+          creatureInit.heldItemChargePool,
+        ),
         unarmoredArmorClassBases:
           creatureInit.unarmoredArmorClassBases ??
           (() => {
@@ -1201,6 +1206,12 @@ function characterBattleHeldItemHandIssues(
   creatureInit: CharacterBattleCreatureInit,
 ): BattleStateInitLeafIssue[] {
   const { heldItem } = creatureInit.selectedLoadout;
+  const poolIssue = heldItemChargePoolIssue(
+    heldItem,
+    creatureInit.heldItemChargePool,
+  );
+  if (poolIssue !== null)
+    return [{ tag: "battleStateInitIssue", message: poolIssue }];
   if (heldItem === undefined) return [];
   return loadoutHandUse(creatureInit.armorClass, heldItem.hand) === "free"
     ? []

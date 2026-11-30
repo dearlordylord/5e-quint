@@ -327,6 +327,50 @@ function characterWeaponAndSupportAdmission(input: {
   });
 }
 
+function heldItemChargePoolFromBuild(
+  input: Pick<CharacterBuildCreatureInput, "build"> & {
+    readonly unitLibrary: UnitCatalog;
+  },
+  held: CharacterBattleCreatureInit["selectedLoadout"]["heldItem"],
+): Result.Result<
+  CharacterBattleCreatureInit["heldItemChargePool"],
+  BattleCreatureInitIssue
+> {
+  if (held === undefined) return Result.succeed(undefined);
+
+  const owned = input.build.equipment.owned.find(
+    (item) =>
+      item.kind === "itemInstance" && item.instanceId === held.instanceId,
+  );
+  if (owned?.kind !== "itemInstance") {
+    return battleCreatureInitIssue(
+      `Held item instance ${held.instanceId} is not owned.`,
+    );
+  }
+  const definition = input.unitLibrary.getUnit(owned.definitionId);
+  if (Option.isNone(definition)) {
+    return battleCreatureInitIssue(`Unknown Unit: ${owned.definitionId}.`);
+  }
+  const unit = definition.value;
+  if (
+    unit.kind !== "magic_item" ||
+    !("mechanics" in unit) ||
+    unit.requiresAttunement ||
+    unit.destruction.kind !== "none" ||
+    unit.mechanics.family !== "shared_charge_pool" ||
+    owned.remaining > unit.mechanics.pool.cap.uses
+  ) {
+    return battleCreatureInitIssue(
+      `Held item instance ${held.instanceId} has no supported charge pool.`,
+    );
+  }
+  return Result.succeed({
+    definitionId: owned.definitionId,
+    mechanics: unit.mechanics,
+    remaining: resourceCount(owned.remaining),
+  });
+}
+
 export function battleCreatureInitFromCharacterBuild(
   input: CharacterBuildCreatureInput & {
     readonly unitLibrary: UnitCatalog;
@@ -467,6 +511,10 @@ export function battleCreatureInitFromCharacterBuild(
       build: input.build,
       unitLibrary: input.unitLibrary,
     });
+    const heldItemChargePool = yield* heldItemChargePoolFromBuild(
+      input,
+      selectedLoadout.heldItem,
+    );
     const unitFeatures = yield* characterBattleFeatures(
       input.build,
       input.unitLibrary,
@@ -563,6 +611,7 @@ export function battleCreatureInitFromCharacterBuild(
           ? {}
           : { zeroHpLifecycle: input.zeroHpLifecycle }),
         selectedLoadout,
+        ...(heldItemChargePool === undefined ? {} : { heldItemChargePool }),
         weaponMasteries: weaponMasteries.success,
         invocationFeatures: characterInvocationFeatures(input.build),
         attack: weaponAttackOptions.attack,

@@ -5369,7 +5369,7 @@ const ItemChargePoolIdSchema = surfaceProtocol(
   NonEmptyStringSchema.pipe(Schema.brand("ItemChargePoolId")),
   "itemChargePoolId",
 );
-const ItemChargeActivationIdSchema = surfaceProtocol(
+export const ItemChargeActivationIdSchema = surfaceProtocol(
   NonEmptyStringSchema.pipe(Schema.brand("ItemChargeActivationId")),
   "itemChargeActivationId",
 );
@@ -5403,7 +5403,7 @@ const ItemChargeActivationSchema = Schema.Struct({
   }),
 });
 
-const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
+export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("shared_charge_pool"),
   pool: SharedItemChargePoolSchema,
   activations: Schema.NonEmptyArray(ItemChargeActivationSchema),

@@ -50,6 +50,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "focus_dash_and_disengage",
   ),
   "monkFocusOption.stepOfTheWind.freeDash": tool("dash"),
+  "runtimeCommand.activateHeldItemCharge": tool("activate_held_magic_item"),
   "runtimeCommand.castAttackHitBonusActionSpell": tool("cast_spell"),
   "runtimeCommand.startSpellCasting": tool("cast_spell"),
   "runtimeCommand.continueSpellCasting": tool("cast_spell"),

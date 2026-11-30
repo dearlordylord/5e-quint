@@ -1,9 +1,11 @@
+import { isDeepStrictEqual } from "node:util";
 import { validateCharacterBattleHeldItemOwnership } from "@dnd/character-battle-runtime";
 import { characterSessionsOwnBattleState } from "./battle-session-store-commit.ts";
 import {
   restoreBattleRuntimeContinuation,
   restoreInitialInitiativeSetup,
   type BattleRuntimeContinuation,
+  type CharacterBattleCreatureState,
 } from "@dnd/battle-runtime";
 import { Match, Option, Result } from "effect";
 import type {
@@ -16,7 +18,10 @@ import {
   type DiceSeed,
 } from "./dice-sampling-service.ts";
 import { disabledAdminMirrorPublication } from "./admin-mirror.ts";
-import { restoreCharacterSheet } from "@dnd/character-sheet-runtime";
+import {
+  restoreCharacterSheet,
+  type CharacterSheet,
+} from "@dnd/character-sheet-runtime";
 import { selectionOrdinalOwnsId } from "./battle-action-selection-store.ts";
 import type { CharacterSession } from "./session-store-types.ts";
 import type { PlaySessionContinuation } from "./play-session-continuation.ts";
@@ -33,6 +38,7 @@ export function restorePlaySessionContinuation(
         const heldItemOwnership = validateContinuationHeldItemOwnership(
           continuation.battle.battle,
           characters,
+          services.unitLibrary,
         );
         if (Result.isFailure(heldItemOwnership)) return heldItemOwnership;
       }
@@ -127,6 +133,7 @@ export function restorePlaySessionContinuation(
 function validateContinuationHeldItemOwnership(
   battle: BattleRuntimeContinuation,
   characters: readonly CharacterSession[],
+  unitLibrary: McpApplicationServices["unitLibrary"],
 ): Result.Result<void, string> {
   const current = battle.sessions[battle.currentSession];
   if (current === undefined)
@@ -167,12 +174,54 @@ function validateContinuationHeldItemOwnership(
           `Saved Battle held-item ownership is contradictory: ${ownership.failure.message}`,
         );
       }
+      const chargeOwnership = validateContinuationHeldItemChargePool(
+        origin,
+        opening.sheet.build.equipment,
+        unitLibrary,
+      );
+      if (Result.isFailure(chargeOwnership)) return chargeOwnership;
     }
     if (characterCount !== openingCharacters.size)
       return Result.fail(
         "Saved Character Session Battle ownership is contradictory: the archived character roster differs from the opening Sheets.",
       );
   }
+  return Result.succeed(undefined);
+}
+
+function validateContinuationHeldItemChargePool(
+  origin: CharacterBattleCreatureState["origin"],
+  equipment: CharacterSheet["build"]["equipment"],
+  unitLibrary: McpApplicationServices["unitLibrary"],
+): Result.Result<void, string> {
+  const held = origin.selectedLoadout.heldItem;
+  const pool = origin.heldItemChargePool;
+  if (held === undefined && pool === undefined)
+    return Result.succeed(undefined);
+
+  const invalid = () =>
+    Result.fail(
+      `Saved Battle held-item charge pool is contradictory for ${origin.characterId}.`,
+    );
+  if (held === undefined || pool === undefined) return invalid();
+  const copy = equipment.owned.find(
+    (item) => item.kind === "itemInstance" && item.instanceId === held.instanceId,
+  );
+  if (copy?.kind !== "itemInstance" || copy.definitionId !== pool.definitionId)
+    return invalid();
+
+  const definition = unitLibrary.getUnit(copy.definitionId);
+  if (Option.isNone(definition)) return invalid();
+  const unit = definition.value;
+  if (
+    unit.kind !== "magic_item" ||
+    !("mechanics" in unit) ||
+    unit.mechanics.family !== "shared_charge_pool" ||
+    !isDeepStrictEqual(pool.mechanics, unit.mechanics) ||
+    pool.remaining > copy.remaining ||
+    pool.remaining > unit.mechanics.pool.cap.uses
+  )
+    return invalid();
   return Result.succeed(undefined);
 }
 

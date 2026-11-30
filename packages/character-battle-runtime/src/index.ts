@@ -408,6 +408,9 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
     battleHeld: held,
   });
   if (Result.isFailure(ownership)) return ownership;
+  const balance = settleHeldItemBalance(input.sheet, input.combatant);
+  if (Result.isFailure(balance)) return balance;
+  const sheet = balance.success;
   if (
     held === undefined ||
     !battleObjectIsOnGround(
@@ -419,10 +422,10 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
       ),
     )
   ) {
-    return Result.succeed(input.sheet);
+    return Result.succeed(sheet);
   }
   const loadout = setCharacterSheetEquipmentLoadout({
-    build: input.sheet.build,
+    build: sheet.build,
     patch: { heldItem: null },
     unitLibrary: input.unitLibrary,
   });
@@ -433,10 +436,49 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
     );
   }
   return Result.succeed({
-    ...input.sheet,
+    ...sheet,
     build: {
-      ...input.sheet.build,
-      equipment: { ...input.sheet.build.equipment, loadout: loadout.success },
+      ...sheet.build,
+      equipment: { ...sheet.build.equipment, loadout: loadout.success },
+    },
+  });
+}
+
+function settleHeldItemBalance<History extends BattleSheetHistory>(
+  sheet: CharacterSheet<History>,
+  combatant: CharacterBattleCreatureState,
+): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
+  const { heldItemChargePool, selectedLoadout } = combatant.origin;
+  if (heldItemChargePool === undefined) return Result.succeed(sheet);
+
+  const instanceId = selectedLoadout.heldItem?.instanceId;
+  const equipment = sheet.build.equipment;
+  const owned = equipment.owned.find(
+    (item) => item.kind === "itemInstance" && item.instanceId === instanceId,
+  );
+  if (
+    owned?.kind !== "itemInstance" ||
+    owned.definitionId !== heldItemChargePool.definitionId ||
+    heldItemChargePool.remaining > owned.remaining
+  ) {
+    return characterBattleHandoffValidationIssue(
+      "heldItemOwnershipMismatch",
+      "Battle held item charge balance does not match the opening owned item instance.",
+    );
+  }
+
+  return Result.succeed({
+    ...sheet,
+    build: {
+      ...sheet.build,
+      equipment: {
+        ...equipment,
+        owned: equipment.owned.map((item) =>
+          item === owned
+            ? { ...owned, remaining: heldItemChargePool.remaining }
+            : item,
+        ),
+      },
     },
   });
 }

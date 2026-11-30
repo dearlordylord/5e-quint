@@ -1,3 +1,5 @@
+import { heldChargePaymentUnchanged } from "./battle-reducer/held-item-charge-activation.ts";
+import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -472,6 +474,28 @@ export function retainBattleRuntimeContinuation(
   });
 }
 
+function validateRetainedHeldChargePayment(
+  { subject, frontier }: RetainedTransactionLayer,
+  baseSession: BattleRuntimeSession,
+  currentSession: BattleRuntimeSession,
+): Result.Result<void, string> {
+  if (
+    frontier.kind === "ordinaryHoles" &&
+    subject.tag === "runtimeCommand" &&
+    subject.command === "activateHeldItemCharge" &&
+    !heldChargePaymentUnchanged(
+      baseSession.state,
+      currentSession.state,
+      subject,
+    )
+  ) {
+    return Result.fail(
+      "Saved held item activation changes its pre-payment charge Pool or occurrence.",
+    );
+  }
+  return Result.succeed(undefined);
+}
+
 function validateRetainedCombatants(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -483,6 +507,8 @@ function validateRetainedCombatants(
     if (Result.isFailure(parseCharacterBattleClassLevels(origin.classLevels)))
       return Result.fail("Saved character class-level facts are invalid.");
     const held = origin.selectedLoadout.heldItem;
+    const poolIssue = heldItemChargePoolIssue(held, origin.heldItemChargePool);
+    if (poolIssue !== null) return Result.fail(poolIssue);
     if (held === undefined) continue;
     const objectId = heldItemBattleObjectId(
       origin.execution.scopeRef,
@@ -879,6 +905,11 @@ export function restoreBattleRuntimeContinuation(
         const { baseSession, currentSession } =
           yield* restoreLayerSessions(retained);
         yield* validateLayerInputs(retained);
+        yield* validateRetainedHeldChargePayment(
+          retained,
+          baseSession,
+          currentSession,
+        );
         const completion = yield* restoreLayerCompletion(retained.completion);
         const frontier = yield* restoreLayerFrontier(
           retained,

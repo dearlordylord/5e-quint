@@ -9646,6 +9646,7 @@ function serializedRuntimeCommandReferencePolicy(
       interactWithObject: actorOwned,
       pickUpHeldWeapon: actorOwned,
       changeWeaponAfterAttack: actorOwned,
+      activateHeldItemCharge: actorOwned,
       changeWeaponGrip: actorOwned,
       linkedDefenseResistanceDamageShareSeparation: actorOwned,
       endPersistentAreaSaveConditionEscapeForAreaRemoval: actorOwned,

@@ -1088,6 +1088,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.activateHeldItemCharge": account(
+      "operation",
+      "runtimeCommand.activateHeldItemCharge",
+      at(
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+        "resolveHeldItemChargeActivation",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.changeWeaponGrip": account(
       "operation",
       "runtimeCommand.changeWeaponGrip",
