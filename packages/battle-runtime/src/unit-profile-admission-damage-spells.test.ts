@@ -27,6 +27,7 @@ import {
 } from "@dnd/surface/surface/spell-mechanics-path";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
 import fc from "fast-check";
+import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
 import { describe, expect, test } from "vitest";
 import {
   acidArrowUnitId,
@@ -568,6 +569,15 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
       }
       return invocation;
     };
+    // The spell's identity reaches execution only as its combining key, which
+    // castings of one spell compare for equality (Combining Spell Effects).
+    const executionFactsBesideIdentity = (spell: SpellRecord) => {
+      const { spellCombiningKey, ...facts } = admittedInvocation(spell);
+      expect(spellCombiningKey).toBe(
+        spellAdmissionIdentity(spell).spellCombiningKey,
+      );
+      return facts;
+    };
     const identityArbitrary = fc.record({
       id: fc.constantFrom(
         "synthetic_frost_beam_a",
@@ -598,8 +608,8 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
       provenanceSection: "battle-runtime/synthetic-spell-procedure-b",
       damageType: "cold",
     });
-    const coldInvocationA = admittedInvocation(coldA);
-    const coldInvocationB = admittedInvocation(coldB);
+    const coldInvocationA = executionFactsBesideIdentity(coldA);
+    const coldInvocationB = executionFactsBesideIdentity(coldB);
 
     expect(coldInvocationA).toEqual(coldInvocationB);
     expect(coldInvocationA).toEqual(
@@ -613,7 +623,9 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     fc.assert(
       fc.property(identityArbitrary, (identity) => {
         expect(
-          admittedInvocation(syntheticRay({ ...identity, damageType: "cold" })),
+          executionFactsBesideIdentity(
+            syntheticRay({ ...identity, damageType: "cold" }),
+          ),
         ).toEqual(baselineFacts);
       }),
       { numRuns: 20 },
