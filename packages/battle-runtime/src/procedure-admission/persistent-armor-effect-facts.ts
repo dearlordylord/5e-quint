@@ -9,7 +9,7 @@ import {
   type PersistentArmorEffectMechanicsIssue,
 } from "../battle-reducer/spell-procedure-profiles/persistent-armor-effect.ts";
 import { projectSpellDefinitionRuleFacts } from "./spell-definition-rule-facts.ts";
-import { spellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
+import { spellAdmissionIdentity } from "../procedure-execution/spell-combining-key.ts";
 
 export type { PersistentArmorEffectExecutionFacts } from "../procedure-execution/persistent-armor-effect-facts.ts";
 
@@ -52,9 +52,7 @@ export function inspectPersistentArmorEffectSpell(
         tag: "admitted" as const,
         admission: {
           spell: {
-            id: spell.id,
-            name: spell.name,
-            spellCombiningKey: spellCombiningKey(spell.id),
+            ...spellAdmissionIdentity(spell),
             spellDefinitionRuleFacts,
           },
           executionFacts: persistentArmorEffectExecutionFactsFromMechanicsFacts(

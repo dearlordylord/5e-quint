@@ -1,7 +1,7 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
-import { spellCombiningKey } from "./procedure-execution/spell-combining-key.ts";
+import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { SpellPresentationSource } from "./battle-runtime-context.ts";
 import { bindAuthoredSelectedSpellInvocation } from "./character-execution-admission.ts";
@@ -176,9 +176,7 @@ export function admitSelectedStatBlockSpellInvocation(input: {
           },
         };
   const source: BattleSpellAdmissionSource = {
-    id: joined.value.definition.id,
-    name: joined.value.definition.name,
-    spellCombiningKey: spellCombiningKey(joined.value.definition.id),
+    ...spellAdmissionIdentity(joined.value.definition),
     mechanics: joined.value.definition.mechanics,
     spellDefinitionRuleFacts: definitionRuleFacts,
     castingSource,

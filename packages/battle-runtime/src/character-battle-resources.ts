@@ -11,7 +11,7 @@ import {
   type ProficiencyBonus,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import { spellCombiningKey } from "./procedure-execution/spell-combining-key.ts";
+import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
 import { Brand, Match, Option, Result } from "effect";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
@@ -793,9 +793,7 @@ export function admittedSpellToAdmissionSource(
   readonly castingSource: import("./procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
 } {
   return {
-    id: admitted.spell.id,
-    name: admitted.spell.name,
-    spellCombiningKey: spellCombiningKey(admitted.spell.id),
+    ...spellAdmissionIdentity(admitted.spell),
     mechanics: admitted.spell.mechanics,
     spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(
       admitted.spell.mechanics,
@@ -813,9 +811,7 @@ export function spellRecordToAdmissionSource(
   readonly castingSource: import("./procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
 } {
   return {
-    id: spell.id,
-    name: spell.name,
-    spellCombiningKey: spellCombiningKey(spell.id),
+    ...spellAdmissionIdentity(spell),
     mechanics: spell.mechanics,
     spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(spell.mechanics),
     castingSource,

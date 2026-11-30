@@ -58,7 +58,7 @@ import {
 } from "./battle-reducer/d20-roll-modifier-terms.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
-  spellCombiningKey,
+  spellAdmissionIdentity,
   SpellCombiningKeySchema,
 } from "./procedure-execution/spell-combining-key.ts";
 import {
@@ -650,7 +650,8 @@ describe("Combining Spell Effects", () => {
           "other-caster-bless",
           {
             ...bless,
-            spellCombiningKey: spellCombiningKey(spellRecord(blessUnitId).id),
+            spellCombiningKey: spellAdmissionIdentity(spellRecord(blessUnitId))
+              .spellCombiningKey,
           },
         ],
       ]),
