@@ -27,6 +27,8 @@ export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "savingThrowOutcome",
   "movement",
   "persistentAreaSourceTurnTranslation",
+  "endTurnOccurrenceOrder",
+  "selfRestorationChoice",
   "startTurnOccurrenceOrder",
   "temporaryHitPointChoice",
   "turnStartHeroicInspirationChoice",
@@ -129,6 +131,17 @@ export function battleContinuationFillEquals(
           left.value.affectedCombatantIdsInResolutionOrder,
           b.value.affectedCombatantIdsInResolutionOrder,
         ),
+      endTurnOccurrenceOrder: (left) =>
+        b.kind === "endTurnOccurrenceOrder" &&
+        left.holeId === b.holeId &&
+        arrayValuesEqual(left.value.occurrenceIds, b.value.occurrenceIds),
+      selfRestorationChoice: (left) =>
+        b.kind === "selfRestorationChoice" &&
+        left.holeId === b.holeId &&
+        (left.value.kind === "decline"
+          ? b.value.kind === "decline"
+          : b.value.kind === "remove" &&
+            left.value.condition === b.value.condition),
       startTurnOccurrenceOrder: (left) =>
         b.kind === "startTurnOccurrenceOrder" &&
         left.holeId === b.holeId &&

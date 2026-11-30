@@ -18862,6 +18862,15 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves Cloudkill movement to its focused witness.",
           );
         }),
+        Match.whenOr(
+          { kind: "endTurnOccurrenceOrder" },
+          { kind: "selfRestorationChoice" },
+          () => {
+            throw new Error(
+              "Generic battle runtime MBT leaves Self-Restoration to focused turn-boundary witnesses.",
+            );
+          },
+        ),
         Match.when({ kind: "startTurnOccurrenceOrder" }, () => {
           throw new Error(
             "Generic battle runtime MBT leaves simultaneous Cloudkill start-turn ordering to its focused witness.",

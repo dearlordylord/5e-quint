@@ -1807,6 +1807,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    endTurnOccurrenceOrder: account(
+      "continuation",
+      "endTurnOccurrenceOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    selfRestorationChoice: account(
+      "continuation",
+      "selfRestorationChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     startTurnOccurrenceOrder: account(
       "continuation",
       "startTurnOccurrenceOrder",

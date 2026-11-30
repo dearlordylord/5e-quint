@@ -89,6 +89,9 @@ export function spellBattle(input: {
   readonly extraTargetHp?: number;
   readonly extraTargetMaxHp?: number;
   readonly targetHp?: number;
+  readonly targetConditions?: Parameters<
+    typeof characterCreature
+  >[0]["conditions"];
   readonly targetMaxHp?: number;
   readonly targetStatBlock?: StatBlockRecord;
   readonly targetAttack?: Extract<
@@ -213,6 +216,7 @@ export function spellBattle(input: {
               initiative: 10,
               ...optionalProperty("attack", input.targetAttack),
               ...optionalProperty("armorClass", input.targetArmorClass),
+              ...optionalProperty("conditions", input.targetConditions),
               ...optionalProperty("currentHp", input.targetHp),
               ...optionalProperty("maxHp", input.targetMaxHp),
               ...optionalProperty("resources", input.targetResources),

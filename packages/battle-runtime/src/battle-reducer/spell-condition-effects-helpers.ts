@@ -149,6 +149,31 @@ export function battleCreatureAfterConditionRemoval(
   };
 }
 
+export function battleAfterConditionRemoval(
+  state: BattleState,
+  targetId: CombatantId,
+  condition: Condition,
+): BattleState {
+  const target = state.combatants.get(targetId);
+  if (target === undefined) {
+    return state;
+  }
+  const sources = concentrationSpellEffectSourcesDirectlyApplyingCondition(
+    target,
+    condition,
+  );
+  const combatants: ReadonlyMap<CombatantId, BattleCreatureState> = new Map(
+    state.combatants,
+  ).set(targetId, battleCreatureAfterConditionRemoval(target, condition));
+  return {
+    ...state,
+    combatants: sources.reduce(
+      combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
+      combatants,
+    ),
+  };
+}
+
 export function concentrationSpellEffectSourcesDirectlyApplyingCondition(
   combatant: BattleCreatureState,
   condition: Condition,

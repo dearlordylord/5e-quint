@@ -4,7 +4,7 @@
 import { type Round as RoundType } from "@dnd/shared/types";
 
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
-import { allocateBattleEffectOccurrencesForCreature } from "../effect-execution-ref.ts";
+import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
@@ -13,7 +13,11 @@ import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { CombatantId } from "../identity.ts";
+import {
+  battleEffectExecutionRefImmediatelyPrecedes,
+  battleEffectExecutionRefOrdinalIsBefore,
+  type CombatantId,
+} from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { conditionHadNonSpellSourceBeforeSpellEffect } from "./spell-condition-effects-helpers.ts";
 
@@ -103,32 +107,71 @@ function battleCreatureWithSpellEndTargetStatePromotion(
     combatant.combatantId,
     timing,
   );
-  const allocation = allocateBattleEffectOccurrencesForCreature({
+  const condition = allocateBattleEffectOccurrenceForCreature({
     owner: combatant,
-    effects: [
-      {
-        kind: "spellCondition",
-        sourceProcedureRef: effect.sourceProcedureRef,
-        sourceCombatantId: effect.sourceCombatantId,
-        condition: effect.condition,
-        conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
-          combatant,
-          effect.condition,
-        ),
-        escape: null,
-        turnStartDamage: null,
-        expiresAt,
-      },
-      {
-        kind: "spellSpeedZero",
-        sourceProcedureRef: effect.sourceProcedureRef,
-        sourceCombatantId: effect.sourceCombatantId,
-        expiresAt,
-      },
-    ],
+    effect: {
+      kind: "spellCondition",
+      sourceProcedureRef: effect.sourceProcedureRef,
+      sourceCombatantId: effect.sourceCombatantId,
+      condition: effect.condition,
+      conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
+        combatant,
+        effect.condition,
+      ),
+      escape: null,
+      turnStartDamage: null,
+      expiresAt,
+    },
   });
-  return battleCreatureWithSpellActiveEffects(allocation.owner, [
-    ...allocation.owner.activeEffects,
-    ...allocation.effects,
+  const speed = allocateBattleEffectOccurrenceForCreature({
+    owner: condition.owner,
+    effect: {
+      kind: "spellSpeedZero",
+      sourceProcedureRef: effect.sourceProcedureRef,
+      sourceCombatantId: effect.sourceCombatantId,
+      lethargyConditionEffectRef: condition.effect.effectRef,
+      expiresAt,
+    },
+  });
+  return battleCreatureWithSpellActiveEffects(speed.owner, [
+    ...speed.owner.activeEffects,
+    condition.effect,
+    speed.effect,
   ]);
+}
+
+export function spellEndTargetStateLethargyOwnershipIsValid(
+  holder: BattleCreatureState,
+): boolean {
+  return holder.activeEffects.every((effect) => {
+    if (effect.kind !== "spellSpeedZero") return true;
+    const { scopeRef } = holder.origin.execution;
+    if (
+      effect.expiresAt.combatantId !== holder.combatantId ||
+      !battleEffectExecutionRefOrdinalIsBefore(
+        effect.effectRef,
+        scopeRef,
+        holder.nextEffectOrdinal,
+      ) ||
+      !battleEffectExecutionRefImmediatelyPrecedes(
+        effect.lethargyConditionEffectRef,
+        effect.effectRef,
+        scopeRef,
+      )
+    )
+      return false;
+    const condition = holder.activeEffects.find(
+      (candidate) => candidate.effectRef === effect.lethargyConditionEffectRef,
+    );
+    return (
+      condition === undefined ||
+      (condition.kind === "spellCondition" &&
+        condition.condition === "incapacitated" &&
+        condition.sourceCombatantId === effect.sourceCombatantId &&
+        condition.sourceProcedureRef === effect.sourceProcedureRef &&
+        condition.expiresAt.kind === "endOfTurn" &&
+        condition.expiresAt.combatantId === effect.expiresAt.combatantId &&
+        condition.expiresAt.round === effect.expiresAt.round)
+    );
+  });
 }

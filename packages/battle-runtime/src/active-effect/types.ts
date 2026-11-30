@@ -442,6 +442,7 @@ export type BattleActiveEffect = (
       })
   | (BattleSpellEffectBase & {
       readonly kind: "spellSpeedZero";
+      readonly lethargyConditionEffectRef: BattleEffectExecutionRef;
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "endOfTurn" }

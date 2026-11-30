@@ -46,6 +46,7 @@ import {
   type CombatantId,
   type BattleReplayStackDepth,
 } from "./identity.ts";
+import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
   currentInterruptCheckpoint,
@@ -477,6 +478,10 @@ function validateRetainedCombatants(
   for (const [id, combatant] of retained.state.combatants) {
     if (id !== combatant.combatantId)
       return Result.fail("Saved combatant ownership is contradictory.");
+    if (!spellEndTargetStateLethargyOwnershipIsValid(combatant))
+      return Result.fail(
+        "Saved spell lethargy occurrence ownership is contradictory.",
+      );
     if (
       combatant.origin.kind === "character" &&
       Result.isFailure(
