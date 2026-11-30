@@ -39,6 +39,14 @@ module speedCollectorCoreExamples {
     assert(creatureSpeed({ ...walker, modifiers: [hamstring(5), hamstring(15)] }) == 15),
   }
 
+  run twoStunningStrikesHalveSpeedTwice = all {
+    val stunningStrike = { change: RatioChange({ numerator: 1, denominator: 2 }), overlap: EachApplies("stunningStrike") }
+    all {
+      assert(creatureSpeed({ ...walker, ordinarySpeed: 40, modifiers: [stunningStrike] }) == 20),
+      assert(creatureSpeed({ ...walker, ordinarySpeed: 40, modifiers: [stunningStrike, stunningStrike] }) == 10),
+    }
+  }
+
   run castingsOfOneSpellDontCombine = all {
     val longstriders = [spellDelta("longstrider", 10), spellDelta("longstrider", 10)]
     all {

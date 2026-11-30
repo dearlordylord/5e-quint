@@ -27,6 +27,9 @@
 // - .references/srd-5.2.1/spells.md#Combining Spell Effects: castings of one
 //   spell don't combine; the most potent applies, or the most recent of
 //   equally potent castings (combining-spell-effects-core).
+// - .references/srd-5.2.1/classes.md#Stunning Strike: "On a successful save,
+//   the target's Speed is halved". The SRD has no rule for two uses of one
+//   feature on the same creature, so each halving applies.
 //
 // Scope: how the sources that change one creature's Speed combine. Which
 // effects a creature has is owned by the runtime; this core takes each
@@ -50,11 +53,12 @@ module speedCollectorCore {
   // How a Speed modifier overlaps the others of its spell or feature: castings
   // of one spell follow Combining Spell Effects; a feature's own text says
   // only its most recent applies, or that together they reduce Speed by no
-  // more than a cap.
+  // more than a cap; a feature whose text says neither applies each one.
   type SpeedOverlap =
     | SameSpell(str)
     | MostRecentOnly(str)
     | ReductionCap({ feature: str, capFeet: int })
+    | EachApplies(str)
 
   type SpeedModifier = { change: SpeedChange, overlap: SpeedOverlap }
 
@@ -109,6 +113,7 @@ module speedCollectorCore {
       | SameSpell(_) => changeKind(modifier.change) == kind
       | MostRecentOnly(_) => false
       | ReductionCap(_) => false
+      | EachApplies(_) => false
     }
 
   pure def spellCasting(modifier: SpeedModifier): SpellCasting =
@@ -116,6 +121,7 @@ module speedCollectorCore {
       | SameSpell(key) => { spellCombiningKey: key, potency: changePotency(modifier.change) }
       | MostRecentOnly(feature) => { spellCombiningKey: feature, potency: changePotency(modifier.change) }
       | ReductionCap(cap) => { spellCombiningKey: cap.feature, potency: changePotency(modifier.change) }
+      | EachApplies(feature) => { spellCombiningKey: feature, potency: changePotency(modifier.change) }
     }
 
   // Of each kind of change, the castings of one spell don't combine.
@@ -133,6 +139,7 @@ module speedCollectorCore {
       | SameSpell(_) => false
       | MostRecentOnly(own) => own == feature
       | ReductionCap(_) => false
+      | EachApplies(_) => false
     }
 
   // Of a feature's modifiers that apply only when most recent, the last to
@@ -142,6 +149,7 @@ module speedCollectorCore {
       match modifiers[index].overlap {
         | SameSpell(_) => applied
         | ReductionCap(_) => applied
+        | EachApplies(_) => applied
         | MostRecentOnly(feature) =>
             if (range(index + 1, modifiers.length()).foldl(true, (latest, later) =>
                   latest and not(isMostRecentOnlyOf(modifiers[later], feature))))
@@ -153,6 +161,7 @@ module speedCollectorCore {
     match modifier.overlap {
       | SameSpell(_) => 0
       | MostRecentOnly(_) => 0
+      | EachApplies(_) => 0
       | ReductionCap(cap) =>
           if (cap.feature != feature) 0
           else match modifier.change {
@@ -166,6 +175,7 @@ module speedCollectorCore {
     match modifier.overlap {
       | SameSpell(_) => 0
       | MostRecentOnly(_) => 0
+      | EachApplies(_) => 0
       | ReductionCap(cap) => if (cap.feature == feature) cap.capFeet else 0
     }
 
@@ -176,6 +186,7 @@ module speedCollectorCore {
       match modifiers[index].overlap {
         | SameSpell(_) => total
         | MostRecentOnly(_) => total
+        | EachApplies(_) => total
         | ReductionCap(cap) =>
             // Counted once, at the feature's first modifier.
             if (range(0, index).foldl(false, (seen, earlier) =>
@@ -189,8 +200,21 @@ module speedCollectorCore {
             }
       })
 
+  // Each modifier of a feature whose text gives no overlap applies: two
+  // Stunning Strikes halve Speed twice.
+  pure def eachAppliesChanges(modifiers: List[SpeedModifier]): List[SpeedChange] =
+    modifiers.foldl([], (applied, modifier) =>
+      match modifier.overlap {
+        | SameSpell(_) => applied
+        | MostRecentOnly(_) => applied
+        | ReductionCap(_) => applied
+        | EachApplies(_) => applied.append(modifier.change)
+      })
+
   pure def appliedModifierChanges(c: SpeedCircumstances): List[SpeedChange] =
-    appliedSpellChanges(c.modifiers).concat(mostRecentFeatureChanges(c.modifiers))
+    appliedSpellChanges(c.modifiers)
+      .concat(mostRecentFeatureChanges(c.modifiers))
+      .concat(eachAppliesChanges(c.modifiers))
 
   pure def changeDelta(change: SpeedChange): int =
     match change {

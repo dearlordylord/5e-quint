@@ -251,7 +251,8 @@ function spellModifierContributions(
 
 // A feature's modifiers overlap as its text states: only the most recent
 // applies (Hamstring Blow), or together they reduce Speed by no more than a
-// cap (Slow).
+// cap (Slow). Each modifier of a feature whose text states neither applies
+// (Stunning Strike).
 function featureModifierContributions(
   modifiers: readonly SpeedModifierEffect[],
   feature: SpeedModifierFeature,
@@ -264,6 +265,11 @@ function featureModifierContributions(
   const capped = modifiers
     .filter(isCappedSpeedReduction)
     .filter((modifier) => modifier.overlap.feature === feature);
+  const each = modifiers.filter(
+    (modifier) =>
+      modifier.overlap.kind === "eachApplies" &&
+      modifier.overlap.feature === feature,
+  );
   const latest = mostRecent.at(-1);
   const cappedReduction = Math.min(
     Math.max(0, ...capped.map(({ overlap }) => Number(overlap.capFeet))),
@@ -273,6 +279,7 @@ function featureModifierContributions(
     ...(latest === undefined
       ? []
       : [modifierContribution(feature, latest.change)]),
+    ...each.map(({ change }) => modifierContribution(feature, change)),
     ...delta(feature, -cappedReduction),
   ];
 }

@@ -778,19 +778,3 @@ Effects": "the most potent effect—such as the highest bonus—from those
 castings applies while their durations overlap." The SRD gives the highest
 bonus as its example, but doesn't say how a penalty or a ratio compares, and
 one spell's castings only differ in amount when cast at different levels.
-
-## A82: Two Stunning Strikes halve a creature's Speed once
-
-**Assumption:** A creature that succeeds on its save against two Stunning
-Strikes, from two monks, has its Speed halved once while both last, not
-quartered. Only the most recent halving applies, and the other applies if
-the most recent ends first. A Speed modifier from a feature overlaps only
-the others from that feature.
-
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Stunning
-Strike": "On a successful save, the target's Speed is halved until the start
-of your next turn". The SRD has no rule for two uses of one feature on the
-same creature, unlike "Combining Spell Effects" for spells. Hamstring Blow
-("only one Hamstring Blow at a time—the most recent one") and Slow ("the
-Speed reduction doesn't exceed 10 feet") each state their own overlap; this
-reads Stunning Strike's halving the same way.

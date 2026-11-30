@@ -312,8 +312,7 @@ function applyStunningStrikeSuccess(
         sourceProcedureRef: hit.procedureRef,
         sourceCombatantId: hit.actorId,
         change: { kind: "ratio", ...SPEED_HALVED_RATIO },
-        // Two Stunning Strikes halve Speed once (ASSUMPTIONS A82).
-        overlap: { kind: "mostRecentOnly", feature: "stunningStrike" },
+        overlap: { kind: "eachApplies", feature: "stunningStrike" },
         expiresAt: { kind: "startOfTurn", combatantId: hit.actorId },
       },
       {

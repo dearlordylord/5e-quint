@@ -177,12 +177,13 @@ describe("Speed collector", () => {
   });
 });
 
-// Speed modifiers of one feature, on the goblin in the order they began.
+// Speed modifiers of features, on the goblin in the order they began.
 function goblinWithFeatureModifiers(
   modifiers: readonly {
     readonly casterId: CombatantId;
     readonly change: SpeedModifierChange;
     readonly feature: SpeedModifierFeature;
+    readonly overlap: "mostRecentOnly" | "eachApplies";
   }[],
 ): BattleState {
   return battleStateWithAllocatedEffectOccurrencesForTest({
@@ -197,14 +198,14 @@ function goblinWithFeatureModifiers(
         ),
         sourceCombatantId: modifier.casterId,
         change: modifier.change,
-        overlap: { kind: "mostRecentOnly" as const, feature: modifier.feature },
+        overlap: { kind: modifier.overlap, feature: modifier.feature },
         expiresAt: { kind: "startOfSourceTurn" as const },
       },
     })),
   }).state;
 }
 
-describe("Speed modifiers that apply only when most recent", () => {
+describe("Speed modifiers of features", () => {
   const goblinSpeed = (state: BattleState) =>
     Number(effectiveWalkSpeed(state, requireCreature(state, goblinId)));
   const baseSpeed = goblinSpeed(fighterVsGoblinBattle());
@@ -212,11 +213,13 @@ describe("Speed modifiers that apply only when most recent", () => {
     casterId,
     change: { kind: "delta" as const, deltaFeet: movementDeltaFeet(-feet) },
     feature: "hamstringBlow" as const,
+    overlap: "mostRecentOnly" as const,
   });
   const stunningStrikeHalving = (casterId: CombatantId) => ({
     casterId,
     change: { kind: "ratio" as const, numerator: 1, denominator: 2 },
     feature: "stunningStrike" as const,
+    overlap: "eachApplies" as const,
   });
 
   test("of two Hamstring Blows, only the most recent reduces Speed", () => {
@@ -238,7 +241,7 @@ describe("Speed modifiers that apply only when most recent", () => {
     ).toBe(baseSpeed - 15);
   });
 
-  test("two Stunning Strikes halve Speed once, and a Hamstring Blow still applies", () => {
+  test("two Stunning Strikes each halve Speed, and a Hamstring Blow still applies", () => {
     const state = goblinWithFeatureModifiers([
       stunningStrikeHalving(fighterId),
       stunningStrikeHalving(wizardId),
@@ -258,8 +261,14 @@ describe("Speed modifiers that apply only when most recent", () => {
           numerator: 1,
           denominator: 2,
         },
+        {
+          role: "ratio",
+          source: "stunningStrike",
+          numerator: 1,
+          denominator: 2,
+        },
       ],
     );
-    expect(goblinSpeed(state)).toBe((baseSpeed - 10) / 2);
+    expect(goblinSpeed(state)).toBe(Math.floor((baseSpeed - 10) / 4));
   });
 });
