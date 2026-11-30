@@ -59,6 +59,8 @@ import {
   innateSorceryResource,
   recklessAttackFeature,
   testDaggerAttack,
+  testSlingAttack,
+  testSlingUnitRef,
   testUnarmedStrikeDamageAttack,
   testUnarmedStrikeDieAttack,
   actionSurgeWithAdditionalDirectEffect,
@@ -94,6 +96,7 @@ import {
   battleStateWithAllocatedEffectOccurrencesForTest,
 } from "./battle-runtime.test-support.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
+import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import { BRUTAL_STRIKE_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 import { activeRageDamageBonusForFrenzy } from "./battle-reducer/barbarian-frenzy.ts";
 import { ongoingFeatureDamageModifier } from "./battle-reducer/damage-helpers.ts";
@@ -2702,6 +2705,91 @@ describe("battle runtime: class action features", () => {
     expect(
       barbarianTurn.combatants.get(fighterId)?.activeOngoingFeatureOccurrences,
     ).toEqual(new Map());
+  });
+
+  test("a Dexterity opening can declare Reckless Attack without gaining Advantage on that roll", () => {
+    const state = startBattleRight({
+      battleId: battleId("battle-reckless-dexterity-opening"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "barbarian", level: 5 }],
+          unitFeatures: [recklessAttackFeature()],
+          characterUnitRefs: [
+            testSlingUnitRef(),
+            supportedBattleUnitRef(
+              unitLibrary.requireUnit("barbarian_extra_attack"),
+            ),
+          ],
+          attack: testSlingAttack(),
+          ammunitionStocks: [battleAmmunitionStock("sling_bullet", 1)],
+          unarmedStrike: testUnarmedStrikeDamageAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const procedureRef = requireRecklessAttackProcedureRef(state);
+    const sling = fighterAttackSubject(state, "Sling");
+    expect(sling.attackAbility).toBe("dex");
+    const target = attackInitialTargetHole(state, sling);
+    const selectedTarget = attackTargetFill(
+      target,
+      fighterId,
+      goblinId,
+      attackExecutionSelectionForSubjectForTest(sling),
+    );
+    const roll = requireHole(
+      resolveBattleSubject({ state, subject: sling, fills: [selectedTarget] }),
+      "attackRoll",
+    );
+    expect(roll.ongoingFeatureActivations).toEqual([
+      { procedureRef, rollMode: "normal" },
+    ]);
+    expect(roll.rollMode).toBeUndefined();
+
+    const afterOpening = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: sling,
+        fills: [
+          selectedTarget,
+          attackRollFill(roll, {
+            total: 1,
+            naturalD20: 1,
+            rollMode: "normal",
+            activatedOngoingFeatureProcedureRef: procedureRef,
+          }),
+        ],
+      }),
+    ).state;
+    const unarmed = fighterAttackSubject(afterOpening, "Unarmed Strike");
+    expect(unarmed.attackAbility).toBe("str");
+    expect(
+      attackRollHoleAfterTarget(
+        afterOpening,
+        attackInitialTargetHole(afterOpening, unarmed),
+        unarmed,
+      ),
+    ).toMatchObject({ rollMode: "advantage" });
+
+    const goblinTurn = requireResolved(
+      endTurn({ state: afterOpening, actorId: fighterId }),
+    ).state;
+    const scimitar = goblinAttackSubject(goblinTurn, "Scimitar");
+    expect(
+      attackRollHoleAfterTarget(
+        goblinTurn,
+        attackInitialTargetHole(goblinTurn, scimitar),
+        scimitar,
+        fighterId,
+      ),
+    ).toMatchObject({ rollMode: "advantage" });
+    const nextTurn = requireResolved(
+      endTurn({ state: goblinTurn, actorId: goblinId }),
+    ).state;
+    expect(
+      nextTurn.combatants.get(fighterId)?.activeOngoingFeatureOccurrences.size,
+    ).toBe(0);
   });
 
   test("Frenzy damage-type selection exposes automatic, choice, and invalid outcomes", () => {

@@ -44,14 +44,39 @@ export function ongoingFeatureProfileIsRageForFrenzy(
 export function ongoingFeatureProfileIsRecklessAttackForFrenzy(
   profile: OngoingFeatureProfile,
 ): boolean {
+  const { lifecycle, rollModifiers } = profile;
   return (
     profile.activationTrigger === "firstAttackRoll" &&
-    profile.rollModifiers.some(
+    !profile.spendsUse &&
+    lifecycle.kind === "turnBoundary" &&
+    lifecycle.initialExpiration === "startOfNextTurn" &&
+    lifecycle.earlyEndConditions.length === 0 &&
+    lifecycle.earlyEndArmorCategories.length === 0 &&
+    profile.concentrationEffect === undefined &&
+    profile.actionRestrictions.length === 0 &&
+    profile.spellModifiers.length === 0 &&
+    profile.damageModifiers.length === 0 &&
+    profile.resistances.length === 0 &&
+    profile.speedGrants.length === 0 &&
+    profile.sizeSetting === undefined &&
+    profile.abilityCheckRollModes.length === 0 &&
+    profile.speedBonuses.length === 0 &&
+    profile.wildShapeRetention === "retained" &&
+    rollModifiers.length === 2 &&
+    rollModifiers.some(
       (modifier) =>
         modifier.affects === "selfRoll" &&
         modifier.mode === "advantage" &&
         modifier.on === "attackRoll" &&
-        modifier.abilityFilter?.includes("str") === true,
+        modifier.abilityFilter?.length === 1 &&
+        modifier.abilityFilter[0] === "str",
+    ) &&
+    rollModifiers.some(
+      (modifier) =>
+        modifier.affects === "rollsAgainstSelf" &&
+        modifier.mode === "advantage" &&
+        modifier.on === "attackRoll" &&
+        modifier.abilityFilter === undefined,
     )
   );
 }

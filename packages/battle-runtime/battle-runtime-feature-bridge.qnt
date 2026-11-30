@@ -197,15 +197,13 @@ module battleRuntimeFeatureBridge {
   pure def battleRuntimeRecklessAttackActivates(
     active: bool,
     attackRollMadeThisTurn: bool,
-    choosesRecklessAttack: bool,
-    strengthAttackRoll: bool
+    choosesRecklessAttack: bool
   ): bool = {
     val before = battleRuntimeRecklessAttackState(active, attackRollMadeThisTurn)
     val after = activateRecklessAttackOnFirstAttackRoll(
       before,
       {
         choosesRecklessAttack: choosesRecklessAttack,
-        strengthAttackRoll: strengthAttackRoll,
       },
     )
     before.occurrence == NoRecklessAttackOccurrence and after.occurrence == RecklessAttackUntilStartOfTurn

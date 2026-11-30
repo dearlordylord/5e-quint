@@ -98,9 +98,9 @@ module battleRuntimeFeatureBridgeExamples {
 
   run test_reckless_attack_runtime_projection_uses_feature_profile = {
     all {
-      assert(battleRuntimeRecklessAttackActivates(false, false, true, true)),
-      assert(not(battleRuntimeRecklessAttackActivates(true, false, true, true))),
-      assert(not(battleRuntimeRecklessAttackActivates(false, true, true, true))),
+      assert(battleRuntimeRecklessAttackActivates(false, false, true)),
+      assert(not(battleRuntimeRecklessAttackActivates(true, false, true))),
+      assert(not(battleRuntimeRecklessAttackActivates(false, true, true))),
       assert(battleRuntimeRecklessAttackGrantsIncomingAttackAdvantage(true)),
       assert(not(battleRuntimeRecklessAttackGrantsIncomingAttackAdvantage(false))),
     }

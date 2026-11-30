@@ -414,24 +414,42 @@ function recklessAttackIsAvailableOrActiveForBrutalStrike(
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
 ): boolean {
-  if (
-    attackRollOngoingFeatureActivations(state, attackerId, attack).length > 0
-  ) {
-    return true;
-  }
+  const attacker = state.combatants.get(attackerId);
+  return (
+    attacker !== undefined &&
+    (attackRollOngoingFeatureActivations(state, attackerId, attack).some(
+      ({ procedureRef }) => {
+        const profile = ongoingFeatureProfileForSourceKey(
+          attacker,
+          procedureRef,
+        );
+        return (
+          profile !== null &&
+          ongoingFeatureProfileIsRecklessAttackForFrenzy(profile)
+        );
+      },
+    ) ||
+      recklessAttackIsActiveForBrutalStrike(state, attackerId))
+  );
+}
+
+function recklessAttackIsActiveForBrutalStrike(
+  state: BattleState,
+  attackerId: CombatantId,
+): boolean {
   const attacker = state.combatants.get(attackerId);
   if (attacker?.origin.kind !== "character") {
     return false;
   }
-  return [...activeOngoingFeatureOccurrencesForCombatant(state, attacker)].some(
-    ([sourceKey]) => {
-      const profile = ongoingFeatureProfileForSourceKey(attacker, sourceKey);
-      return (
-        profile?.kind === "ongoingFeature" &&
-        ongoingFeatureProfileIsRecklessAttackForFrenzy(profile)
-      );
-    },
-  );
+  return [
+    ...activeOngoingFeatureOccurrencesForCombatant(state, attacker).keys(),
+  ].some((sourceKey) => {
+    const profile = ongoingFeatureProfileForSourceKey(attacker, sourceKey);
+    return (
+      profile !== null &&
+      ongoingFeatureProfileIsRecklessAttackForFrenzy(profile)
+    );
+  });
 }
 
 type BrutalStrikeEligibleAttack =
@@ -2164,7 +2182,7 @@ export function resolveSelectedAttackProcedure<
   /* v8 ignore stop -- @preserve */
   const requiredRollMode = attackRollModeWithOptionalOngoingFeature(
     initialRequiredRollMode,
-    fillSet.attackRoll.activatedOngoingFeatureProcedureRef,
+    activatedOngoingFeatureProfile?.rollMode,
   );
 
   const baselineRequiredRollMode = initialRequiredRollMode;
@@ -2194,11 +2212,12 @@ export function resolveSelectedAttackProcedure<
   if (
     !attackRollModeWasEstablishedBeforeReplay &&
     brutalStrikeSelected &&
-    fillSet.attackRoll.activatedOngoingFeatureProcedureRef === undefined &&
-    !recklessAttackIsAvailableOrActiveForBrutalStrike(
-      input.state,
-      attackerId,
-      attack,
+    !(
+      (activatedOngoingFeatureProfile !== null &&
+        ongoingFeatureProfileIsRecklessAttackForFrenzy(
+          activatedOngoingFeatureProfile.execution,
+        )) ||
+      recklessAttackIsActiveForBrutalStrike(input.state, attackerId)
     )
   ) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
