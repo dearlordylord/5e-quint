@@ -133,26 +133,35 @@ function exhaustionTerms(
 }
 
 /**
- * The terms that reach this roll of the roller's: each roll modifier effect
- * on it as its own term, then its Exhaustion, which reaches every D20 Test.
- * Castings of the same spell give one term ("Combining Spell Effects"): the
- * most potent, or the most recent when equally potent.
+ * The terms the roller's roll modifier effects give this roll: each effect
+ * that reaches it as its own term. Castings of the same spell give one term
+ * ("Combining Spell Effects"): the most potent, or the most recent when
+ * equally potent.
+ */
+export function d20RollModifierEffectTerms(
+  roller: BattleCreatureState,
+  roll: D20RollModifierRoll,
+): readonly BattleD20RollModifierEffectTerm[] {
+  return combinedSpellEffects(
+    roller.activeEffects.filter((effect) => reachesRoll(effect, roll)),
+  ).map((effect) => ({
+    source: "rollModifierEffect",
+    sourceCombatantId: effect.sourceCombatantId,
+    sourceProcedureRef: effect.sourceProcedureRef,
+    delta: effect.delta,
+  }));
+}
+
+/**
+ * The terms that reach this roll of the roller's: its effects' terms, then
+ * its Exhaustion, which reaches every D20 Test.
  */
 export function d20RollModifierTerms(
   roller: BattleCreatureState,
   roll: D20RollModifierRoll,
 ): readonly BattleD20RollModifierTerm[] {
   return [
-    ...combinedSpellEffects(
-      roller.activeEffects.filter((effect) => reachesRoll(effect, roll)),
-    ).map(
-      (effect): BattleD20RollModifierTerm => ({
-        source: "rollModifierEffect",
-        sourceCombatantId: effect.sourceCombatantId,
-        sourceProcedureRef: effect.sourceProcedureRef,
-        delta: effect.delta,
-      }),
-    ),
+    ...d20RollModifierEffectTerms(roller, roll),
     ...exhaustionTerms(roller),
   ];
 }

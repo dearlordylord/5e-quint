@@ -7049,14 +7049,6 @@ export type BattleSavingThrowRollModeProjection = {
   readonly targetId: CombatantId;
   readonly rollMode: AttackRollMode;
 };
-/** Where a D20 Test's roll modifier term comes from. */
-export const BATTLE_D20_ROLL_MODIFIER_TERM_SOURCES = [
-  "rollModifierEffect",
-  "exhaustion",
-] as const;
-export type BattleD20RollModifierTermSource =
-  (typeof BATTLE_D20_ROLL_MODIFIER_TERM_SOURCES)[number];
-
 /**
  * A number or dice the roller adds to or subtracts from a D20 Test, and what
  * gives it:
@@ -7675,6 +7667,8 @@ type BattleTargetingSaveInterdictionOutcomeHoleBase = {
   readonly ability: Extract<Ability, "wis">;
   readonly dc: DcSource;
   readonly choices: readonly CombatantId[];
+  /** The terms that reach the triggering creature's saving throw. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
 };
 export type BattleTargetingSaveInterdictionOutcomeHole =
   BattleTargetingSaveInterdictionOutcomeHoleBase &

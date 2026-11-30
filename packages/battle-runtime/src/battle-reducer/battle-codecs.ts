@@ -4036,6 +4036,7 @@ const BattleHolePayloadMembers = [
     ability: Schema.Literal("wis"),
     dc: DcSourceSchema,
     choices: Schema.Array(CombatantId),
+    ...BattleD20RollModifierTermsField,
     replacementTargetKind: Schema.Literal("attackRoll"),
     attack: Schema.optionalKey(Schema.Struct(BattleAttackTargetRequestFields)),
     relationshipFactRequest: Schema.optionalKey(
@@ -4079,6 +4080,7 @@ const BattleHolePayloadMembers = [
     ability: Schema.Literal("wis"),
     dc: DcSourceSchema,
     choices: Schema.Array(CombatantId),
+    ...BattleD20RollModifierTermsField,
     replacementTargetKind: Schema.Literal("nonAttack"),
   }),
   pairedBattleHoleMemberWithFields(
@@ -9490,6 +9492,7 @@ function serializedBattleHoleExecutionReferences(
       targetingSaveInterdictionOutcome: (value) => [
         owned(value.sourceProcedureRef, value.sourceCombatantId),
         source(value.triggeringProcedureRef, value.triggeringCombatantId),
+        ...d20RollModifierTermReferences(value.d20RollModifiers),
       ],
       abilityCheck: (value) =>
         d20RollModifierTermReferences(value.d20RollModifiers),

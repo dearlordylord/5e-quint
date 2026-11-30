@@ -13,7 +13,7 @@ import {
 import {
   d20RollModifierHoleField,
   d20RollModifierTermFixedNumber,
-  d20RollModifierTerms,
+  d20RollModifierEffectTerms,
 } from "./d20-roll-modifier-terms.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
@@ -335,8 +335,9 @@ export function passivePerceptionModifierDelta(
   });
 }
 
-// Passive Perception counts only a term's fixed number: there is no roll to
-// add a die to.
+// Passive Perception counts only an effect term's fixed number: there is no
+// roll to add a die to, and Exhaustion reduces the roll, not the score
+// (ASSUMPTIONS A80).
 function activeFixedAbilityCheckModifierDelta(
   state: BattleState,
   actorId: CombatantId,
@@ -347,7 +348,7 @@ function activeFixedAbilityCheckModifierDelta(
   const actor = state.combatants.get(actorId);
   return actor === undefined
     ? 0
-    : d20RollModifierTerms(actor, {
+    : d20RollModifierEffectTerms(actor, {
         kind: "ability_check",
         skill: context.skill,
       }).reduce(

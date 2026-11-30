@@ -21,6 +21,7 @@ import {
 import { startBattle } from "./battle-start.ts";
 import { d20RollModifierTerms } from "./battle-reducer/d20-roll-modifier-terms.ts";
 import type { BattleExhaustionConditionLevel } from "./battle-reducer/exhaustion.ts";
+import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { speedContributions } from "./battle-reducer/speed-collector.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -99,6 +100,13 @@ describe("Exhaustion in a battle", () => {
     const fighter = requireCombatant(exhaustedBattle({}), fighterId);
 
     expect(d20RollModifierTerms(fighter, { kind: "attack_roll" })).toEqual([]);
+  });
+
+  // ASSUMPTIONS A80: Passive Perception is a score, not a roll.
+  test("Exhaustion leaves Passive Perception unchanged", () => {
+    const state = exhaustedBattle({ fighter: 3 });
+
+    expect(passivePerceptionModifierDelta(state, fighterId)).toBe(0);
   });
 
   test("Speed is reduced by 5 feet per level", () => {

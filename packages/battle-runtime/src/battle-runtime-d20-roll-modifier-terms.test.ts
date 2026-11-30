@@ -1100,25 +1100,32 @@ describe("Exhaustion on D20 Tests", () => {
       },
     });
     const act = spellAct({ session, spellId: baneUnitId });
-    const saveHole = requireResultHole(
-      resolveBattleSubject({
-        state: session.state,
-        subject: act.subject,
-        fills: [
-          spellTargetListFill(
-            requireHole(act.initialHoles, "spellTargetList"),
-            spellCasterId,
-            baneUnitId,
-            [spellTargetId],
-          ),
-        ],
-      }),
-      "savingThrowOutcome",
-    );
+    const awaitingSave = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        spellTargetListFill(
+          requireHole(act.initialHoles, "spellTargetList"),
+          spellCasterId,
+          baneUnitId,
+          [spellTargetId],
+        ),
+      ],
+    });
 
-    expect(saveHole.targetBonuses).toEqual([
+    expect(
+      requireResultHole(awaitingSave, "savingThrowOutcome").targetBonuses,
+    ).toEqual([
       { kind: "rollModifier", targetId: spellTargetId, ...exhaustionTwo },
     ]);
+    if (awaitingSave.tag !== "needsHoles") {
+      throw new Error("Expected Bane to await its saving throws.");
+    }
+    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+      snapshot: awaitingSave.snapshot,
+      subject: act.subject,
+      holes: battleResolutionHolesForTest(awaitingSave),
+    });
   });
 
   test("an exhausted dying creature's Death Saving Throw is reduced with no dice to give", () => {
