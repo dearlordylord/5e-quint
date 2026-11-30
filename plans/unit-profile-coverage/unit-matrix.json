@@ -43,13 +43,13 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 554,
-      "numerator": 409,
-      "percent": "73.8%"
+      "denominator": 555,
+      "numerator": 410,
+      "percent": "73.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 642,
-      "numerator": 464,
+      "denominator": 643,
+      "numerator": 465,
       "percent": "72.3%"
     },
     "classicNonSrdExpressionGate": {
@@ -59,7 +59,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 465
+      "value": 466
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 253,
@@ -67,8 +67,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 465,
-      "numerator": 465,
+      "denominator": 466,
+      "numerator": 466,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -112,9 +112,9 @@
       "percent": "94.4%"
     },
     "supportedProfileCoverage": {
-      "denominator": 410,
+      "denominator": 411,
       "numerator": 253,
-      "percent": "61.7%"
+      "percent": "61.6%"
     }
   },
   "metricSemantics": [
@@ -24220,8 +24220,8 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 227,
-        "installedUnitDenominator": 227,
+        "executableUnitDenominator": 228,
+        "installedUnitDenominator": 228,
         "kind": "spell",
         "label": "Spell Units",
         "profileFactDenominator": 209,
@@ -24231,7 +24231,7 @@
         "selectedIdentityReplayGapUnits": 0,
         "selectedIdentityReplayWitnessUnits": 148,
         "supportedProfileUnits": 99,
-        "unsupportedOrOtherUnits": 75
+        "unsupportedOrOtherUnits": 76
       },
       {
         "executableUnitDenominator": 131,
@@ -39431,6 +39431,29 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/identify.json",
       "unitId": "identify"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners."
+        },
+        "reason": "The installed Spell Definition authors the written_illusion family. It defines how the caster, designated creatures, other readers, and creatures with Truesight perceive the writing, and how dispelling the spell erases the original script and the illusion.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/illusory_script.json",
+      "unitId": "illusory_script"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

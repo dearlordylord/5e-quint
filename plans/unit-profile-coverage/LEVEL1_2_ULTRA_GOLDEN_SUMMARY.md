@@ -12,7 +12,7 @@ This summary is layer-by-layer. It deliberately does not publish a blended ultra
 
 | Layer | Status | Evidence | Blocking issue |
 | --- | --- | --- | --- |
-| Support completeness | pass | strict target closure 122/122 (100%); selected identity 104/104 (100%); SRD authored product readiness 110/110 (100%) | _none_ |
+| Support completeness | pass | strict target closure 123/123 (100%); selected identity 104/104 (100%); SRD authored product readiness 110/110 (100%) | _none_ |
 | QNT/generator readiness | pass | QNT-covered obligations 51/51; generator-ready semantic-core obligations 42/42 | _none_ |
 | MBT/parity evidence | pass | parity-witnessed obligations 51/51; witness kinds contract-test: 17, deterministic-qnt-replay: 8, focused-mbt: 57, runtime-test: 19 | _none_ |
 | MCP scenario evidence | pass | scenario flows 4/4; check pnpm --filter @dnd/mcp test:mcp-scenario-evidence | _none_ |
@@ -23,7 +23,7 @@ Unit-profile disposition gate: **pass**.
 
 | Gate | Result | Blocking rows |
 | --- | ---: | ---: |
-| Strict target closure | 122/122 (100%) | 0 |
+| Strict target closure | 123/123 (100%) | 0 |
 | Selected identity readiness | 104/104 (100%) | 0 |
 | SRD authored product readiness | 110/110 (100%) | 0 |
 

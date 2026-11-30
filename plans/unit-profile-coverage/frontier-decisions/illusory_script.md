@@ -5,7 +5,7 @@
 Publish `illusory_script` as a catalog-only Spell Definition. The authored
 [Surface record](../../../packages/surface/content/illusory_script.dhall)
 defines the written illusion. The Bard, Warlock, and Wizard spell-list entries
-remain SRD pressure outside the strict executable denominator.
+share its catalog-only disposition.
 
 The spell's effects belong to document and exploration adjudication. A runtime
 owner would need to retain a document's message, the caster's reader
@@ -23,16 +23,17 @@ generated results are pending regeneration and the owner checks.
   pressure rows as `authored-record-present`, `installed`, and
   `catalog-only/dead-for-now`. Their Battle readiness remains
   `accepted-no-battle-effect`.
-- The [Level 1 support report](../LEVEL1_FULL_SUPPORT.md) lists the spell under
-  No Matrix SRD Pressure. The [Unit matrix](../unit-matrix.json) has no row for
-  this Spell Definition. The spell has no Unit claim, runtime profile, or
-  runtime support evidence.
+- The [Unit matrix](../unit-matrix.json) records the installed spell's
+  `unsupported-profile` disposition from the [Unit claims](../unit-claims.jsonl).
+  The [Level 1 support report](../LEVEL1_FULL_SUPPORT.md) accounts for its
+  `outside-runtime-presentation-exploration` closure as
+  `closed-runtime-detached-table-adjudication`.
 
 ## Promotion gate
 
-Revisit the no-matrix decision if a runtime owner takes responsibility for the
-document effect described above. Use the existing acceptance requirements for
-any Unit claim, runtime profile, or strict support change.
+Revisit this disposition when a runtime owner takes responsibility for the
+document effect. Any executable Spell Invocation or Spell Effect requires the
+corresponding runtime profile and acceptance evidence.
 
 ## RAW sources
 
@@ -51,9 +52,9 @@ any Unit claim, runtime profile, or strict support change.
   script and illusion both disappear if the spell is dispelled.
 - `.references/srd-5.2.1/spells.md:3312` says a creature that
   has Truesight can read the hidden message.
-- `.references/srd-5.2.1/classes.md:178`,
-  `.references/srd-5.2.1/classes.md:9357`, and
-  `.references/srd-5.2.1/classes.md:180` are the level-1 spell-list
+- `.references/srd-5.2.1/classes.md:1094`,
+  `.references/srd-5.2.1/classes.md:9340`, and
+  `.references/srd-5.2.1/classes.md:10482` are the level-1 spell-list
   pressure rows.
 - `.references/srd-5.2.1/rules-glossary.md:901` through
   `.references/srd-5.2.1/rules-glossary.md:905` define Illusions as effects
@@ -62,9 +63,9 @@ any Unit claim, runtime profile, or strict support change.
 - `.references/srd-5.2.1/rules-glossary.md:1477` through
   `.references/srd-5.2.1/rules-glossary.md:1485` define Truesight's interaction
   with visual illusions.
-- `UBIQUITOUS_LANGUAGE.md:234` through `UBIQUITOUS_LANGUAGE.md:244`
+- `UBIQUITOUS_LANGUAGE.md:262` through `UBIQUITOUS_LANGUAGE.md:265`
   distinguish Spell Definition, Spell Access, Spell Invocation, and Spell
   Effect ownership.
-- `UBIQUITOUS_LANGUAGE.md:270` defines Illusion as deception magic.
-- `UBIQUITOUS_LANGUAGE.md:288` defines Truesight as a special sense that can
+- `UBIQUITOUS_LANGUAGE.md:298` defines Illusion as deception magic.
+- `UBIQUITOUS_LANGUAGE.md:316` defines Truesight as a special sense that can
   detect visual illusions.

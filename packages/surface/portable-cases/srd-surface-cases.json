@@ -15422,6 +15422,63 @@
             "rulesExcerpt": "## Giant Insect\n#### Identify\n\n_Level 1 Divination (Bard, Wizard)_\n\n**Casting Time:** 1 minute or Ritual\n**Range:** Touch\n**Components:** V, S, M (a pearl worth 100+ GP)\n**Duration:** Instantaneous\n\nYou touch an object throughout the spell's casting. If the object is a magic item or some other magical object, you learn its properties and how to use them, whether it requires Attunement, and how many charges it has, if any. You learn whether any ongoing spells are affecting the item and what they are. If the item was created by a spell, you learn that spell's name.\n\nIf you instead touch a creature throughout the casting, you learn which ongoing spells, if any, are currently affecting it."
           },
           {
+            "id": "illusory_script",
+            "name": "Illusory Script",
+            "kind": "spell",
+            "mechanics": {
+              "level": 1,
+              "school": "illusion",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": false,
+                "s": true,
+                "m": "ink worth 10+ GP, which the spell consumes",
+                "materialCostGp": 10,
+                "materialConsumed": true
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "day",
+                  "amount": 10
+                }
+              },
+              "castingTime": {
+                "kind": "minutes",
+                "amount": 1,
+                "ritual": true
+              },
+              "family": "written_illusion",
+              "substrate": "suitable_writing_material",
+              "normalWriting": {
+                "readers": {
+                  "caster": true,
+                  "designatedCreatures": "chosen_at_cast"
+                },
+                "appearance": "normal",
+                "handwriting": "caster_handwriting",
+                "meaning": "intended_by_caster"
+              },
+              "truesight": "read_hidden_message",
+              "otherReaders": {
+                "unintelligibleScript": "unknown_or_magical",
+                "substituteWriting": {
+                  "meaning": "altered",
+                  "handwriting": "altered",
+                  "language": "known_to_caster"
+                }
+              },
+              "onDispel": "erase_original_and_illusion"
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md:3299-3312"
+            },
+            "rulesExcerpt": "#### Illusory Script\n\n_Level 1 Illusion (Bard, Warlock, Wizard)_\n\n**Casting Time:** 1 minute or Ritual\n**Range:** Touch\n**Components:** S, M (ink worth 10+ GP, which the spell consumes)\n**Duration:** 10 days\n\nYou write on parchment, paper, or another suitable material and imbue it with an illusion that lasts for the duration. To you and any creatures you designate when you cast the spell, the writing appears normal, seems to be written in your hand, and conveys whatever meaning you intended when you wrote the text. To all others, the writing appears as if it were written in an unknown or magical script that is unintelligible. Alternatively, the illusion can alter the meaning, handwriting, and language of the text, though the language must be one you know.\n\nIf the spell is dispelled, the original script and the illusion both disappear.\n\nA creature that has Truesight can read the hidden message."
+          },
+          {
             "id": "mage_hand",
             "name": "Mage Hand",
             "kind": "spell",

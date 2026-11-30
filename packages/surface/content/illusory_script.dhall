@@ -5,7 +5,7 @@
 , name = "Illusory Script"
 , provenance =
     { kind = "srd-5.2.1"
-    , section = "spells.md#Illusory Script"
+    , section = "spells.md:3299-3312"
     }
 , mechanics =
     { family = "written_illusion"
