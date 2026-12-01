@@ -640,13 +640,18 @@ describe("level 5 SDK tracer bullets", () => {
     ];
     const decision = requireHole(
       resolveBattleSubject({ state, subject, fills: hitFills }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
+    const useStunningStrike = {
+      kind: "triggeredUseDecision",
+      holeId: decision.holeId,
+      value: "use",
+    } as const;
     const save = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [...hitFills, unitFeatureDecisionFill(decision, "attempt")],
+        fills: [...hitFills, useStunningStrike],
       }),
       "savingThrowOutcome",
     );
@@ -655,7 +660,7 @@ describe("level 5 SDK tracer bullets", () => {
 
     const saveFills = [
       ...hitFills,
-      unitFeatureDecisionFill(decision, "attempt"),
+      useStunningStrike,
       savingThrowOutcomeFill(save, [
         { targetId: monsterId, succeeded: false, withoutRoll: true },
       ]),

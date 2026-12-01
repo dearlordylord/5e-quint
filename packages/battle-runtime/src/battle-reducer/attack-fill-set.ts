@@ -63,14 +63,10 @@ import {
   HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID,
   GRAPPLER_PUNCH_AND_GRAB_DECISION_HOLE_ID,
-  OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID,
-  OPEN_HAND_TECHNIQUE_SAVE_HOLE_ID,
   CUNNING_STRIKE_MOVEMENT_HOLE_ID,
   CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
   CUNNING_STRIKE_SAVE_HOLE_ID,
   CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
-  STUNNING_STRIKE_DECISION_HOLE_ID,
-  STUNNING_STRIKE_SAVE_HOLE_ID,
 } from "./domain-constants.ts";
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
 import { isDuplicateHitInterceptionDuplicateRollFill } from "./duplicate-hit-interception.ts";
@@ -132,10 +128,6 @@ export function selectedAttackFillSet(
     brutalStrikeEffectDecision,
     brutalStrikeForcefulBlowMovementDecision,
     brutalStrikeForcefulBlowMovement,
-    openHandTechniqueDecision,
-    openHandTechniqueSavingThrow,
-    stunningStrikeDecision,
-    stunningStrikeSavingThrow,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
     cunningStrikeToolPossession,
@@ -236,10 +228,6 @@ export function selectedAttackFillSet(
     brutalStrikeEffectDecision,
     brutalStrikeForcefulBlowMovementDecision,
     brutalStrikeForcefulBlowMovement,
-    openHandTechniqueDecision,
-    openHandTechniqueSavingThrow,
-    stunningStrikeDecision,
-    stunningStrikeSavingThrow,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
     cunningStrikeToolPossession,
@@ -357,10 +345,6 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     brutalStrikeEffectDecision: undefined,
     brutalStrikeForcefulBlowMovementDecision: undefined,
     brutalStrikeForcefulBlowMovement: undefined,
-    openHandTechniqueDecision: undefined,
-    openHandTechniqueSavingThrow: undefined,
-    stunningStrikeDecision: undefined,
-    stunningStrikeSavingThrow: undefined,
     cunningStrikeSavingThrow: undefined,
     cunningStrikeMovement: undefined,
     cunningStrikeToolPossession: undefined,
@@ -737,26 +721,6 @@ function processUnitFeatureDecisionGroupB(
       },
     );
   }
-  if (fill.holeId === OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.openHandTechniqueDecision,
-      fill,
-      "Open Hand Technique decision was filled twice.",
-      (value) => {
-        context.openHandTechniqueDecision = value;
-      },
-    );
-  }
-  if (fill.holeId === STUNNING_STRIKE_DECISION_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.stunningStrikeDecision,
-      fill,
-      "Stunning Strike decision was filled twice.",
-      (value) => {
-        context.stunningStrikeDecision = value;
-      },
-    );
-  }
   return selectedAttackFillError(
     "Unit feature decision fill uses an unexpected Attack hole.",
   );
@@ -1104,26 +1068,6 @@ function processSavingThrowOutcomeFill(
       context.triggeredUseSavingThrows,
       fill,
       "A triggered use's saving throw was filled twice.",
-    );
-  }
-  if (fill.holeId === OPEN_HAND_TECHNIQUE_SAVE_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.openHandTechniqueSavingThrow,
-      fill,
-      "Open Hand Technique Saving Throw was filled twice.",
-      (value) => {
-        context.openHandTechniqueSavingThrow = value;
-      },
-    );
-  }
-  if (fill.holeId === STUNNING_STRIKE_SAVE_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.stunningStrikeSavingThrow,
-      fill,
-      "Stunning Strike Saving Throw was filled twice.",
-      (value) => {
-        context.stunningStrikeSavingThrow = value;
-      },
     );
   }
   if (fill.holeId === CUNNING_STRIKE_SAVE_HOLE_ID) {

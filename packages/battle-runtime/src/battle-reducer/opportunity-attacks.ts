@@ -146,11 +146,11 @@ import {
   readiedReleaseFills,
   resolveReadiedReleaseWithWeaponChange,
 } from "./readied-attack-weapon-change.ts";
+import { resolveAttackHitUses } from "./attack-hit-uses.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 import {
   participantAfterHitUses,
   resolveWeaponMasteryDamageDealtUses,
-  resolveWeaponMasteryHitUses,
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./domain-constants.ts";
@@ -1155,7 +1155,8 @@ function resolveReactionAttackDamagePath(
 }
 
 /**
- * The reaction attack's uses at its hit point (Push, Topple, Sap), or the
+ * The reaction attack's uses at its hit point (Stunning Strike, Push, Topple,
+ * Sap), or the
  * result that stops it first: their decision or save hole, or a fill they
  * can't take.
  */
@@ -1166,7 +1167,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       readonly afterHitUses: ReactionAttackDamagePathInput;
       readonly shovePushes: readonly BattleShovePushOutcome[];
     } {
-  const hitUses = resolveWeaponMasteryHitUses({
+  const hitUses = resolveAttackHitUses({
     state: input.attackRolledState,
     attacker: input.context.reactor,
     target: input.target,

@@ -33,6 +33,7 @@ import {
   masteryGrazeUnitRefs,
   masterySapUnitRefs,
   masteryToppleUnitRefs,
+  monksFocusResource,
   movementFeet,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
@@ -56,6 +57,7 @@ import {
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
+import { battleStunningStrikeSupportForUnit } from "./unit-feature-support.ts";
 
 const WEAPON = String(testGrazeWeaponUnitRef().unit.id);
 const MISS = { total: 10, naturalD20: 8 } as const;
@@ -857,6 +859,82 @@ describe("reaction attack Weapon Mastery uses", () => {
     expect(
       declined.state.combatants.get(goblinId)?.activeEffects,
     ).not.toContainEqual(expect.objectContaining({ kind: "speedModifier" }));
+  });
+
+  // SRD 5.2.1 classes.md, Stunning Strike: "Once per turn when you hit a
+  // creature with a Monk weapon or an Unarmed Strike". An Opportunity Attack
+  // with a Quarterstaff (a Simple Melee weapon) is such a hit.
+  test("an Opportunity Attack offers Stunning Strike at its hit", () => {
+    const stunningStrike = unitLibrary.requireUnit("monk_stunning_strike");
+    const support = battleStunningStrikeSupportForUnit(stunningStrike);
+    if (support === null || support === "unsupported") {
+      throw new Error("Expected Stunning Strike support profile.");
+    }
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      () =>
+        startBattleRight({
+          battleId: battleId("reaction-stunning-strike"),
+          combatants: [
+            characterSeed({
+              initiative: 20,
+              classLevels: [{ className: "monk", level: 5 }],
+              resources: [monksFocusResource({ usesRemaining: 2 })],
+              characterUnitRefs: [
+                { unit: stunningStrike, supportProfiles: [support] },
+              ],
+              attack: testQuarterstaffAttack(),
+            }),
+            statBlockCreatureInit({ initiative: 10 }),
+          ],
+        }),
+      false,
+      "Quarterstaff",
+    );
+    const hitFills = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Stunning Strike",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+    const use = triggeredUseDecisionFill(decision, "use");
+    const save = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, use],
+      }),
+      "savingThrowOutcome",
+    );
+    const failed = savingThrowOutcomeFill(save, [
+      { targetId: goblinId, succeeded: false, withoutRoll: true as const },
+    ]);
+    const damage = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, use, failed],
+      }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, use, failed, damageRollFill(damage, 1)],
+      }),
+    );
+    expect(
+      resolved.snapshot.combatants.find((c) => c.combatantId === goblinId)
+        ?.conditions,
+    ).toContain("stunned");
   });
 
   test("an Opportunity Attack applies Sap on a hit", () => {

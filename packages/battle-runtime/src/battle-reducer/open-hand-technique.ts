@@ -1,24 +1,26 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
-// Open Hand Technique riders on a hit its Attack Outcome Trigger fires for.
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+// Open Hand Technique, a triggered use at the hit point of an attack its
+// Attack Outcome Trigger fires for.
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.open-hand-technique
 
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { difficultyClass, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { difficultyClass } from "@dnd/shared/types";
 import { Match } from "effect";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 
 import type {
+  BattleAttackOutcomePoint,
   BattleFill,
   BattleCreatureState,
-  BattleOrdinaryHole,
   BattleShovePushDisposition,
   BattleShovePushOutcome,
   BattleState,
-  BattleUnitFeatureDecisionHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
   CharacterBattleCreatureState,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
@@ -41,12 +43,14 @@ import { combatantProficiencyBonus } from "./movement-speed.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import {
   OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
-  OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID,
-  OPEN_HAND_TECHNIQUE_DECISION_HOLE_INSTANCE,
-  OPEN_HAND_TECHNIQUE_SAVE_HOLE_ID,
-  OPEN_HAND_TECHNIQUE_SAVE_HOLE_INSTANCE,
   type OpenHandTechniqueDecisionChoice,
 } from "./domain-constants.ts";
+import {
+  triggeredUseEntry,
+  triggeredUseFollowUpHoleKeys,
+  type TriggeredUseBodyResult,
+  type TriggeredUseEntry,
+} from "./triggered-use-stage.ts";
 import {
   stateWithUnitFeatureSavingThrowRelationships,
   unitFeatureSingleTargetSavingThrowProjection,
@@ -59,7 +63,6 @@ type OpenHandTechniqueSavingThrowChoice = Extract<
 
 type OpenHandTechniqueHit = {
   readonly actor: CharacterBattleCreatureState;
-  readonly target: BattleCreatureState;
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly procedureRef: BattleProcedureExecutionRef;
@@ -69,137 +72,93 @@ type OpenHandTechniqueHit = {
   >;
 };
 
-export type OpenHandTechniqueAfterHitResult =
-  | {
-      readonly tag: "ok";
-      readonly state: BattleState;
-      readonly shovePushes: readonly BattleShovePushOutcome[];
-    }
-  | {
-      readonly tag: "needsHoles";
-      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
-    }
-  | { readonly tag: "invalid"; readonly message: string };
+const OPEN_HAND_TECHNIQUE_SAVE_STEP = "save";
 
-function openHandTechniqueDecisionHole(): BattleUnitFeatureDecisionHole {
-  return {
-    kind: "unitFeatureDecision",
-    holeId: OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID,
-    holeInstanceKey: OPEN_HAND_TECHNIQUE_DECISION_HOLE_INSTANCE,
-    label: "Open Hand Technique",
-    choices: OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
-  };
-}
+type OpenHandTechniqueSaveHoleKeys = ReturnType<
+  typeof triggeredUseFollowUpHoleKeys
+>;
 
-export function resolveOpenHandTechniqueAfterHit(input: {
-  readonly state: BattleState;
-  readonly grantedBy: AttackGrant;
-  readonly actorId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly attack: SupportedAttackActionOption;
-  readonly decision:
-    | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-    | undefined;
-  readonly savingThrow:
-    | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-    | undefined;
-}): OpenHandTechniqueAfterHitResult {
+/**
+ * Open Hand Technique as a triggered use at the attack's hit point (SRD 5.2.1
+ * classes.md, Monk, Warrior of the Open Hand): "Whenever you hit a creature
+ * with an attack granted by your Flurry of Blows, you can impose one of the
+ * following effects on that target." Its decision offers the three effects or
+ * decline; Push and Topple then ask for the target's save.
+ */
+export function openHandTechniqueHitUseEntry(
+  input: {
+    readonly state: BattleState;
+    readonly grantedBy: AttackGrant;
+    readonly actorId: CombatantId;
+    readonly targetId: CombatantId;
+    readonly attack: SupportedAttackActionOption;
+    readonly fills: TriggeredUseFills;
+  },
+  point: BattleAttackOutcomePoint,
+): TriggeredUseEntry | null {
   const hit = openHandTechniqueHit(input);
-  if (hit === null) {
-    return input.decision === undefined && input.savingThrow === undefined
-      ? { tag: "ok", state: input.state, shovePushes: [] }
-      : {
-          tag: "invalid",
-          message:
-            "Open Hand Technique is only valid for a hit its trigger fires for.",
-        };
-  }
-  if (input.decision === undefined) {
-    return { tag: "needsHoles", holes: [openHandTechniqueDecisionHole()] };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (input.decision.holeId !== OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID) {
-    return {
-      tag: "invalid",
-      message: "Open Hand Technique decision uses the wrong hole.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!isOpenHandTechniqueChoice(input.decision.value)) {
-    return {
-      tag: "invalid",
-      message:
-        "Open Hand Technique decision must choose a supported effect or decline.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  return Match.value(input.decision.value).pipe(
-    Match.when("decline", () => {
-      if (input.savingThrow !== undefined) {
-        return {
-          tag: "invalid" as const,
-          message:
-            "Open Hand Technique Saving Throw is not valid when the rider is declined.",
-        };
-      }
-      return { tag: "ok" as const, state: input.state, shovePushes: [] };
-    }),
-    Match.when("denyOpportunityAttacks", () => {
-      if (input.savingThrow !== undefined) {
-        return {
-          tag: "invalid" as const,
-          message:
-            "Open Hand Technique Opportunity Attack denial does not use a Saving Throw outcome.",
-        };
-      }
-      return {
-        tag: "ok" as const,
-        state: applyOpenHandTechniqueOpportunityAttackDenial(input.state, hit),
-        shovePushes: [],
-      };
-    }),
-    Match.when("pushAwayOnFailedSave", () =>
-      resolveOpenHandTechniqueSaveChoice(input, hit, "pushAwayOnFailedSave"),
-    ),
-    Match.when("applyConditionOnFailedSave", () =>
-      resolveOpenHandTechniqueSaveChoice(
-        input,
-        hit,
-        "applyConditionOnFailedSave",
+  if (hit === null) return null;
+  const saveHole = triggeredUseFollowUpHoleKeys(
+    point,
+    hit.procedureRef,
+    OPEN_HAND_TECHNIQUE_SAVE_STEP,
+  );
+  const savingThrow = input.fills.savingThrows.find(
+    (fill) => fill.holeId === saveHole.holeId,
+  );
+  return triggeredUseEntry(
+    {
+      useRef: hit.procedureRef,
+      actorId: hit.actorId,
+      label: "Open Hand Technique",
+      choices: OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
+    },
+    (choice) =>
+      Match.value(choice).pipe(
+        Match.when("denyOpportunityAttacks", () => ({
+          followUps: [],
+          run: (state: BattleState) => ({
+            tag: "ok" as const,
+            state: applyOpenHandTechniqueOpportunityAttackDenial(state, hit),
+            shovePushes: [],
+          }),
+        })),
+        Match.whenOr(
+          "pushAwayOnFailedSave",
+          "applyConditionOnFailedSave",
+          (saveChoice) => ({
+            followUps: [saveHole.holeId],
+            run: (state: BattleState) =>
+              resolveOpenHandTechniqueSaveChoice(
+                state,
+                savingThrow,
+                hit,
+                saveChoice,
+                saveHole,
+              ),
+          }),
+        ),
+        Match.exhaustive,
       ),
-    ),
-    Match.exhaustive,
   );
 }
 
 function resolveOpenHandTechniqueSaveChoice(
-  input: {
-    readonly state: BattleState;
-    readonly savingThrow:
-      | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-      | undefined;
-  },
+  state: BattleState,
+  savingThrow:
+    | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
+    | undefined,
   hit: OpenHandTechniqueHit,
   choice: OpenHandTechniqueSavingThrowChoice,
-): OpenHandTechniqueAfterHitResult {
-  if (input.savingThrow === undefined) {
+  saveHole: OpenHandTechniqueSaveHoleKeys,
+): TriggeredUseBodyResult {
+  if (savingThrow === undefined) {
     return {
       tag: "needsHoles",
-      holes: [openHandTechniqueSavingThrowHole(input.state, hit, choice)],
+      holes: [openHandTechniqueSavingThrowHole(state, hit, choice, saveHole)],
     };
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (input.savingThrow.holeId !== OPEN_HAND_TECHNIQUE_SAVE_HOLE_ID) {
-    return {
-      tag: "invalid",
-      message: "Open Hand Technique Saving Throw uses the wrong hole.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  const outcomes = savingThrowOutcomesThatStand(
-    input.savingThrow.value,
-  ).outcomes;
+  const outcomes = savingThrowOutcomesThatStand(savingThrow.value).outcomes;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (outcomes.length !== 1 || outcomes[0]?.targetId !== hit.targetId) {
     return {
@@ -210,11 +169,11 @@ function resolveOpenHandTechniqueSaveChoice(
   }
   /* v8 ignore stop -- @preserve */
   const savingThrowState = stateWithUnitFeatureSavingThrowRelationships({
-    relationshipRequestState: input.state,
-    state: input.state,
+    relationshipRequestState: state,
+    state,
     actorId: hit.actorId,
     targetId: hit.targetId,
-    savingThrow: input.savingThrow,
+    savingThrow,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (savingThrowState === null) {
@@ -225,7 +184,7 @@ function resolveOpenHandTechniqueSaveChoice(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const push = openHandTechniquePush(input.savingThrow);
+  const push = openHandTechniquePush(savingThrow);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (choice !== "pushAwayOnFailedSave" && push !== undefined) {
     return {
@@ -256,6 +215,7 @@ function openHandTechniqueSavingThrowHole(
   state: BattleState,
   hit: OpenHandTechniqueHit,
   choice: OpenHandTechniqueSavingThrowChoice,
+  saveHole: OpenHandTechniqueSaveHoleKeys,
 ): BattleUnitFeatureSavingThrowOutcomeHole {
   const ability =
     choice === "pushAwayOnFailedSave"
@@ -267,8 +227,7 @@ function openHandTechniqueSavingThrowHole(
   );
   return {
     kind: "savingThrowOutcome",
-    holeId: OPEN_HAND_TECHNIQUE_SAVE_HOLE_ID,
-    holeInstanceKey: OPEN_HAND_TECHNIQUE_SAVE_HOLE_INSTANCE,
+    ...saveHole,
     label: `Open Hand Technique ${choice === "pushAwayOnFailedSave" ? "Strength" : "Dexterity"} Saving Throw`,
     ...unitFeatureSingleTargetSavingThrowProjection({
       state,
@@ -291,7 +250,7 @@ function applyOpenHandTechniqueOpportunityAttackDenial(
   state: BattleState,
   hit: OpenHandTechniqueHit,
 ): BattleState {
-  const target = hit.target;
+  const target = openHandTechniqueTarget(state, hit);
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
@@ -325,7 +284,7 @@ function applyOpenHandTechniquePushAway(
   state: BattleState,
   hit: OpenHandTechniqueHit,
   push: BattleShovePushOutcome | undefined,
-): OpenHandTechniqueAfterHitResult {
+): TriggeredUseBodyResult {
   const distanceFeet =
     hit.execution.technique.effects.pushAwayOnFailedSave.distanceFeet;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -361,8 +320,8 @@ function applyOpenHandTechniquePushAway(
 function applyOpenHandTechniqueApplyProne(
   state: BattleState,
   hit: OpenHandTechniqueHit,
-): OpenHandTechniqueAfterHitResult {
-  const target = hit.target;
+): TriggeredUseBodyResult {
+  const target = openHandTechniqueTarget(state, hit);
   return {
     tag: "ok",
     state: {
@@ -402,6 +361,20 @@ function validateOpenHandTechniquePushDisposition(
 }
 /* v8 ignore stop -- @preserve */
 
+/** The target as the uses before this one at the point left it. */
+function openHandTechniqueTarget(
+  state: BattleState,
+  hit: OpenHandTechniqueHit,
+): BattleCreatureState {
+  const target = state.combatants.get(hit.targetId);
+  /* v8 ignore start -- @preserve -- Internal invariant: the uses at the hit point keep the attacker and target in the battle. */
+  if (target === undefined) {
+    throw new Error("Open Hand Technique's target must stay in the battle.");
+  }
+  /* v8 ignore stop -- @preserve */
+  return target;
+}
+
 /**
  * The Open Hand Technique this hit offers: the attacker's Open Hand Technique
  * whose Attack Outcome Trigger fires for a hit on a creature with this attack,
@@ -431,9 +404,7 @@ function openHandTechniqueHit(input: {
       input.grantedBy,
     ),
   );
-  return technique === null
-    ? null
-    : { actor, target, actorId, targetId, ...technique };
+  return technique === null ? null : { actor, actorId, targetId, ...technique };
 }
 
 /**
@@ -472,12 +443,4 @@ function openHandTechniquePush(
   return "openHandTechniquePush" in fill.value
     ? fill.value.openHandTechniquePush
     : undefined;
-}
-
-function isOpenHandTechniqueChoice(
-  value: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>["value"],
-): value is OpenHandTechniqueDecisionChoice {
-  return OPEN_HAND_TECHNIQUE_DECISION_CHOICES.some(
-    (choice) => choice === value,
-  );
 }

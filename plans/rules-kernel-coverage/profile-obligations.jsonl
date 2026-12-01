@@ -194,9 +194,9 @@
 {"profileId":"unit-feature.hunters-prey","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.magic-action-area-save-damage-healing","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.magic-action-healing-pool","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
-{"profileId":"unit-feature.open-hand-technique","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
+{"profileId":"unit-feature.open-hand-technique","obligationIds":["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE","BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.potent-cantrip","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
-{"profileId":"unit-feature.stunning-strike","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
+{"profileId":"unit-feature.stunning-strike","obligationIds":["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE","BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.fighter-tactical-master","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.brutal-strike","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.weapon-mastery-push","obligationIds":["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE","BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}

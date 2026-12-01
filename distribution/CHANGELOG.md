@@ -2,6 +2,21 @@
 
 ## 0.2.0 — unreleased
 
+- Stunning Strike and Open Hand Technique are now Triggered Uses at the
+  attack's hit, offered with the `triggeredUseDecision` hole beside the Weapon
+  Mastery uses. The hole's `choices` are now the use's own: `use` and
+  `decline`, or Open Hand Technique's `denyOpportunityAttacks`,
+  `pushAwayOnFailedSave`, `applyConditionOnFailedSave` and `decline`; a fill
+  with any other value is invalid. Their decisions move from
+  `unitFeatureDecision` holes (Stunning Strike's `attempt` is now `use`), and
+  their saves are follow-ups keyed by the use. Every use offered at the hit is
+  decided first, then the chosen ones run in turn: Stunning Strike, Open Hand
+  Technique, Push, Topple, then Sap. Opportunity Attacks, readied attacks and
+  other Reaction attacks now offer Stunning Strike too. `unitFeatureDecision`
+  no longer carries `attempt` or Open Hand Technique's choices. Saved battles
+  and continuations that hold a Stunning Strike or Open Hand Technique
+  decision or save must be migrated by hand.
+
 - Weapon Mastery properties are now Triggered Uses, asked at the point of the
   attack where they fire. Push, Topple and Slow, whose text says "you can", are
   each offered with a new `triggeredUseDecision` hole (choices `use` and

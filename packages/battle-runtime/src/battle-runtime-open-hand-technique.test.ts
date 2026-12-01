@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.open-hand-technique
@@ -28,7 +28,7 @@ import {
   targetFill,
   testCharacterD20Statistics,
   testUnarmedStrikeDieAttack,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   unitLibrary,
   type BattleFill,
   type BattleHole,
@@ -36,7 +36,10 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
-import { battleOpenHandTechniqueSupportForUnit } from "./unit-feature-support.ts";
+import {
+  battleOpenHandTechniqueSupportForUnit,
+  battleStunningStrikeSupportForUnit,
+} from "./unit-feature-support.ts";
 
 describe("battle runtime: Open Hand Technique", () => {
   test("Addle applies Opportunity Attack denial after an eligible Flurry hit", () => {
@@ -47,7 +50,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "denyOpportunityAttacks"),
+          triggeredUseDecisionFill(window.decision, "denyOpportunityAttacks"),
         ],
       }),
     );
@@ -69,6 +72,96 @@ describe("battle runtime: Open Hand Technique", () => {
     );
   });
 
+  // SRD 5.2.1 classes.md: Stunning Strike and Open Hand Technique both fire
+  // "when you hit"; each is offered at the hit, both decisions come first,
+  // then the chosen uses run in turn with their saves.
+  test("Stunning Strike and Open Hand Topple at one hit: both decisions, then both saves", () => {
+    const window = openHandTechniqueHitWindow(
+      openHandTechniqueBattle({ withStunningStrike: true }),
+    );
+    expect(window.decision).toMatchObject({
+      kind: "triggeredUseDecision",
+      label: "Stunning Strike",
+      choices: ["use", "decline"],
+    });
+    const useStunningStrike = triggeredUseDecisionFill(window.decision, "use");
+    const openHandDecision = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [...window.hitFills, useStunningStrike],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(openHandDecision).toMatchObject({
+      label: "Open Hand Technique",
+      choices: [
+        "denyOpportunityAttacks",
+        "pushAwayOnFailedSave",
+        "applyConditionOnFailedSave",
+        "decline",
+      ],
+    });
+    const decisions = [
+      ...window.hitFills,
+      useStunningStrike,
+      triggeredUseDecisionFill(openHandDecision, "applyConditionOnFailedSave"),
+    ];
+    const stunningSave = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: decisions,
+      }),
+      "savingThrowOutcome",
+    );
+    expect(stunningSave).toMatchObject({ ability: "con" });
+    const openHandSave = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [...decisions, openHandSavingThrowFill(stunningSave, false)],
+      }),
+      "savingThrowOutcome",
+    );
+    expect(openHandSave).toMatchObject({ ability: "dex" });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [
+          ...decisions,
+          openHandSavingThrowFill(stunningSave, false),
+          openHandSavingThrowFill(openHandSave, false),
+        ],
+      }),
+    );
+    const target = resolved.state.combatants.get(goblinId);
+    if (target === undefined) throw new Error("Expected Open Hand target.");
+    // Topple ran on the target Stunning Strike left, so both effects stand.
+    expect(hasCondition(combatantConditions(target), "stunned")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
+  });
+
+  test("a decision with a choice its hole doesn't offer is invalid", () => {
+    const window = openHandTechniqueHitWindow();
+    expect(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [
+          ...window.hitFills,
+          triggeredUseDecisionFill(window.decision, "use"),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A triggered use decision must choose one of the choices its hole offers.",
+    });
+  });
+
   test("decline leaves an eligible Flurry hit without an Open Hand rider", () => {
     const window = openHandTechniqueHitWindow();
     const resolved = requireResolved(
@@ -77,7 +170,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "decline"),
+          triggeredUseDecisionFill(window.decision, "decline"),
         ],
       }),
     );
@@ -108,7 +201,7 @@ describe("battle runtime: Open Hand Technique", () => {
           subject: window.subject,
           fills: [
             ...window.hitFills,
-            unitFeatureDecisionFill(
+            triggeredUseDecisionFill(
               window.decision,
               "applyConditionOnFailedSave",
             ),
@@ -123,7 +216,7 @@ describe("battle runtime: Open Hand Technique", () => {
           subject: window.subject,
           fills: [
             ...window.hitFills,
-            unitFeatureDecisionFill(window.decision, choice),
+            triggeredUseDecisionFill(window.decision, choice),
             openHandSavingThrowFill(save, false),
           ],
         }),
@@ -155,7 +248,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+          triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
         ],
       }),
       "savingThrowOutcome",
@@ -167,7 +260,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+          triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
           openHandSavingThrowFill(save, true, openHandPush(10)),
         ],
       }),
@@ -189,7 +282,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+          triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
         ],
       }),
       "savingThrowOutcome",
@@ -201,7 +294,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+          triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
           openHandSavingThrowFill(save, false, push),
         ],
       }),
@@ -213,7 +306,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+          triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
           openHandSavingThrowFill(save, false, push),
           damageRollFill(damage, 4),
         ],
@@ -244,7 +337,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(
+          triggeredUseDecisionFill(
             window.decision,
             "applyConditionOnFailedSave",
           ),
@@ -258,7 +351,7 @@ describe("battle runtime: Open Hand Technique", () => {
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, "applyConditionOnFailedSave"),
+        triggeredUseDecisionFill(window.decision, "applyConditionOnFailedSave"),
         openHandSavingThrowFill(save, false, openHandPush(10)),
       ],
     });
@@ -300,7 +393,7 @@ describe("battle runtime: Open Hand Technique", () => {
       fills: [
         targetFill(genericTarget, goblinId),
         attackRollFill(genericRoll, { total: 20, naturalD20: 15 }),
-        unitFeatureDecisionFill(flurry.decision, "denyOpportunityAttacks"),
+        triggeredUseDecisionFill(flurry.decision, "denyOpportunityAttacks"),
       ],
     });
 
@@ -308,7 +401,7 @@ describe("battle runtime: Open Hand Technique", () => {
       tag: "invalid",
       reason: "invalidFill",
       message:
-        "Open Hand Technique is only valid for a hit its trigger fires for.",
+        "A triggered use decision names a use the attackHit outcome did not offer.",
     });
 
     const stale = resolveBattleSubject({
@@ -364,7 +457,7 @@ describe("battle runtime: Open Hand Technique", () => {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+          triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
         ],
       }),
       "savingThrowOutcome",
@@ -375,7 +468,7 @@ describe("battle runtime: Open Hand Technique", () => {
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, "pushAwayOnFailedSave"),
+        triggeredUseDecisionFill(window.decision, "pushAwayOnFailedSave"),
         openHandSavingThrowFill(save, false, {
           ...openHandPush(),
           disposition: {
@@ -409,7 +502,7 @@ function resolveOpenHandSave(
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, choice),
+        triggeredUseDecisionFill(window.decision, choice),
       ],
     }),
     "savingThrowOutcome",
@@ -420,7 +513,7 @@ function resolveOpenHandSave(
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, choice),
+        triggeredUseDecisionFill(window.decision, choice),
         openHandSavingThrowFill(save, succeeded, push),
       ],
     }),
@@ -467,7 +560,7 @@ function openHandTechniqueHitWindow(session = openHandTechniqueBattle()): {
       subject,
       fills: hitFills,
     }),
-    "unitFeatureDecision",
+    "triggeredUseDecision",
   );
   return {
     session: battleRuntimeSessionForTest({
@@ -494,6 +587,8 @@ function activateFlurryOfBlows(state: BattleState) {
 function openHandTechniqueBattle(
   input: {
     readonly unarmedStrike?: ReturnType<typeof testUnarmedStrikeDieAttack>;
+    /** A level 5 Monk, who also has Stunning Strike. */
+    readonly withStunningStrike?: true;
   } = {},
 ): BattleRuntimeSession {
   return startBattleSessionRight({
@@ -502,14 +597,19 @@ function openHandTechniqueBattle(
       characterSeed({
         displayName: "Open Hand Monk",
         initiative: 20,
-        classLevels: [{ className: "monk", level: 3 }],
+        classLevels: [
+          { className: "monk", level: input.withStunningStrike ? 5 : 3 },
+        ],
         knownLanguages: ["Common"],
         d20Statistics: testCharacterD20Statistics({ str: 16, wis: 16 }),
         ...(input.unarmedStrike === undefined
           ? {}
           : { unarmedStrike: input.unarmedStrike }),
         resources: [monksFocusResource({ usesRemaining: 2 })],
-        characterUnitRefs: [openHandTechniqueUnitRef()],
+        characterUnitRefs: [
+          openHandTechniqueUnitRef(),
+          ...(input.withStunningStrike ? [stunningStrikeUnitRef()] : []),
+        ],
       }),
       statBlockCreatureInit({ initiative: 10 }),
     ],
@@ -521,6 +621,15 @@ function openHandTechniqueUnitRef() {
   const support = battleOpenHandTechniqueSupportForUnit(unit);
   if (support === null || support === "unsupported") {
     throw new Error("Expected Open Hand Technique support profile.");
+  }
+  return { unit, supportProfiles: [support] };
+}
+
+function stunningStrikeUnitRef() {
+  const unit = unitLibrary.requireUnit("monk_stunning_strike");
+  const support = battleStunningStrikeSupportForUnit(unit);
+  if (support === null || support === "unsupported") {
+    throw new Error("Expected Stunning Strike support profile.");
   }
   return { unit, supportProfiles: [support] };
 }

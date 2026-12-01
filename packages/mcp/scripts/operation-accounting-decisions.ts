@@ -1971,39 +1971,12 @@ export const OPERATION_ACCOUNTING = {
     ),
   },
   unitFeatureDecisionChoices: {
-    applyConditionOnFailedSave: account(
-      "continuation",
-      "applyConditionOnFailedSave",
-      at(
-        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
-      ),
-      REASONS.unitDecision,
-    ),
-    attempt: account(
-      "continuation",
-      "attempt",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-resolvers.ts",
-        "resolveAttackFollowUpContinuations",
-      ),
-      REASONS.unitDecision,
-    ),
     decline: account(
       "continuation",
       "decline",
       at(
         "packages/battle-runtime/src/battle-reducer/attack-resolvers.ts",
         "resolveAttackFollowUpContinuations",
-      ),
-      REASONS.unitDecision,
-    ),
-    denyOpportunityAttacks: account(
-      "continuation",
-      "denyOpportunityAttacks",
-      at(
-        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
       ),
       REASONS.unitDecision,
     ),
@@ -2049,15 +2022,6 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
         "selectedWeaponMasteryProperty",
-      ),
-      REASONS.unitDecision,
-    ),
-    pushAwayOnFailedSave: account(
-      "continuation",
-      "pushAwayOnFailedSave",
-      at(
-        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
       ),
       REASONS.unitDecision,
     ),

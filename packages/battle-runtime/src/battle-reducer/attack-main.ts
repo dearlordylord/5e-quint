@@ -89,7 +89,6 @@ import {
 } from "./attack-roll.ts";
 import {
   resolveWeaponMasteryDamageDealtUses,
-  resolveWeaponMasteryHitUses,
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import {
@@ -209,9 +208,8 @@ import {
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
-import { resolveOpenHandTechniqueAfterHit } from "./open-hand-technique.ts";
 import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
-import { resolveStunningStrikeAfterHit } from "./stunning-strike.ts";
+import { resolveAttackHitUses } from "./attack-hit-uses.ts";
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
@@ -2655,98 +2653,14 @@ export function resolveSelectedAttackProcedure<
     return remarkableAthleteMovement.result;
   }
   const postRemarkableAthleteMovementState = remarkableAthleteMovement.state;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !hit &&
-    (fillSet.stunningStrikeDecision !== undefined ||
-      fillSet.stunningStrikeSavingThrow !== undefined)
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Stunning Strike is only valid after an eligible attack hit.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const stunningStrikeApplied = hit
-    ? resolveStunningStrikeAfterHit({
-        state: postRemarkableAthleteMovementState,
-        actorId: attackerId,
-        targetId: target.combatantId,
-        attack,
-        grantedBy,
-        decision: fillSet.stunningStrikeDecision,
-        savingThrow: fillSet.stunningStrikeSavingThrow,
-      })
-    : ({ tag: "ok", state: postRemarkableAthleteMovementState } as const);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (stunningStrikeApplied.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      stunningStrikeApplied.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (stunningStrikeApplied.tag === "needsHoles") {
-    return needsHolesResult(postRemarkableAthleteMovementState, input.subject, [
-      ...stunningStrikeApplied.holes,
-    ]);
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !hit &&
-    (fillSet.openHandTechniqueDecision !== undefined ||
-      fillSet.openHandTechniqueSavingThrow !== undefined)
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Open Hand Technique is only valid after an eligible attack hit.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const openHandTechniqueApplied = hit
-    ? resolveOpenHandTechniqueAfterHit({
-        state: stunningStrikeApplied.state,
-        grantedBy,
-        actorId: attackerId,
-        targetId: target.combatantId,
-        attack,
-        decision: fillSet.openHandTechniqueDecision,
-        savingThrow: fillSet.openHandTechniqueSavingThrow,
-      })
-    : ({
-        tag: "ok",
-        state: stunningStrikeApplied.state,
-        shovePushes: [],
-      } as const);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (openHandTechniqueApplied.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      openHandTechniqueApplied.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (openHandTechniqueApplied.tag === "needsHoles") {
-    return needsHolesResult(postRemarkableAthleteMovementState, input.subject, [
-      ...openHandTechniqueApplied.holes,
-    ]);
-  }
-  const weaponMasteryHitUses = resolveWeaponMasteryHitUses({
-    state: openHandTechniqueApplied.state,
+  const hitUses = resolveAttackHitUses({
+    state: postRemarkableAthleteMovementState,
     attacker: requireCurrentAttackParticipant(
-      openHandTechniqueApplied.state,
+      postRemarkableAthleteMovementState,
       attacker,
     ),
     target: requireCurrentAttackParticipant(
-      openHandTechniqueApplied.state,
+      postRemarkableAthleteMovementState,
       target,
     ),
     attack,
@@ -2756,28 +2670,18 @@ export function resolveSelectedAttackProcedure<
     targetSpatialFacts: fillSet.targetSpatialFacts,
     fills: fillSet.triggeredUseFills,
   });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (weaponMasteryHitUses.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      weaponMasteryHitUses.message,
-    );
+  if (hitUses.tag === "invalid") {
+    return invalidResult(input.state, "invalidFill", hitUses.message);
   }
-  /* v8 ignore stop -- @preserve */
-  if (weaponMasteryHitUses.tag === "needsHoles") {
+  if (hitUses.tag === "needsHoles") {
     return needsHolesResult(
-      openHandTechniqueApplied.state,
+      postRemarkableAthleteMovementState,
       input.subject,
-      weaponMasteryHitUses.holes,
+      hitUses.holes,
     );
   }
-  const shovePushes = [
-    ...openHandTechniqueApplied.shovePushes,
-    ...weaponMasteryHitUses.shovePushes,
-  ];
-  const weaponHitAppliedState = weaponMasteryHitUses.state;
+  const shovePushes = hitUses.shovePushes;
+  const weaponHitAppliedState = hitUses.state;
   const hitAppliedState =
     hit && attack.kind === "statBlockAttack"
       ? applyStatBlockAttackHitConditionRiders({
@@ -3920,7 +3824,7 @@ function attackPostDuplicateHitInterceptionFillsArePresent(
   fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
 ): boolean {
   return (
-    weaponMasteryFillsArePresent(fillSet) ||
+    triggeredUseOrCleaveFillsArePresent(fillSet) ||
     fillSet.damageRoll !== undefined ||
     fillSet.damageDispositionFilled ||
     fillSet.brutalStrikeEffectDecision !== undefined ||
@@ -3931,10 +3835,6 @@ function attackPostDuplicateHitInterceptionFillsArePresent(
     fillSet.attackDamageReductionRedirectDamage !== undefined ||
     fillSet.brutalStrikeForcefulBlowMovementDecision !== undefined ||
     fillSet.brutalStrikeForcefulBlowMovement !== undefined ||
-    fillSet.openHandTechniqueDecision !== undefined ||
-    fillSet.openHandTechniqueSavingThrow !== undefined ||
-    fillSet.stunningStrikeDecision !== undefined ||
-    fillSet.stunningStrikeSavingThrow !== undefined ||
     fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0 ||
     fillSet.concentrationSavingThrows.length > 0 ||
     fillSet.remarkableAthleteCriticalHitMovementDecision !== undefined ||
@@ -3946,10 +3846,11 @@ function attackPostDuplicateHitInterceptionFillsArePresent(
 }
 
 /**
- * Whether any Weapon Mastery fill (Topple, Graze or Cleave) is present. None of
- * them applies once duplicate-hit interception redirects the hit.
+ * Whether any triggered use fill (Stunning Strike, Open Hand Technique, a
+ * Weapon Mastery property) or Cleave fill is present. None of them applies once
+ * duplicate-hit interception redirects the hit.
  */
-function weaponMasteryFillsArePresent(
+function triggeredUseOrCleaveFillsArePresent(
   fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
 ): boolean {
   return (

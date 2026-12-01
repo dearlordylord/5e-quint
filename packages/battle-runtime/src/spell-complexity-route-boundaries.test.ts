@@ -33,7 +33,6 @@ import {
   BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_ID,
   STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_ID,
-  OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
 } from "./battle-reducer/domain-constants.ts";
@@ -585,14 +584,6 @@ describe("battle replay and spell route frontiers", () => {
     expect(attackFillSet([cover, cover], fighterId, state)).toEqual({
       tag: "invalid",
       message: "Cunning Strike end-turn cover facts were filled twice.",
-    });
-
-    const openHand = malformedUnitDecisionFill(
-      OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID,
-    );
-    expect(attackFillSet([openHand, openHand], fighterId, state)).toEqual({
-      tag: "invalid",
-      message: "Open Hand Technique decision was filled twice.",
     });
 
     const grapple = malformedGrappleOutcomeFill(GRAPPLE_OUTCOME_HOLE_ID);

@@ -7,7 +7,7 @@ import type {
   BattleInputFrontier,
   BattleOrdinaryHoleFrontier,
   BattleTriggeredUseDecisionFill,
-  TriggeredUseDecisionChoice,
+  TriggeredUseChoice,
 } from "./battle-state-execution.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
@@ -3491,7 +3491,7 @@ export function unitFeatureDecisionFill(
 
 export function triggeredUseDecisionFill(
   hole: BattleHole,
-  value: TriggeredUseDecisionChoice,
+  value: TriggeredUseChoice,
 ): BattleTriggeredUseDecisionFill {
   if (hole.kind !== "triggeredUseDecision") {
     throw new Error("Expected triggeredUseDecision hole.");

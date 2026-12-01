@@ -3,11 +3,17 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   BattleAttackOutcomePoint,
   BattleHoleId,
+  BattleOrdinaryHole,
+  BattleShovePushOutcome,
+  BattleState,
   BattleTriggeredUseDecisionFill,
   BattleTriggeredUseDecisionHole,
+  TriggeredUseChoice,
+  TriggeredUseDecisionChoices,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
@@ -18,8 +24,9 @@ import { TRIGGERED_USE_DECISION_CHOICES } from "../battle-state-execution.ts";
  * attack, and whose body then runs at that point.
  *
  * A use whose text says its owner "can" use it is offered with one
- * `triggeredUseDecision` hole, keyed by the point and the use's record. A use
- * that just happens (Sap) is not asked. A decision for a use the point did not
+ * `triggeredUseDecision` hole, keyed by the point and the use's record: take
+ * it or decline it, or pick one of its body's effects or decline. A use that
+ * just happens (Sap) is not asked. A decision for a use the point did not
  * offer is invalid, so a use can't run where its trigger did not fire.
  */
 
@@ -37,11 +44,21 @@ function useKey(
 }
 
 /** A use its trigger offered at one point, before its owner decides. */
-export type OfferedTriggeredUse = {
+export type OfferedTriggeredUse<
+  Choices extends TriggeredUseDecisionChoices = TriggeredUseDecisionChoices,
+> = {
   readonly useRef: BattleProcedureExecutionRef;
   readonly actorId: CombatantId;
   readonly label: string;
+  readonly choices: Choices;
 };
+
+/** A use with one body, which its owner takes or declines. */
+export function offeredTriggeredUse(
+  use: Omit<OfferedTriggeredUse, "choices">,
+): OfferedTriggeredUse<typeof TRIGGERED_USE_DECISION_CHOICES> {
+  return { ...use, choices: TRIGGERED_USE_DECISION_CHOICES };
+}
 
 export function triggeredUseDecisionHoleId(
   point: BattleAttackOutcomePoint,
@@ -80,30 +97,154 @@ function triggeredUseDecisionHole(
     useRef: use.useRef,
     actorId: use.actorId,
     point,
-    choices: TRIGGERED_USE_DECISION_CHOICES,
+    choices: use.choices,
   };
 }
 
-/** Whether the owner of one offered use takes it. */
-export type TriggeredUseDecisionOutcome =
+/** What the owner of one offered use chose: one of its hole's choices. */
+export type TriggeredUseDecisionOutcome<
+  Choices extends TriggeredUseDecisionChoices = TriggeredUseDecisionChoices,
+> =
   | {
       readonly tag: "needsDecision";
       readonly hole: BattleTriggeredUseDecisionHole;
     }
-  | { readonly tag: "use" }
-  | { readonly tag: "declined" };
+  | {
+      readonly tag: "chosen";
+      readonly choice: Exclude<Choices[number], "decline">;
+    }
+  | { readonly tag: "declined" }
+  | { readonly tag: "invalid"; readonly message: string };
 
-export function triggeredUseDecision(
+function isTakenChoice<Choice extends TriggeredUseChoice>(
+  choice: Choice,
+): choice is Exclude<Choice, "decline"> {
+  return choice !== "decline";
+}
+
+export function triggeredUseDecision<
+  Choices extends TriggeredUseDecisionChoices,
+>(
   decisions: readonly BattleTriggeredUseDecisionFill[],
   point: BattleAttackOutcomePoint,
-  use: OfferedTriggeredUse,
-): TriggeredUseDecisionOutcome {
+  use: OfferedTriggeredUse<Choices>,
+): TriggeredUseDecisionOutcome<Choices> {
   const id = triggeredUseDecisionHoleId(point, use.useRef);
   const decision = decisions.find((fill) => fill.holeId === id);
   if (decision === undefined) {
     return { tag: "needsDecision", hole: triggeredUseDecisionHole(point, use) };
   }
-  return decision.value === "use" ? { tag: "use" } : { tag: "declined" };
+  const choices: readonly Choices[number][] = use.choices;
+  const choice = choices.find((offered) => offered === decision.value);
+  if (choice === undefined) {
+    return {
+      tag: "invalid",
+      message:
+        "A triggered use decision must choose one of the choices its hole offers.",
+    };
+  }
+  return isTakenChoice(choice)
+    ? { tag: "chosen", choice }
+    : { tag: "declined" };
+}
+
+/** What a chosen use's body asks for and does at its point. */
+export type ChosenTriggeredUse = {
+  /**
+   * The follow-up holes the body asks for (a save), so the point checks its
+   * fills before any body runs.
+   */
+  readonly followUps: readonly BattleHoleId[];
+  readonly run: (state: BattleState) => TriggeredUseBodyResult;
+};
+
+export type TriggeredUseBodyResult =
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      readonly shovePushes: readonly BattleShovePushOutcome[];
+    }
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+    }
+  | { readonly tag: "invalid"; readonly message: string };
+
+/** One use offered at a point, with the body its owner's choice selects. */
+export type TriggeredUseEntry = {
+  readonly offered: OfferedTriggeredUse;
+  readonly decide: (
+    decisions: readonly BattleTriggeredUseDecisionFill[],
+    point: BattleAttackOutcomePoint,
+  ) =>
+    | Exclude<TriggeredUseDecisionOutcome, { readonly tag: "chosen" }>
+    | { readonly tag: "chosen"; readonly body: ChosenTriggeredUse };
+};
+
+/** An offered use with the body each of its choices selects. */
+export function triggeredUseEntry<Choices extends TriggeredUseDecisionChoices>(
+  offered: OfferedTriggeredUse<Choices>,
+  body: (choice: Exclude<Choices[number], "decline">) => ChosenTriggeredUse,
+): TriggeredUseEntry {
+  return {
+    offered,
+    decide: (decisions, point) => {
+      const decision = triggeredUseDecision(decisions, point, offered);
+      return decision.tag === "chosen"
+        ? { tag: "chosen", body: body(decision.choice) }
+        : decision;
+    },
+  };
+}
+
+/**
+ * The uses offered at one Outcome Point, run as one operation: the point's
+ * fills are checked against what it offered, each offered use's decision is
+ * asked, and then the chosen bodies run in the order given. A question asked
+ * here carries no part of the point's effects, so the caller keeps the state
+ * from before the point.
+ */
+export function resolveTriggeredUsesAtPoint(input: {
+  readonly state: BattleState;
+  readonly fills: TriggeredUseFills;
+  readonly point: BattleAttackOutcomePoint;
+  readonly entries: readonly TriggeredUseEntry[];
+}): TriggeredUseBodyResult {
+  const decisions = input.entries.map((entry) =>
+    entry.decide(input.fills.decisions, input.point),
+  );
+  const bodies = decisions.flatMap((decision) =>
+    decision.tag === "chosen" ? [decision.body] : [],
+  );
+  const issue = triggeredUseFillsAtPointIssue(
+    input.fills,
+    input.point,
+    input.entries.map((entry) => entry.offered),
+    bodies.flatMap((body) => body.followUps),
+  );
+  if (issue !== null) return { tag: "invalid", message: issue };
+  for (const decision of decisions) {
+    if (decision.tag === "invalid") return decision;
+    if (decision.tag === "needsDecision") {
+      return { tag: "needsHoles", holes: [decision.hole] };
+    }
+  }
+  return runTriggeredUseBodies(input.state, bodies);
+}
+
+function runTriggeredUseBodies(
+  state: BattleState,
+  bodies: readonly ChosenTriggeredUse[],
+): TriggeredUseBodyResult {
+  let current = state;
+  const shovePushes: BattleShovePushOutcome[] = [];
+  for (const body of bodies) {
+    const result = body.run(current);
+    if (result.tag !== "ok") return result;
+    current = result.state;
+    shovePushes.push(...result.shovePushes);
+  }
+  return { tag: "ok", state: current, shovePushes };
 }
 
 /** Whether a triggered use hole belongs to one of these Outcome Points. */

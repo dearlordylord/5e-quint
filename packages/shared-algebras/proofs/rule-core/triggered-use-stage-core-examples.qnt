@@ -13,13 +13,42 @@ module triggeredUseStageCoreExamples {
     outcome: "attackHit",
   }
 
-  pure val topple: OfferedUse = { point: hit, useRef: "topple", optional: true }
-  pure val sap: OfferedUse = { point: hit, useRef: "sap", optional: false }
-  pure val slow: OfferedUse = { point: damageDealt, useRef: "slow", optional: true }
+  pure val useOrDecline = Set("use", DECLINE)
+
+  pure val topple: OfferedUse = {
+    point: hit,
+    useRef: "topple",
+    optional: true,
+    choices: useOrDecline,
+    followUpSteps: Set({ choice: "use", step: "save" }),
+  }
+  pure val sap: OfferedUse = {
+    point: hit,
+    useRef: "sap",
+    optional: false,
+    choices: Set(),
+    followUpSteps: Set(),
+  }
+  pure val slow: OfferedUse = {
+    point: damageDealt,
+    useRef: "slow",
+    optional: true,
+    choices: useOrDecline,
+    followUpSteps: Set(),
+  }
+  // Open Hand Technique: the owner imposes one of three effects or declines;
+  // Push and Topple ask for a save, Addle does not.
+  pure val openHand: OfferedUse = {
+    point: hit,
+    useRef: "openHand",
+    optional: true,
+    choices: Set("addle", "push", "topple", DECLINE),
+    followUpSteps: Set({ choice: "push", step: "save" }, { choice: "topple", step: "save" }),
+  }
 
   run anOptionalUseWaitsForItsOwnersDecision = all {
     assert(awaitingDecision(hit, Set(topple), Set()) == Set("topple")),
-    assert(awaitingDecision(hit, Set(topple), Set({ point: hit, useRef: "topple", use: false }))
+    assert(awaitingDecision(hit, Set(topple), Set({ point: hit, useRef: "topple", choice: DECLINE }))
       == Set()),
     // A use that just happens is never asked.
     assert(awaitingDecision(hit, Set(sap), Set()) == Set()),
@@ -29,36 +58,36 @@ module triggeredUseStageCoreExamples {
   }
 
   run aChosenUseAndEveryAutomaticUseRun = all {
-    assert(usesThatRun(hit, Set(topple, sap), Set({ point: hit, useRef: "topple", use: true }))
+    assert(usesThatRun(hit, Set(topple, sap), Set({ point: hit, useRef: "topple", choice: "use" }))
       == Set("topple", "sap")),
-    assert(usesThatRun(hit, Set(topple, sap), Set({ point: hit, useRef: "topple", use: false }))
+    assert(usesThatRun(hit, Set(topple, sap), Set({ point: hit, useRef: "topple", choice: DECLINE }))
       == Set("sap")),
     assert(usesThatRun(hit, Set(topple, sap), Set()) == Set("sap")),
   }
 
   run aDecisionMustNameAnOptionalUseOfferedAtItsPoint = all {
-    assert(decisionsValid(hit, Set(topple), Set({ point: hit, useRef: "topple", use: true }))),
+    assert(decisionsValid(hit, Set(topple), Set({ point: hit, useRef: "topple", choice: "use" }))),
     // The trigger did not fire: a miss offers no Topple.
-    assert(not(decisionsValid(hit, Set(), Set({ point: hit, useRef: "topple", use: true })))),
+    assert(not(decisionsValid(hit, Set(), Set({ point: hit, useRef: "topple", choice: "use" })))),
     // A use that just happens takes no decision.
-    assert(not(decisionsValid(hit, Set(sap), Set({ point: hit, useRef: "sap", use: false })))),
+    assert(not(decisionsValid(hit, Set(sap), Set({ point: hit, useRef: "sap", choice: DECLINE })))),
     // A use offered at one point can't be decided at another.
     assert(not(decisionsValid(
       damageDealt,
       Set(topple),
-      Set({ point: damageDealt, useRef: "topple", use: true }),
+      Set({ point: damageDealt, useRef: "topple", choice: "use" }),
     ))),
     // One decision per use.
     assert(not(decisionsValid(
       hit,
       Set(topple),
-      Set({ point: hit, useRef: "topple", use: true }, { point: hit, useRef: "topple", use: false }),
+      Set({ point: hit, useRef: "topple", choice: "use" }, { point: hit, useRef: "topple", choice: DECLINE }),
     ))),
     // Another attack's decisions don't touch this point.
     assert(decisionsValid(
       hit,
       Set(),
-      Set({ point: otherAttackHit, useRef: "topple", use: true }),
+      Set({ point: otherAttackHit, useRef: "topple", choice: "use" }),
     )),
   }
 
@@ -68,16 +97,46 @@ module triggeredUseStageCoreExamples {
     assert(followUpsValid(
       hit,
       Set(topple),
-      Set({ point: hit, useRef: "topple", use: true }),
+      Set({ point: hit, useRef: "topple", choice: "use" }),
       Set(toppleSave),
     )),
     // A declined Topple asks for no save.
     assert(not(followUpsValid(
       hit,
       Set(topple),
-      Set({ point: hit, useRef: "topple", use: false }),
+      Set({ point: hit, useRef: "topple", choice: DECLINE }),
       Set(toppleSave),
     ))),
     assert(not(followUpsValid(hit, Set(), Set(), Set(toppleSave)))),
+  }
+
+  run aUseWithEffectsTakesOneOfItsOwnChoices = all {
+    assert(decisionsValid(hit, Set(openHand), Set({ point: hit, useRef: "openHand", choice: "addle" }))),
+    assert(decisionsValid(hit, Set(openHand), Set({ point: hit, useRef: "openHand", choice: DECLINE }))),
+    // "use" is not one of Open Hand's answers, and "addle" is not one of Topple's.
+    assert(not(decisionsValid(hit, Set(openHand), Set({ point: hit, useRef: "openHand", choice: "use" })))),
+    assert(not(decisionsValid(hit, Set(topple), Set({ point: hit, useRef: "topple", choice: "addle" })))),
+    assert(usesThatRun(hit, Set(openHand), Set({ point: hit, useRef: "openHand", choice: "addle" }))
+      == Set("openHand")),
+    assert(usesThatRun(hit, Set(openHand), Set({ point: hit, useRef: "openHand", choice: DECLINE }))
+      == Set()),
+  }
+
+  pure val openHandSave: FollowUpFill = { point: hit, useRef: "openHand", step: "save" }
+
+  run aFollowUpBelongsToTheChosenEffect = all {
+    assert(followUpsValid(
+      hit,
+      Set(openHand),
+      Set({ point: hit, useRef: "openHand", choice: "topple" }),
+      Set(openHandSave),
+    )),
+    // Addle runs, but asks for no save.
+    assert(not(followUpsValid(
+      hit,
+      Set(openHand),
+      Set({ point: hit, useRef: "openHand", choice: "addle" }),
+      Set(openHandSave),
+    ))),
   }
 }

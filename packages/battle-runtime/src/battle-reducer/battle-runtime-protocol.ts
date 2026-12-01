@@ -272,18 +272,6 @@ export type AttackFillSet =
       readonly brutalStrikeForcefulBlowMovement:
         | BattleBrutalStrikeForcefulBlowMovementFill
         | undefined;
-      readonly openHandTechniqueDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly openHandTechniqueSavingThrow:
-        | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-        | undefined;
-      readonly stunningStrikeDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly stunningStrikeSavingThrow:
-        | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-        | undefined;
       readonly cunningStrikeSavingThrow:
         | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
         | undefined;
