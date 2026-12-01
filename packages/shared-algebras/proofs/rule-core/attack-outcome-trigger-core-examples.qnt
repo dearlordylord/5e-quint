@@ -43,7 +43,7 @@ module attackOutcomeTriggerCoreExamples {
     attackSource: WeaponAttack,
     attackRange: MeleeAttack,
     target: CreatureTarget,
-    attackAbility: StrengthAttack,
+    attackAbility: NamedAbilityAttack(StrengthAttack),
     turn: AttackersTurn,
     weaponMastery: UsableWeaponMastery,
   }
@@ -85,7 +85,14 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(
       brutalStrikeTrigger,
       AttackHit,
-      { ...meleeWeaponAttackOnACreature, attackAbility: DexterityAttack },
+      { ...meleeWeaponAttackOnACreature, attackAbility: NamedAbilityAttack(DexterityAttack) },
+    ))),
+    // Alter Self's Natural Weapons use the spellcasting ability, whichever it
+    // is, so the attack isn't Strength-based.
+    assert(not(attackOutcomeTriggerFires(
+      brutalStrikeTrigger,
+      AttackHit,
+      { ...meleeWeaponAttackOnACreature, attackAbility: SpellcastingAbilityAttack },
     ))),
     assert(not(attackOutcomeTriggerFires(
       brutalStrikeTrigger,

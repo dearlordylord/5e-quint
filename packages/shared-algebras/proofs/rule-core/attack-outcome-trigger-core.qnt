@@ -49,8 +49,8 @@ module attackOutcomeTriggerCore {
     | CreatureTarget
     | ObjectTarget
 
-  // An attack roll uses one of the six abilities, or the attacker's
-  // spellcasting ability, whichever that is (Alter Self's Natural Weapons).
+  // A filter names one of the six abilities, as in "a Strength-based attack
+  // roll".
   type AttackAbility =
     | StrengthAttack
     | DexterityAttack
@@ -58,6 +58,13 @@ module attackOutcomeTriggerCore {
     | IntelligenceAttack
     | WisdomAttack
     | CharismaAttack
+
+  // An attack roll uses one of the six abilities, or the attacker's
+  // spellcasting ability, whichever that is (Alter Self's Natural Weapons).
+  // No filter names the spellcasting ability, so such an attack matches no
+  // named ability.
+  type AttackRollAbility =
+    | NamedAbilityAttack(AttackAbility)
     | SpellcastingAbilityAttack
 
   type AttackTurn =
@@ -113,7 +120,7 @@ module attackOutcomeTriggerCore {
     attackSource: AttackSource,
     attackRange: AttackRange,
     target: AttackTargetKind,
-    attackAbility: AttackAbility,
+    attackAbility: AttackRollAbility,
     turn: AttackTurn,
     weaponMastery: AttackWeaponMastery,
   }
@@ -153,10 +160,10 @@ module attackOutcomeTriggerCore {
 
   pure def attackAbilityFacetHolds(
     facet: AttackAbilityFacet,
-    ability: AttackAbility,
+    ability: AttackRollAbility,
   ): bool = match facet {
     | AnyAttackAbility => true
-    | OnlyAttackAbility(required) => required == ability
+    | OnlyAttackAbility(required) => NamedAbilityAttack(required) == ability
   }
 
   pure def attackTurnFacetHolds(
