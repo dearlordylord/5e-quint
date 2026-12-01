@@ -82,13 +82,7 @@ const COMPELLED_DROP_POSITION_HOLE_INSTANCE = holeInstanceKey(
 
 export function compelledDropPositionHole(
   state: BattleState,
-  subject: Extract<
-    BattleSubject,
-    {
-      readonly tag: "runtimeCommand";
-      readonly command: "executeCompelledDrop";
-    }
-  >,
+  subject: Parameters<typeof executeCompelledDropHeldObjectFactsHoleId>[0],
 ): BattleCompelledDropPositionHole | undefined {
   const actor = state.combatants.get(subject.actorId);
   if (!isCharacterBattleCreatureState(actor)) return undefined;

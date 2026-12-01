@@ -123,7 +123,7 @@ module battleRuntimeWildShapeGroundObjectLifecycleMbt {
   // A second assumption spends a use and leaves that placement intact.
   action initOwnedCopy = qState' = OwnedCopyHeld({ uses: FourUses })
 
-  action doRetainOwnedCopy(disposition: OwnedCopyFormDisposition) = all {
+  action doRetainOwnedCopy(disposition: OwnedCopyFormDisposition): bool = all {
     qState == OwnedCopyHeld({ uses: FourUses }),
     qState' = OwnedCopyRetained({ uses: ThreeUses, disposition: disposition }),
   }
