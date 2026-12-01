@@ -2324,7 +2324,7 @@ function activeEffectKind(state: BattleState): SpellActiveEffectKind {
     return "spellBaseArmorClass";
   }
   const target = state.combatants.get(targetId);
-  if (target?.activeEffects.some((effect) => effect.kind === "speedDelta")) {
+  if (target?.activeEffects.some((effect) => effect.kind === "speedModifier")) {
     return "speedDelta";
   }
   return "none";

@@ -4,7 +4,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, it } from "vitest";
 import { Match } from "effect";
 
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -1399,7 +1399,7 @@ function targetDexRollMode(
   targetId: CombatantId,
 ): TargetDexRollMode {
   const rollMode =
-    requiredAbilityCheckRollMode(state, targetId, "dex", {
+    collectedAbilityCheckRollMode(state, targetId, "dex", {
       skill: "stealth",
     }) ?? "normal";
   if (rollMode === "normal" || rollMode === "advantage") {

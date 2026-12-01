@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.open-hand-technique
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-06-MONK-OPEN-HAND-TECHNIQUE-RUNTIME monk_open_hand_technique
 // UNIT-IDENTITY-REPLAY: L3PUTB-06-MONK-OPEN-HAND-TECHNIQUE-RUNTIME monk_open_hand_technique doDecline doDenyOpportunityAttacks doPushAwaySaveSucceeded doPushAwaySaveFailed doApplyProneSaveSucceeded doApplyProneSaveFailed doRejectNonFlurry doRejectPushTooFar doRejectApplyPronePushDisposition
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { battleTablePositionId } from "./index.ts";
@@ -321,7 +322,7 @@ function projectResult(
         "sourceUnitId" in effect &&
         effect.sourceUnitId === "monk_open_hand_technique",
     ),
-    targetProne: hasCondition(target.conditions, "prone"),
+    targetProne: hasCondition(combatantConditions(target), "prone"),
     pushDistanceFeet: Number(
       result.shovePushes?.[0]?.disposition.distanceFeet ?? 0,
     ),

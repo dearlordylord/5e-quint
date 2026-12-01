@@ -58,6 +58,7 @@ import {
   d20TestResolutionId,
   sameBattleSubject,
   zeroHpLifecycleIsTerminal,
+  combatantConditions,
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
   battleMovementPathCostFeet,
@@ -2120,7 +2121,7 @@ export function planScenarioMovement(input: {
         kind: "livingCreature" as const,
         occupantId: combatant.combatantId,
         creatureSize: occupantSize,
-        incapacitated: isIncapacitated(combatant.conditions),
+        incapacitated: isIncapacitated(combatantConditions(combatant)),
         allyOfMover: input.session.battlefield.movementAllyRelationships.some(
           ({ moverId, allyId }) =>
             moverId === input.subject.actorId &&
@@ -3620,7 +3621,8 @@ export function scenarioEnemyWithinFiveFeetCanSeeAttacker(
     .map((relationship) => relationship.enemyId);
   return enemyIds.some((enemyId) => {
     const enemy = session.battle.state.combatants.get(enemyId);
-    if (enemy === undefined || isIncapacitated(enemy.conditions)) return false;
+    if (enemy === undefined || isIncapacitated(combatantConditions(enemy)))
+      return false;
     const relation = scenarioRelation({
       session,
       sourceId: enemyId,

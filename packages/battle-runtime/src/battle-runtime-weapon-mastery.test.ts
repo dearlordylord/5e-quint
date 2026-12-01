@@ -1,8 +1,15 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.fighter-tactical-master unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow
-import { attackBonus, classLevel, DieRollResult } from "@dnd/shared/types";
+import {
+  attackBonus,
+  classLevel,
+  DieRollResult,
+  movementDeltaFeet,
+} from "@dnd/shared/types";
 import { Result } from "effect";
 import {
   characterBattleFeatureInitForTest,
@@ -675,10 +682,11 @@ describe("battle runtime: Weapon Mastery", () => {
 
     expect(hit.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
       expect.objectContaining({
-        kind: "weaponMasterySpeedReduction",
+        kind: "speedModifier",
         sourceProcedureRef: slowProcedureRef,
         sourceCombatantId: fighterId,
-        reductionFeet: movementFeet(10),
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+        overlap: { kind: "reductionCap", feature: "weaponMasterySlow" },
         expiresAt: { kind: "startOfTurn", combatantId: fighterId },
       }),
     );
@@ -843,7 +851,9 @@ describe("battle runtime: Weapon Mastery", () => {
     if (resolvedFailureTarget === undefined) {
       throw new Error("Expected Goblin after Topple resolution.");
     }
-    expect(hasCondition(resolvedFailureTarget.conditions, "prone")).toBe(true);
+    expect(
+      hasCondition(combatantConditions(resolvedFailureTarget), "prone"),
+    ).toBe(true);
 
     for (const toppleFill of [
       savingThrowOutcomeFill(saveHole, [
@@ -2554,7 +2564,9 @@ describe("battle runtime: Weapon Mastery", () => {
       throw new Error(result.message);
     }
     const resolved = requireResolved(result);
-    expect(resolved.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(resolved.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       hp: Hp(1),
       conditions: expect.objectContaining({
         unconscious: true,
@@ -2706,14 +2718,18 @@ describe("battle runtime: Weapon Mastery", () => {
         ],
       }),
     );
-    expect(resolved.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(resolved.state.combatants.get(goblinId)),
+    ).toMatchObject({
       hp: Hp(1),
       conditions: expect.objectContaining({
         unconscious: true,
         prone: true,
       }),
     });
-    expect(resolved.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(resolved.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       hp: Hp(1),
       conditions: expect.objectContaining({
         unconscious: true,

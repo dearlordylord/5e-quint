@@ -492,7 +492,10 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
       ...resolved.state,
       combatants: new Map(resolved.state.combatants).set(spellTargetId, {
         ...target,
-        conditions: applyCondition(target.conditions, "invisible"),
+        standaloneConditions: applyCondition(
+          target.standaloneConditions,
+          "invisible",
+        ),
       }),
     };
     const afterCasterTurn = resolveBattleSubject({

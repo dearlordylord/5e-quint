@@ -573,7 +573,7 @@ describe("battle runtime: reactions, Ready, and sight facts", () => {
       combatants: new Map(base.state.combatants).set(skeletonId, {
         ...testBattleCreatureStateWithConditions(
           skeleton,
-          applyCondition(skeleton.conditions, "blinded"),
+          applyCondition(skeleton.standaloneConditions, "blinded"),
         ),
         dodging: true,
       }),

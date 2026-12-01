@@ -150,7 +150,7 @@ describe("Gnomish Cunning battle admission and Saving Throw Advantage", () => {
       combatants: new Map(state.combatants).set(spellTargetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(target.conditions, "incapacitated"),
+          applyCondition(target.standaloneConditions, "incapacitated"),
         ),
       }),
     };
@@ -183,7 +183,7 @@ describe("Gnomish Cunning battle admission and Saving Throw Advantage", () => {
       combatants: new Map(state.combatants).set(spellTargetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(target.conditions, "incapacitated"),
+          applyCondition(target.standaloneConditions, "incapacitated"),
         ),
       }),
     };

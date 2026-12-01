@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Ability, Condition } from "@dnd/shared/types";
@@ -308,7 +309,7 @@ function passiveSavingThrowRollModeDispositionForTarget(
 ): PassiveSavingThrowRollModeRouteDisposition | null {
   if (target.origin.kind !== "character") return null;
 
-  const targetIncapacitated = isIncapacitated(target.conditions);
+  const targetIncapacitated = isIncapacitated(combatantConditions(target));
   let suppressed = false;
   for (const { savingThrow } of characterUnitProcedureExecutionsOfKind(
     target.origin.execution,

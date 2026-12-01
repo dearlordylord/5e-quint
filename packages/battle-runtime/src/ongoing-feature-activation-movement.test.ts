@@ -195,7 +195,10 @@ describe("ongoing feature activation movement commands", () => {
       ...fixture.state,
       combatants: new Map(fixture.state.combatants).set(actorId, {
         ...actor,
-        conditions: { ...actor.conditions, restrained: true },
+        standaloneConditions: {
+          ...actor.standaloneConditions,
+          restrained: true,
+        },
       }),
     };
     rejectAtomically({ state, subject: fixture.subject }, [fixture.decision]);

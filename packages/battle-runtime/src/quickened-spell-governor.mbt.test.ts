@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -1276,7 +1277,7 @@ function quickenedSpellGovernorProjection(
     colorSprayBlinded:
       skeleton === undefined
         ? false
-        : hasCondition(skeleton.conditions, "blinded"),
+        : hasCondition(combatantConditions(skeleton), "blinded"),
     calmEmotionsImmunity:
       state.battle.state.combatants
         .get(fighterId)

@@ -77,7 +77,10 @@ describe("admitted long-casting command rejection boundaries", () => {
       ...state,
       combatants: new Map(state.combatants).set(longCastingActorId, {
         ...actor,
-        conditions: applyCondition(actor.conditions, "incapacitated"),
+        standaloneConditions: applyCondition(
+          actor.standaloneConditions,
+          "incapacitated",
+        ),
       }),
     };
     expectAtomicRejection(

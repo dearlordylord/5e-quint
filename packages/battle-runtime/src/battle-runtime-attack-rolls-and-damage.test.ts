@@ -1091,6 +1091,7 @@ describe("battle runtime: attack rolls and damage", () => {
 
     expect(
       resolutionAbilityCheckFill(
+        { state, subject },
         [attackFill],
         holeId("attack-control-ability-hole"),
         "Athletics",
@@ -1101,6 +1102,7 @@ describe("battle runtime: attack rolls and damage", () => {
     });
     expect(
       resolutionAbilityCheckFill(
+        { state, subject },
         [abilityOnly, abilityOnly],
         abilityOnly.holeId,
         "Athletics",

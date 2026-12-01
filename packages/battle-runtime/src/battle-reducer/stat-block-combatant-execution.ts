@@ -36,6 +36,7 @@ import {
   missingRequiredAmmunitionKinds,
 } from "../battle-ammunition.ts";
 import type { BattleAmmunitionStock } from "../battle-state-execution.ts";
+import { NO_EXHAUSTION_LEVEL } from "./exhaustion.ts";
 
 export function addBattleStatBlockCombatant(input: {
   readonly state: BattleState;
@@ -86,7 +87,7 @@ export function addBattleStatBlockCombatant(input: {
     hp: combatant.currentHp,
     maxHp,
     tempHp: combatant.tempHp,
-    conditions: EMPTY_CONDITION_STATE,
+    standaloneConditions: EMPTY_CONDITION_STATE,
     positiveHpUnconscious: null,
     activeEffects: [],
     nextEffectOrdinal: battleEffectExecutionOrdinal(0),
@@ -96,6 +97,7 @@ export function addBattleStatBlockCombatant(input: {
     dodging: false,
     hidden: null,
     zeroHpLifecycle: { policy: "diesAtZeroHp" },
+    exhaustionLevel: NO_EXHAUSTION_LEVEL,
     reactionAvailable: combatant.reactionAvailable,
     movementSpentFeet: movementFeet(0),
     ammunitionStocks,

@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { PRONE_MOVEMENT_PATH_MESSAGE } from "./battle-reducer/movement-path.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -1149,7 +1150,7 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
         mover.combatantId,
         testBattleCreatureStateWithConditions(
           mover,
-          applyCondition(mover.conditions, "prone"),
+          applyCondition(mover.standaloneConditions, "prone"),
         ),
       ),
     };
@@ -1362,12 +1363,16 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
     ).toBe(false);
     const laterTurnBase = advanceToCasterLaterTurn(cast.state);
     const unrelatedEffect = {
-      kind: "speedDelta",
+      kind: "speedModifier",
+      change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+      overlap: {
+        kind: "sameSpell",
+        spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+      },
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-gust-of-wind-composition",
       ),
       sourceCombatantId: spellCasterId,
-      deltaFeet: movementDeltaFeet(10),
       expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
     } as const;
     const laterTurn = battleStateWithAllocatedEffectForTest({

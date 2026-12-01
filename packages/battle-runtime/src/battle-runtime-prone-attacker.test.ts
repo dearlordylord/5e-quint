@@ -39,7 +39,7 @@ function withProne(
       id,
       battleCreatureStateWithKnockOutPreservedConditions(
         creature,
-        applyCondition(creature.conditions, "prone"),
+        applyCondition(creature.standaloneConditions, "prone"),
       ),
     );
   }

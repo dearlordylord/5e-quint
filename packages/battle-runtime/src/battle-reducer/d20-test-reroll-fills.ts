@@ -11,15 +11,20 @@
 // with that option. What the admitted rolls' decisions cost (Heroic
 // Inspiration, a use of a failed saving throw reroll, a Bardic Inspiration
 // die, a use of a failed ability check resource boost) is spent once, before
-// the subject's owners read the rolls that stand.
+// the subject's owners read the rolls that stand. An ability check that then
+// stands successful opens its Reaction window first
+// (ability-check-success-window.ts).
 
 import {
   d20TestRollMode,
   type AttackRollMode,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   AdmittedBattleResolutionInput,
+  BattleInterruptRouteOptions,
+  BattleReactionReductionRangeFactRequest,
   BattleConcentrationSavingThrowHole,
   BattleFill,
   BattleHole,
@@ -50,6 +55,13 @@ import {
   type SavingThrowAfterRollUses,
 } from "./d20-test-after-roll-decisions.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { optionalProperty } from "../optional-property.ts";
+import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
+import type { D20TestAbilityCheckValue } from "./d20-test-rolls-that-stand.ts";
+import {
+  abilityCheckSuccessWindow,
+  type StandingAbilityCheck,
+} from "./ability-check-success-window.ts";
 
 export const D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE =
   "Concentration Saving Throw after-roll decisions need the discovered hole that names the concentrating creature.";
@@ -87,10 +99,25 @@ function d20TestRerollDecisionHoleAskedAgain(
       ? savingThrowHoleAskedAfterRoll(hole, reask.ask)
       : undefined;
   }
-  return hole.kind === "abilityCheck" ||
-    hole.kind === "spellcastingAbilityCheck"
-    ? abilityCheckHoleAskedAfterRoll(hole, reask.ask)
-    : undefined;
+  if (
+    hole.kind !== "abilityCheck" &&
+    hole.kind !== "spellcastingAbilityCheck"
+  ) {
+    return undefined;
+  }
+  return abilityCheckHoleAskedAgain(hole, reask.ask);
+}
+
+function abilityCheckHoleAskedAgain(
+  hole: Extract<
+    D20TestRerollDecisionHole,
+    { readonly kind: "abilityCheck" | "spellcastingAbilityCheck" }
+  >,
+  ask: AbilityCheckAfterRollAsk | AbilityCheckSuccessReactionRangeAsk,
+): BattleOrdinaryHole {
+  return ask.stage === "reactionReductionRange"
+    ? { ...hole, reactionReductionRangeFactRequests: ask.requests }
+    : abilityCheckHoleAskedAfterRoll(hole, ask);
 }
 
 function isD20TestRerollDecisionHole(
@@ -98,6 +125,12 @@ function isD20TestRerollDecisionHole(
 ): hole is D20TestRerollDecisionHole {
   return D20_TEST_REROLL_DECISION_HOLE_KINDS.some((kind) => kind === hole.kind);
 }
+
+/** A check that stands successful asks the table to place the reactors who could lower it. */
+type AbilityCheckSuccessReactionRangeAsk = {
+  readonly stage: "reactionReductionRange";
+  readonly requests: ReadonlyNonEmptyArray<BattleReactionReductionRangeFactRequest>;
+};
 
 /**
  * The hole a roller is asked again, with what its roll kind offers next: a
@@ -107,7 +140,9 @@ function isD20TestRerollDecisionHole(
 type D20TestAfterRollReask =
   | {
       readonly holeKind: "abilityCheck" | "spellcastingAbilityCheck";
-      readonly ask: AbilityCheckAfterRollAsk;
+      readonly ask:
+        | AbilityCheckAfterRollAsk
+        | AbilityCheckSuccessReactionRangeAsk;
     }
   | {
       readonly holeKind: "savingThrowOutcome" | "concentrationSavingThrow";
@@ -119,6 +154,8 @@ type D20TestRerollFillValidation =
       readonly tag: "ok";
       /** The state after every cost the fills' decisions spend. */
       readonly state: BattleState;
+      /** The fills' ability checks with the totals that stand, in fill order. */
+      readonly abilityChecks: readonly StandingAbilityCheck[];
     }
   | { readonly tag: "invalid"; readonly message: string }
   | {
@@ -159,17 +196,28 @@ function pendingHolesBeforeFill(
     : [pending.frontier.decisionHole];
 }
 
+/**
+ * The ability check hole a fill answers, and the holes the subject asked
+ * with it: those don't depend on how the check turns out.
+ */
 function abilityCheckHoleForFill(
   input: D20TestRerollFillContext & {
     readonly fill: Extract<BattleFill, { readonly kind: "abilityCheck" }>;
   },
-): D20TestRerollAbilityCheckHole | undefined {
-  return pendingHolesBeforeFill(input).find(
-    (hole): hole is D20TestRerollAbilityCheckHole =>
-      (hole.kind === "abilityCheck" ||
-        hole.kind === "spellcastingAbilityCheck") &&
-      hole.holeId === input.fill.holeId,
-  );
+): {
+  readonly hole: D20TestRerollAbilityCheckHole | undefined;
+  readonly askedWithHoleIds: readonly BattleFill["holeId"][];
+} {
+  const pending = pendingHolesBeforeFill(input);
+  return {
+    hole: pending.find(
+      (hole): hole is D20TestRerollAbilityCheckHole =>
+        (hole.kind === "abilityCheck" ||
+          hole.kind === "spellcastingAbilityCheck") &&
+        hole.holeId === input.fill.holeId,
+    ),
+    askedWithHoleIds: pending.map((hole) => hole.holeId),
+  };
 }
 
 function savingThrowOutcomeHoleForFill(
@@ -225,7 +273,12 @@ type D20TestRollCheckUses =
 
 /** One rolled D20 Test's check, in the shape the fill validation folds. */
 type D20TestRollCheck =
-  | { readonly tag: "admitted"; readonly uses: D20TestRollCheckUses }
+  | {
+      readonly tag: "admitted";
+      readonly uses: D20TestRollCheckUses;
+      /** An ability check's hole and the total that stands, once decided. */
+      readonly abilityCheck?: StandingAbilityCheck;
+    }
   | Extract<D20TestRerollFillValidation, { readonly tag: "invalid" }>
   | Omit<
       Extract<
@@ -240,7 +293,7 @@ type D20TestRollCheckHole = Pick<
   "fillIndex" | "holeId"
 >;
 
-function abilityCheckRollCheck<Roll>(
+function abilityCheckRollCheck<Roll extends D20TestAbilityCheckValue>(
   decisions: D20TestAfterRoll<
     Roll,
     AbilityCheckAfterRollAsk,
@@ -248,12 +301,29 @@ function abilityCheckRollCheck<Roll>(
   >,
   hole: D20TestRollCheckHole & {
     readonly holeKind: "abilityCheck" | "spellcastingAbilityCheck";
+    readonly fill: Extract<BattleFill, { readonly kind: "abilityCheck" }>;
+    readonly hole: D20TestRerollAbilityCheckHole | undefined;
+    readonly askedWithHoleIds: readonly BattleFill["holeId"][];
+    readonly stateBefore: BattleState;
   },
 ): D20TestRollCheck {
   if (decisions.tag === "resolved")
     return {
       tag: "admitted",
       uses: { kind: "abilityCheck", uses: decisions.uses },
+      ...optionalProperty(
+        "abilityCheck",
+        hole.hole === undefined
+          ? undefined
+          : {
+              fillIndex: hole.fillIndex,
+              fill: hole.fill,
+              hole: hole.hole,
+              askedWithHoleIds: hole.askedWithHoleIds,
+              total: decisions.roll.total,
+              stateBefore: hole.stateBefore,
+            },
+      ),
     };
   if (decisions.tag === "invalid")
     return { tag: "invalid", message: decisions.issue };
@@ -328,7 +398,10 @@ function abilityCheckRollChecks(
   const { state, subject } = input.resolutionInput;
   const scope = { kind: "subject", subject } as const;
   const fill = input.fill;
-  const hole = abilityCheckHoleForFill({ ...input, fill });
+  const { hole, askedWithHoleIds } = abilityCheckHoleForFill({
+    ...input,
+    fill,
+  });
   const abilityCheckHole = hole?.kind === "abilityCheck" ? hole : undefined;
   const dieMinimum = abilityCheckD20TestDieMinimum(
     abilityCheckHole,
@@ -346,7 +419,14 @@ function abilityCheckRollChecks(
           rollerId: battleSubjectActorId(subject),
           holeId: fill.holeId,
         },
-        value: fill.value,
+        // A check a Reaction lowered is judged, and offered its added dice,
+        // as it stands after the reduction (ASSUMPTIONS.md A70).
+        value: abilityCheckValueAfterAcceptedReductions({
+          state,
+          subject,
+          holeId: fill.holeId,
+          value: fill.value,
+        }),
         requiredRollMode: abilityCheckHole?.rollMode,
         dieMinimum: dieMinimum.countedMinimum,
         dc: hole?.dc,
@@ -355,6 +435,10 @@ function abilityCheckRollChecks(
         fillIndex: input.fillIndex,
         holeId: fill.holeId,
         holeKind: hole?.kind ?? "abilityCheck",
+        fill,
+        hole,
+        askedWithHoleIds,
+        stateBefore: state,
       },
     ),
   ];
@@ -446,6 +530,7 @@ function validateD20TestRerollFills(input: {
   // Each fill is checked against the state after the decision costs the
   // earlier fills spend, so a later roll is not offered a spent source.
   let resolutionInput = input.resolutionInput;
+  const abilityChecks: StandingAbilityCheck[] = [];
   for (const [fillIndex, fill] of input.resolutionInput.fills.entries()) {
     const fillUses: D20TestRollCheckUses[] = [];
     for (const check of d20TestRollChecksForFill({
@@ -459,6 +544,8 @@ function validateD20TestRerollFills(input: {
       }
       if (check.tag !== "admitted") return check;
       fillUses.push(check.uses);
+      if (check.abilityCheck !== undefined)
+        abilityChecks.push(check.abilityCheck);
     }
     resolutionInput = {
       ...resolutionInput,
@@ -468,7 +555,7 @@ function validateD20TestRerollFills(input: {
       ),
     };
   }
-  return { tag: "ok", state: resolutionInput.state };
+  return { tag: "ok", state: resolutionInput.state, abilityChecks };
 }
 
 function resolveD20TestRerollDecisionHole(input: {
@@ -535,12 +622,15 @@ export type D20TestRerollFills =
 /**
  * Checks the after-roll decisions on every rolled D20 Test outcome in the
  * fills. Settles with the hole asked again while a roller has a source to
- * decide on, or with an invalid result; otherwise admits the fills and gives
+ * decide on, with an ability check's success Reaction window, or with an
+ * invalid result; otherwise admits the fills and gives
  * the state after what their decisions spend.
  */
 export function resolveD20TestRerollFills(input: {
   readonly resolutionInput: AdmittedBattleResolutionInput;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
+  /** How the subject's owners meet the windows it already handled. */
+  readonly interruptRouteOptions: BattleInterruptRouteOptions;
 }): D20TestRerollFills {
   const validation = validateD20TestRerollFills(input);
   if (validation.tag === "invalid") {
@@ -562,5 +652,45 @@ export function resolveD20TestRerollFills(input: {
       }),
     };
   }
-  return { tag: "admitted", state: validation.state };
+  const successWindow = abilityCheckSuccessWindow({
+    resolutionInput: { ...input.resolutionInput, state: validation.state },
+    abilityChecks: validation.abilityChecks,
+    interruptRouteOptions: input.interruptRouteOptions,
+  });
+  return Match.value(successWindow).pipe(
+    Match.discriminatorsExhaustive("tag")({
+      none: (): D20TestRerollFills => ({
+        tag: "admitted",
+        state: validation.state,
+      }),
+      windowOpened: ({ result }): D20TestRerollFills => ({
+        tag: "settled",
+        result,
+      }),
+      invalidRangeFacts: ({ message }): D20TestRerollFills => ({
+        tag: "settled",
+        result: invalidResult(
+          input.resolutionInput.state,
+          "invalidFill",
+          message,
+        ),
+      }),
+      rangeRequired: ({ check, requests }): D20TestRerollFills => ({
+        tag: "settled",
+        result: resolveD20TestRerollDecisionHole({
+          ...input,
+          decision: {
+            tag: "decisionsRequired",
+            fillIndex: check.fillIndex,
+            holeId: check.fill.holeId,
+            reask: {
+              holeKind: check.hole.kind,
+              ask: { stage: "reactionReductionRange", requests },
+            },
+            state: check.stateBefore,
+          },
+        }),
+      }),
+    }),
+  );
 }

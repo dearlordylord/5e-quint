@@ -13,6 +13,7 @@
 // grappler 1 extra foot per foot unless it is Tiny or two or more sizes
 // smaller. Route and terrain adjudication stay with the table: the table says
 // which segments are Difficult Terrain and how the creature moves along each.
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   movementCost,
@@ -66,7 +67,9 @@ export function battleMovementPathCostFeet(
 export function plainStepMovementActivity(
   mover: BattleCreatureState,
 ): Extract<BattleMovementPathActivity, "crawling" | "ordinary"> {
-  return hasCondition(mover.conditions, "prone") ? "crawling" : "ordinary";
+  return hasCondition(combatantConditions(mover), "prone")
+    ? "crawling"
+    : "ordinary";
 }
 
 export const PRONE_MOVEMENT_PATH_MESSAGE =

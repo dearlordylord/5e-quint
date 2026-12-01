@@ -42,7 +42,7 @@ import {
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { combatantEffectiveSize } from "./battle-reducer/druid-wild-shape.ts";
 import { INITIAL_TURN_RESOURCES } from "./battle-reducer/battle-runtime-protocol.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   attackRollFill,
@@ -618,7 +618,7 @@ function creatureSizeChangeProjection(
     sizeChangeMode: effect?.direction ?? "none",
     targetEffectiveSize: combatantEffectiveSize(state.battle, target),
     strengthAbilityCheckRollMode:
-      requiredAbilityCheckRollMode(state.battle, spellTargetId, "str") ??
+      collectedAbilityCheckRollMode(state.battle, spellTargetId, "str") ??
       "normal",
     strengthSavingThrowRollMode,
     holes: battleHolesToCreatureSizeChangeHoles(state.holes),

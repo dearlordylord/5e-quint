@@ -19,6 +19,10 @@
 // - .references/srd-5.2.1/classes.md, "Hamstring Blow": "The target's Speed
 //   is reduced by 15 feet ... A target can be affected by only one Hamstring
 //   Blow at a time".
+// - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
+//   "Your Speed is reduced by a number of feet equal to 5 times your
+//   Exhaustion level."
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { Match } from "effect";
 import { movementDeltaFeet, type MovementDeltaFeet } from "@dnd/shared/types";
 import {
@@ -27,6 +31,7 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { SpeedChange } from "@dnd/shared-algebras/speed-algebra";
 import type {
+  BattleActiveEffect,
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
@@ -37,13 +42,20 @@ import {
   combatantWieldingShield,
 } from "./creature-state-leaves.ts";
 import { combatantD20AbilityScore } from "./druid-wild-shape.ts";
-import {
-  HEAVY_ARMOR_STRENGTH_SPEED_REDUCTION_FEET,
-  SPEED_HALVED_RATIO,
-} from "./domain-constants.ts";
+import { HEAVY_ARMOR_STRENGTH_SPEED_REDUCTION_FEET } from "./domain-constants.ts";
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
 import { activeOngoingFeatureSpeedBonusFeet } from "./creature-state-queries.ts";
+import { exhaustionSpeedReductionFeet } from "./exhaustion.ts";
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
+import {
+  SPEED_REDUCTION_CAP_FEET,
+  type FeatureSpeedModifier,
+  type SpeedModifierChange,
+  type SpeedReductionCapFeature,
+} from "../active-effect/speed-modifier.ts";
 
+// A feature's Speed modifiers name it as their source, in the role of its
+// change: the compiler rejects a feature missing from its role's list.
 export const SPEED_DELTA_SOURCES = [
   "passiveFeature",
   "ongoingFeature",
@@ -51,21 +63,22 @@ export const SPEED_DELTA_SOURCES = [
   "weaponMasterySlow",
   "hamstringBlow",
   "heavyArmorStrength",
+  "exhaustion",
 ] as const;
 export type SpeedDeltaSource = (typeof SPEED_DELTA_SOURCES)[number];
 
 export const SPEED_RATIO_SOURCES = [
   "spellEffect",
+  "stunningStrike",
   "turnConstraint",
-  "halvedEffect",
 ] as const;
 export type SpeedRatioSource = (typeof SPEED_RATIO_SOURCES)[number];
 
 export const SPEED_ZERO_SOURCES = [
   "grappleLink",
   "targetCondition",
-  "selfSpeedZeroEffect",
-  "spellSpeedZeroEffect",
+  "spellEffect",
+  "steadyAim",
   "areaControlEffect",
 ] as const;
 export type SpeedZeroSource = (typeof SPEED_ZERO_SOURCES)[number];
@@ -108,10 +121,11 @@ export function speedContributions(
   state: BattleState,
   combatant: BattleCreatureState,
 ): readonly SpeedContribution[] {
+  const modifiers = speedModifierContributions(combatant);
   return [
-    ...deltaContributions(state, combatant),
-    ...ratioContributions(state, combatant),
-    ...zeroContributions(state, combatant),
+    ...deltaContributions(state, combatant, modifiers),
+    ...ratioContributions(state, combatant, modifiers),
+    ...zeroContributions(state, combatant, modifiers),
   ];
 }
 
@@ -149,9 +163,216 @@ function delta(
     : [{ role: "delta", source, deltaFeet: movementDeltaFeet(deltaFeet) }];
 }
 
+type SpeedModifierEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: "speedModifier" }
+>;
+type SpellSpeedModifierEffect = Extract<
+  SpeedModifierEffect,
+  { readonly overlap: { readonly kind: "sameSpell" } }
+>;
+type FeatureSpeedModifierEffect = Exclude<
+  SpeedModifierEffect,
+  SpellSpeedModifierEffect
+>;
+type CappedSpeedReductionEffect = Extract<
+  SpeedModifierEffect,
+  { readonly overlap: { readonly kind: "reductionCap" } }
+>;
+
+function isSpeedModifierEffect(
+  effect: BattleActiveEffect,
+): effect is SpeedModifierEffect {
+  return effect.kind === "speedModifier";
+}
+
+function isSpellSpeedModifierEffect(
+  modifier: SpeedModifierEffect,
+): modifier is SpellSpeedModifierEffect {
+  return modifier.overlap.kind === "sameSpell";
+}
+
+function isFeatureSpeedModifierEffect(
+  modifier: SpeedModifierEffect,
+): modifier is FeatureSpeedModifierEffect {
+  return modifier.overlap.kind !== "sameSpell";
+}
+
+function isCappedSpeedReductionEffect(
+  modifier: FeatureSpeedModifierEffect,
+): modifier is CappedSpeedReductionEffect {
+  return modifier.overlap.kind === "reductionCap";
+}
+
+function spellContribution(change: SpeedModifierChange): SpeedContribution {
+  return Match.value(change).pipe(
+    Match.when({ kind: "delta" }, ({ deltaFeet }) => ({
+      role: "delta" as const,
+      source: "spellEffect" as const,
+      deltaFeet,
+    })),
+    Match.when({ kind: "ratio" }, ({ numerator, denominator }) => ({
+      role: "ratio" as const,
+      source: "spellEffect" as const,
+      numerator,
+      denominator,
+    })),
+    Match.when({ kind: "zero" }, () => ({
+      role: "zero" as const,
+      source: "spellEffect" as const,
+    })),
+    Match.exhaustive,
+  );
+}
+
+// A feature's modifier names its feature, in the role of its change.
+function featureContribution(
+  modifier: FeatureSpeedModifier,
+): SpeedContribution {
+  return Match.value(modifier).pipe(
+    Match.when(
+      { change: { kind: "delta" } },
+      ({ overlap, change }): SpeedContribution => ({
+        role: "delta",
+        source: overlap.feature,
+        deltaFeet: change.deltaFeet,
+      }),
+    ),
+    Match.when(
+      { change: { kind: "ratio" } },
+      ({ overlap, change }): SpeedContribution => ({
+        role: "ratio",
+        source: overlap.feature,
+        numerator: change.numerator,
+        denominator: change.denominator,
+      }),
+    ),
+    Match.when(
+      { change: { kind: "zero" } },
+      ({ overlap }): SpeedContribution => ({
+        role: "zero",
+        source: overlap.feature,
+      }),
+    ),
+    Match.exhaustive,
+  );
+}
+
+// How potent a spell's Speed change is, for comparing castings of one spell
+// (ASSUMPTIONS A81): the feet it adds or removes, or the factor it changes
+// Speed by, up or down, so doubling and halving are equally potent. Every
+// zero is as potent as another.
+function speedChangePotency(change: SpeedModifierChange): number {
+  return Match.value(change).pipe(
+    Match.when({ kind: "delta" }, ({ deltaFeet }) =>
+      Math.abs(Number(deltaFeet)),
+    ),
+    Match.when({ kind: "ratio" }, ({ numerator, denominator }) =>
+      Math.max(numerator / denominator, denominator / numerator),
+    ),
+    Match.when({ kind: "zero" }, () => 0),
+    Match.exhaustive,
+  );
+}
+
+// RAW: "Combining Spell Effects": castings of one spell don't combine; of
+// each kind of change, only the most potent applies, or the most recent of
+// equally potent castings.
+function spellModifierContributions(
+  modifiers: readonly SpellSpeedModifierEffect[],
+): readonly SpeedContribution[] {
+  const changeKinds = [...new Set(modifiers.map(({ change }) => change.kind))];
+  return changeKinds.flatMap((kind) =>
+    combinedSpellEffects(
+      modifiers
+        .filter(({ change }) => change.kind === kind)
+        .map(({ overlap, change }) => ({
+          spellCombiningKey: overlap.spellCombiningKey,
+          change,
+        })),
+      (casting) => speedChangePotency(casting.change),
+    ).map((casting) => spellContribution(casting.change)),
+  );
+}
+
+// Of a feature whose text names only the most recent (Hamstring Blow, Steady
+// Aim), the last to begin applies.
+function mostRecentContributions(
+  modifiers: readonly FeatureSpeedModifierEffect[],
+): readonly SpeedContribution[] {
+  return modifiers.flatMap((modifier, index) =>
+    modifier.overlap.kind === "mostRecentOnly" &&
+    !modifiers
+      .slice(index + 1)
+      .some((later) => later.overlap.feature === modifier.overlap.feature)
+      ? [featureContribution(modifier)]
+      : [],
+  );
+}
+
+// A capped feature's reductions together reduce Speed by no more than its
+// cap: two Slows reduce it by 10 feet.
+function cappedReductionContributions(
+  modifiers: readonly FeatureSpeedModifierEffect[],
+): readonly SpeedContribution[] {
+  const capped = modifiers.filter(isCappedSpeedReductionEffect);
+  const features: readonly SpeedReductionCapFeature[] = [
+    ...new Set(capped.map(({ overlap }) => overlap.feature)),
+  ];
+  return features.flatMap((feature) => {
+    const reduction = capped
+      .filter(({ overlap }) => overlap.feature === feature)
+      .reduce((total, { change }) => total - Number(change.deltaFeet), 0);
+    return delta(
+      feature,
+      -Math.min(Number(SPEED_REDUCTION_CAP_FEET[feature]), reduction),
+    );
+  });
+}
+
+// A feature's modifiers overlap as its text states: only the most recent
+// applies, or together they reduce Speed by no more than a cap. Each
+// modifier of a feature whose text states neither applies (Stunning Strike).
+function featureModifierContributions(
+  modifiers: readonly FeatureSpeedModifierEffect[],
+): readonly SpeedContribution[] {
+  return [
+    ...mostRecentContributions(modifiers),
+    ...modifiers
+      .filter(({ overlap }) => overlap.kind === "eachApplies")
+      .map(featureContribution),
+    ...cappedReductionContributions(modifiers),
+  ];
+}
+
+function speedModifierContributions(
+  combatant: BattleCreatureState,
+): readonly SpeedContribution[] {
+  const modifiers = combatant.activeEffects.filter(isSpeedModifierEffect);
+  return [
+    ...spellModifierContributions(modifiers.filter(isSpellSpeedModifierEffect)),
+    ...featureModifierContributions(
+      modifiers.filter(isFeatureSpeedModifierEffect),
+    ),
+  ];
+}
+
+function withRole<Role extends SpeedContribution["role"]>(
+  contributions: readonly SpeedContribution[],
+  role: Role,
+): readonly Extract<SpeedContribution, { readonly role: Role }>[] {
+  return contributions.filter(
+    (
+      contribution,
+    ): contribution is Extract<SpeedContribution, { readonly role: Role }> =>
+      contribution.role === role,
+  );
+}
+
 function deltaContributions(
   state: BattleState,
   combatant: BattleCreatureState,
+  modifiers: readonly SpeedContribution[],
 ): readonly SpeedContribution[] {
   return [
     ...delta("passiveFeature", passiveSpeedBonusDelta(state, combatant)),
@@ -159,33 +380,13 @@ function deltaContributions(
       "ongoingFeature",
       activeOngoingFeatureSpeedBonusFeet(state, combatant),
     ),
-    ...combatant.activeEffects.flatMap((effect) =>
-      effect.kind === "speedDelta"
-        ? delta("spellEffect", Number(effect.deltaFeet))
-        : [],
-    ),
-    ...delta("weaponMasterySlow", masterySpeedReductionDelta(combatant)),
-    ...combatant.activeEffects.flatMap((effect) =>
-      effect.kind === "brutalStrikeHamstring"
-        ? delta("hamstringBlow", Number(effect.effect.deltaFeet))
-        : [],
-    ),
+    ...withRole(modifiers, "delta"),
     ...delta("heavyArmorStrength", heavyArmorStrengthDelta(state, combatant)),
-  ];
-}
-
-// Each Slow keeps its own end, at the start of its attacker's next turn, so
-// every one stays on the creature, and together they reduce its Speed only by
-// the largest one.
-function masterySpeedReductionDelta(combatant: BattleCreatureState): number {
-  return -Math.max(
-    0,
-    ...combatant.activeEffects.flatMap((effect) =>
-      effect.kind === "weaponMasterySpeedReduction"
-        ? [Number(effect.reductionFeet)]
-        : [],
+    ...delta(
+      "exhaustion",
+      -exhaustionSpeedReductionFeet(combatant.exhaustionLevel),
     ),
-  );
+  ];
 }
 
 function heavyArmorStrengthDelta(
@@ -205,29 +406,15 @@ function heavyArmorStrengthDelta(
 function ratioContributions(
   state: BattleState,
   combatant: BattleCreatureState,
+  modifiers: readonly SpeedContribution[],
 ): readonly SpeedContribution[] {
   const turnConstraint = combatant.activeEffects.flatMap((effect) => {
     if (effect.kind !== "saveGatedTurnConstraintBundle") return [];
     const bound = boundSaveGatedTurnConstraintBundleEffect(state, effect);
     return bound === undefined ? [] : [bound.constraints.speedRatio];
   })[0];
-  const halved = combatant.activeEffects.some(
-    (effect) => effect.kind === "speedHalved",
-  );
   return [
-    ...combatant.activeEffects.flatMap(
-      (effect): readonly SpeedContribution[] =>
-        effect.kind === "speedRatio"
-          ? [
-              {
-                role: "ratio",
-                source: "spellEffect",
-                numerator: effect.numerator,
-                denominator: effect.denominator,
-              },
-            ]
-          : [],
-    ),
+    ...withRole(modifiers, "ratio"),
     ...(turnConstraint === undefined
       ? []
       : [
@@ -238,25 +425,14 @@ function ratioContributions(
             denominator: turnConstraint.denominator,
           },
         ]),
-    ...(halved
-      ? [
-          {
-            role: "ratio" as const,
-            source: "halvedEffect" as const,
-            ...SPEED_HALVED_RATIO,
-          },
-        ]
-      : []),
   ];
 }
 
 function zeroContributions(
   state: BattleState,
   combatant: BattleCreatureState,
+  modifiers: readonly SpeedContribution[],
 ): readonly SpeedContribution[] {
-  const hasEffect = (
-    kind: BattleCreatureState["activeEffects"][number]["kind"],
-  ) => combatant.activeEffects.some((effect) => effect.kind === kind);
   return [
     // A grapple link holds the target even before its condition is set.
     ...(state.grapples.some(
@@ -265,19 +441,16 @@ function zeroContributions(
       ? [{ role: "zero" as const, source: "grappleLink" as const }]
       : []),
     ...SPEED_ZERO_CONDITIONS.filter((condition) =>
-      hasCondition(combatant.conditions, condition),
+      hasCondition(combatantConditions(combatant), condition),
     ).map((condition) => ({
       role: "zero" as const,
       source: "targetCondition" as const,
       condition,
     })),
-    ...(hasEffect("selfSpeedZero")
-      ? [{ role: "zero" as const, source: "selfSpeedZeroEffect" as const }]
-      : []),
-    ...(hasEffect("spellSpeedZero")
-      ? [{ role: "zero" as const, source: "spellSpeedZeroEffect" as const }]
-      : []),
-    ...(hasEffect("saveGatedAreaControl")
+    ...withRole(modifiers, "zero"),
+    ...(combatant.activeEffects.some(
+      (effect) => effect.kind === "saveGatedAreaControl",
+    )
       ? [{ role: "zero" as const, source: "areaControlEffect" as const }]
       : []),
   ];

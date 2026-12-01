@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { isSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
@@ -1989,10 +1990,14 @@ describe("battle runtime: spellcasting actions and slots", () => {
       {
         activeEffects: [
           {
-            kind: "speedDelta",
+            kind: "speedModifier",
+            change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+            overlap: {
+              kind: "sameSpell",
+              spellCombiningKey: SpellCombiningKeySchema.make("ray_of_frost"),
+            },
             sourceProcedureRef: rayProcedureRef,
             sourceCombatantId: wizardId,
-            deltaFeet: movementDeltaFeet(-10),
             expiresAt: {
               kind: "startOfTurn",
               combatantId: wizardId,
@@ -2020,10 +2025,16 @@ describe("battle runtime: spellcasting actions and slots", () => {
       state: rayState.state,
       ownerId: skeletonId,
       effect: {
-        kind: "speedDelta",
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: SpellCombiningKeySchema.make(
+            "synthetic-speed-reduction",
+          ),
+        },
         sourceProcedureRef: existingSpeedDeltaProcedureRef,
         sourceCombatantId: wizardId,
-        deltaFeet: movementDeltaFeet(-10),
         expiresAt: {
           kind: "startOfTurn",
           combatantId: wizardId,
@@ -2034,7 +2045,7 @@ describe("battle runtime: spellcasting actions and slots", () => {
       .get(skeletonId)
       ?.activeEffects.find(
         (effect) =>
-          effect.kind === "speedDelta" &&
+          effect.kind === "speedModifier" &&
           effect.sourceProcedureRef === existingSpeedDeltaProcedureRef,
       );
     if (existingSpeedDelta === undefined) {
@@ -2063,21 +2074,31 @@ describe("battle runtime: spellcasting actions and slots", () => {
     ).toMatchObject({
       activeEffects: [
         {
-          kind: "speedDelta",
+          kind: "speedModifier",
+          change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+          overlap: {
+            kind: "sameSpell",
+            spellCombiningKey: SpellCombiningKeySchema.make(
+              "synthetic-speed-reduction",
+            ),
+          },
           effectRef: existingSpeedDelta.effectRef,
           sourceProcedureRef: existingSpeedDeltaProcedureRef,
           sourceCombatantId: wizardId,
-          deltaFeet: movementDeltaFeet(-10),
           expiresAt: {
             kind: "startOfTurn",
             combatantId: wizardId,
           },
         },
         {
-          kind: "speedDelta",
+          kind: "speedModifier",
+          change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+          overlap: {
+            kind: "sameSpell",
+            spellCombiningKey: SpellCombiningKeySchema.make("ray_of_frost"),
+          },
           sourceProcedureRef: rayProcedureRef,
           sourceCombatantId: wizardId,
-          deltaFeet: movementDeltaFeet(-10),
           expiresAt: {
             kind: "startOfTurn",
             combatantId: wizardId,

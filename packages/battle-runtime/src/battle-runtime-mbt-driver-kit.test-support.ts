@@ -15550,7 +15550,7 @@ function projectRogueSteadyAimMbtState(input: {
   );
   const speedZeroActive = actorState.activeEffects.some(
     (effect) =>
-      effect.kind === "selfSpeedZero" &&
+      effect.kind === "speedModifier" &&
       effect.sourceProcedureRef ===
         battleProcedureExecutionRefForTest("rogue_steady_aim"),
   );

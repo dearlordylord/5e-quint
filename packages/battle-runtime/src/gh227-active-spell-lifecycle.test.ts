@@ -1,3 +1,5 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-save-gated-condition-immunity spell.invocation-web-restraint-hazard spell.readied-action-time-spell
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.READIED_RESPONSE_PROCEDURE
@@ -82,7 +84,7 @@ describe("GH-227 active spell lifecycle coverage", () => {
     }
 
     const target = requireCombatant(resolved.state, spellTargetId);
-    expect(target.conditions).toMatchObject({
+    expect(combatantConditions(target)).toMatchObject({
       charmed: false,
       frightened: false,
     });
@@ -91,13 +93,11 @@ describe("GH-227 active spell lifecycle coverage", () => {
         expect.objectContaining({
           kind: "conditionImmunity",
           condition: "charmed",
-          conditionHadNonSpellSource: false,
           sourceCombatantId: spellCasterId,
         }),
         expect.objectContaining({
           kind: "conditionImmunity",
           condition: "frightened",
-          conditionHadNonSpellSource: false,
           sourceCombatantId: spellCasterId,
         }),
       ]),
@@ -110,7 +110,11 @@ describe("GH-227 active spell lifecycle coverage", () => {
     expect(requireCombatant(concentrationBroken, spellCasterId)).toMatchObject({
       concentration: null,
     });
-    expect(requireCombatant(concentrationBroken, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(
+        requireCombatant(concentrationBroken, spellTargetId),
+      ),
+    ).toMatchObject({
       conditions: { charmed: false, frightened: false },
       activeEffects: [],
     });
@@ -240,7 +244,9 @@ describe("GH-227 active spell lifecycle coverage", () => {
         }),
       ]),
     );
-    expect(requireCombatant(completed.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(completed.state, spellTargetId)),
+    ).toMatchObject({
       conditions: { restrained: true },
       activeEffects: expect.arrayContaining([
         expect.objectContaining({

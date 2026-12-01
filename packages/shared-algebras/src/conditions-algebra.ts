@@ -72,7 +72,7 @@ export const hasCondition = (
 ): boolean =>
   Match.value(condition).pipe(
     Match.when("incapacitated", () => isIncapacitated(state)),
-    Match.when("prone", () => state.prone || state.unconscious),
+    Match.when("prone", () => state.prone),
     Match.when("blinded", () => state.blinded),
     Match.when("charmed", () => state.charmed),
     Match.when("deafened", () => state.deafened),

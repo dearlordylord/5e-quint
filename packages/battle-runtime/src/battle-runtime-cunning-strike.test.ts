@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -392,7 +393,7 @@ describe("battle runtime: Cunning Strike", () => {
       throw new Error("Expected Cunning Strike Trip target.");
     }
 
-    expect(hasCondition(target.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
   });
 
   test("Trip staged resume keeps attack damage single-applied", () => {
@@ -519,7 +520,7 @@ describe("battle runtime: Cunning Strike", () => {
       throw new Error("Expected Cunning Strike Trip continuation target.");
     }
 
-    expect(hasCondition(target.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
     expect(target.concentration).not.toBeNull();
   });
 
@@ -759,7 +760,9 @@ describe("battle runtime: Cunning Strike", () => {
     if (poisonedTarget === undefined) {
       throw new Error("Expected Cunning Strike Poison target.");
     }
-    expect(hasCondition(poisonedTarget.conditions, "poisoned")).toBe(true);
+    expect(hasCondition(combatantConditions(poisonedTarget), "poisoned")).toBe(
+      true,
+    );
     expect(poisonedTarget.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -812,7 +815,9 @@ describe("battle runtime: Cunning Strike", () => {
         "Expected Cunning Strike Poison target after failed repeat save.",
       );
     }
-    expect(hasCondition(maintainedTarget.conditions, "poisoned")).toBe(true);
+    expect(
+      hasCondition(combatantConditions(maintainedTarget), "poisoned"),
+    ).toBe(true);
     expect(maintainedTarget.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -841,7 +846,9 @@ describe("battle runtime: Cunning Strike", () => {
         "Expected Cunning Strike Poison target after repeat save.",
       );
     }
-    expect(hasCondition(recoveredTarget.conditions, "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(recoveredTarget), "poisoned")).toBe(
+      false,
+    );
   });
 
   test("Withdraw moves up to half Speed after damage without provoking Opportunity Attacks or spending turn movement", () => {
@@ -1299,7 +1306,7 @@ function expectStagedTripResumeSingleAppliesDamage(
   if (target === undefined) {
     throw new Error("Expected Cunning Strike staged target.");
   }
-  expect(hasCondition(target.conditions, "prone")).toBe(true);
+  expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
   return staged.state;
 }
 
