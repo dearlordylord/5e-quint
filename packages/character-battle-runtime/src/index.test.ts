@@ -471,12 +471,12 @@ describe("Character Sheet battle handoff", () => {
         unitCatalog,
         first: unheld,
         second: selected,
-      } = ownedChargedItemFixture(
-        unitLibrary,
-        policy === "none"
-          ? { kind: "none" }
-          : { kind: "last_charge_roll", die: 20, destroyOn: 1 },
-      );
+      } = ownedChargedItemFixture(unitLibrary, {
+        destruction:
+          policy === "none"
+            ? { kind: "none" }
+            : { kind: "last_charge_roll", die: 20, destroyOn: 1 },
+      });
       const first = { ...unheld, remaining: 2 };
       const second = { ...selected, remaining: opening };
       const build = buildFor("fighter", 1);
