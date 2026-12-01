@@ -2358,12 +2358,22 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
     const push = unitLibrary.requireUnit("mastery_push");
     const slow = unitLibrary.requireUnit("mastery_slow");
 
-    expect(battleWeaponMasteryPushSupportForUnit(push)).toBe(
-      WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
-    );
-    expect(battleWeaponMasterySlowSupportForUnit(slow)).toBe(
-      WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
-    );
+    // Push: "If you hit a creature with this weapon"; Slow: "If you hit a
+    // creature with this weapon and deal damage to it".
+    const weaponAttackOnACreature = {
+      filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+    } as const;
+    const pushProfile = {
+      kind: WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
+      trigger: { on: "attackHit", ...weaponAttackOnACreature },
+    } as const;
+    const slowProfile = {
+      kind: WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
+      trigger: { on: "attackDamageDealt", ...weaponAttackOnACreature },
+    } as const;
+
+    expect(battleWeaponMasteryPushSupportForUnit(push)).toEqual(pushProfile);
+    expect(battleWeaponMasterySlowSupportForUnit(slow)).toEqual(slowProfile);
     expect(
       battleUnitRefWithSupportProfiles({
         unitRef: { unitId: push.id },
@@ -2372,7 +2382,7 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
     ).toEqual(
       Result.succeed({
         unit: unitLibrary.requireUnit("mastery_push"),
-        supportProfiles: [WEAPON_MASTERY_PUSH_SUPPORT_PROFILE],
+        supportProfiles: [pushProfile],
       }),
     );
     expect(
@@ -2383,7 +2393,7 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
     ).toEqual(
       Result.succeed({
         unit: unitLibrary.requireUnit("mastery_slow"),
-        supportProfiles: [WEAPON_MASTERY_SLOW_SUPPORT_PROFILE],
+        supportProfiles: [slowProfile],
       }),
     );
   });

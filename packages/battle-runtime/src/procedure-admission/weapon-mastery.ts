@@ -3,63 +3,68 @@ import {
   unitMechanicsPath,
   type UnitMechanicsPath,
 } from "@dnd/surface/surface/mechanics-graph-path";
-import type { AuthoredUnitSource } from "@dnd/surface/surface/types";
+import type {
+  AttackOutcomeTrigger as AuthoredAttackOutcomeTrigger,
+  AuthoredUnitSource,
+} from "@dnd/surface/surface/types";
 import { Match } from "effect";
 
+import type { AttackOutcomeEvent } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
+  type BattleWeaponMasterySupportProfile,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
   WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
+  type WeaponMasteryPropertySupportProfile,
 } from "../unit-feature-execution-constants.ts";
+import {
+  attackOutcomeTriggerFiresOnlyFor,
+  attackOutcomeTriggerForAuthoredTrigger,
+} from "./attack-outcome-trigger.ts";
+
+/** An admitted Weapon Mastery of one kind. */
+export type BattleWeaponMasterySupport<
+  Kind extends WeaponMasteryPropertySupportProfile,
+> = Extract<BattleWeaponMasterySupportProfile, { readonly kind: Kind }>;
 
 export type BattleWeaponMasterySapSupport =
-  | typeof WEAPON_MASTERY_SAP_SUPPORT_PROFILE
+  | BattleWeaponMasterySupport<typeof WEAPON_MASTERY_SAP_SUPPORT_PROFILE>
   | "unsupported"
   | null;
 export type BattleWeaponMasteryToppleSupport =
-  | typeof WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE
+  | BattleWeaponMasterySupport<typeof WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE>
   | "unsupported"
   | null;
 export type BattleWeaponMasteryCleaveSupport =
-  | typeof WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE
+  | BattleWeaponMasterySupport<typeof WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE>
   | "unsupported"
   | null;
 export type BattleWeaponMasteryPushSupport =
-  | typeof WEAPON_MASTERY_PUSH_SUPPORT_PROFILE
+  | BattleWeaponMasterySupport<typeof WEAPON_MASTERY_PUSH_SUPPORT_PROFILE>
   | "unsupported"
   | null;
 export type BattleWeaponMasterySlowSupport =
-  | typeof WEAPON_MASTERY_SLOW_SUPPORT_PROFILE
+  | BattleWeaponMasterySupport<typeof WEAPON_MASTERY_SLOW_SUPPORT_PROFILE>
+  | "unsupported"
+  | null;
+export type BattleWeaponMasteryGrazeSupport =
+  | BattleWeaponMasterySupport<typeof WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE>
   | "unsupported"
   | null;
 
-export type BattleWeaponMasteryProcedureFacts = Exclude<
-  | BattleWeaponMasterySapSupport
-  | BattleWeaponMasteryToppleSupport
-  | BattleWeaponMasteryCleaveSupport
-  | BattleWeaponMasteryPushSupport
-  | BattleWeaponMasterySlowSupport
-  | typeof WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
-  "unsupported" | null
->;
+export type BattleWeaponMasteryProcedureFacts =
+  BattleWeaponMasterySupportProfile;
 
 const WEAPON_MASTERY_ROOT_MECHANICS_PATH = unitMechanicsPath([
   { kind: "singleton", role: "recordMechanics" },
 ]);
 
-/**
- * The Weapon Mastery procedures whose authored shape Battle can reject. Graze's
- * Surface schema admits only the one shape Battle executes, so it is never
- * rejected.
- */
+/** The Weapon Mastery procedures whose authored shape Battle can reject. */
 export type RejectableWeaponMasteryProcedure =
-  | Exclude<
-      BattleWeaponMasteryProcedureFacts,
-      typeof WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE
-    >
+  | WeaponMasteryPropertySupportProfile
   | "unrecognizedWeaponMastery";
 
 export type WeaponMasteryProcedureAdmissionIssue = {
@@ -131,15 +136,10 @@ export function admitWeaponMasteryProcedure(
   };
 }
 
-type WeaponMasterySupportInspection =
-  | {
-      readonly procedure: RejectableWeaponMasteryProcedure;
-      readonly support: BattleWeaponMasteryProcedureFacts | "unsupported";
-    }
-  | {
-      readonly procedure: typeof WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE;
-      readonly support: typeof WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE;
-    };
+type WeaponMasterySupportInspection = {
+  readonly procedure: RejectableWeaponMasteryProcedure;
+  readonly support: BattleWeaponMasteryProcedureFacts | "unsupported";
+};
 
 function inspectedMasterySupport(
   procedure: RejectableWeaponMasteryProcedure,
@@ -162,10 +162,10 @@ function weaponMasterySupportForUnit(
     return null;
   }
   if (unit.mechanics.family === "weapon_attack_miss_damage") {
-    return {
-      procedure: WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
-      support: WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
-    };
+    return inspectedMasterySupport(
+      WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+      battleWeaponMasteryGrazeSupportForUnit(unit),
+    );
   }
   if (unit.mechanics.family !== "on_hit_trigger") {
     return unrecognizedMasterySupport();
@@ -223,7 +223,10 @@ export function battleWeaponMasterySapSupportForUnit(
     return null;
   }
   return hasSupportedSapMechanics(mechanics, mechanics.effect)
-    ? WEAPON_MASTERY_SAP_SUPPORT_PROFILE
+    ? {
+        kind: WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
+        trigger: attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger),
+      }
     : "unsupported";
 }
 
@@ -239,7 +242,10 @@ export function battleWeaponMasteryPushSupportForUnit(
     return null;
   }
   return hasSupportedPushMechanics(mechanics, mechanics.effect)
-    ? WEAPON_MASTERY_PUSH_SUPPORT_PROFILE
+    ? {
+        kind: WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
+        trigger: attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger),
+      }
     : "unsupported";
 }
 
@@ -255,7 +261,10 @@ export function battleWeaponMasteryToppleSupportForUnit(
     return null;
   }
   return hasSupportedToppleMechanics(mechanics, mechanics.effect)
-    ? WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE
+    ? {
+        kind: WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
+        trigger: attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger),
+      }
     : "unsupported";
 }
 
@@ -271,7 +280,10 @@ export function battleWeaponMasterySlowSupportForUnit(
     return null;
   }
   return hasSupportedSlowMechanics(mechanics, mechanics.effect)
-    ? WEAPON_MASTERY_SLOW_SUPPORT_PROFILE
+    ? {
+        kind: WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
+        trigger: attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger),
+      }
     : "unsupported";
 }
 
@@ -292,8 +304,44 @@ export function battleWeaponMasteryCleaveSupportForUnit(
     mechanics.effect,
     mechanics.usageLimit,
   )
-    ? WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE
+    ? {
+        kind: WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
+        trigger: attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger),
+      }
     : "unsupported";
+}
+
+export function battleWeaponMasteryGrazeSupportForUnit(
+  unit: AuthoredUnitSource,
+): BattleWeaponMasteryGrazeSupport {
+  if (
+    unit.kind !== "mastery" ||
+    unit.mechanics.family !== "weapon_attack_miss_damage"
+  ) {
+    return null;
+  }
+  return firesForCreaturesAt(unit.mechanics.trigger, "attackMissed")
+    ? {
+        kind: WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+        trigger: attackOutcomeTriggerForAuthoredTrigger(unit.mechanics.trigger),
+      }
+    : "unsupported";
+}
+
+/**
+ * Each mastery's effect acts on the creature the attack was made against, at
+ * one point of the attack, so Battle admits a trigger at that point whose every
+ * alternative names a creature target.
+ */
+function firesForCreaturesAt(
+  trigger: AuthoredAttackOutcomeTrigger,
+  event: AttackOutcomeEvent,
+): boolean {
+  return attackOutcomeTriggerFiresOnlyFor(
+    attackOutcomeTriggerForAuthoredTrigger(trigger),
+    event,
+    { target: "creature" },
+  );
 }
 
 type OnHitTriggerMasteryMechanics = Extract<
@@ -310,7 +358,7 @@ function hasSupportedSapMechanics(
   effect: MasteryEffect<"modify_roll_advantage">,
 ): boolean {
   return (
-    mechanics.trigger.kind === "weapon_hit" &&
+    firesForCreaturesAt(mechanics.trigger, "attackHit") &&
     mechanics.optional === false &&
     effect.mode === "disadvantage" &&
     effect.count === 1 &&
@@ -325,7 +373,7 @@ function hasSupportedPushMechanics(
   effect: MasteryEffect<"push_creature">,
 ): boolean {
   return (
-    mechanics.trigger.kind === "weapon_hit" &&
+    firesForCreaturesAt(mechanics.trigger, "attackHit") &&
     mechanics.optional === true &&
     effect.maxDistanceFeet === 10 &&
     effect.direction === "straight_away_from_self" &&
@@ -338,7 +386,7 @@ function hasSupportedToppleMechanics(
   effect: MasteryEffect<"save_gate">,
 ): boolean {
   return (
-    mechanics.trigger.kind === "weapon_hit" &&
+    firesForCreaturesAt(mechanics.trigger, "attackHit") &&
     mechanics.optional === true &&
     effect.ability === "con" &&
     hasSupportedToppleDifficultyClass(effect) &&
@@ -365,7 +413,7 @@ function hasSupportedSlowMechanics(
   effect: MasteryEffect<"speed_delta">,
 ): boolean {
   return (
-    mechanics.trigger.kind === "weapon_hit_with_damage" &&
+    firesForCreaturesAt(mechanics.trigger, "attackDamageDealt") &&
     mechanics.optional === true &&
     effect.deltaFeet === -10 &&
     effect.maximumReductionFeet === 10 &&
@@ -379,7 +427,7 @@ function hasSupportedCleaveMechanics(
   usageLimit: CleaveUsageLimit,
 ): boolean {
   return (
-    mechanics.trigger.kind === "weapon_hit_melee_only" &&
+    firesForCreaturesAt(mechanics.trigger, "attackHit") &&
     mechanics.optional === true &&
     effect.attackKind === "melee_weapon_attack" &&
     hasSupportedCleaveSecondaryTarget(effect) &&

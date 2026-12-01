@@ -11602,7 +11602,14 @@
               "family": "on_hit_trigger",
               "optional": true,
               "trigger": {
-                "kind": "weapon_hit"
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "reroll_weapon_damage_dice",
@@ -12558,7 +12565,16 @@
               "family": "on_hit_trigger",
               "optional": true,
               "trigger": {
-                "kind": "weapon_hit_melee_only"
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "attackRange": "melee",
+                      "target": "creature"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "grant_weapon_attack",
@@ -12590,7 +12606,15 @@
               "family": "weapon_attack_miss_damage",
               "optional": true,
               "trigger": {
-                "kind": "weapon_attack_miss"
+                "on": "attack_missed",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "target": "creature"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "deal_weapon_damage",
@@ -12641,7 +12665,15 @@
               "family": "on_hit_trigger",
               "optional": true,
               "trigger": {
-                "kind": "weapon_hit"
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "target": "creature"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "push_creature",
@@ -12664,7 +12696,15 @@
               "family": "on_hit_trigger",
               "optional": false,
               "trigger": {
-                "kind": "weapon_hit"
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "target": "creature"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "modify_roll_advantage",
@@ -12692,7 +12732,15 @@
               "family": "on_hit_trigger",
               "optional": true,
               "trigger": {
-                "kind": "weapon_hit_with_damage"
+                "on": "attack_damage_dealt",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "target": "creature"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "speed_delta",
@@ -12717,7 +12765,15 @@
               "family": "on_hit_trigger",
               "optional": true,
               "trigger": {
-                "kind": "weapon_hit"
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "target": "creature"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "save_gate",
@@ -12749,7 +12805,15 @@
               "family": "on_hit_trigger",
               "optional": false,
               "trigger": {
-                "kind": "weapon_hit_with_damage"
+                "on": "attack_damage_dealt",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "target": "creature"
+                    }
+                  ]
+                }
               },
               "effect": {
                 "kind": "modify_roll_advantage",

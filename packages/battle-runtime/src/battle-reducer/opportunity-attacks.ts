@@ -1031,6 +1031,7 @@ function reactionAttackHitFacts(input: {
         input.state,
         input.subject.reactorId,
         input.attack,
+        "creature",
       )
     : [];
   const eligibleDamageDieFloorChoiceUnitIds = input.hit

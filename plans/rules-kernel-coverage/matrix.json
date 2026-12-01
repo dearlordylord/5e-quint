@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 196,
-    "covered": 185,
+    "total": 197,
+    "covered": 186,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 156,
+      "battle": 157,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 185,
+      "covered": 186,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7232,6 +7232,53 @@
         "ASSUMPTIONS.md#a81-a-numeric-spell-effect-is-as-potent-as-the-size-of-its-change"
       ],
       "title": "Of the castings of one spell on a creature, only the most potent numeric effect of each kind applies, or the most recent of equally potent castings, while effects of different spells add up"
+    },
+    {
+      "id": "BATTLE.ATTACK.OUTCOME_TRIGGER",
+      "kind": "composition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/shared-algebras/src/attack-outcome-trigger-algebra.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/procedure-admission/weapon-mastery.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-savage-attacker-and-mycelium-step.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core.qnt"
+      ],
+      "reason": "The QNT owner models whether one attack matches a trigger: the trigger's event must be the attack's, and the attack must match one alternative of the filter, each alternative a set of facets that must all hold, where a facet an alternative leaves out doesn't constrain the attack. The authored records carry their trigger from their own text: Cleave fires on a hit by a melee weapon attack roll against a creature, Push, Sap and Topple on a weapon hit against a creature, Slow and Vex when a weapon hit deals a creature damage, Graze when a weapon attack roll misses a creature, and Savage Attacker on a weapon hit against any target. The shared algebra applies the same rule; procedure-admission/attack-outcome-trigger parses a record's trigger once into it, and Battle admits a mastery only at the event its effect acts at with a creature target in every alternative, and Savage Attacker only on a hit by a weapon attack in every alternative, since it rerolls a weapon's damage dice. statblock-attacks reads the facts of a character's attack, what it is made with, whether its attack roll is melee or ranged from the attack's reach or range, and what it is made against, and offers Savage Attacker only when its trigger fires; attack-roll offers each mastery only when its trigger fires at that event of the attack, so Cleave's melee attack roll comes from its record, not a separate check. An object attack is offered only when no Savage Attacker fires against an object. The contract tests pin the QNT examples, each mastery's and Savage Attacker's admitted trigger, the rejection of a trigger at another event, without a creature target in one alternative, or for an unarmed strike or any attack source for Savage Attacker, and a Sap whose trigger names only ranged attack rolls not firing on a melee hit.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/shared-algebras/src/attack-outcome-trigger-algebra.ts",
+        "packages/battle-runtime/src/procedure-admission/attack-outcome-trigger.ts",
+        "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/equipment.md#Cleave",
+        ".references/srd-5.2.1/equipment.md#Graze",
+        ".references/srd-5.2.1/equipment.md#Push",
+        ".references/srd-5.2.1/equipment.md#Sap",
+        ".references/srd-5.2.1/equipment.md#Slow",
+        ".references/srd-5.2.1/equipment.md#Topple",
+        ".references/srd-5.2.1/equipment.md#Vex",
+        ".references/srd-5.2.1/feats.md#Savage Attacker",
+        "UBIQUITOUS_LANGUAGE.md#Riders"
+      ],
+      "title": "A feature that fires during an attack fires at the event its trigger names, an attack's hit, miss or damage dealt, and only for an attack that matches one alternative of its filter: what the attack is made with, whether its attack roll is melee or ranged, and whether it is made against a creature or an object"
     }
   ],
   "battleHoleFrontier": [
@@ -14520,6 +14567,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns whether one attack matches an Attack Outcome Trigger: its event, and a filter of alternatives each holding when every facet it names holds for the attack, what it is made with, whether its attack roll is melee or ranged, and what it is made against. What a feature does once it fires is owned by that feature's slice.",
+      "obligationIds": ["BATTLE.ATTACK.OUTCOME_TRIGGER"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover the Push, Sap and Topple, Cleave, Graze, Slow and Savage Attacker triggers at their own events and for the attacks their text names, a thrown weapon's ranged attack roll not firing Cleave, an object target firing only Savage Attacker, and a filter matching any one of its alternatives.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -15935,6 +15994,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-damage-composition.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -22575,6 +22644,30 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "constant-val",
+        "bool",
+        "comparison",
+        "boolean-connective",
+        "all-block",
+        "pattern-match",
+        "list",
+        "fold"
+      ],
+      "obligationId": "BATTLE.ATTACK.OUTCOME_TRIGGER",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

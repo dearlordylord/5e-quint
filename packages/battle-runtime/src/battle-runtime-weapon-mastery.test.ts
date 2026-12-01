@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
@@ -93,7 +94,6 @@ import {
 import { weaponMasteryCleaveExtraAttack } from "./battle-reducer/attack-roll.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
-import { WEAPON_MASTERY_SAP_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 import {
   battleUnitRefWithSupportProfiles,
   speciesHalflingLuckUnitId,
@@ -103,6 +103,7 @@ import {
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
   battleFrontierInterruptDecisionForState,
+  admittedWeaponMasterySupportProfile,
 } from "./battle-runtime.test-support.ts";
 import {
   spellAct,
@@ -131,7 +132,8 @@ function requireMechanicalCharacterProcedureRef(
       : actor.origin.execution.procedureBindings.find(
           (candidate) =>
             candidate.procedure.kind === "unitSupportProfile" &&
-            candidate.procedure.execution === procedure,
+            typeof candidate.procedure.execution === "object" &&
+            candidate.procedure.execution.kind === procedure,
         );
   if (binding === undefined) {
     throw new Error(`Expected mechanical procedure ${procedure}.`);
@@ -452,7 +454,9 @@ describe("battle runtime: Weapon Mastery", () => {
         characterUnitRefs: [
           {
             unit: unitLibrary.requireUnit("fighter_second_wind"),
-            supportProfiles: [WEAPON_MASTERY_SAP_SUPPORT_PROFILE],
+            supportProfiles: [
+              admittedWeaponMasterySupportProfile("mastery_sap"),
+            ],
           },
         ],
         weaponMasteries: longswordWeaponMasterySelections(),
@@ -464,6 +468,42 @@ describe("battle runtime: Weapon Mastery", () => {
         kind: "nextAttackRollBySelf",
         sourceProcedureRef: expect.any(String),
       }),
+    );
+  });
+
+  test("Weapon Mastery Sap fires only for the attacks its trigger names", () => {
+    const sapProfile = admittedWeaponMasterySupportProfile("mastery_sap");
+    const rangedOnlySap = {
+      ...sapProfile,
+      trigger: {
+        ...sapProfile.trigger,
+        filter: {
+          anyOf: [
+            {
+              attackSource: "weapon",
+              attackRange: "ranged",
+              target: "creature",
+            },
+          ],
+        },
+      },
+    } as const;
+    const hit = resolveLongswordHit(
+      fighterVsGoblinBattle({
+        characterUnitRefs: [
+          {
+            unit: unitLibrary.requireUnit("mastery_sap"),
+            supportProfiles: [rangedOnlySap],
+          },
+        ],
+        weaponMasteries: longswordWeaponMasterySelections(),
+      }),
+    );
+
+    expect(
+      hit.state.combatants.get(goblinId)?.activeEffects,
+    ).not.toContainEqual(
+      expect.objectContaining({ kind: "nextAttackRollBySelf" }),
     );
   });
 

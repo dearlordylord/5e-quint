@@ -17,7 +17,16 @@
     "family": "on_hit_trigger",
     "optional": true,
     "trigger": {
-      "kind": "weapon_hit_melee_only"
+      "filter": {
+        "anyOf": [
+          {
+            "attackRange": "melee",
+            "attackSource": "weapon",
+            "target": "creature"
+          }
+        ]
+      },
+      "on": "attack_hit"
     },
     "usageLimit": {
       "kind": "once_per_turn"

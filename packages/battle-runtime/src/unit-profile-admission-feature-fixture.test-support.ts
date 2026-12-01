@@ -692,6 +692,15 @@ export function attackDamageRiderBattleUnitRef(): Extract<
   return unitRef.success;
 }
 
+/** Savage Attacker: "when you hit a target with a weapon". */
+export const savageAttackerSupportProfile = {
+  kind: WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE,
+  trigger: {
+    on: "attackHit",
+    filter: { anyOf: [{ attackSource: "weapon" }] },
+  },
+} as const;
+
 export function savageAttackerBattleUnitRef(): Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
@@ -704,7 +713,7 @@ export function savageAttackerBattleUnitRef(): Extract<
   expect(unitRef).toEqual(
     Result.succeed({
       unit: unitLibrary.requireUnit(savageAttackerUnitId),
-      supportProfiles: [WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE],
+      supportProfiles: [savageAttackerSupportProfile],
     }),
   );
   if (Result.isFailure(unitRef)) {

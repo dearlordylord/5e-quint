@@ -1,6 +1,12 @@
 import { AttackRollDefenseSelectionSchema } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { ATTACK_ROLL_MODES } from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  ATTACK_OUTCOME_EVENTS,
+  ATTACK_RANGES,
+  ATTACK_SOURCES,
+  ATTACK_TARGET_KINDS,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import {
   CLASS_NAMES,
@@ -23,6 +29,7 @@ import {
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
   ONGOING_FEATURE_WILD_SHAPE_RETENTIONS,
   PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
+  WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES,
 } from "../unit-feature-execution-constants.ts";
 import {
   BattleProcedureExecutionRef,
@@ -46,18 +53,35 @@ export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "reactionRollOrDamageReduction",
   "attackDamageReductionZeroDamageRedirect",
   "passiveArmorClassBonus",
-  "weaponDamageDiceRollChoice",
   "attackDamageDieFloor",
   "bardicInspirationGrant",
   "druidWildCompanionSpellCast",
-  "weaponMasterySap",
-  "weaponMasteryTopple",
-  "weaponMasteryCleave",
-  "weaponMasteryPush",
-  "weaponMasterySlow",
-  "weaponMasteryGraze",
   "zeroHitPointReplacement",
 ]);
+
+export const AttackOutcomeTriggerExecutionSchema = Schema.Struct({
+  on: Schema.Literals(ATTACK_OUTCOME_EVENTS),
+  filter: Schema.Struct({
+    anyOf: Schema.NonEmptyArray(
+      Schema.Struct({
+        attackSource: Schema.optionalKey(Schema.Literals(ATTACK_SOURCES)),
+        attackRange: Schema.optionalKey(Schema.Literals(ATTACK_RANGES)),
+        target: Schema.optionalKey(Schema.Literals(ATTACK_TARGET_KINDS)),
+      }),
+    ),
+  }),
+});
+
+export const WeaponMasteryProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literals(WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES),
+  trigger: AttackOutcomeTriggerExecutionSchema,
+});
+
+export const WeaponDamageDiceRollChoiceSupportProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("weaponDamageDiceRollChoice"),
+    trigger: AttackOutcomeTriggerExecutionSchema,
+  });
 
 export const AlternateActionCostProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("alternateActionCost"),
@@ -950,7 +974,7 @@ export const WeaponDamageDiceRollChoiceProcedureExecutionSchema = Schema.Struct(
     kind: Schema.Literal("weaponDamageDiceRollChoice"),
     damageDiceChoice: Schema.Struct({
       optional: Schema.Literal(true),
-      trigger: Schema.Literal("weaponHit"),
+      trigger: AttackOutcomeTriggerExecutionSchema,
       usageLimit: Schema.Literal("oncePerTurn"),
       diceScope: Schema.Literal("weaponDamageDice"),
       choose: Schema.Literal("eitherRoll"),
@@ -1409,6 +1433,8 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   CunningStrikeProcedureExecutionSchema,
   CunningStrikeOptionGrantProcedureExecutionSchema,
   PaladinSacredWeaponProcedureExecutionSchema,
+  WeaponMasteryProcedureExecutionSchema,
+  WeaponDamageDiceRollChoiceSupportProcedureExecutionSchema,
 ]);
 
 export const UnitFeatureProcedureExecutionSchema = Schema.Union([

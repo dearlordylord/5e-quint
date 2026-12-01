@@ -1,4 +1,6 @@
 import type {
+  AttackOutcomeFacets,
+  AttackOutcomeTrigger,
   GrazeMasteryMechanics,
   MasteryRecord,
   NickMasteryMechanics,
@@ -63,7 +65,7 @@ function traceGrazeMasteryMechanics(
     id: resolutionId,
     category: "resolution",
     atomKind: "attack_roll",
-    label: "attack_roll\nweapon attack miss",
+    label: `attack_roll\n${describeAttackOutcomeTrigger(mechanics.trigger)}`,
   });
 
   const windowId = ids("win");
@@ -197,24 +199,26 @@ function tracePrimaryTarget(
 export function describeOnHitTrigger(
   t: OnHitTriggerMechanics["trigger"],
 ): string {
-  switch (t.kind) {
-    case "weapon_hit":
-      return "(any weapon hit)";
-    case "weapon_hit_melee_only":
-      return "(melee weapon hit only)";
-    case "weapon_hit_with_damage":
-      return "(weapon hit with damage)";
-    case "hit_with_attack_roll":
-      return "weaponFilter" in t
-        ? `(hit with attack roll, ${t.weaponFilter}, ${t.eligibility})`
-        : `(hit with attack roll, ${t.attackFilter}, ${t.prerequisite}, ${t.hitLimit})`;
-    /* v8 ignore start -- @preserve -- the decoded on-hit trigger union is exhausted above */
-    default: {
-      const _: never = t;
-      throw new Error(`unhandled on-hit trigger: ${String(_)}`);
-    }
-    /* v8 ignore stop -- @preserve */
-  }
+  if ("on" in t) return describeAttackOutcomeTrigger(t);
+  return "weaponFilter" in t
+    ? `(hit with attack roll, ${t.weaponFilter}, ${t.eligibility})`
+    : `(hit with attack roll, ${t.attackFilter}, ${t.prerequisite}, ${t.hitLimit})`;
+}
+
+/** Labels a trigger as its event and the alternatives of its filter. */
+export function describeAttackOutcomeTrigger(t: AttackOutcomeTrigger): string {
+  return `(${t.on}: ${t.filter.anyOf.map(describeAttackOutcomeFacets).join(" or ")})`;
+}
+
+function describeAttackOutcomeFacets(facets: AttackOutcomeFacets): string {
+  const parts = [
+    facets.attackSource,
+    facets.attackRange === undefined
+      ? undefined
+      : `${facets.attackRange} attack`,
+    facets.target === undefined ? undefined : `against ${facets.target}`,
+  ].filter((part) => part !== undefined);
+  return parts.length === 0 ? "any attack" : parts.join(", ");
 }
 
 export function traceOnHitRiderEffect(

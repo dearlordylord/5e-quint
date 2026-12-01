@@ -31,6 +31,7 @@ export function weaponMasteryToppleSavingThrowHole({
     attacker,
     attack,
     supportProfile: WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
+    event: "attackHit",
   });
   if (selection === null) {
     return null;

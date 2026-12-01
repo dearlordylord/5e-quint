@@ -102,6 +102,7 @@ function weaponMasteryGrazeDamageByType(
     attacker,
     attack,
     supportProfile: WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+    event: "attackMissed",
   });
   if (selection === null) {
     return null;

@@ -11187,7 +11187,9 @@ describe("Character Build battle projection", () => {
       expect.arrayContaining([
         {
           unit: expect.objectContaining({ id: "mastery_sap" }),
-          supportProfiles: ["weaponMasterySap"],
+          supportProfiles: [
+            expect.objectContaining({ kind: "weaponMasterySap" }),
+          ],
         },
       ]),
     );
@@ -11512,15 +11514,21 @@ describe("Character Build battle projection", () => {
         },
         {
           unit: expect.objectContaining({ id: "mastery_push" }),
-          supportProfiles: ["weaponMasteryPush"],
+          supportProfiles: [
+            expect.objectContaining({ kind: "weaponMasteryPush" }),
+          ],
         },
         {
           unit: expect.objectContaining({ id: "mastery_sap" }),
-          supportProfiles: ["weaponMasterySap"],
+          supportProfiles: [
+            expect.objectContaining({ kind: "weaponMasterySap" }),
+          ],
         },
         {
           unit: expect.objectContaining({ id: "mastery_slow" }),
-          supportProfiles: ["weaponMasterySlow"],
+          supportProfiles: [
+            expect.objectContaining({ kind: "weaponMasterySlow" }),
+          ],
         },
       ]),
     );
@@ -11566,7 +11574,9 @@ describe("Character Build battle projection", () => {
       expect.arrayContaining([
         {
           unit: expect.objectContaining({ id: "mastery_topple" }),
-          supportProfiles: ["weaponMasteryTopple"],
+          supportProfiles: [
+            expect.objectContaining({ kind: "weaponMasteryTopple" }),
+          ],
         },
       ]),
     );
@@ -11648,7 +11658,9 @@ describe("Character Build battle projection", () => {
       expect.arrayContaining([
         {
           unit: expect.objectContaining({ id: "mastery_cleave" }),
-          supportProfiles: ["weaponMasteryCleave"],
+          supportProfiles: [
+            expect.objectContaining({ kind: "weaponMasteryCleave" }),
+          ],
         },
       ]),
     );

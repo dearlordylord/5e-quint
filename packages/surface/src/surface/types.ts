@@ -963,14 +963,14 @@ export type SpellDamageRollAbilityModifierMechanics = Schema.Schema.Type<
 export type RiderExpiry = Schema.Schema.Type<
   typeof SurfaceSchema.RiderExpirySchema
 >;
-export type MasteryTrigger = Schema.Schema.Type<
-  typeof SurfaceSchema.MasteryTriggerSchema
+export type AttackOutcomeFacets = Schema.Schema.Type<
+  typeof SurfaceSchema.AttackOutcomeFacetsSchema
+>;
+export type AttackOutcomeTrigger = Schema.Schema.Type<
+  typeof SurfaceSchema.AttackOutcomeTriggerSchema
 >;
 export type AttackDamageRiderTrigger = Schema.Schema.Type<
   typeof SurfaceSchema.AttackDamageRiderTriggerSchema
->;
-export type WeaponDamageDiceRerollTrigger = Schema.Schema.Type<
-  typeof SurfaceSchema.WeaponDamageDiceRerollTriggerSchema
 >;
 export type WeaponAttackDamageDieFloorTrigger = Schema.Schema.Type<
   typeof SurfaceSchema.WeaponAttackDamageDieFloorTriggerSchema

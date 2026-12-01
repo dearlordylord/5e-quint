@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // The mutual import cycle with statblock.ts is tolerated
@@ -30,11 +31,17 @@ import {
 } from "../unit-feature-execution-constants.ts";
 import type { UnitFeatureProcedureExecution } from "../character-execution-queries.ts";
 import {
+  attackOutcomeTriggerFires,
+  type AttackOutcomeFacts,
+  type AttackTargetKind,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import {
   UNARMED_STRIKE_NAME,
   attackExecutionAbility,
   type BoundSupportedAttackActionOption,
   type BattleWeaponDamage,
   type AdmittedThrownWeaponDelivery,
+  type CharacterAttackActionOption,
   type CharacterUnarmedStrikeActionOption,
   type CharacterWeaponAttackActionOption,
   type SelectedStatBlockAttackDamage,
@@ -131,6 +138,30 @@ export function attackTargetConstraint(
     })),
     Match.exhaustive,
   );
+}
+
+/**
+ * The facts of a character's attack that an Attack Outcome Trigger's filter
+ * reads: what it is made with, whether its attack roll is melee or ranged, and
+ * what it is made against.
+ */
+export function attackOutcomeFactsForCharacterAttack(
+  attack: CharacterAttackActionOption,
+  target: AttackTargetKind,
+): AttackOutcomeFacts {
+  return {
+    attackSource: Match.value(attack).pipe(
+      Match.when({ kind: "weapon" }, () => "weapon" as const),
+      Match.when({ kind: "unarmedStrike" }, () => "unarmedStrike" as const),
+      Match.exhaustive,
+    ),
+    attackRange: Match.value(attackTargetConstraint(attack)).pipe(
+      Match.when({ kind: "meleeReach" }, () => "melee" as const),
+      Match.when({ kind: "rangedRange" }, () => "ranged" as const),
+      Match.exhaustive,
+    ),
+    target,
+  };
 }
 
 export function attackCanCarryKnockOutChoice(
@@ -1180,15 +1211,23 @@ export function eligibleWeaponDamageDiceRollChoiceProcedureRefs(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
+  target: AttackTargetKind,
 ): readonly BattleProcedureExecutionRef[] {
   const attacker = state.combatants.get(attackerId);
   if (attacker?.origin.kind !== "character" || attack.kind !== "weapon") {
     return [];
   }
+  const facts = attackOutcomeFactsForCharacterAttack(attack, target);
   return attacker.origin.execution.procedureBindings.flatMap((binding) =>
     binding.procedure.kind === "unitSupportProfile" &&
-    binding.procedure.execution ===
+    typeof binding.procedure.execution === "object" &&
+    binding.procedure.execution.kind ===
       WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE &&
+    attackOutcomeTriggerFires(
+      binding.procedure.execution.trigger,
+      "attackHit",
+      facts,
+    ) &&
     !state.currentTurnResources.weaponDamageDiceRollChoicesUsedThisTurn.some(
       (usage) =>
         usage.attackerId === attackerId &&

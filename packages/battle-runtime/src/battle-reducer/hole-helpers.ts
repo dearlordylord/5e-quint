@@ -437,8 +437,12 @@ export function ordinaryObjectAttackOptionIsSupported(
         actor?.origin.kind === "character" &&
         weaponAttackHasOrdinaryObjectAttackShape(option) &&
         activeSpellWeaponDamageRiders(actor, option).length === 0 &&
-        eligibleWeaponDamageDiceRollChoiceProcedureRefs(state, actorId, option)
-          .length === 0 &&
+        eligibleWeaponDamageDiceRollChoiceProcedureRefs(
+          state,
+          actorId,
+          option,
+          "object",
+        ).length === 0 &&
         eligibleAttackDamageDieFloorProcedureRefs(
           state,
           actorId,

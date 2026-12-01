@@ -1,3 +1,4 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { Match } from "effect";
 export const LIGHT_EXTRA_ATTACK_DAMAGE_ABILITY_MODIFIER_SUPPORT_PROFILE =
   "lightExtraAttackDamageAbilityModifier";
@@ -158,6 +159,16 @@ export const WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE = "weaponMasteryCleave";
 export const WEAPON_MASTERY_PUSH_SUPPORT_PROFILE = "weaponMasteryPush";
 export const WEAPON_MASTERY_SLOW_SUPPORT_PROFILE = "weaponMasterySlow";
 export const WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE = "weaponMasteryGraze";
+export const WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES = [
+  WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
+  WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
+  WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
+  WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+] as const;
+export type WeaponMasteryPropertySupportProfile =
+  (typeof WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES)[number];
 export const WEAPON_MASTERY_EXECUTION_PROPERTY_BY_SUPPORT_PROFILE = {
   [WEAPON_MASTERY_PUSH_SUPPORT_PROFILE]: "push",
   [WEAPON_MASTERY_SAP_SUPPORT_PROFILE]: "sap",
@@ -165,15 +176,25 @@ export const WEAPON_MASTERY_EXECUTION_PROPERTY_BY_SUPPORT_PROFILE = {
   [WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE]: "topple",
   [WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE]: "cleave",
   [WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE]: "graze",
-} as const satisfies Readonly<Record<string, WeaponMasteryName>>;
-export type WeaponMasteryPropertySupportProfile =
-  keyof typeof WEAPON_MASTERY_EXECUTION_PROPERTY_BY_SUPPORT_PROFILE;
+} as const satisfies Readonly<
+  Record<WeaponMasteryPropertySupportProfile, WeaponMasteryName>
+>;
 
 export function weaponMasteryExecutionPropertyForSupportProfile(
   supportProfile: WeaponMasteryPropertySupportProfile,
 ): WeaponMasteryName {
   return WEAPON_MASTERY_EXECUTION_PROPERTY_BY_SUPPORT_PROFILE[supportProfile];
 }
+/**
+ * An admitted Weapon Mastery: which mastery it is, and when it fires, from the
+ * record's own trigger.
+ */
+export type BattleWeaponMasterySupportProfile = {
+  readonly [Kind in WeaponMasteryPropertySupportProfile]: {
+    readonly kind: Kind;
+    readonly trigger: AttackOutcomeTrigger;
+  };
+}[WeaponMasteryPropertySupportProfile];
 export const TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE =
   "tacticalMasterReplacement";
 export const TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES = [
@@ -308,6 +329,11 @@ export const PASSIVE_RANGED_ATTACK_ROLL_BONUS_SUPPORT_PROFILE =
   "passiveRangedAttackRollBonus";
 export const WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE =
   "weaponDamageDiceRollChoice";
+/** An admitted weapon damage dice roll choice, and when it fires. */
+export type BattleWeaponDamageDiceRollChoiceSupportProfile = {
+  readonly kind: typeof WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE;
+  readonly trigger: AttackOutcomeTrigger;
+};
 export const CUNNING_STRIKE_SUPPORT_PROFILE = "cunningStrike";
 export const CUNNING_STRIKE_OPTION_GRANT_SUPPORT_PROFILE =
   "cunningStrikeOptionGrant";

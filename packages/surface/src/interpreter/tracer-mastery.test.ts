@@ -38,7 +38,7 @@ describe("Surface Weapon Mastery trace projections", () => {
         "target",
       ],
       labels: [
-        "attack_roll\nweapon attack miss",
+        "attack_roll\n(attack_missed: weapon, against creature)",
         "on_miss_window\n(wielder choice)",
         "target\n(primary)",
         "damage\nattack_ability_modifier\nweapon_damage_type\nattack_ability_modifier_only",
@@ -85,7 +85,7 @@ describe("Surface Weapon Mastery trace projections", () => {
         "turn_end_window",
       ],
       labels: [
-        "attack_roll\n(weapon hit with damage)",
+        "attack_roll\n(attack_damage_dealt: weapon, against creature)",
         "modify_roll_advantage\nadvantage on attack_roll ×1",
         "turn_end_window\n(attacker's next turn)",
       ],

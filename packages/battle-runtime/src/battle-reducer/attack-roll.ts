@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { qualifyAttackEnemyProximity } from "./attack-spatial.ts";
@@ -169,9 +170,14 @@ import {
   attackActionBonusWithPassiveFeatureBonus,
   attackActionOptionName,
   attackRollMissToHitReplacementHolePayloadForAttacker,
+  attackOutcomeFactsForCharacterAttack,
   attackTargetConstraint,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
+import {
+  attackOutcomeTriggerFires,
+  type AttackOutcomeEvent,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
   attackAbilityMatchesModifier,
   attackRollModeContributions,
@@ -516,6 +522,7 @@ export function applyWeaponMasterySapOnHit(input: {
     attacker,
     attack,
     supportProfile: WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
+    event: "attackHit",
   });
   if (selection === null) {
     return state;
@@ -653,6 +660,7 @@ export function applyWeaponMasteryPushOnHit(input: {
     attacker,
     attack: input.attack,
     supportProfile: WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
+    event: "attackHit",
   });
   if (selection === null) {
     return { tag: "ok", state: input.state, shovePushes: [] };
@@ -750,6 +758,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
     attacker,
     attack: input.attack,
     supportProfile: WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
+    event: "attackDamageDealt",
   });
   if (selection === null) {
     return input.state;
@@ -1303,12 +1312,6 @@ function weaponMasteryCleaveSelection(
   attack: SupportedAttackActionOption,
 ): SelectedWeaponMasteryProperty | null {
   if (
-    attack.kind !== "weapon" ||
-    attackTargetConstraint(attack).kind !== "meleeReach"
-  ) {
-    return null;
-  }
-  if (
     !state.combatants.has(targetId) ||
     state.currentTurnResources.weaponMasteryCleaveAttackersUsedThisTurn.includes(
       attackerId,
@@ -1322,6 +1325,7 @@ function weaponMasteryCleaveSelection(
     attacker,
     attack,
     supportProfile: WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
+    event: "attackHit",
   });
 }
 
@@ -1390,10 +1394,17 @@ function creatureSizeIsAtMost(
   return SIZES.indexOf(actual) <= SIZES.indexOf(maximum);
 }
 
+/**
+ * The attacker's Weapon Mastery of the given kind, when the attack's weapon has
+ * that mastery property and the mastery's trigger fires at this event of the
+ * attack. A mastery is read only on an attack against a creature: an attack on
+ * an object is offered only with a weapon that has no mastery property.
+ */
 export function selectedWeaponMasteryProperty(input: {
   readonly attacker: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
   readonly supportProfile: WeaponMasteryPropertySupportProfile;
+  readonly event: AttackOutcomeEvent;
 }): SelectedWeaponMasteryProperty | null {
   const attack = input.attack;
   const property = weaponMasteryExecutionPropertyForSupportProfile(
@@ -1411,10 +1422,18 @@ export function selectedWeaponMasteryProperty(input: {
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
+  const facts = attackOutcomeFactsForCharacterAttack(attack, "creature");
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) =>
       candidate.procedure.kind === "unitSupportProfile" &&
-      candidate.procedure.execution === input.supportProfile,
+      typeof candidate.procedure.execution === "object" &&
+      candidate.procedure.execution.kind === input.supportProfile &&
+      "trigger" in candidate.procedure.execution &&
+      attackOutcomeTriggerFires(
+        candidate.procedure.execution.trigger,
+        input.event,
+        facts,
+      ),
   );
   return binding === undefined
     ? null

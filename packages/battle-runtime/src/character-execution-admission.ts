@@ -1708,6 +1708,34 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         replacementProperties: value.replacementProperties,
       }),
+      weaponMasterySap: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
+      weaponMasteryTopple: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
+      weaponMasteryCleave: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
+      weaponMasteryPush: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
+      weaponMasterySlow: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
+      weaponMasteryGraze: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
+      weaponDamageDiceRollChoice: (value) => ({
+        kind: value.kind,
+        trigger: value.trigger,
+      }),
       lightExtraAttackDamageAbilityModifier: (value) => ({
         kind: value.kind,
         damageAbilityModifier: value.damageAbilityModifier,

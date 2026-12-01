@@ -498,6 +498,7 @@ function resolveBonusActionAttack(
         attackRolledState,
         input.subject.actorId,
         attack,
+        "creature",
       )
     : [];
   const eligibleDamageDieFloorChoiceUnitIds = hit

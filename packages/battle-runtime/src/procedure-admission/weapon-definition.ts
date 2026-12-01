@@ -117,7 +117,7 @@ export function admitWeaponDefinition(input: {
         facts: {
           ...facts,
           masteryProperty: weaponMasteryExecutionPropertyForSupportProfile(
-            procedure.facts,
+            procedure.facts.kind,
           ),
         },
         masterySupport: "supported",

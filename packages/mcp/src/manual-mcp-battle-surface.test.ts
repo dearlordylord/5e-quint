@@ -15,10 +15,6 @@ import {
   BARDIC_INSPIRATION_GRANT_SUPPORT_PROFILE,
   MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE,
   PACT_OF_THE_CHAIN_FIND_FAMILIAR_INVOCATION_MODE,
-  WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
-  WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
-  WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
-  WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
   battleAmmunitionStock,
   battleAdmittedSpellPresentations,
   battleId,
@@ -334,12 +330,7 @@ describe("manual MCP battle surface coverage", () => {
         character(sapRoot, {
           combatantId: fighterId,
           initiative: 20,
-          characterUnitRefs: [
-            {
-              unit: sapRoot.unitLibrary.requireUnit("mastery_sap"),
-              supportProfiles: [WEAPON_MASTERY_SAP_SUPPORT_PROFILE],
-            },
-          ],
+          characterUnitRefs: [admittedMasteryUnitRef(sapRoot, "mastery_sap")],
           weaponMasteries: [
             { weaponUnitId: authoredUnitId("weapon_longsword") },
           ],
@@ -389,10 +380,7 @@ describe("manual MCP battle surface coverage", () => {
             },
           },
           characterUnitRefs: [
-            {
-              unit: toppleRoot.unitLibrary.requireUnit("mastery_topple"),
-              supportProfiles: [WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE],
-            },
+            admittedMasteryUnitRef(toppleRoot, "mastery_topple"),
           ],
           weaponMasteries: [
             { weaponUnitId: authoredUnitId("weapon_quarterstaff") },
@@ -434,12 +422,7 @@ describe("manual MCP battle surface coverage", () => {
               grip: "two_handed",
             },
           },
-          characterUnitRefs: [
-            {
-              unit: root.unitLibrary.requireUnit("mastery_cleave"),
-              supportProfiles: [WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE],
-            },
-          ],
+          characterUnitRefs: [admittedMasteryUnitRef(root, "mastery_cleave")],
           weaponMasteries: [
             { weaponUnitId: authoredUnitId("weapon_greataxe") },
           ],
@@ -2384,6 +2367,20 @@ function weaponAttack(
 
 const SYNTHETIC_GRAZE_WEAPON_NAME = "Synthetic Graze Weapon";
 
+/** A mastery record with the support profiles Battle admits for it. */
+function admittedMasteryUnitRef(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  unitId: string,
+): BattleUnitRef {
+  const unit = root.unitLibrary.requireUnit(unitId);
+  const ref = battleUnitRefWithSupportProfiles({
+    unit,
+    unitRef: { unitId: unit.id },
+  });
+  if (Result.isFailure(ref)) throw new Error(ref.failure.message);
+  return ref.success;
+}
+
 function syntheticGrazeWeaponUnit(
   root: Root,
 ): Extract<UnitRecord, { readonly kind: "weapon" }> {
@@ -2429,10 +2426,7 @@ function grazeCharacter(
     },
     characterUnitRefs: [
       { unit: weapon, supportProfiles: [] },
-      {
-        unit: root.unitLibrary.requireUnit("mastery_graze"),
-        supportProfiles: [WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE],
-      },
+      admittedMasteryUnitRef(root, "mastery_graze"),
       ...(input.unitRefs ?? []),
     ],
     weaponMasteries: [{ weaponUnitId: weapon.id }],

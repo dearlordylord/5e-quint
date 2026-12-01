@@ -15,7 +15,15 @@ let mastery_cleave =
 
       , mechanics =
           { family = "on_hit_trigger"
-          , trigger = { kind = "weapon_hit_melee_only" }
+          , trigger =
+              { on = "attack_hit"
+              , filter.anyOf =
+                [ { attackSource = "weapon"
+                  , attackRange = "melee"
+                  , target = "creature"
+                  }
+                ]
+              }
           , optional = True
           , usageLimit = { kind = "once_per_turn" }
           , effect =

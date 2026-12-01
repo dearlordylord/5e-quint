@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -9,13 +10,76 @@ import {
 import { battleUnitSupportProfilesForUnit } from "../unit-feature-support.ts";
 import { admitWeaponMasteryProcedure } from "./weapon-mastery.ts";
 
+const weaponAttackOnACreature = { attackSource: "weapon", target: "creature" };
+
+// Each mastery's trigger, from its own text: Cleave "If you hit a creature with
+// a melee attack roll using this weapon"; Graze "If your attack roll with this
+// weapon misses a creature"; Push, Sap and Topple "If you hit a creature with
+// this weapon"; Slow "If you hit a creature with this weapon and deal damage to
+// it".
 const canonicalMasteries = [
-  ["mastery_cleave", "weaponMasteryCleave"],
-  ["mastery_graze", "weaponMasteryGraze"],
-  ["mastery_push", "weaponMasteryPush"],
-  ["mastery_sap", "weaponMasterySap"],
-  ["mastery_slow", "weaponMasterySlow"],
-  ["mastery_topple", "weaponMasteryTopple"],
+  [
+    "mastery_cleave",
+    {
+      kind: "weaponMasteryCleave",
+      trigger: {
+        on: "attackHit",
+        filter: {
+          anyOf: [{ ...weaponAttackOnACreature, attackRange: "melee" }],
+        },
+      },
+    },
+  ],
+  [
+    "mastery_graze",
+    {
+      kind: "weaponMasteryGraze",
+      trigger: {
+        on: "attackMissed",
+        filter: { anyOf: [weaponAttackOnACreature] },
+      },
+    },
+  ],
+  [
+    "mastery_push",
+    {
+      kind: "weaponMasteryPush",
+      trigger: {
+        on: "attackHit",
+        filter: { anyOf: [weaponAttackOnACreature] },
+      },
+    },
+  ],
+  [
+    "mastery_sap",
+    {
+      kind: "weaponMasterySap",
+      trigger: {
+        on: "attackHit",
+        filter: { anyOf: [weaponAttackOnACreature] },
+      },
+    },
+  ],
+  [
+    "mastery_slow",
+    {
+      kind: "weaponMasterySlow",
+      trigger: {
+        on: "attackDamageDealt",
+        filter: { anyOf: [weaponAttackOnACreature] },
+      },
+    },
+  ],
+  [
+    "mastery_topple",
+    {
+      kind: "weaponMasteryTopple",
+      trigger: {
+        on: "attackHit",
+        filter: { anyOf: [weaponAttackOnACreature] },
+      },
+    },
+  ],
 ] as const;
 
 const canonicalUnsupportedMasteries = ["mastery_nick", "mastery_vex"] as const;
@@ -152,6 +216,72 @@ describe("atomic Weapon Mastery procedure admission", () => {
 
     expect(admitWeaponMasteryProcedure(malformedTopple).tag).toBe("rejected");
     expect(admitWeaponMasteryProcedure(malformedCleave).tag).toBe("rejected");
+  });
+
+  // Each mastery's effect acts on the creature the attack was made against,
+  // at one point of the attack.
+  test.each([
+    {
+      unitId: "mastery_sap",
+      name: "fires at another point of the attack",
+      trigger: {
+        on: "attack_missed",
+        filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+      },
+    },
+    {
+      unitId: "mastery_slow",
+      name: "fires before damage is dealt",
+      trigger: {
+        on: "attack_hit",
+        filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+      },
+    },
+    {
+      unitId: "mastery_push",
+      name: "fires for an object target",
+      trigger: {
+        on: "attack_hit",
+        filter: { anyOf: [{ attackSource: "weapon" }] },
+      },
+    },
+    {
+      unitId: "mastery_graze",
+      name: "fires for an object in one alternative",
+      trigger: {
+        on: "attack_missed",
+        filter: {
+          anyOf: [
+            { attackSource: "weapon", target: "creature" },
+            { attackSource: "weapon", target: "object" },
+          ],
+        },
+      },
+    },
+    {
+      unitId: "mastery_graze",
+      name: "fires on a hit",
+      trigger: {
+        on: "attack_hit",
+        filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+      },
+    },
+  ] as const)("$unitId rejects a trigger that $name", ({ unitId, trigger }) => {
+    const procedure = canonicalMasteries.find(([id]) => id === unitId)?.[1]
+      .kind;
+    const unit = unitLibrary.requireUnit(unitId);
+    if (unit.kind !== "mastery") {
+      throw new Error("Expected a mastery record.");
+    }
+    const malformed = unitMechanicsVariant(unit, {
+      id: `synthetic_trigger_${unitId}`,
+      mechanics: { ...unit.mechanics, trigger },
+    });
+
+    expect(admitWeaponMasteryProcedure(malformed)).toMatchObject({
+      tag: "rejected",
+      issues: [{ procedure }],
+    });
   });
 
   test("rejects a represented mastery outside the admitted atomic five", () => {

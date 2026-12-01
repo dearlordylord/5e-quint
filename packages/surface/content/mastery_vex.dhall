@@ -10,7 +10,10 @@ let masteryVex =
       , mechanics =
           { family = "on_hit_trigger"
           , optional = False
-          , trigger = { kind = "weapon_hit_with_damage" }
+          , trigger =
+              { on = "attack_damage_dealt"
+              , filter.anyOf = [ { attackSource = "weapon", target = "creature" } ]
+              }
           , effect =
               { kind = "modify_roll_advantage"
               , mode = "advantage"

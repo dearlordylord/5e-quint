@@ -227,6 +227,8 @@ import {
 } from "./character-execution-admission.ts";
 import { bindCharacterWeaponAttackExecutionWeapon } from "./character-weapon-execution-admission.ts";
 import { admitWeaponDefinition } from "./procedure-admission/weapon-definition.ts";
+import { admitWeaponMasteryProcedure } from "./procedure-admission/weapon-mastery.ts";
+import type { BattleWeaponMasterySupportProfile } from "./unit-feature-execution-constants.ts";
 import { weaponMasteryIsSelectedForWeapon } from "./character-creature-execution-facts.ts";
 import {
   characterBattleCreatureInitWeaponAttack,
@@ -326,12 +328,6 @@ import {
   startBattle,
   TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES,
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
-  WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
-  WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
-  WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
-  WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
-  WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
-  WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
   WEAPON_OR_UNARMED_CRITICAL_RANGE_19_SUPPORT_PROFILE,
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
   ordinaryMovementPath,
@@ -1422,52 +1418,58 @@ export function cunningStrikeUnitRefs(): Extract<
   ];
 }
 
+/** A mastery record with the support profile Battle admits for it. */
+export function admittedWeaponMasteryUnitRef(
+  unitId: string,
+): Extract<
+  CharacterBattleCombatantInit["creatureInit"],
+  { readonly kind: "character" }
+>["characterUnitRefs"][number] {
+  return {
+    unit: unitLibrary.requireUnit(unitId),
+    supportProfiles: [admittedWeaponMasterySupportProfile(unitId)],
+  };
+}
+
+/** The support profile Battle admits for a mastery record. */
+export function admittedWeaponMasterySupportProfile(
+  unitId: string,
+): BattleWeaponMasterySupportProfile {
+  const admission = admitWeaponMasteryProcedure(
+    unitLibrary.requireUnit(unitId),
+  );
+  if (admission.tag !== "admitted") {
+    throw new Error(`Expected Battle to admit Weapon Mastery ${unitId}.`);
+  }
+  return admission.procedure.facts;
+}
+
 export function masterySapUnitRefs(): Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
 >["characterUnitRefs"] {
-  return [
-    {
-      unit: unitLibrary.requireUnit("mastery_sap"),
-      supportProfiles: [WEAPON_MASTERY_SAP_SUPPORT_PROFILE],
-    },
-  ];
+  return [admittedWeaponMasteryUnitRef("mastery_sap")];
 }
 
 export function masteryToppleUnitRefs(): Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
 >["characterUnitRefs"] {
-  return [
-    {
-      unit: unitLibrary.requireUnit("mastery_topple"),
-      supportProfiles: [WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE],
-    },
-  ];
+  return [admittedWeaponMasteryUnitRef("mastery_topple")];
 }
 
 export function masteryCleaveUnitRefs(): Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
 >["characterUnitRefs"] {
-  return [
-    {
-      unit: unitLibrary.requireUnit("mastery_cleave"),
-      supportProfiles: [WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE],
-    },
-  ];
+  return [admittedWeaponMasteryUnitRef("mastery_cleave")];
 }
 
 export function masteryGrazeUnitRefs(): Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
 >["characterUnitRefs"] {
-  return [
-    {
-      unit: unitLibrary.requireUnit("mastery_graze"),
-      supportProfiles: [WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE],
-    },
-  ];
+  return [admittedWeaponMasteryUnitRef("mastery_graze")];
 }
 
 export function tacticalMasterReplacementUnitRefs(): Extract<
@@ -1484,18 +1486,9 @@ export function tacticalMasterReplacementUnitRefs(): Extract<
         },
       ],
     },
-    {
-      unit: unitLibrary.requireUnit("mastery_push"),
-      supportProfiles: [WEAPON_MASTERY_PUSH_SUPPORT_PROFILE],
-    },
-    {
-      unit: unitLibrary.requireUnit("mastery_sap"),
-      supportProfiles: [WEAPON_MASTERY_SAP_SUPPORT_PROFILE],
-    },
-    {
-      unit: unitLibrary.requireUnit("mastery_slow"),
-      supportProfiles: [WEAPON_MASTERY_SLOW_SUPPORT_PROFILE],
-    },
+    admittedWeaponMasteryUnitRef("mastery_push"),
+    admittedWeaponMasteryUnitRef("mastery_sap"),
+    admittedWeaponMasteryUnitRef("mastery_slow"),
   ];
 }
 

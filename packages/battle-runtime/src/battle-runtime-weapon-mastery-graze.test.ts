@@ -168,16 +168,25 @@ function withGoblinDefense(
   });
 }
 
+// Graze: "If your attack roll with this weapon misses a creature".
+const srdGrazeSupportProfile = {
+  kind: WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+  trigger: {
+    on: "attackMissed",
+    filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+  },
+} as const;
+
 describe("battle runtime: Weapon Mastery Graze", () => {
   test("admits the SRD Graze mastery and a weapon whose mastery is Graze", () => {
     const graze = unitLibrary.requireUnit("mastery_graze");
     expect(admitWeaponMasteryProcedure(graze)).toMatchObject({
       tag: "admitted",
-      procedure: { facts: WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE },
+      procedure: { facts: srdGrazeSupportProfile },
     });
     const supportProfiles = battleUnitSupportProfilesForUnit({ unit: graze });
     expect(Result.getOrThrow(supportProfiles)).toEqual([
-      WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+      srdGrazeSupportProfile,
     ]);
     expect(testGrazeWeaponAttack().weapon).toMatchObject({
       masteryProperty: "graze",

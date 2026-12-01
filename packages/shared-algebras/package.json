@@ -13,6 +13,7 @@
     "./action-economy-algebra": "./src/action-economy-algebra.ts",
     "./ability-score-algebra": "./src/ability-score-algebra.ts",
     "./attack-roll-algebra": "./src/attack-roll-algebra.ts",
+    "./attack-outcome-trigger-algebra": "./src/attack-outcome-trigger-algebra.ts",
     "./elapsed-time-algebra": "./src/elapsed-time-algebra.ts",
     "./stable-recovery-algebra": "./src/stable-recovery-algebra.ts",
     "./runtime-dice-algebra": "./src/runtime-dice-algebra.ts",

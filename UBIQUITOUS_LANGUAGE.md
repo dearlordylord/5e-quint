@@ -53,6 +53,7 @@ It points to the applicable SRD passages without duplicating their text here.
 - **Rider** is project vocabulary, not SRD vocabulary, for a secondary rules payload attached to a specific host procedure, trigger, or outcome. A rider is not a standalone action unless RAW makes it one.
 - An **Attack Damage Rider** is a rider whose host is an attack-roll hit or attack damage step, and whose payload adds, replaces, or modifies attack damage. It is optional only when the source rule gives the player a choice.
 - Prefer domain-specific names at implementation boundaries, such as `attackDamageRider`, `saveDamageReplacement`, or `reactionDamageReduction`, rather than using `rider` alone when the host procedure matters.
+- An **Attack Outcome Trigger** is project vocabulary for when a feature that fires during an attack fires: an event of the attack (it hits, it misses, or it deals damage) and a filter of the attacks it fires for. The filter is a list of alternatives; each names facets of the attack (what it is made with, whether its attack roll is melee or ranged, and whether it is made against a creature or an object) that must all hold, and a facet it leaves out doesn't constrain the attack. It is read from the feature's own text, such as Cleave's "If you hit a creature with a melee attack roll using this weapon" or Savage Attacker's "when you hit a target with a weapon".
 
 ## Resource Consumption
 

@@ -49,7 +49,8 @@ function fighterSlowProcedureRef(state: BattleState) {
   const binding = fighter.origin.execution.procedureBindings.find(
     (candidate) =>
       candidate.procedure.kind === "unitSupportProfile" &&
-      candidate.procedure.execution === "weaponMasterySlow",
+      typeof candidate.procedure.execution === "object" &&
+      candidate.procedure.execution.kind === "weaponMasterySlow",
   );
   if (binding === undefined) {
     throw new Error("Expected the fighter's Slow procedure.");

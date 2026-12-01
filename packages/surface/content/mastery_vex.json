@@ -16,7 +16,15 @@
     "family": "on_hit_trigger",
     "optional": false,
     "trigger": {
-      "kind": "weapon_hit_with_damage"
+      "filter": {
+        "anyOf": [
+          {
+            "attackSource": "weapon",
+            "target": "creature"
+          }
+        ]
+      },
+      "on": "attack_damage_dealt"
     }
   },
   "name": "Vex",

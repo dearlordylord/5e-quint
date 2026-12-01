@@ -1,4 +1,7 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  admittedWeaponMasterySupportProfile,
+  battleResolutionHolesForTest,
+} from "./battle-runtime.test-support.ts";
 import {
   unitId as parseSharedUnitId,
   type UnitId,
@@ -57,9 +60,7 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 
 import {
-  WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
-  WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
   battleReducerStartRouteEvent,
   battleId,
   characterId,
@@ -109,19 +110,16 @@ const weaponMasteryPropertyScenarios = {
     attackName: "Longsword",
     weaponUnitId: "weapon_longsword",
     grip: "one_handed",
-    supportProfile: WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   },
   mastery_topple: {
     attackName: "Quarterstaff",
     weaponUnitId: "weapon_quarterstaff",
     grip: "one_handed",
-    supportProfile: WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
   },
   mastery_cleave: {
     attackName: "Greataxe",
     weaponUnitId: "weapon_greataxe",
     grip: "two_handed",
-    supportProfile: WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
   },
 } as const;
 type WeaponMasteryPropertyUnitId = keyof typeof weaponMasteryPropertyScenarios;
@@ -798,7 +796,7 @@ function weaponMasteryAttackerInit(
         },
         {
           unit: unitLibrary.requireUnit(unitId),
-          supportProfiles: [scenario.supportProfile],
+          supportProfiles: [admittedWeaponMasterySupportProfile(unitId)],
         },
       ],
       weaponMasteries: [
@@ -1082,7 +1080,9 @@ function projectWeaponMasteryState(input: {
       ? attacker.origin.execution.procedureBindings.find(
           (binding) =>
             binding.procedure.kind === "unitSupportProfile" &&
-            binding.procedure.execution === WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
+            typeof binding.procedure.execution === "object" &&
+            binding.procedure.execution.kind ===
+              WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
         )?.procedureRef
       : undefined;
   if (

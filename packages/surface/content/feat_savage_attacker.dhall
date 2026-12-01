@@ -11,7 +11,10 @@ let savageAttacker =
           }
         , family = "on_hit_trigger"
         , optional = True
-        , trigger.kind = "weapon_hit"
+        , trigger =
+          { on = "attack_hit"
+          , filter.anyOf = [ { attackSource = "weapon" } ]
+          }
         , usageLimit.kind = "once_per_turn"
         }
       , name = "Savage Attacker"

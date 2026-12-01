@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT31 feat_savage_attacker
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT21 mycelium_step
@@ -31,6 +32,7 @@ import {
   attackDamageRiderBattleUnitRef,
   savageAttackerBattle,
   savageAttackerBattleUnitRef,
+  savageAttackerSupportProfile,
 } from "./unit-profile-admission-feature-fixture.test-support.ts";
 import {
   battleUnitRefWithSupportProfiles,
@@ -40,7 +42,6 @@ import {
   myceliumStepInput,
   parseSupportedUnitFeatureProfile,
   resolveBattleSubject,
-  WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE,
 } from "./unit-profile-admission.test-support.ts";
 import { battleWeaponDamageDiceRollChoiceSupportForUnit } from "./unit-feature-support.ts";
 import type { BattleState } from "./unit-profile-admission.test-support.ts";
@@ -55,7 +56,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
     ).toEqual(
       Result.succeed({
         unit,
-        supportProfiles: [WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE],
+        supportProfiles: [savageAttackerSupportProfile],
       }),
     );
     expect(profile).toEqual(
@@ -64,7 +65,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
         unit,
         damageDiceChoice: {
           optional: true,
-          trigger: "weaponHit",
+          trigger: savageAttackerSupportProfile.trigger,
           usageLimit: "oncePerTurn",
           diceScope: "weaponDamageDice",
           choose: "eitherRoll",
@@ -87,6 +88,50 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
       "unsupported",
     );
   });
+
+  // The choice rerolls a weapon's damage dice, so Battle admits only a trigger
+  // that fires on a hit, and only for weapon attacks.
+  test.each([
+    {
+      name: "fires on a miss",
+      trigger: {
+        on: "attack_missed",
+        filter: { anyOf: [{ attackSource: "weapon" }] },
+      },
+    },
+    {
+      name: "fires for an unarmed strike",
+      trigger: {
+        on: "attack_hit",
+        filter: {
+          anyOf: [
+            { attackSource: "weapon" },
+            { attackSource: "unarmed_strike" },
+          ],
+        },
+      },
+    },
+    {
+      name: "fires for any attack source",
+      trigger: { on: "attack_hit", filter: { anyOf: [{}] } },
+    },
+  ] as const)(
+    "savage attacker support rejects a trigger that $name",
+    ({ trigger }) => {
+      const unit = unitLibrary.requireUnit(savageAttackerUnitId);
+      if (unit.kind !== "feat" || unit.mechanics.family !== "on_hit_trigger") {
+        throw new Error("Expected Savage Attacker mechanics.");
+      }
+      const nearMiss = unitMechanicsVariant(unit, {
+        id: "synthetic_savage_attacker_trigger",
+        mechanics: { ...unit.mechanics, trigger },
+      });
+
+      expect(battleWeaponDamageDiceRollChoiceSupportForUnit(nearMiss)).toBe(
+        "unsupported",
+      );
+    },
+  );
 
   test("savage attacker support projection chooses either weapon damage dice candidate on a weapon hit", () => {
     const session = savageAttackerBattle({
