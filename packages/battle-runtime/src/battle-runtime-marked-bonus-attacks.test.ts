@@ -131,6 +131,68 @@ function restoredPaidAttack(
       );
     }
   }
+  if (phase === "choice") {
+    const accepted = saved.success;
+    const replay = accepted.pendingReplay;
+    if (replay === null) throw new Error("Expected an owned attack replay.");
+    for (const [continuation, message] of [
+      [
+        Object.assign({ ...accepted }, { pendingReplay: null }),
+        "Saved pending Battle transaction has no owning inputs.",
+      ],
+      [
+        {
+          ...accepted,
+          pendingReplay: { ...replay, rootSession: accepted.sessions.length },
+        },
+        "Saved pending Battle transaction predecessor is absent.",
+      ],
+      [
+        {
+          ...accepted,
+          pendingReplay: { ...replay, rootSession: accepted.currentSession },
+        },
+        "Saved pending Battle transaction did not start at a settled point.",
+      ],
+      [
+        { ...accepted, currentSession: replay.rootSession },
+        "The saved pending transaction belongs to a different session.",
+      ],
+      [
+        Object.assign({ ...accepted }, { pending: null }),
+        "Saved Battle has orphaned transaction inputs.",
+      ],
+      [
+        { ...accepted, pending: null, pendingReplay: null },
+        expect.stringContaining("requires its pending transaction"),
+      ],
+      [
+        {
+          ...accepted,
+          pendingReplay: {
+            ...replay,
+            operations: [
+              {
+                kind: "ordinarySubject",
+                subject: {
+                  tag: "runtimeCommand",
+                  command: "endTurn",
+                  actorId: fighterId,
+                },
+                fills: [],
+              },
+            ],
+          },
+        },
+        "Saved pending Battle transaction does not replay to an input frontier.",
+      ],
+    ] as const) {
+      expect(restoreBattleRuntimeContinuation(continuation)).toMatchObject({
+        _tag: "Failure",
+        failure: message,
+      });
+    }
+  }
   const restored = restoreBattleRuntimeContinuation(
     structuredClone(saved.success),
   );
@@ -562,18 +624,56 @@ test.each([
       fighterId,
       "synthetic_mark_echo",
     );
+    const sight = {
+      kind: "visibleSecondaryDamageTarget",
+      observerId: fighterId,
+      originalTargetId: originalId,
+      targetId: secondId,
+      sourceProcedureRef: featureRef,
+      distanceFromOriginalTargetFeet: movementFeet(30),
+    } as const;
     const secondary = targetFill(current.choice, secondId, [
-      {
-        kind: "visibleSecondaryDamageTarget",
-        observerId: fighterId,
-        originalTargetId: originalId,
-        targetId: secondId,
-        sourceProcedureRef: featureRef,
-        distanceFromOriginalTargetFeet: movementFeet(30),
-      },
+      sight,
       ...(scenario === "ordered" ? [reactionFact(secondId)] : []),
     ]);
+    if (scenario === "direct") {
+      expect(
+        current.apply([targetFill(current.choice, originalId)]),
+      ).toMatchObject({
+        tag: "invalid",
+        message: expect.stringContaining("different visible creature"),
+      });
+      for (const facts of [
+        [],
+        [sight, sight],
+        [{ ...sight, observerId: originalId }],
+        [{ ...sight, originalTargetId: secondId }],
+        [{ ...sight, targetId: originalId }],
+        [{ ...sight, distanceFromOriginalTargetFeet: movementFeet(31) }],
+      ]) {
+        expect(
+          current.apply([targetFill(current.choice, secondId, facts)]),
+        ).toMatchObject({
+          tag: "invalid",
+          message: expect.stringContaining("Hunter’s sight"),
+        });
+      }
+    }
     const die = requireHole(current.apply([secondary]), "rolledDice");
+    if (scenario === "direct") {
+      expect(
+        current.apply([
+          secondary,
+          {
+            ...damageRollFillWithGroups(die, [[4]]),
+            holeId: current.choice.holeId,
+          },
+        ]),
+      ).toMatchObject({
+        tag: "invalid",
+        message: expect.stringContaining("Roll only the mark’s extra damage"),
+      });
+    }
     expect(
       current.apply([secondary, damageRollFillWithGroups(die, [[4, 4]])]).tag,
     ).toBe("invalid");
