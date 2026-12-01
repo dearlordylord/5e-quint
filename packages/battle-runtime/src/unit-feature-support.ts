@@ -2996,6 +2996,20 @@ export function battleAttackDamageRiderSupportForUnit(
     : "attackDamageRider";
 }
 
+type OnHitTriggerClassFeatureTrigger = Extract<
+  Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>["mechanics"],
+  { readonly family: "on_hit_trigger" }
+>["trigger"];
+
+function isHitWithAttackRollTrigger(
+  trigger: OnHitTriggerClassFeatureTrigger,
+): trigger is Extract<
+  OnHitTriggerClassFeatureTrigger,
+  { readonly kind: "hit_with_attack_roll" }
+> {
+  return "kind" in trigger && trigger.kind === "hit_with_attack_roll";
+}
+
 function attackDamageRiderMechanicsProjection(
   unit: AuthoredUnitSource,
 ): AttackDamageRiderMechanicsProjection | null {
@@ -3007,8 +3021,7 @@ function attackDamageRiderMechanicsProjection(
   }
   const mechanics = unit.mechanics;
   if (
-    !("kind" in mechanics.trigger) ||
-    mechanics.trigger.kind !== "hit_with_attack_roll" ||
+    !isHitWithAttackRollTrigger(mechanics.trigger) ||
     !("usageLimit" in mechanics) ||
     mechanics.usageLimit.kind !== "once_per_turn" ||
     mechanics.effect.kind !== "add_attack_damage_dice" ||
