@@ -5,6 +5,7 @@ import grazeInput from "../../content/mastery_graze.json";
 import nickInput from "../../content/mastery_nick.json";
 import vexInput from "../../content/mastery_vex.json";
 import { decodeUnitRecordSync } from "../surface/schema.ts";
+import { describeAttackOutcomeTrigger } from "./tracer-mastery.ts";
 import { traceUnit as traceUnitResult } from "./tracer-public.ts";
 import {
   traceAtomKinds,
@@ -120,4 +121,28 @@ describe("Surface Weapon Mastery trace projections", () => {
       ).toEqual(edges);
     },
   );
+});
+
+describe("Surface Attack Outcome Trigger labels", () => {
+  test("labels the event and each alternative by the facets it names", () => {
+    expect(
+      describeAttackOutcomeTrigger({
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: {
+          anyOf: [
+            {
+              attackSource: "weapon",
+              attackRange: "melee",
+              target: "creature",
+            },
+            { attackSource: "unarmed_strike" },
+            {},
+          ],
+        },
+      }),
+    ).toBe(
+      "(attack_hit: weapon, melee attack, against creature or unarmed_strike or any attack)",
+    );
+  });
 });
