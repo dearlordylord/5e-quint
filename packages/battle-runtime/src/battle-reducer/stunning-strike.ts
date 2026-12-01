@@ -43,7 +43,9 @@ import {
   offeredTriggeredUse,
   triggeredUseEntry,
   withCombatantAtPoint,
-  triggeredUseFollowUpHoleKeys,
+  triggeredUseFollowUp,
+  triggeredUseFollowUpFill,
+  type TriggeredUseFollowUp,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
 } from "./triggered-use-stage.ts";
@@ -98,10 +100,11 @@ export function stunningStrikeHitUseEntry(
 ): TriggeredUseEntry | null {
   const hit = stunningStrikeHit(input);
   if (hit === null) return null;
-  const saveHole = triggeredUseFollowUpHoleKeys(
+  const saveHole = triggeredUseFollowUp(
     point,
     hit.procedureRef,
     STUNNING_STRIKE_SAVE_STEP,
+    "savingThrowOutcome",
   );
   return triggeredUseEntry(
     offeredTriggeredUse({
@@ -110,13 +113,11 @@ export function stunningStrikeHitUseEntry(
       label: "Stunning Strike",
     }),
     () => ({
-      followUps: [saveHole.holeId],
+      followUps: [saveHole],
       run: (state) =>
         resolveStunningStrikeAttempt(
           state,
-          input.fills.savingThrows.find(
-            (fill) => fill.holeId === saveHole.holeId,
-          ),
+          triggeredUseFollowUpFill(input.fills, saveHole),
           hit,
           saveHole,
         ),
@@ -194,9 +195,7 @@ function applyStunningStrikeSavingThrow(
   }));
 }
 
-type StunningStrikeSaveHoleKeys = ReturnType<
-  typeof triggeredUseFollowUpHoleKeys
->;
+type StunningStrikeSaveHoleKeys = TriggeredUseFollowUp<"savingThrowOutcome">;
 
 function stunningStrikeSavingThrowHole(
   state: BattleState,
@@ -212,7 +211,8 @@ function stunningStrikeSavingThrowHole(
   const ability = hit.execution.stunningStrike.savingThrow.ability;
   return {
     kind: "savingThrowOutcome",
-    ...saveHole,
+    holeId: saveHole.holeId,
+    holeInstanceKey: saveHole.holeInstanceKey,
     label: "Stunning Strike Constitution Saving Throw",
     ...unitFeatureSingleTargetSavingThrowProjection({
       state,

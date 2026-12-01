@@ -25,7 +25,8 @@ import {
   withCombatantAtPoint,
   triggeredUseEntry,
   triggeredUseFillsAtPointIssue,
-  triggeredUseFollowUpHoleKeys,
+  triggeredUseFollowUp,
+  triggeredUseFollowUpFill,
   type OfferedTriggeredUse,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
@@ -187,17 +188,16 @@ function toppleUseEntry(
   point: BattleAttackOutcomePoint,
   topple: OfferedWeaponMasteryUse,
 ): TriggeredUseEntry {
-  const saveHole = triggeredUseFollowUpHoleKeys(
+  const saveHole = triggeredUseFollowUp(
     point,
     topple.useRef,
     TOPPLE_SAVE_STEP,
+    "savingThrowOutcome",
   );
   return triggeredUseEntry(topple, () => ({
-    followUps: [saveHole.holeId],
+    followUps: [saveHole],
     run: (state) => {
-      const save = input.fills.savingThrows.find(
-        (fill) => fill.holeId === saveHole.holeId,
-      );
+      const save = triggeredUseFollowUpFill(input.fills, saveHole);
       if (save === undefined) {
         return withParticipantsAtPoint(state, input, (attacker, target) => ({
           tag: "needsHoles",

@@ -366,24 +366,6 @@ export const BRUTAL_STRIKE_DECISION_HOLE_ID = holeId(
 export const BRUTAL_STRIKE_DECISION_HOLE_INSTANCE = holeInstanceKey(
   "battle:unit-feature:brutal-strike:decision",
 );
-export const BRUTAL_STRIKE_EFFECT_DECISION_HOLE_ID = holeId(
-  "battle:unit-feature:brutal-strike:effect-decision",
-);
-export const BRUTAL_STRIKE_EFFECT_DECISION_HOLE_INSTANCE = holeInstanceKey(
-  "battle:unit-feature:brutal-strike:effect-decision",
-);
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_DECISION_HOLE_ID = holeId(
-  "battle:unit-feature:brutal-strike:forceful-blow-movement:decision",
-);
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_DECISION_HOLE_INSTANCE =
-  holeInstanceKey(
-    "battle:unit-feature:brutal-strike:forceful-blow-movement:decision",
-  );
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_ID = holeId(
-  "battle:unit-feature:brutal-strike:forceful-blow-movement",
-);
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_INSTANCE =
-  holeInstanceKey("battle:unit-feature:brutal-strike:forceful-blow-movement");
 export const CUNNING_STRIKE_SAVE_HOLE_ID = holeId(
   "battle:unit-feature:cunning-strike:save",
 );
@@ -491,12 +473,6 @@ export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID =
   holeId("battle:attack-damage-reduction-zero-damage-redirect:damage");
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_INSTANCE =
   holeInstanceKey("battle:attack-damage-reduction-zero-damage-redirect:damage");
-export const GRAPPLER_PUNCH_AND_GRAB_DECISION_HOLE_ID = holeId(
-  "battle:grappler:punch-and-grab:decision",
-);
-export const GRAPPLER_PUNCH_AND_GRAB_DECISION_HOLE_INSTANCE = holeInstanceKey(
-  "battle:grappler:punch-and-grab:decision",
-);
 export const WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID = holeId(
   "battle:weapon-mastery-cleave:decision",
 );

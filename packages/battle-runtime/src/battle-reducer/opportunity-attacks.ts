@@ -1176,6 +1176,10 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     targetSpatialFacts: input.context.targetSpatialFacts,
     fills: input.fillSet.triggeredUseFills,
+    // A reaction attack is no Attack action, and Brutal Strike's roll is
+    // chosen on its owner's turn.
+    brutalStrike: null,
+    attackAction: false,
   });
   if (hitUses.tag === "invalid") {
     return {

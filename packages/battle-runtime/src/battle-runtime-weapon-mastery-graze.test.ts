@@ -724,7 +724,8 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       ]),
     ).toMatchObject({
       tag: "invalid",
-      message: "Unit feature decision fill uses an unexpected Attack hole.",
+      message:
+        "A fill names a triggered use step the attackMissed outcome did not ask for.",
     });
   });
 });

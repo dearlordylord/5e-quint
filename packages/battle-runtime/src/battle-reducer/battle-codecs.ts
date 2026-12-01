@@ -2638,6 +2638,11 @@ const AdditionalStructuralHolePayloadMembers = [
         Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[2]),
         Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[3]),
       ]),
+      Schema.Tuple([
+        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[0]),
+        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[1]),
+        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[2]),
+      ]),
     ]),
   }),
 ] as const;
@@ -3867,11 +3872,6 @@ const BattleHolePayloadMembers = [
       Schema.Tuple([
         Schema.Literal(BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES[0]),
         Schema.Literal(BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES[1]),
-      ]),
-      Schema.Tuple([
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[0]),
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[1]),
-        Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[2]),
       ]),
       Schema.Tuple([
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[0]),
@@ -5313,7 +5313,6 @@ type BattleFillEncoded =
       readonly value:
         | "use"
         | (typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES)[number]
-        | (typeof BRUTAL_STRIKE_EFFECT_DECISION_CHOICES)[number]
         | (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number];
     }
   | {
@@ -6511,7 +6510,6 @@ export const BattleFillSchema: Schema.Codec<
       value: Schema.Literals([
         "use",
         ...BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES,
-        ...BRUTAL_STRIKE_EFFECT_DECISION_CHOICES,
         ...TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
       ]),
     }),

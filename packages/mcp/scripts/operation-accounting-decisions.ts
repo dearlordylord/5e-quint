@@ -1980,24 +1980,6 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitDecision,
     ),
-    forceful_blow: account(
-      "continuation",
-      "forceful_blow",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "resolveBrutalStrikeAfterDamage",
-      ),
-      REASONS.unitDecision,
-    ),
-    hamstring_blow: account(
-      "continuation",
-      "hamstring_blow",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "resolveBrutalStrikeAfterDamage",
-      ),
-      REASONS.unitDecision,
-    ),
     healFirst: account(
       "continuation",
       "healFirst",
@@ -4202,8 +4184,8 @@ export const OPERATION_ACCOUNTING = {
       "continuation",
       "brutalStrike",
       at(
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "resolveBrutalStrikeAfterDamage",
+        "packages/battle-runtime/src/battle-reducer/brutal-strike-effect.ts",
+        "brutalStrikeHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),

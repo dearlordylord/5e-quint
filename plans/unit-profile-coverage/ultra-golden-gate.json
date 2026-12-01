@@ -868,7 +868,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 79,
-              "runtime-test": 39
+              "runtime-test": 41
             }
           },
           "id": "mbt-parity-evidence",
@@ -1116,7 +1116,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 15,
               "focused-mbt": 79,
-              "runtime-test": 41
+              "runtime-test": 43
             }
           },
           "id": "mbt-parity-evidence",
@@ -1365,7 +1365,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 17,
               "focused-mbt": 82,
-              "runtime-test": 47
+              "runtime-test": 49
             }
           },
           "id": "mbt-parity-evidence",
@@ -1620,7 +1620,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 18,
               "focused-mbt": 82,
-              "runtime-test": 49
+              "runtime-test": 51
             }
           },
           "id": "mbt-parity-evidence",
@@ -1876,7 +1876,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 82,
-              "runtime-test": 51
+              "runtime-test": 53
             }
           },
           "id": "mbt-parity-evidence",
@@ -2133,7 +2133,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 82,
-              "runtime-test": 51
+              "runtime-test": 53
             }
           },
           "id": "mbt-parity-evidence",
@@ -2390,7 +2390,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 82,
-              "runtime-test": 51
+              "runtime-test": 53
             }
           },
           "id": "mbt-parity-evidence",
@@ -2635,7 +2635,7 @@
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 82,
-              "runtime-test": 51
+              "runtime-test": 53
             }
           },
           "id": "mbt-parity-evidence",

@@ -455,7 +455,7 @@ import {
 } from "./battle-reducer/domain-constants.ts";
 import {
   BRUTAL_STRIKE_EFFECT_DECISION_CHOICES,
-  type BrutalStrikeEffectDecisionChoice,
+  BRUTAL_STRIKE_OPTION_IDS,
 } from "./unit-feature-execution-constants.ts";
 import type {
   KnockedOutConditionState,
@@ -7309,7 +7309,6 @@ export type BattleUnitFeatureDecisionHole = {
   readonly choices:
     | readonly ["use", "decline"]
     | typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES
-    | typeof BRUTAL_STRIKE_EFFECT_DECISION_CHOICES
     | typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES;
 };
 export type BattleHitPointHealingPoolAllocation = {
@@ -7487,6 +7486,7 @@ export type AttackOutcomePointEvent =
 export const TRIGGERED_USE_CHOICES = [
   "use",
   ...OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
+  ...BRUTAL_STRIKE_OPTION_IDS,
 ] as const;
 export type TriggeredUseChoice = (typeof TRIGGERED_USE_CHOICES)[number];
 /** The choices of a use with one body: take it or decline it. */
@@ -7495,16 +7495,18 @@ export const TRIGGERED_USE_DECISION_CHOICES = [
   "decline",
 ] as const satisfies readonly TriggeredUseChoice[];
 /**
- * The choices one use's decision offers: take it or decline it, or impose one
- * of its body's effects or decline (Open Hand Technique).
+ * The choices one use's decision offers: take it or decline it, or cause one
+ * of its body's effects or decline (Open Hand Technique, Brutal Strike).
  */
 export type TriggeredUseDecisionChoices =
   | typeof TRIGGERED_USE_DECISION_CHOICES
-  | typeof OPEN_HAND_TECHNIQUE_DECISION_CHOICES;
+  | typeof OPEN_HAND_TECHNIQUE_DECISION_CHOICES
+  | typeof BRUTAL_STRIKE_EFFECT_DECISION_CHOICES;
 /**
  * A record whose trigger fired at an attack outcome, and whose rules text says
  * its owner "can" use it, asks whether they do (Stunning Strike, Open Hand
- * Technique, Push, Topple, Slow, Graze).
+ * Technique, Brutal Strike's effect, Punch and Grab, Push, Topple, Slow,
+ * Graze).
  */
 export type BattleTriggeredUseDecisionHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -8062,15 +8064,29 @@ export type BattleTriggeredUseDecisionFill = {
   readonly value: TriggeredUseChoice;
 };
 /**
+ * The kinds of fill a chosen use's body can ask for after its decision: a
+ * saving throw (Topple's), a further choice (Forceful Blow's move), a move,
+ * a grapple's outcome (Punch and Grab's).
+ */
+export const TRIGGERED_USE_FOLLOW_UP_FILL_KINDS = [
+  "savingThrowOutcome",
+  "unitFeatureDecision",
+  "movement",
+  "grappleOutcome",
+] as const;
+export type TriggeredUseFollowUpFillKind =
+  (typeof TRIGGERED_USE_FOLLOW_UP_FILL_KINDS)[number];
+export type TriggeredUseFollowUpFill = Extract<
+  BattleFill,
+  { readonly kind: TriggeredUseFollowUpFillKind }
+>;
+/**
  * The fills an attack received for its triggered uses: decisions, and the
- * follow-up saving throws chosen uses ask for (Topple's).
+ * follow-ups chosen uses ask for.
  */
 export type TriggeredUseFills = {
   readonly decisions: readonly BattleTriggeredUseDecisionFill[];
-  readonly savingThrows: readonly Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[];
+  readonly followUps: readonly TriggeredUseFollowUpFill[];
 };
 export type BattleBrutalStrikeForcefulBlowMovementFill = {
   readonly kind: "movement";
@@ -8193,8 +8209,8 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value:
         | "use"
+        | "decline"
         | BonusActionHealingMovementOrder
-        | BrutalStrikeEffectDecisionChoice
         | TacticalMasterReplacementDecision;
     }
   | {

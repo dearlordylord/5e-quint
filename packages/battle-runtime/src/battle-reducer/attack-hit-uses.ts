@@ -3,7 +3,12 @@ import type {
   BattleAttackOutcomePoint,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import {
+  brutalStrikeHitUseEntry,
+  type BrutalStrikeSelection,
+} from "./brutal-strike-effect.ts";
 import { openHandTechniqueHitUseEntry } from "./open-hand-technique.ts";
+import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   resolveTriggeredUsesAtPoint,
@@ -18,14 +23,19 @@ import {
 
 /**
  * The uses at an attack's hit point, as one stage: Stunning Strike, Open Hand
- * Technique, Push and Topple are offered with their decisions, the chosen ones
- * run in that order, and Sap, which just happens, comes last. On a miss
- * nothing is offered, so a decision or follow-up for this point is invalid.
+ * Technique, Push, Topple, Brutal Strike's effect and Punch and Grab are
+ * offered with their decisions, the chosen ones run in that order, and Sap,
+ * which just happens, comes last. On a miss nothing is offered, so a decision
+ * or follow-up for this point is invalid.
  */
 export function resolveAttackHitUses(
   input: WeaponMasteryUseInput & {
     readonly hit: boolean;
     readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+    /** The Brutal Strike its owner chose for this attack's roll, if any. */
+    readonly brutalStrike: BrutalStrikeSelection | null;
+    /** Whether the attack is part of the Attack action. */
+    readonly attackAction: boolean;
   },
 ): TriggeredUseBodyResult {
   const point = {
@@ -61,5 +71,27 @@ function attackHitUseEntries(
     stunningStrikeHitUseEntry(classFeatureInput, point),
     openHandTechniqueHitUseEntry(classFeatureInput, point),
     ...weaponMasteryHitUseEntries(input, point),
+    input.brutalStrike === null
+      ? null
+      : brutalStrikeHitUseEntry(
+          {
+            selection: input.brutalStrike,
+            targetId: input.target.combatantId,
+            fills: input.fills,
+          },
+          point,
+        ),
+    punchAndGrabHitUseEntry(
+      {
+        state: input.state,
+        attackerId: input.attacker.combatantId,
+        targetId: input.target.combatantId,
+        attack: input.attack,
+        attackAction: input.attackAction,
+        targetSpatialFacts: input.targetSpatialFacts,
+        fills: input.fills,
+      },
+      point,
+    ),
   ].flatMap((entry) => (entry === null ? [] : [entry]));
 }

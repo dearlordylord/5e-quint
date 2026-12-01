@@ -48,7 +48,9 @@ import {
 import {
   triggeredUseEntry,
   withCombatantAtPoint,
-  triggeredUseFollowUpHoleKeys,
+  triggeredUseFollowUp,
+  triggeredUseFollowUpFill,
+  type TriggeredUseFollowUp,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
 } from "./triggered-use-stage.ts";
@@ -75,9 +77,7 @@ type OpenHandTechniqueHit = {
 
 const OPEN_HAND_TECHNIQUE_SAVE_STEP = "save";
 
-type OpenHandTechniqueSaveHoleKeys = ReturnType<
-  typeof triggeredUseFollowUpHoleKeys
->;
+type OpenHandTechniqueSaveHoleKeys = TriggeredUseFollowUp<"savingThrowOutcome">;
 
 /**
  * Open Hand Technique as a triggered use at the attack's hit point (SRD 5.2.1
@@ -99,14 +99,13 @@ export function openHandTechniqueHitUseEntry(
 ): TriggeredUseEntry | null {
   const hit = openHandTechniqueHit(input);
   if (hit === null) return null;
-  const saveHole = triggeredUseFollowUpHoleKeys(
+  const saveHole = triggeredUseFollowUp(
     point,
     hit.procedureRef,
     OPEN_HAND_TECHNIQUE_SAVE_STEP,
+    "savingThrowOutcome",
   );
-  const savingThrow = input.fills.savingThrows.find(
-    (fill) => fill.holeId === saveHole.holeId,
-  );
+  const savingThrow = triggeredUseFollowUpFill(input.fills, saveHole);
   return triggeredUseEntry(
     {
       useRef: hit.procedureRef,
@@ -133,7 +132,7 @@ export function openHandTechniqueHitUseEntry(
           "pushAwayOnFailedSave",
           "applyConditionOnFailedSave",
           (saveChoice) => ({
-            followUps: [saveHole.holeId],
+            followUps: [saveHole],
             run: (state: BattleState) =>
               resolveOpenHandTechniqueSaveChoice(
                 state,
@@ -235,7 +234,8 @@ function openHandTechniqueSavingThrowHole(
   );
   return {
     kind: "savingThrowOutcome",
-    ...saveHole,
+    holeId: saveHole.holeId,
+    holeInstanceKey: saveHole.holeInstanceKey,
     label: `Open Hand Technique ${choice === "pushAwayOnFailedSave" ? "Strength" : "Dexterity"} Saving Throw`,
     ...unitFeatureSingleTargetSavingThrowProjection({
       state,

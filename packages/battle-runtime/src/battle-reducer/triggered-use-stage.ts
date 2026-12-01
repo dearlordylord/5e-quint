@@ -16,6 +16,8 @@ import type {
   TriggeredUseChoice,
   TriggeredUseDecisionChoices,
   TriggeredUseFills,
+  TriggeredUseFollowUpFill,
+  TriggeredUseFollowUpFillKind,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { TRIGGERED_USE_DECISION_CHOICES } from "../battle-state-execution.ts";
@@ -68,17 +70,42 @@ export function triggeredUseDecisionHoleId(
   return holeId(`${useKey(point, useRef)}:decision`);
 }
 
-/** The hole for a follow-up roll a chosen use's body asks for (Topple's save). */
-export function triggeredUseFollowUpHoleKeys(
+/** A follow-up a chosen use's body asks for: its hole, and the fill's kind. */
+export type TriggeredUseFollowUp<
+  Kind extends TriggeredUseFollowUpFillKind = TriggeredUseFollowUpFillKind,
+> = {
+  readonly holeId: BattleHoleId;
+  readonly holeInstanceKey: ReturnType<typeof holeInstanceKey>;
+  readonly kind: Kind;
+};
+
+/** The hole of one step a chosen use's body asks for (Topple's save). */
+export function triggeredUseFollowUp<Kind extends TriggeredUseFollowUpFillKind>(
   point: BattleAttackOutcomePoint,
   useRef: BattleProcedureExecutionRef,
   step: string,
-): {
-  readonly holeId: BattleHoleId;
-  readonly holeInstanceKey: ReturnType<typeof holeInstanceKey>;
-} {
+  kind: Kind,
+): TriggeredUseFollowUp<Kind> {
   const key = `${useKey(point, useRef)}:${step}`;
-  return { holeId: holeId(key), holeInstanceKey: holeInstanceKey(key) };
+  return { holeId: holeId(key), holeInstanceKey: holeInstanceKey(key), kind };
+}
+
+/**
+ * The fill for a follow-up, if received. The point has already rejected a
+ * fill of another kind at a requested follow-up's hole.
+ */
+export function triggeredUseFollowUpFill<
+  Kind extends TriggeredUseFollowUpFillKind,
+>(
+  fills: TriggeredUseFills,
+  followUp: TriggeredUseFollowUp<Kind>,
+): Extract<TriggeredUseFollowUpFill, { readonly kind: Kind }> | undefined {
+  return fills.followUps.find(
+    (
+      fill,
+    ): fill is Extract<TriggeredUseFollowUpFill, { readonly kind: Kind }> =>
+      fill.holeId === followUp.holeId && fill.kind === followUp.kind,
+  );
 }
 
 export function isTriggeredUseHoleId(candidate: BattleHoleId): boolean {
@@ -152,10 +179,10 @@ export function triggeredUseDecision<
 /** What a chosen use's body asks for and does at its point. */
 export type ChosenTriggeredUse = {
   /**
-   * The follow-up holes the body asks for (a save), so the point checks its
-   * fills before any body runs.
+   * The follow-ups the body asks for (a save, a move), so the point checks
+   * its fills before any body runs.
    */
-  readonly followUps: readonly BattleHoleId[];
+  readonly followUps: readonly TriggeredUseFollowUp[];
   readonly run: (state: BattleState) => TriggeredUseBodyResult;
 };
 
@@ -284,15 +311,15 @@ export function triggeredUseHoleNamesPoint(
 /**
  * The issue with a fill at this point that the point did not ask for: a
  * decision for a use its trigger did not offer there (or the attack never
- * reached the point), or a follow-up that no chosen use requested. Every
- * Outcome Point an attack can reach checks its fills here, with nothing
- * offered when its trigger did not fire.
+ * reached the point), or a follow-up no chosen use requested, or of another
+ * kind than it asked for. Every Outcome Point an attack can reach checks its
+ * fills here, with nothing offered when its trigger did not fire.
  */
 export function triggeredUseFillsAtPointIssue(
   fills: TriggeredUseFills,
   point: BattleAttackOutcomePoint,
   offered: readonly OfferedTriggeredUse[],
-  requestedFollowUps: readonly BattleHoleId[],
+  requestedFollowUps: readonly TriggeredUseFollowUp[],
 ): string | null {
   const prefix = pointKey(point);
   const offeredIds = new Set(
@@ -306,11 +333,13 @@ export function triggeredUseFillsAtPointIssue(
   if (unoffered !== undefined) {
     return `A triggered use decision names a use the ${point.outcome} outcome did not offer.`;
   }
-  const requestedIds = new Set(requestedFollowUps.map(String));
-  const unrequested = fills.savingThrows.find(
+  const unrequested = fills.followUps.find(
     (fill) =>
       String(fill.holeId).startsWith(prefix) &&
-      !requestedIds.has(String(fill.holeId)),
+      !requestedFollowUps.some(
+        (followUp) =>
+          followUp.holeId === fill.holeId && followUp.kind === fill.kind,
+      ),
   );
   return unrequested === undefined
     ? null
@@ -319,7 +348,7 @@ export function triggeredUseFillsAtPointIssue(
 
 /** Whether the command received any triggered use fill. */
 export function triggeredUseFillsArePresent(fills: TriggeredUseFills): boolean {
-  return fills.decisions.length > 0 || fills.savingThrows.length > 0;
+  return fills.decisions.length > 0 || fills.followUps.length > 0;
 }
 
 /** Whether any triggered use fill names a point of this attack roll. */
@@ -328,7 +357,7 @@ export function triggeredUseFillsNameAttack(
   attackRollHoleId: BattleHoleId,
 ): boolean {
   const prefix = `${TRIGGERED_USE_HOLE_ID_PREFIX}${String(attackRollHoleId)}:`;
-  return [...fills.decisions, ...fills.savingThrows].some((fill) =>
+  return [...fills.decisions, ...fills.followUps].some((fill) =>
     String(fill.holeId).startsWith(prefix),
   );
 }

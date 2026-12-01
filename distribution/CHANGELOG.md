@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Brutal Strike's effect and Grappler's Punch and Grab are now Triggered Uses
+  at the attack's hit, offered with the `triggeredUseDecision` hole beside
+  Stunning Strike, Open Hand Technique and the Weapon Mastery uses. Brutal
+  Strike's hole offers `forceful_blow`, `hamstring_blow` and `decline`;
+  Punch and Grab's offers `use` and `decline`. Forceful Blow's follow-up
+  movement decision (a `unitFeatureDecision`, `use` or `decline`), its
+  movement and Punch and Grab's grapple outcome are follow-ups keyed by the
+  use, so their fill slots and fixed hole ids go. Both now run before the
+  attack's damage, in the hit's order: Stunning Strike, Open Hand Technique,
+  Push, Topple, Brutal Strike's effect, Punch and Grab, then Sap. Brutal
+  Strike's extra damage is still rolled with the attack's damage.
+  `unitFeatureDecision` no longer carries `forceful_blow` or
+  `hamstring_blow`. Saved battles and continuations that hold a Brutal Strike
+  effect, Forceful Blow or Punch and Grab decision, movement or grapple
+  outcome must be migrated by hand.
+
 - Stunning Strike and Open Hand Technique are now Triggered Uses at the
   attack's hit, offered with the `triggeredUseDecision` hole beside the Weapon
   Mastery uses. The hole's `choices` are now the use's own: `use` and

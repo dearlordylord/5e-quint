@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FACTORY-549 fighter_tactical_shift
@@ -51,6 +51,7 @@ import {
   attackDamageDispositionHoleAfterFills,
   attackDamageDispositionFill,
   unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   characterSeed,
   heavyArmorClassState,
   statBlockCreatureInit,
@@ -3510,10 +3511,10 @@ describe("battle runtime: class action features", () => {
     }
     const effectDecision = findHole(
       battleResolutionHolesForTest(afterRoll),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(effectDecision).toMatchObject({
-      label: "Choose a Brutal Strike effect",
+      label: "Brutal Strike",
       choices: ["forceful_blow", "hamstring_blow", "decline"],
     });
     expect(
@@ -3529,13 +3530,13 @@ describe("battle runtime: class action features", () => {
             activatedOngoingFeatureProcedureRef:
               requireRecklessAttackProcedureRef(state),
           }),
-          unitFeatureDecisionFill(effectDecision, "decline"),
+          triggeredUseDecisionFill(effectDecision, "decline"),
         ],
       }),
     ).toMatchObject({
       tag: "invalid",
       message:
-        "A Brutal Strike effect can be chosen only after the selected attack roll hits.",
+        "A triggered use decision names a use the attackHit outcome did not offer.",
     });
     expect(
       resolveBattleSubject({
@@ -3550,12 +3551,13 @@ describe("battle runtime: class action features", () => {
             activatedOngoingFeatureProcedureRef:
               requireRecklessAttackProcedureRef(state),
           }),
-          unitFeatureDecisionFill(effectDecision, "use"),
+          triggeredUseDecisionFill(effectDecision, "use"),
         ],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: "Brutal Strike effect choice is not admitted at level 9.",
+      message:
+        "A triggered use decision must choose one of the choices its hole offers.",
     });
     const afterEffect = resolveBattleSubject({
       state: afterRoll.state,
@@ -3569,7 +3571,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
-        unitFeatureDecisionFill(effectDecision, "decline"),
+        triggeredUseDecisionFill(effectDecision, "decline"),
       ],
     });
     if (afterEffect.tag !== "needsHoles") {
@@ -3607,7 +3609,7 @@ describe("battle runtime: class action features", () => {
             activatedOngoingFeatureProcedureRef:
               requireRecklessAttackProcedureRef(state),
           }),
-          unitFeatureDecisionFill(effectDecision, "decline"),
+          triggeredUseDecisionFill(effectDecision, "decline"),
           damageRollFillWithGroups(damage, [[1], [1]]),
         ],
       }),
@@ -3684,7 +3686,7 @@ describe("battle runtime: class action features", () => {
     }
     const effectDecision = findHole(
       battleResolutionHolesForTest(afterRoll),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const afterEffect = resolveBattleSubject({
       state: afterRoll.state,
@@ -3698,7 +3700,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
-        unitFeatureDecisionFill(effectDecision, "decline"),
+        triggeredUseDecisionFill(effectDecision, "decline"),
       ],
     });
     if (afterEffect.tag !== "needsHoles") {
@@ -3823,7 +3825,7 @@ describe("battle runtime: class action features", () => {
     }
     const effectDecision = findHole(
       battleResolutionHolesForTest(afterSecondRoll),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const afterEffect = resolveBattleSubject({
       state: afterSecondRoll.state,
@@ -3832,7 +3834,7 @@ describe("battle runtime: class action features", () => {
         targetFill(secondTarget, goblinId),
         unitFeatureDecisionFill(secondDecision, "use"),
         attackRollFill(secondRoll, { total: 15, naturalD20: 10 }),
-        unitFeatureDecisionFill(effectDecision, "hamstring_blow"),
+        triggeredUseDecisionFill(effectDecision, "hamstring_blow"),
       ],
     });
     if (afterEffect.tag !== "needsHoles") {
@@ -4033,33 +4035,18 @@ describe("battle runtime: class action features", () => {
       subject: attackSubject,
       targetId: goblinId,
     });
+    // Both uses at the hit are asked first: Brutal Strike's effect, then
+    // Punch and Grab. Their bodies then run in that order, each asking for
+    // its follow-ups, before the damage.
     const effectDecision = findHole(
       battleResolutionHolesForTest(afterRoll),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
-    const afterEffect = resolveBattleSubject({
-      state: afterRoll.state,
-      subject: attackSubject,
-      fills: [
-        targetFill(target, goblinId),
-        unitFeatureDecisionFill(decision, "use"),
-        attackRollFill(roll, {
-          total: 15,
-          naturalD20: 10,
-          activatedOngoingFeatureProcedureRef:
-            requireRecklessAttackProcedureRef(state),
-        }),
-        unitFeatureDecisionFill(effectDecision, "forceful_blow"),
-      ],
+    expect(effectDecision).toMatchObject({
+      label: "Brutal Strike",
+      choices: ["forceful_blow", "hamstring_blow", "decline"],
     });
-    if (afterEffect.tag !== "needsHoles") {
-      throw new Error("Expected Forceful Blow hit to need damage.");
-    }
-    const damage = findHole(
-      battleResolutionHolesForTest(afterEffect),
-      "rolledDice",
-    );
-    const attackFills = [
+    const rollFills = [
       targetFill(target, goblinId),
       unitFeatureDecisionFill(decision, "use"),
       attackRollFill(roll, {
@@ -4068,64 +4055,88 @@ describe("battle runtime: class action features", () => {
         activatedOngoingFeatureProcedureRef:
           requireRecklessAttackProcedureRef(state),
       }),
-      unitFeatureDecisionFill(effectDecision, "forceful_blow"),
-      damageRollFillWithGroups(damage, [[1]]),
+      triggeredUseDecisionFill(effectDecision, "forceful_blow"),
     ] as const;
-    const afterDamage = resolveBattleSubject({
-      state: afterEffect.state,
+    const afterEffect = resolveBattleSubject({
+      state: afterRoll.state,
       subject: attackSubject,
-      fills: attackFills,
+      fills: rollFills,
     });
-    if (afterDamage.tag !== "needsHoles") {
-      throw new Error(
-        `Expected the combined hit to need Punch and Grab; got ${afterDamage.tag}${afterDamage.tag === "invalid" ? `: ${afterDamage.message}` : ""}.`,
-      );
+    if (afterEffect.tag !== "needsHoles") {
+      throw new Error("Expected the hit to ask about Punch and Grab.");
     }
     const punchAndGrabDecision = findHole(
-      battleResolutionHolesForTest(afterDamage),
-      "unitFeatureDecision",
+      battleResolutionHolesForTest(afterEffect),
+      "triggeredUseDecision",
     );
-    expect(punchAndGrabDecision.label).toBe("Use Punch and Grab");
-    const fillsThroughPunchAndGrabDecision = [
-      ...attackFills,
-      unitFeatureDecisionFill(punchAndGrabDecision, "use"),
-    ] as const;
-    const afterPunchAndGrabDecision = resolveBattleSubject({
-      state: afterDamage.state,
-      subject: attackSubject,
-      fills: fillsThroughPunchAndGrabDecision,
+    expect(punchAndGrabDecision).toMatchObject({
+      label: "Punch and Grab",
+      choices: ["use", "decline"],
     });
-    if (afterPunchAndGrabDecision.tag !== "needsHoles") {
-      throw new Error("Expected Punch and Grab to need its grapple outcome.");
-    }
-    const punchAndGrabOutcome = findHole(
-      battleResolutionHolesForTest(afterPunchAndGrabDecision),
-      "grappleOutcome",
-    );
-    const fillsThroughPunchAndGrab = [
-      ...fillsThroughPunchAndGrabDecision,
-      grappleOutcomeFill(punchAndGrabOutcome, false),
+    const decisionFills = [
+      ...rollFills,
+      triggeredUseDecisionFill(punchAndGrabDecision, "use"),
     ] as const;
-    const afterPunchAndGrab = resolveBattleSubject({
-      state: afterPunchAndGrabDecision.state,
+    const afterDecisions = resolveBattleSubject({
+      state: afterEffect.state,
       subject: attackSubject,
-      fills: fillsThroughPunchAndGrab,
+      fills: decisionFills,
     });
-    if (afterPunchAndGrab.tag !== "needsHoles") {
+    if (afterDecisions.tag !== "needsHoles") {
       throw new Error(
         "Expected Forceful Blow to offer its optional follow-up movement.",
       );
     }
     const movementDecision = findHole(
-      battleResolutionHolesForTest(afterPunchAndGrab),
+      battleResolutionHolesForTest(afterDecisions),
       "unitFeatureDecision",
     );
-    expect(movementDecision.choices).toEqual(["use", "decline"]);
+    expect(movementDecision).toMatchObject({
+      label: "Use Forceful Blow follow-up movement",
+      choices: ["use", "decline"],
+    });
+    // Punch and Grab's grapple and the damage follow the move.
+    const afterMoveDeclined = resolveBattleSubject({
+      state: afterDecisions.state,
+      subject: attackSubject,
+      fills: [
+        ...decisionFills,
+        unitFeatureDecisionFill(movementDecision, "decline"),
+      ],
+    });
+    if (afterMoveDeclined.tag !== "needsHoles") {
+      throw new Error("Expected Punch and Grab to need its grapple outcome.");
+    }
+    const punchAndGrabOutcome = findHole(
+      battleResolutionHolesForTest(afterMoveDeclined),
+      "grappleOutcome",
+    );
+    const afterGrapple = resolveBattleSubject({
+      state: afterMoveDeclined.state,
+      subject: attackSubject,
+      fills: [
+        ...decisionFills,
+        unitFeatureDecisionFill(movementDecision, "decline"),
+        grappleOutcomeFill(punchAndGrabOutcome, false),
+      ],
+    });
+    if (afterGrapple.tag !== "needsHoles") {
+      throw new Error("Expected the combined hit to need damage.");
+    }
+    const damage = findHole(
+      battleResolutionHolesForTest(afterGrapple),
+      "rolledDice",
+    );
+    const grappleAndDamage = [
+      grappleOutcomeFill(punchAndGrabOutcome, false),
+      damageRollFillWithGroups(damage, [[1]]),
+    ] as const;
 
+    // At Speed 0, Forceful Blow asks for no move.
     const zeroSpeedState = {
-      ...afterPunchAndGrab.state,
+      ...afterDecisions.state,
       grapples: [
-        ...afterPunchAndGrab.state.grapples,
+        ...afterDecisions.state.grapples,
         {
           grapplerId: wizardId,
           targetId: fighterId,
@@ -4139,7 +4150,7 @@ describe("battle runtime: class action features", () => {
       resolveBattleSubject({
         state: zeroSpeedState,
         subject: attackSubject,
-        fills: fillsThroughPunchAndGrab,
+        fills: [...decisionFills, ...grappleAndDamage],
       }),
     );
     expect(zeroSpeedResolution.shovePushes).toEqual([
@@ -4151,11 +4162,12 @@ describe("battle runtime: class action features", () => {
 
     const declined = requireResolved(
       resolveBattleSubject({
-        state: afterPunchAndGrab.state,
+        state: afterDecisions.state,
         subject: attackSubject,
         fills: [
-          ...fillsThroughPunchAndGrab,
+          ...decisionFills,
           unitFeatureDecisionFill(movementDecision, "decline"),
+          ...grappleAndDamage,
         ],
       }),
     );
@@ -4164,10 +4176,10 @@ describe("battle runtime: class action features", () => {
     );
 
     const afterMovementAccepted = resolveBattleSubject({
-      state: afterPunchAndGrab.state,
+      state: afterDecisions.state,
       subject: attackSubject,
       fills: [
-        ...fillsThroughPunchAndGrab,
+        ...decisionFills,
         unitFeatureDecisionFill(movementDecision, "use"),
       ],
     });
@@ -4234,9 +4246,10 @@ describe("battle runtime: class action features", () => {
         state: afterMovementAccepted.state,
         subject: attackSubject,
         fills: [
-          ...fillsThroughPunchAndGrab,
+          ...decisionFills,
           unitFeatureDecisionFill(movementDecision, "use"),
           forcefulMovementFill(10),
+          ...grappleAndDamage,
         ],
       }),
     );
@@ -4245,9 +4258,10 @@ describe("battle runtime: class action features", () => {
         state: afterMovementAccepted.state,
         subject: attackSubject,
         fills: [
-          ...fillsThroughPunchAndGrab,
+          ...decisionFills,
           unitFeatureDecisionFill(movementDecision, "use"),
           forcefulMovementFill(15),
+          ...grappleAndDamage,
         ],
       }).tag,
     ).toBe("resolved");
@@ -4256,9 +4270,10 @@ describe("battle runtime: class action features", () => {
         state: afterMovementAccepted.state,
         subject: attackSubject,
         fills: [
-          ...fillsThroughPunchAndGrab,
+          ...decisionFills,
           unitFeatureDecisionFill(movementDecision, "use"),
           forcefulMovementFill(16),
+          ...grappleAndDamage,
         ],
       }),
     ).toMatchObject({
@@ -4270,8 +4285,9 @@ describe("battle runtime: class action features", () => {
         state: afterMovementAccepted.state,
         subject: attackSubject,
         fills: [
-          ...fillsThroughPunchAndGrab,
+          ...decisionFills,
           unitFeatureDecisionFill(movementDecision, "use"),
+          ...grappleAndDamage,
           forcefulMovementFill(10, [
             {
               speedKind: "fly",
@@ -4396,7 +4412,7 @@ describe("battle runtime: class action features", () => {
     }
     const effectDecision = findHole(
       battleResolutionHolesForTest(afterRoll),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const afterEffect = resolveBattleSubject({
       state: afterRoll.state,
@@ -4410,7 +4426,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
-        unitFeatureDecisionFill(effectDecision, "hamstring_blow"),
+        triggeredUseDecisionFill(effectDecision, "hamstring_blow"),
       ],
     });
     if (afterEffect.tag !== "needsHoles") {
@@ -4433,7 +4449,7 @@ describe("battle runtime: class action features", () => {
             activatedOngoingFeatureProcedureRef:
               requireRecklessAttackProcedureRef(state),
           }),
-          unitFeatureDecisionFill(effectDecision, "hamstring_blow"),
+          triggeredUseDecisionFill(effectDecision, "hamstring_blow"),
           damageRollFillWithGroups(damage, [[1], [1]]),
         ],
       }),
@@ -4672,10 +4688,10 @@ describe("battle runtime: class action features", () => {
     expect(
       findHole(
         battleResolutionHolesForTest(awaitingBrutalStrike),
-        "unitFeatureDecision",
+        "triggeredUseDecision",
       ),
     ).toMatchObject({
-      label: "Choose a Brutal Strike effect",
+      label: "Brutal Strike",
       choices: ["forceful_blow", "hamstring_blow", "decline"],
     });
     expect(awaitingBrutalStrike.state.readiedResponses.get(wizardId)).toEqual(
