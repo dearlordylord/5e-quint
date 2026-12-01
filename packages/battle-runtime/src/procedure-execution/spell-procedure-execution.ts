@@ -1826,15 +1826,14 @@ type SpellExecutionWithLiveEffects<Execution> =
     ? LiveDynamicSpellProcedureExecution<Execution>
     : Execution;
 export type SpellExecutableExecutionOf<Input extends SpellProcedureInput> =
-  Input extends SpellProcedureInput
-    ?
-        | (Input extends { readonly spellRuleFacts: SpellRuleExecutionFacts }
-            ? SpellExecutionWithLiveEffects<CorrelatedSpellExecution<Input>>
-            : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>>)
-        | (Input["procedure"] extends "spellAttackDamage"
-            ? SpellSiphoningAttackLiveProcedureExecution
-            : never)
-    : never;
+  | (Input extends { readonly spellRuleFacts: SpellRuleExecutionFacts }
+      ? SpellExecutionWithLiveEffects<CorrelatedSpellExecution<Input>>
+      : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>>)
+  | ([Extract<Input, { readonly procedure: "spellAttackDamage" }>] extends [
+      never,
+    ]
+      ? never
+      : SpellSiphoningAttackLiveProcedureExecution);
 export type BattleStoredSpellProcedureExecution =
   SpellProcedureExecution<AnyBattleSpellProcedureExecution>;
 export type RuntimeSpellProcedureExecution =
