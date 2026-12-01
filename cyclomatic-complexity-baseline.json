@@ -763,7 +763,6 @@
       "module/binding:layOnHandsHealingPoolResourceForUnit": 16,
       "module/binding:recoverSorceryPointsWithSorcerousRestoration": 9,
       "module/binding:resourceExpendituresFromInput": 13,
-      "module/binding:tirelessTemporaryHitPointsProfile": 28,
       "module/binding:useRangerTirelessTemporaryHitPoints": 9
     },
     "packages/character-sheet-runtime/src/restoration-death-spells.ts": {
