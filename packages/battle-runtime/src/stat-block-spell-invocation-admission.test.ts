@@ -1,6 +1,7 @@
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
 import { statBlockSpellcastingGroupOrdinal } from "./identity.ts";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
@@ -241,8 +242,8 @@ describe("Stat Block invocation production admission", () => {
     const other = resolved.state.combatants.get(otherId);
     if (caster?.origin.kind !== "statBlock" || other === undefined)
       throw new Error("Expected both combatants after the cast");
-    expect(hasCondition(caster.conditions, "invisible")).toBe(true);
-    expect(hasCondition(other.conditions, "invisible")).toBe(false);
+    expect(hasCondition(combatantConditions(caster), "invisible")).toBe(true);
+    expect(hasCondition(combatantConditions(other), "invisible")).toBe(false);
     expect(caster.concentration).toMatchObject({
       sourceProcedureRef: cast.subject.procedureRef,
     });
@@ -341,7 +342,9 @@ describe("Stat Block invocation production admission", () => {
         ({ kind }) => kind !== "targetActionEndedSpellCondition",
       ),
     );
-    expect(hasCondition(endedCaster.conditions, "invisible")).toBe(false);
+    expect(hasCondition(combatantConditions(endedCaster), "invisible")).toBe(
+      false,
+    );
   });
 
   it("consumes the caller catalog once and retains only executable mechanical facts", () => {
