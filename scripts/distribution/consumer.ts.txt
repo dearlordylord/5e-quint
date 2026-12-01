@@ -276,6 +276,21 @@ const fill10 = Schema.decodeUnknownSync(battle.BattleFillSchema)({
   holeId: deathSavingThrowHole.holeId,
   value: 10,
 });
+// Last-charge d20 answers use the public rolled-dice wire format.
+const decodeBattleFill = Schema.decodeUnknownSync(battle.BattleFillSchema);
+const encodeBattleFill = Schema.encodeSync(battle.BattleFillSchema);
+for (const face of [1, 20]) {
+  const lastChargeAnswer = {
+    kind: "rolledDice",
+    holeId: "packed-smoke:last-charge",
+    value: [{ results: [face] }],
+  };
+  assert.deepEqual(
+    encodeBattleFill(decodeBattleFill(lastChargeAnswer)),
+    lastChargeAnswer,
+  );
+}
+
 const completed = battle.resolveBattleRuntimeSubject({
   session: discovered.session,
   subject: endTurn.subject,

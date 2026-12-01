@@ -9,6 +9,7 @@ import {
   currentArmorClass,
   currentCreatureArmorClass,
   defaultArmorClassState,
+  loadoutHandUse,
   loadoutHandUses,
   statBlockArmorClassState,
   type ArmorClassState,
@@ -90,9 +91,14 @@ describe("armor class algebra", () => {
   ] as const)(
     "a loadout of $loadout holds the hands it uses",
     ({ holdsShield, holdsOffHandWeapon, mainWeaponGrip, hands }) => {
-      expect(
-        loadoutHandUses({ holdsShield, holdsOffHandWeapon, mainWeaponGrip }),
-      ).toEqual(hands);
+      const handUses = loadoutHandUses({
+        holdsShield,
+        holdsOffHandWeapon,
+        mainWeaponGrip,
+      });
+      expect(handUses).toEqual(hands);
+      expect(loadoutHandUse(handUses, "left")).toBe(hands.leftHandUse);
+      expect(loadoutHandUse(handUses, "right")).toBe(hands.rightHandUse);
     },
   );
 

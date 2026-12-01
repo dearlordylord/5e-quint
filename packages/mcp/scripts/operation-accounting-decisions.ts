@@ -1088,6 +1088,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.activateHeldItemCharge": account(
+      "operation",
+      "runtimeCommand.activateHeldItemCharge",
+      at(
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+        "resolveHeldItemChargeActivation",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.changeWeaponGrip": account(
       "operation",
       "runtimeCommand.changeWeaponGrip",
@@ -1666,6 +1675,15 @@ export const OPERATION_ACCOUNTING = {
     objectInteractionRuling: account(
       "continuation",
       "objectInteractionRuling",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    compelledDropPosition: account(
+      "continuation",
+      "compelledDropPosition",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",

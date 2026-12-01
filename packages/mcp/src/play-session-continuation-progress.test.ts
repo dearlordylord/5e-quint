@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
-import { combatantId } from "@dnd/battle-runtime";
+import { characterId, combatantId } from "@dnd/battle-runtime";
 import { Hp } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { characterSheetId } from "@dnd/character-sheet-runtime";
@@ -33,6 +33,8 @@ import {
   decodePlaySessionContinuation,
   parseContinuationGraph,
 } from "./play-session-continuation-codec.ts";
+import { encodeContinuationGraph } from "./continuation-graph.ts";
+import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
 import { decodeDiceSeed } from "./dice-sampling-service.ts";
 
 function value<A, E>(result: Result.Result<A, E>): A {
@@ -283,7 +285,14 @@ describe("MCP continuation progress", () => {
       "character:synthetic-codec-counterspell",
       reactionWizard(root.unitLibrary),
     );
-    const started = tool(root, "start_battle", {
+    const shieldCaster = {
+      kind: "characterSession" as const,
+      characterId: first,
+      combatantId: "shield-caster",
+      initiative: 10,
+      ammunitionStocks: [],
+    };
+    tool(root, "start_battle", {
       battleId: "synthetic-codec-nested",
       initiativeMode: "direct",
       companionAdmissions: [],
@@ -296,13 +305,7 @@ describe("MCP continuation progress", () => {
           ammunitionStocks: [{ ammunition: "arrow", remaining: 20 }],
           admissionSource: { kind: "encounterParticipant" },
         },
-        {
-          kind: "characterSession",
-          characterId: first,
-          combatantId: "shield-caster",
-          initiative: 10,
-          ammunitionStocks: [],
-        },
+        shieldCaster,
         {
           kind: "characterSession",
           characterId: second,
@@ -312,7 +315,25 @@ describe("MCP continuation progress", () => {
         },
       ],
     });
-    const subject = attackSubjectFromActs(started, "attacker", "Scimitar");
+    const beforeRetirement = value(retainPlaySessionContinuation(root)).battle;
+    const preRetirementSession =
+      beforeRetirement.tag === "activeBattle"
+        ? beforeRetirement.battle.sessions[
+            beforeRetirement.battle.currentSession
+          ]
+        : undefined;
+    if (preRetirementSession === undefined)
+      throw new Error("Expected the Battle before retiring the Shield caster.");
+    tool(root, "battle_lifecycle", {
+      operation: {
+        kind: "removeCombatant",
+        combatantId: shieldCaster.combatantId,
+      },
+    });
+    const readmitted = tool(root, "battle_lifecycle", {
+      operation: { kind: "addCombatant", combatant: shieldCaster },
+    });
+    const subject = attackSubjectFromActs(readmitted, "attacker", "Scimitar");
     tool(root, "fill_battle_hole", {
       subject,
       fill: attackTargetFill(subject, "shield-caster"),
@@ -373,6 +394,86 @@ describe("MCP continuation progress", () => {
     );
     if (save === undefined)
       throw new Error("Expected a Counterspell saving throw.");
+
+    const retained = value(retainPlaySessionContinuation(root));
+    if (
+      retained.battle.tag !== "activeBattle" ||
+      retained.battle.selectionId === null
+    )
+      throw new Error("Expected the canonical pending Battle graph.");
+    const continuation = retained.battle.battle;
+    let outerAttack = continuation.pending;
+    while (outerAttack !== null && outerAttack.completion.parent !== null) {
+      outerAttack = outerAttack.completion.parent;
+    }
+    const archiveIndex = outerAttack?.baseSession;
+    const archive =
+      archiveIndex === undefined
+        ? undefined
+        : continuation.sessions[archiveIndex];
+    const casterId = combatantId(shieldCaster.combatantId);
+    const caster = archive?.state.combatants.get(casterId);
+    if (
+      archive === undefined ||
+      archiveIndex === continuation.currentSession ||
+      continuation.checkpointLinks.some(
+        ({ session }) => session === archiveIndex,
+      ) ||
+      caster?.origin.kind !== "character"
+    )
+      throw new Error(
+        "Expected a distinct replay base before the attack's first checkpoint.",
+      );
+    const admission = caster.origin;
+    const retiredOrigin =
+      preRetirementSession.state.combatants.get(casterId)?.origin;
+    if (retiredOrigin?.kind !== "character")
+      throw new Error("Expected the Shield caster before retirement.");
+    expect(retiredOrigin.characterId).toBe(admission.characterId);
+    expect(retiredOrigin.execution.scopeRef).not.toBe(
+      admission.execution.scopeRef,
+    );
+    const missingSheetArchive = {
+      ...archive,
+      state: {
+        ...archive.state,
+        combatants: new Map(archive.state.combatants).set(casterId, {
+          ...caster,
+          origin: {
+            ...admission,
+            characterId: characterId("character:missing-opening-sheet"),
+          },
+        }),
+      },
+    };
+    for (const { changedArchive, failure } of [
+      {
+        changedArchive: missingSheetArchive,
+        failure: "no attached opening Sheet",
+      },
+      {
+        changedArchive: preRetirementSession,
+        failure: `Saved Battle replay admission is contradictory for ${casterId}.`,
+      },
+    ]) {
+      const changed = value(
+        encodeContinuationGraph(root, {
+          ...retained,
+          battle: {
+            ...retained.battle,
+            battle: {
+              ...continuation,
+              sessions: continuation.sessions.map((session, index) =>
+                index === archiveIndex ? changedArchive : session,
+              ),
+            },
+          },
+        }),
+      );
+      expect(decodePlaySessionContinuation(root, seed, changed)).toEqual(
+        Result.fail(expect.stringContaining(failure)),
+      );
+    }
     const copy = restored(root);
     const counterFill = {
       kind: "interruptDecision",

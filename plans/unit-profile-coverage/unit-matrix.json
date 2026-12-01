@@ -72,23 +72,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 177,
+      "numerator": 172,
+      "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 175,
+      "denominator": 177,
       "numerator": 167,
-      "percent": "95.4%"
+      "percent": "94.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 220,
-      "numerator": 195,
-      "percent": "88.6%"
+      "denominator": 222,
+      "numerator": 197,
+      "percent": "88.7%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 220,
-      "numerator": 218,
+      "denominator": 222,
+      "numerator": 220,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -97,14 +97,14 @@
       "percent": "82.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 177,
+      "numerator": 172,
+      "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 177,
+      "numerator": 172,
+      "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
       "denominator": 215,
@@ -6950,10 +6950,12 @@
       "profileKind": "character-sheet",
       "qntOwners": [],
       "runtimeOwners": [
-        "packages/character-creation-runtime/src/support-gates.ts",
+        "packages/character-creation-runtime/src/finalization.ts",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/resources.ts",
         "packages/character-sheet-runtime/src/rests.ts",
-        "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+        "packages/surface/src/surface/mechanics-admission.ts"
       ],
       "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
       "taskRefs": [
@@ -8524,19 +8526,65 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "magic-item.held-charge-healing",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics, no attunement requirement and destruction kind none. The fixed-cap Pool funds a positive fixed charge cost for an activation bound to that Pool. Settlement spends an available Magic action and the authored charge cost after a valid roll for exactly one immediate self-targeted Hit Point healing effect. Settlement caps healing and preserves the held copy at zero charges.",
+      "taskRefs": [
+        "WAVE51-HELD-CHARGE-ACTIVATION"
+      ],
+      "title": "Held magic item spends charges and a Magic action for immediate self-healing",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.held-last-charge-destruction",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "sourceBoundary": "Battle owns the d20-on-1 policy for a held non-attuned physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty.",
+      "taskRefs": [
+        "WAVE53-HELD-LAST-CHARGE-DESTRUCTION"
+      ],
+      "title": "Held magic item makes a destruction roll when its last charge is spent",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 220,
-        "numerator": 195,
-        "percent": "88.6%"
+        "denominator": 222,
+        "numerator": 197,
+        "percent": "88.7%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 220,
-        "numerator": 218,
+        "denominator": 222,
+        "numerator": 220,
         "percent": "99.1%"
       }
     },
@@ -12339,6 +12387,38 @@
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.HELD_CHARGE_HEALING",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Ordinary held item charge expenditure and capped self-healing"
+          }
+        ],
+        "profileId": "magic-item.held-charge-healing",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Last held charge asks for a destruction roll before atomic settlement"
+          }
+        ],
+        "profileId": "magic-item.held-last-charge-destruction",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
         ]
       }
     ],
@@ -24174,6 +24254,22 @@
         "unit-feature.ongoing-feature-size-change"
       ],
       "taskId": "SPECIES-GOLIATH-LARGE-FORM"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Focused Battle runtime tests cover restored activation settlement, rejection of invalid rolls and changed pre-payment charge Pool facts, retention of the exhausted held copy, and invalidation of an earlier roll after the turn changes.",
+      "profileIds": [
+        "magic-item.held-charge-healing"
+      ],
+      "taskId": "WAVE51-HELD-CHARGE-ACTIVATION"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle source includes focused runtime checks and deterministic Quint replay targets for restored roll phases, stale terminal evidence, destruction on one and survival at zero. Qualification runs are tracked separately.",
+      "profileIds": [
+        "magic-item.held-last-charge-destruction"
+      ],
+      "taskId": "WAVE53-HELD-LAST-CHARGE-DESTRUCTION"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -30758,10 +30854,12 @@
           "profileKind": "character-sheet",
           "qntOwners": [],
           "runtimeOwners": [
-            "packages/character-creation-runtime/src/support-gates.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
             "packages/character-sheet-runtime/src/resources.ts",
             "packages/character-sheet-runtime/src/rests.ts",
-            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+            "packages/surface/src/surface/mechanics-admission.ts"
           ],
           "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
           "taskRefs": [

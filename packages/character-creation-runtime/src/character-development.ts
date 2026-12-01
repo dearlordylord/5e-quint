@@ -6,7 +6,10 @@ import {
   selectedWeaponMasteryUnitIds,
 } from "./mutable-class-choices.ts";
 import { weaponMasteryChoiceProfileForFeature } from "./weapon-mastery.ts";
-import { validateCharacterBuildEquipmentLoadout } from "./character-build-equipment.ts";
+import {
+  ownedItemInstanceIssues,
+  validateCharacterBuildEquipmentLoadout,
+} from "./character-build-equipment.ts";
 import { characterProgressionNextLevel } from "./character-progression-types.ts";
 import { Result } from "effect";
 import {
@@ -130,7 +133,7 @@ export function restoreCharacterBuildPlayState(input: {
       preparedSpells,
       unitLibrary,
     );
-    yield* validateRetainedEquipment({
+    yield* validateRetainedCharacterEquipment({
       build: prepared,
       equipment,
       unitLibrary,
@@ -152,17 +155,20 @@ export function restoreCharacterBuildPlayState(input: {
   });
 }
 
-function validateRetainedEquipment(input: {
-  readonly build: CharacterBuild;
+export function validateRetainedCharacterEquipment(input: {
+  readonly build: Pick<
+    CharacterBuildProjection,
+    "progression" | "proficiencyChoices" | "equipment"
+  >;
   readonly equipment: RetainedCharacterEquipment;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<void, RetainedEquipmentIssue> {
   const validation = validateCharacterBuildEquipmentLoadout(input);
-  if (Result.isSuccess(validation)) return Result.succeed(undefined);
-
+  const loadoutIssues = Result.isSuccess(validation) ? [] : validation.failure;
   const starting = input.build.equipment.loadout;
-  const causes = nonEmptyReadonlyArray(
-    validation.failure.filter(
+  const causes = nonEmptyReadonlyArray([
+    ...ownedItemInstanceIssues(input.equipment.owned, input.unitLibrary),
+    ...loadoutIssues.filter(
       (issue) =>
         !(
           issue.tag === "armorTrainingRequired" &&
@@ -173,7 +179,7 @@ function validateRetainedEquipment(input: {
           issue.itemId === starting.shield
         ),
     ),
-  );
+  ]);
   return causes === undefined
     ? Result.succeed(undefined)
     : Result.fail({ tag: "invalidRetainedEquipment", causes });

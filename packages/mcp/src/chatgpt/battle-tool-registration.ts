@@ -1,6 +1,7 @@
 import { defineChatGptBattleTool } from "./battle-execution-tools.ts";
 
 export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
+  activate_held_magic_item: defineChatGptBattleTool("activate_held_magic_item"),
   attack: defineChatGptBattleTool("attack"),
   begin_flurry: defineChatGptBattleTool("begin_flurry"),
   change_weapon_grip: defineChatGptBattleTool("change_weapon_grip"),

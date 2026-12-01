@@ -95,6 +95,10 @@ export function spellBattle(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["attack"];
+  readonly targetSelectedLoadout?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["selectedLoadout"];
   readonly targetArmorClass?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -212,6 +216,10 @@ export function spellBattle(input: {
               displayName: "Target",
               initiative: 10,
               ...optionalProperty("attack", input.targetAttack),
+              ...optionalProperty(
+                "selectedLoadout",
+                input.targetSelectedLoadout,
+              ),
               ...optionalProperty("armorClass", input.targetArmorClass),
               ...optionalProperty("currentHp", input.targetHp),
               ...optionalProperty("maxHp", input.targetMaxHp),

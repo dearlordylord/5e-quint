@@ -1,9 +1,17 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
 import { Match, Option, Result } from "effect";
+import type { HeldOwnedItem } from "@dnd/shared/types";
+import {
+  loadoutHandUse,
+  loadoutHandUses,
+} from "@dnd/shared-algebras/armor-class-algebra";
 import type {
   ArmorTrainingCategory,
+  MagicItemMechanics,
+  ItemDestructionPolicy,
   UnitRecord,
 } from "@dnd/surface/surface/types";
+import { HELD_ITEM_LAST_CHARGE_DESTRUCTION } from "@dnd/surface/surface/schema";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   characterBuildArmorTraining,
@@ -15,6 +23,7 @@ import {
   nonEmptyReadonlyArray,
   type CharacterBuildEquipment,
   type CharacterBuildLoadout,
+  type CharacterBuildOwnedItemInstance,
   type CharacterBuildProjection,
   type CharacterEquipmentItemId,
   type CharacterEquipmentItemSlot,
@@ -24,6 +33,8 @@ import {
 } from "./types.ts";
 
 export type CharacterBuildEquipmentLoadoutIssue =
+  | ({ readonly tag: "heldItemNotOwned" } & HeldOwnedItem)
+  | ({ readonly tag: "heldItemHandOccupied" } & HeldOwnedItem)
   | {
       readonly tag: "equipmentItemUnknown";
       readonly itemId: CharacterEquipmentItemId;
@@ -71,6 +82,109 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly tag: "armorTrainingUnavailable";
       readonly message: string;
     };
+
+type OwnedItemInstanceIssue =
+  | {
+      readonly tag: "duplicateOwnedItemInstance";
+      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+    }
+  | ({
+      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+      readonly definitionId: CharacterBuildOwnedItemInstance["definitionId"];
+    } & (
+      | { readonly tag: "ownedItemDefinitionMissing" }
+      | { readonly tag: "ownedItemDefinitionUnsupported" }
+    ))
+  | {
+      readonly tag: "ownedItemBalanceAboveCap";
+      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+      readonly remaining: number;
+      readonly cap: number;
+    };
+
+export type CharacterBuildEquipmentIssue =
+  | CharacterBuildEquipmentLoadoutIssue
+  | OwnedItemInstanceIssue;
+
+export function ownedItemInstanceIssues(
+  owned: RetainedCharacterEquipment["owned"],
+  unitLibrary: UnitCatalog,
+): readonly OwnedItemInstanceIssue[] {
+  const seen = new Set<CharacterBuildOwnedItemInstance["instanceId"]>();
+  const issues: OwnedItemInstanceIssue[] = [];
+  for (const item of owned) {
+    if (item.kind !== "itemInstance") continue;
+    if (seen.has(item.instanceId)) {
+      issues.push({
+        tag: "duplicateOwnedItemInstance",
+        instanceId: item.instanceId,
+      });
+    }
+    seen.add(item.instanceId);
+    const issue = ownedItemDefinitionIssue(item, unitLibrary);
+    if (issue !== undefined) issues.push(issue);
+  }
+  return issues;
+}
+
+function ownedItemDefinitionIssue(
+  item: CharacterBuildOwnedItemInstance,
+  unitLibrary: UnitCatalog,
+): OwnedItemInstanceIssue | undefined {
+  const { instanceId, definitionId, remaining } = item;
+  const definition = unitLibrary.getUnit(definitionId);
+  if (Option.isNone(definition)) {
+    return { tag: "ownedItemDefinitionMissing", instanceId, definitionId };
+  }
+  const admitted = ownedItemChargePoolDefinition(definition.value);
+  if (admitted === undefined)
+    return { tag: "ownedItemDefinitionUnsupported", instanceId, definitionId };
+  const cap = admitted.mechanics.pool.cap.uses;
+  return remaining > cap
+    ? { tag: "ownedItemBalanceAboveCap", instanceId, remaining, cap }
+    : undefined;
+}
+
+function rollsForHeldItemDestruction(policy: ItemDestructionPolicy): boolean {
+  return (
+    policy.kind === HELD_ITEM_LAST_CHARGE_DESTRUCTION.kind &&
+    policy.die === HELD_ITEM_LAST_CHARGE_DESTRUCTION.die &&
+    policy.destroyOn === HELD_ITEM_LAST_CHARGE_DESTRUCTION.destroyOn
+  );
+}
+
+export function ownedItemChargePoolDefinition(unit: UnitRecord):
+  | {
+      readonly definitionId: UnitRecord["id"];
+      readonly mechanics: Extract<
+        MagicItemMechanics,
+        { family: "shared_charge_pool" }
+      >;
+      readonly lastChargeDestruction?: typeof HELD_ITEM_LAST_CHARGE_DESTRUCTION;
+    }
+  | undefined {
+  if (
+    unit.kind !== "magic_item" ||
+    !("mechanics" in unit) ||
+    unit.requiresAttunement ||
+    unit.mechanics.family !== "shared_charge_pool"
+  )
+    return undefined;
+  const definition = { definitionId: unit.id, mechanics: unit.mechanics };
+  const policy = unit.destruction;
+  if (policy.kind === "none") return definition;
+  if (
+    !rollsForHeldItemDestruction(policy) ||
+    !unit.mechanics.activations.every(
+      (activation) => activation.phase.effects.length === 1,
+    )
+  )
+    return undefined;
+  return {
+    ...definition,
+    lastChargeDestruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  };
+}
 
 export function validateCharacterBuildEquipmentLoadout(input: {
   readonly build: Pick<
@@ -130,14 +244,68 @@ export function validateCharacterBuildEquipmentLoadout(input: {
     ),
   );
 
+  const heldIssue = characterBuildHeldItemLoadoutIssue(input.equipment);
+  if (heldIssue !== undefined) issues.push(heldIssue);
+
   const errors = nonEmptyReadonlyArray(issues);
   return errors === undefined ? Result.succeed(undefined) : Result.fail(errors);
 }
 
-export function characterBuildEquipmentLoadoutIssueMessage(
-  issue: CharacterBuildEquipmentLoadoutIssue,
+export function characterBuildHeldItemLoadoutIssue(
+  equipment: RetainedCharacterEquipment,
+): CharacterBuildEquipmentLoadoutIssue | undefined {
+  const { heldItem, shield, weapon, offHandWeapon } = equipment.loadout;
+  if (heldItem === undefined) return undefined;
+  if (
+    !equipment.owned.some(
+      (item) =>
+        item.kind === "itemInstance" && item.instanceId === heldItem.instanceId,
+    )
+  ) {
+    return { tag: "heldItemNotOwned", ...heldItem };
+  }
+  const hands = loadoutHandUses({
+    holdsShield: shield !== undefined,
+    holdsOffHandWeapon: offHandWeapon !== undefined,
+    mainWeaponGrip: weapon?.grip,
+  });
+  return loadoutHandUse(hands, heldItem.hand) === "free"
+    ? undefined
+    : { tag: "heldItemHandOccupied", ...heldItem };
+}
+
+export function characterBuildEquipmentIssueMessage(
+  issue: CharacterBuildEquipmentIssue,
 ): string {
   return Match.value(issue).pipe(
+    Match.when(
+      { tag: "heldItemNotOwned" },
+      ({ instanceId }) => `Held item instance ${instanceId} is not owned.`,
+    ),
+    Match.when(
+      { tag: "heldItemHandOccupied" },
+      ({ instanceId, hand }) =>
+        `Held item instance ${instanceId} requires the ${hand} hand to be free.`,
+    ),
+    Match.when(
+      { tag: "duplicateOwnedItemInstance" },
+      ({ instanceId }) => `Owned item instance ${instanceId} is duplicated.`,
+    ),
+    Match.when(
+      { tag: "ownedItemDefinitionMissing" },
+      ({ instanceId, definitionId }) =>
+        `Owned item instance ${instanceId} references unknown Unit ${definitionId}.`,
+    ),
+    Match.when(
+      { tag: "ownedItemDefinitionUnsupported" },
+      ({ instanceId, definitionId }) =>
+        `Owned item instance ${instanceId} references unsupported Unit ${definitionId}.`,
+    ),
+    Match.when(
+      { tag: "ownedItemBalanceAboveCap" },
+      ({ instanceId, remaining, cap }) =>
+        `Owned item instance ${instanceId} has ${remaining} charges and its cap is ${cap}.`,
+    ),
     Match.when(
       { tag: "equipmentItemUnknown" },
       (matched) =>
@@ -187,6 +355,10 @@ export function characterBuildEquipmentLoadoutIssueMessage(
     Match.exhaustive,
   );
 }
+
+export const characterBuildEquipmentLoadoutIssueMessage: (
+  issue: CharacterBuildEquipmentLoadoutIssue,
+) => string = characterBuildEquipmentIssueMessage;
 
 type SelectedLoadoutItem =
   | {

@@ -24,6 +24,7 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "objectDropResolution",
   "heldObjectFacts",
   "objectInteractionRuling",
+  "compelledDropPosition",
   "weaponDropPosition",
   "spawnedCompanionConnection",
   "companionReappearancePlacement",

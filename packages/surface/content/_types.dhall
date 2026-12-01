@@ -183,6 +183,30 @@ let defaultPhase : Phase =
       , effects = None (List Effect)
       }
 
+let SharedChargePoolMagicItemMechanics : Type =
+      { family : Text
+      , pool :
+          { kind : Text, poolId : Text, cap : { kind : Text, uses : Natural } }
+      , activations :
+          List
+            { activationId : Text
+            , poolId : Text
+            , chargeCost : Natural
+            , activationCost : { kind : Text, action : Text }
+            , condition : { kind : Text }
+            , phase :
+                { kind : Text
+                , attachment : { kind : Text }
+                , effects :
+                    List
+                      { kind : Text
+                      , amount : { kind : Text, expr : DiceExpr }
+                      , target : Text
+                      }
+                }
+            }
+      }
+
 in  { DiceExpr
     , DiceExprDelta
     , DiceAmount
@@ -200,4 +224,5 @@ in  { DiceExpr
     , DcSource
     , Phase
     , defaultPhase
+    , SharedChargePoolMagicItemMechanics
     }
