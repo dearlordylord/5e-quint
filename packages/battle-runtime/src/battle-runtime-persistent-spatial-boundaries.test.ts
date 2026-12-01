@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockId } from "@dnd/shared/game-facts";
@@ -759,7 +760,9 @@ describe("persistent spatial spell boundary procedures", () => {
     const target = resolved.state.combatants.get(spellTargetId);
     expect(target?.hp).toBe(25);
     expect(
-      target === undefined ? true : hasCondition(target.conditions, "prone"),
+      target === undefined
+        ? true
+        : hasCondition(combatantConditions(target), "prone"),
     ).toBe(false);
     expect(
       target?.activeEffects.some(

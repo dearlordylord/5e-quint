@@ -213,7 +213,7 @@ describe("battle runtime: Uncanny Dodge and damage reductions", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "incapacitated"),
+          applyCondition(fighter.standaloneConditions, "incapacitated"),
         ),
       ),
     } satisfies BattleState;

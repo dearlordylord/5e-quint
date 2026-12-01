@@ -332,8 +332,14 @@ flowchart TD
 - A held Bardic Inspiration die is added on the D20 Test's own hole: attack
   rolls, ability checks, saving throws and Death Saving Throws are asked again
   with it after their rerolls, while the test as it stands fails. An attack
-  roll that a Reaction turns into a miss is asked again when the attack
-  replays (ASSUMPTIONS.md A70).
+  roll or an ability check that a Reaction turns into a failure is asked again
+  when its subject replays (ASSUMPTIONS.md A70).
+- An ability check that stands successful after its after-roll decisions opens
+  one `abilityCheckSucceeded` Reaction window per check hole, in the after-roll
+  fold every battle ability check passes before its owner reads it. The hole
+  first asks the table for each possible reactor's range. A reduction taken
+  there is the subject's evidence against the check's hole, and each owner
+  reads the check through the same lowered projection as attack rolls.
 - Fills are caller/session state, not durable `BattleState`. Command Drop uses
   a `heldObjectFacts` fill only when retained Character loadout facts do not
   already establish the target's held objects; resolved `droppedObjects` are

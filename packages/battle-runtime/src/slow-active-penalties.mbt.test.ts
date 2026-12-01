@@ -1680,9 +1680,12 @@ function saveGatedTurnConstraintBundleProjection(
       state.battle.state,
       { ability: "dex" },
       "everyCombatant",
-    ).targetFlatBonuses.find(
-      (projection) => projection.targetId === spellTargetId,
-    )?.bonus ?? 0;
+    ).targetBonuses.flatMap((projection) =>
+      projection.targetId === spellTargetId &&
+      projection.kind !== "rollModifier"
+        ? [projection.bonus]
+        : [],
+    )[0] ?? 0;
   const turnResources = state.battle.state.currentTurnResources;
   const slowEffect = target.activeEffects.find(
     (effect) => effect.kind === "saveGatedTurnConstraintBundle",

@@ -1676,7 +1676,10 @@ describe("manual MCP battle surface coverage", () => {
               ...session.state,
               combatants: new Map(session.state.combatants).set(allyId, {
                 ...enemy,
-                conditions: applyCondition(enemy.conditions, "incapacitated"),
+                standaloneConditions: applyCondition(
+                  enemy.standaloneConditions,
+                  "incapacitated",
+                ),
               }),
             },
           }),

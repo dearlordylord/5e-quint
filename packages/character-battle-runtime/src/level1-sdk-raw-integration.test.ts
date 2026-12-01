@@ -1,5 +1,9 @@
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
-import { ordinaryMovementPath } from "@dnd/battle-runtime";
+import {
+  ordinaryMovementPath,
+  SpellCombiningKeySchema,
+  combatantConditions,
+} from "@dnd/battle-runtime";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
@@ -4162,8 +4166,11 @@ function assertLevelOneBless(input: {
     input.casterId,
     battleProcedureExecutionRefForHole(targetList),
   );
-  const { sourceProcedureRef: _sourceProcedureRef, ...discoveryEffect } =
-    expectedEffectFacts;
+  const {
+    sourceProcedureRef: _sourceProcedureRef,
+    spellCombiningKey: _spellCombiningKey,
+    ...discoveryEffect
+  } = expectedEffectFacts;
 
   expect(act.subject).toMatchObject({
     tag: "actionSpell",
@@ -4246,6 +4253,7 @@ function expectedLevelOneBlessEffectFacts(
 > {
   return {
     kind: "d20RollModifier",
+    spellCombiningKey: SpellCombiningKeySchema.make(blessSpellId),
     sourceProcedureRef,
     sourceCombatantId: casterId,
     on: ["attack_roll", "saving_throw"],
@@ -4375,6 +4383,7 @@ function expectedLevelOneShieldOfFaithEffectFacts(
 > {
   return {
     kind: "spellArmorClassBonus",
+    spellCombiningKey: SpellCombiningKeySchema.make(shieldOfFaithSpellId),
     sourceProcedureRef,
     sourceCombatantId: casterId,
     bonus: 2,
@@ -4747,7 +4756,7 @@ function assertLevelOneAnimalFriendship(input: {
   const caster = requireCharacterCombatant(resolved.state, input.casterId);
   const beast = requireCombatant(resolved.state, animalFriendshipBeastId);
 
-  expect(hasCondition(beast.conditions, "charmed")).toBe(true);
+  expect(hasCondition(combatantConditions(beast), "charmed")).toBe(true);
   expect(beast.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -4765,7 +4774,9 @@ function assertLevelOneAnimalFriendship(input: {
   );
   expect(
     hasCondition(
-      requireCombatant(resolved.state, animalFriendshipNonBeastId).conditions,
+      combatantConditions(
+        requireCombatant(resolved.state, animalFriendshipNonBeastId),
+      ),
       "charmed",
     ),
   ).toBe(false);
@@ -5855,10 +5866,10 @@ function assertLevelOneRayOfFrost(input: {
     hp: Hp(9),
     activeEffects: [
       {
-        kind: "speedDelta",
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: input.casterId,
-        deltaFeet: movementDeltaFeet(-10),
         expiresAt: {
           kind: "startOfTurn",
           combatantId: input.casterId,
@@ -5881,7 +5892,7 @@ function assertLevelOneRayOfFrost(input: {
   expect(requireCombatant(afterCasterTurn.state, monsterId)).toMatchObject({
     activeEffects: [
       expect.objectContaining({
-        kind: "speedDelta",
+        kind: "speedModifier",
         sourceProcedureRef: act.subject.procedureRef,
       }),
     ],
@@ -6533,7 +6544,9 @@ function assertLevelOneRayOfSickness(input: {
   const poisonedTarget = requireCombatant(resolved.state, monsterId);
 
   expect(poisonedTarget.hp).toBe(Hp(8));
-  expect(hasCondition(poisonedTarget.conditions, "poisoned")).toBe(true);
+  expect(hasCondition(combatantConditions(poisonedTarget), "poisoned")).toBe(
+    true,
+  );
   expect(poisonedTarget.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -6560,7 +6573,7 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      requireCombatant(afterCasterTurn, monsterId).conditions,
+      combatantConditions(requireCombatant(afterCasterTurn, monsterId)),
       "poisoned",
     ),
   ).toBe(true);
@@ -6570,7 +6583,7 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      requireCombatant(afterGoblinTurn, monsterId).conditions,
+      combatantConditions(requireCombatant(afterGoblinTurn, monsterId)),
       "poisoned",
     ),
   ).toBe(true);
@@ -6580,7 +6593,7 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      requireCombatant(afterNextCasterTurn, monsterId).conditions,
+      combatantConditions(requireCombatant(afterNextCasterTurn, monsterId)),
       "poisoned",
     ),
   ).toBe(false);

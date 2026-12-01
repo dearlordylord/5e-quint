@@ -45,7 +45,7 @@ const holeBase = {
   dc: { kind: "fixed", dc: 13 },
   areaChoices: [],
   targetRollModes: [],
-  targetFlatBonuses: [],
+  targetBonuses: [],
   targetAutomaticFailures: [],
 } as const;
 function areaHole(

@@ -7,9 +7,13 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION
 
+import {
+  activeEffectConditions,
+  combatantConditions,
+  isConditionApplyingActiveEffect,
+} from "../active-effect/condition-ledger.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
-  applyCondition,
   hasCondition,
   removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
@@ -17,7 +21,6 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { ConditionState } from "@dnd/shared-algebras/conditions-algebra";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { Condition } from "@dnd/shared/types";
 import { Match } from "effect";
@@ -42,15 +45,9 @@ import type {
   BattleState,
   CreatureTypeProtectionPreventedCondition,
 } from "../battle-state-execution.ts";
-import { KnockedOutConditionState as KnockedOutConditionStateBrand } from "./knocked-out-state.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 
-import {
-  activeEffectCondition,
-  conditionsAfterApplyingSpellConditionEffects,
-  isConditionApplyingActiveEffect,
-} from "../active-effect/lifecycle.ts";
-export { conditionsAfterApplyingSpellConditionEffects };
+import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
 type ProtectionRelevantCondition = CreatureTypeProtectionPreventedCondition;
 type ProtectionRelevantEffect =
   | Extract<BattleActiveEffect, { readonly kind: "spellConditionRepeatSave" }>
@@ -87,66 +84,19 @@ export type BattlePossessionAttemptInput = {
   readonly targetId: CombatantId;
 };
 
-export function conditionHasNonSpellSource(
-  combatant: BattleCreatureState,
-  condition: Condition,
-): boolean {
-  return (
-    hasConditionFromOwnFlag(combatant.conditions, condition) &&
-    !combatant.activeEffects.some((effect) =>
-      activeEffectSourcesCondition(effect, condition),
-    )
-  );
-}
-
-export function conditionHadNonSpellSourceBeforeSpellEffect(
-  combatant: BattleCreatureState,
-  condition: Condition,
-): boolean {
-  return (
-    conditionHasNonSpellSource(combatant, condition) ||
-    combatant.activeEffects.some(
-      (effect) =>
-        (effect.kind === "saveGatedAreaControl" &&
-          ((condition === "charmed" &&
-            effect.conditionHadNonSpellCharmedSource) ||
-            (condition === "incapacitated" &&
-              effect.conditionHadNonSpellIncapacitatedSource))) ||
-        ("conditionHadNonSpellSource" in effect &&
-          effect.conditionHadNonSpellSource &&
-          (activeEffectSourcesCondition(effect, condition) ||
-            (effect.kind === "conditionImmunity" &&
-              effect.condition === condition))),
-    )
-  );
-}
-
 export function battleCreatureAfterConditionRemoval(
   combatant: BattleCreatureState,
   condition: Condition,
 ): BattleCreatureState {
-  const activeEffects = combatant.activeEffects.filter(
-    (effect) => !activeEffectDirectlyAppliesCondition(effect, condition),
-  );
-  const conditions = conditionsAfterApplyingSpellConditionEffects(
-    removeCondition(combatant.conditions, condition),
-    activeEffects,
-  );
-  if (combatant.positiveHpUnconscious !== null) {
-    return {
+  return battleCreatureStateWithKnockOutPreservedConditions(
+    {
       ...combatant,
-      activeEffects,
-      conditions: KnockedOutConditionStateBrand(
-        applyCondition(conditions, "unconscious"),
+      activeEffects: combatant.activeEffects.filter(
+        (effect) => !activeEffectDirectlyAppliesCondition(effect, condition),
       ),
-    };
-  }
-
-  return {
-    ...combatant,
-    activeEffects,
-    conditions,
-  };
+    },
+    removeCondition(combatant.standaloneConditions, condition),
+  );
 }
 
 export function concentrationSpellEffectSourcesDirectlyApplyingCondition(
@@ -463,43 +413,13 @@ function protectionRelevantEffectQuery(
   );
 }
 
-function activeEffectSourcesCondition(
-  effect: BattleActiveEffect,
-  condition: Condition,
-): boolean {
-  return (
-    activeEffectDirectlyAppliesCondition(effect, condition) ||
-    (condition === "prone" &&
-      activeEffectDirectlyAppliesCondition(effect, "unconscious"))
-  );
-}
-
 function activeEffectDirectlyAppliesCondition(
   effect: BattleActiveEffect,
   condition: Condition,
 ): boolean {
   return (
-    (effect.kind === "spellCondition" && effect.condition === condition) ||
-    (effect.kind === "unitFeatureCondition" &&
-      effect.condition === condition) ||
-    (effect.kind === "unitFeatureConditionEndTurnSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "targetActionEndedSpellCondition" &&
-      effect.condition === condition) ||
-    (effect.kind === "spellConditionRepeatSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "spellConditionEndTurnSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "spellConditionCountedEndTurnSave" &&
-      effect.condition === condition) ||
-    (effect.kind === "stagedSaveConditionPendingRepeat" &&
-      condition === "incapacitated") ||
-    (effect.kind === "stagedSaveConditionApplied" &&
-      condition === "unconscious") ||
-    (effect.kind === "saveGatedConditionWithRepeat" &&
-      (condition === "prone" || condition === "incapacitated")) ||
-    (effect.kind === "saveGatedAreaControl" &&
-      (condition === "charmed" || condition === "incapacitated"))
+    isConditionApplyingActiveEffect(effect) &&
+    activeEffectConditions(effect).includes(condition)
   );
 }
 
@@ -522,15 +442,6 @@ function isConcentrationSpellEffectDirectlyApplyingCondition(
   );
 }
 
-function hasConditionFromOwnFlag(
-  conditions: ConditionState,
-  condition: Condition,
-): boolean {
-  return condition === "incapacitated"
-    ? conditions.directIncapacitated
-    : hasCondition(conditions, condition);
-}
-
 export function spellRestraintEffects(
   state: BattleState,
   combatantId: CombatantId,
@@ -538,7 +449,7 @@ export function spellRestraintEffects(
   const combatant = state.combatants.get(combatantId);
   if (
     combatant === undefined ||
-    !hasCondition(combatant.conditions, "restrained")
+    !hasCondition(combatantConditions(combatant), "restrained")
   ) {
     return [];
   }
@@ -607,18 +518,7 @@ export function removeSpellConditionEffect(
   const activeEffects = combatant.activeEffects.filter(
     (candidate) => candidate !== effect,
   );
-  const nextCombatant: BattleCreatureState =
-    combatant.positiveHpUnconscious === null
-      ? {
-          ...combatant,
-          activeEffects,
-          conditions: conditionsAfterExpiringSpellConditionEffects(
-            combatant.conditions,
-            activeEffects,
-            [effect],
-          ),
-        }
-      : { ...combatant, activeEffects };
+  const nextCombatant: BattleCreatureState = { ...combatant, activeEffects };
   return {
     ...state,
     combatants: new Map(state.combatants).set(combatantId, nextCombatant),
@@ -673,18 +573,7 @@ export function removeHitPointBudgetConditionEffectsFromTarget(
   const activeEffects = target.activeEffects.filter(
     (effect) => !expiring.some((expired) => expired === effect),
   );
-  const nextCombatant: BattleCreatureState =
-    target.positiveHpUnconscious === null
-      ? {
-          ...target,
-          activeEffects,
-          conditions: conditionsAfterExpiringSpellConditionEffects(
-            target.conditions,
-            activeEffects,
-            expiring,
-          ),
-        }
-      : { ...target, activeEffects };
+  const nextCombatant: BattleCreatureState = { ...target, activeEffects };
   return {
     ...state,
     combatants: new Map(state.combatants).set(targetId, nextCombatant),
@@ -713,18 +602,7 @@ export function removeSaveGatedAreaControlEffectsFromTarget(
   const activeEffects = target.activeEffects.filter(
     (effect) => !expiring.some((expired) => expired === effect),
   );
-  const nextCombatant: BattleCreatureState =
-    target.positiveHpUnconscious === null
-      ? {
-          ...target,
-          activeEffects,
-          conditions: conditionsAfterExpiringSpellConditionEffects(
-            target.conditions,
-            activeEffects,
-            expiring,
-          ),
-        }
-      : { ...target, activeEffects };
+  const nextCombatant: BattleCreatureState = { ...target, activeEffects };
   let combatants: ReadonlyMap<CombatantId, BattleCreatureState> = new Map(
     state.combatants,
   ).set(targetId, nextCombatant);
@@ -760,15 +638,7 @@ export function removeSaveGatedConditionWithRepeatEffectFromTarget(
   const activeEffects = target.activeEffects.filter(
     (effect) => effect.effectRef !== effectRef,
   );
-  const conditions = conditionsAfterExpiringSaveGatedConditionWithRepeatEffect(
-    target.conditions,
-    activeEffects,
-    expiringEffect,
-  );
-  const nextCombatant: BattleCreatureState =
-    target.positiveHpUnconscious === null
-      ? { ...target, activeEffects, conditions }
-      : { ...target, activeEffects };
+  const nextCombatant: BattleCreatureState = { ...target, activeEffects };
   const combatants = new Map(state.combatants).set(targetId, nextCombatant);
   return {
     ...state,
@@ -880,120 +750,4 @@ function sameConcentrationSpellEffectSource(
     "expiresAt" in effect &&
     effect.expiresAt.kind === "concentration"
   );
-}
-
-export function conditionsAfterExpiringSpellConditionEffects(
-  conditions: ConditionState,
-  remainingEffects: readonly BattleActiveEffect[],
-  expiringEffects: readonly BattleActiveEffect[],
-): ConditionState {
-  const withoutExpiredConditionSources = expiringEffects
-    .filter(isConditionApplyingActiveEffect)
-    .reduce((nextConditions, effect) => {
-      if (effect.kind === "saveGatedConditionWithRepeat") {
-        return conditionsAfterExpiringSaveGatedConditionWithRepeatEffect(
-          nextConditions,
-          remainingEffects,
-          effect,
-        );
-      }
-      if (effect.kind === "saveGatedAreaControl") {
-        return conditionsAfterExpiringSaveGatedAreaControlEffect(
-          nextConditions,
-          remainingEffects,
-          effect,
-        );
-      }
-      const condition = activeEffectCondition(effect);
-      const stillHasSpellSource = remainingEffects.some((remaining) =>
-        activeEffectDirectlyAppliesCondition(remaining, condition),
-      );
-      return stillHasSpellSource || effect.conditionHadNonSpellSource
-        ? nextConditions
-        : removeCondition(nextConditions, condition);
-    }, conditions);
-  return expiringEffects
-    .filter(isConditionImmunityActiveEffect)
-    .reduce(
-      (nextConditions, effect) =>
-        conditionsAfterExpiringConditionImmunity(
-          nextConditions,
-          remainingEffects,
-          effect,
-        ),
-      withoutExpiredConditionSources,
-    );
-}
-
-function isConditionImmunityActiveEffect(
-  effect: BattleActiveEffect,
-): effect is Extract<
-  BattleActiveEffect,
-  { readonly kind: "conditionImmunity" }
-> {
-  return effect.kind === "conditionImmunity";
-}
-
-function conditionsAfterExpiringConditionImmunity(
-  conditions: ConditionState,
-  remainingEffects: readonly BattleActiveEffect[],
-  expiringEffect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "conditionImmunity" }
-  >,
-): ConditionState {
-  if (
-    remainingEffects.some(
-      (effect) =>
-        effect.kind === "conditionImmunity" &&
-        effect.condition === expiringEffect.condition,
-    )
-  ) {
-    return conditions;
-  }
-  return expiringEffect.conditionHadNonSpellSource ||
-    remainingEffects.some((effect) =>
-      activeEffectSourcesCondition(effect, expiringEffect.condition),
-    )
-    ? applyCondition(conditions, expiringEffect.condition)
-    : conditions;
-}
-
-function conditionsAfterExpiringSaveGatedConditionWithRepeatEffect(
-  conditions: ConditionState,
-  remainingEffects: readonly BattleActiveEffect[],
-  expiringEffect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "saveGatedConditionWithRepeat" }
-  >,
-): ConditionState {
-  const withoutProne =
-    remainingEffects.some((remaining) =>
-      activeEffectDirectlyAppliesCondition(remaining, "prone"),
-    ) || expiringEffect.conditionHadNonSpellProneSource
-      ? conditions
-      : removeCondition(conditions, "prone");
-  return remainingEffects.some((remaining) =>
-    activeEffectDirectlyAppliesCondition(remaining, "incapacitated"),
-  ) || expiringEffect.conditionHadNonSpellIncapacitatedSource
-    ? withoutProne
-    : removeCondition(withoutProne, "incapacitated");
-}
-
-function conditionsAfterExpiringSaveGatedAreaControlEffect(
-  conditions: ConditionState,
-  remainingEffects: readonly BattleActiveEffect[],
-  expiringEffect: SaveGatedAreaControlEffect,
-): ConditionState {
-  const withoutCharmed =
-    remainingEffects.some((remaining) =>
-      activeEffectDirectlyAppliesCondition(remaining, "charmed"),
-    ) || expiringEffect.conditionHadNonSpellCharmedSource
-      ? conditions
-      : removeCondition(conditions, "charmed");
-  return remainingEffects.some((remaining) =>
-    activeEffectDirectlyAppliesCondition(remaining, "incapacitated"),
-  ) || expiringEffect.conditionHadNonSpellIncapacitatedSource
-    ? withoutCharmed
-    : removeCondition(withoutCharmed, "incapacitated");
 }

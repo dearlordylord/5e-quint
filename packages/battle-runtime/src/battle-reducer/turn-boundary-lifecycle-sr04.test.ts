@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
@@ -116,6 +117,7 @@ describe("turn-boundary lifecycle SR-04 coverage", () => {
       kind: "spellEndTargetState" as const,
       sourceProcedureRef,
       sourceCombatantId: wizardId,
+      spellCombiningKey: SpellCombiningKeySchema.make("haste"),
       condition: "incapacitated" as const,
       expiresAt: {
         kind: "concentration" as const,
@@ -160,7 +162,8 @@ describe("turn-boundary lifecycle SR-04 coverage", () => {
           }),
         }),
         expect.objectContaining({
-          kind: "spellSpeedZero",
+          kind: "speedModifier",
+          change: { kind: "zero" },
           expiresAt: expect.objectContaining({
             kind: "endOfTurn",
             combatantId: fighterId,

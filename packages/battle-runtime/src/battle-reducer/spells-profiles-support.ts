@@ -179,7 +179,7 @@ function spellTargetRequiredDisposition(
 
 export function scalarBuffSpellEffect(
   actorId: CombatantId,
-  _spell: BattleSpellAdmissionSource,
+  spell: BattleSpellAdmissionSource,
   effect: EffectAtom | OngoingEffect,
   duration: BattleSpellAdmissionSource["mechanics"]["duration"],
   spellLevel: number,
@@ -255,9 +255,13 @@ export function scalarBuffSpellEffect(
     return {
       kind: "activeEffect",
       activeEffect: {
-        kind: "speedDelta",
+        kind: "speedModifier",
         sourceCombatantId: actorId,
-        deltaFeet: movementDeltaFeet(effect.delta),
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(effect.delta) },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: spell.spellCombiningKey,
+        },
         expiresAt,
       },
     };
@@ -273,6 +277,7 @@ export function scalarBuffSpellEffect(
       activeEffect: {
         kind: "spellArmorClassBonus",
         sourceCombatantId: actorId,
+        spellCombiningKey: spell.spellCombiningKey,
         bonus: effect.delta.dice,
         negatesRepeatedDamageAllocation: false,
         expiresAt,
@@ -307,6 +312,7 @@ export function scalarBuffSpellEffect(
           activeEffect: {
             kind: "hitPointMaximumIncrease",
             sourceCombatantId: actorId,
+            spellCombiningKey: spell.spellCombiningKey,
             amount,
             expiresAt,
           },
@@ -512,7 +518,7 @@ function rollModifierAbilityCheckUsesRejectedFact(
 
 export function rollModifierActiveEffect(
   actorId: CombatantId,
-  _spell: BattleSpellAdmissionSource,
+  spell: BattleSpellAdmissionSource,
   effect: Extract<EffectAtom, { readonly kind: "modify_roll_numeric" }>,
   expiresAt: BattleActiveEffectExpiration,
 ): D20RollModifierSpellEffect | null {
@@ -526,6 +532,7 @@ export function rollModifierActiveEffect(
   }
   return {
     kind: "d20RollModifier",
+    spellCombiningKey: spell.spellCombiningKey,
     sourceCombatantId: actorId,
     on: effect.on,
     delta,

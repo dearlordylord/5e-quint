@@ -100,7 +100,6 @@ import type { SpellMechanicsAdmissionSource } from "./battle-reducer/spell-proce
 import { spellActiveEffectExecutionRef } from "./effect-execution-ref.ts";
 import {
   applyBattleHitPointDamage,
-  applyCondition,
   battleCreatureStateWithKnockOutPreservedConditions,
   combatantId,
   discoverBattleActs,
@@ -645,7 +644,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
         resolved.state,
         { ability: "wis" },
         "everyCombatant",
-      ).targetFlatBonuses,
+      ).targetBonuses,
     ).toEqual([
       {
         kind: "effect",
@@ -724,7 +723,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     ).toEqual([
       expect.objectContaining({
         combatantId: spellTargetId,
-        targetFlatBonuses: expect.arrayContaining([
+        targetBonuses: expect.arrayContaining([
           {
             kind: "effect",
             targetId: spellTargetId,
@@ -2071,10 +2070,7 @@ function withStagedConditionOnTarget(state: BattleState): BattleState {
       .set(spellTargetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(
-            applyCondition(target.conditions, "prone"),
-            "incapacitated",
-          ),
+          target.standaloneConditions,
         ),
       }),
   };
@@ -2085,8 +2081,6 @@ function withStagedConditionOnTarget(state: BattleState): BattleState {
       kind: "saveGatedConditionWithRepeat" as const,
       sourceProcedureRef,
       sourceCombatantId: spellCasterId,
-      conditionHadNonSpellProneSource: false,
-      conditionHadNonSpellIncapacitatedSource: false,
       repeatSaveRollMode: null,
       expiresAt: {
         kind: "concentration" as const,
@@ -2107,10 +2101,7 @@ function withStagedConditionOnCaster(state: BattleState): BattleState {
       .set(spellCasterId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           caster,
-          applyCondition(
-            applyCondition(caster.conditions, "prone"),
-            "incapacitated",
-          ),
+          caster.standaloneConditions,
         ),
         concentration: {
           sourceProcedureRef,
@@ -2128,8 +2119,6 @@ function withStagedConditionOnCaster(state: BattleState): BattleState {
       kind: "saveGatedConditionWithRepeat" as const,
       sourceProcedureRef,
       sourceCombatantId: spellCasterId,
-      conditionHadNonSpellProneSource: false,
-      conditionHadNonSpellIncapacitatedSource: false,
       repeatSaveRollMode: null,
       expiresAt: {
         kind: "concentration" as const,

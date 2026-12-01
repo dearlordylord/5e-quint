@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-BONUS-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001 RAW-STAT-BLOCK-MULTIATTACK-001 RAW-STAT-BLOCK-LIMITED-USAGE-001
 import { statBlockId as parseSharedStatBlockId } from "@dnd/shared/game-facts";
@@ -596,7 +597,6 @@ function withProneConditionImmunity(
     effect: {
       kind: "conditionImmunity",
       condition: "prone",
-      conditionHadNonSpellSource: false,
       expiresAt: { kind: "untilDispelled" },
       sourceCombatantId: targetId,
       sourceProcedureRef: battleProcedureExecutionRefForTest(
@@ -1091,7 +1091,7 @@ describe("battle runtime: Stat Block actions", () => {
     }
 
     expect(target.hp).toBe(9);
-    expect(hasCondition(target.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
   });
 
   test("Stat Block condition riders do not restore consumed one-shot target effects", () => {
@@ -1122,7 +1122,7 @@ describe("battle runtime: Stat Block actions", () => {
       throw new Error("Expected Bite target.");
     }
 
-    expect(hasCondition(target.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
     expect(
       target.activeEffects.some(
         (effect) =>
@@ -1149,7 +1149,7 @@ describe("battle runtime: Stat Block actions", () => {
     }
 
     expect(target.hp).toBe(17);
-    expect(hasCondition(target.conditions, "prone")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(false);
   });
 
   test("Stat Block attack-hit target-size condition rider respects Prone immunity inside the size gate", () => {
@@ -1169,7 +1169,7 @@ describe("battle runtime: Stat Block actions", () => {
     }
 
     expect(target.hp).toBe(17);
-    expect(hasCondition(target.conditions, "prone")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(false);
   });
 
   test("Stat Block attack-hit target-size condition rider respects active Prone immunity inside the size gate", () => {
@@ -1186,7 +1186,7 @@ describe("battle runtime: Stat Block actions", () => {
     }
 
     expect(target.hp).toBe(9);
-    expect(hasCondition(target.conditions, "prone")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(false);
   });
 
   test("Stat Block executable condition riders remain unsupported", () => {

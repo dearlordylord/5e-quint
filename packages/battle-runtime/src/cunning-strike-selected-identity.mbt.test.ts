@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.cunning-strike
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME rogue_cunning_strike
@@ -239,8 +240,8 @@ function projectResolved(
   }
   return expectedProjection({
     targetTempHp: Number(target.tempHp),
-    targetProne: hasCondition(target.conditions, "prone"),
-    targetPoisoned: hasCondition(target.conditions, "poisoned"),
+    targetProne: hasCondition(combatantConditions(target), "prone"),
+    targetPoisoned: hasCondition(combatantConditions(target), "poisoned"),
     actorMovementSpentFeet: Number(actor.movementSpentFeet),
     sneakAttackDiceRolled: 2,
     cunningStrikeUnitBound: window.cunningStrikeUnitBound,

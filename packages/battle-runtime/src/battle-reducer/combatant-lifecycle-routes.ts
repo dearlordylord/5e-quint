@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { battleFillKind } from "../battle-protocol-kinds.ts";
 import type {
   AdmittedBattleResolutionInput,
@@ -577,9 +578,9 @@ function zeroHitPointConcentrationTeardown(
     if (
       beforeCombatant.concentration === null ||
       beforeCombatant.concentration.effectKind !== "spellEffect" ||
-      beforeCombatant.conditions.unconscious === true ||
+      combatantConditions(beforeCombatant).unconscious === true ||
       Number(afterCombatant.hp) !== 0 ||
-      afterCombatant.conditions.unconscious !== true ||
+      combatantConditions(afterCombatant).unconscious !== true ||
       afterCombatant.concentration !== null
     ) {
       continue;

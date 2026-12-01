@@ -1,5 +1,5 @@
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
-import type { Condition, SurfaceCondition } from "@dnd/shared/game-facts";
+import type { SurfaceCondition } from "@dnd/shared/game-facts";
 import { Hp, PositiveInteger } from "@dnd/shared/types";
 import { Brand, Result } from "effect";
 
@@ -56,7 +56,7 @@ export type StatBlockResourceGraphCombatantAdmissionIssue = Extract<
 
 export function statBlockInitialConditionImmunityIssue(
   source: BattleStatBlockCombatantSource,
-  conditions: readonly Condition[],
+  conditions: readonly SurfaceCondition[],
   combatantId: CombatantId,
 ): BattleStatBlockInitializationIssue | null {
   const authoredImmunities = source.statBlock.immunities;

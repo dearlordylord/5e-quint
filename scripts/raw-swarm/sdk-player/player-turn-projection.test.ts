@@ -60,7 +60,23 @@ const beforeSession = {
               hp: 10,
               maxHp: 10,
               tempHp: 0,
-              conditions: { prone: false },
+              standaloneConditions: {
+                blinded: false,
+                charmed: false,
+                deafened: false,
+                frightened: false,
+                grappled: false,
+                invisible: false,
+                paralyzed: false,
+                petrified: false,
+                poisoned: false,
+                prone: false,
+                restrained: false,
+                stunned: false,
+                unconscious: false,
+                directIncapacitated: false,
+              },
+              activeEffects: [],
               reactionAvailable: true,
               movementSpentFeet: 0,
               zeroHpLifecycle: {
@@ -707,7 +723,10 @@ describe("player current-turn projection", () => {
     const afterSession = mutableClone(beforeSession);
     const fighter = afterSession.battle.state.combatants.$map[0][1];
     fighter.hp = 6;
-    fighter.conditions.prone = true;
+    fighter.standaloneConditions.prone = true;
+    fighter.activeEffects = [
+      { kind: "unitFeatureCondition", condition: "blinded" },
+    ];
     fighter.reactionAvailable = false;
     fighter.movementSpentFeet = 10;
     fighter.ammunitionStocks[0].remaining = 1;
@@ -805,7 +824,7 @@ describe("player current-turn projection", () => {
             id: "fighter",
             after: {
               hitPoints: { current: 6, maximum: 10, temporary: 0 },
-              activeConditions: ["prone"],
+              activeConditions: ["blinded", "prone"],
               reactionAvailable: false,
               movementSpentFeet: 10,
               ammunition: [{ kind: "arrow", remaining: 1 }],
@@ -874,6 +893,41 @@ describe("player current-turn projection", () => {
         );
       }
     }
+  });
+
+  test("refuses a combatant whose conditions can't be read from its effects", () => {
+    for (const malformedEffect of [
+      { kind: "spellCondition" },
+      { kind: "spellCondition", condition: "dazed" },
+      { kind: "conditionImmunity", condition: 3 },
+    ]) {
+      const malformed = mutableClone(beforeSession);
+      Object.assign(malformed.battle.state.combatants.$map[0][1], {
+        activeEffects: [malformedEffect],
+      });
+      expect(
+        playerCurrentTurnProjection({
+          continuation: 1,
+          calls: [discoverBattleActsCall(beforeSession, malformed)],
+          beforeSession,
+          afterSession: malformed,
+          tacticalNote: "",
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "malformedProjectionSource" });
+    }
+    const partialFlags = mutableClone(beforeSession);
+    Object.assign(partialFlags.battle.state.combatants.$map[0][1], {
+      standaloneConditions: { prone: false },
+    });
+    expect(
+      playerCurrentTurnProjection({
+        continuation: 1,
+        calls: [discoverBattleActsCall(beforeSession, partialFlags)],
+        beforeSession,
+        afterSession: partialFlags,
+        tacticalNote: "",
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "malformedProjectionSource" });
   });
 
   test("rejects a hole outside the typed projection boundary", () => {

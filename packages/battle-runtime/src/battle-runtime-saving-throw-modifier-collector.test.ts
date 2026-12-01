@@ -36,7 +36,7 @@ function skeletonWith(state: BattleState, condition: Condition): BattleState {
       skeletonId,
       testBattleCreatureStateWithConditions(
         skeleton,
-        applyCondition(skeleton.conditions, condition),
+        applyCondition(skeleton.standaloneConditions, condition),
       ),
     ),
   };

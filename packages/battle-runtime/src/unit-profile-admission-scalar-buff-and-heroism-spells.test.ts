@@ -1,9 +1,17 @@
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import type { BattleProcedureExecutionRef } from "./index.ts";
+import type {
+  BattleActiveEffect,
+  BattleSpellSpeedModifierEffect,
+} from "./active-effect/types.ts";
+import type { SpeedModifierChange } from "./active-effect/speed-modifier.ts";
 import aidInput from "../../surface/content/aid.json";
 import falseLifeInput from "../../surface/content/false_life.json";
 import heroismInput from "../../surface/content/heroism.json";
@@ -477,8 +485,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
     const expiringTarget = {
       ...target,
       activeEffects: target.activeEffects.map((effect) =>
-        effect.kind === "speedDelta" &&
-        effect.sourceCombatantId === spellCasterId
+        isSpellSpeedModifierFrom(effect, spellCasterId)
           ? {
               ...effect,
               expiresAt: {
@@ -604,10 +611,14 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       state,
       ownerId: spellTargetId,
       effect: {
-        kind: "speedDelta",
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        },
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
-        deltaFeet: movementDeltaFeet(10),
         expiresAt: {
           kind: "duration",
           durationTicks: elapsedTimeTicks(600),
@@ -649,7 +660,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
         .get(spellTargetId)
         ?.activeEffects.filter(
           (effect) =>
-            effect.kind === "speedDelta" &&
+            effect.kind === "speedModifier" &&
             effect.sourceCombatantId === spellCasterId,
         ) ?? [];
     expect(speedEffects).toEqual([
@@ -1985,7 +1996,9 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(Number(target.hp)).toBe(5);
     expect(Number(target.maxHp)).toBe(12);
-    expect(hasCondition(target.conditions, "unconscious")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "unconscious")).toBe(
+      false,
+    );
     expect(target.positiveHpUnconscious).toBeNull();
     expect(target.zeroHpLifecycle).toMatchObject({
       policy: "usesDeathSavingThrows",
@@ -2054,13 +2067,16 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(Number(restored.hp)).toBe(6);
     expect(Number(restored.maxHp)).toBe(12);
-    expect(hasCondition(restored.conditions, "unconscious")).toBe(false);
+    expect(hasCondition(combatantConditions(restored), "unconscious")).toBe(
+      false,
+    );
     expect(restored.positiveHpUnconscious).toBeNull();
     expect(restored.zeroHpLifecycle).toEqual(target.zeroHpLifecycle);
     expect(restored.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           kind: "hitPointMaximumIncrease",
+          spellCombiningKey: SpellCombiningKeySchema.make("aid"),
           sourceCombatantId: spellCasterId,
           amount: 5,
         }),
@@ -2188,6 +2204,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "hitPointMaximumIncrease",
+        spellCombiningKey: SpellCombiningKeySchema.make("aid"),
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         amount: 10,
@@ -2314,6 +2331,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "spellArmorClassBonus",
+        spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         bonus: 2,
@@ -2329,6 +2347,9 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "spellArmorClassBonus",
+        spellCombiningKey: SpellCombiningKeySchema.make(
+          "synthetic-armor-class-bonus",
+        ),
         sourceProcedureRef: unrelatedSource,
         sourceCombatantId: spellCasterId,
         bonus: 1,
@@ -3481,7 +3502,10 @@ describe("SRDINV30D deterministic Heroism Spell Unit admission", () => {
       ...baseState,
       combatants: new Map(baseState.combatants).set(spellCasterId, {
         ...target,
-        conditions: applyCondition(target.conditions, "frightened"),
+        standaloneConditions: applyCondition(
+          target.standaloneConditions,
+          "frightened",
+        ),
       }),
     };
     const session = battleRuntimeSessionForTest({
@@ -3519,9 +3543,9 @@ describe("SRDINV30D deterministic Heroism Spell Unit admission", () => {
     if (resolved.tag !== "resolved") {
       throw new Error("Expected Heroism to resolve.");
     }
-    expect(resolved.state.combatants.get(spellCasterId)?.conditions).toEqual(
-      expect.objectContaining({ frightened: false }),
-    );
+    expect(
+      optionalCombatantConditions(resolved.state.combatants.get(spellCasterId)),
+    ).toEqual(expect.objectContaining({ frightened: false }));
   });
 
   test("heroism scales target count by slot level while limiting choices to known-willing targets", () => {
@@ -3590,7 +3614,6 @@ describe("SRDINV30D deterministic Heroism Spell Unit admission", () => {
         sourceProcedureRef: unrelatedSource,
         sourceCombatantId: spellCasterId,
         condition: "frightened" as const,
-        conditionHadNonSpellSource: false,
         expiresAt: {
           kind: "duration" as const,
           durationTicks: elapsedTimeTicks(10),
@@ -3666,4 +3689,15 @@ function shieldOfFaithWithObjectTarget(): ReturnType<typeof spellRecord> {
       ],
     },
   } as ReturnType<typeof spellRecord>;
+}
+
+function isSpellSpeedModifierFrom(
+  effect: BattleActiveEffect,
+  casterId: CombatantId,
+): effect is BattleSpellSpeedModifierEffect<SpeedModifierChange["kind"]> {
+  return (
+    effect.kind === "speedModifier" &&
+    effect.overlap.kind === "sameSpell" &&
+    effect.sourceCombatantId === casterId
+  );
 }

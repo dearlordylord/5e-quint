@@ -1,3 +1,4 @@
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleObjectId, type CombatantId } from "./identity.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
@@ -1171,7 +1172,10 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       combatants: new Map(state.combatants).set(goblinId, {
         ...testBattleCreatureStateWithConditions(
           incapacitatedOccupant,
-          applyCondition(incapacitatedOccupant.conditions, "incapacitated"),
+          applyCondition(
+            incapacitatedOccupant.standaloneConditions,
+            "incapacitated",
+          ),
         ),
         hp: Hp(0),
         zeroHpLifecycle: { policy: "diesAtZeroHp" as const },
@@ -1581,7 +1585,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       combatants: new Map(initial.combatants).set(goblinId, {
         ...testBattleCreatureStateWithConditions(
           occupant,
-          applyCondition(occupant.conditions, "incapacitated"),
+          applyCondition(occupant.standaloneConditions, "incapacitated"),
         ),
       }),
     };
@@ -1828,7 +1832,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         wizardId,
         testBattleCreatureStateWithConditions(
           wizard,
-          applyCondition(wizard.conditions, "prone"),
+          applyCondition(wizard.standaloneConditions, "prone"),
         ),
       ),
     };
@@ -2654,7 +2658,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "prone"),
+          applyCondition(fighter.standaloneConditions, "prone"),
         ),
       ),
     };
@@ -2742,7 +2746,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           movedFighter,
-          applyCondition(movedFighter.conditions, "prone"),
+          applyCondition(movedFighter.standaloneConditions, "prone"),
         ),
       ),
     };
@@ -2770,7 +2774,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         goblinId,
         testBattleCreatureStateWithConditions(
           goblin,
-          applyCondition(goblin.conditions, "prone"),
+          applyCondition(goblin.standaloneConditions, "prone"),
         ),
       ),
     };
@@ -2829,7 +2833,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "prone"),
+          applyCondition(fighter.standaloneConditions, "prone"),
         ),
       ),
     };
@@ -3636,9 +3640,9 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         (combatant) => combatant.combatantId === goblinId,
       ),
     ).toEqual(targetSnapshotBefore);
-    expect(succeeded.state.combatants.get(goblinId)?.conditions).not.toContain(
-      "prone",
-    );
+    expect(
+      optionalCombatantConditions(succeeded.state.combatants.get(goblinId)),
+    ).not.toContain("prone");
   });
 
   test("forcing an enemy to save against Shove extends Rage through the public frontier", () => {
@@ -3897,7 +3901,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "prone"),
+          applyCondition(fighter.standaloneConditions, "prone"),
         ),
       ),
     };
@@ -4322,7 +4326,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "blinded"),
+          applyCondition(fighter.standaloneConditions, "blinded"),
         ),
       ),
     };
