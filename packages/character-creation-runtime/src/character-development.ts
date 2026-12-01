@@ -12,6 +12,15 @@ import {
   applyCharacterBuildClassLevel,
   preparationSourceForLevelGain,
   type CharacterBuildClassLevelGain,
+  type CharacterBuildAdvancementIssue,
+  type CharacterBuildFighterFightingStyleReplacementLevelGain,
+  type CharacterBuildFightingStyleReplacementRoute,
+  type CharacterBuildFightingStyleReplacementRouteEvent,
+  type CharacterBuildWarlockInvocationRouteRejectionIssue,
+  type CharacterBuildWarlockLevelGain,
+  type CharacterBuildWarlockLevelGainAcceptedRouteEvent,
+  type CharacterBuildWarlockLevelGainRejectedRouteEvent,
+  type CharacterBuildWarlockLevelGainRoute,
 } from "./character-build-advancement.ts";
 import type {
   AcceptedCharacterLevelGain,
@@ -36,6 +45,203 @@ import {
   type CharacterBuildProjection,
   type UnitCatalog,
 } from "./types.ts";
+
+type CharacterBuildAdvanceInput = {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly levelGain: CharacterBuildClassLevelGain;
+  readonly supportProfile?: CharacterCreationSupportProfile;
+};
+
+function preparedSpellIdsForLevelGain(input: CharacterBuildAdvanceInput) {
+  return Result.gen(function* () {
+    const { levelGain, unitLibrary } = input;
+    const preparationSource = preparationSourceForLevelGain(input);
+    if (preparationSource === undefined) return undefined;
+    const selected = preparationSource.source.preparedSpells;
+    if (preparationSource.kind !== "longRest") return selected;
+    if (
+      "preparedSpellcasting" in levelGain &&
+      levelGain.preparedSpellcasting.preparedSpellReplacement !== undefined
+    ) {
+      return yield* Result.fail({
+        code: "listPreparedSpellReplacementRequiresLongRest",
+        message:
+          "This prepared spell list allows replacement after a Long Rest.",
+      } satisfies CharacterBuildAdvancementIssue);
+    }
+    const replayFailure = (
+      cause: CharacterDevelopmentIssue,
+    ): CharacterBuildAdvancementIssue => ({
+      code: "invalidPreparationReplay",
+      cause,
+      message:
+        "Cannot establish the retained preparation before the class level gain.",
+    });
+    const derived = yield* Result.mapError(
+      restoreCharacterDevelopment({
+        ...input,
+        development: input.build.development,
+      }),
+      replayFailure,
+    );
+    const sourceUnitId = levelGain.classUnitId;
+    const baseline = derived.spellcasting?.sources.find(
+      (entry) => entry.sourceUnitId === sourceUnitId,
+    );
+    if (
+      baseline !== undefined &&
+      samePreparedSpellOrder(baseline.preparedSpells, selected)
+    ) {
+      return undefined;
+    }
+    yield* Result.mapError(
+      restoreCharacterPreparedSpellSelection({
+        build: derived,
+        unitLibrary,
+        sourceUnitId,
+        preparedSpellIds: selected,
+      }),
+      (cause) => replayFailure({ tag: "invalidRetainedPreparation", cause }),
+    );
+    return selected;
+  });
+}
+
+export function advanceCharacterBuildClassLevel(
+  input: CharacterBuildAdvanceInput,
+): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
+  return Result.gen(function* () {
+    const build = yield* applyCharacterBuildClassLevel(input);
+    const { levelGain } = input;
+    const preparedSpellIdsBeforeGain =
+      yield* preparedSpellIdsForLevelGain(input);
+    const preparation =
+      preparedSpellIdsBeforeGain === undefined
+        ? {}
+        : { preparedSpellIdsBeforeGain };
+    const accepted: AcceptedCharacterLevelGain =
+      "weaponMastery" in levelGain
+        ? {
+            gain: levelGain,
+            masteredWeaponIdsBeforeGain: selectedWeaponMasteryUnitIds(
+              input.build,
+              levelGain.weaponMastery.featureUnitId,
+            ),
+            ...preparation,
+          }
+        : { gain: levelGain, ...preparation };
+    return {
+      ...build,
+      development: {
+        ...input.build.development,
+        levelGains: [...input.build.development.levelGains, accepted],
+      },
+    };
+  });
+}
+
+export function advanceCharacterBuildFightingStyleReplacementWithRoute<
+  RouteEvent,
+>(input: {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly levelGain: CharacterBuildFighterFightingStyleReplacementLevelGain;
+  readonly route: readonly RouteEvent[];
+}): Result.Result<
+  CharacterBuildFightingStyleReplacementRoute<RouteEvent>,
+  CharacterBuildAdvancementIssue
+> {
+  const advanced = advanceCharacterBuildClassLevel({
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+    levelGain: input.levelGain,
+  });
+  /* v8 ignore start -- @preserve -- The route constructor already admitted every class-level gain invariant consumed by the reducer. */
+  if (Result.isFailure(advanced)) return Result.fail(advanced.failure);
+  /* v8 ignore stop -- @preserve */
+
+  return Result.succeed({
+    build: advanced.success,
+    route: [...input.route, routeApplyFightingStyleReplacementFill()],
+  });
+}
+
+export function applyCharacterBuildWarlockLevelGainWithRoute<
+  RouteEvent,
+>(input: {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly levelGain: CharacterBuildWarlockLevelGain;
+  readonly route: readonly RouteEvent[];
+}): Result.Result<
+  CharacterBuildWarlockLevelGainRoute<RouteEvent>,
+  CharacterBuildAdvancementIssue
+> {
+  const advanced = advanceCharacterBuildClassLevel({
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+    levelGain: input.levelGain,
+  });
+  if (Result.isSuccess(advanced)) {
+    return Result.succeed({
+      tag: "accepted",
+      build: advanced.success,
+      route: [...input.route, routeApplyWarlockLevelGainFill()],
+    });
+  }
+
+  if (isWarlockInvocationRouteRejectionIssue(advanced.failure)) {
+    return Result.succeed({
+      tag: "rejected",
+      build: input.build,
+      issue: advanced.failure,
+      route: [...input.route, routeRejectWarlockInvocationSelectionFill()],
+    });
+  }
+
+  return Result.fail(advanced.failure);
+}
+
+function routeApplyFightingStyleReplacementFill(): CharacterBuildFightingStyleReplacementRouteEvent {
+  return {
+    kind: "applyCreationFillBatch",
+    subject: "selectedReference",
+    fills: ["choiceSet"],
+    holes: [],
+    owner: "characterBuild",
+  };
+}
+
+function routeApplyWarlockLevelGainFill(): CharacterBuildWarlockLevelGainAcceptedRouteEvent {
+  return {
+    kind: "applyCreationFillBatch",
+    subject: "selectedReference",
+    fills: ["choiceSet"],
+    holes: [],
+    owner: "characterBuild",
+  };
+}
+
+function routeRejectWarlockInvocationSelectionFill(): CharacterBuildWarlockLevelGainRejectedRouteEvent {
+  return {
+    kind: "applyCreationFillBatch",
+    subject: "selectedReference",
+    fills: ["choiceSet"],
+    holes: ["unitChoice"],
+    owner: "creationSupportProfileAdmission",
+  };
+}
+
+function isWarlockInvocationRouteRejectionIssue(
+  issue: CharacterBuildAdvancementIssue,
+): issue is CharacterBuildWarlockInvocationRouteRejectionIssue {
+  return (
+    issue.code === "lockedEldritchInvocationReplacement" ||
+    issue.code === "duplicateEldritchInvocationSelection" ||
+    issue.code === "unmetEldritchInvocationPrerequisite"
+  );
+}
 
 export function retainCharacterBuild(input: {
   readonly build: CharacterBuild;

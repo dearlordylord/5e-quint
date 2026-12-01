@@ -314,9 +314,11 @@ export {
 } from "./character-progression-types.ts";
 export {
   advanceCharacterBuildClassLevel,
-  CHARACTER_BUILD_CLASS_LEVEL_GAIN_TAGS,
   applyCharacterBuildWarlockLevelGainWithRoute,
   advanceCharacterBuildFightingStyleReplacementWithRoute,
+} from "./character-development.ts";
+export {
+  CHARACTER_BUILD_CLASS_LEVEL_GAIN_TAGS,
   classLevelGainWithFightingStyleCantripReplacement,
   fighterClassUnitId,
   fighterLevelGainWithFightingStyleReplacement,
