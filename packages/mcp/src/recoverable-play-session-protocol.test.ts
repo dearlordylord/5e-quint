@@ -465,7 +465,7 @@ describe("recoverable Play Session protocol", () => {
           const next = await invoke("fill_battle_hole", {
             subject: end,
             fill: restorationFill(order, {
-              occurrenceIds: saveFirst ? ids.toReversed() : ids,
+              occurrenceIds: saveFirst ? [...ids].reverse() : ids,
             }),
           });
           const atSave = saveFirst
