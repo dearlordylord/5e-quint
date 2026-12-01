@@ -101,6 +101,7 @@ import {
 } from "./movement-speed.ts";
 
 import { attackFillSet } from "./attack-fill-set.ts";
+import { triggeredUseFillsArePresent } from "./triggered-use-stage.ts";
 import { invalidResult } from "./result-helpers.ts";
 
 import {
@@ -219,6 +220,25 @@ function bonusActionAttackRollMode(
     : { tag: "invalid", message: landingIssue };
 }
 
+/**
+ * The Bonus Action attack's fills. The attack offers no triggered use at any
+ * Outcome Point, so a fill for one is invalid.
+ */
+function bonusActionAttackFillSet(
+  input: BonusActionAttackBattleResolutionInput,
+  label: string,
+): ReturnType<typeof attackFillSet> {
+  const fillSet = attackFillSet(
+    input.fills,
+    input.subject.actorId,
+    input.state,
+  );
+  return fillSet.tag === "ok" &&
+    triggeredUseFillsArePresent(fillSet.triggeredUseFills)
+    ? { tag: "invalid", message: `${label} offers no triggered use.` }
+    : fillSet;
+}
+
 function resolveBonusActionAttack(
   input: BonusActionAttackBattleResolutionInput,
   config: BonusActionAttackConfig,
@@ -248,11 +268,7 @@ function resolveBonusActionAttack(
   }
   /* v8 ignore stop -- @preserve */
 
-  const fillSet = attackFillSet(
-    input.fills,
-    input.subject.actorId,
-    input.state,
-  );
+  const fillSet = bonusActionAttackFillSet(input, label);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fillSet.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", fillSet.message);

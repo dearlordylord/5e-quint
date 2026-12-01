@@ -7473,8 +7473,19 @@ export type BattleTurnStartHeroicInspirationChoiceHole = {
  */
 export type BattleAttackOutcomePoint = {
   readonly attackRollHoleId: BattleHoleId;
-  readonly outcome: AttackOutcomeEvent;
+  readonly outcome: AttackOutcomePointEvent;
 };
+/**
+ * The Attack Outcome Trigger events that are Outcome Points: the attack hits,
+ * it misses, it deals damage.
+ */
+export const ATTACK_OUTCOME_POINT_EVENTS = [
+  "attackHit",
+  "attackMissed",
+  "attackDamageDealt",
+] as const satisfies readonly AttackOutcomeEvent[];
+export type AttackOutcomePointEvent =
+  (typeof ATTACK_OUTCOME_POINT_EVENTS)[number];
 export const TRIGGERED_USE_DECISION_CHOICES = ["use", "decline"] as const;
 export type TriggeredUseDecisionChoice =
   (typeof TRIGGERED_USE_DECISION_CHOICES)[number];

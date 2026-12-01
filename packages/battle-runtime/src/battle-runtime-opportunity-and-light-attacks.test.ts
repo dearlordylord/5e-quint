@@ -1,4 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { battleObjectId } from "./identity.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
@@ -748,6 +749,30 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
           expect.objectContaining({ combatantId: goblinId, hp: 10 }),
         ]),
       },
+    });
+
+    // The Bonus Action attack offers no triggered use.
+    expect(
+      resolveBattleSubject({
+        state: afterQualifyingAttack,
+        subject,
+        fills: [
+          targetFill(target, goblinId),
+          attackRollFill(roll, { total: 1, naturalD20: 1 }),
+          {
+            kind: "triggeredUseDecision",
+            holeId: triggeredUseDecisionHoleId(
+              { attackRollHoleId: roll.holeId, outcome: "attackMissed" },
+              battleProcedureExecutionRefForTest("graze"),
+            ),
+            value: "use",
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Light Property Bonus Action Attack offers no triggered use.",
     });
   });
 

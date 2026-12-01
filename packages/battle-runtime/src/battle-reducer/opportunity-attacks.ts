@@ -154,7 +154,10 @@ import {
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./domain-constants.ts";
-import { triggeredUseFillsNameAttack } from "./triggered-use-stage.ts";
+import {
+  triggeredUseFillsArePresent,
+  triggeredUseFillsNameAttack,
+} from "./triggered-use-stage.ts";
 
 const byReactionAttackDamagePathKind = Match.discriminator("kind");
 
@@ -291,8 +294,7 @@ function reactionAttackMissingRollResult(
   if (
     input.fillSet.damageRoll != null ||
     input.fillSet.damageDispositionFilled ||
-    input.fillSet.triggeredUseDecisions.length > 0 ||
-    input.fillSet.triggeredUseSavingThrows.length > 0
+    triggeredUseFillsArePresent(input.fillSet.triggeredUseFills)
   ) {
     return invalidResult(
       input.input.state,
@@ -1122,7 +1124,7 @@ function resolveReactionAttackDamagePath(
         grantedBy: attackGrantForHostSubject(input.context.input.subject),
         hit: input.hit,
         attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-        decisions: input.fillSet.triggeredUseDecisions,
+        fills: input.fillSet.triggeredUseFills,
       }),
     ).pipe(
       Match.when({ tag: "needsDecision" }, ({ hole }) =>
@@ -1173,8 +1175,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     hit: input.hit,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     targetSpatialFacts: input.context.targetSpatialFacts,
-    decisions: input.fillSet.triggeredUseDecisions,
-    savingThrows: input.fillSet.triggeredUseSavingThrows,
+    fills: input.fillSet.triggeredUseFills,
   });
   if (hitUses.tag === "invalid") {
     return {
@@ -1283,7 +1284,7 @@ function resolveReactionAttackMiss(
       ATTACK_ROLL_HOLE_ID,
     ) ??
     weaponMasteryDamageDealtUsesWithoutDamageIssue(
-      fillSet.triggeredUseDecisions,
+      fillSet.triggeredUseFills,
       ATTACK_ROLL_HOLE_ID,
     );
   if (relationshipIssue !== null) {
@@ -1905,7 +1906,7 @@ function reactionAttackDamageDealtUses(
     attack: input.attack,
     grantedBy: attackGrantForHostSubject(input.resolutionInput.subject),
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    decisions: input.fillSet.triggeredUseDecisions,
+    fills: input.fillSet.triggeredUseFills,
     damageAmount: input.damageAmount,
   });
   if (uses.tag === "needsHoles") {
@@ -1962,7 +1963,7 @@ function reactionAttackFillIssue(
   /* v8 ignore stop -- @preserve */
   if (
     triggeredUseFillsNameAttack(
-      [...fillSet.triggeredUseDecisions, ...fillSet.triggeredUseSavingThrows],
+      fillSet.triggeredUseFills,
       HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
     )
   ) {

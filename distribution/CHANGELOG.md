@@ -13,8 +13,10 @@
   declined with the decision, no longer with an empty save. Push and Slow,
   which applied whenever they could, are now asked. Opportunity Attacks,
   readied attacks and other Reaction attacks now apply Push, Topple, Sap and
-  Slow as well as Graze. Saved battles and continuations that hold a Graze
-  decision or a Topple save must be migrated by hand.
+  Slow as well as Graze. Push is offered only against a creature that is
+  Large or smaller. A decision or save that no Outcome Point of the attack
+  asked for is an invalid fill. Saved battles and continuations that hold a
+  Graze decision or a Topple save must be migrated by hand.
 
 - Open Hand Technique now says when it fires with an Attack Outcome Trigger:
   `attack_hit` on a creature with an attack granted by Flurry of Blows. This

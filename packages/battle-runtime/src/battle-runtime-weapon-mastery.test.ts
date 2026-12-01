@@ -2,7 +2,15 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
-import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
+import {
+  HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+  type BattleAttackOutcomePoint,
+} from "./battle-state-execution.ts";
+import {
+  triggeredUseDecisionHoleId,
+  triggeredUseFollowUpHoleKeys,
+} from "./battle-reducer/triggered-use-stage.ts";
+import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./battle-reducer/domain-constants.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.fighter-tactical-master unit-feature.weapon-mastery-push unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-slow unit-feature.weapon-mastery-topple
 import {
@@ -79,9 +87,12 @@ import {
   resolveBattleInterrupt,
   resolveBattleSubject,
   supportedBattleUnitRef,
+  statBlockRecord,
   triggeredUseDecisionFill,
   unitLibrary,
+  weaponMasteryUseDecisionHoleIdForTest,
 } from "./battle-runtime.test-support.ts";
+import { WEAPON_MASTERY_PUSH_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 import { battleAmmunitionStock } from "./index.ts";
 import type {
   BattleState,
@@ -762,6 +773,76 @@ describe("battle runtime: Weapon Mastery", () => {
     );
   });
 
+  test("Push is not offered against a creature larger than Large", () => {
+    const goblin = statBlockRecord();
+    const state = fighterVsGoblinBattle({
+      characterUnitRefs: tacticalMasterReplacementUnitRefs(),
+      weaponMasteries: longswordWeaponMasterySelections(),
+      targetStatBlock: {
+        ...goblin,
+        statBlock: { ...goblin.statBlock, size: "huge" as const },
+      },
+    });
+    const subject = fighterAttackSubject(state);
+    const targetHole = attackInitialTargetHole(state, subject);
+    const target = attackTargetFill(
+      targetHole,
+      subject.actorId,
+      goblinId,
+      attackExecutionSelectionForSubjectForTest(subject),
+    );
+    const replacement = unitFeatureDecisionFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+        "unitFeatureDecision",
+      ),
+      "push",
+    );
+    const rollHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: [target, replacement] }),
+      "attackRoll",
+    );
+    const roll = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
+    const point = {
+      attackRollHoleId: rollHole.holeId,
+      outcome: "attackHit",
+    } as const;
+
+    requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, replacement, roll],
+      }),
+      "rolledDice",
+    );
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          target,
+          replacement,
+          roll,
+          {
+            kind: "triggeredUseDecision",
+            holeId: weaponMasteryUseDecisionHoleIdForTest(
+              state,
+              fighterId,
+              WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
+              point,
+            ),
+            value: "use",
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A triggered use decision names a use the attackHit outcome did not offer.",
+    });
+  });
+
   test("Fighter Tactical Master can replace Longsword Sap with Slow after damage", () => {
     const state = fighterVsGoblinBattle({
       characterUnitRefs: tacticalMasterReplacementUnitRefs(),
@@ -794,13 +875,19 @@ describe("battle runtime: Weapon Mastery", () => {
       "rolledDice",
     );
     const damage = damageRollFill(damageHole, 1);
-    const slowDecision = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [target, replacement, roll, damage],
-      }),
-      "triggeredUseDecision",
+    const askedForSlow = resolveBattleSubject({
+      state,
+      subject,
+      fills: [target, replacement, roll, damage],
+    });
+    const slowDecision = requireHole(askedForSlow, "triggeredUseDecision");
+    // The question keeps the state before the damage, so the replay after the
+    // decision deals the damage once.
+    if (askedForSlow.tag !== "needsHoles") {
+      throw new Error("Expected the Slow decision.");
+    }
+    expect(askedForSlow.state.combatants.get(goblinId)?.hp).toBe(
+      state.combatants.get(goblinId)?.hp,
     );
     expect(slowDecision).toMatchObject({
       label: "Use Slow",
@@ -1090,6 +1177,134 @@ describe("battle runtime: Weapon Mastery", () => {
       message:
         "A fill names a triggered use step the attackHit outcome did not ask for.",
     });
+  });
+
+  test("A triggered use fill is invalid unless an Outcome Point of the attack asked for it", () => {
+    const state = fighterVsGoblinBattle({
+      characterUnitRefs: masteryToppleUnitRefs(),
+      weaponMasteries: quarterstaffWeaponMasterySelections(),
+      attack: testQuarterstaffAttack(),
+    });
+    const subject = fighterAttackSubject(state, "Quarterstaff");
+    const targetHole = attackInitialTargetHole(state, subject);
+    const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
+    const target = targetFill(targetHole, goblinId);
+    const hit = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
+    const miss = attackRollFill(rollHole, { total: 5, naturalD20: 4 });
+    const decision = requireHole(
+      resolveBattleSubject({ state, subject, fills: [target, hit] }),
+      "triggeredUseDecision",
+    );
+    if (decision.kind !== "triggeredUseDecision") {
+      throw new Error("Expected the Topple decision.");
+    }
+    const useTopple = triggeredUseDecisionFill(decision, "use");
+    const saveHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: [target, hit, useTopple] }),
+      "savingThrowOutcome",
+    );
+    const failedSave = savingThrowOutcomeFill(saveHole, [
+      { targetId: goblinId, succeeded: false, withoutRoll: true as const },
+    ]);
+    const damageHole = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, hit, useTopple, failedSave],
+      }),
+      "rolledDice",
+    );
+    const hitFills = [
+      target,
+      hit,
+      useTopple,
+      failedSave,
+      damageRollFill(damageHole, 1),
+    ];
+    requireResolved(resolveBattleSubject({ state, subject, fills: hitFills }));
+    const toppleSaveAt = (point: BattleAttackOutcomePoint) => ({
+      ...failedSave,
+      holeId: triggeredUseFollowUpHoleKeys(point, decision.useRef, "save")
+        .holeId,
+    });
+    const useToppleAt = (point: BattleAttackOutcomePoint) => ({
+      ...useTopple,
+      holeId: triggeredUseDecisionHoleId(point, decision.useRef),
+    });
+    const outsideTheAttack =
+      "A triggered use fill names an Outcome Point the attack does not have.";
+
+    for (const [fills, message] of [
+      // No point of the attack has this hole.
+      [
+        [...hitFills, { ...useTopple, holeId: holeId("not-a-triggered-use") }],
+        outsideTheAttack,
+      ],
+      [
+        [
+          ...hitFills,
+          useToppleAt({
+            attackRollHoleId: holeId("battle:attack:other-roll"),
+            outcome: "attackHit",
+          }),
+        ],
+        outsideTheAttack,
+      ],
+      // A Horde Breaker attack offers no hit use.
+      [
+        [
+          ...hitFills,
+          useToppleAt({
+            attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+            outcome: "attackHit",
+          }),
+        ],
+        outsideTheAttack,
+      ],
+      // The damage-dealt point asked for no save.
+      [
+        [
+          ...hitFills,
+          toppleSaveAt({
+            attackRollHoleId: rollHole.holeId,
+            outcome: "attackDamageDealt",
+          }),
+        ],
+        "A fill names a triggered use step the attackDamageDealt outcome did not ask for.",
+      ],
+      // A miss reaches neither the hit point nor the damage-dealt point.
+      [
+        [
+          target,
+          miss,
+          toppleSaveAt({
+            attackRollHoleId: rollHole.holeId,
+            outcome: "attackMissed",
+          }),
+        ],
+        "A fill names a triggered use step the attackMissed outcome did not ask for.",
+      ],
+      [
+        [
+          target,
+          miss,
+          toppleSaveAt({
+            attackRollHoleId: rollHole.holeId,
+            outcome: "attackDamageDealt",
+          }),
+        ],
+        "A fill names a triggered use step the attackDamageDealt outcome did not ask for.",
+      ],
+      [
+        [target, miss, useTopple, failedSave],
+        "A triggered use decision names a use the attackHit outcome did not offer.",
+      ],
+    ] as const) {
+      expect(resolveBattleSubject({ state, subject, fills })).toMatchObject({
+        tag: "invalid",
+        message,
+      });
+    }
   });
 
   test("Weapon Mastery Topple is gated by hit, selected mastery ownership, Topple weapon property, and support profile", () => {

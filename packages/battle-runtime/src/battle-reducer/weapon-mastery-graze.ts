@@ -8,12 +8,12 @@ import type {
   BattleCreatureState,
   BattleHoleId,
   BattleState,
-  BattleTriggeredUseDecisionFill,
   BattleTriggeredUseDecisionHole,
 } from "../battle-state-execution.ts";
 import {
   triggeredUseDecision,
-  unofferedTriggeredUseDecisionIssue,
+  triggeredUseFillsAtPointIssue,
+  type TriggeredUseFills,
   type OfferedTriggeredUse,
 } from "./triggered-use-stage.ts";
 import { selectedWeaponMasteryProperty } from "./attack-roll.ts";
@@ -69,7 +69,7 @@ export function resolveWeaponMasteryGraze(input: {
   readonly attack: SupportedAttackActionOption;
   readonly grantedBy: AttackGrant;
   readonly hit: boolean;
-  readonly decisions: readonly BattleTriggeredUseDecisionFill[];
+  readonly fills: TriggeredUseFills;
 }): WeaponMasteryGrazeOutcome {
   const point = {
     attackRollHoleId: input.attackRollHoleId,
@@ -83,14 +83,19 @@ export function resolveWeaponMasteryGraze(input: {
         input.attack,
         input.grantedBy,
       );
-  const unoffered = unofferedTriggeredUseDecisionIssue(
-    input.decisions,
+  const issue = triggeredUseFillsAtPointIssue(
+    input.fills,
     point,
     graze === null ? [] : [graze.use],
+    [],
   );
-  if (unoffered !== null) return { tag: "invalid", message: unoffered };
+  if (issue !== null) return { tag: "invalid", message: issue };
   if (graze === null) return { tag: "notApplicable" };
-  const decision = triggeredUseDecision(input.decisions, point, graze.use);
+  const decision = triggeredUseDecision(
+    input.fills.decisions,
+    point,
+    graze.use,
+  );
   return Match.value(decision).pipe(
     Match.when({ tag: "needsDecision" }, ({ hole }) => ({
       tag: "needsDecision" as const,

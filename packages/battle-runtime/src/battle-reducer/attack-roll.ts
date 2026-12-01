@@ -653,6 +653,18 @@ export function tacticalMasterAttackWithReplacement<
  * result is `ok` with no shove pushes only when the attack lacks the Push
  * mastery; malformed fills return `invalid`.
  */
+/**
+ * Whether Push can move the creature: "you can push the creature up to 10 feet
+ * straight away from yourself if it is Large or smaller" (SRD 5.2.1
+ * equipment.md, Push).
+ */
+export function weaponMasteryPushCanMoveTarget(
+  state: BattleState,
+  target: BattleCreatureState,
+): boolean {
+  return creatureSizeIsAtMost(combatantEffectiveSize(state, target), "large");
+}
+
 export function applyWeaponMasteryPushOnHit(input: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
@@ -681,9 +693,7 @@ export function applyWeaponMasteryPushOnHit(input: {
     return { tag: "ok", state: input.state, shovePushes: [] };
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !creatureSizeIsAtMost(combatantEffectiveSize(input.state, target), "large")
-  ) {
+  if (!weaponMasteryPushCanMoveTarget(input.state, target)) {
     return {
       tag: "invalid",
       message: "Weapon Mastery Push target must be Large or smaller.",

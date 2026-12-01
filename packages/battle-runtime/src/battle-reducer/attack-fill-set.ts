@@ -9,6 +9,8 @@
 
 import { Match } from "effect";
 import {
+  ATTACK_OUTCOME_POINT_EVENTS,
+  type BattleAttackOutcomePoint,
   type BattleFill,
   type BattleHoleId,
   type BattleRolledDiceFill,
@@ -17,7 +19,10 @@ import {
   type BattleTargetSpatialFact,
   type BattleTriggeredUseDecisionFill,
 } from "../battle-state-execution.ts";
-import { isTriggeredUseHoleId } from "./triggered-use-stage.ts";
+import {
+  isTriggeredUseHoleId,
+  triggeredUseHoleNamesPoint,
+} from "./triggered-use-stage.ts";
 import {
   ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
   ATTACK_ROLL_HOLE_ID,
@@ -257,8 +262,10 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerDamageDispositionFilled,
     grapplerPunchAndGrabDecision,
     grapplerPunchAndGrabOutcome,
-    triggeredUseDecisions,
-    triggeredUseSavingThrows,
+    triggeredUseFills: {
+      decisions: triggeredUseDecisions,
+      savingThrows: triggeredUseSavingThrows,
+    },
   };
 }
 
@@ -280,8 +287,7 @@ type SelectedAttackCreatureFillContext = Omit<
   | "concentrationSavingThrows"
   | "saveGatedConditionWithRepeatDamageRepeatSaves"
   | "sourceDamageRollPenaltyRolls"
-  | "triggeredUseDecisions"
-  | "triggeredUseSavingThrows"
+  | "triggeredUseFills"
   | "weaponMasteryCleaveTarget"
   | "huntersPreyHordeBreakerTarget"
 >;
@@ -394,12 +400,39 @@ function rememberSelectedAttackFill<T>(
   return null;
 }
 
-/** Keeps a fill whose hole an attack may ask several times, once per hole. */
-function rememberUniqueHoleFill<T extends { readonly holeId: BattleHoleId }>(
+/**
+ * The Outcome Points an attack offers triggered uses at: each Outcome
+ * Point of its attack roll, and the miss of a Horde Breaker attack (Graze). A
+ * Horde Breaker attack offers no hit or damage-dealt use.
+ */
+const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
+  ...ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    outcome,
+  })),
+  {
+    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+    outcome: "attackMissed",
+  },
+];
+
+/**
+ * Keeps a triggered use fill, once per hole: an attack can ask several. A fill
+ * whose hole names no Outcome Point of the attack is invalid, since no
+ * point can ask for it.
+ */
+function rememberTriggeredUseFill<T extends { readonly holeId: BattleHoleId }>(
   existing: T[],
   value: T,
   message: string,
 ): SelectedAttackFillError | null {
+  if (
+    !triggeredUseHoleNamesPoint(value.holeId, ATTACK_OUTCOME_POINTS_WITH_USES)
+  ) {
+    return selectedAttackFillError(
+      "A triggered use fill names an Outcome Point the attack does not have.",
+    );
+  }
   if (existing.some((fill) => fill.holeId === value.holeId)) {
     return selectedAttackFillError(message);
   }
@@ -506,7 +539,7 @@ function processSelectedAttackSupportedFill(input: {
       processUnitFeatureDecisionFill(value, context),
     ),
     Match.when({ kind: "triggeredUseDecision" }, (value) =>
-      rememberUniqueHoleFill(
+      rememberTriggeredUseFill(
         context.triggeredUseDecisions,
         value,
         "A triggered use decision was filled twice.",
@@ -1067,7 +1100,7 @@ function processSavingThrowOutcomeFill(
     );
   }
   if (isTriggeredUseHoleId(fill.holeId)) {
-    return rememberUniqueHoleFill(
+    return rememberTriggeredUseFill(
       context.triggeredUseSavingThrows,
       fill,
       "A triggered use's saving throw was filled twice.",

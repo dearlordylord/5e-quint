@@ -2,8 +2,10 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-graze
 import { Result } from "effect";
 import { classLevel } from "@dnd/shared/types";
+import { unitId as parseUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 import {
+  admittedWeaponMasteryUnitRef,
   attackDamageDispositionFill,
   concentrationSavingThrowFill,
   battleProcedureExecutionRefForTest,
@@ -46,6 +48,7 @@ import {
   targetFill,
   testGrazeWeaponAttack,
   testGrazeWeaponUnitRef,
+  testLibraryWeaponAttack,
   testQuarterstaffAttack,
   triggeredUseDecisionFill,
   unitLibrary,
@@ -725,6 +728,101 @@ describe("reaction attack Weapon Mastery uses", () => {
       message:
         "A triggered use decision names a use the attackDamageDealt outcome did not offer.",
     });
+  });
+
+  test("a readied attack offers Topple at its hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "releaseReadiedAttack",
+      toppleState,
+      false,
+      "Quarterstaff",
+    );
+    const decision = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Use Topple",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+  });
+
+  test("an Opportunity Attack offers Slow once its damage is dealt", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      () =>
+        fighterVsGoblinBattle({
+          characterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_slow")],
+          weaponMasteries: [{ weaponUnitId: parseUnitId("weapon_club") }],
+          attack: testLibraryWeaponAttack("weapon_club"),
+        }),
+      false,
+      "Club",
+    );
+    const hitFills = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const damage = damageRollFill(
+      requireHole(
+        resolveBattleSubject({
+          state: started.state,
+          subject,
+          fills: hitFills,
+        }),
+        "rolledDice",
+      ),
+      1,
+    );
+    const askedForSlow = resolveBattleSubject({
+      state: started.state,
+      subject,
+      fills: [...hitFills, damage],
+    });
+    const decision = requireHole(askedForSlow, "triggeredUseDecision");
+    expect(decision).toMatchObject({
+      label: "Use Slow",
+      point: { outcome: "attackDamageDealt" },
+    });
+    // The question keeps the state before the damage.
+    if (askedForSlow.tag !== "needsHoles") {
+      throw new Error("Expected the Slow decision.");
+    }
+    expect(askedForSlow.state.combatants.get(goblinId)?.hp).toBe(
+      started.state.combatants.get(goblinId)?.hp,
+    );
+    const slowed = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, damage, triggeredUseDecisionFill(decision, "use")],
+      }),
+    );
+    expect(slowed.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
+      expect.objectContaining({
+        kind: "speedModifier",
+        sourceCombatantId: fighterId,
+      }),
+    );
+    const declined = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [
+          ...hitFills,
+          damage,
+          triggeredUseDecisionFill(decision, "decline"),
+        ],
+      }),
+    );
+    expect(
+      declined.state.combatants.get(goblinId)?.activeEffects,
+    ).not.toContainEqual(expect.objectContaining({ kind: "speedModifier" }));
   });
 
   test("an Opportunity Attack applies Sap on a hit", () => {

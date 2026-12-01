@@ -46,7 +46,6 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { ATTACK_OUTCOME_EVENTS } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { ArmorClassSchema as BattleArmorClassSchema } from "@dnd/shared-algebras/armor-class-algebra";
 import { COVER_BONUS_BY_DEGREE } from "@dnd/shared-algebras/cover-algebra";
 import { STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS } from "@dnd/shared-algebras/conditions-algebra";
@@ -263,6 +262,7 @@ import {
   BATTLE_START_TURN_OCCURRENCE_KINDS,
   BATTLE_TEMPORARY_HIT_POINT_CHOICES,
   BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES,
+  ATTACK_OUTCOME_POINT_EVENTS,
   TRIGGERED_USE_DECISION_CHOICES,
 } from "../battle-state-execution.ts";
 import {
@@ -2575,7 +2575,7 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
 
 const BattleAttackOutcomePointSchema = Schema.Struct({
   attackRollHoleId: BattleHoleIdSchema,
-  outcome: Schema.Literals(ATTACK_OUTCOME_EVENTS),
+  outcome: Schema.Literals(ATTACK_OUTCOME_POINT_EVENTS),
 });
 
 const AdditionalStructuralHolePayloadMembers = [

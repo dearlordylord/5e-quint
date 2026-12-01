@@ -1360,6 +1360,8 @@ export function fighterVsGoblinBattle(input?: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["attack"];
+  /** The Goblin's stat block, when a test needs another one (a Huge one). */
+  readonly targetStatBlock?: StatBlockRecord;
 }): BattleState {
   return startBattleRight({
     battleId: battleId("battle-attack"),
@@ -1374,7 +1376,12 @@ export function fighterVsGoblinBattle(input?: {
           : { weaponMasteries: input.weaponMasteries }),
         ...(input?.attack === undefined ? {} : { attack: input.attack }),
       }),
-      statBlockCreatureInit({ initiative: 10 }),
+      statBlockCreatureInit({
+        initiative: 10,
+        ...(input?.targetStatBlock === undefined
+          ? {}
+          : { statBlock: input.targetStatBlock }),
+      }),
     ],
     ...(input?.hidePrerequisites === undefined
       ? {}
@@ -4616,6 +4623,27 @@ export function testQuarterstaffAttack(): TestCharacterWeaponAttack {
     ),
     ability: "str",
     abilityModifier: battleAbilityModifier(3),
+  };
+}
+
+/** A Strength attack with a weapon from the SRD unit library (a Club). */
+export function testLibraryWeaponAttack(
+  weaponUnitId: string,
+  ability = battleAbilityModifier(3),
+): TestCharacterWeaponAttack {
+  const weapon = unitLibrary.requireUnit(weaponUnitId);
+  if (weapon.kind !== "weapon") {
+    throw new Error(`Expected ${weaponUnitId} to be a weapon Unit.`);
+  }
+
+  return {
+    kind: "weapon",
+    ...admitCharacterWeaponAttackExecutionWeapon(
+      weapon,
+      battleObjectId(`main:${weapon.id}`),
+    ),
+    ability: "str",
+    abilityModifier: ability,
   };
 }
 
