@@ -1395,6 +1395,13 @@ function equipmentFact(
   noUnprojectedFields(unprojected);
   const projectedOwned = owned.map((item) =>
     Match.value(item).pipe(
+      Match.when(
+        { kind: "itemInstance" },
+        ({ kind, instanceId, definitionId, remaining, ...unprojectedItem }) => {
+          noUnprojectedFields(unprojectedItem);
+          return { kind, instanceId, definitionId, remaining };
+        },
+      ),
       Match.when({ kind: "catalogItem" }, (catalogItem) => {
         const { kind, itemId, quantity, ...unprojectedItem } = catalogItem;
         noUnprojectedFields(unprojectedItem);
@@ -1432,8 +1439,14 @@ function equipmentFact(
       Match.exhaustive,
     ),
   );
-  const { armor, shield, weapon, offHandWeapon, ...unprojectedLoadout } =
-    loadout;
+  const {
+    armor,
+    shield,
+    weapon,
+    offHandWeapon,
+    heldItem,
+    ...unprojectedLoadout
+  } = loadout;
   noUnprojectedFields(unprojectedLoadout);
   const projectedWeapon = weapon;
   const projectedOffHandWeapon =
@@ -1448,6 +1461,7 @@ function equipmentFact(
     startingEquipmentCurrencyRemainderCp,
     owned: projectedOwned,
     loadout: {
+      ...(heldItem === undefined ? {} : { heldItem }),
       ...(armor === undefined ? {} : { armor }),
       ...(shield === undefined ? {} : { shield }),
       ...(projectedWeapon === undefined ? {} : { weapon: projectedWeapon }),

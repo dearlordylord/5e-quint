@@ -36,8 +36,8 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 647,
-      "accepted-no-battle-effect": 432
+      "accepted": 648,
+      "accepted-no-battle-effect": 431
     },
     "rowsByCatalogAdmission": {
       "installed": 963,
@@ -55,8 +55,8 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 651,
-      "catalog-only/dead-for-now": 287,
+      "catalog-installed-owner-evidence-present": 652,
+      "catalog-only/dead-for-now": 286,
       "missing-authored-runtime-closed": 21,
       "non-runtime": 120
     },
@@ -11376,7 +11376,7 @@
         "sourceInventoryRowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
         "state": "present"
       },
-      "nextAction": "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -11393,7 +11393,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
@@ -11406,7 +11406,7 @@
           "state": "installed",
           "unitId": "ranger_hunters_lore"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"

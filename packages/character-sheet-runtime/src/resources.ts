@@ -39,6 +39,7 @@ import {
   resourceCount,
   type ResourceCount,
 } from "@dnd/shared/types";
+import { shortRestExhaustionActivation } from "@dnd/surface/surface/mechanics-admission";
 import {
   type ChargePoolResource,
   type RestResetCadence,
@@ -396,54 +397,19 @@ function tirelessTemporaryHitPointsProfile(
   for (const resource of resources) {
     if (resource.tag !== "useCountResource") continue;
     const unit = getRequiredUnit(unitLibrary, resource.unitId);
-    /* v8 ignore next -- @preserve -- An admitted Lay On Hands resource id must resolve in the same Unit catalog. */
     if (Result.isFailure(unit)) return Result.fail(unit.failure);
-    /* v8 ignore start -- @preserve -- Nonmatching use-count resources are outside the exact Tireless temporary-HP feature profile, not alternate Tireless outcomes. */
     const projection = projectCharacterSheetClassFeature(unit.success);
-    if (
-      Option.isNone(projection) ||
-      projection.value.mechanics.family !== "activation"
-    ) {
-      continue;
+    if (Option.isNone(projection)) continue;
+    const activation = shortRestExhaustionActivation(
+      projection.value.mechanics,
+    );
+    if (activation !== undefined) {
+      matches.push({
+        resource,
+        ability: activation.ability,
+        dieSize: activation.dieSize,
+      });
     }
-    /* v8 ignore stop -- @preserve */
-    const mechanics = projection.value.mechanics;
-    const [phase, ...extraPhases] = mechanics.phases;
-    /* v8 ignore start -- @preserve -- Unsupported authored Tireless data: admission requires the exact action, Wisdom-capacity, Long-Rest, single-self-phase shell. */
-    if (
-      mechanics.activationCost.kind !== "standard_action" ||
-      mechanics.activationCost.action !== "magic" ||
-      mechanics.resource?.kind !== "use_count" ||
-      mechanics.resource.cap.kind !== "ability_modifier" ||
-      mechanics.resource.cap.ability !== "wis" ||
-      mechanics.resource.cap.minimum !== 1 ||
-      mechanics.resetCadence?.kind !== "long_rest" ||
-      phase?.kind !== "direct" ||
-      phase.attachment.kind !== "self" ||
-      extraPhases.length > 0
-    ) {
-      continue;
-    }
-    /* v8 ignore stop -- @preserve */
-    /* v8 ignore next -- @preserve -- Unsupported authored Tireless data: the admitted direct phase requires an explicit effect list. */
-    const [effect, ...extraEffects] = phase.effects ?? [];
-    /* v8 ignore start -- @preserve -- Unsupported authored Tireless data: admission requires one d8-plus-Wisdom temporary-HP effect and no extra effects. */
-    if (
-      effect?.kind !== "grant_temp_hp" ||
-      effect.amount.kind !== "fixed" ||
-      effect.amount.expr.dice !== 1 ||
-      effect.amount.expr.dieSize !== 8 ||
-      effect.amount.expr.abilityModifier !== "wis" ||
-      extraEffects.length > 0
-    ) {
-      continue;
-    }
-    /* v8 ignore stop -- @preserve */
-    matches.push({
-      resource,
-      ability: effect.amount.expr.abilityModifier,
-      dieSize: effect.amount.expr.dieSize,
-    });
   }
   /* v8 ignore start -- @preserve -- Malformed admitted build: more than one matching Tireless Temporary Hit Point profile survived support admission. */
   if (matches.length > 1) {
@@ -998,30 +964,17 @@ function classFeatureUseCountResourcesForBuild(
 > {
   const resources: CharacterSheetUseCountResource[] = [];
   for (const resource of characterBuildResources(build, unitLibrary)) {
-    if (!isCharacterSheetUseCountResourceUnitId(resource.unitId)) continue;
     const unit = getRequiredUnit(unitLibrary, resource.unitId);
     /* v8 ignore next -- @preserve -- An admitted point-pool resource id must resolve in the same Unit catalog. */
     if (Result.isFailure(unit)) return Result.fail(unit.failure);
-    const baseResetCadence = restResetCadenceForUseCountResourceUnit(
-      unit.success,
-    );
-    const recoveryFeature = characterBuildFeatureUnitIds(
+    const baseResetCadence = admittedUseCountResourceResetCadence(unit.success);
+    if (Option.isNone(baseResetCadence)) continue;
+    const resetCadence = resetCadenceWithUseCountResourceRecovery(
       build,
       unitLibrary,
-    ).flatMap((featureUnitId) => {
-      const featureUnit = unitLibrary.getUnit(featureUnitId);
-      if (Option.isNone(featureUnit)) return [];
-      const projection = projectCharacterSheetClassFeature(featureUnit.value);
-      return Option.isSome(projection) &&
-        projection.value.mechanics.family === "use_count_resource_recovery" &&
-        projection.value.mechanics.resourceUnitId === resource.unitId
-        ? [projection.value.mechanics]
-        : [];
-    });
-    const resetCadence =
-      recoveryFeature.length > 0
-        ? recoveryFeature[0]?.restRecovery.resetCadence
-        : baseResetCadence;
+      resource.unitId,
+      baseResetCadence.value,
+    );
     /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: an admitted use-count resource lacks its installed rest-reset feature shape. */
     if (resource.resource.kind !== "use_count" || resetCadence === undefined) {
       return characterSheetIssue(
@@ -1036,6 +989,44 @@ function classFeatureUseCountResourcesForBuild(
     });
   }
   return Result.succeed(resources);
+}
+
+function admittedUseCountResourceResetCadence(
+  unit: UnitRecord,
+): Option.Option<RestResetCadence | undefined> {
+  const projection = projectCharacterSheetClassFeature(unit);
+  const restExhaustionActivation = Option.isSome(projection)
+    ? shortRestExhaustionActivation(projection.value.mechanics)
+    : undefined;
+  if (restExhaustionActivation !== undefined) {
+    return Option.some(restExhaustionActivation.resetCadence);
+  }
+  if (!isCharacterSheetUseCountResourceUnitId(unit.id)) return Option.none();
+  return Option.some(restResetCadenceForUseCountResourceUnit(unit));
+}
+
+function resetCadenceWithUseCountResourceRecovery(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+  resourceUnitId: CharacterBuildResource["unitId"],
+  baseResetCadence: RestResetCadence | undefined,
+): RestResetCadence | undefined {
+  const recoveryFeatures = characterBuildFeatureUnitIds(
+    build,
+    unitLibrary,
+  ).flatMap((featureUnitId) => {
+    const featureUnit = unitLibrary.getUnit(featureUnitId);
+    if (Option.isNone(featureUnit)) return [];
+    const projection = projectCharacterSheetClassFeature(featureUnit.value);
+    return Option.isSome(projection) &&
+      projection.value.mechanics.family === "use_count_resource_recovery" &&
+      projection.value.mechanics.resourceUnitId === resourceUnitId
+      ? [projection.value.mechanics]
+      : [];
+  });
+  return recoveryFeatures.length > 0
+    ? recoveryFeatures[0]?.restRecovery.resetCadence
+    : baseResetCadence;
 }
 
 function classFeaturePointPoolResourcesForBuild(

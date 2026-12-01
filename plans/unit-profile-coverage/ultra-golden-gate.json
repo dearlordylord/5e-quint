@@ -102,7 +102,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 5,
-              "focused-mbt": 57,
+              "focused-mbt": 58,
               "runtime-test": 19
             }
           },
@@ -438,8 +438,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 109,
-              "numerator": 109,
+              "denominator": 110,
+              "numerator": 110,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -483,7 +483,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 8,
-              "focused-mbt": 57,
+              "focused-mbt": 58,
               "runtime-test": 19
             }
           },
@@ -822,8 +822,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 112,
-              "numerator": 112,
+              "denominator": 114,
+              "numerator": 114,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -867,7 +867,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 14,
-              "focused-mbt": 79,
+              "focused-mbt": 80,
               "runtime-test": 34
             }
           },
@@ -1069,8 +1069,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 125,
-              "numerator": 125,
+              "denominator": 127,
+              "numerator": 127,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1114,7 +1114,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 79,
+              "focused-mbt": 80,
               "runtime-test": 36
             }
           },
@@ -1317,8 +1317,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 138,
-              "numerator": 138,
+              "denominator": 140,
+              "numerator": 140,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1362,7 +1362,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 17,
-              "focused-mbt": 82,
+              "focused-mbt": 83,
               "runtime-test": 42
             }
           },
@@ -1571,8 +1571,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 140,
-              "numerator": 140,
+              "denominator": 142,
+              "numerator": 142,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1616,7 +1616,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 18,
-              "focused-mbt": 82,
+              "focused-mbt": 83,
               "runtime-test": 44
             }
           },
@@ -1826,8 +1826,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 143,
-              "numerator": 143,
+              "denominator": 147,
+              "numerator": 147,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1871,7 +1871,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
+              "focused-mbt": 83,
               "runtime-test": 46
             }
           },
@@ -2082,8 +2082,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 155,
-              "numerator": 155,
+              "denominator": 159,
+              "numerator": 159,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2127,7 +2127,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
+              "focused-mbt": 83,
               "runtime-test": 46
             }
           },
@@ -2338,8 +2338,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 164,
-              "numerator": 164,
+              "denominator": 167,
+              "numerator": 167,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2383,7 +2383,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
+              "focused-mbt": 83,
               "runtime-test": 46
             }
           },
@@ -2582,8 +2582,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 171,
-              "numerator": 171,
+              "denominator": 174,
+              "numerator": 174,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2627,7 +2627,7 @@
             "witnessKinds": {
               "contract-test": 18,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
+              "focused-mbt": 83,
               "runtime-test": 46
             }
           },

@@ -8,7 +8,10 @@ import {
   independentOutcomeForCase,
   readSrdSurfaceIndependentExpectations,
 } from "./generate-surface-portable-cases.ts";
-import type { PortableDependencyRole } from "./surface-portable-case-oracle.ts";
+import {
+  PortableSurfaceOracle,
+  type PortableDependencyRole,
+} from "./surface-portable-case-oracle.ts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -67,6 +70,64 @@ function temporaryExpectationsPath(): string {
 }
 
 describe("independent portable Surface expectations", () => {
+  test("checks local charge Pool relations in each authored item position", () => {
+    const oracle = new PortableSurfaceOracle({ type: "object" });
+    const first = { activationId: "spark", poolId: "glimmer", chargeCost: 1 };
+    const second = { activationId: "flare", poolId: "glimmer", chargeCost: 2 };
+    const mechanics = {
+      family: "shared_charge_pool",
+      pool: { poolId: "glimmer", cap: { uses: 4 } },
+      activations: [first, second],
+    };
+    const otherItem = {
+      kind: "magic_item",
+      id: "synthetic_other_item",
+      mechanics: {
+        ...mechanics,
+        pool: { ...mechanics.pool, poolId: "other" },
+        activations: mechanics.activations.map((activation) => ({
+          ...activation,
+          poolId: "other",
+        })),
+      },
+    };
+    const positions = [
+      (mechanics: unknown) => ({ kind: "magic_item", mechanics }),
+      (mechanics: unknown) => ({
+        kind: "magic_item",
+        variants: [{ mechanics }],
+      }),
+      ...["armor_template", "shield_template", "weapon_template"].map(
+        (kind) => (mechanics: unknown) => ({
+          kind,
+          variants: [{ magic: { mechanics } }],
+        }),
+      ),
+    ];
+    for (const item of positions) {
+      const check = (mechanics: unknown) =>
+        oracle.evaluateValue(
+          {
+            kind: "srd-5.2.1-surface-catalog",
+            units: [{ id: "synthetic_item", ...item(mechanics) }, otherItem],
+            statBlocks: [{ id: "synthetic_stat_block" }],
+          },
+          [],
+        );
+      expect(check(mechanics).tag).toBe("accepted");
+      for (const invalid of [
+        { ...second, activationId: first.activationId },
+        { ...second, poolId: "other" },
+        { ...second, chargeCost: 5 },
+      ]) {
+        expect(check({ ...mechanics, activations: [first, invalid] })).toEqual({
+          tag: "rejected",
+          issues: [{ code: "schema", path: "$.units[0]" }],
+        });
+      }
+    }
+  });
+
   test("loads the checked-in frozen snapshot", () => {
     const expectations = readSrdSurfaceIndependentExpectations(
       expectationsPath,
@@ -74,7 +135,7 @@ describe("independent portable Surface expectations", () => {
       contract,
     );
 
-    expect(expectations.size).toBe(35);
+    expect(expectations.size).toBe(36);
     expect(expectations.get("valid published aggregate")).toMatchObject({
       name: "valid published aggregate",
       expected: { tag: "accepted" },

@@ -1,12 +1,19 @@
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { type BattleSubject } from "../battle-subjects.ts";
 import { type BattleObjectId, CombatantId } from "../identity.ts";
-import { characterEffectiveLoadoutFromOrigin } from "./character-effective-loadout.ts";
+import {
+  effectiveHeldOwnedItem,
+  heldItemBattleObjectId,
+  characterEffectiveLoadoutFromOrigin,
+} from "./character-effective-loadout.ts";
 import type {
   BattleActiveEffect,
+  BattleCompelledDropPositionHole,
+  CharacterBattleCreatureState,
   BattleHeldObjectFactsHole,
   BattleHoleId,
   BattleState,
@@ -69,12 +76,56 @@ export function executeCompelledDropHeldObjectFactsHoleId(
   );
 }
 
+const COMPELLED_DROP_POSITION_HOLE_INSTANCE = holeInstanceKey(
+  "battle:compelled-drop:position",
+);
+
+export function compelledDropPositionHole(
+  state: BattleState,
+  subject: Extract<
+    BattleSubject,
+    {
+      readonly tag: "runtimeCommand";
+      readonly command: "executeCompelledDrop";
+    }
+  >,
+): BattleCompelledDropPositionHole | undefined {
+  const actor = state.combatants.get(subject.actorId);
+  if (!isCharacterBattleCreatureState(actor)) return undefined;
+  const objectId = canonicalHeldOwnedItemObjectId(state, actor);
+  if (objectId === undefined) return undefined;
+  return {
+    kind: "compelledDropPosition",
+    holeInstanceKey: COMPELLED_DROP_POSITION_HOLE_INSTANCE,
+    holeId: holeId(
+      JSON.stringify([
+        "battle:compelled-drop:position",
+        subject.effectRef,
+        objectId,
+      ]),
+    ),
+    label: "Where this held item falls in the compelled creature's space",
+    actorId: subject.actorId,
+    objectId,
+  };
+}
+
+function canonicalHeldOwnedItemObjectId(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+): BattleObjectId | undefined {
+  const item = effectiveHeldOwnedItem(state, actor);
+  return item === undefined
+    ? undefined
+    : heldItemBattleObjectId(actor.origin.execution.scopeRef, item.instanceId);
+}
+
 export function canonicalHeldObjectIdsForActor(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleObjectId[] | null {
   const actor = state.combatants.get(actorId);
-  if (actor?.origin.kind !== "character") {
+  if (!isCharacterBattleCreatureState(actor)) {
     return null;
   }
   const loadout = characterEffectiveLoadoutFromOrigin(
@@ -82,7 +133,9 @@ export function canonicalHeldObjectIdsForActor(
     actor.combatantId,
     actor.origin,
   );
+  const item = canonicalHeldOwnedItemObjectId(state, actor);
   return [
+    ...(item === undefined ? [] : [item]),
     ...(loadout.weapon === undefined ? [] : [loadout.weapon.itemId]),
     ...(loadout.offHandWeapon === undefined
       ? []

@@ -171,6 +171,10 @@ function actionEligibilityFacts(
       "spawnedCompanionTouchSpellProxy",
       () => ({ tag: "notApplicable" }) as const,
     ),
+    Match.when(
+      { tag: "runtimeCommand", command: "activateHeldItemCharge" },
+      () => ({ tag: "magicAction" }) as const,
+    ),
     byTag("runtimeCommand", () => ({ tag: "notApplicable" }) as const),
     byTag("unitFeature", () => ({ tag: "unitFeatureActor" }) as const),
     Match.exhaustive,

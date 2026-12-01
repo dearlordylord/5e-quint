@@ -1,3 +1,13 @@
+import { battleStateWithObjectCustody } from "../../battle-runtime/src/battle-reducer/battle-object-lifecycle.ts";
+import { characterCreature } from "../../battle-runtime/src/unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  savingThrowOutcomeFill,
+  spellAct,
+  spellTargetListFill,
+} from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
+import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
+import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
@@ -43,6 +53,7 @@ import type {
   BattleHole,
   BattleSubject,
   BattleRuntimeContext,
+  BattleRuntimeTransactionResult,
   BattleRuntimeSession,
   BattleState,
   BattleCompanionState,
@@ -73,12 +84,15 @@ import {
   castSpawnedCompanion,
   castRetainedSpawnedCompanionRuntime,
   discoverBattleActs,
+  heldItemBattleObjectId,
+  endTurn,
   initiativeScore,
   KNOCKED_OUT_UNCONSCIOUS,
   parseCharacterBattleClassLevels,
   resolveBattleSubject,
   spendCharacterPointPoolResource,
   startBattle,
+  settleBattleRuntimeTransaction,
   snapshotBattle,
   battleTablePositionId,
 } from "@dnd/battle-runtime";
@@ -99,8 +113,10 @@ import {
   classUnitId,
   copperPieceAmount,
   creationChoiceOptionId,
+  decodeStoredCharacterBuild,
   finalizeCharacterDraft,
   eldritchInvocationId,
+  retainCharacterBuild,
   MONK_MONKS_FOCUS_UNIT_ID,
   sorcererMetamagicOptionId,
 } from "@dnd/character-creation-runtime";
@@ -125,6 +141,7 @@ import {
   retainCharacterSheet,
   replaceCharacterSheetCompanion,
   replaceCharacterSheetSpellSlotSourceState,
+  setCharacterSheetEquipmentLoadout,
   useMonkUncannyMetabolismWhenRollingInitiative,
   type CharacterSheet,
   type CharacterSheetCompanionFormSelection,
@@ -150,6 +167,7 @@ import {
   spellSlotLevel,
   type ResourceCount,
   type WeaponGrip,
+  OwnedItemInstanceIdSchema,
 } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
@@ -167,7 +185,7 @@ import {
   decodeStatBlockRecordSync,
 } from "@dnd/surface/surface/schema";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import { Result, Option } from "effect";
+import { Result, Option, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -439,6 +457,604 @@ function rebuildCharacterSheetFixture<History extends FixtureHistory>(
 }
 
 describe("Character Sheet battle handoff", () => {
+  test.each([
+    { policy: "none", roll: undefined, opening: 4, cost: 1 },
+    { policy: "none", roll: undefined, opening: 1, cost: 1 },
+    { policy: "rolled", roll: undefined, opening: 4, cost: 3 },
+    { policy: "rolled", roll: 1, opening: 3, cost: 3 },
+    { policy: "rolled", roll: 2, opening: 3, cost: 3 },
+    { policy: "rolled", roll: 20, opening: 3, cost: 3 },
+  ] as const)(
+    "settles only the held copy ($policy policy, $opening charges, $cost spent, terminal roll $roll)",
+    ({ policy, roll, opening, cost }) => {
+      const {
+        unitCatalog,
+        first: unheld,
+        second: selected,
+      } = ownedChargedItemFixture(
+        unitLibrary,
+        policy === "none"
+          ? { kind: "none" }
+          : { kind: "last_charge_roll", die: 20, destroyOn: 1 },
+      );
+      const first = { ...unheld, remaining: 2 };
+      const second = { ...selected, remaining: opening };
+      const build = buildFor("fighter", 1);
+      const retained = retainCharacterBuild({ build, unitLibrary });
+      const { equipment } = expectSuccess(
+        decodeStoredCharacterBuild({
+          ...retained,
+          equipment: {
+            ...retained.equipment,
+            owned: [...retained.equipment.owned, first, second],
+          },
+        }),
+      );
+      const stockedBuild = {
+        ...build,
+        equipment: { ...build.equipment, ...equipment },
+      };
+      const loadout = expectSuccess(
+        setCharacterSheetEquipmentLoadout({
+          build: stockedBuild,
+          patch: {
+            shield: null,
+            weapon: null,
+            offHandWeapon: null,
+            heldItem: {
+              instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+                second.instanceId,
+              ),
+              hand: "left",
+            },
+          },
+          unitLibrary: unitCatalog,
+        }),
+      );
+      function buildOpeningSheet(owned: typeof stockedBuild.equipment.owned) {
+        return expectSuccess(
+          rebuildCharacterSheetFixture({
+            characterId: characterSheetId("character:held-charge"),
+            build: {
+              ...stockedBuild,
+              equipment: { ...stockedBuild.equipment, loadout, owned },
+            },
+            currentHp: Hp(5),
+            tempHp: Hp(0),
+            unitLibrary: unitCatalog,
+          }),
+        );
+      }
+      const sheet = buildOpeningSheet(stockedBuild.equipment.owned);
+      const actorId = combatantId("held-charge");
+      const session = expectSuccess(
+        startBattle({
+          battleId: battleId("battle:held-charge"),
+          combatants: [
+            expectSuccess(
+              characterSheetBattleInit({
+                sheet,
+                unitLibrary: unitCatalog,
+                statBlockCatalog,
+                combatantId: actorId,
+                displayName: "Fighter",
+                initiative: initiativeScore(20),
+                ammunitionStocks: [],
+              }),
+            ),
+          ],
+        }),
+      );
+      const act = discoverBattleActs(session).find(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "activateHeldItemCharge" &&
+          subject.activationId ===
+            (cost === 1 ? "restore_spark" : "restore_flare"),
+      );
+      if (act === undefined) throw new Error("Expected held item activation.");
+      const subject = act.subject;
+      const pendingActivation = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: { kind: "ordinarySubject", subject, fills: [] },
+      });
+      function answerRoll(
+        pending: BattleRuntimeTransactionResult,
+        value: number,
+      ) {
+        if (
+          pending.tag !== "needsHoles" ||
+          pending.resolution.envelope.frontier.kind !== "holes"
+        )
+          throw new Error("Expected an issued held-item roll.");
+        const holes = pending.resolution.envelope.frontier.holes;
+        if (holes.length !== 1 || holes[0].kind !== "rolledDice")
+          throw new Error("Expected exactly one issued held-item die roll.");
+        return settleBattleRuntimeTransaction({
+          session: pending.resolution.session,
+          transaction: pending.transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject,
+            fills: [rolledDiceFill(holes[0], value)],
+          },
+        });
+      }
+      const afterHealing = answerRoll(pendingActivation, 2);
+      const activated =
+        roll === undefined ? afterHealing : answerRoll(afterHealing, roll);
+      if (activated.tag !== "settled")
+        throw new Error("Expected the held item activation to settle.");
+      const settled = expectSuccess(
+        settleCharacterSheetFromBattle({
+          sheet,
+          battleSession: activated.session,
+          combatantId: actorId,
+          unitLibrary: unitCatalog,
+          statBlockCatalog,
+        }),
+      );
+      expect(characterSheetCurrentHp(settled)).toBe(Hp(7));
+      const expected =
+        roll === 1
+          ? [...retained.equipment.owned, first]
+          : [
+              ...retained.equipment.owned,
+              first,
+              { ...second, remaining: opening - cost },
+            ];
+      expect(settled.build.equipment.owned).toEqual(expected);
+      expect(settled.build.equipment.loadout.heldItem).toEqual(
+        roll === 1 ? undefined : loadout.heldItem,
+      );
+      const restored = expectSuccess(
+        parseCharacterSheet(
+          JSON.parse(
+            JSON.stringify(
+              retainCharacterSheet({
+                sheet: settled,
+                unitLibrary: unitCatalog,
+              }),
+            ),
+          ),
+          unitCatalog,
+          statBlockCatalog,
+        ),
+      );
+      expect(restored.build.equipment).toEqual(settled.build.equipment);
+      if (roll === 1) {
+        const character = activated.session.state.combatants.get(actorId);
+        if (character?.origin.kind !== "character")
+          throw new Error("Expected the character to own the paid activation.");
+        const { heldItemChargePool, selectedLoadout } = character.origin;
+        if (heldItemChargePool?.disposition.kind !== "destroyed")
+          throw new Error("Expected the selected copy to be destroyed.");
+        const settle = (
+          opening: typeof sheet,
+          battleSession: BattleRuntimeSession = activated.session,
+        ) =>
+          settleCharacterSheetFromBattle({
+            sheet: opening,
+            battleSession,
+            combatantId: actorId,
+            unitLibrary: unitCatalog,
+            statBlockCatalog,
+          });
+        const replaceOrigin = (origin: typeof character.origin) =>
+          battleRuntimeSessionForTest({
+            state: {
+              ...activated.session.state,
+              combatants: new Map(activated.session.state.combatants).set(
+                actorId,
+                { ...character, origin },
+              ),
+            },
+            context: activated.session.context,
+          });
+        const { heldItemChargePool: _pool, ...withoutPool } = character.origin;
+        const { heldItem: _selected, ...unselectedLoadout } = selectedLoadout;
+        const withoutSelection = {
+          ...character.origin,
+          selectedLoadout: unselectedLoadout,
+        };
+        const initialize = (opening: typeof sheet, catalog: UnitCatalog) =>
+          characterSheetBattleInit({
+            sheet: opening,
+            unitLibrary: catalog,
+            statBlockCatalog,
+            combatantId: actorId,
+            displayName: "Fighter",
+            initiative: initiativeScore(20),
+            ammunitionStocks: [],
+          });
+        expect(initialize(sheet, unitLibrary)).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            message: "Unknown Unit: synthetic_glimmer_coil.",
+          },
+        });
+        const overCapOpening = buildOpeningSheet(
+          sheet.build.equipment.owned.map((item) =>
+            item.kind === "itemInstance" &&
+            item.instanceId === selectedLoadout.heldItem?.instanceId
+              ? { ...item, remaining: resourceCount(5) }
+              : item,
+          ),
+        );
+        expect(initialize(overCapOpening, unitCatalog)).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            message:
+              "Held item instance copy:two has no supported charge pool.",
+          },
+        });
+
+        const invalidOpening = buildOpeningSheet(
+          sheet.build.equipment.owned.map((item) =>
+            item.kind === "itemInstance" && item.instanceId === first.instanceId
+              ? { ...item, remaining: resourceCount(5) }
+              : item,
+          ),
+        );
+        expect(settle(invalidOpening)).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            check: "heldItemLoadoutInvalid",
+            message:
+              "Owned item instance copy:one has 5 charges and its cap is 4.",
+          },
+        });
+        const duplicateOpening = buildOpeningSheet([
+          ...sheet.build.equipment.owned,
+          ...sheet.build.equipment.owned.filter(
+            (item) =>
+              item.kind === "itemInstance" &&
+              item.instanceId === loadout.heldItem?.instanceId,
+          ),
+        ]);
+        const { heldItem: _held, ...emptyHand } = loadout;
+        const unselectedOpening = expectSuccess(
+          rebuildCharacterSheetFixture({
+            characterId: sheet.characterId,
+            build: {
+              ...sheet.build,
+              equipment: { ...sheet.build.equipment, loadout: emptyHand },
+            },
+            currentHp: Hp(5),
+            tempHp: Hp(0),
+            unitLibrary: unitCatalog,
+          }),
+        );
+        const mismatch = {
+          _tag: "Failure",
+          failure: {
+            check: "heldItemOwnershipMismatch",
+            message:
+              "Battle held item charge pool does not match the opening owned item instance.",
+          },
+        };
+        expect(settle(duplicateOpening)).toMatchObject(mismatch);
+        expect(settle(sheet, replaceOrigin(withoutPool))).toMatchObject(
+          mismatch,
+        );
+        expect(
+          settle(unselectedOpening, replaceOrigin(withoutSelection)),
+        ).toMatchObject(mismatch);
+
+        const staleStowedCustody = battleStateWithObjectCustody(
+          activated.session.state,
+          actorId,
+          heldItemBattleObjectId(
+            character.origin.execution.scopeRef,
+            Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+              second.instanceId,
+            ),
+          ),
+          { kind: "stowed" },
+        );
+        expect(
+          settle(
+            sheet,
+            battleRuntimeSessionWithState(
+              activated.session,
+              staleStowedCustody,
+            ),
+          ),
+        ).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            check: "heldItemOwnershipMismatch",
+            message: "A destroyed held item also has Battle object custody.",
+          },
+        });
+        const poorOpening = buildOpeningSheet(
+          sheet.build.equipment.owned.map((item) =>
+            item.kind === "itemInstance" &&
+            item.instanceId === second.instanceId
+              ? { ...item, remaining: resourceCount(1) }
+              : item,
+          ),
+        );
+        expect(
+          Result.isFailure(
+            settleCharacterSheetFromBattle({
+              sheet: poorOpening,
+              battleSession: activated.session,
+              combatantId: actorId,
+              unitLibrary: unitCatalog,
+              statBlockCatalog,
+            }),
+          ),
+        ).toBe(true);
+        expect(sheet.build.equipment.loadout.heldItem).toEqual(
+          loadout.heldItem,
+        );
+      }
+      if (policy === "rolled") {
+        const differentPolicy =
+          ownedChargedItemFixture(unitLibrary).unitCatalog;
+        expect(
+          Result.isFailure(
+            settleCharacterSheetFromBattle({
+              sheet,
+              battleSession: activated.session,
+              combatantId: actorId,
+              unitLibrary: differentPolicy,
+              statBlockCatalog,
+            }),
+          ),
+        ).toBe(true);
+      }
+    },
+  );
+
+  function heldCopySettlementFixture(characterClass: "fighter" | "wizard") {
+    const { first, second, unitCatalog } = ownedChargedItemFixture(unitLibrary);
+    const build = buildFor(characterClass, 1);
+    const stored = retainCharacterBuild({ build, unitLibrary: unitCatalog });
+    const { equipment } = expectSuccess(
+      decodeStoredCharacterBuild({
+        ...stored,
+        equipment: {
+          ...stored.equipment,
+          owned: [...stored.equipment.owned, first, second],
+        },
+      }),
+    );
+    const equippedBuild = {
+      ...build,
+      equipment: { ...build.equipment, ...equipment },
+    };
+    const instanceId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema);
+    const makeSheet = (selectedCopyId: string) => {
+      const loadout = expectSuccess(
+        setCharacterSheetEquipmentLoadout({
+          build: equippedBuild,
+          patch: {
+            heldItem: { instanceId: instanceId(selectedCopyId), hand: "left" },
+            shield: null,
+            weapon: null,
+            offHandWeapon: null,
+          },
+          unitLibrary: unitCatalog,
+        }),
+      );
+      return expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:held-copy-settlement"),
+          build: {
+            ...equippedBuild,
+            equipment: { ...equippedBuild.equipment, loadout },
+          },
+          currentHp: Hp(1),
+          tempHp: Hp(0),
+          unitLibrary: unitCatalog,
+          ...(characterClass === "wizard"
+            ? {
+                spellSlotExpenditures: [
+                  { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
+                ],
+              }
+            : {}),
+        }),
+      );
+    };
+    const sheet = makeSheet(first.instanceId);
+    const actorId = combatantId("held-copy-settlement");
+    const casterId = combatantId("held-copy-command-caster");
+    const session = expectSuccess(
+      startBattle({
+        battleId: battleId("battle:held-copy-settlement"),
+        combatants: [
+          characterCreature({
+            combatantId: casterId,
+            displayName: "Cleric",
+            initiative: 20,
+            classLevels: [{ className: "cleric", level: 1 }],
+            spellcasting: {
+              spellcastingSource: {
+                tag: "classSpellcasting",
+                className: "cleric",
+                abilityModifier: abilityModifier(3),
+              },
+              proficiencyBonus: proficiencyBonus(2),
+              canCastSpells: true,
+              cantrips: [],
+              preparedSpells: [spellRecord("command")],
+              featurePreparedSpells: [],
+              spellAccesses: [],
+              spellbookRitualSpellAccesses: [],
+              invocationSpellAccesses: [],
+              spellSlots: [{ spellLevel: 1, count: 1 }],
+            },
+          }),
+          expectSuccess(
+            characterSheetBattleInit({
+              sheet,
+              unitLibrary: unitCatalog,
+              statBlockCatalog,
+              combatantId: actorId,
+              displayName: "Held copy owner",
+              initiative: initiativeScore(10),
+              ammunitionStocks: [],
+            }),
+          ),
+        ],
+      }),
+    );
+    return {
+      sheet,
+      first,
+      second,
+      session,
+      actorId,
+      casterId,
+      unitCatalog,
+      otherOpeningSheet: () => makeSheet(second.instanceId),
+    };
+  }
+
+  test("rejects settlement against another valid opening owned copy", () => {
+    const { sheet, otherOpeningSheet, session, actorId, unitCatalog } =
+      heldCopySettlementFixture("fighter");
+    const otherSheet = otherOpeningSheet();
+    expect(otherSheet.build.equipment.loadout.heldItem?.instanceId).not.toBe(
+      sheet.build.equipment.loadout.heldItem?.instanceId,
+    );
+    expect(otherSheet.build.equipment.owned).toEqual(
+      sheet.build.equipment.owned,
+    );
+    expect(
+      settleCharacterSheetFromBattle({
+        sheet: otherSheet,
+        battleSession: session,
+        combatantId: actorId,
+        unitLibrary: unitCatalog,
+        statBlockCatalog,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        handoffReason: "validation",
+        check: "heldItemOwnershipMismatch",
+        message: "Battle held item does not match the Character Sheet loadout.",
+      },
+    });
+  });
+
+  test.each(["fighter", "wizard"] as const)(
+    "clears the grounded held copy at public settlement for a %s",
+    (characterClass) => {
+      const { sheet, first, second, session, actorId, casterId, unitCatalog } =
+        heldCopySettlementFixture(characterClass);
+      const actor = session.state.combatants.get(actorId);
+      if (
+        actor?.origin.kind !== "character" ||
+        actor.origin.selectedLoadout.heldItem === undefined
+      )
+        throw new Error("Expected the admitted held copy.");
+      expect(actor.origin.selectedLoadout.heldItem.instanceId).toBe(
+        first.instanceId,
+      );
+      const objectId = heldItemBattleObjectId(
+        actor.origin.execution.scopeRef,
+        actor.origin.selectedLoadout.heldItem.instanceId,
+      );
+      const positionId = battleTablePositionId("held-copy-settlement-ground");
+      const command = spellAct({ session, spellId: "command", slotLevel: 1 });
+      const selectTargets = command.initialHoles.find(
+        (hole) => hole.kind === "spellTargetList",
+      );
+      const selectOption = command.initialHoles.find(
+        (hole) => hole.kind === "compelledBehaviorOptionChoice",
+      );
+      if (selectTargets === undefined || selectOption === undefined)
+        throw new Error("Expected Command target and option holes.");
+      const cast = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: session.state,
+          subject: command.subject,
+          fills,
+        });
+      const prefix: readonly BattleFill[] = [
+        spellTargetListFill(selectTargets, casterId, "command", [actorId]),
+        {
+          kind: "compelledBehaviorOptionChoice",
+          holeId: selectOption.holeId,
+          value: "drop",
+        },
+      ];
+      const save = requireHole(cast(prefix), "savingThrowOutcome");
+      const commanded = requireResolvedBattleSubject(
+        cast([
+          ...prefix,
+          savingThrowOutcomeFill(save, [
+            { targetId: actorId, succeeded: false, withoutRoll: true },
+          ]),
+        ]),
+      );
+      const targetTurn = requireResolvedBattleSubject(
+        endTurn({ state: commanded.state, actorId: casterId }),
+      );
+      const drop = discoverBattleActs(
+        battleRuntimeSessionWithState(session, targetTurn.state),
+      ).find(
+        (act) =>
+          act.subject.tag === "runtimeCommand" &&
+          act.subject.command === "executeCompelledDrop",
+      );
+      const placement = drop?.initialHoles.find(
+        (hole) => hole.kind === "compelledDropPosition",
+      );
+      if (drop === undefined || placement === undefined)
+        throw new Error(
+          "Expected the target's actual Compelled Drop position.",
+        );
+      expect(placement).toMatchObject({ actorId, objectId });
+      const ground = requireResolvedBattleSubject(
+        resolveBattleSubject({
+          state: targetTurn.state,
+          subject: drop.subject,
+          fills: [
+            {
+              kind: "compelledDropPosition",
+              holeId: placement.holeId,
+              value: { positionId },
+            },
+          ],
+        }),
+      );
+      expect(
+        ground.state.objectCustody.get(actorId)?.get(objectId),
+      ).toMatchObject({
+        kind: "onGround",
+        positionId,
+        source: { kind: "spell", sourceCombatantId: casterId },
+      });
+      const settled = expectSuccess(
+        settleCharacterSheetFromBattle({
+          sheet,
+          battleSession: battleRuntimeSessionWithState(session, ground.state),
+          combatantId: actorId,
+          unitLibrary: unitCatalog,
+          statBlockCatalog,
+        }),
+      );
+      expect(settled.build.equipment.loadout).not.toHaveProperty("heldItem");
+      expect(settled.build.equipment.owned).toEqual(
+        sheet.build.equipment.owned,
+      );
+      expect(settled.build.equipment.owned).toContainEqual(first);
+      expect(settled.build.equipment.owned).toContainEqual(second);
+      expect(settled.spellSlotExpenditures).toEqual(
+        characterClass === "wizard"
+          ? [{ spellLevel: spellSlotLevel(1), expended: resourceCount(1) }]
+          : undefined,
+      );
+    },
+  );
+
   test("retains spent Action Surge through settlement, restore and the next Battle", () => {
     const actorId = combatantId("action-surge-fighter");
     const sheet = expectSuccess(
@@ -9744,6 +10360,37 @@ describe("Character Build battle projection", () => {
     },
   );
 
+  test("rejects a held item instance missing from the Character Build inventory", () => {
+    const build = defenseBuild({ wearingArmor: false });
+    const heldItem = {
+      instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+        "copy:missing",
+      ),
+      hand: "left" as const,
+    };
+    const invalidBuild = {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        loadout: { ...build.equipment.loadout, heldItem },
+      },
+    };
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        combatantId: combatantId("fighter"),
+        characterId: characterId("character:fighter"),
+        displayName: "Fighter",
+        build: invalidBuild,
+        initiative: initiativeScore(10),
+        ammunitionStocks: [],
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: "Held item instance copy:missing is not owned." },
+    });
+  });
+
   test("threads selected Armor Class base choice through battle initialization", () => {
     const init = expectSuccess(
       battleCreatureInitFromCharacterBuild({
@@ -15363,6 +16010,7 @@ function handoffBranchCombatant(
       classLevels: [{ className: "fighter", level: classLevel(1) }],
       resources: [],
       heroicInspiration: NO_HEROIC_INSPIRATION,
+      selectedLoadout: {},
       ...combatant.origin,
     },
   } as BattleCreatureState;

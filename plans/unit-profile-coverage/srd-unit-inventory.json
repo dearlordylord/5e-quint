@@ -370,8 +370,8 @@
       "numerator": 610,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 448,
-        "accepted-no-battle-effect": 162
+        "accepted": 449,
+        "accepted-no-battle-effect": 161
       }
     },
     "levelOneFourBattleReadiness": {
@@ -379,8 +379,8 @@
       "numerator": 635,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 461,
-        "accepted-no-battle-effect": 174
+        "accepted": 462,
+        "accepted-no-battle-effect": 173
       }
     },
     "levelThreeClassBattleReadiness": {
@@ -388,8 +388,8 @@
       "numerator": 51,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 38,
-        "accepted-no-battle-effect": 13
+        "accepted": 39,
+        "accepted-no-battle-effect": 12
       }
     },
     "levelFourClassBattleReadiness": {
@@ -446,9 +446,8 @@
       "non-runtime": 12
     },
     "levelThreeClassRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 38,
-      "non-runtime": 12,
-      "catalog-only/dead-for-now": 1
+      "catalog-installed-owner-evidence-present": 39,
+      "non-runtime": 12
     },
     "levelThreeClassRowsByCategory": {
       "class feature": 4,
@@ -493,7 +492,8 @@
       "non-runtime": 12
     },
     "levelElevenClassRowsByDisposition": {
-      "class-progression-follow-up-required": 7,
+      "class-progression-follow-up-required": 6,
+      "catalog-installed-owner-evidence-required": 1,
       "non-runtime": 12
     },
     "levelTwelveClassRowsByDisposition": {
@@ -538,10 +538,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 664,
+      "catalog-installed-owner-evidence-present": 665,
       "non-runtime": 240,
-      "class-progression-follow-up-required": 87,
-      "catalog-only/dead-for-now": 351,
+      "class-progression-follow-up-required": 85,
+      "catalog-installed-owner-evidence-required": 2,
+      "catalog-only/dead-for-now": 350,
       "missing-authored-runtime-closed": 23,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 64
@@ -12700,14 +12701,28 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "fighter_two_extra_attacks",
+        "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "fighter_two_extra_attacks"
       },
-      "finalDisposition": "class-progression-follow-up-required",
-      "ownerEvidence": [],
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-required",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit fighter_two_extra_attacks is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future class progression feature owner",
+          "evidence": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+          "status": "owner evidence required"
+        }
+      ],
       "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
       "battleReadinessStatus": "owner-evidence-required"
     },
@@ -24918,14 +24933,28 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "fighter_three_extra_attacks",
+        "sourceRecordPath": "packages/surface/content/fighter_three_extra_attacks.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "fighter_three_extra_attacks"
       },
-      "finalDisposition": "class-progression-follow-up-required",
-      "ownerEvidence": [],
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-required",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit fighter_three_extra_attacks is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future class progression feature owner",
+          "evidence": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+          "status": "owner evidence required"
+        }
+      ],
       "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
       "battleReadinessStatus": "owner-evidence-required"
     },
@@ -26958,7 +26987,7 @@
         "unitId": "ranger_hunters_lore"
       },
       "unitProfileDisposition": "supported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "outside-battle-runtime",
@@ -26972,13 +27001,13 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "runtime-detached table/stat-block knowledge owner",
-          "evidence": "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; FEATURE-568 at packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "nextAction": "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "nextAction": "Owner-specific operational evidence is classified and present.",
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_prey",

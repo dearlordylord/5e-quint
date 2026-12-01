@@ -25,6 +25,10 @@
       "unitId": "monk_uncanny_metabolism"
     },
     {
+      "level": 3,
+      "unitId": "monk_deflect_attacks"
+    },
+    {
       "level": 4,
       "unitId": "monk_ability_score_improvement_l4"
     },
@@ -39,6 +43,10 @@
     {
       "level": 5,
       "unitId": "monk_stunning_strike"
+    },
+    {
+      "level": 7,
+      "unitId": "monk_evasion"
     },
     {
       "level": 8,

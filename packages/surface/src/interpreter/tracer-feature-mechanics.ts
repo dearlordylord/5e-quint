@@ -39,6 +39,22 @@ export function traceClassFeatureMechanics(
   if (isResourceLinkedClassMechanics(m)) {
     return traceResourceLinkedClassMechanics(m, nodes, ids);
   }
+  function traceRestExhaustionReduction(
+    value: Extract<
+      ClassFeatureMechanics,
+      { family: "rest_triggered_exhaustion_reduction" }
+    >,
+  ): TraceNodeId {
+    const effectId = ids("exhaustion-reduction");
+    nodes.push({
+      id: effectId,
+      category: "effect",
+      atomKind: value.effect.kind,
+      label: `${value.effect.kind}\n${value.effect.levels} after ${value.trigger.rest} rest`,
+    });
+    return effectId;
+  }
+
   return Match.value(m).pipe(
     Match.discriminatorsExhaustive("family")({
       ongoing_feature_activation_movement_rider: (m) => {
@@ -576,6 +592,9 @@ export function traceClassFeatureMechanics(
         });
         return [modifierId];
       },
+      rest_triggered_exhaustion_reduction: (m) => [
+        traceRestExhaustionReduction(m),
+      ],
       composite: (m) => {
         return m.parts.map((part) =>
           Match.value(part).pipe(
@@ -584,6 +603,10 @@ export function traceClassFeatureMechanics(
             ),
             Match.when({ family: "passive" }, (value) =>
               tracePassiveMechanics(value, nodes, edges, ids),
+            ),
+            Match.when(
+              { family: "rest_triggered_exhaustion_reduction" },
+              traceRestExhaustionReduction,
             ),
             Match.when({ family: "alternate_action_cost" }, (value) =>
               traceAlternateActionCostMechanics(value, nodes, ids),
