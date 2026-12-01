@@ -69,15 +69,15 @@ export function creatureAttackTargetAdmission(
   const targetId = target.combatantId;
   const constraint = attackTargetConstraint(attack);
   const distance = attackTargetDistanceFact(facts, actorId, targetId, attack);
-  const distanceFeet = distance?.distanceFeet ?? null;
-  const cover = directTargetCover(distance?.cover);
+  if (distance === null) return null;
+  const { distanceFeet, attackerCover } = distance;
+  const cover = directTargetCover(distance.cover);
   return actorId !== targetId &&
-    distanceFeet !== null &&
     cover !== null &&
     (constraint.kind === "meleeReach"
       ? Number(distanceFeet) <= Number(constraint.reachFeet)
       : attackTargetRangeBand(facts, actorId, targetId, attack) !== null)
-    ? { cover, distanceFeet, attackerCover: distance?.attackerCover }
+    ? { cover, distanceFeet, attackerCover }
     : null;
 }
 
@@ -154,17 +154,23 @@ function attackTargetDistanceFact(
     ) {
       continue;
     }
-    if (
-      matched !== null &&
-      (matched.distanceFeet !== fact.distanceFeet ||
-        matched.cover !== fact.cover ||
-        matched.attackerCover !== fact.attackerCover)
-    ) {
+    if (matched !== null && !sameAttackTargetDistance(matched, fact)) {
       return null;
     }
     matched = fact;
   }
   return matched;
+}
+
+function sameAttackTargetDistance(
+  left: AttackTargetDistanceFact,
+  right: AttackTargetDistanceFact,
+): boolean {
+  return (
+    left.distanceFeet === right.distanceFeet &&
+    left.cover === right.cover &&
+    left.attackerCover === right.attackerCover
+  );
 }
 
 /**

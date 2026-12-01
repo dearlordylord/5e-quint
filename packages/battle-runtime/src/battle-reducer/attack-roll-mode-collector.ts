@@ -792,11 +792,11 @@ export function activeEffectGrantsAttackRollMode(
           mode === "disadvantage" &&
           attacker !== undefined &&
           target !== undefined &&
-          context.attackerSeesWithBlindsight !== true &&
           !attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
             context.targetSpatialFacts ?? [],
             attacker.combatantId,
             target.combatantId,
+            context.attackerSeesWithBlindsight,
           )),
     ) === true
   );
@@ -806,7 +806,9 @@ function attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
   facts: readonly BattleTargetSpatialFact[],
   attackerId: CombatantId,
   targetId: CombatantId,
+  attackerSeesWithBlindsight: true | undefined,
 ): boolean {
+  if (attackerSeesWithBlindsight === true) return true;
   return facts.some(
     (fact) =>
       fact.kind === "attackerPerceivesObscuredTargetWithSense" &&

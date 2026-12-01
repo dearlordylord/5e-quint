@@ -8424,8 +8424,14 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
+export type BattleBlindsight = (
+  state: BattleState,
+  observerId: CombatantId,
+  spatial: { readonly distanceFeet: MovementFeet; readonly cover: CoverType },
+) => boolean;
+
 export type BattleResolutionCandidateInput = {
-  readonly perceptionSession?: import("./battle-runtime-context.ts").BattleRuntimeSession;
+  readonly battleBlindsight?: BattleBlindsight;
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];

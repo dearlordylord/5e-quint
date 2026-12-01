@@ -10,7 +10,10 @@ import type {
 import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { StatBlockCommunication } from "@dnd/surface/surface/types";
 
-import type { BattleCreatureState } from "./battle-state-execution.ts";
+import type {
+  BattleBlindsight,
+  BattleCreatureState,
+} from "./battle-state-execution.ts";
 import type {
   BattleRuntimeContext,
   BattleRuntimeSession,
@@ -90,15 +93,27 @@ export function combatantCanSeeWithBlindsight(input: {
   readonly distanceFeet: MovementFeet;
   readonly cover: CoverType;
 }): boolean {
-  const observer = input.session.state.combatants.get(input.observerId);
-  return (
-    observer !== undefined &&
-    input.cover !== "total" &&
-    combatantSpecialSenses(observer, input.session.context).some(
-      (sense) =>
-        sense.kind === "blindsight" && input.distanceFeet <= sense.rangeFeet,
-    )
+  return battleBlindsightForContext(input.session.context)(
+    input.session.state,
+    input.observerId,
+    input,
   );
+}
+
+export function battleBlindsightForContext(
+  context: BattleRuntimeContext,
+): BattleBlindsight {
+  return (state, observerId, { cover, distanceFeet }) => {
+    const observer = state.combatants.get(observerId);
+    return (
+      observer !== undefined &&
+      cover !== "total" &&
+      combatantSpecialSenses(observer, context).some(
+        (sense) =>
+          sense.kind === "blindsight" && distanceFeet <= sense.rangeFeet,
+      )
+    );
+  };
 }
 
 function combatantSpecialSenses(

@@ -1,3 +1,4 @@
+import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
@@ -252,7 +253,10 @@ function battleCurrentFrontierEnvelope(
       state,
       subject: continuation.subject,
       fills: continuation.fills,
-      ...optionalProperty("perceptionSession", session),
+      ...optionalProperty(
+        "battleBlindsight",
+        session && battleBlindsightForContext(session.context),
+      ),
     });
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
       return battleHolesEnvelope(
@@ -467,7 +471,7 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
         state: input.session.state,
         subject: input.subject,
         fills: input.fills,
-        perceptionSession: input.session,
+        battleBlindsight: battleBlindsightForContext(input.session.context),
       },
       input.handledInterruptOccurrence,
     ),
@@ -840,7 +844,7 @@ export function resolveBattleSubject({
   state,
   subject,
   fills,
-}: Omit<BattleResolutionInput, "perceptionSession">): BattleResolutionResult {
+}: Omit<BattleResolutionInput, "battleBlindsight">): BattleResolutionResult {
   return resolveBattleSubjectWithInterruptRoute({ state, subject, fills });
 }
 

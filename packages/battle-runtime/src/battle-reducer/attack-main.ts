@@ -1,4 +1,3 @@
-import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { qualifiedAttackRollMode } from "./attack-roll.ts";
 import * as Result from "effect/Result";
 // Main Attack action resolution extracted from attack-resolution.ts.
@@ -304,7 +303,6 @@ import {
   resolveFollowUpAttackDamageChoice,
   validateAttackDamageFill,
 } from "./attack-resolution.ts";
-import { combatantCanSeeWithBlindsight } from "../creature-perception-communication.ts";
 import { resolveAttackWithWeaponChange } from "./attack-weapon-change.ts";
 
 export function resolveAttack(
@@ -2089,7 +2087,6 @@ export function resolveSelectedAttackProcedure<
   }
   /* v8 ignore stop -- @preserve */
 
-  const perceptionSession = attackPerceptionSession(input);
   const initialRequiredRollMode = requiredAttackRollMode(
     input.state,
     attackerId,
@@ -2100,16 +2097,15 @@ export function resolveSelectedAttackProcedure<
     false,
     {
       attackerSeesWithBlindsight: attackObserverUsesBlindsight(
-        perceptionSession,
+        input,
         attackerId,
         targetAdmission,
       ),
-      targetSeesWithBlindsight:
-        targetAdmission.attackerCover !== undefined &&
-        attackObserverUsesBlindsight(perceptionSession, target.combatantId, {
-          cover: targetAdmission.attackerCover,
-          distanceFeet: targetAdmission.distanceFeet,
-        }),
+      targetSeesWithBlindsight: attackTargetUsesBlindsight(
+        input,
+        target.combatantId,
+        targetAdmission,
+      ),
     },
   );
   if (typeof initialRequiredRollMode === "object")
@@ -6110,27 +6106,31 @@ function hordeBreakerFillIsAbsent(
   );
 }
 
-function attackPerceptionSession(
+function attackTargetUsesBlindsight(
   input: AttackProcedureResolutionInput,
-): AttackProcedureResolutionInput["perceptionSession"] {
-  const session = input.perceptionSession;
-  return session === undefined || session.state === input.state
-    ? session
-    : battleRuntimeSessionWithState(session, input.state);
-}
-
-function attackObserverUsesBlindsight(
-  session: AttackProcedureResolutionInput["perceptionSession"],
-  observerId: CombatantId,
-  spatial: Pick<
-    Parameters<typeof combatantCanSeeWithBlindsight>[0],
-    "cover" | "distanceFeet"
+  targetId: CombatantId,
+  admission: Exclude<
+    ReturnType<typeof qualifyAttackTargetFacts>,
+    { readonly tag: "invalid" }
   >,
 ): boolean {
   return (
-    session !== undefined &&
-    combatantCanSeeWithBlindsight({ session, observerId, ...spatial })
+    admission.attackerCover !== undefined &&
+    attackObserverUsesBlindsight(input, targetId, {
+      cover: admission.attackerCover,
+      distanceFeet: admission.distanceFeet,
+    })
   );
+}
+
+function attackObserverUsesBlindsight(
+  input: AttackProcedureResolutionInput,
+  observerId: CombatantId,
+  spatial: Parameters<
+    NonNullable<AttackProcedureResolutionInput["battleBlindsight"]>
+  >[2],
+): boolean {
+  return input.battleBlindsight?.(input.state, observerId, spatial) ?? false;
 }
 
 function attackRollModeAfterBrutalStrike(
