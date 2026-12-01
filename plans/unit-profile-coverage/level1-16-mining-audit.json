@@ -56,8 +56,8 @@
       "owner-evidence-required": 109
     },
     "rowsByCatalogAdmission": {
-      "installed": 1082,
-      "not-installed": 293
+      "installed": 1085,
+      "not-installed": 290
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 280,
@@ -122,10 +122,10 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 182,
+      "not-recorded": 179,
       "profile-subset-supported": 140,
       "supported-profile": 382,
-      "unsupported-profile": 671
+      "unsupported-profile": 674
     }
   },
   "rows": [
@@ -32392,7 +32392,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
         "state": "present"
       },
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -32402,22 +32402,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/illusory_script.json",
+          "state": "authored-record-present",
+          "unitId": "illusory_script"
         },
         "battleReadiness": {
           "state": "recorded",
           "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "illusory_script"
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "unsupported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -37429,7 +37436,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
         "state": "present"
       },
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -37439,22 +37446,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/illusory_script.json",
+          "state": "authored-record-present",
+          "unitId": "illusory_script"
         },
         "battleReadiness": {
           "state": "recorded",
           "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "illusory_script"
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "unsupported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -38604,7 +38618,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
         "state": "present"
       },
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -38614,22 +38628,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/illusory_script.json",
+          "state": "authored-record-present",
+          "unitId": "illusory_script"
         },
         "battleReadiness": {
           "state": "recorded",
           "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "illusory_script"
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "unsupported-profile",
+          "state": "recorded"
         }
       }
     },

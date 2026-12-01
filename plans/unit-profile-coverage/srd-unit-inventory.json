@@ -926,7 +926,7 @@
       "title": "Classify Installed Cantrip and Level-1 Spell Units",
       "suggestedStatus": "blocked-on-SRDINV1",
       "intent": "Classify installed SRD cantrip and level-1 Spell Unit owner evidence separately from missing and catalog-only spell rows.",
-      "rowCount": 188,
+      "rowCount": 191,
       "rowIds": [
         "srd521:classes:spell-level-0:spell-unit-pressure:bard_spell_list_dancing_lights",
         "srd521:classes:spell-level-0:spell-unit-pressure:bard_spell_list_light",
@@ -1009,6 +1009,7 @@
         "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_heroism",
         "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_hideous_laughter",
         "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_identify",
+        "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
         "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_longstrider",
         "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_sleep",
         "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_speak_with_animals",
@@ -1090,6 +1091,7 @@
         "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_hellish_rebuke",
         "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_hex",
         "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_hideous_laughter",
+        "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
         "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_protection_from_evil_and_good",
         "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_speak_with_animals",
         "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_burning_hands",
@@ -1107,6 +1109,7 @@
         "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_hideous_laughter",
         "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_ice_knife",
         "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_identify",
+        "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
         "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_jump",
         "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_longstrider",
         "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_mage_armor",
@@ -39798,15 +39801,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "illusory_script",
+        "sourceRecordPath": "packages/surface/content/illusory_script.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "illusory_script"
       },
+      "unitProfileDisposition": "unsupported-profile",
       "finalDisposition": "catalog-only/dead-for-now",
-      "ownerEvidence": [],
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "battleReadinessClosure": {
+        "source": "unit-claim",
+        "kind": "outside-runtime-presentation-exploration",
+        "owner": "document/exploration adjudication",
+        "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners."
+      },
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit illusory_script is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "document/exploration adjudication",
+          "evidence": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -44648,15 +44671,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "illusory_script",
+        "sourceRecordPath": "packages/surface/content/illusory_script.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "illusory_script"
       },
+      "unitProfileDisposition": "unsupported-profile",
       "finalDisposition": "catalog-only/dead-for-now",
-      "ownerEvidence": [],
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "battleReadinessClosure": {
+        "source": "unit-claim",
+        "kind": "outside-runtime-presentation-exploration",
+        "owner": "document/exploration adjudication",
+        "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners."
+      },
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit illusory_script is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "document/exploration adjudication",
+          "evidence": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -45766,15 +45809,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "illusory_script",
+        "sourceRecordPath": "packages/surface/content/illusory_script.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "illusory_script"
       },
+      "unitProfileDisposition": "unsupported-profile",
       "finalDisposition": "catalog-only/dead-for-now",
-      "ownerEvidence": [],
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "battleReadinessClosure": {
+        "source": "unit-claim",
+        "kind": "outside-runtime-presentation-exploration",
+        "owner": "document/exploration adjudication",
+        "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners."
+      },
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit illusory_script is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "document/exploration adjudication",
+          "evidence": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {

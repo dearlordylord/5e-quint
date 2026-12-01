@@ -5318,6 +5318,41 @@ export const AnchoredTriggerMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
   ),
 );
 
+export const WrittenIllusionMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
+  Schema.fieldsAssign(
+    Schema.Struct({
+      family: Schema.Literal("written_illusion"),
+      range: Schema.Struct({ kind: Schema.Literal("touch") }),
+      duration: Schema.Struct({
+        kind: Schema.Literal("timed"),
+        value: DurationValueSchema,
+        earlyEnd: optionalExact(ForbiddenValueSchema),
+        permanentAfter: optionalExact(ForbiddenValueSchema),
+      }),
+      substrate: Schema.Literal("suitable_writing_material"),
+      normalWriting: Schema.Struct({
+        readers: Schema.Struct({
+          caster: Schema.Literal(true),
+          designatedCreatures: Schema.Literal("chosen_at_cast"),
+        }),
+        appearance: Schema.Literal("normal"),
+        handwriting: Schema.Literal("caster_handwriting"),
+        meaning: Schema.Literal("intended_by_caster"),
+      }),
+      truesight: Schema.Literal("read_hidden_message"),
+      otherReaders: Schema.Struct({
+        unintelligibleScript: Schema.Literal("unknown_or_magical"),
+        substituteWriting: Schema.Struct({
+          meaning: Schema.Literal("altered"),
+          handwriting: Schema.Literal("altered"),
+          language: Schema.Literal("known_to_caster"),
+        }),
+      }),
+      onDispel: Schema.Literal("erase_original_and_illusion"),
+    }).fields,
+  ),
+);
+
 export const StatBlockLiteralValueSchema = Schema.Struct({
   kind: Schema.Literal("literal"),
   value: Schema.Finite,
@@ -7817,6 +7852,8 @@ class SpellMechanicsSchemaMembers {
     PassiveHitInterceptMechanicsSchema;
   readonly anchoredTrigger: typeof AnchoredTriggerMechanicsSchema =
     AnchoredTriggerMechanicsSchema;
+  readonly writtenIllusion: typeof WrittenIllusionMechanicsSchema =
+    WrittenIllusionMechanicsSchema;
   readonly magicCircleWard: typeof MagicCircleWardMechanicsSchema =
     MagicCircleWardMechanicsSchema;
   readonly stoneMerge: typeof StoneMergeMechanicsSchema =

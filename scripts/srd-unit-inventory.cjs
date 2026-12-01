@@ -732,14 +732,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "illusory_script",
-    {
-      kind: "catalog-only-closure",
-      reason:
-        "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-    },
-  ],
-  [
     "black_tentacles",
     {
       kind: missingAuthoredRuntimeClosureKind,
@@ -6756,6 +6748,27 @@ function validateSrdUnitInventory(report) {
     if (installedClosureInvalid && authoredNotInstalledClosureInvalid) {
       issues.push(
         `Spell Unit catalog-only closure ${row.candidateUnitId} must reference either an authored, installed Spell Unit row classified catalog-only/dead-for-now or an authored not-installed Spell Unit row classified catalog-only/dead-for-now.`,
+      );
+    }
+  }
+  if (!spellUnitRowsByUnitId.has("illusory_script")) {
+    issues.push("Installed Illusory Script has no spell pressure row.");
+  }
+  for (const row of report.rows.filter(
+    (candidate) =>
+      candidate.rowKind === "spell-unit-pressure" &&
+      candidate.candidateUnitId === "illusory_script",
+  )) {
+    if (
+      row.authoredContent.state !== "authored-record-present" ||
+      row.catalogAdmission.state !== "installed" ||
+      row.unitProfileDisposition !== "unsupported-profile" ||
+      row.finalDisposition !== "catalog-only/dead-for-now" ||
+      row.battleReadinessClosure?.kind !==
+        "outside-runtime-presentation-exploration"
+    ) {
+      issues.push(
+        `${row.id} must reference the installed Illusory Script Spell Definition and its catalog-only document adjudication closure.`,
       );
     }
   }
