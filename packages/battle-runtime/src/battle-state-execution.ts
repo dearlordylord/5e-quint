@@ -340,6 +340,7 @@ import type {
 import type {
   SpawnedCompanionLifecycleExecutionFacts,
   CreateSpatialMeleeSpellAttackProxySpellProcedureExecution,
+  DirectConditionSpellProcedureExecution,
   GrantedAreaSaveDamageActionSpellProcedureExecution,
   SaveGatedConditionWithRepeatSpellProcedureExecution,
   SpellRuleExecutionFactsOwner,
@@ -3155,7 +3156,7 @@ type DirectConditionSpellInvocationShape = {
   readonly procedure: "directCondition";
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
-  readonly targeting: SpellTargetListTargeting;
+  readonly targeting: DirectConditionSpellProcedureExecution["targeting"];
   readonly activeEffect: BattleSpellActiveEffectTemplate<
     Extract<
       BattleActiveEffect,
@@ -7431,6 +7432,48 @@ export type BattlePersistentAreaSourceTurnTranslationHole = {
   readonly directionRequirement: "awayFromSource";
   readonly requiresTableSpatialFact: true;
 };
+export const SELF_RESTORATION_CONDITIONS = [
+  "charmed",
+  "frightened",
+  "poisoned",
+] as const;
+export type SelfRestorationCondition =
+  (typeof SELF_RESTORATION_CONDITIONS)[number];
+export type BattleSelfRestorationChoiceHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "selfRestorationChoice";
+  readonly label: string;
+  readonly sourceTurn: {
+    readonly actorId: CombatantId;
+    readonly round: RoundType;
+  };
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly conditions: ReadonlyNonEmptyArray<SelfRestorationCondition>;
+};
+export const BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS = [
+  "spellConditionRepeatSave",
+  "spellConditionCountedRepeatSave",
+  "unitFeatureConditionRepeatSave",
+  "conditionTurnEndExpiry",
+  "spellTurnEndDamage",
+] as const;
+type BattleEndTurnEffectOccurrenceOption = {
+  readonly kind: (typeof BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS)[number];
+  readonly occurrenceId: BattleHoleId;
+};
+export type BattleEndTurnOccurrenceOrderHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "endTurnOccurrenceOrder";
+  readonly label: string;
+  readonly sourceTurn: BattleSelfRestorationChoiceHole["sourceTurn"];
+  readonly occurrences: readonly [
+    { readonly kind: "selfRestoration"; readonly occurrenceId: BattleHoleId },
+    BattleEndTurnEffectOccurrenceOption,
+    ...BattleEndTurnEffectOccurrenceOption[],
+  ];
+};
 export type BattleStartTurnOccurrenceOrderHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7877,6 +7920,8 @@ export type BattleHole =
   | BattleStatBlockRechargeRollHole
   | BattleConcentrationSavingThrowHole
   | BattleInterruptDecisionHole
+  | BattleEndTurnOccurrenceOrderHole
+  | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
   | BattleTemporaryHitPointChoiceHole
   | BattleTurnStartHeroicInspirationChoiceHole
@@ -8003,6 +8048,24 @@ export type BattlePersistentAreaSourceTurnTranslationFill = {
   readonly holeId: BattleHoleId;
   readonly value: {
     readonly affectedCombatantIdsInResolutionOrder: readonly CombatantId[];
+  };
+};
+export type BattleSelfRestorationChoiceFill = {
+  readonly kind: "selfRestorationChoice";
+  readonly holeId: BattleHoleId;
+  readonly value:
+    | { readonly kind: "decline" }
+    | { readonly kind: "remove"; readonly condition: SelfRestorationCondition };
+};
+export type BattleEndTurnOccurrenceOrderFill = {
+  readonly kind: "endTurnOccurrenceOrder";
+  readonly holeId: BattleHoleId;
+  readonly value: {
+    readonly occurrenceIds: readonly [
+      BattleHoleId,
+      BattleHoleId,
+      ...BattleHoleId[],
+    ];
   };
 };
 export type BattleStartTurnOccurrenceOrderFill = {
@@ -8369,6 +8432,8 @@ export type BattleFill =
       readonly value: BattleInterruptDecision;
     }
   | BattlePersistentAreaSourceTurnTranslationFill
+  | BattleEndTurnOccurrenceOrderFill
+  | BattleSelfRestorationChoiceFill
   | BattleStartTurnOccurrenceOrderFill
   | BattleMovementFill
   | {

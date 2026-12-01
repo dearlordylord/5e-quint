@@ -1,0 +1,178 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { Round, classLevel } from "@dnd/shared/types";
+import { expect, test } from "vitest";
+import type { BattleFill, BattleState } from "../battle-state-execution.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  battleStateWithAllocatedEffectOccurrencesForTest,
+  characterSeed,
+  fighterId,
+  goblinId,
+  startBattleRight,
+  statBlockCreatureInit,
+  unitLibrary,
+} from "../battle-runtime.test-support.ts";
+import { battleId } from "../identity.ts";
+import { requireResultHole } from "../unit-profile-admission-creature-fixture.test-support.ts";
+import { savingThrowOutcomeFill } from "../unit-profile-admission-spell-fill.test-support.ts";
+import { endTurn } from "../index.ts";
+
+function opening(input: {
+  readonly withProcedure: boolean;
+  readonly withSave: boolean;
+}) {
+  const unit = unitLibrary.requireUnit("monk_self_restoration");
+  const state = startBattleRight({
+    battleId: battleId("seeded-self-restoration"),
+    combatants: [
+      characterSeed({
+        initiative: 5,
+        classLevels: [{ className: "monk", level: classLevel(10) }],
+        conditions: input.withSave ? ["charmed"] : ["charmed", "poisoned"],
+        characterUnitRefs: input.withProcedure
+          ? [{ unit, supportProfiles: ["selfRestorationAtTurnEnd"] }]
+          : [],
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+  const outgoing = endTurn({ state, actorId: goblinId });
+  if (outgoing.tag !== "resolved")
+    throw new Error("Expected the character's turn.");
+  if (!input.withSave) return outgoing.state;
+
+  return battleStateWithAllocatedEffectOccurrencesForTest({
+    state: outgoing.state,
+    occurrences: [
+      {
+        kind: "activeEffect",
+        ownerId: fighterId,
+        effect: {
+          kind: "spellConditionEndTurnSave",
+          sourceProcedureRef: battleProcedureExecutionRefForTest(
+            "synthetic-poison-spell",
+          ),
+          sourceCombatantId: goblinId,
+          condition: "poisoned",
+          heightenedSpellTargetDisadvantage: null,
+          save: { ability: "con", dc: { kind: "caster_spell_save_dc" } },
+          expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+        },
+      },
+    ],
+  }).state;
+}
+
+function resolve(state: BattleState, ...fills: BattleFill[]) {
+  return endTurn({ state, actorId: fighterId, fills });
+}
+
+test("orders seeded Self-Restoration and an exact ordinary outgoing spell save", () => {
+  const state = opening({ withProcedure: true, withSave: true });
+  const order = requireResultHole(resolve(state), "endTurnOccurrenceOrder");
+  expect(order.sourceTurn).toEqual({ actorId: fighterId, round: Round(1) });
+  const [restoration, spell] = order.occurrences;
+  const saveFirst = {
+    kind: "endTurnOccurrenceOrder",
+    holeId: order.holeId,
+    value: { occurrenceIds: [spell.occurrenceId, restoration.occurrenceId] },
+  } satisfies BattleFill;
+  const removeFirst = {
+    ...saveFirst,
+    value: { occurrenceIds: [restoration.occurrenceId, spell.occurrenceId] },
+  } satisfies BattleFill;
+
+  const saving = requireResultHole(
+    resolve(state, saveFirst),
+    "savingThrowOutcome",
+  );
+  expect(saving).toMatchObject({
+    spellConditionEndTurnSave: {
+      sourceCombatantId: goblinId,
+      condition: "poisoned",
+    },
+  });
+  const passed = savingThrowOutcomeFill(saving, [
+    {
+      targetId: fighterId,
+      succeeded: true,
+      withoutRoll: true,
+    },
+  ]);
+  const afterSave = requireResultHole(
+    resolve(state, saveFirst, passed),
+    "selfRestorationChoice",
+  );
+  expect(afterSave.conditions).toEqual(["charmed"]);
+  const decline = {
+    kind: "selfRestorationChoice",
+    holeId: afterSave.holeId,
+    value: { kind: "decline" },
+  } satisfies BattleFill;
+  expect(resolve(state, saveFirst, decline).tag).toBe("invalid");
+  expect(resolve(state, saveFirst, passed, decline, decline).tag).toBe(
+    "invalid",
+  );
+
+  const beforeSave = requireResultHole(
+    resolve(state, removeFirst),
+    "selfRestorationChoice",
+  );
+  expect(beforeSave.conditions).toEqual(["charmed", "poisoned"]);
+  const remove = {
+    kind: "selfRestorationChoice",
+    holeId: beforeSave.holeId,
+    value: { kind: "remove", condition: "poisoned" },
+  } satisfies BattleFill;
+  expect(resolve(state, saveFirst, passed, remove).tag).toBe("invalid");
+  expect(
+    requireResultHole(
+      resolve(state, removeFirst, decline),
+      "savingThrowOutcome",
+    ).holeId,
+  ).toBe(saving.holeId);
+
+  for (const settled of [
+    resolve(state, saveFirst, passed, decline),
+    resolve(state, removeFirst, remove),
+  ]) {
+    if (settled.tag !== "resolved")
+      throw new Error("Expected End Turn to settle.");
+    expect(settled.state.initiative.round).toBe(Round(2));
+    const actor = settled.state.combatants.get(fighterId);
+    if (actor === undefined) throw new Error("Expected the outgoing actor.");
+    expect(hasCondition(combatantConditions(actor), "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(actor), "charmed")).toBe(true);
+    expect(actor.activeEffects).toEqual([]);
+  }
+});
+
+test("keeps ordinary End Turn and offers a cost-free choice when unopposed", () => {
+  const ordinary = opening({ withProcedure: false, withSave: false });
+  expect(resolve(ordinary).tag).toBe("resolved");
+  expect(
+    requireResultHole(
+      resolve(opening({ withProcedure: false, withSave: true })),
+      "savingThrowOutcome",
+    ).kind,
+  ).toBe("savingThrowOutcome");
+  const alone = opening({ withProcedure: true, withSave: false });
+  const choice = requireResultHole(resolve(alone), "selfRestorationChoice");
+  expect(choice.conditions).toEqual(["charmed", "poisoned"]);
+  const declined = resolve(alone, {
+    kind: "selfRestorationChoice",
+    holeId: choice.holeId,
+    value: { kind: "decline" },
+  });
+  if (declined.tag !== "resolved")
+    throw new Error("Expected End Turn to settle.");
+  const declinedActor = declined.state.combatants.get(fighterId);
+  const originalActor = alone.combatants.get(fighterId);
+  if (declinedActor === undefined || originalActor === undefined)
+    throw new Error("Expected the outgoing actor in both states.");
+  expect(combatantConditions(declinedActor)).toEqual(
+    combatantConditions(originalActor),
+  );
+});

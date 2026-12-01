@@ -1807,6 +1807,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    endTurnOccurrenceOrder: account(
+      "continuation",
+      "endTurnOccurrenceOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    selfRestorationChoice: account(
+      "continuation",
+      "selfRestorationChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     startTurnOccurrenceOrder: account(
       "continuation",
       "startTurnOccurrenceOrder",
@@ -3939,8 +3957,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),
@@ -4297,6 +4315,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    selfRestorationAtTurnEnd: account(
+      "continuation",
+      "selfRestorationAtTurnEnd",
+      at(
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "resolveSeededSelfRestorationEndTurn",
+      ),
+      REASONS.unitContinuation,
+    ),
     sleepless: account(
       "internal",
       "sleepless",
@@ -4462,8 +4489,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),

@@ -16,7 +16,6 @@ import { spellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
 import {
   type BattleActDiscoveryCandidate,
   type BattleExecutableSpellInvocation,
-  type BattleCreatureState,
   type BattleResolutionResult,
   type BattleState,
 } from "../../battle-state-execution.ts";
@@ -29,11 +28,7 @@ import {
 import { invalidResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { ATTACK_TARGET_HOLE_ID } from "../battle-runtime-protocol.ts";
-import {
-  battleCreatureAfterConditionRemoval,
-  combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
-  concentrationSpellEffectSourcesDirectlyApplyingCondition,
-} from "../spell-condition-effects-helpers.ts";
+import { battleAfterConditionRemoval } from "../spell-condition-effects-helpers.ts";
 import { DIRECT_CONDITION_REMOVAL_CONDITIONS } from "../domain-constants.ts";
 import {
   attachmentValueHasOnlyKeys,
@@ -802,10 +797,10 @@ function resolveDirectConditionRemoval(
     return spellCastReactionWindow;
   }
 
-  const effected = applyDirectConditionRemovalSpellEffect(
+  const effected = targetSelection.targetIds.reduce(
+    (state, targetId) =>
+      battleAfterConditionRemoval(state, targetId, selectedCondition),
     input.input.state,
-    targetSelection.targetIds,
-    selectedCondition,
   );
   return spendSpellCastResources({
     state: effected,
@@ -831,43 +826,6 @@ function directConditionRemovalSpellTargetSelection(input: {
     invalidTargetMessage:
       "Direct condition-removal spell target must be a combatant within the selected spell's supported range.",
   });
-}
-
-function applyDirectConditionRemovalSpellEffect(
-  state: BattleState,
-  targetIds: readonly CombatantId[],
-  condition: DirectConditionRemovalCondition,
-): BattleState {
-  return targetIds.reduce((nextState, targetId) => {
-    const target = nextState.combatants.get(targetId);
-    if (target === undefined) {
-      return nextState;
-    }
-    const concentrationSources =
-      concentrationSpellEffectSourcesDirectlyApplyingCondition(
-        target,
-        condition,
-      );
-    const cleansedTarget = battleCreatureAfterConditionRemoval(
-      target,
-      condition,
-    );
-    const combatantsWithTarget: ReadonlyMap<CombatantId, BattleCreatureState> =
-      new Map(nextState.combatants).set(targetId, cleansedTarget);
-    return {
-      ...nextState,
-      combatants: concentrationSources.reduce<
-        ReadonlyMap<CombatantId, BattleCreatureState>
-      >(
-        (nextCombatants, source) =>
-          combatantsAfterConcentrationSpellEffectsEndedIfNoEffects(
-            nextCombatants,
-            source,
-          ),
-        combatantsWithTarget,
-      ),
-    };
-  }, state);
 }
 
 const DirectConditionRemovalInvocationSchema = spellProcedureExecutionSchema(

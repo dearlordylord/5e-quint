@@ -74,6 +74,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   rogueSteadyAim: tool("steady_aim"),
   saveDamageReplacement: internal(),
   selfBonusActionHealing: tool("heal_self"),
+  selfRestorationAtTurnEnd: boundContinuation(),
   spellSlotHealingModifier: internal(),
   stunningStrike: boundContinuation(),
   tacticalMasterReplacement: boundContinuation(),
@@ -195,6 +196,7 @@ export const UNIT_SUPPORT_EXPOSURE = {
   druidWildCompanionSpellCast:
     UNIT_PROCEDURE_EXPOSURE["druidWildCompanionSpellCast"],
   huntersPrey: UNIT_PROCEDURE_EXPOSURE["huntersPrey"],
+  selfRestorationAtTurnEnd: UNIT_PROCEDURE_EXPOSURE["selfRestorationAtTurnEnd"],
   sleepless: UNIT_PROCEDURE_EXPOSURE["sleepless"],
   markedCreatureDefensesDisclosure:
     UNIT_PROCEDURE_EXPOSURE["markedCreatureDefensesDisclosure"],

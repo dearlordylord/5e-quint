@@ -260,6 +260,8 @@ import type {
 import type { StatBlockExecutionSnapshot } from "../stat-block-execution-state.ts";
 import {
   BATTLE_START_TURN_OCCURRENCE_KINDS,
+  BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS,
+  SELF_RESTORATION_CONDITIONS,
   BATTLE_TEMPORARY_HIT_POINT_CHOICES,
   BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES,
 } from "../battle-state-execution.ts";
@@ -2602,6 +2604,43 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
 
+const SelfRestorationConditionSchema = Schema.Literals(
+  SELF_RESTORATION_CONDITIONS,
+);
+const SelfRestorationChoiceValueSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("decline") }),
+  Schema.Struct({
+    kind: Schema.Literal("remove"),
+    condition: SelfRestorationConditionSchema,
+  }),
+]);
+const EndTurnEffectOccurrenceOptionSchema = Schema.Struct({
+  kind: Schema.Literals(BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS),
+  occurrenceId: BattleHoleIdSchema,
+});
+const EndTurnOccurrenceOrderHoleSchema = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("endTurnOccurrenceOrder"),
+  sourceTurn: BattleStartTurnSourceTurnSchema,
+  occurrences: Schema.TupleWithRest(
+    Schema.Tuple([
+      Schema.Struct({
+        kind: Schema.Literal("selfRestoration"),
+        occurrenceId: BattleHoleIdSchema,
+      }),
+      EndTurnEffectOccurrenceOptionSchema,
+    ]),
+    [EndTurnEffectOccurrenceOptionSchema],
+  ),
+});
+const SelfRestorationChoiceHoleSchema = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("selfRestorationChoice"),
+  sourceTurn: BattleStartTurnSourceTurnSchema,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  conditions: Schema.NonEmptyArray(SelfRestorationConditionSchema),
+});
+
 const AdditionalStructuralHolePayloadMembers = [
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2644,6 +2683,8 @@ const AdditionalStructuralHolePayloadMembers = [
     sourceTurn: BattleStartTurnSourceTurnSchema,
     occurrenceId: BattleStartTurnOccurrenceId,
   }),
+  EndTurnOccurrenceOrderHoleSchema,
+  SelfRestorationChoiceHoleSchema,
 ] as const;
 
 const AdditionalStructuralMechanicalHolePayloadMembers = [
@@ -2668,6 +2709,8 @@ const AdditionalStructuralMechanicalHolePayloadMembers = [
   mechanicalBattleHoleSchemaFromLabeled(
     AdditionalStructuralHolePayloadMembers[3],
   ),
+  mechanicalBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
+  mechanicalBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
 ] as const;
 
 const BattleSpellSaveCoverSchema = Schema.Union([
@@ -5094,6 +5137,18 @@ type BattleFillEncoded =
       };
     }
   | {
+      readonly kind: "endTurnOccurrenceOrder";
+      readonly holeId: string;
+      readonly value: {
+        readonly occurrenceIds: readonly [string, string, ...string[]];
+      };
+    }
+  | {
+      readonly kind: "selfRestorationChoice";
+      readonly holeId: string;
+      readonly value: (typeof SelfRestorationChoiceValueSchema)["Type"];
+    }
+  | {
       readonly kind: "startTurnOccurrenceOrder";
       readonly holeId: string;
       readonly value: {
@@ -6390,6 +6445,21 @@ export const BattleFillSchema: Schema.Codec<
       value: Schema.Struct({
         moveFeet: MovementFeet,
       }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("endTurnOccurrenceOrder"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        occurrenceIds: Schema.TupleWithRest(
+          Schema.Tuple([BattleHoleIdSchema, BattleHoleIdSchema]),
+          [BattleHoleIdSchema],
+        ),
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("selfRestorationChoice"),
+      holeId: BattleHoleIdSchema,
+      value: SelfRestorationChoiceValueSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("startTurnOccurrenceOrder"),
@@ -9480,6 +9550,10 @@ function serializedBattleHoleExecutionReferences(
           }),
           value.sourceCombatantId,
         ),
+      ],
+      endTurnOccurrenceOrder: () => [],
+      selfRestorationChoice: (value) => [
+        source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       startTurnOccurrenceOrder: () => [],
       temporaryHitPointChoice: (value) => [

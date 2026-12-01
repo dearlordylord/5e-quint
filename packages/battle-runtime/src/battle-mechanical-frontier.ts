@@ -262,6 +262,10 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       spellTargetList: (value) => projectHoleWithoutPresentationLabel(value),
       spellcastingAbilityCheck: (value) => projectMechanicalD20Hole(value),
+      endTurnOccurrenceOrder: (value) =>
+        projectHoleWithoutPresentationLabel(value),
+      selfRestorationChoice: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       startTurnOccurrenceOrder: (value) =>
         projectHoleWithoutPresentationLabel(value),
       statBlockRechargeRoll: (value) =>

@@ -769,6 +769,28 @@ export function battleEffectExecutionRefOrdinalIsBefore(
   );
 }
 
+export function battleEffectExecutionRefImmediatelyPrecedes(
+  earlierRef: BattleEffectExecutionRef,
+  laterRef: BattleEffectExecutionRef,
+  scopeRef: BattleExecutionScopeRef,
+): boolean {
+  const earlier = parseExecutionReference(earlierRef);
+  const later = parseExecutionReference(laterRef);
+  return (
+    earlier !== null &&
+    later !== null &&
+    earlier.kind === "effectOccurrence" &&
+    later.kind === "effectOccurrence" &&
+    earlier.ownerScopeRef === scopeRef &&
+    later.ownerScopeRef === scopeRef &&
+    nonNegativeIntegerProperty(earlier, "ordinal") &&
+    nonNegativeIntegerProperty(later, "ordinal") &&
+    Number(earlier.ordinal) + 1 === Number(later.ordinal) &&
+    battleEffectExecutionReferenceIsCanonical(earlierRef) &&
+    battleEffectExecutionReferenceIsCanonical(laterRef)
+  );
+}
+
 export function battleEffectExecutionRefBelongsToScope(
   effectRef: BattleEffectExecutionRef,
   scopeRef: BattleExecutionScopeRef,

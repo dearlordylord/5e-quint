@@ -23,7 +23,13 @@ import {
   canSpendAction,
   spendAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { PositiveInteger, spellSlotLevel } from "@dnd/shared/types";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  PositiveInteger,
+  proficiencyBonus,
+  Round,
+  spellSlotLevel,
+} from "@dnd/shared/types";
 import {
   spellActivationAttachmentPath,
   spellActivationEffectPath,
@@ -38,6 +44,7 @@ import {
 import type { SpellMechanics, SpellRecord } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
 
+import { isSpellLethargySpeedModifier } from "./battle-reducer/spell-end-target-state.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { openClassFeatureExtraAttackResource } from "./battle-reducer/attack-resolution.ts";
 import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
@@ -54,6 +61,7 @@ import {
 import {
   requireCombatant,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -1183,6 +1191,375 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
       true,
     );
     expect(Number(effectiveWalkSpeed(afterTargetTurn, target))).toBe(30);
+  });
+
+  test.each(["expiryFirst", "electionFirst"] as const)(
+    "expires both real Haste lethargy effects as one outgoing occurrence with %s",
+    (ordering) => {
+      const session = spellBattle({
+        casterClassLevels: [{ className: "wizard", level: 5 }],
+        casterProficiencyBonus: proficiencyBonus(3),
+        preparedSpells: [spellRecord(hasteUnitId)],
+        spellSlots: [
+          { spellLevel: 1, count: 4 },
+          { spellLevel: 2, count: 3 },
+          { spellLevel: 3, count: 2 },
+        ],
+        targetClassLevels: [{ className: "monk", level: 10 }],
+        targetUnitRefs: [
+          {
+            unit: unitLibrary.requireUnit("monk_self_restoration"),
+            supportProfiles: ["selfRestorationAtTurnEnd"],
+          },
+        ],
+      });
+      const monk = requireCombatant(session.state, spellTargetId);
+      if (monk.positiveHpUnconscious !== null)
+        throw new Error("Expected an awake target.");
+      const state: BattleState = {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(spellTargetId, {
+          ...monk,
+          standaloneConditions: applyCondition(
+            monk.standaloneConditions,
+            "frightened",
+          ),
+        }),
+      };
+      const haste = spellAct({ session, spellId: hasteUnitId, slotLevel: 3 });
+      const cast = resolveHaste({
+        state,
+        subject: haste.subject,
+        targetHole: requireHole(haste.initialHoles, "targetChoice"),
+      });
+      const ended = resolveBattleSubject({
+        state: cast.state,
+        subject: {
+          tag: "runtimeCommand",
+          command: "endConcentration",
+          actorId: spellCasterId,
+        },
+        fills: [],
+      });
+      if (ended.tag !== "resolved")
+        throw new Error("Expected the caster to end Haste.");
+      const targetTurn = expectEndTurn(ended.state, spellCasterId);
+      const target = requireCombatant(targetTurn, spellTargetId);
+      const lethargy = target.activeEffects
+        .filter(
+          (effect) =>
+            effect.kind === "spellCondition" ||
+            isSpellLethargySpeedModifier(effect),
+        )
+        .filter(
+          (effect) => effect.sourceProcedureRef === haste.subject.procedureRef,
+        );
+      expect(lethargy.map(({ kind }) => kind)).toEqual([
+        "spellCondition",
+        "speedModifier",
+      ]);
+      expect(lethargy.map(({ expiresAt }) => expiresAt)).toEqual([
+        {
+          kind: "endOfTurn",
+          combatantId: spellTargetId,
+          round: targetTurn.initiative.round,
+        },
+        {
+          kind: "endOfTurn",
+          combatantId: spellTargetId,
+          round: targetTurn.initiative.round,
+        },
+      ]);
+      expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+        true,
+      );
+      expect(Number(effectiveWalkSpeed(targetTurn, target))).toBe(0);
+
+      const order = requireResultHole(
+        endTurn({ state: targetTurn, actorId: spellTargetId }),
+        "endTurnOccurrenceOrder",
+      );
+      expect(order.sourceTurn).toEqual({
+        actorId: spellTargetId,
+        round: targetTurn.initiative.round,
+      });
+      expect(order.occurrences.map(({ kind }) => kind)).toEqual([
+        "selfRestoration",
+        "conditionTurnEndExpiry",
+      ]);
+      const [election, expiry] = order.occurrences;
+      expect(expiry.occurrenceId).toBe(
+        holeId(
+          JSON.stringify([
+            "conditionTurnEndExpiry",
+            spellTargetId,
+            targetTurn.initiative.round,
+            spellTargetId,
+            ...lethargy.map(({ effectRef }) => effectRef),
+          ]),
+        ),
+      );
+      const ordered = {
+        kind: "endTurnOccurrenceOrder",
+        holeId: order.holeId,
+        value: {
+          occurrenceIds:
+            ordering === "expiryFirst"
+              ? [expiry.occurrenceId, election.occurrenceId]
+              : [election.occurrenceId, expiry.occurrenceId],
+        },
+      } satisfies import("./battle-state-execution.ts").BattleFill;
+      const electionHole = requireResultHole(
+        endTurn({
+          state: targetTurn,
+          actorId: spellTargetId,
+          fills: [ordered],
+        }),
+        "selfRestorationChoice",
+      );
+      expect(electionHole.conditions).toEqual(["frightened"]);
+      const result = endTurn({
+        state: targetTurn,
+        actorId: spellTargetId,
+        fills: [
+          ordered,
+          {
+            kind: "selfRestorationChoice",
+            holeId: electionHole.holeId,
+            value: { kind: "remove", condition: "frightened" },
+          },
+        ],
+      });
+      if (result.tag !== "resolved")
+        throw new Error("Expected the ordered End Turn to settle.");
+      const restored = requireCombatant(result.state, spellTargetId);
+      expect(hasCondition(combatantConditions(restored), "frightened")).toBe(
+        false,
+      );
+      expect(hasCondition(combatantConditions(restored), "incapacitated")).toBe(
+        false,
+      );
+      expect(Number(effectiveWalkSpeed(result.state, restored))).toBe(30);
+      expect(restored.activeEffects.map(({ effectRef }) => effectRef)).toEqual(
+        [],
+      );
+      expect(result.state.initiative.round).toBe(
+        Round(Number(targetTurn.initiative.round) + 1),
+      );
+    },
+  );
+
+  test("orders distinct same-turn lethargy occurrences from two casts of one Haste procedure", () => {
+    const session = spellBattle({
+      casterClassLevels: [{ className: "wizard", level: 5 }],
+      casterProficiencyBonus: proficiencyBonus(3),
+      preparedSpells: [spellRecord(hasteUnitId)],
+      spellSlots: [
+        { spellLevel: 1, count: 4 },
+        { spellLevel: 2, count: 3 },
+        { spellLevel: 3, count: 2 },
+      ],
+      targetClassLevels: [{ className: "monk", level: 10 }],
+      targetUnitRefs: [
+        {
+          unit: unitLibrary.requireUnit("monk_self_restoration"),
+          supportProfiles: ["selfRestorationAtTurnEnd"],
+        },
+      ],
+    });
+    const monk = requireCombatant(session.state, spellTargetId);
+    if (monk.positiveHpUnconscious !== null)
+      throw new Error("Expected an awake target.");
+    const seeded: BattleState = {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(spellTargetId, {
+        ...monk,
+        standaloneConditions: applyCondition(
+          monk.standaloneConditions,
+          "frightened",
+        ),
+      }),
+    };
+    const cast = (state: BattleState) => {
+      const act = spellAct({
+        session: battleRuntimeSessionForTest({ ...session, state }),
+        spellId: hasteUnitId,
+        slotLevel: 3,
+      });
+      return {
+        procedureRef: act.subject.procedureRef,
+        state: resolveHaste({
+          state,
+          subject: act.subject,
+          targetHole: requireHole(act.initialHoles, "targetChoice"),
+        }).state,
+      };
+    };
+    const endHaste = (state: BattleState) => {
+      const ended = resolveBattleSubject({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          command: "endConcentration",
+          actorId: spellCasterId,
+        },
+        fills: [],
+      });
+      if (ended.tag !== "resolved")
+        throw new Error("Expected the caster to end Haste.");
+      return ended.state;
+    };
+
+    const first = cast(seeded);
+    const firstMonkTurn = expectEndTurn(first.state, spellCasterId);
+    const nextRound = Round(Number(firstMonkTurn.initiative.round) + 1);
+    const choose = requireResultHole(
+      endTurn({ state: firstMonkTurn, actorId: spellTargetId }),
+      "selfRestorationChoice",
+    );
+    const over = endTurn({
+      state: firstMonkTurn,
+      actorId: spellTargetId,
+      fills: [
+        {
+          kind: "selfRestorationChoice",
+          holeId: choose.holeId,
+          value: { kind: "decline" },
+        },
+      ],
+    });
+    if (over.tag !== "resolved")
+      throw new Error("Expected the first Monk turn to settle.");
+    expect(over.state.initiative.round).toBe(nextRound);
+
+    const firstLethargy = endHaste(over.state);
+    const firstEffects = requireCombatant(
+      firstLethargy,
+      spellTargetId,
+    ).activeEffects;
+    expect(firstEffects.map(({ kind }) => kind)).toEqual([
+      "spellCondition",
+      "speedModifier",
+    ]);
+    const second = cast(firstLethargy);
+    expect(second.procedureRef).toBe(first.procedureRef);
+    const caster = requireCombatant(second.state, spellCasterId);
+    if (caster.origin.kind !== "character")
+      throw new Error("Expected the Wizard who cast Haste twice.");
+    expect(caster.origin.spellcasting?.spellSlots).toContainEqual({
+      spellLevel: 3,
+      count: 2,
+      expended: 2,
+    });
+    const targetTurn = expectEndTurn(endHaste(second.state), spellCasterId);
+    const target = requireCombatant(targetTurn, spellTargetId);
+    const lethargy = target.activeEffects
+      .filter(
+        (effect) =>
+          effect.kind === "spellCondition" ||
+          isSpellLethargySpeedModifier(effect),
+      )
+      .filter((effect) => effect.sourceProcedureRef === first.procedureRef);
+    expect(lethargy.map(({ kind }) => kind)).toEqual([
+      "spellCondition",
+      "speedModifier",
+      "spellCondition",
+      "speedModifier",
+    ]);
+    expect(new Set(lethargy.map(({ effectRef }) => effectRef)).size).toBe(4);
+    expect(
+      lethargy
+        .filter(isSpellLethargySpeedModifier)
+        .map(({ lethargyConditionEffectRef }) => lethargyConditionEffectRef),
+    ).toEqual(
+      lethargy
+        .filter(({ kind }) => kind === "spellCondition")
+        .map(({ effectRef }) => effectRef),
+    );
+    for (const effect of lethargy) {
+      expect(effect.expiresAt).toEqual({
+        kind: "endOfTurn",
+        combatantId: spellTargetId,
+        round: nextRound,
+      });
+    }
+
+    const order = requireResultHole(
+      endTurn({ state: targetTurn, actorId: spellTargetId }),
+      "endTurnOccurrenceOrder",
+    );
+    expect(order.occurrences.map(({ kind }) => kind)).toEqual([
+      "selfRestoration",
+      "conditionTurnEndExpiry",
+      "conditionTurnEndExpiry",
+    ]);
+    const [election, expiryOne, expiryTwo] = order.occurrences;
+    if (expiryTwo === undefined)
+      throw new Error("Expected a separate occurrence for the second pair.");
+    const expectedExpiry = (effects: typeof lethargy) =>
+      holeId(
+        JSON.stringify([
+          "conditionTurnEndExpiry",
+          spellTargetId,
+          nextRound,
+          spellTargetId,
+          ...effects.map(({ effectRef }) => effectRef),
+        ]),
+      );
+    const firstRefs = new Set(firstEffects.map(({ effectRef }) => effectRef));
+    const firstPair = lethargy.filter(({ effectRef }) =>
+      firstRefs.has(effectRef),
+    );
+    const secondPair = lethargy.filter(
+      ({ effectRef }) => !firstRefs.has(effectRef),
+    );
+    expect(firstPair).toHaveLength(2);
+    expect(secondPair).toHaveLength(2);
+    expect([expiryOne.occurrenceId, expiryTwo.occurrenceId]).toEqual(
+      expect.arrayContaining([
+        expectedExpiry(firstPair),
+        expectedExpiry(secondPair),
+      ]),
+    );
+    const ordered = {
+      kind: "endTurnOccurrenceOrder",
+      holeId: order.holeId,
+      value: {
+        occurrenceIds: [
+          expiryTwo.occurrenceId,
+          election.occurrenceId,
+          expiryOne.occurrenceId,
+        ],
+      },
+    } satisfies import("./battle-state-execution.ts").BattleFill;
+    const finalChoice = requireResultHole(
+      endTurn({ state: targetTurn, actorId: spellTargetId, fills: [ordered] }),
+      "selfRestorationChoice",
+    );
+    const final = endTurn({
+      state: targetTurn,
+      actorId: spellTargetId,
+      fills: [
+        ordered,
+        {
+          kind: "selfRestorationChoice",
+          holeId: finalChoice.holeId,
+          value: { kind: "remove", condition: "frightened" },
+        },
+      ],
+    });
+    if (final.tag !== "resolved")
+      throw new Error("Expected both expiry occurrences to settle.");
+    const restored = requireCombatant(final.state, spellTargetId);
+    expect(restored.activeEffects).toEqual([]);
+    expect(hasCondition(combatantConditions(restored), "incapacitated")).toBe(
+      false,
+    );
+    expect(hasCondition(combatantConditions(restored), "frightened")).toBe(
+      false,
+    );
+    expect(Number(effectiveWalkSpeed(final.state, restored))).toBe(30);
+    expect(final.state.initiative.round).toBe(Round(Number(nextRound) + 1));
   });
 
   test("duration expiry applies Haste lethargy and clears caster concentration", () => {

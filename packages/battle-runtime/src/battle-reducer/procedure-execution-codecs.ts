@@ -40,6 +40,7 @@ import {
 export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "markedCreatureDefensesDisclosure",
   "combatTurnStartHeroicInspiration",
+  "selfRestorationAtTurnEnd",
   "weaponOrUnarmedCriticalRange19",
   "attackDamageRider",
   "saveDamageReplacement",
