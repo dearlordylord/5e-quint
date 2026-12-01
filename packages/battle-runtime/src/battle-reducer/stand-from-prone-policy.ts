@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 import type { BattleState } from "../battle-state-execution.ts";
@@ -13,7 +14,10 @@ export function standFromProneCostFeet(
   actorId: CombatantId,
 ): number | null {
   const actor = state.combatants.get(actorId);
-  if (actor === undefined || !hasCondition(actor.conditions, "prone")) {
+  if (
+    actor === undefined ||
+    !hasCondition(combatantConditions(actor), "prone")
+  ) {
     return null;
   }
   if (saveGatedConditionWithRepeatEffects(state, actor).length > 0) {

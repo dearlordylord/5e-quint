@@ -1192,7 +1192,11 @@ export function unitFeatureProcedureExecution(
               },
               attackDamageReduction: (variant) => {
                 if (variant.zeroDamageRedirect === undefined) {
-                  const { zeroDamageRedirect: _, ...modifier } = variant;
+                  const {
+                    zeroDamageRedirect: _,
+                    acceptsAnyDamageType: __,
+                    ...modifier
+                  } = variant;
                   return modifier;
                 }
                 const redirect = variant.zeroDamageRedirect;

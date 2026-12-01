@@ -80,6 +80,15 @@ function isBrutalStrikeForcefulBlowMovementFill(
   return fill.value.brutalStrikeForcefulBlow !== undefined;
 }
 
+export function attackDamageReductionRedirectDamageTypeValue(
+  fillSet: Pick<
+    Extract<AttackFillSet, { readonly tag: "ok" }>,
+    "attackDamageReductionRedirectDamageType"
+  >,
+) {
+  return fillSet.attackDamageReductionRedirectDamageType?.value;
+}
+
 export function selectedAttackFillSet(
   fills: readonly BattleFill[],
   attackerId: CombatantId,

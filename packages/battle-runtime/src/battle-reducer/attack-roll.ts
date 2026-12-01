@@ -29,7 +29,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   abilityModifier,
-  movementFeet,
+  movementDeltaFeet,
   SIZES,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -153,6 +153,7 @@ import {
 } from "./ranged-attack-close-combat.ts";
 
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
+import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 export { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import {
   attackRollTargetIsEnemy,
@@ -202,6 +203,7 @@ export function attackRollHole(
     attack: unboundAttackActionOption(attack),
     attackBonus: attackActionBonusWithPassiveFeatureBonus(attacker, attack),
     ...optionalProperty("rollMode", rollMode),
+    ...d20RollModifierHoleField(attacker, { kind: "attack_roll" }),
     ...nonEmptyArrayProperty(
       "ongoingFeatureActivations",
       ongoingFeatureActivations ?? [],
@@ -755,10 +757,14 @@ export function applyWeaponMasterySlowAfterDamage(input: {
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
-      kind: "weaponMasterySpeedReduction",
+      kind: "speedModifier",
       sourceProcedureRef: selection.procedureRef,
       sourceCombatantId: attackerId,
-      reductionFeet: movementFeet(WEAPON_MASTERY_SPEED_REDUCTION_FEET),
+      change: {
+        kind: "delta",
+        deltaFeet: movementDeltaFeet(-WEAPON_MASTERY_SPEED_REDUCTION_FEET),
+      },
+      overlap: { kind: "reductionCap", feature: "weaponMasterySlow" },
       expiresAt: { kind: "startOfTurn", combatantId: attackerId },
     },
   });
@@ -766,7 +772,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
     ...allocation.owner.activeEffects.filter(
       (effect) =>
         !(
-          effect.kind === "weaponMasterySpeedReduction" &&
+          effect.kind === "speedModifier" &&
           "sourceProcedureRef" in effect &&
           effect.sourceProcedureRef === selection.procedureRef
         ),
@@ -846,7 +852,7 @@ export function applyWeaponMasteryToppleSavingThrow(
       combatants: new Map(savingThrowExtendedState.combatants).set(targetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(target.conditions, "prone"),
+          applyCondition(target.standaloneConditions, "prone"),
         ),
       }),
     },

@@ -19,7 +19,7 @@ import {
   fighterId,
   findAct,
   findHole,
-  requiredAbilityCheckRollMode,
+  collectedAbilityCheckRollMode,
   requireResolved,
   resolveBattleSubject,
   startBattleSessionRight,
@@ -236,15 +236,15 @@ function projectThaumaturgyState(
           "temporaryAbilityCheckRollMode",
     ),
     intimidationRollMode:
-      requiredAbilityCheckRollMode(session.state, fighterId, "cha", {
+      collectedAbilityCheckRollMode(session.state, fighterId, "cha", {
         skill: "intimidation",
       }) ?? "normal",
     wisdomIntimidationRollMode:
-      requiredAbilityCheckRollMode(session.state, fighterId, "wis", {
+      collectedAbilityCheckRollMode(session.state, fighterId, "wis", {
         skill: "intimidation",
       }) ?? "normal",
     perceptionRollMode:
-      requiredAbilityCheckRollMode(session.state, fighterId, "cha", {
+      collectedAbilityCheckRollMode(session.state, fighterId, "cha", {
         skill: "perception",
       }) ?? "normal",
     lastResult,

@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.HELP.ABILITY_CHECK_ASSIST
+// KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // RAW: .references/srd-5.2.1/rules-glossary.md, Grappling, "Ending a
 // Grapple.": "A Grappled creature can use its action to make a Strength
 // (Athletics) or Dexterity (Acrobatics) check against the grapple's escape DC,

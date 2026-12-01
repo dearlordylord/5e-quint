@@ -370,7 +370,7 @@ function applyOpenHandTechniqueApplyProne(
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
           applyCondition(
-            target.conditions,
+            target.standaloneConditions,
             hit.execution.technique.effects.applyConditionOnFailedSave
               .condition,
           ),

@@ -596,8 +596,6 @@ describe("battle boundary admission owners", () => {
               kind: "saveGatedConditionWithRepeat",
               sourceProcedureRef: codecProcedureRef,
               sourceCombatantId: wizardId,
-              conditionHadNonSpellProneSource: false,
-              conditionHadNonSpellIncapacitatedSource: false,
               repeatSaveRollMode: null,
               expiresAt: {
                 kind: "concentration",
@@ -815,7 +813,7 @@ describe("battle boundary admission owners", () => {
         dc: { kind: "fixed", dc: 12 },
         areaChoices: [],
         targetRollModes: [],
-        targetFlatBonuses: [],
+        targetBonuses: [],
         targetAutomaticFailures: [],
       });
     const codecRolled = (name: string, value: object) =>
@@ -849,7 +847,7 @@ describe("battle boundary admission owners", () => {
         dc: { kind: "fixed", dc: 12 },
         areaChoices: [],
         targetRollModes: [],
-        targetFlatBonuses: [],
+        targetBonuses: [],
         targetAutomaticFailures: [],
       }),
       codecSaving("condition", "spellConditionEndTurnSave", {
@@ -870,7 +868,7 @@ describe("battle boundary admission owners", () => {
         dc: { kind: "fixed", dc: 12 },
         targetIds: [goblinId],
         targetRollModes: [],
-        targetFlatBonuses: [],
+        targetBonuses: [],
         targetAutomaticFailures: [],
       }),
       codecRolled("sourceRider", {
@@ -1508,7 +1506,7 @@ describe("battle boundary admission owners", () => {
         goblinId,
         testBattleCreatureStateWithConditions(
           goblinCombatant,
-          applyCondition(goblinCombatant.conditions, "blinded"),
+          applyCondition(goblinCombatant.standaloneConditions, "blinded"),
         ),
       ),
     };
@@ -1888,13 +1886,14 @@ describe("battle boundary admission owners", () => {
       procedureRef: monkChoice.modifier.procedureRef,
       redirect: monkRedirect,
     };
+    const monkCheckpoint = monkSetup.result.state;
     const redirectHoles = (
       pending: Parameters<
         typeof attackDamageReductionZeroDamageRedirectHoles
       >[2],
     ) =>
       attackDamageReductionZeroDamageRedirectHoles(
-        monkSetup.result.state,
+        monkCheckpoint,
         monkOffer,
         pending,
         { kind: "single", damageType: "slashing" },
@@ -2102,6 +2101,7 @@ describe("battle boundary admission owners", () => {
         redirectDecision: undefined,
         redirectTarget: undefined,
         redirectSave: undefined,
+        redirectDamageType: undefined,
         redirectDamage: undefined,
         saveGatedConditionWithRepeatDamageRepeatSaves: [],
         damageRelationshipDecisions:

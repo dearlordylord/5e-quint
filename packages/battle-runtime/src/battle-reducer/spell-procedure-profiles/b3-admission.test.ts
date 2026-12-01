@@ -466,7 +466,7 @@ describe("SR-04G-B3 static spell procedure admission", () => {
       dc: { kind: "fixed", dc: 12 },
       areaChoices: [],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     } as const;
     const dragonDamageHole = {

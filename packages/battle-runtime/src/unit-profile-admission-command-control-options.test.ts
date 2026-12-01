@@ -1,3 +1,4 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV50D2 command
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-command-drop-held-object spell.invocation-command-halt-grovel
@@ -951,7 +952,11 @@ describe("QMBT14 deterministic Command control option admission", () => {
         subject: grovelAct.subject,
       },
     });
-    expect(requireCombatant(awaitingSave.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(
+        requireCombatant(awaitingSave.state, spellTargetId),
+      ),
+    ).toMatchObject({
       conditions: expect.objectContaining({ prone: true }),
     });
     expect(
@@ -965,7 +970,9 @@ describe("QMBT14 deterministic Command control option admission", () => {
       ]),
     );
     expect(awaitingSave.snapshot).toEqual(snapshotBattle(awaitingSave.state));
-    expect(requireCombatant(committedState, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(committedState, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ prone: false }),
       activeEffects: expect.arrayContaining([
         expect.objectContaining({
@@ -1002,7 +1009,9 @@ describe("QMBT14 deterministic Command control option admission", () => {
     if (replayed.tag !== "resolved") {
       throw new Error("Expected Command Grovel replay to resolve.");
     }
-    expect(requireCombatant(replayed.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(replayed.state, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ prone: true }),
       activeEffects: [],
     });

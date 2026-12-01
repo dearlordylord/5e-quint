@@ -2,7 +2,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Integer, PositiveInteger, classLevel } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SUPPORT_PROFILE,
@@ -429,10 +429,12 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
       }
       if (outcome === "decline") {
         expect(afterElection).toMatchObject({ tag: "resolved" });
+        assert(afterElection.tag === "resolved");
         expectNoDamageOrSpend(afterElection.state);
         return;
       }
 
+      assert(afterElection.tag === "needsHoles");
       const redirectTarget = targetFill(
         requireHole(afterElection, "targetChoice"),
         skeletonId,
@@ -449,6 +451,7 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
         subject,
         fills: [...electionFills, redirectTarget],
       });
+      assert(awaitingSave.tag === "needsHoles");
       const save = savingThrowOutcomeFill(
         requireHole(awaitingSave, "savingThrowOutcome"),
         [
@@ -466,6 +469,7 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
       });
       let resolved = afterSave;
       if (outcome === "fail") {
+        assert(afterSave.tag === "needsHoles");
         const type = requireHole(afterSave, "damageTypeChoice");
         expect(battleResolutionHolesForTest(afterSave)).toEqual([type]);
         expect(type.sourceProcedureRef).toEqual(choice.modifier.procedureRef);
@@ -491,6 +495,7 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
           subject,
           fills: tableFills,
         });
+        assert(awaitingDice.tag === "needsHoles");
         const dice = requireHole(awaitingDice, "rolledDice");
         expect(battleResolutionHolesForTest(awaitingDice)).toEqual([dice]);
         expectNoDamageOrSpend(awaitingDice.state);
@@ -501,6 +506,7 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
         });
       }
       if (outcome === "damage") {
+        assert(afterSave.tag === "needsHoles");
         const redirectDamage = damageRollFillWithGroups(
           requireHole(afterSave, "rolledDice"),
           [[4, 4]],
@@ -654,6 +660,7 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
       subject,
       fills: redirectPrefix,
     });
+    assert(awaitingTarget.tag === "needsHoles");
     const selectedTarget = targetFill(
       requireHole(awaitingTarget, "targetChoice"),
       skeletonId,
@@ -670,6 +677,7 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
       subject,
       fills: [...redirectPrefix, selectedTarget],
     });
+    assert(awaitingSave.tag === "needsHoles");
     const failedSave = savingThrowOutcomeFill(
       requireHole(awaitingSave, "savingThrowOutcome"),
       [{ targetId: skeletonId, succeeded: false, withoutRoll: true }],
@@ -679,6 +687,7 @@ describe("battle runtime: Deflect Attacks redirect boundaries", () => {
       subject,
       fills: [...redirectPrefix, selectedTarget, failedSave],
     });
+    assert(awaitingDice.tag === "needsHoles");
     const resolved = resolveBattleSubject({
       state: awaitingDice.state,
       subject,

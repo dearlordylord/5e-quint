@@ -17,7 +17,7 @@ import type {
   BattleExecutableSpellInvocation,
   BattleFill,
   BattleHole,
-  BattleSavingThrowFlatBonusProjection,
+  BattleSavingThrowBonusProjection,
   BattleSpellSaveCover,
   BattleState,
   BattleTargetSpatialFact,
@@ -80,7 +80,7 @@ function coverRuledTargetIds(
 export function coverSavingThrowFlatBonus(
   targetId: CombatantId,
   cover: BonusCoverType,
-): Extract<BattleSavingThrowFlatBonusProjection, { readonly kind: "cover" }> {
+): Extract<BattleSavingThrowBonusProjection, { readonly kind: "cover" }> {
   return { kind: "cover", targetId, ...coverBenefit(cover) };
 }
 
@@ -94,7 +94,7 @@ export function spellTargetSaveCover(input: {
 }): {
   readonly ruledTargetIds: readonly CombatantId[];
   readonly flatBonuses: readonly Extract<
-    BattleSavingThrowFlatBonusProjection,
+    BattleSavingThrowBonusProjection,
     { readonly kind: "cover" }
   >[];
 } {

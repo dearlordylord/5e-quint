@@ -25,9 +25,6 @@ module conditionsAlgebraMbt::Impl {
   ): bool =
     directIncapacitated or paralyzed or petrified or stunned or unconscious
 
-  pure def qComputeHasProne(prone: bool, unconscious: bool): bool =
-    prone or unconscious
-
   action init = all {
     qBlinded' = false,
     qCharmed' = false,
@@ -69,7 +66,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(qProne, qUnconscious),
+    qHasProne' = qProne,
   }
 
   action doRemoveBlinded = all {
@@ -94,7 +91,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(qProne, qUnconscious),
+    qHasProne' = qProne,
   }
 
   action doApplyProne = all {
@@ -119,7 +116,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(true, qUnconscious),
+    qHasProne' = true,
   }
 
   action doRemoveProne = all {
@@ -144,7 +141,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(if (qUnconscious) qProne else false, qUnconscious),
+    qHasProne' = if (qUnconscious) qProne else false,
   }
 
   action doApplyParalyzed = all {
@@ -169,7 +166,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(qProne, qUnconscious),
+    qHasProne' = qProne,
   }
 
   action doRemoveParalyzed = all {
@@ -194,7 +191,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(qProne, qUnconscious),
+    qHasProne' = qProne,
   }
 
   action doApplyUnconscious = all {
@@ -219,7 +216,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       true,
     ),
-    qHasProne' = qComputeHasProne(true, true),
+    qHasProne' = true,
   }
 
   action doRemoveUnconscious = all {
@@ -244,7 +241,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       false,
     ),
-    qHasProne' = qComputeHasProne(qProne, false),
+    qHasProne' = qProne,
   }
 
   action doApplyDirectIncapacitated = all {
@@ -269,7 +266,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(qProne, qUnconscious),
+    qHasProne' = qProne,
   }
 
   action doRemoveDirectIncapacitated = all {
@@ -294,7 +291,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne' = qComputeHasProne(qProne, qUnconscious),
+    qHasProne' = qProne,
   }
 
   action step = any {
@@ -334,7 +331,7 @@ module conditionsAlgebraMbt::Impl {
       qStunned,
       qUnconscious,
     ),
-    qHasProne == qComputeHasProne(qProne, qUnconscious),
+    qHasProne == qProne,
     qUnconscious implies qProne,
   }
 }

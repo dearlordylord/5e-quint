@@ -17,6 +17,7 @@
           "kind": "dice_plus_ability_modifier_plus_class_level"
         },
         "trigger": {
+          "anyDamageTypeAtClassLevel": 13,
           "damageIncludes": [
             "bludgeoning",
             "piercing",

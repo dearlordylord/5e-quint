@@ -13,6 +13,7 @@ import {
   initiativeScore,
   startBattle,
   type BattleCreatureState,
+  combatantConditions,
 } from "@dnd/battle-runtime";
 import {
   abilityScoreAssignment,
@@ -598,7 +599,7 @@ function projectionFromCombatant(input: {
     maxHp: input.combatant.maxHp,
     temporaryHitPoints: input.combatant.tempHp,
     armorClass: currentArmorClass(input.combatant.armorClass),
-    poisoned: hasCondition(input.combatant.conditions, "poisoned"),
+    poisoned: hasCondition(combatantConditions(input.combatant), "poisoned"),
     spellLevel1Count: spellSlot1.count,
     spellLevel1Expended: spellSlot1.expended,
     spellLevel2Count: spellSlot2.count,

@@ -5,6 +5,7 @@
 // becomes 13 plus its Dexterity modifier"; Shield of Faith: "+2 bonus to AC";
 // Barkskin: "an Armor Class of 17 if its AC is lower than that".
 // rules-glossary.md, "Cover": Half Cover gives "+2 bonus to AC".
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   armorClass,
   armorClassDelta,
@@ -133,6 +134,7 @@ function withEffect(
       effect.kind === "spellArmorClassBonus"
         ? {
             kind: "spellArmorClassBonus",
+            spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
             sourceProcedureRef: spellSource,
             sourceCombatantId: fighterId,
             bonus: effect.bonus,

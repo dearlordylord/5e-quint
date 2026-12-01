@@ -487,8 +487,6 @@ describe("battle runtime: Deflect Attacks", () => {
         kind: "saveGatedConditionWithRepeat",
         sourceProcedureRef,
         sourceCombatantId: laughterSourceId,
-        conditionHadNonSpellProneSource: false,
-        conditionHadNonSpellIncapacitatedSource: false,
         repeatSaveRollMode: null,
         expiresAt: {
           kind: "concentration",

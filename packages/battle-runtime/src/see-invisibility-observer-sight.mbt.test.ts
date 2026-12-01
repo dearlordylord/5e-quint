@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-see-invisible-observer-sight
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT
@@ -367,8 +368,8 @@ function withTargetFacts(
       ...battleCreatureStateWithKnockOutPreservedConditions(
         target,
         input.targetHasInvisibleCondition
-          ? applyCondition(target.conditions, "invisible")
-          : removeCondition(target.conditions, "invisible"),
+          ? applyCondition(target.standaloneConditions, "invisible")
+          : removeCondition(target.standaloneConditions, "invisible"),
       ),
       hidden: input.targetHidden ? { discoveryDc: difficultyClass(16) } : null,
     }),
@@ -410,7 +411,7 @@ function seeInvisibilityObserverSightProjection(
       ),
     observerEffect: observerEffectProjection(state.battle),
     targetHasInvisibleCondition: hasCondition(
-      requireCombatant(state.battle, spellTargetId).conditions,
+      combatantConditions(requireCombatant(state.battle, spellTargetId)),
       "invisible",
     ),
     targetHidden: requireCombatant(state.battle, spellTargetId).hidden !== null,

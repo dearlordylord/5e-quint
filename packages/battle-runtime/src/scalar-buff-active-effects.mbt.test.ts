@@ -593,7 +593,7 @@ function projectScalarBuffState(
       ),
       speedDeltaActive: affected.activeEffects.some(
         (effect) =>
-          effect.kind === "speedDelta" &&
+          effect.kind === "speedModifier" &&
           effect.sourceProcedureRef === sourceProcedureRef,
       ),
       specialSpeedGrantActive: affected.activeEffects.some(

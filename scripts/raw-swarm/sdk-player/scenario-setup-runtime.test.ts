@@ -2,6 +2,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.D20_TEST.TABLE_CIRCUMSTANCE_DECISION
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+import { combatantConditions } from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
@@ -513,7 +514,7 @@ describe("scenario setup public-SDK boundary", () => {
     const wolf = setup.session.battle.state.combatants.get(combatantId("wolf"));
     expect(wolf).toBeDefined();
     if (wolf === undefined) return;
-    expect(hasCondition(wolf.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(wolf), "prone")).toBe(true);
     expect(
       initiativeEntries(setup.session.battle.state.initiative).map(
         ({ creature, initiative }) => [creature, initiative],
@@ -2285,7 +2286,10 @@ describe("scenario setup public-SDK boundary", () => {
           occupantId,
           {
             ...occupant,
-            conditions: applyCondition(occupant.conditions, "incapacitated"),
+            standaloneConditions: applyCondition(
+              occupant.standaloneConditions,
+              "incapacitated",
+            ),
           },
         ),
       },
@@ -2429,7 +2433,10 @@ describe("scenario setup public-SDK boundary", () => {
           {
             ...occupant,
             hp: Hp(0),
-            conditions: applyCondition(occupant.conditions, "incapacitated"),
+            standaloneConditions: applyCondition(
+              occupant.standaloneConditions,
+              "incapacitated",
+            ),
           },
         ),
       },

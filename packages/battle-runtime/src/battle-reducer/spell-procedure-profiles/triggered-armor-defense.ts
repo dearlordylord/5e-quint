@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spendStatBlockSpellInvocationResource } from "../spells-resolve-resources.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
@@ -1049,6 +1050,7 @@ const TriggeredArmorDefenseInvocationSchema = spellProcedureExecutionSchema(
     spellRuleFacts: SpellRuleExecutionFactsSchema,
     armorClassBonus: Schema.Finite,
     negatesRepeatedDamageAllocation: Schema.Literal(true),
+    spellCombiningKey: SpellCombiningKeySchema,
   }),
 );
 export const triggeredArmorDefenseProfile = {

@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // RAW-COVERAGE: verification-owner:focused-mbt RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.attack-procedure
@@ -540,14 +541,15 @@ function createStatBlockAttackParityDriver(
         );
         const target = requireTarget(state);
         const targetWasProne = hasCondition(
-          requireTarget(resolutionState).conditions,
+          combatantConditions(requireTarget(resolutionState)),
           "prone",
         );
         const damageApplied = targetInitialHp - Number(target.hp);
         const attackHits =
           damageHole !== undefined ||
           damageApplied > 0 ||
-          (!targetWasProne && hasCondition(target.conditions, "prone"));
+          (!targetWasProne &&
+            hasCondition(combatantConditions(target), "prone"));
         const criticalDamage =
           damageHole !== undefined && "critical" in damageHole
             ? damageHole.critical
@@ -730,7 +732,7 @@ function statBlockAttackParityBattle(
       targetId,
       battleCreatureStateWithKnockOutPreservedConditions(
         target,
-        applyCondition(target.conditions, "unconscious"),
+        applyCondition(target.standaloneConditions, "unconscious"),
       ),
     ),
   };
@@ -1159,7 +1161,7 @@ function projectStatBlockAttackParityState(input: {
   return {
     scenario: input.scenario,
     targetHp: Number(target.hp),
-    targetProne: hasCondition(target.conditions, "prone"),
+    targetProne: hasCondition(combatantConditions(target), "prone"),
     attackRollOutcome: input.attackRollOutcome,
     rawDamageAmount: input.rawDamageAmount,
     adjustedDamageAmount: damageApplied,

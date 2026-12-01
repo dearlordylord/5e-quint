@@ -101,7 +101,6 @@ export function markedDefenseEffectLifetime() {
           ),
           sourceCombatantId: skeletonId,
           condition: "charmed",
-          conditionHadNonSpellSource: false,
           expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(1) },
         },
       },

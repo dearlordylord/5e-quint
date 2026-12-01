@@ -1,3 +1,7 @@
+import {
+  BATTLE_EXHAUSTION_LEVELS,
+  EXHAUSTION_D20_TEST_PENALTIES,
+} from "./exhaustion.ts";
 import { StatBlockSpellInvocationDeltasSchema } from "@dnd/surface/surface/schema";
 import { statBlockSpellDispatchBindingsAreValid } from "../stat-block-spell-invocation-selection.ts";
 import { statBlockSpellInvocationProcedureRef } from "../identity.ts";
@@ -213,6 +217,7 @@ import {
   AttackBonus,
   BATTLE_SURFACE_SKILLS,
   BattleAudibleBoomSchema,
+  BattleD20RollModifierDeltaSchema,
   DimIlluminationEmissionSchema,
   IlluminationEmissionSchema,
   EmitterOpaqueCoverInteractionSchema,
@@ -878,6 +883,15 @@ const ThrownWeaponLandingFactSchema = Schema.Struct({
   positionId: BattleTablePositionId,
 });
 
+/** The table's report that a reactor is within its Reaction's range of a roller. */
+const BattleReactionReductionRangeFactSchema = Schema.Struct({
+  kind: Schema.Literal("reactionRollOrDamageReductionTargetWithinRange"),
+  reactorId: CombatantId,
+  targetId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  rangeFeet: MovementFeet,
+});
+
 const BattleTargetSpatialFactSchema = Schema.Union([
   BattleAttackObjectTargetSpatialFactSchema,
   Schema.Struct({
@@ -1184,13 +1198,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
   }),
-  Schema.Struct({
-    kind: Schema.Literal("reactionRollOrDamageReductionTargetWithinRange"),
-    reactorId: CombatantId,
-    targetId: CombatantId,
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    rangeFeet: MovementFeet,
-  }),
+  BattleReactionReductionRangeFactSchema,
   Schema.Struct({
     kind: Schema.Literal("retaliationDamagerWithinFiveFeet"),
     damagedId: CombatantId,
@@ -1508,7 +1516,41 @@ const BattleSavingThrowRollModeProjectionSchema = Schema.Struct({
   rollMode: Schema.Literals(ATTACK_ROLL_MODES),
 });
 
-const BattleSavingThrowFlatBonusProjectionSchema = Schema.Union([
+const BattleD20RollModifierEffectTermFields = {
+  source: Schema.Literal("rollModifierEffect"),
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  delta: BattleD20RollModifierDeltaSchema,
+};
+const BattleD20RollModifierExhaustionTermFields = {
+  source: Schema.Literal("exhaustion"),
+  delta: Schema.Struct({
+    kind: Schema.Literal("fixedNumber"),
+    sign: Schema.Literal("-"),
+    amount: Schema.Literals(EXHAUSTION_D20_TEST_PENALTIES),
+  }),
+};
+const BattleD20RollModifierTermSchema = Schema.Union([
+  Schema.Struct(BattleD20RollModifierEffectTermFields),
+  Schema.Struct(BattleD20RollModifierExhaustionTermFields),
+]);
+const BattleD20RollModifierTermsField = {
+  d20RollModifiers: Schema.optionalKey(
+    Schema.NonEmptyArray(BattleD20RollModifierTermSchema),
+  ),
+};
+
+const BattleSavingThrowBonusProjectionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("rollModifier"),
+    targetId: CombatantId,
+    ...BattleD20RollModifierEffectTermFields,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("rollModifier"),
+    targetId: CombatantId,
+    ...BattleD20RollModifierExhaustionTermFields,
+  }),
   Schema.Struct({
     kind: Schema.Literal("effect"),
     targetId: CombatantId,
@@ -1543,7 +1585,7 @@ function battleSavingThrowChoiceSchema<const SaveAbility extends "str" | "dex">(
   return Schema.Struct({
     ability: Schema.Literal(ability),
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -1940,13 +1982,36 @@ const SavingThrowAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
   BardicInspirationDieHoleOptionsFields,
 );
 
-/** What an ability check hole can offer after the roll: rerolls, then added dice. */
+/** The reactors whose range a successful ability check asks the table for. */
+const AbilityCheckSuccessHoleOptionsFields = (() => {
+  const requests = Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        reactorId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        rangeFeet: MovementFeet,
+      }),
+    ),
+  );
+  return {
+    labeled: { reactionReductionRangeFactRequests: requests },
+    mechanical: { reactionReductionRangeFactRequests: requests },
+  };
+})();
+
+/**
+ * What an ability check hole can offer after the roll: rerolls, then added
+ * dice, then the range a Reaction that lowers a success needs.
+ */
 const AbilityCheckAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
   mergeBattleHoleFieldPairs(
-    D20TestRerollHoleOptionsFields,
-    BardicInspirationDieHoleOptionsFields,
+    mergeBattleHoleFieldPairs(
+      D20TestRerollHoleOptionsFields,
+      BardicInspirationDieHoleOptionsFields,
+    ),
+    FailedAbilityCheckResourceBoostHoleOptionsFields,
   ),
-  FailedAbilityCheckResourceBoostHoleOptionsFields,
+  AbilityCheckSuccessHoleOptionsFields,
 );
 
 /** A labeled saving throw hole member with what it can offer after the roll. */
@@ -2142,7 +2207,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: Schema.Tuple([]),
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2167,7 +2232,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: Schema.Tuple([]),
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2189,7 +2254,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: Schema.Tuple([]),
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2212,7 +2277,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2235,7 +2300,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2258,7 +2323,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2286,7 +2351,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2315,7 +2380,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2340,7 +2405,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2358,7 +2423,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2380,7 +2445,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2398,7 +2463,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2418,7 +2483,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2436,7 +2501,7 @@ const GenericSavingThrowHoleBaseMembers = [
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-    targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
@@ -2628,7 +2693,7 @@ const BattleSpellSavingThrowOutcomeHoleFieldsSchema = {
   dc: DcSourceSchema,
   areaChoices: Schema.Array(BattleSpellAreaChoiceSchema),
   targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-  targetFlatBonuses: Schema.Array(BattleSavingThrowFlatBonusProjectionSchema),
+  targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
   targetAutomaticFailures: Schema.Array(
     BattleSavingThrowAutomaticFailureProjectionSchema,
   ),
@@ -2877,9 +2942,7 @@ const BattleHolePayloadMembers = [
       dc: Schema.Struct({ kind: Schema.Literal("caster_spell_save_dc") }),
       areaChoices: Schema.Tuple([]),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3018,6 +3081,7 @@ const BattleHolePayloadMembers = [
       attack: SupportedAttackActionOptionSchema,
       attackBonus: AttackBonus,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleD20RollModifierTermsField,
       relationshipFactRequest: Schema.optionalKey(
         BattleAttackRollRelationshipFactRequestSchema,
       ),
@@ -3046,6 +3110,7 @@ const BattleHolePayloadMembers = [
       attackBonus: AttackBonus,
       sourceProcedureRef: BattleProcedureExecutionRef,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleD20RollModifierTermsField,
     },
     mergeBattleHoleFieldPairs(
       AttackRollMissToHitReplacementFields,
@@ -3442,9 +3507,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: Schema.Tuple([]),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3471,9 +3534,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: EmptySpellAreaChoicesSchema,
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3503,9 +3564,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: EmptySpellAreaChoicesSchema,
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3529,9 +3588,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: EmptySpellAreaChoicesSchema,
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3551,9 +3608,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: EmptySpellAreaChoicesSchema,
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3573,9 +3628,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: EmptySpellAreaChoicesSchema,
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3608,9 +3661,7 @@ const BattleHolePayloadMembers = [
           rollMode: Schema.Literals(ATTACK_ROLL_MODES),
         }),
       ),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3645,9 +3696,7 @@ const BattleHolePayloadMembers = [
           rollMode: Schema.Literals(ATTACK_ROLL_MODES),
         }),
       ),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3695,9 +3744,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: EmptySpellAreaChoicesSchema,
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3721,9 +3768,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       areaChoices: Schema.Array(BattleSpellAreaChoiceSchema),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3746,9 +3791,7 @@ const BattleHolePayloadMembers = [
       dc: DcSourceSchema,
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3781,9 +3824,7 @@ const BattleHolePayloadMembers = [
       targetSpatialFactRequest: Schema.optionalKey(Schema.Never),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3805,9 +3846,7 @@ const BattleHolePayloadMembers = [
       ),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3827,9 +3866,7 @@ const BattleHolePayloadMembers = [
       targetSpatialFactRequest: Schema.optionalKey(Schema.Never),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
@@ -3878,6 +3915,7 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("deathSavingThrow"),
       combatantId: CombatantId,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleD20RollModifierTermsField,
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -3895,9 +3933,7 @@ const BattleHolePayloadMembers = [
       combatantId: CombatantId,
       dc: DifficultyClass,
       damageAmount: DamageAmount,
-      targetFlatBonuses: Schema.Array(
-        BattleSavingThrowFlatBonusProjectionSchema,
-      ),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
     },
     SavingThrowAfterRollHoleOptionsFields,
@@ -3935,6 +3971,7 @@ const BattleHolePayloadMembers = [
       skill: Schema.Literals(BATTLE_SURFACE_SKILLS),
       dc: DifficultyClass,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleD20RollModifierTermsField,
     },
     mergeBattleHoleFieldPairs(
       D20TestDieMinimumHoleOptionFields,
@@ -3947,6 +3984,7 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("spellcastingAbilityCheck"),
       dc: DifficultyClass,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleD20RollModifierTermsField,
       spellcastingAbilityCheck: Schema.Union([
         Schema.Struct({
           casterId: CombatantId,
@@ -3999,6 +4037,7 @@ const BattleHolePayloadMembers = [
     ),
     mode: Schema.Literal("escapeCheck"),
     rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+    ...BattleD20RollModifierTermsField,
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -4023,6 +4062,7 @@ const BattleHolePayloadMembers = [
     ability: Schema.Literal("wis"),
     dc: DcSourceSchema,
     choices: Schema.Array(CombatantId),
+    ...BattleD20RollModifierTermsField,
     replacementTargetKind: Schema.Literal("attackRoll"),
     attack: Schema.optionalKey(Schema.Struct(BattleAttackTargetRequestFields)),
     relationshipFactRequest: Schema.optionalKey(
@@ -4066,6 +4106,7 @@ const BattleHolePayloadMembers = [
     ability: Schema.Literal("wis"),
     dc: DcSourceSchema,
     choices: Schema.Array(CombatantId),
+    ...BattleD20RollModifierTermsField,
     replacementTargetKind: Schema.Literal("nonAttack"),
   }),
   pairedBattleHoleMemberWithFields(
@@ -4593,6 +4634,12 @@ type BattleMovementFillValueEncoded =
 type BattleReadyResponseEncoded = Schema.Codec.Encoded<
   typeof BattleReadyResponseSchema
 >;
+
+type BattleD20RollModifierDiceRollEncoded = {
+  readonly sourceCombatantId: string;
+  readonly sourceProcedureRef: string;
+  readonly results: readonly [number, ...number[]];
+};
 
 type BattleFillEncoded =
   | {
@@ -5410,6 +5457,10 @@ type BattleFillEncoded =
       readonly kind: "deathSavingThrow";
       readonly holeId: string;
       readonly value: number;
+      readonly d20RollModifierDice?: readonly [
+        BattleD20RollModifierDiceRollEncoded,
+        ...BattleD20RollModifierDiceRollEncoded[],
+      ];
       readonly d20TestRerolls?: Schema.Codec.Encoded<
         typeof BattleDeathSavingThrowD20TestRerollDecisionsSchema
       >;
@@ -5568,6 +5619,9 @@ type BattleFillEncoded =
         readonly actorId: string;
         readonly targetId: string;
       }[];
+      readonly reactionReductionRangeFacts?: readonly Schema.Codec.Encoded<
+        typeof BattleReactionReductionRangeFactSchema
+      >[];
     }
   | {
       readonly kind: "grappleOutcome";
@@ -6591,6 +6645,15 @@ export const BattleFillSchema: Schema.Codec<
       kind: Schema.Literal("deathSavingThrow"),
       holeId: BattleHoleIdSchema,
       value: D20Roll,
+      d20RollModifierDice: Schema.optionalKey(
+        Schema.NonEmptyArray(
+          Schema.Struct({
+            sourceCombatantId: CombatantId,
+            sourceProcedureRef: BattleProcedureExecutionRef,
+            results: Schema.NonEmptyArray(BattleDieRollResultSchema),
+          }),
+        ),
+      ),
       d20TestRerolls: Schema.optionalKey(
         BattleDeathSavingThrowD20TestRerollDecisionsSchema,
       ),
@@ -6675,6 +6738,9 @@ export const BattleFillSchema: Schema.Codec<
             targetId: CombatantId,
           }),
         ),
+      ),
+      reactionReductionRangeFacts: Schema.optionalKey(
+        Schema.Array(BattleReactionReductionRangeFactSchema),
       ),
     }),
     Schema.Struct({
@@ -7845,6 +7911,7 @@ const BattleCreatureSnapshotCommonFields = {
   ),
   armorClass: BattleArmorClassSchema,
   size: Schema.Literals(SIZES),
+  exhaustionLevel: Schema.Literals(BATTLE_EXHAUSTION_LEVELS),
   zeroHpLifecycle: BattleCreatureZeroHpLifecycleSnapshotSchema,
   conditions: Schema.Array(Schema.Literals(ALL_CONDITIONS)),
   concentrating: Schema.Boolean,
@@ -8692,14 +8759,15 @@ function serializedSubjectProcedureReference(
 const noSerializedExecutionReferences =
   (): readonly SerializedExecutionReferenceOwnership[] => [];
 
-function savingThrowFlatBonusReferences(
+function savingThrowBonusReferences(
   bonuses: readonly Schema.Schema.Type<
-    typeof BattleSavingThrowFlatBonusProjectionSchema
+    typeof BattleSavingThrowBonusProjectionSchema
   >[],
 ): readonly SerializedExecutionReferenceOwnership[] {
   return bonuses.flatMap((bonus) =>
     Match.value(bonus).pipe(
       Match.discriminatorsExhaustive("kind")({
+        rollModifier: (term) => d20RollModifierTermReferences([term]),
         effect: (effect) => [
           serializedExecutionReference(
             effect.sourceProcedureRef,
@@ -8709,6 +8777,32 @@ function savingThrowFlatBonusReferences(
         cover: () => [],
       }),
     ),
+  );
+}
+
+// An effect's term names the procedure its creature owns; an Exhaustion term
+// names none.
+function d20RollModifierTermReferences(
+  terms:
+    | readonly (
+        | {
+            readonly source: "rollModifierEffect";
+            readonly sourceProcedureRef: BattleProcedureExecutionRef;
+            readonly sourceCombatantId: CombatantId;
+          }
+        | { readonly source: "exhaustion" }
+      )[]
+    | undefined,
+): readonly SerializedExecutionReferenceOwnership[] {
+  return (terms ?? []).flatMap((term) =>
+    term.source === "rollModifierEffect"
+      ? [
+          serializedExecutionReference(
+            term.sourceProcedureRef,
+            term.sourceCombatantId,
+          ),
+        ]
+      : [],
   );
 }
 
@@ -8788,7 +8882,7 @@ function serializedBattleHoleExecutionReferences(
   const savingThrowReferences = (
     value: Extract<EncodedBattleHole, { readonly kind: "savingThrowOutcome" }>,
   ): readonly SerializedExecutionReferenceOwnership[] => {
-    const bonuses = savingThrowFlatBonusReferences(value.targetFlatBonuses);
+    const bonuses = savingThrowBonusReferences(value.targetBonuses);
     const procedureSource = (owner: {
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly sourceCombatantId: CombatantId;
@@ -9309,12 +9403,14 @@ function serializedBattleHoleExecutionReferences(
         Match.value(value).pipe(
           Match.when({ sourceProcedureRef: Match.any }, (hole) => [
             source(hole.sourceProcedureRef),
+            ...d20RollModifierTermReferences(hole.d20RollModifiers),
             ...(hole.missToHitReplacements ?? []).map((replacement) =>
               bound(replacement.procedureRef),
             ),
           ]),
           Match.when({ attack: Match.any }, (hole) => [
             ...attackOptionReferences(hole.attack),
+            ...d20RollModifierTermReferences(hole.d20RollModifiers),
             ...(hole.ongoingFeatureActivations ?? []).map((activation) =>
               bound(activation.procedureRef),
             ),
@@ -9402,6 +9498,7 @@ function serializedBattleHoleExecutionReferences(
         const check = value.spellcastingAbilityCheck;
         return [
           source(check.sourceProcedureRef, check.casterId),
+          ...d20RollModifierTermReferences(value.d20RollModifiers),
           ...Match.value(check).pipe(
             Match.when({ target: { kind: "magicalEffect" } }, (magical) => [
               boundOccurrence(
@@ -9426,8 +9523,10 @@ function serializedBattleHoleExecutionReferences(
       targetingSaveInterdictionOutcome: (value) => [
         owned(value.sourceProcedureRef, value.sourceCombatantId),
         source(value.triggeringProcedureRef, value.triggeringCombatantId),
+        ...d20RollModifierTermReferences(value.d20RollModifiers),
       ],
-      abilityCheck: noSerializedExecutionReferences,
+      abilityCheck: (value) =>
+        d20RollModifierTermReferences(value.d20RollModifiers),
       attackDamageDisposition: (value) => [
         ...damageOccurrenceReferences(value.damageOccurrence, value.targetId),
         ...value.choices.flatMap((choice) =>
@@ -9443,12 +9542,23 @@ function serializedBattleHoleExecutionReferences(
           value.damageOccurrence,
           value.combatantId,
         ),
-        ...savingThrowFlatBonusReferences(value.targetFlatBonuses),
+        ...savingThrowBonusReferences(value.targetBonuses),
       ],
       cunningStrikeEndTurnCoverFacts: noSerializedExecutionReferences,
-      deathSavingThrow: noSerializedExecutionReferences,
+      deathSavingThrow: (value) =>
+        d20RollModifierTermReferences(value.d20RollModifiers),
       spawnedCompanionConnection: noSerializedExecutionReferences,
-      grappleOutcome: noSerializedExecutionReferences,
+      grappleOutcome: (value) =>
+        Match.value(value).pipe(
+          Match.discriminatorsExhaustive("mode")({
+            escapeCheck: (escape) =>
+              d20RollModifierTermReferences(escape.d20RollModifiers),
+            grappleSave: (save) =>
+              save.targetSavingThrowChoices.flatMap((choice) =>
+                savingThrowBonusReferences(choice.targetBonuses),
+              ),
+          }),
+        ),
       interruptDecision: noSerializedExecutionReferences,
       controlledVerticalSuspensionAltitudeChange: (value) => [
         boundOccurrence(
@@ -9473,7 +9583,10 @@ function serializedBattleHoleExecutionReferences(
           value.movableZone.sourceCombatantId,
         ),
       ],
-      shoveOutcome: noSerializedExecutionReferences,
+      shoveOutcome: (value) =>
+        value.targetSavingThrowChoices.flatMap((choice) =>
+          savingThrowBonusReferences(choice.targetBonuses),
+        ),
       toolPossessionFacts: noSerializedExecutionReferences,
       unitFeatureDecision: noSerializedExecutionReferences,
     }),
@@ -11381,7 +11494,10 @@ function serializedInterruptChoiceMatchesTrigger(
         ),
       reactionModifier: ({ modifier }) =>
         Match.value(modifier.kind).pipe(
-          Match.when("abilityCheckReduction", () => false),
+          Match.when(
+            "abilityCheckReduction",
+            () => trigger === "abilityCheckSucceeded",
+          ),
           Match.when("attackDamageReduction", () => trigger === "attackHit"),
           Match.when("attackRollReduction", () => trigger === "attackHit"),
           Match.when("damageRollReduction", () => trigger === "attackDamage"),

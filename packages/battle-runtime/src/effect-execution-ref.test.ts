@@ -39,7 +39,6 @@ function syntheticEffect(
     sourceProcedureRef,
     sourceCombatantId: sourceId,
     condition,
-    conditionHadNonSpellSource: false,
     escape: null,
     turnStartDamage: null,
     expiresAt: {
@@ -58,7 +57,6 @@ function syntheticEffectTemplate(
     sourceProcedureRef,
     sourceCombatantId: sourceId,
     condition,
-    conditionHadNonSpellSource: false,
     escape: null,
     turnStartDamage: null,
     expiresAt: {

@@ -1,3 +1,4 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRAGONS-BREATH-INITIAL-CAST dragons_breath
@@ -398,7 +399,9 @@ describe("Dragon's Breath initial cast admission", () => {
     expect(Number(requireCombatant(resolved.state, spellCasterId).hp)).toBe(
       beforeHp - 6,
     );
-    expect(requireCombatant(resolved.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(resolved.state, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.not.objectContaining({ invisible: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
@@ -448,7 +451,7 @@ describe("Dragon's Breath initial cast admission", () => {
       targetId: spellCasterId,
       rollMode: "advantage",
     });
-    expect(saveHole.targetFlatBonuses).toContainEqual({
+    expect(saveHole.targetBonuses).toContainEqual({
       kind: "effect",
       targetId: spellCasterId,
       sourceCombatantId: spellTargetId,
@@ -1279,7 +1282,6 @@ function stateWithSyntheticExhaleEndedInvisibilityInteraction(
     sourceProcedureRef: invisibilityProcedureRef,
     sourceCombatantId: spellTargetId,
     condition: "invisible",
-    conditionHadNonSpellSource: false,
     expiresAt: {
       kind: "concentration",
       combatantId: spellTargetId,
@@ -1294,7 +1296,6 @@ function stateWithSyntheticExhaleEndedInvisibilityInteraction(
         sourceProcedureRef: invisibilityProcedureRef,
         effectKind: "spellEffect",
       },
-      conditions: { ...target.conditions, invisible: true },
     }),
   };
   return battleStateWithAllocatedEffectForTest({

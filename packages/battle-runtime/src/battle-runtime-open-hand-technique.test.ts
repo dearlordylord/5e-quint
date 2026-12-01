@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.open-hand-technique
 import { describe, expect, test } from "vitest";
@@ -85,7 +86,7 @@ describe("battle runtime: Open Hand Technique", () => {
     }
 
     expect(resolved.shovePushes).toBeUndefined();
-    expect(hasCondition(target.conditions, "prone")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "prone")).toBe(false);
     expect(target.activeEffects).not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -140,7 +141,9 @@ describe("battle runtime: Open Hand Technique", () => {
       shorterLegalPush,
     );
     expect(failure.resolved.shovePushes).toEqual([shorterLegalPush]);
-    expect(hasCondition(failure.target.conditions, "prone")).toBe(false);
+    expect(hasCondition(combatantConditions(failure.target), "prone")).toBe(
+      false,
+    );
   });
 
   test("a successful Push save rejects a stale failed-save disposition", () => {
@@ -221,10 +224,14 @@ describe("battle runtime: Open Hand Technique", () => {
 
   test("Topple validates the Dexterity save and applies Prone only on failure", () => {
     const success = resolveOpenHandSave("applyConditionOnFailedSave", true);
-    expect(hasCondition(success.target.conditions, "prone")).toBe(false);
+    expect(hasCondition(combatantConditions(success.target), "prone")).toBe(
+      false,
+    );
 
     const failure = resolveOpenHandSave("applyConditionOnFailedSave", false);
-    expect(hasCondition(failure.target.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(failure.target), "prone")).toBe(
+      true,
+    );
     expect(failure.resolved.shovePushes).toBeUndefined();
   });
 

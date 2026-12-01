@@ -44,6 +44,24 @@ module unitFeatureReactionReductionCoreExamples {
     }
   }
 
+  run test_cutting_words_preserves_signed_check_totals = {
+    val facts = {
+      trigger: { creatureSeen: true, creatureWithinSixtyFeet: true },
+      kind: CuttingWordsAbilityCheckReduction,
+      originalTotal: 5,
+      dc: 5,
+      bardicDieRoll: 6,
+    }
+    val pool = { usesRemaining: 1, maximumUses: 1 }
+    val reduced = resolveCuttingWordsRollReaction(initialTurnProcedureState, pool, facts)
+    val failed = resolveCuttingWordsRollReaction(initialTurnProcedureState, pool, facts.with("originalTotal", -2))
+    all {
+      assert(reduced.reducedAmount == -1),
+      assert(failed.reducedAmount == -2),
+      assert(failed.pool == pool),
+    }
+  }
+
   run test_cutting_words_ability_check_reduction_can_leave_success_intact = {
     val facts = {
       trigger: { creatureSeen: true, creatureWithinSixtyFeet: true },

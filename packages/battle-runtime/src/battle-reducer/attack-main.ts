@@ -173,7 +173,11 @@ import {
 import { applyBattleMovement } from "./battle-movement.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 
-import { attackFillSet, selectedAttackFillSet } from "./attack-fill-set.ts";
+import {
+  attackDamageReductionRedirectDamageTypeValue,
+  attackFillSet,
+  selectedAttackFillSet,
+} from "./attack-fill-set.ts";
 import {
   WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
   WEAPON_MASTERY_GRAZE_DECISION_HOLE_INSTANCE,
@@ -691,7 +695,10 @@ function resolveBrutalStrikeAfterDamage(input: {
       const retainedActiveEffects = Match.value(hamstring.stacking).pipe(
         Match.when("mostRecentOnly", () =>
           target.activeEffects.filter(
-            (activeEffect) => activeEffect.kind !== "brutalStrikeHamstring",
+            (activeEffect) =>
+              activeEffect.kind !== "speedModifier" ||
+              activeEffect.overlap.kind !== "mostRecentOnly" ||
+              activeEffect.overlap.feature !== "hamstringBlow",
           ),
         ),
         Match.exhaustive,
@@ -699,10 +706,17 @@ function resolveBrutalStrikeAfterDamage(input: {
       const allocation = allocateBattleEffectOccurrenceForCreature({
         owner: target,
         effect: {
-          kind: "brutalStrikeHamstring",
+          kind: "speedModifier",
           sourceProcedureRef: input.selection.procedureRef,
           sourceCombatantId: input.selection.attackerId,
-          effect: hamstring,
+          change: { kind: "delta", deltaFeet: hamstring.deltaFeet },
+          overlap: Match.value(hamstring.stacking).pipe(
+            Match.when("mostRecentOnly", () => ({
+              kind: "mostRecentOnly" as const,
+              feature: "hamstringBlow" as const,
+            })),
+            Match.exhaustive,
+          ),
           expiresAt: { kind: "startOfSourceTurn" },
         },
       });
@@ -2885,7 +2899,7 @@ export function resolveSelectedAttackProcedure<
         reducedDamageBeforeTargetAdjustments:
           reducedFixedDamageBeforeTargetAdjustments,
         redirectDamageType:
-          fillSet.attackDamageReductionRedirectDamageType?.value,
+          attackDamageReductionRedirectDamageTypeValue(fillSet),
         redirectDecision: fillSet.attackDamageReductionRedirectDecision,
         redirectTarget: fillSet.attackDamageReductionRedirectTarget,
         redirectSave: fillSet.attackDamageReductionRedirectSave,
@@ -3394,7 +3408,7 @@ export function resolveSelectedAttackProcedure<
         originalDamageEvent: damageEvent,
         reducedDamageBeforeTargetAdjustments,
         redirectDamageType:
-          fillSet.attackDamageReductionRedirectDamageType?.value,
+          attackDamageReductionRedirectDamageTypeValue(fillSet),
         redirectDecision: fillSet.attackDamageReductionRedirectDecision,
         redirectTarget: fillSet.attackDamageReductionRedirectTarget,
         redirectSave: fillSet.attackDamageReductionRedirectSave,

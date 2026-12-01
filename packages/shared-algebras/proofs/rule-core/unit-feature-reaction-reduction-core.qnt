@@ -132,7 +132,7 @@ module unitFeatureReactionReductionCore {
   }
 
   pure def cuttingWordsRollTotalAfterReduction(facts: CuttingWordsRollFacts): int =
-    nonnegative(facts.originalTotal - facts.bardicDieRoll)
+    facts.originalTotal - facts.bardicDieRoll
 
   pure def cuttingWordsTurnsSuccessIntoFailure(facts: CuttingWordsRollFacts): bool = all {
     facts.originalTotal >= facts.dc,
@@ -332,7 +332,7 @@ module unitFeatureReactionReductionCore {
       pool: if (admitted) spendFeatureUsePool(pool) else pool,
       reducedAmount:
         if (admitted) cuttingWordsRollTotalAfterReduction(facts)
-        else nonnegative(facts.originalTotal),
+        else facts.originalTotal,
     }
   }
 
