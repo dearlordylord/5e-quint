@@ -649,11 +649,6 @@ export function tacticalMasterAttackWithReplacement<
 }
 
 /**
- * The caller passes the attacker and target as they are in `state`. The
- * result is `ok` with no shove pushes only when the attack lacks the Push
- * mastery; malformed fills return `invalid`.
- */
-/**
  * Whether Push can move the creature: "you can push the creature up to 10 feet
  * straight away from yourself if it is Large or smaller" (SRD 5.2.1
  * equipment.md, Push).
@@ -665,6 +660,11 @@ export function weaponMasteryPushCanMoveTarget(
   return creatureSizeIsAtMost(combatantEffectiveSize(state, target), "large");
 }
 
+/**
+ * The caller passes the attacker and target as they are in `state`. The
+ * result is `ok` with no shove pushes only when the attack lacks the Push
+ * mastery; malformed fills return `invalid`.
+ */
 export function applyWeaponMasteryPushOnHit(input: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;

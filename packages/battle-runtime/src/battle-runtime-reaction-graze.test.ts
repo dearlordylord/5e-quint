@@ -66,7 +66,14 @@ const grazeSeed = {
   attack: testGrazeWeaponAttack(battleAbilityModifier(3)),
 };
 
-function retaliationBattle(): BattleState {
+function retaliationBattle(
+  seed: Required<
+    Pick<
+      Parameters<typeof characterSeed>[0],
+      "characterUnitRefs" | "weaponMasteries" | "attack"
+    >
+  > = grazeSeed,
+): BattleState {
   const unit = unitLibrary.requireUnit("barbarian_retaliation");
   const profiles = battleUnitSupportProfilesForUnit({ unit });
   if (Result.isFailure(profiles)) throw new Error(profiles.failure.message);
@@ -75,7 +82,7 @@ function retaliationBattle(): BattleState {
     combatants: [
       statBlockCreatureInit({ initiative: 20 }),
       characterSeed({
-        ...grazeSeed,
+        ...seed,
         initiative: 10,
         classLevels: [{ className: "barbarian", level: 10 }],
         unitFeatures: [
@@ -84,7 +91,7 @@ function retaliationBattle(): BattleState {
           ]),
         ],
         characterUnitRefs: [
-          ...grazeSeed.characterUnitRefs,
+          ...seed.characterUnitRefs,
           { unit, supportProfiles: profiles.success },
         ],
       }),
@@ -735,6 +742,33 @@ describe("reaction attack Weapon Mastery uses", () => {
       "releaseReadiedAttack",
       toppleState,
       false,
+      "Quarterstaff",
+    );
+    const decision = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Use Topple",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+  });
+
+  test("a Retaliation attack offers Topple at its hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "retaliationAttack",
+      () =>
+        retaliationBattle({
+          characterUnitRefs: masteryToppleUnitRefs(),
+          weaponMasteries: quarterstaffWeaponMasterySelections(),
+          attack: testQuarterstaffAttack(),
+        }),
+      true,
       "Quarterstaff",
     );
     const decision = requireHole(
