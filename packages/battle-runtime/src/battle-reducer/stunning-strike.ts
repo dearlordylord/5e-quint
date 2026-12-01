@@ -146,6 +146,16 @@ function resolveStunningStrikeAttempt(
       holes: [stunningStrikeSavingThrowHole(state, hit, focus, saveHole)],
     };
   }
+  return applyStunningStrikeSavingThrow(state, savingThrow, hit, focus);
+}
+
+/** Spends the Focus Point and applies the save's outcome to the target. */
+function applyStunningStrikeSavingThrow(
+  state: BattleState,
+  savingThrow: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
+  hit: StunningStrikeHit,
+  focus: MonkFocusResourceFact,
+): TriggeredUseBodyResult {
   const outcomes = savingThrowOutcomesThatStand(savingThrow.value).outcomes;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (outcomes.length !== 1 || outcomes[0]?.targetId !== hit.targetId) {

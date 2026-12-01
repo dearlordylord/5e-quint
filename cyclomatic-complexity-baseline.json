@@ -54,13 +54,13 @@
       "module/binding:resolveCastAttackHitBonusActionSpellCommand": 33
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
-      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 22,
+      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 18,
       "module/binding:brutalStrikeSelection": 10,
       "module/binding:resolveAdditionalWeaponAttackDamage": 9,
       "module/binding:resolveBrutalStrikeForcefulBlowMovement": 16,
       "module/binding:resolveGrapplerPunchAndGrabAfterHit": 11,
       "module/binding:resolveHuntersPreyHordeBreakerAfterPrimaryDamage": 21,
-      "module/binding:resolveSelectedAttackProcedure": 209,
+      "module/binding:resolveSelectedAttackProcedure": 197,
       "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
     },
     "packages/battle-runtime/src/battle-reducer/attack-offhand.ts": {
@@ -238,7 +238,7 @@
       "module/binding:representedMovementSpeedKinds": 9
     },
     "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts": {
-      "module/binding:resolveOpenHandTechniqueSaveChoice": 12
+      "module/binding:resolveOpenHandTechniqueSaveChoice": 11
     },
     "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts": {
       "module/binding:resolveReactionAttackDamageTransaction": 18
