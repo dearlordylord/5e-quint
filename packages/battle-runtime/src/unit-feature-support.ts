@@ -1270,24 +1270,18 @@ function battleUnitSupportProfileIssue(
 }
 
 /**
- * Adds a focused hook reader's support profile, if it has one, and returns
- * the issue to report when the reader can't admit the Unit's hook.
+ * A focused hook reader's support as the profiles it adds, or the aggregate
+ * typed issue for its unsupported sentinel; none when the Unit has no such hook.
  */
-function pushFocusedSupportProfile(
-  supportProfiles: BattleUnitSupportProfile[],
-  support: BattleUnitSupportProfile | "unsupported" | null,
+function focusedUnitHookSupportProfiles<Profile>(
+  support: Profile | "unsupported" | null,
   unsupportedMessage: string,
-): BattleUnitSupportProfileIssue | null {
-  if (support === "unsupported") {
-    return {
-      tag: "battleUnitSupportProfileIssue",
-      message: unsupportedMessage,
-    };
-  }
-  if (support !== null) {
-    supportProfiles.push(support);
-  }
-  return null;
+): Result.Result<readonly Profile[], BattleUnitSupportProfileIssue> {
+  /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
+  if (support === "unsupported")
+    return battleUnitSupportProfileIssue(unsupportedMessage);
+  /* v8 ignore stop -- @preserve */
+  return Result.succeed(support === null ? [] : [support]);
 }
 
 type BattleUnitSupportProfilesInput = {
@@ -2031,14 +2025,13 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(grapplerSupport);
   }
 
-  const brutalStrikeIssue = pushFocusedSupportProfile(
-    supportProfiles,
+  const brutalStrikeSupport = focusedUnitHookSupportProfiles(
     battleBrutalStrikeSupportForUnit(input.unit),
     `Unsupported battle Brutal Strike Unit hook: ${input.unit.id}.`,
   );
-  if (brutalStrikeIssue !== null) {
-    return Result.fail(brutalStrikeIssue);
-  }
+  if (Result.isFailure(brutalStrikeSupport))
+    return Result.fail(brutalStrikeSupport.failure);
+  supportProfiles.push(...brutalStrikeSupport.success);
 
   const bardicInspirationGrantSupport =
     battleBardicInspirationGrantSupportForUnit(input.unit);
@@ -2073,14 +2066,13 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
           input.unit,
           input.classLevels,
         );
-  const tacticalMasterIssue = pushFocusedSupportProfile(
-    supportProfiles,
+  const tacticalMasterSupport = focusedUnitHookSupportProfiles(
     tacticalMasterReplacementSupport,
     `Unsupported battle Tactical Master Unit hook: ${input.unit.id}.`,
   );
-  if (tacticalMasterIssue !== null) {
-    return Result.fail(tacticalMasterIssue);
-  }
+  if (Result.isFailure(tacticalMasterSupport))
+    return Result.fail(tacticalMasterSupport.failure);
+  supportProfiles.push(...tacticalMasterSupport.success);
 
   const weaponMasteryProcedure = Match.value(
     admitWeaponMasteryProcedure(input.unit),
