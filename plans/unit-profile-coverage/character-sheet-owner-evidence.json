@@ -920,9 +920,12 @@
     "profile": "Character Sheet Ranger Tireless resource and rest-state runtime",
     "summary": "Tireless is read from retained Ranger level-10 feature facts and the installed Surface ability-modifier use-count resource. The Character Sheet runtime spends one Wisdom-modifier use for the Magic-action Temporary Hit Point grant, preserves the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest when the feature is owned, and clears the Long Rest use-count expenditure through shared rest recovery.",
     "runtimeProjection": [
-      "packages/character-creation-runtime/src/support-gates.ts:supportsCharacterBuildResourceUnitId",
+      "packages/character-creation-runtime/src/finalization.ts:supportedCharacterBuildResourceForUnit",
+      "packages/surface/src/surface/mechanics-admission.ts:shortRestExhaustionActivation",
       "packages/character-sheet-runtime/src/resources.ts:characterSheetResources",
       "packages/character-sheet-runtime/src/resources.ts:useRangerTirelessTemporaryHitPoints",
+      "packages/character-sheet-runtime/src/healing-rest-benefit.ts:completeShortRestBenefitsBeforeArcaneRecovery",
+      "packages/character-sheet-runtime/src/healing-rest-benefit.ts:recoverShortRestExhaustion",
       "packages/character-sheet-runtime/src/rests.ts:completeShortRest",
       "packages/character-sheet-runtime/src/rests.ts:completeLongRest",
       "packages/character-sheet-runtime/src/sheet-lifecycle.ts:parseCharacterSheet"

@@ -435,19 +435,23 @@ export function levelFiveMartialBuild(input: {
   });
 }
 
-export function levelFiveLegalFighterBuild(): FixtureBuild {
+export function legalFighterBuild(fighterLevel: 4 | 5): FixtureBuild {
   const draft = completeCreationDraftWithFill({
-    draftId: "draft:l5-sdk-legal-fighter-extra-attack",
+    draftId: `draft:l${fighterLevel}-sdk-legal-fighter`,
     unitLibrary,
-    fillForHole: levelFiveFighterCreationFill,
+    fillForHole: (hole) => fighterCreationFill(hole, fighterLevel),
   });
   const result = finalizeCharacterDraft({ draft, unitLibrary });
   if (result.tag !== "ready") {
     throw new Error(
-      `Expected finalized level-5 Fighter build, received ${creationFinalizationResultSummary(result)}`,
+      `Expected finalized level-${fighterLevel} Fighter build, received ${creationFinalizationResultSummary(result)}`,
     );
   }
   return result.build;
+}
+
+export function levelFiveLegalFighterBuild(): FixtureBuild {
+  return legalFighterBuild(5);
 }
 
 export function levelFiveWizardBuild(input: {
@@ -584,25 +588,30 @@ function chooseDistinctOptions<T>(
   );
 }
 
-function levelFiveFighterProgression(): CharacterProgression {
+function fighterCreationProgression(fighterLevel: 4 | 5): CharacterProgression {
   const fighterClassUnitId = classUnitId(authoredUnitId("class_fighter"));
   return {
     startingClass: fighterClassUnitId,
-    advancements: Array.from({ length: 4 }, () => ({
+    advancements: Array.from({ length: fighterLevel - 1 }, () => ({
       classUnitId: fighterClassUnitId,
       hitPointRule: { tag: "fixedHigherLevelGain" as const },
     })),
   };
 }
 
-function levelFiveFighterCreationFill(hole: CreationHole): CreationFill {
+function fighterCreationFill(
+  hole: CreationHole,
+  fighterLevel: 4 | 5,
+): CreationFill {
   return Match.value(hole).pipe(
     Match.when(
       { kind: "progression" },
       (hole): Extract<CreationFill, { kind: "progression" }> => ({
         kind: "progression",
         holeId: hole.holeId,
-        classPath: progressionClassPath(levelFiveFighterProgression()),
+        classPath: progressionClassPath(
+          fighterCreationProgression(fighterLevel),
+        ),
       }),
     ),
     Match.when(
@@ -629,10 +638,10 @@ function levelFiveFighterCreationFill(hole: CreationHole): CreationFill {
       { kind: "choice" },
       (hole): Extract<CreationFill, { kind: "choice" }> => {
         const optionIds = hole.options.map((option) => option.optionId);
-        const preference = levelFiveFighterChoicePreference(hole);
+        const preference = fighterChoicePreference(hole);
         if (preference === undefined) {
           throw new Error(
-            `No level-5 Fighter fixture preference for hole ${hole.holeId}.`,
+            `No level-${fighterLevel} Fighter fixture preference for hole ${hole.holeId}.`,
           );
         }
         const preferredOptionIds =
@@ -643,7 +652,7 @@ function levelFiveFighterCreationFill(hole: CreationHole): CreationFill {
         );
         if (missingOptionIds.length > 0) {
           throw new Error(
-            `Level-5 Fighter fixture hole ${hole.holeId} is missing preferred options ${JSON.stringify(
+            `Level-${fighterLevel} Fighter fixture hole ${hole.holeId} is missing preferred options ${JSON.stringify(
               missingOptionIds,
             )}.`,
           );
@@ -655,14 +664,14 @@ function levelFiveFighterCreationFill(hole: CreationHole): CreationFill {
           preferredOptionIds.length !== maxChoices
         ) {
           throw new Error(
-            `Level-5 Fighter fixture hole ${hole.holeId} expected ${maxChoices} preferred options, received ${preferredOptionIds.length}.`,
+            `Level-${fighterLevel} Fighter fixture hole ${hole.holeId} expected ${maxChoices} preferred options, received ${preferredOptionIds.length}.`,
           );
         }
         const selectedOptionIds = preferredOptionIds.slice(0, maxChoices);
 
         if (selectedOptionIds.length !== maxChoices) {
           throw new Error(
-            `Not enough options for level-5 Fighter fixture hole ${hole.holeId}.`,
+            `Not enough options for level-${fighterLevel} Fighter fixture hole ${hole.holeId}.`,
           );
         }
 
@@ -677,7 +686,7 @@ function levelFiveFighterCreationFill(hole: CreationHole): CreationFill {
   );
 }
 
-function levelFiveFighterChoicePreference(
+function fighterChoicePreference(
   hole: Extract<CreationHole, { readonly kind: "choice" }>,
 ): LevelFiveFighterChoicePreference | undefined {
   const source = hole.source;
@@ -743,14 +752,14 @@ function levelFiveFighterChoicePreference(
     return undefined;
   }
 
-  const optionIds = levelFiveFighterUnitChoicePreferredOptionIds(
+  const optionIds = fighterUnitChoicePreferredOptionIds(
     source.unitId,
     source.choiceKey,
   )?.map(creationChoiceOptionId);
   return optionIds === undefined ? undefined : { kind: "specific", optionIds };
 }
 
-function levelFiveFighterUnitChoicePreferredOptionIds(
+function fighterUnitChoicePreferredOptionIds(
   unitId: UnitRecord["id"],
   choiceKey: string,
 ): readonly UnitRecord["id"][] | undefined {

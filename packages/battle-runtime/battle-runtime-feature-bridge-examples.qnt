@@ -39,6 +39,63 @@ module battleRuntimeFeatureBridgeExamples {
     }
   }
 
+  run test_fighter_level_projects_into_paid_attack_action = {
+    val initial = initialAttackActionAttackCountState
+    val bands = Map(
+      1 -> NoAdditionalAttacks,
+      4 -> NoAdditionalAttacks,
+      5 -> OneAdditionalAttack,
+      10 -> OneAdditionalAttack,
+      11 -> TwoAdditionalAttacks,
+      19 -> TwoAdditionalAttacks,
+      20 -> ThreeAdditionalAttacks
+    )
+    val first = battleRuntimeTakeFighterAttackAction(initial, 20, NoAdditionalAttacks)
+    val second = resolveExtraAttackSlot(first.state)
+    val third = resolveExtraAttackSlot(second.state)
+    val fourth = resolveExtraAttackSlot(third.state)
+    val overrun = resolveExtraAttackSlot(fourth.state)
+    val unpaid = battleRuntimeTakeFighterAttackAction(fourth.state, 20, NoAdditionalAttacks)
+    all {
+      assert(bands.keys().forall(level => {
+        val attack = battleRuntimeTakeFighterAttackAction(initial, level, NoAdditionalAttacks)
+        attack.actionWasSpent and attack.attackWasResolved and
+          not(attack.state.actionAvailable) and attack.state.attacksResolved == 1 and
+          attack.state.additionalAttacksRemaining == bands.get(level)
+      })),
+      assert(not(second.actionWasSpent) and not(third.actionWasSpent) and not(fourth.actionWasSpent)),
+      assert(second.attackWasResolved and third.attackWasResolved and fourth.attackWasResolved),
+      assert(fourth.state.attacksResolved == 4),
+      assert(not(overrun.attackWasResolved) and overrun.state == fourth.state),
+      assert(not(unpaid.actionWasSpent) and not(unpaid.attackWasResolved) and unpaid.state == fourth.state),
+    }
+  }
+
+  run test_fighter_attack_count_overlap_and_invalid_levels = {
+    val initial = initialAttackActionAttackCountState
+    all {
+      assert(battleRuntimeTakeFighterAttackAction(initial, 4, OneAdditionalAttack).state.additionalAttacksRemaining == OneAdditionalAttack),
+      assert(battleRuntimeTakeFighterAttackAction(initial, 5, OneAdditionalAttack).state.additionalAttacksRemaining == OneAdditionalAttack),
+      assert(battleRuntimeTakeFighterAttackAction(initial, 11, OneAdditionalAttack).state.additionalAttacksRemaining == TwoAdditionalAttacks),
+      assert(Set(0, 21).forall(level => {
+        val rejected = battleRuntimeTakeFighterAttackAction(initial, level, TwoAdditionalAttacks)
+        projectFighterAttackCount(level, TwoAdditionalAttacks) == InvalidFighterClassLevel and
+          not(rejected.actionWasSpent) and not(rejected.attackWasResolved) and rejected.state == initial
+      })),
+    }
+  }
+
+  run test_fighter_selects_strongest_applicable_attack_count = {
+    val initial = initialAttackActionAttackCountState
+    // The other count is supplied after its eligibility has been determined.
+    val fighterGrantOnly = battleRuntimeTakeFighterAttackAction(initial, 5, NoAdditionalAttacks)
+    val strongerOtherGrant = battleRuntimeTakeFighterAttackAction(initial, 5, TwoAdditionalAttacks)
+    all {
+      assert(fighterGrantOnly.state.additionalAttacksRemaining == OneAdditionalAttack),
+      assert(strongerOtherGrant.state.additionalAttacksRemaining == TwoAdditionalAttacks),
+    }
+  }
+
   run test_reckless_attack_runtime_projection_uses_feature_profile = {
     all {
       assert(battleRuntimeRecklessAttackActivates(false, false, true, true)),

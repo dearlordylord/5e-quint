@@ -197,6 +197,7 @@ describe("Hunter Ranger public SDK route", () => {
   });
   test("legal catalog creation retains one defense and grants marked creature knowledge", () => {
     const fixture = ranger();
+    const observerId = combatantId("observer:hunter-sdk");
     const storedSheet = Result.getOrThrow(
       parseCharacterSheet(
         JSON.parse(
@@ -218,7 +219,15 @@ describe("Hunter Ranger public SDK route", () => {
     });
     const session = battleSessionFromSheets({
       battleIdText: "battle:hunter-sdk",
-      characters: [fixture],
+      characters: [
+        fixture,
+        characterSheet({
+          characterIdText: "character:observer-hunter-sdk",
+          combatantId: observerId,
+          build: storedSheet.build,
+          initiative: 15,
+        }),
+      ],
       monsters: [
         monsterBattleInput(
           preyId,
@@ -266,6 +275,13 @@ describe("Hunter Ranger public SDK route", () => {
     });
     if (result.tag !== "resolved")
       throw new Error(`Expected marked state: ${JSON.stringify(result)}`);
+    expect(
+      discloseMarkedCreatureDefenses({
+        session: result.session,
+        actorId: observerId,
+        targetId: preyId,
+      }),
+    ).toEqual({ kind: "ineligible", reason: "targetNotMarked" });
     expect(
       discloseMarkedCreatureDefenses({
         session: result.session,
