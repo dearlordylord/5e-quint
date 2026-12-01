@@ -16,7 +16,7 @@ type UnitFeatureSavingThrowProjection = Pick<
   | "dc"
   | "targetIds"
   | "targetRollModes"
-  | "targetFlatBonuses"
+  | "targetBonuses"
   | "targetAutomaticFailures"
 >;
 

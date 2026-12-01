@@ -85,7 +85,7 @@ type SingleTargetSavingThrowProjections<Save extends HazardSavingThrow> = Pick<
   BattleCollisionRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole,
   | "areaChoices"
   | "targetRollModes"
-  | "targetFlatBonuses"
+  | "targetBonuses"
   | "targetAutomaticFailures"
 > & {
   readonly ability: Save["ability"];

@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -303,8 +304,12 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
       ),
     ).toBe(1);
     expect(resolved.currentTurnResources.actionResources).toHaveLength(0);
-    expect(hasCondition(failedTarget.conditions, "frightened")).toBe(true);
-    expect(hasCondition(savedTarget.conditions, "frightened")).toBe(false);
+    expect(hasCondition(combatantConditions(failedTarget), "frightened")).toBe(
+      true,
+    );
+    expect(hasCondition(combatantConditions(savedTarget), "frightened")).toBe(
+      false,
+    );
     expect(failedTarget.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -349,7 +354,9 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
       damageSourceId: secondTargetId,
     });
     const damagedTarget = requireCombatant(damaged, spellTargetId);
-    expect(hasCondition(damagedTarget.conditions, "frightened")).toBe(false);
+    expect(hasCondition(combatantConditions(damagedTarget), "frightened")).toBe(
+      false,
+    );
     expect(
       damagedTarget.activeEffects.some(
         (effect) =>

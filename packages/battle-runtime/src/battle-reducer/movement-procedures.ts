@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
@@ -496,7 +497,7 @@ function resolveStandFromProneCommand(
   const nextActor = {
     ...battleCreatureStateWithKnockOutPreservedConditions(
       actor,
-      removeCondition(actor.conditions, "prone"),
+      removeCondition(actor.standaloneConditions, "prone"),
     ),
     movementSpentFeet: movementFeet(Number(actor.movementSpentFeet) + cost),
   };
@@ -544,7 +545,7 @@ function resolveDropProneCommand(
       actor.combatantId,
       battleCreatureStateWithKnockOutPreservedConditions(
         actor,
-        applyCondition(actor.conditions, "prone"),
+        applyCondition(actor.standaloneConditions, "prone"),
       ),
     ),
   };
@@ -728,9 +729,62 @@ export function parseBattleMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
+  const threats = validateMovementOpportunityThreats(
+    state,
+    moverId,
+    fill.value.provokedOpportunityAttacks,
+  );
+  if (threats.tag === "invalid") return threats;
+  return {
+    tag: "ok",
+    movement: {
+      moverId,
+      ...optionalProperty(
+        "carriedCreaturePlacement",
+        fill.value.carriedCreaturePlacement,
+      ),
+      speedKind: fill.value.speedKind,
+      movementCostFeet,
+      provokedOpportunityAttacks: threats.threats,
+      spendsTurnMovement:
+        mode.kind === "budgetedMovement"
+          ? mode.spendsTurnMovement
+          : mode.kind === "brutalStrikeForcefulBlow"
+            ? false
+            : true,
+      ...optionalProperty("acrobaticMovement", fill.value.acrobaticMovement),
+      ...optionalProperty(
+        "areaDifficultTerrain",
+        fill.value.areaDifficultTerrain,
+      ),
+      ...optionalProperty(
+        "creatureSpaceTraversal",
+        fill.value.creatureSpaceTraversal,
+      ),
+      ...optionalProperty(
+        "fixedCostMovementReplacement",
+        fill.value.fixedCostMovementReplacement,
+      ),
+      ...optionalProperty(
+        "controlledVerticalSuspensionMovement",
+        fill.value.controlledVerticalSuspensionMovement,
+      ),
+    },
+  };
+}
+
+function validateMovementOpportunityThreats(
+  state: BattleState,
+  moverId: CombatantId,
+  threats: readonly BattleOpportunityAttackThreat[],
+):
+  | {
+      readonly tag: "ok";
+      readonly threats: readonly BattleOpportunityAttackThreat[];
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
   const seen = new Set<string>();
-  const provokedOpportunityAttacks: BattleOpportunityAttackThreat[] = [];
-  for (const threat of fill.value.provokedOpportunityAttacks) {
+  for (const threat of threats) {
     const reactorId = threat.reactorId;
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (reactorId === moverId) {
@@ -788,44 +842,8 @@ export function parseBattleMovement(
     }
     /* v8 ignore stop -- @preserve */
     seen.add(threatKey);
-    provokedOpportunityAttacks.push(threat);
   }
-  return {
-    tag: "ok",
-    movement: {
-      moverId,
-      ...optionalProperty(
-        "carriedCreaturePlacement",
-        fill.value.carriedCreaturePlacement,
-      ),
-      speedKind: fill.value.speedKind,
-      movementCostFeet,
-      provokedOpportunityAttacks,
-      spendsTurnMovement:
-        mode.kind === "budgetedMovement"
-          ? mode.spendsTurnMovement
-          : mode.kind === "brutalStrikeForcefulBlow"
-            ? false
-            : true,
-      ...optionalProperty("acrobaticMovement", fill.value.acrobaticMovement),
-      ...optionalProperty(
-        "areaDifficultTerrain",
-        fill.value.areaDifficultTerrain,
-      ),
-      ...optionalProperty(
-        "creatureSpaceTraversal",
-        fill.value.creatureSpaceTraversal,
-      ),
-      ...optionalProperty(
-        "fixedCostMovementReplacement",
-        fill.value.fixedCostMovementReplacement,
-      ),
-      ...optionalProperty(
-        "controlledVerticalSuspensionMovement",
-        fill.value.controlledVerticalSuspensionMovement,
-      ),
-    },
-  };
+  return { tag: "ok", threats };
 }
 
 function carriedCreaturePlacementIssue(
@@ -836,27 +854,65 @@ function carriedCreaturePlacementIssue(
   distanceFeet: MovementFeet,
 ): string | null {
   const placement = fill.carriedCreaturePlacement;
-  const carry = activeStepOfTheWindCarry(state, moverId);
-  if (carry === undefined || distanceFeet <= 0) {
+  const carry =
+    distanceFeet > 0 ? activeStepOfTheWindCarry(state, moverId) : undefined;
+  if (carry === undefined) {
     return placement === undefined
       ? null
       : "Movement has no active carried creature placement.";
   }
-  if (
-    mode.kind !== "turnMovement" ||
-    fill.fixedCostMovementReplacement !== undefined ||
-    fill.controlledVerticalSuspensionMovement !== undefined ||
-    fill.acrobaticMovement?.paths.includes("alongVerticalSurface") === true
-  )
+  if (mode.kind !== "turnMovement" || !ordinaryCarryRoute(fill))
     return "This Movement route does not admit a carried creature placement.";
-  if (
-    placement?.combatantId !== carry.carriedCreatureId ||
-    placement.sourceProcedureRef !== carry.sourceProcedureRef
-  )
+  if (!placementMatchesCarry(placement, carry))
     return "Movement requires the active carried creature's destination and area crossing evidence.";
-  if (placement.areaCrossing === "none") return null;
+  return placement.areaCrossing === "none"
+    ? null
+    : carriedCreatureCrossingIssue(
+        state,
+        placement.areaCrossing.sources,
+        distanceFeet,
+      );
+}
+
+function placementMatchesCarry(
+  placement: BattleMovementFillValue["carriedCreaturePlacement"],
+  carry: NonNullable<ReturnType<typeof activeStepOfTheWindCarry>>,
+): placement is NonNullable<
+  BattleMovementFillValue["carriedCreaturePlacement"]
+> {
+  return (
+    placement?.combatantId === carry.carriedCreatureId &&
+    placement.sourceProcedureRef === carry.sourceProcedureRef
+  );
+}
+
+function ordinaryCarryRoute(
+  movement: Pick<
+    BattleResolvedMovement,
+    | "fixedCostMovementReplacement"
+    | "controlledVerticalSuspensionMovement"
+    | "acrobaticMovement"
+  >,
+): boolean {
+  return (
+    movement.fixedCostMovementReplacement === undefined &&
+    movement.controlledVerticalSuspensionMovement === undefined &&
+    movement.acrobaticMovement?.paths.includes("alongVerticalSurface") !== true
+  );
+}
+
+function carriedCreatureCrossingIssue(
+  state: BattleState,
+  sources: readonly Extract<
+    BattleAreaDifficultTerrainSource,
+    {
+      readonly kind: "areaMovementDistanceDamage";
+    }
+  >[],
+  distanceFeet: MovementFeet,
+): string | null {
   const seen = new Set<BattleEffectExecutionRef>();
-  for (const source of placement.areaCrossing.sources) {
+  for (const source of sources) {
     if (
       source.damageDistanceFeet <= 0 ||
       source.damageDistanceFeet > distanceFeet ||
@@ -1105,6 +1161,16 @@ function resolveMovementDamageConcentration(
   return { tag: "resolved", fill };
 }
 
+function settledMovementDamageRequests(
+  before: BattleState,
+  after: BattleState,
+  movement: BattleResolvedMovement,
+): readonly AreaMovementDistanceDamageRequest[] {
+  return after === before && movement.carriedCreaturePlacement !== undefined
+    ? []
+    : areaMovementDistanceDamageRequests(after, movement);
+}
+
 export function resolveMovementEffectsAfterMovement(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
@@ -1134,11 +1200,11 @@ export function resolveMovementEffectsAfterMovement(input: {
   const consumedFills = new Set<BattleFill>();
 
   const movedState = applyBattleMovement(input.state, input.movement);
-  const requests =
-    movedState === input.state &&
-    input.movement.carriedCreaturePlacement !== undefined
-      ? []
-      : areaMovementDistanceDamageRequests(movedState, input.movement);
+  const requests = settledMovementDamageRequests(
+    input.state,
+    movedState,
+    input.movement,
+  );
   if (requests.length === 0) {
     return {
       tag: "resolved",
@@ -1372,19 +1438,10 @@ function settledMoveOutcome(
     !movement.spendsTurnMovement ||
     movementCostFeet <= 0 ||
     moverId !== currentActorId(before) ||
-    movement.fixedCostMovementReplacement !== undefined ||
-    movement.controlledVerticalSuspensionMovement !== undefined ||
-    movement.acrobaticMovement?.paths.includes("alongVerticalSurface") === true
+    !ordinaryCarryRoute(movement)
   )
     return outcome;
-  const moverBefore = before.combatants.get(moverId);
-  const moverAfter = after.combatants.get(moverId);
-  if (
-    moverBefore === undefined ||
-    moverAfter === undefined ||
-    moverAfter.movementSpentFeet - moverBefore.movementSpentFeet !==
-      movementCostFeet
-  )
+  if (!spentMovementAsDeclared(before, after, moverId, movementCostFeet))
     return outcome;
 
   return carriedCreaturePlacement === undefined
@@ -1396,6 +1453,22 @@ function settledMoveOutcome(
           provokesOpportunityAttacks: false,
         },
       };
+}
+
+function spentMovementAsDeclared(
+  before: BattleState,
+  after: BattleState,
+  moverId: CombatantId,
+  movementCostFeet: MovementFeet,
+): boolean {
+  const moverBefore = before.combatants.get(moverId);
+  const moverAfter = after.combatants.get(moverId);
+  return (
+    moverBefore !== undefined &&
+    moverAfter !== undefined &&
+    moverAfter.movementSpentFeet - moverBefore.movementSpentFeet ===
+      movementCostFeet
+  );
 }
 
 const ACROBATIC_MOVEMENT_REPEATED_PATH_MESSAGE =
@@ -1573,7 +1646,7 @@ function creatureSpaceTraversalPermissionIssue(
   occupant: BattleCreatureState,
   largerCreatureSpacePermission: boolean,
 ): string | null {
-  if (isIncapacitated(occupant.conditions)) return null;
+  if (isIncapacitated(combatantConditions(occupant))) return null;
   /* v8 ignore start -- @preserve -- Malformed creature-space traversal fill: ordinary movers may cross only Incapacitated occupants; the exceptional profile separately admits larger creatures. */
   if (!largerCreatureSpacePermission) {
     return CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE;

@@ -83,7 +83,7 @@ import {
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
 } from "./attack-roll-after-roll-decisions.ts";
-import { attackRollAfterAcceptedReductions } from "./reaction-lowered-attack-roll.ts";
+import { attackRollAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 import { attackRollThatStands } from "./d20-test-rolls-that-stand.ts";
 import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";

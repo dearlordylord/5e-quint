@@ -73,6 +73,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   retaliationReactionAttack: boundContinuation(),
   rogueSteadyAim: tool("steady_aim"),
   saveDamageReplacement: internal(),
+  selfRestorationAtTurnEnd: boundContinuation(),
   selfBonusActionHealing: tool("heal_self"),
   spellSlotHealingModifier: internal(),
   stunningStrike: boundContinuation(),
@@ -176,6 +177,7 @@ export const UNIT_FEATURE_EXPOSURE = {
 } as const satisfies ChatGptExposureAccounting["unitFeatureProcedures"];
 
 export const UNIT_SUPPORT_EXPOSURE = {
+  selfRestorationAtTurnEnd: UNIT_PROCEDURE_EXPOSURE["selfRestorationAtTurnEnd"],
   ongoingFeatureActivationMovementRider:
     UNIT_PROCEDURE_EXPOSURE["ongoingFeatureActivationMovementRider"],
   passiveInitiativeRollMode:

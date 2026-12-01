@@ -3,6 +3,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 
+import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -65,7 +66,6 @@ import {
   halfCurrentSpeedMovementBudget,
 } from "./movement-speed.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
-import { conditionHadNonSpellSourceBeforeSpellEffect } from "./spell-condition-effects-helpers.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 
 const byCunningStrikeEffectKind = Match.discriminator("kind");
@@ -817,10 +817,6 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
       sourceProcedureRef: context.procedureRef,
       sourceCombatantId: context.attackerId,
       condition: effect.onFail.condition,
-      conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
-        target,
-        effect.onFail.condition,
-      ),
       save: {
         ability: effect.save.ability,
         dc: requireCunningStrikeSaveDc(state, context),
@@ -833,12 +829,9 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
   });
   return {
     ...state,
-    combatants: new Map(state.combatants).set(context.targetId, {
-      ...battleCreatureStateWithKnockOutPreservedConditions(
-        allocation.owner,
-        applyCondition(target.conditions, effect.onFail.condition),
-      ),
-      activeEffects: [
+    combatants: new Map(state.combatants).set(
+      context.targetId,
+      battleCreatureWithActiveEffects(allocation.owner, [
         ...allocation.owner.activeEffects.filter(
           (candidate) =>
             !(
@@ -849,8 +842,8 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
             ),
         ),
         allocation.effect,
-      ],
-    }),
+      ]),
+    ),
   };
 }
 
@@ -867,7 +860,7 @@ function applyCunningStrikeImmediateConditionFailure(
       context.targetId,
       battleCreatureStateWithKnockOutPreservedConditions(
         target,
-        applyCondition(target.conditions, effect.onFail.condition),
+        applyCondition(target.standaloneConditions, effect.onFail.condition),
       ),
     ),
   };

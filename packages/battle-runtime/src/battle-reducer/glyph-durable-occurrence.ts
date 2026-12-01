@@ -19,6 +19,7 @@
 
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { optionalProperty } from "../optional-property.ts";
+import type { FeatureSpeedModifier } from "../active-effect/speed-modifier.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -2244,41 +2245,46 @@ type GlyphStoredSpellFullDurationTicks = Extract<
   BattleActiveEffectExpiration,
   { readonly kind: "duration" }
 >["durationTicks"];
-type GlyphStoredSpellFullDurationEffect = Extract<
-  BattleActiveEffect,
-  {
-    readonly kind:
-      | "spellCondition"
-      | "spellConditionRepeatSave"
-      | "spellConditionEndTurnSave"
-      | "spellConcentrationDuration"
-      | "spatialMeleeSpellAttackProxy"
-      | "persistentAreaTrait"
-      | "magicalDarknessPointOrigin"
-      | "persistentAreaSaveDamage"
-      | "areaMovementDistanceDamage"
-      | "persistentAreaSaveConditionEscape"
-      | "directionalPersistentArea"
-      | "saveGatedAreaControl"
-      | "speedDelta"
-      | "speedRatio"
-      | "specialSpeedGrant"
-      | "spellArmorClassBonus"
-      | "spellArmorClassFloor"
-      | "hitPointMaximumIncrease"
-      | "d20RollModifier"
-      | "abilityCheckRollMode"
-      | "spellCreatureSizeChange"
-      | "controlledVerticalSuspension"
-      | "targetActionEndedSpellCondition"
-      | "creatureTypeProtection"
-      | "savingThrowRollMode"
-      | "spellGrantedActionResource"
-      | "spellEndTargetState"
-      | "conditionImmunity"
-      | "turnStartTemporaryHitPoints"
-      | "selfTransformation";
-  }
+// A feature's Speed modifier keeps its own end, so it never lasts the
+// stored spell's full duration.
+type GlyphStoredSpellFullDurationEffect = Exclude<
+  Extract<
+    BattleActiveEffect,
+    {
+      readonly kind:
+        | "spellCondition"
+        | "spellConditionRepeatSave"
+        | "spellConditionEndTurnSave"
+        | "spellConcentrationDuration"
+        | "spatialMeleeSpellAttackProxy"
+        | "persistentAreaTrait"
+        | "magicalDarknessPointOrigin"
+        | "persistentAreaSaveDamage"
+        | "areaMovementDistanceDamage"
+        | "persistentAreaSaveConditionEscape"
+        | "directionalPersistentArea"
+        | "saveGatedAreaControl"
+        | "speedModifier"
+        | "specialSpeedGrant"
+        | "spellArmorClassBonus"
+        | "spellArmorClassFloor"
+        | "hitPointMaximumIncrease"
+        | "d20RollModifier"
+        | "abilityCheckRollMode"
+        | "spellCreatureSizeChange"
+        | "controlledVerticalSuspension"
+        | "targetActionEndedSpellCondition"
+        | "creatureTypeProtection"
+        | "savingThrowRollMode"
+        | "spellGrantedActionResource"
+        | "spellEndTargetState"
+        | "conditionImmunity"
+        | "turnStartTemporaryHitPoints"
+        | "selfTransformation";
+    }
+  >,
+  | FeatureSpeedModifier
+  | { readonly lethargyConditionEffectRef: BattleEffectExecutionRef }
 >;
 
 function stateWithGlyphStoredConcentrationFullDuration(input: {
@@ -2376,8 +2382,7 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "persistentAreaSaveConditionEscape" ||
     effect.kind === "directionalPersistentArea" ||
     effect.kind === "saveGatedAreaControl" ||
-    effect.kind === "speedDelta" ||
-    effect.kind === "speedRatio" ||
+    isSpellSpeedModifierEffect(effect) ||
     effect.kind === "specialSpeedGrant" ||
     effect.kind === "spellArmorClassBonus" ||
     effect.kind === "spellArmorClassFloor" ||
@@ -2394,6 +2399,14 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "conditionImmunity" ||
     effect.kind === "turnStartTemporaryHitPoints" ||
     effect.kind === "selfTransformation"
+  );
+}
+
+function isSpellSpeedModifierEffect(effect: BattleActiveEffect): boolean {
+  return (
+    effect.kind === "speedModifier" &&
+    effect.overlap.kind === "sameSpell" &&
+    effect.change.kind !== "zero"
   );
 }
 

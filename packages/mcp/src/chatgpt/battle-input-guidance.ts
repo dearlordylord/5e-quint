@@ -24,6 +24,7 @@ import {
   diceGroupsValue,
 } from "./battle-dice-input-schema.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
+import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
 
 export const BattleInputGuidanceSchema = Schema.Struct({
@@ -393,6 +394,7 @@ export function battleInputGuidance(hole: BattleHole) {
           requestedRelationship,
         }),
         ...attackDiceInstructions(hole),
+        ...d20RollModifierInstructions(hole),
         ...damageDiceInstructions(hole),
         ...candidateDiceInstructions(hole),
         ...battleAreaInputInstructions(hole),

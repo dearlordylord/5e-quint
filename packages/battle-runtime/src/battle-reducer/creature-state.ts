@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { admitVersatileMeleeDamage } from "../weapon-melee-grip-damage.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -152,6 +153,7 @@ export {
 import { applyInitialZeroHpLifecycle } from "./damage-apply.ts";
 import { statBlockExecutionAdmissionCohort } from "../stat-block-execution.ts";
 import type { StatBlockExecutionAdmission } from "../stat-block-execution-state.ts";
+import { startingExhaustionLevel } from "./exhaustion.ts";
 import { druidWildShapeAvailableFormsIssueForProfile } from "./druid-wild-shape.ts";
 import { admitCharacterAttackExecution } from "../attack-execution.ts";
 import {
@@ -546,6 +548,7 @@ export function battleCreatureStateAdmissionFromInit(
     dodging: false,
     hidden: null,
     zeroHpLifecycle,
+    exhaustionLevel: startingExhaustionLevel(creatureInit.exhaustionLevel),
     reactionAvailable: true,
     movementSpentFeet: movementFeet(0),
     ammunitionStocks: creatureInit.ammunitionStocks,
@@ -1526,14 +1529,14 @@ export function initialKnockOutLifecycleFields(
   ) {
     return {
       hp: KnockedOutOneHp(creatureInit.currentHp),
-      conditions: KnockedOutConditionState(conditions),
+      standaloneConditions: KnockedOutConditionState(conditions),
       positiveHpUnconscious: creatureInit.positiveHpUnconscious,
     };
   }
 
   return {
     hp: creatureInit.currentHp,
-    conditions,
+    standaloneConditions: conditions,
     positiveHpUnconscious: null,
   };
 }
@@ -1545,7 +1548,7 @@ export function combatantKnockedOutUnconscious(
   /* v8 ignore start -- @preserve -- Forged-state defense: the BattleCreatureState union couples Knocked Out metadata to branded 1 HP and KnockedOutConditionState, so parsed/constructed states cannot violate this relationship. */
   if (
     Number(combatant.hp) !== 1 ||
-    !hasCondition(combatant.conditions, "unconscious")
+    !hasCondition(combatantConditions(combatant), "unconscious")
   ) {
     return battleStateInitIssue(
       "BattleCreatureState invariant violated: Knocked Out Unconscious requires exactly 1 HP and the Unconscious condition.",

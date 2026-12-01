@@ -226,9 +226,7 @@ import type {
 } from "./battle-action-options.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 
-export type BattleSpellAdmissionSource = {
-  readonly id: UnitId;
-  readonly name: string;
+export type BattleSpellAdmissionSource = SpellAdmissionIdentity & {
   readonly mechanics: SpellMechanics;
   /** Projected exactly once while authored spell admission is still in scope. */
   readonly spellDefinitionRuleFacts: SpellDefinitionRuleFacts;
@@ -285,7 +283,16 @@ import type {
   StatBlockExecutionSnapshot,
   StatBlockResourceGraphAdmissionFailure,
 } from "./stat-block-execution-state.ts";
-import type { StatBlockId, UnitId } from "@dnd/shared/game-facts";
+import type {
+  StatBlockId,
+  SurfaceCondition,
+  UnitId,
+} from "@dnd/shared/game-facts";
+import type { SpellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
+import type {
+  BattleExhaustionLevel,
+  ExhaustionD20TestPenalty,
+} from "./battle-reducer/exhaustion.ts";
 import type { BattleCompanionDurableId } from "./companion-state.ts";
 
 export type BattleStatBlockExecutionCatalog = {
@@ -355,6 +362,7 @@ import type {
   BattleMagicSuppressionEmanationMembership,
   BattleMagicSuppressionOngoingSpellEffectRef,
   BattleCompelledBehaviorOption,
+  BattleD20RollModifierDelta,
   BattleOngoingSpellEffectRef,
   BattleOngoingSpellOccurrenceRef,
   BattleMovementPathActivity,
@@ -406,6 +414,7 @@ import type {
   BattleEffectOccurrenceIdentity,
   BattleSpellEffectBase,
   BattleSpellActiveEffectTemplate,
+  BattleSpellSpeedModifierEffect,
   MarkedDamageRiderRetargetTiming,
   PersistentArmorSpellActiveEffect,
   SelfTransformationNaturalWeaponFacts,
@@ -953,9 +962,36 @@ export type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly operation: "createAndAttack" | "repositionAndAttack";
 };
-export type BattleAttackRollReduction = {
+/** A Reaction's reduction of an attack roll or an ability check, keyed to the roll's hole. */
+export type BattleReactionRollReduction = {
   readonly holeId: BattleHoleId;
   readonly amount: number;
+};
+
+/** A table's report that a reactor is within its reduction's range of the roller. */
+export type BattleReactionReductionRangeFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "reactionRollOrDamageReductionTargetWithinRange" }
+>;
+
+/**
+ * A reactor the table must place for an ability check that stands
+ * successful: the reactor's reduction applies only within its range of the
+ * roller, and the engine has no positions.
+ */
+export type BattleReactionReductionRangeFactRequest = {
+  readonly reactorId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly rangeFeet: MovementFeet;
+};
+
+/** An ability check that stands successful against its DC, as its Reaction window meets it. */
+export type BattleSucceededAbilityCheck = {
+  readonly rollerId: CombatantId;
+  readonly holeId: BattleHoleId;
+  /** The total that stands after the check's rerolls, added dice and earlier reductions. */
+  readonly total: number;
+  readonly dc: DifficultyClass;
 };
 
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
@@ -1388,6 +1424,20 @@ export type BattleInterruptCheckpoint =
       readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
+      readonly trigger: "abilityCheckSucceeded";
+      readonly continuation: BattleAbilityCheckSucceededContinuation;
+      readonly abilityCheck: BattleSucceededAbilityCheck;
+      /** The fills after the check, which assumed its success. */
+      readonly abilityCheckDependentFillHoleIds: readonly BattleHoleId[];
+      readonly reactionReductionRangeFacts: readonly BattleReactionReductionRangeFact[];
+      /**
+       * The occurrence the subject's owners had handled when the check opened
+       * this window. The replay hands it back to them, since the window opens
+       * before any owner reads the check.
+       */
+      readonly resumeHandledInterruptOccurrence?: BattleHandledInterruptOccurrence;
+    })
+  | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "spellCast";
       readonly casterId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -1514,6 +1564,14 @@ export type BattleSpellCastMetamagicCommitment =
 export type BattleSpellCastConcentrationCommitment =
   | { readonly kind: "none" }
   | { readonly kind: "breakExisting" };
+/** The replay an ability check's success window resumes: the subject with its fills. */
+export type BattleAbilityCheckSucceededContinuation = Extract<
+  BattleInterruptedProcedure,
+  {
+    readonly kind: "replay";
+    readonly glyphStoredSpellReleaseReplay?: never;
+  }
+>;
 export type BattleHandledInterruptOccurrence =
   | {
       readonly trigger: "saveFailed";
@@ -3090,7 +3148,7 @@ type CompositeTargetBuffWithAftermathSpellInvocationShape = {
   };
   readonly activeEffects: {
     readonly speedRatio: BattleSpellActiveEffectTemplate<
-      Extract<BattleActiveEffect, { readonly kind: "speedRatio" }>
+      BattleSpellSpeedModifierEffect<"ratio">
     >;
     readonly armorClassBonus: BattleSpellActiveEffectTemplate<
       Extract<BattleActiveEffect, { readonly kind: "spellArmorClassBonus" }>
@@ -3152,14 +3210,11 @@ type DirectConditionSpellInvocationShape = {
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
   readonly targeting: DirectConditionSpellProcedureExecution["targeting"];
-  readonly activeEffect: Omit<
-    BattleSpellActiveEffectTemplate<
-      Extract<
-        BattleActiveEffect,
-        { readonly kind: "targetActionEndedSpellCondition" }
-      >
-    >,
-    "conditionHadNonSpellSource"
+  readonly activeEffect: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "targetActionEndedSpellCondition" }
+    >
   >;
   readonly rangeFeet: MovementFeet;
 };
@@ -4209,6 +4264,7 @@ export type SupportedSpellInvocation = {
               Spell,
               | "id"
               | "name"
+              | "spellCombiningKey"
               | "spellDefinitionRuleFacts"
               | "castingSource"
               | "spellAccessFreeCastResourcePoolRefs"
@@ -4577,15 +4633,23 @@ export type KnockOutEligibleBattleCreatureState = BattleCreatureState & {
   readonly zeroHpLifecycle: KnockOutEligibleZeroHpLifecycle;
 };
 
+/**
+ * A creature's Hit Points with its standalone conditions: the conditions that
+ * no active effect, grapple link or hiding gives, such as Prone from Topple
+ * or a fall, Unconscious at 0 Hit Points, or a condition the battle starts
+ * with. They last until a rule ends them, such as standing up. A knocked-out
+ * creature is Unconscious at 1 Hit Point. Its effects' conditions are derived
+ * from its active effects (`combatantConditions`).
+ */
 export type BattleCreatureKnockOutLifecycle =
   | {
       readonly hp: Hp;
-      readonly conditions: ConditionState;
+      readonly standaloneConditions: ConditionState;
       readonly positiveHpUnconscious: null;
     }
   | {
       readonly hp: KnockedOutOneHp;
-      readonly conditions: KnockedOutConditionState;
+      readonly standaloneConditions: KnockedOutConditionState;
       readonly positiveHpUnconscious: BattlePositiveHpUnconscious;
     };
 
@@ -4618,6 +4682,8 @@ type BattleCreatureStateCommon = {
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;
+  /** The creature's Exhaustion level, which no battle procedure changes. */
+  readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
   readonly movementSpentFeet: MovementFeet;
   readonly ammunitionStocks: readonly BattleAmmunitionStock[];
@@ -4712,7 +4778,12 @@ export type BattleTakenFailedAbilityCheckResourceBoost =
 /** Accepted roll and attack outcomes owned by a subject while its resolution can replay. */
 export type BattleAcceptedSubjectReplayEvidence = {
   /** Reaction reductions owned by the subject, keyed to their triggering roll. Raw fills stay unchanged. */
-  readonly acceptedAttackRollReductions?: ReadonlyNonEmptyArray<BattleAttackRollReduction>;
+  readonly acceptedReactionRollReductions?: ReadonlyNonEmptyArray<BattleReactionRollReduction>;
+  /**
+   * The ability check holes of this subject whose success already opened its
+   * Reaction window, whether a reactor took it or every reactor declined.
+   */
+  readonly acceptedAbilityCheckSuccessWindows?: ReadonlyNonEmptyArray<BattleHoleId>;
   /** The rolls of this subject that spent their roller's Heroic Inspiration. */
   readonly acceptedHeroicInspirationRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /** The rolls of this subject that spent a use of a failed saving throw reroll. */
@@ -4792,32 +4863,6 @@ export type BattleState = {
   readonly legendaryActionWindow: LegendaryActionWindow | null;
 };
 
-export type BattleSuccessfulAbilityCheckFacts = {
-  readonly actorId: CombatantId;
-  readonly ability: Ability;
-  readonly skillOrToolLabel?: string;
-  readonly originalTotal: number;
-  readonly dc: DifficultyClass;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-};
-
-export type SuccessfulAbilityCheckReactionReductionResolutionInput = {
-  readonly state: BattleState;
-  readonly reactorId: CombatantId;
-  readonly procedureRef: BattleProcedureExecutionRef;
-  readonly abilityCheck: BattleSuccessfulAbilityCheckFacts;
-  readonly reductionRoll: number;
-};
-
-export type SuccessfulAbilityCheckReactionReductionResolutionResult =
-  | (Extract<BattleResolutionResult, { readonly tag: "resolved" }> & {
-      readonly abilityCheckReduction: {
-        readonly reducedTotal: number;
-        readonly reducedSucceeded: boolean;
-      };
-    })
-  | Extract<BattleResolutionResult, { readonly tag: "invalid" }>;
-
 export type BattleStateInitIssueFacts =
   | { readonly kind: "emptyRoster" }
   | {
@@ -4848,7 +4893,8 @@ export type BattleStateInitIssueFacts =
   | {
       readonly kind: "initialConditionImmune";
       readonly combatantId: CombatantId;
-      readonly condition: Condition;
+      /** The condition, or Exhaustion when the creature starts with a level. */
+      readonly condition: SurfaceCondition;
     }
   | {
       /**
@@ -5337,7 +5383,7 @@ export type BattleObjectContactSavingThrowOutcomeHole = {
   readonly dc: Extract<DcSource, { readonly kind: "caster_spell_save_dc" }>;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleObjectDropResolution =
@@ -5778,6 +5824,8 @@ export type BattleAttackRollHole = Extract<
   readonly attack: SupportedAttackActionOption;
   readonly attackBonus: AttackBonus;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly ongoingFeatureActivations?: ReadonlyNonEmptyArray<AttackRollFeatureActivation>;
   readonly missToHitReplacements?: ReadonlyNonEmptyArray<AttackRollMissToHitReplacement>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
@@ -6152,6 +6200,8 @@ export type BattleSpellAttackRollHole = Extract<
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly attackBonus: AttackBonus;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly missToHitReplacements?: ReadonlyNonEmptyArray<AttackRollMissToHitReplacement>;
   readonly spellAttackRerolls?: readonly BattleSpellAttackRerollOption[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
@@ -6311,7 +6361,7 @@ export type BattleSpellTurnStartSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
@@ -6332,7 +6382,7 @@ export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleSaveGatedConditionRepeatTrigger = "endTurn" | "damage";
@@ -6363,7 +6413,7 @@ export type BattleSaveGatedConditionRepeatSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleSpellConditionCountedEndTurnSavingThrowOutcomeHole = {
@@ -6386,7 +6436,7 @@ export type BattleSpellConditionCountedEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveConditionTrigger =
@@ -6413,7 +6463,7 @@ export type BattlePersistentAreaSaveConditionSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveConditionEscapeTrigger =
@@ -6440,7 +6490,7 @@ export type BattlePersistentAreaSaveConditionEscapeSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveCompositeTrigger =
@@ -6476,7 +6526,7 @@ export type BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
@@ -6501,7 +6551,7 @@ export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole = {
@@ -6526,7 +6576,7 @@ export type BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
@@ -6591,7 +6641,7 @@ export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleDirectionalPersistentAreaDirectionChoiceHole = {
@@ -6622,7 +6672,7 @@ export type BattleSpellConditionEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleUnitFeatureConditionEndTurnSavingThrowOutcomeHole = {
@@ -6641,7 +6691,7 @@ export type BattleUnitFeatureConditionEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleTurnConstraintEndTurnSavingThrowOutcomeHole = {
@@ -6662,7 +6712,7 @@ export type BattleTurnConstraintEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole = {
@@ -6681,7 +6731,7 @@ export type BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleCollisionRepositionPersistentAreaSaveDamageTrigger =
@@ -6738,7 +6788,7 @@ export type BattleCollisionRepositionPersistentAreaSaveDamageSavingThrowOutcomeH
     readonly dc: DcSource;
     readonly areaChoices: readonly [];
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-    readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleCollisionRepositionPersistentAreaSaveDamageRollHole = Extract<
@@ -6783,7 +6833,7 @@ export type BattleDirectedRepositionPersistentAreaSaveDamageSavingThrowOutcomeHo
     readonly dc: DcSource;
     readonly areaChoices: readonly [];
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-    readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleDirectedRepositionPersistentAreaSaveDamageRollHole = Extract<
@@ -6836,7 +6886,7 @@ export type BattleProtectionRelevantEffectSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleSpellHealingRollHole = Extract<
@@ -7088,10 +7138,50 @@ export type BattleSavingThrowRollModeProjection = {
   readonly rollMode: AttackRollMode;
 };
 /**
- * A flat bonus the target adds to its saving throw: from a creature's effect,
- * or from the degree of cover the table ruled for the target.
+ * A number or dice the roller adds to or subtracts from a D20 Test, and what
+ * gives it:
+ * - a roll modifier effect that reaches the roll (Bless's d4, Bane's d4,
+ *   Guidance's d4 on its skill, Pass without Trace's +10 on Stealth);
+ * - the roller's Exhaustion, which reduces every D20 Test by 2 times its
+ *   level.
+ * The table rolls any dice and includes them in the total it supplies.
  */
-export type BattleSavingThrowFlatBonusProjection =
+export type BattleD20RollModifierTerm =
+  | (BattleActiveEffectSource & {
+      readonly source: "rollModifierEffect";
+      readonly delta: BattleD20RollModifierDelta;
+    })
+  | {
+      readonly source: "exhaustion";
+      readonly delta: {
+        readonly kind: "fixedNumber";
+        readonly sign: "-";
+        readonly amount: ExhaustionD20TestPenalty;
+      };
+    };
+
+/** A term from a roll modifier effect, which names the effect's procedure. */
+export type BattleD20RollModifierEffectTerm = Extract<
+  BattleD20RollModifierTerm,
+  { readonly source: "rollModifierEffect" }
+>;
+/**
+ * The dice the roller rolled for one roll modifier term whose outcome the
+ * engine judges (a Death Saving Throw): the term's effect and each face.
+ */
+export type BattleD20RollModifierDiceRoll = BattleActiveEffectSource & {
+  readonly results: ReadonlyNonEmptyArray<DieRollResult>;
+};
+/**
+ * A bonus or penalty the target adds to its saving throw: a flat number from
+ * a creature's effect, the degree of cover the table ruled for the target, or
+ * a roll modifier effect's number or dice.
+ */
+export type BattleSavingThrowBonusProjection =
+  | ({
+      readonly kind: "rollModifier";
+      readonly targetId: CombatantId;
+    } & BattleD20RollModifierTerm)
   | {
       readonly kind: "effect";
       readonly targetId: CombatantId;
@@ -7125,7 +7215,7 @@ export type BattleSpellAreaInputRequest = {
  * - ruledOnSpellTargets: the targets whose cover against the effect the
  *   table already ruled on their spellTarget fact, with or without a degree.
  *   Their outcomes carry no cover; a degree's bonus shows in the hole's
- *   targetFlatBonuses.
+ *   targetBonuses.
  */
 export type BattleSpellSaveCover =
   | { readonly kind: "denied" }
@@ -7143,7 +7233,7 @@ export type BattleSpellSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly BattleSpellAreaChoice[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   /**
    * Selected targets that succeed without rolling. For staged condition areas,
@@ -7190,7 +7280,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly areaChoices: readonly BattleSpellAreaChoice[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7217,7 +7307,7 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly targetIds: readonly CombatantId[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7237,7 +7327,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly dc: DcSource;
   readonly targetIds: readonly CombatantId[];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7327,6 +7417,12 @@ export type BattleDeathSavingThrowHole = {
   readonly label: string;
   readonly combatantId: CombatantId;
   readonly rollMode?: AttackRollMode;
+  /**
+   * The roll modifier effects that reach this roll, when any does. The engine
+   * judges a Death Saving Throw, so the fill gives the dice of each term that
+   * has them.
+   */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -7357,7 +7453,7 @@ export type BattleConcentrationSavingThrowHole = {
   readonly combatantId: CombatantId;
   readonly dc: DifficultyClass;
   readonly damageAmount: DamageAmount;
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly rollMode?: AttackRollMode;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
@@ -7567,6 +7663,8 @@ export type BattleAbilityCheckHole = {
   readonly skill: Skill;
   readonly dc: DifficultyClass;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly requiresTableSpatialFact?: boolean;
   /** Present when the roller has a d20 minimum for this check. */
   readonly d20TestDieMinimum?: BattleD20TestDieMinimumOption;
@@ -7574,7 +7672,15 @@ export type BattleAbilityCheckHole = {
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
   ];
-} & BattleAbilityCheckAddedDieHoleOptions;
+} & BattleAbilityCheckAddedDieHoleOptions &
+  BattleAbilityCheckSuccessHoleOptions;
+/**
+ * What an ability check's hole asks once the check stands successful and a
+ * reactor could lower it.
+ */
+export type BattleAbilityCheckSuccessHoleOptions = {
+  readonly reactionReductionRangeFactRequests?: ReadonlyNonEmptyArray<BattleReactionReductionRangeFactRequest>;
+};
 export type BattleSpellcastingAbilityCheckHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7582,6 +7688,8 @@ export type BattleSpellcastingAbilityCheckHole = {
   readonly label: string;
   readonly dc: DifficultyClass;
   readonly rollMode?: AttackRollMode;
+  /** The roll modifier effects that reach this roll, when any does. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   readonly spellcastingAbilityCheck: {
     readonly casterId: CombatantId;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -7611,7 +7719,8 @@ export type BattleSpellcastingAbilityCheckHole = {
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
   ];
-} & BattleAbilityCheckAddedDieHoleOptions;
+} & BattleAbilityCheckAddedDieHoleOptions &
+  BattleAbilityCheckSuccessHoleOptions;
 /**
  * One of the saving throws a target chooses between, with the roll modes,
  * bonuses and automatic failure that reach it.
@@ -7619,7 +7728,7 @@ export type BattleSpellcastingAbilityCheckHole = {
 export type BattleSavingThrowChoice<SaveAbility extends Ability> = {
   readonly ability: SaveAbility;
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetFlatBonuses: readonly BattleSavingThrowFlatBonusProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
 };
 /**
@@ -7648,6 +7757,8 @@ export type BattleGrappleOutcomeHole = {
   | {
       readonly mode: "escapeCheck";
       readonly rollMode?: AttackRollMode;
+      /** The roll modifier effects that reach the check, when any does. */
+      readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
       readonly targetSavingThrowChoices?: never;
     }
 );
@@ -7709,6 +7820,8 @@ type BattleTargetingSaveInterdictionOutcomeHoleBase = {
   readonly ability: Extract<Ability, "wis">;
   readonly dc: DcSource;
   readonly choices: readonly CombatantId[];
+  /** The terms that reach the triggering creature's saving throw. */
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
 };
 export type BattleTargetingSaveInterdictionOutcomeHole =
   BattleTargetingSaveInterdictionOutcomeHoleBase &
@@ -8355,6 +8468,8 @@ export type BattleFill =
       readonly kind: "deathSavingThrow";
       readonly holeId: BattleHoleId;
       readonly value: D20Roll;
+      /** One entry for each of the hole's roll modifier terms with dice. */
+      readonly d20RollModifierDice?: ReadonlyNonEmptyArray<BattleD20RollModifierDiceRoll>;
       readonly d20TestRerolls?: BattleDeathSavingThrowD20TestRerollDecisions;
       readonly d20TestAddedDice?: BattleDeathSavingThrowAddedDieDecisions;
     }
@@ -8417,6 +8532,12 @@ export type BattleFill =
         readonly d20TestAddedDice?: BattleAbilityCheckAddedDieDecisions;
       };
       readonly spatialFacts?: readonly BattleAbilityCheckSpatialFact[];
+      /**
+       * Required exactly when the hole asks for it: which of the reactors the
+       * hole lists the table places within range of the roller. Empty when
+       * none is.
+       */
+      readonly reactionReductionRangeFacts?: readonly BattleReactionReductionRangeFact[];
     }
   | {
       readonly kind: "grappleOutcome";
@@ -8995,6 +9116,7 @@ type BattleCreatureSnapshotCommon = {
   }[];
   readonly armorClass: ArmorClass;
   readonly size: Size;
+  readonly exhaustionLevel: BattleExhaustionLevel;
   readonly zeroHpLifecycle: BattleCreatureZeroHpLifecycleSnapshot;
   readonly conditions: readonly Condition[];
   readonly concentrating: boolean;

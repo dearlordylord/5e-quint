@@ -688,7 +688,10 @@ function resolveBrutalStrikeAfterDamage(input: {
       const retainedActiveEffects = Match.value(hamstring.stacking).pipe(
         Match.when("mostRecentOnly", () =>
           target.activeEffects.filter(
-            (activeEffect) => activeEffect.kind !== "brutalStrikeHamstring",
+            (activeEffect) =>
+              activeEffect.kind !== "speedModifier" ||
+              activeEffect.overlap.kind !== "mostRecentOnly" ||
+              activeEffect.overlap.feature !== "hamstringBlow",
           ),
         ),
         Match.exhaustive,
@@ -696,10 +699,17 @@ function resolveBrutalStrikeAfterDamage(input: {
       const allocation = allocateBattleEffectOccurrenceForCreature({
         owner: target,
         effect: {
-          kind: "brutalStrikeHamstring",
+          kind: "speedModifier",
           sourceProcedureRef: input.selection.procedureRef,
           sourceCombatantId: input.selection.attackerId,
-          effect: hamstring,
+          change: { kind: "delta", deltaFeet: hamstring.deltaFeet },
+          overlap: Match.value(hamstring.stacking).pipe(
+            Match.when("mostRecentOnly", () => ({
+              kind: "mostRecentOnly" as const,
+              feature: "hamstringBlow" as const,
+            })),
+            Match.exhaustive,
+          ),
           expiresAt: { kind: "startOfSourceTurn" },
         },
       });

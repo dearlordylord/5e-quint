@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
@@ -2587,7 +2588,7 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         nextTargetTurnAvailable,
         missingLandingFactRejected,
         failedLandingProne: hasCondition(
-          jumpCombatant(failedLanding.state, jumpTargetId).conditions,
+          combatantConditions(jumpCombatant(failedLanding.state, jumpTargetId)),
           "prone",
         ),
         slotExpended: jumpCasterSlotExpended(cast.state),
@@ -4485,7 +4486,10 @@ function withInvisibleObserver(state: BattleState): BattleState {
     ...state,
     combatants: new Map(state.combatants).set(observerId, {
       ...observer,
-      conditions: applyCondition(observer.conditions, "invisible"),
+      standaloneConditions: applyCondition(
+        observer.standaloneConditions,
+        "invisible",
+      ),
     }),
   };
 }
@@ -4801,7 +4805,10 @@ function persistentAreaSaveConditionEffect(
 }
 
 function greaseTargetProne(state: BattleState, targetId: CombatantId): boolean {
-  return hasCondition(greaseCombatant(state, targetId).conditions, "prone");
+  return hasCondition(
+    combatantConditions(greaseCombatant(state, targetId)),
+    "prone",
+  );
 }
 
 function greaseCasterSlotExpended(state: BattleState): boolean {
@@ -5379,7 +5386,7 @@ function faerieFireTargetInvisible(
   if (target === undefined) {
     throw new Error("Expected Faerie Fire observer combatant.");
   }
-  return hasCondition(target.conditions, "invisible");
+  return hasCondition(combatantConditions(target), "invisible");
 }
 
 function faerieFireObjectInvisibleBenefitDenied(

@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT25 healing_word
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT32 cure_wounds mass_healing_word
@@ -196,7 +197,9 @@ describe("QMBT25 deterministic Spell Unit admission re-triage", () => {
 
     expect(Number(restored.hp)).toBe(6);
     expect(Number(restored.maxHp)).toBe(Number(target.maxHp));
-    expect(hasCondition(restored.conditions, "unconscious")).toBe(false);
+    expect(hasCondition(combatantConditions(restored), "unconscious")).toBe(
+      false,
+    );
     expect(restored.positiveHpUnconscious).toBeNull();
     expect(restored.zeroHpLifecycle).toEqual(target.zeroHpLifecycle);
   });

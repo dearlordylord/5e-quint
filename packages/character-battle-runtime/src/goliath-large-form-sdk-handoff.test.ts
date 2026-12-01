@@ -1,7 +1,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-LARGE-FORM species_goliath_large_form
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.ongoing-feature-size-change
 import { combatantEffectiveSize } from "../../battle-runtime/src/battle-reducer/druid-wild-shape.ts";
-import { requiredAbilityCheckRollMode } from "../../battle-runtime/src/battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "../../battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts";
 import { effectiveMovementSpeed } from "../../battle-runtime/src/battle-reducer/movement-speed-facts.ts";
 import { savingThrowTargetModifiers } from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
 import { battleStateWithAllocatedEffectForTest } from "../../battle-runtime/src/battle-effect-occurrence-allocation.test-support.ts";
@@ -232,7 +232,7 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
     expect(combatantEffectiveSize(before.state, goliath)).toBe("medium");
     expect(walkSpeed(before.state)).toBe(35);
     expect(
-      requiredAbilityCheckRollMode(before.state, goliathId, "str"),
+      collectedAbilityCheckRollMode(before.state, goliathId, "str"),
     ).toBeUndefined();
 
     const session = largeGoliath();
@@ -243,11 +243,11 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
       ),
     ).toBe("large");
     expect(walkSpeed(session.state)).toBe(45);
-    expect(requiredAbilityCheckRollMode(session.state, goliathId, "str")).toBe(
+    expect(collectedAbilityCheckRollMode(session.state, goliathId, "str")).toBe(
       "advantage",
     );
     expect(
-      requiredAbilityCheckRollMode(session.state, goliathId, "dex"),
+      collectedAbilityCheckRollMode(session.state, goliathId, "dex"),
     ).toBeUndefined();
     expect(session.state.currentTurnResources.currentHasBonusAction).toBe(
       false,
@@ -312,7 +312,7 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
     const rat = assumeFirstKnownWildShapeForm(large);
     expect(goliathSize(rat.state)).toBe("tiny");
     expect(
-      requiredAbilityCheckRollMode(rat.state, goliathId, "str"),
+      collectedAbilityCheckRollMode(rat.state, goliathId, "str"),
     ).toBeUndefined();
     expect(
       requireCombatant(rat.state, goliathId).activeOngoingFeatureOccurrences
@@ -338,7 +338,7 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
     expect(goliathSize(state)).toBe("medium");
     expect(walkSpeed(state)).toBe(35);
     expect(
-      requiredAbilityCheckRollMode(state, goliathId, "str"),
+      collectedAbilityCheckRollMode(state, goliathId, "str"),
     ).toBeUndefined();
   });
 
@@ -385,7 +385,7 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
     ).toBe("medium");
     expect(walkSpeed(ended.state)).toBe(35);
     expect(
-      requiredAbilityCheckRollMode(ended.state, goliathId, "str"),
+      collectedAbilityCheckRollMode(ended.state, goliathId, "str"),
     ).toBeUndefined();
     expect(ended.state.currentTurnResources).toEqual(
       session.state.currentTurnResources,

@@ -57,6 +57,6 @@ function applyStatBlockAttackHitConditionRider(
   }
   return battleCreatureStateWithKnockOutPreservedConditions(
     target,
-    applyCondition(target.conditions, rider.condition),
+    applyCondition(target.standaloneConditions, rider.condition),
   );
 }

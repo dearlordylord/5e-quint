@@ -363,7 +363,6 @@ function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
     effect: {
       kind: "spellConditionEndTurnSave",
       condition: "poisoned",
-      conditionHadNonSpellSource: false,
       heightenedSpellTargetDisadvantage: null,
       save: {
         ability: "con",
@@ -384,7 +383,7 @@ function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
   const poisonedTarget = {
     ...testBattleCreatureStateWithConditions(
       target,
-      applyCondition(target.conditions, "poisoned"),
+      applyCondition(target.standaloneConditions, "poisoned"),
     ),
   };
   return {
@@ -753,7 +752,7 @@ function requireCreatureStatProjectionRoute(
       dragonbornDamageResistanceTargetId,
       testBattleCreatureStateWithConditions(
         target,
-        applyCondition(target.conditions, "prone"),
+        applyCondition(target.standaloneConditions, "prone"),
       ),
     ),
   };

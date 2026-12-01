@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
@@ -350,8 +351,8 @@ test.each(["damageFirst", "repeatFirst"] as const)(
     const target = requireCombatant(result, spellTargetId);
     expect(target.hp).toBe(Hp(20));
     expect(target.concentration).toBeNull();
-    expect(hasCondition(target.conditions, "frightened")).toBe(false);
-    expect(hasCondition(target.conditions, "deafened")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "frightened")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "deafened")).toBe(false);
     expect(target.activeEffects).toEqual([]);
     expect(currentActing(result.initiative)).toBe(spellCasterId);
     expect(result.initiative.round).toBe(

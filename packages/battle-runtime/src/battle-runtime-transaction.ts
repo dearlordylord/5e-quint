@@ -1,3 +1,4 @@
+import type { BattleActiveEffect } from "./active-effect/types.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -635,6 +636,12 @@ function validateRetainedProcedureBindings(
 
 const isCreatureRevealLight = Schema.is(CreatureRevealLightFactsSchema);
 
+type RevealPairState = BattleRuntimeSessionContinuation["state"];
+type StoredRevealEmitter = Extract<
+  RevealPairState["lightEmitters"][number],
+  { readonly revealEffectRef: BattleEffectExecutionRef }
+>;
+
 function validateRetainedCreatureRevealPairs(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -644,9 +651,8 @@ function validateRetainedCreatureRevealPairs(
     if (
       emitter.kind !== "spellLightEmitter" ||
       emitter.attachment.kind !== "combatant"
-    ) {
+    )
       continue;
-    }
     const sourceRequiresPair = spellOccurrenceSourceIncludesCreatureRevealPair(
       state,
       emitter,
@@ -658,32 +664,60 @@ function validateRetainedCreatureRevealPairs(
         );
       continue;
     }
-    const holder = state.combatants.get(emitter.attachment.combatantId);
-    const reveal = holder?.activeEffects.find(
-      (effect) => effect.effectRef === emitter.revealEffectRef,
-    );
     if (
       !sourceRequiresPair ||
-      !isCreatureRevealLight({
-        emission: emitter.emission,
-        opaqueCoverInteraction: emitter.opaqueCoverInteraction,
-      }) ||
-      pairedRefs.has(emitter.revealEffectRef) ||
-      reveal?.kind !== "invisibleBenefitDenied" ||
-      reveal.sourceProcedureRef !== emitter.sourceProcedureRef ||
-      reveal.sourceCombatantId !== emitter.sourceCombatantId ||
-      reveal.expiresAt.kind !== "endOfTurn" ||
-      reveal.expiresAt.combatantId !== emitter.sourceCombatantId ||
-      emitter.expiresAt.kind !== "endOfTurn" ||
-      emitter.expiresAt.combatantId !== reveal.expiresAt.combatantId ||
-      emitter.expiresAt.round !== reveal.expiresAt.round
-    ) {
+      !retainedRevealMatchesEmitter(state, emitter, pairedRefs)
+    )
       return Result.fail(
         "Saved creature light and reveal effects do not have a valid pairing.",
       );
-    }
     pairedRefs.add(emitter.revealEffectRef);
   }
+  return validateRetainedUnpairedReveals(state, pairedRefs);
+}
+
+function retainedRevealMatchesEmitter(
+  state: RevealPairState,
+  emitter: StoredRevealEmitter,
+  pairedRefs: ReadonlySet<BattleEffectExecutionRef>,
+): boolean {
+  if (pairedRefs.has(emitter.revealEffectRef)) return false;
+  const holder = state.combatants.get(emitter.attachment.combatantId);
+  const reveal = holder?.activeEffects.find(
+    (effect) => effect.effectRef === emitter.revealEffectRef,
+  );
+  if (reveal?.kind !== "invisibleBenefitDenied") return false;
+  return (
+    creatureRevealEndsWithEmitter(reveal, emitter) &&
+    isCreatureRevealLight({
+      emission: emitter.emission,
+      opaqueCoverInteraction: emitter.opaqueCoverInteraction,
+    })
+  );
+}
+
+function creatureRevealEndsWithEmitter(
+  reveal: Extract<
+    BattleActiveEffect,
+    { readonly kind: "invisibleBenefitDenied" }
+  >,
+  emitter: StoredRevealEmitter,
+): boolean {
+  return (
+    reveal.sourceProcedureRef === emitter.sourceProcedureRef &&
+    reveal.sourceCombatantId === emitter.sourceCombatantId &&
+    reveal.expiresAt.kind === "endOfTurn" &&
+    reveal.expiresAt.combatantId === emitter.sourceCombatantId &&
+    emitter.expiresAt.kind === "endOfTurn" &&
+    emitter.expiresAt.combatantId === reveal.expiresAt.combatantId &&
+    emitter.expiresAt.round === reveal.expiresAt.round
+  );
+}
+
+function validateRetainedUnpairedReveals(
+  state: RevealPairState,
+  pairedRefs: ReadonlySet<BattleEffectExecutionRef>,
+): Result.Result<void, string> {
   for (const combatant of state.combatants.values()) {
     for (const effect of combatant.activeEffects) {
       if (
@@ -692,25 +726,31 @@ function validateRetainedCreatureRevealPairs(
       ) {
         continue;
       }
-      const source = spellProcedureBoundToOccurrenceSource(state, effect);
-      if (
-        source?.procedure !== "spellAttackDamage" ||
-        !source.postDamageRiders.some(
-          ({ kind }) => kind === "invisibleBenefitDenied",
-        )
-      ) {
-        return Result.fail(
-          "Saved creature reveal effect has no admitted source.",
-        );
-      }
-      if (spellAttackRidersIncludeCreatureRevealPair(source.postDamageRiders)) {
-        return Result.fail(
-          "Saved creature reveal effect is missing its paired light.",
-        );
-      }
+      const issue = unpairedRetainedRevealIssue(state, effect);
+      if (issue !== undefined) return Result.fail(issue);
     }
   }
   return Result.succeed(undefined);
+}
+
+function unpairedRetainedRevealIssue(
+  state: RevealPairState,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "invisibleBenefitDenied" }
+  >,
+): string | undefined {
+  const source = spellProcedureBoundToOccurrenceSource(state, effect);
+  if (
+    source?.procedure !== "spellAttackDamage" ||
+    !source.postDamageRiders.some(
+      ({ kind }) => kind === "invisibleBenefitDenied",
+    )
+  )
+    return "Saved creature reveal effect has no admitted source.";
+  return spellAttackRidersIncludeCreatureRevealPair(source.postDamageRiders)
+    ? "Saved creature reveal effect is missing its paired light."
+    : undefined;
 }
 
 function validateRetainedSession(

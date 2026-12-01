@@ -9564,8 +9564,14 @@
             "acquiredAtLevel": 10,
             "className": "monk",
             "mechanics": {
-              "family": "passive",
-              "grants": []
+              "family": "self_restoration",
+              "timing": "end_of_your_turn",
+              "removableConditions": [
+                "charmed",
+                "frightened",
+                "poisoned"
+              ],
+              "foodAndDrinkExhaustionPrevented": true
             },
             "provenance": {
               "kind": "srd-5.2.1",

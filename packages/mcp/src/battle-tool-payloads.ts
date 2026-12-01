@@ -263,33 +263,7 @@ export function battleResolutionResultPayload(
   result: BattleRuntimeResolutionResult,
 ): BattleResolutionResultPayload {
   if (result.tag === "resolved") {
-    const carriedCreaturePlacements = (result.movements ?? []).flatMap(
-      ({ moverId, carriedCreature }) =>
-        carriedCreature === undefined
-          ? []
-          : [{ carrierId: moverId, carriedCreature }],
-    );
-    return {
-      tag: "resolved",
-      ...(isReadonlyArrayNonEmpty(carriedCreaturePlacements)
-        ? { carriedCreaturePlacements }
-        : {}),
-      ...(result.fallLanding === undefined
-        ? {}
-        : { fallLanding: result.fallLanding }),
-      ...(result.objectDamages === undefined
-        ? {}
-        : { objectDamages: result.objectDamages }),
-      ...(result.objectIgnitions === undefined
-        ? {}
-        : { objectIgnitions: result.objectIgnitions }),
-      ...(result.droppedObjects === undefined
-        ? {}
-        : { droppedObjects: result.droppedObjects }),
-      ...(result.shovePushes === undefined
-        ? {}
-        : { shovePushes: result.shovePushes }),
-    };
+    return resolvedBattleResolutionPayload(result);
   }
   if (result.tag === "needsHoles") {
     return { tag: "needsHoles" };
@@ -298,5 +272,37 @@ export function battleResolutionResultPayload(
     tag: "invalid",
     reason: result.reason,
     message: result.message,
+  };
+}
+
+function resolvedBattleResolutionPayload(
+  result: Extract<BattleRuntimeResolutionResult, { readonly tag: "resolved" }>,
+): Extract<BattleResolutionResultPayload, { readonly tag: "resolved" }> {
+  const carriedCreaturePlacements = (result.movements ?? []).flatMap(
+    ({ moverId, carriedCreature }) =>
+      carriedCreature === undefined
+        ? []
+        : [{ carrierId: moverId, carriedCreature }],
+  );
+  return {
+    tag: "resolved",
+    ...(isReadonlyArrayNonEmpty(carriedCreaturePlacements)
+      ? { carriedCreaturePlacements }
+      : {}),
+    ...(result.fallLanding === undefined
+      ? {}
+      : { fallLanding: result.fallLanding }),
+    ...(result.objectDamages === undefined
+      ? {}
+      : { objectDamages: result.objectDamages }),
+    ...(result.objectIgnitions === undefined
+      ? {}
+      : { objectIgnitions: result.objectIgnitions }),
+    ...(result.droppedObjects === undefined
+      ? {}
+      : { droppedObjects: result.droppedObjects }),
+    ...(result.shovePushes === undefined
+      ? {}
+      : { shovePushes: result.shovePushes }),
   };
 }

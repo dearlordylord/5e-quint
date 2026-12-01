@@ -11,6 +11,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import {
   monksFocusResource,
+  supportedBattleUnitRef,
   testMovementPath,
 } from "./battle-runtime.test-support.ts";
 import { battleTablePositionId, combatantId } from "./identity.ts";
@@ -40,7 +41,7 @@ type Pending = Extract<
 >;
 function damageHole(result: Pending) {
   const frontier = result.resolution.envelope.frontier;
-  if (frontier.kind !== "ordinaryHoles")
+  if (frontier.kind !== "holes")
     throw new Error("Expected ordinary movement damage.");
   const roll = requireHole(frontier.holes, "rolledDice");
   if (!("areaMovementDistanceDamage" in roll))
@@ -50,6 +51,7 @@ function damageHole(result: Pending) {
 
 test("reopens independently scoped Spike Growth rolls for the carrier and carried creature", () => {
   const companionId = combatantId("spike-growth-carried-companion");
+  const focusResource = monksFocusResource({ usesRemaining: 10 });
   const initial = spellBattle({
     casterClassLevels: [{ className: "druid", level: 3 }],
     preparedSpells: [spellRecord(spikeGrowthUnitId)],
@@ -58,7 +60,8 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
       { spellLevel: 2, count: 2 },
     ],
     targetClassLevels: [{ className: "monk", level: 10 }],
-    targetResources: [monksFocusResource({ usesRemaining: 10 })],
+    targetResources: [focusResource],
+    targetUnitRefs: [supportedBattleUnitRef(focusResource.unit)],
     targetHp: 40,
     targetMaxHp: 40,
     extraTargetIds: [companionId],
@@ -89,7 +92,7 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
       effect.kind === "areaMovementDistanceDamage" &&
       effect.sourceProcedureRef === cast.subject.procedureRef,
   );
-  if (hazard === undefined)
+  if (hazard?.kind !== "areaMovementDistanceDamage")
     throw new Error("Expected the live area created by that cast.");
   const focus = discoverBattleActs(
     battleRuntimeSessionWithState(initial, monkTurn.state),
@@ -211,12 +214,13 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
       });
     }
   }
-  const wrongHole = settleBattleRuntimeTransaction({
+  const changedCarrierRoll = damageRollFillWithGroups(carrierRoll, [[2, 1]]);
+  const replacement = settleBattleRuntimeTransaction({
     session: second.resolution.session,
     transaction: second.transaction,
-    operation: operation(carrierResult),
+    operation: operation(changedCarrierRoll),
   });
-  expect(wrongHole.tag).toBe("invalid");
+  expect(replacement.tag).toBe("invalid");
 
   const retained = Result.getOrThrow(
     retainBattleRuntimeContinuation(

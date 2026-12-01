@@ -1,3 +1,5 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
@@ -375,8 +377,7 @@ function hasteLethargyProjection(
   const caster = requireCombatant(state.battle, spellCasterId);
   const target = requireCombatant(state.battle, spellTargetId);
   const hasteEffect = target.activeEffects.find(
-    (effect) =>
-      isHastePositiveEffectKind(effect.kind) && effectIsOwnedByHaste(effect),
+    (effect) => isHastePositiveEffect(effect) && effectIsOwnedByHaste(effect),
   );
   return {
     scenario: state.scenario,
@@ -389,7 +390,10 @@ function hasteLethargyProjection(
     positiveEffectCount: positiveHasteEffectCount(target),
     lethargyConditionActive: hasHasteLethargyCondition(target),
     lethargySpeedZeroActive: hasHasteSpeedZero(target),
-    targetIncapacitated: hasCondition(target.conditions, "incapacitated"),
+    targetIncapacitated: hasCondition(
+      combatantConditions(target),
+      "incapacitated",
+    ),
     targetWalkSpeedFeet: Number(effectiveWalkSpeed(state.battle, target)),
     targetConcentrating:
       target.concentration?.effectKind === "spellEffect" &&
@@ -403,7 +407,7 @@ function hasteLethargyProjection(
     ),
     preexistingIncapacitatedPreserved:
       state.preexistingIncapacitatedPreserved &&
-      hasCondition(target.conditions, "incapacitated") &&
+      hasCondition(combatantConditions(target), "incapacitated") &&
       !hasHasteLethargyCondition(target) &&
       !hasHasteSpeedZero(target),
   };
@@ -411,18 +415,17 @@ function hasteLethargyProjection(
 
 function positiveHasteEffectCount(combatant: BattleCreatureState): number {
   return combatant.activeEffects.filter(
-    (effect) =>
-      isHastePositiveEffectKind(effect.kind) && effectIsOwnedByHaste(effect),
+    (effect) => isHastePositiveEffect(effect) && effectIsOwnedByHaste(effect),
   ).length;
 }
 
-function isHastePositiveEffectKind(kind: BattleActiveEffect["kind"]): boolean {
+function isHastePositiveEffect(effect: BattleActiveEffect): boolean {
   return (
-    kind === "speedRatio" ||
-    kind === "spellArmorClassBonus" ||
-    kind === "savingThrowRollMode" ||
-    kind === "spellGrantedActionResource" ||
-    kind === "spellEndTargetState"
+    (effect.kind === "speedModifier" && effect.change.kind === "ratio") ||
+    effect.kind === "spellArmorClassBonus" ||
+    effect.kind === "savingThrowRollMode" ||
+    effect.kind === "spellGrantedActionResource" ||
+    effect.kind === "spellEndTargetState"
   );
 }
 
@@ -438,7 +441,8 @@ function hasHasteLethargyCondition(combatant: BattleCreatureState): boolean {
 function hasHasteSpeedZero(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      effect.kind === "spellSpeedZero" &&
+      effect.kind === "speedModifier" &&
+      effect.change.kind === "zero" &&
       effect.sourceCombatantId === spellCasterId,
   );
 }
@@ -491,7 +495,10 @@ function stateWithDirectIncapacitated(
     ...state,
     combatants: new Map(state.combatants).set(combatantId, {
       ...combatant,
-      conditions: applyCondition(combatant.conditions, "incapacitated"),
+      standaloneConditions: applyCondition(
+        combatant.standaloneConditions,
+        "incapacitated",
+      ),
     }),
   };
 }
@@ -502,6 +509,7 @@ function stateWithSyntheticTargetConcentration(
   const target = requireCombatant(state, spellTargetId);
   const concentrationEffect = {
     kind: "spellArmorClassBonus",
+    spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
     sourceProcedureRef: syntheticTargetConcentrationProcedureRef,
     sourceCombatantId: spellTargetId,
     bonus: 1,

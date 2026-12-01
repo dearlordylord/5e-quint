@@ -15,10 +15,6 @@
     "packages/app/src/battle-scene/InitiativeTracker.tsx": {
       "module/binding:InitiativeTracker/call:creatures.map:argument-0": 29
     },
-    "packages/battle-runtime/src/active-effect/lifecycle.ts": {
-      "module/binding:activeEffectCondition": 9,
-      "module/binding:isConditionApplyingActiveEffect": 11
-    },
     "packages/battle-runtime/src/battle-act-composition.ts": {
       "module/binding:directSpellProcedurePresentationText": 13,
       "module/binding:intrinsicActPresentation": 17,
@@ -157,7 +153,6 @@
       "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 66
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
-      "module/binding:repeatSaveConditionEffectRouteForResolution": 10,
       "module/binding:rollModifierRouteForResolution": 16,
       "module/binding:spellDamageReductionRouteForResolution": 10,
       "module/binding:turnBoundaryEffectLifecycleRouteForResolution": 13
@@ -173,7 +168,7 @@
       "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 17,
       "module/binding:glyphExplosiveRuneReleaseWitnessValidation": 10,
       "module/binding:glyphExplosiveRuneSavingThrowCheck": 9,
-      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 30,
+      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 29,
       "module/binding:glyphStoredSpellHostilePlacementValidation": 17,
       "module/binding:glyphStoredSpellReleaseWitnessValidation": 16,
       "module/binding:glyphWardingExplosiveRuneSupported": 16,
@@ -194,9 +189,7 @@
       "module/binding:stateForOpeningInterruptCheckpoint": 9
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts": {
-      "module/binding:interruptCheckpointAfterModifier": 9,
-      "module/binding:resolveInterruptLifecycleDecision": 13,
-      "module/binding:resolveReactionRollOrDamageReduction": 19
+      "module/binding:resolveInterruptLifecycleDecision": 13
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-stack-routes.ts": {
       "module/binding:interruptStackResumeDiscoveryRouteForResolution": 9
@@ -231,7 +224,7 @@
       "module/binding:resolveMonkFocusOption": 11
     },
     "packages/battle-runtime/src/battle-reducer/movement-procedures.ts": {
-      "module/binding:parseBattleMovement": 25,
+      "module/binding:parseBattleMovement": 21,
       "module/binding:resolveFixedCostMovementReplacementCommand": 12,
       "module/binding:resolveMoveCommand": 9,
       "module/binding:resolveMovementEffectsAfterMovement": 16
@@ -269,7 +262,7 @@
     "packages/battle-runtime/src/battle-reducer/reaction-modifiers.ts": {
       "module/binding:reactionModifierReductionRoll": 10,
       "module/binding:reactionModifierResourceAvailable": 10,
-      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 22
+      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 18
     },
     "packages/battle-runtime/src/battle-reducer/reaction-spell-routes.ts": {
       "module/binding:reactionInterruptPayloadRouteForInterrupt": 9,
@@ -309,10 +302,6 @@
     },
     "packages/battle-runtime/src/battle-reducer/speed-collector.ts": {
       "module/binding:passiveSpeedBonusDelta": 12
-    },
-    "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts": {
-      "module/binding:activeEffectDirectlyAppliesCondition": 24,
-      "module/binding:conditionHadNonSpellSourceBeforeSpellEffect/call:combatant.activeEffects.some:argument-0": 10
     },
     "packages/battle-runtime/src/battle-reducer/spell-defense-routes.ts": {
       "module/binding:areaEffectBypassesWardedTargetInterdiction": 12,
@@ -481,7 +470,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
       "module/binding:resolveBonusActionSpellAct": 27,
-      "module/binding:resolveSpellActInternal": 192,
+      "module/binding:resolveSpellActInternal": 189,
       "module/binding:resolveSpellActInternal/call:iife:argument--1": 50
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
@@ -505,8 +494,7 @@
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:expireConcentrationDurationSourceWithFlySpeedGrantEndFallCleanupFrames/call:[...combatants].map:argument-0": 10,
-      "module/binding:resolveEndTurnCommandForParent": 42
+      "module/binding:resolveEndTurnCommandForParent": 40
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,
@@ -521,7 +509,6 @@
       "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 12,
       "module/binding:resolveMagicActionHealingPoolUnitFeature": 9,
       "module/binding:resolveMagicActionSaveGatedConditionUnitFeature": 10,
-      "module/binding:resolveSuccessfulAbilityCheckReactionReduction": 20,
       "module/binding:resolveUnitFeature": 15,
       "module/binding:resolveUnitFeatureHeldWeaponActivation": 10,
       "module/binding:validateAttackActionAreaSaveDamageReplacementSavingThrows": 14,

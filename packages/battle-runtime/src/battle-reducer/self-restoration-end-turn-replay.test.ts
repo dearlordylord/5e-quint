@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   battleActUnitPresentation,
@@ -330,8 +331,10 @@ test.each(["saveFirst", "electionFirst"] as const)(
       final = settled(afterSave);
     }
     const target = requireCombatant(final.state, spellTargetId);
-    expect(hasCondition(target.conditions, "charmed")).toBe(false);
-    expect(hasCondition(target.conditions, "paralyzed")).toBe(!saveFirst);
+    expect(hasCondition(combatantConditions(target), "charmed")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "paralyzed")).toBe(
+      !saveFirst,
+    );
     expect(
       target.activeEffects.map((effect) => effect.effectRef),
     ).not.toContain(charm.effectRef);
@@ -436,7 +439,10 @@ test.each([
     const initial = requireCombatant(aimed.state, fighterId);
     const speedEffect = initial.activeEffects.find(
       (effect) =>
-        effect.kind === "selfSpeedZero" && effect.sourceProcedureRef === source,
+        effect.kind === "speedModifier" &&
+        effect.overlap.kind === "mostRecentOnly" &&
+        effect.overlap.feature === "steadyAim" &&
+        effect.sourceProcedureRef === source,
     );
     const attackBenefit = initial.activeEffects.find(
       (effect) =>
@@ -498,7 +504,9 @@ test.each([
       checkpointActor.activeEffects.map((effect) => effect.effectRef),
     ).toEqual(beforeRefs);
     expect(effectiveWalkSpeed(reopened.session.state, checkpointActor)).toBe(0);
-    expect(hasCondition(checkpointActor.conditions, "charmed")).toBe(true);
+    expect(hasCondition(combatantConditions(checkpointActor), "charmed")).toBe(
+      true,
+    );
 
     const completed = settled(
       answer(reopened, subject, {
@@ -512,7 +520,7 @@ test.each([
     expect(afterRefs).not.toContain(speedEffect.effectRef);
     expect(afterRefs).not.toContain(attackBenefit.effectRef);
     expect(effectiveWalkSpeed(completed.state, actor)).toBe(30);
-    expect(hasCondition(actor.conditions, "charmed")).toBe(false);
+    expect(hasCondition(combatantConditions(actor), "charmed")).toBe(false);
     expect(currentActing(completed.state.initiative)).toBe(goblinId);
   },
 );
@@ -651,7 +659,7 @@ test.each([false, true])(
     expect(
       after.activeEffects.some((effect) => effect.effectRef === effectRef),
     ).toBe(false);
-    expect(hasCondition(after.conditions, "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(after), "poisoned")).toBe(false);
   },
 );
 
@@ -767,7 +775,7 @@ test.each([false, true])(
     );
     const after = requireCombatant(completed.state, spellTargetId);
     expect(after.activeEffects).not.toContainEqual(penalty);
-    expect(hasCondition(after.conditions, "charmed")).toBe(false);
+    expect(hasCondition(combatantConditions(after), "charmed")).toBe(false);
     expect(currentActing(completed.state.initiative)).toBe(spellCasterId);
     expect(Number(completed.state.initiative.round)).toBe(Number(round) + 1);
   },
@@ -979,9 +987,7 @@ test.each(crossHolderAttackRiders)(
           Reflect.set(linked.opaqueCoverInteraction, "kind", "blocksEmission");
         }
         expect(restoreBattleRuntimeContinuation(malformed)).toEqual(
-          Result.fail(
-            "Saved creature light and reveal effects do not have a valid pairing.",
-          ),
+          Result.fail("Saved Battle execution ownership is invalid."),
         );
       }
       const downgraded = {
@@ -1033,9 +1039,7 @@ test.each(crossHolderAttackRiders)(
         })),
       };
       expect(restoreBattleRuntimeContinuation(wrongRef)).toEqual(
-        Result.fail(
-          "Saved creature light and reveal effects do not have a valid pairing.",
-        ),
+        Result.fail("Saved Battle execution ownership is invalid."),
       );
       const withoutLight = {
         ...retained,
@@ -1137,7 +1141,7 @@ test.each(crossHolderAttackRiders)(
       }
       expect(
         hasCondition(
-          requireCombatant(completed.state, spellCasterId).conditions,
+          combatantConditions(requireCombatant(completed.state, spellCasterId)),
           "charmed",
         ),
       ).toBe(false);
@@ -1185,7 +1189,7 @@ test.each([
   ["ordinary reveal", "suppress_condition_benefit"],
 ] as const)(
   "preserves %s from an independently admitted spell",
-  (name, riderKind) => {
+  (_name, riderKind) => {
     const spell = standaloneVisibilitySpell(riderKind);
     const lightSpell = standaloneVisibilitySpell(
       "emit_dim_illumination_until_end_of_caster_next_turn",

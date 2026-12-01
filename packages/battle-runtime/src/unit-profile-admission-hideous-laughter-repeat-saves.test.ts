@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-hideous-laughter-repeat-save-lifecycle
@@ -46,7 +47,6 @@ import {
   spellWithSaveGateRepeatSaves,
 } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
-  applyCondition,
   battleCreatureStateWithKnockOutPreservedConditions,
   battleId,
   classLevel,
@@ -108,8 +108,6 @@ function saveGatedConditionWithRepeatEffectTemplate(
     kind: "saveGatedConditionWithRepeat",
     sourceProcedureRef,
     sourceCombatantId: spellCasterId,
-    conditionHadNonSpellProneSource: false,
-    conditionHadNonSpellIncapacitatedSource: false,
     repeatSaveRollMode: null,
     save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
     expiresAt: {
@@ -152,13 +150,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const targetWithConditions =
       battleCreatureStateWithKnockOutPreservedConditions(
         target,
-        applyCondition(
-          applyCondition(
-            applyCondition(target.conditions, "restrained"),
-            "prone",
-          ),
-          "incapacitated",
-        ),
+        target.standaloneConditions,
       );
     const conditionAllocation = allocateBattleEffectOccurrenceForCreature({
       owner: targetWithConditions,
@@ -167,7 +159,6 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
         sourceProcedureRef: ensnaringProcedureRef,
         sourceCombatantId: ensnaringSourceId,
         condition: "restrained",
-        conditionHadNonSpellSource: false,
         escape: {
           kind: "abilityCheck",
           ability: "str",
@@ -272,10 +263,12 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     }
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(16));
-    expect(hasCondition(resolvedTarget.conditions, "prone")).toBe(false);
-    expect(hasCondition(resolvedTarget.conditions, "incapacitated")).toBe(
+    expect(hasCondition(combatantConditions(resolvedTarget), "prone")).toBe(
       false,
     );
+    expect(
+      hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
+    ).toBe(false);
     expect(
       resolvedTarget.activeEffects.some(
         (effect) => effect.kind === "saveGatedConditionWithRepeat",
@@ -315,10 +308,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const casterWithConditions =
       battleCreatureStateWithKnockOutPreservedConditions(
         caster,
-        applyCondition(
-          applyCondition(caster.conditions, "prone"),
-          "incapacitated",
-        ),
+        caster.standaloneConditions,
       );
     const damageAllocation = allocateBattleEffectOccurrenceForCreature({
       owner: casterWithConditions,
@@ -438,10 +428,12 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     }
     const resolvedCaster = requireCombatant(resolved.state, spellCasterId);
     expect(resolvedCaster.hp).toBe(Hp(4));
-    expect(hasCondition(resolvedCaster.conditions, "prone")).toBe(false);
-    expect(hasCondition(resolvedCaster.conditions, "incapacitated")).toBe(
+    expect(hasCondition(combatantConditions(resolvedCaster), "prone")).toBe(
       false,
     );
+    expect(
+      hasCondition(combatantConditions(resolvedCaster), "incapacitated"),
+    ).toBe(false);
   });
 
   test("Hideous Laughter asks for a fresh damage repeat save for each same-target Eldritch Blast beam", () => {
@@ -460,10 +452,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const target = requireCombatant(baseState.state, spellTargetId);
     const affectedTarget = battleCreatureStateWithKnockOutPreservedConditions(
       target,
-      applyCondition(
-        applyCondition(target.conditions, "prone"),
-        "incapacitated",
-      ),
+      target.standaloneConditions,
     );
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: affectedTarget,
@@ -609,10 +598,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const replacementTarget =
       battleCreatureStateWithKnockOutPreservedConditions(
         removedTarget,
-        applyCondition(
-          applyCondition(removedTarget.conditions, "prone"),
-          "incapacitated",
-        ),
+        removedTarget.standaloneConditions,
       );
     const replacementAllocation = allocateBattleEffectOccurrenceForCreature({
       owner: replacementTarget,
@@ -666,10 +652,12 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     expect(staleResultTarget.activeEffects).toContainEqual(
       replacementAllocation.effect,
     );
-    expect(hasCondition(staleResultTarget.conditions, "prone")).toBe(true);
-    expect(hasCondition(staleResultTarget.conditions, "incapacitated")).toBe(
+    expect(hasCondition(combatantConditions(staleResultTarget), "prone")).toBe(
       true,
     );
+    expect(
+      hasCondition(combatantConditions(staleResultTarget), "incapacitated"),
+    ).toBe(true);
     expect(
       requireCombatant(staleFillResult.state, spellCasterId).concentration,
     ).toEqual({
@@ -696,10 +684,12 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     }
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(12));
-    expect(hasCondition(resolvedTarget.conditions, "prone")).toBe(false);
-    expect(hasCondition(resolvedTarget.conditions, "incapacitated")).toBe(
+    expect(hasCondition(combatantConditions(resolvedTarget), "prone")).toBe(
       false,
     );
+    expect(
+      hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
+    ).toBe(false);
     expect(
       resolvedTarget.activeEffects.some(
         (effect) => effect.kind === "saveGatedConditionWithRepeat",
@@ -724,10 +714,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const target = requireCombatant(baseState.state, spellTargetId);
     const affectedTarget = battleCreatureStateWithKnockOutPreservedConditions(
       target,
-      applyCondition(
-        applyCondition(target.conditions, "prone"),
-        "incapacitated",
-      ),
+      target.standaloneConditions,
     );
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: affectedTarget,
@@ -891,10 +878,12 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     }
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(11));
-    expect(hasCondition(resolvedTarget.conditions, "prone")).toBe(false);
-    expect(hasCondition(resolvedTarget.conditions, "incapacitated")).toBe(
+    expect(hasCondition(combatantConditions(resolvedTarget), "prone")).toBe(
       false,
     );
+    expect(
+      hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
+    ).toBe(false);
     expect(
       resolvedTarget.activeEffects.some(
         (effect) => effect.kind === "saveGatedConditionWithRepeat",
@@ -944,10 +933,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const target = requireCombatant(baseState.state, spellTargetId);
     const affectedTarget = battleCreatureStateWithKnockOutPreservedConditions(
       target,
-      applyCondition(
-        applyCondition(target.conditions, "prone"),
-        "incapacitated",
-      ),
+      target.standaloneConditions,
     );
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: affectedTarget,
@@ -1035,10 +1021,12 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     }
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(16));
-    expect(hasCondition(resolvedTarget.conditions, "prone")).toBe(false);
-    expect(hasCondition(resolvedTarget.conditions, "incapacitated")).toBe(
+    expect(hasCondition(combatantConditions(resolvedTarget), "prone")).toBe(
       false,
     );
+    expect(
+      hasCondition(combatantConditions(resolvedTarget), "incapacitated"),
+    ).toBe(false);
     expect(
       resolvedTarget.activeEffects.some(
         (effect) => effect.kind === "saveGatedConditionWithRepeat",

@@ -34,6 +34,7 @@ import {
   consumeSelfAttackRollEffects,
   requiredSpellObjectTargetAttackRollMode,
 } from "./attack-roll.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -195,6 +196,21 @@ export function resolveReadiedSpellObjectTarget(
   return resolvedObjectTargetSpellAttackResult(coreResult);
 }
 
+function stateWithObjectTargetAttackRollRecorded(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    currentTurnResources: {
+      ...state.currentTurnResources,
+      attackRollMadeThisTurn:
+        currentActorId(state) === actorId ||
+        state.currentTurnResources.attackRollMadeThisTurn,
+    },
+  };
+}
+
 function resolveObjectTargetSpellAttackCore(
   input: ObjectTargetSpellAttackCoreInput,
 ): ObjectTargetSpellAttackCoreResult {
@@ -281,7 +297,11 @@ function resolveObjectTargetSpellAttackCore(
     attackRoll: input.fillSet.attackRoll,
     requestRoll: (requiredRollMode) =>
       needsHolesResult(input.input.state, input.input.subject, [
-        spellObjectAttackRollHole(input.invocation, requiredRollMode),
+        spellObjectAttackRollHole(
+          input.input.state.combatants.get(input.actorId),
+          input.invocation,
+          requiredRollMode,
+        ),
       ]),
   });
   if (rollInput.tag === "result") return rollInput.result;
@@ -333,7 +353,11 @@ function resolveObjectTargetSpellAttackCore(
   if (afterRoll.tag === "decisionsRequired") {
     return needsHolesResult(input.input.state, input.input.subject, [
       attackRollHoleAskedAfterRoll(
-        spellObjectAttackRollHole(input.invocation, requiredRollMode),
+        spellObjectAttackRollHole(
+          input.input.state.combatants.get(input.actorId),
+          input.invocation,
+          requiredRollMode,
+        ),
         afterRoll.ask,
       ),
     ]);
@@ -366,13 +390,7 @@ function resolveObjectTargetSpellAttackCore(
     afterRoll.uses,
   );
   const attackRolledState = consumeSelfAttackRollEffects(
-    {
-      ...spentState,
-      currentTurnResources: {
-        ...spentState.currentTurnResources,
-        attackRollMadeThisTurn: true,
-      },
-    },
+    stateWithObjectTargetAttackRollRecorded(spentState, input.actorId),
     input.actorId,
   );
   const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(

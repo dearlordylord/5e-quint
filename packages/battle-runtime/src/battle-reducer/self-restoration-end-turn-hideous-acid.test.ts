@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -149,8 +150,8 @@ function opening() {
   );
   const monk = requireCombatant(state, spellTargetId);
   expect(monk.hp).toBe(Hp(24));
-  expect(hasCondition(monk.conditions, "prone")).toBe(true);
-  expect(hasCondition(monk.conditions, "incapacitated")).toBe(true);
+  expect(hasCondition(combatantConditions(monk), "prone")).toBe(true);
+  expect(hasCondition(combatantConditions(monk), "incapacitated")).toBe(true);
   expect(
     requireCombatant(state, laughterCasterId).concentration?.sourceProcedureRef,
   ).toBe(laughter.subject.procedureRef);
@@ -164,7 +165,10 @@ function opening() {
       effect.kind === "saveGatedConditionWithRepeat" &&
       effect.sourceProcedureRef === laughter.subject.procedureRef,
   );
-  if (delayedAcid === undefined || repeat === undefined) {
+  if (
+    delayedAcid?.kind !== "spellTurnEndDamage" ||
+    repeat?.kind !== "saveGatedConditionWithRepeat"
+  ) {
     throw new Error("Expected one occurrence from each resolved cast.");
   }
   return { state, delayedAcid, repeat };
@@ -324,9 +328,11 @@ test.each(["damageFirst", "repeatFirst"] as const)(
     const monk = requireCombatant(stateAfter, spellTargetId);
     expect(monk.hp).toBe(Hp(20));
     expect(monk.activeEffects).toEqual([]);
-    expect(hasCondition(monk.conditions, "frightened")).toBe(false);
-    expect(hasCondition(monk.conditions, "prone")).toBe(false);
-    expect(hasCondition(monk.conditions, "incapacitated")).toBe(false);
+    expect(hasCondition(combatantConditions(monk), "frightened")).toBe(false);
+    expect(hasCondition(combatantConditions(monk), "prone")).toBe(false);
+    expect(hasCondition(combatantConditions(monk), "incapacitated")).toBe(
+      false,
+    );
     expect(
       requireCombatant(stateAfter, laughterCasterId).concentration,
     ).toBeNull();

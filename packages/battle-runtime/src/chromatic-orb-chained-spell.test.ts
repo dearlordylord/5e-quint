@@ -1,3 +1,4 @@
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./battle-reducer/reaction-triggered-spells.ts";
 import { enemyZeroHitPointTemporaryHitPointsTriggerApplies } from "./battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -6,7 +7,6 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
-import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-chained-attack-damage spell.invocation-warding-bond-linked-effect
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE
 import { Result } from "effect";
@@ -855,11 +855,12 @@ describe("Chromatic Orb chained spell attack", () => {
         ),
     ).toBe(false);
     expect(
-      resolved.state.combatants.get(secondTargetId)?.conditions.prone,
+      optionalCombatantConditions(resolved.state.combatants.get(secondTargetId))
+        ?.prone,
     ).toBe(false);
     expect(
-      resolved.state.combatants.get(secondTargetId)?.conditions
-        .directIncapacitated,
+      optionalCombatantConditions(resolved.state.combatants.get(secondTargetId))
+        ?.directIncapacitated,
     ).toBe(false);
   });
 
@@ -980,8 +981,10 @@ describe("Chromatic Orb chained spell attack", () => {
         (effect) => effect.kind === "saveGatedConditionWithRepeat",
       ),
     ).toBe(false);
-    expect(caster?.conditions.prone).toBe(false);
-    expect(caster?.conditions.directIncapacitated).toBe(false);
+    expect(optionalCombatantConditions(caster)?.prone).toBe(false);
+    expect(optionalCombatantConditions(caster)?.directIncapacitated).toBe(
+      false,
+    );
     expect(
       resolved.state.combatants.get(secondTargetId)?.concentration,
     ).toBeNull();
@@ -1084,7 +1087,7 @@ describe("Chromatic Orb chained spell attack", () => {
     const target = resolved.state.combatants.get(firstTargetId);
 
     expect(target?.hp).toBe(1);
-    expect(target?.conditions).not.toContain("unconscious");
+    expect(optionalCombatantConditions(target)).not.toContain("unconscious");
     expect(
       resolved.state.currentTurnResources.spellSlotUsesThisTurn.some(
         (use) => use.kind === "committed",
@@ -1651,8 +1654,6 @@ function withTargetConcentration(): BattleState {
       kind: "saveGatedConditionWithRepeat",
       sourceProcedureRef,
       sourceCombatantId: firstTargetId,
-      conditionHadNonSpellProneSource: false,
-      conditionHadNonSpellIncapacitatedSource: false,
       repeatSaveRollMode: null,
       save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
       expiresAt: {
@@ -1672,10 +1673,7 @@ function withTargetConcentration(): BattleState {
       .set(secondTargetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           laughter.owner,
-          applyCondition(
-            applyCondition(laughterTarget.conditions, "prone"),
-            "incapacitated",
-          ),
+          laughterTarget.standaloneConditions,
         ),
         activeEffects: [...laughterTarget.activeEffects, laughter.effect],
       }),
@@ -1861,8 +1859,6 @@ function withWardingBondSharedCasterLifecycle() {
         kind: "saveGatedConditionWithRepeat",
         sourceProcedureRef: saveGatedConditionWithRepeatProcedureRef,
         sourceCombatantId: secondTargetId,
-        conditionHadNonSpellProneSource: false,
-        conditionHadNonSpellIncapacitatedSource: false,
         repeatSaveRollMode: null,
         save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
         expiresAt: {
@@ -1882,10 +1878,7 @@ function withWardingBondSharedCasterLifecycle() {
         .set(linkedDefenseResistanceDamageShareCasterId, {
           ...battleCreatureStateWithKnockOutPreservedConditions(
             saveGatedConditionWithRepeat.owner,
-            applyCondition(
-              applyCondition(caster.conditions, "prone"),
-              "incapacitated",
-            ),
+            caster.standaloneConditions,
           ),
           activeEffects: [
             ...caster.activeEffects,

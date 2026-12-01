@@ -1,6 +1,7 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.legendary-action-lifecycle
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -691,7 +692,7 @@ export function bardicInspirationGrantTargetChoices(
 export function bardicInspirationTargetCanPerceiveSurroundings(
   combatant: BattleCreatureState,
 ): boolean {
-  return !hasCondition(combatant.conditions, "unconscious");
+  return !hasCondition(combatantConditions(combatant), "unconscious");
 }
 
 function combatantHasBardicInspirationDie(

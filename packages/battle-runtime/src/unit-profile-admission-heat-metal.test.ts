@@ -8,7 +8,7 @@ import type { DiceAmount, SpellRecord } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import type { BattleActiveEffect } from "./index.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
   concentrationSavingThrowFill,
   requireCharacterSpellProcedureRefForTest,
@@ -969,10 +969,10 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
       ]),
     );
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "str"),
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "str"),
     ).toBe("disadvantage");
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "wis"),
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "wis"),
     ).toBe("disadvantage");
     expect(
       attackRollModeForTest(
@@ -1033,7 +1033,7 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
       throw new Error("Expected Heat Metal target End Turn to resolve.");
     }
     expect(
-      requiredAbilityCheckRollMode(casterTurn.state, spellTargetId, "str"),
+      collectedAbilityCheckRollMode(casterTurn.state, spellTargetId, "str"),
     ).toBeUndefined();
     expect(
       attackRollModeForTest(
@@ -1251,7 +1251,7 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
     }
     expect(resolved.droppedObjects).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "str"),
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "str"),
     ).toBeUndefined();
   });
 });

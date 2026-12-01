@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 import type {
@@ -21,7 +22,7 @@ export function dropProneAvailable(
 ): boolean {
   if (
     zeroHpLifecycleIsTerminal(actor) ||
-    hasCondition(actor.conditions, "prone") ||
+    hasCondition(combatantConditions(actor), "prone") ||
     conditionApplicationPreventedByConditionImmunity(actor, "prone")
   ) {
     return false;

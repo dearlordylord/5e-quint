@@ -1399,6 +1399,15 @@ function initiativeAndActivationProfilesForUnit(
       );
 }
 
+function selfRestorationSupportProfiles(
+  unit: BattleUnitSupportProfilesInput["unit"],
+): readonly ["selfRestorationAtTurnEnd"] | readonly [] {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "self_restoration"
+    ? ["selfRestorationAtTurnEnd"]
+    : [];
+}
+
 function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   inputWithHuntersPreyAdmission: BattleUnitSupportProfilesInputWithHuntersPreyAdmission,
 ): Result.Result<
@@ -1414,14 +1423,8 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   const supportProfiles = [
     ...markedCreatureDisclosureSupportProfiles(input.unit),
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
+    ...selfRestorationSupportProfiles(input.unit),
   ];
-
-  if (
-    input.unit.kind === "class_feature" &&
-    input.unit.mechanics.family === "self_restoration"
-  ) {
-    supportProfiles.push("selfRestorationAtTurnEnd");
-  }
 
   const bonusActionStandardActionSupport =
     battleBonusActionStandardActionSupportForUnit(input.unit);

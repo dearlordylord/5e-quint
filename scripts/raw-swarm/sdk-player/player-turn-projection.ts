@@ -16,12 +16,20 @@ import {
   type StatBlockAttackDamageSelection as StatBlockAttackDamageSelectionType,
 } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import {
+  activeEffectConditions,
+  combatantConditions,
+  isConditionApplyingActiveEffect,
+} from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
+import type { ConditionState } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
+import {
   BATTLE_INVALID_REASON_CODES,
+  type BattleActiveEffect,
   type BattleHole,
   type BattleInvalidReasonCode,
 } from "../../../packages/battle-runtime/src/battle-state-execution.ts";
 import { BattleSubjectSchema } from "../../../packages/battle-runtime/src/battle-subjects.ts";
 import {
+  CONDITIONS,
   Hp,
   ResourceCount,
   type ReadonlyNonEmptyArray,
@@ -771,20 +779,82 @@ function zeroHitPointLifecycleProjection(
       };
 }
 
+const CONDITION_STATE_FLAG_KEYS: ReadonlyArray<string> = [
+  ...CONDITIONS.filter((condition) => condition !== "incapacitated"),
+  "directIncapacitated",
+];
+
+/**
+ * Stored condition flags in SDK evidence: the runtime's own creature state,
+ * one boolean for each flag.
+ */
+function isConditionStateEvidence(
+  value: JsonValue | undefined,
+): value is JsonObject & ConditionState {
+  return (
+    isJsonObject(value) &&
+    Object.keys(value).length === CONDITION_STATE_FLAG_KEYS.length &&
+    CONDITION_STATE_FLAG_KEYS.every((flag) => typeof value[flag] === "boolean")
+  );
+}
+
+/** An active effect in SDK evidence: the runtime's own effect record. */
+function isActiveEffectEvidence(
+  value: JsonValue,
+): value is JsonObject & BattleActiveEffect {
+  return isJsonObject(value) && typeof value.kind === "string";
+}
+
+/**
+ * Whether every condition an evidence effect gives, or makes its creature
+ * immune to, is one of the SRD's conditions. A malformed effect is refused
+ * here rather than read.
+ */
+function activeEffectEvidenceNamesKnownConditions(
+  effect: BattleActiveEffect,
+): boolean {
+  const named: ReadonlyArray<unknown> = [
+    ...(isConditionApplyingActiveEffect(effect)
+      ? activeEffectConditions(effect)
+      : []),
+    ...(effect.kind === "conditionImmunity" ? [effect.condition] : []),
+  ];
+  return named.every((condition) =>
+    (CONDITIONS as ReadonlyArray<unknown>).includes(condition),
+  );
+}
+
+/**
+ * The conditions of a creature in SDK evidence. They derive from its
+ * standalone conditions and its active effects, as the runtime derives them.
+ */
+function combatantConditionsFromEvidence(
+  value: JsonObject,
+): readonly string[] | null {
+  const standaloneConditions = value.standaloneConditions;
+  const activeEffects = value.activeEffects;
+  if (
+    !isConditionStateEvidence(standaloneConditions) ||
+    !Array.isArray(activeEffects) ||
+    !activeEffects.every(isActiveEffectEvidence) ||
+    !activeEffects.every(activeEffectEvidenceNamesKnownConditions)
+  )
+    return null;
+  const conditions = combatantConditions({
+    standaloneConditions,
+    activeEffects,
+  });
+  return Object.entries(conditions)
+    .filter(([, active]) => active === true)
+    .map(([condition]) => condition)
+    .sort();
+}
+
 function combatantProjection(
   value: JsonValue,
 ): PlayerCombatantProjection | undefined {
   if (!isJsonObject(value)) return undefined;
-  const conditions = isJsonObject(value.conditions)
-    ? Object.values(value.conditions).every(
-        (active) => typeof active === "boolean",
-      )
-      ? Object.entries(value.conditions)
-          .filter(([, active]) => active === true)
-          .map(([condition]) => condition)
-          .sort()
-      : null
-    : null;
+  const conditions = combatantConditionsFromEvidence(value);
   const origin = isJsonObject(value.origin) ? value.origin : undefined;
   const execution = isJsonObject(origin?.execution)
     ? origin.execution

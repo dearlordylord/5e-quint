@@ -1,5 +1,6 @@
 import {
   battleFrontierHoles,
+  combatantConditions,
   combatantId,
   discoverBattleActs,
   snapshotBattle,
@@ -584,8 +585,8 @@ test.each([9, 10] as const)(
     );
     const monk = ended.state.combatants.get(monkId);
     if (monk === undefined) throw new Error("Expected the current Monk.");
-    expect(hasCondition(monk.conditions, "poisoned")).toBe(false);
-    expect(hasCondition(monk.conditions, "charmed")).toBe(true);
+    expect(hasCondition(combatantConditions(monk), "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(monk), "charmed")).toBe(true);
     expect(focusUses(ended, monkId, subject.procedureRef)).toBe(level - 1);
   },
 );

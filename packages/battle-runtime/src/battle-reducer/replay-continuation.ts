@@ -22,7 +22,7 @@ import {
   battleContinuationFillEquals,
   isBattleContinuationComparableFill,
 } from "./battle-fill-equality.ts";
-import { recordedRollAnsweredAgain } from "./reaction-lowered-attack-roll.ts";
+import { recordedRollAnsweredAgain } from "./reaction-lowered-rolls.ts";
 import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
 import {
   currentInterruptCheckpoint,

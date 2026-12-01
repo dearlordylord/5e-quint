@@ -206,7 +206,11 @@ export function removeSelfRestorationConditionAtTurnEnd<
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- The condition parameter is derived from the three supported Self-Restoration choices. */
-  if (!SELF_RESTORATION_CONDITION_CHOICES.includes(input.condition)) {
+  if (
+    !selfRestoration.success.turnEndRemovableConditions.includes(
+      input.condition,
+    )
+  ) {
     return characterSheetIssue(
       "Self-Restoration can remove only Charmed, Frightened, or Poisoned.",
     );
@@ -402,7 +406,9 @@ function selfRestorationForSheet(input: {
   if (featureOwned.success === undefined) return Result.succeed(undefined);
   const { mechanics } = featureOwned.success;
   if (mechanics.family !== "self_restoration") {
-    return characterSheetIssue("Self-Restoration requires its typed feature mechanics.");
+    return characterSheetIssue(
+      "Self-Restoration requires its typed feature mechanics.",
+    );
   }
   return Result.succeed({
     sourceUnitId: SELF_RESTORATION_UNIT_ID,

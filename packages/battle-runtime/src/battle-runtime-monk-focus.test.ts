@@ -526,7 +526,12 @@ describe("battle runtime: Monk's Focus battle options", () => {
     const moved = requireResolved(
       moving({
         ...movement,
-        value: { ...movement.value, carriedCreaturePlacement: placement },
+        value: {
+          speedKind: movement.value.speedKind,
+          path: movement.value.path,
+          provokedOpportunityAttacks: movement.value.provokedOpportunityAttacks,
+          carriedCreaturePlacement: placement,
+        },
       }),
     );
     expect(moved.movements).toEqual([
@@ -1581,7 +1586,7 @@ function stateWithIncapacitatedMonk(state: BattleState): BattleState {
       fighterId,
       testBattleCreatureStateWithConditions(
         monk,
-        applyCondition(monk.conditions, "incapacitated"),
+        applyCondition(monk.standaloneConditions, "incapacitated"),
       ),
     ),
   };

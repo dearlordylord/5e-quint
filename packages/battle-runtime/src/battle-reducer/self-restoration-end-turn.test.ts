@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Round, classLevel } from "@dnd/shared/types";
@@ -30,7 +31,7 @@ function opening(input: {
       characterSeed({
         initiative: 5,
         classLevels: [{ className: "monk", level: classLevel(10) }],
-        conditions: ["charmed", "poisoned"],
+        conditions: input.withSave ? ["charmed"] : ["charmed", "poisoned"],
         characterUnitRefs: input.withProcedure
           ? [
               supportedBattleUnitRef(
@@ -60,7 +61,6 @@ function opening(input: {
           ),
           sourceCombatantId: goblinId,
           condition: "poisoned",
-          conditionHadNonSpellSource: false,
           heightenedSpellTargetDisadvantage: null,
           save: { ability: "con", dc: { kind: "caster_spell_save_dc" } },
           expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
@@ -148,8 +148,8 @@ test("orders admitted Self-Restoration and an exact ordinary outgoing spell save
     expect(settled.state.initiative.round).toBe(Round(2));
     const actor = settled.state.combatants.get(fighterId);
     if (actor === undefined) throw new Error("Expected the outgoing actor.");
-    expect(hasCondition(actor.conditions, "poisoned")).toBe(false);
-    expect(hasCondition(actor.conditions, "charmed")).toBe(true);
+    expect(hasCondition(combatantConditions(actor), "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(actor), "charmed")).toBe(true);
     expect(actor.activeEffects).toEqual([]);
   }
 });
@@ -185,7 +185,10 @@ test("admits the installed Self-Restoration Unit into an ordinary End Turn choic
   });
   if (declined.tag !== "resolved")
     throw new Error("Expected End Turn to settle.");
-  expect(declined.state.combatants.get(fighterId)?.conditions).toEqual(
-    alone.combatants.get(fighterId)?.conditions,
-  );
+  const after = declined.state.combatants.get(fighterId);
+  const before = alone.combatants.get(fighterId);
+  if (after === undefined || before === undefined) {
+    throw new Error("Expected the Monk before and after End Turn.");
+  }
+  expect(combatantConditions(after)).toEqual(combatantConditions(before));
 });

@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.COMMAND.OPTION_AND_NEXT_TURN
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-command-halt-grovel spell.invocation-command-drop-held-object spell.invocation-command-approach-route spell.invocation-command-flee-route
 
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 
@@ -852,7 +853,7 @@ function projectState(input: {
   return {
     scenario: input.scenario,
     lastResult: lastResult(input.result),
-    targetProne: hasCondition(target.conditions, "prone"),
+    targetProne: hasCondition(combatantConditions(target), "prone"),
     targetEffectCount: target.activeEffects.length,
     actionAvailable: snapshot.turn.actionResources.length > 0,
     currentTurnBonusActionUnspent:

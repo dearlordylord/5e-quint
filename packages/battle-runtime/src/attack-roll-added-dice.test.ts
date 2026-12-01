@@ -611,7 +611,7 @@ describe("a Bardic Inspiration die after Cutting Words", () => {
       subjectResolutionPhase: {
         kind: "subjectContinuation",
         subject,
-        acceptedAttackRollReductions: [{ holeId: roll.holeId, amount: 3 }],
+        acceptedReactionRollReductions: [{ holeId: roll.holeId, amount: 3 }],
       },
     };
     const reduced = requireNeedsHoles(

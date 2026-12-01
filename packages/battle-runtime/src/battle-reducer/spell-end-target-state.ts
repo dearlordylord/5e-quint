@@ -8,6 +8,7 @@ import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-r
 import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
+  BattleSpellSpeedModifierEffect,
 } from "../active-effect/types.ts";
 import type {
   BattleCreatureState,
@@ -19,7 +20,6 @@ import {
   type CombatantId,
 } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { conditionHadNonSpellSourceBeforeSpellEffect } from "./spell-condition-effects-helpers.ts";
 
 type SpellEndTargetStateActiveEffect = Extract<
   BattleActiveEffect,
@@ -114,10 +114,6 @@ function battleCreatureWithSpellEndTargetStatePromotion(
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
       condition: effect.condition,
-      conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
-        combatant,
-        effect.condition,
-      ),
       escape: null,
       turnStartDamage: null,
       expiresAt,
@@ -126,9 +122,14 @@ function battleCreatureWithSpellEndTargetStatePromotion(
   const speed = allocateBattleEffectOccurrenceForCreature({
     owner: condition.owner,
     effect: {
-      kind: "spellSpeedZero",
+      kind: "speedModifier",
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
+      change: { kind: "zero" },
+      overlap: {
+        kind: "sameSpell",
+        spellCombiningKey: effect.spellCombiningKey,
+      },
       lethargyConditionEffectRef: condition.effect.effectRef,
       expiresAt,
     },
@@ -140,11 +141,21 @@ function battleCreatureWithSpellEndTargetStatePromotion(
   ]);
 }
 
+export function isSpellLethargySpeedModifier(
+  effect: BattleActiveEffect,
+): effect is BattleSpellSpeedModifierEffect<"zero"> {
+  return (
+    effect.kind === "speedModifier" &&
+    effect.overlap.kind === "sameSpell" &&
+    effect.change.kind === "zero"
+  );
+}
+
 export function spellEndTargetStateLethargyOwnershipIsValid(
   holder: BattleCreatureState,
 ): boolean {
   return holder.activeEffects.every((effect) => {
-    if (effect.kind !== "spellSpeedZero") return true;
+    if (!isSpellLethargySpeedModifier(effect)) return true;
     const { scopeRef } = holder.origin.execution;
     if (
       effect.expiresAt.combatantId !== holder.combatantId ||
@@ -165,13 +176,25 @@ export function spellEndTargetStateLethargyOwnershipIsValid(
     );
     return (
       condition === undefined ||
-      (condition.kind === "spellCondition" &&
-        condition.condition === "incapacitated" &&
-        condition.sourceCombatantId === effect.sourceCombatantId &&
-        condition.sourceProcedureRef === effect.sourceProcedureRef &&
-        condition.expiresAt.kind === "endOfTurn" &&
-        condition.expiresAt.combatantId === effect.expiresAt.combatantId &&
-        condition.expiresAt.round === effect.expiresAt.round)
+      lethargyConditionMatchesSpeedLimit(condition, effect)
     );
   });
+}
+
+function lethargyConditionMatchesSpeedLimit(
+  condition: BattleCreatureState["activeEffects"][number],
+  effect: BattleSpellSpeedModifierEffect<"zero">,
+): boolean {
+  if (
+    condition.kind !== "spellCondition" ||
+    condition.condition !== "incapacitated" ||
+    condition.sourceCombatantId !== effect.sourceCombatantId ||
+    condition.sourceProcedureRef !== effect.sourceProcedureRef ||
+    condition.expiresAt.kind !== "endOfTurn"
+  )
+    return false;
+  return (
+    condition.expiresAt.combatantId === effect.expiresAt.combatantId &&
+    condition.expiresAt.round === effect.expiresAt.round
+  );
 }

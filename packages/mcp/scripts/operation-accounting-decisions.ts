@@ -4378,6 +4378,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    selfRestorationAtTurnEnd: account(
+      "continuation",
+      "selfRestorationAtTurnEnd",
+      at(
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "resolveSeededSelfRestorationEndTurn",
+      ),
+      REASONS.unitContinuation,
+    ),
     huntersPrey: account(
       "continuation",
       "huntersPrey",
