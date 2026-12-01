@@ -69,6 +69,7 @@ import {
 } from "./damage-helpers.ts";
 import {
   applyBattleHitPointDamage,
+  applyHpHealing,
   type SaveGatedConditionDamageRepeatSaveContext,
 } from "./damage-apply.ts";
 import {
@@ -2051,6 +2052,10 @@ export function applyResolvedSpellDamage(
     readonly targetId: BattleCreatureState["combatantId"];
     readonly damageAmount: number;
     readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
+    readonly linkedSelfHealing?: {
+      readonly casterId: CombatantId;
+      readonly dealtDamage: number;
+    };
   },
   critical: boolean,
   context: ResolvedSpellDamageContext,
@@ -2074,7 +2079,7 @@ export function applyResolvedSpellDamage(
     liveTarget,
     resolved.spellDamageReductionConsumption,
   );
-  return applyBattleHitPointDamage({
+  const damaged = applyBattleHitPointDamage({
     state,
     target,
     damageAmount: resolved.damageAmount,
@@ -2090,6 +2095,24 @@ export function applyResolvedSpellDamage(
     ),
     saveGatedConditionDamageRepeatSave,
   });
+  return resolved.linkedSelfHealing === undefined
+    ? damaged
+    : applyLinkedSpellSelfHealing(damaged, resolved.linkedSelfHealing);
+}
+
+function applyLinkedSpellSelfHealing(
+  state: BattleState,
+  healing: { readonly casterId: CombatantId; readonly dealtDamage: number },
+): BattleState {
+  const caster = state.combatants.get(healing.casterId);
+  if (caster === undefined) return state;
+  const healed = applyHpHealing(caster, Math.floor(healing.dealtDamage / 2));
+  return healed === caster
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(healing.casterId, healed),
+      };
 }
 
 export function applySpellDamage(

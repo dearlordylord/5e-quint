@@ -294,6 +294,15 @@ export type SpellObjectContactDamageActiveEffect = BattleSpellEffectBase &
       { readonly kind: "concentration" }
     > & { readonly durationTicks: ElapsedTimeTicks };
   };
+export type SpellSiphoningAttackActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect & {
+    readonly kind: "spellSiphoningAttack";
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "concentration" }
+    > & { readonly durationTicks: ElapsedTimeTicks };
+  };
+
 export type SpatialMeleeSpellAttackProxyRepeatTargeting =
   typeof import("./codecs.ts").SpatialMeleeSpellAttackProxyRepeatTargetingSchema.Type;
 export type SpellConcentrationOrStoredDurationExpiration =
@@ -989,6 +998,7 @@ export type BattleActiveEffect = (
       })
   | SpellCreatedHeldObjectActiveEffect
   | SpellObjectContactDamageActiveEffect
+  | SpellSiphoningAttackActiveEffect
   | SpatialMeleeSpellAttackProxyActiveEffect
   | GlyphDurableOccurrenceActiveEffect
   | ObjectContactPenaltyActiveEffect
@@ -1109,6 +1119,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellWeaponAttackOverride",
   "spellWeaponDamageRider",
   "areaMovementDistanceDamage",
+  "spellSiphoningAttack",
   "spatialMeleeSpellAttackProxy",
   "targetActionEndedSpellCondition",
   "temporaryAbilityCheckRollMode",

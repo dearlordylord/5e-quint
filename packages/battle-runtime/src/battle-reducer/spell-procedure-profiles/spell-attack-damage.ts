@@ -1,3 +1,4 @@
+import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   cantripSpellInvocationScalingFacts,
   leveledSpellInvocationOptions,
@@ -252,6 +253,7 @@ export const SpellAttackDamageInvocationSchema = Schema.Union([
       ...SpellAttackDamageInvocationCommonFields,
       access: LeveledSpellAccessSchema,
       resource: LeveledSpellInvocationResourceSchema,
+      repeatSiphonDurationTicks: Schema.optionalKey(ElapsedTimeTicksSchema),
     }),
   ),
 ]);

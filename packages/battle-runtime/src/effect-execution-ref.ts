@@ -30,6 +30,7 @@ export type ReplayAddressableSpellActiveEffect = Extract<
       | "spellObjectContactDamage"
       | "spellMarkedDamageRider"
       | "spellDashBonusAction"
+      | "spellSiphoningAttack"
       | "spatialMeleeSpellAttackProxy"
       | "possession"
       | "selfTransformation"

@@ -19,13 +19,6 @@
 -- couples a heal amount to another atom's resolved output via the
 -- `damage_dealt` link with `scale = "half"`.
 --
--- PARTIAL CARVEOUT: the "Until the spell ends, you can make the
--- attack again on each of your turns as a Magic action" recast loop
--- is not modeled — no per-turn repeat_cast primitive exists in the
--- surface yet. Only the initial cast's attack → damage + self-heal
--- is encoded here; the concentration duration remains the correct
--- lifecycle marker because the recast window is scoped by it.
-
 let vampiricTouch =
       { kind = "spell"
       , id = "vampiric_touch"
@@ -45,6 +38,10 @@ let vampiricTouch =
           , duration =
               { kind = "concentration"
               , upTo = { unit = "minute", amount = 1 }
+              }
+          , repeatAttack =
+              { kind = "on_caster_spends_action"
+              , cost = { kind = "standard_action", action = "magic" }
               }
           , phases =
               -- Dhall homogeneity: damage.amount is a linear_per_level
@@ -114,7 +111,7 @@ let vampiricTouch =
                         , label = "target"
                         , value =
                             { kind = "target"
-                            , selection = { mode = "one" }
+                            , selection = { mode = "one", targetKinds = [ "creature" ] }
                             }
                         }
                     , attackKind = "melee_spell_attack"

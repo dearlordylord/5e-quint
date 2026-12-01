@@ -1,3 +1,4 @@
+import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { SpellDamageCastingFacts } from "../procedure-execution/spell-invocation-casting-facts.ts";
 // Spell attack damage profile projections extracted from spells-profiles.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-acid-arrow-attack-timing
@@ -21,7 +22,9 @@ import {
 import type { BattleSpellAdmissionSource } from "../battle-state-execution.ts";
 import type { SpellDefinitionRuleFacts } from "../procedure-execution/spell-rule-facts.ts";
 import {
+  isSpellCanonicalDurationValue,
   spellConsumedMaterialEvidencePaths,
+  spellDurationTicksFromCanonicalValue,
   type SpellProcedureMechanicsEvidence,
 } from "./spell-procedure-profiles/spell-mechanics-admission.ts";
 import { Match } from "effect";
@@ -29,6 +32,7 @@ import {
   spellActivationAttachmentPath,
   spellActivationEffectPath,
   spellActivationPhasePath,
+  spellActivationRepeatPath,
   spellDurationEndingPath,
   spellDurationExtensionPath,
   spellDurationValuePath,
@@ -47,7 +51,10 @@ import {
   type SpellTargeting,
   type SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
-import { CHAINED_SPELL_ATTACK_CONTINUATION_LIMIT_KINDS } from "./domain-constants.ts";
+import {
+  CHAINED_SPELL_ATTACK_CONTINUATION_LIMIT_KINDS,
+  STANDARD_CREATURE_MELEE_REACH_FEET,
+} from "./domain-constants.ts";
 import {
   sameStringSet,
   singleTargetSpellRangeFeet,
@@ -104,6 +111,7 @@ export type SpellAttackDamageMechanicsFacts = SpellDefinitionRuleFacts & {
   } | null;
   readonly postDamageRiders: readonly SpellPostDamageRider[];
   readonly objectHitEffect: SpellObjectHitEffect;
+  readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
 };
 
 const SPELL_ATTACK_DAMAGE_PHASE_ORDINAL = PositiveInteger(1);
@@ -409,6 +417,12 @@ function spellAttackDamageSiblingShape(
 export function inspectSpellAttackDamageMechanics(
   source: SpellMechanicsSource,
 ): SpellAttackDamageMechanicsInspection {
+  if (
+    source.mechanics.family === "activation" &&
+    source.mechanics.repeatAttack !== undefined
+  ) {
+    return inspectSiphoningTouchAttack(source.mechanics);
+  }
   const candidate = spellAttackDamageCandidate(source.mechanics);
   if (candidate === null) return { tag: "notRepresented" };
   const { mechanics, phase } = candidate;
@@ -439,6 +453,56 @@ export function inspectSpellAttackDamageMechanics(
     phaseProjection,
     issues,
   });
+}
+
+type SiphoningTouchMechanics = Extract<
+  SpellMechanics,
+  { readonly repeatAttack: object }
+>;
+
+function inspectSiphoningTouchAttack(
+  mechanics: SiphoningTouchMechanics,
+): SpellAttackDamageMechanicsInspection {
+  const duration = mechanics.duration.upTo;
+  if (
+    !isSpellCanonicalDurationValue(duration) ||
+    duration.upcastTiers !== undefined
+  ) {
+    return {
+      tag: "unsupported",
+      issues: [
+        spellAttackDamageMechanicsIssue("duration", spellDurationValuePath()),
+      ],
+    };
+  }
+  const [phase] = mechanics.phases;
+  const [damage] = phase.onHit[0].effects;
+  const evidence = spellAttackDamageMechanicsEvidence(mechanics, phase);
+  return {
+    tag: "supported",
+    facts: {
+      targeting: { kind: "singleCombatant" },
+      rangeFeet: STANDARD_CREATURE_MELEE_REACH_FEET,
+      attackKind: phase.attackKind,
+      missDamage: "none",
+      damageAmount: damage.amount,
+      damageType: { kind: "fixed", damageType: damage.damageType },
+      laterDamage: null,
+      postDamageRiders: [],
+      objectHitEffect: { kind: "none" },
+      repeatSiphonDurationTicks: spellDurationTicksFromCanonicalValue(duration),
+    },
+    evidence: {
+      ...evidence,
+      consumed: [
+        ...evidence.consumed,
+        spellActivationRepeatPath(
+          SPELL_ATTACK_DAMAGE_PHASE_ORDINAL,
+          PositiveInteger(1),
+        ),
+      ],
+    },
+  };
 }
 
 function spellAttackDamageMechanicsResult(input: {
@@ -1458,6 +1522,9 @@ export function spellAttackDamageInvocationsFromFacts(
           },
     postDamageRiders: input.facts.postDamageRiders,
     objectHitEffect: input.facts.objectHitEffect,
+    ...(input.facts.repeatSiphonDurationTicks === undefined
+      ? {}
+      : { repeatSiphonDurationTicks: input.facts.repeatSiphonDurationTicks }),
   };
 
   const {

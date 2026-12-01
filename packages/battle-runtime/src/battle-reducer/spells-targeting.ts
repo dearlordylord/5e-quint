@@ -721,7 +721,9 @@ function ordinarySpellTargetSpatialFactRequest(
                 requiresExactDistance: true as const,
                 requiresEnemyProximityQualification: true as const,
               }
-            : {}),
+            : siphoningTouchRequiresReach(invocation)
+              ? { requiresExactDistance: true as const }
+              : {}),
         },
       };
 }
@@ -740,6 +742,16 @@ export function spellAttackRequiresExactDistance(
     "attackKind" in invocation &&
     invocation.attackKind === "ranged_spell_attack" &&
     "rangeFeet" in invocation
+  );
+}
+
+function siphoningTouchRequiresReach(
+  invocation: RuntimeSpellProcedure,
+): invocation is RuntimeSpellProcedure & { readonly rangeFeet: MovementFeet } {
+  return (
+    invocation.procedure === "spellAttackDamage" &&
+    "repeatSiphonDurationTicks" in invocation &&
+    invocation.repeatSiphonDurationTicks !== undefined
   );
 }
 
@@ -1042,7 +1054,10 @@ export function spellTargetSpatialFactMatches(
   ) {
     return false;
   }
-  if (spellAttackRequiresExactDistance(invocation)) {
+  if (
+    spellAttackRequiresExactDistance(invocation) ||
+    siphoningTouchRequiresReach(invocation)
+  ) {
     return (
       fact.distanceFeet !== undefined &&
       fact.distanceFeet <= invocation.rangeFeet

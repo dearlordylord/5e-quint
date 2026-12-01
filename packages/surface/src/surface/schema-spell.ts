@@ -34,6 +34,7 @@ import {
   DamageTypeSchema,
   DiceAmountSchema,
   DiceDeltaSchema,
+  DiceExprDeltaSchema,
   DiceExprSchema,
   DurationValueSchema,
   GrantedSpellDurationOverrideSchema,
@@ -5179,15 +5180,101 @@ export const SpellDeathAftermathSchema = Schema.Struct({
   control: Schema.Literal("caster_verbal_orders"),
 });
 
-export const ActivationMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
+const SiphoningMeleeSpellAttackPhaseSchema = Schema.Struct({
+  kind: Schema.Literal("attack_roll"),
+  attachment: makeHoleSchema(
+    Schema.Struct({
+      kind: Schema.Literal("target"),
+      rangeOrigin: optionalExact(ForbiddenValueSchema),
+      selection: Schema.Struct({
+        mode: Schema.Literal("one"),
+        targetKinds: Schema.Tuple([Schema.Literal("creature")]),
+        typeFilter: optionalExact(ForbiddenValueSchema),
+        creatureSizeFilter: optionalExact(ForbiddenValueSchema),
+        visibility: optionalExact(ForbiddenValueSchema),
+        relativePosition: optionalExact(ForbiddenValueSchema),
+        disposition: optionalExact(ForbiddenValueSchema),
+        stateFilter: optionalExact(ForbiddenValueSchema),
+      }),
+    }),
+  ),
+  attackKind: Schema.Literal("melee_spell_attack"),
+  onHit: Schema.Tuple([
+    Schema.Struct({
+      kind: Schema.Literal("composite"),
+      effects: Schema.Tuple([
+        Schema.Struct({
+          kind: Schema.Literal("damage"),
+          damageType: DamageTypeSchema,
+          timing: optionalExact(ForbiddenValueSchema),
+          amount: Schema.Struct({
+            kind: Schema.Literal("linear_per_level"),
+            axis: Schema.Literal("slot"),
+            base: DiceExprSchema,
+            perLevel: DiceExprDeltaSchema,
+            startingAtLevel: PositiveIntegerSchema,
+          }),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("heal_hp"),
+          target: Schema.Literal("self"),
+          amount: Schema.Struct({
+            kind: Schema.Literal("linked"),
+            link: Schema.Struct({
+              kind: Schema.Literal("damage_dealt"),
+              scale: Schema.Literal("half"),
+            }),
+          }),
+        }),
+      ]),
+    }),
+  ]),
+  onMiss: Schema.Tuple([Schema.Struct({ kind: Schema.Literal("none") })]),
+  continue: optionalExact(ForbiddenValueSchema),
+});
+
+const RepeatableSiphoningMeleeSpellAttackMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
   Schema.fieldsAssign(
     Schema.Struct({
       family: Schema.Literal("activation"),
-      phases: nonEmpty(ActivationPhaseSchema),
-      deathAftermath: optionalExact(nonEmpty(SpellDeathAftermathSchema)),
+      castingTime: Schema.Struct({
+        kind: Schema.Literal("action"),
+        ritual: optionalExact(ForbiddenValueSchema),
+      }),
+      range: Schema.Struct({ kind: Schema.Literal("self") }),
+      duration: Schema.Struct({
+        kind: Schema.Literal("concentration"),
+        upTo: DurationValueSchema,
+        earlyEnd: optionalExact(ForbiddenValueSchema),
+        permanentIfMaintainedFull: optionalExact(ForbiddenValueSchema),
+      }),
+      phases: Schema.Tuple([SiphoningMeleeSpellAttackPhaseSchema]),
+      repeatAttack: Schema.Struct({
+        kind: Schema.Literal("on_caster_spends_action"),
+        laterTurnsOnly: optionalExact(ForbiddenValueSchema),
+        cost: Schema.Struct({
+          kind: Schema.Literal("standard_action"),
+          action: Schema.Literal("magic"),
+        }),
+      }),
+      deathAftermath: optionalExact(ForbiddenValueSchema),
     }).fields,
   ),
 );
+
+export const ActivationMechanicsSchema = Schema.Union([
+  SpellMechanicsHeaderSchema.pipe(
+    Schema.fieldsAssign(
+      Schema.Struct({
+        family: Schema.Literal("activation"),
+        phases: nonEmpty(ActivationPhaseSchema),
+        deathAftermath: optionalExact(nonEmpty(SpellDeathAftermathSchema)),
+        repeatAttack: optionalExact(ForbiddenValueSchema),
+      }).fields,
+    ),
+  ),
+  RepeatableSiphoningMeleeSpellAttackMechanicsSchema,
+]);
 
 /* v8 ignore start -- @preserve -- these exported declarative schemas initialize during full-suite collection before V8 attributes their statements; schema-spell-readers.test.ts decodes their shapes directly */
 export const ModalActivationMechanicsSchema =

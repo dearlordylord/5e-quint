@@ -5,11 +5,13 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spiritual-weapon-attack-proxy
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-flaming-sphere-hazard-ram
-import type { RepeatSpatialMeleeSpellAttackProxyLiveSpellProcedureExecution } from "./procedure-execution/spell-procedure-execution.ts";
+import type { ElapsedTimeTicks } from "@dnd/shared/elapsed-time";
+import type { RepeatSpatialMeleeSpellAttackProxyLiveSpellProcedureExecution, SpellSiphoningAttackLiveProcedureExecution } from "./procedure-execution/spell-procedure-execution.ts";
 import { Match, Result } from "effect";
 import { spellEffectProcedureRef } from "./identity.ts";
 import type { CreateSpatialMeleeSpellAttackProxySpellProcedureExecution } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
+  BattleActiveEffect,
   BattleCreatureState,
   BattleExecutableSpellInvocation,
 } from "./battle-state-execution.ts";
@@ -23,7 +25,9 @@ export function creatureSpellProcedure(
   actor: BattleCreatureState,
   procedureRef: BattleProcedureExecutionRef,
 ): BattleExecutableSpellInvocation | undefined {
-  return Match.value(actor.origin).pipe(
+  return creatureSiphoningSpellAttacks(actor).find(
+    (invocation) => invocation.sourceProcedureRef === procedureRef,
+  ) ?? Match.value(actor.origin).pipe(
     Match.discriminatorsExhaustive("kind")({
       character: (origin) =>
         characterSpellProcedure(origin.execution, procedureRef, actor),
@@ -113,4 +117,63 @@ export function creatureSpellEffectProcedures(
       },
     ];
   });
+}
+
+/** Repeat attacks derive the originally selected dice from the paid casting procedure. */
+export function creatureSiphoningSpellAttacks(
+  actor: BattleCreatureState,
+): readonly (SpellSiphoningAttackLiveProcedureExecution & {
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+})[] {
+  return actor.activeEffects.flatMap((effect) => {
+    if (effect.kind !== "spellSiphoningAttack") return [];
+    const source = creatureSiphoningSpellAttackSource(actor, effect);
+    if (source === undefined) return [];
+    const ref = spellEffectProcedureRef(effect.sourceProcedureRef, effect.effectRef);
+    if (Result.isFailure(ref)) return [];
+    return [{
+      ...source,
+      sourceProcedureRef: ref.success,
+      access: { tag: "spellEffect", sourceCombatantId: actor.combatantId },
+      resource: { tag: "none" },
+      attackKind: source.attackKind,
+      repeatSiphonDurationTicks: source.repeatSiphonDurationTicks,
+    }];
+  });
+}
+
+export function creatureSiphoningSpellAttackSource(
+  actor: BattleCreatureState,
+  effect: Extract<BattleActiveEffect, { readonly kind: "spellSiphoningAttack" }>,
+) {
+  if (
+    effect.sourceCombatantId !== actor.combatantId ||
+    effect.expiresAt.combatantId !== actor.combatantId ||
+    actor.concentration?.effectKind !== "spellEffect" ||
+    actor.concentration.sourceProcedureRef !== effect.sourceProcedureRef
+  ) return undefined;
+  const source = creatureRetainedSpellProcedureExecution(actor, effect.sourceProcedureRef);
+  return (
+    source !== undefined &&
+    spellAttackHasSiphoningRepeat(source) &&
+    effect.expiresAt.durationTicks > 0 &&
+    effect.expiresAt.durationTicks <= source.repeatSiphonDurationTicks
+  ) ? source : undefined;
+}
+
+export function spellAttackHasSiphoningRepeat<Invocation extends object>(
+  invocation: Invocation,
+): invocation is Invocation & {
+  readonly procedure: "spellAttackDamage";
+  readonly attackKind: "melee_spell_attack";
+  readonly repeatSiphonDurationTicks: ElapsedTimeTicks;
+} {
+  return (
+    "procedure" in invocation &&
+    invocation.procedure === "spellAttackDamage" &&
+    "attackKind" in invocation &&
+    invocation.attackKind === "melee_spell_attack" &&
+    "repeatSiphonDurationTicks" in invocation &&
+    typeof invocation.repeatSiphonDurationTicks === "number"
+  );
 }

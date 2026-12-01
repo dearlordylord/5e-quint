@@ -6,7 +6,9 @@ import counterspellInput from "../../content/counterspell.json";
 import magicMouthInput from "../../content/magic_mouth.json";
 import mirrorImageInput from "../../content/mirror_image.json";
 import plantGrowthInput from "../../content/plant_growth.json";
+import vampiricTouchInput from "../../content/vampiric_touch.json";
 import {
+  ActivationMechanicsSchema,
   AnchoredEventSchema,
   AnchoredFilterSchema,
   AnchoredSignalSchema,
@@ -37,6 +39,94 @@ describe("Surface spell schema readers", () => {
     expect(
       decode(AnchoredTriggerMechanicsSchema, alarmInput.mechanics),
     ).toMatchObject({ family: "anchored_trigger" });
+  });
+
+  test("reads one siphoning attack shared by the cast and its paid repeat", () => {
+    const { mechanics } = vampiricTouchInput;
+    const [attack] = mechanics.phases;
+    if (attack === undefined) {
+      throw new Error("Vampiric Touch fixture is missing its attack phase");
+    }
+    const phase = {
+      ...attack,
+      attachment: {
+        ...attack.attachment,
+        value: {
+          ...attack.attachment.value,
+          selection: { mode: "one", targetKinds: ["creature"] },
+        },
+      },
+    };
+    const repeatAttack = {
+      kind: "on_caster_spends_action",
+      cost: { kind: "standard_action", action: "magic" },
+    };
+    const input = { ...mechanics, phases: [phase], repeatAttack };
+    const decoded = decode(ActivationMechanicsSchema, input);
+    expect(Schema.encodeSync(ActivationMechanicsSchema)(decoded)).toEqual(input);
+
+    const read = Schema.decodeUnknownResult(ActivationMechanicsSchema);
+    for (const malformed of [
+      { ...input, phases: [phase, phase] },
+      { ...input, phases: [{ ...phase, onHit: [{ kind: "none" }] }] },
+      { ...input, phases: [{ ...phase, attackKind: "ranged_spell_attack" }] },
+      { ...input, duration: { kind: "instantaneous" } },
+      {
+        ...input,
+        duration: {
+          ...input.duration,
+          earlyEnd: [{ kind: "target_takes_damage" }],
+        },
+      },
+      {
+        ...input,
+        duration: { ...input.duration, permanentIfMaintainedFull: true },
+      },
+      { ...input, castingTime: { kind: "action", ritual: true } },
+      {
+        ...input,
+        phases: [
+          {
+            ...phase,
+            attachment: {
+              ...phase.attachment,
+              value: { ...phase.attachment.value, rangeOrigin: "spell_sensor" },
+            },
+          },
+        ],
+      },
+      {
+        ...input,
+        phases: [
+          {
+            ...phase,
+            attachment: {
+              ...phase.attachment,
+              value: {
+                ...phase.attachment.value,
+                selection: {
+                  ...phase.attachment.value.selection,
+                  visibility: "caster_can_see",
+                },
+              },
+            },
+          },
+        ],
+      },
+      {
+        ...input,
+        repeatAttack: {
+          ...repeatAttack,
+          cost: { kind: "standard_action", action: "attack" },
+        },
+      },
+      {
+        ...input,
+        repeatAttack: { ...repeatAttack, laterTurnsOnly: true },
+      },
+    ]) {
+      expect(read(malformed)._tag).toBe("Failure");
+    }
   });
 
   test("reads every anchored target, event, filter, and signal shape", () => {

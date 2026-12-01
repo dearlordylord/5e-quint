@@ -11,6 +11,12 @@ import {
   BattleFillSchema,
   battleSnapshotExecutionScopeRefs,
 } from "./battle-reducer/battle-codecs.ts";
+import { SpellSiphoningAttackActiveEffectSchema } from "./active-effect/codecs.ts";
+import {
+  creatureRetainedSpellProcedureExecution,
+  creatureSiphoningSpellAttackSource,
+  spellAttackHasSiphoningRepeat,
+} from "./creature-spell-procedure.ts";
 import { BattleSubjectSchema } from "./battle-subjects.ts";
 import { parseCharacterBattleClassLevels } from "./character-class-level.ts";
 
@@ -57,6 +63,7 @@ import {
   isTableFallResolutionFrame,
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   interruptCheckpointIdentity,
@@ -71,7 +78,10 @@ import {
   sameBattleSubject,
 } from "./battle-subjects.ts";
 import type {
+  BattleCreatureState,
   BattleFill,
+  BattleInterruptCheckpoint,
+  BattleSiphoningSpellCastCommitCheckpoint,
   BattleHole,
   BattleInterruptedProcedure,
   BattleFallingCreatureMitigationTriggerFact,
@@ -645,6 +655,58 @@ function validateRetainedScopeCursors(
   return Result.succeed(undefined);
 }
 
+const decodeRetainedSiphoningSpellAttack = Schema.decodeUnknownResult(
+  Schema.toType(SpellSiphoningAttackActiveEffectSchema),
+  STRICT_OBJECT_PARSE_OPTIONS,
+);
+
+function concentrationRequiresSiphoningSpellAttack(
+  combatant: BattleCreatureState,
+): boolean {
+  const concentration = combatant.concentration;
+  if (concentration?.effectKind !== "spellEffect") return false;
+  const source = creatureRetainedSpellProcedureExecution(
+    combatant,
+    concentration.sourceProcedureRef,
+  );
+  return source !== undefined && spellAttackHasSiphoningRepeat(source);
+}
+
+function validateRetainedSiphoningSpellAttacks(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const combatant of retained.state.combatants.values()) {
+    const effects = combatant.activeEffects.filter(
+      (effect) => effect.kind === "spellSiphoningAttack",
+    );
+    if (effects.length > 1) {
+      return Result.fail(
+        "A saved caster has more than one siphoning spell attack.",
+      );
+    }
+    const [effect] = effects;
+    if (effect === undefined) {
+      if (concentrationRequiresSiphoningSpellAttack(combatant)) {
+        return Result.fail(
+          "A saved concentration is missing its siphoning spell attack.",
+        );
+      }
+      continue;
+    }
+    const decoded = decodeRetainedSiphoningSpellAttack(effect);
+    if (
+      Result.isFailure(decoded) ||
+      creatureSiphoningSpellAttackSource(combatant, decoded.success) ===
+        undefined
+    ) {
+      return Result.fail(
+        "A saved siphoning spell attack has an invalid casting source or duration.",
+      );
+    }
+  }
+  return Result.succeed(undefined);
+}
+
 function validateRetainedProcedureBindings(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -716,6 +778,110 @@ function sameReplaySession(
   );
 }
 
+function validateRetainedSiphoningAttackHitCheckpoints(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const entry of retained.state.interruptStack) {
+    if (entry.kind !== "interruptCheckpoint") continue;
+    const issue = retainedSiphoningAttackHitCheckpointIssue(
+      retained.state,
+      entry.frame,
+    );
+    if (issue !== null) return Result.fail(issue);
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedSiphoningAttackHitCheckpointIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  frame: BattleInterruptCheckpoint,
+): string | null {
+  const continuation = frame.continuation;
+  if (continuation.kind !== "replay") return null;
+  const checkpoint = continuation.siphoningSpellCastCommitCheckpoint;
+  const cast = retainedSiphoningAttackHitCast(state, frame);
+  if (cast === undefined) {
+    return checkpoint === undefined
+      ? null
+      : "A saved paid siphoning checkpoint has no owning attack-hit cast.";
+  }
+  if (checkpoint === undefined) {
+    return "A saved attack-hit cast is missing its paid siphoning checkpoint.";
+  }
+  if (
+    checkpoint.kind !== "siphoningSpellCastCommitApplied" ||
+    checkpoint.actorId !== cast.subject.actorId ||
+    checkpoint.sourceProcedureRef !== cast.subject.procedureRef ||
+    continuation.spatialMeleeSpellAttackProxyCommitCheckpoint !== undefined
+  ) {
+    return "A saved paid siphoning checkpoint belongs to a different cast.";
+  }
+  if (cast.source.resource.tag === "spellSlot" &&
+      !state.currentTurnResources.spellSlotUsesThisTurn.some(
+        (use) => use.kind === "committed" && use.combatantId === checkpoint.actorId,
+      )) {
+    return "A saved paid siphoning checkpoint lacks the committed spell slot.";
+  }
+  return retainedSiphoningMetamagicIssue(
+    cast.actor,
+    cast.subject.metamagic ?? [],
+    continuation.fills,
+    checkpoint,
+  );
+}
+
+function retainedSiphoningAttackHitCast(
+  state: BattleRuntimeSessionContinuation["state"],
+  frame: BattleInterruptCheckpoint,
+) {
+  if (frame.trigger !== "attackHit" || frame.continuation.kind !== "replay")
+    return undefined;
+  const { subject } = frame.continuation;
+  if (
+    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
+    subject.mode.tag !== "cast" ||
+    subject.actorId !== frame.attackerId ||
+    frame.continuation.glyphStoredSpellReleaseReplay !== undefined
+  ) return undefined;
+  const actor = state.combatants.get(subject.actorId);
+  if (actor === undefined) return undefined;
+  const source = creatureRetainedSpellProcedureExecution(actor, subject.procedureRef);
+  return source !== undefined && spellAttackHasSiphoningRepeat(source)
+    ? { actor, subject, source }
+    : undefined;
+}
+
+function retainedSiphoningMetamagicIssue(
+  actor: BattleCreatureState,
+  castChoices: readonly Pick<BattleSiphoningSpellCastCommitCheckpoint["paidMetamagicApplications"][number], "effectKind">[],
+  fills: readonly BattleFill[],
+  checkpoint: BattleSiphoningSpellCastCommitCheckpoint,
+): string | null {
+  const selectedKinds = castChoices.map((choice) => choice.effectKind);
+  if (fills.some(
+    (fill) => fill.kind === "attackRoll" &&
+      fill.value.d20TestRerolls?.some(
+        (decision) => decision.effectKind === SEEKING_METAMAGIC_EFFECT_KIND &&
+          decision.kind !== "decline",
+      ),
+  )) selectedKinds.push(SEEKING_METAMAGIC_EFFECT_KIND);
+
+  const knownOptions = actor.origin.kind === "character"
+    ? actor.origin.metamagic?.knownOptions ?? []
+    : [];
+  return checkpoint.paidMetamagicApplications.length === selectedKinds.length &&
+      checkpoint.paidMetamagicApplications.every((application, index) =>
+        application.effectKind === selectedKinds[index] &&
+        knownOptions.some(
+          (option) => option.effectKind === application.effectKind &&
+            option.sorceryPointCost === application.sorceryPointCost &&
+            option.stackingMode === application.stackingMode,
+        ),
+      )
+    ? null
+    : "A saved paid siphoning checkpoint contradicts its accepted Metamagic choices.";
+}
+
 function validateRetainedSession(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -724,6 +890,8 @@ function validateRetainedSession(
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
+    yield* validateRetainedSiphoningSpellAttacks(retained);
+    yield* validateRetainedSiphoningAttackHitCheckpoints(retained);
   });
 }
 

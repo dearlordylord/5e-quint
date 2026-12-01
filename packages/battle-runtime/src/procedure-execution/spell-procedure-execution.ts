@@ -1350,8 +1350,19 @@ export type SpellAttackDamagePreparedSpellProcedureExecution =
     readonly procedure: "spellAttackDamage";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
+    readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
     readonly targeting: SpellAttackDamageTargeting;
   };
+
+export type SpellSiphoningAttackLiveProcedureExecution = Omit<
+  SpellAttackDamagePreparedSpellProcedureExecution,
+  "access" | "resource" | "attackKind" | "repeatSiphonDurationTicks"
+> & {
+  readonly access: SpellEffectSpellAccess;
+  readonly resource: NoSpellInvocationResource;
+  readonly attackKind: "melee_spell_attack";
+  readonly repeatSiphonDurationTicks: ElapsedTimeTicks;
+};
 
 export type SpellAttackSequenceClassCantripSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1809,11 +1820,15 @@ type SpellExecutionWithLiveEffects<Execution> =
 export type SpellExecutableExecutionOf<Input extends SpellProcedureInput> =
   Input extends { readonly spellRuleFacts: SpellRuleExecutionFacts }
     ? SpellExecutionWithLiveEffects<CorrelatedSpellExecution<Input>>
-    : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>>;
+    : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>> |
+      (Input["procedure"] extends "spellAttackDamage"
+        ? SpellSiphoningAttackLiveProcedureExecution
+        : never);
 export type BattleStoredSpellProcedureExecution =
   SpellProcedureExecution<AnyBattleSpellProcedureExecution>;
 export type RuntimeSpellProcedureExecution =
-  SpellExecutionWithLiveEffects<BattleStoredSpellProcedureExecution>;
+  | SpellExecutionWithLiveEffects<BattleStoredSpellProcedureExecution>
+  | SpellSiphoningAttackLiveProcedureExecution;
 export type BattleSpellProcedureExecution<
   Input extends SpellProcedureInput = never,
 > = ([Input] extends [never]

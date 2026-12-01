@@ -18,10 +18,12 @@ import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   ESCAPE_GRAPPLE_SKILL_NAMES,
   isCharacterProcedureBattleSubject,
+  spellEffectInvocationRef,
 } from "./battle-subjects.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
+import { spellEffectProcedureSource } from "./identity.ts";
 import type {
   BattleAreaId,
   BattleEffectExecutionRef,
@@ -68,7 +70,7 @@ import {
   type BattleSpellProcedureExecution,
 } from "./character-execution-admission.ts";
 import { characterUnitProcedureRefsForAuthoredSelection } from "./battle-composition-admission.ts";
-import { creatureSpellProcedure } from "./creature-spell-procedure.ts";
+import { creatureSpellProcedure, spellAttackHasSiphoningRepeat } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 
@@ -890,6 +892,9 @@ function presentedSpellProcedureJoin(
     }
   >,
 ): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> | undefined {
+  if (subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon") {
+    return presentedSiphoningSpellRepeat(state, context, subject);
+  }
   const procedureRef = subject.procedureRef;
   const invocation = spellPresentationInvocationForProcedure(
     state,
@@ -912,6 +917,47 @@ function presentedSpellProcedureJoin(
       kind: "spell",
       procedureRef,
       invocation: supportedSpellInvocationRef(invocation),
+    },
+  };
+}
+
+function presentedSiphoningSpellRepeat(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: Extract<
+    CharacterProcedureBattleSubject,
+    { readonly tag: "actionSpell"; readonly mode: { readonly tag: "repeatSiphon" } }
+  >,
+): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> | undefined {
+  const actor = state.combatants.get(subject.actorId);
+  const effectSource = spellEffectProcedureSource(subject.procedureRef);
+  if (actor === undefined || effectSource === undefined) return undefined;
+  const execution = creatureSpellProcedure(actor, subject.procedureRef);
+  if (
+    execution === undefined ||
+    !spellAttackHasSiphoningRepeat(execution) ||
+    execution.access.tag !== "spellEffect"
+  ) return undefined;
+  const cast = spellPresentationSourceForProcedure(
+    state,
+    context,
+    subject.actorId,
+    effectSource.sourceProcedureRef,
+  );
+  if (cast === undefined || !spellAttackHasSiphoningRepeat(cast.invocation))
+    return undefined;
+  const spell = cast.invocation.spell;
+  return {
+    label: `${spell.name} attack`,
+    summary: `Repeat the ${spell.name} attack with a Magic action.`,
+    presentation: {
+      kind: "spell",
+      procedureRef: subject.procedureRef,
+      invocation: spellEffectInvocationRef(
+        spell.id,
+        subject.actorId,
+        "spellSiphoningAttack",
+      ),
     },
   };
 }

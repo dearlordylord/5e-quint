@@ -5,6 +5,11 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spellcasting.at-will-group
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP
+import {
+  creatureSiphoningSpellAttacks,
+  spellAttackHasSiphoningRepeat,
+} from "../creature-spell-procedure.ts";
+import { spellTargetHole } from "./spells-targeting.ts";
 import { discoverLongCastingSpellActs } from "./long-casting-discovery.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
 import { Option } from "effect";
@@ -366,7 +371,27 @@ export function discoverSupportedSpellInvocations(
       );
     },
   );
-  return acts
+  const repeatSiphoningActs = spellcastingPreventedByMagicSuppression
+    ? []
+    : creatureSiphoningSpellAttacks(actor).flatMap((invocation) => {
+        if (!naturalSpellActTurnResourceAvailable(state, actorId, invocation))
+          return [];
+        const targetHole = spellTargetHole(state, actorId, invocation);
+        if (targetHole.choices.length === 0) return [];
+        return [{
+          subject: {
+            tag: "actionSpell" as const,
+            actorId,
+            procedureRef: invocation.sourceProcedureRef,
+            mode: {
+              tag: "repeatSiphon" as const,
+              turn: { actorId, round: state.initiative.round },
+            },
+          },
+          initialHoles: [targetHole],
+        }];
+      });
+  return [...acts
     .flatMap((act) =>
       spellActWithQuickenedRewrite({
         act,
@@ -403,7 +428,7 @@ export function discoverSupportedSpellInvocations(
         interruptionReactors,
         act,
       ),
-    );
+    ), ...repeatSiphoningActs];
 }
 
 function spellActWithQuickenedRewrite(input: {
@@ -742,7 +767,10 @@ export function isReadiedSpellInvocation<
   invocation: I,
 ): invocation is I &
   SpellProcedureExecution<ReadiedSpellRuntimeLaneInvocation> {
-  return spellInvocationHasReadiedSpellExecutionShape(invocation);
+  return (
+    !spellAttackHasSiphoningRepeat(invocation) &&
+    spellInvocationHasReadiedSpellExecutionShape(invocation)
+  );
 }
 
 export function readiedSpellAct(
