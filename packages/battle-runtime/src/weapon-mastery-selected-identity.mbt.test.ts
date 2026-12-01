@@ -330,9 +330,6 @@ function observeSapMasteryPropertyRoute(): readonly BattleReducerRouteEvent[] {
 }
 
 function observeToppleMasteryPropertySaveGateRoute(): readonly BattleReducerRouteEvent[] {
-  const state = weaponMasteryBattle("mastery_topple");
-  const scenario = weaponMasteryPropertyScenarios.mastery_topple;
-  const walk = initialWeaponMasteryRouteWalk(state, scenario.attackName);
   return toppleRouteWalk().routeAfterSaveGate;
 }
 
