@@ -3939,8 +3939,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),
@@ -4427,6 +4427,19 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    markedDamageSecondaryTarget: account(
+      "continuation",
+      "markedDamageSecondaryTarget",
+      at(
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "selectMarkedSecondaryDamage",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "settleDeferredMarkedSecondaryDamage",
+      ),
+    ),
     monkFocusBattleOptions: account(
       "operation",
       "monkFocusBattleOptions",
@@ -4462,8 +4475,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),
