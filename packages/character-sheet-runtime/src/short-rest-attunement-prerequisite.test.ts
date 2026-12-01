@@ -25,9 +25,12 @@ import {
 } from "./test-support.test-support.ts";
 
 test("typed item prerequisite and ordinary Short Rest completion and interruption", () => {
-  const decodeAttunement = Schema.decodeUnknownResult(MagicItemAttunementSchema, {
-    onExcessProperty: "error",
-  });
+  const decodeAttunement = Schema.decodeUnknownResult(
+    MagicItemAttunementSchema,
+    {
+      onExcessProperty: "error",
+    },
+  );
   const wizardPrerequisite = { kind: "class_list", classes: ["wizard"] };
   const attunement = {
     requiresAttunement: true,
@@ -35,7 +38,9 @@ test("typed item prerequisite and ordinary Short Rest completion and interruptio
   };
   expect(requireSuccess(decodeAttunement(attunement))).toEqual(attunement);
   expect(
-    Result.isFailure(decodeAttunement({ ...attunement, requiresAttunement: false })),
+    Result.isFailure(
+      decodeAttunement({ ...attunement, requiresAttunement: false }),
+    ),
   ).toBe(true);
   expect(
     Result.isFailure(
