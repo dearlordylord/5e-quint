@@ -244,7 +244,7 @@ function settleHitPointsConditionsSlotsAndPreservedSheetState(): BattleSettlemen
     ...combatant,
     hp: Hp(6),
     tempHp: Hp(3),
-    conditions: applyCondition(
+    standaloneConditions: applyCondition(
       applyCondition(EMPTY_CONDITION_STATE, "poisoned"),
       "prone",
     ),

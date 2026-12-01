@@ -146,7 +146,7 @@ describe("SR-04G spell resolution and active-effect boundaries", () => {
     ] satisfies readonly SpellActiveEffectPostDamageRider[];
 
     expect(riders.map(activeEffectKindForSpellPostDamageRider)).toEqual([
-      "speedDelta",
+      "speedModifier",
       "spellCondition",
       "opportunityAttackDenied",
       "nextAttackRollAgainstSelf",

@@ -67,7 +67,7 @@ describe("battle runtime: attacks against an Unconscious target", () => {
         goblinId,
         battleCreatureStateWithKnockOutPreservedConditions(
           goblin,
-          applyCondition(goblin.conditions, "unconscious"),
+          applyCondition(goblin.standaloneConditions, "unconscious"),
         ),
       ),
     };
@@ -140,7 +140,7 @@ describe("battle runtime: attacks against an Unconscious target", () => {
         goblinId,
         battleCreatureStateWithKnockOutPreservedConditions(
           goblin,
-          applyCondition(goblin.conditions, "unconscious"),
+          applyCondition(goblin.standaloneConditions, "unconscious"),
         ),
       ),
     };

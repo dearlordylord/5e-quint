@@ -28,7 +28,7 @@ import {
   run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   attackRollFill,
@@ -519,8 +519,11 @@ function rayOfEnfeeblementProjection(
         [],
       ) === "disadvantage",
     strAbilityCheckDisadvantage:
-      requiredAbilityCheckRollMode(state.battle.state, spellTargetId, "str") ===
-      "disadvantage",
+      collectedAbilityCheckRollMode(
+        state.battle.state,
+        spellTargetId,
+        "str",
+      ) === "disadvantage",
     strSavingThrowDisadvantage,
     holes: battleHolesToRayHoles(state.holes),
     lastDamageAfterPenalty: state.lastDamageAfterPenalty,

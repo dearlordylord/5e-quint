@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import {
   battleFrontierInterruptDecisionForState,
   interruptDecisionFill,
@@ -7,6 +8,7 @@ import {
   resolveBattleInterrupt,
   battleResolutionHolesForTest,
 } from "./battle-runtime.test-support.ts";
+import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV30B bane bless guidance
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-SPELL-PASS-WITHOUT-TRACE pass_without_trace
@@ -108,10 +110,8 @@ import type {
   BattleState,
 } from "./unit-profile-admission.test-support.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
-import {
-  passivePerceptionModifierDelta,
-  requiredAbilityCheckRollMode,
-} from "./battle-reducer/hole-helpers.ts";
+import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { BattleHoleSchema } from "./index.ts";
 import { Result, Schema } from "effect";
 import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
@@ -257,6 +257,8 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     ).toContainEqual(
       expect.objectContaining({
         kind: "d20RollModifier",
+        spellCombiningKey: spellAdmissionIdentity(spellRecord(blessUnitId))
+          .spellCombiningKey,
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         on: ["attack_roll", "saving_throw"],
@@ -278,6 +280,8 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     const act = spellAct({ session: state, spellId: blessUnitId });
     const priorBlessEffect = {
       kind: "d20RollModifier" as const,
+      spellCombiningKey: spellAdmissionIdentity(spellRecord(blessUnitId))
+        .spellCombiningKey,
       sourceProcedureRef: act.subject.procedureRef,
       sourceCombatantId: spellCasterId,
       on: ["attack_roll", "saving_throw"] as const,
@@ -942,12 +946,12 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
       }),
     );
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "dex", {
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "dex", {
         skill: "stealth",
       }),
     ).toBe("advantage");
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "str", {
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "str", {
         skill: "athletics",
       }),
     ).toBeUndefined();
@@ -2104,6 +2108,9 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
           ownerId: spellCasterId,
           effect: {
             kind: "d20RollModifier",
+            spellCombiningKey: spellAdmissionIdentity(
+              spellRecord(guidanceUnitId),
+            ).spellCombiningKey,
             sourceProcedureRef: act.subject.procedureRef,
             sourceCombatantId: spellCasterId,
             on: ["ability_check"],
@@ -2120,6 +2127,9 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
           ownerId: spellCasterId,
           effect: {
             kind: "d20RollModifier",
+            spellCombiningKey: spellAdmissionIdentity(
+              spellRecord(guidanceUnitId),
+            ).spellCombiningKey,
             sourceProcedureRef: unrelatedSource,
             sourceCombatantId: spellCasterId,
             on: ["ability_check"],
@@ -2365,7 +2375,6 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
                 ),
                 sourceCombatantId: spellCasterId,
                 condition: "poisoned" as const,
-                conditionHadNonSpellSource: true,
                 escape: null,
                 turnStartDamage: null,
                 expiresAt: {
@@ -2375,7 +2384,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
               },
             ],
           },
-          applyCondition(target.conditions, "poisoned"),
+          applyCondition(target.standaloneConditions, "poisoned"),
         ),
       ),
     };
@@ -2422,7 +2431,9 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       throw new Error("Expected Protection from Poison to resolve.");
     }
     const protectedTarget = requireCombatant(resolved.state, spellTargetId);
-    expect(hasCondition(protectedTarget.conditions, "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(protectedTarget), "poisoned")).toBe(
+      false,
+    );
     expect(
       protectedTarget.activeEffects.some(
         (effect) =>
@@ -2538,7 +2549,6 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
 
   test("protection_from_poison projects Advantage on Poisoned end-condition saves", () => {
     const baseSession = spellBattle({ spellSlots: [] });
-    const target = requireCombatant(baseSession.state, spellTargetId);
     const allocatedState = battleStateWithAllocatedEffectOccurrencesForTest({
       state: baseSession.state,
       occurrences: [
@@ -2552,7 +2562,6 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
             ),
             sourceCombatantId: spellCasterId,
             condition: "poisoned",
-            conditionHadNonSpellSource: false,
             heightenedSpellTargetDisadvantage: null,
             save: {
               ability: "con",
@@ -2588,10 +2597,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       ...allocatedState,
       combatants: new Map(allocatedState.combatants).set(
         spellTargetId,
-        battleCreatureStateWithKnockOutPreservedConditions(
-          allocatedTarget,
-          applyCondition(target.conditions, "poisoned"),
-        ),
+        allocatedTarget,
       ),
     };
     const targetTurn = endTurn({ state, actorId: spellCasterId });
@@ -2632,7 +2638,9 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       throw new Error("Expected Poisoned end-condition save to resolve.");
     }
     const savedTarget = requireCombatant(saved.state, spellTargetId);
-    expect(hasCondition(savedTarget.conditions, "poisoned")).toBe(false);
+    expect(hasCondition(combatantConditions(savedTarget), "poisoned")).toBe(
+      false,
+    );
     expect(
       savedTarget.activeEffects.some(
         (effect) => effect.kind === "spellConditionEndTurnSave",

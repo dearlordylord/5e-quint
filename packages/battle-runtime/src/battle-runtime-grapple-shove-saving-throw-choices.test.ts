@@ -31,7 +31,7 @@ function goblinWith(condition: Condition): BattleState {
       goblinId,
       testBattleCreatureStateWithConditions(
         goblin,
-        applyCondition(goblin.conditions, condition),
+        applyCondition(goblin.standaloneConditions, condition),
       ),
     ),
   };
@@ -73,7 +73,7 @@ const paralyzedChoices = [
   {
     ability: "str",
     targetRollModes: [],
-    targetFlatBonuses: [],
+    targetBonuses: [],
     targetAutomaticFailures: [
       { targetId: goblinId, conditions: ["paralyzed"] },
     ],
@@ -81,7 +81,7 @@ const paralyzedChoices = [
   {
     ability: "dex",
     targetRollModes: [],
-    targetFlatBonuses: [],
+    targetBonuses: [],
     targetAutomaticFailures: [
       { targetId: goblinId, conditions: ["paralyzed"] },
     ],

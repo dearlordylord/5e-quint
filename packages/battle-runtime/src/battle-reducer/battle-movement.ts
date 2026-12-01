@@ -55,7 +55,7 @@ export function applyBattleMovement(
       .difficultTerrainAcrobatics === "failed"
       ? battleCreatureStateWithKnockOutPreservedConditions(
           nextMover,
-          applyCondition(nextMover.conditions, "prone"),
+          applyCondition(nextMover.standaloneConditions, "prone"),
         )
       : nextMover;
   const combatants = new Map(state.combatants).set(

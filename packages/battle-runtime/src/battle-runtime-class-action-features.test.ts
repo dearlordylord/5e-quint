@@ -28,6 +28,7 @@ import {
   battleActSpellPresentation,
 } from "./battle-act-composition.ts";
 import {
+  isFeatureSpeedModifierForTest,
   startBattleRight,
   testBattleCreatureStateWithConditions,
   requireResolved,
@@ -1099,7 +1100,7 @@ describe("battle runtime: class action features", () => {
     const steadyAimRefs =
       actorAfterAim?.activeEffects.flatMap((effect) =>
         (effect.kind === "nextAttackRollBySelf" ||
-          effect.kind === "selfSpeedZero") &&
+          isFeatureSpeedModifierForTest(effect, "steadyAim")) &&
         "effectRef" in effect
           ? [effect.effectRef]
           : [],
@@ -1122,8 +1123,10 @@ describe("battle runtime: class action features", () => {
           mode: "advantage",
         }),
         expect.objectContaining({
-          kind: "selfSpeedZero",
+          kind: "speedModifier",
           sourceProcedureRef: steadyAimProcedureRef,
+          change: { kind: "zero" },
+          overlap: { kind: "mostRecentOnly", feature: "steadyAim" },
         }),
       ]),
     );
@@ -1166,7 +1169,9 @@ describe("battle runtime: class action features", () => {
     expect(
       attacked.state.combatants
         .get(fighterId)
-        ?.activeEffects.some((effect) => effect.kind === "selfSpeedZero"),
+        ?.activeEffects.some((effect) =>
+          isFeatureSpeedModifierForTest(effect, "steadyAim"),
+        ),
     ).toBe(true);
     expect(
       attacked.snapshot.combatants.find(
@@ -1185,7 +1190,7 @@ describe("battle runtime: class action features", () => {
         ?.activeEffects.some(
           (effect) =>
             effect.kind === "nextAttackRollBySelf" ||
-            effect.kind === "selfSpeedZero",
+            isFeatureSpeedModifierForTest(effect, "steadyAim"),
         ),
     ).toBe(false);
     expect(
@@ -2069,7 +2074,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "incapacitated"),
+          applyCondition(barbarian.standaloneConditions, "incapacitated"),
         ),
       ),
     };
@@ -2142,7 +2147,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "incapacitated"),
+          applyCondition(barbarian.standaloneConditions, "incapacitated"),
         ),
       ),
     };
@@ -2159,7 +2164,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "unconscious"),
+          applyCondition(barbarian.standaloneConditions, "unconscious"),
         ),
       ),
     };
@@ -2584,7 +2589,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           barbarian,
-          applyCondition(barbarian.conditions, "incapacitated"),
+          applyCondition(barbarian.standaloneConditions, "incapacitated"),
         ),
       ),
     };
@@ -3511,8 +3516,8 @@ describe("battle runtime: class action features", () => {
     expect(
       resolved.state.combatants
         .get(goblinId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "brutalStrikeHamstring",
+        ?.activeEffects.some((effect) =>
+          isFeatureSpeedModifierForTest(effect, "hamstringBlow"),
         ),
     ).toBe(false);
     expect(resolved.state.currentTurnResources.brutalStrike).toEqual({
@@ -4237,19 +4242,15 @@ describe("battle runtime: class action features", () => {
           kind: "activeEffect",
           ownerId: goblinId,
           effect: {
-            kind: "brutalStrikeHamstring",
+            kind: "speedModifier",
             sourceProcedureRef: requireCharacterUnitProcedureRefForTest(
               session,
               wizardId,
               brutalStrikeUnit.id,
             ),
             sourceCombatantId: wizardId,
-            effect: {
-              kind: "hamstringBlow",
-              deltaFeet: movementDeltaFeet(-15),
-              stacking: "mostRecentOnly",
-              expires: "startOfYourNextTurn",
-            },
+            change: { kind: "delta", deltaFeet: movementDeltaFeet(-15) },
+            overlap: { kind: "mostRecentOnly", feature: "hamstringBlow" },
             expiresAt: { kind: "startOfSourceTurn" },
           },
         },
@@ -4341,24 +4342,20 @@ describe("battle runtime: class action features", () => {
     const hamstrings =
       resolved.state.combatants
         .get(goblinId)
-        ?.activeEffects.filter(
-          (effect) => effect.kind === "brutalStrikeHamstring",
+        ?.activeEffects.filter((effect) =>
+          isFeatureSpeedModifierForTest(effect, "hamstringBlow"),
         ) ?? [];
     expect(hamstrings).toEqual([
       expect.objectContaining({
-        kind: "brutalStrikeHamstring",
+        kind: "speedModifier",
         sourceProcedureRef: requireCharacterUnitProcedureRefForTest(
           session,
           fighterId,
           "barbarian_brutal_strike",
         ),
         sourceCombatantId: fighterId,
-        effect: {
-          kind: "hamstringBlow",
-          deltaFeet: movementDeltaFeet(-15),
-          stacking: "mostRecentOnly",
-          expires: "startOfYourNextTurn",
-        },
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(-15) },
+        overlap: { kind: "mostRecentOnly", feature: "hamstringBlow" },
         expiresAt: { kind: "startOfSourceTurn" },
       }),
     ]);
@@ -4382,8 +4379,8 @@ describe("battle runtime: class action features", () => {
     expect(
       fighterTurn.state.combatants
         .get(goblinId)
-        ?.activeEffects.some(
-          (effect) => effect.kind === "brutalStrikeHamstring",
+        ?.activeEffects.some((effect) =>
+          isFeatureSpeedModifierForTest(effect, "hamstringBlow"),
         ),
     ).toBe(false);
   });

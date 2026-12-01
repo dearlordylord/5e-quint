@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE BATTLE.D20_TEST.ROLL_MODIFIER_TERMS
 import { battleGroundObjectState } from "./battle-reducer/object-custody-queries.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -335,6 +335,54 @@ describe("Sanctuary targeting interdiction", () => {
       throw new Error("Expected lost attack to resolve.");
     }
     expect(combatant(lost.state, wardedId).hp).toBe(Hp(12));
+  });
+
+  // rules-glossary.md, "Exhaustion [Condition]": "When you make a D20 Test,
+  // the roll is reduced by 2 times your Exhaustion level."
+  test("an exhausted attacker's Sanctuary save lists its Exhaustion term", () => {
+    const warded = advanceToAttacker(
+      castSanctuary(battleWithSanctuary(), wardedId),
+    );
+    const attacker = combatant(warded.state, attackerId);
+    const state = {
+      ...warded.state,
+      combatants: new Map(warded.state.combatants).set(attackerId, {
+        ...attacker,
+        exhaustionLevel: 3 as const,
+      }),
+    };
+    const attack = attackAct(state);
+    const needsSanctuary = resolveBattleSubject({
+      state,
+      subject: attack.subject,
+      fills: [
+        attackTargetFill(
+          requireHole(attack.initialHoles, "targetChoice"),
+          wardedId,
+          attack.subject,
+        ),
+      ],
+    });
+    if (needsSanctuary.tag !== "needsHoles") {
+      throw new Error("Expected the Sanctuary interdiction hole.");
+    }
+
+    expect(
+      requireHole(
+        battleResolutionHolesForTest(needsSanctuary),
+        "targetingSaveInterdictionOutcome",
+      ).d20RollModifiers,
+    ).toEqual([
+      {
+        source: "exhaustion",
+        delta: { kind: "fixedNumber", sign: "-", amount: 6 },
+      },
+    ]);
+    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+      snapshot: needsSanctuary.snapshot,
+      subject: attack.subject,
+      holes: battleResolutionHolesForTest(needsSanctuary),
+    });
   });
 
   test("an attack prevented by Sanctuary before its roll does not expend ammunition", () => {

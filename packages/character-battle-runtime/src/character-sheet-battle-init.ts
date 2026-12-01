@@ -1,5 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
-import type { BattleCreatureInit } from "@dnd/battle-runtime/consumer-protocol";
+import {
+  LETHAL_EXHAUSTION_LEVEL,
+  type BattleCreatureInit,
+  type BattleExhaustionLevel,
+} from "@dnd/battle-runtime/consumer-protocol";
 import type { CharacterBuildProjectionIssue } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
   characterSheetCurrentHp,
@@ -98,17 +102,9 @@ export function characterSheetBattleInitWithRoute(
       routeEvents: rejectStableRecoveryBattleInitRoute(),
     });
   }
-  const conditions = characterSheetInitialConditions(sheet);
-  if (conditions === null) {
-    return Result.fail({
-      tag: "battleCreatureInitIssue",
-      message: grappledSheetConditionMessage,
-      ...characterBattleInitIssueFactFields({
-        kind: "characterBattleInitialConditions",
-        constraint: "grappledNeedsInitialGrapple",
-      }),
-      routeEvents: rejectCharacterBattleInitProjectionRoute(),
-    });
+  const initialConditions = characterSheetBattleInitialConditions(sheet);
+  if (Result.isFailure(initialConditions)) {
+    return Result.fail(initialConditions.failure);
   }
   if (hasMixedSpellAndPactSlotState(sheet)) {
     return Result.fail({
@@ -156,7 +152,7 @@ export function characterSheetBattleInitWithRoute(
     hitPointMaximum: hitPointMaximum.success.effectiveHitPointMaximum,
     currentHp: characterSheetCurrentHp(sheet),
     tempHp: characterSheetTempHp(sheet),
-    ...withDefinedCharacterBattleSheetState(sheet, conditions),
+    ...withDefinedCharacterBattleSheetState(sheet, initialConditions.success),
     ...(druidWildShapeAvailableForms === undefined
       ? {}
       : { druidWildShapeAvailableForms }),
@@ -318,6 +314,62 @@ function battleDruidWildShapeAvailableFormsFromSheet(input: {
   return forms;
 }
 
+type CharacterSheetBattleInitialConditions = {
+  readonly conditions: NonNullable<CharacterBuildCreatureInput["conditions"]>;
+  readonly exhaustionLevel: BattleExhaustionLevel;
+};
+
+/**
+ * The conditions and Exhaustion level the sheet starts the battle with, or
+ * the issue that refuses a sheet whose condition can't carry into a battle.
+ */
+function characterSheetBattleInitialConditions(
+  sheet: CharacterSheet<BattleSheetHistory>,
+): Result.Result<
+  CharacterSheetBattleInitialConditions,
+  CharacterBattleInitProjectionIssue
+> {
+  const conditions = characterSheetInitialConditions(sheet);
+  if (conditions === null) {
+    return Result.fail({
+      tag: "battleCreatureInitIssue",
+      message: grappledSheetConditionMessage,
+      ...characterBattleInitIssueFactFields({
+        kind: "characterBattleInitialConditions",
+        constraint: "grappledNeedsInitialGrapple",
+      }),
+      routeEvents: rejectCharacterBattleInitProjectionRoute(),
+    });
+  }
+  return Result.map(
+    characterSheetBattleExhaustionLevel(sheet),
+    (exhaustionLevel) => ({ conditions, exhaustionLevel }),
+  );
+}
+
+export const lethalExhaustionSheetMessage =
+  "A Character Sheet at Exhaustion level 6 is dead of Exhaustion, so it can't carry into a battle.";
+
+// rules-glossary.md, "Exhaustion [Condition]": "You die if your Exhaustion
+// level is 6." A battle has no procedure for that death, so a sheet at that
+// level is refused here and every creature in a battle holds 0 to 5.
+function characterSheetBattleExhaustionLevel(
+  sheet: CharacterSheet<BattleSheetHistory>,
+): Result.Result<BattleExhaustionLevel, CharacterBattleInitProjectionIssue> {
+  const exhaustionLevel = sheet.exhaustionLevel;
+  return exhaustionLevel === LETHAL_EXHAUSTION_LEVEL
+    ? Result.fail({
+        tag: "battleCreatureInitIssue",
+        message: lethalExhaustionSheetMessage,
+        ...characterBattleInitIssueFactFields({
+          kind: "characterBattleInitialConditions",
+          constraint: "exhaustionLevelBelowLethal",
+        }),
+        routeEvents: rejectCharacterBattleInitProjectionRoute(),
+      })
+    : Result.succeed(exhaustionLevel);
+}
+
 export const grappledSheetConditionMessage =
   "A Character Sheet's Grappled condition names no grappler or escape DC, so it can't carry into a battle; a battle that starts with the grapple names it in its initial grapples.";
 
@@ -344,7 +396,7 @@ function characterSheetInitialConditions(
 
 function withDefinedCharacterBattleSheetState(
   sheet: CharacterSheet<BattleSheetHistory>,
-  conditions: NonNullable<CharacterBuildCreatureInput["conditions"]>,
+  { conditions, exhaustionLevel }: CharacterSheetBattleInitialConditions,
 ): Pick<
   CharacterBuildCreatureInput,
   "resourceExpenditures" | "heroicInspiration"
@@ -357,6 +409,7 @@ function withDefinedCharacterBattleSheetState(
       | "zeroHpLifecycle"
       | "spellSlots"
       | "bookOfShadowsPresence"
+      | "exhaustionLevel"
     >
   > {
   const positiveHpUnconscious = characterSheetPositiveHpUnconscious(sheet);
@@ -372,6 +425,7 @@ function withDefinedCharacterBattleSheetState(
       : { bookOfShadowsPresence: sheet.bookOfShadowsPresence }),
     resourceExpenditures: sheet.resourceExpenditures,
     heroicInspiration: sheet.heroicInspiration,
+    ...(exhaustionLevel === 0 ? {} : { exhaustionLevel }),
   };
 }
 

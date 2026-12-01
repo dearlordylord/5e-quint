@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
@@ -490,7 +491,7 @@ function resolveStandFromProneCommand(
   const nextActor = {
     ...battleCreatureStateWithKnockOutPreservedConditions(
       actor,
-      removeCondition(actor.conditions, "prone"),
+      removeCondition(actor.standaloneConditions, "prone"),
     ),
     movementSpentFeet: movementFeet(Number(actor.movementSpentFeet) + cost),
   };
@@ -538,7 +539,7 @@ function resolveDropProneCommand(
       actor.combatantId,
       battleCreatureStateWithKnockOutPreservedConditions(
         actor,
-        applyCondition(actor.conditions, "prone"),
+        applyCondition(actor.standaloneConditions, "prone"),
       ),
     ),
   };
@@ -1445,7 +1446,7 @@ function creatureSpaceTraversalPermissionIssue(
   occupant: BattleCreatureState,
   largerCreatureSpacePermission: boolean,
 ): string | null {
-  if (isIncapacitated(occupant.conditions)) return null;
+  if (isIncapacitated(combatantConditions(occupant))) return null;
   /* v8 ignore start -- @preserve -- Malformed creature-space traversal fill: ordinary movers may cross only Incapacitated occupants; the exceptional profile separately admits larger creatures. */
   if (!largerCreatureSpacePermission) {
     return CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE;

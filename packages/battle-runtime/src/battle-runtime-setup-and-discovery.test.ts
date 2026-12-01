@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.COMPOSITION.SHARED_TURN_START
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   startBattleRight,
@@ -565,7 +566,9 @@ describe("battle runtime: setup and discovery", () => {
         ],
       }),
     );
-    expect(shoved.state.combatants.get(goblinId)?.conditions.prone).toBe(true);
+    expect(
+      optionalCombatantConditions(shoved.state.combatants.get(goblinId))?.prone,
+    ).toBe(true);
   });
 
   test("presented snapshots collect every independent roster issue regardless of Initiative order", () => {

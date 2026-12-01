@@ -7,7 +7,7 @@ import { Result } from "effect";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.remarkable-athlete
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { classLevel } from "@dnd/shared/types";
 import type { BattleHole } from "./index.ts";
 import {
@@ -170,22 +170,22 @@ function projectRemarkableAthleteRollModes(
       requiredInitiativeRollModeForCombatant(state, remarkableAthleteActorId) ??
       "normal",
     strengthAthleticsRollMode:
-      requiredAbilityCheckRollMode(state, remarkableAthleteActorId, "str", {
+      collectedAbilityCheckRollMode(state, remarkableAthleteActorId, "str", {
         skill: "athletics",
       }) ?? "normal",
     strengthAcrobaticsRollMode:
-      requiredAbilityCheckRollMode(state, remarkableAthleteActorId, "str", {
+      collectedAbilityCheckRollMode(state, remarkableAthleteActorId, "str", {
         skill: "acrobatics",
       }) ?? "normal",
     plainStrengthRollMode:
-      requiredAbilityCheckRollMode(state, remarkableAthleteActorId, "str") ??
+      collectedAbilityCheckRollMode(state, remarkableAthleteActorId, "str") ??
       "normal",
     dexterityAthleticsRollMode:
-      requiredAbilityCheckRollMode(state, remarkableAthleteActorId, "dex", {
+      collectedAbilityCheckRollMode(state, remarkableAthleteActorId, "dex", {
         skill: "athletics",
       }) ?? "normal",
     unselectedStrengthAthleticsRollMode:
-      requiredAbilityCheckRollMode(state, unselectedActorId, "str", {
+      collectedAbilityCheckRollMode(state, unselectedActorId, "str", {
         skill: "athletics",
       }) ?? "normal",
     criticalMovementOffered: false,

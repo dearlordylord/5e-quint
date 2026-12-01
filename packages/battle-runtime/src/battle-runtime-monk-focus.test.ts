@@ -1450,7 +1450,7 @@ function stateWithIncapacitatedMonk(state: BattleState): BattleState {
       fighterId,
       testBattleCreatureStateWithConditions(
         monk,
-        applyCondition(monk.conditions, "incapacitated"),
+        applyCondition(monk.standaloneConditions, "incapacitated"),
       ),
     ),
   };

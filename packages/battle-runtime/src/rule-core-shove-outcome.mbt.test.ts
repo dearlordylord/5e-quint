@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SHOVE.OUTCOME_AND_PUSH_BOUNDARY
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import {
   MBT_TEST_TIMEOUT_MS,
   booleanValue as booleanField,
@@ -296,7 +297,7 @@ function applyScenario(
   if (targetAfter === undefined) {
     throw new Error("Missing Shove target after resolution.");
   }
-  const targetProne = hasCondition(targetAfter.conditions, "prone");
+  const targetProne = hasCondition(combatantConditions(targetAfter), "prone");
   return withRuleCoreComponentRoute(componentOwner, {
     lastScenario: scenario,
     outcome: projectResolvedShoveOutcome(outcomeValue, pushed, targetProne),

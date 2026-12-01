@@ -119,8 +119,6 @@ describe("Dragonborn Breath Weapon runtime", () => {
         kind: "saveGatedConditionWithRepeat",
         sourceProcedureRef,
         sourceCombatantId: spellCasterId,
-        conditionHadNonSpellProneSource: false,
-        conditionHadNonSpellIncapacitatedSource: false,
         repeatSaveRollMode: null,
         expiresAt: {
           kind: "concentration",

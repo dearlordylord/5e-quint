@@ -59,6 +59,7 @@ import {
 } from "../character-weapon-execution-schema.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-acid-arrow-attack-timing
 import {
+  BATTLE_D20_ROLL_MODIFIER_DIE_SIZES,
   CHARACTER_LEVEL_SCALED_SPELL_ATTACK_COUNTS,
   SLOT_LEVEL_SCALED_SPELL_ATTACK_COUNTS,
   SPELL_CONDITION_ABILITY_CHECK_ACTORS,
@@ -83,6 +84,20 @@ export {
 
 export const BATTLE_SURFACE_SKILLS = SURFACE_SKILLS;
 export const BATTLE_SURFACE_ABILITIES = ABILITIES;
+
+/** A roll modifier effect's number or dice, and whether it adds or subtracts. */
+export const BattleD20RollModifierDeltaSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("fixedNumber"),
+    amount: Schema.Finite,
+    sign: Schema.Literals(["+", "-"]),
+  }),
+  Schema.Struct({
+    dice: Schema.Finite,
+    dieSize: Schema.Literals(BATTLE_D20_ROLL_MODIFIER_DIE_SIZES),
+    sign: Schema.Literals(["+", "-"]),
+  }),
+]);
 
 export const SpellDamageSchema = Schema.Struct({
   expr: DiceExprSchema,

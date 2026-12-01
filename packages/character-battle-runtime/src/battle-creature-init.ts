@@ -129,6 +129,7 @@ export type CharacterBuildCreatureInput = {
   readonly bookOfShadowsPresence?: CharacterBattleBookOfShadowsPresence;
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
+  readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
   readonly druidWildShapeAvailableForms?: readonly StatBlockRecord[];
   readonly ammunitionStocks: CharacterBattleCreatureInit["ammunitionStocks"];
   readonly armorClassBaseChoices?:
@@ -170,6 +171,7 @@ export type CharacterSheetBattleInitInput = Omit<
   | "bookOfShadowsPresence"
   | "resourceExpenditures"
   | "heroicInspiration"
+  | "exhaustionLevel"
   | "druidWildShapeAvailableForms"
 > & {
   readonly sheet: CharacterSheet<BattleSheetHistory>;
@@ -186,7 +188,13 @@ export const CHARACTER_BATTLE_INIT_MAX_HP_EXCEEDS_BUILD_MAX_MESSAGE =
 
 export type CharacterBattleInitiativeProficiencyChoice = "add" | "omit";
 
-/** Query selected passive Initiative facts before the caller rolls and fixes turn order. */
+/**
+ * Query selected passive Initiative facts before the caller rolls and fixes
+ * turn order. This reads the build alone, before the character is in a
+ * battle, so it can't see the character's conditions or effects. Once the
+ * character is admitted, `requiredInitiativeRollModeForCombatant` gives the
+ * whole roll mode from the ability check collector, Poisoned included.
+ */
 export function characterBattleInitiativeRollMode(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
@@ -574,6 +582,7 @@ export function battleCreatureInitFromCharacterBuild(
         unitFeatures,
         resources,
         ...heroicInspirationInit(input.heroicInspiration),
+        ...exhaustionLevelInit(input.exhaustionLevel),
         ...(metamagic === undefined ? {} : { metamagic }),
         ...(spellcasting === undefined ? {} : { spellcasting }),
         ...(druidWildShapeAvailableForms === undefined
@@ -1294,6 +1303,12 @@ function otherOwnedWeaponsInit(
   return EffectArray.isReadonlyArrayNonEmpty(otherOwnedWeapons)
     ? { otherOwnedWeapons }
     : {};
+}
+
+function exhaustionLevelInit(
+  exhaustionLevel: CharacterBattleCreatureInit["exhaustionLevel"],
+): Pick<CharacterBattleCreatureInit, "exhaustionLevel"> {
+  return exhaustionLevel === undefined ? {} : { exhaustionLevel };
 }
 
 function heroicInspirationInit(

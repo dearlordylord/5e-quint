@@ -143,7 +143,7 @@ describe("battle subject action eligibility", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "incapacitated"),
+          applyCondition(fighter.standaloneConditions, "incapacitated"),
         ),
       ),
     };
@@ -579,7 +579,7 @@ describe("battle subject action eligibility", () => {
         familiarId,
         testBattleCreatureStateWithConditions(
           familiarState,
-          applyCondition(familiarState.conditions, "incapacitated"),
+          applyCondition(familiarState.standaloneConditions, "incapacitated"),
         ),
       ),
     };
@@ -682,7 +682,7 @@ describe("battle subject action eligibility", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "incapacitated"),
+          applyCondition(fighter.standaloneConditions, "incapacitated"),
         ),
       ),
     };

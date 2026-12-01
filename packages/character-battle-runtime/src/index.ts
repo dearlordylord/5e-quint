@@ -26,6 +26,7 @@ import {
   type CharacterBattleClassLevels,
   type CharacterBattleRuntimeContext,
   battleStateInitIssueMessage,
+  combatantConditions,
 } from "@dnd/battle-runtime";
 import {
   CHARACTER_SHEET_KNOCKED_OUT_UNCONSCIOUS,
@@ -67,10 +68,7 @@ import {
   deathSaveStateIsStable,
   deathSaveStateSuccesses,
 } from "@dnd/shared-algebras/death-saves-algebra";
-import {
-  EMPTY_CONDITION_STATE,
-  hasCondition,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -1805,7 +1803,7 @@ function druidWildShapeExpenditureFromRemainingUses(input: {
 function characterSheetConditionsFromBattle(
   combatant: BattleCreatureState,
 ): CharacterSheet["conditions"] {
-  const conditions = combatant.conditions ?? EMPTY_CONDITION_STATE;
+  const conditions = combatantConditions(combatant);
   return CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
       condition !== "unconscious" && hasCondition(conditions, condition),
