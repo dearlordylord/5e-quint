@@ -163,10 +163,6 @@ export function createRetainedFamiliarLikeCompanion<
       "Retained companion recast cannot replace the durable identity of an occupied companion slot.",
     );
   }
-  const companionId =
-    existing.tag === "retainedOneAtATime"
-      ? existing.companion.companionId
-      : input.companionId;
   const hitPoints =
     existing.tag === "retainedOneAtATime"
       ? retainedCompanionRecastHitPoints({
@@ -189,10 +185,14 @@ export function createRetainedFamiliarLikeCompanion<
     companion: {
       tag: "retainedOneAtATime",
       companion: {
-        companionId,
+        companionId: input.companionId,
         protocol: source.success.protocol,
         manifestation: {
-          tag: "embodiedOutsideBattle",
+          tag:
+            existing.tag === "retainedOneAtATime" &&
+            existing.companion.manifestation.tag === "temporarilyDismissed"
+              ? "temporarilyDismissed"
+              : "embodiedOutsideBattle",
           selectedForm: input.selectedForm,
           creatureTypeOverride: resolved.success.creatureTypeOverride,
           resolvedStatBlockId: resolved.success.statBlock.id,

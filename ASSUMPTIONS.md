@@ -171,8 +171,10 @@ owner's rest, so the retained companion remains unchanged.
 ## A47: Recasting a retained companion preserves its identity and carries Hit Points
 
 **Assumption:** Recasting Find Familiar while a familiar exists changes that
-familiar's form rather than creating another identity. A living or dismissed
-familiar carries its Hit Points clamped to the new form's maximum and keeps
+familiar's form rather than creating another identity. A temporarily dismissed
+familiar adopts the new form in its pocket dimension. Its owner can then use
+the separate Magic action to recall it. A living or dismissed familiar carries
+its Hit Points clamped to the new form's maximum and keeps
 Temporary Hit Points; a familiar that disappeared at 0 Hit Points reappears
 with the new form's full Hit Points and no Temporary Hit Points. The casting
 route supplies the companion's protocol. Recasting or reappearing the same
@@ -184,7 +186,9 @@ or manifestation does not start the familiar's next turn.
 it to adopt a new eligible form, and that a familiar at 0 Hit Points reappears
 after the spell is cast again. `.references/srd-5.2.1/classes.md`,
 "Level 2: Wild Companion" defines a distinct route that casts Find Familiar
-without Material components and makes the familiar Fey. Neither source
+without Material components and makes the familiar Fey. Neither source explicitly
+says where a temporarily dismissed familiar is after a form change. We apply the
+spell's separate recall and form-change clauses to that case. Neither source
 specifies Hit Point carry-over, reappearance Hit Points, Temporary Hit Points,
 Reaction carry-over, or persistence of a casting route's companion protocol.
 Those details are explicit model choices.
