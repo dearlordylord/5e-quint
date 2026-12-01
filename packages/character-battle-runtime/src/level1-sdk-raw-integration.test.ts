@@ -1893,8 +1893,8 @@ describe("level 1 SDK RAW integration", () => {
     });
   });
 
-  test("Ranger Hunter's Mark resolves from a level-1 prepared spell-list choice through a Spell Slot", () => {
-    const rangerBuild = finalizedLevelOneRangerSpellListHuntersMarkBuild();
+  test("Ranger Favored Enemy keeps Hunter's Mark available through a Spell Slot at level 1", () => {
+    const rangerBuild = finalizedLevelOneRangerHuntersMarkBuild();
     const rangerSpellcasting = rangerBuild.spellcasting?.sources.find(
       (source) => source.sourceUnitId === "class_ranger",
     );
@@ -1903,10 +1903,13 @@ describe("level 1 SDK RAW integration", () => {
       sourceUnitId: "class_ranger",
       spellcastingAbility: "wis",
       preparedSpells: expect.arrayContaining([
-        huntersMarkSpellId,
         "cure_wounds",
+        "ensnaring_strike",
       ]),
     });
+    expect(rangerSpellcasting?.preparedSpells).not.toContain(
+      huntersMarkSpellId,
+    );
     expect(rangerBuild.spellcasting?.slotPools).toMatchObject({
       spellcasting: {
         kind: "spellcasting",
@@ -7767,17 +7770,6 @@ function finalizedLevelOneRangerHuntersMarkBuild(): CharacterBuild {
     preparedSpells: [
       authoredUnitId("cure_wounds"),
       authoredUnitId("ensnaring_strike"),
-    ],
-  });
-}
-
-function finalizedLevelOneRangerSpellListHuntersMarkBuild(): CharacterBuild {
-  return finalizedLevelOneRangerBuild({
-    draftIdText: "draft:l1-sdk-ranger-hunters-mark-spell-slot",
-    expectedBuildLabel: "Ranger Hunter's Mark Spell Slot",
-    preparedSpells: [
-      authoredUnitId(huntersMarkSpellId),
-      authoredUnitId("cure_wounds"),
     ],
   });
 }
