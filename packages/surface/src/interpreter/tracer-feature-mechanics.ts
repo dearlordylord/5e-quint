@@ -181,6 +181,9 @@ export function traceClassFeatureMechanics(
             `pact_slot_recovery\nactivation ${m.activationCost.kind}\n` +
             `resource ${m.resource.kind}\n` +
             `${m.recoveryCap.kind}\n` +
+            (m.recoveryCap.recoverAllAtClassLevel === undefined
+              ? ""
+              : `recover all at class level ${m.recoveryCap.recoverAllAtClassLevel}\n`) +
             `reset ${m.resetCadence.kind}`,
         });
         return [recoveryId];

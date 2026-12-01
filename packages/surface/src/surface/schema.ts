@@ -650,15 +650,32 @@ interface AssignFieldsPreservingChecks<NewFields extends Schema.Struct.Fields>
 const assignFieldsPreservingChecks = <NewFields extends Schema.Struct.Fields>(
   fields: NewFields,
 ) =>
-  Struct.lambda<AssignFieldsPreservingChecks<NewFields>>((struct) =>
-    struct.mapFields(
+  Struct.lambda<AssignFieldsPreservingChecks<NewFields>>((struct) => {
+    const specialized = struct.mapFields(
       (existing) => {
         const { provenance: _provenance, ...withoutProvenance } = existing;
         return { ...withoutProvenance, ...fields };
       },
       { unsafePreserveChecks: true },
-    ),
-  );
+    );
+    const { encodingChecks } = struct.ast;
+    if (encodingChecks === undefined) return specialized;
+
+    // Effect's mapFields preserves decoded checks only. These specializations
+    // replace publication metadata, leaving the fields checked on the wire intact.
+    const ast = specialized.ast;
+    return specialized.rebuild(
+      new SchemaAST.Objects(
+        ast.propertySignatures,
+        ast.indexSignatures,
+        ast.annotations,
+        ast.checks,
+        ast.encoding,
+        ast.context,
+        encodingChecks,
+      ),
+    );
+  });
 
 const specializeUnitRecordSchema = <Fields extends Schema.Struct.Fields>(
   fields: Schema.Struct<Fields>,
