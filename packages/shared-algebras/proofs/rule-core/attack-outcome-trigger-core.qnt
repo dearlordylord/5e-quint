@@ -15,8 +15,9 @@
 //
 // Scope: this module owns whether one attack matches a trigger: its event, and
 // a filter that is a list of alternatives, each a set of facets that must all
-// hold. It does not model what a feature does once it fires, its costs or its
-// once-per-turn limits.
+// hold; and whether a trigger fires only for attacks with given facets, which
+// a feature whose effect needs one of those facts requires. It does not model
+// what a feature does once it fires, its costs or its once-per-turn limits.
 
 module attackOutcomeTriggerCore {
   type AttackOutcomeEvent =
@@ -113,6 +114,52 @@ module attackOutcomeTriggerCore {
   ): bool = anyOf.foldl(false, (matched, facets) =>
     matched or attackOutcomeFacetsHold(facets, facts)
   )
+
+  // A required facet holds in an alternative only when the alternative names
+  // it with the same value; a facet left out could be anything.
+  pure def attackSourceFacetRequired(
+    required: AttackSourceFacet,
+    named: AttackSourceFacet,
+  ): bool = match required {
+    | AnyAttackSource => true
+    | OnlyAttackSource(_) => required == named
+  }
+
+  pure def attackRangeFacetRequired(
+    required: AttackRangeFacet,
+    named: AttackRangeFacet,
+  ): bool = match required {
+    | AnyAttackRange => true
+    | OnlyAttackRange(_) => required == named
+  }
+
+  pure def attackTargetFacetRequired(
+    required: AttackTargetFacet,
+    named: AttackTargetFacet,
+  ): bool = match required {
+    | AnyAttackTarget => true
+    | OnlyAttackTarget(_) => required == named
+  }
+
+  pure def attackOutcomeFacetsNameRequired(
+    required: AttackOutcomeFacets,
+    named: AttackOutcomeFacets,
+  ): bool = all {
+    attackSourceFacetRequired(required.attackSource, named.attackSource),
+    attackRangeFacetRequired(required.attackRange, named.attackRange),
+    attackTargetFacetRequired(required.target, named.target),
+  }
+
+  pure def attackOutcomeTriggerFiresOnlyFor(
+    trigger: AttackOutcomeTrigger,
+    event: AttackOutcomeEvent,
+    required: AttackOutcomeFacets,
+  ): bool = all {
+    trigger.on == event,
+    trigger.anyOf.foldl(true, (every, facets) =>
+      every and attackOutcomeFacetsNameRequired(required, facets)
+    ),
+  }
 
   pure def attackOutcomeTriggerFires(
     trigger: AttackOutcomeTrigger,

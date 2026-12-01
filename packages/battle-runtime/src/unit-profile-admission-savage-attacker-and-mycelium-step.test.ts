@@ -44,6 +44,8 @@ import {
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import { battleWeaponDamageDiceRollChoiceSupportForUnit } from "./unit-feature-support.ts";
+import { WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { BattleState } from "./unit-profile-admission.test-support.ts";
 
 describe("QMBT31 deterministic Savage Attacker profile slice", () => {
@@ -65,7 +67,6 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
         unit,
         damageDiceChoice: {
           optional: true,
-          trigger: savageAttackerSupportProfile.trigger,
           usageLimit: "oncePerTurn",
           diceScope: "weaponDamageDice",
           choose: "eitherRoll",
@@ -95,6 +96,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
     {
       name: "fires on a miss",
       trigger: {
+        kind: "attack_outcome",
         on: "attack_missed",
         filter: { anyOf: [{ attackSource: "weapon" }] },
       },
@@ -102,6 +104,7 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
     {
       name: "fires for an unarmed strike",
       trigger: {
+        kind: "attack_outcome",
         on: "attack_hit",
         filter: {
           anyOf: [
@@ -113,7 +116,11 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
     },
     {
       name: "fires for any attack source",
-      trigger: { on: "attack_hit", filter: { anyOf: [{}] } },
+      trigger: {
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: { anyOf: [{}] },
+      },
     },
   ] as const)(
     "savage attacker support rejects a trigger that $name",
@@ -510,6 +517,30 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
     });
   });
 
+  // An object attack has no Savage Attacker outcome yet, so the Attack action
+  // offers an object target only when no Savage Attacker fires against one.
+  test("savage attacker hides the object target only when its trigger fires against objects", () => {
+    const session = savageAttackerBattle({
+      attack: zeroAbilityWeaponAttack("weapon_longsword"),
+    });
+    const subject = weaponAttackSubject(session, "Longsword");
+    const objectTargetOffered = (state: BattleState) =>
+      requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [] }),
+        "targetChoice",
+      ).attack?.acceptsObjectTarget;
+
+    expect(objectTargetOffered(session.state)).toBeUndefined();
+    expect(
+      objectTargetOffered(
+        withSavageAttackerTrigger(session.state, {
+          on: "attackHit",
+          filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+        }),
+      ),
+    ).toBe(true);
+  });
+
   test("savage attacker cannot be used after a miss or on non-weapon damage", () => {
     const weaponSession = savageAttackerBattle({
       attack: zeroAbilityWeaponAttack("weapon_longsword"),
@@ -688,3 +719,38 @@ describe("QMBT21 Classic non-SRD deterministic feature profile slice", () => {
     );
   });
 });
+
+function withSavageAttackerTrigger(
+  state: BattleState,
+  trigger: AttackOutcomeTrigger,
+): BattleState {
+  const attacker = state.combatants.get(spellCasterId);
+  if (attacker?.origin.kind !== "character") {
+    throw new Error("Expected the Savage Attacker character.");
+  }
+  const origin = attacker.origin;
+  const procedureBindings = origin.execution.procedureBindings.map((binding) =>
+    binding.procedure.kind === "unitSupportProfile" &&
+    typeof binding.procedure.execution === "object" &&
+    binding.procedure.execution.kind ===
+      WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE
+      ? {
+          ...binding,
+          procedure: {
+            ...binding.procedure,
+            execution: { ...binding.procedure.execution, trigger },
+          },
+        }
+      : binding,
+  );
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(spellCasterId, {
+      ...attacker,
+      origin: {
+        ...origin,
+        execution: { ...origin.execution, procedureBindings },
+      },
+    }),
+  };
+}

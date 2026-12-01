@@ -199,10 +199,15 @@ function tracePrimaryTarget(
 export function describeOnHitTrigger(
   t: OnHitTriggerMechanics["trigger"],
 ): string {
-  if ("on" in t) return describeAttackOutcomeTrigger(t);
-  return "weaponFilter" in t
-    ? `(hit with attack roll, ${t.weaponFilter}, ${t.eligibility})`
-    : `(hit with attack roll, ${t.attackFilter}, ${t.prerequisite}, ${t.hitLimit})`;
+  return Match.value(t).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      attack_outcome: describeAttackOutcomeTrigger,
+      hit_with_attack_roll: (hit) =>
+        "weaponFilter" in hit
+          ? `(hit with attack roll, ${hit.weaponFilter}, ${hit.eligibility})`
+          : `(hit with attack roll, ${hit.attackFilter}, ${hit.prerequisite}, ${hit.hitLimit})`,
+    }),
+  );
 }
 
 /** Labels a trigger as its event and the alternatives of its filter. */

@@ -140,6 +140,9 @@ export function attackTargetConstraint(
   );
 }
 
+/** The target kind of an attack whose caller holds the creature it attacked. */
+export const CREATURE_ATTACK_TARGET = "creature" satisfies AttackTargetKind;
+
 /**
  * The facts of a character's attack that an Attack Outcome Trigger's filter
  * reads: what it is made with, whether its attack roll is melee or ranged, and

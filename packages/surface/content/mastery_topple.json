@@ -28,6 +28,7 @@
           }
         ]
       },
+      "kind": "attack_outcome",
       "on": "attack_hit"
     }
   },

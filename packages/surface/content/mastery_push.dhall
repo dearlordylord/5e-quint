@@ -14,7 +14,8 @@ let masteryPush =
           { family = "on_hit_trigger"
           , optional = True
           , trigger =
-              { on = "attack_hit"
+              { kind = "attack_outcome"
+              , on = "attack_hit"
               , filter.anyOf = [ { attackSource = "weapon", target = "creature" } ]
               }
           , effect =

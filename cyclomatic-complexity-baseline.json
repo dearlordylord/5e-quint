@@ -618,7 +618,7 @@
       "module/binding:reactionRollOrDamageReductionMechanicsProjection/call:unit.mechanics.modifiers.flatMap:argument-0": 37,
       "module/binding:remarkableAthleteProfileForUnit": 13,
       "module/binding:saveDamageReplacementMechanicsProjection": 12,
-      "module/binding:weaponDamageDiceRollChoiceProfileForUnit": 11
+      "module/binding:weaponDamageDiceRollChoiceAdmissionForUnit": 11
     },
     "packages/character-battle-runtime/src/battle-character-build-projection.ts": {
       "module/binding:bookOfShadowsSpellAccess": 15,

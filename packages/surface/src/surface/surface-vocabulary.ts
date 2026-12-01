@@ -27,12 +27,12 @@ export const SURFACE_WEAPON_PROPERTIES = [
   SURFACE_WEAPON_PROPERTY_VERSATILE,
 ] as const;
 
-/** The points in an attack that a feature's trigger can name. */
-export const SURFACE_ATTACK_OUTCOME_EVENTS = [
-  "attack_hit",
-  "attack_missed",
-  "attack_damage_dealt",
-] as const;
+/** The attack hits. */
+export const SURFACE_ATTACK_HIT = "attack_hit";
+/** The attack roll misses. */
+export const SURFACE_ATTACK_MISSED = "attack_missed";
+/** The attack hits and deals damage. */
+export const SURFACE_ATTACK_DAMAGE_DEALT = "attack_damage_dealt";
 /** What an attack is made with, as an attack outcome filter names it. */
 export const SURFACE_ATTACK_SOURCES = ["weapon", "unarmed_strike"] as const;
 /** Whether an attack roll is a melee or a ranged attack roll. */

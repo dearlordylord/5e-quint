@@ -17,7 +17,10 @@ import {
 } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { CLASS_NAMES, unitId } from "@dnd/shared/game-facts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import {
+  attackOutcomeTriggerFiresOnlyFor,
+  type AttackOutcomeTrigger,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
 import {
   ARMOR_CATEGORIES,
@@ -80,10 +83,7 @@ import {
   type MonkFocusProcedureFacts,
 } from "./procedure-admission/monk-focus.ts";
 import { admitWeaponMasteryProcedure } from "./procedure-admission/weapon-mastery.ts";
-import {
-  attackOutcomeTriggerFiresOnlyFor,
-  attackOutcomeTriggerForAuthoredTrigger,
-} from "./procedure-admission/attack-outcome-trigger.ts";
+import { attackOutcomeTriggerForAuthoredTrigger } from "./procedure-admission/attack-outcome-trigger.ts";
 export {
   battleWeaponMasteryCleaveSupportForUnit,
   battleWeaponMasteryGrazeSupportForUnit,
@@ -2469,7 +2469,6 @@ export type AcrobaticMovementProfile = {
 
 export type WeaponDamageDiceRollChoiceProfile = {
   readonly optional: true;
-  readonly trigger: AttackOutcomeTrigger;
   readonly usageLimit: "oncePerTurn";
   readonly diceScope: "weaponDamageDice";
   readonly choose: "eitherRoll";
@@ -2996,20 +2995,6 @@ export function battleAttackDamageRiderSupportForUnit(
     : "attackDamageRider";
 }
 
-type OnHitTriggerClassFeatureTrigger = Extract<
-  Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>["mechanics"],
-  { readonly family: "on_hit_trigger" }
->["trigger"];
-
-function isHitWithAttackRollTrigger(
-  trigger: OnHitTriggerClassFeatureTrigger,
-): trigger is Extract<
-  OnHitTriggerClassFeatureTrigger,
-  { readonly kind: "hit_with_attack_roll" }
-> {
-  return "kind" in trigger && trigger.kind === "hit_with_attack_roll";
-}
-
 function attackDamageRiderMechanicsProjection(
   unit: AuthoredUnitSource,
 ): AttackDamageRiderMechanicsProjection | null {
@@ -3021,7 +3006,7 @@ function attackDamageRiderMechanicsProjection(
   }
   const mechanics = unit.mechanics;
   if (
-    !isHitWithAttackRollTrigger(mechanics.trigger) ||
+    mechanics.trigger.kind !== "hit_with_attack_roll" ||
     !("usageLimit" in mechanics) ||
     mechanics.usageLimit.kind !== "once_per_turn" ||
     mechanics.effect.kind !== "add_attack_damage_dice" ||
@@ -3544,12 +3529,12 @@ export function battleWeaponDamageDiceRollChoiceSupportForUnit(
   if (!hasWeaponDamageDiceRollChoiceMechanics(unit)) {
     return null;
   }
-  const profile = weaponDamageDiceRollChoiceProfileForUnit(unit);
-  return profile === null
+  const admission = weaponDamageDiceRollChoiceAdmissionForUnit(unit);
+  return admission === null
     ? "unsupported"
     : {
         kind: WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE,
-        trigger: profile.trigger,
+        trigger: admission.trigger,
       };
 }
 
@@ -5473,9 +5458,19 @@ function isPassiveSpeedKindGrantKind(
   return PASSIVE_SPEED_KIND_GRANT_KINDS.some((kind) => kind === speedKind);
 }
 
-export function weaponDamageDiceRollChoiceProfileForUnit(
+/**
+ * A unit's choice of weapon damage dice, and the Attack Outcome Trigger that
+ * offers it. The support profile carries the trigger; the unit feature carries
+ * the choice.
+ */
+type WeaponDamageDiceRollChoiceAdmission = {
+  readonly trigger: AttackOutcomeTrigger;
+  readonly damageDiceChoice: WeaponDamageDiceRollChoiceProfile;
+};
+
+function weaponDamageDiceRollChoiceAdmissionForUnit(
   unit: AuthoredUnitSource,
-): WeaponDamageDiceRollChoiceProfile | null {
+): WeaponDamageDiceRollChoiceAdmission | null {
   if (unit.kind !== "feat" || unit.mechanics.family !== "on_hit_trigger") {
     return null;
   }
@@ -5495,11 +5490,13 @@ export function weaponDamageDiceRollChoiceProfileForUnit(
     return null;
   }
   return {
-    optional: true,
     trigger,
-    usageLimit: "oncePerTurn",
-    diceScope: "weaponDamageDice",
-    choose: "eitherRoll",
+    damageDiceChoice: {
+      optional: true,
+      usageLimit: "oncePerTurn",
+      diceScope: "weaponDamageDice",
+      choose: "eitherRoll",
+    },
   };
 }
 
@@ -8368,13 +8365,13 @@ function parseWeaponDamageDiceRollChoiceUnitFeatureProfile(
   SupportedUnitFeatureProfile,
   { readonly kind: "weaponDamageDiceRollChoice" }
 > | null {
-  const damageDiceChoice = weaponDamageDiceRollChoiceProfileForUnit(unit);
-  return damageDiceChoice === null
+  const admission = weaponDamageDiceRollChoiceAdmissionForUnit(unit);
+  return admission === null
     ? null
     : {
         kind: "weaponDamageDiceRollChoice",
         unit,
-        damageDiceChoice,
+        damageDiceChoice: admission.damageDiceChoice,
       };
 }
 

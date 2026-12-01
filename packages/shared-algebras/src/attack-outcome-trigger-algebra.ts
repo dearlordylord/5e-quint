@@ -8,6 +8,10 @@
 // with a weapon". This algebra owns whether one attack matches such a trigger;
 // each feature still owns what it does once it fires.
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import {
+  SURFACE_ATTACK_RANGES,
+  SURFACE_ATTACK_TARGET_KINDS,
+} from "@dnd/surface/surface/surface-vocabulary";
 
 /** The points in an attack that a feature's trigger can name. */
 export const ATTACK_OUTCOME_EVENTS = [
@@ -22,11 +26,11 @@ export const ATTACK_SOURCES = ["weapon", "unarmedStrike"] as const;
 export type AttackSource = (typeof ATTACK_SOURCES)[number];
 
 /** Whether the attack roll is a melee or a ranged attack roll. */
-export const ATTACK_RANGES = ["melee", "ranged"] as const;
+export const ATTACK_RANGES = SURFACE_ATTACK_RANGES;
 export type AttackRange = (typeof ATTACK_RANGES)[number];
 
 /** What the attack is made against. */
-export const ATTACK_TARGET_KINDS = ["creature", "object"] as const;
+export const ATTACK_TARGET_KINDS = SURFACE_ATTACK_TARGET_KINDS;
 export type AttackTargetKind = (typeof ATTACK_TARGET_KINDS)[number];
 
 /**
@@ -62,12 +66,20 @@ export function attackOutcomeFacetsHold(
   facets: AttackOutcomeFacets,
   facts: AttackOutcomeFacts,
 ): boolean {
+  return facetsAgreeWhereNamed(facets, facts);
+}
+
+/** Whether each facet the first names has the same value in the second. */
+function facetsAgreeWhereNamed(
+  named: AttackOutcomeFacets,
+  values: AttackOutcomeFacets,
+): boolean {
   return (
-    (facets.attackSource === undefined ||
-      facets.attackSource === facts.attackSource) &&
-    (facets.attackRange === undefined ||
-      facets.attackRange === facts.attackRange) &&
-    (facets.target === undefined || facets.target === facts.target)
+    (named.attackSource === undefined ||
+      named.attackSource === values.attackSource) &&
+    (named.attackRange === undefined ||
+      named.attackRange === values.attackRange) &&
+    (named.target === undefined || named.target === values.target)
   );
 }
 
@@ -87,5 +99,24 @@ export function attackOutcomeTriggerFires(
 ): boolean {
   return (
     trigger.on === event && attackOutcomeFilterMatches(trigger.filter, facts)
+  );
+}
+
+/**
+ * Whether the trigger fires only at the given event, and only for attacks with
+ * every facet the requirement names: each alternative of its filter names each
+ * of those facets with the same value. A feature whose effect needs one of
+ * those facts, such as a creature to act on, admits only such a trigger.
+ */
+export function attackOutcomeTriggerFiresOnlyFor(
+  trigger: AttackOutcomeTrigger,
+  event: AttackOutcomeEvent,
+  required: AttackOutcomeFacets,
+): boolean {
+  return (
+    trigger.on === event &&
+    trigger.filter.anyOf.every((facets) =>
+      facetsAgreeWhereNamed(required, facets),
+    )
   );
 }

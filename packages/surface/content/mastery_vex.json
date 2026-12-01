@@ -24,6 +24,7 @@
           }
         ]
       },
+      "kind": "attack_outcome",
       "on": "attack_damage_dealt"
     }
   },

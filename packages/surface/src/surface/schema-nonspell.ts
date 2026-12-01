@@ -48,7 +48,9 @@ import {
 import { ForbiddenValueSchema, exactOptional } from "./schema-helpers.ts";
 import { MAGIC_INITIATE_SPELL_LISTS } from "./nonspell-vocabulary.ts";
 import {
-  SURFACE_ATTACK_OUTCOME_EVENTS,
+  SURFACE_ATTACK_DAMAGE_DEALT,
+  SURFACE_ATTACK_HIT,
+  SURFACE_ATTACK_MISSED,
   SURFACE_ATTACK_RANGES,
   SURFACE_ATTACK_SOURCES,
   SURFACE_ATTACK_TARGET_KINDS,
@@ -2591,16 +2593,36 @@ export const AttackOutcomeFacetsSchema = Schema.Struct({
   target: exactOptional(Schema.Literals(SURFACE_ATTACK_TARGET_KINDS)),
 });
 
-/**
- * When a feature fires during an attack: the event, and a filter that matches
- * an attack when any one of its alternatives does.
- */
-export const AttackOutcomeTriggerSchema = Schema.Struct({
-  on: Schema.Literals(SURFACE_ATTACK_OUTCOME_EVENTS),
-  filter: Schema.Struct({
-    anyOf: Schema.NonEmptyArray(AttackOutcomeFacetsSchema),
-  }),
+/** Matches an attack when any one of its alternatives does. */
+const AttackOutcomeFilterSchema = Schema.Struct({
+  anyOf: Schema.NonEmptyArray(AttackOutcomeFacetsSchema),
 });
+
+/**
+ * When a feature fires during an attack: the event, and the attacks it fires
+ * for. Each record pins the event its own text names.
+ */
+export const AttackHitTriggerSchema = Schema.Struct({
+  kind: Schema.Literal("attack_outcome"),
+  on: Schema.Literal(SURFACE_ATTACK_HIT),
+  filter: AttackOutcomeFilterSchema,
+});
+export const AttackMissedTriggerSchema = Schema.Struct({
+  kind: Schema.Literal("attack_outcome"),
+  on: Schema.Literal(SURFACE_ATTACK_MISSED),
+  filter: AttackOutcomeFilterSchema,
+});
+export const AttackDamageDealtTriggerSchema = Schema.Struct({
+  kind: Schema.Literal("attack_outcome"),
+  on: Schema.Literal(SURFACE_ATTACK_DAMAGE_DEALT),
+  filter: AttackOutcomeFilterSchema,
+});
+/** An Attack Outcome Trigger at any event. */
+export const AttackOutcomeTriggerSchema = Schema.Union([
+  AttackHitTriggerSchema,
+  AttackMissedTriggerSchema,
+  AttackDamageDealtTriggerSchema,
+]);
 
 export const SneakAttackDamageRiderTriggerSchema = Schema.Struct({
   kind: Schema.Literal("hit_with_attack_roll"),
@@ -2949,14 +2971,14 @@ const OncePerTurnUsageLimitSchema = Schema.Struct({
 export const SapMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(false),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackHitTriggerSchema,
   effect: SapMasteryEffectSchema,
 });
 
 export const PushMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackHitTriggerSchema,
   effect: PushMasteryEffectSchema,
 });
 
@@ -2964,7 +2986,7 @@ export const PushMasteryMechanicsSchema = Schema.Struct({
 export const ToppleMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackHitTriggerSchema,
   effect: ToppleMasteryEffectSchema,
 });
 /* v8 ignore stop -- @preserve */
@@ -2972,21 +2994,21 @@ export const ToppleMasteryMechanicsSchema = Schema.Struct({
 export const SlowMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackDamageDealtTriggerSchema,
   effect: SlowMasteryEffectSchema,
 });
 
 export const VexMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(false),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackDamageDealtTriggerSchema,
   effect: VexMasteryEffectSchema,
 });
 
 export const CleaveMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackHitTriggerSchema,
   effect: GrantWeaponAttackRiderSchema,
   usageLimit: OncePerTurnUsageLimitSchema,
 });
@@ -2994,7 +3016,7 @@ export const CleaveMasteryMechanicsSchema = Schema.Struct({
 export const GrazeMasteryMechanicsSchema = Schema.Struct({
   family: Schema.Literal("weapon_attack_miss_damage"),
   optional: Schema.Literal(true),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackMissedTriggerSchema,
   effect: Schema.Struct({
     kind: Schema.Literal("deal_weapon_damage"),
     amount: Schema.Struct({ kind: Schema.Literal("attack_ability_modifier") }),
@@ -3068,7 +3090,7 @@ export const AttackDamageRiderMechanicsSchema = Schema.Struct({
 export const WeaponDamageDiceRerollMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
-  trigger: AttackOutcomeTriggerSchema,
+  trigger: AttackHitTriggerSchema,
   effect: RerollWeaponDamageDiceRiderSchema,
   usageLimit: OncePerTurnUsageLimitSchema,
 });

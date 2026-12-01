@@ -3,7 +3,6 @@ import type {
   AttackOutcomeEvent,
   AttackOutcomeFacets,
   AttackOutcomeTrigger,
-  AttackSource,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
   AttackOutcomeFacets as AuthoredAttackOutcomeFacets,
@@ -19,13 +18,24 @@ const ATTACK_OUTCOME_EVENT_BY_AUTHORED_EVENT = {
   AttackOutcomeEvent
 >;
 
-const ATTACK_SOURCE_BY_AUTHORED_SOURCE = {
-  weapon: "weapon",
-  unarmed_strike: "unarmedStrike",
-} as const satisfies Record<
-  NonNullable<AuthoredAttackOutcomeFacets["attackSource"]>,
-  AttackSource
->;
+/**
+ * How each authored facet reads in the runtime's vocabulary. Every authored
+ * facet has an entry, so a facet Surface adds can't be dropped silently and
+ * widen the attacks a trigger fires for.
+ */
+const ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET = {
+  attackSource: {
+    weapon: "weapon",
+    unarmed_strike: "unarmedStrike",
+  },
+  attackRange: { melee: "melee", ranged: "ranged" },
+  target: { creature: "creature", object: "object" },
+} as const satisfies {
+  readonly [Facet in keyof Required<AuthoredAttackOutcomeFacets>]: Record<
+    NonNullable<AuthoredAttackOutcomeFacets[Facet]>,
+    NonNullable<AttackOutcomeFacets[Facet]>
+  >;
+};
 
 /** Parses a record's attack outcome trigger into the runtime's vocabulary. */
 export function attackOutcomeTriggerForAuthoredTrigger(
@@ -46,39 +56,16 @@ export function attackOutcomeTriggerForAuthoredTrigger(
 function attackOutcomeFacetsForAuthoredFacets(
   facets: AuthoredAttackOutcomeFacets,
 ): AttackOutcomeFacets {
+  const byFacet = ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET;
   return {
     ...(facets.attackSource === undefined
       ? {}
-      : {
-          attackSource: ATTACK_SOURCE_BY_AUTHORED_SOURCE[facets.attackSource],
-        }),
+      : { attackSource: byFacet.attackSource[facets.attackSource] }),
     ...(facets.attackRange === undefined
       ? {}
-      : { attackRange: facets.attackRange }),
-    ...(facets.target === undefined ? {} : { target: facets.target }),
+      : { attackRange: byFacet.attackRange[facets.attackRange] }),
+    ...(facets.target === undefined
+      ? {}
+      : { target: byFacet.target[facets.target] }),
   };
-}
-
-/**
- * Whether the trigger fires only at the given event, and only for attacks that
- * have every given facet: each alternative of its filter must name each facet
- * with that value. A feature whose effect needs one of those facts, such as a
- * creature to act on or a weapon's damage dice, admits only such a trigger.
- */
-export function attackOutcomeTriggerFiresOnlyFor(
-  trigger: AttackOutcomeTrigger,
-  event: AttackOutcomeEvent,
-  required: AttackOutcomeFacets,
-): boolean {
-  return (
-    trigger.on === event &&
-    trigger.filter.anyOf.every(
-      (facets) =>
-        (required.attackSource === undefined ||
-          facets.attackSource === required.attackSource) &&
-        (required.attackRange === undefined ||
-          facets.attackRange === required.attackRange) &&
-        (required.target === undefined || facets.target === required.target),
-    )
-  );
 }

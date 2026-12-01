@@ -23,6 +23,7 @@
           }
         ]
       },
+      "kind": "attack_outcome",
       "on": "attack_missed"
     }
   },

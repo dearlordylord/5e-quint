@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import {
   attackOutcomeFilterMatches,
   attackOutcomeTriggerFires,
+  attackOutcomeTriggerFiresOnlyFor,
   type AttackOutcomeFacets,
   type AttackOutcomeFacts,
   type AttackOutcomeTrigger,
@@ -178,6 +179,64 @@ describe("attack outcome trigger algebra", () => {
     ).toBe(false);
     expect(
       attackOutcomeFilterMatches({ anyOf: [{}] }, meleeWeaponAttackOnACreature),
+    ).toBe(true);
+  });
+
+  // A mastery acts on the creature it attacked, at one point of the attack;
+  // Cleave's second attack also needs a melee attack roll.
+  test("a trigger fires only for a facet every alternative names", () => {
+    const onACreature: AttackOutcomeFacets = { target: "creature" };
+
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(
+        creatureWeaponHitTrigger,
+        "attackHit",
+        onACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(
+        creatureWeaponHitTrigger,
+        "attackMissed",
+        onACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(
+        savageAttackerTrigger,
+        "attackHit",
+        onACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(cleaveTrigger, "attackHit", {
+        ...onACreature,
+        attackRange: "melee",
+      }),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(creatureWeaponHitTrigger, "attackHit", {
+        ...onACreature,
+        attackRange: "melee",
+      }),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(
+        {
+          on: "attackHit",
+          filter: {
+            anyOf: [
+              weaponAttackOnACreature,
+              { attackSource: "weapon", target: "object" },
+            ],
+          },
+        },
+        "attackHit",
+        onACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(savageAttackerTrigger, "attackHit", {}),
     ).toBe(true);
   });
 });

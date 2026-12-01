@@ -11,7 +11,8 @@ let masteryVex =
           { family = "on_hit_trigger"
           , optional = False
           , trigger =
-              { on = "attack_damage_dealt"
+              { kind = "attack_outcome"
+              , on = "attack_damage_dealt"
               , filter.anyOf = [ { attackSource = "weapon", target = "creature" } ]
               }
           , effect =

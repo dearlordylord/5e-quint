@@ -225,6 +225,7 @@ describe("atomic Weapon Mastery procedure admission", () => {
       unitId: "mastery_sap",
       name: "fires at another point of the attack",
       trigger: {
+        kind: "attack_outcome",
         on: "attack_missed",
         filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
       },
@@ -233,6 +234,7 @@ describe("atomic Weapon Mastery procedure admission", () => {
       unitId: "mastery_slow",
       name: "fires before damage is dealt",
       trigger: {
+        kind: "attack_outcome",
         on: "attack_hit",
         filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
       },
@@ -241,6 +243,7 @@ describe("atomic Weapon Mastery procedure admission", () => {
       unitId: "mastery_push",
       name: "fires for an object target",
       trigger: {
+        kind: "attack_outcome",
         on: "attack_hit",
         filter: { anyOf: [{ attackSource: "weapon" }] },
       },
@@ -249,6 +252,7 @@ describe("atomic Weapon Mastery procedure admission", () => {
       unitId: "mastery_graze",
       name: "fires for an object in one alternative",
       trigger: {
+        kind: "attack_outcome",
         on: "attack_missed",
         filter: {
           anyOf: [
@@ -262,6 +266,7 @@ describe("atomic Weapon Mastery procedure admission", () => {
       unitId: "mastery_graze",
       name: "fires on a hit",
       trigger: {
+        kind: "attack_outcome",
         on: "attack_hit",
         filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
       },

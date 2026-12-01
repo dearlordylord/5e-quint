@@ -34,6 +34,7 @@ import {
   JumpMovementReplacementSchema,
   MagicCircleWardMechanicsSchema,
   OngoingTriggerSchema,
+  GrazeMasteryMechanicsSchema,
   OnHitTriggerMechanicsSchema,
   PublishedSrdSurfaceSchema,
   StoneMergeMechanicsSchema,
@@ -9127,6 +9128,7 @@ describe("SRD Unit catalog boundary", () => {
           optional: true,
           // "when you hit a target with a weapon"
           trigger: {
+            kind: "attack_outcome",
             on: "attack_hit",
             filter: { anyOf: [{ attackSource: "weapon" }] },
           },
@@ -9437,6 +9439,7 @@ describe("SRD Unit catalog boundary", () => {
     };
 
     const weaponHit = {
+      kind: "attack_outcome",
       on: "attack_hit",
       filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
     };
@@ -9554,6 +9557,31 @@ describe("SRD Unit catalog boundary", () => {
       {
         family: "on_hit_trigger",
         optional: false,
+        trigger: { ...weaponHit, on: "attack_missed" },
+        effect: sapEffect,
+      },
+      {
+        family: "on_hit_trigger",
+        optional: false,
+        trigger: weaponHit,
+        effect: vexLikeEffect,
+      },
+      {
+        family: "on_hit_trigger",
+        optional: true,
+        trigger: damagingWeaponHit,
+        effect: cleaveEffect,
+        usageLimit: { kind: "once_per_turn" },
+      },
+      {
+        family: "on_hit_trigger",
+        optional: false,
+        trigger: { on: "attack_hit", filter: weaponHit.filter },
+        effect: sapEffect,
+      },
+      {
+        family: "on_hit_trigger",
+        optional: false,
         trigger: { ...weaponHit, filter: { anyOf: [{ target: "space" }] } },
         effect: sapEffect,
       },
@@ -9572,6 +9600,27 @@ describe("SRD Unit catalog boundary", () => {
           effect: vexLikeEffect,
         }),
       ),
+    ).toBe(true);
+
+    // Graze: "If your attack roll with this weapon misses a creature".
+    const decodeGraze = Schema.decodeUnknownResult(
+      Schema.toType(GrazeMasteryMechanicsSchema),
+      STRICT_OBJECT_PARSE_OPTIONS,
+    );
+    const graze = {
+      family: "weapon_attack_miss_damage",
+      optional: true,
+      trigger: { ...weaponHit, on: "attack_missed" },
+      effect: {
+        kind: "deal_weapon_damage",
+        amount: { kind: "attack_ability_modifier" },
+        damageType: { kind: "weapon_damage_type" },
+        increaseLimit: "attack_ability_modifier_only",
+      },
+    };
+    expect(Result.isSuccess(decodeGraze(graze))).toBe(true);
+    expect(
+      Result.isFailure(decodeGraze({ ...graze, trigger: weaponHit })),
     ).toBe(true);
 
     expect(

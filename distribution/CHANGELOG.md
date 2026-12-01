@@ -3,18 +3,20 @@
 ## 0.2.0 — unreleased
 
 - Weapon Mastery records and Savage Attacker now say when they fire with one
-  Attack Outcome Trigger: `trigger: { on, filter: { anyOf } }`, where `on` is
+  Attack Outcome Trigger:
+  `trigger: { kind: "attack_outcome", on, filter: { anyOf } }`, where `on` is
   `attack_hit`, `attack_missed` or `attack_damage_dealt` and each `anyOf`
   alternative may name an `attackSource` (`weapon` or `unarmed_strike`), an
   `attackRange` (`melee` or `ranged`) and a `target` (`creature` or `object`).
-  This replaces the trigger kinds `weapon_hit`, `weapon_hit_melee_only`,
-  `weapon_hit_with_damage` and `weapon_attack_miss`.
+  Each mastery's schema pins the event its effect acts at. This replaces the trigger kinds
+  `weapon_hit`, `weapon_hit_melee_only`, `weapon_hit_with_damage` and
+  `weapon_attack_miss`.
   Battle reads the trigger: the support profiles `weaponMasterySap`,
   `weaponMasteryTopple`, `weaponMasteryCleave`, `weaponMasteryPush`,
   `weaponMasterySlow`, `weaponMasteryGraze` and `weaponDamageDiceRollChoice`
   are now objects `{ kind, trigger }`, the unit-feature
-  `weaponDamageDiceRollChoice` execution's `damageDiceChoice.trigger` is the
-  trigger instead of `"weaponHit"`, and the new export
+  `weaponDamageDiceRollChoice` execution's `damageDiceChoice` drops its
+  `trigger` field (the support profile carries it), and the new export
   `battleWeaponMasteryGrazeSupportForUnit` admits Graze. Saved battles,
   character executions and continuations that store the old profiles must be
   migrated by hand.

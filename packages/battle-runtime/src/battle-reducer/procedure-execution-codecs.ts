@@ -974,7 +974,6 @@ export const WeaponDamageDiceRollChoiceProcedureExecutionSchema = Schema.Struct(
     kind: Schema.Literal("weaponDamageDiceRollChoice"),
     damageDiceChoice: Schema.Struct({
       optional: Schema.Literal(true),
-      trigger: AttackOutcomeTriggerExecutionSchema,
       usageLimit: Schema.Literal("oncePerTurn"),
       diceScope: Schema.Literal("weaponDamageDice"),
       choose: Schema.Literal("eitherRoll"),

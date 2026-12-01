@@ -171,12 +171,14 @@ import {
   attackActionOptionName,
   attackRollMissToHitReplacementHolePayloadForAttacker,
   attackOutcomeFactsForCharacterAttack,
+  CREATURE_ATTACK_TARGET,
   attackTargetConstraint,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
 import {
   attackOutcomeTriggerFires,
   type AttackOutcomeEvent,
+  type AttackTargetKind,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
   attackAbilityMatchesModifier,
@@ -518,20 +520,21 @@ export function applyWeaponMasterySapOnHit(input: {
 }): BattleState {
   const { state, attacker, target, attack } = input;
   const attackerId = attacker.combatantId;
-  const selection = selectedWeaponMasteryProperty({
+  const selectedMastery = selectedWeaponMasteryProperty({
     attacker,
     attack,
+    target: CREATURE_ATTACK_TARGET,
     supportProfile: WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
     event: "attackHit",
   });
-  if (selection === null) {
+  if (selectedMastery === null) {
     return state;
   }
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
       kind: "nextAttackRollBySelf",
-      sourceProcedureRef: selection.procedureRef,
+      sourceProcedureRef: selectedMastery.procedureRef,
       sourceCombatantId: attackerId,
       mode: "disadvantage",
       expiresAt: { kind: "startOfTurn", combatantId: attackerId },
@@ -543,7 +546,7 @@ export function applyWeaponMasterySapOnHit(input: {
         !(
           effect.kind === "nextAttackRollBySelf" &&
           "sourceProcedureRef" in effect &&
-          effect.sourceProcedureRef === selection.procedureRef &&
+          effect.sourceProcedureRef === selectedMastery.procedureRef &&
           effect.sourceCombatantId === attackerId
         ),
     ),
@@ -656,13 +659,14 @@ export function applyWeaponMasteryPushOnHit(input: {
     }
   | { readonly tag: "invalid"; readonly message: string } {
   const { attacker, target } = input;
-  const selection = selectedWeaponMasteryProperty({
+  const selectedMastery = selectedWeaponMasteryProperty({
     attacker,
     attack: input.attack,
+    target: CREATURE_ATTACK_TARGET,
     supportProfile: WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
     event: "attackHit",
   });
-  if (selection === null) {
+  if (selectedMastery === null) {
     return { tag: "ok", state: input.state, shovePushes: [] };
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -754,20 +758,21 @@ export function applyWeaponMasterySlowAfterDamage(input: {
   }
   const { attacker, target } = input;
   const attackerId = attacker.combatantId;
-  const selection = selectedWeaponMasteryProperty({
+  const selectedMastery = selectedWeaponMasteryProperty({
     attacker,
     attack: input.attack,
+    target: CREATURE_ATTACK_TARGET,
     supportProfile: WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
     event: "attackDamageDealt",
   });
-  if (selection === null) {
+  if (selectedMastery === null) {
     return input.state;
   }
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
       kind: "speedModifier",
-      sourceProcedureRef: selection.procedureRef,
+      sourceProcedureRef: selectedMastery.procedureRef,
       sourceCombatantId: attackerId,
       change: {
         kind: "delta",
@@ -783,7 +788,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
         !(
           effect.kind === "speedModifier" &&
           "sourceProcedureRef" in effect &&
-          effect.sourceProcedureRef === selection.procedureRef
+          effect.sourceProcedureRef === selectedMastery.procedureRef
         ),
     ),
     allocation.effect,
@@ -1324,6 +1329,7 @@ function weaponMasteryCleaveSelection(
   return selectedWeaponMasteryProperty({
     attacker,
     attack,
+    target: CREATURE_ATTACK_TARGET,
     supportProfile: WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
     event: "attackHit",
   });
@@ -1397,12 +1403,12 @@ function creatureSizeIsAtMost(
 /**
  * The attacker's Weapon Mastery of the given kind, when the attack's weapon has
  * that mastery property and the mastery's trigger fires at this event of the
- * attack. A mastery is read only on an attack against a creature: an attack on
- * an object is offered only with a weapon that has no mastery property.
+ * attack against this kind of target.
  */
 export function selectedWeaponMasteryProperty(input: {
   readonly attacker: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
+  readonly target: AttackTargetKind;
   readonly supportProfile: WeaponMasteryPropertySupportProfile;
   readonly event: AttackOutcomeEvent;
 }): SelectedWeaponMasteryProperty | null {
@@ -1422,7 +1428,7 @@ export function selectedWeaponMasteryProperty(input: {
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
-  const facts = attackOutcomeFactsForCharacterAttack(attack, "creature");
+  const facts = attackOutcomeFactsForCharacterAttack(attack, input.target);
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) =>
       candidate.procedure.kind === "unitSupportProfile" &&

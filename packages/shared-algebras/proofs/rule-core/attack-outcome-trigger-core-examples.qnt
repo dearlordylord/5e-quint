@@ -125,4 +125,33 @@ module attackOutcomeTriggerCoreExamples {
     assert(attackOutcomeFilterMatches([unconstrainedFacets], meleeWeaponAttackOnACreature)),
     assert(not(attackOutcomeFilterMatches([], meleeWeaponAttackOnACreature))),
   }
+
+  pure val onACreature: AttackOutcomeFacets = {
+    ...unconstrainedFacets,
+    target: OnlyAttackTarget(CreatureTarget),
+  }
+
+  // A mastery acts on the creature it attacked, at one point of the attack;
+  // Cleave's second attack also needs a melee attack roll.
+  run firesOnlyForNamesTheFacetInEveryAlternative = all {
+    assert(attackOutcomeTriggerFiresOnlyFor(creatureWeaponHitTrigger, AttackHit, onACreature)),
+    assert(not(attackOutcomeTriggerFiresOnlyFor(creatureWeaponHitTrigger, AttackMissed, onACreature))),
+    assert(not(attackOutcomeTriggerFiresOnlyFor(savageAttackerTrigger, AttackHit, onACreature))),
+    assert(attackOutcomeTriggerFiresOnlyFor(
+      cleaveTrigger,
+      AttackHit,
+      { ...onACreature, attackRange: OnlyAttackRange(MeleeAttack) },
+    )),
+    assert(not(attackOutcomeTriggerFiresOnlyFor(
+      creatureWeaponHitTrigger,
+      AttackHit,
+      { ...onACreature, attackRange: OnlyAttackRange(MeleeAttack) },
+    ))),
+    assert(not(attackOutcomeTriggerFiresOnlyFor(
+      { on: AttackHit, anyOf: [weaponHitOnACreature, { ...weaponHitOnACreature, target: OnlyAttackTarget(ObjectTarget) }] },
+      AttackHit,
+      onACreature,
+    ))),
+    assert(attackOutcomeTriggerFiresOnlyFor(savageAttackerTrigger, AttackHit, unconstrainedFacets)),
+  }
 }

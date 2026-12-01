@@ -9,7 +9,11 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 
-import type { AttackOutcomeEvent } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import {
+  attackOutcomeTriggerFiresOnlyFor,
+  type AttackOutcomeEvent,
+  type AttackOutcomeFacets,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
   type BattleWeaponMasterySupportProfile,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
@@ -20,10 +24,7 @@ import {
   WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
   type WeaponMasteryPropertySupportProfile,
 } from "../unit-feature-execution-constants.ts";
-import {
-  attackOutcomeTriggerFiresOnlyFor,
-  attackOutcomeTriggerForAuthoredTrigger,
-} from "./attack-outcome-trigger.ts";
+import { attackOutcomeTriggerForAuthoredTrigger } from "./attack-outcome-trigger.ts";
 
 /** An admitted Weapon Mastery of one kind. */
 export type BattleWeaponMasterySupport<
@@ -328,19 +329,24 @@ export function battleWeaponMasteryGrazeSupportForUnit(
     : "unsupported";
 }
 
+const ON_A_CREATURE = {
+  target: "creature",
+} as const satisfies AttackOutcomeFacets;
+
 /**
  * Each mastery's effect acts on the creature the attack was made against, at
  * one point of the attack, so Battle admits a trigger at that point whose every
- * alternative names a creature target.
+ * alternative names a creature target, and any other facet the effect needs.
  */
 function firesForCreaturesAt(
   trigger: AuthoredAttackOutcomeTrigger,
   event: AttackOutcomeEvent,
+  required: AttackOutcomeFacets = ON_A_CREATURE,
 ): boolean {
   return attackOutcomeTriggerFiresOnlyFor(
     attackOutcomeTriggerForAuthoredTrigger(trigger),
     event,
-    { target: "creature" },
+    { ...required, ...ON_A_CREATURE },
   );
 }
 
@@ -427,7 +433,10 @@ function hasSupportedCleaveMechanics(
   usageLimit: CleaveUsageLimit,
 ): boolean {
   return (
-    firesForCreaturesAt(mechanics.trigger, "attackHit") &&
+    // Cleave: "If you hit a creature with a melee attack roll".
+    firesForCreaturesAt(mechanics.trigger, "attackHit", {
+      attackRange: "melee",
+    }) &&
     mechanics.optional === true &&
     effect.attackKind === "melee_weapon_attack" &&
     hasSupportedCleaveSecondaryTarget(effect) &&

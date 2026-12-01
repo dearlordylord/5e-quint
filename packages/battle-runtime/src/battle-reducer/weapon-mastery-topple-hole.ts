@@ -13,6 +13,7 @@ import {
 import { combatantProficiencyBonus } from "./movement-speed.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import { selectedWeaponMasteryProperty } from "./attack-roll.ts";
+import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
 import { WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE } from "../unit-feature-execution-constants.ts";
 
 export function weaponMasteryToppleSavingThrowHole({
@@ -30,6 +31,7 @@ export function weaponMasteryToppleSavingThrowHole({
   const selection = selectedWeaponMasteryProperty({
     attacker,
     attack,
+    target: CREATURE_ATTACK_TARGET,
     supportProfile: WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
     event: "attackHit",
   });
