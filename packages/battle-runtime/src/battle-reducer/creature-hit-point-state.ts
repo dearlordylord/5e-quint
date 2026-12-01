@@ -25,28 +25,35 @@ export function knockedOutConditionState(
   return KnockedOutConditionState(applyCondition(conditions, "unconscious"));
 }
 
+/** A creature with these standalone conditions; a knocked-out creature stays Unconscious. */
 export function battleCreatureStateWithKnockOutPreservedConditions(
   combatant: BattleCreatureState,
-  conditions: ConditionState,
+  standaloneConditions: ConditionState,
 ): BattleCreatureState {
   return combatant.positiveHpUnconscious === null
-    ? { ...combatant, conditions }
-    : { ...combatant, conditions: knockedOutConditionState(conditions) };
+    ? { ...combatant, standaloneConditions }
+    : {
+        ...combatant,
+        standaloneConditions: knockedOutConditionState(standaloneConditions),
+      };
 }
 
 export function nonKnockOutLifecycleFields(
   hp: Hp,
-  conditions: ConditionState,
+  standaloneConditions: ConditionState,
 ): BattleCreatureKnockOutLifecycle {
-  return { hp, conditions, positiveHpUnconscious: null };
+  return { hp, standaloneConditions, positiveHpUnconscious: null };
 }
 
 export function battleCreatureStateWithoutKnockOut(
   combatant: BattleCreatureState,
   hp: Hp,
-  conditions: ConditionState,
+  standaloneConditions: ConditionState,
 ): BattleCreatureState {
-  return { ...combatant, ...nonKnockOutLifecycleFields(hp, conditions) };
+  return {
+    ...combatant,
+    ...nonKnockOutLifecycleFields(hp, standaloneConditions),
+  };
 }
 
 export function battleCreatureStateWithDamageProjection(
@@ -64,7 +71,7 @@ export function battleCreatureStateWithDamageProjection(
     ...battleCreatureStateWithoutKnockOut(
       combatant,
       projection.nextHp,
-      combatant.conditions,
+      combatant.standaloneConditions,
     ),
     tempHp,
   };

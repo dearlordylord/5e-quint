@@ -1,3 +1,4 @@
+import type { BattleSpellSpeedModifierEffect } from "./active-effect/types.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -104,7 +105,7 @@ import {
   breakBattleConcentration,
 } from "./battle-reducer/damage-apply.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { attackActionOptionName } from "./battle-reducer/statblock-attacks.ts";
 import {
   assertWitnessProtocolConsistentWithScenario,
@@ -258,10 +259,7 @@ type HeroismTurnStartTemporaryHitPointsEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "turnStartTemporaryHitPoints" }
 >;
-type LongstriderSpeedDeltaEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "speedDelta" }
->;
+type LongstriderSpeedDeltaEffect = BattleSpellSpeedModifierEffect<"delta">;
 type SearingSmiteTurnStartDamageAndSaveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellTurnStartDamageAndSave" }
@@ -1533,8 +1531,8 @@ function withFrightenedCaster(state: BattleState): BattleState {
     ...state,
     combatants: new Map(state.combatants).set(casterId, {
       ...caster,
-      conditions: KnockedOutConditionState(
-        applyCondition(caster.conditions, "frightened"),
+      standaloneConditions: KnockedOutConditionState(
+        applyCondition(caster.standaloneConditions, "frightened"),
       ),
     }),
   };
@@ -1765,8 +1763,8 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       ...state,
       combatants: new Map(state.combatants).set(casterId, {
         ...caster,
-        conditions: KnockedOutConditionState(
-          applyCondition(caster.conditions, "frightened"),
+        standaloneConditions: KnockedOutConditionState(
+          applyCondition(caster.standaloneConditions, "frightened"),
         ),
       }),
     };
@@ -4016,7 +4014,9 @@ function longstriderSpeedEffectProjection(
       trackedEffect?.effect,
     ),
     longstriderSpeedEffectTarget: trackedEffect?.target ?? "none",
-    longstriderSpeedDeltaFeet: Number(trackedEffect?.effect.deltaFeet ?? 0),
+    longstriderSpeedDeltaFeet: Number(
+      trackedEffect?.effect.change.deltaFeet ?? 0,
+    ),
   };
 }
 
@@ -4032,7 +4032,9 @@ function longstriderSpeedEffect(state: BattleState):
   }
   const effect = target.activeEffects.find(
     (candidate): candidate is LongstriderSpeedDeltaEffect =>
-      candidate.kind === "speedDelta" &&
+      candidate.kind === "speedModifier" &&
+      candidate.change.kind === "delta" &&
+      candidate.overlap.kind === "sameSpell" &&
       candidate.sourceCombatantId === casterId,
   );
   return effect === undefined ? undefined : { target: "target", effect };
@@ -4277,7 +4279,7 @@ function hexAbilityCheckRollModeFor(
   if (actorId === undefined) {
     return "none";
   }
-  const mode = requiredAbilityCheckRollMode(state, actorId, ability);
+  const mode = collectedAbilityCheckRollMode(state, actorId, ability);
   if (mode === undefined || mode === "normal") {
     return "normal";
   }

@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import {
   cantripSpellInvocationScalingFacts,
   leveledSpellInvocationOptions,
@@ -231,6 +232,7 @@ const SpellAttackDamageInvocationCommonFields = {
   missDamage: SpellAttackMissDamageSchema,
   laterDamage: Schema.NullOr(SpellDamageSchema),
   postDamageRiders: Schema.Array(SpellPostDamageRiderSchema),
+  spellCombiningKey: SpellCombiningKeySchema,
   objectHitEffect: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("none") }),
     Schema.Struct({

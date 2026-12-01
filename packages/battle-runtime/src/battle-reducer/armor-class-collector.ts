@@ -15,6 +15,7 @@ import {
 } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
 import type {
+  BattleActiveEffect,
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
@@ -24,6 +25,7 @@ import {
   unheldLoadoutObjects,
 } from "./creature-state-leaves.ts";
 import { LINKED_DEFENSE_DAMAGE_SHARE_ARMOR_CLASS_BONUS } from "./domain-constants.ts";
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { combatantDruidWildShapeArmorClassState } from "./druid-wild-shape.ts";
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
 
@@ -298,16 +300,35 @@ function creatureBonusSource(
   );
 }
 
+type SpellArmorClassBonusEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: "spellArmorClassBonus" }
+>;
+
+function isSpellArmorClassBonus(
+  effect: BattleActiveEffect,
+): effect is SpellArmorClassBonusEffect {
+  return effect.kind === "spellArmorClassBonus";
+}
+
+// RAW: "Combining Spell Effects": of the castings of one spell, only the
+// highest bonus applies, so two casters' Shield of Faith give +2, not +4.
 function activeEffectContributions(
   state: BattleState,
   creature: BattleCreatureState,
 ): readonly ArmorClassContribution[] {
+  const spellBonuses = combinedSpellEffects(
+    creature.activeEffects.filter(isSpellArmorClassBonus),
+    (effect) => effect.bonus,
+  ).map(
+    (effect): ArmorClassContribution => ({
+      role: "modifier",
+      source: "spellBonus",
+      delta: effect.bonus,
+    }),
+  );
   const effectContributions = creature.activeEffects.flatMap(
     (effect): ArmorClassContribution[] => {
-      if (effect.kind === "spellArmorClassBonus")
-        return [
-          { role: "modifier", source: "spellBonus", delta: effect.bonus },
-        ];
       if (effect.kind === "linkedDefenseResistanceDamageShare")
         return [
           {
@@ -329,8 +350,9 @@ function activeEffectContributions(
     return bound === undefined ? [] : [bound];
   })[0];
   return turnConstraint === undefined
-    ? effectContributions
+    ? [...spellBonuses, ...effectContributions]
     : [
+        ...spellBonuses,
         ...effectContributions,
         {
           role: "modifier",

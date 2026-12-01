@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import {
   applyCondition,
@@ -298,7 +299,7 @@ function directConditionTargetProjection(
   const target = requireCombatant(battle, spellTargetId);
   const effect = directConditionEffects(battle)[0];
   if (effect === undefined) {
-    return hasCondition(target.conditions, "invisible")
+    return hasCondition(combatantConditions(target), "invisible")
       ? { tag: "nonSpellSource" }
       : { tag: "absent" };
   }
@@ -306,7 +307,7 @@ function directConditionTargetProjection(
     effect.expiresAt.kind === "concentration"
       ? Number(effect.expiresAt.durationTicks)
       : 0;
-  return effect.conditionHadNonSpellSource
+  return hasCondition(target.standaloneConditions, "invisible")
     ? { tag: "spellAndNonSpell", durationTicks }
     : { tag: "spellOnly", durationTicks };
 }
@@ -354,7 +355,10 @@ function battleWithTargetNonSpellCondition(battle: BattleState): BattleState {
     ...battle,
     combatants: new Map(battle.combatants).set(spellTargetId, {
       ...target,
-      conditions: applyCondition(target.conditions, "invisible"),
+      standaloneConditions: applyCondition(
+        target.standaloneConditions,
+        "invisible",
+      ),
     }),
   };
 }

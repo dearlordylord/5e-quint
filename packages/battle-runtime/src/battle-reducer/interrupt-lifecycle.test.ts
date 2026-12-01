@@ -276,7 +276,10 @@ describe("interrupt lifecycle", () => {
         choice.subject.readiedSpellCasterId,
         {
           ...responder,
-          conditions: applyCondition(responder.conditions, "incapacitated"),
+          standaloneConditions: applyCondition(
+            responder.standaloneConditions,
+            "incapacitated",
+          ),
         },
       ),
     };
@@ -539,7 +542,10 @@ describe("interrupt lifecycle", () => {
       ...state,
       combatants: new Map(state.combatants).set(fighterId, {
         ...fighter,
-        conditions: applyCondition(fighter.conditions, "incapacitated"),
+        standaloneConditions: applyCondition(
+          fighter.standaloneConditions,
+          "incapacitated",
+        ),
       }),
     };
 

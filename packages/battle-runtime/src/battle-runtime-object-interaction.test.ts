@@ -335,7 +335,7 @@ describe("object interaction", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "incapacitated"),
+          applyCondition(fighter.standaloneConditions, "incapacitated"),
         ),
       ),
     };

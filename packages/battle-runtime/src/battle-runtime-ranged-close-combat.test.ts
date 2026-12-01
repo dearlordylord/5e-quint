@@ -51,7 +51,7 @@ function withFighterCondition(
       fighterId,
       battleCreatureStateWithKnockOutPreservedConditions(
         fighter,
-        applyCondition(fighter.conditions, condition),
+        applyCondition(fighter.standaloneConditions, condition),
       ),
     ),
   };

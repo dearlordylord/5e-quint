@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hunters-prey
 import { optionalProperty } from "./optional-property.ts";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
+import type { BattleExhaustionConditionLevel } from "./battle-reducer/exhaustion.ts";
 import {
   statBlockSpellInvocationAdmissionPlan,
   type StatBlockSpellInvocationAdmissionPlan,
@@ -610,6 +611,8 @@ export type CharacterBattleCreatureInit = {
   readonly resources?: readonly CharacterBattleResourceInit[];
   /** The Character Sheet's Heroic Inspiration. Omission means the character has none. */
   readonly heroicInspiration?: HeroicInspiration;
+  /** The Exhaustion level the character starts with. Omission means none. */
+  readonly exhaustionLevel?: BattleExhaustionConditionLevel;
   readonly metamagic?: CharacterBattleMetamagicInit;
   readonly spellcasting?: CharacterBattleSpellcastingInit;
 };
@@ -628,6 +631,8 @@ export type AuthoredStatBlockBattleInitInput = {
   readonly tempHp?: Hp;
   readonly ammunitionStocks: readonly BattleAmmunitionStock[];
   readonly conditions: readonly StatBlockInitialCondition[];
+  /** The Exhaustion level the creature starts with. Omission means none. */
+  readonly exhaustionLevel?: BattleExhaustionConditionLevel;
 };
 
 export type AuthoredStatBlockBattleInitIssue =
@@ -651,6 +656,7 @@ type RuntimeStatBlockBattleInitInput = {
   readonly tempHp?: Hp;
   readonly ammunitionStocks: readonly BattleAmmunitionStock[];
   readonly conditions: readonly StatBlockInitialCondition[];
+  readonly exhaustionLevel?: BattleExhaustionConditionLevel;
   readonly presentation: BattleStatBlockPresentationSource;
   readonly spellInvocationAdmissionPlan: StatBlockSpellInvocationAdmissionPlan;
 };
@@ -673,6 +679,7 @@ type StatBlockBattleCreatureInit = {
   readonly tempHp: Hp;
   readonly ammunitionStocks: readonly BattleAmmunitionStock[];
   readonly conditions: readonly StatBlockInitialCondition[];
+  readonly exhaustionLevel?: BattleExhaustionConditionLevel;
   readonly presentation: BattleStatBlockPresentationSource;
   readonly spellInvocationAdmissionPlan: StatBlockSpellInvocationAdmissionPlan;
 };
@@ -752,7 +759,10 @@ function battleCreatureInitFromRuntimeStatBlock(
 ): Result.Result<StatBlockBattleCombatantInit, StatBlockBattleInitIssue> {
   const initialConditionImmunityIssue = statBlockInitialConditionImmunityIssue(
     input.statBlock,
-    input.conditions,
+    [
+      ...input.conditions,
+      ...(input.exhaustionLevel === undefined ? [] : (["exhaustion"] as const)),
+    ],
     input.combatantId,
   );
   if (initialConditionImmunityIssue !== null) {
@@ -769,6 +779,9 @@ function battleCreatureInitFromRuntimeStatBlock(
       tempHp: input.tempHp ?? toHp(0),
       ammunitionStocks: input.ammunitionStocks,
       conditions: input.conditions,
+      ...(input.exhaustionLevel === undefined
+        ? {}
+        : { exhaustionLevel: input.exhaustionLevel }),
       presentation: input.presentation,
       spellInvocationAdmissionPlan: input.spellInvocationAdmissionPlan,
     },

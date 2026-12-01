@@ -40,7 +40,7 @@ import {
   interruptDecisionFill,
   paladinsSmiteResource,
   rangerFavoredEnemyResource,
-  requiredAbilityCheckRollMode,
+  collectedAbilityCheckRollMode,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
@@ -167,7 +167,7 @@ describe("battle runtime: Favored Enemy", () => {
       }),
     ]);
     expect(
-      requiredAbilityCheckRollMode(markedSession.state, fighterId, "wis", {
+      collectedAbilityCheckRollMode(markedSession.state, fighterId, "wis", {
         skill: "survival",
         targetId: goblinId,
       }),

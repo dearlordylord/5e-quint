@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // The mutual import cycle with statblock.ts is tolerated
 // because all imported bindings are function values used only at call time.
@@ -678,7 +679,7 @@ export function targetHasAdjacentNonIncapacitatedAlly(
       ally !== undefined &&
       fact.allyId !== attackerId &&
       fact.allyId !== targetId &&
-      !isIncapacitated(ally.conditions)
+      !isIncapacitated(combatantConditions(ally))
     );
   });
 }

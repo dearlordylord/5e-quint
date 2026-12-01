@@ -344,7 +344,7 @@ describe("Cloudkill strong-wind dispersal", () => {
     expect(dispersed.snapshot.obscurementZones).toEqual([]);
     expect(requireCombatant(dispersed.state, spellCasterId)).toMatchObject({
       concentration: null,
-      activeEffects: [expect.objectContaining({ kind: "speedDelta" })],
+      activeEffects: [expect.objectContaining({ kind: "speedModifier" })],
     });
   });
 });

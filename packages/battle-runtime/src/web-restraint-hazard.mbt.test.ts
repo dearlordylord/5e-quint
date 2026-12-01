@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -527,7 +528,7 @@ function webProjection(state: WebRuntimeState): WebRestraintHazardState {
       hazard !== undefined &&
       caster.concentration?.sourceProcedureRef === hazard.sourceProcedureRef &&
       caster.concentration.effectKind === "spellEffect",
-    targetRestrained: target.conditions.restrained,
+    targetRestrained: combatantConditions(target).restrained,
     entrySavedThisTurn:
       hazard?.entrySavedThisTurn.includes(spellTargetId) ?? false,
     startTurnSavedThisTurn:

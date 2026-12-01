@@ -1,3 +1,4 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -190,7 +191,9 @@ describe("battle runtime: Color Spray and Entangle", () => {
       endTurn({ state: nextWizardTurn, actorId: wizardId }),
     );
 
-    expect(expired.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(expired.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ blinded: true }),
       activeEffects: [],
     });
@@ -367,7 +370,9 @@ describe("battle runtime: Color Spray and Entangle", () => {
     ).state;
 
     const broken = breakBattleConcentration(entangled, wizardId);
-    expect(broken.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(broken.combatants.get(skeletonId)),
+    ).toMatchObject({
       conditions: expect.not.objectContaining({ restrained: true }),
       activeEffects: [],
     });
@@ -410,7 +415,9 @@ describe("battle runtime: Color Spray and Entangle", () => {
         fills: [abilityCheckFill(escapeAct.initialHoles[0]!, 12)],
       }),
     );
-    expect(failed.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(failed.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ restrained: true }),
     });
 
@@ -421,7 +428,9 @@ describe("battle runtime: Color Spray and Entangle", () => {
         fills: [abilityCheckFill(escapeAct.initialHoles[0]!, 13)],
       }),
     );
-    expect(escaped.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(escaped.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       conditions: expect.not.objectContaining({ restrained: true }),
       activeEffects: [],
     });
@@ -590,7 +599,9 @@ describe("battle runtime: Color Spray and Entangle", () => {
         ),
     ).toEqual([wizardId]);
     expect(
-      escapedSecondDruidRestraint.combatants.get(skeletonId),
+      withDerivedConditions(
+        escapedSecondDruidRestraint.combatants.get(skeletonId),
+      ),
     ).toMatchObject({
       conditions: expect.objectContaining({ restrained: true }),
     });
@@ -670,7 +681,9 @@ describe("battle runtime: Color Spray and Entangle", () => {
       }),
     );
 
-    expect(recast.state.combatants.get(skeletonId)).toMatchObject({
+    expect(
+      withDerivedConditions(recast.state.combatants.get(skeletonId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ restrained: true }),
     });
     expect(

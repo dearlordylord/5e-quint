@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "d9f4b7c05a9bbca9db055ec103cac90addd052f6",
+    "registryCommit": "01eec78c53936c082c1dff8279e89a01daf69181",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "2c46cefaee0e100c9e3408460d4871f16855c1c004dd6e5fdacb6da42d186bd2"
+        "sha256": "1bf511253a1fae695866b37527cff9707d9b12a3bf11b9be6245e95adbaa746f"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "562c2e3a756ce9501a90382f4c5e7496a6d3dfa37c2ec13ac01947c41531ae96"
+        "sha256": "4392aa18c8b800b7833226758094e832d20bab1be037d5e42f684f5094441086"
       }
     ]
   },
@@ -456,6 +456,7 @@
     "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
     "packages/battle-runtime/src/active-effect/creature-type-protection.ts",
     "packages/battle-runtime/src/active-effect/types.ts",
+    "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
     "packages/battle-runtime/src/battle-reducer/action-eligibility.ts",
     "packages/battle-runtime/src/battle-reducer/action-resource-kinds.ts",
     "packages/battle-runtime/src/battle-reducer/area-wind-strength.ts",
@@ -481,7 +482,6 @@
     "packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts",
     "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
     "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts",
-    "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-checkpoint-identity.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts",

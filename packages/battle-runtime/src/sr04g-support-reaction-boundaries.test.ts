@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { describe, expect, test } from "vitest";
 
 import { movementFeet, spellSlotLevel } from "@dnd/shared/types";
@@ -300,9 +301,13 @@ describe("SR-04G support and reaction projection boundaries", () => {
     ).toEqual({
       kind: "activeEffect",
       activeEffect: {
-        kind: "speedDelta",
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: 10 },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        },
         sourceCombatantId: spellCasterId,
-        deltaFeet: 10,
         expiresAt: { kind: "duration", durationTicks: 600 },
       },
     });
@@ -321,6 +326,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       kind: "activeEffect",
       activeEffect: {
         kind: "spellArmorClassBonus",
+        spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
         sourceCombatantId: spellCasterId,
         bonus: 2,
         negatesRepeatedDamageAllocation: false,
@@ -366,6 +372,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       kind: "hitPointMaximumIncrease",
       activeEffect: {
         kind: "hitPointMaximumIncrease",
+        spellCombiningKey: SpellCombiningKeySchema.make("aid"),
         sourceCombatantId: spellCasterId,
         amount: 15,
         expiresAt: { kind: "duration", durationTicks: 4800 },
@@ -444,6 +451,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       ),
     ).toEqual({
       kind: "d20RollModifier",
+      spellCombiningKey: spellRecord("bless").id,
       sourceCombatantId: spellCasterId,
       on: ["attack_roll", "saving_throw"],
       delta: { dice: 1, dieSize: 4, sign: "+" },
@@ -463,6 +471,7 @@ describe("SR-04G support and reaction projection boundaries", () => {
       ),
     ).toEqual({
       kind: "d20RollModifier",
+      spellCombiningKey: spellRecord("bane").id,
       sourceCombatantId: spellCasterId,
       on: ["attack_roll", "saving_throw"],
       delta: { dice: 1, dieSize: 4, sign: "-" },

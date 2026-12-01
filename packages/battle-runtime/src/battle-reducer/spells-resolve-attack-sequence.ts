@@ -487,6 +487,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (input.partFill.attackRoll === undefined) {
     return needsHolesResult(input.state, input.input.subject, [
       spellAttackSequencePartAttackRollHole(
+        input.state.combatants.get(input.actorId),
         input.invocation,
         input.partIndex,
         requiredRollMode,
@@ -520,6 +521,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     return needsHolesResult(input.state, input.input.subject, [
       attackRollHoleAskedAfterRoll(
         spellAttackSequencePartAttackRollHole(
+          input.state.combatants.get(input.actorId),
           input.invocation,
           input.partIndex,
           requiredRollMode,
@@ -1149,6 +1151,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     requestRoll: (requiredRollMode) =>
       needsHolesResult(input.state, input.input.subject, [
         spellAttackSequencePartAttackRollHole(
+          input.state.combatants.get(input.actorId),
           input.invocation,
           input.partIndex,
           requiredRollMode,
@@ -1187,6 +1190,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     return needsHolesResult(input.state, input.input.subject, [
       attackRollHoleAskedAfterRoll(
         spellAttackSequencePartAttackRollHole(
+          input.state.combatants.get(input.actorId),
           input.invocation,
           input.partIndex,
           requiredRollMode,

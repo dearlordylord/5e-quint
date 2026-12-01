@@ -1,3 +1,4 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV60A protection_from_evil_and_good
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.creature-type-protection-and-charm
@@ -570,7 +571,11 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
       executableCharmInvocation,
       charmEffect,
     );
-    expect(requireCombatant(scopedSourceApplied, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(
+        requireCombatant(scopedSourceApplied, spellTargetId),
+      ),
+    ).toMatchObject({
       conditions: expect.not.objectContaining({ charmed: true }),
       activeEffects: expect.not.arrayContaining([
         expect.objectContaining({
@@ -588,7 +593,9 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
       charmEffect,
     );
     expect(
-      requireCombatant(unscopedSourceApplied, spellTargetId),
+      withDerivedConditions(
+        requireCombatant(unscopedSourceApplied, spellTargetId),
+      ),
     ).toMatchObject({
       conditions: expect.objectContaining({ charmed: true }),
       activeEffects: expect.arrayContaining([
@@ -695,7 +702,9 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
       executableCharmInvocation,
       charmEffect,
     );
-    expect(requireCombatant(afterScopedSource, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(afterScopedSource, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ charmed: true }),
       activeEffects: expect.arrayContaining([
         expect.objectContaining({

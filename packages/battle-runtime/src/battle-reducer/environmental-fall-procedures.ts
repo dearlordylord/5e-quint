@@ -581,6 +581,6 @@ function battleCreatureAfterFallingProne(
 ): BattleCreatureState {
   return battleCreatureStateWithKnockOutPreservedConditions(
     combatant,
-    applyCondition(combatant.conditions, "prone"),
+    applyCondition(combatant.standaloneConditions, "prone"),
   );
 }

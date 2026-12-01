@@ -53,7 +53,7 @@ import { describe, expect, expectTypeOf, test } from "vitest";
 import { INITIAL_TURN_RESOURCES } from "./battle-reducer/battle-runtime-protocol.ts";
 import { concentrationSavingThrowHole } from "./battle-reducer/damage-apply.ts";
 import { combatantEffectiveSize } from "./battle-reducer/druid-wild-shape.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
   EXTENDED_METAMAGIC_EFFECT_KIND,
   QUICKENED_METAMAGIC_EFFECT_KIND,
@@ -1315,7 +1315,7 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
     );
     expect(combatantEffectiveSize(resolved.state, targetState)).toBe("large");
     expect(
-      requiredAbilityCheckRollMode(resolved.state, spellTargetId, "str"),
+      collectedAbilityCheckRollMode(resolved.state, spellTargetId, "str"),
     ).toBe("advantage");
     expect(
       savingThrowTargetModifiers(

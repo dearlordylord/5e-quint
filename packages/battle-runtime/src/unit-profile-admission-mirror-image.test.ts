@@ -629,7 +629,7 @@ function withBlindedAttacker(
     combatants: new Map(state.combatants).set(attackerId, {
       ...battleCreatureStateWithKnockOutPreservedConditions(
         attacker,
-        applyCondition(attacker.conditions, "blinded"),
+        applyCondition(attacker.standaloneConditions, "blinded"),
       ),
     }),
   };

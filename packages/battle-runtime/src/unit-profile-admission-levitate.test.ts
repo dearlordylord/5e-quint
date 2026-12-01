@@ -732,7 +732,7 @@ describe("L12G deterministic Levitate creature admission", () => {
           target.combatantId,
           testBattleCreatureStateWithConditions(
             target,
-            applyCondition(target.conditions, "prone"),
+            applyCondition(target.standaloneConditions, "prone"),
           ),
         ),
       },

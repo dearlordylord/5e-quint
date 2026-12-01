@@ -254,7 +254,7 @@ test("admitted proximity uses live enemy conditions and rejects a vanished enemy
       goblinId,
       battleCreatureStateWithKnockOutPreservedConditions(
         enemy,
-        applyCondition(enemy.conditions, "incapacitated"),
+        applyCondition(enemy.standaloneConditions, "incapacitated"),
       ),
     ),
   };

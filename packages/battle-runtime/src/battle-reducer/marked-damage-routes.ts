@@ -8,7 +8,12 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { requiredAbilityCheckRollMode } from "./hole-helpers.ts";
+import {
+  abilityCheckRollContributions,
+  abilityCheckRollModeFromContributions,
+  type AbilityCheckRollModeContribution,
+} from "./ability-check-roll-mode-collector.ts";
+import { searchAbilityCheck } from "./hole-helpers.ts";
 import {
   spellSlotFallbackActiveEffectRouteNextDiscoveryOwner,
   battleReducerRouteFill,
@@ -282,6 +287,19 @@ export function markedDamageRiderWeaponAttackRouteForDiscoveredAct(
   );
 }
 
+// The Search check the action rolled, Help included.
+function searchCheckContributions(
+  input: BattleResolutionInput,
+  searcherId: CombatantId,
+): readonly AbilityCheckRollModeContribution[] {
+  const target = input.fills.find((fill) => fill.kind === "targetChoice");
+  return abilityCheckRollContributions(
+    input.state,
+    searcherId,
+    searchAbilityCheck(target?.value),
+  );
+}
+
 export function markedDamageRiderAbilityCheckRollModeRouteForResolution(
   input: BattleResolutionInput,
   result: BattleResolutionResult,
@@ -293,11 +311,13 @@ export function markedDamageRiderAbilityCheckRollModeRouteForResolution(
   ) {
     return undefined;
   }
-  const fill = input.fills.at(-1);
+  const contributions =
+    input.fills.at(-1)?.kind === "abilityCheck"
+      ? searchCheckContributions(input, input.subject.actorId)
+      : [];
   if (
-    fill?.kind !== "abilityCheck" ||
-    requiredAbilityCheckRollMode(input.state, input.subject.actorId, "wis") !==
-      "disadvantage"
+    !contributions.some(({ source }) => source === "markingCreatureRider") ||
+    abilityCheckRollModeFromContributions(contributions) !== "disadvantage"
   ) {
     return undefined;
   }

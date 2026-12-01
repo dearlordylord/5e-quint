@@ -1349,7 +1349,6 @@ function fighterSpellConditionEndTurnSaveEffect(): Extract<
   return {
     kind: "spellConditionEndTurnSave",
     condition: "poisoned",
-    conditionHadNonSpellSource: false,
     heightenedSpellTargetDisadvantage: null,
     save: {
       ability: "con",

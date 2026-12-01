@@ -102,10 +102,22 @@ function spendChannelDivinity(
   if (resolved.tag !== "resolved") {
     throw new Error(`Sacred Weapon: ${resolved.tag}`);
   }
+  const dismissal = sacredWeapon(resolved.session);
+  if (dismissal === undefined) {
+    throw new Error("Expected Sacred Weapon dismissal.");
+  }
+  const dismissed = resolveBattleRuntimeSubject({
+    session: resolved.session,
+    subject: dismissal.subject,
+    fills: [],
+  });
+  if (dismissed.tag !== "resolved") {
+    throw new Error(`Sacred Weapon dismissal: ${dismissed.tag}`);
+  }
   return requireResultSuccess(
     settleCharacterSheetFromBattle({
       sheet,
-      battleSession: resolved.session,
+      battleSession: dismissed.session,
       combatantId: paladinId,
       unitLibrary,
     }),

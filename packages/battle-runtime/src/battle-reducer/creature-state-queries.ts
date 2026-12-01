@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -72,7 +73,7 @@ export function activeOngoingFeatureOccurrencesForCombatant(
       return (
         profile !== null &&
         !profile.lifecycle.earlyEndConditions.some((condition) =>
-          hasCondition(combatant.conditions, condition),
+          hasCondition(combatantConditions(combatant), condition),
         ) &&
         !profile.lifecycle.earlyEndArmorCategories.some((category) =>
           combatantWearingArmorCategory(state, combatant, category),

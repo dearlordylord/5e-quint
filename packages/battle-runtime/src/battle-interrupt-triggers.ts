@@ -3,6 +3,7 @@
 export const BATTLE_INTERRUPT_TRIGGERS = [
   "attackHit",
   "attackDamage",
+  "abilityCheckSucceeded",
   "spellCast",
   "saveFailed",
   "afterDamage",

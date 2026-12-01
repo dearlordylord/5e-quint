@@ -2163,7 +2163,6 @@ function protectionRelevantCharmEffect(): Omit<
   return {
     kind: "spellConditionRepeatSave",
     condition: "charmed",
-    conditionHadNonSpellSource: false,
     save: { ability: "wis", dc: { kind: "fixed", dc: difficultyClass(13) } },
     expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
   };
