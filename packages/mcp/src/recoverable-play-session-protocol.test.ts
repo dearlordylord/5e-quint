@@ -235,7 +235,7 @@ describe("recoverable Play Session protocol", () => {
                     preparedSpells: [
                       "cure_wounds",
                       "jump",
-                      "hunters_mark",
+                      "fog_cloud",
                       "aid",
                       "barkskin",
                       "lesser_restoration",

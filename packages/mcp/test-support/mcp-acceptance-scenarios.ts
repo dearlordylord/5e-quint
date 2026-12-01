@@ -152,7 +152,7 @@ const levelNineRangerExpertiseSkills = [
 const levelNineRangerPreparedSpells = [
   "cure_wounds",
   "ensnaring_strike",
-  "hunters_mark",
+  "fog_cloud",
   "aid",
   "barkskin",
   "lesser_restoration",
