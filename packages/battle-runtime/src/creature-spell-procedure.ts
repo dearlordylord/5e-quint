@@ -163,8 +163,7 @@ export function creatureSiphoningSpellAttackSource(
   >,
 ) {
   if (
-    effect.sourceCombatantId !== actor.combatantId ||
-    effect.expiresAt.combatantId !== actor.combatantId ||
+    !siphoningEffectMatchesCaster(actor, effect) ||
     actor.concentration?.effectKind !== "spellEffect" ||
     actor.concentration.sourceProcedureRef !== effect.sourceProcedureRef
   )
@@ -175,10 +174,32 @@ export function creatureSiphoningSpellAttackSource(
   );
   return source !== undefined &&
     spellAttackHasSiphoningRepeat(source) &&
-    effect.expiresAt.durationTicks > 0 &&
-    effect.expiresAt.durationTicks <= source.repeatSiphonDurationTicks
+    hasSiphoningEffectDuration(
+      effect.expiresAt.durationTicks,
+      source.repeatSiphonDurationTicks,
+    )
     ? source
     : undefined;
+}
+
+function siphoningEffectMatchesCaster(
+  actor: BattleCreatureState,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "spellSiphoningAttack" }
+  >,
+): boolean {
+  return (
+    effect.sourceCombatantId === actor.combatantId &&
+    effect.expiresAt.combatantId === actor.combatantId
+  );
+}
+
+function hasSiphoningEffectDuration(
+  duration: ElapsedTimeTicks,
+  maximum: ElapsedTimeTicks,
+): boolean {
+  return duration > 0 && duration <= maximum;
 }
 
 export function spellAttackHasSiphoningRepeat<Invocation extends object>(

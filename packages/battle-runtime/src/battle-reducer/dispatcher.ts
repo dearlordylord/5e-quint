@@ -857,13 +857,7 @@ function battleSubjectObligationAdmissionResult(
       "Pending Stat Block Multiattack dispatches must be resolved, Movement or Drop Prone may be taken between attacks, or the turn must end before other battle subjects.",
     );
   }
-  if (
-    spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
-      input,
-      options,
-    ) ||
-    siphoningSpellCastCommitCheckpointMatchesSubject(input, options)
-  ) {
+  if (paidSpellCastCheckpointMatchesSubject(input, options)) {
     return null;
   }
   if (
@@ -885,6 +879,18 @@ function battleSubjectObligationAdmissionResult(
   return actionEligibilityIssue === null
     ? null
     : invalidResult(input.state, "staleSubject", actionEligibilityIssue);
+}
+
+function paidSpellCastCheckpointMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  return (
+    spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
+      input,
+      options,
+    ) || siphoningSpellCastCommitCheckpointMatchesSubject(input, options)
+  );
 }
 
 function statBlockMultiattackObligationBlocksSubject(

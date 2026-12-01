@@ -1047,6 +1047,13 @@ export function spellTargetSpatialFactMatches(
   ) {
     return false;
   }
+  return spellTargetFactMatchesProcedureRange(fact, invocation);
+}
+
+function spellTargetFactMatchesProcedureRange(
+  fact: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+  invocation: BattleExecutableSpellInvocation,
+): boolean {
   if (
     spellAttackRequiresExactDistance(invocation) ||
     spellAttackHasSiphoningRepeat(invocation)

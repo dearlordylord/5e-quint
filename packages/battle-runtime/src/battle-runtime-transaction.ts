@@ -809,19 +809,14 @@ function retainedSiphoningAttackHitCheckpointIssue(
     return "A saved attack-hit cast is missing its paid siphoning checkpoint.";
   }
   if (
-    checkpoint.kind !== "siphoningSpellCastCommitApplied" ||
-    checkpoint.actorId !== cast.subject.actorId ||
-    checkpoint.sourceProcedureRef !== cast.subject.procedureRef ||
+    !siphoningCheckpointMatchesCast(checkpoint, cast.subject) ||
     continuation.spatialMeleeSpellAttackProxyCommitCheckpoint !== undefined
   ) {
     return "A saved paid siphoning checkpoint belongs to a different cast.";
   }
   if (
     cast.source.resource.tag === "spellSlot" &&
-    !state.currentTurnResources.spellSlotUsesThisTurn.some(
-      (use) =>
-        use.kind === "committed" && use.combatantId === checkpoint.actorId,
-    )
+    !hasCommittedSiphoningSpellSlot(state, checkpoint.actorId)
   ) {
     return "A saved paid siphoning checkpoint lacks the committed spell slot.";
   }
@@ -830,6 +825,29 @@ function retainedSiphoningAttackHitCheckpointIssue(
     cast.subject.metamagic ?? [],
     continuation.fills,
     checkpoint,
+  );
+}
+
+function siphoningCheckpointMatchesCast(
+  checkpoint: BattleSiphoningSpellCastCommitCheckpoint,
+  subject: Extract<
+    BattleSubject,
+    { readonly tag: "actionSpell" | "bonusActionSpell" }
+  >,
+): boolean {
+  return (
+    checkpoint.kind === "siphoningSpellCastCommitApplied" &&
+    checkpoint.actorId === subject.actorId &&
+    checkpoint.sourceProcedureRef === subject.procedureRef
+  );
+}
+
+function hasCommittedSiphoningSpellSlot(
+  state: BattleRuntimeSessionContinuation["state"],
+  actorId: BattleSiphoningSpellCastCommitCheckpoint["actorId"],
+): boolean {
+  return state.currentTurnResources.spellSlotUsesThisTurn.some(
+    (use) => use.kind === "committed" && use.combatantId === actorId,
   );
 }
 
@@ -847,6 +865,15 @@ function retainedSiphoningAttackHitCast(
     frame.continuation.glyphStoredSpellReleaseReplay !== undefined
   )
     return undefined;
+  return retainedSiphoningCasterAndSource(state, subject);
+}
+
+function retainedSiphoningCasterAndSource<
+  Subject extends Extract<
+    BattleSubject,
+    { readonly tag: "actionSpell" | "bonusActionSpell" }
+  >,
+>(state: BattleRuntimeSessionContinuation["state"], subject: Subject) {
   const actor = state.combatants.get(subject.actorId);
   if (actor === undefined) return undefined;
   const source = creatureRetainedSpellProcedureExecution(
