@@ -5,7 +5,11 @@ import {
   snapshotBattle,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
-import { resolveBattleRuntimeSubject } from "@dnd/battle-runtime/consumer-protocol";
+import {
+  battleTablePositionId,
+  ordinaryMovementPath,
+  resolveBattleRuntimeSubject,
+} from "@dnd/battle-runtime/consumer-protocol";
 import {
   advanceCharacterBuildClassLevel,
   creationChoiceOptionId,
@@ -14,6 +18,7 @@ import {
   restoreCharacterBuild,
   retainCharacterBuild,
 } from "@dnd/character-creation-runtime";
+import { characterBuildFeatureUnitIds } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
   completeSupportedProgressionDraft,
   manifestFixtureOptionIds,
@@ -23,7 +28,9 @@ import {
 import {
   characterSheetHitDice,
   characterSheetResources,
+  type CharacterSheet,
 } from "@dnd/character-sheet-runtime";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   characterClassLevel,
   statBlockId,
@@ -267,7 +274,10 @@ test("Monk 9 earns Acrobatic Movement through retained advancement", () => {
   }
 });
 
-function earnedHeightenedFocusBattle(level: 9 | 10) {
+function earnedHeightenedFocusBattle(
+  level: 9 | 10,
+  conditions: CharacterSheet["conditions"] = [],
+) {
   const { nine, gain } = advanceMonkToNine();
   const advanced =
     level === 9
@@ -279,12 +289,13 @@ function earnedHeightenedFocusBattle(level: 9 | 10) {
             levelGain: gain,
           }),
         );
+  const build = reopenMonk(advanced);
   const monkId = combatantId("heightened-focus-monk");
   const opponentId = combatantId("heightened-focus-opponent");
   const monk = characterSheet({
     characterIdText: "character:heightened-focus-monk",
     combatantId: monkId,
-    build: reopenMonk(advanced),
+    build,
     initiative: 20,
   });
   expect(
@@ -298,7 +309,7 @@ function earnedHeightenedFocusBattle(level: 9 | 10) {
   );
   const session = battleSessionFromSheets({
     battleIdText: `battle:heightened-focus-monk-${level}`,
-    characters: [monk],
+    characters: [{ ...monk, sheet: { ...monk.sheet, conditions } }],
     monsters: [
       monsterBattleInput(
         opponentId,
@@ -307,7 +318,7 @@ function earnedHeightenedFocusBattle(level: 9 | 10) {
       ),
     ],
   });
-  return { session, monkId, opponentId };
+  return { session, monkId, opponentId, build };
 }
 
 function focusUses(
@@ -488,5 +499,198 @@ test.each([9, 10] as const)(
         paid ? level - 1 : level,
       );
     }
+  },
+);
+
+test.each([9, 10] as const)(
+  "earned Monk %i uses Focus and admits Self-Restoration only when acquired",
+  (level) => {
+    const { session, monkId, build } = earnedHeightenedFocusBattle(level, [
+      "charmed",
+      "poisoned",
+    ]);
+    const heightened = unitId("monk_heightened_focus");
+    const restoration = unitId("monk_self_restoration");
+    const grants = characterBuildFeatureUnitIds(build, unitLibrary);
+    expect(grants.includes(heightened)).toBe(level === 10);
+    expect(grants.includes(restoration)).toBe(level === 10);
+
+    const defense = discoverBattleActs(session).find(
+      ({ subject }) =>
+        subject.actorId === monkId &&
+        subject.tag === "monkFocusOption" &&
+        subject.option === "patientDefense" &&
+        subject.mode === "focusDisengageDodge",
+    );
+    if (defense?.subject.tag !== "monkFocusOption")
+      throw new Error("Expected the issued paid Patient Defense.");
+    const subject = defense.subject;
+    const rolls =
+      level === 10
+        ? [
+            damageRollFillWithGroups(
+              requireHoleFromList(defense.initialHoles, "rolledDice"),
+              [[3, 4]],
+            ),
+          ]
+        : [];
+    const defended = resolvedFocus(
+      resolveBattleRuntimeSubject({ session, subject, fills: rolls }),
+    );
+    expect(focusUses(defended, monkId, subject.procedureRef)).toBe(level - 1);
+    expect(defended.state.combatants.get(monkId)?.tempHp).toBe(
+      level === 10 ? 7 : 0,
+    );
+
+    const endTurn = {
+      tag: "runtimeCommand",
+      command: "endTurn",
+      actorId: monkId,
+    } as const;
+    const ending = resolveBattleRuntimeSubject({
+      session: defended,
+      subject: endTurn,
+      fills: [],
+    });
+    if (level === 9) {
+      const ended = resolvedFocus(ending);
+      expect(ended.state.combatants.get(monkId)?.conditions).toEqual(
+        defended.state.combatants.get(monkId)?.conditions,
+      );
+      return;
+    }
+    const owned = defended.context.characters
+      .get(monkId)
+      ?.unitProcedureOwnership.find(({ unitId }) => unitId === restoration);
+    if (owned === undefined || ending.tag !== "needsHoles")
+      throw new Error("Expected earned Self-Restoration at End Turn.");
+    const frontier = battleFrontierHoles(ending.envelope);
+    if (frontier === null) throw new Error("Expected the choice frontier.");
+    const choice = requireHoleFromList(frontier.holes, "selfRestorationChoice");
+    expect(choice.sourceProcedureRef).toBe(owned.procedureRef);
+    expect(choice.conditions).toEqual(["charmed", "poisoned"]);
+    const ended = resolvedFocus(
+      resolveBattleRuntimeSubject({
+        session: defended,
+        subject: endTurn,
+        fills: [
+          {
+            kind: "selfRestorationChoice",
+            holeId: choice.holeId,
+            value: { kind: "remove", condition: "poisoned" },
+          },
+        ],
+      }),
+    );
+    const monk = ended.state.combatants.get(monkId);
+    if (monk === undefined) throw new Error("Expected the current Monk.");
+    expect(hasCondition(monk.conditions, "poisoned")).toBe(false);
+    expect(hasCondition(monk.conditions, "charmed")).toBe(true);
+    expect(focusUses(ended, monkId, subject.procedureRef)).toBe(level - 1);
+  },
+);
+
+test.each([9, 10] as const)(
+  "earned paid Step of the Wind carries a willing creature only at Monk %i",
+  (level) => {
+    const { session, monkId, opponentId } = earnedHeightenedFocusBattle(level);
+    const step = discoverBattleActs(session).find(
+      ({ subject }) =>
+        subject.tag === "monkFocusOption" &&
+        subject.actorId === monkId &&
+        subject.option === "stepOfTheWind" &&
+        subject.mode === "focusDisengageDash" &&
+        subject.speedKind === "walk",
+    );
+    if (step?.subject.tag !== "monkFocusOption")
+      throw new Error("Expected the earned paid Step of the Wind act.");
+    const { procedureRef } = step.subject;
+    expect(focusUses(session, monkId, procedureRef)).toBe(level);
+    const carry = step.initialHoles.find(
+      (hole) => hole.kind === "targetChoice",
+    );
+    expect(carry?.choices).toEqual(level === 10 ? [opponentId] : undefined);
+    const stepped = resolvedFocus(
+      resolveBattleRuntimeSubject({
+        session,
+        subject: step.subject,
+        fills:
+          carry === undefined
+            ? []
+            : [
+                {
+                  kind: "targetChoice",
+                  holeId: carry.holeId,
+                  value: opponentId,
+                  spatialFacts: [
+                    {
+                      kind: "heightenedStepOfTheWindCarryEligible",
+                      carrierId: monkId,
+                      carriedCreatureId: opponentId,
+                    },
+                  ],
+                },
+              ],
+      }),
+    );
+    expect(focusUses(stepped, monkId, procedureRef)).toBe(level - 1);
+    expect(snapshotBattle(stepped.state).turn).toMatchObject({
+      disengaged: true,
+      bonusActionQuotaAvailable: false,
+    });
+
+    const move = discoverBattleActs(stepped).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "move" &&
+        subject.actorId === monkId,
+    );
+    if (move === undefined) throw new Error("Expected the Monk's Move act.");
+    const movement = requireHoleFromList(move.initialHoles, "movement");
+    const placement = {
+      combatantId: opponentId,
+      sourceProcedureRef: procedureRef,
+      destinationId: battleTablePositionId("earned-step-destination"),
+      areaCrossing: "none",
+    } as const;
+    expect(movement.carriedCreature).toEqual(
+      level === 10
+        ? { combatantId: opponentId, sourceProcedureRef: procedureRef }
+        : undefined,
+    );
+    const moved = resolveBattleRuntimeSubject({
+      session: stepped,
+      subject: move.subject,
+      fills: [
+        {
+          kind: "movement",
+          holeId: movement.holeId,
+          value: {
+            speedKind: "walk",
+            path: ordinaryMovementPath(movementFeet(10)),
+            provokedOpportunityAttacks: [],
+            ...(level === 10 ? { carriedCreaturePlacement: placement } : {}),
+          },
+        },
+      ],
+    });
+    if (moved.tag !== "resolved")
+      throw new Error(`Expected the earned Monk's Move, got ${moved.tag}.`);
+    expect(moved.movements).toEqual([
+      expect.objectContaining({ moverId: monkId, movementCostFeet: 10 }),
+    ]);
+    expect(moved.movements?.[0]?.carriedCreature).toEqual(
+      level === 10
+        ? { ...placement, provokesOpportunityAttacks: false }
+        : undefined,
+    );
+    expect(moved.session.state.combatants.get(monkId)?.movementSpentFeet).toBe(
+      10,
+    );
+    expect(moved.session.state.combatants.get(opponentId)).toMatchObject({
+      movementSpentFeet: 0,
+      reactionAvailable: true,
+    });
+    expect(focusUses(moved.session, monkId, procedureRef)).toBe(level - 1);
   },
 );
