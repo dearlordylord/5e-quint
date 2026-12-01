@@ -64,6 +64,7 @@ describe("QMBT7 deterministic Unit profile admission", () => {
     ) {
       throw new Error("Expected Wholeness of Body mechanics.");
     }
+    const { mechanics } = unit;
     const levelSix = [{ className: "monk" as const, level: classLevel(6) }];
     const renamed = decodeUnitRecordSync({
       ...unit,
@@ -91,7 +92,7 @@ describe("QMBT7 deterministic Unit profile admission", () => {
       decodeUnitRecordSync({
         ...unit,
         mechanics: {
-          ...unit.mechanics,
+          ...mechanics,
           resetCadence: { kind: "short_or_long_rest" },
         },
       }),
@@ -100,10 +101,10 @@ describe("QMBT7 deterministic Unit profile admission", () => {
       decodeUnitRecordSync({
         ...unit,
         mechanics: {
-          ...unit.mechanics,
+          ...mechanics,
           healing: {
-            ...unit.mechanics.healing,
-            amount: { ...unit.mechanics.healing.amount, perLevel: { flat: 1 } },
+            ...mechanics.healing,
+            amount: { ...mechanics.healing.amount, perLevel: { flat: 1 } },
           },
         },
       }),
