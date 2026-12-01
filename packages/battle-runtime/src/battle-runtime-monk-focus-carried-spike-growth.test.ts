@@ -214,11 +214,13 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
       });
     }
   }
-  const changedCarrierRoll = damageRollFillWithGroups(carrierRoll, [[2, 1]]);
   const replacement = settleBattleRuntimeTransaction({
     session: second.resolution.session,
     transaction: second.transaction,
-    operation: operation(changedCarrierRoll),
+    operation: operation(
+      damageRollFillWithGroups(carrierRoll, [[2, 1]]),
+      damageRollFillWithGroups(companionRoll, [[2, 2, 2, 2]]),
+    ),
   });
   expect(replacement.tag).toBe("invalid");
 
