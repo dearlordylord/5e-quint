@@ -48,7 +48,7 @@ describe("ChatGPT operation routing plan", () => {
     const selection = {
       family: "battleSubjects",
       operation: "actionSpell.repeatSiphon",
-    } as const satisfies ChatGptToolSelection;
+    } as const satisfies ChatGptToolSelection<"repeat_melee_spell_attack">;
     expect(
       chatGptToolAcceptsSelection("repeat_melee_spell_attack", selection),
     ).toBe(true);
