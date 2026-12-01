@@ -55,14 +55,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 661,
-      "accepted-no-battle-effect": 602,
+      "accepted": 662,
+      "accepted-no-battle-effect": 601,
       "battle-runtime-required": 82,
       "owner-evidence-required": 142
     },
     "rowsByCatalogAdmission": {
-      "installed": 1132,
-      "not-installed": 355
+      "installed": 1133,
+      "not-installed": 354
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 316,
@@ -77,9 +77,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 665,
+      "catalog-installed-owner-evidence-present": 666,
       "catalog-installed-owner-evidence-required": 1,
-      "catalog-only/dead-for-now": 347,
+      "catalog-only/dead-for-now": 346,
       "class-progression-follow-up-required": 77,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 23,
@@ -133,8 +133,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 237,
       "profile-subset-supported": 148,
-      "supported-profile": 384,
-      "unsupported-profile": 718
+      "supported-profile": 385,
+      "unsupported-profile": 717
     }
   },
   "rows": [
@@ -28154,7 +28154,7 @@
         "sourceInventoryRowId": "srd521:classes:level-6:subclass-feature-grant:monk_wholeness_of_body",
         "state": "present"
       },
-      "nextAction": "SRD Wholeness of Body lets the selected Monk use a Bonus Action to roll the Martial Arts die and regain Hit Points equal to the roll plus Wisdom modifier, with a minimum of 1 Hit Point regained, a Wisdom-modifier use count with a minimum of one use, and Long Rest recovery. Existing Martial Arts support owns the die-size projection, existing character facts own Wisdom ability scores, and existing Hit Point recovery owners apply positive healing. The current battle self-bonus-action-healing profile is admitted for Second Wind's class-level formula and partial Short Rest/full Long Rest reset, while the current Character Sheet use-count owner is limited to typed resource profiles such as Wild Shape and Monk's Focus rather than arbitrary feature ids. A future owner must consume typed Surface facts for the selected Wholeness of Body feature, derive the Martial Arts die, Wisdom modifier, Long Rest use state, and Bonus Action spend from existing owners, then apply self Hit Point healing without duplicating Hit Point state, Martial Arts progression, Wisdom ability state, use-count expenditure state, subclass selection state, action-economy state, or dispatching on Monk, Warrior of the Open Hand, or Wholeness of Body authored identity.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-6:subclass-feature-grant:monk_wholeness_of_body",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -28165,26 +28165,24 @@
       "subclassUnitId": "subclass_monk_warrior_of_the_open_hand",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/monk_wholeness_of_body.json",
+          "state": "authored-record-present",
+          "unitId": "monk_wholeness_of_body"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future-owner-before-SDK character-sheet-runtime and battle-runtime Wholeness of Body feature-resource self-healing owner plus selected Warrior of the Open Hand feature admission owner",
-          "reason": "SRD Wholeness of Body lets the selected Monk use a Bonus Action to roll the Martial Arts die and regain Hit Points equal to the roll plus Wisdom modifier, with a minimum of 1 Hit Point regained, a Wisdom-modifier use count with a minimum of one use, and Long Rest recovery. Existing Martial Arts support owns the die-size projection, existing character facts own Wisdom ability scores, and existing Hit Point recovery owners apply positive healing. The current battle self-bonus-action-healing profile is admitted for Second Wind's class-level formula and partial Short Rest/full Long Rest reset, while the current Character Sheet use-count owner is limited to typed resource profiles such as Wild Shape and Monk's Focus rather than arbitrary feature ids. A future owner must consume typed Surface facts for the selected Wholeness of Body feature, derive the Martial Arts die, Wisdom modifier, Long Rest use state, and Bonus Action spend from existing owners, then apply self Hit Point healing without duplicating Hit Point state, Martial Arts progression, Wisdom ability state, use-count expenditure state, subclass selection state, action-economy state, or dispatching on Monk, Warrior of the Open Hand, or Wholeness of Body authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "monk_wholeness_of_body"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

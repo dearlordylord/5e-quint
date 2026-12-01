@@ -1,3 +1,6 @@
+// UNIT-IDENTITY-EVIDENCE: selected-identity-replay GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body
+// UNIT-IDENTITY-REPLAY: GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body doUseWholenessOfBody
+import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
 import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
@@ -449,253 +452,293 @@ function rebuildCharacterSheetFixture<History extends FixtureHistory>(
 }
 
 describe("Character Sheet battle handoff", () => {
-  test.each([
-    { wisdom: 8, rolledFace: 1, healedHp: 1, capacity: 1 },
-    { wisdom: 16, rolledFace: 4, healedHp: 7, capacity: 3 },
-  ])(
-    "Open Hand Monk 6 gains, spends, settles and restores Wholeness of Body with Wisdom $wisdom",
-    ({ wisdom, rolledFace, healedHp, capacity }) => {
-      const monkClassId = classUnitId(authoredUnitId("class_monk"));
-      const draft = completeSupportedProgressionDraft({
-        draftId: "wholeness-of-body-monk",
+  function useWholenessOfBody({
+    wisdom,
+    rolledFace,
+    healedHp,
+    capacity,
+  }: {
+    wisdom: number;
+    rolledFace: number;
+    healedHp: number;
+    capacity: number;
+  }) {
+    const monkClassId = classUnitId(authoredUnitId("class_monk"));
+    const draft = completeSupportedProgressionDraft({
+      draftId: "wholeness-of-body-monk",
+      unitLibrary,
+      progression: testProgression(unitLibrary, monkClassId, 5),
+      standardArrayAssignment: {
+        str: 10,
+        dex: 15,
+        con: 13,
+        int: 12,
+        wis: wisdom === 16 ? 14 : 8,
+        cha: wisdom === 16 ? 8 : 14,
+      },
+      fixtureOptionIds: (source) => {
+        if (source.choiceKey === "class_feature_feat_choice")
+          return [creationChoiceOptionId("feat_ability_score_improvement")];
+        if (source.choiceKey === "class_feature_ability_score_increase_choice")
+          return [
+            creationChoiceOptionId(
+              wisdom === 16
+                ? "ability_score:wis:+2:max20"
+                : "ability_score:con:+2:max20",
+            ),
+          ];
+        return undefined;
+      },
+    });
+    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+    if (finalized.tag !== "ready")
+      throw new Error("Expected a finalized Monk 5.");
+    const advanced = expectSuccess(
+      advanceCharacterBuildClassLevel({
+        build: finalized.build,
+        levelGain: {
+          tag: "classLevelGain",
+          classUnitId: monkClassId,
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+        },
         unitLibrary,
-        progression: testProgression(unitLibrary, monkClassId, 5),
-        standardArrayAssignment: {
-          str: 10,
-          dex: 15,
-          con: 13,
-          int: 12,
-          wis: wisdom === 16 ? 14 : 8,
-          cha: wisdom === 16 ? 8 : 14,
-        },
-        fixtureOptionIds: (source) => {
-          if (source.choiceKey === "class_feature_feat_choice")
-            return [creationChoiceOptionId("feat_ability_score_improvement")];
-          if (
-            source.choiceKey === "class_feature_ability_score_increase_choice"
-          )
-            return [
-              creationChoiceOptionId(
-                wisdom === 16
-                  ? "ability_score:wis:+2:max20"
-                  : "ability_score:con:+2:max20",
-              ),
-            ];
-          return undefined;
-        },
-      });
-      const finalized = finalizeCharacterDraft({ draft, unitLibrary });
-      if (finalized.tag !== "ready")
-        throw new Error("Expected a finalized Monk 5.");
-      const advanced = expectSuccess(
-        advanceCharacterBuildClassLevel({
-          build: finalized.build,
-          levelGain: {
-            tag: "classLevelGain",
-            classUnitId: monkClassId,
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-          },
-          unitLibrary,
-        }),
-      );
+      }),
+    );
 
-      const actorId = combatantId("open-hand-monk");
-      const unitId = "monk_wholeness_of_body";
-      const sheetForBuild = (build: typeof finalized.build) =>
-        expectSuccess(
-          rebuildCharacterSheetFixture({
-            characterId: characterSheetId("character:open-hand-monk"),
-            build,
-            currentHp: Hp(5),
-            tempHp: Hp(0),
-            unitLibrary,
-          }),
-        );
-      const enter = (
-        sheet: ReturnType<typeof sheetForBuild>,
-        encounter: string,
-      ) =>
-        expectSuccess(
-          startBattle({
-            battleId: battleId(encounter),
-            combatants: [
-              expectSuccess(
-                characterSheetBattleInit({
-                  sheet,
-                  unitLibrary,
-                  statBlockCatalog,
-                  combatantId: actorId,
-                  displayName: "Open Hand Monk",
-                  initiative: initiativeScore(20),
-                  ammunitionStocks: [],
-                }),
-              ),
-            ],
-          }),
-        );
-      const healingAct = (session: ReturnType<typeof enter>) =>
-        discoverBattleActs(session).find(
-          (act) => battleActUnitPresentation(act)?.unitId === unitId,
-        );
-      expect(
-        healingAct(enter(sheetForBuild(finalized.build), "battle:monk-five")),
-      ).toBeUndefined();
-      const sheet = sheetForBuild(advanced);
-      const opening = enter(sheet, "battle:monk-six");
-      const retained = expectSuccess(
-        retainBattleRuntimeContinuation(opening, null),
-      );
-      const battle = expectSuccess(
-        restoreBattleRuntimeContinuation(retained),
-      ).session;
-      const saved = retained.sessions[retained.currentSession];
-      const monk = saved?.state.combatants.get(actorId);
-      if (saved === undefined || monk?.origin.kind !== "character")
-        throw new Error("Expected the retained Monk.");
-      const { origin } = monk;
-      const procedureBindings = origin.execution.procedureBindings.map(
-        (binding) => {
-          const { procedure } = binding;
-          if (
-            procedure.kind !== "unitFeature" ||
-            procedure.execution.kind !== "selfBonusActionHealing" ||
-            procedure.execution.abilityHealing === undefined
-          )
-            return binding;
-          expect(procedure.execution.dieSize).toBe(8);
-          return {
-            ...binding,
-            procedure: {
-              ...procedure,
-              execution: { ...procedure.execution, dieSize: 12 as const },
-            },
-          };
-        },
-      );
-      const forgedCombatants = new Map(saved.state.combatants);
-      forgedCombatants.set(actorId, {
-        ...monk,
-        origin: {
-          ...origin,
-          execution: { ...origin.execution, procedureBindings },
-        },
-      });
-      expect(
-        restoreBattleRuntimeContinuation({
-          ...retained,
-          sessions: retained.sessions.map((session) =>
-            session === saved
-              ? {
-                  ...saved,
-                  state: { ...saved.state, combatants: forgedCombatants },
-                }
-              : session,
-          ),
+    const actorId = combatantId("open-hand-monk");
+    const unitId = "monk_wholeness_of_body";
+    const sheetForBuild = (build: typeof finalized.build) =>
+      expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:open-hand-monk"),
+          build,
+          currentHp: Hp(5),
+          tempHp: Hp(0),
+          unitLibrary,
         }),
-      ).toEqual(
-        Result.fail(
-          "Saved Martial Arts healing die does not match the character's Monk level.",
+      );
+    const enter = (
+      sheet: ReturnType<typeof sheetForBuild>,
+      encounter: string,
+    ) =>
+      expectSuccess(
+        startBattle({
+          battleId: battleId(encounter),
+          combatants: [
+            expectSuccess(
+              characterSheetBattleInit({
+                sheet,
+                unitLibrary,
+                statBlockCatalog,
+                combatantId: actorId,
+                displayName: "Open Hand Monk",
+                initiative: initiativeScore(20),
+                ammunitionStocks: [],
+              }),
+            ),
+          ],
+        }),
+      );
+    const healingAct = (session: ReturnType<typeof enter>) =>
+      discoverBattleActs(session).find(
+        (act) => battleActUnitPresentation(act)?.unitId === unitId,
+      );
+    expect(
+      healingAct(enter(sheetForBuild(finalized.build), "battle:monk-five")),
+    ).toBeUndefined();
+    const sheet = sheetForBuild(advanced);
+    const opening = enter(sheet, "battle:monk-six");
+    const retained = expectSuccess(
+      retainBattleRuntimeContinuation(opening, null),
+    );
+    const battle = expectSuccess(
+      restoreBattleRuntimeContinuation(retained),
+    ).session;
+    const saved = retained.sessions[retained.currentSession];
+    const monk = saved?.state.combatants.get(actorId);
+    if (saved === undefined || monk?.origin.kind !== "character")
+      throw new Error("Expected the retained Monk.");
+    const { origin } = monk;
+    const procedureBindings = origin.execution.procedureBindings.map(
+      (binding) => {
+        const { procedure } = binding;
+        if (
+          procedure.kind !== "unitFeature" ||
+          procedure.execution.kind !== "selfBonusActionHealing" ||
+          procedure.execution.abilityHealing === undefined
+        )
+          return binding;
+        expect(procedure.execution.dieSize).toBe(8);
+        return {
+          ...binding,
+          procedure: {
+            ...procedure,
+            execution: { ...procedure.execution, dieSize: 12 as const },
+          },
+        };
+      },
+    );
+    const forgedCombatants = new Map(saved.state.combatants);
+    forgedCombatants.set(actorId, {
+      ...monk,
+      origin: {
+        ...origin,
+        execution: { ...origin.execution, procedureBindings },
+      },
+    });
+    expect(
+      restoreBattleRuntimeContinuation({
+        ...retained,
+        sessions: retained.sessions.map((session) =>
+          session === saved
+            ? {
+                ...saved,
+                state: { ...saved.state, combatants: forgedCombatants },
+              }
+            : session,
         ),
-      );
-      const act = healingAct(battle);
-      if (act?.subject.tag !== "unitFeature")
-        throw new Error("Expected Wholeness of Body.");
-      const hole = requireHole(
-        resolveBattleSubject({
-          state: battle.state,
-          subject: act.subject,
-          fills: [],
+      }),
+    ).toEqual(
+      Result.fail(
+        "Saved Martial Arts healing die does not match the character's Monk level.",
+      ),
+    );
+    const act = healingAct(battle);
+    if (act?.subject.tag !== "unitFeature")
+      throw new Error("Expected Wholeness of Body.");
+    const hole = requireHole(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: act.subject,
+        fills: [],
+      }),
+      "rolledDice",
+    );
+    expect(hole.label).toBe("Self-healing (1d8)");
+    expect(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: act.subject,
+        fills: [rolledDiceFill(hole, 9)],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      snapshot: snapshotBattle(battle.state),
+    });
+    const healed = requireResolvedBattleSubject(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: act.subject,
+        fills: [rolledDiceFill(hole, rolledFace)],
+      }),
+    );
+    const settled = expectSuccess(
+      settleCharacterSheetFromBattle({
+        sheet,
+        battleSession: battleRuntimeSessionForTest({
+          state: healed.state,
+          context: battle.context,
         }),
-        "rolledDice",
-      );
-      expect(hole.label).toBe("Self-healing (1d8)");
-      expect(
-        resolveBattleSubject({
-          state: battle.state,
-          subject: act.subject,
-          fills: [rolledDiceFill(hole, 9)],
-        }),
-      ).toMatchObject({ tag: "invalid", state: battle.state });
-      const healed = requireResolvedBattleSubject(
-        resolveBattleSubject({
-          state: battle.state,
-          subject: act.subject,
-          fills: [rolledDiceFill(hole, rolledFace)],
-        }),
-      );
-      const settled = expectSuccess(
-        settleCharacterSheetFromBattle({
-          sheet,
-          battleSession: battleRuntimeSessionForTest({
-            state: healed.state,
-            context: battle.context,
+        combatantId: actorId,
+        unitLibrary,
+        statBlockCatalog,
+      }),
+    );
+    expect(settled.build.abilityScores.wis).toBe(wisdom);
+    expect(characterSheetCurrentHp(settled)).toBe(Hp(5 + healedHp));
+    expect(settled.resourceExpenditures).toEqual([
+      { tag: "useCountResource", unitId, expended: 1 },
+    ]);
+    const restored = expectSuccess(
+      parseCharacterSheet(
+        retainCharacterSheet({ sheet: settled, unitLibrary }),
+        unitLibrary,
+        statBlockCatalog,
+      ),
+    );
+    const shortRest = expectSuccess(startShortRest({ sheet: restored }));
+    const shortRested = expectSuccess(
+      completeShortRest({
+        completion: expectSuccess(
+          finishShortRest({
+            rest: shortRest,
+            restedTicks: shortRest.requiredRestTicks,
           }),
-          combatantId: actorId,
-          unitLibrary,
-          statBlockCatalog,
-        }),
-      );
-      expect(settled.build.abilityScores.wis).toBe(wisdom);
-      expect(characterSheetCurrentHp(settled)).toBe(Hp(5 + healedHp));
-      expect(settled.resourceExpenditures).toEqual([
-        { tag: "useCountResource", unitId, expended: 1 },
-      ]);
-      const restored = expectSuccess(
-        parseCharacterSheet(
-          retainCharacterSheet({ sheet: settled, unitLibrary }),
-          unitLibrary,
-          statBlockCatalog,
         ),
-      );
-      const shortRest = expectSuccess(startShortRest({ sheet: restored }));
-      const shortRested = expectSuccess(
-        completeShortRest({
-          completion: expectSuccess(
-            finishShortRest({
-              rest: shortRest,
-              restedTicks: shortRest.requiredRestTicks,
+        unitLibrary,
+      }),
+    );
+    const remainingUses = (value: typeof sheet) => {
+      const resource = expectSuccess(
+        characterSheetResources(value, unitLibrary),
+      ).find((row) => row.tag === "useCountResource" && row.unitId === unitId);
+      if (resource?.tag !== "useCountResource") {
+        throw new Error("Expected the Wholeness of Body use-count resource.");
+      }
+      return resource.count - resource.expended;
+    };
+    expect(remainingUses(sheet)).toBe(capacity);
+    expect(remainingUses(shortRested)).toBe(capacity - 1);
+    expect(
+      healingAct(enter(shortRested, "battle:monk-after-short-rest")) !==
+        undefined,
+    ).toBe(capacity > 1);
+    const longRest = expectSuccess(
+      startLongRest({
+        sheet: shortRested,
+        timing: { tag: "noPriorLongRest" },
+      }),
+    );
+    const longRested = expectSuccess(
+      completeLongRest({
+        completion: expectSuccess(
+          finishLongRest({
+            rest: longRest,
+            restedTicks: longRest.requiredRestTicks,
+          }),
+        ),
+        unitLibrary,
+      }),
+    );
+    expect(remainingUses(longRested)).toBe(capacity);
+    expect(
+      healingAct(enter(longRested, "battle:monk-after-long-rest")),
+    ).toBeDefined();
+    return characterSheetCurrentHp(settled) - characterSheetCurrentHp(sheet);
+  }
+
+  defineSelectedIdentityReplayWitness({
+    describeLabel:
+      "Open Hand Monk gains, spends, settles and restores Wholeness of Body",
+    taskId: "GH797-MONK-WHOLENESS-OF-BODY",
+    initialProjection: { lowWisdomHealing: 0, highWisdomHealing: 0 },
+    units: [
+      {
+        unitId: "monk_wholeness_of_body",
+        procedures: [
+          {
+            actionName: "doUseWholenessOfBody",
+            discover: () => ({
+              lowWisdomHealing: useWholenessOfBody({
+                wisdom: 8,
+                rolledFace: 1,
+                healedHp: 1,
+                capacity: 1,
+              }),
+              highWisdomHealing: useWholenessOfBody({
+                wisdom: 16,
+                rolledFace: 4,
+                healedHp: 7,
+                capacity: 3,
+              }),
             }),
-          ),
-          unitLibrary,
-        }),
-      );
-      const remainingUses = (value: typeof sheet) =>
-        expectSuccess(
-          characterBattleResourceInitsFromBuild(
-            value.build,
-            unitLibrary,
-            value.resourceExpenditures,
-          ),
-        ).find(({ unit }) => unit.id === unitId)?.usesRemaining;
-      expect(remainingUses(sheet)).toBe(capacity);
-      expect(remainingUses(shortRested)).toBe(capacity - 1);
-      expect(
-        healingAct(enter(shortRested, "battle:monk-after-short-rest")) !==
-          undefined,
-      ).toBe(capacity > 1);
-      const longRest = expectSuccess(
-        startLongRest({
-          sheet: shortRested,
-          timing: { tag: "noPriorLongRest" },
-        }),
-      );
-      const longRested = expectSuccess(
-        completeLongRest({
-          completion: expectSuccess(
-            finishLongRest({
-              rest: longRest,
-              restedTicks: longRest.requiredRestTicks,
-            }),
-          ),
-          unitLibrary,
-        }),
-      );
-      expect(remainingUses(longRested)).toBe(capacity);
-      expect(
-        healingAct(enter(longRested, "battle:monk-after-long-rest")),
-      ).toBeDefined();
-    },
-  );
+            projectionAfter: { lowWisdomHealing: 1, highWisdomHealing: 7 },
+          },
+        ],
+      },
+    ],
+  });
 
   test("retains spent Action Surge through settlement, restore and the next Battle", () => {
     const actorId = combatantId("action-surge-fighter");

@@ -452,7 +452,7 @@ describe("recoverable Play Session protocol", () => {
           expect(expected).toEqual({
             hp: direct.before.hp + 7,
             bonusActionAvailable: false,
-            usesRemaining: [2, 3],
+            usesRemaining: [1, 2, 3, 6],
           });
 
           await expectWholenessSheetSpend(regular.client, direct.playSessionId);
@@ -2201,7 +2201,7 @@ async function prepareWholenessBattle(client: Client) {
   expect(wholenessBattleFacts(initial).hp - before.hp).toBe(8);
   expect(before).toMatchObject({
     bonusActionAvailable: true,
-    usesRemaining: [3, 3],
+    usesRemaining: [1, 3, 3, 6],
   });
   return {
     playSessionId,
@@ -2281,18 +2281,21 @@ async function expectWholenessSheetSpend(
     "sheetProjection",
   );
   const resources = arrayField(sheet, "resources").filter(isJsonObject);
-  expect(resources.find((row) => row.unitId === wholenessUnit)).toMatchObject({
-    tag: "useCountResource",
-    count: 3,
-    expended: 1,
-  });
   expect(
-    resources.find((row) => row.unitId === "orc_adrenaline_rush"),
-  ).toMatchObject({
-    tag: "useCountResource",
-    count: 3,
-    expended: 0,
-  });
+    resources.filter(
+      (row) =>
+        row.tag === "useCountResource" &&
+        typeof row.expended === "number" &&
+        row.expended > 0,
+    ),
+  ).toEqual([
+    expect.objectContaining({
+      unitId: wholenessUnit,
+      tag: "useCountResource",
+      count: 3,
+      expended: 1,
+    }),
+  ]);
 }
 
 function expectWholenessFrontier(
