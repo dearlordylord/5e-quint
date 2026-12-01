@@ -1319,6 +1319,12 @@ type WizardSpellbookLearningMechanicsCodec = Schema.Struct<
 export const WizardSpellbookLearningMechanicsSchema: WizardSpellbookLearningMechanicsCodec =
   Schema.Struct(wizardSpellbookLearningMechanicsFields);
 
+// A die added to a failed ability check, paid with a linked resource's use
+// and refunded when the check still fails. Its general form is the D20 Test
+// feature die below. This shape stays as published because the publication
+// delta verifier (publication-delta-verifier.test.ts) decodes a pinned
+// earlier publication, whose Tactical Mind record has this family, with the
+// current schema; moving the record waits for that snapshot to move.
 const failedAbilityCheckResourceBoostMechanicsFields = codecFields({
   family: Schema.Literal("failed_ability_check_resource_boost"),
   trigger: Schema.Struct({ kind: Schema.Literal("failed_ability_check") }),
@@ -1339,6 +1345,54 @@ type FailedAbilityCheckResourceBoostMechanicsCodec = Schema.Struct<
 >;
 export const FailedAbilityCheckResourceBoostMechanicsSchema: FailedAbilityCheckResourceBoostMechanicsCodec =
   Schema.Struct(failedAbilityCheckResourceBoostMechanicsFields);
+
+/** The D20 Tests a D20 Test feature die may add to. */
+export const D20_TEST_FEATURE_DIE_TESTS = [
+  "ability_check",
+  "saving_throw",
+] as const;
+
+/**
+ * Which rolls a D20 Test feature die is offered on: only a roll that fails
+ * (`failed_d20_test`), or any roll once it is seen (`d20_test`).
+ */
+export const D20_TEST_FEATURE_DIE_TRIGGER_KINDS = [
+  "failed_d20_test",
+  "d20_test",
+] as const;
+
+const d20TestFeatureDieMechanicsFields = codecFields({
+  family: Schema.Literal("d20_test_feature_die"),
+  trigger: Schema.Struct({
+    kind: Schema.Literals(D20_TEST_FEATURE_DIE_TRIGGER_KINDS),
+    tests: Schema.NonEmptyArray(Schema.Literals(D20_TEST_FEATURE_DIE_TESTS)),
+  }),
+  // A use of another feature's resource, or of the feature's own uses.
+  spends: Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("linked_resource_use"),
+      resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("own_use"),
+      resource: UseCountResourceSchema,
+      resetCadence: RestResetCadenceSchema,
+    }),
+  ]),
+  bonus: Schema.Struct({
+    kind: Schema.Literal("dice"),
+    expr: Schema.Struct({
+      dice: Schema.Literal(1),
+      dieSize: Schema.Literal(10),
+    }),
+  }),
+  refundSpendOnStillFailed: Schema.Boolean,
+});
+type D20TestFeatureDieMechanicsCodec = Schema.Struct<
+  typeof d20TestFeatureDieMechanicsFields
+>;
+export const D20TestFeatureDieMechanicsSchema: D20TestFeatureDieMechanicsCodec =
+  Schema.Struct(d20TestFeatureDieMechanicsFields);
 
 const ongoingFeatureActivationMovementRiderMechanicsFields = codecFields({
   family: Schema.Literal("ongoing_feature_activation_movement_rider"),
@@ -2346,6 +2400,7 @@ const classFeatureMechanicsMembers = codecMembers(
   DruidWildCompanionSpellCastMechanicsSchema,
   WarlockPactSlotRecoveryMechanicsSchema,
   FailedAbilityCheckResourceBoostMechanicsSchema,
+  D20TestFeatureDieMechanicsSchema,
   BonusActionHealingMovementRiderMechanicsSchema,
   MonkInitiativeFocusRecoveryMechanicsSchema,
   SpellSlotHealingModifierMechanicsSchema,
@@ -2565,6 +2620,7 @@ const warlockClassFeatureMechanicsMembers = codecMembers(
   ClassSpellcastingProjectionMechanicsSchema,
   WarlockPactSlotRecoveryMechanicsSchema,
   EnemyZeroHitPointTemporaryHitPointsMechanicsSchema,
+  D20TestFeatureDieMechanicsSchema,
 );
 type WarlockClassFeatureMechanicsCodec = Schema.Union<
   typeof warlockClassFeatureMechanicsMembers

@@ -19403,7 +19403,7 @@
           "deterministic-admission-projection",
           "selected-identity-replay"
         ],
-        "profileIds": ["unit-feature.failed-ability-check-resource-boost"],
+        "profileIds": ["unit-feature.d20-test-feature-die"],
         "profileOwnerBoundaries": ["character-battle-to-battle"],
         "rowEvidenceOwnerBoundaries": [],
         "source": "unit-profile-owner-evidence",

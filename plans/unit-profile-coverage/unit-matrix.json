@@ -43,13 +43,13 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 552,
-      "numerator": 407,
-      "percent": "73.7%"
+      "denominator": 553,
+      "numerator": 408,
+      "percent": "73.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 640,
-      "numerator": 462,
+      "denominator": 641,
+      "numerator": 463,
       "percent": "72.2%"
     },
     "classicNonSrdExpressionGate": {
@@ -59,16 +59,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 463
+      "value": 464
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 251,
-      "numerator": 241,
+      "denominator": 252,
+      "numerator": 242,
       "percent": "96%"
     },
     "profileClassificationCoverage": {
-      "denominator": 463,
-      "numerator": 463,
+      "denominator": 464,
+      "numerator": 464,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -92,9 +92,9 @@
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 235,
-      "numerator": 193,
-      "percent": "82.1%"
+      "denominator": 236,
+      "numerator": 194,
+      "percent": "82.2%"
     },
     "runtimeMappingCoverage": {
       "denominator": 175,
@@ -107,14 +107,14 @@
       "percent": "97.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 213,
-      "numerator": 203,
+      "denominator": 214,
+      "numerator": 204,
       "percent": "95.3%"
     },
     "supportedProfileCoverage": {
-      "denominator": 408,
-      "numerator": 251,
-      "percent": "61.5%"
+      "denominator": 409,
+      "numerator": 252,
+      "percent": "61.6%"
     }
   },
   "metricSemantics": [
@@ -771,7 +771,7 @@
       ]
     },
     {
-      "id": "unit-feature.failed-ability-check-resource-boost",
+      "id": "unit-feature.d20-test-feature-die",
       "profileKind": "resource",
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -779,13 +779,14 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-state-execution.ts",
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts"
       ],
       "taskRefs": [
-        "QMBT62"
+        "QMBT62",
+        "GH695-DARK-ONES-OWN-LUCK"
       ],
-      "title": "Unit feature adds its die to an already-failed ability check, spending a use of its resource only if the check then succeeds",
+      "title": "Unit feature adds its die to an ability check or saving throw it names, on one that fails or, when the feature says so, on any roll once it is seen, spending a use of its own or a linked resource when taken, or only if the test then succeeds for a feature that refunds a still-failed test",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -802,6 +803,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/failed-test-added-dice.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
         }
       ]
     },
@@ -8770,7 +8775,7 @@
             "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
             "runtime": "battle",
             "status": "covered",
-            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -8842,7 +8847,7 @@
             "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
             "runtime": "battle",
             "status": "covered",
-            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -8851,7 +8856,7 @@
             "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
           }
         ],
-        "profileId": "unit-feature.failed-ability-check-resource-boost",
+        "profileId": "unit-feature.d20-test-feature-die",
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -12350,9 +12355,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 235,
-          "numerator": 193,
-          "percent": "82.1%"
+          "denominator": 236,
+          "numerator": 194,
+          "percent": "82.2%"
         }
       },
       "units": [
@@ -12966,7 +12971,7 @@
                   "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -14674,7 +14679,7 @@
                   "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -14683,7 +14688,7 @@
                   "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
                 }
               ],
-              "profileId": "unit-feature.failed-ability-check-resource-boost",
+              "profileId": "unit-feature.d20-test-feature-die",
               "profileKind": "resource",
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -18644,6 +18649,34 @@
           "unitId": "warlock_dark_ones_blessing"
         },
         {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
+                },
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.d20-test-feature-die",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "warlock_dark_ones_own_luck"
+        },
+        {
           "joinStatus": "mapped-open",
           "profiles": [
             {
@@ -19404,17 +19437,17 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "Tactical Mind failed ability-check resource boost profile proof.",
+      "note": "Tactical Mind D20 Test feature die profile proof.",
       "profileIds": [
-        "unit-feature.failed-ability-check-resource-boost"
+        "unit-feature.d20-test-feature-die"
       ],
       "taskId": "QMBT62"
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "Focused Tactical Mind failed ability-check resource boost runtime parity.",
+      "note": "Focused Tactical Mind D20 Test feature die runtime parity.",
       "profileIds": [
-        "unit-feature.failed-ability-check-resource-boost"
+        "unit-feature.d20-test-feature-die"
       ],
       "taskId": "QMBT62"
     },
@@ -24057,6 +24090,14 @@
     },
     {
       "claimKind": "completed-runtime-parity",
+      "note": "Focused battle-runtime tests cover shape-based Dark One's Own Luck profile admission with its own use-count resource capped by the Charisma modifier, minimum one. Battle tests cover the offer on a failed Hide check, the use spent on a check that still fails and one that turns, no offer without a use, and on a dying Warlock's Death Saving Throw the offer and the die counting toward 10. A real-catalog Fiend Warlock 6 under Burning Hands is offered the die on a failed save and spends the use; a Warlock 5 is not offered it.",
+      "profileIds": [
+        "unit-feature.d20-test-feature-die"
+      ],
+      "taskId": "GH695-DARK-ONES-OWN-LUCK"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
       "note": "Focused Character Creation runtime tests cover discovering and finalizing the Elven Lineage and Fiendish Legacy choices with their spellcasting abilities. Character Sheet tests cover deriving each lineage's cantrip, its character-level spell tiers with one free cast per Long Rest, and Otherworldly Presence's Thaumaturgy with the legacy's spellcasting ability. Real-catalog character battle tests cover each Fiendish Legacy's damage Resistance profile and the Wood Elf's 35-foot walk Speed.",
       "profileIds": [
         "character-creation.species-lineage-choice",
@@ -24164,17 +24205,17 @@
         "unsupportedOrOtherUnits": 75
       },
       {
-        "executableUnitDenominator": 129,
-        "installedUnitDenominator": 129,
+        "executableUnitDenominator": 130,
+        "installedUnitDenominator": 130,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 181,
+        "profileFactDenominator": 182,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 92,
+        "selectedIdentityReplayDenominator": 93,
         "selectedIdentityReplayGapUnits": 0,
-        "selectedIdentityReplayWitnessUnits": 92,
-        "supportedProfileUnits": 117,
+        "selectedIdentityReplayWitnessUnits": 93,
+        "supportedProfileUnits": 118,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -25377,7 +25418,7 @@
       },
       "claim": {
         "profileIds": [
-          "unit-feature.failed-ability-check-resource-boost"
+          "unit-feature.d20-test-feature-die"
         ],
         "rawRequirementIds": [
           "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
@@ -25401,7 +25442,7 @@
       "kind": "class_feature",
       "profiles": [
         {
-          "id": "unit-feature.failed-ability-check-resource-boost",
+          "id": "unit-feature.d20-test-feature-die",
           "profileKind": "resource",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -25409,13 +25450,14 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-state-execution.ts",
-            "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
             "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts"
           ],
           "taskRefs": [
-            "QMBT62"
+            "QMBT62",
+            "GH695-DARK-ONES-OWN-LUCK"
           ],
-          "title": "Unit feature adds its die to an already-failed ability check, spending a use of its resource only if the check then succeeds",
+          "title": "Unit feature adds its die to an ability check or saving throw it names, on one that fails or, when the feature says so, on any roll once it is seen, spending a use of its own or a linked resource when taken, or only if the test then succeeds for a feature that refunds a still-failed test",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -25432,6 +25474,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/failed-test-added-dice.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
             }
           ]
         }
@@ -32967,6 +33013,89 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_dark_ones_blessing.json",
       "unitId": "warlock_dark_ones_blessing"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.d20-test-feature-die"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Battle Unit admission consumes the authored d20_test_feature_die Surface shape, naming ability checks and saving throws and spending the feature's own uses, without dispatching on Warlock, Fiend Patron or Dark One's Own Luck authored identity",
+          "battle resource projection admits the feature's own Long Rest use-count resource with a cap of the Charisma modifier, minimum one",
+          "every battle ability check, Saving Throw, Concentration save and rolled Death Saving Throw hole offers the 1d10 once the rerolls are decided while a use is left, on a roll that succeeds as well as one that fails, alongside the other added dice (A78)",
+          "an ability check adds the die to its total against the DC, a saving throw carries the table's ruling with the die, and a Death Saving Throw adds it to the d20 toward 10 after a 1 or a 20 decides",
+          "the use is spent when the die is taken, whether or not the test then succeeds, and once per roll across subject replays",
+          "the die is refused without a use left and on attack rolls, and at most one feature die is added to a roll"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-DARK-ONES-OWN-LUCK"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH695-DARK-ONES-OWN-LUCK"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.d20-test-feature-die",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts"
+          ],
+          "taskRefs": [
+            "QMBT62",
+            "GH695-DARK-ONES-OWN-LUCK"
+          ],
+          "title": "Unit feature adds its die to an ability check or saving throw it names, on one that fails or, when the feature says so, on any roll once it is seen, spending a use of its own or a linked resource when taken, or only if the test then succeeds for a feature that refunds a still-failed test",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/failed-test-added-dice.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/warlock_dark_ones_own_luck.json",
+      "unitId": "warlock_dark_ones_own_luck"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

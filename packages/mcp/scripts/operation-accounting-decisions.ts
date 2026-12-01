@@ -3805,12 +3805,12 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
-    failedAbilityCheckResourceBoost: account(
+    d20TestFeatureDie: account(
       "continuation",
-      "failedAbilityCheckResourceBoost",
+      "d20TestFeatureDie",
       at(
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
-        "failedAbilityCheckResourceBoostDecisionIssue",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
+        "d20TestFeatureDieDecisionIssue",
       ),
       REASONS.unitContinuation,
     ),
@@ -4324,12 +4324,12 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
-    failedAbilityCheckResourceBoost: account(
+    d20TestFeatureDie: account(
       "continuation",
-      "failedAbilityCheckResourceBoost",
+      "d20TestFeatureDie",
       at(
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
-        "failedAbilityCheckResourceBoostDecisionIssue",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
+        "d20TestFeatureDieDecisionIssue",
       ),
       REASONS.unitContinuation,
     ),

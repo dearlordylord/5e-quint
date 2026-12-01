@@ -109,6 +109,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "species_halfling_naturally_stealthy",
   "species_halfling_nimbleness",
   "warlock_dark_ones_blessing",
+  "warlock_dark_ones_own_luck",
   "wizard_potent_cantrip",
 ] as const;
 

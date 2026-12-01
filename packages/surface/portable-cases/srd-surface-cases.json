@@ -6633,6 +6633,10 @@
                 "level": 3
               },
               {
+                "unitId": "warlock_dark_ones_own_luck",
+                "level": 6
+              },
+              {
                 "unitId": "warlock_fiendish_resilience",
                 "level": 10
               }
@@ -10918,6 +10922,50 @@
               "section": "classes.md#Level 3: Dark One's Blessing"
             },
             "rulesExcerpt": "# Classes\n## Warlock\n### Warlock Subclass: Fiend Patron\n#### Level 3: Dark One's Blessing\n\nWhen you reduce an enemy to 0 Hit Points, you gain Temporary Hit Points equal to your Charisma modifier plus your Warlock level (minimum of 1 Temporary Hit Point). You also gain this benefit if someone else reduces an enemy within 10 feet of you to 0 Hit Points."
+          },
+          {
+            "id": "warlock_dark_ones_own_luck",
+            "name": "Dark One's Own Luck",
+            "kind": "class_feature",
+            "acquiredAtLevel": 6,
+            "className": "warlock",
+            "mechanics": {
+              "family": "d20_test_feature_die",
+              "trigger": {
+                "kind": "d20_test",
+                "tests": [
+                  "ability_check",
+                  "saving_throw"
+                ]
+              },
+              "spends": {
+                "kind": "own_use",
+                "resource": {
+                  "kind": "use_count",
+                  "cap": {
+                    "kind": "ability_modifier",
+                    "ability": "cha",
+                    "minimum": 1
+                  }
+                },
+                "resetCadence": {
+                  "kind": "long_rest"
+                }
+              },
+              "bonus": {
+                "kind": "dice",
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 10
+                }
+              },
+              "refundSpendOnStillFailed": false
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md#Level 6: Dark One's Own Luck"
+            },
+            "rulesExcerpt": "# Classes\n## Warlock\n### Warlock Subclass: Fiend Patron\n#### Level 6: Dark One's Own Luck\n\nYou can call on your fiendish patron to alter fate in your favor. When you make an ability check or a saving throw, you can use this feature to add 1d10 to your roll. You can do so after seeing the roll but before any of the roll's effects occur.\n\nYou can use this feature a number of times equal to your Charisma modifier (minimum of once), but you can use it no more than once per roll. You regain all expended uses when you finish a Long Rest."
           },
           {
             "id": "warlock_fiendish_resilience",
@@ -110145,6 +110193,10 @@
                 "level": 3
               },
               {
+                "unitId": "warlock_dark_ones_own_luck",
+                "level": 6
+              },
+              {
                 "unitId": "warlock_fiendish_resilience",
                 "level": 10
               }
@@ -113220,6 +113272,13 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[26].featureGrants[2].unitId",
               "targetKind": "unit",
+              "targetId": "warlock_dark_ones_own_luck",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[26].featureGrants[3].unitId",
+              "targetKind": "unit",
               "targetId": "warlock_fiendish_resilience",
               "relation": "unit-reference"
             },
@@ -114337,6 +114396,13 @@
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[26].featureGrants[2].unitId",
+              "targetKind": "unit",
+              "targetId": "warlock_dark_ones_own_luck",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[26].featureGrants[3].unitId",
               "targetKind": "unit",
               "targetId": "warlock_fiendish_resilience",
               "relation": "unit-reference"

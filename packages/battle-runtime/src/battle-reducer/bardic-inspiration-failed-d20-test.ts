@@ -18,6 +18,7 @@ import {
   type BattleD20TestRollKey,
   type BattleState,
 } from "../battle-state-execution.ts";
+import type { D20TestAddedDieOfferWindow } from "../unit-feature-execution-constants.ts";
 import {
   d20TestAddedDieDecisionIssue,
   type D20TestAddedDieMessages,
@@ -52,6 +53,10 @@ function heldBardicInspirationDieSize(
   )?.dieSize;
 }
 
+/** A Bardic Inspiration die is offered only on a test that stands failed. */
+const BARDIC_INSPIRATION_OFFER_WINDOW =
+  "failedD20Test" as const satisfies D20TestAddedDieOfferWindow;
+
 /**
  * The roller's Bardic Inspiration die for this roll: the die it holds, or on
  * a replay of the roll that expended it, the die it expended.
@@ -71,8 +76,15 @@ export function bardicInspirationDieForRoll(
     d20TestSourceTakeOnRoll(spend)?.dieSize ??
     heldBardicInspirationDieSize(state.combatants.get(roll.rollerId));
   return dieSize === undefined
-    ? { availability: d20TestSpendUnavailability(spend) }
-    : { availability: "available", dieSize };
+    ? {
+        availability: d20TestSpendUnavailability(spend),
+        offeredOn: BARDIC_INSPIRATION_OFFER_WINDOW,
+      }
+    : {
+        availability: "available",
+        dieSize,
+        offeredOn: BARDIC_INSPIRATION_OFFER_WINDOW,
+      };
 }
 
 /** The option a D20 Test hole is asked again with for this roller's die. */
