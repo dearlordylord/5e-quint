@@ -107,7 +107,7 @@ describe("Potent Cantrip runtime", () => {
     const targetAfter = resolved.state.combatants.get(skeletonId);
     expect(targetAfter?.hp).toBe(11);
     expect(targetAfter?.activeEffects).not.toContainEqual(
-      expect.objectContaining({ kind: "speedDelta" }),
+      expect.objectContaining({ kind: "speedModifier" }),
     );
     expect(resolved.snapshot.turn.actionResources).toEqual([]);
   });
@@ -260,7 +260,6 @@ describe("Potent Cantrip runtime", () => {
       ),
       sourceCombatantId: charmSourceId,
       condition: "charmed",
-      conditionHadNonSpellSource: false,
       escape: { kind: "targetDamagedByCasterOrAlly" },
       turnStartDamage: null,
       expiresAt: {

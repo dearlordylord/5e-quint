@@ -58,7 +58,7 @@ import {
   startBattle,
 } from "./unit-profile-admission.test-support.ts";
 import { battleUnitSupportProfilesForUnit } from "./unit-feature-support.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
   characterCreature,
   damageRollFillWithGroups,
@@ -617,7 +617,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       ),
     ).toBe("advantage");
     expect(
-      requiredAbilityCheckRollMode(
+      collectedAbilityCheckRollMode(
         state.success.state,
         remarkableAthleteActorId,
         "str",
@@ -625,14 +625,14 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       ),
     ).toBe("advantage");
     expect(
-      requiredAbilityCheckRollMode(
+      collectedAbilityCheckRollMode(
         state.success.state,
         remarkableAthleteActorId,
         "str",
       ),
     ).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(
+      collectedAbilityCheckRollMode(
         state.success.state,
         remarkableAthleteActorId,
         "str",
@@ -640,7 +640,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       ),
     ).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(
+      collectedAbilityCheckRollMode(
         state.success.state,
         remarkableAthleteActorId,
         "dex",
@@ -680,7 +680,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       ),
     ).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(
+      collectedAbilityCheckRollMode(
         state.success.state,
         remarkableAthleteActorId,
         "str",

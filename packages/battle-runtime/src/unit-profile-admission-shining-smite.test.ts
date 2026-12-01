@@ -278,7 +278,7 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
         spellTargetId,
         battleCreatureStateWithKnockOutPreservedConditions(
           illuminatedTarget,
-          applyCondition(illuminatedTarget.conditions, "invisible"),
+          applyCondition(illuminatedTarget.standaloneConditions, "invisible"),
         ),
       ),
     };

@@ -296,7 +296,7 @@ describe("Table-authored per-test D20 circumstances", () => {
       dc: { kind: "fixed", dc: difficultyClass(14) },
       targetIds: [firstTargetId, secondTargetId],
       targetRollModes: [{ targetId: secondTargetId, rollMode: "advantage" }],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       d20TestNaturalOneRerolls: [],
     });
     const requests = battleD20TestCircumstanceRequests({
@@ -374,7 +374,7 @@ describe("Table-authored per-test D20 circumstances", () => {
       combatantId: firstTargetId,
       dc: difficultyClass(10),
       damageAmount: 4,
-      targetFlatBonuses: [],
+      targetBonuses: [],
       rollMode: "advantage",
     });
     const shoveHole = syntheticBattleHole({
@@ -389,7 +389,7 @@ describe("Table-authored per-test D20 circumstances", () => {
         {
           ability: "str",
           targetRollModes: [],
-          targetFlatBonuses: [],
+          targetBonuses: [],
           targetAutomaticFailures: [],
         },
         {
@@ -397,7 +397,7 @@ describe("Table-authored per-test D20 circumstances", () => {
           targetRollModes: [
             { targetId: secondTargetId, rollMode: "disadvantage" },
           ],
-          targetFlatBonuses: [],
+          targetBonuses: [],
           targetAutomaticFailures: [],
         },
       ],
@@ -442,7 +442,7 @@ describe("Table-authored per-test D20 circumstances", () => {
       dc: { kind: "fixed", dc: difficultyClass(14) },
       targetIds: [],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
     });
     expect(
       battleD20TestCircumstanceRequests({
@@ -465,7 +465,7 @@ describe("Table-authored per-test D20 circumstances", () => {
       dc: { kind: "fixed", dc: difficultyClass(13) },
       targetIds: [],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
     });
     const requests = battleD20TestCircumstanceRequests({
       resolutionId,
@@ -561,7 +561,7 @@ describe("Table-authored per-test D20 circumstances", () => {
       ability: "dex",
       dc: { kind: "fixed", dc: difficultyClass(14) },
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       ...targetProjection,
     });
 
@@ -622,7 +622,7 @@ describe("Table-authored per-test D20 circumstances", () => {
       dc: { kind: "fixed", dc: difficultyClass(14) },
       targetIds: [],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     } as BattleHole;
 
@@ -655,13 +655,13 @@ describe("Table-authored per-test D20 circumstances", () => {
                     {
                       ability: "str",
                       targetRollModes: [],
-                      targetFlatBonuses: [],
+                      targetBonuses: [],
                       targetAutomaticFailures: [],
                     },
                     {
                       ability: "dex",
                       targetRollModes: [],
-                      targetFlatBonuses: [],
+                      targetBonuses: [],
                       targetAutomaticFailures: [],
                     },
                   ],
@@ -680,13 +680,13 @@ describe("Table-authored per-test D20 circumstances", () => {
     {
       ability: "str",
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     },
     {
       ability: "dex",
       targetRollModes: [{ targetId: firstTargetId, rollMode: "disadvantage" }],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures: [],
     },
   ] as const;
@@ -1595,7 +1595,7 @@ describe("Table-authored per-test D20 circumstances", () => {
       dc: { kind: "fixed", dc: difficultyClass(14) },
       targetIds: [firstTargetId],
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
     });
     const unrelatedHole = syntheticBattleHole({
       kind: "abilityCheck",

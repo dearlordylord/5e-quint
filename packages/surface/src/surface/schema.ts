@@ -661,10 +661,25 @@ const assignFieldsPreservingChecks = <NewFields extends Schema.Struct.Fields>(
     ),
   );
 
+type SpecializedRecordMembers<
+  Members extends readonly Schema.Constraint[],
+  Fields extends Schema.Struct.Fields,
+> = {
+  readonly [Index in keyof Members]: Struct.Apply<
+    AssignFieldsPreservingChecks<Fields>,
+    Members[Index]
+  >;
+};
+
+type SpecializedUnitRecordSchema<Fields extends Schema.Struct.Fields> =
+  Schema.Union<
+    SpecializedRecordMembers<typeof UnitRecordSchema.members, Fields>
+  >;
+
 const specializeUnitRecordSchema = <Fields extends Schema.Struct.Fields>(
   fields: Schema.Struct<Fields>,
   identifier: string,
-) =>
+): SpecializedUnitRecordSchema<Fields> =>
   UnitRecordSchema.mapMembers(
     Tuple.map(assignFieldsPreservingChecks(fields.fields)),
     {
@@ -825,7 +840,9 @@ export const SrdStatBlockRecordSchema = specializeStatBlockRecordSchema(
 
 const CollectionOwnedRecordFieldsSchema = Schema.Struct({});
 
-export const CollectionOwnedUnitRecordSchema = specializeUnitRecordSchema(
+export const CollectionOwnedUnitRecordSchema: SpecializedUnitRecordSchema<
+  typeof CollectionOwnedRecordFieldsSchema.fields
+> = specializeUnitRecordSchema(
   CollectionOwnedRecordFieldsSchema,
   "CollectionOwnedUnitRecord",
 );

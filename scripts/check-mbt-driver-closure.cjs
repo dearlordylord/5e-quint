@@ -172,6 +172,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-mirror-image-constants.qnt",
   "battle-runtime-condition-rider-route-facts.qnt",
   "battle-runtime-marked-damage-immunity-route-facts.qnt",
+  "battle-runtime-marked-secondary-damage.qnt",
   "battle-runtime-mixed-target-outcome-route-facts.qnt",
   "battle-runtime-movement-presentation-route-facts.qnt",
   "battle-runtime-next-attack-roll-mode-route-facts.qnt",

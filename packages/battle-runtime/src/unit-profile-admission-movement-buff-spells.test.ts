@@ -716,7 +716,7 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
         spellCasterId,
         testBattleCreatureStateWithConditions(
           jumper,
-          applyCondition(jumper.conditions, "prone"),
+          applyCondition(jumper.standaloneConditions, "prone"),
         ),
       ),
     };

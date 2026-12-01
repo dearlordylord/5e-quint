@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import {
   hasCondition,
   isIncapacitated,
@@ -48,9 +49,9 @@ export function combatantCanSee(
   const invisibleBenefitDenied = combatantInvisibleBenefitDenied(seen);
   return (
     seen !== undefined &&
-    !hasCondition(viewer.conditions, "blinded") &&
+    !hasCondition(combatantConditions(viewer), "blinded") &&
     (seen.hidden === null || invisibleBenefitDenied) &&
-    (!hasCondition(seen.conditions, "invisible") ||
+    (!hasCondition(combatantConditions(seen), "invisible") ||
       invisibleBenefitDenied ||
       combatantHasSeeInvisibleAndEtherealEffect(viewer))
   );
@@ -374,7 +375,7 @@ export function combatantHasUnendedDruidWildShapeEffect(
       (effect) => effect.kind === "druidWildShapeForm",
     ) === true &&
     Number(combatant.hp) > 0 &&
-    !isIncapacitated(combatant.conditions) &&
+    !isIncapacitated(combatantConditions(combatant)) &&
     (combatant.zeroHpLifecycle === undefined ||
       !zeroHpLifecycleIsTerminal(combatant))
   );
@@ -413,7 +414,8 @@ export function grappleEndingCause(
   grappler: BattleCreatureState,
   target: BattleCreatureState,
 ): BattleGrappleEndingCause | null {
-  if (isIncapacitated(grappler.conditions)) return "grapplerIncapacitated";
+  if (isIncapacitated(combatantConditions(grappler)))
+    return "grapplerIncapacitated";
   if (
     zeroHpLifecycleIsTerminal(grappler) ||
     zeroHpLifecycleIsTerminal(target)
@@ -440,7 +442,7 @@ export function combatantCanTakeActions(
 ): combatant is BattleCreatureState {
   return (
     combatant != null &&
-    !isIncapacitated(combatant.conditions) &&
+    !isIncapacitated(combatantConditions(combatant)) &&
     !zeroHpLifecycleIsTerminal(combatant)
   );
 }

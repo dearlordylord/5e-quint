@@ -23,6 +23,7 @@ import { battleStateAfterDirectConditionTargetActionEarlyEndForActor } from "./d
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import { withThrownWeaponLandingFrom } from "./thrown-weapon-attack.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
+import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   boundTargetingSaveInterdictionEffect,
@@ -368,6 +369,10 @@ function targetingSaveInterdictionOutcomeHole(
     dc: input.effect.save.dc,
     choices: [...input.state.combatants.keys()].filter(
       (id) => id !== input.wardedCombatantId,
+    ),
+    ...d20RollModifierHoleField(
+      input.state.combatants.get(input.triggeringCombatantId),
+      { kind: "saving_throw" },
     ),
   };
   return input.replacementTargetKind === "attackRoll"

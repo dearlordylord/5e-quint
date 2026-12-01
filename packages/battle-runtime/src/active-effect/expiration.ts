@@ -22,6 +22,11 @@ export type BattleActiveEffectExpiration =
       readonly kind: "untilDispelled";
     };
 
+/** Ends at the start of the effect source's next turn. */
+export type BattleSourceTurnActiveEffectExpiration = {
+  readonly kind: "startOfSourceTurn";
+};
+
 export type DurationBattleActiveEffectExpiration = {
   readonly kind: "duration";
   readonly durationTicks: ElapsedTimeTicks;

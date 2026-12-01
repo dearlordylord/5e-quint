@@ -855,7 +855,7 @@ describe("battle runtime transaction completion unwind", () => {
     expect(result.resolution.reason).toBe("staleSubject");
   });
 
-  test("returns the existing interrupt frontier after a root Ready report closes", () => {
+  test("returns the existing interrupt frontier after a nested Ready report closes", () => {
     const session = readyMovementSession();
     const outerSubject = moveSubjectFor(session, goblinId);
     const initial = requireNeedsHoles(
@@ -896,7 +896,7 @@ describe("battle runtime transaction completion unwind", () => {
     const rootReport = requireNeedsHoles(
       settleBattleRuntimeTransaction({
         session: outerInterrupt.resolution.session,
-        transaction: null,
+        transaction: outerInterrupt.transaction,
         operation: {
           kind: "ordinarySubject",
           subject: {
@@ -933,31 +933,22 @@ describe("battle runtime transaction completion unwind", () => {
         subject: outerSubject,
       },
     });
-    const report = requireNeedsHoles(
-      settleBattleRuntimeTransaction({
-        session: continuationSession,
-        transaction: null,
-        operation: {
-          kind: "ordinarySubject",
-          subject: {
-            tag: "runtimeCommand",
-            actorId: goblinId,
-            command: "reportReadyTrigger",
-            readiedActorId: fighterId,
-          },
-          fills: [],
+    const closed = settleBattleRuntimeTransaction({
+      session: continuationSession,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: {
+          tag: "runtimeCommand",
+          actorId: goblinId,
+          command: "reportReadyTrigger",
+          readiedActorId: fighterId,
         },
-      }),
-      "root Ready report over subject continuation",
-    );
-
-    const closed = settledByDeclining(report, fighterId);
-
-    expect(closed.tag).toBe("defect");
+        fills: [],
+      },
+    });
     if (closed.tag !== "defect") {
-      throw new Error(
-        "Expected the root Ready report to retain the subject continuation.",
-      );
+      throw new Error("Expected rejection of an unowned subject continuation.");
     }
     expect(closed.issue).toEqual({ tag: "unsettledSubjectContinuation" });
   });

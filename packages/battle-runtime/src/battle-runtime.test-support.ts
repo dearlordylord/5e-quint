@@ -1,8 +1,10 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
   BattleInputFrontier,
   BattleOrdinaryHoleFrontier,
 } from "./battle-state-execution.ts";
+import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 
@@ -173,7 +175,7 @@ import { combatantCanSee } from "./battle-reducer/creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import { spellFillSet } from "./battle-reducer/spells-resolve-fill-set.ts";
@@ -315,7 +317,6 @@ import {
   resolveBattleConcentrationDamage,
   resolveBattleInterrupt,
   resolveBattleSubject as resolveBattleSubjectRuntime,
-  resolveSuccessfulAbilityCheckReactionReduction,
   sameBattleSubject,
   SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE,
   snapshotBattle,
@@ -946,7 +947,11 @@ export function testBattleCreatureStateWithConditions(
   if (combatant.positiveHpUnconscious !== null) {
     throw new Error("Test fixture must not rewrite Knocked Out conditions.");
   }
-  return { ...combatant, conditions, positiveHpUnconscious: null };
+  return {
+    ...combatant,
+    standaloneConditions: conditions,
+    positiveHpUnconscious: null,
+  };
 }
 
 export function addBattleCombatantRight(
@@ -2074,7 +2079,7 @@ export function attackDamageHoleAfterHit(
   const attackRollWithExpectedProneMode =
     attackRoll.rollMode === undefined &&
     target !== undefined &&
-    hasCondition(target.conditions, "prone")
+    hasCondition(combatantConditions(target), "prone")
       ? { ...attackRoll, rollMode: "advantage" as const }
       : attackRoll;
   return requireHole(
@@ -2102,7 +2107,7 @@ export function criticalAttackDamageResult(
   });
   const target = state.combatants.get(targetId);
   const rollMode =
-    target !== undefined && hasCondition(target.conditions, "prone")
+    target !== undefined && hasCondition(combatantConditions(target), "prone")
       ? ("advantage" as const)
       : undefined;
 
@@ -5670,9 +5675,9 @@ export function bardicInspirationBattle(input: {
     }
     combatants = combatants.set(goblinId, {
       ...target,
-      conditions: input.targetConditions.reduce(
+      standaloneConditions: input.targetConditions.reduce(
         (conditions, condition) => applyCondition(conditions, condition),
-        target.conditions,
+        combatantConditions(target),
       ),
     });
   }
@@ -5971,6 +5976,7 @@ export function reactionModifierChoice(
   unitId: string,
   modifierKind:
     | "attackRollReduction"
+    | "abilityCheckReduction"
     | "damageRollReduction"
     | "attackDamageReduction"
     | "fallDamageReduction",
@@ -7022,13 +7028,12 @@ export {
   PACT_OF_THE_CHAIN_FIND_FAMILIAR_INVOCATION_MODE,
   pactOfTheChainSpawnedCompanionFormEligibilityForSpell,
   removeCondition,
-  requiredAbilityCheckRollMode,
+  collectedAbilityCheckRollMode,
   resolveBattleConcentrationDamage,
   resolveBattleInterrupt,
   resolveBattleSubject,
   resolveSpawnedCompanionForm,
   resolvePactOfTheChainSpawnedCompanionForm,
-  resolveSuccessfulAbilityCheckReactionReduction,
   resourceCount,
   sameBattleSubject,
   Schema,
@@ -7055,3 +7060,15 @@ export type {
   CombatantId,
   OngoingFeatureSourceKey,
 };
+
+/** Whether an effect is a Speed modifier from the given feature. */
+export function isFeatureSpeedModifierForTest(
+  effect: BattleActiveEffect,
+  feature: SpeedModifierFeature,
+): effect is Extract<BattleActiveEffect, { readonly kind: "speedModifier" }> {
+  return (
+    effect.kind === "speedModifier" &&
+    effect.overlap.kind !== "sameSpell" &&
+    effect.overlap.feature === feature
+  );
+}

@@ -513,7 +513,9 @@ test.each([
         choice.resolution.envelope.frontier.kind !== "holes"
       )
         throw new Error(
-          "Expected the paid bonus attack's secondary target choice.",
+          `Expected the paid bonus attack's secondary target choice, got ${choice.tag}${
+            choice.tag === "invalid" ? `: ${choice.resolution.message}` : ""
+          }.`,
         );
       const retained = restoredPaidAttack(choice, "choice");
       const restoredState = retained.session.state;

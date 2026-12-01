@@ -4,7 +4,7 @@ import type {
   BattleExecutableSpellInvocation,
   BattleActiveEffect,
   BattleCreatureState,
-  BattleSavingThrowFlatBonusProjection,
+  BattleSavingThrowBonusProjection,
   BattleState,
   BattleTargetSpatialFact,
   BattleLinkedEffectSeparationFactsHole,
@@ -40,7 +40,10 @@ export function combatantHasLinkedDefenseResistanceDamageShareResistance(
 
 export function linkedDefenseResistanceDamageShareSavingThrowFlatBonusProjectionsForTarget(
   target: BattleCreatureState,
-): readonly BattleSavingThrowFlatBonusProjection[] {
+): readonly Extract<
+  BattleSavingThrowBonusProjection,
+  { readonly kind: "effect" }
+>[] {
   const effect = target.activeEffects.find(
     isLinkedDefenseResistanceDamageShareEffect,
   );

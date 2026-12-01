@@ -27,7 +27,7 @@ import {
   fighterId,
   findHole,
   goblinId,
-  requiredAbilityCheckRollMode,
+  collectedAbilityCheckRollMode,
   requireNeedsHoles,
   requireResolved,
   resolveBattleSubject,
@@ -190,12 +190,12 @@ describe("Thaumaturgy Booming Voice", () => {
       rollMode: "advantage",
     });
     expect(
-      requiredAbilityCheckRollMode(resolved.state, fighterId, "wis", {
+      collectedAbilityCheckRollMode(resolved.state, fighterId, "wis", {
         skill: "intimidation",
       }),
     ).toBeUndefined();
     expect(
-      requiredAbilityCheckRollMode(resolved.state, fighterId, "cha", {
+      collectedAbilityCheckRollMode(resolved.state, fighterId, "cha", {
         skill: "perception",
       }),
     ).toBeUndefined();

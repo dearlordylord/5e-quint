@@ -1260,7 +1260,7 @@ function replayPendingTransaction(input: {
   let transaction: BattlePendingTransaction | null = null;
   const catalog = optionalProperty("statBlockCatalog", input.statBlockCatalog);
   for (const operation of input.operations) {
-    const step =
+    const step: BattleRuntimeTransactionResult =
       operation.kind === "creatureFalls"
         ? settleCreatureFallsRuntimeTransaction({
             ...operation,
@@ -2280,6 +2280,15 @@ function preparePendingSubjectFills(input: {
   readonly submitted: readonly BattleFill[];
 }): readonly BattleFill[] {
   const frame = input.session.state.interruptStack.at(-1);
+  if (
+    frame?.kind === "attackDamageContinuationMarkedSecondary" &&
+    sameBattleSubject(frame.continuation.participant, input.subject)
+  ) {
+    return appendFills(
+      input.accepted.filter(belongsToMarkedSecondaryDamage),
+      input.submitted,
+    );
+  }
   const accepted =
     frame?.kind === "markedSecondaryAfterPrimary" &&
     sameBattleSubject(frame.continuation.subject, input.subject)

@@ -168,7 +168,9 @@ export type CharacterBattleInitIssueReason =
     }
   | {
       readonly kind: "characterBattleInitialConditions";
-      readonly constraint: "grappledNeedsInitialGrapple";
+      readonly constraint:
+        | "grappledNeedsInitialGrapple"
+        | "exhaustionLevelBelowLethal";
     }
   | {
       readonly kind: "characterBattleInvariant";

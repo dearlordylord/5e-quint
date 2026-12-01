@@ -245,6 +245,7 @@ export function interruptTriggerLabel(trigger: BattleInterruptTrigger): string {
   return Match.value(trigger).pipe(
     Match.when("attackHit", () => "Attack hit"),
     Match.when("attackDamage", () => "Attack damage"),
+    Match.when("abilityCheckSucceeded", () => "Ability check succeeds"),
     Match.when("spellCast", () => "Spell cast"),
     Match.when("saveFailed", () => "Failed save"),
     Match.when("afterDamage", () => "After damage"),

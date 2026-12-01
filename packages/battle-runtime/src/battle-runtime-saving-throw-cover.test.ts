@@ -4,6 +4,7 @@
 // the effect, either on its spellTarget fact or on its save outcome, and the
 // runtime derives the bonus. Sacred Flame: "The target gains no benefit from
 // Half Cover or Three-Quarters Cover for this save."
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import type { BonusCoverType, RuledCoverType } from "@dnd/shared/types";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
@@ -279,7 +280,7 @@ function procedureAdmission(spell: SpellRecord) {
 
 function coverBonuses(hole: BattleHole) {
   if (hole.kind !== "savingThrowOutcome") throw new Error("Expected a save.");
-  return hole.targetFlatBonuses.filter((bonus) => bonus.kind === "cover");
+  return hole.targetBonuses.filter((bonus) => bonus.kind === "cover");
 }
 
 describe("battle runtime: Cover on Dexterity saving throws", () => {
@@ -535,11 +536,13 @@ describe("battle runtime: Cover on Dexterity saving throws", () => {
         ],
       }),
     );
-    expect(resolved.state.combatants.get(skeletonId)?.conditions).toMatchObject(
-      { blinded: true },
-    );
     expect(
-      resolved.state.combatants.get(secondSkeletonId)?.conditions,
+      optionalCombatantConditions(resolved.state.combatants.get(skeletonId)),
+    ).toMatchObject({ blinded: true });
+    expect(
+      optionalCombatantConditions(
+        resolved.state.combatants.get(secondSkeletonId),
+      ),
     ).not.toHaveProperty("blinded", true);
   });
 
@@ -668,7 +671,7 @@ describe("battle runtime: Cover on Dexterity saving throws", () => {
         Result.isSuccess(
           Schema.decodeUnknownResult(BattleHoleSchema)({
             ...hole,
-            targetFlatBonuses: [
+            targetBonuses: [
               { kind: "cover", targetId: skeletonId, cover, bonus },
             ],
           }),
@@ -685,7 +688,7 @@ describe("battle runtime: Cover on Dexterity saving throws", () => {
         Result.isFailure(
           Schema.decodeUnknownResult(BattleHoleSchema)({
             ...hole,
-            targetFlatBonuses: [
+            targetBonuses: [
               { kind: "cover", targetId: skeletonId, cover, bonus },
             ],
           }),

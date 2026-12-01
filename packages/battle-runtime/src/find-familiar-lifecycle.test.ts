@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -906,7 +907,7 @@ function withFamiliarHitPoints(
     ...battleCreatureStateWithoutKnockOut(
       combatant,
       currentHp,
-      combatant.conditions,
+      combatantConditions(combatant),
     ),
     tempHp,
   };
@@ -1025,7 +1026,11 @@ function testBattleCreatureStateWithConditions(
   if (combatant.positiveHpUnconscious !== null) {
     throw new Error("Test fixture must not rewrite Knocked Out conditions.");
   }
-  return { ...combatant, conditions, positiveHpUnconscious: null };
+  return {
+    ...combatant,
+    standaloneConditions: conditions,
+    positiveHpUnconscious: null,
+  };
 }
 
 function familiarAttackTargetFill(
@@ -4942,7 +4947,7 @@ describe("Find Familiar lifecycle", () => {
       combatants: new Map(pactCast.state.combatants).set(familiarId, {
         ...testBattleCreatureStateWithConditions(
           familiar,
-          applyCondition(familiar.conditions, "incapacitated"),
+          applyCondition(familiar.standaloneConditions, "incapacitated"),
         ),
         reactionAvailable: true,
       }),

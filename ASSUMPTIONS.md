@@ -573,7 +573,8 @@ regains 1 Hit Point. A later reroll of that d20 by another source replaces only
 the d20 and keeps the bonus, as a reroll keeps a save's other modifiers. A die
 added to a failed Death Saving Throw (Bardic Inspiration, after its rerolls as
 A68 sets) is a bonus the same way: it counts toward 10, and it can't change a 1
-or a 20.
+or a 20. So is a roll modifier effect that reaches saving throws (Bless's 1d4,
+Bane's minus 1d4), which the creature adds from the start and a reroll keeps.
 
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Death
 Saving Throws": "Roll 1d20. If the roll is 10 or higher, you succeed" and "When
@@ -588,16 +589,22 @@ doesn't say whether a reroll of the d20 by another source keeps a bonus
 Indomitable added; the model keeps it, since the reroll replaces the die and
 not the saving throw's modifiers. Bardic Inspiration adds "the number rolled to
 the d20", which the model reads the same way as any bonus: it adds to the roll's
-total, and the d20 still shows its face.
+total, and the d20 still shows its face. `.references/srd-5.2.1/spells.md`,
+"Bless": "the target adds 1d4 to the attack roll or save", and "Bane": "must
+subtract 1d4 from the attack roll or save"; the model reads them the same way.
 
-## A70: A die added to a missed attack roll answers the Armor Class as it stands
+## A70: A die added to a missed attack roll or failed ability check answers the result as it stands
 
 **Assumption:** A die added to an attack roll that misses (Bardic Inspiration,
 after the roll's rerolls as A68 sets) is offered while the roll misses the
 target's Armor Class as it stands, including after a Reaction raises that Armor
 Class (Shield) or lowers the roll (Cutting Words) and so turns a hit into a
 miss. The die adds to the roll's total and the d20 keeps its face, so the die
-can't make a Critical Hit, and a 1 on the d20 still misses.
+can't make a Critical Hit, and a 1 on the d20 still misses. In the same way, a
+die added to an ability check that fails (Bardic Inspiration, Tactical Mind) is
+offered while the check fails as it stands, including after Cutting Words
+lowers a success into a failure, and the check is judged once more with the
+die.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Bardic
 Inspiration": "Once within the next hour when the creature fails a D20 Test,
@@ -609,9 +616,11 @@ modifiers or the target's AC". `.references/srd-5.2.1/spells.md`, "Shield":
 "you gain a +5 bonus to AC, including against the triggering attack". The SRD
 doesn't say when an attack roll has failed if a Reaction to the hit changes
 the result; the model reads the failure from the result that stands, so the
-attacker may answer the Reaction's miss with the die. It reads "add the number
-rolled to the d20" as A69 does: the number adds to the total, and the d20 still
-shows its face.
+attacker may answer the Reaction's miss with the die. Cutting Words on an
+ability check ("subtract the number rolled from the creature's roll,
+potentially turning the success into a failure") leaves the same gap, and the
+model reads it the same way. It reads "add the number rolled to the d20" as A69
+does: the number adds to the total, and the d20 still shows its face.
 
 ## A72: Damage that Temporary Hit Points absorb at 0 Hit Points
 
@@ -725,3 +734,105 @@ choice must be requalified after a Reaction to the first damage. Resolve sight
 and distance together at the first damage. The accepted choice survives the
 first damage's Reaction, provided the chosen creature is still in play when
 the secondary damage can be applied.
+
+## A79: One casting of a spell applies at a time, and potency is the average
+
+**Assumption:** A roll modifier effect carries the spell it comes from. Of
+the castings of one spell on a creature, only one applies at a time: the
+most potent, or the most recent of equally potent castings, whatever rolls
+each reaches. The castings combine before any roll is matched, so a Guidance
+cast for Perception after a Guidance cast for Stealth stops the Stealth one,
+and Stealth checks get no Guidance while both last. Potency is the size of
+the average the effect adds: a flat amount, or the average of its dice.
+Every casting stays on the creature until it ends, so the other casting
+applies once the one that applied ends. The spell is the spell record the
+casting comes from, whoever casts it and whether from a character's
+spellcasting or a Stat Block.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine.
+Instead, the most potent effect—such as the highest bonus—from those castings
+applies while their durations overlap. The most recent effect applies if the
+castings are equally potent and their durations overlap." The SRD gives a
+bonus as its example of potency but doesn't say how dice compare with each
+other or with a flat number, nor whether castings whose effects differ (one
+spell's choice of skill) combine everywhere or only on the rolls they share.
+The model compares averages, and reads "their durations overlap" as the
+only condition, so the castings combine everywhere.
+
+## A80: Exhaustion leaves Passive Perception, and a battle keeps the level it starts with
+
+**Assumption:** Exhaustion's penalty applies to the D20 Test roll, so it is a
+term on every attack roll, saving throw and ability check, Death Saving
+Throws among them, but not on Passive Perception, which is a score and not a
+roll. A creature keeps the Exhaustion level it starts the battle with, since
+no battle procedure gives or removes a level. A Character Sheet at level 6 is
+refused at the battle handoff, since its death of Exhaustion has no lifecycle
+state for the battle to start from.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
+"Exhaustion [Condition]": "When you make a D20 Test, the roll is reduced by 2
+times your Exhaustion level." "You die if your Exhaustion level is 6."
+"Passive Perception": "A creature's Passive Perception equals 10 plus the
+creature's Wisdom (Perception) check bonus. If the creature has Advantage on
+such checks, increase the score by 5." The SRD says what Advantage does to
+the score but not whether a penalty to the roll changes it, and doesn't say
+how a creature dead of Exhaustion enters a battle.
+
+## A81: A numeric spell effect is as potent as the size of its change
+
+**Assumption:** Castings of one spell combine for each kind of numeric
+effect on its own: an Armor Class bonus, a Speed change in feet, a Speed
+ratio and a hit point maximum increase. An Armor Class bonus and a hit point
+maximum increase are as potent as their amount. A Speed change in feet is as
+potent as the feet it adds or removes, so a reduction compares by its size. A
+Speed ratio is as potent as the factor it changes Speed by, up or down, so
+doubling and halving are equally potent, and every Speed 0 is as potent as
+another. Of equally potent castings the most recent applies, as in A79.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the most potent effect—such as the highest bonus—from those
+castings applies while their durations overlap." The SRD gives the highest
+bonus as its example, but doesn't say how a penalty or a ratio compares, and
+one spell's castings only differ in amount when cast at different levels.
+
+## A82: Each Stunning Strike halves a creature's Speed
+
+**Assumption:** A creature that succeeds on its save against two Stunning
+Strikes, from two monks, has its Speed halved by each while both last, so a
+Speed of 40 feet becomes 10 feet. When one ends, the other still halves it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Stunning
+Strike": "On a successful save, the target's Speed is halved until the start
+of your next turn". `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects", covers castings of one spell only, and the SRD has no such rule for
+two uses of one feature on the same creature. Hamstring Blow ("only one
+Hamstring Blow at a time—the most recent one") and Slow ("the Speed reduction
+doesn't exceed 10 feet") each state their own overlap; Stunning Strike states
+none, so the model applies each halving.
+
+## A83: A condition a creature becomes immune to is suppressed, not ended
+
+**Assumption:** When a creature that already has a condition gains Immunity to
+it, the condition stops affecting the creature while the Immunity lasts, and
+affects it again when the Immunity ends if nothing has ended the condition in
+the meantime. A condition the creature is immune to when it would be applied
+is never applied.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Immunity":
+"If you have Immunity to a damage type or a condition, it doesn't affect you in
+any way." The SRD doesn't say whether gaining Immunity ends a condition the
+creature already has. "Condition" says that "various rules define how to end a
+condition", and Immunity isn't one of them, so the model keeps the condition
+and only stops it affecting the creature.
+
+## A84: Cutting Words can target the Bard's own successful ability check
+
+The Bard can spend the Reaction on their own successful ability check when
+they can see themselves. A blinded Bard cannot. An observer using Cutting
+Words still needs to see the roller within 60 feet.
+
+The feature describes distracting and confusing “others”, then gives its
+trigger as “a creature that you can see within 60 feet of yourself”. We use
+the trigger to determine who qualifies. The Bard is a creature within that
+distance of themselves. [SRD 5.2.1, Cutting Words](.references/srd-5.2.1/classes.md#level-3-cutting-words)

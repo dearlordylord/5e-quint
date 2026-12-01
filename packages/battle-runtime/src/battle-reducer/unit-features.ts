@@ -1,3 +1,7 @@
+import {
+  battleCreatureWithActiveEffects,
+  combatantConditions,
+} from "../active-effect/condition-ledger.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider
 import { resolveOngoingFeatureActivationMovement } from "./ongoing-feature-activation-movement.ts";
@@ -23,21 +27,14 @@ import {
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { elapsedTimeTicksFromTimeSpanDuration } from "@dnd/shared-algebras/elapsed-time-algebra";
-import {
-  applyCondition,
-  hasCondition,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import {
-  MovementFeet,
-  type DamageType,
-  type DifficultyClass,
-} from "@dnd/shared/types";
+import type { DamageType, DifficultyClass } from "@dnd/shared/types";
 import type { DiceExpr } from "@dnd/surface/surface/types";
 import * as Result from "effect/Result";
 import * as Match from "effect/Match";
@@ -59,8 +56,6 @@ import {
 } from "./creature-state-leaves.ts";
 import {
   activeOngoingFeatureOccurrencesForCombatant,
-  battleCreatureStateWithKnockOutPreservedConditions,
-  combatantCanTakeReactions,
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import {
@@ -88,13 +83,7 @@ import {
   OTHER_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictionMessage,
 } from "./magic-suppression-magical-effect-interdiction.ts";
-import { spendReaction } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
-import {
-  reactionModifierResourceAvailable,
-  reactionReductionResourceDieRollTotal,
-  spendReactionModifierResource,
-} from "./reaction-modifiers.ts";
 import {
   openClassFeatureExtraAttackResource,
   spendAttackActionResource,
@@ -138,8 +127,6 @@ import type {
   BattleUnitFeatureRollHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
   CharacterBattleCreatureState,
-  SuccessfulAbilityCheckReactionReductionResolutionInput,
-  SuccessfulAbilityCheckReactionReductionResolutionResult,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
@@ -544,9 +531,11 @@ function resolveRogueSteadyAimUnitFeature(
         },
       },
       {
-        kind: "selfSpeedZero",
+        kind: "speedModifier",
         sourceProcedureRef: input.subject.procedureRef,
         sourceCombatantId: actor.combatantId,
+        change: { kind: "zero" },
+        overlap: { kind: "mostRecentOnly", feature: "steadyAim" },
         expiresAt: {
           kind: "endOfTurn",
           combatantId: actor.combatantId,
@@ -563,7 +552,7 @@ function resolveRogueSteadyAimUnitFeature(
           effect.sourceProcedureRef === input.subject.procedureRef &&
           effect.sourceCombatantId === actor.combatantId &&
           (effect.kind === "nextAttackRollBySelf" ||
-            effect.kind === "selfSpeedZero")
+            effect.kind === "speedModifier")
         ),
     ),
     ...allocation.effects,
@@ -1547,13 +1536,13 @@ export function resolveBardicInspirationGrantUnitFeature(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !(
-      (!hasCondition(target.conditions, "blinded") &&
+      (!hasCondition(combatantConditions(target), "blinded") &&
         combatantCanSee(
           input.state,
           target.combatantId,
           input.subject.actorId,
         )) ||
-      (!hasCondition(target.conditions, "deafened") &&
+      (!hasCondition(combatantConditions(target), "deafened") &&
         (targetFill.value.spatialFacts ?? []).some(
           (fact) =>
             fact.kind === "bardicInspirationTargetCanHear" &&
@@ -2631,10 +2620,6 @@ function applyMagicActionSaveGatedConditionFailures(
         sourceProcedureRef,
         sourceCombatantId: actorId,
         condition: unitFeature.condition.onFail.condition,
-        conditionHadNonSpellSource: hasCondition(
-          target.conditions,
-          unitFeature.condition.onFail.condition,
-        ),
         earlyEnd: { kind: "targetTakesAnyDamage" },
         turnRestriction: { kind: "moveActionOrBonusAction" },
         expiresAt: {
@@ -2643,27 +2628,18 @@ function applyMagicActionSaveGatedConditionFailures(
         },
       },
     });
-    const nextTarget = {
-      ...battleCreatureStateWithKnockOutPreservedConditions(
-        allocation.owner,
-        applyCondition(
-          target.conditions,
-          unitFeature.condition.onFail.condition,
-        ),
+    const nextTarget = battleCreatureWithActiveEffects(allocation.owner, [
+      ...allocation.owner.activeEffects.filter(
+        (candidate) =>
+          !(
+            candidate.kind === "unitFeatureCondition" &&
+            candidate.sourceProcedureRef === sourceProcedureRef &&
+            candidate.sourceCombatantId === actorId &&
+            candidate.condition === unitFeature.condition.onFail.condition
+          ),
       ),
-      activeEffects: [
-        ...allocation.owner.activeEffects.filter(
-          (candidate) =>
-            !(
-              candidate.kind === "unitFeatureCondition" &&
-              candidate.sourceProcedureRef === sourceProcedureRef &&
-              candidate.sourceCombatantId === actorId &&
-              candidate.condition === unitFeature.condition.onFail.condition
-            ),
-        ),
-        allocation.effect,
-      ],
-    };
+      allocation.effect,
+    ]);
     combatants.set(targetId, nextTarget);
     if (targetId === currentActorId(state)) {
       currentTurnResources = enableMovementActionBonusActionExclusion(
@@ -3132,162 +3108,6 @@ function magicActionAreaSaveDamageHealingAreaFact(
       fact.originWithinRangeFeet ===
         unitFeature.damageHealing.area.origin.rangeFeet &&
       fact.radiusFeet === unitFeature.damageHealing.area.shape.radiusFeet,
-  );
-}
-
-export function resolveSuccessfulAbilityCheckReactionReduction(
-  input: SuccessfulAbilityCheckReactionReductionResolutionInput,
-): SuccessfulAbilityCheckReactionReductionResolutionResult {
-  const reactor = input.state.combatants.get(input.reactorId);
-  const target = input.state.combatants.get(input.abilityCheck.actorId);
-  if (!isCharacterBattleCreatureState(reactor) || target === undefined) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Ability-check Reaction reduction is no longer available.",
-    );
-  }
-
-  const procedure = characterUnitProcedure(
-    reactor.origin.execution,
-    input.procedureRef,
-    CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
-  );
-  const execution =
-    procedure?.kind === "unitFeature" &&
-    procedure.execution.kind === "reactionRollOrDamageReduction"
-      ? procedure.execution
-      : undefined;
-  const modifier =
-    execution?.kind === "reactionRollOrDamageReduction"
-      ? execution.modifiers.find(
-          (candidate) => candidate.kind === "abilityCheckReduction",
-        )
-      : undefined;
-  const source =
-    procedure?.kind === "unitFeature" ? procedure.source : undefined;
-  if (
-    execution === undefined ||
-    modifier === undefined ||
-    source === undefined ||
-    !combatantCanTakeReactions(reactor) ||
-    !reactionModifierResourceAvailable(
-      input.state,
-      input.reactorId,
-      source,
-      modifier,
-    )
-  ) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Ability-check Reaction reduction is no longer available.",
-    );
-  }
-
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (input.abilityCheck.originalTotal < input.abilityCheck.dc) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Ability-check Reaction reduction requires an already-successful ability check.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    modifier.requiresVisibleCreature &&
-    !combatantCanSee(input.state, input.reactorId, input.abilityCheck.actorId)
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Ability-check Reaction reduction requires a visible creature.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !hasReactionRollOrDamageReductionRangeFact(
-      input.abilityCheck.targetSpatialFacts,
-      input.reactorId,
-      input.abilityCheck.actorId,
-      input.procedureRef,
-      modifier.rangeFeet,
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Ability-check Reaction reduction requires the creature to be within range.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const reductionTotal = reactionReductionResourceDieRollTotal({
-    reduction: modifier.reduction,
-    rollTotal: input.reductionRoll,
-  });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (reductionTotal.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      `Ability-check Reaction reduction ${reductionTotal.message}`,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const reducedTotal = input.abilityCheck.originalTotal - reductionTotal.value;
-  const reducedSucceeded = reducedTotal >= input.abilityCheck.dc;
-  const spentState = spendReactionModifierResource(
-    spendReaction(input.state, input.reactorId),
-    input.reactorId,
-    source,
-    {
-      kind: "abilityCheckReduction",
-      procedureRef: input.procedureRef,
-      reduction: {
-        kind: "rolled",
-        dice: modifier.reduction.dice,
-        flatModifier: modifier.reduction.flatModifier,
-        dieSize: modifier.reduction.dieSize,
-        spends: modifier.reduction.spends,
-      },
-    },
-  );
-
-  return {
-    tag: "resolved",
-    state: spentState,
-    snapshot: snapshotBattle(spentState),
-    abilityCheckReduction: {
-      reducedTotal,
-      reducedSucceeded,
-    },
-  };
-}
-
-export function hasReactionRollOrDamageReductionRangeFact(
-  facts: readonly BattleTargetSpatialFact[],
-  reactorId: CombatantId,
-  targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  rangeFeet: MovementFeet,
-): boolean {
-  return facts.some(
-    (fact) =>
-      fact.kind === "reactionRollOrDamageReductionTargetWithinRange" &&
-      fact.reactorId === reactorId &&
-      fact.targetId === targetId &&
-      fact.sourceProcedureRef === sourceProcedureRef &&
-      fact.rangeFeet === rangeFeet,
   );
 }
 

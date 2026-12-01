@@ -225,6 +225,7 @@ import type { SpellMetamagicApplicationFact } from "./metamagic-support.ts";
 import {
   spellCastingTimeResourceForSpellCast,
   spendSpellCastResources,
+  spellRequiresConcentration,
 } from "./spells-resolve-resources.ts";
 
 import { chainedSpellFillSet as parseChainedSpellFillSet } from "./spells-resolve-chained.ts";

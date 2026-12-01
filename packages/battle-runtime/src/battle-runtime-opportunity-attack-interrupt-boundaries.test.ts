@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
@@ -435,7 +436,10 @@ function startRetaliationAfterSkeletonOpportunityAttack(
           skeletonId,
           battleCreatureStateWithKnockOutPreservedConditions(
             retaliationTarget,
-            applyCondition(retaliationTarget.conditions, "unconscious"),
+            applyCondition(
+              retaliationTarget.standaloneConditions,
+              "unconscious",
+            ),
           ),
         ),
       }
@@ -481,7 +485,8 @@ function startFighterOpportunityAttackAfterMovement(
   const fighterAttack = fighterAttackSubject(state, "Longsword");
   // SRD 5.2.1 "Prone": a Prone mover's only movement is crawling.
   const mover = state.combatants.get(moverId);
-  const prone = mover !== undefined && hasCondition(mover.conditions, "prone");
+  const prone =
+    mover !== undefined && hasCondition(combatantConditions(mover), "prone");
   const awaitingOpportunity = resolveBattleSubject({
     state,
     subject: moveSubject,

@@ -1,3 +1,4 @@
+import { combatantConditions } from "../../active-effect/condition-ledger.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
@@ -58,7 +59,6 @@ import { breakBattleConcentration } from "../damage-apply.ts";
 import {
   conditionApplicationPreventedByConditionImmunity,
   conditionApplicationPreventedByCreatureTypeProtection,
-  conditionHadNonSpellSourceBeforeSpellEffect,
 } from "../spell-condition-effects-helpers.ts";
 import { extendSavingThrowOngoingFeatures } from "../attack-roll.ts";
 import { resolveAreaSaveMetamagicFills } from "../spells-resolve-save-gates.ts";
@@ -1110,10 +1110,6 @@ function applySaveGatedAreaControlControlEffects(
         kind: "saveGatedAreaControl" as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
-        conditionHadNonSpellCharmedSource:
-          conditionHadNonSpellSourceBeforeSpellEffect(target, "charmed"),
-        conditionHadNonSpellIncapacitatedSource:
-          conditionHadNonSpellSourceBeforeSpellEffect(target, "incapacitated"),
         expiresAt: {
           kind: "concentration" as const,
           combatantId: actorId,
@@ -1187,7 +1183,8 @@ function breakConcentrationForIncapacitatedTargets(
   const incapacitatedTargetIds = targetIds.filter((targetId) => {
     const target = state.combatants.get(targetId);
     return (
-      target !== undefined && hasCondition(target.conditions, "incapacitated")
+      target !== undefined &&
+      hasCondition(combatantConditions(target), "incapacitated")
     );
   });
   return incapacitatedTargetIds.reduce(

@@ -24,9 +24,7 @@ if (statBlockCatalogResult.tag !== "ok") {
 const statBlockCatalog = statBlockCatalogResult.catalog;
 const fighterCombatantId = combatantId("combatant:sheet-conditions-fighter");
 
-function sheetWithConditions(
-  conditions: CharacterSheet["conditions"],
-): CharacterSheet<BattleSheetHistory> {
+function fighterSheet(): CharacterSheet<BattleSheetHistory> {
   const fixture = characterSheet({
     characterIdText: "character:sheet-conditions-fighter",
     combatantId: fighterCombatantId,
@@ -36,7 +34,19 @@ function sheetWithConditions(
     }),
     initiative: 20,
   });
-  return { ...fixture.sheet, conditions };
+  return fixture.sheet;
+}
+
+function sheetWithConditions(
+  conditions: CharacterSheet["conditions"],
+): CharacterSheet<BattleSheetHistory> {
+  return { ...fighterSheet(), conditions };
+}
+
+function sheetWithExhaustion(
+  exhaustionLevel: CharacterSheet["exhaustionLevel"],
+): CharacterSheet<BattleSheetHistory> {
+  return { ...fighterSheet(), exhaustionLevel };
 }
 
 function battleInitFromSheet(sheet: CharacterSheet<BattleSheetHistory>) {
@@ -73,6 +83,41 @@ describe("character sheet conditions at battle start", () => {
         tag: "battleCreatureInitIssue",
         reason: "characterBattleInitialConditions",
         constraint: "grappledNeedsInitialGrapple",
+      },
+    });
+  });
+});
+
+describe("character sheet Exhaustion at battle start", () => {
+  test("carry the sheet's Exhaustion level into the battle", () => {
+    const init = battleInitFromSheet(sheetWithExhaustion(2));
+
+    expect(init).toMatchObject({
+      _tag: "Success",
+      success: { creatureInit: { exhaustionLevel: 2 } },
+    });
+  });
+
+  test("a sheet without Exhaustion starts the battle with none", () => {
+    const init = battleInitFromSheet(sheetWithExhaustion(0));
+
+    expect(Result.isSuccess(init)).toBe(true);
+    if (Result.isSuccess(init)) {
+      expect(init.success.creatureInit).not.toHaveProperty("exhaustionLevel");
+    }
+  });
+
+  // rules-glossary.md, "Exhaustion [Condition]": "You die if your Exhaustion
+  // level is 6."
+  test("reject a sheet at Exhaustion level 6, which is dead of Exhaustion", () => {
+    const init = battleInitFromSheet(sheetWithExhaustion(6));
+
+    expect(init).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "battleCreatureInitIssue",
+        reason: "characterBattleInitialConditions",
+        constraint: "exhaustionLevelBelowLethal",
       },
     });
   });

@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { resolveFlySpeedGrantEndFallCleanup } from "./battle-reducer/environmental-fall-procedures.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
@@ -899,7 +900,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     );
     const resumedRoute: {
       fills: readonly BattleFill[];
-      reductions: BattleAcceptedSubjectReplayEvidence["acceptedAttackRollReductions"];
+      reductions: BattleAcceptedSubjectReplayEvidence["acceptedReactionRollReductions"];
     } = { fills: [], reductions: undefined };
     const execution = InterruptLifecycleExecution.fromResolvers(
       () => {
@@ -910,7 +911,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       ({ continuation, state: resumedState }) => {
         if (continuation.kind === "replay") {
           resumedRoute.fills = continuation.fills;
-          resumedRoute.reductions = continuation.acceptedAttackRollReductions;
+          resumedRoute.reductions = continuation.acceptedReactionRollReductions;
         }
         return {
           tag: "resolved" as const,
@@ -1308,7 +1309,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     expect(
       resolvedTarget === undefined
         ? true
-        : hasCondition(resolvedTarget.conditions, "prone"),
+        : hasCondition(combatantConditions(resolvedTarget), "prone"),
     ).toBe(false);
     expect(
       resolvedTarget?.activeEffects.some(

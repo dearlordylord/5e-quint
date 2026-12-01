@@ -141,7 +141,7 @@ function incapacitatedDragonborn(state: BattleState): BattleState {
       dragonbornId,
       battleCreatureStateWithKnockOutPreservedConditions(
         dragonborn,
-        applyCondition(dragonborn.conditions, "incapacitated"),
+        applyCondition(dragonborn.standaloneConditions, "incapacitated"),
       ),
     ),
   };

@@ -823,6 +823,9 @@ describe("Dragonborn Breath Weapon runtime", () => {
                 ),
               ])
             : repeatAfterHit;
+        if (afterSave.tag !== "needsHoles") {
+          throw new Error("Expected the repeated attack's feature decision.");
+        }
         const current = requireResultHole(afterSave, "unitFeatureDecision");
         const answer = (fill?: BattleFill) =>
           concentrating
