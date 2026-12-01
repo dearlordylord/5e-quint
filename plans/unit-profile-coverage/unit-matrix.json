@@ -72,23 +72,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 176,
+      "numerator": 171,
+      "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 175,
-      "numerator": 167,
-      "percent": "95.4%"
+      "denominator": 176,
+      "numerator": 168,
+      "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 220,
-      "numerator": 195,
-      "percent": "88.6%"
+      "denominator": 221,
+      "numerator": 196,
+      "percent": "88.7%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 220,
-      "numerator": 218,
+      "denominator": 221,
+      "numerator": 219,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -97,14 +97,14 @@
       "percent": "82.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 176,
+      "numerator": 171,
+      "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 176,
+      "numerator": 171,
+      "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
       "denominator": 215,
@@ -8018,6 +8018,36 @@
       "verificationOwners": []
     },
     {
+      "id": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+      "profileKind": "stat-block-control",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+      ],
+      "qntOwnershipStatus": "covered",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-spell-invocation-admission.ts",
+        "packages/battle-runtime/src/stat-block-spell-invocation-selection.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts"
+      ],
+      "sourceBoundary": "Published Oni Stat Block self-only at-will Invisibility Bonus Action",
+      "taskRefs": [
+        "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF",
+        "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
+      ],
+      "title": "Self-only at-will Stat Block condition invocation",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "stat-block.attack-additional-effect",
       "profileKind": "stat-block-control",
       "qntOwners": [],
@@ -8530,13 +8560,13 @@
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 220,
-        "numerator": 195,
-        "percent": "88.6%"
+        "denominator": 221,
+        "numerator": 196,
+        "percent": "88.7%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 220,
-        "numerator": 218,
+        "denominator": 221,
+        "numerator": 219,
         "percent": "99.1%"
       }
     },
@@ -12060,6 +12090,22 @@
         "profileId": "stat-block.spell-invocation.restricted",
         "profileKind": "stat-block-control",
         "qntOwners": []
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Self-only at-will Stat Block condition invocation"
+          }
+        ],
+        "profileId": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+        "profileKind": "stat-block-control",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+        ]
       },
       {
         "joinStatus": "mapped-open",
@@ -24174,6 +24220,22 @@
         "unit-feature.ongoing-feature-size-change"
       ],
       "taskId": "SPECIES-GOLIATH-LARGE-FORM"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Quint examples check Bonus Action spending, rejection without resource or effect changes, and source-owned Concentration cleanup for the bounded Oni invocation. Remaining restricted invocations stay under the broader open obligation.",
+      "profileIds": [
+        "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+      ],
+      "taskId": "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF"
+    },
+    {
+      "claimKind": "runtime-parity",
+      "note": "Scoped to the published Oni self-only at-will Invisibility Bonus Action and its actual retained Battle replay. Remaining restricted invocations stay under the broader open obligation.",
+      "profileIds": [
+        "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+      ],
+      "taskId": "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
     }
   ],
   "unitGroupDenominatorAudit": {

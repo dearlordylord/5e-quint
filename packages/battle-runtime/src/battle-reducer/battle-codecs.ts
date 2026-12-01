@@ -7194,7 +7194,7 @@ function statBlockSpellcastingInvocationOutcomeSchema<
       invocationOrdinal: StatBlockSpellcastingInvocationOrdinal,
       kind: Schema.Literal("restricted"),
       deltas: StatBlockSpellInvocationDeltasSchema,
-      dispatch: StatBlockSpellInvocationUnsupportedDispatchSchema,
+      dispatch: StatBlockSpellInvocationDispatchSchema,
     }),
   ]);
 }

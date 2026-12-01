@@ -14684,8 +14684,8 @@
 {"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0842-011","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O"]}}
 {"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0842-012","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O"]}}
 {"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0856-001","classification":"definition","closure":{"tag":"requirement","requirementIds":["RAW-STAT-BLOCK-CATALOG-IDENTITY-M-O"]}}
-{"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0856-002","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O"]}}
-{"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0856-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O"]}}
+{"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0856-002","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O","RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001"]}}
+{"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0856-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O","RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001"]}}
 {"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0862-001","classification":"definition","closure":{"tag":"requirement","requirementIds":["RAW-STAT-BLOCK-CATALOG-IDENTITY-M-O"]}}
 {"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0862-002","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O"]}}
 {"spanId":"SRD521-MONSTERS-MONSTERS-M-O-0862-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-MONSTERS-MONSTERS-M-O"]}}

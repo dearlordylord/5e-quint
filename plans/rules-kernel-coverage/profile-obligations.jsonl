@@ -123,6 +123,7 @@
 {"profileId":"stat-block.spellcasting.at-will-group","obligationIds":["BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP"]}
 {"profileId":"stat-block.reaction-lifecycle","obligationIds":["BATTLE.STAT_BLOCK.REACTION_LIFECYCLE"]}
 {"profileId":"stat-block.spell-invocation.restricted","obligationIds":["BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED"]}
+{"profileId":"stat-block.spell-invocation.restricted-self-only-at-will-condition","obligationIds":["BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION"]}
 {"profileId":"stat-block.attack-additional-effect","obligationIds":["BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT"]}
 {"profileId":"stat-block.standard-action-option","obligationIds":["BATTLE.STAT_BLOCK.STANDARD_ACTION_OPTION"]}
 {"profileId":"character-sheet.armor-class-base-formula","obligationIds":["SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE"]}
