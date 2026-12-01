@@ -810,13 +810,23 @@ function isActiveEffectEvidence(
 function activeEffectEvidenceNamesKnownConditions(
   effect: BattleActiveEffect,
 ): boolean {
-  const named: ReadonlyArray<unknown> = [
-    ...(isConditionActiveEffect(effect) ? effect.conditions : []),
-    ...(effect.kind === "conditionImmunity" ? [effect.condition] : []),
-  ];
-  return named.every((condition) =>
-    (CONDITIONS as ReadonlyArray<unknown>).includes(condition),
+  if (isConditionActiveEffect(effect)) {
+    // Evidence is untrusted JSON: a condition effect must name one or more.
+    const conditions: unknown = effect.conditions;
+    return (
+      Array.isArray(conditions) &&
+      conditions.length > 0 &&
+      conditions.every(isKnownConditionEvidence)
+    );
+  }
+  return (
+    effect.kind !== "conditionImmunity" ||
+    isKnownConditionEvidence(effect.condition)
   );
+}
+
+function isKnownConditionEvidence(condition: unknown): boolean {
+  return (CONDITIONS as ReadonlyArray<unknown>).includes(condition);
 }
 
 /**

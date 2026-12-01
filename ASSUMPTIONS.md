@@ -808,3 +808,17 @@ any way." The SRD doesn't say whether gaining Immunity ends a condition the
 creature already has. "Condition" says that "various rules define how to end a
 condition", and Immunity isn't one of them, so the model keeps the condition
 and only stops it affecting the creature.
+
+## A84: A Concentration spell whose effects have all ended ends the caster's Concentration
+
+**Assumption:** When every effect of a spell that requires Concentration has
+ended on every creature, for example when each target of Sleep, Hypnotic
+Pattern or Hideous Laughter has been woken, shaken or has saved, the caster's
+Concentration on that spell ends too.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
+"Concentration", lists what breaks Concentration (another Concentration effect,
+damage, Incapacitated or Dead) and says the creator "can end Concentration at
+any time", but doesn't say what happens to Concentration on a spell that no
+longer affects anything. The model ends it, since nothing is left for the
+caster to concentrate on.

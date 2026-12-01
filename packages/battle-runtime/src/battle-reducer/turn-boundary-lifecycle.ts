@@ -1992,12 +1992,12 @@ function hitPointBudgetConditionRepeatSavingThrowOutcomeHole(
   state?: BattleState,
 ): BattleStagedConditionRepeatSavingThrowOutcomeHole {
   const { save } = effect.end.followUpSave;
-  const key = `battle:hit-point-budget-condition-repeat-save:${targetId}:${effect.sourceCombatantId}:${effect.sourceProcedureRef}`;
+  const key = `battle:hit-point-budget-condition-repeat-save:${targetId}:${effect.sourceCombatantId}:${effect.sourceProcedureRef}:${effect.effectRef}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: "Repeat WIS save",
+    label: `Repeat ${save.ability.toUpperCase()} save`,
     stagedConditionRepeatSave: {
       targetId,
       sourceProcedureRef: effect.sourceProcedureRef,
@@ -2009,7 +2009,10 @@ function hitPointBudgetConditionRepeatSavingThrowOutcomeHole(
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
-      { ability: save.ability },
+      {
+        ability: save.ability,
+        avoidsConditions: effect.end.followUpSave.failedSaveConditions,
+      },
       [targetId],
     ),
   };
@@ -2396,9 +2399,15 @@ function applyHitPointBudgetConditionRepeatSaveFills(
     if (succeeded) {
       return {
         ...nextState,
-        combatants: new Map(nextCombatants).set(
-          actorId,
-          battleCreatureWithActiveEffects(target, activeEffectsWithoutPending),
+        combatants: combatantsAfterConcentrationSpellEffectsEndedIfNoEffects(
+          new Map(nextCombatants).set(
+            actorId,
+            battleCreatureWithActiveEffects(
+              target,
+              activeEffectsWithoutPending,
+            ),
+          ),
+          effect,
         ),
       };
     }

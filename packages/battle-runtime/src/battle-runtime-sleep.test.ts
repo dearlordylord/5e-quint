@@ -504,6 +504,7 @@ describe("battle runtime: Sleep", () => {
     ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: true }),
     });
+    expect(goblinTurn.combatants.get(wizardId)?.concentration).not.toBeNull();
     const repeatSaveRequest = endTurn({
       state: goblinTurn,
       actorId: goblinId,
@@ -546,6 +547,7 @@ describe("battle runtime: Sleep", () => {
       conditions: expect.not.objectContaining({ directIncapacitated: true }),
       activeEffects: [],
     });
+    expect(repeated.state.combatants.get(wizardId)?.concentration).toBeNull();
   });
 
   test("Sleep failed repeat save escalates pending Incapacitated to spell-owned Unconscious", () => {

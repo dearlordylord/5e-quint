@@ -727,9 +727,10 @@ describe("player current-turn projection", () => {
     fighter.activeEffects = [
       {
         kind: "condition",
-        condition: "blinded",
+        conditions: ["blinded"],
         turnStartDamage: null,
         turnRestriction: null,
+        speed: null,
       },
     ];
     fighter.reactionAvailable = false;
@@ -902,12 +903,25 @@ describe("player current-turn projection", () => {
 
   test("refuses a combatant whose conditions can't be read from its effects", () => {
     for (const malformedEffect of [
-      { kind: "condition", turnStartDamage: null, turnRestriction: null },
       {
         kind: "condition",
-        condition: "dazed",
         turnStartDamage: null,
         turnRestriction: null,
+        speed: null,
+      },
+      {
+        kind: "condition",
+        conditions: [],
+        turnStartDamage: null,
+        turnRestriction: null,
+        speed: null,
+      },
+      {
+        kind: "condition",
+        conditions: ["dazed"],
+        turnStartDamage: null,
+        turnRestriction: null,
+        speed: null,
       },
       { kind: "conditionImmunity", condition: 3 },
     ]) {

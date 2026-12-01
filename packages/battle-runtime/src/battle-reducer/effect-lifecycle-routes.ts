@@ -1045,7 +1045,7 @@ function combatantOwnsPendingHitPointBudgetConditionRepeatSaveEffect(
   return [...state.combatants.values()].some((combatant) =>
     combatant.activeEffects.some(
       (effect) =>
-        isConcentrationShakeEndedConditionEffect(effect, combatantId) &&
+        isConcentrationAdjacentShakeEndedConditionEffect(effect, combatantId) &&
         effect.end.followUpSave !== null,
     ),
   );
@@ -1057,9 +1057,8 @@ function hitPointBudgetConditionRepeatSaveEffectCount(
   return [...state.combatants.values()].reduce(
     (count, combatant) =>
       count +
-      combatant.activeEffects.filter((effect) =>
-        isConditionActiveEffectEndingBy(effect, "shake"),
-      ).length,
+      combatant.activeEffects.filter(isAdjacentShakeEndedConditionEffect)
+        .length,
     0,
   );
 }
@@ -1070,17 +1069,27 @@ function combatantOwnsHitPointBudgetConditionRepeatSaveEffect(
 ): boolean {
   return [...state.combatants.values()].some((combatant) =>
     combatant.activeEffects.some((effect) =>
-      isConcentrationShakeEndedConditionEffect(effect, combatantId),
+      isConcentrationAdjacentShakeEndedConditionEffect(effect, combatantId),
     ),
   );
 }
 
-function isConcentrationShakeEndedConditionEffect(
+/** A condition effect a shake from within 5 feet ends (Sleep's shape). */
+function isAdjacentShakeEndedConditionEffect(
+  effect: BattleActiveEffect,
+): effect is BattleActiveEffect & ConditionActiveEffectEndingBy<"shake"> {
+  return (
+    isConditionActiveEffectEndingBy(effect, "shake") &&
+    effect.end.shakerReach === "within5Feet"
+  );
+}
+
+function isConcentrationAdjacentShakeEndedConditionEffect(
   effect: BattleActiveEffect,
   concentratingCombatantId: CombatantId,
 ): effect is BattleActiveEffect & ConditionActiveEffectEndingBy<"shake"> {
   return (
-    isConditionActiveEffectEndingBy(effect, "shake") &&
+    isAdjacentShakeEndedConditionEffect(effect) &&
     effect.expiresAt.kind === "concentration" &&
     effect.expiresAt.combatantId === concentratingCombatantId
   );
