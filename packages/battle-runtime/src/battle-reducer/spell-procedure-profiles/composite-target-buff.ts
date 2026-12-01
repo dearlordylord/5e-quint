@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.ts";
@@ -980,14 +981,19 @@ function admitCompositeTargetBuffWithAftermath(
               },
               activeEffects: {
                 speedRatio: {
-                  kind: "speedRatio",
+                  kind: "speedModifier",
                   sourceCombatantId: actorId,
-                  ...facts.speedRatio,
+                  change: { kind: "ratio", ...facts.speedRatio },
+                  overlap: {
+                    kind: "sameSpell",
+                    spellCombiningKey: spell.spellCombiningKey,
+                  },
                   expiresAt,
                 },
                 armorClassBonus: {
                   kind: "spellArmorClassBonus",
                   sourceCombatantId: actorId,
+                  spellCombiningKey: spell.spellCombiningKey,
                   bonus: facts.armorClassBonus,
                   negatesRepeatedDamageAllocation: false,
                   expiresAt,
@@ -1008,6 +1014,7 @@ function admitCompositeTargetBuffWithAftermath(
                 spellEndTargetState: {
                   kind: "spellEndTargetState",
                   sourceCombatantId: actorId,
+                  spellCombiningKey: spell.spellCombiningKey,
                   condition: facts.spellEndTargetState.condition,
                   expiresAt,
                 },
@@ -1155,7 +1162,7 @@ type CompositeTargetBuffWithAftermathActiveEffect = Extract<
   BattleActiveEffect,
   {
     readonly kind:
-      | "speedRatio"
+      | "speedModifier"
       | "spellArmorClassBonus"
       | "savingThrowRollMode"
       | "spellGrantedActionResource"
@@ -1200,13 +1207,20 @@ function isCompositeTargetBuffWithAftermathActiveEffect(
   effect: BattleActiveEffect,
 ): effect is CompositeTargetBuffWithAftermathActiveEffect {
   return (
-    effect.kind === "speedRatio" ||
+    // Haste's doubling, not the Speed 0 of the lethargy after it ends.
+    (effect.kind === "speedModifier" && effect.change.kind === "ratio") ||
     effect.kind === "spellArmorClassBonus" ||
     effect.kind === "savingThrowRollMode" ||
     effect.kind === "spellGrantedActionResource" ||
     effect.kind === "spellEndTargetState"
   );
 }
+
+export const CompositeTargetBuffSpeedRatioSchema = Schema.Struct({
+  kind: Schema.Literal("ratio"),
+  numerator: Schema.Finite.check(Schema.isGreaterThan(0)),
+  denominator: Schema.Finite.check(Schema.isGreaterThan(0)),
+});
 
 const CompositeTargetBuffWithAftermathInvocationSchema =
   spellProcedureExecutionSchema(
@@ -1225,16 +1239,20 @@ const CompositeTargetBuffWithAftermathInvocationSchema =
       activeEffects: Schema.Struct({
         speedRatio: Schema.Struct({
           ...BattleEffectOccurrenceTemplateSchemaFields,
-          kind: Schema.Literal("speedRatio"),
+          kind: Schema.Literal("speedModifier"),
           sourceCombatantId: CombatantId,
-          numerator: Schema.Finite,
-          denominator: Schema.Finite,
+          change: CompositeTargetBuffSpeedRatioSchema,
+          overlap: Schema.Struct({
+            kind: Schema.Literal("sameSpell"),
+            spellCombiningKey: SpellCombiningKeySchema,
+          }),
           expiresAt: CompositeTargetBuffWithAftermathExpirationSchema,
         }),
         armorClassBonus: Schema.Struct({
           ...BattleEffectOccurrenceTemplateSchemaFields,
           kind: Schema.Literal("spellArmorClassBonus"),
           sourceCombatantId: CombatantId,
+          spellCombiningKey: SpellCombiningKeySchema,
           bonus: Schema.Finite,
           negatesRepeatedDamageAllocation: Schema.Literal(false),
           expiresAt: CompositeTargetBuffWithAftermathExpirationSchema,
@@ -1259,6 +1277,7 @@ const CompositeTargetBuffWithAftermathInvocationSchema =
           ...BattleEffectOccurrenceTemplateSchemaFields,
           kind: Schema.Literal("spellEndTargetState"),
           sourceCombatantId: CombatantId,
+          spellCombiningKey: SpellCombiningKeySchema,
           condition: Schema.Literal("incapacitated"),
           expiresAt: CompositeTargetBuffWithAftermathExpirationSchema,
         }),

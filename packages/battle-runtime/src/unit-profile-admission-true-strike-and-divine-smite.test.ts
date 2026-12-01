@@ -797,7 +797,7 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
           spellCasterId,
           testBattleCreatureStateWithConditions(
             caster,
-            applyCondition(caster.conditions, "incapacitated"),
+            applyCondition(caster.standaloneConditions, "incapacitated"),
           ),
         ),
       }),

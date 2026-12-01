@@ -94,7 +94,7 @@ function withCondition(
       id,
       battleCreatureStateWithKnockOutPreservedConditions(
         creature,
-        applyCondition(creature.conditions, condition),
+        applyCondition(creature.standaloneConditions, condition),
       ),
     ),
   };

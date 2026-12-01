@@ -1,3 +1,5 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import type {
   BattleState,
@@ -141,7 +143,9 @@ describe("battle runtime: Sleep", () => {
         owner: "battleConcentration",
       },
     ]);
-    expect(result.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(result.state.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [
         expect.objectContaining({
@@ -237,7 +241,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(result.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(result.state.combatants.get(goblinId)),
+    ).toMatchObject({
       concentration: null,
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [
@@ -305,7 +311,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(result.state.combatants.get(wizardId)).toMatchObject({
+    expect(
+      withDerivedConditions(result.state.combatants.get(wizardId)),
+    ).toMatchObject({
       concentration: null,
       conditions: expect.not.objectContaining({ directIncapacitated: true }),
       activeEffects: [],
@@ -410,7 +418,9 @@ describe("battle runtime: Sleep", () => {
       },
     ]);
     expect(broken.state.combatants.get(wizardId)?.concentration).toBeNull();
-    expect(broken.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(broken.state.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.not.objectContaining({ directIncapacitated: true }),
       activeEffects: [],
     });
@@ -477,7 +487,9 @@ describe("battle runtime: Sleep", () => {
     const goblinTurn = requireResolved(
       endTurn({ state: slept, actorId: wizardId }),
     ).state;
-    expect(goblinTurn.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(goblinTurn.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: true }),
     });
     const repeatSaveRequest = endTurn({
@@ -516,7 +528,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(repeated.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(repeated.state.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.not.objectContaining({ directIncapacitated: true }),
       activeEffects: [],
     });
@@ -593,7 +607,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(repeated.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(repeated.state.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({
         unconscious: true,
         prone: true,
@@ -686,7 +702,9 @@ describe("battle runtime: Sleep", () => {
 
     const broken = breakBattleConcentration(repeated, wizardId);
 
-    expect(broken.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(broken.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({
         unconscious: false,
         prone: true,
@@ -798,7 +816,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(repeated.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(repeated.state.combatants.get(goblinId)),
+    ).toMatchObject({
       concentration: null,
       conditions: expect.objectContaining({ unconscious: true }),
       activeEffects: [
@@ -901,7 +921,9 @@ describe("battle runtime: Sleep", () => {
       }),
     ).state;
 
-    expect(damaged.combatants.get(fighterId)).toMatchObject({
+    expect(
+      withDerivedConditions(damaged.combatants.get(fighterId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: false }),
       activeEffects: [],
     });
@@ -1029,7 +1051,9 @@ describe("battle runtime: Sleep", () => {
       }),
     ).state;
 
-    expect(damaged.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(damaged.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({
         unconscious: false,
         prone: true,
@@ -1149,7 +1173,9 @@ describe("battle runtime: Sleep", () => {
       }),
     ).state;
 
-    expect(damaged.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(damaged.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: false }),
       activeEffects: [],
     });
@@ -1214,7 +1240,9 @@ describe("battle runtime: Sleep", () => {
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });
-    expect(noDamage.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(noDamage.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [
         expect.objectContaining({
@@ -1240,7 +1268,9 @@ describe("battle runtime: Sleep", () => {
       damageSourceId: fighterId,
     });
 
-    expect(damagedAgain.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(damagedAgain.combatants.get(goblinId)),
+    ).toMatchObject({
       hp: Hp(18),
       conditions: expect.objectContaining({ directIncapacitated: false }),
       activeEffects: [],
@@ -1310,7 +1340,9 @@ describe("battle runtime: Sleep", () => {
       damageSourceId: fighterId,
     });
 
-    expect(afterIncapacitatedDamage.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(afterIncapacitatedDamage.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [],
     });
@@ -1399,7 +1431,9 @@ describe("battle runtime: Sleep", () => {
       damageSourceId: fighterId,
     });
 
-    expect(afterUnconsciousDamage.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(afterUnconsciousDamage.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ unconscious: true }),
       activeEffects: [],
     });
@@ -1508,7 +1542,9 @@ describe("battle runtime: Sleep", () => {
     ).state;
 
     expect(shaken.currentTurnResources.actionResources).toHaveLength(0);
-    expect(shaken.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(shaken.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: false }),
       activeEffects: [],
     });
@@ -1522,7 +1558,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(shakenIncapacitated.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(shakenIncapacitated.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [],
     });
@@ -1535,7 +1573,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(shakenUnconscious.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(shakenUnconscious.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ unconscious: true }),
       activeEffects: [],
     });
@@ -1676,7 +1716,9 @@ describe("battle runtime: Sleep", () => {
       }),
     );
 
-    expect(repeated.state.combatants.get(goblinId)).toMatchObject({
+    expect(
+      withDerivedConditions(repeated.state.combatants.get(goblinId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ directIncapacitated: true }),
       activeEffects: [],
     });
@@ -1751,14 +1793,16 @@ describe("battle runtime: Sleep", () => {
     );
 
     const target = repeated.state.combatants.get(goblinId)!;
-    expect(target).toMatchObject({
+    expect(withDerivedConditions(target)).toMatchObject({
       conditions: expect.objectContaining({
         paralyzed: true,
         directIncapacitated: false,
       }),
       activeEffects: [],
     });
-    expect(removeCondition(target.conditions, "paralyzed")).toMatchObject({
+    expect(
+      removeCondition(target.standaloneConditions, "paralyzed"),
+    ).toMatchObject({
       directIncapacitated: false,
       paralyzed: false,
     });
@@ -1912,7 +1956,7 @@ describe("battle runtime: Sleep", () => {
     );
 
     const target = resolved.state.combatants.get(goblinId)!;
-    expect(target.conditions.directIncapacitated).toBe(false);
+    expect(combatantConditions(target).directIncapacitated).toBe(false);
     expect(target.activeEffects).toEqual([]);
     expect(
       resolved.state.currentTurnResources.actionResources.some(

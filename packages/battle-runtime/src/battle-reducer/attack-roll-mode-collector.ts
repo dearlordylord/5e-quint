@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.PRONE_ATTACKER_ROLL_MODE BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.grappler
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Ability, MovementFeet } from "@dnd/shared/types";
@@ -182,7 +183,11 @@ function forCreatureTarget(
  */
 const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
   attackerCondition: (facts) =>
-    attackerConditionAttackRollModeSources(facts.attacker?.conditions),
+    attackerConditionAttackRollModeSources(
+      facts.attacker === undefined
+        ? undefined
+        : combatantConditions(facts.attacker),
+    ),
   grappledAttacker: (facts) => disadvantageIf(attackerGrappledByOther(facts)),
   attackerCannotSeeTarget: (facts) =>
     disadvantageIf(attackerCannotSeeTarget(facts)),
@@ -227,14 +232,14 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
     ),
   targetCondition: (facts) =>
     forCreatureTarget(facts, (target) =>
-      targetConditionAttackRollModeSources(target.conditions),
+      targetConditionAttackRollModeSources(combatantConditions(target)),
     ),
   proneTarget: (facts) =>
     forCreatureTarget(facts, (target) => proneTargetSources(facts, target)),
   unconsciousTarget: (facts) =>
     forCreatureTarget(facts, (target) =>
       advantageIf(
-        hasCondition(target.conditions, "unconscious") &&
+        hasCondition(combatantConditions(target), "unconscious") &&
           (facts.means.kind === "spell" ||
             creatureTargetDistanceFeet(facts, target) !== null),
       ),
@@ -476,7 +481,7 @@ function proneTargetSources(
   facts: CollectorFacts,
   target: BattleCreatureState,
 ): D20TestRollModeSources {
-  if (!hasCondition(target.conditions, "prone")) return NO_SOURCES;
+  if (!hasCondition(combatantConditions(target), "prone")) return NO_SOURCES;
   const distanceFeet = creatureTargetDistanceFeet(facts, target);
   return distanceFeet === null
     ? NO_SOURCES
@@ -854,7 +859,7 @@ function hasDodgeAttackRollBenefit(
 ): boolean {
   return (
     hasDodgeBenefit(state, target) &&
-    !hasCondition(target.conditions, "blinded") &&
+    !hasCondition(combatantConditions(target), "blinded") &&
     attacker.hidden === null
   );
 }

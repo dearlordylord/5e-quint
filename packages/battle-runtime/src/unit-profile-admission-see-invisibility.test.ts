@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-SEE-INVISIBILITY-RUNTIME-SUPPORT see_invisibility
@@ -128,7 +129,7 @@ describe("L12G-FOLLOWUP-SEE-INVISIBILITY-RUNTIME-SUPPORT deterministic See Invis
     expect(combatantCanSee(cast.state, observerId, spellTargetId)).toBe(false);
     expect(
       hasCondition(
-        requireCombatant(cast.state, spellTargetId).conditions,
+        combatantConditions(requireCombatant(cast.state, spellTargetId)),
         "invisible",
       ),
     ).toBe(true);
@@ -198,7 +199,7 @@ describe("L12G-FOLLOWUP-SEE-INVISIBILITY-RUNTIME-SUPPORT deterministic See Invis
     });
     expect(
       hasCondition(
-        requireCombatant(cast.state, spellTargetId).conditions,
+        combatantConditions(requireCombatant(cast.state, spellTargetId)),
         "invisible",
       ),
     ).toBe(true);
@@ -334,7 +335,7 @@ function withInvisibleTarget(
       combatants: new Map(session.state.combatants).set(spellTargetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(target.conditions, "invisible"),
+          applyCondition(target.standaloneConditions, "invisible"),
         ),
       }),
     },

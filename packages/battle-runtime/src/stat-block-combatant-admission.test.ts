@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { Hp } from "@dnd/shared/types";
 import { initiativeEntries } from "@dnd/shared-algebras/initiative-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -244,7 +245,7 @@ describe("Stat Block combatant admission capability", () => {
     const combatant = started.success.state.combatants.get(admittedCombatantId);
     expect(combatant).toBeDefined();
     if (combatant === undefined) return;
-    expect(hasCondition(combatant.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(combatant), "prone")).toBe(true);
   });
 
   test("addBattleRuntimeCombatant rejects an authored Stat Block with an immune initial condition", () => {
@@ -307,7 +308,7 @@ describe("Stat Block combatant admission capability", () => {
     );
     expect(combatant).toBeDefined();
     if (combatant === undefined) return;
-    expect(hasCondition(combatant.conditions, "prone")).toBe(true);
+    expect(hasCondition(combatantConditions(combatant), "prone")).toBe(true);
   });
 
   test("rejects an initial condition forbidden by the Stat Block", () => {

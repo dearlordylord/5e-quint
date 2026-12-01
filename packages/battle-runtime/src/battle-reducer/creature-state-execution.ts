@@ -10,6 +10,7 @@ import {
   type ConditionState,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { type Condition } from "@dnd/shared/types";
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { Match } from "effect";
 import { CONDITIONS as ALL_CONDITIONS } from "@dnd/shared/types";
 import { characterProcedureBindingSnapshots } from "../character-execution-queries.ts";
@@ -282,7 +283,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   abilityD20TestRollModeEndTurnSave: nonSpatialActiveEffectOccurrence,
   bardicInspirationDie: nonSpatialActiveEffectOccurrence,
   perceptionGatedAttackRollDefense: nonSpatialActiveEffectOccurrence,
-  brutalStrikeHamstring: nonSpatialActiveEffectOccurrence,
   compelledNextTurnBehavior: nonSpatialActiveEffectOccurrence,
   conditionImmunity: nonSpatialActiveEffectOccurrence,
   conditionSavingThrowRollMode: nonSpatialActiveEffectOccurrence,
@@ -298,6 +298,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   heldLight: nonSpatialActiveEffectOccurrence,
   saveGatedConditionWithRepeat: nonSpatialActiveEffectOccurrence,
   hitPointMaximumIncrease: nonSpatialActiveEffectOccurrence,
+  speedModifier: nonSpatialActiveEffectOccurrence,
   hitPointRegainPrevented: nonSpatialActiveEffectOccurrence,
   saveGatedAreaControl: nonSpatialActiveEffectOccurrence,
   invisibleBenefitDenied: nonSpatialActiveEffectOccurrence,
@@ -312,7 +313,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   savingThrowRollMode: nonSpatialActiveEffectOccurrence,
   seeInvisibleAndEthereal: nonSpatialActiveEffectOccurrence,
   selfAttackRollAndAbilityCheckRollMode: nonSpatialActiveEffectOccurrence,
-  selfSpeedZero: nonSpatialActiveEffectOccurrence,
   selfTransformation: nonSpatialActiveEffectOccurrence,
   afterHitDamageAndIllumination: nonSpatialActiveEffectOccurrence,
   stagedSaveConditionPendingRepeat: nonSpatialActiveEffectOccurrence,
@@ -320,9 +320,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   saveGatedTurnConstraintBundle: nonSpatialActiveEffectOccurrence,
   sourceDamageRollPenalty: nonSpatialActiveEffectOccurrence,
   specialSpeedGrant: nonSpatialActiveEffectOccurrence,
-  speedDelta: nonSpatialActiveEffectOccurrence,
-  speedHalved: nonSpatialActiveEffectOccurrence,
-  speedRatio: nonSpatialActiveEffectOccurrence,
   spellArmorClassBonus: nonSpatialActiveEffectOccurrence,
   spellArmorClassFloor: nonSpatialActiveEffectOccurrence,
   spellBaseArmorClass: nonSpatialActiveEffectOccurrence,
@@ -341,7 +338,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   weaponAttackDamageEnhancement: nonSpatialActiveEffectOccurrence,
   spellMarkedDamageRider: nonSpatialActiveEffectOccurrence,
   spellShapeShiftedForm: nonSpatialActiveEffectOccurrence,
-  spellSpeedZero: nonSpatialActiveEffectOccurrence,
   spellTurnEndDamage: nonSpatialActiveEffectOccurrence,
   spellTurnStartDamageAndSave: nonSpatialActiveEffectOccurrence,
   spellWeaponAttackOverride: nonSpatialActiveEffectOccurrence,
@@ -352,7 +348,6 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   turnStartTemporaryHitPoints: nonSpatialActiveEffectOccurrence,
   unitFeatureCondition: nonSpatialActiveEffectOccurrence,
   unitFeatureConditionEndTurnSave: nonSpatialActiveEffectOccurrence,
-  weaponMasterySpeedReduction: nonSpatialActiveEffectOccurrence,
   linkedDefenseResistanceDamageShare: nonSpatialActiveEffectOccurrence,
 } satisfies {
   readonly [Kind in BattleActiveEffect["kind"]]: ((
@@ -411,9 +406,10 @@ export function combatantSnapshot(
     }),
     armorClass: collectedArmorClass(state, combatant),
     size: combatantEffectiveSize(state, combatant),
+    exhaustionLevel: combatant.exhaustionLevel,
     zeroHpLifecycle: combatantZeroHpLifecycleSnapshot(combatant),
     conditions: activeConditions(
-      combatant.conditions,
+      combatantConditions(combatant),
       sourceGrapple !== null,
       combatant.hidden !== null && !combatantInvisibleBenefitDenied(combatant),
     ),

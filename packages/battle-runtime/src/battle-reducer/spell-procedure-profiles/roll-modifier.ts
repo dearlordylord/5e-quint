@@ -2,6 +2,7 @@ import type {
   AuthoredCantripCastingFacts,
   AuthoredLeveledCastingFacts,
 } from "./profile.ts";
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { cantripSpellInvocationFacts } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -92,6 +93,7 @@ import {
   spellProcedureExecutionSchema,
 } from "./profile.ts";
 import {
+  BattleD20RollModifierDeltaSchema,
   BATTLE_SURFACE_ABILITIES,
   BATTLE_SURFACE_SKILLS,
   CantripSpellAccessSchema,
@@ -103,7 +105,6 @@ import {
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
 import {
-  BATTLE_D20_ROLL_MODIFIER_DIE_SIZES,
   BATTLE_D20_ROLL_MODIFIER_KINDS,
   type BattleD20RollModifierKind,
 } from "../domain-constants.ts";
@@ -152,20 +153,10 @@ import { persistentAreaDurationChildPaths } from "./persistent-area-save-evidenc
 const D20RollModifierEffectSchema = Schema.Struct({
   ...BattleEffectOccurrenceTemplateSchemaFields,
   kind: Schema.Literal("d20RollModifier"),
+  spellCombiningKey: SpellCombiningKeySchema,
   sourceCombatantId: CombatantId,
   on: Schema.Array(Schema.Literals(BATTLE_D20_ROLL_MODIFIER_KINDS)),
-  delta: Schema.Union([
-    Schema.Struct({
-      kind: Schema.Literal("fixedNumber"),
-      amount: Schema.Finite,
-      sign: Schema.Literals(["+", "-"]),
-    }),
-    Schema.Struct({
-      dice: Schema.Finite,
-      dieSize: Schema.Literals(BATTLE_D20_ROLL_MODIFIER_DIE_SIZES),
-      sign: Schema.Literals(["+", "-"]),
-    }),
-  ]),
+  delta: BattleD20RollModifierDeltaSchema,
   skillFilter: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("none") }),
     Schema.Struct({
@@ -2165,11 +2156,13 @@ function rollModifierActiveEffectExpiration(
 
 function rollModifierNumericActiveEffect(
   actorId: CombatantId,
+  spell: BattleSpellExecutionSource,
   effect: RollModifierNumericEffectProjection,
   expiresAt: BattleActiveEffectExpiration,
 ): RollModifierD20Effect {
   return {
     kind: "d20RollModifier",
+    spellCombiningKey: spell.spellCombiningKey,
     sourceCombatantId: actorId,
     on: effect.on,
     delta: effect.delta,
@@ -2228,6 +2221,7 @@ function admitRollModifier(
         saveGate: facts.saveGate,
         effect: rollModifierNumericActiveEffect(
           ctx.actor.combatantId,
+          spell,
           facts.effect,
           expiresAt,
         ),

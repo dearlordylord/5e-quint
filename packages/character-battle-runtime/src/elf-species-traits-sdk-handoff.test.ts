@@ -6,6 +6,7 @@ import {
   combatantId,
   endTurn,
   resolveBattleSubject,
+  combatantConditions,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
@@ -214,10 +215,12 @@ describe("Elf species traits real-catalog SDK handoff", () => {
     const castSleep = sleepOnElfAndOrc();
     const resolved = requireResolved(castSleep([orcId])).state;
     expect(
-      requireCombatant(resolved, elfId).conditions.directIncapacitated,
+      combatantConditions(requireCombatant(resolved, elfId))
+        .directIncapacitated,
     ).toBe(false);
     expect(
-      requireCombatant(resolved, orcId).conditions.directIncapacitated,
+      combatantConditions(requireCombatant(resolved, orcId))
+        .directIncapacitated,
     ).toBe(true);
     expect(castSleep([elfId, orcId])).toMatchObject({
       tag: "invalid",
@@ -232,7 +235,8 @@ describe("Elf species traits real-catalog SDK handoff", () => {
     });
     const resolved = requireResolved(castSleep([elfId, orcId])).state;
     expect(
-      requireCombatant(resolved, elfId).conditions.directIncapacitated,
+      combatantConditions(requireCombatant(resolved, elfId))
+        .directIncapacitated,
     ).toBe(true);
   });
 });

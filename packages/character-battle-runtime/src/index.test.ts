@@ -137,6 +137,7 @@ import {
   type CharacterSheetWithSpellSlots,
 } from "@dnd/character-sheet-runtime";
 import { currentArmorClass } from "@dnd/shared-algebras/armor-class-algebra";
+import { EMPTY_CONDITION_STATE } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import {
   Hp,
@@ -15497,6 +15498,8 @@ function handoffBranchCombatant(
   // branch exits. BattleCreatureState's remaining fields are unreachable here.
   return {
     combatantId: combatantId("combatant:handoff-branch"),
+    standaloneConditions: EMPTY_CONDITION_STATE,
+    activeEffects: [],
     ...combatant,
     origin: {
       classLevels: [{ className: "fighter", level: classLevel(1) }],

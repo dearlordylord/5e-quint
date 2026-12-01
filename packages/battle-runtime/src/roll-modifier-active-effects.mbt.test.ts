@@ -37,10 +37,8 @@ import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { difficultyClass } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 
-import {
-  passivePerceptionModifierDelta,
-  requiredAbilityCheckRollMode,
-} from "./battle-reducer/hole-helpers.ts";
+import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
   MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
@@ -1510,7 +1508,8 @@ function abilityCheckModeFor(
   skill: "stealth" | "perception",
 ): RollMode {
   return (
-    requiredAbilityCheckRollMode(state, actorId, ability, { skill }) ?? "normal"
+    collectedAbilityCheckRollMode(state, actorId, ability, { skill }) ??
+    "normal"
   );
 }
 

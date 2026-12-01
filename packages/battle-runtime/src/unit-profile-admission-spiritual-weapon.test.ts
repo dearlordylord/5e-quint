@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -1339,12 +1340,16 @@ describe("L12G deterministic Spiritual Weapon admission", () => {
     const unrelatedEffect = allocateBattleEffectOccurrenceForCreature({
       owner: casterBeforeCast,
       effect: {
-        kind: "speedDelta",
+        kind: "speedModifier",
+        change: { kind: "delta", deltaFeet: movementDeltaFeet(10) },
+        overlap: {
+          kind: "sameSpell",
+          spellCombiningKey: SpellCombiningKeySchema.make("longstrider"),
+        },
         sourceProcedureRef: battleProcedureExecutionRefForTest(
           "synthetic-spiritual-weapon-composition",
         ),
         sourceCombatantId: spellCasterId,
-        deltaFeet: movementDeltaFeet(10),
         expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
       },
     });

@@ -265,8 +265,6 @@ describe("L12G-SPELL-MISTY-STEP deterministic Misty Step admission", () => {
             String(saveGatedConditionWithRepeatUnitId),
           ),
           sourceCombatantId: spellCasterId,
-          conditionHadNonSpellProneSource: false,
-          conditionHadNonSpellIncapacitatedSource: false,
           repeatSaveRollMode: null,
           save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
           expiresAt: {

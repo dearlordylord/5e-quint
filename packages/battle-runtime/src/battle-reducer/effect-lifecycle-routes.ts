@@ -454,7 +454,7 @@ function scalarBuffResolveOwners(
   const activeEffectOwners: readonly BattleReducerRouteOwnerGroup[] =
     addedEffectKinds.size > 0 ? ["battleActiveEffect"] : [];
   const projectionOwners: readonly BattleReducerRouteOwnerGroup[] =
-    addedEffectKinds.has("speedDelta") ||
+    addedEffectKinds.has("speedModifier") ||
     addedEffectKinds.has("specialSpeedGrant")
       ? ["battleMovementResource"]
       : [];

@@ -130,7 +130,7 @@ describe("movement path pricing", () => {
   it("makes a Prone mover's plain steps crawling and refuses its other steps", () => {
     const prone = testBattleCreatureStateWithConditions(
       fighter(),
-      applyCondition(fighter().conditions, "prone"),
+      applyCondition(fighter().standaloneConditions, "prone"),
     );
     expect(plainStepMovementActivity(fighter())).toBe("ordinary");
     expect(plainStepMovementActivity(prone)).toBe("crawling");

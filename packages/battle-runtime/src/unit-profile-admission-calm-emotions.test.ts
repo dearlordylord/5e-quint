@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-MISSING-CALM-EMOTIONS calm_emotions
@@ -148,8 +149,8 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
       ...baseSession.state,
       combatants: new Map(baseSession.state.combatants).set(spellTargetId, {
         ...target,
-        conditions: applyCondition(
-          applyCondition(target.conditions, "charmed"),
+        standaloneConditions: applyCondition(
+          applyCondition(target.standaloneConditions, "charmed"),
           "frightened",
         ),
       }),
@@ -205,7 +206,6 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
           sourceProcedureRef: procedureRef,
           sourceCombatantId: spellCasterId,
           condition: "charmed",
-          conditionHadNonSpellSource: true,
           expiresAt: { kind: "concentration", combatantId: spellCasterId },
         }),
         expect.objectContaining({
@@ -213,7 +213,6 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
           sourceProcedureRef: procedureRef,
           sourceCombatantId: spellCasterId,
           condition: "frightened",
-          conditionHadNonSpellSource: true,
           expiresAt: { kind: "concentration", combatantId: spellCasterId },
         }),
       ],
@@ -230,12 +229,12 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
     expect(
       restoredTarget === undefined
         ? false
-        : hasCondition(restoredTarget.conditions, "charmed"),
+        : hasCondition(combatantConditions(restoredTarget), "charmed"),
     ).toBe(true);
     expect(
       restoredTarget === undefined
         ? false
-        : hasCondition(restoredTarget.conditions, "frightened"),
+        : hasCondition(combatantConditions(restoredTarget), "frightened"),
     ).toBe(true);
   });
 
@@ -462,7 +461,7 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
 
     const declined = declineTargetReadiedSpellAfterFailedSave(awaitingReaction);
     const target = requireCombatant(declined.state, spellTargetId);
-    expect(target.conditions).toEqual(
+    expect(combatantConditions(target)).toEqual(
       expect.not.objectContaining({ charmed: true, frightened: true }),
     );
     expect(target.activeEffects).toEqual(

@@ -470,7 +470,7 @@ describe("L12G deterministic Moonbeam admission", () => {
     ).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "speedDelta",
+          kind: "speedModifier",
           sourceCombatantId: spellCasterId,
         }),
       ]),
@@ -548,7 +548,7 @@ describe("L12G deterministic Moonbeam admission", () => {
     expect(requireCombatant(restored, spellCasterId).activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "speedDelta",
+          kind: "speedModifier",
           sourceCombatantId: spellCasterId,
         }),
         expect.objectContaining({

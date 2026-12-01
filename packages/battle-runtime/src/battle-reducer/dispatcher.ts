@@ -486,10 +486,22 @@ function resolveNormalizedBattleSubject(
     /* v8 ignore stop -- @preserve */
     return resolveBattleSubjectInternal(replayAdmission.input, options);
   }
+  return resolveBattleSubjectThroughD20TestRerolls(input, options);
+}
+
+/** Fold the subject's after-roll decisions, then resolve it with the state they leave. */
+function resolveBattleSubjectThroughD20TestRerolls(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): BattleResolutionResult {
+  if (subjectResumesActiveReplay(input, options)) {
+    return resolveBattleSubjectAfterD20TestRerolls(input, options);
+  }
   const d20TestRerolls = resolveD20TestRerollFills({
     resolutionInput: input,
     resolvePrefix: (prefixInput) =>
       resolveBattleSubjectAfterD20TestRerolls(prefixInput, options),
+    interruptRouteOptions: options.interruptRouteOptions,
   });
   if (d20TestRerolls.tag === "settled") {
     return d20TestRerolls.result;
@@ -546,6 +558,21 @@ function interruptSubjectRequiresCheckpoint(
       subject.tag === "runtimeCommand" &&
       subject.command === "reportReadyTrigger"
     )
+  );
+}
+
+/**
+ * A subject that answers a replay's holes: the replay restores the subject's
+ * own evidence and folds its after-roll decisions itself, so folding them here
+ * too would spend each decision's cost twice.
+ */
+function subjectResumesActiveReplay(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  return (
+    interruptSubjectRequiresCheckpoint(input, options) &&
+    currentInterruptFrame(input.state)?.kind === "replayContinuation"
   );
 }
 

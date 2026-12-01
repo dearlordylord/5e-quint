@@ -12,7 +12,6 @@
 import {
   deathSavingThrowRollAfterD20Reroll,
   deathSavingThrowRollFails,
-  unmodifiedDeathSavingThrowRoll,
   type DeathSavingThrowRoll,
 } from "@dnd/shared-algebras/death-saves-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -422,6 +421,8 @@ export function d20TestAbilityCheckRerolls(
 export function d20TestDeathSavingThrowRerolls(
   input: D20TestRollContext & {
     readonly fill: Extract<BattleFill, { readonly kind: "deathSavingThrow" }>;
+    /** What the roll modifier terms that reach the roll add (Bless's d4). */
+    readonly rollModifierBonus: number;
   },
 ): SavingThrowRerolls<DeathSavingThrowRoll> {
   const actor = roller(input);
@@ -508,7 +509,7 @@ export function d20TestDeathSavingThrowRerolls(
     },
   };
   const rerolls = d20TestDecisions({
-    roll: unmodifiedDeathSavingThrowRoll(input.fill.value),
+    roll: { naturalD20: input.fill.value, bonus: input.rollModifierBonus },
     decisions: input.fill.d20TestRerolls ?? [],
     rules,
   });

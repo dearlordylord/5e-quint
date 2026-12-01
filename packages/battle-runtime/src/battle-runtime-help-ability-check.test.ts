@@ -1,4 +1,6 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.HELP.ABILITY_CHECK_ASSIST
+// KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { classLevel } from "@dnd/shared/types";
 import type { Skill } from "@dnd/surface/surface/types";
@@ -446,11 +448,34 @@ describe("Help: Assist an Ability Check", () => {
       }),
     );
     expect(escaped.snapshot.helpAbilityCheckMarkers).toEqual([]);
-    expect(escaped.state.combatants.get(rogueId)?.conditions).not.toMatchObject(
-      {
-        restrained: true,
-      },
+    expect(
+      optionalCombatantConditions(escaped.state.combatants.get(rogueId)),
+    ).not.toMatchObject({
+      restrained: true,
+    });
+  });
+
+  // RAW: .references/srd-5.2.1/rules-glossary.md, "Poisoned": "You have
+  // Disadvantage on attack rolls and ability checks."
+  test("a Poisoned ally's escape has Disadvantage, which Help cancels", () => {
+    const { state, context } = entangledFighterTurn(
+      characterSeed({
+        combatantId: rogueId,
+        displayName: "Rogue",
+        initiative: 5,
+        conditions: ["poisoned"],
+      }),
     );
+    expect(
+      escapeRestraintAct(endTurns(state, [fighterId]), context).check,
+    ).toMatchObject({ skill: "athletics", rollMode: "disadvantage" });
+    const helped = help(state, fighterId, {
+      allyId: rogueId,
+      skill: "athletics",
+    });
+    expect(
+      escapeRestraintAct(endTurns(helped, [fighterId]), context).check,
+    ).toMatchObject({ skill: "athletics", rollMode: "normal" });
   });
 
   // RAW: .references/srd-5.2.1/classes.md, Fighter, "Level 3: Remarkable

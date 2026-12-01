@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import {
   spendSpellCastResources,
   spendSpellCastMetamagicResources,
@@ -673,7 +674,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     if (target === undefined) {
       throw new Error("Expected Skeleton combatant.");
     }
-    expect(hasCondition(target.conditions, "blinded")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "blinded")).toBe(true);
   });
 
   test("discovers Quickened save-gated condition-immunity spells as Bonus Action casts", () => {
@@ -4469,7 +4470,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         targetId,
         testBattleCreatureStateWithConditions(
           target,
-          applyCondition(target.conditions, "unconscious"),
+          applyCondition(target.standaloneConditions, "unconscious"),
         ),
       );
     };
@@ -4652,7 +4653,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
             targetId,
             testBattleCreatureStateWithConditions(
               target,
-              applyCondition(target.conditions, "unconscious"),
+              applyCondition(target.standaloneConditions, "unconscious"),
             ),
           ),
         };

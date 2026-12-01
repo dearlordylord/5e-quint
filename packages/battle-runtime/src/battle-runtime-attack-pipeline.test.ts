@@ -595,7 +595,7 @@ describe("battle runtime: attack pipeline boundaries", () => {
 
     const poisonedFighter = battleCreatureStateWithKnockOutPreservedConditions(
       fighter,
-      applyCondition(fighter.conditions, "poisoned"),
+      applyCondition(fighter.standaloneConditions, "poisoned"),
     );
     const poisonedState = {
       ...state,
@@ -634,7 +634,7 @@ describe("battle runtime: attack pipeline boundaries", () => {
     const poisonedHelpFighter =
       battleCreatureStateWithKnockOutPreservedConditions(
         helpFighter,
-        applyCondition(helpFighter.conditions, "poisoned"),
+        applyCondition(helpFighter.standaloneConditions, "poisoned"),
       );
     const helpedState = {
       ...helpBattle,
@@ -697,7 +697,7 @@ describe("battle runtime: attack pipeline boundaries", () => {
       }
       const proneGoblin = battleCreatureStateWithKnockOutPreservedConditions(
         goblin,
-        applyCondition(goblin.conditions, "prone"),
+        applyCondition(goblin.standaloneConditions, "prone"),
       );
       const proneState = {
         ...state,
@@ -735,7 +735,7 @@ describe("battle runtime: attack pipeline boundaries", () => {
     }
     const proneGoblin = battleCreatureStateWithKnockOutPreservedConditions(
       goblin,
-      applyCondition(goblin.conditions, "prone"),
+      applyCondition(goblin.standaloneConditions, "prone"),
     );
     const proneState = {
       ...state,
@@ -944,11 +944,11 @@ describe("battle runtime: attack pipeline boundaries", () => {
     }
     const proneGoblin = battleCreatureStateWithKnockOutPreservedConditions(
       goblin,
-      applyCondition(goblin.conditions, "prone"),
+      applyCondition(goblin.standaloneConditions, "prone"),
     );
     const poisonedFighter = battleCreatureStateWithKnockOutPreservedConditions(
       fighter,
-      applyCondition(fighter.conditions, "poisoned"),
+      applyCondition(fighter.standaloneConditions, "poisoned"),
     );
     const composedState = {
       ...state,
@@ -1013,7 +1013,7 @@ describe("battle runtime: attack pipeline boundaries", () => {
         goblinId,
         battleCreatureStateWithKnockOutPreservedConditions(
           goblin,
-          applyCondition(goblin.conditions, "prone"),
+          applyCondition(goblin.standaloneConditions, "prone"),
         ),
       ),
     };

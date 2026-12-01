@@ -76,7 +76,6 @@ describe("Drop Prone eligibility", () => {
       effect: {
         kind: "conditionImmunity",
         condition: "prone",
-        conditionHadNonSpellSource: false,
         expiresAt: { kind: "untilDispelled" },
         sourceCombatantId: fighterId,
         sourceProcedureRef: battleProcedureExecutionRefForTest(

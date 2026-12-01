@@ -1,3 +1,4 @@
+import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { describe, expect, test } from "vitest";
 
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -128,7 +129,9 @@ describe("battle runtime spatial-effect coverage", () => {
       }),
     );
 
-    expect(requireCombatant(firstFailed.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(firstFailed.state, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ restrained: true }),
     });
     expect(
@@ -197,7 +200,9 @@ describe("battle runtime spatial-effect coverage", () => {
         fills: [],
       }),
     );
-    expect(requireCombatant(cleaned.state, spellTargetId)).toMatchObject({
+    expect(
+      withDerivedConditions(requireCombatant(cleaned.state, spellTargetId)),
+    ).toMatchObject({
       conditions: expect.objectContaining({ restrained: false }),
     });
     expect(

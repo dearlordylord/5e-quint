@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Language } from "@dnd/shared/game-facts";
 import type {
@@ -152,7 +153,7 @@ function combatantCommunicationProjection(
       knownLanguages: combatant.origin.knownLanguages,
       speech: {
         kind: "retainedCharacterSpeech",
-        blockedByCondition: isIncapacitated(combatant.conditions),
+        blockedByCondition: isIncapacitated(combatantConditions(combatant)),
       },
     };
   }

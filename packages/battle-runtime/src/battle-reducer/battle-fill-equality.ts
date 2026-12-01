@@ -1,5 +1,6 @@
 import type {
   BattleAttackRollResult,
+  BattleD20RollModifierDiceRoll,
   BattleD20TestAddedDieDecision,
   BattleD20TestDieRerollDecision,
   BattleD20TestOutcomeAddedDieDecision,
@@ -153,6 +154,10 @@ export function battleContinuationFillEquals(
         b.kind === "deathSavingThrow" &&
         left.holeId === b.holeId &&
         left.value === b.value &&
+        d20RollModifierDiceEqual(
+          left.d20RollModifierDice,
+          b.d20RollModifierDice,
+        ) &&
         rerollDecisionListsEqual(
           left.d20TestRerolls,
           b.d20TestRerolls,
@@ -175,6 +180,29 @@ export function battleContinuationFillEquals(
         ),
     }),
   );
+}
+
+/**
+ * Whether two death saves give the same dice for their roll modifier terms:
+ * both give none, or both give the same rolls in the same order. Order counts,
+ * as it does when a resubmitted fill is compared with the accepted one.
+ */
+function d20RollModifierDiceEqual(
+  left: readonly BattleD20RollModifierDiceRoll[] | undefined,
+  right: readonly BattleD20RollModifierDiceRoll[] | undefined,
+): boolean {
+  return left === undefined || right === undefined
+    ? left === right
+    : left.length === right.length &&
+        left.every((leftRoll, index) => {
+          const rightRoll = right[index];
+          return (
+            rightRoll !== undefined &&
+            leftRoll.sourceCombatantId === rightRoll.sourceCombatantId &&
+            leftRoll.sourceProcedureRef === rightRoll.sourceProcedureRef &&
+            arrayValuesEqual(leftRoll.results, rightRoll.results)
+          );
+        });
 }
 
 export function battleFillPrefixAccumulated(
@@ -217,7 +245,8 @@ export function isBattleRerollDecisionFill(
 /**
  * Whether a fill submitted again for a hole the pending frontier asks again
  * keeps the accepted fill: it is the same fill, except that it may add
- * after-roll decisions after the accepted ones.
+ * after-roll decisions after the accepted ones, and an ability check the
+ * table's range facts for the reactors who could lower it.
  */
 export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
@@ -274,7 +303,15 @@ function resubmittedFillAtAcceptedDecisions(
             : undefined,
           d20TestAddedDieDecisionsEqual,
         );
-        return value === null ? null : { ...fill, value };
+        if (value === null) return null;
+        // A check that stands successful is asked again for the range of
+        // the reactors who could lower it, so the facts may be added too.
+        const { reactionReductionRangeFacts: _addedRangeFacts, ...unplaced } =
+          fill;
+        return accepted.kind === "abilityCheck" &&
+          accepted.reactionReductionRangeFacts === undefined
+          ? { ...unplaced, value }
+          : { ...fill, value };
       },
       concentrationSavingThrow: (fill) => {
         const value = valueAtAcceptedAddedDice(
