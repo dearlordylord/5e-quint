@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
 import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } from "@dnd/shared/game-facts";
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
@@ -7111,8 +7112,9 @@ function isBrutalStrikeUnit(
 }
 
 /**
- * Brutal Strike acts on the attacker's own turn, so it admits only a trigger
- * that fires at the hit of an attack on the attacker's turn.
+ * Brutal Strike acts on "one Strength-based attack roll of your choice on your
+ * turn", so it admits only a trigger that fires at the hit of a Strength-based
+ * attack on the attacker's turn.
  */
 function battleBrutalStrikeSupportForAdmittedUnit(
   unit: BrutalStrikeUnit,
@@ -7121,6 +7123,7 @@ function battleBrutalStrikeSupportForAdmittedUnit(
   const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   if (
     !attackOutcomeTriggerFiresOnlyFor(trigger, "attackHit", {
+      attackAbility: "str",
       turn: "attackersTurn",
     })
   ) {

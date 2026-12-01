@@ -4,7 +4,6 @@ import { ATTACK_ROLL_MODES } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   ATTACK_OUTCOME_EVENTS,
   ATTACK_RANGES,
-  ATTACK_ROLL_ABILITIES,
   ATTACK_SOURCES,
   ATTACK_TARGET_KINDS,
   ATTACK_TURNS,
@@ -12,6 +11,7 @@ import {
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import {
+  ABILITIES,
   CLASS_NAMES,
   CONDITIONS,
   CREATURE_TYPES,
@@ -70,9 +70,7 @@ export const AttackOutcomeTriggerExecutionSchema = Schema.Struct({
         attackSource: Schema.optionalKey(Schema.Literals(ATTACK_SOURCES)),
         attackRange: Schema.optionalKey(Schema.Literals(ATTACK_RANGES)),
         target: Schema.optionalKey(Schema.Literals(ATTACK_TARGET_KINDS)),
-        attackAbility: Schema.optionalKey(
-          Schema.Literals(ATTACK_ROLL_ABILITIES),
-        ),
+        attackAbility: Schema.optionalKey(Schema.Literals(ABILITIES)),
         turn: Schema.optionalKey(Schema.Literals(ATTACK_TURNS)),
         weaponMastery: Schema.optionalKey(
           Schema.Literals(ATTACK_WEAPON_MASTERIES),

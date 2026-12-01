@@ -12,7 +12,7 @@
 // Weapons: "you use your spellcasting ability modifier for the attack and
 // damage rolls". This algebra owns whether one attack matches such a trigger;
 // each feature still owns what it does once it fires.
-import { ABILITIES } from "@dnd/shared/game-facts";
+import { ABILITIES, type Ability } from "@dnd/shared/game-facts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 
 /** The points in an attack that a feature's trigger can name. */
@@ -44,7 +44,7 @@ export type AttackTargetKind = (typeof ATTACK_TARGET_KINDS)[number];
 /**
  * The ability an attack roll uses: one of the six, or the attacker's
  * spellcasting ability, as Alter Self's Natural Weapons use, whichever ability
- * that is.
+ * that is. Battle's attack options carry this type.
  */
 export const ATTACK_ROLL_ABILITIES = [...ABILITIES, "spellcasting"] as const;
 export type AttackRollAbility = (typeof ATTACK_ROLL_ABILITIES)[number];
@@ -68,8 +68,12 @@ export type AttackOutcomeFacets = {
   readonly attackSource?: AttackSource;
   readonly attackRange?: AttackRange;
   readonly target?: AttackTargetKind;
-  /** The ability the attack roll uses, as in "a Strength-based attack roll". */
-  readonly attackAbility?: AttackRollAbility;
+  /**
+   * The ability the attack roll uses, as in "a Strength-based attack roll".
+   * Feature text names one of the six, never "your spellcasting ability", so
+   * an attack that uses its spellcasting ability matches no named ability.
+   */
+  readonly attackAbility?: Ability;
   readonly turn?: AttackTurn;
   readonly weaponMastery?: AttackWeaponMastery;
 };
@@ -95,21 +99,30 @@ export type AttackOutcomeFacts = {
   readonly weaponMastery: AttackWeaponMastery;
 };
 
+type AttackOutcomeFacet = keyof AttackOutcomeFacets;
+
+/** Every facet a filter alternative can name. */
+const ATTACK_OUTCOME_FACETS = [
+  "attackSource",
+  "attackRange",
+  "target",
+  "attackAbility",
+  "turn",
+  "weaponMastery",
+] as const satisfies readonly AttackOutcomeFacet[];
+
 /**
- * Every facet a filter alternative can name. The `satisfies` clause needs each
- * key of the facets type, so a facet added there is compared here too.
+ * Compiles only while the list above names every facet, so a facet added to
+ * the facets type is compared too.
  */
-const ATTACK_OUTCOME_FACET_NAMES = {
-  attackSource: true,
-  attackRange: true,
-  target: true,
-  attackAbility: true,
-  turn: true,
-  weaponMastery: true,
-} as const satisfies Record<keyof AttackOutcomeFacets, true>;
-const ATTACK_OUTCOME_FACETS = Object.keys(
-  ATTACK_OUTCOME_FACET_NAMES,
-) as readonly (keyof AttackOutcomeFacets)[];
+type UnlistedAttackOutcomeFacet = Exclude<
+  AttackOutcomeFacet,
+  (typeof ATTACK_OUTCOME_FACETS)[number]
+>;
+const _attackOutcomeFacetsAreExhaustive: UnlistedAttackOutcomeFacet extends never
+  ? true
+  : never = true;
+void _attackOutcomeFacetsAreExhaustive;
 
 /** Whether every facet the alternative names holds for the attack. */
 export function attackOutcomeFacetsHold(
@@ -122,7 +135,7 @@ export function attackOutcomeFacetsHold(
 /** Whether each facet the first names has the same value in the second. */
 function facetsAgreeWhereNamed(
   named: AttackOutcomeFacets,
-  values: AttackOutcomeFacets,
+  values: Partial<AttackOutcomeFacts>,
 ): boolean {
   return ATTACK_OUTCOME_FACETS.every(
     (facet) => named[facet] === undefined || named[facet] === values[facet],

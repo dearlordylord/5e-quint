@@ -636,6 +636,25 @@ describe("battle runtime: Weapon Mastery", () => {
     );
   });
 
+  test("Fighter Tactical Master is not offered for a weapon whose mastery property it can't use", () => {
+    const state = fighterVsGoblinBattle({
+      characterUnitRefs: tacticalMasterReplacementUnitRefs(),
+    });
+    const subject = fighterAttackSubject(state);
+    const targetHole = attackInitialTargetHole(state, subject);
+
+    // No Weapon Mastery is selected for the longsword, so no replacement
+    // choice comes before its attack roll.
+    requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [targetFill(targetHole, goblinId)],
+      }),
+      "attackRoll",
+    );
+  });
+
   test("Fighter Tactical Master can replace Longsword Sap with Push for one attack", () => {
     const state = fighterVsGoblinBattle({
       characterUnitRefs: tacticalMasterReplacementUnitRefs(),

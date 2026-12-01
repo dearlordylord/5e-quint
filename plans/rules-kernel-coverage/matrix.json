@@ -7256,22 +7256,44 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core.qnt"
       ],
-      "reason": "The QNT owner models whether one attack matches a trigger: the trigger's event must be the attack's, and the attack must match one alternative of the filter, each alternative a set of facets that must all hold, where a facet an alternative leaves out doesn't constrain the attack. The authored records carry their trigger from their own text: Cleave fires on a hit by a melee weapon attack roll against a creature, Push, Sap and Topple on a weapon hit against a creature, Slow and Vex when a weapon hit deals a creature damage, Graze when a weapon attack roll misses a creature, and Savage Attacker on a weapon hit against any target. The shared algebra applies the same rule; procedure-admission/attack-outcome-trigger parses a record's trigger once into it, and Battle admits a mastery only at the event its effect acts at with a creature target in every alternative, and Savage Attacker only on a hit by a weapon attack in every alternative, since it rerolls a weapon's damage dice. statblock-attacks reads the facts of a character's attack, what it is made with, whether its attack roll is melee or ranged from the attack's reach or range, and what it is made against, and offers Savage Attacker only when its trigger fires; attack-roll offers each mastery only when its trigger fires at that event of the attack, so Cleave's melee attack roll comes from its record, not a separate check. An object attack is offered only when no Savage Attacker fires against an object. The contract tests pin the QNT examples, each mastery's and Savage Attacker's admitted trigger, the rejection of a trigger at another event, without a creature target in one alternative, or for an unarmed strike or any attack source for Savage Attacker, and a Sap whose trigger names only ranged attack rolls not firing on a melee hit.",
+      "reason": "The QNT owner models whether one attack matches a trigger: the trigger's event must be the attack's, and the attack must match one alternative of the filter, each alternative a set of facets that must all hold, where a facet an alternative leaves out doesn't constrain the attack; it also models whether a trigger fires only for attacks with given facets, and whether it fires for every attack, which holds when one alternative names no facet. An attack roll's ability is one of the six or the attacker's spellcasting ability, as Alter Self's Natural Weapons use, which no filter names. The authored records carry their trigger from their own text: Cleave fires on a hit by a melee weapon attack roll against a creature, Push, Sap and Topple on a weapon hit against a creature, Slow and Vex when a weapon hit deals a creature damage, Graze when a weapon attack roll misses a creature, Savage Attacker on a weapon hit against any target, Brutal Strike on the hit of a Strength-based attack on your turn, Tactical Master when you attack with a weapon whose mastery property you can use, Colossus Slayer on a weapon hit against a creature, Horde Breaker when you make a weapon attack on your turn, Remarkable Athlete on any Critical Hit, and Peerless Aim on any miss. The shared algebra applies the same rules; procedure-admission/attack-outcome-trigger parses a record's trigger once into it, and unit-feature-support admits each feature only with a trigger at the event its effect acts at that fires only for the attacks it handles: a mastery with a creature target in every alternative, Savage Attacker on a weapon hit, Brutal Strike on a Strength-based hit on the attacker's turn, Colossus Slayer on a weapon hit against a creature, Horde Breaker on a weapon attack on the attacker's turn, Tactical Master on a weapon attack with a usable mastery, and Remarkable Athlete and Peerless Aim only with a trigger that fires for every attack, since they act on spell attacks too. statblock-attacks reads the facts of a character's attack, what it is made with, melee or ranged from its reach or range, what it is made against, its ability, whose turn it is and whether its weapon has a mastery, and offers Savage Attacker and Colossus Slayer only when their triggers fire; attack-roll offers each mastery, Horde Breaker and Tactical Master only when their triggers fire at that event of the attack, and attack-main offers Brutal Strike before the roll only for an attack its filter matches. An object attack is offered only when no Savage Attacker fires against an object. The contract tests pin the QNT examples, each feature's admitted trigger, the rejection of a trigger at another event or wider than the attacks the feature handles, and a narrowed filter withholding Sap, Brutal Strike, Tactical Master and Hunter's Prey from an attack it doesn't match, and Tactical Master from a weapon without a usable mastery.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/shared-algebras/src/attack-outcome-trigger-algebra.ts",
         "packages/battle-runtime/src/procedure-admission/attack-outcome-trigger.ts",
         "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-roll.ts"
+        "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/unit-feature-support.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 9: Brutal Strike",
+        ".references/srd-5.2.1/classes.md#Level 3: Hunter's Prey",
+        ".references/srd-5.2.1/classes.md#Level 3: Remarkable Athlete",
+        ".references/srd-5.2.1/classes.md#Level 9: Tactical Master",
         ".references/srd-5.2.1/equipment.md#Cleave",
         ".references/srd-5.2.1/equipment.md#Graze",
         ".references/srd-5.2.1/equipment.md#Push",
@@ -7279,10 +7301,12 @@
         ".references/srd-5.2.1/equipment.md#Slow",
         ".references/srd-5.2.1/equipment.md#Topple",
         ".references/srd-5.2.1/equipment.md#Vex",
+        ".references/srd-5.2.1/feats.md#Boon of Combat Prowess",
         ".references/srd-5.2.1/feats.md#Savage Attacker",
+        ".references/srd-5.2.1/spells.md#Alter Self",
         "UBIQUITOUS_LANGUAGE.md#Riders"
       ],
-      "title": "A feature that fires during an attack fires at the event its trigger names, an attack's hit, miss or damage dealt, and only for an attack that matches one alternative of its filter: what the attack is made with, whether its attack roll is melee or ranged, and whether it is made against a creature or an object"
+      "title": "A feature that fires during an attack fires at the event its trigger names, an attack being made, a hit, a Critical Hit, a miss or damage dealt, and only for an attack that matches one alternative of its filter: what the attack is made with, whether its attack roll is melee or ranged, whether it is made against a creature or an object, the ability its attack roll uses, whether it is made on the attacker's turn, and whether its weapon has a mastery property the attacker can use"
     }
   ],
   "battleHoleFrontier": [

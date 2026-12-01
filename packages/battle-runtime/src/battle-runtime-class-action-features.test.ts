@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FACTORY-549 fighter_tactical_shift
@@ -3346,34 +3347,43 @@ describe("battle runtime: class action features", () => {
     SURFACE_UNIT_RECORD_SCHEMA_NEGATIVE_TEST_TIMEOUT_MILLISECONDS,
   );
 
-  test("Brutal Strike admission requires a trigger that fires only on the attacker's turn", () => {
-    const unit = unitLibrary.requireUnit("barbarian_brutal_strike");
-    if (
-      unit.kind !== "class_feature" ||
-      unit.mechanics.family !== "brutal_strike"
-    ) {
-      throw new Error("Expected Brutal Strike mechanics.");
-    }
-    const anyTurn = decodeUnitRecordSync({
-      ...unit,
-      id: "synthetic_brutal_strike_any_turn",
-      mechanics: {
-        ...unit.mechanics,
-        trigger: {
-          ...unit.mechanics.trigger,
-          filter: { anyOf: [{ attackAbility: "str" }] },
+  test.each([
+    ["any turn", "synthetic_brutal_strike_any_turn", { attackAbility: "str" }],
+    [
+      "any ability",
+      "synthetic_brutal_strike_any_ability",
+      { turn: "your_turn" },
+    ],
+  ] as const)(
+    "Brutal Strike admission rejects a trigger that fires on %s",
+    (_label, id, facets) => {
+      const unit = unitLibrary.requireUnit("barbarian_brutal_strike");
+      if (
+        unit.kind !== "class_feature" ||
+        unit.mechanics.family !== "brutal_strike"
+      ) {
+        throw new Error("Expected Brutal Strike mechanics.");
+      }
+      const widened = decodeUnitRecordSync({
+        ...unit,
+        id,
+        mechanics: {
+          ...unit.mechanics,
+          trigger: {
+            ...unit.mechanics.trigger,
+            filter: { anyOf: [facets] },
+          },
         },
-      },
-    });
+      });
 
-    expect(battleUnitSupportProfilesForUnit({ unit: anyTurn })).toEqual(
-      Result.fail({
-        tag: "battleUnitSupportProfileIssue",
-        message:
-          "Unsupported battle Brutal Strike Unit hook: synthetic_brutal_strike_any_turn.",
-      }),
-    );
-  });
+      expect(battleUnitSupportProfilesForUnit({ unit: widened })).toEqual(
+        Result.fail({
+          tag: "battleUnitSupportProfileIssue",
+          message: `Unsupported battle Brutal Strike Unit hook: ${id}.`,
+        }),
+      );
+    },
+  );
 
   test("Brutal Strike is offered only for an attack its trigger's filter matches", () => {
     const unit = unitLibrary.requireUnit("barbarian_brutal_strike");
@@ -3383,14 +3393,22 @@ describe("battle runtime: class action features", () => {
     ) {
       throw new Error("Expected Brutal Strike mechanics.");
     }
-    const dexterityOnly = decodeUnitRecordSync({
+    const unarmedStrikeOnly = decodeUnitRecordSync({
       ...unit,
-      id: "synthetic_brutal_strike_dexterity",
+      id: "synthetic_brutal_strike_unarmed_strike",
       mechanics: {
         ...unit.mechanics,
         trigger: {
           ...unit.mechanics.trigger,
-          filter: { anyOf: [{ attackAbility: "dex", turn: "your_turn" }] },
+          filter: {
+            anyOf: [
+              {
+                attackSource: "unarmed_strike",
+                attackAbility: "str",
+                turn: "your_turn",
+              },
+            ],
+          },
         },
       },
     });
@@ -3401,7 +3419,7 @@ describe("battle runtime: class action features", () => {
           initiative: 20,
           classLevels: [{ className: "barbarian", level: 9 }],
           unitFeatures: [recklessAttackFeature()],
-          characterUnitRefs: [supportedBattleUnitRef(dexterityOnly)],
+          characterUnitRefs: [supportedBattleUnitRef(unarmedStrikeOnly)],
         }),
         statBlockCreatureInit({ initiative: 10 }),
       ],
@@ -3410,8 +3428,8 @@ describe("battle runtime: class action features", () => {
     const attackSubject = fighterAttackSubject(state);
     const target = attackInitialTargetHole(state, attackSubject);
 
-    // The Strength longsword attack isn't Dexterity-based, so no Brutal
-    // Strike choice comes before its attack roll.
+    // The trigger names only Unarmed Strikes, so no Brutal Strike choice
+    // comes before the longsword's attack roll.
     requireHole(
       resolveBattleSubject({
         state,

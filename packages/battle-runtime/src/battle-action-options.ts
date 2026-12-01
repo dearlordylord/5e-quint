@@ -20,6 +20,7 @@ import type {
   WeaponDamage,
 } from "@dnd/surface/surface/types";
 import { Brand, Match } from "effect";
+import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { CharacterWeaponAttackExecutionWeapon } from "./character-weapon-execution-schema.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
 import {
@@ -117,7 +118,7 @@ export type UnarmedStrikeDamageEffect = {
 export type CharacterUnarmedStrikeActionOption = {
   readonly kind: "unarmedStrike";
   readonly effect: UnarmedStrikeDamageEffect;
-  readonly attackAbility: Ability | "spellcasting";
+  readonly attackAbility: AttackRollAbility;
   readonly attackAbilityModifier: AbilityModifier;
   readonly attackBonus: AttackBonus;
   readonly damageAbilityModifier: AbilityModifier;
@@ -310,7 +311,8 @@ export function unboundAttackActionOption(
   );
 }
 
-export type BattleAttackExecutionAbility = Ability | "spellcasting";
+/** The ability an attack roll uses, as the Attack Outcome Trigger reads it. */
+export type BattleAttackExecutionAbility = AttackRollAbility;
 
 export type CharacterAttackExecutionSelection = {
   readonly procedureRef: BattleAttackProcedureExecutionRef;
