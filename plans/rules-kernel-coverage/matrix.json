@@ -6610,9 +6610,19 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stunning-strike.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-open-hand-technique.test.ts"
         }
       ],
       "profiles": [
+        "unit-feature.open-hand-technique",
+        "unit-feature.stunning-strike",
         "unit-feature.weapon-mastery-graze",
         "unit-feature.weapon-mastery-push",
         "unit-feature.weapon-mastery-sap",
@@ -6622,17 +6632,22 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
       ],
-      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, the uses that run are the automatic ones and the chosen ones, a decision must name an optional use its trigger offered at that point, and a follow-up step (Topple's save) belongs to a use that runs. The runtime offers Push and Topple at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary and Reaction attacks alike, rejects decisions and saves the point did not ask for, and applies Sap without asking.",
+      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, and a follow-up step (a save) belongs to the effect the owner chose. The runtime offers Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push and Topple at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary and Reaction attacks alike, asks every decision at a point before any chosen use runs, rejects decisions, choices and saves the point did not ask for, and applies Sap without asking.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
-        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts"
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
+        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/equipment.md#Mastery Properties"
+        ".references/srd-5.2.1/equipment.md#Mastery Properties",
+        ".references/srd-5.2.1/classes.md#Level 5: Stunning Strike",
+        ".references/srd-5.2.1/classes.md#Level 3: Open Hand Technique"
       ],
-      "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+      "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
     },
     {
       "id": "BATTLE.FEATURE.WEAPON_MASTERY_GRAZE",
@@ -10548,7 +10563,10 @@
       "profileId": "unit-feature.magic-action-healing-pool"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.open-hand-technique"
     },
     {
@@ -10556,7 +10574,10 @@
       "profileId": "unit-feature.potent-cantrip"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.stunning-strike"
     },
     {
