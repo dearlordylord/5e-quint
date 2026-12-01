@@ -2816,7 +2816,7 @@ describe("battle runtime: class action features", () => {
         fighterId,
         testBattleCreatureStateWithConditions(
           fighter,
-          applyCondition(fighter.conditions, "poisoned"),
+          applyCondition(fighter.standaloneConditions, "poisoned"),
         ),
       ),
     };
