@@ -159,6 +159,7 @@ import {
   isPactMagicSpellcastingCreation,
   isWizardSpellcastingCreation,
   listPreparedSpellOptionsAvailableToSpellcasting,
+  spellsAlwaysPreparedFromFirstClassLevel,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
 import {
@@ -346,6 +347,7 @@ export function discoverClassGrantedHoles(input: {
       projection.value.facts,
       input.draft,
       input.supportProfile,
+      input.unitLibrary,
       pendingSpellbookGrantHoles,
     ),
     ...progressionClassUnitIds(progression).flatMap((progressionClassUnitId) =>
@@ -376,19 +378,24 @@ function discoverClassSpellcastingHoles(
   facts: ReadableClassCreationFacts,
   draft: CreationSelectionsInput,
   supportProfile: CharacterCreationSupportProfile,
+  unitLibrary: UnitCatalog,
   classFeatureGrantHoles: readonly CreationHole[],
 ): readonly CreationHole[] {
-  return classSpellcastingChoiceHoles(classUnitId, facts, classLevel).flatMap(
-    (hole) =>
-      unselectedUnitChoiceHole(
+  return classSpellcastingChoiceHoles(
+    classUnitId,
+    facts,
+    classLevel,
+    unitLibrary,
+  ).flatMap((hole) =>
+    unselectedUnitChoiceHole(
+      draft,
+      wizardPreparedSpellHoleForSelectedSpellbook(
         draft,
-        wizardPreparedSpellHoleForSelectedSpellbook(
-          draft,
-          hole,
-          classFeatureGrantHoles,
-        ),
-        supportProfile,
+        hole,
+        classFeatureGrantHoles,
       ),
+      supportProfile,
+    ),
   );
 }
 
@@ -454,6 +461,7 @@ export function classSpellcastingChoiceHoles(
   classUnitId: UnitRecord["id"],
   facts: ReadableClassCreationFacts,
   classLevel: number,
+  unitLibrary: UnitCatalog,
 ): readonly ChoiceCreationHole[] {
   const spellcasting = classSpellcastingCreation(facts, classLevel);
   if (spellcasting == null) {
@@ -461,8 +469,13 @@ export function classSpellcastingChoiceHoles(
   }
 
   if (isListPreparedSpellcastingCreation(spellcasting)) {
-    const preparedSpells =
-      listPreparedSpellOptionsAvailableToSpellcasting(spellcasting);
+    const alwaysPrepared = spellsAlwaysPreparedFromFirstClassLevel(
+      facts,
+      unitLibrary,
+    );
+    const preparedSpells = listPreparedSpellOptionsAvailableToSpellcasting(
+      spellcasting,
+    ).filter((spell) => !alwaysPrepared.has(authoredUnitId(spell.spellId)));
     return compactChoiceHoles([
       ...(spellcasting.cantripAccess == null
         ? []

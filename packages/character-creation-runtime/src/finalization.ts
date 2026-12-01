@@ -4034,6 +4034,7 @@ function supportedFinalizationChoiceHoles(
       input.selections.progression,
       startingClassUnitId(input.selections.progression),
     ),
+    input.unitLibrary,
   ).flatMap((hole) => compact([requireUnitChoiceCreationHole(hole)]));
   const selectedClassFeatureAcquisitionGrantHoles = [
     ...input.classFactsByUnitId,

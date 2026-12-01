@@ -25,6 +25,7 @@ import { characterBuildFeaturesWithWeaponMasterySelections } from "./mutable-cla
 import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
   CLASS_SUBCLASS_CHOICE_KEY,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
 } from "./phase1-manifest.ts";
@@ -1029,21 +1030,18 @@ test("retained Ranger preparation validates count, order, distinctness and class
   );
 });
 
-test("Ranger retained preparation rejects newly selected automatic spells and preserves an earned overlap", () => {
+test("Ranger canonical restoration rejects counting a first-level automatic spell during creation or a Long Rest", () => {
   const sourceUnitId = unitId("class_ranger");
   const mark = unitId("hunters_mark");
   const cure = unitId("cure_wounds");
   const ensnaringStrike = unitId("ensnaring_strike");
-  const goodberry = unitId("goodberry");
-  const retainedWithChoices = (firstSpell: typeof cure) =>
-    retain(
-      buildWithPreparedChoices(sourceUnitId, 1, [firstSpell, ensnaringStrike]),
-    );
-
-  const withoutOverlap = retainedWithChoices(cure);
+  const retained = retain(
+    buildWithPreparedChoices(sourceUnitId, 1, [cure, ensnaringStrike]),
+  );
+  expect(retain(success(restore(retained)))).toEqual(retained);
   expect(
     restore({
-      ...withoutOverlap,
+      ...retained,
       preparedSpells: [
         { sourceUnitId, preparedSpellIds: [mark, ensnaringStrike] },
       ],
@@ -1055,12 +1053,30 @@ test("Ranger retained preparation rejects newly selected automatic spells and pr
       cause: { sourceUnitId, message: expect.stringContaining("hunters_mark") },
     },
   });
-  const withOverlap = retainedWithChoices(mark);
-  const changed = {
-    ...withOverlap,
-    preparedSpells: [{ sourceUnitId, preparedSpellIds: [mark, goodberry] }],
-  };
-  expect(retain(success(restore(changed)))).toEqual(changed);
+  const choices = retained.development.creation.choices.map((choice) =>
+    choice.source.tag === "unitChoice" &&
+    choice.source.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY
+      ? {
+          source: choice.source,
+          optionIds: [
+            creationChoiceOptionId(mark),
+            creationChoiceOptionId(ensnaringStrike),
+          ] as const,
+        }
+      : choice,
+  );
+  expect(
+    restore({
+      ...retained,
+      development: {
+        ...retained.development,
+        creation: { ...retained.development.creation, choices },
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { tag: "invalidCreationChoices" },
+  });
 });
 
 test("Paladin retained preparation preserves Divine Smite selected before its automatic grant", () => {

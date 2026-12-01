@@ -131,6 +131,7 @@ import {
 import {
   availableSpellSlotLevels,
   classSpellcastingCreationAtLevel,
+  spellsAlwaysPreparedFromFirstClassLevel,
   isListPreparedSpellcastingCreation,
   type ListPreparedReadableSpellcasting,
 } from "./class-spellcasting.ts";
@@ -2735,11 +2736,9 @@ function updateFightingStyleCantrips(
     source,
     levelGain: input.levelGain.preparedSpellcasting,
   });
-  /* v8 ignore start -- @preserve -- The typed list-prepared route was admitted against this exact spellcasting source and level row. */
   if (Result.isFailure(preparedSpellcasting)) {
     return Result.fail(preparedSpellcasting.failure);
   }
-  /* v8 ignore stop -- @preserve */
 
   return Result.succeed({
     ...spellcasting,
@@ -2898,6 +2897,10 @@ function applyListPreparedSpellcastingLevelGain(input: {
   /* v8 ignore stop -- @preserve */
 
   const preparedSpells = applyListPreparedSpellChanges({
+    alwaysPrepared: spellsAlwaysPreparedFromFirstClassLevel(
+      facts,
+      input.unitLibrary,
+    ),
     eligibleSpellLists: listPreparedSpellEligibleSpellLists({
       build: {
         features: input.build.features,
@@ -2925,6 +2928,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
 }
 
 function applyListPreparedSpellChanges(input: {
+  readonly alwaysPrepared: ReadonlySet<UnitRecord["id"]>;
   readonly eligibleSpellLists: readonly ClassSpellListName[];
   readonly unitLibrary: UnitCatalog;
   readonly currentPreparedSpells: readonly UnitRecord["id"][];
@@ -2978,6 +2982,7 @@ function applyListPreparedSpellChanges(input: {
     input.nextSpellcasting.spellSlotProjection.slots,
   );
   const invalidSpell = finalPreparedSpells.find((spellId) => {
+    if (input.alwaysPrepared.has(spellId)) return true;
     const spellLevel = preparedSpellLevelFromEligibleLists(
       input.eligibleSpellLists,
       spellId,
@@ -2990,7 +2995,7 @@ function applyListPreparedSpellChanges(input: {
       code: "invalidListPreparedSpellChoice",
       spellId: invalidSpell,
       message:
-        "List-prepared spell choices must come from the class spell list at a level available to the new class level.",
+        "List-prepared spell choices must come from an eligible class list at an available level and exclude spells always prepared from the first class level.",
     });
   }
 

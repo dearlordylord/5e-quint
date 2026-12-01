@@ -1,6 +1,13 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_SLOTS.TABLE_DERIVATION
+import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import type { ClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
+import { Option } from "effect";
+import type { UnitCatalog } from "./types.ts";
 import type {
+  ClassLevelPreparedSpellAccessGrant,
+  PassiveMechanics,
+  UnitRecord,
   ClassSpellcastingCreation,
   ListPreparedSpellcastingProgressionCreation,
   PactMagicSpellcastingCreation,
@@ -24,6 +31,26 @@ export function availableSpellSlotLevels(
   return new Set(
     slots.filter((slot) => slot.count > 0).map((slot) => slot.spellLevel),
   );
+}
+
+export function spellsAlwaysPreparedFromFirstClassLevel(
+  facts: Pick<ClassCreationFacts, "featureGrants" | "className">,
+  unitLibrary: UnitCatalog,
+): ReadonlySet<UnitRecord["id"]> {
+  const spells = facts.featureGrants.flatMap(({ level, unitId }) => {
+    if (level !== 1) return [];
+    const feature = Option.getOrUndefined(unitLibrary.getUnit(unitId));
+    if (
+      feature?.kind !== "class_feature" ||
+      feature.className !== facts.className ||
+      feature.mechanics.family !== "passive"
+    )
+      return [];
+    return feature.mechanics.grants.flatMap((grant) =>
+      preparedSpellIdsForClassFeatureGrant(grant, level),
+    );
+  });
+  return new Set(spells);
 }
 
 export function listPreparedSpellOptionsAvailableToSpellcasting(
@@ -197,4 +224,26 @@ function spellcastingProgressionAtLevel<T extends { readonly atLevel: number }>(
   classLevel: number,
 ): T | undefined {
   return progression.find((row) => row.atLevel === classLevel);
+}
+
+export function preparedSpellIdsForClassFeatureGrant(
+  grant: PassiveMechanics["grants"][number],
+  classLevel: number,
+): readonly UnitRecord["id"][] {
+  if (grant.kind === "grant_spell_access" && grant.mode === "prepared") {
+    return [authoredUnitId(grant.spellId)];
+  }
+  if (grant.kind === "grant_class_level_prepared_spell_access") {
+    return classLevelPreparedSpellAccessSpellIds(grant, classLevel);
+  }
+  return [];
+}
+
+function classLevelPreparedSpellAccessSpellIds(
+  grant: ClassLevelPreparedSpellAccessGrant,
+  classLevel: number,
+): readonly UnitRecord["id"][] {
+  return grant.tiers
+    .filter((tier) => tier.minimumClassLevel <= classLevel)
+    .flatMap((tier) => tier.spellIds.map(authoredUnitId));
 }
