@@ -1,3 +1,4 @@
+import { CompositeTargetBuffSpeedRatioSchema } from "./battle-reducer/spell-procedure-profiles/composite-target-buff.ts";
 import {
   combatantConditions,
   givesCondition,
@@ -38,7 +39,6 @@ import {
   spellMechanicsRootPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { SpellMechanics, SpellRecord } from "@dnd/surface/surface/types";
-import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
@@ -68,7 +68,7 @@ import {
   spellAdmissionSource,
   spellRecord,
 } from "./unit-profile-admission-spell-record.test-support.ts";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import {
   battleUnitRefWithSupportProfiles,
   breakBattleConcentration,
@@ -245,6 +245,19 @@ describe("compositeTargetBuffWithAftermath static mechanics admission", () => {
       },
     });
     expect(invocations[0]?.spell).not.toHaveProperty("mechanics");
+  });
+
+  test("rejects a zero operand in a Speed ratio", () => {
+    const acceptsRatio = Schema.is(CompositeTargetBuffSpeedRatioSchema);
+    expect(acceptsRatio({ kind: "ratio", numerator: 2, denominator: 1 })).toBe(
+      true,
+    );
+    expect(acceptsRatio({ kind: "ratio", numerator: 0, denominator: 1 })).toBe(
+      false,
+    );
+    expect(acceptsRatio({ kind: "ratio", numerator: 1, denominator: 0 })).toBe(
+      false,
+    );
   });
 
   test("recognizes renamed synthetic mechanics without authored identity dispatch", () => {

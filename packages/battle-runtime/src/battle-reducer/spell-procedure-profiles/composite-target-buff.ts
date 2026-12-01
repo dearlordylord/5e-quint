@@ -1216,6 +1216,12 @@ function isCompositeTargetBuffWithAftermathActiveEffect(
   );
 }
 
+export const CompositeTargetBuffSpeedRatioSchema = Schema.Struct({
+  kind: Schema.Literal("ratio"),
+  numerator: Schema.Finite.check(Schema.isGreaterThan(0)),
+  denominator: Schema.Finite.check(Schema.isGreaterThan(0)),
+});
+
 const CompositeTargetBuffWithAftermathInvocationSchema =
   spellProcedureExecutionSchema(
     Schema.Struct({
@@ -1235,11 +1241,7 @@ const CompositeTargetBuffWithAftermathInvocationSchema =
           ...BattleEffectOccurrenceTemplateSchemaFields,
           kind: Schema.Literal("speedModifier"),
           sourceCombatantId: CombatantId,
-          change: Schema.Struct({
-            kind: Schema.Literal("ratio"),
-            numerator: Schema.Finite,
-            denominator: Schema.Finite,
-          }),
+          change: CompositeTargetBuffSpeedRatioSchema,
           overlap: Schema.Struct({
             kind: Schema.Literal("sameSpell"),
             spellCombiningKey: SpellCombiningKeySchema,

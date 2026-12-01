@@ -151,6 +151,48 @@ describe("spell condition effect source ownership", () => {
     expect(withEffect.standaloneConditions.prone).toBe(false);
   });
 
+  test("Prone immunity suppresses Prone derived from Unconscious", () => {
+    const target = fighterVsGoblinBattle().combatants.get(goblinId);
+    if (target === undefined || target.positiveHpUnconscious !== null) {
+      throw new Error("Expected the conscious synthetic target.");
+    }
+    const immune = allocateActiveEffectForTest(target, {
+      kind: "conditionImmunity",
+      condition: "prone",
+      expiresAt: { kind: "untilDispelled" },
+      sourceCombatantId: goblinId,
+      sourceProcedureRef: battleProcedureExecutionRefForTest(
+        "synthetic-unconscious-immunity",
+      ),
+    } as const).owner;
+    const allocation = allocateBattleEffectOccurrenceForCreature({
+      owner: immune,
+      effect: {
+        kind: "condition",
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "synthetic-unconscious-unit-feature",
+        ),
+        sourceCombatantId: fighterId,
+        conditions: ["unconscious"],
+        end: { kind: "expiry" as const },
+        turnRestriction: null,
+        speed: null,
+        expiresAt: { kind: "startOfTurn", combatantId: goblinId },
+        turnStartDamage: null,
+      } as const,
+    });
+    const withEffect = battleCreatureWithActiveEffects(allocation.owner, [
+      ...allocation.owner.activeEffects,
+      allocation.effect,
+    ]);
+
+    expect(hasCondition(combatantConditions(withEffect), "unconscious")).toBe(
+      true,
+    );
+    expect(hasCondition(combatantConditions(withEffect), "prone")).toBe(false);
+    expect(withEffect.standaloneConditions.prone).toBe(false);
+  });
+
   test("Immunity suppresses a standalone condition while it lasts (A83)", () => {
     const target = fighterVsGoblinBattle().combatants.get(goblinId);
     if (target === undefined || target.positiveHpUnconscious !== null) {
