@@ -2,6 +2,7 @@
 import type {
   AttackOutcomeEvent,
   AttackOutcomeFacets,
+  AttackOutcomeFilter,
   AttackOutcomeTrigger,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
@@ -95,19 +96,36 @@ const ATTACK_OUTCOME_FACET_PARSERS: {
         },
 };
 
-/** Parses a record's attack outcome trigger into the runtime's vocabulary. */
+/**
+ * A filter whose one alternative names no facet: it matches every attack.
+ */
+const EVERY_ATTACK_FILTER: AttackOutcomeFilter = { anyOf: [{}] };
+
+/**
+ * Parses a record's attack outcome trigger into the runtime's vocabulary. A
+ * record leaves out the filter of a trigger that fires for every attack.
+ */
 export function attackOutcomeTriggerForAuthoredTrigger(
   trigger: AuthoredAttackOutcomeTrigger,
 ): AttackOutcomeTrigger {
-  const [first, ...rest] = trigger.filter.anyOf;
   return {
     on: ATTACK_OUTCOME_EVENT_BY_AUTHORED_EVENT[trigger.on],
-    filter: {
-      anyOf: [
-        attackOutcomeFacetsForAuthoredFacets(first),
-        ...rest.map(attackOutcomeFacetsForAuthoredFacets),
-      ],
-    },
+    filter:
+      trigger.filter === undefined
+        ? EVERY_ATTACK_FILTER
+        : attackOutcomeFilterForAuthoredFilter(trigger.filter),
+  };
+}
+
+function attackOutcomeFilterForAuthoredFilter(
+  filter: NonNullable<AuthoredAttackOutcomeTrigger["filter"]>,
+): AttackOutcomeFilter {
+  const [first, ...rest] = filter.anyOf;
+  return {
+    anyOf: [
+      attackOutcomeFacetsForAuthoredFacets(first),
+      ...rest.map(attackOutcomeFacetsForAuthoredFacets),
+    ],
   };
 }
 

@@ -18,11 +18,14 @@
   Battle reads the trigger: the `brutalStrike`, `tacticalMasterReplacement`
   and `huntersPrey` support profiles carry the parsed trigger in place of
   their trigger literals, Brutal Strike's profile gains `chosenAttackRoll`,
-  and each feature acts only for an attack its trigger's filter matches. The
-  runtime filter's `attackAbility` may also be `spellcasting`, for an attack
-  roll that uses the spellcasting ability (Alter Self's Natural Weapons).
-  Remarkable Athlete and Boon of Combat Prowess act on any attack, a spell
-  attack too, so they admit only a trigger that fires for every attack.
+  and each feature acts only for an attack its trigger's filter matches. An
+  attack's own `attackAbility` may also be `spellcasting`, for an attack roll
+  that uses the spellcasting ability (Alter Self's Natural Weapons), which no
+  filter names. A trigger's `filter` is now optional: a trigger without one
+  fires for every attack at its event, and each `anyOf` alternative must name
+  at least one facet. Remarkable Athlete and Boon of Combat Prowess act on any
+  attack, a spell attack too, so their records have no filter, and they admit
+  only a trigger that fires for every attack.
   Saved battles, character executions and continuations that store the old
   profiles must be migrated by hand.
 

@@ -11508,6 +11508,12 @@ describe("Character Build battle projection", () => {
           supportProfiles: [
             {
               kind: "tacticalMasterReplacement",
+              trigger: {
+                on: "attackMade",
+                filter: {
+                  anyOf: [{ attackSource: "weapon", weaponMastery: "usable" }],
+                },
+              },
               replacementProperties: ["push", "sap", "slow"],
             },
           ],

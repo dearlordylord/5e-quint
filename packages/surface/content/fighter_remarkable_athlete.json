@@ -16,11 +16,6 @@
       "opportunityAttacks": "does_not_provoke",
       "timing": "immediately_after_trigger",
       "trigger": {
-        "filter": {
-          "anyOf": [
-            {}
-          ]
-        },
         "kind": "attack_outcome",
         "on": "critical_hit"
       }

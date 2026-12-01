@@ -80,7 +80,8 @@ import {
 
 /**
  * One alternative of an attack outcome filter. Every facet it names must hold;
- * a facet it leaves out doesn't constrain the attack.
+ * a facet it leaves out doesn't constrain the attack. It names at least one
+ * facet: a trigger that fires for every attack leaves out its filter.
  */
 export const AttackOutcomeFacetsSchema = Schema.Struct({
   attackSource: exactOptional(Schema.Literals(SURFACE_ATTACK_SOURCES)),
@@ -91,7 +92,7 @@ export const AttackOutcomeFacetsSchema = Schema.Struct({
   weaponMastery: exactOptional(
     Schema.Literals(SURFACE_ATTACK_WEAPON_MASTERIES),
   ),
-});
+}).check(Schema.isMinProperties(1));
 
 /** Matches an attack when any one of its alternatives does. */
 const AttackOutcomeFilterSchema = Schema.Struct({
@@ -100,32 +101,33 @@ const AttackOutcomeFilterSchema = Schema.Struct({
 
 /**
  * When a feature fires during an attack: the event, and the attacks it fires
- * for. Each record pins the event its own text names.
+ * for. Each record pins the event its own text names. A trigger with no filter
+ * fires for every attack at its event.
  */
 export const AttackMadeTriggerSchema = Schema.Struct({
   kind: Schema.Literal("attack_outcome"),
   on: Schema.Literal(SURFACE_ATTACK_MADE),
-  filter: AttackOutcomeFilterSchema,
+  filter: exactOptional(AttackOutcomeFilterSchema),
 });
 export const AttackHitTriggerSchema = Schema.Struct({
   kind: Schema.Literal("attack_outcome"),
   on: Schema.Literal(SURFACE_ATTACK_HIT),
-  filter: AttackOutcomeFilterSchema,
+  filter: exactOptional(AttackOutcomeFilterSchema),
 });
 export const CriticalHitTriggerSchema = Schema.Struct({
   kind: Schema.Literal("attack_outcome"),
   on: Schema.Literal(SURFACE_CRITICAL_HIT),
-  filter: AttackOutcomeFilterSchema,
+  filter: exactOptional(AttackOutcomeFilterSchema),
 });
 export const AttackMissedTriggerSchema = Schema.Struct({
   kind: Schema.Literal("attack_outcome"),
   on: Schema.Literal(SURFACE_ATTACK_MISSED),
-  filter: AttackOutcomeFilterSchema,
+  filter: exactOptional(AttackOutcomeFilterSchema),
 });
 export const AttackDamageDealtTriggerSchema = Schema.Struct({
   kind: Schema.Literal("attack_outcome"),
   on: Schema.Literal(SURFACE_ATTACK_DAMAGE_DEALT),
-  filter: AttackOutcomeFilterSchema,
+  filter: exactOptional(AttackOutcomeFilterSchema),
 });
 /** An Attack Outcome Trigger at any event. */
 export const AttackOutcomeTriggerSchema = Schema.Union([

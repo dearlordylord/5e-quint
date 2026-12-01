@@ -137,13 +137,21 @@ describe("Surface Attack Outcome Trigger labels", () => {
               target: "creature",
             },
             { attackSource: "unarmed_strike" },
-            {},
           ],
         },
       }),
     ).toBe(
-      "(attack_hit: weapon, melee attack, against creature or unarmed_strike or any attack)",
+      "(attack_hit: weapon, melee attack, against creature or unarmed_strike)",
     );
+  });
+
+  test("labels a trigger without a filter as firing for any attack", () => {
+    expect(
+      describeAttackOutcomeTrigger({
+        kind: "attack_outcome",
+        on: "critical_hit",
+      }),
+    ).toBe("(critical_hit: any attack)");
   });
 
   test("labels the ability, turn and weapon mastery facets", () => {

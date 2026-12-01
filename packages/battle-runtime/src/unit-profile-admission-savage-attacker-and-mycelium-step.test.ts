@@ -119,7 +119,6 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
       trigger: {
         kind: "attack_outcome",
         on: "attack_hit",
-        filter: { anyOf: [{}] },
       },
     },
   ] as const)(

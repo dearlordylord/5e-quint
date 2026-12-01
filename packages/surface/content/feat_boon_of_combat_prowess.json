@@ -24,11 +24,6 @@
       "kind": "start_of_next_turn"
     },
     "trigger": {
-      "filter": {
-        "anyOf": [
-          {}
-        ]
-      },
       "kind": "attack_outcome",
       "on": "attack_missed"
     }
