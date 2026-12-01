@@ -2713,7 +2713,7 @@ export function resolveSelectedAttackProcedure<
   const openHandTechniqueApplied = hit
     ? resolveOpenHandTechniqueAfterHit({
         state: stunningStrikeApplied.state,
-        subject: input.subject,
+        grantedBy,
         actorId: attackerId,
         targetId: target.combatantId,
         attack,

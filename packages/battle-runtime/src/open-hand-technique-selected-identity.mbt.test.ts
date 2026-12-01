@@ -316,11 +316,13 @@ function projectResult(
   if (target === undefined) {
     throw new Error("Expected Open Hand target.");
   }
+  const openHandTechniqueRef = openHandTechniqueProcedureRef(result.state);
   return expectedProjection({
     targetOpportunityAttackDenied: target.activeEffects.some(
       (effect) =>
         effect.kind === "opportunityAttackDenied" &&
         "sourceProcedureRef" in effect &&
+        effect.sourceProcedureRef === openHandTechniqueRef &&
         effect.sourceCombatantId === fighterId,
     ),
     targetProne: hasCondition(combatantConditions(target), "prone"),
@@ -329,6 +331,25 @@ function projectResult(
     ),
     lastResult,
   });
+}
+
+/** The monk's Open Hand Technique procedure, the denial's source. */
+function openHandTechniqueProcedureRef(state: BattleState) {
+  const monk = state.combatants.get(fighterId);
+  const binding =
+    monk?.origin.kind === "character"
+      ? monk.origin.execution.procedureBindings.find(
+          ({ procedure }) =>
+            (procedure.kind === "unitSupportProfile" ||
+              procedure.kind === "unitFeature") &&
+            typeof procedure.execution === "object" &&
+            procedure.execution.kind === "openHandTechnique",
+        )
+      : undefined;
+  if (binding === undefined) {
+    throw new Error("Expected the monk's Open Hand Technique procedure.");
+  }
+  return binding.procedureRef;
 }
 
 function openHandTechniqueHitWindow(): {

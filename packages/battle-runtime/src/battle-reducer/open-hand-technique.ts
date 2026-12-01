@@ -10,7 +10,6 @@ import { Match } from "effect";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 
 import type {
-  BattleAttackHostSubject,
   BattleFill,
   BattleCreatureState,
   BattleOrdinaryHole,
@@ -30,12 +29,12 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import {
-  attackGrantForHostSubject,
   attackOutcomeFactsForCharacterAttack,
   CREATURE_ATTACK_TARGET,
 } from "./statblock-attacks.ts";
 import {
   attackOutcomeTriggerFires,
+  type AttackGrant,
   type AttackOutcomeFacts,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { combatantProficiencyBonus } from "./movement-speed.ts";
@@ -94,7 +93,7 @@ function openHandTechniqueDecisionHole(): BattleUnitFeatureDecisionHole {
 
 export function resolveOpenHandTechniqueAfterHit(input: {
   readonly state: BattleState;
-  readonly subject: BattleAttackHostSubject;
+  readonly grantedBy: AttackGrant;
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
@@ -406,11 +405,11 @@ function validateOpenHandTechniquePushDisposition(
 /**
  * The Open Hand Technique this hit offers: the attacker's Open Hand Technique
  * whose Attack Outcome Trigger fires for a hit on a creature with this attack,
- * granted by the act the attack's host subject makes.
+ * granted by the given act.
  */
 function openHandTechniqueHit(input: {
   readonly state: BattleState;
-  readonly subject: BattleAttackHostSubject;
+  readonly grantedBy: AttackGrant;
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
@@ -429,7 +428,7 @@ function openHandTechniqueHit(input: {
       actorId,
       input.attack,
       CREATURE_ATTACK_TARGET,
-      attackGrantForHostSubject(input.subject),
+      input.grantedBy,
     ),
   );
   return technique === null
