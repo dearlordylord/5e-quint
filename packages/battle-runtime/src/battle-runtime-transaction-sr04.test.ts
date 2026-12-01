@@ -1,9 +1,11 @@
-import { Option } from "effect";
+import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   battlePendingTransactionEnvelopeForSession,
   battlePendingTransactionView,
   battlePendingTransactionViewForSession,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
@@ -422,6 +424,33 @@ describe("battle runtime transaction SR-04 invariants", () => {
         },
       },
     });
+    const archive = Result.getOrThrow(
+      retainBattleRuntimeContinuation(
+        rejected.resolution.session,
+        rejected.transaction,
+      ),
+    );
+    expect(archive.pendingReplay?.operations).toEqual([
+      { kind: "ordinarySubject", subject, fills: [] },
+      { kind: "ordinarySubject", subject, fills: [target] },
+    ]);
+    const restored = Result.getOrThrow(
+      restoreBattleRuntimeContinuation(structuredClone(archive)),
+    );
+    if (restored.transaction === null)
+      throw new Error("Expected the restored retry owner.");
+    expect(
+      battlePendingTransactionEnvelopeForSession(
+        restored.transaction,
+        restored.session,
+      ),
+    ).toEqual({ tag: "valid", envelope: targeted.resolution.envelope });
+    const miss = attackRollFill(attackRoll, { total: 5, naturalD20: 1 });
+    const resumed = settleBattleRuntimeTransaction({
+      ...restored,
+      operation: { kind: "ordinarySubject", subject, fills: [miss] },
+    });
+    expect(resumed.tag).toBe("settled");
   });
 
   test("rejects a pending transaction from a conflicting session without consuming it", () => {

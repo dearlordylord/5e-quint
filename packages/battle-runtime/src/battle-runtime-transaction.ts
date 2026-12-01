@@ -1,3 +1,7 @@
+import {
+  canonicalStructuralKey,
+  compareCodePoints,
+} from "@dnd/shared/structural-value";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -291,6 +295,25 @@ const battlePendingTransactionData = new WeakMap<
   BattlePendingTransactionData
 >();
 
+type CreatureFallsTransactionInput = {
+  readonly fallingCreatureId: CombatantId;
+  readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
+};
+
+type PendingTransactionOperation =
+  | BattleRuntimeTransactionOperation
+  | ({ readonly kind: "creatureFalls" } & CreatureFallsTransactionInput);
+
+type PendingTransactionReplay<Session> = {
+  readonly rootSession: Session;
+  readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
+};
+
+const pendingTransactionReplay = new WeakMap<
+  BattlePendingTransaction,
+  PendingTransactionReplay<BattleRuntimeSession>
+>();
+
 type RetainedTransactionFrontier =
   | Pick<
       Extract<
@@ -340,11 +363,16 @@ export type BattleRuntimeContinuation = {
     readonly frame: number;
     readonly identity: number;
   }[];
-  readonly pending: RetainedTransactionLayer | null;
   readonly attackRollTableSources: readonly NonNullable<
     ReturnType<typeof retainedAttackRollTableSource>
   >[];
-};
+} & (
+  | { readonly pending: null; readonly pendingReplay: null }
+  | {
+      readonly pending: RetainedTransactionLayer;
+      readonly pendingReplay: PendingTransactionReplay<number>;
+    }
+);
 
 function continuationGraphChildren(value: object): Iterable<unknown> {
   if (value instanceof Map)
@@ -370,6 +398,9 @@ function retainContinuationAttackRollSources(
   values.forEach(collect);
   return attackRollTableSources;
 }
+
+const UNSETTLED_BATTLE_REQUIRES_TRANSACTION =
+  "An unsettled Battle continuation requires its pending transaction owner.";
 
 export function retainBattleRuntimeContinuation(
   session: BattleRuntimeSession,
@@ -446,28 +477,42 @@ export function retainBattleRuntimeContinuation(
     };
   }
   const currentSession = sessionIndex(session);
-  const data =
-    transaction === null
-      ? undefined
-      : battlePendingTransactionData.get(transaction);
-  if (
-    transaction !== null &&
-    (data === undefined || data.currentSession !== session)
-  )
+  if (transaction === null) {
+    if (settledStateIssue(session) !== undefined)
+      return Result.fail(UNSETTLED_BATTLE_REQUIRES_TRANSACTION);
+    return Result.succeed({
+      sessions,
+      currentSession,
+      checkpointLinks,
+      pending: null,
+      pendingReplay: null,
+      attackRollTableSources: retainContinuationAttackRollSources(sessions),
+    });
+  }
+  const data = battlePendingTransactionData.get(transaction);
+  if (data === undefined || data.currentSession !== session)
     return Result.fail(
       "The pending transaction does not own this Battle session.",
     );
-  const pending = data === undefined ? null : layer(data);
-  const attackRollTableSources = retainContinuationAttackRollSources([
-    sessions,
-    pending,
-  ]);
+  const replay = pendingTransactionReplay.get(transaction);
+  if (replay === undefined)
+    return Result.fail("The pending Battle transaction has no owning inputs.");
+  const pending = layer(data);
+  const pendingReplay = {
+    rootSession: sessionIndex(replay.rootSession),
+    operations: replay.operations,
+  };
   return Result.succeed({
     sessions,
     currentSession,
     checkpointLinks,
     pending,
-    attackRollTableSources,
+    pendingReplay,
+    attackRollTableSources: retainContinuationAttackRollSources([
+      sessions,
+      pending,
+      pendingReplay,
+    ]),
   });
 }
 
@@ -619,6 +664,56 @@ function validateRetainedProcedureBindings(
     }
   }
   return Result.succeed(undefined);
+}
+
+type RetainedBattleState = BattleRuntimeSessionContinuation["state"];
+
+function transactionReplayValueKey(value: unknown): string {
+  function encode(entry: unknown): unknown {
+    if (entry instanceof Map)
+      return [
+        "map",
+        [...entry.entries()].map(([key, stored]) => [
+          encode(key),
+          encode(stored),
+        ]),
+      ];
+    if (entry instanceof Set) return ["set", [...entry].map(encode)];
+    if (Array.isArray(entry)) return ["array", entry.map(encode)];
+    if (typeof entry === "object" && entry !== null)
+      return [
+        "object",
+        Object.entries(entry)
+          .map(([key, stored]) => [key, encode(stored)] as const)
+          .sort(([left], [right]) => compareCodePoints(left, right)),
+      ];
+    return ["scalar", entry];
+  }
+  return canonicalStructuralKey(encode(value));
+}
+
+function sameReplayState(
+  left: RetainedBattleState,
+  right: RetainedBattleState,
+): boolean {
+  return (
+    left === right ||
+    transactionReplayValueKey(left) === transactionReplayValueKey(right)
+  );
+}
+
+function sameReplaySession(
+  left: BattleRuntimeSession,
+  right: BattleRuntimeSession,
+): boolean {
+  return (
+    left === right ||
+    (sameReplayState(left.state, right.state) &&
+      transactionReplayValueKey(left.context.characters) ===
+        transactionReplayValueKey(right.context.characters) &&
+      transactionReplayValueKey(left.context.statBlocks) ===
+        transactionReplayValueKey(right.context.statBlocks))
+  );
 }
 
 function validateRetainedSession(
@@ -888,19 +983,109 @@ export function restoreBattleRuntimeContinuation(
         );
       });
     }
-    const pending =
-      continuation.pending === null
-        ? null
-        : yield* restoreLayer(continuation.pending);
-    if (pending !== null && pending.currentSession !== session)
-      return yield* Result.fail(
-        "The saved pending transaction belongs to a different session.",
+    if (continuation.pending !== null) {
+      const { rootSession, operations } = yield* restorePendingReplayRoot(
+        continuation.pendingReplay,
+        sessions,
+        session,
       );
-    return {
-      session,
-      transaction: pending === null ? null : pending.transaction,
-    };
+      const pending = yield* restoreLayer(continuation.pending);
+      if (pending.currentSession !== session)
+        return yield* Result.fail(
+          "The saved pending transaction belongs to a different session.",
+        );
+      return yield* replayPendingTransaction({
+        continuation,
+        rootSession,
+        operations,
+        ...optionalProperty("statBlockCatalog", statBlockCatalog),
+      });
+    }
+    if (continuation.pendingReplay !== null)
+      return yield* Result.fail(
+        "Saved Battle has orphaned transaction inputs.",
+      );
+    if (settledStateIssue(session) !== undefined)
+      return yield* Result.fail(UNSETTLED_BATTLE_REQUIRES_TRANSACTION);
+    return { session, transaction: null };
   });
+}
+
+function restorePendingReplayRoot(
+  replay: BattleRuntimeContinuation["pendingReplay"],
+  sessions: readonly BattleRuntimeSession[],
+  session: BattleRuntimeSession,
+): Result.Result<PendingTransactionReplay<BattleRuntimeSession>, string> {
+  if (replay == null || replay.operations.length === 0)
+    return Result.fail(
+      "Saved pending Battle transaction has no owning inputs.",
+    );
+  const rootSession = sessions[replay.rootSession];
+  if (
+    rootSession === undefined ||
+    rootSession.state.battleId !== session.state.battleId
+  )
+    return Result.fail(
+      "Saved pending Battle transaction predecessor is absent.",
+    );
+  if (settledStateIssue(rootSession) !== undefined)
+    return Result.fail(
+      "Saved pending Battle transaction did not start at a settled point.",
+    );
+  return Result.succeed({ rootSession, operations: replay.operations });
+}
+
+function replayPendingTransaction(input: {
+  readonly continuation: BattleRuntimeContinuation;
+  readonly rootSession: BattleRuntimeSession;
+  readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
+  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
+}): Result.Result<
+  {
+    readonly session: BattleRuntimeSession;
+    readonly transaction: BattlePendingTransaction;
+  },
+  string
+> {
+  let session = input.rootSession;
+  let transaction: BattlePendingTransaction | null = null;
+  const catalog = optionalProperty("statBlockCatalog", input.statBlockCatalog);
+  for (const operation of input.operations) {
+    const step: BattleRuntimeTransactionResult =
+      operation.kind === "creatureFalls"
+        ? settleCreatureFallsRuntimeTransaction({
+            ...operation,
+            session,
+            transaction,
+            ...catalog,
+          })
+        : settleBattleRuntimeTransaction({
+            operation,
+            session,
+            transaction,
+            ...catalog,
+          });
+    if (step.tag !== "needsHoles")
+      return Result.fail(
+        "Saved pending Battle transaction does not replay to an input frontier.",
+      );
+    session = step.resolution.session;
+    transaction = step.transaction;
+  }
+  if (transaction === null)
+    return Result.fail(
+      "Saved pending Battle transaction has no owning inputs.",
+    );
+  const retained = retainBattleRuntimeContinuation(session, transaction);
+  if (
+    Result.isFailure(retained) ||
+    transactionReplayValueKey(retained.success) !==
+      transactionReplayValueKey(input.continuation)
+  )
+    return Result.fail(
+      "Saved pending Battle transaction differs from its replayed predecessor.",
+    );
+  return Result.succeed({ session, transaction });
 }
 
 export type BattleRuntimeTransactionOperation =
@@ -1209,8 +1394,34 @@ export type BattlePendingTransactionReplayContextCompatibility =
     }
   | {
       readonly tag: "incompatible";
-      readonly field: keyof BattlePendingTransactionPrivateReplayContext;
+      readonly field:
+        | keyof BattlePendingTransactionPrivateReplayContext
+        | "pendingReplay";
     };
+
+function sameReplayInputs(
+  left: readonly unknown[],
+  right: readonly unknown[],
+): boolean {
+  return (
+    transactionReplayValueKey(left) === transactionReplayValueKey(right) &&
+    transactionReplayValueKey(retainContinuationAttackRollSources(left)) ===
+      transactionReplayValueKey(retainContinuationAttackRollSources(right))
+  );
+}
+
+function sameOwnedPendingReplay(
+  left: PendingTransactionReplay<BattleRuntimeSession> | undefined,
+  right: PendingTransactionReplay<BattleRuntimeSession> | undefined,
+): boolean {
+  return (
+    left === right ||
+    (left !== undefined &&
+      right !== undefined &&
+      left.rootSession === right.rootSession &&
+      sameReplayInputs(left.operations, right.operations))
+  );
+}
 
 const privateReplayContextComparators = {
   baseSession: (left, right) =>
@@ -1295,6 +1506,13 @@ export function battlePendingTransactionReplayContextCompatibility(input: {
     const field = compare(left.value, right.value);
     if (field !== null) return { tag: "incompatible", field };
   }
+  if (
+    !sameOwnedPendingReplay(
+      pendingTransactionReplay.get(input.left.transaction),
+      pendingTransactionReplay.get(input.right.transaction),
+    )
+  )
+    return { tag: "incompatible", field: "pendingReplay" };
   return { tag: "compatible" };
 }
 
@@ -1364,7 +1582,7 @@ function createBattlePendingTransaction(input: {
       baseSession: input.baseSession,
       currentSession: input.currentSession,
       subject: ownedFrozenClone(input.subject),
-      fills: ownedFrozenClone(input.fills),
+      fills: cloneOwnedReplayInputs(input.fills),
       frontier: ownedFrozenClone(input.frontier),
       checkpointOwnership,
       completion: input.completion,
@@ -1415,6 +1633,16 @@ function ownedFrozenClone<T>(value: T): T {
   return deepFreeze(structuredClone(value));
 }
 
+function cloneOwnedReplayInputs<T>(inputs: T): T {
+  const owned = ownedFrozenClone({
+    inputs,
+    attackRollTableSources: retainContinuationAttackRollSources([inputs]),
+  });
+  for (const source of owned.attackRollTableSources)
+    retainAdmittedAttackRollTableSource(source.roll, source.source);
+  return owned.inputs;
+}
+
 function deepFreeze<T>(value: T, seen = new WeakSet<object>()): T {
   if (!isDeepFreezable(value)) return value;
   if (seen.has(value)) return value;
@@ -1448,6 +1676,50 @@ function completionForSubject(
   return parent === null
     ? { kind: "standaloneClose", parent: null }
     : { kind: "refreshParentFrontier", parent };
+}
+
+function rememberPendingTransactionStep(
+  input: {
+    readonly session: BattleRuntimeSession;
+    readonly transaction: BattlePendingTransaction | null;
+  },
+  operation: PendingTransactionOperation,
+  result: BattleRuntimeTransactionResult,
+): BattleRuntimeTransactionResult {
+  if (result.tag !== "needsHoles" && result.tag !== "invalid") return result;
+  const next = result.transaction;
+  if (
+    next === null ||
+    next === input.transaction ||
+    pendingTransactionReplay.has(next)
+  )
+    return result;
+  const replay = appendPendingReplayOperation(
+    input.session,
+    input.transaction,
+    operation,
+  );
+  if (replay !== undefined) pendingTransactionReplay.set(next, replay);
+  return result;
+}
+
+function appendPendingReplayOperation(
+  session: BattleRuntimeSession,
+  transaction: BattlePendingTransaction | null,
+  operation: PendingTransactionOperation,
+): PendingTransactionReplay<BattleRuntimeSession> | undefined {
+  const previous =
+    transaction === null
+      ? undefined
+      : pendingTransactionReplay.get(transaction);
+  if (transaction !== null && previous === undefined) return undefined;
+  const owned = cloneOwnedReplayInputs(operation);
+  const operations: ReadonlyNonEmptyArray<PendingTransactionOperation> =
+    previous === undefined ? [owned] : [...previous.operations, owned];
+  return {
+    rootSession: previous?.rootSession ?? session,
+    operations: Object.freeze(operations),
+  };
 }
 
 export function settleBattleRuntimeTransaction(input: {
@@ -1484,21 +1756,25 @@ export function settleBattleRuntimeTransaction(input: {
     }),
     input.session,
   );
-  return settleValidatedBattleRuntimeResolution({
-    ...input,
-    resolution,
-    pendingData: transactionValidation.success,
-  });
+  return rememberPendingTransactionStep(
+    input,
+    operationAdmission.operation,
+    settleValidatedBattleRuntimeResolution({
+      ...input,
+      resolution,
+      pendingData: transactionValidation.success,
+    }),
+  );
 }
 
 /** Settle the production Creature Falls resolution bound to its witnesses. */
-export function settleCreatureFallsRuntimeTransaction(input: {
-  readonly session: BattleRuntimeSession;
-  readonly transaction: BattlePendingTransaction | null;
-  readonly fallingCreatureId: CombatantId;
-  readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
-  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-}): BattleRuntimeTransactionResult {
+export function settleCreatureFallsRuntimeTransaction(
+  input: {
+    readonly session: BattleRuntimeSession;
+    readonly transaction: BattlePendingTransaction | null;
+    readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
+  } & CreatureFallsTransactionInput,
+): BattleRuntimeTransactionResult {
   const subject: Extract<
     BattleSubject,
     { readonly tag: "runtimeCommand"; readonly command: "creatureFalls" }
@@ -1508,7 +1784,7 @@ export function settleCreatureFallsRuntimeTransaction(input: {
     command: "creatureFalls",
     fallingCreatureId: input.fallingCreatureId,
   };
-  return settleBoundBattleRuntimeResolution({
+  const result = settleBoundBattleRuntimeResolution({
     session: input.session,
     transaction: input.transaction,
     operation: { kind: "ordinarySubject", subject, fills: [] },
@@ -1519,6 +1795,15 @@ export function settleCreatureFallsRuntimeTransaction(input: {
     }),
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
   });
+  return rememberPendingTransactionStep(
+    input,
+    {
+      kind: "creatureFalls",
+      fallingCreatureId: input.fallingCreatureId,
+      reactionSpellTargetFacts: input.reactionSpellTargetFacts,
+    },
+    result,
+  );
 }
 
 function settleBoundBattleRuntimeResolution(input: {
@@ -1564,9 +1849,19 @@ function settleValidatedBattleRuntimeResolution(input: {
     Match.when({ tag: "invalid" }, (invalid) =>
       invalidTransactionWithRetryOwner(input, invalid),
     ),
-    Match.when({ tag: "needsHoles" }, (needsHoles) =>
-      transactionNeedsHolesResult(input, needsHoles),
-    ),
+    Match.when({ tag: "needsHoles" }, (needsHoles) => {
+      const pending = input.pendingData;
+      if (
+        pending !== null &&
+        unchangedOrdinaryFrontier(pending, input.operation, needsHoles)
+      )
+        return projectPendingTransactionFrontier(
+          { ...needsHoles, session: pending.currentSession },
+          pending.transaction,
+          pending.fills,
+        );
+      return transactionNeedsHolesResult(input, needsHoles);
+    }),
     Match.when({ tag: "resolved" }, (resolved) =>
       settleResolvedTransaction({
         resolution: resolved,
@@ -1624,7 +1919,11 @@ function invalidTransactionWithRetryOwner(
   );
   return Result.isFailure(transaction)
     ? transactionDefectResult(resolution, transaction.failure)
-    : transactionInvalidResult(resolution, transaction.success.transaction);
+    : rememberPendingTransactionStep(
+        input,
+        acceptedOperation,
+        transactionInvalidResult(resolution, transaction.success.transaction),
+      );
 }
 
 function acceptedOperationBeforeInvalid(input: {
@@ -1779,7 +2078,10 @@ function validateTransaction(input: {
   BattlePendingTransactionData | null,
   BattleRuntimeTransactionDefect
 > {
-  if (input.transaction === null) return Result.succeed(null);
+  if (input.transaction === null) {
+    const issue = settledStateIssue(input.session);
+    return issue === undefined ? Result.succeed(null) : Result.fail(issue);
+  }
   const data = lookupBattleRuntimeTransaction(input.transaction);
   if (Option.isNone(data)) return Result.fail({ tag: "foreignTransaction" });
   return data.value.currentSession === input.session
@@ -1800,6 +2102,82 @@ function rebaseResolutionToSession(
           resolution.session.state,
         ),
       };
+}
+
+function unchangedOrdinaryFrontier(
+  pending: BattlePendingTransactionData,
+  operation: BattleRuntimeTransactionOperation,
+  resolution: NeedsHolesResolution,
+): boolean {
+  if (
+    operation.kind !== "ordinarySubject" ||
+    pending.frontier.kind !== "ordinaryHoles" ||
+    resolution.envelope.frontier.kind !== "holes" ||
+    !sameBattleSubject(
+      pending.subject,
+      resolution.envelope.frontier.replaySubject,
+    )
+  )
+    return false;
+  if (!sameReplaySession(pending.currentSession, resolution.session))
+    return false;
+  if (
+    !ordinaryFrontierFillsUnchanged(
+      pending.fills,
+      operation.fills,
+      pending.frontier,
+    )
+  )
+    return false;
+  return (
+    sameDerivedTransactionFrontier(pending.frontier, resolution) &&
+    sameNominalInterruptCheckpoints(pending.currentSession, resolution.session)
+  );
+}
+
+function sameDerivedTransactionFrontier(
+  pending: BattlePendingTransactionFrontier,
+  resolution: NeedsHolesResolution,
+): boolean {
+  const frontier = battlePendingTransactionFrontierForResolution(resolution);
+  return (
+    Result.isSuccess(frontier) &&
+    transactionReplayValueKey(frontier.success) ===
+      transactionReplayValueKey(pending)
+  );
+}
+
+function ordinaryFrontierFillsUnchanged(
+  previous: readonly BattleFill[],
+  submitted: readonly BattleFill[],
+  frontier: Extract<
+    BattlePendingTransactionFrontier,
+    { readonly kind: "ordinaryHoles" }
+  >,
+): boolean {
+  return (
+    submitted.length === 0 ||
+    sameReplayInputs(
+      previous,
+      fillsAnsweringPendingFrontier(previous, submitted, frontier),
+    )
+  );
+}
+
+function sameNominalInterruptCheckpoints(
+  currentSession: BattleRuntimeSession,
+  resolvedSession: BattleRuntimeSession,
+): boolean {
+  const current = currentSession.state.interruptStack;
+  return resolvedSession.state.interruptStack.every((frame, index) => {
+    if (frame.kind !== "interruptCheckpoint") return true;
+    const owner = current[index];
+    return (
+      owner?.kind === "interruptCheckpoint" &&
+      interruptCheckpointIdentity(owner.frame) ===
+        interruptCheckpointIdentity(frame.frame)
+    );
+  });
 }
 
 function transactionNeedsHolesResult(
