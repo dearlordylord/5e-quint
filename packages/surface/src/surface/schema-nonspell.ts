@@ -46,7 +46,7 @@ import {
   WeaponUsageSchema,
 } from "./schema-base.ts";
 import { ForbiddenValueSchema, exactOptional } from "./schema-helpers.ts";
-import { SELF_RESTORATION_CONDITIONS } from "./surface-vocabulary.ts";
+import { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import { MAGIC_INITIATE_SPELL_LISTS } from "./nonspell-vocabulary.ts";
 
 import {

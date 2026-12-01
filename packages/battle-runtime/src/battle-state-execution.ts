@@ -212,7 +212,7 @@ import type {
   SpellMechanics,
   WeaponProficiency,
 } from "@dnd/surface/surface/types";
-import { SELF_RESTORATION_CONDITIONS } from "@dnd/surface/surface/surface-vocabulary";
+import { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import type {
   SpellCastingSource,
   SpellDefinitionRuleFacts,

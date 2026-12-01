@@ -124,9 +124,3 @@ export type SurfaceReactionTrigger<Reference, RangeFeet = number> =
         SurfaceReactionTrigger<Reference, RangeFeet>
       >;
     };
-
-export const SELF_RESTORATION_CONDITIONS = [
-  "charmed",
-  "frightened",
-  "poisoned",
-] as const;
