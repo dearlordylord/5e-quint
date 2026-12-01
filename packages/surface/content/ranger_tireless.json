@@ -4,43 +4,59 @@
   "id": "ranger_tireless",
   "kind": "class_feature",
   "mechanics": {
-    "activationCost": {
-      "action": "magic",
-      "kind": "standard_action"
-    },
-    "family": "activation",
-    "phases": [
+    "family": "composite",
+    "parts": [
       {
-        "attachment": {
-          "kind": "self"
+        "activationCost": {
+          "action": "magic",
+          "kind": "standard_action"
         },
-        "effects": [
+        "family": "activation",
+        "phases": [
           {
-            "amount": {
-              "expr": {
-                "abilityModifier": "wis",
-                "dice": 1,
-                "dieSize": 8
-              },
-              "kind": "fixed"
+            "attachment": {
+              "kind": "self"
             },
-            "kind": "grant_temp_hp"
+            "effects": [
+              {
+                "amount": {
+                  "expr": {
+                    "abilityModifier": "wis",
+                    "dice": 1,
+                    "dieSize": 8
+                  },
+                  "kind": "fixed"
+                },
+                "kind": "grant_temp_hp"
+              }
+            ],
+            "kind": "direct"
           }
         ],
-        "kind": "direct"
-      }
-    ],
-    "resetCadence": {
-      "kind": "long_rest"
-    },
-    "resource": {
-      "cap": {
-        "ability": "wis",
-        "kind": "ability_modifier",
-        "minimum": 1
+        "resetCadence": {
+          "kind": "long_rest"
+        },
+        "resource": {
+          "cap": {
+            "ability": "wis",
+            "kind": "ability_modifier",
+            "minimum": 1
+          },
+          "kind": "use_count"
+        }
       },
-      "kind": "use_count"
-    }
+      {
+        "effect": {
+          "kind": "decrease_exhaustion",
+          "levels": 1
+        },
+        "family": "rest_triggered_exhaustion_reduction",
+        "trigger": {
+          "kind": "finish_rest",
+          "rest": "short"
+        }
+      }
+    ]
   },
   "name": "Tireless",
   "provenance": {

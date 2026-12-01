@@ -6628,8 +6628,8 @@
       "numerator": 816,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 518,
-        "accepted-no-battle-effect": 298
+        "accepted": 519,
+        "accepted-no-battle-effect": 297
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -17240,8 +17240,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 6",
         "metrics": {
-          "denominator": 74,
-          "numerator": 74,
+          "denominator": 76,
+          "numerator": 76,
           "percent": "100%"
         },
         "rows": [
@@ -17555,6 +17555,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_monk",
             "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
+            "status": "installed",
+            "unitId": "monk_deflect_attacks"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/monk_ability_score_improvement_l4.json",
             "status": "installed",
@@ -17753,6 +17762,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_rogue",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
             "relation": "class.featureGrants.level-3",
             "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
             "status": "installed",
@@ -17913,7 +17931,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 74
+          "installed": 76
         }
       },
       {
@@ -18104,8 +18122,8 @@
       }
     ],
     "metrics": {
-      "denominator": 140,
-      "numerator": 140,
+      "denominator": 142,
+      "numerator": 142,
       "percent": "100%"
     },
     "openBlockerCount": 0

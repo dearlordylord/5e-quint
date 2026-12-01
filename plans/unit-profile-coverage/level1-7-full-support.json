@@ -8398,8 +8398,8 @@
       "numerator": 930,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 525,
-        "accepted-no-battle-effect": 405
+        "accepted": 526,
+        "accepted-no-battle-effect": 404
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -20456,8 +20456,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 7",
         "metrics": {
-          "denominator": 77,
-          "numerator": 77,
+          "denominator": 81,
+          "numerator": 81,
           "percent": "100%"
         },
         "rows": [
@@ -20789,6 +20789,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_monk",
             "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
+            "status": "installed",
+            "unitId": "monk_deflect_attacks"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/monk_ability_score_improvement_l4.json",
             "status": "installed",
@@ -20820,6 +20829,15 @@
             "sourceRecordPath": "packages/surface/content/monk_stunning_strike.json",
             "status": "installed",
             "unitId": "monk_stunning_strike"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/monk_evasion.json",
+            "status": "installed",
+            "unitId": "monk_evasion"
           },
           {
             "kind": "class_feature",
@@ -20987,6 +21005,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_rogue",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
             "relation": "class.featureGrants.level-3",
             "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
             "status": "installed",
@@ -21018,6 +21045,15 @@
             "sourceRecordPath": "packages/surface/content/rogue_uncanny_dodge.json",
             "status": "installed",
             "unitId": "rogue_uncanny_dodge"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/rogue_evasion.json",
+            "status": "installed",
+            "unitId": "rogue_evasion"
           },
           {
             "kind": "class_feature",
@@ -21156,7 +21192,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 77
+          "installed": 81
         }
       },
       {
@@ -21347,8 +21383,8 @@
       }
     ],
     "metrics": {
-      "denominator": 143,
-      "numerator": 143,
+      "denominator": 147,
+      "numerator": 147,
       "percent": "100%"
     },
     "openBlockerCount": 0

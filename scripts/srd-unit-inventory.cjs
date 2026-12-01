@@ -545,15 +545,6 @@ const levelThreeClassFeatureOwnerSplits = new Map([
     },
   ],
   [
-    "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
-    {
-      kind: "catalog-only-closure",
-      owner: "runtime-detached table/stat-block knowledge owner",
-      reason:
-        "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
-    },
-  ],
-  [
     "srd521:classes:level-3:subclass-feature-grant:rogue_fast_hands",
     {
       owner:
@@ -2403,9 +2394,6 @@ function levelThreeClassOwnerClassification(row, ownerEvidenceSources) {
       row.id,
     );
     if (levelThreeClassFeatureSplit !== undefined) {
-      if (levelThreeClassFeatureSplit.kind === "catalog-only-closure") {
-        return levelThreeClassFeatureSplit;
-      }
       return {
         kind: "evidence-required",
         ...levelThreeClassFeatureSplit,

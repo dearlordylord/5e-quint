@@ -10,25 +10,25 @@ SRD 5.2.1 is conceptually part of Classic, but it is stored separately because t
 
 | Metric | Value |
 | --- | ---: |
-| Installed collection inventory count | 463 Units |
+| Installed collection inventory count | 465 Units |
 
 ## Coverage Metrics
 
 | Metric | Covered | Percent |
 | --- | ---: | ---: |
-| Authored Surface Unit catalog admission | 462/640 | 72.2% |
-| Authored Surface executable catalog admission | 407/552 | 73.7% |
-| Installed Unit profile classification coverage | 463/463 | 100% |
-| Supported executable Unit coverage | 251/408 | 61.5% |
+| Authored Surface Unit catalog admission | 464/642 | 72.3% |
+| Authored Surface executable catalog admission | 409/554 | 73.8% |
+| Installed Unit profile classification coverage | 465/465 | 100% |
+| Supported executable Unit coverage | 253/410 | 61.7% |
 | QNT profile modeling coverage | 170/175 | 97.1% |
 | QNT proof coverage | 167/175 | 95.4% |
 | Runtime mapping coverage | 170/175 | 97.1% |
 | Runtime parity coverage | 170/175 | 97.1% |
 | Rules-kernel profile join coverage | 218/220 | 99.1% |
 | Rules-kernel covered profile coverage | 195/220 | 88.6% |
-| Supported Unit rules-kernel chain coverage | 193/235 | 82.1% |
-| Deterministic admission/projection coverage | 241/251 | 96% |
-| Selected identity replay coverage | 203/213 | 95.3% |
+| Supported Unit rules-kernel chain coverage | 195/237 | 82.3% |
+| Deterministic admission/projection coverage | 241/253 | 95.3% |
+| Selected identity replay coverage | 203/215 | 94.4% |
 | Classic non-SRD expression gate | 1/1 | 100% |
 
 ## Metric Semantics
@@ -62,7 +62,7 @@ Background, feat, spell, and class-feature groups are counted from installed Uni
 | Background Units | 4 | 0 | 0 | 0 | 4 | 0 | 0/0 | 0 | 0 |
 | Feat Units | 13 | 13 | 12 | 0 | 1 | 14 | 8/11 | 3 | 0 |
 | Spell Units | 227 | 227 | 99 | 53 | 75 | 209 | 148/148 | 0 | 0 |
-| Class-feature Units | 129 | 129 | 117 | 10 | 2 | 181 | 92/92 | 0 | 0 |
+| Class-feature Units | 131 | 131 | 119 | 10 | 2 | 183 | 92/94 | 2 | 0 |
 
 | Denominator | Rule |
 | --- | --- |
@@ -85,7 +85,7 @@ The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/prof
 
 | Supported Unit join status | Unit count | Units |
 | --- | ---: | --- |
-| covered | 193 | `acid_arrow`, `acid_splash`, `aid`, `alert`, `alter_self`, `animal_friendship`, `bane`, `barbarian_brutal_strike`, `barbarian_danger_sense`, `barbarian_extra_attack`, `barbarian_fast_movement`, `barbarian_feral_instinct`, `barbarian_frenzy`, `barbarian_instinctive_pounce`, `barbarian_rage`, `barbarian_reckless_attack`, `barbarian_retaliation`, `barbarian_unarmored_defense`, `bard_bardic_inspiration`, `bard_bonus_proficiencies`, `bard_cutting_words`, `bard_font_of_inspiration`, `bard_jack_of_all_trades`, `bard_magical_discoveries`, `barkskin`, `bless`, `blindness_deafness`, `blur`, `burning_hands`, `chill_touch`, `chromatic_orb`, `cleric_disciple_of_life`, `cleric_preserve_life`, `color_spray`, `command`, `cone_of_cold`, `counterspell`, `cure_wounds`, `dancing_lights`, `defense`, `dissonant_whispers`, `divine_favor`, `divine_smite`, `dragons_breath`, `druid_lands_aid`, `dwarf_dwarven_resilience`, `dwarf_dwarven_toughness`, `eldritch_blast`, `enhance_ability`, `ensnaring_strike`, `entangle`, `expeditious_retreat`, `faerie_fire`, `false_life`, `feat_archery`, `feat_boon_of_combat_prowess`, `feat_grappler`, `feat_great_weapon_fighting`, `feat_magic_initiate_cleric`, `feat_magic_initiate_druid`, `feat_magic_initiate_wizard`, `feat_savage_attacker`, `feat_two_weapon_fighting`, `feather_fall`, `fighter_action_surge`, `fighter_additional_fighting_style`, `fighter_extra_attack`, `fighter_improved_critical`, `fighter_remarkable_athlete`, `fighter_second_wind`, `fighter_tactical_master`, `fighter_tactical_mind`, `fighter_tactical_shift`, `fire_bolt`, `fireball`, `flame_blade`, `flame_strike`, `flaming_sphere`, `fly`, `fog_cloud`, `grease`, `guidance`, `guiding_bolt`, `haste`, `healing_word`, `heat_metal`, `hellish_rebuke`, `heroism`, `hex`, `hideous_laughter`, `hold_monster`, `hold_person`, `hunters_mark`, `hypnotic_pattern`, `ice_knife`, `inflict_wounds`, `invisibility`, `jump`, `lesser_restoration`, `light`, `lightning_bolt`, `longstrider`, `mage_armor`, `magic_missile`, `magic_weapon`, `mass_cure_wounds`, `mass_healing_word`, `mastery_cleave`, `mastery_graze`, `mastery_sap`, `mastery_slow`, `mastery_topple`, `mirror_image`, `monk_deflect_attacks`, `monk_evasion`, `monk_extra_attack`, `monk_heightened_focus`, `monk_martial_arts`, `monk_open_hand_technique`, `monk_slow_fall`, `monk_stunning_strike`, `monk_unarmored_defense`, `monk_unarmored_movement`, `mycelium_step`, `orc_adrenaline_rush`, `orc_relentless_endurance`, `paladin_abjure_foes`, `paladin_extra_attack`, `paladin_lay_on_hands`, `paladin_paladins_smite`, `paladin_sacred_weapon`, `poison_spray`, `produce_flame`, `protection_from_energy`, `protection_from_evil_and_good`, `protection_from_poison`, `ranger_defensive_tactics`, `ranger_extra_attack`, `ranger_hunters_lore`, `ranger_hunters_prey`, `ranger_roving`, `ray_of_enfeeblement`, `ray_of_frost`, `ray_of_sickness`, `resistance`, `rogue_cunning_action`, `rogue_cunning_strike`, `rogue_evasion`, `rogue_sneak_attack`, `rogue_steady_aim`, `rogue_supreme_sneak`, `rogue_uncanny_dodge`, `sacred_flame`, `sanctuary`, `scorching_ray`, `searing_smite`, `see_invisibility`, `shatter`, `shield`, `shield_of_faith`, `shillelagh`, `shining_smite`, `shocking_grasp`, `sleep`, `slow`, `sorcerer_draconic_resilience`, `sorcerer_innate_sorcery`, `sorcerous_burst`, `spare_the_dying`, `species_dragonborn_breath_weapon`, `species_dragonborn_damage_resistance`, `species_dragonborn_draconic_flight`, `species_elf_fey_ancestry`, `species_gnome_gnomish_cunning`, `species_goliath_large_form`, `species_goliath_powerful_build`, `species_halfling_brave`, `species_tiefling_fiendish_legacy`, `species_tiefling_otherworldly_presence`, `spider_climb`, `spiritual_weapon`, `starry_wisp`, `thunderwave`, `true_strike`, `vicious_mockery`, `warding_bond`, `warlock_dark_ones_blessing`, `warlock_magical_cunning`, `web`, `wizard_arcane_recovery`, `wizard_memorize_spell`, `wizard_potent_cantrip`, `wizard_ritual_adept` |
+| covered | 195 | `acid_arrow`, `acid_splash`, `aid`, `alert`, `alter_self`, `animal_friendship`, `bane`, `barbarian_brutal_strike`, `barbarian_danger_sense`, `barbarian_extra_attack`, `barbarian_fast_movement`, `barbarian_feral_instinct`, `barbarian_frenzy`, `barbarian_instinctive_pounce`, `barbarian_rage`, `barbarian_reckless_attack`, `barbarian_retaliation`, `barbarian_unarmored_defense`, `bard_bardic_inspiration`, `bard_bonus_proficiencies`, `bard_cutting_words`, `bard_font_of_inspiration`, `bard_jack_of_all_trades`, `bard_magical_discoveries`, `barkskin`, `bless`, `blindness_deafness`, `blur`, `burning_hands`, `chill_touch`, `chromatic_orb`, `cleric_disciple_of_life`, `cleric_preserve_life`, `color_spray`, `command`, `cone_of_cold`, `counterspell`, `cure_wounds`, `dancing_lights`, `defense`, `dissonant_whispers`, `divine_favor`, `divine_smite`, `dragons_breath`, `druid_lands_aid`, `dwarf_dwarven_resilience`, `dwarf_dwarven_toughness`, `eldritch_blast`, `enhance_ability`, `ensnaring_strike`, `entangle`, `expeditious_retreat`, `faerie_fire`, `false_life`, `feat_archery`, `feat_boon_of_combat_prowess`, `feat_grappler`, `feat_great_weapon_fighting`, `feat_magic_initiate_cleric`, `feat_magic_initiate_druid`, `feat_magic_initiate_wizard`, `feat_savage_attacker`, `feat_two_weapon_fighting`, `feather_fall`, `fighter_action_surge`, `fighter_additional_fighting_style`, `fighter_extra_attack`, `fighter_improved_critical`, `fighter_remarkable_athlete`, `fighter_second_wind`, `fighter_tactical_master`, `fighter_tactical_mind`, `fighter_tactical_shift`, `fighter_three_extra_attacks`, `fighter_two_extra_attacks`, `fire_bolt`, `fireball`, `flame_blade`, `flame_strike`, `flaming_sphere`, `fly`, `fog_cloud`, `grease`, `guidance`, `guiding_bolt`, `haste`, `healing_word`, `heat_metal`, `hellish_rebuke`, `heroism`, `hex`, `hideous_laughter`, `hold_monster`, `hold_person`, `hunters_mark`, `hypnotic_pattern`, `ice_knife`, `inflict_wounds`, `invisibility`, `jump`, `lesser_restoration`, `light`, `lightning_bolt`, `longstrider`, `mage_armor`, `magic_missile`, `magic_weapon`, `mass_cure_wounds`, `mass_healing_word`, `mastery_cleave`, `mastery_graze`, `mastery_sap`, `mastery_slow`, `mastery_topple`, `mirror_image`, `monk_deflect_attacks`, `monk_evasion`, `monk_extra_attack`, `monk_heightened_focus`, `monk_martial_arts`, `monk_open_hand_technique`, `monk_slow_fall`, `monk_stunning_strike`, `monk_unarmored_defense`, `monk_unarmored_movement`, `mycelium_step`, `orc_adrenaline_rush`, `orc_relentless_endurance`, `paladin_abjure_foes`, `paladin_extra_attack`, `paladin_lay_on_hands`, `paladin_paladins_smite`, `paladin_sacred_weapon`, `poison_spray`, `produce_flame`, `protection_from_energy`, `protection_from_evil_and_good`, `protection_from_poison`, `ranger_defensive_tactics`, `ranger_extra_attack`, `ranger_hunters_lore`, `ranger_hunters_prey`, `ranger_roving`, `ray_of_enfeeblement`, `ray_of_frost`, `ray_of_sickness`, `resistance`, `rogue_cunning_action`, `rogue_cunning_strike`, `rogue_evasion`, `rogue_sneak_attack`, `rogue_steady_aim`, `rogue_supreme_sneak`, `rogue_uncanny_dodge`, `sacred_flame`, `sanctuary`, `scorching_ray`, `searing_smite`, `see_invisibility`, `shatter`, `shield`, `shield_of_faith`, `shillelagh`, `shining_smite`, `shocking_grasp`, `sleep`, `slow`, `sorcerer_draconic_resilience`, `sorcerer_innate_sorcery`, `sorcerous_burst`, `spare_the_dying`, `species_dragonborn_breath_weapon`, `species_dragonborn_damage_resistance`, `species_dragonborn_draconic_flight`, `species_elf_fey_ancestry`, `species_gnome_gnomish_cunning`, `species_goliath_large_form`, `species_goliath_powerful_build`, `species_halfling_brave`, `species_tiefling_fiendish_legacy`, `species_tiefling_otherworldly_presence`, `spider_climb`, `spiritual_weapon`, `starry_wisp`, `thunderwave`, `true_strike`, `vicious_mockery`, `warding_bond`, `warlock_dark_ones_blessing`, `warlock_magical_cunning`, `web`, `wizard_arcane_recovery`, `wizard_memorize_spell`, `wizard_potent_cantrip`, `wizard_ritual_adept` |
 | mapped-open | 42 | `barbarian_ability_score_improvement_l4`, `barbarian_primal_knowledge`, `barbarian_weapon_mastery`, `bard_ability_score_improvement_l4`, `bard_expertise`, `cleric_ability_score_improvement_l4`, `cleric_channel_divinity`, `cleric_divine_order`, `cleric_life_domain_spells`, `druid_ability_score_improvement_l4`, `druid_circle_of_the_land_spells`, `druid_primal_order`, `fighter_ability_score_improvement_l4`, `fighter_fighting_style`, `fighter_weapon_mastery`, `misty_step`, `monk_ability_score_improvement_l4`, `monk_uncanny_metabolism`, `paladin_ability_score_improvement_l4`, `paladin_channel_divinity`, `paladin_fighting_style`, `paladin_oath_of_devotion_spells`, `paladin_weapon_mastery`, `ranger_ability_score_improvement_l4`, `ranger_ability_score_improvement_l8`, `ranger_deft_explorer`, `ranger_expertise`, `ranger_fighting_style`, `ranger_weapon_mastery`, `rogue_ability_score_improvement_l10`, `rogue_ability_score_improvement_l4`, `rogue_expertise`, `rogue_weapon_mastery`, `sorcerer_ability_score_improvement_l4`, `sorcerer_draconic_spells`, `warlock_ability_score_improvement_l4`, `warlock_contact_patron`, `warlock_eldritch_invocations`, `warlock_fiend_spells`, `warlock_pact_magic`, `wizard_ability_score_improvement_l4`, `wizard_scholar` |
 
 ### Rules-Kernel Profile Join Gaps
@@ -174,6 +174,8 @@ The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/prof
 | `fighter_weapon_mastery` | srd-5.2.1 | `character-creation.weapon-mastery-choice`, `character-creation.weapon-mastery-level-gain`, `character-sheet.weapon-mastery-class-level-reselection` |
 | `fighter_action_surge` | srd-5.2.1 | `unit-feature.action-surge-resource` |
 | `fighter_extra_attack` | srd-5.2.1 | `unit-feature.attack-action-attack-count-scaling` |
+| `fighter_two_extra_attacks` | srd-5.2.1 | `unit-feature.attack-action-attack-count-scaling` |
+| `fighter_three_extra_attacks` | srd-5.2.1 | `unit-feature.attack-action-attack-count-scaling` |
 | `fighter_tactical_shift` | srd-5.2.1 | `unit-feature.bonus-action-healing-movement-rider` |
 | `fighter_tactical_mind` | srd-5.2.1 | `unit-feature.failed-ability-check-resource-boost` |
 | `fighter_indomitable` | srd-5.2.1 | `unit-feature.failed-saving-throw-reroll` |
@@ -1500,6 +1502,8 @@ Deferred-portion non-applicable rows are not replay gaps; they are listed in the
 
 | Unit | Claim | Selected identity | Catalog | Collection | Kind | Profiles | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| `fighter_three_extra_attacks` | supported-profile | missing-witness | installed | srd-5.2.1 | class_feature | `unit-feature.attack-action-attack-count-scaling` | `packages/surface/content/fighter_three_extra_attacks.json` |
+| `fighter_two_extra_attacks` | supported-profile | missing-witness | installed | srd-5.2.1 | class_feature | `unit-feature.attack-action-attack-count-scaling` | `packages/surface/content/fighter_two_extra_attacks.json` |
 | `feat_magic_initiate_cleric` | supported-profile | missing-witness | installed | srd-5.2.1 | feat | `battle.spell-access-source-scoped-casting` | `packages/surface/content/feat_magic_initiate_cleric.json` |
 | `feat_magic_initiate_druid` | supported-profile | missing-witness | installed | srd-5.2.1 | feat | `battle.spell-access-source-scoped-casting` | `packages/surface/content/feat_magic_initiate_druid.json` |
 | `feat_magic_initiate_wizard` | supported-profile | missing-witness | installed | srd-5.2.1 | feat | `battle.spell-access-source-scoped-casting` | `packages/surface/content/feat_magic_initiate_wizard.json` |

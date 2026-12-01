@@ -47,6 +47,7 @@ import {
 import {
   unboundAttackActionOption,
   attackExecutionSelectionForOption,
+  type CharacterAttackActionOption,
   type CharacterWeaponAttackActionOption,
   type BoundCharacterWeaponAttackActionOption,
   type CharacterWeaponAttackAbilityChoice,
@@ -375,20 +376,62 @@ export function attackRollHasAdvantageSource(
     : contributions.some((contribution) => contribution.mode === "advantage");
 }
 
+type FirstAttackRollActivationMode = "normal" | "advantage";
+type FirstAttackRollActivation = AttackRollFeatureActivation & {
+  readonly rollMode: FirstAttackRollActivationMode;
+};
+
 export function attackRollModeWithOptionalOngoingFeature(
   baseline: AttackRollMode | undefined,
-  activatedOngoingFeatureProcedureRef: BattleProcedureExecutionRef | undefined,
+  activation: Pick<FirstAttackRollActivation, "rollMode"> | null,
 ): AttackRollMode | undefined {
-  if (activatedOngoingFeatureProcedureRef === undefined) return baseline;
+  if (activation?.rollMode !== "advantage") return baseline;
   if (baseline === "normal" || baseline === "disadvantage") return "normal";
   return "advantage";
+}
+
+function ongoingFeatureActivationRollMode(
+  attack: CharacterAttackActionOption,
+  feature: Extract<
+    UnitFeatureProcedureExecution,
+    { readonly kind: "ongoingFeature" }
+  >,
+): FirstAttackRollActivationMode | undefined {
+  if (
+    feature.rollModifiers.some(
+      (modifier) =>
+        modifier.affects === "selfRoll" &&
+        modifier.mode === "advantage" &&
+        attackAbilityMatchesModifier(attack, modifier),
+    )
+  ) {
+    return "advantage";
+  }
+  return ongoingFeatureProfileIsRecklessAttackForFrenzy(feature)
+    ? "normal"
+    : undefined;
+}
+
+function canTriggerFirstAttackRollActivation(
+  state: BattleState,
+  attackerId: CombatantId,
+  feature: Extract<
+    UnitFeatureProcedureExecution,
+    { readonly kind: "ongoingFeature" }
+  >,
+): boolean {
+  return (
+    feature.activationTrigger === "firstAttackRoll" &&
+    (!ongoingFeatureProfileIsRecklessAttackForFrenzy(feature) ||
+      currentActorId(state) === attackerId)
+  );
 }
 
 export function attackRollOngoingFeatureActivations(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
-): readonly AttackRollFeatureActivation[] {
+): readonly FirstAttackRollActivation[] {
   const attacker = state.combatants.get(attackerId);
   if (
     !isCharacterBattleCreatureState(attacker) ||
@@ -398,7 +441,7 @@ export function attackRollOngoingFeatureActivations(
     return [];
   }
   return attacker.origin.execution.procedureBindings.flatMap(
-    (binding): readonly AttackRollFeatureActivation[] => {
+    (binding): readonly FirstAttackRollActivation[] => {
       const procedure = binding.procedure;
       if (
         procedure.kind !== "unitFeature" ||
@@ -408,26 +451,18 @@ export function attackRollOngoingFeatureActivations(
       }
       const unitFeature = procedure.execution;
       if (
-        unitFeature.activationTrigger !== "firstAttackRoll" ||
         unitFeature.spendsUse ||
+        !canTriggerFirstAttackRollActivation(state, attackerId, unitFeature) ||
         activeOngoingFeatureOccurrencesForCombatant(state, attacker).has(
           binding.procedureRef,
-        ) ||
-        !unitFeature.rollModifiers.some(
-          (modifier) =>
-            modifier.affects === "selfRoll" &&
-            modifier.mode === "advantage" &&
-            attackAbilityMatchesModifier(attack, modifier),
         )
       ) {
         return [];
       }
-      return [
-        {
-          procedureRef: binding.procedureRef,
-          rollMode: "advantage" as const,
-        },
-      ];
+      const rollMode = ongoingFeatureActivationRollMode(attack, unitFeature);
+      return rollMode === undefined
+        ? []
+        : [{ procedureRef: binding.procedureRef, rollMode }];
     },
   );
 }
@@ -438,44 +473,59 @@ export function attackRollOngoingFeatureActivationProfile(
   attack: SupportedAttackActionOption,
   procedureRef: BattleProcedureExecutionRef | undefined,
   allowAlreadyActiveReplay: boolean,
-): {
-  readonly procedureRef: BattleProcedureExecutionRef;
-  readonly execution: Extract<
-    UnitFeatureProcedureExecution,
-    { readonly kind: "ongoingFeature" }
-  >;
-} | null {
+):
+  | (FirstAttackRollActivation & {
+      readonly execution: Extract<
+        UnitFeatureProcedureExecution,
+        { readonly kind: "ongoingFeature" }
+      >;
+    })
+  | null {
   if (procedureRef === undefined) return null;
   const attacker = state.combatants.get(attackerId);
-  if (!isCharacterBattleCreatureState(attacker)) return null;
+  if (
+    !isCharacterBattleCreatureState(attacker) ||
+    (attack.kind !== "weapon" && attack.kind !== "unarmedStrike")
+  ) {
+    return null;
+  }
   const procedure = characterUnitProcedure(
     attacker.origin.execution,
     procedureRef,
     CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
   );
-  const activation =
-    procedure?.kind === "unitFeature" &&
-    procedure.execution.kind === "ongoingFeature"
-      ? { procedureRef, execution: procedure.execution }
-      : undefined;
-  const unitFeature = activation?.execution;
   if (
-    activation === undefined ||
-    unitFeature === undefined ||
-    unitFeature.activationTrigger !== "firstAttackRoll" ||
-    !(
-      attackRollOngoingFeatureActivations(state, attackerId, attack).some(
-        (option) => option.procedureRef === activation.procedureRef,
-      ) ||
-      (allowAlreadyActiveReplay &&
-        activeOngoingFeatureOccurrencesForCombatant(state, attacker).has(
-          activation.procedureRef,
-        ))
+    procedure?.kind !== "unitFeature" ||
+    procedure.execution.kind !== "ongoingFeature"
+  ) {
+    return null;
+  }
+  const execution = procedure.execution;
+  if (!canTriggerFirstAttackRollActivation(state, attackerId, execution)) {
+    return null;
+  }
+  const offeredActivation = attackRollOngoingFeatureActivations(
+    state,
+    attackerId,
+    attack,
+  ).find((option) => option.procedureRef === procedureRef);
+  if (offeredActivation !== undefined) {
+    return { ...offeredActivation, execution };
+  }
+  if (
+    !allowAlreadyActiveReplay ||
+    !activeOngoingFeatureOccurrencesForCombatant(state, attacker).has(
+      procedureRef,
     )
   ) {
     return null;
   }
-  return activation;
+  return {
+    procedureRef,
+    execution,
+    rollMode:
+      ongoingFeatureActivationRollMode(attack, execution) ?? "advantage",
+  };
 }
 
 export function consumeHelpAttackForAttackRoll(

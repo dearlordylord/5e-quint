@@ -12,6 +12,7 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
 // KERNEL-COVERAGE: runtime-owner CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.feat-grant-occurrences
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
 import {
   selectedPreparedSpellAccess,
   CHOSEN_PREPARED_SPELL_ACCESS_CHOICE_KEY,
@@ -47,6 +48,7 @@ import {
   type SurfaceReadIssue,
   type UnitReaderResult,
 } from "@dnd/surface/surface/character-creation-readers";
+import { shortRestExhaustionActivation } from "@dnd/surface/surface/mechanics-admission";
 import { SKILLS } from "@dnd/surface/surface/types";
 import type {
   Ability,
@@ -6534,18 +6536,22 @@ function supportedCharacterBuildResourceForUnit(
     projection.value.kind !== "class_feature"
   )
     return undefined;
+  const mechanics = projection.value.facts.mechanics;
+  const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
+  if (restExhaustionActivation !== undefined) {
+    return { unitId: unit.id, resource: restExhaustionActivation.resource };
+  }
   if (!supportsCharacterBuildResourceUnitId(unit.id, supportProfile))
     return undefined;
-  const mechanics = projection.value.facts.mechanics;
-  if (
-    mechanics.family !== "activation" &&
-    mechanics.family !== "resource_container" &&
-    mechanics.family !== "resource_pool"
-  )
-    return undefined;
-  return mechanics.resource === undefined
-    ? undefined
-    : { unitId: unit.id, resource: mechanics.resource };
+  const resource = Match.value(mechanics).pipe(
+    Match.when(
+      { family: Match.is("activation", "resource_container", "resource_pool") },
+      (mechanics) => mechanics.resource,
+    ),
+    Match.option,
+    Option.getOrUndefined,
+  );
+  return resource === undefined ? undefined : { unitId: unit.id, resource };
 }
 
 export function unitRefs(
