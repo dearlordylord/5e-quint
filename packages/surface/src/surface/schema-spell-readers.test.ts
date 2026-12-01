@@ -63,7 +63,9 @@ describe("Surface spell schema readers", () => {
     };
     const input = { ...mechanics, phases: [phase], repeatAttack };
     const decoded = decode(ActivationMechanicsSchema, input);
-    expect(Schema.encodeSync(ActivationMechanicsSchema)(decoded)).toEqual(input);
+    expect(Schema.encodeSync(ActivationMechanicsSchema)(decoded)).toEqual(
+      input,
+    );
 
     const read = Schema.decodeUnknownResult(ActivationMechanicsSchema);
     for (const malformed of [

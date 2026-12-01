@@ -378,57 +378,62 @@ export function discoverSupportedSpellInvocations(
           return [];
         const targetHole = spellTargetHole(state, actorId, invocation);
         if (targetHole.choices.length === 0) return [];
-        return [{
-          subject: {
-            tag: "actionSpell" as const,
-            actorId,
-            procedureRef: invocation.sourceProcedureRef,
-            mode: {
-              tag: "repeatSiphon" as const,
-              turn: { actorId, round: state.initiative.round },
+        return [
+          {
+            subject: {
+              tag: "actionSpell" as const,
+              actorId,
+              procedureRef: invocation.sourceProcedureRef,
+              mode: {
+                tag: "repeatSiphon" as const,
+                turn: { actorId, round: state.initiative.round },
+              },
             },
+            initialHoles: [targetHole],
           },
-          initialHoles: [targetHole],
-        }];
+        ];
       });
-  return [...acts
-    .flatMap((act) =>
-      spellActWithQuickenedRewrite({
-        act,
-        state,
-        actor,
-        actorId,
-        invocations: executionInvocations,
-        executionRegistry,
-      }),
-    )
-    .flatMap((act) =>
-      spellActWithTransmutedDamageType({
-        act,
-        actor,
-        invocations: executionInvocations,
-      }),
-    )
-    .flatMap((act) =>
-      spellActWithTwinnedTargetCount({
-        act,
-        state,
-        actor,
-        actorId,
-        invocations: executionInvocations,
-        executionRegistry,
-      }),
-    )
-    .map((act) =>
-      spellCastReactionFactsAct(
-        state,
-        actor,
-        actorId,
-        executionInvocations,
-        interruptionReactors,
-        act,
+  return [
+    ...acts
+      .flatMap((act) =>
+        spellActWithQuickenedRewrite({
+          act,
+          state,
+          actor,
+          actorId,
+          invocations: executionInvocations,
+          executionRegistry,
+        }),
+      )
+      .flatMap((act) =>
+        spellActWithTransmutedDamageType({
+          act,
+          actor,
+          invocations: executionInvocations,
+        }),
+      )
+      .flatMap((act) =>
+        spellActWithTwinnedTargetCount({
+          act,
+          state,
+          actor,
+          actorId,
+          invocations: executionInvocations,
+          executionRegistry,
+        }),
+      )
+      .map((act) =>
+        spellCastReactionFactsAct(
+          state,
+          actor,
+          actorId,
+          executionInvocations,
+          interruptionReactors,
+          act,
+        ),
       ),
-    ), ...repeatSiphoningActs];
+    ...repeatSiphoningActs,
+  ];
 }
 
 function spellActWithQuickenedRewrite(input: {

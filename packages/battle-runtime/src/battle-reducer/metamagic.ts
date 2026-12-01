@@ -507,9 +507,10 @@ export function empoweredSpellCombinedUseIssue(input: {
   }
   return metamagicSorceryPointSpendIssue({
     actor: input.actor,
-    applications: input.castApplicationsAlreadyPaid === true
-      ? [input.empoweredApplication]
-      : [...input.castApplications, input.empoweredApplication],
+    applications:
+      input.castApplicationsAlreadyPaid === true
+        ? [input.empoweredApplication]
+        : [...input.castApplications, input.empoweredApplication],
   }) === null
     ? null
     : "Empowered Spell requires enough unexpended Sorcery Points for all Metamagic options used on this spell.";
