@@ -45,8 +45,8 @@ export function d20RollModifierInstructions(
       ? []
       : [
           hole.kind === "deathSavingThrow"
-            ? `Roll modifier terms reach this Death Saving Throw: ${termsText}. Keep value as the d20's face. For each term with dice, give one d20RollModifierDice entry with the term's sourceCombatantId and sourceProcedureRef and one face per die; the engine adds the terms and judges the save.`
-            : `Roll modifier terms reach this roll: ${termsText}. Roll each term's dice and add or subtract it, with any fixed amount, in the total you supply.`,
+            ? `Roll modifier terms reach this Death Saving Throw: ${termsText}. Keep value as the d20's face. For each term with dice larger than d1, give one d20RollModifierDice entry with the term's sourceCombatantId and sourceProcedureRef and one face per die; the engine adds the terms and judges the save.`
+            : `Roll modifier terms reach this roll: ${termsText}. Roll each term's dice and apply each signed modifier once when determining the result.`,
         ]),
     ...(saveTerms.length === 0
       ? []

@@ -39,8 +39,12 @@ export function acceptedSubjectReplayEvidence(
 ): BattleAcceptedSubjectReplayEvidence {
   return {
     ...optionalProperty(
-      "acceptedAttackRollReductions",
-      source.acceptedAttackRollReductions,
+      "acceptedReactionRollReductions",
+      source.acceptedReactionRollReductions,
+    ),
+    ...optionalProperty(
+      "acceptedAbilityCheckSuccessWindows",
+      source.acceptedAbilityCheckSuccessWindows,
     ),
     ...optionalProperty(
       "acceptedHeroicInspirationRerolls",
@@ -97,7 +101,8 @@ export function stateForSubjectContinuation(
   continuation: BattleInterruptedProcedure,
 ): BattleState {
   const {
-    acceptedAttackRollReductions: _previousAttackRollReductions,
+    acceptedReactionRollReductions: _previousReactionRollReductions,
+    acceptedAbilityCheckSuccessWindows: _previousAbilityCheckSuccessWindows,
     acceptedHeroicInspirationRerolls: _previousHeroicInspiration,
     acceptedFailedSavingThrowRerolls: _previousFailedSavingThrowRerolls,
     acceptedBardicInspirationDice: _previousBardicInspirationDice,

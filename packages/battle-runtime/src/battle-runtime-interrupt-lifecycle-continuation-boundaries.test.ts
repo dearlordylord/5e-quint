@@ -900,7 +900,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     );
     const resumedRoute: {
       fills: readonly BattleFill[];
-      reductions: BattleAcceptedSubjectReplayEvidence["acceptedAttackRollReductions"];
+      reductions: BattleAcceptedSubjectReplayEvidence["acceptedReactionRollReductions"];
     } = { fills: [], reductions: undefined };
     const execution = InterruptLifecycleExecution.fromResolvers(
       () => {
@@ -911,7 +911,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       ({ continuation, state: resumedState }) => {
         if (continuation.kind === "replay") {
           resumedRoute.fills = continuation.fills;
-          resumedRoute.reductions = continuation.acceptedAttackRollReductions;
+          resumedRoute.reductions = continuation.acceptedReactionRollReductions;
         }
         return {
           tag: "resolved" as const,

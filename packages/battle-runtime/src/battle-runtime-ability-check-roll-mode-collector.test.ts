@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
-// The ability checks a battle asks for, and Initiative, ask one collector
+// Battle checks with a named ability, including Initiative, ask one collector
 // which Advantage and Disadvantage reach them. RAW:
 // .references/srd-5.2.1/rules-glossary.md, "Poisoned" ("You have
 // Disadvantage on attack rolls and ability checks"), "Help [Action]" ("That

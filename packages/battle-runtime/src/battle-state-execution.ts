@@ -939,9 +939,36 @@ export type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly operation: "createAndAttack" | "repositionAndAttack";
 };
-export type BattleAttackRollReduction = {
+/** A Reaction's reduction of an attack roll or an ability check, keyed to the roll's hole. */
+export type BattleReactionRollReduction = {
   readonly holeId: BattleHoleId;
   readonly amount: number;
+};
+
+/** A table's report that a reactor is within its reduction's range of the roller. */
+export type BattleReactionReductionRangeFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "reactionRollOrDamageReductionTargetWithinRange" }
+>;
+
+/**
+ * A reactor the table must place for an ability check that stands
+ * successful: the reactor's reduction applies only within its range of the
+ * roller, and the engine has no positions.
+ */
+export type BattleReactionReductionRangeFactRequest = {
+  readonly reactorId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly rangeFeet: MovementFeet;
+};
+
+/** An ability check that stands successful against its DC, as its Reaction window meets it. */
+export type BattleSucceededAbilityCheck = {
+  readonly rollerId: CombatantId;
+  readonly holeId: BattleHoleId;
+  /** The total that stands after the check's rerolls, added dice and earlier reductions. */
+  readonly total: number;
+  readonly dc: DifficultyClass;
 };
 
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
@@ -1374,6 +1401,20 @@ export type BattleInterruptCheckpoint =
       readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
+      readonly trigger: "abilityCheckSucceeded";
+      readonly continuation: BattleAbilityCheckSucceededContinuation;
+      readonly abilityCheck: BattleSucceededAbilityCheck;
+      /** The fills after the check, which assumed its success. */
+      readonly abilityCheckDependentFillHoleIds: readonly BattleHoleId[];
+      readonly reactionReductionRangeFacts: readonly BattleReactionReductionRangeFact[];
+      /**
+       * The occurrence the subject's owners had handled when the check opened
+       * this window. The replay hands it back to them, since the window opens
+       * before any owner reads the check.
+       */
+      readonly resumeHandledInterruptOccurrence?: BattleHandledInterruptOccurrence;
+    })
+  | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "spellCast";
       readonly casterId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -1500,6 +1541,14 @@ export type BattleSpellCastMetamagicCommitment =
 export type BattleSpellCastConcentrationCommitment =
   | { readonly kind: "none" }
   | { readonly kind: "breakExisting" };
+/** The replay an ability check's success window resumes: the subject with its fills. */
+export type BattleAbilityCheckSucceededContinuation = Extract<
+  BattleInterruptedProcedure,
+  {
+    readonly kind: "replay";
+    readonly glyphStoredSpellReleaseReplay?: never;
+  }
+>;
 export type BattleHandledInterruptOccurrence =
   | {
       readonly trigger: "saveFailed";
@@ -4675,7 +4724,12 @@ export type BattleTakenFailedAbilityCheckResourceBoost =
 /** Accepted roll and attack outcomes owned by a subject while its resolution can replay. */
 export type BattleAcceptedSubjectReplayEvidence = {
   /** Reaction reductions owned by the subject, keyed to their triggering roll. Raw fills stay unchanged. */
-  readonly acceptedAttackRollReductions?: ReadonlyNonEmptyArray<BattleAttackRollReduction>;
+  readonly acceptedReactionRollReductions?: ReadonlyNonEmptyArray<BattleReactionRollReduction>;
+  /**
+   * The ability check holes of this subject whose success already opened its
+   * Reaction window, whether a reactor took it or every reactor declined.
+   */
+  readonly acceptedAbilityCheckSuccessWindows?: ReadonlyNonEmptyArray<BattleHoleId>;
   /** The rolls of this subject that spent their roller's Heroic Inspiration. */
   readonly acceptedHeroicInspirationRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /** The rolls of this subject that spent a use of a failed saving throw reroll. */
@@ -4754,32 +4808,6 @@ export type BattleState = {
   readonly interruptStack: readonly BattleInterruptFrame[];
   readonly legendaryActionWindow: LegendaryActionWindow | null;
 };
-
-export type BattleSuccessfulAbilityCheckFacts = {
-  readonly actorId: CombatantId;
-  readonly ability: Ability;
-  readonly skillOrToolLabel?: string;
-  readonly originalTotal: number;
-  readonly dc: DifficultyClass;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-};
-
-export type SuccessfulAbilityCheckReactionReductionResolutionInput = {
-  readonly state: BattleState;
-  readonly reactorId: CombatantId;
-  readonly procedureRef: BattleProcedureExecutionRef;
-  readonly abilityCheck: BattleSuccessfulAbilityCheckFacts;
-  readonly reductionRoll: number;
-};
-
-export type SuccessfulAbilityCheckReactionReductionResolutionResult =
-  | (Extract<BattleResolutionResult, { readonly tag: "resolved" }> & {
-      readonly abilityCheckReduction: {
-        readonly reducedTotal: number;
-        readonly reducedSucceeded: boolean;
-      };
-    })
-  | Extract<BattleResolutionResult, { readonly tag: "invalid" }>;
 
 export type BattleStateInitIssueFacts =
   | { readonly kind: "emptyRoster" }
@@ -7534,7 +7562,15 @@ export type BattleAbilityCheckHole = {
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
   ];
-} & BattleAbilityCheckAddedDieHoleOptions;
+} & BattleAbilityCheckAddedDieHoleOptions &
+  BattleAbilityCheckSuccessHoleOptions;
+/**
+ * What an ability check's hole asks once the check stands successful and a
+ * reactor could lower it.
+ */
+export type BattleAbilityCheckSuccessHoleOptions = {
+  readonly reactionReductionRangeFactRequests?: ReadonlyNonEmptyArray<BattleReactionReductionRangeFactRequest>;
+};
 export type BattleSpellcastingAbilityCheckHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7573,7 +7609,8 @@ export type BattleSpellcastingAbilityCheckHole = {
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
   ];
-} & BattleAbilityCheckAddedDieHoleOptions;
+} & BattleAbilityCheckAddedDieHoleOptions &
+  BattleAbilityCheckSuccessHoleOptions;
 /**
  * One of the saving throws a target chooses between, with the roll modes,
  * bonuses and automatic failure that reach it.
@@ -8363,6 +8400,12 @@ export type BattleFill =
         readonly d20TestAddedDice?: BattleAbilityCheckAddedDieDecisions;
       };
       readonly spatialFacts?: readonly BattleAbilityCheckSpatialFact[];
+      /**
+       * Required exactly when the hole asks for it: which of the reactors the
+       * hole lists the table places within range of the roller. Empty when
+       * none is.
+       */
+      readonly reactionReductionRangeFacts?: readonly BattleReactionReductionRangeFact[];
     }
   | {
       readonly kind: "grappleOutcome";

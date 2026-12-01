@@ -8,7 +8,7 @@
 // attack resumes (A70). Each owner of an attack roll goes through here, so the
 // two stages can't be taken out of order.
 
-import { attackRollAfterAcceptedReductions } from "./reaction-lowered-attack-roll.ts";
+import { attackRollAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 
 import type {
   BattleAttackRollHole,
