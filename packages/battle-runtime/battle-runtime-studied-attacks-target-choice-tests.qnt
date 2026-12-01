@@ -5,6 +5,8 @@ module battleRuntimeStudiedAttacksTargetChoiceTests {
   import battleRuntimeAttackFacts.* from "./battle-runtime-attack-facts"
   import battleRuntimeTurnOrder.* from "./battle-runtime-turn-order"
   import battleRuntimeWeaponAttackOrdering.* from "./battle-runtime-weapon-attack-ordering"
+  import battleRuntimeWeaponAttacks.* from "./battle-runtime-weapon-attacks"
+  import attackDamageComposition.* from "../shared-algebras/proofs/rule-core/attack-damage-composition"
   import battleRuntimeHoleKinds.* from "./battle-runtime-hole-kinds"
   import attackActionAdditionalAttacks.* from "../shared-algebras/proofs/rule-core/attack-action-additional-attacks"
   import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
