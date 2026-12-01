@@ -5269,22 +5269,35 @@ export const isRepeatableSiphoningMeleeSpellAttackMechanics = Schema.is(
   RepeatableSiphoningMeleeSpellAttackMechanicsSchema,
 );
 
-export const ActivationMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
+const OrdinaryActivationMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
   Schema.fieldsAssign(
     Schema.Struct({
       family: Schema.Literal("activation"),
       phases: nonEmpty(ActivationPhaseSchema),
       deathAftermath: optionalExact(nonEmpty(SpellDeathAftermathSchema)),
-      repeatAttack: optionalExact(RepeatAttackSchema),
+      repeatAttack: optionalExact(ForbiddenValueSchema),
     }).fields,
   ),
-).check(
-  Schema.makeFilter(
-    (mechanics) =>
-      mechanics.repeatAttack === undefined ||
-      isRepeatableSiphoningMeleeSpellAttackMechanics(mechanics),
-  ),
 );
+
+const EncodedActivationMechanicsSchema = Schema.Union([
+  OrdinaryActivationMechanicsSchema,
+  RepeatableSiphoningMeleeSpellAttackMechanicsSchema,
+]);
+
+type ActivationMechanics = Omit<
+  Schema.Schema.Type<typeof OrdinaryActivationMechanicsSchema>,
+  "repeatAttack"
+> & {
+  readonly repeatAttack?: Schema.Schema.Type<typeof RepeatAttackSchema>;
+};
+
+// Phase planners can replace their activation phases without restating the
+// encoded correlations. Repeat procedures narrow the decoded facts explicitly.
+export const ActivationMechanicsSchema: Schema.Codec<
+  ActivationMechanics,
+  Schema.Codec.Encoded<typeof EncodedActivationMechanicsSchema>
+> = EncodedActivationMechanicsSchema;
 
 /* v8 ignore start -- @preserve -- these exported declarative schemas initialize during full-suite collection before V8 attributes their statements; schema-spell-readers.test.ts decodes their shapes directly */
 export const ModalActivationMechanicsSchema =
