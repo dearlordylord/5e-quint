@@ -6,7 +6,9 @@
   `attack_hit` on a creature with an Unarmed Strike, a Simple Melee weapon or
   a Martial Melee weapon with the Light property. This replaces the trigger
   kind `hit_creature_with_monk_weapon_or_unarmed_strike`, and its
-  `usageLimit` moves from the trigger to the mechanics. The trigger gains the
+  `usageLimit` moves from the trigger to the mechanics as
+  `{ kind: "once_per_turn" }`, the shape other once-per-turn features use.
+  The trigger gains the
   facets `weaponCategory` (`simple` or `martial`), `weaponUsage` (`melee` or
   `ranged`, the weapon's own usage) and `weaponProperties` (a non-empty list,
   all of which the weapon must have); none of them matches an attack made

@@ -9583,7 +9583,9 @@
                   ]
                 }
               },
-              "usageLimit": "once_per_turn",
+              "usageLimit": {
+                "kind": "once_per_turn"
+              },
               "optional": true,
               "spends": {
                 "resourceUnitId": "monk_monks_focus",
@@ -110825,7 +110827,9 @@
                   ]
                 }
               },
-              "usageLimit": "once_per_turn",
+              "usageLimit": {
+                "kind": "once_per_turn"
+              },
               "optional": true,
               "spends": {
                 "resourceUnitId": "monk_monks_focus",

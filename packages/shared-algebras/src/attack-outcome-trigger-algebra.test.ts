@@ -11,6 +11,7 @@ import {
   type AttackOutcomeFacets,
   type AttackOutcomeFacts,
   type AttackOutcomeTrigger,
+  type AttackWeaponFacts,
 } from "./attack-outcome-trigger-algebra.ts";
 
 const weaponAttackOnACreature: AttackOutcomeFacets = {
@@ -48,14 +49,28 @@ const savageAttackerTrigger: AttackOutcomeTrigger = {
   filter: { anyOf: [{ attackSource: "weapon" }] },
 };
 
+const longsword: AttackWeaponFacts = {
+  category: "martial",
+  usage: "melee",
+  properties: ["versatile"],
+};
+
 const meleeWeaponAttackOnACreature: AttackOutcomeFacts = {
   attackSource: "weapon",
+  weapon: longsword,
+  weaponMastery: "usable",
   attackRange: "melee",
   target: "creature",
   attackAbility: "str",
   turn: "attackersTurn",
-  weaponMastery: "usable",
-  weapon: { category: "martial", usage: "melee", properties: ["versatile"] },
+};
+
+const unarmedStrikeOnACreature: AttackOutcomeFacts = {
+  attackSource: "unarmedStrike",
+  attackRange: "melee",
+  target: "creature",
+  attackAbility: "dex",
+  turn: "attackersTurn",
 };
 
 // Stunning Strike: "when you hit a creature with a Monk weapon or an Unarmed
@@ -96,12 +111,7 @@ describe("attack outcome trigger algebra", () => {
     expect(
       fires("attackHit", { ...meleeWeaponAttackOnACreature, target: "object" }),
     ).toBe(false);
-    expect(
-      fires("attackHit", {
-        ...meleeWeaponAttackOnACreature,
-        attackSource: "unarmedStrike",
-      }),
-    ).toBe(false);
+    expect(fires("attackHit", unarmedStrikeOnACreature)).toBe(false);
     expect(fires("attackMissed", meleeWeaponAttackOnACreature)).toBe(false);
     expect(fires("attackDamageDealt", meleeWeaponAttackOnACreature)).toBe(
       false,
@@ -184,10 +194,11 @@ describe("attack outcome trigger algebra", () => {
       }),
     ).toBe(true);
     expect(
-      attackOutcomeTriggerFires(savageAttackerTrigger, "attackHit", {
-        ...meleeWeaponAttackOnACreature,
-        attackSource: "unarmedStrike",
-      }),
+      attackOutcomeTriggerFires(
+        savageAttackerTrigger,
+        "attackHit",
+        unarmedStrikeOnACreature,
+      ),
     ).toBe(false);
   });
 
@@ -347,8 +358,7 @@ describe("attack outcome trigger algebra", () => {
 
     expect(
       attackOutcomeTriggerFires(brutalStrike, "attackHit", {
-        ...meleeWeaponAttackOnACreature,
-        attackSource: "unarmedStrike",
+        ...unarmedStrikeOnACreature,
         attackAbility: "spellcasting",
       }),
     ).toBe(false);
@@ -402,14 +412,6 @@ describe("attack outcome trigger algebra", () => {
         properties: ["finesse", "light", "versatile"],
       },
     };
-    const unarmedStrike: AttackOutcomeFacts = {
-      attackSource: "unarmedStrike",
-      attackRange: "melee",
-      target: "creature",
-      attackAbility: "dex",
-      turn: "attackersTurn",
-      weaponMastery: "none",
-    };
 
     // A thrown dagger is still a Simple Melee weapon.
     expect(
@@ -426,7 +428,7 @@ describe("attack outcome trigger algebra", () => {
       attackOutcomeTriggerFires(
         stunningStrikeTrigger,
         "attackHit",
-        unarmedStrike,
+        unarmedStrikeOnACreature,
       ),
     ).toBe(true);
     // A longsword is a Martial weapon without the Light property.
@@ -440,14 +442,18 @@ describe("attack outcome trigger algebra", () => {
     expect(
       attackOutcomeTriggerFires(stunningStrikeTrigger, "attackHit", {
         ...thrownDagger,
-        weapon: { category: "simple", usage: "ranged", properties: [] },
+        weapon: {
+          category: "simple",
+          usage: "ranged",
+          properties: [],
+        },
       }),
     ).toBe(false);
     // An Unarmed Strike has no weapon, so no weapon facet matches it.
     expect(
       attackOutcomeFilterMatches(
         { anyOf: [{ weaponCategory: "simple" }] },
-        unarmedStrike,
+        unarmedStrikeOnACreature,
       ),
     ).toBe(false);
   });

@@ -43,6 +43,7 @@ import {
   targetFill,
   testCharacterD20Statistics,
   testLongswordAttack,
+  testShortswordAttack,
   unitFeatureDecisionFill,
   unitLibrary,
   wizardSpellcasting,
@@ -420,6 +421,21 @@ describe("battle runtime: Stunning Strike", () => {
       expect(
         battleResolutionHolesForTest(nonMonkWeaponResult)[0]?.kind,
       ).not.toBe("unitFeatureDecision");
+    }
+  });
+
+  // A shortsword is a Martial Melee weapon with the Light property, so a Monk
+  // weapon; its properties reach the trigger's weaponProperties facet.
+  test("offers the rider on a Martial Melee weapon hit with the Light property", () => {
+    const result = resolveBattleSubjectAfterHit(
+      stunningStrikeBattle({ attack: testShortswordAttack() }),
+    );
+
+    expect(result.tag).toBe("needsHoles");
+    if (result.tag === "needsHoles") {
+      expect(battleResolutionHolesForTest(result)[0]?.kind).toBe(
+        "unitFeatureDecision",
+      );
     }
   });
 

@@ -105,10 +105,18 @@ module attackOutcomeTriggerCore {
     properties: Set[AttackWeaponProperty],
   }
 
-  // Only an attack made with a weapon has weapon facts.
-  type AttackWeapon =
-    | NoWeapon
-    | WithWeapon(AttackWeaponFacts)
+  // An attack made with a weapon: the weapon, and whether the attacker can use
+  // its mastery property.
+  type AttackWithWeapon = {
+    weapon: AttackWeaponFacts,
+    mastery: AttackWeaponMastery,
+  }
+
+  // What the attack is made with. Only an attack made with a weapon has weapon
+  // facts, and only a weapon can have a mastery property the attacker can use.
+  type AttackMadeWith =
+    | MadeWithWeapon(AttackWithWeapon)
+    | MadeWithUnarmedStrike
 
   // A facet a filter alternative leaves out doesn't constrain the attack.
   type AttackSourceFacet =
@@ -168,13 +176,22 @@ module attackOutcomeTriggerCore {
   }
 
   type AttackOutcomeFacts = {
-    attackSource: AttackSource,
+    madeWith: AttackMadeWith,
     attackRange: AttackRange,
     target: AttackTargetKind,
     attackAbility: AttackRollAbility,
     turn: AttackTurn,
-    weaponMastery: AttackWeaponMastery,
-    weapon: AttackWeapon,
+  }
+
+  pure def attackSourceOf(madeWith: AttackMadeWith): AttackSource = match madeWith {
+    | MadeWithWeapon(_) => WeaponAttack
+    | MadeWithUnarmedStrike => UnarmedStrikeAttack
+  }
+
+  // An Unarmed Strike has no mastery property to use.
+  pure def weaponMasteryOf(madeWith: AttackMadeWith): AttackWeaponMastery = match madeWith {
+    | MadeWithWeapon(attack) => attack.mastery
+    | MadeWithUnarmedStrike => NoWeaponMastery
   }
 
   pure val unconstrainedFacets: AttackOutcomeFacets = {
@@ -239,34 +256,34 @@ module attackOutcomeTriggerCore {
 
   pure def attackWeaponCategoryFacetHolds(
     facet: AttackWeaponCategoryFacet,
-    weapon: AttackWeapon,
+    madeWith: AttackMadeWith,
   ): bool = match facet {
     | AnyWeaponCategory => true
-    | OnlyWeaponCategory(required) => match weapon {
-      | NoWeapon => false
-      | WithWeapon(facts) => facts.category == required
+    | OnlyWeaponCategory(required) => match madeWith {
+      | MadeWithUnarmedStrike => false
+      | MadeWithWeapon(attack) => attack.weapon.category == required
     }
   }
 
   pure def attackWeaponUsageFacetHolds(
     facet: AttackWeaponUsageFacet,
-    weapon: AttackWeapon,
+    madeWith: AttackMadeWith,
   ): bool = match facet {
     | AnyWeaponUsage => true
-    | OnlyWeaponUsage(required) => match weapon {
-      | NoWeapon => false
-      | WithWeapon(facts) => facts.usage == required
+    | OnlyWeaponUsage(required) => match madeWith {
+      | MadeWithUnarmedStrike => false
+      | MadeWithWeapon(attack) => attack.weapon.usage == required
     }
   }
 
   pure def attackWeaponPropertiesFacetHolds(
     facet: AttackWeaponPropertiesFacet,
-    weapon: AttackWeapon,
+    madeWith: AttackMadeWith,
   ): bool = match facet {
     | AnyWeaponProperties => true
-    | AllWeaponProperties(required) => match weapon {
-      | NoWeapon => false
-      | WithWeapon(facts) => required.subseteq(facts.properties)
+    | AllWeaponProperties(required) => match madeWith {
+      | MadeWithUnarmedStrike => false
+      | MadeWithWeapon(attack) => required.subseteq(attack.weapon.properties)
     }
   }
 
@@ -274,15 +291,15 @@ module attackOutcomeTriggerCore {
     facets: AttackOutcomeFacets,
     facts: AttackOutcomeFacts,
   ): bool = all {
-    attackSourceFacetHolds(facets.attackSource, facts.attackSource),
+    attackSourceFacetHolds(facets.attackSource, attackSourceOf(facts.madeWith)),
     attackRangeFacetHolds(facets.attackRange, facts.attackRange),
     attackTargetFacetHolds(facets.target, facts.target),
     attackAbilityFacetHolds(facets.attackAbility, facts.attackAbility),
     attackTurnFacetHolds(facets.turn, facts.turn),
-    attackWeaponMasteryFacetHolds(facets.weaponMastery, facts.weaponMastery),
-    attackWeaponCategoryFacetHolds(facets.weaponCategory, facts.weapon),
-    attackWeaponUsageFacetHolds(facets.weaponUsage, facts.weapon),
-    attackWeaponPropertiesFacetHolds(facets.weaponProperties, facts.weapon),
+    attackWeaponMasteryFacetHolds(facets.weaponMastery, weaponMasteryOf(facts.madeWith)),
+    attackWeaponCategoryFacetHolds(facets.weaponCategory, facts.madeWith),
+    attackWeaponUsageFacetHolds(facets.weaponUsage, facts.madeWith),
+    attackWeaponPropertiesFacetHolds(facets.weaponProperties, facts.madeWith),
   }
 
   pure def attackOutcomeFilterMatches(

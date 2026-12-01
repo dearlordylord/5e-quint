@@ -47,7 +47,7 @@ let stunningStrike =
                   }
                 ]
               }
-          , usageLimit = "once_per_turn"
+          , usageLimit = { kind = "once_per_turn" }
           , optional = True
           , spends = { resourceUnitId = "monk_monks_focus", amount = 1 }
           , savingThrow = { ability = "con" }

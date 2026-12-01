@@ -6151,7 +6151,7 @@ function openHandTechniqueProfileForUnit(
 const STUNNING_STRIKE_USAGE_LIMIT = {
   once_per_turn: "oncePerTurn",
 } as const satisfies Record<
-  StunningStrikeMechanics["usageLimit"],
+  StunningStrikeMechanics["usageLimit"]["kind"],
   StunningStrikeProfile["usageLimit"]
 >;
 const STUNNING_STRIKE_CONDITION_EFFECT_KIND = {
@@ -6214,7 +6214,7 @@ function stunningStrikeProfileForAdmittedUnit(
     unit,
     stunningStrike: {
       trigger,
-      usageLimit: STUNNING_STRIKE_USAGE_LIMIT[mechanics.usageLimit],
+      usageLimit: STUNNING_STRIKE_USAGE_LIMIT[mechanics.usageLimit.kind],
       optional: mechanics.optional,
       spends: {
         resourceUnitId: mechanics.spends.resourceUnitId,

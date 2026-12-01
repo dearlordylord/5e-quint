@@ -39,18 +39,18 @@ module attackOutcomeTriggerCoreExamples {
     anyOf: [{ ...unconstrainedFacets, attackSource: OnlyAttackSource(WeaponAttack) }],
   }
 
+  pure val longsword: AttackWeaponFacts = {
+    category: MartialWeapon,
+    usage: MeleeWeapon,
+    properties: Set(VersatileProperty),
+  }
+
   pure val meleeWeaponAttackOnACreature: AttackOutcomeFacts = {
-    attackSource: WeaponAttack,
+    madeWith: MadeWithWeapon({ weapon: longsword, mastery: UsableWeaponMastery }),
     attackRange: MeleeAttack,
     target: CreatureTarget,
     attackAbility: NamedAbilityAttack(StrengthAttack),
     turn: AttackersTurn,
-    weaponMastery: UsableWeaponMastery,
-    weapon: WithWeapon({
-      category: MartialWeapon,
-      usage: MeleeWeapon,
-      properties: Set(VersatileProperty),
-    }),
   }
 
   // Stunning Strike: "when you hit a creature with a Monk weapon or an Unarmed
@@ -86,18 +86,19 @@ module attackOutcomeTriggerCoreExamples {
   pure val thrownDaggerOnACreature: AttackOutcomeFacts = {
     ...meleeWeaponAttackOnACreature,
     attackRange: RangedAttack,
-    weapon: WithWeapon({
-      category: SimpleWeapon,
-      usage: MeleeWeapon,
-      properties: Set(FinesseProperty, LightProperty, ThrownProperty),
+    madeWith: MadeWithWeapon({
+      weapon: {
+        category: SimpleWeapon,
+        usage: MeleeWeapon,
+        properties: Set(FinesseProperty, LightProperty, ThrownProperty),
+      },
+      mastery: UsableWeaponMastery,
     }),
   }
 
   pure val unarmedStrikeOnACreature: AttackOutcomeFacts = {
     ...meleeWeaponAttackOnACreature,
-    attackSource: UnarmedStrikeAttack,
-    weaponMastery: NoWeaponMastery,
-    weapon: NoWeapon,
+    madeWith: MadeWithUnarmedStrike,
   }
 
   // Remarkable Athlete: "immediately after you score a Critical Hit".
@@ -155,7 +156,10 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(
       tacticalMasterTrigger,
       AttackMade,
-      { ...meleeWeaponAttackOnACreature, weaponMastery: NoWeaponMastery },
+      {
+        ...meleeWeaponAttackOnACreature,
+        madeWith: MadeWithWeapon({ weapon: longsword, mastery: NoWeaponMastery }),
+      },
     ))),
   }
 
@@ -174,7 +178,7 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(
       creatureWeaponHitTrigger,
       AttackHit,
-      { ...meleeWeaponAttackOnACreature, attackSource: UnarmedStrikeAttack },
+      unarmedStrikeOnACreature,
     ))),
     assert(not(attackOutcomeTriggerFires(creatureWeaponHitTrigger, AttackMissed, meleeWeaponAttackOnACreature))),
     assert(not(attackOutcomeTriggerFires(creatureWeaponHitTrigger, AttackDamageDealt, meleeWeaponAttackOnACreature))),
@@ -218,7 +222,7 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(
       savageAttackerTrigger,
       AttackHit,
-      { ...meleeWeaponAttackOnACreature, attackSource: UnarmedStrikeAttack },
+      unarmedStrikeOnACreature,
     ))),
   }
 
@@ -296,10 +300,13 @@ module attackOutcomeTriggerCoreExamples {
       AttackHit,
       {
         ...meleeWeaponAttackOnACreature,
-        weapon: WithWeapon({
-          category: MartialWeapon,
-          usage: MeleeWeapon,
-          properties: Set(FinesseProperty, LightProperty, VersatileProperty),
+        madeWith: MadeWithWeapon({
+          weapon: {
+            category: MartialWeapon,
+            usage: MeleeWeapon,
+            properties: Set(FinesseProperty, LightProperty, VersatileProperty),
+          },
+          mastery: UsableWeaponMastery,
         }),
       },
     )),

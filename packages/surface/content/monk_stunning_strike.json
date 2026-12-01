@@ -53,7 +53,9 @@
       "kind": "attack_outcome",
       "on": "attack_hit"
     },
-    "usageLimit": "once_per_turn"
+    "usageLimit": {
+      "kind": "once_per_turn"
+    }
   },
   "name": "Stunning Strike",
   "provenance": {

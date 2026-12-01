@@ -13,7 +13,15 @@
 // damage rolls". This algebra owns whether one attack matches such a trigger;
 // each feature still owns what it does once it fires.
 import { ABILITIES, type Ability } from "@dnd/shared/game-facts";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import {
+  WEAPON_PROPERTIES,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
+import type {
+  WeaponCategory,
+  WeaponPropertyDetail,
+  WeaponUsage,
+} from "@dnd/surface/surface/types";
 
 /** The points in an attack that a feature's trigger can name. */
 export const ATTACK_OUTCOME_EVENTS = [
@@ -71,18 +79,11 @@ export type AttackWeaponCategory = (typeof ATTACK_WEAPON_CATEGORIES)[number];
 export const ATTACK_WEAPON_USAGES = ["melee", "ranged"] as const;
 export type AttackWeaponUsage = (typeof ATTACK_WEAPON_USAGES)[number];
 
-/** A property of the weapon the attack is made with. */
-export const ATTACK_WEAPON_PROPERTIES = [
-  "ammunition",
-  "finesse",
-  "heavy",
-  "light",
-  "loading",
-  "reach",
-  "thrown",
-  "twoHanded",
-  "versatile",
-] as const;
+/**
+ * A property of the weapon the attack is made with: the shared weapon property
+ * vocabulary, so the two can't drift apart.
+ */
+export const ATTACK_WEAPON_PROPERTIES = WEAPON_PROPERTIES;
 export type AttackWeaponProperty = (typeof ATTACK_WEAPON_PROPERTIES)[number];
 
 /**
@@ -127,17 +128,84 @@ export type AttackWeaponFacts = {
   readonly properties: readonly AttackWeaponProperty[];
 };
 
+/**
+ * How each weapon property, as a weapon record spells it, reads in this
+ * vocabulary.
+ */
+export const ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY = {
+  ammunition: "ammunition",
+  finesse: "finesse",
+  heavy: "heavy",
+  light: "light",
+  loading: "loading",
+  reach: "reach",
+  thrown: "thrown",
+  two_handed: "twoHanded",
+  versatile: "versatile",
+} as const satisfies Record<WeaponPropertyDetail["kind"], AttackWeaponProperty>;
+
+/** A weapon, as a filter reads it. */
+export function attackWeaponFacts(weapon: {
+  readonly category: WeaponCategory;
+  readonly usage: WeaponUsage;
+  readonly properties?: readonly WeaponPropertyDetail[];
+}): AttackWeaponFacts {
+  return {
+    category: weapon.category,
+    usage: weapon.usage,
+    properties: (weapon.properties ?? []).map(
+      (property) => ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY[property.kind],
+    ),
+  };
+}
+
+/** The facets that read the weapon itself. */
+export type AttackWeaponFacets = Pick<
+  AttackOutcomeFacets,
+  "weaponCategory" | "weaponUsage" | "weaponProperties"
+>;
+
+/**
+ * What the attack is made with. Only an attack made with a weapon has weapon
+ * facts, and only a weapon can have a mastery property the attacker can use.
+ */
+export type AttackMadeWith =
+  | {
+      readonly attackSource: "weapon";
+      readonly weapon: AttackWeaponFacts;
+      readonly weaponMastery: AttackWeaponMastery;
+    }
+  | { readonly attackSource: "unarmedStrike" };
+
+/**
+ * Compiles only while every attack source has its own branch above, so a
+ * source added to the list must say whether it carries weapon facts.
+ */
+const _attackMadeWithCoversEverySource: Exclude<
+  AttackSource,
+  AttackMadeWith["attackSource"]
+> extends never
+  ? true
+  : never = true;
+void _attackMadeWithCoversEverySource;
+
 /** The facts of one attack that a filter reads. */
-export type AttackOutcomeFacts = {
-  readonly attackSource: AttackSource;
+export type AttackOutcomeFacts = AttackMadeWith & {
   readonly attackRange: AttackRange;
   readonly target: AttackTargetKind;
   readonly attackAbility: AttackRollAbility;
   readonly turn: AttackTurn;
-  readonly weaponMastery: AttackWeaponMastery;
-  /** Absent when the attack isn't made with a weapon. */
-  readonly weapon?: AttackWeaponFacts;
 };
+
+/** The weapon the attack is made with, if it is made with one. */
+function attackWeapon(facts: AttackMadeWith): AttackWeaponFacts | undefined {
+  return facts.attackSource === "weapon" ? facts.weapon : undefined;
+}
+
+/** An Unarmed Strike has no mastery property to use. */
+function attackWeaponMastery(facts: AttackMadeWith): AttackWeaponMastery {
+  return facts.attackSource === "weapon" ? facts.weaponMastery : "none";
+}
 
 type AttackOutcomeFacet = keyof AttackOutcomeFacets;
 
@@ -183,6 +251,41 @@ type AttackOutcomeFacetNarrows = (
   required: AttackOutcomeFacets,
 ) => boolean;
 
+/** Every facet that reads the weapon itself. */
+const ATTACK_WEAPON_FACETS = [
+  "weaponCategory",
+  "weaponUsage",
+  "weaponProperties",
+] as const satisfies readonly (keyof AttackWeaponFacets)[];
+
+/** Compiles only while the list above names every weapon facet. */
+const _attackWeaponFacetsAreExhaustive: Exclude<
+  keyof AttackWeaponFacets,
+  (typeof ATTACK_WEAPON_FACETS)[number]
+> extends never
+  ? true
+  : never = true;
+void _attackWeaponFacetsAreExhaustive;
+
+/** How each weapon facet reads the weapon, when the facet is named. */
+const ATTACK_WEAPON_FACET_HOLDS: {
+  readonly [Facet in keyof AttackWeaponFacets]-?: (
+    facets: AttackWeaponFacets,
+    weapon: AttackWeaponFacts,
+  ) => boolean;
+} = {
+  weaponCategory: (facets, weapon) =>
+    facets.weaponCategory === undefined ||
+    facets.weaponCategory === weapon.category,
+  weaponUsage: (facets, weapon) =>
+    facets.weaponUsage === undefined || facets.weaponUsage === weapon.usage,
+  weaponProperties: (facets, weapon) =>
+    facets.weaponProperties === undefined ||
+    facets.weaponProperties.every((property) =>
+      weapon.properties.includes(property),
+    ),
+};
+
 /** Each facet compares one value, or every listed property. */
 const ATTACK_OUTCOME_FACET_MATCHERS: {
   readonly [Facet in AttackOutcomeFacet]: {
@@ -201,22 +304,11 @@ const ATTACK_OUTCOME_FACET_MATCHERS: {
     (facts) => facts.attackAbility,
   ),
   turn: valueFacetMatcher("turn", (facts) => facts.turn),
-  weaponMastery: valueFacetMatcher(
-    "weaponMastery",
-    (facts) => facts.weaponMastery,
-  ),
-  weaponCategory: valueFacetMatcher(
-    "weaponCategory",
-    (facts) => facts.weapon?.category,
-  ),
-  weaponUsage: valueFacetMatcher("weaponUsage", (facts) => facts.weapon?.usage),
+  weaponMastery: valueFacetMatcher("weaponMastery", attackWeaponMastery),
+  weaponCategory: weaponFacetMatcher("weaponCategory"),
+  weaponUsage: weaponFacetMatcher("weaponUsage"),
   weaponProperties: {
-    holds: ({ weaponProperties }, { weapon }) =>
-      weaponProperties === undefined ||
-      (weapon !== undefined &&
-        weaponProperties.every((property) =>
-          weapon.properties.includes(property),
-        )),
+    holds: weaponFacetHolds("weaponProperties"),
     narrows: (named, required) =>
       required.weaponProperties === undefined ||
       (named.weaponProperties !== undefined &&
@@ -228,10 +320,10 @@ const ATTACK_OUTCOME_FACET_MATCHERS: {
 
 /** A facet that names one value, compared with the attack's value. */
 function valueFacetMatcher<
-  Facet extends Exclude<AttackOutcomeFacet, "weaponProperties">,
+  Facet extends Exclude<AttackOutcomeFacet, keyof AttackWeaponFacets>,
 >(
   facet: Facet,
-  attackValue: (facts: AttackOutcomeFacts) => string | undefined,
+  attackValue: (facts: AttackOutcomeFacts) => string,
 ): {
   readonly holds: AttackOutcomeFacetHolds;
   readonly narrows: AttackOutcomeFacetNarrows;
@@ -239,9 +331,51 @@ function valueFacetMatcher<
   return {
     holds: (facets, facts) =>
       facets[facet] === undefined || facets[facet] === attackValue(facts),
-    narrows: (named, required) =>
-      required[facet] === undefined || named[facet] === required[facet],
+    narrows: valueFacetNarrows(facet),
   };
+}
+
+/** A weapon facet that names one value, compared with the weapon's value. */
+function weaponFacetMatcher(facet: "weaponCategory" | "weaponUsage"): {
+  readonly holds: AttackOutcomeFacetHolds;
+  readonly narrows: AttackOutcomeFacetNarrows;
+} {
+  return { holds: weaponFacetHolds(facet), narrows: valueFacetNarrows(facet) };
+}
+
+/** An alternative naming one value is narrower only with the same value. */
+function valueFacetNarrows(
+  facet: Exclude<AttackOutcomeFacet, "weaponProperties">,
+): AttackOutcomeFacetNarrows {
+  return (named, required) =>
+    required[facet] === undefined || named[facet] === required[facet];
+}
+
+/** A weapon facet holds only for an attack made with a weapon. */
+function weaponFacetHolds(
+  facet: keyof AttackWeaponFacets,
+): AttackOutcomeFacetHolds {
+  return (facets, facts) => {
+    const weapon = attackWeapon(facts);
+    return (
+      facets[facet] === undefined ||
+      (weapon !== undefined && ATTACK_WEAPON_FACET_HOLDS[facet](facets, weapon))
+    );
+  };
+}
+
+/**
+ * Whether every weapon facet the alternative names holds for this weapon.
+ * Martial Arts reads its Monk weapons this way, with the same alternatives
+ * Stunning Strike's trigger names.
+ */
+export function attackWeaponFacetsHold(
+  facets: AttackWeaponFacets,
+  weapon: AttackWeaponFacts,
+): boolean {
+  return ATTACK_WEAPON_FACETS.every((facet) =>
+    ATTACK_WEAPON_FACET_HOLDS[facet](facets, weapon),
+  );
 }
 
 /** Whether every facet the alternative names holds for the attack. */

@@ -1,15 +1,15 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
-import type {
-  AttackOutcomeEvent,
-  AttackOutcomeFacets,
-  AttackOutcomeFilter,
-  AttackOutcomeTrigger,
+import {
+  ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY,
+  type AttackOutcomeEvent,
+  type AttackOutcomeFacets,
+  type AttackOutcomeFilter,
+  type AttackOutcomeTrigger,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
   AttackOutcomeFacets as AuthoredAttackOutcomeFacets,
   AttackOutcomeTrigger as AuthoredAttackOutcomeTrigger,
 } from "@dnd/surface/surface/types";
-import { ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY } from "../attack-weapon-property.ts";
 
 const ATTACK_OUTCOME_EVENT_BY_AUTHORED_EVENT = {
   attack_made: "attackMade",

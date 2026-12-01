@@ -7292,7 +7292,6 @@
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
-        "packages/battle-runtime/src/attack-weapon-property.ts",
         "packages/shared-algebras/src/martial-arts-algebra.ts"
       ],
       "status": "covered",
