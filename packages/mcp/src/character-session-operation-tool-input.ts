@@ -1,21 +1,20 @@
 import {
   CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES,
   CharacterSheetIdSchema,
-  RitualAttemptOrdinalSchema,
-  FindFamiliarRitualProgressSchema,
   CharacterSheetRetainedCompanionId,
   FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES,
 } from "@dnd/character-sheet-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { CharacterBuildClassLevelGainSchema } from "@dnd/character-creation-runtime";
-import {
-  PositiveElapsedTimeTicksSchema,
-  TIME_SPAN_UNITS,
-} from "@dnd/shared/elapsed-time";
+import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { StatBlockId, UnitId } from "@dnd/shared/game-facts";
 import { DAMAGE_TYPES, WeaponGripSchema } from "@dnd/shared/types";
 import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
+import {
+  FindFamiliarRitualArgsSchema,
+  RetainedCompanionFormSelectionArgsSchema,
+} from "./character-session-companion-operation-input.ts";
 
 const NonNegativeIntegerSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
@@ -82,85 +81,6 @@ const SpellRestBenefitOperationArgsSchema = Schema.Struct({
   recipients: Schema.NonEmptyArray(SpellRestBenefitRecipientArgsSchema),
 });
 
-const RetainedCompanionNormalFormSelectionArgsSchema = Schema.Struct({
-  tag: Schema.Literal("normalNamedForm"),
-  formId: UnitId,
-});
-const RetainedCompanionChallengeRatingZeroBeastSelectionArgsSchema =
-  Schema.Struct({
-    tag: Schema.Literal("challengeRatingZeroBeast"),
-    statBlockId: StatBlockId,
-  });
-const RitualStartTableFacts = Schema.Struct({
-  readingSpellbookForSource: UnitId,
-  concentrationEstablished: Schema.Literal(true),
-  verbalAndSomaticComponentsAvailable: Schema.Literal(true),
-  burningIncenseValueGp: Schema.Number,
-});
-const ritualIntervalFields = {
-  expected: FindFamiliarRitualProgressSchema,
-  ticks: PositiveElapsedTimeTicksSchema,
-  readingSpellbookForSource: UnitId,
-  keptConcentration: Schema.Literal(true),
-  tookRequiredMagicActions: Schema.Literal(true),
-  suppliedVerbalAndSomaticComponents: Schema.Literal(true),
-  burningIncenseValueGp: Schema.Number,
-};
-const FindFamiliarRitualArgsSchema = Schema.Struct({
-  kind: Schema.Literal("findFamiliarRitual"),
-  step: Schema.Union([
-    Schema.Struct({
-      kind: Schema.Literal("start"),
-      expectedGeneration: RitualAttemptOrdinalSchema,
-      effect: Schema.Struct({
-        companionId: CharacterSheetRetainedCompanionId,
-        selectedForm: Schema.Union([
-          RetainedCompanionNormalFormSelectionArgsSchema,
-          RetainedCompanionChallengeRatingZeroBeastSelectionArgsSchema,
-        ]),
-        creatureTypeOverrideChoiceId: Schema.optionalKey(
-          Schema.Trimmed.check(Schema.isNonEmpty()),
-        ),
-      }),
-      table: RitualStartTableFacts,
-    }),
-    Schema.Struct({
-      kind: Schema.Literal("continuousCasting"),
-      ...ritualIntervalFields,
-    }),
-    Schema.Struct({
-      kind: Schema.Literal("completion"),
-      ...ritualIntervalFields,
-      tableConsumedBurningIncense: Schema.Literal(true),
-      placement: Schema.optionalKey(
-        Schema.Struct({
-          unoccupied: Schema.Literal(true),
-          feetFromCaster: Schema.Number.pipe(
-            Schema.check(Schema.isGreaterThanOrEqualTo(0)),
-          ),
-        }),
-      ),
-    }),
-    Schema.Struct({
-      kind: Schema.Literal("interrupt"),
-      expected: FindFamiliarRitualProgressSchema,
-      cause: Schema.Literals([
-        "concentrationBroken",
-        "stoppedReadingSpellbook",
-        "stoppedCasting",
-      ]),
-    }),
-  ]),
-});
-const RetainedCompanionSpecialFormSelectionArgsSchema = Schema.Struct({
-  tag: Schema.Literal("pactOfTheChainSpecialForm"),
-  formId: Schema.Trimmed.check(Schema.isNonEmpty()),
-});
-const RetainedCompanionFormSelectionArgsSchema = Schema.Union([
-  RetainedCompanionNormalFormSelectionArgsSchema,
-  RetainedCompanionChallengeRatingZeroBeastSelectionArgsSchema,
-  RetainedCompanionSpecialFormSelectionArgsSchema,
-]);
 const RetainedCompanionSourceArgsSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("spellSlotSpellCast"),
