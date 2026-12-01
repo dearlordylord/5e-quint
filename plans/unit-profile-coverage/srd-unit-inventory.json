@@ -11272,7 +11272,7 @@
         "source": "unit-claim",
         "kind": "character-fact-and-runtime-detached-split",
         "owner": "Character Sheet passive defense projection owner",
-        "reason": "Self-Restoration's promoted support is a Character Sheet/session transition over existing condition state plus a survival-rule projection. It does not add duplicate battle-local condition state or table survival state."
+        "reason": "The Battle End Turn reducer removes the elected condition from its existing ledger. Character Sheet retains the separate survival-rule projection."
       },
       "ownerEvidence": [
         {
@@ -11281,8 +11281,8 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "character-sheet-runtime",
-          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET at packages/character-sheet-runtime/src/passive-defenses.test.ts",
+          "owner": "character-sheet-runtime; battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SRD-029 at packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts",
           "status": "owner evidence present"
         }
       ],

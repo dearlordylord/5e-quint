@@ -1,3 +1,6 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRD-029 monk_self_restoration
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.SELF_RESTORATION_END_TURN
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.self-restoration-end-turn
 import {
   battleFrontierHoles,
   combatantConditions,

@@ -72,38 +72,38 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 176,
-      "numerator": 171,
+      "denominator": 177,
+      "numerator": 172,
       "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 176,
-      "numerator": 168,
+      "denominator": 177,
+      "numerator": 169,
       "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 221,
-      "numerator": 196,
+      "denominator": 222,
+      "numerator": 197,
       "percent": "88.7%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 221,
-      "numerator": 219,
+      "denominator": 222,
+      "numerator": 220,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 237,
-      "numerator": 195,
-      "percent": "82.3%"
+      "denominator": 238,
+      "numerator": 196,
+      "percent": "82.4%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 176,
-      "numerator": 171,
+      "denominator": 177,
+      "numerator": 172,
       "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 176,
-      "numerator": 171,
+      "denominator": 177,
+      "numerator": 172,
       "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
@@ -8554,19 +8554,48 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.self-restoration-end-turn",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "The Battle reducer consumes the retained Self-Restoration procedure binding and current condition ledger. Its one optional choice is scoped to the outgoing combatant and turn, with no Focus or action cost. Food and drink belong to the Character Sheet survival-rule projection.",
+      "taskRefs": [
+        "SRD-029"
+      ],
+      "title": "Earned Battle Self-Restoration condition removal at End Turn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/self-restoration-end-turn.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 221,
-        "numerator": 196,
+        "denominator": 222,
+        "numerator": 197,
         "percent": "88.7%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 221,
-        "numerator": 219,
+        "denominator": 222,
+        "numerator": 220,
         "percent": "99.1%"
       }
     },
@@ -12386,6 +12415,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
+          }
+        ],
+        "profileId": "unit-feature.self-restoration-end-turn",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12396,9 +12441,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 237,
-          "numerator": 195,
-          "percent": "82.3%"
+          "denominator": 238,
+          "numerator": 196,
+          "percent": "82.4%"
         }
       },
       "units": [
@@ -16244,6 +16289,28 @@
             }
           ],
           "unitId": "monk_open_hand_technique"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
+                }
+              ],
+              "profileId": "unit-feature.self-restoration-end-turn",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+              ]
+            }
+          ],
+          "unitId": "monk_self_restoration"
         },
         {
           "joinStatus": "covered",
@@ -24236,6 +24303,22 @@
         "stat-block.spell-invocation.restricted-self-only-at-will-condition"
       ],
       "taskId": "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "The earned SDK and focused Battle witnesses exercise the End Turn election, condition removal, decline, and stale replay.",
+      "profileIds": [
+        "unit-feature.self-restoration-end-turn"
+      ],
+      "taskId": "SRD-029"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Focused Quint examples execute earned ownership, current outgoing turn, single election, decline, and chosen-condition removal.",
+      "profileIds": [
+        "unit-feature.self-restoration-end-turn"
+      ],
+      "taskId": "SRD-029"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -24308,7 +24391,7 @@
         "installedUnitDenominator": 131,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 183,
+        "profileFactDenominator": 184,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 94,
@@ -29974,10 +30057,11 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet passive defense projection owner",
-          "reason": "Self-Restoration's promoted support is a Character Sheet/session transition over existing condition state plus a survival-rule projection. It does not add duplicate battle-local condition state or table survival state."
+          "reason": "The Battle End Turn reducer removes the elected condition from its existing ledger. Character Sheet retains the separate survival-rule projection."
         },
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.self-restoration-end-turn"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-MONK-SELF-RESTORATION-LEVEL-10"
@@ -29991,7 +30075,8 @@
           "level-10 Monk Self-Restoration ownership is read from retained CharacterBuild feature facts",
           "Character Sheet passive projection exposes the exact Charmed, Frightened, and Poisoned turn-end removable condition set",
           "the turn-end transition removes exactly one selected present condition from the sheet and rejects absent-condition use",
-          "food-and-drink Exhaustion prevention is projected as a sheet/session fact instead of an inert passive label"
+          "food-and-drink Exhaustion prevention is projected as a sheet/session fact instead of an inert passive label",
+          "own-turn Battle Self-Restoration elects at most one currently present Charmed, Frightened, or Poisoned condition, without an Action or Focus cost"
         ],
         "tag": "supported-profile"
       },
@@ -30001,6 +30086,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SRD-029"
         }
       ],
       "executableMechanics": true,
@@ -30026,6 +30116,35 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.self-restoration-end-turn",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "The Battle reducer consumes the retained Self-Restoration procedure binding and current condition ledger. Its one optional choice is scoped to the outgoing combatant and turn, with no Focus or action cost. Food and drink belong to the Character Sheet survival-rule projection.",
+          "taskRefs": [
+            "SRD-029"
+          ],
+          "title": "Earned Battle Self-Restoration condition removal at End Turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/self-restoration-end-turn.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
             }
           ]
         }

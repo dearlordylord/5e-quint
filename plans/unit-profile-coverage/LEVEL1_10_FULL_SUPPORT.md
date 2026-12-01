@@ -21,9 +21,9 @@ Strict level-9/10 final support blockers: 0.
 | Diagnostic product readiness | 1095/1095 (100%) |
 | Strict level-9/10 final support | 399/399 (100%) |
 | SRD authored product readiness | 174/174 (100%) |
-| Rules-kernel profile join | 136/136 (100%) |
-| Rules-kernel covered profile join | 124/136 (91.2%) |
-| Supported Unit rules-kernel chain | 162/203 (79.8%) |
+| Rules-kernel profile join | 137/137 (100%) |
+| Rules-kernel covered profile join | 125/137 (91.2%) |
+| Supported Unit rules-kernel chain | 163/204 (79.9%) |
 
 This report records source and Unit-profile dispositions. A passing disposition gate does not assert that every row executes through the default SDK; use the runtime/profile metric and direct SDK witnesses for that claim. Default Character Creation level limits are defined by [the production support gates](../../packages/character-creation-runtime/src/support-gates.ts).
 

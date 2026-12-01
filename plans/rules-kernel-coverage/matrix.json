@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 197,
-    "covered": 186,
+    "total": 198,
+    "covered": 187,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 157,
+      "battle": 158,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 186,
+      "covered": 187,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7269,6 +7269,33 @@
         "ASSUMPTIONS.md#a81-a-numeric-spell-effect-is-as-potent-as-the-size-of-its-change"
       ],
       "title": "Of the castings of one spell on a creature, only the most potent numeric effect of each kind applies, or the most recent of equally potent castings, while effects of different spells add up"
+    },
+    {
+      "id": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+      "kind": "profile-procedure",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/self-restoration-end-turn.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.self-restoration-end-turn"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 10: Self-Restoration"
+      ],
+      "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
     }
   ],
   "battleHoleFrontier": [
@@ -10571,6 +10598,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ongoing-feature-size-change"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"],
+      "profileId": "unit-feature.self-restoration-end-turn"
     }
   ],
   "qntOwnerRoles": [
@@ -14621,6 +14652,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models earned ownership, matching outgoing actor and turn, one election, decline, and exact eligible-condition removal.",
+      "obligationIds": ["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples cover eligible selection, decline, absent conditions, missing ownership, consumed choice and stale turn rejection.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -15563,6 +15606,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-see-invisibility.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration.qnt",
       "role": "semantic-core"
     },
     {
@@ -22712,6 +22760,31 @@
         "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
       ],
       "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "bool",
+        "int",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "set",
+        "membership",
+        "set-operators"
+      ],
+      "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -23142,6 +23215,7 @@
     "unit-feature.rogue-steady-aim",
     "unit-feature.save-damage-replacement",
     "unit-feature.self-bonus-action-healing",
+    "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",
     "unit-feature.weapon-critical-range-19",
