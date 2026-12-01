@@ -6405,7 +6405,7 @@ describe("Character Sheet battle handoff", () => {
       );
       for (const session of [battle, restored.session]) {
         const combatant = requireCombatant(session.state, observerId);
-        expect(combatant.conditions.blinded).toBe(true);
+        expect(combatant.standaloneConditions.blinded).toBe(true);
         expect(
           combatantPerceptionCommunicationProjection(combatant, session.context)
             .specialSenses,
@@ -15326,7 +15326,7 @@ function unitLibraryWithSyntheticClassBlindsight() {
       { level: feature.acquiredAtLevel, unitId: feature.id },
     ],
   } satisfies UnitRecord;
-  const lookup = (id: string) => {
+  const lookup: UnitCatalog["getUnit"] = (id) => {
     if (id === feature.id) return Option.some(feature);
     if (id === fighter.id) return Option.some(fighterWithSense);
     return unitLibrary.getUnit(id);
