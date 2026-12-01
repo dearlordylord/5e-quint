@@ -188,6 +188,7 @@ test.each([
               ...(blur
                 ? {
                     armorClass: defaultArmorClassState(),
+                    attack: null,
                     spellcasting: wizardSpellcasting({
                       preparedSpells: [
                         spellRecord("blur"),
@@ -264,7 +265,11 @@ test.each([
         tag: "invalid",
         reason: "invalidFill",
       });
-      expect(resolve([exposed, exposed])).toMatchObject({ tag: "needsHoles" });
+      expect(resolve([exposed, exposed])).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+      });
+      expect(resolve([exposed])).toMatchObject({ tag: "needsHoles" });
     }
     const selectedTarget = targetFill(target, statBlockCombatantId, [
       {
@@ -357,13 +362,7 @@ test.each([
       const ruled = resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
         ...resolution,
         fills: [selectedTarget, naturalOne],
-        tableD20TestCircumstanceDecisions: [
-          {
-            requestRef: request.requestRef,
-            testKind: "attackRoll",
-            source: "none",
-          },
-        ],
+        tableD20TestCircumstanceDecisions: [],
       });
       const completed = settleBattleRuntimeTransaction({
         session: current,

@@ -233,7 +233,8 @@ describe("battle runtime: Ranged Attacks in Close Combat", () => {
       const roll = result.envelope.frontier.holes.find(
         ({ kind }) => kind === "attackRoll",
       );
-      if (roll === undefined) throw new Error("Expected Shortbow roll hole.");
+      if (roll?.kind !== "attackRoll")
+        throw new Error("Expected Shortbow roll hole.");
       return roll.rollMode;
     }
 

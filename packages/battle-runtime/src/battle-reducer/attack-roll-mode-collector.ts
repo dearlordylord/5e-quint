@@ -496,7 +496,7 @@ function combatantHasHiddenOrInvisibleAttackRollBenefit(
     combatant !== undefined &&
     !combatantInvisibleBenefitDenied(combatant) &&
     (combatant.hidden !== null ||
-      (hasCondition(combatant.conditions, "invisible") &&
+      (hasCondition(combatantConditions(combatant), "invisible") &&
         !combatantHasSeeInvisibleAndEtherealEffect(observer)))
   );
 }
