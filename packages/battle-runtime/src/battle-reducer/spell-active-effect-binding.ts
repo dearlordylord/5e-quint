@@ -6,7 +6,7 @@ import { characterRetainedSpellProcedureExecution } from "../character-execution
 import type { SpellProcedureExecution } from "../procedure-execution/spell-procedure-execution.ts";
 import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import type { SpellPostDamageRider } from "../procedure-execution/spell-execution-vocabulary.ts";
-import { CREATURE_REVEAL_LIGHT_RADIUS_FEET } from "./domain-constants.ts";
+import { CREATURE_REVEAL_EMISSION_RADIUS_FEET } from "./domain-constants.ts";
 
 export function spellAttackRidersIncludeCreatureRevealPair(
   riders: readonly SpellPostDamageRider[],
@@ -18,7 +18,7 @@ export function spellAttackRidersIncludeCreatureRevealPair(
         rider.kind === "lightEmission" &&
         rider.emission.kind === "dim" &&
         Number(rider.emission.radiusFeet) ===
-          CREATURE_REVEAL_LIGHT_RADIUS_FEET &&
+          CREATURE_REVEAL_EMISSION_RADIUS_FEET &&
         rider.expiresAt === "endOfCasterNextTurn",
     )
   );

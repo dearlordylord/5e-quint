@@ -48,7 +48,7 @@ import {
   type BattleEffectExecutionRef,
   type BattleReplayStackDepth,
 } from "./identity.ts";
-import { CreatureRevealLightFactsSchema } from "./battle-reducer/domain-constants.ts";
+import { CreatureRevealEmissionFactsSchema } from "./battle-reducer/domain-constants.ts";
 import {
   spellAttackRidersIncludeCreatureRevealPair,
   spellOccurrenceSourceIncludesCreatureRevealPair,
@@ -634,7 +634,7 @@ function validateRetainedProcedureBindings(
   return Result.succeed(undefined);
 }
 
-const isCreatureRevealLight = Schema.is(CreatureRevealLightFactsSchema);
+const isCreatureRevealEmission = Schema.is(CreatureRevealEmissionFactsSchema);
 
 type RevealPairState = BattleRuntimeSessionContinuation["state"];
 type StoredRevealEmitter = Extract<
@@ -689,7 +689,7 @@ function retainedRevealMatchesEmitter(
   if (reveal?.kind !== "invisibleBenefitDenied") return false;
   return (
     creatureRevealEndsWithEmitter(reveal, emitter) &&
-    isCreatureRevealLight({
+    isCreatureRevealEmission({
       emission: emitter.emission,
       opaqueCoverInteraction: emitter.opaqueCoverInteraction,
     })

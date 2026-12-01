@@ -131,8 +131,8 @@ import {
   ongoingSpellEffectRefKey,
 } from "./magic-suppression-ongoing-effect.ts";
 import {
-  CREATURE_REVEAL_LIGHT_FACTS,
-  CREATURE_REVEAL_LIGHT_RADIUS_FEET,
+  CREATURE_REVEAL_EMISSION_FACTS,
+  CREATURE_REVEAL_EMISSION_RADIUS_FEET,
   SPELL_CREATED_HELD_OBJECT_MELEE_REACH_FEET,
 } from "./domain-constants.ts";
 import {
@@ -1350,10 +1350,13 @@ export function applySpellLightEmitterEffects(
 }
 
 export function expireBattleLightEmitters(
-  emitters: readonly BattleStoredLightEmitter[],
+  state: BattleState,
   shouldExpire: (emitter: BattleStoredLightEmitter) => boolean,
-): readonly BattleStoredLightEmitter[] {
-  return emitters.filter((emitter) => !shouldExpire(emitter));
+): BattleState {
+  const lightEmitters = state.lightEmitters.filter(
+    (emitter) => !shouldExpire(emitter),
+  );
+  return { ...state, lightEmitters };
 }
 
 export function tickDurationBattleLightEmitters(
@@ -1549,7 +1552,8 @@ function lightEmitterFromPostDamageRider(
   };
   if (
     rider.emission.kind === "dim" &&
-    Number(rider.emission.radiusFeet) === CREATURE_REVEAL_LIGHT_RADIUS_FEET &&
+    Number(rider.emission.radiusFeet) ===
+      CREATURE_REVEAL_EMISSION_RADIUS_FEET &&
     expiresAt.kind === "endOfTurn" &&
     spellAttackRidersIncludeCreatureRevealPair(invocation.postDamageRiders)
   ) {
@@ -1567,7 +1571,7 @@ function lightEmitterFromPostDamageRider(
         ...base,
         kind: "spellLightEmitter",
         attachment,
-        ...CREATURE_REVEAL_LIGHT_FACTS,
+        ...CREATURE_REVEAL_EMISSION_FACTS,
         expiresAt,
         revealEffectRef,
       };

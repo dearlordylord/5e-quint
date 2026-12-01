@@ -614,7 +614,7 @@ test.each([false, true])(
     expect(actorId).toBe(spellTargetId);
     expect(round).toBe(monkTurn.state.initiative.round);
     const expiry = order.occurrences.find(
-      (entry) => entry.kind === "commandTurnEndExpiry",
+      (entry) => entry.kind === "compelledBehaviorTurnEndExpiry",
     );
     const restoration = order.occurrences.find(
       (entry) => entry.kind === "selfRestoration",
@@ -624,7 +624,12 @@ test.each([false, true])(
     expect(order.occurrences).toHaveLength(2);
     expect(expiry.occurrenceId).toBe(
       holeId(
-        JSON.stringify(["commandTurnEndExpiry", actorId, round, effectRef]),
+        JSON.stringify([
+          "compelledBehaviorTurnEndExpiry",
+          actorId,
+          round,
+          effectRef,
+        ]),
       ),
     );
     const orderFill = {

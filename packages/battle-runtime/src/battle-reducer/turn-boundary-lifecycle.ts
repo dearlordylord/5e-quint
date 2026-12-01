@@ -1253,21 +1253,20 @@ function expireEndOfTurnTimings(
   state: BattleState,
   turn: ParticipantTurn,
 ): BattleState {
-  return {
-    ...state,
-    combatants: expireEndOfTurnEffects(
-      state.combatants,
-      turn.actorId,
-      turn.round,
-    ),
-    lightEmitters: expireBattleLightEmitters(
-      state.lightEmitters,
-      (emitter) =>
-        emitter.expiresAt.kind === "endOfTurn" &&
-        emitter.expiresAt.combatantId === turn.actorId &&
-        emitter.expiresAt.round === turn.round,
-    ),
-  };
+  return expireBattleLightEmitters(
+    {
+      ...state,
+      combatants: expireEndOfTurnEffects(
+        state.combatants,
+        turn.actorId,
+        turn.round,
+      ),
+    },
+    (emitter) =>
+      emitter.expiresAt.kind === "endOfTurn" &&
+      emitter.expiresAt.combatantId === turn.actorId &&
+      emitter.expiresAt.round === turn.round,
+  );
 }
 
 /**
@@ -6043,7 +6042,7 @@ function resolveSeededOutgoingEffectOccurrence(
     ),
     Match.whenOr(
       { kind: "ongoingFeatureTurnEndExpiry" },
-      { kind: "lightEmitterTurnEndExpiry" },
+      { kind: "emitterTurnEndExpiry" },
       { kind: "creatureRevealTurnEndExpiry" },
       { kind: "steadyAimTurnEndExpiry" },
       (expiry) => ({
@@ -6054,7 +6053,7 @@ function resolveSeededOutgoingEffectOccurrence(
     ),
     Match.whenOr(
       { kind: "conditionTurnEndExpiry" },
-      { kind: "commandTurnEndExpiry" },
+      { kind: "compelledBehaviorTurnEndExpiry" },
       { kind: "attackRollPenaltyTurnEndExpiry" },
       { kind: "spellAttackRiderTurnEndExpiry" },
       ({ expiry }) => resolveTimedOutgoingEffectExpiry(state, turn, expiry),
@@ -6451,7 +6450,7 @@ function timedOutgoingConditionExpiries(
 
 type TimedOutgoingSingleEffectExpiry = {
   readonly kind:
-    | "commandTurnEndExpiry"
+    | "compelledBehaviorTurnEndExpiry"
     | "attackRollPenaltyTurnEndExpiry"
     | "spellAttackRiderTurnEndExpiry";
   readonly occurrenceId: BattleHoleId;
@@ -6470,7 +6469,7 @@ function timedOutgoingSingleEffectKind(
   if (!activeEffectExpiresAtOutgoingTurn(effect, turn)) return undefined;
   return Match.value(effect).pipe(
     Match.when({ kind: "compelledNextTurnBehavior" }, () =>
-      holderId === turn.actorId ? "commandTurnEndExpiry" : undefined,
+      holderId === turn.actorId ? "compelledBehaviorTurnEndExpiry" : undefined,
     ),
     Match.when({ kind: "nextAttackRollBySelf", mode: "disadvantage" }, () =>
       holderId === turn.actorId ? "attackRollPenaltyTurnEndExpiry" : undefined,
@@ -6572,7 +6571,7 @@ type TimedOutgoingIndependentExpiry =
       readonly effectRefs: readonly [BattleEffectExecutionRef];
     }
   | {
-      readonly kind: "lightEmitterTurnEndExpiry";
+      readonly kind: "emitterTurnEndExpiry";
       readonly occurrenceId: BattleHoleId;
       readonly effectRef: BattleEffectExecutionRef;
     };
@@ -6694,9 +6693,9 @@ function timedOutgoingIndependentExpiries(
         }
         return [
           {
-            kind: "lightEmitterTurnEndExpiry",
+            kind: "emitterTurnEndExpiry",
             occurrenceId: seededOutgoingEffectOccurrenceId(
-              "lightEmitterTurnEndExpiry",
+              "emitterTurnEndExpiry",
               turn,
               emitter.effectRef,
             ),
@@ -6759,7 +6758,7 @@ function applyTimedOutgoingIndependentExpiry(
       },
     ),
     Match.whenOr(
-      { kind: "lightEmitterTurnEndExpiry" },
+      { kind: "emitterTurnEndExpiry" },
       { kind: "creatureRevealTurnEndExpiry" },
       (expiry) => {
         const { effectRef } = expiry;
@@ -6767,17 +6766,14 @@ function applyTimedOutgoingIndependentExpiry(
           expiry.kind === "creatureRevealTurnEndExpiry"
             ? resolveTimedOutgoingEffectExpiry(state, turn, expiry).state
             : state;
-        return {
-          ...afterReveal,
-          lightEmitters: expireBattleLightEmitters(
-            afterReveal.lightEmitters,
-            (emitter) =>
-              emitter.effectRef === effectRef &&
-              emitter.expiresAt.kind === "endOfTurn" &&
-              emitter.expiresAt.combatantId === turn.actorId &&
-              emitter.expiresAt.round === turn.round,
-          ),
-        };
+        return expireBattleLightEmitters(
+          afterReveal,
+          (emitter) =>
+            emitter.effectRef === effectRef &&
+            emitter.expiresAt.kind === "endOfTurn" &&
+            emitter.expiresAt.combatantId === turn.actorId &&
+            emitter.expiresAt.round === turn.round,
+        );
       },
     ),
     Match.exhaustive,

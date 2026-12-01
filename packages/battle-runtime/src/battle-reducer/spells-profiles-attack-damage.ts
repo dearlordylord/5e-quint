@@ -48,7 +48,7 @@ import {
   type SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
-  CREATURE_REVEAL_LIGHT_RADIUS_FEET,
+  CREATURE_REVEAL_EMISSION_RADIUS_FEET,
   CHAINED_SPELL_ATTACK_CONTINUATION_LIMIT_KINDS,
 } from "./domain-constants.ts";
 import {
@@ -1188,7 +1188,7 @@ function dimLightPostDamageRider(
   >,
 ): SpellPostDamageRider | null {
   if (
-    effect.radiusFeet !== CREATURE_REVEAL_LIGHT_RADIUS_FEET ||
+    effect.radiusFeet !== CREATURE_REVEAL_EMISSION_RADIUS_FEET ||
     !isDimLightEmissionRiderShape(spell, phase)
   )
     return null;

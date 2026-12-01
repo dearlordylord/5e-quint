@@ -16,27 +16,27 @@ import type {
   Skill,
 } from "@dnd/surface/surface/types";
 
-export const CREATURE_REVEAL_LIGHT_RADIUS_FEET = 10;
-const CreatureRevealLightRadius = Schema.Literal(
-  CREATURE_REVEAL_LIGHT_RADIUS_FEET,
+export const CREATURE_REVEAL_EMISSION_RADIUS_FEET = 10;
+const CreatureRevealEmissionRadius = Schema.Literal(
+  CREATURE_REVEAL_EMISSION_RADIUS_FEET,
 ).pipe(Schema.brand("MovementFeet"));
-export const CREATURE_REVEAL_LIGHT_FACTS = {
+export const CREATURE_REVEAL_EMISSION_FACTS = {
   emission: {
     kind: "dim",
-    radiusFeet: CreatureRevealLightRadius.make(
-      CREATURE_REVEAL_LIGHT_RADIUS_FEET,
+    radiusFeet: CreatureRevealEmissionRadius.make(
+      CREATURE_REVEAL_EMISSION_RADIUS_FEET,
     ),
   },
   opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
 } as const;
-export const CreatureRevealLightFactsSchema = Schema.Struct({
+export const CreatureRevealEmissionFactsSchema = Schema.Struct({
   emission: Schema.Struct({
-    kind: Schema.Literal(CREATURE_REVEAL_LIGHT_FACTS.emission.kind),
-    radiusFeet: CreatureRevealLightRadius,
+    kind: Schema.Literal(CREATURE_REVEAL_EMISSION_FACTS.emission.kind),
+    radiusFeet: CreatureRevealEmissionRadius,
   }),
   opaqueCoverInteraction: Schema.Struct({
     kind: Schema.Literal(
-      CREATURE_REVEAL_LIGHT_FACTS.opaqueCoverInteraction.kind,
+      CREATURE_REVEAL_EMISSION_FACTS.opaqueCoverInteraction.kind,
     ),
   }),
 });

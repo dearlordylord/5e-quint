@@ -445,7 +445,7 @@ import {
   BATTLE_INITIAL_GRAPPLE_REJECTIONS,
   type PerceptionGatedAttackRollDefenseBypassSense,
   CRITICAL_HIT_THRESHOLDS,
-  type CREATURE_REVEAL_LIGHT_FACTS,
+  type CREATURE_REVEAL_EMISSION_FACTS,
   DIRECT_CONDITION_REMOVAL_CONDITIONS,
   type DuplicateHitInterceptionDuplicateCount as DuplicateHitInterceptionCount,
   type DuplicateHitInterceptionUnaffectedSense as DuplicateHitInterceptionUnaffectedSense,
@@ -611,27 +611,26 @@ export type BattleProjectedSpellLightEmitter = BattleSpellLightEmitterFacts &
 export type BattleTrackedOngoingSpellLightEmitter =
   BattleTrackedOngoingSpellLightEmitterMechanicalFacts &
     BattleEffectOccurrenceIdentity;
-type BattleCreatureInvisibleRevealLightEmitterFacts =
-  BattleSpellLightEmitterFacts &
-    typeof CREATURE_REVEAL_LIGHT_FACTS & {
-      readonly attachment: Extract<
-        BattleLightEmitterAttachment,
-        { readonly kind: "combatant" }
-      >;
-      readonly expiresAt: Extract<
-        BattleActiveEffectExpiration,
-        { readonly kind: "endOfTurn" }
-      >;
-      readonly sourceEffectId?: never;
-      readonly sourceSpellLevel?: never;
-      readonly revealEffectRef: BattleEffectExecutionRef;
-    };
+type BattleCreatureRevealEmitterFacts = BattleSpellLightEmitterFacts &
+  typeof CREATURE_REVEAL_EMISSION_FACTS & {
+    readonly attachment: Extract<
+      BattleLightEmitterAttachment,
+      { readonly kind: "combatant" }
+    >;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "endOfTurn" }
+    >;
+    readonly sourceEffectId?: never;
+    readonly sourceSpellLevel?: never;
+    readonly revealEffectRef: BattleEffectExecutionRef;
+  };
 export type BattleSpellLightEmitter = (
   | (BattleSpellLightEmitterFacts &
       BattleSpellLightEmitterVariantFacts & {
         readonly revealEffectRef?: never;
       })
-  | BattleCreatureInvisibleRevealLightEmitterFacts
+  | BattleCreatureRevealEmitterFacts
 ) &
   BattleEffectOccurrenceIdentity;
 export type BattleUnitFeatureLightEmitter = BattleActiveEffectSource & {
@@ -7510,10 +7509,10 @@ export const BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS = [
   "abilityD20RollModeRepeatSave",
   "conditionTurnEndExpiry",
   "ongoingFeatureTurnEndExpiry",
-  "lightEmitterTurnEndExpiry",
+  "emitterTurnEndExpiry",
   "creatureRevealTurnEndExpiry",
   "steadyAimTurnEndExpiry",
-  "commandTurnEndExpiry",
+  "compelledBehaviorTurnEndExpiry",
   "attackRollPenaltyTurnEndExpiry",
   "spellAttackRiderTurnEndExpiry",
   "spellTurnEndDamage",
