@@ -70,7 +70,10 @@ import {
   type BattleSpellProcedureExecution,
 } from "./character-execution-admission.ts";
 import { characterUnitProcedureRefsForAuthoredSelection } from "./battle-composition-admission.ts";
-import { creatureSpellProcedure, spellAttackHasSiphoningRepeat } from "./creature-spell-procedure.ts";
+import {
+  creatureSpellProcedure,
+  spellAttackHasSiphoningRepeat,
+} from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 
@@ -926,7 +929,7 @@ function presentedSiphoningSpellRepeat(
   context: BattleRuntimeContext,
   subject: Extract<
     CharacterProcedureBattleSubject,
-    { readonly tag: "actionSpell"; readonly mode: { readonly tag: "repeatSiphon" } }
+    { readonly tag: "actionSpell" }
   >,
 ): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> | undefined {
   const actor = state.combatants.get(subject.actorId);
@@ -937,7 +940,8 @@ function presentedSiphoningSpellRepeat(
     execution === undefined ||
     !spellAttackHasSiphoningRepeat(execution) ||
     execution.access.tag !== "spellEffect"
-  ) return undefined;
+  )
+    return undefined;
   const cast = spellPresentationSourceForProcedure(
     state,
     context,

@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ACTION.ATTACK_WEAPON_CHANGE
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { describe, expect, it } from "vitest";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
 import {
@@ -492,9 +493,10 @@ describe("readied Unarmed Strike options share the release weapon change", () =>
     expect(loadoutWeaponIsStowed(resolved.state, fighterId, longswordId)).toBe(
       true,
     );
-    expect(resolved.state.combatants.get(goblinId)?.conditions.prone).toBe(
-      true,
-    );
+    expect(
+      optionalCombatantConditions(resolved.state.combatants.get(goblinId))
+        ?.prone,
+    ).toBe(true);
     expect(resolved.state.currentTurnResources).toEqual(
       triggered.reported.state.currentTurnResources,
     );

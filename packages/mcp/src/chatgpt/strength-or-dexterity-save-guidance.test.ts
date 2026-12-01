@@ -29,13 +29,13 @@ function choices(
     {
       ability: "str",
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures,
     },
     {
       ability: "dex",
       targetRollModes: [],
-      targetFlatBonuses: [],
+      targetBonuses: [],
       targetAutomaticFailures,
     },
   ];

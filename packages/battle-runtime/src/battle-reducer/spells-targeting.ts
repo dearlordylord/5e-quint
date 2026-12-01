@@ -16,6 +16,7 @@ import {
   directTargetCover,
   type DirectTargetCover,
 } from "@dnd/shared-algebras/cover-algebra";
+import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { SIZES, type MovementFeet } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
@@ -721,7 +722,7 @@ function ordinarySpellTargetSpatialFactRequest(
                 requiresExactDistance: true as const,
                 requiresEnemyProximityQualification: true as const,
               }
-            : siphoningTouchRequiresReach(invocation)
+            : spellAttackHasSiphoningRepeat(invocation)
               ? { requiresExactDistance: true as const }
               : {}),
         },
@@ -742,16 +743,6 @@ export function spellAttackRequiresExactDistance(
     "attackKind" in invocation &&
     invocation.attackKind === "ranged_spell_attack" &&
     "rangeFeet" in invocation
-  );
-}
-
-function siphoningTouchRequiresReach(
-  invocation: RuntimeSpellProcedure,
-): invocation is RuntimeSpellProcedure & { readonly rangeFeet: MovementFeet } {
-  return (
-    invocation.procedure === "spellAttackDamage" &&
-    "repeatSiphonDurationTicks" in invocation &&
-    invocation.repeatSiphonDurationTicks !== undefined
   );
 }
 
@@ -1056,7 +1047,7 @@ export function spellTargetSpatialFactMatches(
   }
   if (
     spellAttackRequiresExactDistance(invocation) ||
-    siphoningTouchRequiresReach(invocation)
+    spellAttackHasSiphoningRepeat(invocation)
   ) {
     return (
       fact.distanceFeet !== undefined &&

@@ -8,6 +8,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reroll
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
+import {
+  battleCreatureWithActiveEffects,
+  combatantConditions,
+} from "../active-effect/condition-ledger.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
@@ -198,9 +202,6 @@ import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources,
   combatantsAfterSaveGatedConditionWithRepeatSpellEndedIfNoEffects,
-  conditionHadNonSpellSourceBeforeSpellEffect,
-  conditionsAfterApplyingSpellConditionEffects,
-  conditionsAfterExpiringSpellConditionEffects,
   spellConcentrationEffectSourceFromEffect,
 } from "./spell-condition-effects-helpers.ts";
 import { battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects } from "./spell-created-held-object.ts";
@@ -1556,11 +1557,11 @@ function expireStartOfTurnEffects(
   actorId: CombatantId,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
   const shouldExpire = (effect: BattleActiveEffect) =>
-    effect.kind === "brutalStrikeHamstring"
+    "expiresAt" in effect &&
+    (effect.expiresAt.kind === "startOfSourceTurn"
       ? effect.sourceCombatantId === actorId
-      : "expiresAt" in effect &&
-        effect.expiresAt.kind === "startOfTurn" &&
-        effect.expiresAt.combatantId === actorId;
+      : effect.expiresAt.kind === "startOfTurn" &&
+        effect.expiresAt.combatantId === actorId);
   const expiringSpellSources = [...combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.filter(
       (
@@ -1592,7 +1593,7 @@ function spellTurnStartDamageEffects(
     (effect): effect is SpellTurnStartDamageEffect =>
       (effect.kind === "spellCondition" &&
         effect.turnStartDamage !== null &&
-        hasCondition(combatant.conditions, effect.condition)) ||
+        hasCondition(combatantConditions(combatant), effect.condition)) ||
       effect.kind === "spellTurnStartDamageAndSave",
   );
 }
@@ -2498,37 +2499,16 @@ function applyHitPointBudgetConditionRepeatSaveFills(
     const activeEffectsWithoutPending = target.activeEffects.filter(
       (candidate) => candidate.effectRef !== effect.effectRef,
     );
-    const conditionsWithoutPending =
-      conditionsAfterExpiringSpellConditionEffects(
-        target.conditions,
-        activeEffectsWithoutPending,
-        [effect],
-      );
     const succeeded = save.value.outcomes[0]?.succeeded === true;
     if (succeeded) {
       return {
         ...nextState,
         combatants: new Map(nextCombatants).set(
           actorId,
-          battleCreatureWithActiveEffectsAndConditions(
-            target,
-            activeEffectsWithoutPending,
-            conditionsWithoutPending,
-          ),
+          battleCreatureWithActiveEffects(target, activeEffectsWithoutPending),
         ),
       };
     }
-    const targetWithoutPending: BattleCreatureState =
-      target.positiveHpUnconscious === null
-        ? {
-            ...target,
-            activeEffects: activeEffectsWithoutPending,
-            conditions: conditionsWithoutPending,
-          }
-        : {
-            ...target,
-            activeEffects: activeEffectsWithoutPending,
-          };
     const unconsciousEffect: Extract<
       BattleActiveEffect,
       { readonly kind: "stagedSaveConditionApplied" }
@@ -2537,10 +2517,6 @@ function applyHitPointBudgetConditionRepeatSaveFills(
       effectRef: effect.effectRef,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
-      conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
-        targetWithoutPending,
-        "unconscious",
-      ),
       expiresAt: {
         kind: "concentration" as const,
         combatantId: effect.sourceCombatantId,
@@ -2550,14 +2526,7 @@ function applyHitPointBudgetConditionRepeatSaveFills(
     const activeEffects = [...activeEffectsWithoutPending, unconsciousEffect];
     const nextMap = new Map(nextCombatants).set(
       actorId,
-      battleCreatureWithActiveEffectsAndConditions(
-        target,
-        activeEffects,
-        conditionsAfterApplyingSpellConditionEffects(
-          conditionsWithoutPending,
-          activeEffects,
-        ),
-      ),
+      battleCreatureWithActiveEffects(target, activeEffects),
     );
     const stateWithHitPointBudgetConditionFailure = {
       ...nextState,
@@ -2845,15 +2814,7 @@ function removeSpellConditionEffectFromCombatants(
         const activeEffects = target.activeEffects.filter(
           (effect) => effect.effectRef !== expiringEffect.effectRef,
         );
-        return battleCreatureWithActiveEffectsAndConditions(
-          target,
-          activeEffects,
-          conditionsAfterExpiringSpellConditionEffects(
-            target.conditions,
-            activeEffects,
-            [expiringEffect],
-          ),
-        );
+        return battleCreatureWithActiveEffects(target, activeEffects);
       },
     ),
     (updatedCombatants) =>
@@ -2903,15 +2864,7 @@ function removeUnitFeatureConditionEndTurnSaveEffectFromCombatants(
       const activeEffects = target.activeEffects.filter(
         (effect) => effect.effectRef !== expiringEffect.effectRef,
       );
-      return battleCreatureWithActiveEffectsAndConditions(
-        target,
-        activeEffects,
-        conditionsAfterExpiringSpellConditionEffects(
-          target.conditions,
-          activeEffects,
-          [expiringEffect],
-        ),
-      );
+      return battleCreatureWithActiveEffects(target, activeEffects);
     },
   ).combatants;
 }
@@ -2955,15 +2908,7 @@ function removeSaveGatedConditionWithRepeatEffectFromCombatants(
         const activeEffects = target.activeEffects.filter(
           (effect) => effect.effectRef !== expiringEffect.effectRef,
         );
-        return battleCreatureWithActiveEffectsAndConditions(
-          target,
-          activeEffects,
-          conditionsAfterExpiringSpellConditionEffects(
-            target.conditions,
-            activeEffects,
-            [expiringEffect],
-          ),
-        );
+        return battleCreatureWithActiveEffects(target, activeEffects);
       },
     ),
     (updatedCombatants) =>
@@ -3017,16 +2962,6 @@ export function updateCombatantWithActiveEffectOccurrence<
     tag: "updated",
     combatants: new Map(combatants).set(targetId, update(target)),
   };
-}
-
-function battleCreatureWithActiveEffectsAndConditions(
-  combatant: BattleCreatureState,
-  activeEffects: readonly BattleActiveEffect[],
-  conditions: BattleCreatureState["conditions"],
-): BattleCreatureState {
-  return combatant.positiveHpUnconscious === null
-    ? { ...combatant, activeEffects, conditions }
-    : { ...combatant, activeEffects };
 }
 
 function removeSpellTurnStartDamageAndSaveEffect(
@@ -3955,7 +3890,7 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
   if (!startTurnDeathSavingThrowRequired(actor)) {
     return ordinaryStartTurnOccurrenceAdvance(input.state);
   }
-  const hole = deathSavingThrowHole(input.input.sourceTurn.actorId);
+  const hole = deathSavingThrowHole(actor);
   const fills = input.input.fills.filter(
     (
       fill,
@@ -3994,6 +3929,7 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
     scope: { kind: "oneStep" },
     roll: { rollerId: input.input.sourceTurn.actorId, holeId: hole.holeId },
     fill,
+    rollModifiers: hole.d20RollModifiers ?? [],
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -4738,18 +4674,10 @@ function tickCombatantDurationEffects(input: {
     input.combatant,
     input.cohortEffectRefs,
   );
-  const nextCombatantBase: BattleCreatureState =
-    input.combatant.positiveHpUnconscious === null
-      ? {
-          ...input.combatant,
-          activeEffects: partition.activeEffects,
-          conditions: conditionsAfterExpiringSpellConditionEffects(
-            input.combatant.conditions,
-            partition.activeEffects,
-            partition.expiringEffects,
-          ),
-        }
-      : { ...input.combatant, activeEffects: partition.activeEffects };
+  const nextCombatantBase: BattleCreatureState = {
+    ...input.combatant,
+    activeEffects: partition.activeEffects,
+  };
   const nextCombatantWithHeldObjectState =
     battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects(
       nextCombatantBase,
@@ -4900,27 +4828,11 @@ function expireConcentrationDurationSourceWithFlySpeedGrantEndFallCleanupFrames(
         combatant.concentration?.effectKind === "spellEffect" &&
         combatant.concentration.sourceProcedureRef ===
           source.sourceProcedureRef;
-      const nextCombatantBase: BattleCreatureState =
-        combatant.positiveHpUnconscious === null
-          ? {
-              ...combatant,
-              concentration: concentrationExpired
-                ? null
-                : combatant.concentration,
-              activeEffects,
-              conditions: conditionsAfterExpiringSpellConditionEffects(
-                combatant.conditions,
-                activeEffects,
-                expiring,
-              ),
-            }
-          : {
-              ...combatant,
-              concentration: concentrationExpired
-                ? null
-                : combatant.concentration,
-              activeEffects,
-            };
+      const nextCombatantBase: BattleCreatureState = {
+        ...combatant,
+        concentration: concentrationExpired ? null : combatant.concentration,
+        activeEffects,
+      };
       const nextCombatantWithHeldObjectState =
         battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects(
           nextCombatantBase,
@@ -4975,18 +4887,10 @@ function expireActiveEffects(
       const activeEffects = combatant.activeEffects.filter(
         (effect) => !shouldExpire(effect),
       );
-      const nextCombatantBase: BattleCreatureState =
-        combatant.positiveHpUnconscious === null
-          ? {
-              ...combatant,
-              activeEffects,
-              conditions: conditionsAfterExpiringSpellConditionEffects(
-                combatant.conditions,
-                activeEffects,
-                expiring,
-              ),
-            }
-          : { ...combatant, activeEffects };
+      const nextCombatantBase: BattleCreatureState = {
+        ...combatant,
+        activeEffects,
+      };
       const nextCombatant = applyHitPointMaximumIncreaseExpiration(
         battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects(
           nextCombatantBase,

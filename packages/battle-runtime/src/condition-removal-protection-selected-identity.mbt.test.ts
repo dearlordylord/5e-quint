@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleStateWithAllocatedEffectOccurrencesForTest } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
@@ -33,8 +34,6 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
-  applyCondition,
-  battleCreatureStateWithKnockOutPreservedConditions,
   elapsedTimeTicks,
   hasCondition,
   type BattleState,
@@ -179,7 +178,6 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
       effect: {
         kind: "spellConditionEndTurnSave",
         condition: "paralyzed",
-        conditionHadNonSpellSource: false,
         heightenedSpellTargetDisadvantage: null,
         save: {
           ability: "wis",
@@ -198,7 +196,6 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
     effect: {
       kind: "spellCondition",
       condition: "poisoned",
-      conditionHadNonSpellSource: false,
       escape: null,
       turnStartDamage: null,
       expiresAt: {
@@ -207,22 +204,7 @@ function resolveLesserRestorationChoiceBattle(): BattleState {
       },
     },
   });
-  const target = requireCombatant(allocated.state, spellTargetId);
-  const state: BattleState = {
-    ...allocated.state,
-    combatants: new Map(allocated.state.combatants).set(
-      spellTargetId,
-      battleCreatureStateWithKnockOutPreservedConditions(
-        {
-          ...target,
-        },
-        applyCondition(
-          applyCondition(target.conditions, "paralyzed"),
-          "poisoned",
-        ),
-      ),
-    ),
-  };
+  const state: BattleState = allocated.state;
   const act = bonusSpellAct({
     session: battleRuntimeSessionForTest({ ...session, state }),
     spellId: lesserRestorationUnitId,
@@ -267,7 +249,6 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
     sourceProcedureRef: holdPersonProcedureRef,
     sourceCombatantId: spellCasterId,
     condition: "paralyzed" as const,
-    conditionHadNonSpellSource: false,
     heightenedSpellTargetDisadvantage: null,
     save: {
       ability: "wis" as const,
@@ -290,26 +271,15 @@ function resolveLesserRestorationConcentrationCleanupBattle(): BattleState {
     ],
   });
   const caster = requireCombatant(allocated.state, spellCasterId);
-  const target = requireCombatant(allocated.state, spellTargetId);
   const state: BattleState = {
     ...allocated.state,
-    combatants: new Map(allocated.state.combatants)
-      .set(spellCasterId, {
-        ...caster,
-        concentration: {
-          sourceProcedureRef: holdPersonProcedureRef,
-          effectKind: "spellEffect" as const,
-        },
-      })
-      .set(
-        spellTargetId,
-        battleCreatureStateWithKnockOutPreservedConditions(
-          {
-            ...target,
-          },
-          applyCondition(target.conditions, "paralyzed"),
-        ),
-      ),
+    combatants: new Map(allocated.state.combatants).set(spellCasterId, {
+      ...caster,
+      concentration: {
+        sourceProcedureRef: holdPersonProcedureRef,
+        effectKind: "spellEffect" as const,
+      },
+    }),
   };
   const act = bonusSpellAct({
     session: battleRuntimeSessionForTest({ ...session, state }),
@@ -356,7 +326,6 @@ function resolveProtectionFromPoisonBattle(): {
     effect: {
       kind: "spellCondition" as const,
       condition: "poisoned" as const,
-      conditionHadNonSpellSource: true,
       escape: null,
       turnStartDamage: null,
       expiresAt: {
@@ -365,19 +334,7 @@ function resolveProtectionFromPoisonBattle(): {
       },
     },
   });
-  const target = requireCombatant(allocated.state, spellTargetId);
-  const state: BattleState = {
-    ...allocated.state,
-    combatants: new Map(allocated.state.combatants).set(
-      spellTargetId,
-      battleCreatureStateWithKnockOutPreservedConditions(
-        {
-          ...target,
-        },
-        applyCondition(target.conditions, "poisoned"),
-      ),
-    ),
-  };
+  const state: BattleState = allocated.state;
   const act = spellAct({
     session: battleRuntimeSessionForTest({ ...session, state }),
     spellId: protectionFromPoisonUnitId,
@@ -424,8 +381,8 @@ function projectConditionRemovalProtectionSelectedIdentityState(
       effect.sourceProcedureRef === protectionProcedureRef,
   );
   return {
-    targetParalyzed: hasCondition(target.conditions, "paralyzed"),
-    targetPoisoned: hasCondition(target.conditions, "poisoned"),
+    targetParalyzed: hasCondition(combatantConditions(target), "paralyzed"),
+    targetPoisoned: hasCondition(combatantConditions(target), "poisoned"),
     targetEffectCount: target.activeEffects.length,
     casterConcentrating: caster.concentration !== null,
     targetHasPoisonResistance:

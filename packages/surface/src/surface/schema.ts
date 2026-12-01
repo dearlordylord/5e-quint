@@ -28,6 +28,7 @@ export {
   ActionRestrictionSchema,
   ActionRestrictionAllowedActionSchema,
   ActivationMechanicsSchema,
+  isRepeatableSiphoningMeleeSpellAttackMechanics,
   ActivationPhaseSchema,
   AnchorTargetSchema,
   AnchoredEventSchema,

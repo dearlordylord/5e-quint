@@ -3,6 +3,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
 } from "../battle-state-execution.ts";
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
 
 type HitPointMaximumIncreaseEffect = Extract<
   BattleActiveEffect,
@@ -16,25 +17,24 @@ export function effectiveHitPointMaximum(combatant: BattleCreatureState): Hp {
   );
 }
 
+/**
+ * What the creature's hit point maximum increases add: of the castings of one
+ * spell, only the largest increase applies ("Combining Spell Effects"), so
+ * two casters' Aid add one increase. Increases from different spells add up.
+ */
 export function appliedHitPointMaximumIncreaseAmount(
   effects: readonly BattleActiveEffect[],
 ): number {
-  const highestAmountBySpell = new Map<string, number>();
-  for (const effect of effects) {
-    if (effect.kind !== "hitPointMaximumIncrease") {
-      continue;
-    }
-    const amount = hitPointMaximumIncreaseAmount(effect);
-    const activeAmount =
-      highestAmountBySpell.get(effect.sourceProcedureRef) ?? 0;
-    if (amount > activeAmount) {
-      highestAmountBySpell.set(effect.sourceProcedureRef, amount);
-    }
-  }
-  return [...highestAmountBySpell.values()].reduce(
-    (total, amount) => total + amount,
-    0,
-  );
+  return combinedSpellEffects(
+    effects.filter(isHitPointMaximumIncreaseEffect),
+    hitPointMaximumIncreaseAmount,
+  ).reduce((total, effect) => total + hitPointMaximumIncreaseAmount(effect), 0);
+}
+
+function isHitPointMaximumIncreaseEffect(
+  effect: BattleActiveEffect,
+): effect is HitPointMaximumIncreaseEffect {
+  return effect.kind === "hitPointMaximumIncrease";
 }
 
 export function hitPointMaximumIncreaseAmount(

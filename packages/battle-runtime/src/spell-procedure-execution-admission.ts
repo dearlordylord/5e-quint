@@ -665,6 +665,7 @@ export function spellProcedureExecution(
         armorClassBonus: value.armorClassBonus,
         negatesRepeatedDamageAllocation: value.negatesRepeatedDamageAllocation,
         procedure: value.procedure,
+        spellCombiningKey: value.spell.spellCombiningKey,
         ...projectCastingFacts(value),
       }),
       saveGatedTurnConstraintBundle: (value) => ({
@@ -710,6 +711,7 @@ export function spellProcedureExecution(
             postDamageRiders: value.postDamageRiders,
             procedure: value.procedure,
             rangeFeet: value.rangeFeet,
+            spellCombiningKey: value.spell.spellCombiningKey,
             targeting: value.targeting,
             ...projectCastingFacts(value),
           })),
@@ -723,7 +725,11 @@ export function spellProcedureExecution(
             postDamageRiders: value.postDamageRiders,
             procedure: value.procedure,
             rangeFeet: value.rangeFeet,
+            spellCombiningKey: value.spell.spellCombiningKey,
             targeting: value.targeting,
+            ...(value.repeatSiphonDurationTicks === undefined
+              ? {}
+              : { repeatSiphonDurationTicks: value.repeatSiphonDurationTicks }),
             ...projectCastingFacts(value),
           })),
           Match.exhaustive,

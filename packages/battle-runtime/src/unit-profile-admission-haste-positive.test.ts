@@ -1,3 +1,6 @@
+import { CompositeTargetBuffSpeedRatioSchema } from "./battle-reducer/spell-procedure-profiles/composite-target-buff.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -33,7 +36,6 @@ import {
   spellMechanicsRootPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { SpellMechanics, SpellRecord } from "@dnd/surface/surface/types";
-import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
@@ -63,7 +65,7 @@ import {
   spellAdmissionSource,
   spellRecord,
 } from "./unit-profile-admission-spell-record.test-support.ts";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import {
   battleUnitRefWithSupportProfiles,
   breakBattleConcentration,
@@ -229,7 +231,7 @@ describe("compositeTargetBuffWithAftermath static mechanics admission", () => {
       procedure: "compositeTargetBuffWithAftermath",
       rangeFeet: 30,
       activeEffects: {
-        speedRatio: { numerator: 2, denominator: 1 },
+        speedRatio: { change: { kind: "ratio", numerator: 2, denominator: 1 } },
         armorClassBonus: { bonus: 2 },
         dexteritySavingThrowAdvantage: {
           ability: "dex",
@@ -240,6 +242,19 @@ describe("compositeTargetBuffWithAftermath static mechanics admission", () => {
       },
     });
     expect(invocations[0]?.spell).not.toHaveProperty("mechanics");
+  });
+
+  test("rejects a zero operand in a Speed ratio", () => {
+    const acceptsRatio = Schema.is(CompositeTargetBuffSpeedRatioSchema);
+    expect(acceptsRatio({ kind: "ratio", numerator: 2, denominator: 1 })).toBe(
+      true,
+    );
+    expect(acceptsRatio({ kind: "ratio", numerator: 0, denominator: 1 })).toBe(
+      false,
+    );
+    expect(acceptsRatio({ kind: "ratio", numerator: 1, denominator: 0 })).toBe(
+      false,
+    );
   });
 
   test("recognizes renamed synthetic mechanics without authored identity dispatch", () => {
@@ -620,14 +635,14 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(Number(effectiveWalkSpeed(resolved.state, target))).toBe(60);
     expect(target.activeEffects.map((effect) => effect.kind)).toEqual(
       expect.arrayContaining([
-        "speedRatio",
+        "speedModifier",
         "spellArmorClassBonus",
         "savingThrowRollMode",
         "spellGrantedActionResource",
       ]),
     );
     const hasteEffects = target.activeEffects.filter((effect) =>
-      isHastePositiveEffectKind(effect.kind),
+      isHastePositiveEffect(effect),
     );
     expect(hasteEffects).toHaveLength(5);
     expect(hasteEffects.every((effect) => "effectRef" in effect)).toBe(true);
@@ -964,7 +979,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const ended = breakBattleConcentration(resolved.state, spellCasterId);
     const caster = requireCombatant(ended, spellCasterId);
     expect(caster.concentration).toBeNull();
-    expect(hasCondition(caster.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(caster), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended, caster))).toBe(0);
     expect(
       caster.activeEffects.some(
@@ -1004,12 +1021,15 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(caster.concentration).toBeNull();
     expect(hasHastePositiveEffects(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
     const lethargyRefs = target.activeEffects.flatMap((effect) =>
-      (effect.kind === "spellCondition" || effect.kind === "spellSpeedZero") &&
+      (effect.kind === "spellCondition" ||
+        (effect.kind === "speedModifier" && effect.change.kind === "zero")) &&
       "effectRef" in effect
         ? [effect.effectRef]
         : [],
@@ -1043,7 +1063,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(target.concentration).toBeNull();
     expect(hasSyntheticTargetConcentrationEffect(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1116,10 +1138,14 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const caster = requireCombatant(ended.state, spellCasterId);
     const target = requireCombatant(ended.state, spellTargetId);
     expect(caster.concentration).toBeNull();
-    expect(hasCondition(caster.conditions, "incapacitated")).toBe(false);
+    expect(hasCondition(combatantConditions(caster), "incapacitated")).toBe(
+      false,
+    );
     expect(target.concentration).toBeNull();
     expect(hasSyntheticTargetConcentrationEffect(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(ended.state, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1153,7 +1179,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(hasHasteLethargyCondition(target)).toBe(false);
     expect(hasHasteSpeedZero(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(afterTargetTurn, target))).toBe(30);
   });
 
@@ -1185,7 +1213,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(caster.concentration).toBeNull();
     expect(hasHastePositiveEffects(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(nextRound, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1227,7 +1257,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHastePositiveEffects(target)).toBe(false);
     expect(hasHasteLethargyCondition(target)).toBe(false);
     expect(hasHasteSpeedZero(target)).toBe(false);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(false);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      false,
+    );
     expect(Number(effectiveWalkSpeed(afterTargetTurn, target))).toBe(30);
   });
 
@@ -1252,7 +1284,7 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     });
     const firstTarget = requireCombatant(first.state, spellTargetId);
     const firstHasteRefs = firstTarget.activeEffects.flatMap((effect) =>
-      isHastePositiveEffectKind(effect.kind) && "effectRef" in effect
+      isHastePositiveEffect(effect) && "effectRef" in effect
         ? [effect.effectRef]
         : [],
     );
@@ -1278,7 +1310,7 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const caster = requireCombatant(second.state, spellCasterId);
     const target = requireCombatant(second.state, spellTargetId);
     const secondHasteRefs = target.activeEffects.flatMap((effect) =>
-      isHastePositiveEffectKind(effect.kind) && "effectRef" in effect
+      isHastePositiveEffect(effect) && "effectRef" in effect
         ? [effect.effectRef]
         : [],
     );
@@ -1292,7 +1324,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHastePositiveEffects(target)).toBe(true);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
-    expect(hasCondition(target.conditions, "incapacitated")).toBe(true);
+    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
+      true,
+    );
     expect(Number(effectiveWalkSpeed(second.state, target))).toBe(0);
     expect(secondHasteRefs).toHaveLength(5);
     expect(secondHasteRefs.every((ref) => !firstHasteRefs.includes(ref))).toBe(
@@ -1374,19 +1408,19 @@ function expectEndTurn(state: BattleState, actorId: CombatantId): BattleState {
 function hasHastePositiveEffects(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      isHastePositiveEffectKind(effect.kind) &&
+      isHastePositiveEffect(effect) &&
       "sourceProcedureRef" in effect &&
       effect.sourceCombatantId === spellCasterId,
   );
 }
 
-function isHastePositiveEffectKind(kind: BattleActiveEffect["kind"]): boolean {
+function isHastePositiveEffect(effect: BattleActiveEffect): boolean {
   return (
-    kind === "speedRatio" ||
-    kind === "spellArmorClassBonus" ||
-    kind === "savingThrowRollMode" ||
-    kind === "spellGrantedActionResource" ||
-    kind === "spellEndTargetState"
+    (effect.kind === "speedModifier" && effect.change.kind === "ratio") ||
+    effect.kind === "spellArmorClassBonus" ||
+    effect.kind === "savingThrowRollMode" ||
+    effect.kind === "spellGrantedActionResource" ||
+    effect.kind === "spellEndTargetState"
   );
 }
 
@@ -1402,7 +1436,8 @@ function hasHasteLethargyCondition(combatant: BattleCreatureState): boolean {
 function hasHasteSpeedZero(combatant: BattleCreatureState): boolean {
   return combatant.activeEffects.some(
     (effect) =>
-      effect.kind === "spellSpeedZero" &&
+      effect.kind === "speedModifier" &&
+      effect.change.kind === "zero" &&
       effect.sourceCombatantId === spellCasterId,
   );
 }
@@ -1413,6 +1448,7 @@ function stateWithSyntheticTargetConcentration(
   const target = requireCombatant(state, spellTargetId);
   const concentrationEffect = {
     kind: "spellArmorClassBonus",
+    spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
     sourceProcedureRef: battleProcedureExecutionRefForTest(
       "synthetic-target-concentration-fixture",
     ),
@@ -1467,7 +1503,10 @@ function stateWithDirectIncapacitated(
     ...state,
     combatants: new Map(state.combatants).set(combatantId, {
       ...combatant,
-      conditions: applyCondition(combatant.conditions, "incapacitated"),
+      standaloneConditions: applyCondition(
+        combatant.standaloneConditions,
+        "incapacitated",
+      ),
     }),
   };
 }
@@ -1598,7 +1637,9 @@ defineSelectedIdentityReplayWitness({
                 requireCombatant(resolved.state, spellTargetId),
               ),
               targetLethargic: hasCondition(
-                requireCombatant(resolved.state, spellTargetId).conditions,
+                combatantConditions(
+                  requireCombatant(resolved.state, spellTargetId),
+                ),
                 "incapacitated",
               ),
             };
@@ -1623,7 +1664,10 @@ defineSelectedIdentityReplayWitness({
               unitId: hasteUnitId,
               procedure: "hasteLethargy",
               targetHasHaste: hasHastePositiveEffects(target),
-              targetLethargic: hasCondition(target.conditions, "incapacitated"),
+              targetLethargic: hasCondition(
+                combatantConditions(target),
+                "incapacitated",
+              ),
             };
           },
         },

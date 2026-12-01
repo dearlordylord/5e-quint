@@ -146,7 +146,7 @@ describe("L12G deterministic Danger Sense admission", () => {
       combatants: new Map(state.state.combatants).set(spellTargetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(target.conditions, "incapacitated"),
+          applyCondition(target.standaloneConditions, "incapacitated"),
         ),
       }),
     };
@@ -200,7 +200,7 @@ describe("L12G deterministic Danger Sense admission", () => {
       combatants: new Map(session.state.combatants).set(spellTargetId, {
         ...battleCreatureStateWithKnockOutPreservedConditions(
           target,
-          applyCondition(target.conditions, "incapacitated"),
+          applyCondition(target.standaloneConditions, "incapacitated"),
         ),
       }),
     };
@@ -389,7 +389,7 @@ function dangerSenseGreaseGroundHazardBattle(input?: {
     nextCombatants.set(spellTargetId, {
       ...battleCreatureStateWithKnockOutPreservedConditions(
         target,
-        applyCondition(target.conditions, "incapacitated"),
+        applyCondition(target.standaloneConditions, "incapacitated"),
       ),
     });
   }

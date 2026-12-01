@@ -1,4 +1,5 @@
 import type { SpellInvocationCastingFacts } from "./spell-invocation-casting-facts.ts";
+import type { SpellCombiningKey } from "./spell-combining-key.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { SaveCoverBenefit } from "@dnd/shared-algebras/cover-algebra";
 import type { CreatureType } from "@dnd/shared/game-facts";
@@ -28,6 +29,7 @@ import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
   BattleSpellActiveEffectTemplate,
+  BattleSpellSpeedModifierEffect,
   DirectConditionSpellActiveEffectTemplate,
   MarkedDamageRiderRetargetTiming,
   PersistentArmorSpellActiveEffect,
@@ -658,7 +660,7 @@ export type CompositeTargetBuffWithAftermathSpellProcedureExecution =
     readonly actionCost: "magicAction" | "bonusAction";
     readonly activeEffects: {
       readonly speedRatio: BattleSpellActiveEffectTemplate<
-        Extract<BattleActiveEffect, { readonly kind: "speedRatio" }>
+        BattleSpellSpeedModifierEffect<"ratio">
       >;
       readonly armorClassBonus: BattleSpellActiveEffectTemplate<
         Extract<BattleActiveEffect, { readonly kind: "spellArmorClassBonus" }>
@@ -1232,6 +1234,8 @@ export type TriggeredArmorDefenseSpellProcedureExecution =
     readonly negatesRepeatedDamageAllocation: true;
     readonly procedure: "triggeredArmorDefense";
     readonly resource: LeveledSpellInvocationResource;
+    /** The spell, for "Combining Spell Effects" with its Armor Class bonus. */
+    readonly spellCombiningKey: SpellCombiningKey;
   };
 
 export const StagedSaveConditionAutomaticSuccessPredicatesSchema = Schema.Tuple(
@@ -1333,6 +1337,8 @@ export type SpellAttackDamageClassCantripSpellProcedureExecution =
     readonly postDamageRiders: readonly SpellPostDamageRider[];
     readonly procedure: "spellAttackDamage";
     readonly rangeFeet: MovementFeet;
+    /** The spell, for "Combining Spell Effects" between its riders' effects. */
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly resource: CantripSpellInvocationResource;
     readonly targeting: SpellAttackDamageTargeting;
   };
@@ -1349,6 +1355,8 @@ export type SpellAttackDamagePreparedSpellProcedureExecution =
     readonly postDamageRiders: readonly SpellPostDamageRider[];
     readonly procedure: "spellAttackDamage";
     readonly rangeFeet: MovementFeet;
+    /** The spell, for "Combining Spell Effects" between its riders' effects. */
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly resource: LeveledSpellInvocationResource;
     readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
     readonly targeting: SpellAttackDamageTargeting;
@@ -1818,12 +1826,15 @@ type SpellExecutionWithLiveEffects<Execution> =
     ? LiveDynamicSpellProcedureExecution<Execution>
     : Execution;
 export type SpellExecutableExecutionOf<Input extends SpellProcedureInput> =
-  Input extends { readonly spellRuleFacts: SpellRuleExecutionFacts }
-    ? SpellExecutionWithLiveEffects<CorrelatedSpellExecution<Input>>
-    : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>> |
-      (Input["procedure"] extends "spellAttackDamage"
-        ? SpellSiphoningAttackLiveProcedureExecution
-        : never);
+  Input extends SpellProcedureInput
+    ?
+        | (Input extends { readonly spellRuleFacts: SpellRuleExecutionFacts }
+            ? SpellExecutionWithLiveEffects<CorrelatedSpellExecution<Input>>
+            : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>>)
+        | (Input["procedure"] extends "spellAttackDamage"
+            ? SpellSiphoningAttackLiveProcedureExecution
+            : never)
+    : never;
 export type BattleStoredSpellProcedureExecution =
   SpellProcedureExecution<AnyBattleSpellProcedureExecution>;
 export type RuntimeSpellProcedureExecution =

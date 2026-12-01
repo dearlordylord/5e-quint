@@ -19,6 +19,7 @@ import {
   type DamageType,
   type SpellMechanics,
 } from "@dnd/surface/surface/types";
+import { isRepeatableSiphoningMeleeSpellAttackMechanics } from "@dnd/surface/surface/schema";
 import type { BattleSpellAdmissionSource } from "../battle-state-execution.ts";
 import type { SpellDefinitionRuleFacts } from "../procedure-execution/spell-rule-facts.ts";
 import {
@@ -421,7 +422,10 @@ export function inspectSpellAttackDamageMechanics(
     source.mechanics.family === "activation" &&
     source.mechanics.repeatAttack !== undefined
   ) {
-    return inspectSiphoningTouchAttack(source.mechanics);
+    if (isRepeatableSiphoningMeleeSpellAttackMechanics(source.mechanics)) {
+      return inspectSiphoningTouchAttack(source.mechanics);
+    }
+    return { tag: "notRepresented" };
   }
   const candidate = spellAttackDamageCandidate(source.mechanics);
   if (candidate === null) return { tag: "notRepresented" };
@@ -455,10 +459,12 @@ export function inspectSpellAttackDamageMechanics(
   });
 }
 
-type SiphoningTouchMechanics = Extract<
-  SpellMechanics,
-  { readonly repeatAttack: object }
->;
+type SiphoningTouchMechanics =
+  typeof isRepeatableSiphoningMeleeSpellAttackMechanics extends (
+    value: unknown,
+  ) => value is infer Mechanics
+    ? Mechanics
+    : never;
 
 function inspectSiphoningTouchAttack(
   mechanics: SiphoningTouchMechanics,

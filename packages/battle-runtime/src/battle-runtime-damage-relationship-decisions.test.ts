@@ -89,7 +89,6 @@ describe("damage relationship decision protocol", () => {
       ),
       sourceCombatantId: fighterId,
       condition: "charmed",
-      conditionHadNonSpellSource: false,
       escape: { kind: "targetDamagedByCasterOrAlly" as const },
       turnStartDamage: null,
       expiresAt: {

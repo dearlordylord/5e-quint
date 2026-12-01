@@ -17,7 +17,7 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import rayOfEnfeeblementInput from "../../surface/content/ray_of_enfeeblement.json";
-import { requiredAbilityCheckRollMode } from "./battle-reducer/hole-helpers.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
 import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
@@ -251,9 +251,9 @@ describe("Ray of Enfeeblement D20 lifecycle profile admission", () => {
 
     expect(cast.tag).toBe("resolved");
     if (cast.tag !== "resolved") return;
-    expect(requiredAbilityCheckRollMode(cast.state, spellTargetId, "str")).toBe(
-      "disadvantage",
-    );
+    expect(
+      collectedAbilityCheckRollMode(cast.state, spellTargetId, "str"),
+    ).toBe("disadvantage");
     expect(
       savingThrowTargetModifiers(
         cast.state,

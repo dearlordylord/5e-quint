@@ -21,6 +21,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
 import { Match, Schema } from "effect";
+import { semanticRefinement } from "@dnd/shared/semantic-refinement";
 import { STANDARD_ACTION_KINDS } from "@dnd/shared/game-facts";
 import { WeaponGripSchema, type HandUse } from "@dnd/shared/types";
 import {
@@ -1116,24 +1117,22 @@ export const BattleSubjectSchema = Schema.Union([
     actorId: CombatantId,
     procedureRef: BattleProcedureExecutionRef,
     invocation: Schema.optionalKey(Schema.Never),
-    mode: InitialSpellSubjectModeSchema,
+    mode: SpellSubjectModeSchema,
     metamagic: Schema.optionalKey(SpellMetamagicSelectionsSchema),
-    componentWeaponObjectId: Schema.optionalKey(Schema.Never),
-  }),
-  Schema.Struct({
-    tag: Schema.Literal("actionSpell"),
-    actorId: CombatantId,
-    procedureRef: BattleProcedureExecutionRef,
-    invocation: Schema.optionalKey(Schema.Never),
-    mode: RepeatSiphoningSpellSubjectModeSchema,
-    metamagic: Schema.optionalKey(Schema.Never),
     componentWeaponObjectId: Schema.optionalKey(Schema.Never),
   }).check(
     Schema.makeFilter(
-      ({ actorId, procedureRef, mode }) =>
-        mode.turn.actorId === actorId &&
-        spellEffectProcedureSource(procedureRef) !== undefined &&
-        battleProcedureExecutionRefBelongsToCombatant(procedureRef, actorId),
+      ({ actorId, procedureRef, mode, metamagic }) =>
+        mode.tag !== "repeatSiphon" ||
+        (metamagic === undefined &&
+          mode.turn.actorId === actorId &&
+          spellEffectProcedureSource(procedureRef) !== undefined &&
+          battleProcedureExecutionRefBelongsToCombatant(procedureRef, actorId)),
+      {
+        ...semanticRefinement("siphoningRepeatSubjectOwnershipCorrelation"),
+        message:
+          "A Siphoning repeat must belong to its caster and cannot select Metamagic.",
+      },
     ),
   ),
   Schema.Struct({

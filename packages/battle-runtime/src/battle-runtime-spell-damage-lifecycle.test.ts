@@ -1,3 +1,4 @@
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { resourceCount } from "@dnd/shared/types";
 
@@ -304,7 +305,9 @@ describe("battle runtime: spell damage lifecycle replay", () => {
         ],
       }),
     ).state;
-    expect(state.combatants.get(fighterId)?.conditions.charmed).toBe(true);
+    expect(
+      optionalCombatantConditions(state.combatants.get(fighterId))?.charmed,
+    ).toBe(true);
     const activeCharmSource = state.combatants.get(charmSourceId);
     if (
       activeCharmSource?.origin.kind !== "character" ||
@@ -396,9 +399,10 @@ describe("battle runtime: spell damage lifecycle replay", () => {
 
     expect(resolved.state.combatants.get(fighterId)?.hp).toBe(Hp(1));
     expect(resolved.state.combatants.get(fighterId)?.concentration).toBeNull();
-    expect(resolved.state.combatants.get(fighterId)?.conditions.charmed).toBe(
-      false,
-    );
+    expect(
+      optionalCombatantConditions(resolved.state.combatants.get(fighterId))
+        ?.charmed,
+    ).toBe(false);
     expect(
       resolved.state.combatants
         .get(fighterId)

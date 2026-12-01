@@ -2247,7 +2247,7 @@ describe("Stat Block execution references", () => {
           dc: { kind: "caster_spell_save_dc" },
           areaChoices: [],
           targetRollModes: [],
-          targetFlatBonuses: [
+          targetBonuses: [
             {
               kind: "effect",
               targetId: actorId,
@@ -2270,7 +2270,7 @@ describe("Stat Block execution references", () => {
           combatantId: actorId,
           dc: 10,
           damageAmount: 1,
-          targetFlatBonuses: [
+          targetBonuses: [
             {
               kind: "effect",
               targetId: actorId,

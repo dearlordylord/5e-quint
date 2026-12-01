@@ -5233,48 +5233,58 @@ const SiphoningMeleeSpellAttackPhaseSchema = Schema.Struct({
   continue: optionalExact(ForbiddenValueSchema),
 });
 
-const RepeatableSiphoningMeleeSpellAttackMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
-  Schema.fieldsAssign(
-    Schema.Struct({
-      family: Schema.Literal("activation"),
-      castingTime: Schema.Struct({
-        kind: Schema.Literal("action"),
-        ritual: optionalExact(ForbiddenValueSchema),
-      }),
-      range: Schema.Struct({ kind: Schema.Literal("self") }),
-      duration: Schema.Struct({
-        kind: Schema.Literal("concentration"),
-        upTo: DurationValueSchema,
-        earlyEnd: optionalExact(ForbiddenValueSchema),
-        permanentIfMaintainedFull: optionalExact(ForbiddenValueSchema),
-      }),
-      phases: Schema.Tuple([SiphoningMeleeSpellAttackPhaseSchema]),
-      repeatAttack: Schema.Struct({
-        kind: Schema.Literal("on_caster_spends_action"),
-        laterTurnsOnly: optionalExact(ForbiddenValueSchema),
-        cost: Schema.Struct({
-          kind: Schema.Literal("standard_action"),
-          action: Schema.Literal("magic"),
-        }),
-      }),
-      deathAftermath: optionalExact(ForbiddenValueSchema),
-    }).fields,
-  ),
-);
+const RepeatAttackSchema = Schema.Struct({
+  kind: Schema.Literal("on_caster_spends_action"),
+  laterTurnsOnly: optionalExact(ForbiddenValueSchema),
+  cost: Schema.Struct({
+    kind: Schema.Literal("standard_action"),
+    action: Schema.Literal("magic"),
+  }),
+});
 
-export const ActivationMechanicsSchema = Schema.Union([
+const RepeatableSiphoningMeleeSpellAttackMechanicsSchema =
   SpellMechanicsHeaderSchema.pipe(
     Schema.fieldsAssign(
       Schema.Struct({
         family: Schema.Literal("activation"),
-        phases: nonEmpty(ActivationPhaseSchema),
-        deathAftermath: optionalExact(nonEmpty(SpellDeathAftermathSchema)),
-        repeatAttack: optionalExact(ForbiddenValueSchema),
+        castingTime: Schema.Struct({
+          kind: Schema.Literal("action"),
+          ritual: optionalExact(ForbiddenValueSchema),
+        }),
+        range: Schema.Struct({ kind: Schema.Literal("self") }),
+        duration: Schema.Struct({
+          kind: Schema.Literal("concentration"),
+          upTo: DurationValueSchema,
+          earlyEnd: optionalExact(ForbiddenValueSchema),
+          permanentIfMaintainedFull: optionalExact(ForbiddenValueSchema),
+        }),
+        phases: Schema.Tuple([SiphoningMeleeSpellAttackPhaseSchema]),
+        repeatAttack: RepeatAttackSchema,
+        deathAftermath: optionalExact(ForbiddenValueSchema),
       }).fields,
     ),
-  ),
+  );
+
+export const isRepeatableSiphoningMeleeSpellAttackMechanics = Schema.is(
   RepeatableSiphoningMeleeSpellAttackMechanicsSchema,
-]);
+);
+
+export const ActivationMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
+  Schema.fieldsAssign(
+    Schema.Struct({
+      family: Schema.Literal("activation"),
+      phases: nonEmpty(ActivationPhaseSchema),
+      deathAftermath: optionalExact(nonEmpty(SpellDeathAftermathSchema)),
+      repeatAttack: optionalExact(RepeatAttackSchema),
+    }).fields,
+  ),
+).check(
+  Schema.makeFilter(
+    (mechanics) =>
+      mechanics.repeatAttack === undefined ||
+      isRepeatableSiphoningMeleeSpellAttackMechanics(mechanics),
+  ),
+);
 
 /* v8 ignore start -- @preserve -- these exported declarative schemas initialize during full-suite collection before V8 attributes their statements; schema-spell-readers.test.ts decodes their shapes directly */
 export const ModalActivationMechanicsSchema =

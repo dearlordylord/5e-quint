@@ -1,3 +1,4 @@
+import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   AdmittedBattleResolutionInput,
@@ -120,7 +121,7 @@ export function wildShapeLifecycleTerminalRouteForResolution(
         ),
       ];
     }
-    if (isIncapacitated(after.conditions)) {
+    if (isIncapacitated(combatantConditions(after))) {
       return [
         discoverBattleActsRoute(
           "activeFormLifecycle",

@@ -28,7 +28,10 @@
           "value": {
             "kind": "target",
             "selection": {
-              "mode": "one"
+              "mode": "one",
+              "targetKinds": [
+                "creature"
+              ]
             }
           }
         },
@@ -77,6 +80,13 @@
     ],
     "range": {
       "kind": "self"
+    },
+    "repeatAttack": {
+      "cost": {
+        "action": "magic",
+        "kind": "standard_action"
+      },
+      "kind": "on_caster_spends_action"
     },
     "school": "necromancy"
   },

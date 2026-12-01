@@ -180,7 +180,6 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
             ),
             sourceCombatantId: fighterId,
             condition: "frightened",
-            conditionHadNonSpellSource: false,
             earlyEnd: null,
             turnRestriction: { kind: "moveActionOrBonusAction" },
             expiresAt: {

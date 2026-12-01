@@ -59,7 +59,11 @@ import {
   uncannyDodgeUnit,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import vampiricTouchInput from "../../surface/content/vampiric_touch.json";
+import {
+  decodeSpellRecordForTest,
+  spellRecord,
+} from "./unit-profile-admission-spell-record.test-support.ts";
 import { attackFillsForAttackHitReplay } from "./battle-reducer/attack-damage-events.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -861,7 +865,7 @@ function pendingReadiedSpellHoles(result: BattleRuntimeTransactionResult) {
 function interruptedTouchBattle(seeking: boolean) {
   const touchSpellcasting = wizardSpellcasting({
     cantrips: [],
-    preparedSpells: [spellRecord("vampiric_touch")],
+    preparedSpells: [decodeSpellRecordForTest(vampiricTouchInput)],
     spellSlots: [{ spellLevel: 3, count: 1 }],
   });
   return startBattleSessionRight({

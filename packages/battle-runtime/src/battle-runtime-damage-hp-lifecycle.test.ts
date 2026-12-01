@@ -1,8 +1,8 @@
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { unmodifiedDeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
-import {
-  applyCondition,
-  hasCondition,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { d20Roll, damageAmount, Hp, Round } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -124,6 +124,7 @@ describe("damage and hit point lifecycle helpers", () => {
       owner: target,
       effect: {
         kind: "hitPointMaximumIncrease",
+        spellCombiningKey: SpellCombiningKeySchema.make("aid"),
         sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
           session,
           aidCasterId,
@@ -157,6 +158,7 @@ describe("damage and hit point lifecycle helpers", () => {
         owner: increased,
         effect: {
           kind: "hitPointMaximumIncrease",
+          spellCombiningKey: SpellCombiningKeySchema.make("aid"),
           sourceProcedureRef: hpMaximumEffect.sourceProcedureRef,
           sourceCombatantId: aidCasterId,
           amount: 5,
@@ -270,7 +272,7 @@ describe("damage and hit point lifecycle helpers", () => {
       unmodifiedDeathSavingThrowRoll(d20Roll(1)),
     ).get(fighterId);
     expect(failedSave?.hp).toBe(zeroFighter.hp);
-    expect(deathSavingThrowHole(fighterId)).toMatchObject({
+    expect(deathSavingThrowHole(zeroFighter)).toMatchObject({
       kind: "deathSavingThrow",
       combatantId: fighterId,
     });
@@ -293,11 +295,13 @@ describe("damage and hit point lifecycle helpers", () => {
 
     expect(applyInitialZeroHpLifecycle(goblin)).toBe(goblin);
     expect(
-      battleCreatureStateWithKnockOutPreservedConditions(
-        goblin,
-        goblin.conditions,
-      ).conditions,
-    ).toEqual(goblin.conditions);
+      combatantConditions(
+        battleCreatureStateWithKnockOutPreservedConditions(
+          goblin,
+          goblin.standaloneConditions,
+        ),
+      ),
+    ).toEqual(combatantConditions(goblin));
     expect(
       battleCreatureStateWithDamageProjection(goblin, {
         effectiveDamage: 1,
@@ -708,7 +712,6 @@ describe("damage and hit point lifecycle helpers", () => {
         ),
         sourceCombatantId: fighterId,
         condition: "charmed",
-        conditionHadNonSpellSource: false,
         escape: { kind: "targetDamagedByCasterOrAlly" },
         turnStartDamage: null,
         expiresAt: {
@@ -719,7 +722,6 @@ describe("damage and hit point lifecycle helpers", () => {
     });
     const targetWithEscape = {
       ...escapeEffect.owner,
-      conditions: applyCondition(target.conditions, "charmed"),
       activeEffects: [escapeEffect.effect],
     };
     const escaped = removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
@@ -736,7 +738,9 @@ describe("damage and hit point lifecycle helpers", () => {
     if (escapedTarget === undefined) {
       throw new Error("Expected the Charm target after damage cleanup.");
     }
-    expect(hasCondition(escapedTarget.conditions, "charmed")).toBe(false);
+    expect(hasCondition(combatantConditions(escapedTarget), "charmed")).toBe(
+      false,
+    );
 
     const zeroGoblin = applyHpDamage(target, Number(target.hp), {
       deathFailuresAtZeroHp: 1,
@@ -762,8 +766,6 @@ describe("damage and hit point lifecycle helpers", () => {
           kind: "saveGatedConditionWithRepeat",
           sourceProcedureRef: concentrationProcedureRef,
           sourceCombatantId: fighterId,
-          conditionHadNonSpellProneSource: false,
-          conditionHadNonSpellIncapacitatedSource: false,
           repeatSaveRollMode: null,
           save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
           expiresAt: {
@@ -787,10 +789,7 @@ describe("damage and hit point lifecycle helpers", () => {
         .set(goblinId, {
           ...battleCreatureStateWithKnockOutPreservedConditions(
             concentrationEscapeEffect.owner,
-            applyCondition(
-              applyCondition(target.conditions, "prone"),
-              "incapacitated",
-            ),
+            target.standaloneConditions,
           ),
           activeEffects: [concentrationEscapeEffect.effect],
         }),
@@ -802,10 +801,13 @@ describe("damage and hit point lifecycle helpers", () => {
     );
     expect(broken.value.get(fighterId)?.concentration).toBeNull();
     expect(broken.value.get(goblinId)?.activeEffects).toEqual([]);
-    expect(broken.value.get(goblinId)?.conditions.prone).toBe(false);
-    expect(broken.value.get(goblinId)?.conditions.directIncapacitated).toBe(
+    expect(optionalCombatantConditions(broken.value.get(goblinId))?.prone).toBe(
       false,
     );
+    expect(
+      optionalCombatantConditions(broken.value.get(goblinId))
+        ?.directIncapacitated,
+    ).toBe(false);
     expect(broken.value.get(goblinId)?.positiveHpUnconscious).toBeNull();
   });
 });

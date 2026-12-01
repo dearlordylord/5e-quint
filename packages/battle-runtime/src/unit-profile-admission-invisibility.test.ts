@@ -1,3 +1,4 @@
+import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -934,13 +935,12 @@ function expectInvisibilityEffect(
   targetId: CombatantId,
 ): void {
   const target = requireCombatant(state, targetId);
-  expect(hasCondition(target.conditions, "invisible")).toBe(true);
+  expect(hasCondition(combatantConditions(target), "invisible")).toBe(true);
   expect(invisibilityEffects(state, targetId)).toEqual([
     expect.objectContaining({
       kind: "targetActionEndedSpellCondition",
       sourceCombatantId: spellCasterId,
       condition: "invisible",
-      conditionHadNonSpellSource: false,
       expiresAt: {
         kind: "concentration",
         combatantId: spellCasterId,
@@ -955,7 +955,7 @@ function expectNoInvisibilityEffect(
   targetId: CombatantId,
 ): void {
   const target = requireCombatant(state, targetId);
-  expect(hasCondition(target.conditions, "invisible")).toBe(false);
+  expect(hasCondition(combatantConditions(target), "invisible")).toBe(false);
   expect(invisibilityEffects(state, targetId)).toEqual([]);
 }
 

@@ -4,17 +4,12 @@
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
 import type {
   BattleActiveEffect,
-  BattleCreatureState,
   BattleExecutableSpellInvocation,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
-import {
-  combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
-  conditionHadNonSpellSourceBeforeSpellEffect,
-  conditionsAfterExpiringSpellConditionEffects,
-} from "./spell-condition-effects-helpers.ts";
+import { combatantsAfterConcentrationSpellEffectsEndedIfNoEffects } from "./spell-condition-effects-helpers.ts";
 
 type DirectConditionSpellInvocation = Extract<
   BattleExecutableSpellInvocation,
@@ -50,10 +45,6 @@ export function applyDirectConditionSpellEffects(
       effect: {
         ...invocation.activeEffect,
         sourceProcedureRef: invocation.sourceProcedureRef,
-        conditionHadNonSpellSource: conditionHadNonSpellSourceBeforeSpellEffect(
-          target,
-          invocation.activeEffect.condition,
-        ),
       },
     });
     const activeEffects = [
@@ -125,9 +116,6 @@ function battleStateAfterTargetActionConditionSourceEarlyEnd(
 ): BattleState {
   const combatants = new Map(
     [...state.combatants].map(([combatantId, combatant]) => {
-      const expiringEffects = combatant.activeEffects.filter((effect) =>
-        sameTargetActionConditionSource(effect, source),
-      );
       const activeEffects = combatant.activeEffects.filter(
         (effect) => !sameTargetActionConditionSource(effect, source),
       );
@@ -135,11 +123,7 @@ function battleStateAfterTargetActionConditionSourceEarlyEnd(
         combatantId,
         activeEffects.length === combatant.activeEffects.length
           ? combatant
-          : battleCreatureWithoutExpiringSpellEffects(
-              combatant,
-              activeEffects,
-              expiringEffects,
-            ),
+          : { ...combatant, activeEffects },
       ] as const;
     }),
   );
@@ -153,22 +137,4 @@ function battleStateAfterTargetActionConditionSourceEarlyEnd(
       },
     ),
   };
-}
-
-function battleCreatureWithoutExpiringSpellEffects(
-  combatant: BattleCreatureState,
-  activeEffects: readonly BattleActiveEffect[],
-  expiringEffects: readonly BattleActiveEffect[],
-): BattleCreatureState {
-  return combatant.positiveHpUnconscious === null
-    ? {
-        ...combatant,
-        activeEffects,
-        conditions: conditionsAfterExpiringSpellConditionEffects(
-          combatant.conditions,
-          activeEffects,
-          expiringEffects,
-        ),
-      }
-    : { ...combatant, activeEffects };
 }

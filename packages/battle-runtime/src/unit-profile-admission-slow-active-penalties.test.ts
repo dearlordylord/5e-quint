@@ -182,7 +182,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
         cast.state,
         { ability: "dex" },
         "everyCombatant",
-      ).targetFlatBonuses,
+      ).targetBonuses,
     ).toEqual([
       {
         kind: "effect",
@@ -197,7 +197,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
         cast.state,
         { ability: "wis" },
         "everyCombatant",
-      ).targetFlatBonuses,
+      ).targetBonuses,
     ).toEqual([]);
     expect(combatantCanTakeReactions(target)).toBe(false);
     expect(requireCombatant(cast.state, spellCasterId).concentration).toEqual({
@@ -328,7 +328,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
         saved.state,
         { ability: "dex" },
         "everyCombatant",
-      ).targetFlatBonuses,
+      ).targetBonuses,
     ).toEqual([]);
     expect(
       requireCombatant(saved.state, spellCasterId).concentration,
