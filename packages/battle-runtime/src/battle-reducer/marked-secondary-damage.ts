@@ -22,6 +22,7 @@ import {
   type BattleHoleId,
   type BattleOrdinaryHole,
   type BattleState,
+  type BattleTargetSpatialFact,
   type SpellMarkedDamageRider,
 } from "../battle-state-execution.ts";
 import {
@@ -82,31 +83,38 @@ function markedSecondaryDamageOffer(input: {
 }): MarkedSecondaryDamageOffer | undefined {
   const owner = input.state.combatants.get(input.damageSourceId);
   if (
-    owner?.origin.kind !== "character" ||
+    !isCharacterBattleCreatureState(owner) ||
     input.damageAmount <= 0 ||
     zeroHpLifecycleIsTerminal(input.target)
   )
     return undefined;
+  return markedSecondaryDamageOfferForOwner(input, owner);
+}
+
+function markedSecondaryDamageOfferForOwner(
+  input: { readonly state: BattleState; readonly target: BattleCreatureState },
+  owner: CharacterBattleCreatureState,
+): MarkedSecondaryDamageOffer | undefined {
   for (const { procedureRef, procedure } of owner.origin.execution
     .procedureBindings) {
     if (
       procedure.kind !== "unitSupportProfile" ||
-      procedure.source.kind !== "intrinsic" ||
-      typeof procedure.execution !== "object" ||
-      procedure.execution.kind !== "markedDamageSecondaryTarget" ||
+      procedure.source.kind !== "intrinsic"
+    )
+      continue;
+    const feature = markedSecondaryDamageFeature(procedure);
+    if (
+      feature === undefined ||
       input.state.currentTurnResources.markedDamageSecondaryTargetUses?.includes(
         procedureRef,
       )
     )
       continue;
-    const feature = procedure.execution;
-    const mark = owner.activeEffects.find(
-      (effect): effect is SpellMarkedDamageRider =>
-        effect.kind === "spellMarkedDamageRider" &&
-        effect.sourceCombatantId === owner.combatantId &&
-        effect.targetCombatantId === input.target.combatantId &&
-        feature.markSpellProcedureRefs.includes(effect.sourceProcedureRef),
-    );
+    const mark = markedDamageRiderForTarget({
+      owner,
+      targetId: input.target.combatantId,
+      feature,
+    });
     if (mark !== undefined)
       return {
         owner,
@@ -121,6 +129,35 @@ function markedSecondaryDamageOffer(input: {
       };
   }
   return undefined;
+}
+
+function markedSecondaryDamageFeature(
+  procedure:
+    | CharacterBattleCreatureState["origin"]["execution"]["procedureBindings"][number]["procedure"]
+    | undefined,
+) {
+  return procedure?.kind === "unitSupportProfile" &&
+    typeof procedure.execution === "object" &&
+    procedure.execution.kind === "markedDamageSecondaryTarget"
+    ? procedure.execution
+    : undefined;
+}
+
+function markedDamageRiderForTarget(input: {
+  readonly owner: CharacterBattleCreatureState;
+  readonly targetId: CombatantId;
+  readonly feature: NonNullable<
+    ReturnType<typeof markedSecondaryDamageFeature>
+  >;
+}): SpellMarkedDamageRider | undefined {
+  const { owner, targetId, feature } = input;
+  return owner.activeEffects.find(
+    (effect): effect is SpellMarkedDamageRider =>
+      effect.kind === "spellMarkedDamageRider" &&
+      effect.sourceCombatantId === owner.combatantId &&
+      effect.targetCombatantId === targetId &&
+      feature.markSpellProcedureRefs.includes(effect.sourceProcedureRef),
+  );
 }
 
 const MARKED_DAMAGE_HOLE_PREFIX = "battle:marked-secondary-damage:";
@@ -218,13 +255,9 @@ function selectMarkedSecondaryDamage(input: {
       targetIds: [offer.originalTargetId],
     },
   } as const satisfies BattleOrdinaryHole;
-  const [answer, selected, roll, ...lifecycleFills] = fills;
+  const [answer, ...remaining] = fills;
   if (answer === undefined) return { tag: "needsHoles", holes: [decision] };
-  if (
-    answer.kind !== decision.kind ||
-    answer.holeId !== decision.holeId ||
-    (answer.value !== "use" && answer.value !== "decline")
-  )
+  if (!matchesMarkedDamageDecision(answer, decision.holeId))
     return {
       tag: "invalid",
       message: "Answer the current marked damage decision.",
@@ -236,6 +269,37 @@ function selectMarkedSecondaryDamage(input: {
           tag: "invalid",
           message: "Declining secondary damage takes no further fills.",
         };
+  return selectMarkedSecondaryTarget({
+    state,
+    offer,
+    occurrence,
+    choices,
+    answer,
+    fills: remaining,
+  });
+}
+
+function matchesMarkedDamageDecision(
+  answer: BattleFill,
+  expectedHoleId: BattleHoleId,
+): answer is AcceptedMarkedDamageFills[0] {
+  return (
+    answer.kind === "unitFeatureDecision" &&
+    answer.holeId === expectedHoleId &&
+    (answer.value === "use" || answer.value === "decline")
+  );
+}
+
+function selectMarkedSecondaryTarget(input: {
+  readonly state: BattleState;
+  readonly offer: MarkedSecondaryDamageOffer;
+  readonly occurrence: BattleHoleId;
+  readonly choices: readonly CombatantId[];
+  readonly answer: AcceptedMarkedDamageFills[0];
+  readonly fills: readonly BattleFill[];
+}): MarkedSecondaryDamageSelection {
+  const { state, offer, occurrence, choices, answer, fills } = input;
+  const [selected, ...remaining] = fills;
   const targetHole = {
     ...secondaryHoleKey(offer, occurrence, "target"),
     kind: "targetChoice",
@@ -261,6 +325,32 @@ function selectMarkedSecondaryDamage(input: {
       message:
         "Choose a different visible creature for this damage occurrence.",
     };
+  const reactionSpellTargetFacts = markedSecondaryTargetReactionFacts(
+    offer,
+    selected,
+  );
+  const target = state.combatants.get(selected.value);
+  if (target === undefined || reactionSpellTargetFacts === undefined)
+    return {
+      tag: "invalid",
+      message:
+        "Secondary damage requires the Hunter’s sight and the distance from the marked creature to the chosen creature.",
+    };
+  return selectMarkedSecondaryRoll({
+    offer,
+    occurrence,
+    target,
+    answer,
+    selected,
+    reactionSpellTargetFacts,
+    fills: remaining,
+  });
+}
+
+function markedSecondaryTargetReactionFacts(
+  offer: MarkedSecondaryDamageOffer,
+  selected: AcceptedMarkedDamageFills[1],
+): BattleAfterDamageEvent["reactionSpellTargetFacts"] | undefined {
   const secondaryFacts = selected.spatialFacts ?? [];
   const [fact, duplicate] = secondaryFacts.filter(
     (candidate) => candidate.kind === "visibleSecondaryDamageTarget",
@@ -270,23 +360,52 @@ function selectMarkedSecondaryDamage(input: {
     damagedId: selected.value,
     damageSourceId: offer.owner.combatantId,
   });
-  const target = state.combatants.get(selected.value);
   if (
-    target === undefined ||
     duplicate !== undefined ||
     secondaryFacts.length !== 1 + reactionSpellTargetFacts.length ||
-    fact?.kind !== "visibleSecondaryDamageTarget" ||
-    fact.observerId !== offer.owner.combatantId ||
-    fact.originalTargetId !== offer.originalTargetId ||
-    fact.targetId !== selected.value ||
-    fact.sourceProcedureRef !== offer.featureRef ||
-    fact.distanceFromOriginalTargetFeet > offer.rangeFeet
+    fact === undefined ||
+    !markedSecondarySpatialFactMatches(fact, offer, selected.value)
   )
-    return {
-      tag: "invalid",
-      message:
-        "Secondary damage requires the Hunter’s sight and the distance from the marked creature to the chosen creature.",
-    };
+    return undefined;
+  return reactionSpellTargetFacts;
+}
+
+function markedSecondarySpatialFactMatches(
+  fact: Extract<
+    BattleTargetSpatialFact,
+    { kind: "visibleSecondaryDamageTarget" }
+  >,
+  offer: MarkedSecondaryDamageOffer,
+  targetId: CombatantId,
+): boolean {
+  return (
+    fact.observerId === offer.owner.combatantId &&
+    fact.originalTargetId === offer.originalTargetId &&
+    fact.targetId === targetId &&
+    fact.sourceProcedureRef === offer.featureRef &&
+    !(fact.distanceFromOriginalTargetFeet > offer.rangeFeet)
+  );
+}
+
+function selectMarkedSecondaryRoll(input: {
+  readonly offer: MarkedSecondaryDamageOffer;
+  readonly occurrence: BattleHoleId;
+  readonly target: BattleCreatureState;
+  readonly answer: AcceptedMarkedDamageFills[0];
+  readonly selected: AcceptedMarkedDamageFills[1];
+  readonly reactionSpellTargetFacts: BattleAfterDamageEvent["reactionSpellTargetFacts"];
+  readonly fills: readonly BattleFill[];
+}): MarkedSecondaryDamageSelection {
+  const {
+    offer,
+    occurrence,
+    target,
+    answer,
+    selected,
+    reactionSpellTargetFacts,
+    fills,
+  } = input;
+  const [roll, ...lifecycleFills] = fills;
   const { expr, damageType } = offer.mark.damage;
   const damageHole = {
     ...secondaryHoleKey(offer, occurrence, "damage", selected.value),
@@ -384,14 +503,11 @@ export function settleAttributedCreatureDamage(
       state: applyBattleHitPointDamage(primary),
       consumed: 0,
     };
-  const prepared =
-    typeof occurrence === "string"
-      ? { primary, occurrence }
-      : prepareAttackDamageOccurrence(
-          primary,
-          offer.owner,
-          occurrence.damageRollId,
-        );
+  const prepared = prepareMarkedDamageOccurrence(
+    primary,
+    offer.owner,
+    occurrence,
+  );
   const state = applyBattleHitPointDamage(prepared.primary);
   const selection = selectMarkedSecondaryDamage({
     stateAfterPrimary: state,
@@ -402,6 +518,7 @@ export function settleAttributedCreatureDamage(
   if (selection.tag === "pass")
     return { tag: "settled", state, consumed: fills.length };
   if (selection.tag !== "damage") return selection;
+  const spatialFacts = primary.spatialFacts ?? [];
   if (timing === "afterPrimaryReaction") {
     return {
       tag: "settled",
@@ -416,25 +533,23 @@ export function settleAttributedCreatureDamage(
         markProcedureRef: offer.mark.sourceProcedureRef,
         markEffectRef: offer.mark.effectRef,
         occurrence: prepared.occurrence,
-        spatialFacts: primary.spatialFacts ?? [],
+        spatialFacts,
       },
     };
   }
-  const secondary = settleMarkedSecondaryHit(
-    state,
-    selection,
-    primary.spatialFacts ?? [],
-  );
+  const secondary = settleMarkedSecondaryHit(state, selection, spatialFacts);
   return secondary.tag === "settled"
     ? { ...secondary, consumed: fills.length }
     : secondary;
 }
 
-function prepareAttackDamageOccurrence(
+function prepareMarkedDamageOccurrence(
   primary: PrimaryDamage,
   owner: BattleCreatureState,
-  damageRollId: BattleHoleId,
+  occurrence: Parameters<typeof settleAttributedCreatureDamage>[1],
 ) {
+  if (typeof occurrence === "string") return { primary, occurrence };
+  const { damageRollId } = occurrence;
   const allocation = allocateBattleEffectExecutionRefForCreature({ owner });
   return {
     occurrence: holeId(JSON.stringify([damageRollId, allocation.effectRef])),
@@ -533,19 +648,19 @@ export function markedSecondaryWorkMatchesOwner(
     work.originalTargetId === work.accepted[1].value
   )
     return false;
-  const feature = owner.origin.execution.procedureBindings.find(
-    ({ procedureRef }) => procedureRef === work.featureRef,
-  )?.procedure;
+  const feature = markedSecondaryDamageFeature(
+    owner.origin.execution.procedureBindings.find(
+      ({ procedureRef }) => procedureRef === work.featureRef,
+    )?.procedure,
+  );
   return (
-    feature?.kind === "unitSupportProfile" &&
-    typeof feature.execution === "object" &&
-    feature.execution.kind === "markedDamageSecondaryTarget" &&
-    feature.execution.markSpellProcedureRefs.includes(work.markProcedureRef) &&
+    feature !== undefined &&
+    feature.markSpellProcedureRefs.includes(work.markProcedureRef) &&
     retainedMarkedOperationMatches(
       state,
       owner,
       work,
-      feature.execution.secondaryRangeFeet,
+      feature.secondaryRangeFeet,
     )
   );
 }
@@ -744,6 +859,79 @@ function settleMarkedSecondaryHit(
     ),
   );
   const application = { state, target: reduced.target, damageAmount: amount };
+  const repeat = readSecondaryDamageRepeatSaves(answers, hit, application);
+  if (repeat.tag !== "ok") return repeat;
+  const concentration = readSecondaryDamageConcentration(answers, application);
+  if (concentration.tag !== "ok") return concentration;
+  const { concentrationFills } = concentration;
+  const disposition = readSecondaryDamageDisposition(answers, hit, application);
+  if (disposition.tag !== "ok") return disposition;
+  const { damageDisposition } = disposition;
+  const relationship = readSecondaryDamageRelationship(
+    answers,
+    hit,
+    application,
+    spatialFacts,
+    damageDisposition,
+  );
+  if (relationship.tag !== "ok") return relationship;
+  const { relationshipDecisions } = relationship;
+  if (!answers.complete) return invalidLifecycleAnswer();
+  const direct = concentrationSavingThrowHole(reduced.target, amount);
+  return {
+    tag: "settled",
+    secondaryDamageEvent: {
+      damageSourceId: hit.ownerId,
+      damagedId: hit.target.combatantId,
+      damageAmount: amount,
+      reactionSpellTargetFacts: hit.reactionSpellTargetFacts,
+    },
+    state: applyBattleHitPointDamage({
+      ...application,
+      state: spendMarkedSecondaryDamage(state, hit.featureRef),
+      damageSourceId: hit.ownerId,
+      deathFailuresAtZeroHp: 1,
+      damageDisposition,
+      saveGatedConditionDamageRepeatSave: repeat.context,
+      concentrationSavingThrow: concentrationFills.find(
+        (fill) => fill.holeId === direct?.holeId,
+      ),
+      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+        concentrationFills,
+      spatialFacts,
+      ...optionalProperty("relationshipDecisions", relationshipDecisions),
+    }),
+  };
+}
+
+function spendMarkedSecondaryDamage(
+  state: BattleState,
+  featureRef: BattleProcedureExecutionRef,
+): BattleState {
+  const uses = state.currentTurnResources.markedDamageSecondaryTargetUses ?? [];
+  return {
+    ...state,
+    currentTurnResources: {
+      ...state.currentTurnResources,
+      markedDamageSecondaryTargetUses: [featureRef, ...uses],
+    },
+  };
+}
+
+type SecondaryDamageApplication = Pick<PrimaryDamage, "state" | "target"> & {
+  readonly damageAmount: BattleAfterDamageEvent["damageAmount"];
+};
+
+type PendingSecondaryDamage = Exclude<
+  AttributedDamageResult,
+  { readonly tag: "settled" }
+>;
+
+function readSecondaryDamageRepeatSaves(
+  answers: SecondaryDamageAnswers,
+  hit: SecondaryHit,
+  application: SecondaryDamageApplication,
+) {
   const damageOccurrenceKey =
     saveGatedConditionDamageOccurrenceKeyForHoleTarget({
       holeId: hit.damageRollId,
@@ -769,6 +957,13 @@ function settleMarkedSecondaryHit(
   });
   if (repeat.tag !== "ok")
     return repeat.tag === "invalid" ? repeat : invalidLifecycleAnswer();
+  return repeat;
+}
+
+function readSecondaryDamageConcentration(
+  answers: SecondaryDamageAnswers,
+  application: SecondaryDamageApplication,
+) {
   const concentrationFills: Extract<
     BattleFill,
     { readonly kind: "concentrationSavingThrow" }
@@ -782,6 +977,19 @@ function settleMarkedSecondaryHit(
       return invalidLifecycleAnswer();
     concentrationFills.push(answer.fill);
   }
+  return { tag: "ok", concentrationFills } as const;
+}
+
+function readSecondaryDamageDisposition(
+  answers: SecondaryDamageAnswers,
+  hit: SecondaryHit,
+  application: SecondaryDamageApplication,
+):
+  | PendingSecondaryDamage
+  | {
+      readonly tag: "ok";
+      readonly damageDisposition: PrimaryDamage["damageDisposition"];
+    } {
   const dispositionHole = zeroHitPointReplacementDispositionHole({
     ...application,
     damageSourceId: hit.ownerId,
@@ -800,6 +1008,22 @@ function settleMarkedSecondaryHit(
       return invalidLifecycleAnswer();
     damageDisposition = answer.fill.value;
   }
+  return { tag: "ok", damageDisposition };
+}
+
+function readSecondaryDamageRelationship(
+  answers: SecondaryDamageAnswers,
+  hit: SecondaryHit,
+  application: SecondaryDamageApplication,
+  spatialFacts: NonNullable<PrimaryDamage["spatialFacts"]>,
+  damageDisposition: PrimaryDamage["damageDisposition"],
+):
+  | PendingSecondaryDamage
+  | {
+      readonly tag: "ok";
+      readonly relationshipDecisions: PrimaryDamage["relationshipDecisions"];
+    } {
+  const { state, damageAmount: amount } = application;
   const relationship = damageRelationshipDecisionHole({
     state,
     damageEventHoleId: hit.damageRollId,
@@ -830,40 +1054,7 @@ function settleMarkedSecondaryHit(
     if (checked.tag !== "ok") return checked;
     relationshipDecisions = checked.decisions;
   }
-  if (!answers.complete) return invalidLifecycleAnswer();
-  const direct = concentrationSavingThrowHole(reduced.target, amount);
-  const uses = state.currentTurnResources.markedDamageSecondaryTargetUses ?? [];
-  const spent: BattleState = {
-    ...state,
-    currentTurnResources: {
-      ...state.currentTurnResources,
-      markedDamageSecondaryTargetUses: [hit.featureRef, ...uses],
-    },
-  };
-  return {
-    tag: "settled",
-    secondaryDamageEvent: {
-      damageSourceId: hit.ownerId,
-      damagedId: hit.target.combatantId,
-      damageAmount: amount,
-      reactionSpellTargetFacts: hit.reactionSpellTargetFacts,
-    },
-    state: applyBattleHitPointDamage({
-      ...application,
-      state: spent,
-      damageSourceId: hit.ownerId,
-      deathFailuresAtZeroHp: 1,
-      damageDisposition,
-      saveGatedConditionDamageRepeatSave: repeat.context,
-      concentrationSavingThrow: concentrationFills.find(
-        (fill) => fill.holeId === direct?.holeId,
-      ),
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        concentrationFills,
-      spatialFacts,
-      ...optionalProperty("relationshipDecisions", relationshipDecisions),
-    }),
-  };
+  return { tag: "ok", relationshipDecisions };
 }
 
 function invalidLifecycleAnswer(): {

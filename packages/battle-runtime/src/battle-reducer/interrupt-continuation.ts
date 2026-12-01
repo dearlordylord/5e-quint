@@ -248,8 +248,7 @@ function resumeAttackDamageInterruptedProcedure(input: {
   readonly handledInterruptTrigger: BattleInterruptTrigger;
   readonly attackResolvers: BattleAttackResolvers;
 }): BattleResolutionResult {
-  const { state, continuation, handledInterruptTrigger, attackResolvers } =
-    input;
+  const { state, continuation, handledInterruptTrigger } = input;
   const damageAmount = attackDamageContinuationAmount(state, continuation);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (damageAmount === null) {
@@ -331,6 +330,16 @@ function resumeAttackDamageInterruptedProcedure(input: {
     spatialFacts: attackDamageContinuationTargetSpatialFacts(continuation),
     relationshipDecisions: continuation.continuation.relationshipDecisions,
   };
+  return settleResumedAttackDamage(input, application);
+}
+
+function settleResumedAttackDamage(
+  input: Parameters<typeof resumeAttackDamageInterruptedProcedure>[0],
+  application: Parameters<typeof applyAttackDamageAmount>[0],
+): BattleResolutionResult {
+  const { state, continuation, handledInterruptTrigger, attackResolvers } =
+    input;
+  const { damageAmount } = application;
   const supportsMarkedDamage = supportsMarkedAttackDamageContinuation(
     state,
     continuation,

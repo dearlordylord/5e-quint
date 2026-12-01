@@ -1160,17 +1160,50 @@ export function retainedMarkedSecondaryDamageSourceIsValid(
     binding.source.kind !== "intrinsic"
   )
     return false;
-  const owners = context.unitProcedureOwnership.filter(
-    (owner) =>
-      owner.unitId === expected.unitId ||
-      owner.procedureRef === binding.procedureRef,
+  return (
+    retainedMarkedSecondaryOwnerMatches(
+      context,
+      expected.unitId,
+      binding.procedureRef,
+    ) &&
+    retainedMarkedSecondarySpellRefsMatch(
+      execution,
+      expected,
+      binding.execution.markSpellProcedureRefs,
+    )
   );
-  const refs = new Set(binding.execution.markSpellProcedureRefs);
+}
+
+type FoundMarkedSecondaryDamageSource = Extract<
+  ReturnType<typeof markedSecondaryDamageSource>,
+  { readonly tag: "found" }
+>;
+
+function retainedMarkedSecondaryOwnerMatches(
+  context: NonNullable<
+    Parameters<typeof retainedMarkedSecondaryDamageSourceIsValid>[2]
+  >,
+  unitId: FoundMarkedSecondaryDamageSource["unitId"],
+  procedureRef: CharacterProcedureBinding["procedureRef"],
+): boolean {
+  const owners = context.unitProcedureOwnership.filter(
+    (owner) => owner.unitId === unitId || owner.procedureRef === procedureRef,
+  );
   return (
     owners.length === 1 &&
-    owners[0].procedureRef === binding.procedureRef &&
-    owners[0].unitId === expected.unitId &&
-    refs.size === binding.execution.markSpellProcedureRefs.length &&
+    owners[0].procedureRef === procedureRef &&
+    owners[0].unitId === unitId
+  );
+}
+
+function retainedMarkedSecondarySpellRefsMatch(
+  execution: CharacterExecutionState,
+  expected: FoundMarkedSecondaryDamageSource,
+  storedRefs: readonly CharacterProcedureBinding["procedureRef"][],
+): boolean {
+  const refs = new Set(storedRefs);
+  return (
+    refs.size === storedRefs.length &&
     new Set(expected.execution.markSpellProcedureRefs).size ===
       expected.spells.length &&
     refs.size === expected.spells.length &&

@@ -811,25 +811,13 @@ function retainedDeferredMarkedDamageIssue(
   state: RetainedBattleState,
 ): string | null {
   for (const [index, frame] of state.interruptStack.entries()) {
-    const paid = paidAttackHost(frame);
-    if (
-      isPaidBonusAttackSubject(paid) &&
-      !markedBonusAttackPaymentMatches(state, paid)
-    )
-      return "Saved damage checkpoint requires the owning paid Bonus Action attack.";
-
-    if (
-      frame.kind === "interruptCheckpoint" &&
-      !retainedMarkedPrimaryReactionMatches(state, frame.frame)
-    )
-      return "Saved marked damage work does not belong to its primary damage Reaction.";
     const pending = deferredMarkedWorkForFrame(frame);
-    if (
-      pending !== undefined &&
-      isPaidBonusAttackSubject(paid) &&
-      paid.actorId !== pending.ownerId
-    )
-      return "Saved marked damage work requires the owning paid Bonus Action attack.";
+    const admissionIssue = retainedMarkedFrameAdmissionIssue(
+      state,
+      frame,
+      pending,
+    );
+    if (admissionIssue !== null) return admissionIssue;
     if (
       pending !== undefined &&
       !markedSecondaryWorkMatchesOwner(state, pending)
@@ -841,6 +829,31 @@ function retainedDeferredMarkedDamageIssue(
     )
       return "Saved marked secondary lifecycle does not replay to an outstanding answer.";
   }
+  return null;
+}
+
+function retainedMarkedFrameAdmissionIssue(
+  state: RetainedBattleState,
+  frame: RetainedInterruptFrame,
+  pending: ReturnType<typeof deferredMarkedWorkForFrame>,
+): string | null {
+  const paid = paidAttackHost(frame);
+  if (
+    isPaidBonusAttackSubject(paid) &&
+    !markedBonusAttackPaymentMatches(state, paid)
+  )
+    return "Saved damage checkpoint requires the owning paid Bonus Action attack.";
+  if (
+    frame.kind === "interruptCheckpoint" &&
+    !retainedMarkedPrimaryReactionMatches(state, frame.frame)
+  )
+    return "Saved marked damage work does not belong to its primary damage Reaction.";
+  if (
+    pending !== undefined &&
+    isPaidBonusAttackSubject(paid) &&
+    paid.actorId !== pending.ownerId
+  )
+    return "Saved marked damage work requires the owning paid Bonus Action attack.";
   return null;
 }
 
@@ -903,39 +916,43 @@ function validateRetainedSession(
     );
     if (deferredMarkedIssue !== null)
       return yield* Result.fail(deferredMarkedIssue);
-    for (const [index, frame] of retained.state.interruptStack.entries()) {
-      if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
-      if (
-        !supportsMarkedAttackDamageContinuation(
-          retained.state,
-          frame.continuation,
-        ) ||
-        !frame.acceptedFills.every(belongsToMarkedSecondaryDamage)
-      )
-        return yield* Result.fail(
-          "Saved marked damage checkpoint requires an eligible attack and its own answers.",
-        );
-      const state = {
-        ...retained.state,
-        interruptStack: retained.state.interruptStack.slice(0, index + 1),
-      };
-      const pending = resolveBattleSubject({
-        state,
-        subject: frame.continuation.participant,
-        fills: [],
-      });
-      if (
-        pending.tag !== "needsHoles" ||
-        pending.frontier.kind !== "holes" ||
-        !pending.frontier.holes.every((hole) =>
-          belongsToMarkedSecondaryDamage(hole),
-        )
-      )
-        return yield* Result.fail(
-          "Saved marked damage answers do not replay to an outstanding secondary damage choice.",
-        );
-    }
+    yield* validateRetainedMarkedCheckpoints(retained.state);
   });
+}
+
+function validateRetainedMarkedCheckpoints(
+  state: RetainedBattleState,
+): Result.Result<void, string> {
+  for (const [index, frame] of state.interruptStack.entries()) {
+    if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
+    if (
+      !supportsMarkedAttackDamageContinuation(state, frame.continuation) ||
+      !frame.acceptedFills.every(belongsToMarkedSecondaryDamage)
+    )
+      return Result.fail(
+        "Saved marked damage checkpoint requires an eligible attack and its own answers.",
+      );
+    const checkpoint = {
+      ...state,
+      interruptStack: state.interruptStack.slice(0, index + 1),
+    };
+    const pending = resolveBattleSubject({
+      state: checkpoint,
+      subject: frame.continuation.participant,
+      fills: [],
+    });
+    if (
+      pending.tag !== "needsHoles" ||
+      pending.frontier.kind !== "holes" ||
+      !pending.frontier.holes.every((hole) =>
+        belongsToMarkedSecondaryDamage(hole),
+      )
+    )
+      return Result.fail(
+        "Saved marked damage answers do not replay to an outstanding secondary damage choice.",
+      );
+  }
+  return Result.succeed(undefined);
 }
 
 function restoreContinuationCheckpoints(
@@ -1204,36 +1221,42 @@ export function restoreBattleRuntimeContinuation(
         );
       });
     }
-    if (continuation.pending !== null) {
-      const replay = continuation.pendingReplay;
-      if (replay == null || replay.operations.length === 0)
-        return yield* Result.fail(
-          "Saved pending Battle transaction has no owning inputs.",
-        );
-      const rootSession = sessions[replay.rootSession];
-      if (
-        rootSession === undefined ||
-        rootSession.state.battleId !== session.state.battleId
-      )
-        return yield* Result.fail(
-          "Saved pending Battle transaction predecessor is absent.",
-        );
-      if (settledStateIssue(rootSession) !== undefined)
-        return yield* Result.fail(
-          "Saved pending Battle transaction did not start at a settled point.",
-        );
-      const pending = yield* restoreLayer(continuation.pending);
-      if (pending.currentSession !== session)
-        return yield* Result.fail(
-          "The saved pending transaction belongs to a different session.",
-        );
-      return yield* replayPendingTransaction({
-        continuation,
-        rootSession,
-        operations: replay.operations,
-        ...optionalProperty("statBlockCatalog", statBlockCatalog),
+    function restorePendingContinuation(
+      pendingLayer: RetainedTransactionLayer,
+    ) {
+      return Result.gen(function* () {
+        const replay = continuation.pendingReplay;
+        if (replay == null || replay.operations.length === 0)
+          return yield* Result.fail(
+            "Saved pending Battle transaction has no owning inputs.",
+          );
+        const rootSession = sessions[replay.rootSession];
+        if (
+          rootSession === undefined ||
+          rootSession.state.battleId !== session.state.battleId
+        )
+          return yield* Result.fail(
+            "Saved pending Battle transaction predecessor is absent.",
+          );
+        if (settledStateIssue(rootSession) !== undefined)
+          return yield* Result.fail(
+            "Saved pending Battle transaction did not start at a settled point.",
+          );
+        const pending = yield* restoreLayer(pendingLayer);
+        if (pending.currentSession !== session)
+          return yield* Result.fail(
+            "The saved pending transaction belongs to a different session.",
+          );
+        return yield* replayPendingTransaction({
+          continuation,
+          rootSession,
+          operations: replay.operations,
+          ...optionalProperty("statBlockCatalog", statBlockCatalog),
+        });
       });
     }
+    if (continuation.pending !== null)
+      return yield* restorePendingContinuation(continuation.pending);
     if (continuation.pendingReplay !== null)
       return yield* Result.fail(
         "Saved Battle has orphaned transaction inputs.",
@@ -1895,16 +1918,8 @@ function rememberPendingTransactionStep(
   operation: PendingTransactionOperation,
   result: BattleRuntimeTransactionResult,
 ): BattleRuntimeTransactionResult {
-  const next =
-    result.tag === "needsHoles" || result.tag === "invalid"
-      ? result.transaction
-      : null;
-  if (
-    next === null ||
-    next === input.transaction ||
-    pendingTransactionReplay.has(next)
-  )
-    return result;
+  const next = unrecordedPendingTransaction(input.transaction, result);
+  if (next === null) return result;
   const previous =
     input.transaction === null
       ? undefined
@@ -1918,6 +1933,19 @@ function rememberPendingTransactionStep(
     operations: Object.freeze(operations),
   });
   return result;
+}
+
+function unrecordedPendingTransaction(
+  previous: BattlePendingTransaction | null,
+  result: BattleRuntimeTransactionResult,
+): BattlePendingTransaction | null {
+  const next =
+    result.tag === "needsHoles" || result.tag === "invalid"
+      ? result.transaction
+      : null;
+  if (next === null || next === previous || pendingTransactionReplay.has(next))
+    return null;
+  return next;
 }
 
 export function settleBattleRuntimeTransaction(input: {
@@ -2373,11 +2401,7 @@ function unchangedOrdinaryFrontier(
     operation.kind !== "ordinarySubject" ||
     resolution.markedSecondaryOutcome !== undefined ||
     pending.frontier.kind !== "ordinaryHoles" ||
-    resolution.envelope.frontier.kind !== "holes" ||
-    !sameBattleSubject(
-      pending.subject,
-      resolution.envelope.frontier.replaySubject,
-    ) ||
+    !sameOrdinaryFrontierSubject(pending.subject, resolution) ||
     !sameReplaySession(pending.currentSession, resolution.session)
   )
     return false;
@@ -2393,6 +2417,24 @@ function unchangedOrdinaryFrontier(
     )
   )
     return false;
+  return unchangedDerivedOrdinaryFrontier(pending, resolution);
+}
+
+function sameOrdinaryFrontierSubject(
+  subject: BattleSubject,
+  resolution: NeedsHolesResolution,
+): boolean {
+  const frontier = resolution.envelope.frontier;
+  return (
+    frontier.kind === "holes" &&
+    sameBattleSubject(subject, frontier.replaySubject)
+  );
+}
+
+function unchangedDerivedOrdinaryFrontier(
+  pending: BattlePendingTransactionData,
+  resolution: NeedsHolesResolution,
+): boolean {
   const frontier = battlePendingTransactionFrontierForResolution(resolution);
   if (
     Result.isFailure(frontier) ||
