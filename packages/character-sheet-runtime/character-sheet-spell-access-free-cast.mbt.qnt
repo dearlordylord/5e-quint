@@ -16,7 +16,7 @@ module characterSheetSpellAccessFreeCastMbt {
   }
 
   pure def castingState(state: SpellAccessFreeCastReplayState): SpellAccessCastingState = {
-    freeCastExpended: Map(selectedSpellAccess -> state.freeCastExpended),
+    freeCastPools: Map(selectedSpellAccess -> { capacity: 1, expended: state.freeCastExpended }),
     spellSlotsExpended: state.spellSlotsExpended,
   }
 
@@ -31,7 +31,7 @@ module characterSheetSpellAccessFreeCastMbt {
     val spent = spendSpellAccessFreeCast(castingState(qState), selectedSpellAccess)
     qState' = {
       replayIndex: 1,
-      freeCastExpended: spent.freeCastExpended.get(selectedSpellAccess),
+      freeCastExpended: spent.freeCastPools.get(selectedSpellAccess).expended,
       spellSlotsExpended: spent.spellSlotsExpended,
     },
   }
@@ -41,7 +41,7 @@ module characterSheetSpellAccessFreeCastMbt {
     val rested = completeShortRestSpellAccessFreeCast(castingState(qState))
     qState' = {
       replayIndex: 2,
-      freeCastExpended: rested.freeCastExpended.get(selectedSpellAccess),
+      freeCastExpended: rested.freeCastPools.get(selectedSpellAccess).expended,
       spellSlotsExpended: rested.spellSlotsExpended,
     },
   }
@@ -51,7 +51,7 @@ module characterSheetSpellAccessFreeCastMbt {
     val rested = completeLongRestSpellAccessFreeCast(castingState(qState))
     qState' = {
       replayIndex: 3,
-      freeCastExpended: rested.freeCastExpended.get(selectedSpellAccess),
+      freeCastExpended: rested.freeCastPools.get(selectedSpellAccess).expended,
       spellSlotsExpended: rested.spellSlotsExpended,
     },
   }

@@ -5312,13 +5312,13 @@ function ownerBoundaryForMiningRow(row, ownerEvidence) {
     return "future-runtime-owner-before-sdk";
   }
   if (row.rowKind === "class-feature-grant") {
-    if (hasSupportedRuntimeProfile(row)) {
-      if (battleReadinessStatusIs(row, "accepted")) {
-        return classFeatureOwnerResult(row, ownerEvidence);
-      }
-      if (battleReadinessStateIs(row, "not-applicable")) {
-        return classFeatureOwnerResult(row, ownerEvidence);
-      }
+    if (
+      hasSupportedRuntimeProfile(row) &&
+      (battleReadinessStatusIs(row, "accepted") ||
+        battleReadinessStatusIs(row, "partial-battle-runtime") ||
+        battleReadinessStateIs(row, "not-applicable"))
+    ) {
+      return classFeatureOwnerResult(row, ownerEvidence);
     }
     return unsupportedClassFeatureOwnerResult(row, ownerEvidence);
   }

@@ -7559,8 +7559,12 @@ describe("Character Sheet battle handoff", () => {
 
     const favoredEnemy = unitLibrary.requireUnit("ranger_favored_enemy");
     const favoredEnemyResource = characterBattleResourceForUnit(favoredEnemy);
-    expect(hasFixedCharacterBattleResourceCap(favoredEnemyResource)).toBe(true);
-    if (!hasFixedCharacterBattleResourceCap(favoredEnemyResource)) return;
+    if (
+      !hasLimitedCharacterBattleResourceCap(favoredEnemyResource) ||
+      favoredEnemyResource.cap.kind !== "threshold_tiers"
+    ) {
+      throw new Error("Expected Favored Enemy class-level cap.");
+    }
     const resourcePoolRef =
       battleResourcePoolExecutionRefForTest("favored-enemy");
     const handoff = settleHandoffBranchToCharacterSheet({
@@ -7633,8 +7637,12 @@ describe("Character Sheet battle handoff", () => {
 
     const favoredEnemy = unitLibrary.requireUnit("ranger_favored_enemy");
     const favoredEnemyResource = characterBattleResourceForUnit(favoredEnemy);
-    expect(hasFixedCharacterBattleResourceCap(favoredEnemyResource)).toBe(true);
-    if (!hasFixedCharacterBattleResourceCap(favoredEnemyResource)) return;
+    if (
+      !hasLimitedCharacterBattleResourceCap(favoredEnemyResource) ||
+      favoredEnemyResource.cap.kind !== "threshold_tiers"
+    ) {
+      throw new Error("Expected Favored Enemy class-level cap.");
+    }
     const resourcePoolRef = battleResourcePoolExecutionRefForTest(
       "drifted-favored-enemy",
     );
@@ -7660,7 +7668,7 @@ describe("Character Sheet battle handoff", () => {
                 ...favoredEnemyResource,
                 cap: {
                   ...favoredEnemyResource.cap,
-                  uses: resourceCount(favoredEnemyResource.cap.uses + 1),
+                  base: favoredEnemyResource.cap.base + 1,
                 },
               },
               usedThisTurn: false,
@@ -7703,7 +7711,7 @@ describe("Character Sheet battle handoff", () => {
                 resourcePoolRef,
                 resource: favoredEnemyResource,
                 usedThisTurn: false,
-                usesRemaining: resourceCount(favoredEnemyResource.cap.uses + 1),
+                usesRemaining: resourceCount(favoredEnemyResource.cap.base + 1),
               },
             ],
           },
@@ -8239,7 +8247,7 @@ describe("Character Sheet battle handoff", () => {
     );
   });
 
-  test("rejects Favored Enemy battle handoff when free-cast cap shape is unsupported", () => {
+  test("rejects Favored Enemy battle handoff when future free-cast tiers drift", () => {
     const sheet = rebuildCharacterSheetFixture({
       characterId: characterSheetId("character:ranger-handoff-scaling"),
       build: favoredEnemyRangerResourceBuild(),
@@ -8302,9 +8310,9 @@ describe("Character Sheet battle handoff", () => {
       Result.fail({
         tag: "characterSheetBattleHandoffIssue",
         message:
-          "Spell Access free casts must use a fixed battle resource cap during battle handoff.",
+          "Spell Access free-cast battle capacity must match Character Sheet resource capacity.",
         handoffReason: "validation",
-        check: "spellAccessFreeCastCapShapeInvalid",
+        check: "spellAccessFreeCastCapacityMismatch",
       }),
     );
   });

@@ -30516,22 +30516,12 @@
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
-              "firstTriggerCharacterLevel": 5,
+              "firstTriggerCharacterLevel": 13,
               "kind": "later-level-only",
-              "owner": "SRDINV78 later-level scaling",
-              "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim."
+              "owner": "Character Creation Ranger progression",
+              "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9."
             },
-            "followUpTaskId": "SRDINV78",
-            "mechanic": "later-level Favored Enemy free-cast count scaling beyond two uses"
-          }
-        ],
-        "followUpTasks": [
-          {
-            "id": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING",
-            "mechanic": "Promote Favored Enemy's class-level free-cast count scaling by consuming the Surface grant_spell_free_casts scaling tiers instead of the current fixed base count, including the Ranger level 5 capacity increase to three Hunter's Mark free casts while preserving the existing marked-damage-rider invocation, Concentration, Bonus Action, Long Rest reset, and Spell Slot fallback behavior.",
-            "owner": "Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners",
-            "requiredOutput": "Supported-profile or profile-subset-supported ranger_favored_enemy claim update with deterministic admission/resource projection evidence, focused Character Sheet and Character Battle runtime tests, and promoted Quint/runtime parity if the battle resource model changes; no authored-identity dispatch or duplicate free-cast state.",
-            "title": "Ranger Favored Enemy Free-Cast Scaling"
+            "mechanic": "normal Character Creation progression and end-to-end SDK acquisition of the higher Favored Enemy free-cast tiers at Ranger levels 13 and 17"
           }
         ],
         "profileIds": [
@@ -30542,9 +30532,11 @@
         ],
         "supportedMechanics": [
           "always-prepared Hunter's Mark access through retained prepared Spell Access",
-          "two-use Favored Enemy Long Rest free-cast resource at Ranger level 1",
+          "Ranger-level Favored Enemy Long Rest free-cast capacity, including the increase from two uses to three at Ranger level 5 while preserving two prior expenditures through advancement",
           "free-cast Hunter's Mark uses the existing marked damage rider, target gate, Concentration ownership, and Bonus Action cost",
-          "normal Spell Slot Hunter's Mark casting remains available when the free-cast resource is exhausted"
+          "normal Spell Slot Hunter's Mark casting remains available when the free-cast resource is exhausted",
+          "finite caster-owned source and spell expenditure settles from battle remaining uses without expending a Spell Slot",
+          "deterministic level-5 Ranger replay uses all three free casts across fresh encounters initialized from each settled Character Sheet, preserves Spell Slots and idempotent settlement, retains depletion through Short Rest, and restores availability on Long Rest"
         ],
         "tag": "profile-subset-supported"
       },
@@ -30559,6 +30551,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING"
         }
       ],
       "executableMechanics": true,

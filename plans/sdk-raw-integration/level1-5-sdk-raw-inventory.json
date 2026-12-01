@@ -13026,11 +13026,13 @@
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
           "character-battle-to-battle",
           "character-sheet"
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
+          "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
           "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
         ]
       },
@@ -13056,8 +13058,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "SRDINV78 later-level scaling",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "owner": "Character Creation Ranger progression",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51307,7 +51309,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -52739,7 +52741,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -55572,7 +55574,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -58730,7 +58732,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
