@@ -175,13 +175,15 @@ function opening() {
     return (
       act.subject.tag === "bonusActionDashSpell" &&
       act.subject.actorId === spellTargetId &&
-      spell?.invocation.spellId === expeditiousRetreatUnitId &&
-      spell.invocation.slotLevel === 1
+      spell?.invocation.slotLevel === 1
     );
   });
   if (retreat?.subject.tag !== "bonusActionDashSpell") {
     throw new Error("Expected the Monk's Expeditious Retreat Dash spell.");
   }
+  expect(battleActSpellSlotPresentation(retreat)?.invocation.spellId).toBe(
+    expeditiousRetreatUnitId,
+  );
   const concentrating = resolvedState(
     resolveBattleSubject({
       state: targetTurn.state,
