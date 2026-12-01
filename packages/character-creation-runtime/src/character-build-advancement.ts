@@ -1667,6 +1667,37 @@ function isWarlockInvocationRouteRejectionIssue(
   );
 }
 
+function updateSorcererSpellcasting(
+  input: SpellcastingLevelGainInput & {
+    readonly levelGain: CharacterBuildSorcererMetamagicLevelGain;
+  },
+): Result.Result<
+  CharacterBuildProjection["spellcasting"],
+  CharacterBuildAdvancementIssue
+> {
+  const { classUnitId, preparedSpellcasting } = input.levelGain;
+  const { progression } = input.build;
+  const sorcererLevel = classLevelForUnit(progression, classUnitId);
+  if (sorcererLevel === 1 && progression.advancements.length === 0) {
+    return updateListPreparedSpellcasting({
+      ...input,
+      classUnitId,
+      preparedSpellcasting: preparedSpellcasting ?? {
+        gainedPreparedSpells: [],
+      },
+    });
+  }
+  if (preparedSpellcasting !== undefined) {
+    return Result.fail({
+      code: "unsupportedSorcererPreparedSpellcastingGain",
+      sorcererLevel,
+      message:
+        "Combined Sorcerer Spellcasting and Metamagic advancement is supported from single-class Sorcerer level 1.",
+    });
+  }
+  return Result.succeed(input.build.spellcasting);
+}
+
 function updateSpellcastingForClassLevelGain(
   input: SpellcastingLevelGainInput,
 ): Result.Result<
@@ -1698,26 +1729,7 @@ function updateSpellcastingForClassLevelGain(
   }
 
   if (input.levelGain.tag === "sorcererLevelGain") {
-    const { classUnitId, preparedSpellcasting } = input.levelGain;
-    const { progression } = input.build;
-    const sorcererLevel = classLevelForUnit(progression, classUnitId);
-    if (sorcererLevel === 1 && progression.advancements.length === 0) {
-      return updateListPreparedSpellcasting({
-        ...input,
-        classUnitId,
-        preparedSpellcasting: preparedSpellcasting ?? {
-          gainedPreparedSpells: [],
-        },
-      });
-    }
-    if (preparedSpellcasting !== undefined) {
-      return Result.fail({
-        code: "unsupportedSorcererPreparedSpellcastingGain",
-        sorcererLevel,
-        message:
-          "Combined Sorcerer Spellcasting and Metamagic advancement is supported from single-class Sorcerer level 1.",
-      });
-    }
+    return updateSorcererSpellcasting({ ...input, levelGain: input.levelGain });
   }
 
   if (input.levelGain.tag !== "classLevelGain") {
