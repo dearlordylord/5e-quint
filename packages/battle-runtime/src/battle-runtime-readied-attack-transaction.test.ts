@@ -1,6 +1,5 @@
 import { unitId } from "@dnd/shared/game-facts";
 import { classLevel } from "@dnd/shared/types";
-import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { expect, test } from "vitest";
 import {
@@ -12,13 +11,14 @@ import {
   characterSeed,
   statBlockCreatureInit,
   startBattleSessionRight,
-  requireNeedsHoles,
-  resolveBattleSubject,
   fighterId,
   goblinId,
   readyDeclarationFillForTest,
   attackTargetDistanceSpatialFact,
   movementFeet,
+  movementFill,
+  fighterAttackSubject,
+  attackExecutionSelectionForSubjectForTest,
   attackDamageDispositionFill,
   attackRollFill,
   damageRollFill,
@@ -227,7 +227,7 @@ function releaseReadiedAttack(
 }
 
 test("a fatal readied attack closes the dead actor's suspended procedure", () => {
-  const preparing = transactionDriver(
+  const driver = transactionDriver(
     startBattleSessionRight({
       battleId: battleId("fatal-readied-attack-transaction"),
       combatants: [
@@ -236,22 +236,36 @@ test("a fatal readied attack closes the dead actor's suspended procedure", () =>
       ],
     }),
   );
-  const response = readyAttack(preparing, [fighterId]);
-  const session = preparing.session();
-  const move = requireNeedsHoles(
-    resolveBattleSubject({
-      state: session.state,
-      subject: { tag: "runtimeCommand", actorId: goblinId, command: "move" },
-      fills: [],
+  const response = readyAttack(driver, [fighterId]);
+  const move = pendingFrontier(
+    driver.subject({
+      tag: "runtimeCommand",
+      actorId: goblinId,
+      command: "move",
     }),
   );
-  expect(move.state.subjectResolutionPhase).toMatchObject({
-    kind: "subjectContinuation",
-    subject: { actorId: goblinId, command: "move" },
+  expect(move).toMatchObject({
+    kind: "holes",
+    replaySubject: { actorId: goblinId, command: "move" },
   });
-  const driver = transactionDriver(
-    battleRuntimeSessionWithState(session, move.state),
+  if (move.kind !== "holes") throw new Error("Expected movement hole");
+  const interruptedMove = pendingFrontier(
+    driver.subject(move.replaySubject, [
+      movementFill(findHole(move.holes, "movement"), {
+        distanceFeet: 5,
+        provokedOpportunityAttacks: [
+          {
+            reactorId: fighterId,
+            distanceFeet: movementFeet(5),
+            ...attackExecutionSelectionForSubjectForTest(
+              fighterAttackSubject(driver.session().state),
+            ),
+          },
+        ],
+      }),
+    ]),
   );
+  expect(interruptedMove.kind).toBe("interruptDecision");
   const readied = reportReadyAttackTrigger(driver, goblinId, response);
   const attack = releaseReadiedAttack(driver, readied, goblinId);
   const damage = pendingFrontier(
