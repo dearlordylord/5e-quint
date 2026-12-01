@@ -60,6 +60,7 @@ import {
   battleRuntimeContextForTest,
   battleRuntimeSessionForTest,
 } from "@dnd/battle-runtime/test-support";
+import { testCharacterD20Statistics } from "../../battle-runtime/src/battle-runtime-test-d20-statistics.ts";
 import {
   ATTACK_ACTION_AREA_SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE,
   PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,
@@ -15662,6 +15663,7 @@ function handoffBranchCombatant(
     ...combatant,
     origin: {
       classLevels: [{ className: "fighter", level: classLevel(1) }],
+      d20Statistics: testCharacterD20Statistics(),
       resources: [],
       heroicInspiration: NO_HEROIC_INSPIRATION,
       ...combatant.origin,
