@@ -85,6 +85,35 @@ describe("Surface trace helper branches", () => {
     if (family === "attack_roll_defense_choice") expect(edges).toHaveLength(2);
   });
 
+  test("omits an unconfigured Pact Slot recovery upgrade from the trace", () => {
+    const unit = srdUnitCollection.units.find(
+      (candidate) =>
+        candidate.kind === "class_feature" &&
+        candidate.mechanics.family === "pact_slot_recovery",
+    );
+    if (
+      unit?.kind !== "class_feature" ||
+      unit.mechanics.family !== "pact_slot_recovery"
+    ) {
+      throw new Error("Missing Pact Slot recovery fixture");
+    }
+    const nodes: TraceNode[] = [];
+    traceClassFeatureMechanics(
+      {
+        ...unit.mechanics,
+        recoveryCap: { kind: unit.mechanics.recoveryCap.kind },
+      },
+      nodes,
+      [],
+      idGen(),
+    );
+    const recovery = nodes.find(
+      (node) => node.atomKind === "pact_slot_recovery",
+    );
+    expect(recovery?.label).toContain("half_maximum_rounded_up");
+    expect(recovery?.label).not.toContain("recover all at class level");
+  });
+
   test("describes optional creature-control facts", () => {
     const actionControl = {
       initiative: "own_roll",
