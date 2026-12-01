@@ -855,7 +855,7 @@ describe("battle runtime transaction completion unwind", () => {
     expect(result.resolution.reason).toBe("staleSubject");
   });
 
-  test("returns the existing interrupt frontier after a root Ready report closes", () => {
+  test("returns the owned interrupt frontier after a nested Ready report closes", () => {
     const session = readyMovementSession();
     const outerSubject = moveSubjectFor(session, goblinId);
     const initial = requireNeedsHoles(
@@ -893,25 +893,36 @@ describe("battle runtime transaction completion unwind", () => {
       }),
       "root-over-stack opportunity attack",
     );
-    const rootReport = requireNeedsHoles(
+    const reportReady = {
+      kind: "ordinarySubject",
+      subject: {
+        tag: "runtimeCommand",
+        actorId: goblinId,
+        command: "reportReadyTrigger",
+        readiedActorId: fighterId,
+      },
+      fills: [],
+    } as const;
+    expect(
       settleBattleRuntimeTransaction({
         session: outerInterrupt.resolution.session,
         transaction: null,
-        operation: {
-          kind: "ordinarySubject",
-          subject: {
-            tag: "runtimeCommand",
-            actorId: goblinId,
-            command: "reportReadyTrigger",
-            readiedActorId: fighterId,
-          },
-          fills: [],
-        },
+        operation: reportReady,
       }),
-      "root Ready report over interrupt stack",
+    ).toMatchObject({
+      tag: "defect",
+      issue: { tag: "unsettledSubjectContinuation" },
+    });
+    const report = requireNeedsHoles(
+      settleBattleRuntimeTransaction({
+        session: outerInterrupt.resolution.session,
+        transaction: outerInterrupt.transaction,
+        operation: reportReady,
+      }),
+      "Ready report nested over the owned Opportunity Attack",
     );
 
-    const closed = settledByDeclining(savedFrontier(rootReport), fighterId);
+    const closed = settledByDeclining(savedFrontier(report), fighterId);
     const remaining = requireNeedsHoles(
       closed,
       "the existing Opportunity Attack after root Ready decline",
@@ -923,7 +934,7 @@ describe("battle runtime transaction completion unwind", () => {
     expect(remainingFrontier.decisionHole.trigger).toBe("opportunityAttack");
   });
 
-  test("returns a typed defect when a root Ready report overlays a subject continuation", () => {
+  test("rejects a root Ready report over an unowned subject continuation", () => {
     const session = readyMovementSession();
     const outerSubject = moveSubjectFor(session, goblinId);
     const continuationSession = battleRuntimeSessionWithState(session, {
@@ -933,33 +944,25 @@ describe("battle runtime transaction completion unwind", () => {
         subject: outerSubject,
       },
     });
-    const report = requireNeedsHoles(
-      settleBattleRuntimeTransaction({
-        session: continuationSession,
-        transaction: null,
-        operation: {
-          kind: "ordinarySubject",
-          subject: {
-            tag: "runtimeCommand",
-            actorId: goblinId,
-            command: "reportReadyTrigger",
-            readiedActorId: fighterId,
-          },
-          fills: [],
+    const report = settleBattleRuntimeTransaction({
+      session: continuationSession,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: {
+          tag: "runtimeCommand",
+          actorId: goblinId,
+          command: "reportReadyTrigger",
+          readiedActorId: fighterId,
         },
-      }),
-      "root Ready report over subject continuation",
-    );
+        fills: [],
+      },
+    });
 
-    const closed = settledByDeclining(report, fighterId);
-
-    expect(closed.tag).toBe("defect");
-    if (closed.tag !== "defect") {
-      throw new Error(
-        "Expected the root Ready report to retain the subject continuation.",
-      );
-    }
-    expect(closed.issue).toEqual({ tag: "unsettledSubjectContinuation" });
+    expect(report).toMatchObject({
+      tag: "defect",
+      issue: { tag: "unsettledSubjectContinuation" },
+    });
   });
 
   test("replays an outer attack when a nested reaction changes a hit to a miss", () => {
