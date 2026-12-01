@@ -1,12 +1,12 @@
 {
   "summary": {
-    "total": 196,
+    "total": 197,
     "covered": 185,
     "open": 5,
-    "nonSemantic": 6,
+    "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 156,
+      "battle": 157,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
@@ -17,7 +17,7 @@
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
-      "unsupported-by-admission": 1
+      "unsupported-by-admission": 2
     }
   },
   "derivedFields": {
@@ -7236,6 +7236,23 @@
         "ASSUMPTIONS.md#a81-a-numeric-spell-effect-is-as-potent-as-the-size-of-its-change"
       ],
       "title": "Of the castings of one spell on a creature, only the most potent numeric effect of each kind applies, or the most recent of equally potent castings, while effects of different spells add up"
+    },
+    {
+      "id": "BATTLE.FEATURE.STUDIED_ATTACKS",
+      "kind": "profile-procedure",
+      "parityWitnesses": [],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt"
+      ],
+      "reason": "The Quint core and its focused examples model the grant, consumption and expiration. No executable runtime Unit admission or runtime parity is claimed.",
+      "runtime": "battle",
+      "runtimeOwners": [],
+      "status": "unsupported-by-admission",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level-13-Studied-Attacks"
+      ],
+      "title": "Studied Attacks grants target-specific Advantage after a miss"
     }
   ],
   "battleHoleFrontier": [
@@ -14532,6 +14549,12 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns target-specific Advantage after a miss, consumption on the next Attack Roll against that creature and expiration after the attacker’s next turn.",
+      "obligationIds": ["BATTLE.FEATURE.STUDIED_ATTACKS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
+      "role": "semantic-core"
     }
   ],
   "qntRegistry": [
@@ -16950,6 +16973,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
       "role": "semantic-core"
     },
     {
