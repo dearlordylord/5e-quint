@@ -354,7 +354,7 @@ function resolveBonusActionAttack(
   /* v8 ignore stop -- @preserve */
   const requiredRollMode = attackRollModeWithOptionalOngoingFeature(
     initialRequiredRollMode,
-    fillSet.attackRoll.activatedOngoingFeatureProcedureRef,
+    activatedOngoingFeatureProfile,
   );
 
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

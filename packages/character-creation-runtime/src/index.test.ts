@@ -690,7 +690,7 @@ function warlockLevelNineBuild(): CharacterBuild {
       ),
     }),
   );
-  const levelEight = expectRight(
+  const advanceToLevelEight = (spellId: UnitRecord["id"]) =>
     advanceWithRequiredClassChoices({
       build: levelSeven,
       unitLibrary,
@@ -700,12 +700,21 @@ function warlockLevelNineBuild(): CharacterBuild {
           classUnitId: warlockClassUnitId,
           hitPointRule: { tag: "fixedHigherLevelGain" },
           pactMagic: warlockPactMagicLevelGain({
-            gainedPreparedSpells: [authoredUnitId("invisibility")],
+            gainedPreparedSpells: [spellId],
           }),
           gainedInvocations: [],
         }),
       ),
-    }),
+    });
+  expect(advanceToLevelEight(authoredUnitId("hold_monster"))).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      code: "invalidWarlockPactMagicPreparedSpellChoice",
+      spellId: "hold_monster",
+    },
+  });
+  const levelEight = expectRight(
+    advanceToLevelEight(authoredUnitId("invisibility")),
   );
 
   return expectRight(
@@ -718,7 +727,7 @@ function warlockLevelNineBuild(): CharacterBuild {
           classUnitId: warlockClassUnitId,
           hitPointRule: { tag: "fixedHigherLevelGain" },
           pactMagic: warlockPactMagicLevelGain({
-            gainedPreparedSpells: [authoredUnitId("contact_other_plane")],
+            gainedPreparedSpells: [authoredUnitId("hold_monster")],
           }),
           gainedInvocations: [
             nonRepeatableEldritchInvocation("mask_of_many_faces"),
@@ -9596,8 +9605,17 @@ describe("character creation finalization", () => {
     });
   });
 
-  test("advances Warlock level 10 Pact Magic without spell-level-6 access", () => {
+  test("gains Hold Monster at Warlock level 9 and can replace a prepared spell at level 10", () => {
     const levelNine = warlockLevelNineBuild();
+    expect(levelNine.spellcasting?.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceUnitId: "class_warlock",
+          preparedSpells: expect.arrayContaining(["hold_monster"]),
+        }),
+      ]),
+    );
+    expect(levelNine.spellcasting?.slotPools.pactMagic?.slotLevel).toBe(5);
     const result = expectRight(
       advanceWithRequiredClassChoices({
         build: levelNine,
@@ -9609,6 +9627,10 @@ describe("character creation finalization", () => {
             hitPointRule: { tag: "fixedHigherLevelGain" },
             pactMagic: warlockPactMagicLevelGain({
               gainedCantrips: [authoredUnitId("mage_hand")],
+              preparedSpellReplacement: {
+                replaceSpellId: authoredUnitId("hold_monster"),
+                selectedSpellId: authoredUnitId("contact_other_plane"),
+              },
             }),
             gainedInvocations: [],
           }),
@@ -9627,6 +9649,8 @@ describe("character creation finalization", () => {
       "mage_hand",
     ]);
     expect(warlockSource?.preparedSpells).toHaveLength(10);
+    expect(warlockSource?.preparedSpells).toContain("contact_other_plane");
+    expect(warlockSource?.preparedSpells).not.toContain("hold_monster");
     expect(result.spellcasting?.slotPools.pactMagic).toEqual({
       kind: "pactMagic",
       slotLevel: 5,

@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.CHOICE_DISCOVERY_CARDINALITY
-// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.grappler-general-feat character-creation.origin-feat-proficiency-choice character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice character-creation.species-lineage-choice character-sheet.cleric-divine-intervention-session-invocation character-sheet.ranger-tireless
+// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.grappler-general-feat character-creation.origin-feat-proficiency-choice character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice character-creation.species-lineage-choice character-sheet.cleric-divine-intervention-session-invocation
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { abilityScore, PositiveInteger } from "@dnd/shared/types";
 import {
@@ -326,7 +326,6 @@ const CHARACTER_BUILD_RESOURCE_UNIT_IDS = [
   authoredUnitId("monk_monks_focus"),
   authoredUnitId("paladin_channel_divinity"),
   authoredUnitId("paladin_lay_on_hands"),
-  authoredUnitId("ranger_tireless"),
   authoredUnitId("sorcerer_font_of_magic"),
   authoredUnitId("sorcerer_innate_sorcery"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;

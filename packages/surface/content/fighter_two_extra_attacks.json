@@ -1,0 +1,20 @@
+{
+  "acquiredAtLevel": 11,
+  "className": "fighter",
+  "id": "fighter_two_extra_attacks",
+  "kind": "class_feature",
+  "mechanics": {
+    "family": "passive",
+    "grants": [
+      {
+        "additional": 2,
+        "kind": "scale_attack_count"
+      }
+    ]
+  },
+  "name": "Two Extra Attacks",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:4844-4846"
+  }
+}

@@ -10642,8 +10642,8 @@
       "numerator": 1070,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 641,
-        "accepted-no-battle-effect": 429
+        "accepted": 642,
+        "accepted-no-battle-effect": 428
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -23366,8 +23366,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 9",
         "metrics": {
-          "denominator": 98,
-          "numerator": 98,
+          "denominator": 103,
+          "numerator": 103,
           "percent": "100%"
         },
         "rows": [
@@ -23397,6 +23397,24 @@
             "sourceRecordPath": "packages/surface/content/barbarian_weapon_mastery.json",
             "status": "installed",
             "unitId": "barbarian_weapon_mastery"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_danger_sense.json",
+            "status": "installed",
+            "unitId": "barbarian_danger_sense"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_reckless_attack.json",
+            "status": "installed",
+            "unitId": "barbarian_reckless_attack"
           },
           {
             "kind": "class_feature",
@@ -23780,6 +23798,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_monk",
             "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
+            "status": "installed",
+            "unitId": "monk_deflect_attacks"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/monk_ability_score_improvement_l4.json",
             "status": "installed",
@@ -23811,6 +23838,15 @@
             "sourceRecordPath": "packages/surface/content/monk_stunning_strike.json",
             "status": "installed",
             "unitId": "monk_stunning_strike"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/monk_evasion.json",
+            "status": "installed",
+            "unitId": "monk_evasion"
           },
           {
             "kind": "class_feature",
@@ -24032,6 +24068,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_rogue",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
             "relation": "class.featureGrants.level-3",
             "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
             "status": "installed",
@@ -24069,6 +24114,15 @@
             "ownerUnitId": "class_rogue",
             "ready": true,
             "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/rogue_evasion.json",
+            "status": "installed",
+            "unitId": "rogue_evasion"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
             "sourceRecordPath": "packages/surface/content/rogue_reliable_talent.json",
             "status": "installed",
             "unitId": "rogue_reliable_talent"
@@ -24081,15 +24135,6 @@
             "sourceRecordPath": "packages/surface/content/rogue_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "rogue_ability_score_improvement_l4"
-          },
-          {
-            "kind": "class_feature",
-            "ownerUnitId": "class_rogue",
-            "ready": true,
-            "relation": "class.featureGrants.level-9",
-            "sourceRecordPath": "packages/surface/content/rogue_supreme_sneak.json",
-            "status": "installed",
-            "unitId": "rogue_supreme_sneak"
           },
           {
             "kind": "class_feature",
@@ -24255,7 +24300,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 98
+          "installed": 103
         }
       },
       {
@@ -24446,8 +24491,8 @@
       }
     ],
     "metrics": {
-      "denominator": 164,
-      "numerator": 164,
+      "denominator": 169,
+      "numerator": 169,
       "percent": "100%"
     },
     "openBlockerCount": 0

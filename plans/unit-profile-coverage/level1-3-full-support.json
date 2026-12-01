@@ -4100,8 +4100,8 @@
       "numerator": 610,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 448,
-        "accepted-no-battle-effect": 162
+        "accepted": 449,
+        "accepted-no-battle-effect": 161
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -12562,8 +12562,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 3",
         "metrics": {
-          "denominator": 46,
-          "numerator": 46,
+          "denominator": 50,
+          "numerator": 50,
           "percent": "100%"
         },
         "rows": [
@@ -12593,6 +12593,24 @@
             "sourceRecordPath": "packages/surface/content/barbarian_weapon_mastery.json",
             "status": "installed",
             "unitId": "barbarian_weapon_mastery"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_danger_sense.json",
+            "status": "installed",
+            "unitId": "barbarian_danger_sense"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_reckless_attack.json",
+            "status": "installed",
+            "unitId": "barbarian_reckless_attack"
           },
           {
             "kind": "class_feature",
@@ -12776,6 +12794,15 @@
           },
           {
             "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
+            "status": "installed",
+            "unitId": "monk_deflect_attacks"
+          },
+          {
+            "kind": "class_feature",
             "ownerUnitId": "class_paladin",
             "ready": true,
             "relation": "class.featureGrants.level-1",
@@ -12895,6 +12922,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_rogue",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
             "relation": "class.featureGrants.level-3",
             "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
             "status": "installed",
@@ -12983,7 +13019,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 46
+          "installed": 50
         }
       },
       {
@@ -13174,8 +13210,8 @@
       }
     ],
     "metrics": {
-      "denominator": 112,
-      "numerator": 112,
+      "denominator": 116,
+      "numerator": 116,
       "percent": "100%"
     },
     "openBlockerCount": 0

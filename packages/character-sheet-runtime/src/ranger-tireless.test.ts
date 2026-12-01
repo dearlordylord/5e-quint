@@ -3,20 +3,34 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L10-SHEET-RANGER-TIRELESS ranger_tireless
 // UNIT-IDENTITY-REPLAY: L10-SHEET-RANGER-TIRELESS ranger_tireless doUseRangerTireless
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import {
+  buildUnitCatalog,
+  defineSrdUnitCollection,
+  srdUnitCollection,
+} from "@dnd/surface/surface/unit-catalog";
 import { describe, expect, it, test } from "vitest";
 
 import {
+  CHARACTER_SHEET_SHORT_REST_TICKS,
   DieRollResult,
   Hp,
+  applyCharacterSheetSpellRestBenefit,
   characterSheetId,
+  characterSheetSpellSlots,
   completeLongRest,
   completeShortRest,
+  completeShortRestArcaneRecoveryWithRoute,
+  elapsedTimeTicks,
+  interruptLongRest,
   rebuildCharacterSheetFixture,
   armorClassBuild,
+  prayerOfHealingClericBuild,
   requireSuccess,
   resourceCount,
+  spellSlotLevel,
   unitLibrary,
   useRangerTirelessTemporaryHitPoints,
+  wizardBuild,
 } from "./test-support.test-support.ts";
 
 export const rangerTirelessTemporaryHitPointsTestName =
@@ -87,6 +101,61 @@ describe("Character Sheet runtime / Ranger Tireless", () => {
 
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
+  });
+
+  it("admits both benefits of a renamed class feature through its mechanics", () => {
+    const originalId = authoredUnitId("ranger_tireless");
+    const syntheticId = authoredUnitId("synthetic_trail_endurance");
+    const units = srdUnitCollection.units.map((unit) => {
+      if (unit.kind === "class" && unit.id === "class_ranger") {
+        return {
+          ...unit,
+          featureGrants: unit.featureGrants.map((grant) =>
+            grant.unitId === originalId
+              ? { ...grant, unitId: syntheticId }
+              : grant,
+          ),
+        };
+      }
+      return unit.id === originalId
+        ? { ...unit, id: syntheticId, name: "Synthetic Trail Endurance" }
+        : unit;
+    });
+    const installed = buildUnitCatalog({
+      collections: [defineSrdUnitCollection({ units })],
+    });
+    expect(installed.tag).toBe("ok");
+    if (installed.tag !== "ok") return;
+    const unitLibrary = installed.catalog;
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:synthetic-trail-endurance"),
+        build: rangerTirelessBuild(),
+        currentHp: Hp(58),
+        tempHp: Hp(0),
+        exhaustionLevel: 2,
+        unitLibrary,
+      }),
+    );
+    const used = requireSuccess(
+      useRangerTirelessTemporaryHitPoints({
+        sheet,
+        unitLibrary,
+        tirelessRoll: DieRollResult(1),
+      }),
+    );
+    const expenditure = {
+      tag: "useCountResource",
+      unitId: syntheticId,
+      expended: resourceCount(1),
+    };
+    expect(used.hitPoints.tempHp).toBe(Hp(4));
+    expect(used.resourceExpenditures).toContainEqual(expenditure);
+    const rested = requireSuccess(
+      completeShortRest({ sheet: used, unitLibrary }),
+    );
+    expect(rested.exhaustionLevel).toBe(1);
+    expect(rested.resourceExpenditures).toContainEqual(expenditure);
   });
 
   test(rangerTirelessTemporaryHitPointsTestName, () => {
@@ -166,13 +235,13 @@ describe("Character Sheet runtime / Ranger Tireless", () => {
 
     const longRested = requireSuccess(
       completeLongRest({
-        sheet: shortRested,
+        sheet,
         timing: { tag: "noPriorLongRest" },
         unitLibrary,
       }),
     );
 
-    expect(longRested.exhaustionLevel).toBe(0);
+    expect(longRested.exhaustionLevel).toBe(1);
     expect(longRested.resourceExpenditures).not.toContainEqual(
       expect.objectContaining({
         tag: "useCountResource",
@@ -180,6 +249,168 @@ describe("Character Sheet runtime / Ranger Tireless", () => {
       }),
     );
   });
+
+  test("Prayer of Healing grants the Tireless Exhaustion reduction only to its owner", () => {
+    const caster = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:tireless-prayer-caster"),
+        build: prayerOfHealingClericBuild(),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    const ranger = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:tireless-prayer-ranger"),
+        build: rangerTirelessBuild(),
+        exhaustionLevel: 2,
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    const fighter = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:tireless-prayer-fighter"),
+        build: armorClassBuild({ startingClass: "class_fighter" }),
+        exhaustionLevel: 2,
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+
+    const result = requireSuccess(
+      applyCharacterSheetSpellRestBenefit({
+        caster,
+        spellId: authoredUnitId("prayer_of_healing"),
+        castLevel: spellSlotLevel(2),
+        unitLibrary,
+        recipients: [
+          {
+            sheet: ranger,
+            eligibility: { remainedWithinRangeForEntireCasting: true },
+            healingRolls: [DieRollResult(1), DieRollResult(1)],
+          },
+          {
+            sheet: fighter,
+            eligibility: { remainedWithinRangeForEntireCasting: true },
+            healingRolls: [DieRollResult(1), DieRollResult(1)],
+          },
+        ],
+      }),
+    );
+
+    expect(
+      result.recipients.map(({ exhaustionLevel }) => exhaustionLevel),
+    ).toEqual([1, 2]);
+  });
+
+  test("the Arcane Recovery Short Rest route applies Tireless once", () => {
+    const rangerWizard = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:tireless-arcane-recovery"),
+        build: {
+          ...wizardBuild({ wizardAdvancements: 0 }),
+          ...armorClassBuild({
+            startingClass: "class_wizard",
+            advancements: Array.from({ length: 10 }, () => "class_ranger"),
+          }),
+        },
+        currentHp: Hp(12),
+        tempHp: Hp(0),
+        exhaustionLevel: 2,
+        unitLibrary,
+        spellSlotExpenditures: [
+          { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
+        ],
+      }),
+    );
+    const result = completeShortRestArcaneRecoveryWithRoute({
+      sheet: rangerWizard,
+      unitLibrary,
+      arcaneRecovery: {
+        refundSpellSlots: [
+          { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+        ],
+      },
+    });
+
+    expect(result).toMatchObject({
+      tag: "accepted",
+      route: "arcaneRecovery",
+      sheet: { exhaustionLevel: 1 },
+    });
+    if (result.tag === "accepted") {
+      expect(characterSheetSpellSlots(result.sheet)).toContainEqual({
+        spellLevel: 1,
+        count: 3,
+        expended: 0,
+      });
+    }
+  });
+
+  test.each([
+    {
+      restedTicks: CHARACTER_SHEET_SHORT_REST_TICKS,
+      startingExhaustion: 2,
+      expectedOutcome: "longRestInterruptedWithShortRestBenefits",
+      expectedExhaustion: 1,
+    },
+    {
+      restedTicks: elapsedTimeTicks(
+        Number(CHARACTER_SHEET_SHORT_REST_TICKS) - 1,
+      ),
+      startingExhaustion: 2,
+      expectedOutcome: "longRestInterruptedNoBenefit",
+      expectedExhaustion: 2,
+    },
+    {
+      restedTicks: CHARACTER_SHEET_SHORT_REST_TICKS,
+      startingExhaustion: 0,
+      expectedOutcome: "longRestInterruptedWithShortRestBenefits",
+      expectedExhaustion: 0,
+    },
+  ] as const)(
+    "Long Rest interruption after $restedTicks ticks with Exhaustion $startingExhaustion leaves $expectedExhaustion",
+    ({
+      restedTicks,
+      startingExhaustion,
+      expectedOutcome,
+      expectedExhaustion,
+    }) => {
+      const expenditure = {
+        tag: "useCountResource",
+        unitId: authoredUnitId("ranger_tireless"),
+        expended: resourceCount(3),
+      } as const;
+      const sheet = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId(
+            "character:ranger-tireless-interruption",
+          ),
+          build: rangerTirelessBuild(),
+          currentHp: Hp(58),
+          tempHp: Hp(0),
+          exhaustionLevel: startingExhaustion,
+          resourceExpenditures: [expenditure],
+          unitLibrary,
+        }),
+      );
+      const interrupted = requireSuccess(
+        interruptLongRest({
+          sheet,
+          unitLibrary,
+          restedTicks,
+          interruption: "rollInitiative",
+        }),
+      );
+
+      expect(interrupted.tag).toBe(expectedOutcome);
+      expect(interrupted.rest.sheet.exhaustionLevel).toBe(expectedExhaustion);
+      expect(interrupted.rest.sheet.resourceExpenditures).toContainEqual(
+        expenditure,
+      );
+    },
+  );
 });
 
 const rangerTirelessSelectedIdentityActions = {

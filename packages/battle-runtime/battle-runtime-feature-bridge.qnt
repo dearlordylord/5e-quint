@@ -151,6 +151,20 @@ module battleRuntimeFeatureBridge {
     result.state.additionalAttacksRemaining
   }
 
+  pure def battleRuntimeTakeFighterAttackAction(
+    state: AttackActionAttackCountState,
+    fighterLevel: int,
+    applicableOtherAdditionalAttacks: AttackActionAdditionalAttacks
+  ): AttackActionAttackCountResult =
+    match projectFighterAttackCount(fighterLevel, applicableOtherAdditionalAttacks) {
+      | InvalidFighterClassLevel => {
+        state: state,
+        actionWasSpent: false,
+        attackWasResolved: false,
+      }
+      | FighterAttackCount(facts) => takeAttackActionWithAttackCountScaling(state, facts)
+    }
+
   pure def battleRuntimeRagePreventsSpellcasting(active: bool): bool =
     ragePreventsConcentrationOrSpellcasting(battleRuntimeRageState(active))
 
@@ -183,15 +197,13 @@ module battleRuntimeFeatureBridge {
   pure def battleRuntimeRecklessAttackActivates(
     active: bool,
     attackRollMadeThisTurn: bool,
-    choosesRecklessAttack: bool,
-    strengthAttackRoll: bool
+    choosesRecklessAttack: bool
   ): bool = {
     val before = battleRuntimeRecklessAttackState(active, attackRollMadeThisTurn)
     val after = activateRecklessAttackOnFirstAttackRoll(
       before,
       {
         choosesRecklessAttack: choosesRecklessAttack,
-        strengthAttackRoll: strengthAttackRoll,
       },
     )
     before.occurrence == NoRecklessAttackOccurrence and after.occurrence == RecklessAttackUntilStartOfTurn
