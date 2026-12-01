@@ -91,12 +91,27 @@ const anyEquipmentItemId = characterEquipmentItemIdSchema(
   ...CHARACTER_EQUIPMENT_ITEM_SLOTS,
 );
 
+export const DawnOccurrenceIdSchema = Schema.Trimmed.check(
+  Schema.isNonEmpty(),
+).pipe(Schema.brand("DawnOccurrenceId"));
+export type DawnOccurrenceId = typeof DawnOccurrenceIdSchema.Type;
+
 export const OwnedItemInstanceSchema = Schema.Struct({
   kind: Schema.Literal("itemInstance"),
   instanceId: OwnedItemInstanceIdSchema,
   definitionId: UnitIdSchema,
   remaining: ResourceCount.check(
     Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+  ),
+  dawnRecharge: Schema.optionalKey(
+    Schema.Struct({
+      poolId: Schema.Trimmed.check(Schema.isNonEmpty()).pipe(
+        Schema.brand("ItemChargePoolId"),
+      ),
+      consumedOccurrenceIds: Schema.NonEmptyArray(DawnOccurrenceIdSchema).check(
+        Schema.isUnique(),
+      ),
+    }),
   ),
 });
 

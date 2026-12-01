@@ -124,13 +124,74 @@ describe("Surface non-spell schema readers", () => {
     const { record, mechanics, activation, second } = sharedChargeItemFixture();
     const decoded = decodeMagicItemRecordSync(record);
     expect(decoded).toMatchObject({ mechanics });
-    const trace = traceMagicItemUnit(decoded);
+    const recharge = {
+      kind: "dawn",
+      regain: { kind: "fixed", expr: { dice: 1, dieSize: 3 } },
+    };
+    const withRecharge = (authoredRecharge: unknown) => ({
+      ...record,
+      mechanics: {
+        ...mechanics,
+        pool: { ...mechanics.pool, recharge: authoredRecharge },
+      },
+    });
+    const rechargeable = decodeMagicItemRecordSync(withRecharge(recharge));
+    expect(rechargeable).toMatchObject({
+      mechanics: { pool: { recharge } },
+    });
+    expect(() =>
+      decodeMagicItemRecordSync(
+        withRecharge({ ...recharge, kind: "long_rest" }),
+      ),
+    ).toThrow();
+    expect(() =>
+      decodeMagicItemRecordSync(
+        withRecharge({
+          ...recharge,
+          regain: { ...recharge.regain, expr: { dice: 0, dieSize: 3 } },
+        }),
+      ),
+    ).toThrow();
+    for (const malformed of [
+      null,
+      undefined,
+      {
+        ...recharge,
+        regain: { ...recharge.regain, expr: { dice: 1, dieSize: 0 } },
+      },
+      {
+        ...recharge,
+        regain: { ...recharge.regain, expr: { dice: 1, dieSize: 3, flat: 2 } },
+      },
+    ])
+      expect(() => decodeMagicItemRecordSync(withRecharge(malformed))).toThrow(
+        /recharge/,
+      );
+    expect(decoded).not.toHaveProperty("mechanics.pool.recharge");
+    const traceWithoutRecharge = traceMagicItemUnit(decoded);
+    expect(
+      traceWithoutRecharge.nodes.filter(
+        (node) => node.atomKind === "duration_window",
+      ),
+    ).toEqual([]);
+    const trace = traceMagicItemUnit(rechargeable);
     const pools = trace.nodes.filter((node) => node.atomKind === "charge");
     const procedures = trace.nodes.filter(
       (node) => node.atomKind === "activate",
     );
     const spends = trace.edges.filter((edge) => edge.relation === "spends");
     expect(pools).toHaveLength(1);
+    const windows = trace.nodes.filter(
+      (node) => node.atomKind === "duration_window",
+    );
+    expect(windows.map((node) => node.label)).toEqual([
+      "duration_window\ndaily at dawn (refill 1d3)",
+    ]);
+    expect(
+      trace.edges.filter((edge) => edge.relation === "persists_until"),
+    ).toEqual([
+      { from: pools[0]?.id, to: windows[0]?.id, relation: "persists_until" },
+    ]);
     expect(procedures.map((node) => node.label)).toEqual([
       "activate\nrestore_spark\ncharge cost 1",
       "activate\nrestore_flare\ncharge cost 2",

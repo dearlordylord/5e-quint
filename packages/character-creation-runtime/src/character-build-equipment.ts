@@ -1,6 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
-import { Match, Option, Result } from "effect";
-import type { HeldOwnedItem } from "@dnd/shared/types";
+import { Match, Option, Result, Schema } from "effect";
+import { resourceCount, type HeldOwnedItem } from "@dnd/shared/types";
 import {
   loadoutHandUse,
   loadoutHandUses,
@@ -12,6 +12,15 @@ import type {
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import { HELD_ITEM_LAST_CHARGE_DESTRUCTION } from "@dnd/surface/surface/schema";
+import {
+  rolledDiceTotal,
+  validateRolledDiceForDiceExpr,
+} from "@dnd/shared-algebras/runtime-dice-algebra";
+import type { RolledDiceGroup } from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  DawnOccurrenceIdSchema,
+  type DawnOccurrenceId,
+} from "./character-build-value-schemas.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   characterBuildArmorTraining,
@@ -83,13 +92,20 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly message: string;
     };
 
+type OwnedItemInstanceId = CharacterBuildOwnedItemInstance["instanceId"];
+
+type SharedChargePool = Extract<
+  MagicItemMechanics,
+  { readonly family: "shared_charge_pool" }
+>["pool"];
+
 type OwnedItemInstanceIssue =
   | {
       readonly tag: "duplicateOwnedItemInstance";
-      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+      readonly instanceId: OwnedItemInstanceId;
     }
   | ({
-      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+      readonly instanceId: OwnedItemInstanceId;
       readonly definitionId: CharacterBuildOwnedItemInstance["definitionId"];
     } & (
       | { readonly tag: "ownedItemDefinitionMissing" }
@@ -97,9 +113,14 @@ type OwnedItemInstanceIssue =
     ))
   | {
       readonly tag: "ownedItemBalanceAboveCap";
-      readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
+      readonly instanceId: OwnedItemInstanceId;
       readonly remaining: number;
       readonly cap: number;
+    }
+  | {
+      readonly tag: "ownedItemDawnHistoryIncompatible";
+      readonly instanceId: OwnedItemInstanceId;
+      readonly poolId: SharedChargePool["poolId"];
     };
 
 export type CharacterBuildEquipmentIssue =
@@ -110,7 +131,7 @@ export function ownedItemInstanceIssues(
   owned: RetainedCharacterEquipment["owned"],
   unitLibrary: UnitCatalog,
 ): readonly OwnedItemInstanceIssue[] {
-  const seen = new Set<CharacterBuildOwnedItemInstance["instanceId"]>();
+  const seen = new Set<OwnedItemInstanceId>();
   const issues: OwnedItemInstanceIssue[] = [];
   for (const item of owned) {
     if (item.kind !== "itemInstance") continue;
@@ -121,28 +142,62 @@ export function ownedItemInstanceIssues(
       });
     }
     seen.add(item.instanceId);
-    const issue = ownedItemDefinitionIssue(item, unitLibrary);
-    if (issue !== undefined) issues.push(issue);
+    const pool = ownedItemChargePool(item, unitLibrary);
+    if (Result.isFailure(pool)) issues.push(pool.failure);
   }
   return issues;
 }
 
-function ownedItemDefinitionIssue(
+function ownedItemChargePool(
   item: CharacterBuildOwnedItemInstance,
   unitLibrary: UnitCatalog,
-): OwnedItemInstanceIssue | undefined {
+): Result.Result<SharedChargePool, OwnedItemInstanceIssue> {
   const { instanceId, definitionId, remaining } = item;
   const definition = unitLibrary.getUnit(definitionId);
   if (Option.isNone(definition)) {
-    return { tag: "ownedItemDefinitionMissing", instanceId, definitionId };
+    return Result.fail({
+      tag: "ownedItemDefinitionMissing",
+      instanceId,
+      definitionId,
+    });
   }
   const admitted = ownedItemChargePoolDefinition(definition.value);
-  if (admitted === undefined)
-    return { tag: "ownedItemDefinitionUnsupported", instanceId, definitionId };
-  const cap = admitted.mechanics.pool.cap.uses;
-  return remaining > cap
-    ? { tag: "ownedItemBalanceAboveCap", instanceId, remaining, cap }
-    : undefined;
+  if (admitted === undefined) {
+    return Result.fail({
+      tag: "ownedItemDefinitionUnsupported",
+      instanceId,
+      definitionId,
+    });
+  }
+  const pool = admitted.mechanics.pool;
+  const cap = pool.cap.uses;
+  if (remaining > cap) {
+    return Result.fail({
+      tag: "ownedItemBalanceAboveCap",
+      instanceId,
+      remaining,
+      cap,
+    });
+  }
+  return validateOwnedItemDawnHistory(item, pool);
+}
+
+function validateOwnedItemDawnHistory(
+  item: CharacterBuildOwnedItemInstance,
+  pool: SharedChargePool,
+): Result.Result<SharedChargePool, OwnedItemInstanceIssue> {
+  const { dawnRecharge, instanceId } = item;
+  if (
+    dawnRecharge !== undefined &&
+    (pool.recharge?.kind !== "dawn" || dawnRecharge.poolId !== pool.poolId)
+  ) {
+    return Result.fail({
+      tag: "ownedItemDawnHistoryIncompatible",
+      instanceId,
+      poolId: dawnRecharge.poolId,
+    });
+  }
+  return Result.succeed(pool);
 }
 
 function rollsForHeldItemDestruction(policy: ItemDestructionPolicy): boolean {
@@ -184,6 +239,174 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
     ...definition,
     lastChargeDestruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   };
+}
+
+const DAWN_OCCURRENCE_ORIGINS = ["localDawn", "gmSubstitute"] as const;
+const CheckedDawnOccurrenceSchema = Schema.Struct({
+  occurrenceId: DawnOccurrenceIdSchema,
+  origin: Schema.Literals(DAWN_OCCURRENCE_ORIGINS),
+});
+
+/**
+ * The calling table or time owner attests that this identified local dawn
+ * occurred, or that the GM's substitute occurred where dawn does not.
+ */
+export type CheckedDawnOccurrence = typeof CheckedDawnOccurrenceSchema.Type;
+const isCheckedDawnOccurrence = Schema.is(CheckedDawnOccurrenceSchema);
+
+type OwnedItemDawnRechargeInput = {
+  readonly equipment: RetainedCharacterEquipment;
+  readonly unitLibrary: UnitCatalog;
+  readonly instanceId: OwnedItemInstanceId;
+  readonly occurrence: CheckedDawnOccurrence;
+};
+
+type OwnedItemDawnRechargeDiscoveryIssue =
+  | OwnedItemInstanceIssue
+  | { readonly tag: "invalidOwnedItemDawnOccurrence" }
+  | {
+      readonly tag:
+        | "ownedItemInstanceMissing"
+        | "ownedItemDawnRechargeUnsupported";
+      readonly instanceId: OwnedItemInstanceId;
+    }
+  | {
+      readonly tag: "ownedItemDawnOccurrenceConsumed";
+      readonly instanceId: OwnedItemInstanceId;
+      readonly occurrenceId: DawnOccurrenceId;
+    };
+
+type OwnedItemDawnRechargeIssue =
+  | OwnedItemDawnRechargeDiscoveryIssue
+  | {
+      readonly tag: "ownedItemDawnPoolMismatch";
+      readonly instanceId: OwnedItemInstanceId;
+      readonly poolId: SharedChargePool["poolId"];
+    }
+  | {
+      readonly tag: "invalidOwnedItemDawnRechargeRoll";
+      readonly reason: string;
+    };
+
+type OwnedItemDawnRoll = {
+  readonly poolId: SharedChargePool["poolId"];
+  readonly expr: NonNullable<SharedChargePool["recharge"]>["regain"]["expr"];
+};
+
+type ResolvedOwnedItemDawnRoll = OwnedItemDawnRoll & {
+  readonly item: CharacterBuildOwnedItemInstance;
+  readonly cap: number;
+};
+
+function resolveOwnedItemDawnRecharge(
+  input: OwnedItemDawnRechargeInput,
+): Result.Result<
+  ResolvedOwnedItemDawnRoll,
+  OwnedItemDawnRechargeDiscoveryIssue
+> {
+  const { equipment, unitLibrary, instanceId, occurrence } = input;
+  if (!isCheckedDawnOccurrence(occurrence))
+    return Result.fail({ tag: "invalidOwnedItemDawnOccurrence" });
+  const { occurrenceId } = occurrence;
+  const copies = equipment.owned.filter(
+    (item): item is CharacterBuildOwnedItemInstance =>
+      item.kind === "itemInstance" && item.instanceId === instanceId,
+  );
+  const [item] = copies;
+  if (item === undefined) {
+    return Result.fail({ tag: "ownedItemInstanceMissing", instanceId });
+  }
+  if (copies.length > 1) {
+    return Result.fail({ tag: "duplicateOwnedItemInstance", instanceId });
+  }
+  return Result.flatMap(ownedItemChargePool(item, unitLibrary), (pool) =>
+    resolveOwnedItemDawnRoll(item, pool, occurrenceId),
+  );
+}
+
+function resolveOwnedItemDawnRoll(
+  item: CharacterBuildOwnedItemInstance,
+  pool: SharedChargePool,
+  occurrenceId: DawnOccurrenceId,
+): Result.Result<
+  ResolvedOwnedItemDawnRoll,
+  OwnedItemDawnRechargeDiscoveryIssue
+> {
+  const { instanceId } = item;
+  const { poolId, cap, recharge } = pool;
+  if (recharge?.kind !== "dawn") {
+    return Result.fail({ tag: "ownedItemDawnRechargeUnsupported", instanceId });
+  }
+  if (item.dawnRecharge?.consumedOccurrenceIds.includes(occurrenceId)) {
+    return Result.fail({
+      tag: "ownedItemDawnOccurrenceConsumed",
+      instanceId,
+      occurrenceId,
+    });
+  }
+  return Result.succeed({
+    item,
+    poolId,
+    cap: cap.uses,
+    expr: recharge.regain.expr,
+  });
+}
+
+export function discoverOwnedItemDawnRecharge(
+  input: OwnedItemDawnRechargeInput,
+) {
+  return Result.map(
+    resolveOwnedItemDawnRecharge(input),
+    ({ poolId, expr }): OwnedItemDawnRoll => ({
+      poolId,
+      expr,
+    }),
+  );
+}
+
+export function applyOwnedItemDawnRecharge(
+  input: OwnedItemDawnRechargeInput & {
+    readonly poolId: SharedChargePool["poolId"];
+    readonly rolls: readonly RolledDiceGroup[];
+  },
+): Result.Result<RetainedCharacterEquipment, OwnedItemDawnRechargeIssue> {
+  const result = resolveOwnedItemDawnRecharge(input);
+  if (Result.isFailure(result)) return Result.fail(result.failure);
+  const { item, poolId, cap, expr } = result.success;
+  if (poolId !== input.poolId) {
+    return Result.fail({
+      tag: "ownedItemDawnPoolMismatch",
+      instanceId: item.instanceId,
+      poolId: input.poolId,
+    });
+  }
+  const invalidRoll = validateRolledDiceForDiceExpr(input.rolls, expr);
+  if (invalidRoll !== null) {
+    return Result.fail({
+      tag: "invalidOwnedItemDawnRechargeRoll",
+      reason: invalidRoll.reason,
+    });
+  }
+  const updated: CharacterBuildOwnedItemInstance = {
+    ...item,
+    remaining: resourceCount(
+      item.remaining +
+        Math.min(cap - item.remaining, rolledDiceTotal(input.rolls)),
+    ),
+    dawnRecharge: {
+      poolId,
+      consumedOccurrenceIds: [
+        input.occurrence.occurrenceId,
+        ...(item.dawnRecharge?.consumedOccurrenceIds ?? []),
+      ],
+    },
+  };
+  return Result.succeed({
+    ...input.equipment,
+    owned: input.equipment.owned.map((owned) =>
+      owned === item ? updated : owned,
+    ),
+  });
 }
 
 export function validateCharacterBuildEquipmentLoadout(input: {
@@ -305,6 +528,11 @@ export function characterBuildEquipmentIssueMessage(
       { tag: "ownedItemBalanceAboveCap" },
       ({ instanceId, remaining, cap }) =>
         `Owned item instance ${instanceId} has ${remaining} charges and its cap is ${cap}.`,
+    ),
+    Match.when(
+      { tag: "ownedItemDawnHistoryIncompatible" },
+      ({ instanceId, poolId }) =>
+        `Owned item instance ${instanceId} cannot retain dawn recharge history for pool ${poolId}.`,
     ),
     Match.when(
       { tag: "equipmentItemUnknown" },

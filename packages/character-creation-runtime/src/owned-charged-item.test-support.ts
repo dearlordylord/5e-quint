@@ -5,8 +5,11 @@ import { Option } from "effect";
 
 export function ownedChargedItemFixture(
   unitLibrary: UnitCatalog,
-  destruction: ItemDestructionPolicy = { kind: "none" },
-  additionalHealingEffect = false,
+  options: {
+    readonly destruction?: ItemDestructionPolicy;
+    readonly additionalHealingEffect?: boolean;
+    readonly dawnRecharge?: true;
+  } = {},
 ) {
   const healingEffect = {
     kind: "heal_hp",
@@ -22,7 +25,7 @@ export function ownedChargedItemFixture(
     phase: {
       kind: "direct",
       attachment: { kind: "self" },
-      effects: additionalHealingEffect
+      effects: options.additionalHealingEffect
         ? [healingEffect, healingEffect]
         : [healingEffect],
     },
@@ -33,7 +36,7 @@ export function ownedChargedItemFixture(
     name: "Synthetic Glimmer Coil",
     rarity: "uncommon",
     requiresAttunement: false,
-    destruction,
+    destruction: options.destruction ?? { kind: "none" },
     provenance: {
       kind: "synthetic-test",
       section: "Owned item replay fixture",
@@ -44,6 +47,14 @@ export function ownedChargedItemFixture(
         kind: "charge_pool",
         poolId: "glimmer",
         cap: { kind: "fixed", uses: 4 },
+        ...(options.dawnRecharge !== true
+          ? {}
+          : {
+              recharge: {
+                kind: "dawn",
+                regain: { kind: "fixed", expr: { dice: 1, dieSize: 3 } },
+              },
+            }),
       },
       activations: [
         activation("restore_spark", 1),
