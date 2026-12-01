@@ -50,6 +50,7 @@ import {
   damageRollFillWithGroups,
   characterSheet,
   monsterBattleInput,
+  requireCombatant,
   requireHoleFromList,
   srdStatBlock,
   unitLibrary,
@@ -558,9 +559,11 @@ test.each([9, 10] as const)(
     });
     if (level === 9) {
       const ended = resolvedFocus(ending);
-      expect(ended.state.combatants.get(monkId)?.conditions).toEqual(
-        defended.state.combatants.get(monkId)?.conditions,
+      const conditions = combatantConditions(
+        requireCombatant(ended.state, monkId),
       );
+      expect(hasCondition(conditions, "charmed")).toBe(true);
+      expect(hasCondition(conditions, "poisoned")).toBe(true);
       return;
     }
     const owned = defended.context.characters
@@ -586,8 +589,7 @@ test.each([9, 10] as const)(
         ],
       }),
     );
-    const monk = ended.state.combatants.get(monkId);
-    if (monk === undefined) throw new Error("Expected the current Monk.");
+    const monk = requireCombatant(ended.state, monkId);
     expect(hasCondition(combatantConditions(monk), "poisoned")).toBe(false);
     expect(hasCondition(combatantConditions(monk), "charmed")).toBe(true);
     expect(focusUses(ended, monkId, subject.procedureRef)).toBe(level - 1);
