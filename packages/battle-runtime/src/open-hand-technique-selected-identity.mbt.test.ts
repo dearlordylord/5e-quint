@@ -14,6 +14,7 @@ import {
   characterSeed,
   discoverBattleActCandidates,
   fighterAttackSubject,
+  fighterId,
   goblinId,
   hasCondition,
   monksFocusResource,
@@ -319,8 +320,8 @@ function projectResult(
     targetOpportunityAttackDenied: target.activeEffects.some(
       (effect) =>
         effect.kind === "opportunityAttackDenied" &&
-        "sourceUnitId" in effect &&
-        effect.sourceUnitId === "monk_open_hand_technique",
+        "sourceProcedureRef" in effect &&
+        effect.sourceCombatantId === fighterId,
     ),
     targetProne: hasCondition(combatantConditions(target), "prone"),
     pushDistanceFeet: Number(
