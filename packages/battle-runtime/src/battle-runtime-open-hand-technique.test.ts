@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.open-hand-technique
@@ -307,7 +308,7 @@ describe("battle runtime: Open Hand Technique", () => {
       tag: "invalid",
       reason: "invalidFill",
       message:
-        "Open Hand Technique is only valid for an eligible Flurry of Blows hit.",
+        "Open Hand Technique is only valid for a hit its trigger fires for.",
     });
 
     const stale = resolveBattleSubject({
@@ -319,6 +320,40 @@ describe("battle runtime: Open Hand Technique", () => {
       tag: "invalid",
       reason: "staleSubject",
     });
+  });
+
+  test("an Unarmed Strike the Attack action grants offers no Open Hand Technique", () => {
+    // Open Hand Technique acts on "an attack granted by your Flurry of Blows";
+    // an Unarmed Strike made with the Attack action is not one.
+    const state = activateFlurryOfBlows(openHandTechniqueBattle().state).state;
+    const subject: BattleSubject = fighterAttackSubject(
+      state,
+      "Unarmed Strike",
+    );
+    const target = requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
+    );
+    const roll = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [targetFill(target, goblinId)],
+      }),
+      "attackRoll",
+    );
+
+    const hit = resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        targetFill(target, goblinId),
+        attackRollFill(roll, { total: 20, naturalD20: 15 }),
+      ],
+    });
+
+    // The hit resolves without asking for an Open Hand Technique choice.
+    expect(hit).toMatchObject({ tag: "resolved" });
   });
 
   test("Open Hand Technique rejects unsupported Push disposition states", () => {

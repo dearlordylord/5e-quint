@@ -104,6 +104,7 @@ import { attackFillSet } from "./attack-fill-set.ts";
 import { invalidResult } from "./result-helpers.ts";
 
 import {
+  attackGrantForHostSubject,
   eligibleAttackDamageRiders,
   frenzyDamageTypeDecision,
   eligibleAttackDamageDieFloorProcedureRefs,
@@ -488,6 +489,7 @@ function resolveBonusActionAttack(
         input.subject.actorId,
         target.combatantId,
         attack,
+        attackGrantForHostSubject(input.subject),
         effectiveAttackRoll,
         fillSet.targetSpatialFacts,
         frenzyDamageType,
@@ -499,6 +501,7 @@ function resolveBonusActionAttack(
         input.subject.actorId,
         attack,
         "creature",
+        attackGrantForHostSubject(input.subject),
       )
     : [];
   const eligibleDamageDieFloorChoiceUnitIds = hit

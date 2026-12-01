@@ -1,4 +1,5 @@
-// Open Hand Technique Flurry of Blows hit riders.
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
+// Open Hand Technique riders on a hit its Attack Outcome Trigger fires for.
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.open-hand-technique
 
@@ -9,6 +10,7 @@ import { Match } from "effect";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 
 import type {
+  BattleAttackHostSubject,
   BattleFill,
   BattleCreatureState,
   BattleOrdinaryHole,
@@ -19,7 +21,7 @@ import type {
   BattleUnitFeatureSavingThrowOutcomeHole,
   CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
-import type { MonkFocusFlurryOfBlowsStrikeSubject } from "../battle-subjects.ts";
+import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
 
@@ -28,9 +30,14 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import {
-  isMonkFocusFlurryOfBlowsActionResource,
-  monkFocusResourceForActor,
-} from "./monk-focus.ts";
+  attackGrantForHostSubject,
+  attackOutcomeFactsForCharacterAttack,
+  CREATURE_ATTACK_TARGET,
+} from "./statblock-attacks.ts";
+import {
+  attackOutcomeTriggerFires,
+  type AttackOutcomeFacts,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { combatantProficiencyBonus } from "./movement-speed.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import {
@@ -51,12 +58,11 @@ type OpenHandTechniqueSavingThrowChoice = Extract<
   "pushAwayOnFailedSave" | "applyConditionOnFailedSave"
 >;
 
-type OpenHandTechniqueFlurryHit = {
+type OpenHandTechniqueHit = {
   readonly actor: CharacterBattleCreatureState;
   readonly target: BattleCreatureState;
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
-  readonly subject: MonkFocusFlurryOfBlowsStrikeSubject;
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly execution: Extract<
     UnitSupportProcedureExecution,
@@ -88,9 +94,10 @@ function openHandTechniqueDecisionHole(): BattleUnitFeatureDecisionHole {
 
 export function resolveOpenHandTechniqueAfterHit(input: {
   readonly state: BattleState;
-  readonly subject: unknown;
+  readonly subject: BattleAttackHostSubject;
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
+  readonly attack: SupportedAttackActionOption;
   readonly decision:
     | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
     | undefined;
@@ -98,19 +105,14 @@ export function resolveOpenHandTechniqueAfterHit(input: {
     | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
     | undefined;
 }): OpenHandTechniqueAfterHitResult {
-  const hit = openHandTechniqueFlurryHit(
-    input.state,
-    input.subject,
-    input.actorId,
-    input.targetId,
-  );
+  const hit = openHandTechniqueHit(input);
   if (hit === null) {
     return input.decision === undefined && input.savingThrow === undefined
       ? { tag: "ok", state: input.state, shovePushes: [] }
       : {
           tag: "invalid",
           message:
-            "Open Hand Technique is only valid for an eligible Flurry of Blows hit.",
+            "Open Hand Technique is only valid for a hit its trigger fires for.",
         };
   }
   if (input.decision === undefined) {
@@ -179,7 +181,7 @@ function resolveOpenHandTechniqueSaveChoice(
       | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
       | undefined;
   },
-  hit: OpenHandTechniqueFlurryHit,
+  hit: OpenHandTechniqueHit,
   choice: OpenHandTechniqueSavingThrowChoice,
 ): OpenHandTechniqueAfterHitResult {
   if (input.savingThrow === undefined) {
@@ -253,7 +255,7 @@ function resolveOpenHandTechniqueSaveChoice(
 
 function openHandTechniqueSavingThrowHole(
   state: BattleState,
-  hit: OpenHandTechniqueFlurryHit,
+  hit: OpenHandTechniqueHit,
   choice: OpenHandTechniqueSavingThrowChoice,
 ): BattleUnitFeatureSavingThrowOutcomeHole {
   const ability =
@@ -288,7 +290,7 @@ function openHandTechniqueSavingThrowHole(
 
 function applyOpenHandTechniqueOpportunityAttackDenial(
   state: BattleState,
-  hit: OpenHandTechniqueFlurryHit,
+  hit: OpenHandTechniqueHit,
 ): BattleState {
   const target = hit.target;
   const allocation = allocateBattleEffectOccurrenceForCreature({
@@ -322,7 +324,7 @@ function applyOpenHandTechniqueOpportunityAttackDenial(
 
 function applyOpenHandTechniquePushAway(
   state: BattleState,
-  hit: OpenHandTechniqueFlurryHit,
+  hit: OpenHandTechniqueHit,
   push: BattleShovePushOutcome | undefined,
 ): OpenHandTechniqueAfterHitResult {
   const distanceFeet =
@@ -359,7 +361,7 @@ function applyOpenHandTechniquePushAway(
 
 function applyOpenHandTechniqueApplyProne(
   state: BattleState,
-  hit: OpenHandTechniqueFlurryHit,
+  hit: OpenHandTechniqueHit,
 ): OpenHandTechniqueAfterHitResult {
   const target = hit.target;
   return {
@@ -401,66 +403,68 @@ function validateOpenHandTechniquePushDisposition(
 }
 /* v8 ignore stop -- @preserve */
 
-function openHandTechniqueFlurryHit(
-  state: BattleState,
-  subject: unknown,
-  actorId: CombatantId,
-  targetId: CombatantId,
-): OpenHandTechniqueFlurryHit | null {
-  if (!isMonkFocusFlurryOfBlowsStrikeSubject(subject)) return null;
-  const actor = state.combatants.get(actorId);
-  const target = state.combatants.get(targetId);
+/**
+ * The Open Hand Technique this hit offers: the attacker's Open Hand Technique
+ * whose Attack Outcome Trigger fires for a hit on a creature with this attack,
+ * granted by the act the attack's host subject makes.
+ */
+function openHandTechniqueHit(input: {
+  readonly state: BattleState;
+  readonly subject: BattleAttackHostSubject;
+  readonly actorId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly attack: SupportedAttackActionOption;
+}): OpenHandTechniqueHit | null {
+  if (input.attack.kind === "statBlockAttack") return null;
+  const { actorId, targetId } = input;
+  const actor = input.state.combatants.get(actorId);
+  const target = input.state.combatants.get(targetId);
   if (!isCharacterBattleCreatureState(actor) || target === undefined) {
     return null;
   }
-  if (
-    !state.currentTurnResources.actionResources.some((resource) =>
-      isMonkFocusFlurryOfBlowsActionResource(
-        resource,
-        actorId,
-        subject.focusProcedureRef,
-      ),
-    )
-  ) {
-    return null;
-  }
-  const focus = monkFocusResourceForActor(
-    state,
-    actorId,
-    subject.focusProcedureRef,
-  );
-  if (focus === null) return null;
-  const focusResourcePoolRef = focus.resource.resourcePoolRef;
-  const binding = actor.origin.execution.procedureBindings.find((candidate) => {
-    const candidateProcedure = candidate.procedure;
-    return (
-      (candidateProcedure.kind === "unitSupportProfile" ||
-        candidateProcedure.kind === "unitFeature") &&
-      typeof candidateProcedure.execution === "object" &&
-      candidateProcedure.execution.kind === "openHandTechnique" &&
-      candidateProcedure.execution.technique.trigger.resourcePoolRef ===
-        focusResourcePoolRef
-    );
-  });
-  const procedure = binding?.procedure;
-  if (
-    (procedure?.kind !== "unitSupportProfile" &&
-      procedure?.kind !== "unitFeature") ||
-    typeof procedure.execution !== "object" ||
-    procedure.execution.kind !== "openHandTechnique" ||
-    binding === undefined
-  ) {
-    return null;
-  }
-  return {
+  const technique = openHandTechniqueFiringFor(
     actor,
-    target,
-    actorId,
-    targetId,
-    subject,
-    procedureRef: binding.procedureRef,
-    execution: procedure.execution,
-  };
+    attackOutcomeFactsForCharacterAttack(
+      input.state,
+      actorId,
+      input.attack,
+      CREATURE_ATTACK_TARGET,
+      attackGrantForHostSubject(input.subject),
+    ),
+  );
+  return technique === null
+    ? null
+    : { actor, target, actorId, targetId, ...technique };
+}
+
+/**
+ * The attacker's Open Hand Technique whose trigger fires at a hit with these
+ * facts.
+ */
+function openHandTechniqueFiringFor(
+  actor: CharacterBattleCreatureState,
+  facts: AttackOutcomeFacts,
+): Pick<OpenHandTechniqueHit, "procedureRef" | "execution"> | null {
+  for (const binding of actor.origin.execution.procedureBindings) {
+    const procedure = binding.procedure;
+    if (
+      (procedure.kind === "unitSupportProfile" ||
+        procedure.kind === "unitFeature") &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "openHandTechnique" &&
+      attackOutcomeTriggerFires(
+        procedure.execution.technique.trigger,
+        "attackHit",
+        facts,
+      )
+    ) {
+      return {
+        procedureRef: binding.procedureRef,
+        execution: procedure.execution,
+      };
+    }
+  }
+  return null;
 }
 
 function openHandTechniquePush(
@@ -469,17 +473,6 @@ function openHandTechniquePush(
   return "openHandTechniquePush" in fill.value
     ? fill.value.openHandTechniquePush
     : undefined;
-}
-
-function isMonkFocusFlurryOfBlowsStrikeSubject(
-  subject: unknown,
-): subject is MonkFocusFlurryOfBlowsStrikeSubject {
-  return (
-    typeof subject === "object" &&
-    subject !== null &&
-    "tag" in subject &&
-    subject.tag === "monkFocusFlurryOfBlowsStrike"
-  );
 }
 
 function isOpenHandTechniqueChoice(

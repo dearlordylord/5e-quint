@@ -281,7 +281,7 @@ export function traceClassFeatureMechanics(
           category: "procedure",
           atomKind: "open_hand_technique",
           label:
-            `open_hand_technique\n${m.trigger.resourceOptionUnitId}:${m.trigger.optionId}\n` +
+            `open_hand_technique\n${describeAttackOutcomeTrigger(m.trigger)}\n` +
             `${m.effectSaveDc.ability} save DC\n` +
             m.choices.map((choice) => choice.id).join(" | "),
         });

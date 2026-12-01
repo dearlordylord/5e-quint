@@ -1,3 +1,10 @@
+-- Open Hand Technique -- SRD 5.2.1 Warrior of the Open Hand level 3.
+--
+-- RAW (Classes / Monk / Level 3: Open Hand Technique): "Whenever you hit a
+--   creature with an attack granted by your Flurry of Blows, you can impose
+--   one of the following effects on that target." Flurry of Blows is an
+--   option of Monk's Focus.
+
 let OpenHandChoice : Type =
       { id : Text
       , effect : Optional { kind : Text, expires : Text }
@@ -19,9 +26,13 @@ let openHandTechnique =
       , mechanics =
           { family = "open_hand_technique"
           , trigger =
-              { kind = "hit_with_attack_granted_by"
-              , resourceOptionUnitId = "monk_monks_focus"
-              , optionId = "flurry_of_blows"
+              { kind = "attack_outcome"
+              , on = "attack_hit"
+              , filter.anyOf =
+                [ { target = "creature"
+                  , grantedBy = "flurry_of_blows"
+                  }
+                ]
               }
           , optional = True
           , effectSaveDc =

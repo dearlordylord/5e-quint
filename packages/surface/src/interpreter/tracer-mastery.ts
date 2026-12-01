@@ -237,6 +237,9 @@ function describeAttackOutcomeFacets(facets: AttackOutcomeFacets): string {
       ? undefined
       : `weapon mastery ${facets.weaponMastery}`,
     ...describeAttackWeaponFacets(facets),
+    facets.grantedBy === undefined
+      ? undefined
+      : `granted by ${facets.grantedBy}`,
   ].filter((part) => part !== undefined);
   return parts.join(", ");
 }

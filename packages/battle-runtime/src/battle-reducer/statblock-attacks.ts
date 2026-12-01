@@ -33,6 +33,7 @@ import type { UnitFeatureProcedureExecution } from "../character-execution-queri
 import {
   attackOutcomeTriggerFires,
   attackWeaponFacts,
+  type AttackGrant,
   type AttackMadeWith,
   type AttackOutcomeFacts,
   type AttackTargetKind,
@@ -57,6 +58,7 @@ import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import {
   type AttackDamageRider,
   type AttackTargetConstraint,
+  type BattleAttackHostSubject,
   type AttackRollMissToHitReplacement,
   type BattleAttackRollHole,
   type BattleAttackRollResult,
@@ -145,22 +147,76 @@ export function attackTargetConstraint(
 /** The target kind of an attack whose caller holds the creature it attacked. */
 export const CREATURE_ATTACK_TARGET = "creature" satisfies AttackTargetKind;
 
+/** The grant of an attack the Attack action makes. */
+export const ATTACK_ACTION_GRANT =
+  "attackAction" as const satisfies AttackGrant;
+
+/**
+ * The grant of another attack with the same weapon that an earlier attack lets
+ * its attacker make (Cleave, Horde Breaker). The earlier attack's host subject
+ * also hosts this attack, so its grant is not the subject's.
+ */
+export const ADDITIONAL_WEAPON_ATTACK_GRANT =
+  "additionalWeaponAttack" as const satisfies AttackGrant;
+
+/**
+ * The act that granted the attack a host subject makes: the act's own rule
+ * lets its attacker make this attack.
+ */
+export function attackGrantForHostSubject(
+  subject: BattleAttackHostSubject,
+): AttackGrant {
+  return Match.value(subject).pipe(
+    Match.when({ tag: "action" }, () => ATTACK_ACTION_GRANT),
+    Match.when({ tag: "companionAttack" }, () => "companionAttack" as const),
+    Match.when(
+      { tag: "bonusAction", action: "offHandAttack" },
+      () => "lightWeaponExtraAttack" as const,
+    ),
+    Match.when(
+      { tag: "bonusAction", action: "martialArtsUnarmedStrike" },
+      () => "martialArtsBonusUnarmedStrike" as const,
+    ),
+    Match.when(
+      { tag: "monkFocusFlurryOfBlowsStrike" },
+      () => "flurryOfBlows" as const,
+    ),
+    Match.when({ tag: "actionSpell" }, () => "spell" as const),
+    Match.when({ tag: "bonusActionSpell" }, () => "spell" as const),
+    Match.when(
+      { tag: "runtimeCommand", command: "opportunityAttack" },
+      () => "opportunityAttack" as const,
+    ),
+    Match.when(
+      { tag: "runtimeCommand", command: "releaseReadiedAttack" },
+      () => "readiedAttack" as const,
+    ),
+    Match.when(
+      { tag: "runtimeCommand", command: "retaliationAttack" },
+      () => "retaliationAttack" as const,
+    ),
+    Match.exhaustive,
+  );
+}
+
 /**
  * The facts of a character's attack that an Attack Outcome Trigger's filter
  * reads: what it is made with, whether its attack roll is melee or ranged,
  * what it is made against, the ability its roll uses, whether it is made on the
- * attacker's turn, and whether its weapon has a mastery property the attacker
- * can use. A weapon option carries `masteryProperty` only when the attacker
- * can use it.
+ * attacker's turn, the act that granted it, and whether its weapon has a
+ * mastery property the attacker can use. A weapon option carries
+ * `masteryProperty` only when the attacker can use it.
  */
 export function attackOutcomeFactsForCharacterAttack(
   state: BattleState,
   attackerId: CombatantId,
   attack: CharacterAttackActionOption,
   target: AttackTargetKind,
+  grantedBy: AttackGrant,
 ): AttackOutcomeFacts {
   return {
     ...attackMadeWith(attack),
+    grantedBy,
     attackRange: Match.value(attackTargetConstraint(attack)).pipe(
       Match.when({ kind: "meleeReach" }, () => "melee" as const),
       Match.when({ kind: "rangedRange" }, () => "ranged" as const),
@@ -749,6 +805,7 @@ export function eligibleAttackDamageRiders(
   attackerId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
   attackRoll: AttackRollResult,
   targetSpatialFacts: readonly BattleTargetSpatialFact[],
   frenzyDamageType: Extract<
@@ -814,6 +871,7 @@ export function eligibleAttackDamageRiders(
       attackerId,
       targetId,
       attack,
+      grantedBy,
     }),
   ];
 }
@@ -824,6 +882,7 @@ function huntersPreyColossusSlayerRiders(input: {
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
 }): readonly AttackDamageRider[] {
   if (input.attack.kind !== "weapon") {
     return [];
@@ -838,6 +897,7 @@ function huntersPreyColossusSlayerRiders(input: {
     input.attackerId,
     attack,
     CREATURE_ATTACK_TARGET,
+    input.grantedBy,
   );
   return input.attacker.origin.execution.procedureBindings.flatMap(
     (binding) => {
@@ -1248,6 +1308,7 @@ export function eligibleWeaponDamageDiceRollChoiceProcedureRefs(
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
   target: AttackTargetKind,
+  grantedBy: AttackGrant,
 ): readonly BattleProcedureExecutionRef[] {
   const attacker = state.combatants.get(attackerId);
   if (attacker?.origin.kind !== "character" || attack.kind !== "weapon") {
@@ -1258,6 +1319,7 @@ export function eligibleWeaponDamageDiceRollChoiceProcedureRefs(
     attackerId,
     attack,
     target,
+    grantedBy,
   );
   return attacker.origin.execution.procedureBindings.flatMap((binding) =>
     binding.procedure.kind === "unitSupportProfile" &&

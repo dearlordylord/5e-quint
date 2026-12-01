@@ -8,7 +8,9 @@
 // with a weapon"; classes.md "Remarkable Athlete": "immediately after you
 // score a Critical Hit"; "Tactical Master": "When you attack with a weapon
 // whose mastery property you can use"; "Brutal Strike": "one Strength-based
-// attack roll of your choice on your turn". spells.md "Alter Self" Natural
+// attack roll of your choice on your turn"; "Open Hand Technique":
+// "Whenever you hit a creature with an attack granted by your Flurry of
+// Blows". spells.md "Alter Self" Natural
 // Weapons: "you use your spellcasting ability modifier for the attack and
 // damage rolls". This algebra owns whether one attack matches such a trigger;
 // each feature still owns what it does once it fires.
@@ -68,6 +70,29 @@ export type AttackTurn = (typeof ATTACK_TURNS)[number];
 export const ATTACK_WEAPON_MASTERIES = ["usable", "none"] as const;
 export type AttackWeaponMastery = (typeof ATTACK_WEAPON_MASTERIES)[number];
 
+/**
+ * What granted the attack: the Attack action, a Bonus Action attack (the Light
+ * property's extra attack, Martial Arts' Bonus Unarmed Strike), Flurry of
+ * Blows, an Opportunity Attack, a readied attack, a spell, a Reaction attack
+ * against a creature that damaged the attacker, another attack with the same
+ * weapon that an earlier attack lets its attacker make (Cleave, Horde
+ * Breaker), or a companion's attack. Open Hand Technique names one: "an attack
+ * granted by your Flurry of Blows".
+ */
+export const ATTACK_GRANTS = [
+  "attackAction",
+  "lightWeaponExtraAttack",
+  "martialArtsBonusUnarmedStrike",
+  "flurryOfBlows",
+  "opportunityAttack",
+  "readiedAttack",
+  "spell",
+  "retaliationAttack",
+  "additionalWeaponAttack",
+  "companionAttack",
+] as const;
+export type AttackGrant = (typeof ATTACK_GRANTS)[number];
+
 /** The category of the weapon the attack is made with. */
 export const ATTACK_WEAPON_CATEGORIES = ["simple", "martial"] as const;
 export type AttackWeaponCategory = (typeof ATTACK_WEAPON_CATEGORIES)[number];
@@ -108,6 +133,8 @@ export type AttackOutcomeFacets = {
   readonly weaponUsage?: AttackWeaponUsage;
   /** The weapon has every property listed, as in "that have the Light property". */
   readonly weaponProperties?: ReadonlyNonEmptyArray<AttackWeaponProperty>;
+  /** What granted the attack, as in "an attack granted by your Flurry of Blows". */
+  readonly grantedBy?: AttackGrant;
 };
 
 /** An attack matches the filter when it matches any one of its alternatives. */
@@ -195,6 +222,7 @@ export type AttackOutcomeFacts = AttackMadeWith & {
   readonly target: AttackTargetKind;
   readonly attackAbility: AttackRollAbility;
   readonly turn: AttackTurn;
+  readonly grantedBy: AttackGrant;
 };
 
 /** The weapon the attack is made with, if it is made with one. */
@@ -220,6 +248,7 @@ const ATTACK_OUTCOME_FACETS = [
   "weaponCategory",
   "weaponUsage",
   "weaponProperties",
+  "grantedBy",
 ] as const satisfies readonly AttackOutcomeFacet[];
 
 /**
@@ -305,6 +334,7 @@ const ATTACK_OUTCOME_FACET_MATCHERS: {
   ),
   turn: valueFacetMatcher("turn", (facts) => facts.turn),
   weaponMastery: valueFacetMatcher("weaponMastery", attackWeaponMastery),
+  grantedBy: valueFacetMatcher("grantedBy", (facts) => facts.grantedBy),
   weaponCategory: weaponFacetMatcher("weaponCategory"),
   weaponUsage: weaponFacetMatcher("weaponUsage"),
   weaponProperties: {

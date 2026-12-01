@@ -24,6 +24,11 @@
 //   creature with a Monk weapon or an Unarmed Strike"; "Martial Arts": Monk
 //   weapons are "Simple Melee weapons" and "Martial Melee weapons that have the
 //   Light property".
+// - .references/srd-5.2.1/classes.md "Open Hand Technique": "Whenever you hit
+//   a creature with an attack granted by your Flurry of Blows". An attack is
+//   granted by the Attack action, a Bonus Action attack (the Light property's
+//   extra attack, Martial Arts' Bonus Unarmed Strike), Flurry of Blows, an
+//   Opportunity Attack, a readied attack, a spell or a companion's attack.
 // - UBIQUITOUS_LANGUAGE.md defines Attack Outcome Trigger.
 //
 // Scope: this module owns whether one attack matches a trigger: its event, and
@@ -74,6 +79,21 @@ module attackOutcomeTriggerCore {
   type AttackTurn =
     | AttackersTurn
     | AnotherTurn
+
+  // The act that granted the attack. Open Hand Technique names one: "an attack
+  // granted by your Flurry of Blows". Cleave and Horde Breaker each grant
+  // another attack with the same weapon.
+  type AttackGrant =
+    | AttackActionGrant
+    | LightWeaponExtraAttackGrant
+    | MartialArtsBonusUnarmedStrikeGrant
+    | FlurryOfBlowsGrant
+    | OpportunityAttackGrant
+    | ReadiedAttackGrant
+    | SpellGrant
+    | RetaliationAttackGrant
+    | AdditionalWeaponAttackGrant
+    | CompanionAttackGrant
 
   type AttackWeaponMastery =
     | UsableWeaponMastery
@@ -156,6 +176,10 @@ module attackOutcomeTriggerCore {
     | AnyWeaponProperties
     | AllWeaponProperties(Set[AttackWeaponProperty])
 
+  type AttackGrantedByFacet =
+    | AnyAttackGrant
+    | OnlyGrantedBy(AttackGrant)
+
   type AttackOutcomeFacets = {
     attackSource: AttackSourceFacet,
     attackRange: AttackRangeFacet,
@@ -166,6 +190,7 @@ module attackOutcomeTriggerCore {
     weaponCategory: AttackWeaponCategoryFacet,
     weaponUsage: AttackWeaponUsageFacet,
     weaponProperties: AttackWeaponPropertiesFacet,
+    grantedBy: AttackGrantedByFacet,
   }
 
   // The filter's alternatives are a non-empty list in the runtime; an empty
@@ -181,6 +206,7 @@ module attackOutcomeTriggerCore {
     target: AttackTargetKind,
     attackAbility: AttackRollAbility,
     turn: AttackTurn,
+    grantedBy: AttackGrant,
   }
 
   pure def attackSourceOf(madeWith: AttackMadeWith): AttackSource = match madeWith {
@@ -204,6 +230,7 @@ module attackOutcomeTriggerCore {
     weaponCategory: AnyWeaponCategory,
     weaponUsage: AnyWeaponUsage,
     weaponProperties: AnyWeaponProperties,
+    grantedBy: AnyAttackGrant,
   }
 
   pure def attackSourceFacetHolds(
@@ -244,6 +271,14 @@ module attackOutcomeTriggerCore {
   ): bool = match facet {
     | AnyAttackTurn => true
     | OnlyAttackTurn(required) => required == turn
+  }
+
+  pure def attackGrantedByFacetHolds(
+    facet: AttackGrantedByFacet,
+    grantedBy: AttackGrant,
+  ): bool = match facet {
+    | AnyAttackGrant => true
+    | OnlyGrantedBy(required) => required == grantedBy
   }
 
   pure def attackWeaponMasteryFacetHolds(
@@ -300,6 +335,7 @@ module attackOutcomeTriggerCore {
     attackWeaponCategoryFacetHolds(facets.weaponCategory, facts.madeWith),
     attackWeaponUsageFacetHolds(facets.weaponUsage, facts.madeWith),
     attackWeaponPropertiesFacetHolds(facets.weaponProperties, facts.madeWith),
+    attackGrantedByFacetHolds(facets.grantedBy, facts.grantedBy),
   }
 
   pure def attackOutcomeFilterMatches(
@@ -375,6 +411,14 @@ module attackOutcomeTriggerCore {
     | OnlyWeaponUsage(_) => required == named
   }
 
+  pure def attackGrantedByFacetRequired(
+    required: AttackGrantedByFacet,
+    named: AttackGrantedByFacet,
+  ): bool = match required {
+    | AnyAttackGrant => true
+    | OnlyGrantedBy(_) => required == named
+  }
+
   // A property list is at least as narrow when it lists every required
   // property.
   pure def attackWeaponPropertiesFacetRequired(
@@ -402,6 +446,7 @@ module attackOutcomeTriggerCore {
     attackWeaponCategoryFacetRequired(required.weaponCategory, named.weaponCategory),
     attackWeaponUsageFacetRequired(required.weaponUsage, named.weaponUsage),
     attackWeaponPropertiesFacetRequired(required.weaponProperties, named.weaponProperties),
+    attackGrantedByFacetRequired(required.grantedBy, named.grantedBy),
   }
 
   pure def attackOutcomeTriggerFiresOnlyFor(

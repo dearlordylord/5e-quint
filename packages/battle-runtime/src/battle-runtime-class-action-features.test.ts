@@ -3092,6 +3092,7 @@ describe("battle runtime: class action features", () => {
           fighterId,
           goblinId,
           mixedDamageStatBlockOption,
+          "attackAction",
           recklessAttackRollFill.value,
           [],
           selection,

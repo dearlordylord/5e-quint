@@ -51,6 +51,7 @@ module attackOutcomeTriggerCoreExamples {
     target: CreatureTarget,
     attackAbility: NamedAbilityAttack(StrengthAttack),
     turn: AttackersTurn,
+    grantedBy: AttackActionGrant,
   }
 
   // Stunning Strike: "when you hit a creature with a Monk weapon or an Unarmed
@@ -99,6 +100,24 @@ module attackOutcomeTriggerCoreExamples {
   pure val unarmedStrikeOnACreature: AttackOutcomeFacts = {
     ...meleeWeaponAttackOnACreature,
     madeWith: MadeWithUnarmedStrike,
+  }
+
+  // Open Hand Technique: "Whenever you hit a creature with an attack granted
+  // by your Flurry of Blows".
+  pure val flurryOfBlowsHitOnACreature: AttackOutcomeFacets = {
+    ...unconstrainedFacets,
+    grantedBy: OnlyGrantedBy(FlurryOfBlowsGrant),
+    target: OnlyAttackTarget(CreatureTarget),
+  }
+
+  pure val openHandTechniqueTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: [flurryOfBlowsHitOnACreature],
+  }
+
+  pure val flurryOfBlowsStrikeOnACreature: AttackOutcomeFacts = {
+    ...unarmedStrikeOnACreature,
+    grantedBy: FlurryOfBlowsGrant,
   }
 
   // Remarkable Athlete: "immediately after you score a Critical Hit".
@@ -358,6 +377,37 @@ module attackOutcomeTriggerCoreExamples {
       stunningStrikeTrigger,
       AttackMissed,
       monkWeaponOrUnarmedStrikeOnACreature,
+    ))),
+  }
+
+  run grantedByReadsTheActThatGrantedTheAttack = all {
+    assert(attackOutcomeTriggerFires(openHandTechniqueTrigger, AttackHit, flurryOfBlowsStrikeOnACreature)),
+    // Martial Arts' Bonus Unarmed Strike isn't granted by Flurry of Blows.
+    assert(not(attackOutcomeTriggerFires(
+      openHandTechniqueTrigger,
+      AttackHit,
+      { ...flurryOfBlowsStrikeOnACreature, grantedBy: MartialArtsBonusUnarmedStrikeGrant },
+    ))),
+    assert(not(attackOutcomeTriggerFires(
+      openHandTechniqueTrigger,
+      AttackHit,
+      { ...flurryOfBlowsStrikeOnACreature, target: ObjectTarget },
+    ))),
+    assert(not(attackOutcomeTriggerFires(openHandTechniqueTrigger, AttackMissed, flurryOfBlowsStrikeOnACreature))),
+    assert(attackOutcomeTriggerFiresOnlyFor(openHandTechniqueTrigger, AttackHit, flurryOfBlowsHitOnACreature)),
+    // An Unarmed Strike hit on a creature isn't always granted by Flurry of
+    // Blows.
+    assert(not(attackOutcomeTriggerFiresOnlyFor(
+      {
+        on: AttackHit,
+        anyOf: [{
+          ...unconstrainedFacets,
+          attackSource: OnlyAttackSource(UnarmedStrikeAttack),
+          target: OnlyAttackTarget(CreatureTarget),
+        }],
+      },
+      AttackHit,
+      flurryOfBlowsHitOnACreature,
     ))),
   }
 }

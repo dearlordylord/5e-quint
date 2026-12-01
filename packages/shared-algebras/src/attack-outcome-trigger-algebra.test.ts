@@ -63,6 +63,7 @@ const meleeWeaponAttackOnACreature: AttackOutcomeFacts = {
   target: "creature",
   attackAbility: "str",
   turn: "attackersTurn",
+  grantedBy: "attackAction",
 };
 
 const unarmedStrikeOnACreature: AttackOutcomeFacts = {
@@ -71,6 +72,7 @@ const unarmedStrikeOnACreature: AttackOutcomeFacts = {
   target: "creature",
   attackAbility: "dex",
   turn: "attackersTurn",
+  grantedBy: "attackAction",
 };
 
 // Stunning Strike: "when you hit a creature with a Monk weapon or an Unarmed
@@ -454,6 +456,53 @@ describe("attack outcome trigger algebra", () => {
       attackOutcomeFilterMatches(
         { anyOf: [{ weaponCategory: "simple" }] },
         unarmedStrikeOnACreature,
+      ),
+    ).toBe(false);
+  });
+
+  test("the grant facet reads the act that granted the attack", () => {
+    // Open Hand Technique: "Whenever you hit a creature with an attack granted
+    // by your Flurry of Blows".
+    const openHandTechnique: AttackOutcomeTrigger = {
+      on: "attackHit",
+      filter: { anyOf: [{ target: "creature", grantedBy: "flurryOfBlows" }] },
+    };
+    const flurryOfBlowsStrike: AttackOutcomeFacts = {
+      ...unarmedStrikeOnACreature,
+      grantedBy: "flurryOfBlows",
+    };
+
+    expect(
+      attackOutcomeTriggerFires(
+        openHandTechnique,
+        "attackHit",
+        flurryOfBlowsStrike,
+      ),
+    ).toBe(true);
+    // Martial Arts' Bonus Unarmed Strike is not one of Flurry's strikes.
+    expect(
+      attackOutcomeTriggerFires(openHandTechnique, "attackHit", {
+        ...unarmedStrikeOnACreature,
+        grantedBy: "martialArtsBonusUnarmedStrike",
+      }),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(openHandTechnique, "attackHit", {
+        target: "creature",
+        grantedBy: "flurryOfBlows",
+      }),
+    ).toBe(true);
+    // Any Unarmed Strike hit is wider than an attack Flurry of Blows grants.
+    expect(
+      attackOutcomeTriggerFiresOnlyFor(
+        {
+          on: "attackHit",
+          filter: {
+            anyOf: [{ attackSource: "unarmedStrike", target: "creature" }],
+          },
+        },
+        "attackHit",
+        { target: "creature", grantedBy: "flurryOfBlows" },
       ),
     ).toBe(false);
   });

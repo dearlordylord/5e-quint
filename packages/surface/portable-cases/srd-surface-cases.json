@@ -9625,9 +9625,16 @@
             "mechanics": {
               "family": "open_hand_technique",
               "trigger": {
-                "kind": "hit_with_attack_granted_by",
-                "resourceOptionUnitId": "monk_monks_focus",
-                "optionId": "flurry_of_blows"
+                "kind": "attack_outcome",
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "target": "creature",
+                      "grantedBy": "flurry_of_blows"
+                    }
+                  ]
+                }
               },
               "optional": true,
               "effectSaveDc": {

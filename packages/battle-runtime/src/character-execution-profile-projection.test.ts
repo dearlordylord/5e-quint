@@ -106,7 +106,6 @@ const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
     kind: "magicActionAreaSaveDamageHealing",
   },
   { unitId: unitId("monk_stunning_strike"), kind: "stunningStrike" },
-  { unitId: unitId("monk_open_hand_technique"), kind: "openHandTechnique" },
   { unitId: unitId("rogue_cunning_strike"), kind: "cunningStrike" },
   { unitId: unitId("rogue_supreme_sneak"), kind: "cunningStrikeOptionGrant" },
   { unitId: unitId("paladin_sacred_weapon"), kind: "paladinSacredWeapon" },

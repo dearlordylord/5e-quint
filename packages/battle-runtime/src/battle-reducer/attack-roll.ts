@@ -177,6 +177,7 @@ import {
 } from "./statblock-attacks.ts";
 import {
   attackOutcomeTriggerFires,
+  type AttackGrant,
   type AttackOutcomeEvent,
   type AttackTargetKind,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
@@ -517,6 +518,7 @@ export function applyWeaponMasterySapOnHit(input: {
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
 }): BattleState {
   const { state, attacker, target, attack } = input;
   const attackerId = attacker.combatantId;
@@ -525,6 +527,7 @@ export function applyWeaponMasterySapOnHit(input: {
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,
+    grantedBy: input.grantedBy,
     supportProfile: WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
     event: "attackHit",
   });
@@ -571,11 +574,13 @@ export function tacticalMasterReplacementDecisionHole(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
 ): BattleUnitFeatureDecisionHole | null {
   const selection = tacticalMasterReplacementSelection(
     state,
     attackerId,
     attack,
+    grantedBy,
   );
   return selection === null
     ? null
@@ -594,6 +599,7 @@ export function tacticalMasterAttackWithReplacement<
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly attack: TAttack;
+  readonly grantedBy: AttackGrant;
   readonly decision:
     | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
     | undefined;
@@ -604,6 +610,7 @@ export function tacticalMasterAttackWithReplacement<
     input.state,
     input.attackerId,
     input.attack,
+    input.grantedBy,
   );
   if (selection === null) {
     return input.decision === undefined
@@ -651,6 +658,7 @@ export function applyWeaponMasteryPushOnHit(input: {
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 }):
   | {
@@ -665,6 +673,7 @@ export function applyWeaponMasteryPushOnHit(input: {
     attacker,
     attack: input.attack,
     target: CREATURE_ATTACK_TARGET,
+    grantedBy: input.grantedBy,
     supportProfile: WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
     event: "attackHit",
   });
@@ -753,6 +762,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
   readonly damageAmount: number;
 }): BattleState {
   if (input.damageAmount <= 0) {
@@ -765,6 +775,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
     attacker,
     attack: input.attack,
     target: CREATURE_ATTACK_TARGET,
+    grantedBy: input.grantedBy,
     supportProfile: WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
     event: "attackDamageDealt",
   });
@@ -881,12 +892,14 @@ export function weaponMasteryCleaveDecisionHole(
   attackerId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
 ): BattleUnitFeatureDecisionHole | null {
   const selection = weaponMasteryCleaveSelection(
     state,
     attackerId,
     targetId,
     attack,
+    grantedBy,
   );
   return selection !== null
     ? {
@@ -1005,12 +1018,14 @@ export function huntersPreyHordeBreakerDecisionHole(
   attackerId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
 ): BattleUnitFeatureDecisionHole | null {
   const selection = huntersPreyHordeBreakerSelection(
     state,
     attackerId,
     targetId,
     attack,
+    grantedBy,
   );
   return selection === null
     ? null
@@ -1202,6 +1217,7 @@ export function huntersPreyHordeBreakerSelection(
   attackerId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
 ): HuntersPreyHordeBreakerSelection | null {
   if (
     attack.kind !== "weapon" ||
@@ -1221,6 +1237,7 @@ export function huntersPreyHordeBreakerSelection(
     attackerId,
     attack,
     CREATURE_ATTACK_TARGET,
+    grantedBy,
   );
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) => {
@@ -1328,6 +1345,7 @@ function weaponMasteryCleaveSelection(
   attackerId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
 ): SelectedWeaponMasteryProperty | null {
   if (
     !state.combatants.has(targetId) ||
@@ -1344,6 +1362,7 @@ function weaponMasteryCleaveSelection(
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,
+    grantedBy,
     supportProfile: WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
     event: "attackHit",
   });
@@ -1353,6 +1372,7 @@ function tacticalMasterReplacementSelection(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
 ): TacticalMasterReplacementSelection | null {
   // The replacement is offered with the attacker's own attack decisions, so
   // only on the attacker's turn.
@@ -1368,6 +1388,7 @@ function tacticalMasterReplacementSelection(
     attackerId,
     attack,
     CREATURE_ATTACK_TARGET,
+    grantedBy,
   );
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) =>
@@ -1434,6 +1455,7 @@ export function selectedWeaponMasteryProperty(input: {
   readonly attacker: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
   readonly target: AttackTargetKind;
+  readonly grantedBy: AttackGrant;
   readonly supportProfile: WeaponMasteryPropertySupportProfile;
   readonly event: AttackOutcomeEvent;
 }): SelectedWeaponMasteryProperty | null {
@@ -1458,6 +1480,7 @@ export function selectedWeaponMasteryProperty(input: {
     attacker.combatantId,
     attack,
     input.target,
+    input.grantedBy,
   );
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) =>

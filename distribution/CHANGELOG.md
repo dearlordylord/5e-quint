@@ -2,6 +2,23 @@
 
 ## 0.2.0 — unreleased
 
+- Open Hand Technique now says when it fires with an Attack Outcome Trigger:
+  `attack_hit` on a creature with an attack granted by Flurry of Blows. This
+  replaces the trigger kind `hit_with_attack_granted_by` and its
+  `resourceOptionUnitId` and `optionId` fields. The trigger gains the facet
+  `grantedBy`, the act that granted the attack: `attack_action`,
+  `light_weapon_extra_attack`, `martial_arts_bonus_unarmed_strike`,
+  `flurry_of_blows`, `opportunity_attack`, `readied_attack`, `spell`,
+  `retaliation_attack`, `additional_weapon_attack` (another attack with the
+  same weapon that an earlier attack grants, such as Cleave's or Horde
+  Breaker's) or `companion_attack`. Battle's `openHandTechnique` support
+  profile and procedure codec carry the parsed trigger in place of the
+  Focus-pool trigger, every procedure codec's trigger may name `grantedBy`,
+  Open Hand Technique admits only a trigger that fires for those hits, and it
+  acts only for a hit its trigger's filter matches. Saved battles, character
+  executions and continuations that store the old profile must be migrated by
+  hand.
+
 - Stunning Strike now says when it fires with an Attack Outcome Trigger:
   `attack_hit` on a creature with an Unarmed Strike, a Simple Melee weapon or
   a Martial Melee weapon with the Light property. This replaces the trigger

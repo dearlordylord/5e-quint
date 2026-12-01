@@ -1486,26 +1486,10 @@ export function unitFeatureProcedureExecution(
         kind: value.kind,
         remarkableAthlete: value.remarkableAthlete,
       }),
-      openHandTechnique: (value) => {
-        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
-          value.technique.trigger.resourceUnitId,
-        );
-        return resourcePoolRef === undefined
-          ? undefined
-          : {
-              kind: value.kind,
-              technique: {
-                trigger: {
-                  kind: value.technique.trigger.kind,
-                  resourcePoolRef,
-                  optionId: value.technique.trigger.optionId,
-                },
-                optional: value.technique.optional,
-                effectSaveDc: value.technique.effectSaveDc,
-                effects: value.technique.effects,
-              },
-            };
-      },
+      openHandTechnique: (value) => ({
+        kind: value.kind,
+        technique: value.technique,
+      }),
       stunningStrike: (value) => {
         const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
           value.stunningStrike.spends.resourceUnitId,
@@ -1873,26 +1857,10 @@ export function unitSupportProcedureExecution(
               },
             };
       },
-      openHandTechnique: (value) => {
-        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
-          value.technique.trigger.resourceUnitId,
-        );
-        return resourcePoolRef === undefined
-          ? undefined
-          : {
-              kind: value.kind,
-              technique: {
-                trigger: {
-                  kind: value.technique.trigger.kind,
-                  resourcePoolRef,
-                  optionId: value.technique.trigger.optionId,
-                },
-                optional: value.technique.optional,
-                effectSaveDc: value.technique.effectSaveDc,
-                effects: value.technique.effects,
-              },
-            };
-      },
+      openHandTechnique: (value) => ({
+        kind: value.kind,
+        technique: value.technique,
+      }),
       stunningStrike: (value) => {
         const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
           value.stunningStrike.spends.resourceUnitId,

@@ -1,5 +1,6 @@
 import { difficultyClass } from "@dnd/shared/types";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleUnitFeatureSavingThrowOutcomeHole,
@@ -21,11 +22,13 @@ export function weaponMasteryToppleSavingThrowHole({
   attacker,
   target,
   attack,
+  grantedBy,
 }: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
 }): BattleUnitFeatureSavingThrowOutcomeHole | null {
   const attackerId = attacker.combatantId;
   const selection = selectedWeaponMasteryProperty({
@@ -33,6 +36,7 @@ export function weaponMasteryToppleSavingThrowHole({
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,
+    grantedBy,
     supportProfile: WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
     event: "attackHit",
   });

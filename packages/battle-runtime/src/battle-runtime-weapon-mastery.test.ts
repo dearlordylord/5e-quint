@@ -572,6 +572,7 @@ describe("battle runtime: Weapon Mastery", () => {
       attacker: requireCombatant(selectedNonSapWeaponState, fighterId),
       target: requireCombatant(selectedNonSapWeaponState, goblinId),
       attack: testShortswordAttack(),
+      grantedBy: "attackAction",
     });
 
     for (const result of [

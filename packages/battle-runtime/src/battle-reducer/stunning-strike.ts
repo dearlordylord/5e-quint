@@ -5,7 +5,10 @@
 
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
-import { attackOutcomeTriggerFires } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import {
+  attackOutcomeTriggerFires,
+  type AttackGrant,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
   attackOutcomeFactsForCharacterAttack,
   CREATURE_ATTACK_TARGET,
@@ -87,6 +90,7 @@ export function resolveStunningStrikeAfterHit(input: {
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
   readonly decision:
     | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
     | undefined;
@@ -336,6 +340,7 @@ function stunningStrikeHit(input: {
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
 }): StunningStrikeHit | null {
   if (input.attack.kind === "statBlockAttack") return null;
   const actor = input.state.combatants.get(input.actorId);
@@ -360,7 +365,12 @@ function stunningStrikeHit(input: {
   }
   if (
     !stunningStrikeRiderOffered(
-      { state: input.state, actorId: input.actorId, attack: input.attack },
+      {
+        state: input.state,
+        actorId: input.actorId,
+        attack: input.attack,
+        grantedBy: input.grantedBy,
+      },
       selected,
     )
   ) {
@@ -386,6 +396,7 @@ function stunningStrikeRiderOffered(
     readonly state: BattleState;
     readonly actorId: CombatantId;
     readonly attack: CharacterAttackActionOption;
+    readonly grantedBy: AttackGrant;
   },
   selected: {
     readonly binding: CharacterProcedureBinding;
@@ -401,6 +412,7 @@ function stunningStrikeRiderOffered(
         input.actorId,
         input.attack,
         CREATURE_ATTACK_TARGET,
+        input.grantedBy,
       ),
     ) &&
     !input.state.currentTurnResources.stunningStrikesUsedThisTurn.some(

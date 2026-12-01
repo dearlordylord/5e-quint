@@ -238,9 +238,8 @@ const openHandTechniqueSupport = {
   kind: OPEN_HAND_TECHNIQUE_SUPPORT_PROFILE,
   technique: {
     trigger: {
-      kind: "hitWithAttackGrantedBy",
-      resourceUnitId: "monk_monks_focus",
-      optionId: "flurry_of_blows",
+      on: "attackHit",
+      filter: { anyOf: [{ target: "creature", grantedBy: "flurryOfBlows" }] },
     },
     optional: true,
     effectSaveDc: {
@@ -1739,6 +1738,51 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       ),
     ).toBe("unsupported");
   });
+
+  test.each([
+    [
+      "any Unarmed Strike on a creature",
+      [{ attackSource: "unarmed_strike", target: "creature" }],
+    ],
+    [
+      "a Flurry of Blows attack on any target",
+      [{ grantedBy: "flurry_of_blows" }],
+    ],
+    [
+      "a Flurry of Blows or Martial Arts Bonus Unarmed Strike",
+      [
+        { target: "creature", grantedBy: "flurry_of_blows" },
+        { target: "creature", grantedBy: "martial_arts_bonus_unarmed_strike" },
+      ],
+    ],
+  ] as const)(
+    "Open Hand Technique admission rejects a trigger that fires for %s",
+    (_label, anyOf) => {
+      const openHandTechnique = unitLibrary.requireUnit(
+        monkOpenHandTechniqueUnitId,
+      );
+      if (
+        openHandTechnique.kind !== "class_feature" ||
+        openHandTechnique.mechanics.family !== "open_hand_technique"
+      ) {
+        throw new Error("Expected Open Hand Technique mechanics.");
+      }
+      const widened = unitMechanicsVariant(openHandTechnique, {
+        id: "synthetic_open_hand_technique_widened",
+        mechanics: {
+          ...openHandTechnique.mechanics,
+          trigger: {
+            ...openHandTechnique.mechanics.trigger,
+            filter: { anyOf },
+          },
+        },
+      });
+
+      expect(battleOpenHandTechniqueSupportForUnit(widened)).toBe(
+        "unsupported",
+      );
+    },
+  );
 
   test("Sacred Weapon schema rejects a mismatched resource owner", () => {
     const sacredWeapon = unitLibrary.requireUnit(paladinSacredWeaponUnitId);

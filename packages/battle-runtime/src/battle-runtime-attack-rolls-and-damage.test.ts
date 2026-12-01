@@ -1001,6 +1001,7 @@ describe("battle runtime: attack rolls and damage", () => {
       state,
       fighterId,
       fighter.origin.attack,
+      "attackAction",
     );
     if (decisionHole === null) {
       throw new Error("Expected Tactical Master replacement decision.");
@@ -1013,6 +1014,7 @@ describe("battle runtime: attack rolls and damage", () => {
       state,
       attackerId: fighterId,
       attack: fighter.origin.attack,
+      grantedBy: "attackAction",
       decision: slowDecision,
     });
     if (slowedAttackResult.tag !== "ok") {
@@ -1023,6 +1025,7 @@ describe("battle runtime: attack rolls and damage", () => {
       attacker: requireCombatant(state, fighterId),
       target: requireCombatant(state, goblinId),
       attack: slowedAttackResult.attack,
+      grantedBy: "attackAction",
       damageAmount: 4,
     });
     const slowedTwice = applyWeaponMasterySlowAfterDamage({
@@ -1030,6 +1033,7 @@ describe("battle runtime: attack rolls and damage", () => {
       attacker: requireCombatant(slowedOnce, fighterId),
       target: requireCombatant(slowedOnce, goblinId),
       attack: slowedAttackResult.attack,
+      grantedBy: "attackAction",
       damageAmount: 4,
     });
     expect(slowedTwice.combatants.get(goblinId)?.activeEffects).toHaveLength(1);
@@ -1039,6 +1043,7 @@ describe("battle runtime: attack rolls and damage", () => {
         attacker: requireCombatant(slowedTwice, fighterId),
         target: requireCombatant(slowedTwice, goblinId),
         attack: slowedAttackResult.attack,
+        grantedBy: "attackAction",
         damageAmount: 0,
       }),
     ).toBe(slowedTwice);
@@ -1059,12 +1064,14 @@ describe("battle runtime: attack rolls and damage", () => {
       attacker: requireCombatant(sapState, fighterId),
       target: requireCombatant(sapState, goblinId),
       attack: sapFighter.origin.attack,
+      grantedBy: "attackAction",
     });
     const sapTwice = applyWeaponMasterySapOnHit({
       state: sapOnce,
       attacker: requireCombatant(sapOnce, fighterId),
       target: requireCombatant(sapOnce, goblinId),
       attack: sapFighter.origin.attack,
+      grantedBy: "attackAction",
     });
     expect(sapTwice.combatants.get(goblinId)?.activeEffects).toHaveLength(1);
   });

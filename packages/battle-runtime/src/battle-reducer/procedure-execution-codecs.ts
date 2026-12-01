@@ -10,6 +10,7 @@ import {
   ATTACK_WEAPON_CATEGORIES,
   ATTACK_WEAPON_MASTERIES,
   ATTACK_WEAPON_PROPERTIES,
+  ATTACK_GRANTS,
   ATTACK_WEAPON_USAGES,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
@@ -85,6 +86,7 @@ export const AttackOutcomeTriggerExecutionSchema = Schema.Struct({
         weaponProperties: Schema.optionalKey(
           Schema.NonEmptyArray(Schema.Literals(ATTACK_WEAPON_PROPERTIES)),
         ),
+        grantedBy: Schema.optionalKey(Schema.Literals(ATTACK_GRANTS)),
       }),
     ),
   }),
@@ -1196,11 +1198,7 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
 export const OpenHandTechniqueProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("openHandTechnique"),
   technique: Schema.Struct({
-    trigger: Schema.Struct({
-      kind: Schema.Literal("hitWithAttackGrantedBy"),
-      resourcePoolRef: BattleResourcePoolExecutionRef,
-      optionId: Schema.Literal("flurry_of_blows"),
-    }),
+    trigger: AttackOutcomeTriggerExecutionSchema,
     optional: Schema.Literal(true),
     effectSaveDc: Schema.Struct({
       kind: Schema.Literal("classFeatureAbilitySaveDc"),

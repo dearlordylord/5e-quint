@@ -42,6 +42,18 @@ const ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET = {
   weaponMastery: { usable: "usable", none: "none" },
   weaponCategory: { simple: "simple", martial: "martial" },
   weaponUsage: { melee: "melee", ranged: "ranged" },
+  grantedBy: {
+    attack_action: "attackAction",
+    light_weapon_extra_attack: "lightWeaponExtraAttack",
+    martial_arts_bonus_unarmed_strike: "martialArtsBonusUnarmedStrike",
+    flurry_of_blows: "flurryOfBlows",
+    opportunity_attack: "opportunityAttack",
+    readied_attack: "readiedAttack",
+    spell: "spell",
+    retaliation_attack: "retaliationAttack",
+    additional_weapon_attack: "additionalWeaponAttack",
+    companion_attack: "companionAttack",
+  },
 } as const satisfies {
   readonly [Facet in AuthoredAttackOutcomeValueFacet]: Record<
     NonNullable<AuthoredAttackOutcomeFacets[Facet]>,
@@ -117,6 +129,13 @@ const ATTACK_OUTCOME_FACET_PARSERS: {
       : {
           weaponUsage:
             ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponUsage[weaponUsage],
+        },
+  grantedBy: ({ grantedBy }) =>
+    grantedBy === undefined
+      ? {}
+      : {
+          grantedBy:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.grantedBy[grantedBy],
         },
   weaponProperties: ({ weaponProperties }) => {
     if (weaponProperties === undefined) return {};

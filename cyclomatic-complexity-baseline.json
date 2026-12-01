@@ -239,7 +239,6 @@
       "module/binding:representedMovementSpeedKinds": 9
     },
     "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts": {
-      "module/binding:openHandTechniqueFlurryHit": 14,
       "module/binding:resolveOpenHandTechniqueSaveChoice": 12
     },
     "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts": {
@@ -597,7 +596,7 @@
       "module/binding:magicActionHealingPoolProfileForUnit": 16,
       "module/binding:magicActionSaveGatedConditionProfileForUnit": 24,
       "module/binding:martialArtsAttackProjectionMechanicsForUnit": 25,
-      "module/binding:openHandTechniqueProfileForUnit": 15,
+      "module/binding:openHandTechniqueProfileForUnit": 13,
       "module/binding:parseAuthoredAttackDamageReductionZeroDamageRedirect": 28,
       "module/binding:parseBardicInspirationGrantUnitFeatureProfile": 35,
       "module/binding:parseExtraActionGrantUnitFeatureProfile": 16,

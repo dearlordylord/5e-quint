@@ -253,7 +253,6 @@ const CLERIC_CHANNEL_DIVINITY_RESOURCE_UNIT_ID = unitId(
 );
 const DRUID_WILD_SHAPE_RESOURCE_UNIT_ID = unitId("druid_wild_shape");
 const MONK_FOCUS_RESOURCE_UNIT_ID = unitId("monk_monks_focus");
-const MONK_FLURRY_OF_BLOWS_OPTION_ID = "flurry_of_blows" as const;
 type DraconicAncestryDamageTypeSource =
   DragonbornSpeciesSource["draconicAncestry"]["damageType"];
 type DraconicAncestryDamageType =
@@ -789,11 +788,7 @@ export type BattleRemarkableAthleteSupportProfile = {
   readonly remarkableAthlete: RemarkableAthleteProfile;
 };
 export type OpenHandTechniqueProfile = {
-  readonly trigger: {
-    readonly kind: "hitWithAttackGrantedBy";
-    readonly resourceUnitId: typeof MONK_FOCUS_RESOURCE_UNIT_ID;
-    readonly optionId: typeof MONK_FLURRY_OF_BLOWS_OPTION_ID;
-  };
+  readonly trigger: AttackOutcomeTrigger;
   readonly optional: true;
   readonly effectSaveDc: {
     readonly kind: "classFeatureAbilitySaveDc";
@@ -6058,6 +6053,16 @@ function remarkableAthleteProfileForUnit(
   };
 }
 
+/**
+ * Open Hand Technique acts "whenever you hit a creature with an attack granted
+ * by your Flurry of Blows", so it admits only a trigger that fires at a hit on
+ * a creature for an attack Flurry of Blows grants.
+ */
+const OPEN_HAND_TECHNIQUE_ATTACK = {
+  target: "creature",
+  grantedBy: "flurryOfBlows",
+} as const satisfies AttackOutcomeFacets;
+
 function openHandTechniqueProfileForUnit(
   unit: AuthoredUnitSource,
 ): Extract<
@@ -6072,12 +6077,13 @@ function openHandTechniqueProfileForUnit(
     return null;
   }
   const mechanics = unit.mechanics;
+  const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   if (
-    mechanics.trigger.kind !== "hit_with_attack_granted_by" ||
-    // authored-id-dispatch-allow: battle-runtime-unit-feature-support-profile-boundary
-    mechanics.trigger.resourceOptionUnitId !== MONK_FOCUS_RESOURCE_UNIT_ID ||
-    // authored-id-dispatch-allow: battle-runtime-unit-feature-support-profile-boundary
-    mechanics.trigger.optionId !== MONK_FLURRY_OF_BLOWS_OPTION_ID ||
+    !attackOutcomeTriggerFiresOnlyFor(
+      trigger,
+      "attackHit",
+      OPEN_HAND_TECHNIQUE_ATTACK,
+    ) ||
     mechanics.optional !== true ||
     mechanics.effectSaveDc.kind !== "class_feature_ability_save_dc" ||
     mechanics.effectSaveDc.base !== 8 ||
@@ -6117,11 +6123,7 @@ function openHandTechniqueProfileForUnit(
     kind: "openHandTechnique",
     unit,
     technique: {
-      trigger: {
-        kind: "hitWithAttackGrantedBy",
-        resourceUnitId: MONK_FOCUS_RESOURCE_UNIT_ID,
-        optionId: MONK_FLURRY_OF_BLOWS_OPTION_ID,
-      },
+      trigger,
       optional: true,
       effectSaveDc: {
         kind: "classFeatureAbilitySaveDc",

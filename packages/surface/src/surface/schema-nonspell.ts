@@ -57,6 +57,7 @@ import {
   SURFACE_ATTACK_SOURCES,
   SURFACE_ATTACK_TARGET_KINDS,
   SURFACE_ATTACK_TURNS,
+  SURFACE_ATTACK_GRANTS,
   SURFACE_ATTACK_WEAPON_MASTERIES,
   SURFACE_CRITICAL_HIT,
 } from "./surface-vocabulary.ts";
@@ -98,6 +99,8 @@ export const AttackOutcomeFacetsSchema = Schema.Struct({
   weaponUsage: exactOptional(WeaponUsageSchema),
   /** The weapon has every property listed. */
   weaponProperties: exactOptional(Schema.NonEmptyArray(WeaponPropertySchema)),
+  /** As in "an attack granted by your Flurry of Blows". */
+  grantedBy: exactOptional(Schema.Literals(SURFACE_ATTACK_GRANTS)),
 }).check(Schema.isMinProperties(1));
 
 /** Matches an attack when any one of its alternatives does. */
@@ -1656,14 +1659,7 @@ export const RemarkableAthleteMechanicsSchema: RemarkableAthleteMechanicsCodec =
 
 const openHandTechniqueMechanicsFields = codecFields({
   family: Schema.Literal("open_hand_technique"),
-  trigger: Schema.Struct({
-    kind: Schema.Literal("hit_with_attack_granted_by"),
-    resourceOptionUnitId: surfaceProjection(
-      Schema.Literal("monk_monks_focus"),
-      "derived-reference",
-    ),
-    optionId: surfaceProtocol(Schema.Literal("flurry_of_blows"), "optionId"),
-  }),
+  trigger: AttackHitTriggerSchema,
   optional: Schema.Literal(true),
   effectSaveDc: Schema.Struct({
     kind: Schema.Literal("class_feature_ability_save_dc"),
