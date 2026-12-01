@@ -3957,8 +3957,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),
@@ -4489,8 +4489,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),
