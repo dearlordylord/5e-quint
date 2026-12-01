@@ -1282,3 +1282,119 @@ test("Short Rest preparation rejects a missing Spellcasting row for the current 
     }),
   );
 });
+
+test("Cleric Long Rest preparation includes earned Life Domain spell tiers", () => {
+  const sourceUnitId = unitId("class_cleric");
+  const alwaysPreparedAt = (level: number) =>
+    success(
+      longRestPreparationSource({
+        build: buildFor("cleric", level),
+        unitLibrary,
+        sourceUnitId,
+      }),
+    ).alwaysPrepared;
+  const tierThree = [
+    unitId("aid"),
+    unitId("bless"),
+    unitId("cure_wounds"),
+    unitId("lesser_restoration"),
+  ];
+  expect(alwaysPreparedAt(3)).toEqual(new Set(tierThree));
+  expect(alwaysPreparedAt(5)).toEqual(
+    new Set([...tierThree, unitId("mass_healing_word"), unitId("revivify")]),
+  );
+});
+
+test("rest preparation applies only to the timing of its Spellcasting source", () => {
+  const wizard = buildFor("wizard", 5);
+  const wizardUnitId = unitId("class_wizard");
+  expect(
+    longRestPreparationSource({
+      build: wizard,
+      unitLibrary,
+      sourceUnitId: wizardUnitId,
+    }),
+  ).toEqual(
+    Result.fail({
+      sourceUnitId: wizardUnitId,
+      message:
+        "Prepared Spell replacement requires a Long Rest Spellcasting source.",
+    }),
+  );
+
+  const cleric = buildFor("cleric", 3);
+  const clericUnitId = unitId("class_cleric");
+  expect(
+    replaceCharacterBuildPreparedSpell({
+      build: cleric,
+      unitLibrary,
+      sourceUnitId: clericUnitId,
+      removedSpellUnitId: unitId("bless"),
+      addedSpellUnitId: unitId("healing_word"),
+    }),
+  ).toEqual(
+    Result.fail({
+      sourceUnitId: clericUnitId,
+      message: "Prepared Spell replacement requires Spellbook Spellcasting.",
+    }),
+  );
+});
+
+test("a prepared-spell source must still identify a class in the catalog", () => {
+  const build = buildFor("wizard", 5);
+  const sourceUnitId = unitId("class_wizard");
+  const catalog = {
+    ...unitLibrary,
+    getUnit: (id: Parameters<typeof unitLibrary.getUnit>[0]) =>
+      unitLibrary.getUnit(id === sourceUnitId ? unitId("shield") : id),
+  };
+  expect(
+    replaceCharacterBuildPreparedSpell({
+      build,
+      unitLibrary: catalog,
+      sourceUnitId,
+      removedSpellUnitId: unitId("magic_missile"),
+      addedSpellUnitId: unitId("shield"),
+    }),
+  ).toEqual(
+    Result.fail({
+      sourceUnitId,
+      message: "Prepared Spell replacement requires Spellbook Spellcasting.",
+    }),
+  );
+});
+
+test("retained preparation requires an owned mutable source in both directions", () => {
+  const build = buildFor("ranger", 1);
+  const sourceUnitId = build.progression.startingClass;
+  const { spellcasting: _, ...withoutSpellcasting } = build;
+
+  expect(
+    retainCharacterBuild({ build: withoutSpellcasting, unitLibrary }),
+  ).toEqual(
+    Result.fail({
+      tag: "invalidRetainedPreparation",
+      cause: {
+        sourceUnitId,
+        message: "The build is missing an owned mutable preparation source.",
+      },
+    }),
+  );
+
+  const unownedSource = unitId("class_cleric");
+  expect(
+    restore({
+      ...retain(build),
+      preparedSpells: [{ sourceUnitId: unownedSource, preparedSpellIds: [] }],
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "invalidRetainedPreparation",
+      cause: {
+        sourceUnitId: unownedSource,
+        message:
+          "Prepared Spell replacement requires an owned Spellcasting source.",
+      },
+    }),
+  );
+});
