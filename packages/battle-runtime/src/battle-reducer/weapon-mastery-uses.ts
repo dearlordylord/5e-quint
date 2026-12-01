@@ -31,7 +31,6 @@ import {
 import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
 import {
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
-  WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
   weaponMasteryExecutionPropertyForSupportProfile,
