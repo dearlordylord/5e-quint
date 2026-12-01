@@ -236,8 +236,25 @@ function describeAttackOutcomeFacets(facets: AttackOutcomeFacets): string {
     facets.weaponMastery === undefined
       ? undefined
       : `weapon mastery ${facets.weaponMastery}`,
+    ...describeAttackWeaponFacets(facets),
   ].filter((part) => part !== undefined);
   return parts.join(", ");
+}
+
+function describeAttackWeaponFacets(
+  facets: AttackOutcomeFacets,
+): readonly (string | undefined)[] {
+  return [
+    facets.weaponCategory === undefined
+      ? undefined
+      : `${facets.weaponCategory} weapon`,
+    facets.weaponUsage === undefined
+      ? undefined
+      : `${facets.weaponUsage} weapon`,
+    facets.weaponProperties === undefined
+      ? undefined
+      : `with ${facets.weaponProperties.join(" and ")}`,
+  ];
 }
 
 export function traceOnHitRiderEffect(

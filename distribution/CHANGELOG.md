@@ -2,6 +2,21 @@
 
 ## 0.2.0 — unreleased
 
+- Stunning Strike now says when it fires with an Attack Outcome Trigger:
+  `attack_hit` on a creature with an Unarmed Strike, a Simple Melee weapon or
+  a Martial Melee weapon with the Light property. This replaces the trigger
+  kind `hit_creature_with_monk_weapon_or_unarmed_strike`, and its
+  `usageLimit` moves from the trigger to the mechanics. The trigger gains the
+  facets `weaponCategory` (`simple` or `martial`), `weaponUsage` (`melee` or
+  `ranged`, the weapon's own usage) and `weaponProperties` (a non-empty list,
+  all of which the weapon must have); none of them matches an attack made
+  without a weapon. Battle's `stunningStrike` support profile and procedure
+  codec carry the parsed trigger and `usageLimit` in place of the trigger
+  literal, Stunning Strike admits only a trigger that fires for those attacks,
+  and it acts only for an attack its trigger's filter matches. Saved battles,
+  character executions and continuations that store the old profile must be
+  migrated by hand.
+
 - Brutal Strike, Tactical Master, Hunter's Prey, Remarkable Athlete and Boon of
   Combat Prowess now say when they fire with an Attack Outcome Trigger too. The
   trigger gains the events `attack_made` and `critical_hit` and the facets

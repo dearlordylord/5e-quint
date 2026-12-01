@@ -35,6 +35,7 @@ import {
   type AttackOutcomeFacts,
   type AttackTargetKind,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY } from "../attack-weapon-property.ts";
 import {
   UNARMED_STRIKE_NAME,
   attackExecutionAbility,
@@ -177,6 +178,18 @@ export function attackOutcomeFactsForCharacterAttack(
       attack.kind === "weapon" && "masteryProperty" in attack.weapon
         ? "usable"
         : "none",
+    ...(attack.kind === "weapon"
+      ? {
+          weapon: {
+            category: attack.weapon.category,
+            usage: attack.weapon.usage,
+            properties: attack.weapon.properties.map(
+              (property) =>
+                ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY[property.kind],
+            ),
+          },
+        }
+      : {}),
   };
 }
 

@@ -171,4 +171,24 @@ describe("Surface Attack Outcome Trigger labels", () => {
       }),
     ).toBe("(attack_made: str-based, on your_turn, weapon mastery usable)");
   });
+
+  test("labels the weapon category, usage and properties facets", () => {
+    expect(
+      describeAttackOutcomeTrigger({
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: {
+          anyOf: [
+            {
+              weaponCategory: "martial",
+              weaponUsage: "melee",
+              weaponProperties: ["light", "finesse"],
+            },
+          ],
+        },
+      }),
+    ).toBe(
+      "(attack_hit: martial weapon, melee weapon, with light and finesse)",
+    );
+  });
 });

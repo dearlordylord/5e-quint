@@ -46,6 +46,58 @@ module attackOutcomeTriggerCoreExamples {
     attackAbility: NamedAbilityAttack(StrengthAttack),
     turn: AttackersTurn,
     weaponMastery: UsableWeaponMastery,
+    weapon: WithWeapon({
+      category: MartialWeapon,
+      usage: MeleeWeapon,
+      properties: Set(VersatileProperty),
+    }),
+  }
+
+  // Stunning Strike: "when you hit a creature with a Monk weapon or an Unarmed
+  // Strike"; Monk weapons are "Simple Melee weapons" and "Martial Melee
+  // weapons that have the Light property".
+  pure val monkWeaponOrUnarmedStrikeOnACreature: List[AttackOutcomeFacets] = [
+    {
+      ...unconstrainedFacets,
+      attackSource: OnlyAttackSource(UnarmedStrikeAttack),
+      target: OnlyAttackTarget(CreatureTarget),
+    },
+    {
+      ...unconstrainedFacets,
+      weaponCategory: OnlyWeaponCategory(SimpleWeapon),
+      weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+      target: OnlyAttackTarget(CreatureTarget),
+    },
+    {
+      ...unconstrainedFacets,
+      weaponCategory: OnlyWeaponCategory(MartialWeapon),
+      weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+      weaponProperties: AllWeaponProperties(Set(LightProperty)),
+      target: OnlyAttackTarget(CreatureTarget),
+    },
+  ]
+
+  pure val stunningStrikeTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: monkWeaponOrUnarmedStrikeOnACreature,
+  }
+
+  // A thrown dagger is still a Simple Melee weapon.
+  pure val thrownDaggerOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    attackRange: RangedAttack,
+    weapon: WithWeapon({
+      category: SimpleWeapon,
+      usage: MeleeWeapon,
+      properties: Set(FinesseProperty, LightProperty, ThrownProperty),
+    }),
+  }
+
+  pure val unarmedStrikeOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    attackSource: UnarmedStrikeAttack,
+    weaponMastery: NoWeaponMastery,
+    weapon: NoWeapon,
   }
 
   // Remarkable Athlete: "immediately after you score a Critical Hit".
@@ -234,5 +286,71 @@ module attackOutcomeTriggerCoreExamples {
       AttackHit,
     )),
     assert(not(attackOutcomeTriggerFiresForEveryAttack({ on: AttackHit, anyOf: [] }, AttackHit))),
+  }
+
+  run weaponFacetsReadTheWeaponTheAttackIsMadeWith = all {
+    assert(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, thrownDaggerOnACreature)),
+    assert(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, unarmedStrikeOnACreature)),
+    assert(attackOutcomeTriggerFires(
+      stunningStrikeTrigger,
+      AttackHit,
+      {
+        ...meleeWeaponAttackOnACreature,
+        weapon: WithWeapon({
+          category: MartialWeapon,
+          usage: MeleeWeapon,
+          properties: Set(FinesseProperty, LightProperty, VersatileProperty),
+        }),
+      },
+    )),
+    // A longsword is a Martial weapon without the Light property.
+    assert(not(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, meleeWeaponAttackOnACreature))),
+    // An Unarmed Strike has no weapon, so no weapon facet matches it.
+    assert(not(attackOutcomeFacetsHold(
+      { ...unconstrainedFacets, weaponCategory: OnlyWeaponCategory(SimpleWeapon) },
+      unarmedStrikeOnACreature,
+    ))),
+  }
+
+  run firesOnlyForAnyOfNeedsEachAlternativeAtLeastAsNarrow = all {
+    assert(attackOutcomeTriggerFiresOnlyForAnyOf(
+      stunningStrikeTrigger,
+      AttackHit,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    )),
+    // Naming more properties is narrower.
+    assert(attackOutcomeTriggerFiresOnlyForAnyOf(
+      {
+        on: AttackHit,
+        anyOf: [{
+          ...unconstrainedFacets,
+          weaponCategory: OnlyWeaponCategory(MartialWeapon),
+          weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+          weaponProperties: AllWeaponProperties(Set(LightProperty, FinesseProperty)),
+          target: OnlyAttackTarget(CreatureTarget),
+        }],
+      },
+      AttackHit,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    )),
+    // A Martial melee weapon without Light isn't a Monk weapon.
+    assert(not(attackOutcomeTriggerFiresOnlyForAnyOf(
+      {
+        on: AttackHit,
+        anyOf: [{
+          ...unconstrainedFacets,
+          weaponCategory: OnlyWeaponCategory(MartialWeapon),
+          weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+          target: OnlyAttackTarget(CreatureTarget),
+        }],
+      },
+      AttackHit,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    ))),
+    assert(not(attackOutcomeTriggerFiresOnlyForAnyOf(
+      stunningStrikeTrigger,
+      AttackMissed,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    ))),
   }
 }

@@ -294,7 +294,7 @@ export function traceClassFeatureMechanics(
           category: "procedure",
           atomKind: "stunning_strike",
           label:
-            `stunning_strike\n${m.trigger.kind}\n` +
+            `stunning_strike\n${describeAttackOutcomeTrigger(m.trigger)} ${m.usageLimit}\n` +
             `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
             `${m.savingThrow.ability} save via ${m.spends.resourceUnitId}\n` +
             `${m.onFail.condition} until ${m.onFail.expires}\n` +

@@ -1516,6 +1516,7 @@ export function unitFeatureProcedureExecution(
               kind: value.kind,
               stunningStrike: {
                 trigger: value.stunningStrike.trigger,
+                usageLimit: value.stunningStrike.usageLimit,
                 optional: value.stunningStrike.optional,
                 spends: {
                   resourcePoolRef,
@@ -1902,6 +1903,7 @@ export function unitSupportProcedureExecution(
               kind: value.kind,
               stunningStrike: {
                 trigger: value.stunningStrike.trigger,
+                usageLimit: value.stunningStrike.usageLimit,
                 optional: value.stunningStrike.optional,
                 spends: {
                   resourcePoolRef,

@@ -60,6 +60,31 @@ export type AttackTurn = (typeof ATTACK_TURNS)[number];
 export const ATTACK_WEAPON_MASTERIES = ["usable", "none"] as const;
 export type AttackWeaponMastery = (typeof ATTACK_WEAPON_MASTERIES)[number];
 
+/** The category of the weapon the attack is made with. */
+export const ATTACK_WEAPON_CATEGORIES = ["simple", "martial"] as const;
+export type AttackWeaponCategory = (typeof ATTACK_WEAPON_CATEGORIES)[number];
+
+/**
+ * Whether the weapon the attack is made with is a melee or a ranged weapon.
+ * Unlike the attack's range, a thrown melee weapon is still a melee weapon.
+ */
+export const ATTACK_WEAPON_USAGES = ["melee", "ranged"] as const;
+export type AttackWeaponUsage = (typeof ATTACK_WEAPON_USAGES)[number];
+
+/** A property of the weapon the attack is made with. */
+export const ATTACK_WEAPON_PROPERTIES = [
+  "ammunition",
+  "finesse",
+  "heavy",
+  "light",
+  "loading",
+  "reach",
+  "thrown",
+  "twoHanded",
+  "versatile",
+] as const;
+export type AttackWeaponProperty = (typeof ATTACK_WEAPON_PROPERTIES)[number];
+
 /**
  * One alternative of a filter. Every facet it names must hold; a facet it
  * leaves out doesn't constrain the attack.
@@ -76,6 +101,12 @@ export type AttackOutcomeFacets = {
   readonly attackAbility?: Ability;
   readonly turn?: AttackTurn;
   readonly weaponMastery?: AttackWeaponMastery;
+  /** Only an attack made with a weapon has a weapon category. */
+  readonly weaponCategory?: AttackWeaponCategory;
+  /** Only an attack made with a weapon has a weapon usage. */
+  readonly weaponUsage?: AttackWeaponUsage;
+  /** The weapon has every property listed, as in "that have the Light property". */
+  readonly weaponProperties?: ReadonlyNonEmptyArray<AttackWeaponProperty>;
 };
 
 /** An attack matches the filter when it matches any one of its alternatives. */
@@ -89,6 +120,13 @@ export type AttackOutcomeTrigger = {
   readonly filter: AttackOutcomeFilter;
 };
 
+/** The weapon an attack is made with, as a filter reads it. */
+export type AttackWeaponFacts = {
+  readonly category: AttackWeaponCategory;
+  readonly usage: AttackWeaponUsage;
+  readonly properties: readonly AttackWeaponProperty[];
+};
+
 /** The facts of one attack that a filter reads. */
 export type AttackOutcomeFacts = {
   readonly attackSource: AttackSource;
@@ -97,6 +135,8 @@ export type AttackOutcomeFacts = {
   readonly attackAbility: AttackRollAbility;
   readonly turn: AttackTurn;
   readonly weaponMastery: AttackWeaponMastery;
+  /** Absent when the attack isn't made with a weapon. */
+  readonly weapon?: AttackWeaponFacts;
 };
 
 type AttackOutcomeFacet = keyof AttackOutcomeFacets;
@@ -109,6 +149,9 @@ const ATTACK_OUTCOME_FACETS = [
   "attackAbility",
   "turn",
   "weaponMastery",
+  "weaponCategory",
+  "weaponUsage",
+  "weaponProperties",
 ] as const satisfies readonly AttackOutcomeFacet[];
 
 /**
@@ -124,21 +167,100 @@ const _attackOutcomeFacetsAreExhaustive: UnlistedAttackOutcomeFacet extends neve
   : never = true;
 void _attackOutcomeFacetsAreExhaustive;
 
+/** Whether a facet an alternative names holds for the attack. */
+type AttackOutcomeFacetHolds = (
+  facets: AttackOutcomeFacets,
+  facts: AttackOutcomeFacts,
+) => boolean;
+
+/**
+ * Whether the first alternative is at least as narrow as the second in one
+ * facet: it names the facet whenever the second does, with the same value, or
+ * for a property list with every property the second lists.
+ */
+type AttackOutcomeFacetNarrows = (
+  named: AttackOutcomeFacets,
+  required: AttackOutcomeFacets,
+) => boolean;
+
+/** Each facet compares one value, or every listed property. */
+const ATTACK_OUTCOME_FACET_MATCHERS: {
+  readonly [Facet in AttackOutcomeFacet]: {
+    readonly holds: AttackOutcomeFacetHolds;
+    readonly narrows: AttackOutcomeFacetNarrows;
+  };
+} = {
+  attackSource: valueFacetMatcher(
+    "attackSource",
+    (facts) => facts.attackSource,
+  ),
+  attackRange: valueFacetMatcher("attackRange", (facts) => facts.attackRange),
+  target: valueFacetMatcher("target", (facts) => facts.target),
+  attackAbility: valueFacetMatcher(
+    "attackAbility",
+    (facts) => facts.attackAbility,
+  ),
+  turn: valueFacetMatcher("turn", (facts) => facts.turn),
+  weaponMastery: valueFacetMatcher(
+    "weaponMastery",
+    (facts) => facts.weaponMastery,
+  ),
+  weaponCategory: valueFacetMatcher(
+    "weaponCategory",
+    (facts) => facts.weapon?.category,
+  ),
+  weaponUsage: valueFacetMatcher("weaponUsage", (facts) => facts.weapon?.usage),
+  weaponProperties: {
+    holds: ({ weaponProperties }, { weapon }) =>
+      weaponProperties === undefined ||
+      (weapon !== undefined &&
+        weaponProperties.every((property) =>
+          weapon.properties.includes(property),
+        )),
+    narrows: (named, required) =>
+      required.weaponProperties === undefined ||
+      (named.weaponProperties !== undefined &&
+        required.weaponProperties.every((property) =>
+          named.weaponProperties?.includes(property),
+        )),
+  },
+};
+
+/** A facet that names one value, compared with the attack's value. */
+function valueFacetMatcher<
+  Facet extends Exclude<AttackOutcomeFacet, "weaponProperties">,
+>(
+  facet: Facet,
+  attackValue: (facts: AttackOutcomeFacts) => string | undefined,
+): {
+  readonly holds: AttackOutcomeFacetHolds;
+  readonly narrows: AttackOutcomeFacetNarrows;
+} {
+  return {
+    holds: (facets, facts) =>
+      facets[facet] === undefined || facets[facet] === attackValue(facts),
+    narrows: (named, required) =>
+      required[facet] === undefined || named[facet] === required[facet],
+  };
+}
+
 /** Whether every facet the alternative names holds for the attack. */
 export function attackOutcomeFacetsHold(
   facets: AttackOutcomeFacets,
   facts: AttackOutcomeFacts,
 ): boolean {
-  return facetsAgreeWhereNamed(facets, facts);
+  return ATTACK_OUTCOME_FACETS.every((facet) =>
+    ATTACK_OUTCOME_FACET_MATCHERS[facet].holds(facets, facts),
+  );
 }
 
-/** Whether each facet the first names has the same value in the second. */
-function facetsAgreeWhereNamed(
+/** Whether the first alternative is at least as narrow as the second. */
+function attackOutcomeFacetsNarrow(
   named: AttackOutcomeFacets,
-  values: Partial<AttackOutcomeFacts>,
+  required: AttackOutcomeFacets,
 ): boolean {
-  return ATTACK_OUTCOME_FACETS.every(
-    (facet) => named[facet] === undefined || named[facet] === values[facet],
+  return ATTACK_OUTCOME_FACETS.every((facet) =>
+    ATTACK_OUTCOME_FACET_MATCHERS[facet].narrows(named, required),
   );
 }
 
@@ -172,10 +294,27 @@ export function attackOutcomeTriggerFiresOnlyFor(
   event: AttackOutcomeEvent,
   required: AttackOutcomeFacets,
 ): boolean {
+  return attackOutcomeTriggerFiresOnlyForAnyOf(trigger, event, [required]);
+}
+
+/**
+ * Whether the trigger fires only at the given event, and only for attacks one
+ * of the required alternatives describes: each alternative of its filter is at
+ * least as narrow as one of them. A feature whose own text names several kinds
+ * of attack, such as "a Monk weapon or an Unarmed Strike", admits only such a
+ * trigger.
+ */
+export function attackOutcomeTriggerFiresOnlyForAnyOf(
+  trigger: AttackOutcomeTrigger,
+  event: AttackOutcomeEvent,
+  requiredAnyOf: ReadonlyNonEmptyArray<AttackOutcomeFacets>,
+): boolean {
   return (
     trigger.on === event &&
     trigger.filter.anyOf.every((facets) =>
-      facetsAgreeWhereNamed(required, facets),
+      requiredAnyOf.some((required) =>
+        attackOutcomeFacetsNarrow(facets, required),
+      ),
     )
   );
 }
