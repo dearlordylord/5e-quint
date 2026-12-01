@@ -55,14 +55,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 661,
+      "accepted": 662,
       "accepted-no-battle-effect": 602,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 142
+      "owner-evidence-required": 141
     },
     "rowsByCatalogAdmission": {
-      "installed": 1132,
-      "not-installed": 355
+      "installed": 1133,
+      "not-installed": 354
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 316,
@@ -77,10 +77,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 665,
+      "catalog-installed-owner-evidence-present": 666,
       "catalog-installed-owner-evidence-required": 1,
       "catalog-only/dead-for-now": 347,
-      "class-progression-follow-up-required": 77,
+      "class-progression-follow-up-required": 76,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 228
@@ -131,9 +131,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 237,
+      "not-recorded": 236,
       "profile-subset-supported": 148,
-      "supported-profile": 384,
+      "supported-profile": 385,
       "unsupported-profile": 718
     }
   },
@@ -13963,7 +13963,7 @@
         "sourceInventoryRowId": "srd521:classes:level-15:class-feature-grant:rogue_slippery_mind",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-15:class-feature-grant:rogue_slippery_mind",
       "rowKind": "class-feature-grant",
       "source": {
@@ -13973,22 +13973,25 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/rogue_slippery_mind.json",
+          "state": "authored-record-present",
+          "unitId": "rogue_slippery_mind"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "rogue_slippery_mind"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },

@@ -35,6 +35,7 @@ let rogue =
         , { level = 7, unitId = "rogue_reliable_talent" }
         , { level = 8, unitId = "rogue_ability_score_improvement_l4" }
         , { level = 10, unitId = "rogue_ability_score_improvement_l10" }
+        , { level = 15, unitId = "rogue_slippery_mind" }
         ]
       , hitPointDie = 8
       , id = "class_rogue"

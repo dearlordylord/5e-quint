@@ -43,13 +43,13 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 554,
-      "numerator": 409,
-      "percent": "73.8%"
+      "denominator": 555,
+      "numerator": 410,
+      "percent": "73.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 642,
-      "numerator": 464,
+      "denominator": 643,
+      "numerator": 465,
       "percent": "72.3%"
     },
     "classicNonSrdExpressionGate": {
@@ -59,16 +59,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 465
+      "value": 466
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 253,
-      "numerator": 241,
+      "denominator": 254,
+      "numerator": 242,
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 465,
-      "numerator": 465,
+      "denominator": 466,
+      "numerator": 466,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -107,14 +107,14 @@
       "percent": "97.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 215,
+      "denominator": 216,
       "numerator": 203,
-      "percent": "94.4%"
+      "percent": "94%"
     },
     "supportedProfileCoverage": {
-      "denominator": 410,
-      "numerator": 253,
-      "percent": "61.7%"
+      "denominator": 411,
+      "numerator": 254,
+      "percent": "61.8%"
     }
   },
   "metricSemantics": [
@@ -8522,6 +8522,25 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "character-creation.saving-throw-proficiency-grant",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/finalization.ts"
+      ],
+      "sourceBoundary": "Class levels and authored saving throw proficiency grants determine the proficiency set projected from a retained Character Build.",
+      "taskRefs": [
+        "ROGUE-SLIPPERY-MIND"
+      ],
+      "title": "Earned class features grant saving throw proficiencies",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"
         }
       ]
     }
@@ -18958,7 +18977,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 15,
+    "rowCount": 16,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -18993,6 +19012,23 @@
           "tag": "supported-profile"
         },
         "unitId": "fighter_two_extra_attacks"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/rogue_slippery_mind.json",
+        "support": {
+          "profileIds": [
+            "character-creation.saving-throw-proficiency-grant"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "rogue_slippery_mind"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -24174,6 +24210,13 @@
         "unit-feature.ongoing-feature-size-change"
       ],
       "taskId": "SPECIES-GOLIATH-LARGE-FORM"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "profileIds": [
+        "character-creation.saving-throw-proficiency-grant"
+      ],
+      "taskId": "ROGUE-SLIPPERY-MIND"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -24242,17 +24285,17 @@
         "unsupportedOrOtherUnits": 75
       },
       {
-        "executableUnitDenominator": 131,
-        "installedUnitDenominator": 131,
+        "executableUnitDenominator": 132,
+        "installedUnitDenominator": 132,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 183,
+        "profileFactDenominator": 184,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 94,
-        "selectedIdentityReplayGapUnits": 2,
+        "selectedIdentityReplayDenominator": 95,
+        "selectedIdentityReplayGapUnits": 3,
         "selectedIdentityReplayWitnessUnits": 92,
-        "supportedProfileUnits": 119,
+        "supportedProfileUnits": 120,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -31146,6 +31189,55 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_reliable_talent.json",
       "unitId": "rogue_reliable_talent"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "character-creation.saving-throw-proficiency-grant"
+        ],
+        "supportedMechanics": [
+          "Rogue level 15 grants proficiency in Wisdom and Charisma saving throws. Character Build projection combines these with existing saving throw proficiencies and Battle consumes the projected proficiencies."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "ROGUE-SLIPPERY-MIND"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.saving-throw-proficiency-grant",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/finalization.ts"
+          ],
+          "sourceBoundary": "Class levels and authored saving throw proficiency grants determine the proficiency set projected from a retained Character Build.",
+          "taskRefs": [
+            "ROGUE-SLIPPERY-MIND"
+          ],
+          "title": "Earned class features grant saving throw proficiencies",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/rogue_slippery_mind.json",
+      "unitId": "rogue_slippery_mind"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

@@ -10,16 +10,16 @@ SRD 5.2.1 is conceptually part of Classic, but it is stored separately because t
 
 | Metric | Value |
 | --- | ---: |
-| Installed collection inventory count | 465 Units |
+| Installed collection inventory count | 466 Units |
 
 ## Coverage Metrics
 
 | Metric | Covered | Percent |
 | --- | ---: | ---: |
-| Authored Surface Unit catalog admission | 464/642 | 72.3% |
-| Authored Surface executable catalog admission | 409/554 | 73.8% |
-| Installed Unit profile classification coverage | 465/465 | 100% |
-| Supported executable Unit coverage | 253/410 | 61.7% |
+| Authored Surface Unit catalog admission | 465/643 | 72.3% |
+| Authored Surface executable catalog admission | 410/555 | 73.9% |
+| Installed Unit profile classification coverage | 466/466 | 100% |
+| Supported executable Unit coverage | 254/411 | 61.8% |
 | QNT profile modeling coverage | 170/175 | 97.1% |
 | QNT proof coverage | 167/175 | 95.4% |
 | Runtime mapping coverage | 170/175 | 97.1% |
@@ -27,8 +27,8 @@ SRD 5.2.1 is conceptually part of Classic, but it is stored separately because t
 | Rules-kernel profile join coverage | 218/220 | 99.1% |
 | Rules-kernel covered profile coverage | 195/220 | 88.6% |
 | Supported Unit rules-kernel chain coverage | 195/237 | 82.3% |
-| Deterministic admission/projection coverage | 241/253 | 95.3% |
-| Selected identity replay coverage | 203/215 | 94.4% |
+| Deterministic admission/projection coverage | 242/254 | 95.3% |
+| Selected identity replay coverage | 203/216 | 94% |
 | Classic non-SRD expression gate | 1/1 | 100% |
 
 ## Metric Semantics
@@ -62,7 +62,7 @@ Background, feat, spell, and class-feature groups are counted from installed Uni
 | Background Units | 4 | 0 | 0 | 0 | 4 | 0 | 0/0 | 0 | 0 |
 | Feat Units | 13 | 13 | 12 | 0 | 1 | 14 | 8/11 | 3 | 0 |
 | Spell Units | 227 | 227 | 99 | 53 | 75 | 209 | 148/148 | 0 | 0 |
-| Class-feature Units | 131 | 131 | 119 | 10 | 2 | 183 | 92/94 | 2 | 0 |
+| Class-feature Units | 132 | 132 | 120 | 10 | 2 | 184 | 92/95 | 3 | 0 |
 
 | Denominator | Rule |
 | --- | --- |
@@ -241,6 +241,7 @@ The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/prof
 | `rogue_ability_score_improvement_l10` | srd-5.2.1 | `character-creation.class-feature-feat-choice` |
 | `rogue_cunning_action` | srd-5.2.1 | `unit-feature.alternate-action-cost` |
 | `rogue_evasion` | srd-5.2.1 | `unit-feature.save-damage-replacement` |
+| `rogue_slippery_mind` | srd-5.2.1 | `character-creation.saving-throw-proficiency-grant` |
 | `rogue_uncanny_dodge` | srd-5.2.1 | `unit-feature.reaction-roll-or-damage-reduction` |
 | `rogue_expertise` | srd-5.2.1 | `character-creation.skill-expertise-choice` |
 | `rogue_second_story_work` | srd-5.2.1 | `character-sheet.linked-speed-grant-projection`, `character-sheet.jump-distance-ability-substitution` |
@@ -970,6 +971,7 @@ This raw inventory lists authored Surface records that are absent from the insta
 | `rogue_ability_score_improvement_l10` | `character-creation.class-feature-feat-choice` | L110B-03-SUBCLASS-GRANTS-AND-REPEATED-FEATURES | `packages/character-creation-runtime/src/level10-character-support.test.ts` |
 | `rogue_cunning_action` | `unit-feature.alternate-action-cost` | QMBT8 | `packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts` |
 | `rogue_evasion` | `unit-feature.save-damage-replacement` | QMBT7 | `packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts` |
+| `rogue_slippery_mind` | `character-creation.saving-throw-proficiency-grant` | ROGUE-SLIPPERY-MIND | `packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts` |
 | `rogue_uncanny_dodge` | `unit-feature.reaction-roll-or-damage-reduction` | QMBT8 | `packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts` |
 | `rogue_expertise` | `character-creation.skill-expertise-choice` | AT-L1-07 | `packages/character-creation-runtime/src/index.test.ts` |
 | `rogue_expertise` | `character-creation.skill-expertise-choice` | L1C-ROGUE-EXPERTISE-LEVEL-6-GRANT | `packages/character-creation-runtime/src/rogue-expertise-level6.test.ts` |
@@ -1504,6 +1506,7 @@ Deferred-portion non-applicable rows are not replay gaps; they are listed in the
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `fighter_three_extra_attacks` | supported-profile | missing-witness | installed | srd-5.2.1 | class_feature | `unit-feature.attack-action-attack-count-scaling` | `packages/surface/content/fighter_three_extra_attacks.json` |
 | `fighter_two_extra_attacks` | supported-profile | missing-witness | installed | srd-5.2.1 | class_feature | `unit-feature.attack-action-attack-count-scaling` | `packages/surface/content/fighter_two_extra_attacks.json` |
+| `rogue_slippery_mind` | supported-profile | missing-witness | installed | srd-5.2.1 | class_feature | `character-creation.saving-throw-proficiency-grant` | `packages/surface/content/rogue_slippery_mind.json` |
 | `feat_magic_initiate_cleric` | supported-profile | missing-witness | installed | srd-5.2.1 | feat | `battle.spell-access-source-scoped-casting` | `packages/surface/content/feat_magic_initiate_cleric.json` |
 | `feat_magic_initiate_druid` | supported-profile | missing-witness | installed | srd-5.2.1 | feat | `battle.spell-access-source-scoped-casting` | `packages/surface/content/feat_magic_initiate_druid.json` |
 | `feat_magic_initiate_wizard` | supported-profile | missing-witness | installed | srd-5.2.1 | feat | `battle.spell-access-source-scoped-casting` | `packages/surface/content/feat_magic_initiate_wizard.json` |
@@ -2414,6 +2417,7 @@ These profile-subset rows have no selected-identity replay witness, but the decl
 | SPECIES-DRAGONBORN-FLIGHT | completed-runtime-parity | `unit-feature.ongoing-feature-fly-speed-grant` |
 | SPECIES-GOLIATH-LARGE-FORM | qnt-proof | `unit-feature.ongoing-feature-size-change` |
 | SPECIES-GOLIATH-LARGE-FORM | completed-runtime-parity | `unit-feature.ongoing-feature-size-change` |
+| ROGUE-SLIPPERY-MIND | runtime-evidence | `character-creation.saving-throw-proficiency-grant` |
 
 ## Supported Profiles Lacking Runtime Parity
 
