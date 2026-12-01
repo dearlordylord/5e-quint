@@ -8,10 +8,6 @@
 // with a weapon". This algebra owns whether one attack matches such a trigger;
 // each feature still owns what it does once it fires.
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
-import {
-  SURFACE_ATTACK_RANGES,
-  SURFACE_ATTACK_TARGET_KINDS,
-} from "@dnd/surface/surface/surface-vocabulary";
 
 /** The points in an attack that a feature's trigger can name. */
 export const ATTACK_OUTCOME_EVENTS = [
@@ -25,12 +21,16 @@ export type AttackOutcomeEvent = (typeof ATTACK_OUTCOME_EVENTS)[number];
 export const ATTACK_SOURCES = ["weapon", "unarmedStrike"] as const;
 export type AttackSource = (typeof ATTACK_SOURCES)[number];
 
-/** Whether the attack roll is a melee or a ranged attack roll. */
-export const ATTACK_RANGES = SURFACE_ATTACK_RANGES;
+/**
+ * Whether the attack roll is a melee or a ranged attack roll. Battle's
+ * execution reads this vocabulary, so it doesn't import Surface's; the
+ * authored-trigger parser maps every authored value onto it.
+ */
+export const ATTACK_RANGES = ["melee", "ranged"] as const;
 export type AttackRange = (typeof ATTACK_RANGES)[number];
 
 /** What the attack is made against. */
-export const ATTACK_TARGET_KINDS = SURFACE_ATTACK_TARGET_KINDS;
+export const ATTACK_TARGET_KINDS = ["creature", "object"] as const;
 export type AttackTargetKind = (typeof ATTACK_TARGET_KINDS)[number];
 
 /**
