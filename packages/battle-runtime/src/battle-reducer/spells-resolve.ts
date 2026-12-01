@@ -601,16 +601,24 @@ type SpellInvocationResolutionAdmission =
       readonly message: string;
     };
 
+function isSiphoningInitialCast(
+  invocation: BattleSpellProcedureExecution,
+): boolean {
+  return (
+    spellAttackHasSiphoningRepeat(invocation) &&
+    spellInvocationIsSpellcasting(invocation)
+  );
+}
+
 function paidSiphoningSpellCastForReplay(
   input: SpellActInternalInput,
   invocation: BattleSpellProcedureExecution | undefined,
 ): BattleSiphoningSpellCastCommitCheckpoint | undefined {
   const checkpoint = input.siphoningSpellCastCommitCheckpoint;
+  if (checkpoint?.kind !== "siphoningSpellCastCommitApplied") return undefined;
   return invocation !== undefined &&
-    spellAttackHasSiphoningRepeat(invocation) &&
-    spellInvocationIsSpellcasting(invocation) &&
+    isSiphoningInitialCast(invocation) &&
     input.handledInterruptTrigger === "attackHit" &&
-    checkpoint?.kind === "siphoningSpellCastCommitApplied" &&
     checkpoint.actorId === input.subject.actorId &&
     checkpoint.sourceProcedureRef === invocation.sourceProcedureRef
     ? checkpoint
@@ -1881,6 +1889,182 @@ export function resolveSpellAttackDamageAct(
   });
 }
 
+const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
+  BattleSpellProcedureExecution["procedure"]
+> = new Set([
+  "directHitPointRestoration",
+  "heldLightHurl",
+  "objectLight",
+  "ongoingSpellEnd",
+  "spellHostedWeaponAttack",
+  "weaponAttackOverride",
+  "damageReduction",
+  "scalarBuff",
+  "rollModifier",
+  "creatureSizeIncrease",
+  "creatureSizeDecrease",
+  "controlledVerticalSuspension",
+  "linkedDefenseResistanceDamageShare",
+  "temporaryAbilityCheckRollMode",
+  "creatureTypeProtection",
+  "perceptionGatedAttackRollDefense",
+  "seeInvisibleObserverSight",
+  "duplicateHitInterception",
+  "conditionImmunityAndTurnStartTemporaryHitPoints",
+  "afterHitDamage",
+  "afterHitSaveGatedCondition",
+  "afterHitTimedDamageAndSave",
+  "afterHitDamageAndIllumination",
+  "saveGatedCondition",
+  "saveGatedConditionImmunity",
+  "saveGatedAttackRollAdvantage",
+  "saveGatedConditionWithRepeat",
+  "compelledNextTurnBehavior",
+  "persistentAreaTrait",
+  "magicalDarknessPointOrigin",
+  "magicSuppressionEmanation",
+  "persistentAreaSaveConditionEscape",
+  "persistentAreaSaveComposite",
+  "directionalPersistentArea",
+  "persistentAreaSaveDamage",
+  "objectContactDamage",
+  "objectContactDamageRepeat",
+  "spellCreatedHeldObject",
+  "spellCreatedHeldObjectAttack",
+  "spellCreatedHeldObjectReEvoke",
+  "targetingSaveInterdiction",
+  "grantedAreaSaveDamageAction",
+  "compositeTargetBuffWithAftermath",
+  "directConditionRemoval",
+  "directCondition",
+  "spellAttackSequence",
+]);
+
+function spellAttackReadyingIsSupported(
+  invocation: BattleSpellProcedureExecution,
+): boolean {
+  return (
+    !spellAttackHasSiphoningRepeat(invocation) &&
+    !UNREADYABLE_SPELL_PROCEDURES.has(invocation.procedure)
+  );
+}
+
+function siphoningLinkedDamageType(invocation: RuntimeDamageSpellProcedure) {
+  return invocation.procedure === "spellAttackDamage" &&
+    "repeatSiphonDurationTicks" in invocation &&
+    invocation.repeatSiphonDurationTicks !== undefined &&
+    invocation.damage.kind === "fixedSpellAttackDamage"
+    ? invocation.damage.damageType
+    : undefined;
+}
+
+function siphoningRepeatSubjectMode(subject: SpellActInternalInput["subject"]) {
+  return subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon"
+    ? subject.mode
+    : undefined;
+}
+
+function classifySiphoningSpellAttack(
+  input: SpellActInternalInput,
+  invocation: BattleSpellProcedureExecution,
+): "initialOrOrdinary" | "repeat" | "stale" {
+  const subject = input.subject;
+  const repeatSiphoningAttack =
+    spellAttackHasSiphoningRepeat(invocation) &&
+    invocation.access.tag === "spellEffect";
+  const repeatSubject = siphoningRepeatSubjectMode(subject);
+  if (repeatSubject === undefined) {
+    return repeatSiphoningAttack ? "stale" : "initialOrOrdinary";
+  }
+  return repeatSiphoningAttack &&
+    repeatSubject.turn.actorId === subject.actorId &&
+    repeatSubject.turn.round === input.state.initiative.round &&
+    !combatantInsideActiveMagicSuppressionEmanation(
+      input.state,
+      subject.actorId,
+    )
+    ? "repeat"
+    : "stale";
+}
+
+function spellAttackSeekingAdmission(
+  repeatSiphoningAttack: boolean,
+  castMetamagicApplications:
+    | readonly SpellMetamagicApplicationFact[]
+    | undefined,
+  paidSeekingApplication: SpellMetamagicApplicationFact | undefined,
+): Parameters<typeof resolveInitialSpellAttackRoll>[0]["seekingSpell"] {
+  return repeatSiphoningAttack
+    ? undefined
+    : {
+        castMetamagicApplications: castMetamagicApplications ?? [],
+        ...optionalProperty(
+          "paidSeekingReroll",
+          paidSeekingApplication && true,
+        ),
+      };
+}
+
+function spellAttackMetamagicAfterSeeking(
+  initialAttackRoll: Extract<
+    InitialSpellAttackRollResolution,
+    { readonly tag: "admitted" }
+  >,
+  metamagicApplicationsForResolution:
+    | readonly SpellMetamagicApplicationFact[]
+    | undefined,
+  paidSeekingApplication: SpellMetamagicApplicationFact | undefined,
+): readonly SpellMetamagicApplicationFact[] | undefined {
+  const seekingApplication = initialAttackRoll.afterRollUses.rerolls
+    .missedSpellAttackRerollTaken
+    ? (paidSeekingApplication ??
+      seekingSpellRerollApplication({
+        actor: initialAttackRoll.actor,
+        castApplications: metamagicApplicationsForResolution ?? [],
+      }))
+    : null;
+  return seekingApplication !== null && typeof seekingApplication !== "string"
+    ? [...(metamagicApplicationsForResolution ?? []), seekingApplication]
+    : metamagicApplicationsForResolution;
+}
+
+function spellAttackHitReplayContinuation(
+  input: SpellActInternalInput,
+  invocation: Parameters<
+    typeof spatialMeleeSpellAttackProxyCommitCheckpointFor
+  >[1],
+  siphoningInitialCast: boolean,
+  metamagicApplications: readonly SpellMetamagicApplicationFact[] | undefined,
+): ReturnType<typeof spellReplayContinuation> {
+  if (
+    "glyphStoredSpellReleaseReplay" in input &&
+    input.glyphStoredSpellReleaseReplay !== undefined
+  ) {
+    return spellReplayContinuation(input);
+  }
+  return spellReplayContinuation({
+    ...input,
+    ...optionalProperty(
+      "siphoningSpellCastCommitCheckpoint",
+      siphoningInitialCast
+        ? {
+            kind: "siphoningSpellCastCommitApplied" as const,
+            actorId: input.subject.actorId,
+            sourceProcedureRef: invocation.sourceProcedureRef,
+            paidMetamagicApplications: metamagicApplications ?? [],
+          }
+        : undefined,
+    ),
+    ...optionalProperty(
+      "spatialMeleeSpellAttackProxyCommitCheckpoint",
+      spatialMeleeSpellAttackProxyCommitCheckpointFor(
+        input.subject.actorId,
+        invocation,
+      ),
+    ),
+  });
+}
+
 function resolveSpellActInternal(
   unresolvedInput: SpellActInternalInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -1944,24 +2128,9 @@ function resolveSpellActInternal(
     );
   }
   const invocation = invocationAdmission.invocation;
-  const repeatSiphoningAttack =
-    spellAttackHasSiphoningRepeat(invocation) &&
-    invocation.access.tag === "spellEffect";
-  const repeatSubject =
-    subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon"
-      ? subject.mode
-      : undefined;
-  if (
-    repeatSubject === undefined
-      ? repeatSiphoningAttack
-      : !repeatSiphoningAttack ||
-        repeatSubject.turn.actorId !== subject.actorId ||
-        repeatSubject.turn.round !== input.state.initiative.round ||
-        combatantInsideActiveMagicSuppressionEmanation(
-          input.state,
-          subject.actorId,
-        )
-  ) {
+  const siphoningAttack = classifySiphoningSpellAttack(input, invocation);
+  const repeatSiphoningAttack = siphoningAttack === "repeat";
+  if (siphoningAttack === "stale") {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -1975,9 +2144,7 @@ function resolveSpellActInternal(
       handledInterruptTrigger: input.handledInterruptTrigger,
       checkpoint: input.spatialMeleeSpellAttackProxyCommitCheckpoint,
     });
-  const siphoningInitialCast =
-    spellAttackHasSiphoningRepeat(invocation) &&
-    spellInvocationIsSpellcasting(invocation);
+  const siphoningInitialCast = isSiphoningInitialCast(invocation);
   const siphoningCastCommitAlreadyApplied = paidSiphoningCast !== undefined;
   const spellAttackCommitAlreadyApplied =
     spatialProxyCommitAlreadyApplied || siphoningCastCommitAlreadyApplied;
@@ -2036,54 +2203,7 @@ function resolveSpellActInternal(
   }
   if (
     subject.mode.tag === "ready" &&
-    (spellAttackHasSiphoningRepeat(invocation) ||
-      invocation.procedure === "directHitPointRestoration" ||
-      invocation.procedure === "heldLightHurl" ||
-      invocation.procedure === "objectLight" ||
-      invocation.procedure === "ongoingSpellEnd" ||
-      invocation.procedure === "spellHostedWeaponAttack" ||
-      invocation.procedure === "weaponAttackOverride" ||
-      invocation.procedure === "damageReduction" ||
-      invocation.procedure === "scalarBuff" ||
-      invocation.procedure === "rollModifier" ||
-      invocation.procedure === "creatureSizeIncrease" ||
-      invocation.procedure === "creatureSizeDecrease" ||
-      invocation.procedure === "controlledVerticalSuspension" ||
-      invocation.procedure === "linkedDefenseResistanceDamageShare" ||
-      invocation.procedure === "temporaryAbilityCheckRollMode" ||
-      invocation.procedure === "creatureTypeProtection" ||
-      invocation.procedure === "perceptionGatedAttackRollDefense" ||
-      invocation.procedure === "seeInvisibleObserverSight" ||
-      invocation.procedure === "duplicateHitInterception" ||
-      invocation.procedure ===
-        "conditionImmunityAndTurnStartTemporaryHitPoints" ||
-      invocation.procedure === "afterHitDamage" ||
-      invocation.procedure === "afterHitSaveGatedCondition" ||
-      invocation.procedure === "afterHitTimedDamageAndSave" ||
-      invocation.procedure === "afterHitDamageAndIllumination" ||
-      invocation.procedure === "saveGatedCondition" ||
-      invocation.procedure === "saveGatedConditionImmunity" ||
-      invocation.procedure === "saveGatedAttackRollAdvantage" ||
-      invocation.procedure === "saveGatedConditionWithRepeat" ||
-      invocation.procedure === "compelledNextTurnBehavior" ||
-      invocation.procedure === "persistentAreaTrait" ||
-      invocation.procedure === "magicalDarknessPointOrigin" ||
-      invocation.procedure === "magicSuppressionEmanation" ||
-      invocation.procedure === "persistentAreaSaveConditionEscape" ||
-      invocation.procedure === "persistentAreaSaveComposite" ||
-      invocation.procedure === "directionalPersistentArea" ||
-      invocation.procedure === "persistentAreaSaveDamage" ||
-      invocation.procedure === "objectContactDamage" ||
-      invocation.procedure === "objectContactDamageRepeat" ||
-      invocation.procedure === "spellCreatedHeldObject" ||
-      invocation.procedure === "spellCreatedHeldObjectAttack" ||
-      invocation.procedure === "spellCreatedHeldObjectReEvoke" ||
-      invocation.procedure === "targetingSaveInterdiction" ||
-      invocation.procedure === "grantedAreaSaveDamageAction" ||
-      invocation.procedure === "compositeTargetBuffWithAftermath" ||
-      invocation.procedure === "directConditionRemoval" ||
-      invocation.procedure === "directCondition" ||
-      invocation.procedure === "spellAttackSequence")
+    !spellAttackReadyingIsSupported(invocation)
   ) {
     return invalidResult(
       input.state,
@@ -2648,34 +2768,23 @@ function resolveSpellActInternal(
       targetArmorClass,
       ...optionalProperty(
         "seekingSpell",
-        repeatSiphoningAttack
-          ? undefined
-          : {
-              castMetamagicApplications:
-                metamagicApplicationsForResolution ?? [],
-              ...(paidSeekingApplication === undefined
-                ? {}
-                : { paidSeekingReroll: true as const }),
-            },
+        spellAttackSeekingAdmission(
+          repeatSiphoningAttack,
+          metamagicApplicationsForResolution,
+          paidSeekingApplication,
+        ),
       ),
     });
     if (initialAttackRoll.tag === "result") {
       return initialAttackRoll.result;
     }
-    const actorBeforeSpellAttack = initialAttackRoll.actor;
     const attackRoll = initialAttackRoll.attackRoll;
-    const seekingApplication = initialAttackRoll.afterRollUses.rerolls
-      .missedSpellAttackRerollTaken
-      ? (paidSeekingApplication ??
-        seekingSpellRerollApplication({
-          actor: actorBeforeSpellAttack,
-          castApplications: metamagicApplicationsForResolution ?? [],
-        }))
-      : null;
     const metamagicApplicationsForDamageAndSpend =
-      seekingApplication !== null && typeof seekingApplication !== "string"
-        ? [...(metamagicApplicationsForResolution ?? []), seekingApplication]
-        : metamagicApplicationsForResolution;
+      spellAttackMetamagicAfterSeeking(
+        initialAttackRoll,
+        metamagicApplicationsForResolution,
+        paidSeekingApplication,
+      );
     const effectiveAttackRoll = initialAttackRoll.effectiveAttackRoll;
     const ordinaryHit = attackRollHits(effectiveAttackRoll, targetArmorClass);
     const missToHitReplacement = selectedAttackRollMissToHitReplacement({
@@ -2755,11 +2864,10 @@ function resolveSpellActInternal(
               "actionCostOverride",
               options.actionCostOverride,
             ),
-            ...(metamagicApplicationsForDamageAndSpend === undefined
-              ? {}
-              : {
-                  metamagicApplications: metamagicApplicationsForDamageAndSpend,
-                }),
+            ...optionalProperty(
+              "metamagicApplications",
+              metamagicApplicationsForDamageAndSpend,
+            ),
             ...optionalProperty(
               "spatialMeleeSpellAttackProxyPosition",
               spatialMeleeSpellAttackProxyPosition,
@@ -2779,28 +2887,22 @@ function resolveSpellActInternal(
       return attackRolledStateWithSpatialMeleeSpellAttackProxyCast;
     }
     /* v8 ignore stop -- @preserve */
-    const attackRolledStateBeforeSiphoningCast =
-      attackRolledStateWithSpatialMeleeSpellAttackProxyCast.state;
-    const resolvedSiphoningCast =
-      siphoningInitialCast && !siphoningCastCommitAlreadyApplied
-        ? spendSpellActResolutionResources({
-            state: attackRolledStateBeforeSiphoningCast,
-            actorId: subject.actorId,
-            invocation: invocationForResolution,
-            errorState: input.state,
-            ...optionalProperty(
-              "actionCostOverride",
-              options.actionCostOverride,
-            ),
-            ...optionalProperty(
-              "metamagicApplications",
-              metamagicApplicationsForDamageAndSpend,
-            ),
-          })
-        : undefined;
-    if (resolvedSiphoningCast?.tag === "invalid") return resolvedSiphoningCast;
-    const attackRolledStateBeforeHitContinuations =
-      resolvedSiphoningCast?.state ?? attackRolledStateBeforeSiphoningCast;
+    const siphoningCastCommit = commitSiphoningCastBeforeAttackHit(
+      siphoningInitialCast && !siphoningCastCommitAlreadyApplied,
+      {
+        state: attackRolledStateWithSpatialMeleeSpellAttackProxyCast.state,
+        actorId: subject.actorId,
+        invocation: invocationForResolution,
+        errorState: input.state,
+        ...optionalProperty("actionCostOverride", options.actionCostOverride),
+        ...optionalProperty(
+          "metamagicApplications",
+          metamagicApplicationsForDamageAndSpend,
+        ),
+      },
+    );
+    if (siphoningCastCommit.tag === "invalid") return siphoningCastCommit;
+    const attackRolledStateBeforeHitContinuations = siphoningCastCommit.state;
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (!hit && fillSet.duplicateHitInterceptionRoll !== undefined) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -2878,11 +2980,10 @@ function resolveSpellActInternal(
           invocation: invocationForResolution,
           errorState: input.state,
           ...optionalProperty("actionCostOverride", options.actionCostOverride),
-          ...(metamagicApplicationsForDamageAndSpend === undefined
-            ? {}
-            : {
-                metamagicApplications: metamagicApplicationsForDamageAndSpend,
-              }),
+          ...optionalProperty(
+            "metamagicApplications",
+            metamagicApplicationsForDamageAndSpend,
+          ),
           ...optionalProperty(
             "spatialMeleeSpellAttackProxyPosition",
             spatialMeleeSpellAttackProxyPosition,
@@ -2936,33 +3037,12 @@ function resolveSpellActInternal(
               ),
             ]),
           ],
-          continuation:
-            "glyphStoredSpellReleaseReplay" in input &&
-            input.glyphStoredSpellReleaseReplay !== undefined
-              ? spellReplayContinuation(input)
-              : spellReplayContinuation({
-                  ...input,
-                  ...optionalProperty(
-                    "siphoningSpellCastCommitCheckpoint",
-                    siphoningInitialCast
-                      ? {
-                          kind: "siphoningSpellCastCommitApplied" as const,
-                          actorId: subject.actorId,
-                          sourceProcedureRef:
-                            invocationForResolution.sourceProcedureRef,
-                          paidMetamagicApplications:
-                            metamagicApplicationsForDamageAndSpend ?? [],
-                        }
-                      : undefined,
-                  ),
-                  ...optionalProperty(
-                    "spatialMeleeSpellAttackProxyCommitCheckpoint",
-                    spatialMeleeSpellAttackProxyCommitCheckpointFor(
-                      subject.actorId,
-                      invocationForResolution,
-                    ),
-                  ),
-                }),
+          continuation: spellAttackHitReplayContinuation(
+            input,
+            invocationForResolution,
+            siphoningInitialCast,
+            metamagicApplicationsForDamageAndSpend,
+          ),
         },
         input.handledInterruptTrigger,
       );
@@ -3039,12 +3119,10 @@ function resolveSpellActInternal(
                 "actionCostOverride",
                 options.actionCostOverride,
               ),
-              ...(metamagicApplicationsForDamageAndSpend === undefined
-                ? {}
-                : {
-                    metamagicApplications:
-                      metamagicApplicationsForDamageAndSpend,
-                  }),
+              ...optionalProperty(
+                "metamagicApplications",
+                metamagicApplicationsForDamageAndSpend,
+              ),
               ...optionalProperty(
                 "spatialMeleeSpellAttackProxyPosition",
                 spatialMeleeSpellAttackProxyPosition,
@@ -3061,11 +3139,10 @@ function resolveSpellActInternal(
               "actionCostOverride",
               options.actionCostOverride,
             ),
-            ...(metamagicApplicationsForDamageAndSpend === undefined
-              ? {}
-              : {
-                  metamagicApplications: metamagicApplicationsForDamageAndSpend,
-                }),
+            ...optionalProperty(
+              "metamagicApplications",
+              metamagicApplicationsForDamageAndSpend,
+            ),
             ...optionalProperty(
               "spatialMeleeSpellAttackProxyPosition",
               spatialMeleeSpellAttackProxyPosition,
@@ -3301,13 +3378,7 @@ function resolveSpellActInternal(
       ...spellReduction.holes,
     ]);
   }
-  const linkedDamageType =
-    damageInvocation.procedure === "spellAttackDamage" &&
-    "repeatSiphonDurationTicks" in damageInvocation &&
-    damageInvocation.repeatSiphonDurationTicks !== undefined &&
-    damageInvocation.damage.kind === "fixedSpellAttackDamage"
-      ? damageInvocation.damage.damageType
-      : undefined;
+  const linkedDamageType = siphoningLinkedDamageType(damageInvocation);
   const linkedDamage =
     linkedDamageType === undefined
       ? undefined
@@ -3534,11 +3605,10 @@ function resolveSpellActInternal(
           invocation: invocationForResolution,
           errorState: input.state,
           ...optionalProperty("actionCostOverride", options.actionCostOverride),
-          ...(metamagicApplicationsAfterEmpowered === undefined
-            ? {}
-            : {
-                metamagicApplications: metamagicApplicationsAfterEmpowered,
-              }),
+          ...optionalProperty(
+            "metamagicApplications",
+            metamagicApplicationsAfterEmpowered,
+          ),
           ...optionalProperty(
             "spatialMeleeSpellAttackProxyPosition",
             spatialMeleeSpellAttackProxyPosition,
@@ -3852,6 +3922,20 @@ function spendSpellActResolutionResources(
   );
 }
 
+function commitSiphoningCastBeforeAttackHit(
+  shouldCommit: boolean,
+  input: SpellActResolutionResourceInput,
+):
+  | ReturnType<typeof spendSpellActResolutionResources>
+  | {
+      readonly tag: "unchanged";
+      readonly state: BattleState;
+    } {
+  return shouldCommit
+    ? spendSpellActResolutionResources(input)
+    : { tag: "unchanged", state: input.state };
+}
+
 function finalizePaidSiphoningSpellHit(input: {
   readonly state: BattleState;
   readonly errorState: BattleState;
@@ -4064,6 +4148,16 @@ function isQuickenedMagicActionRewrite(
   );
 }
 
+function unavailableBonusActionSpellResource(
+  state: BattleState,
+  actionCostOverride: SpellProcedureActionCostOverride | undefined,
+): string {
+  return actionCostOverride === "bonusAction" &&
+    !canSpendBonusAction(state.currentTurnResources)
+    ? "Bonus Action spell is no longer available for the current actor."
+    : "This turn has already expended a Spell Slot.";
+}
+
 export function resolveBonusActionSpellAct(
   input: AdmittedBonusActionSpellBattleResolutionInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -4138,11 +4232,9 @@ export function resolveBonusActionSpellAct(
       handledInterruptTrigger: input.handledInterruptTrigger,
       checkpoint: input.spatialMeleeSpellAttackProxyCommitCheckpoint,
     });
-  if (
-    paidSiphoningCast === undefined &&
-    !spatialProxyCommitAlreadyApplied &&
-    !spellHasAvailableSpend(actor, invocation)
-  ) {
+  const commitAlreadyApplied =
+    paidSiphoningCast !== undefined || spatialProxyCommitAlreadyApplied;
+  if (!commitAlreadyApplied && !spellHasAvailableSpend(actor, invocation)) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -4150,8 +4242,7 @@ export function resolveBonusActionSpellAct(
     );
   }
   if (
-    paidSiphoningCast === undefined &&
-    !spatialProxyCommitAlreadyApplied &&
+    !commitAlreadyApplied &&
     !spellActTurnResourceAvailable(
       input.state.currentTurnResources,
       input.subject.actorId,
@@ -4162,15 +4253,11 @@ export function resolveBonusActionSpellAct(
     return invalidResult(
       input.state,
       "staleSubject",
-      actionCostOverride === "bonusAction" &&
-        !canSpendBonusAction(input.state.currentTurnResources)
-        ? "Bonus Action spell is no longer available for the current actor."
-        : "This turn has already expended a Spell Slot.",
+      unavailableBonusActionSpellResource(input.state, actionCostOverride),
     );
   }
   if (
-    paidSiphoningCast === undefined &&
-    !spatialProxyCommitAlreadyApplied &&
+    !commitAlreadyApplied &&
     spellInvocationIsSpellcasting(invocation) &&
     activeOngoingFeaturesPreventSpellInvocation(input.state, actor, invocation)
   ) {

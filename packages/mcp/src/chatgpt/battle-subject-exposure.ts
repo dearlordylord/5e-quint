@@ -24,6 +24,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.shove": tool("shove"),
   "actionSpell.cast": refine("spellOperations"),
   "actionSpell.ready": tool("ready_spell"),
+  "actionSpell.repeatSiphon": tool("repeat_melee_spell_attack"),
   "bonusAction.martialArtsUnarmedStrike": tool("attack"),
   "bonusAction.offHandAttack": tool("attack"),
   "bonusAction.statBlockActionOption": refine("statBlockBonusActions"),

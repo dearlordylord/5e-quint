@@ -470,14 +470,13 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
-      "module/binding:resolveBonusActionSpellAct": 27,
-      "module/binding:resolveSpellActInternal": 192,
-      "module/binding:resolveSpellActInternal/call:iife:argument--1": 50
+      "module/binding:resolveBonusActionSpellAct": 26,
+      "module/binding:resolveSpellActInternal": 161,
+      "module/binding:resolveSpellActInternal/call:iife:argument--1": 42
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
       "module/binding:spatialMeleeSpellAttackProxyPositionInvalidReason": 10,
       "module/binding:spellTargetRequiresAttackRollRelationshipFact": 9,
-      "module/binding:spellTargetSpatialFactMatches": 9,
       "module/binding:validateSpellTargetAllocation": 10,
       "module/binding:validateSpellTargetList": 9
     },
