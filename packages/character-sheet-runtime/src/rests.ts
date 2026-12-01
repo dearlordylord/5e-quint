@@ -42,7 +42,7 @@ import {
   readClassCreationFacts,
   readSpeciesCreationFacts,
 } from "@dnd/surface/surface/character-creation-readers";
-import { Result, Match, Option } from "effect";
+import { Result, Option } from "effect";
 
 import {
   projectCharacterSheetClassFeature,
