@@ -119,25 +119,41 @@ export function retainPlaySessionContinuation(
     }),
     Match.exhaustive,
   );
-  return Result.map(battle, (battle) => ({
-    drafts: store.drafts,
-    characters: store.characters.map((character) =>
-      character.tag === "inBattle"
-        ? {
-            ...character,
-            sheet: retainCharacterSheetState({
-              sheet: character.sheet,
-              unitLibrary: root.unitLibrary,
-            }),
-          }
-        : retainCharacterSheetState({
-            sheet: character,
-            unitLibrary: root.unitLibrary,
-          }),
-    ),
-    selectedStatBlockId: store.selectedStatBlockId,
-    selectionOrdinal: store.actionSelection.ordinal,
-    battle,
-    dice: root.diceSampling.retainContinuation(),
-  }));
+  return Result.gen(function* () {
+    const retainedBattle = yield* battle;
+    const characters = yield* Result.all(
+      store.characters.map((character) =>
+        retainCharacterSession(root, character),
+      ),
+    );
+    return {
+      drafts: store.drafts,
+      characters,
+      selectedStatBlockId: store.selectedStatBlockId,
+      selectionOrdinal: store.actionSelection.ordinal,
+      battle: retainedBattle,
+      dice: root.diceSampling.retainContinuation(),
+    };
+  });
+}
+
+function retainCharacterSession(
+  root: McpPlaySessionRoot,
+  character: McpSessionStoreContinuation["characters"][number],
+): Result.Result<StoredCharacterSession, string> {
+  const sheet = character.tag === "inBattle" ? character.sheet : character;
+  const retained = retainCharacterSheetState({
+    sheet,
+    unitLibrary: root.unitLibrary,
+    supportProfile: root.characterCreationSupportProfile,
+  });
+  if (Result.isFailure(retained))
+    return Result.fail(
+      `Cannot retain character ${sheet.characterId}: ${retained.failure.message}`,
+    );
+  return Result.succeed(
+    character.tag === "inBattle"
+      ? { ...character, sheet: retained.success }
+      : retained.success,
+  );
 }

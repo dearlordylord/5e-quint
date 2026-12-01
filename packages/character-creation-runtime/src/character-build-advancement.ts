@@ -1,9 +1,18 @@
-import type { AcceptedCharacterLevelGain } from "./character-development-types.ts";
+import type {
+  AcceptedCharacterLevelGain,
+  CharacterDevelopmentIssue,
+} from "./character-development-types.ts";
+import { restoreCharacterDevelopment } from "./character-development.ts";
+import type { CharacterCreationSupportProfile } from "./support-gates.ts";
 import {
   characterBuildFeaturesWithWeaponMasterySelections,
   selectedWeaponMasteryUnitIds,
 } from "./mutable-class-choices.ts";
-import { preparationReplacementSource } from "./prepared-spell-selection.ts";
+import {
+  preparationReplacementSource,
+  restoreCharacterPreparedSpellSelection,
+  samePreparedSpellOrder,
+} from "./prepared-spell-selection.ts";
 import type { AbilityScoreIncreaseDeltaWithCap } from "./choice-option-codecs.ts";
 import {
   resolveFeatSelectionScoreSequence,
@@ -350,6 +359,15 @@ void (true satisfies [MissingClassLevelGainTags] extends [never]
   : false);
 
 export type CharacterBuildAdvancementIssue =
+  | {
+      readonly code: "listPreparedSpellReplacementRequiresLongRest";
+      readonly message: string;
+    }
+  | {
+      readonly code: "invalidPreparationReplay";
+      readonly cause: CharacterDevelopmentIssue;
+      readonly message: string;
+    }
   | { readonly code: "invalidFeatChoiceGains"; readonly message: string }
   | ({
       readonly code: "rolledHitDieResultAboveHitDie";
@@ -1270,26 +1288,89 @@ type SpellcastingLevelGainInput<
   readonly gainedProgression: CharacterBuildProgression;
 };
 
-export function preparedSpellIdsForLevelGain(
+export function preparationSourceForLevelGain(
   input: CharacterBuildLevelGainInput,
-): readonly UnitRecord["id"][] | undefined {
-  if (input.levelGain.tag !== "classLevelGain") return undefined;
+) {
   const preparation = preparationReplacementSource({
     build: input.build,
     unitLibrary: input.unitLibrary,
     sourceUnitId: input.levelGain.classUnitId,
   });
-  return Result.isSuccess(preparation)
-    ? preparation.success.source.preparedSpells
+  if (Result.isFailure(preparation)) return undefined;
+  const source = preparation.success;
+  return source.kind === "longRest" || input.levelGain.tag === "classLevelGain"
+    ? source
     : undefined;
 }
 
+type CharacterBuildAdvanceInput = CharacterBuildLevelGainInput & {
+  readonly build: CharacterBuild;
+  readonly supportProfile?: CharacterCreationSupportProfile;
+};
+
+function preparedSpellIdsForLevelGain(input: CharacterBuildAdvanceInput) {
+  return Result.gen(function* () {
+    const { levelGain, unitLibrary } = input;
+    const preparationSource = preparationSourceForLevelGain(input);
+    if (preparationSource === undefined) return undefined;
+    const selected = preparationSource.source.preparedSpells;
+    if (preparationSource.kind !== "longRest") return selected;
+    if (
+      "preparedSpellcasting" in levelGain &&
+      levelGain.preparedSpellcasting.preparedSpellReplacement !== undefined
+    ) {
+      return yield* Result.fail({
+        code: "listPreparedSpellReplacementRequiresLongRest",
+        message:
+          "This prepared spell list allows replacement after a Long Rest.",
+      } satisfies CharacterBuildAdvancementIssue);
+    }
+    const replayFailure = (
+      cause: CharacterDevelopmentIssue,
+    ): CharacterBuildAdvancementIssue => ({
+      code: "invalidPreparationReplay",
+      cause,
+      message:
+        "Cannot establish the retained preparation before the class level gain.",
+    });
+    const derived = yield* Result.mapError(
+      restoreCharacterDevelopment({
+        ...input,
+        development: input.build.development,
+      }),
+      replayFailure,
+    );
+    const sourceUnitId = levelGain.classUnitId;
+    const baseline = derived.spellcasting?.sources.find(
+      (entry) => entry.sourceUnitId === sourceUnitId,
+    );
+    if (
+      baseline !== undefined &&
+      samePreparedSpellOrder(baseline.preparedSpells, selected)
+    ) {
+      return undefined;
+    }
+    yield* Result.mapError(
+      restoreCharacterPreparedSpellSelection({
+        build: derived,
+        unitLibrary,
+        sourceUnitId,
+        preparedSpellIds: selected,
+      }),
+      (cause) => replayFailure({ tag: "invalidRetainedPreparation", cause }),
+    );
+    return selected;
+  });
+}
+
 export function advanceCharacterBuildClassLevel(
-  input: CharacterBuildLevelGainInput & { readonly build: CharacterBuild },
+  input: CharacterBuildAdvanceInput,
 ): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
-  return Result.map(applyCharacterBuildClassLevel(input), (build) => {
+  return Result.gen(function* () {
+    const build = yield* applyCharacterBuildClassLevel(input);
     const { levelGain } = input;
-    const preparedSpellIdsBeforeGain = preparedSpellIdsForLevelGain(input);
+    const preparedSpellIdsBeforeGain =
+      yield* preparedSpellIdsForLevelGain(input);
     const preparation =
       preparedSpellIdsBeforeGain === undefined
         ? {}

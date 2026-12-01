@@ -66,10 +66,13 @@ describe("continuation storage integrity", () => {
         ...retained,
         characters: [
           {
-            ...retainCharacterSheetState({
-              sheet,
-              unitLibrary: root.unitLibrary,
-            }),
+            ...value(
+              retainCharacterSheetState({
+                sheet,
+                unitLibrary: root.unitLibrary,
+                supportProfile: root.characterCreationSupportProfile,
+              }),
+            ),
             hitPoints: { tag: "positive", currentHp: Hp(0), tempHp: Hp(0) },
           },
         ],
@@ -118,7 +121,13 @@ describe("continuation storage integrity", () => {
       {
         ...retained,
         characters: [
-          retainCharacterSheetState({ sheet, unitLibrary: root.unitLibrary }),
+          value(
+            retainCharacterSheetState({
+              sheet,
+              unitLibrary: root.unitLibrary,
+              supportProfile: root.characterCreationSupportProfile,
+            }),
+          ),
         ],
       },
       { ...retained, battle: { tag: "none" } },

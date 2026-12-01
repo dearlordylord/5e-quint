@@ -244,6 +244,19 @@ const InterruptShortRestOperationArgsSchema = Schema.Struct({
   interruption: ShortRestInterruptionArgsSchema,
 });
 const LongRestCompletionChoiceFields = {
+  preparedSpellReplacements: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        spellcastingSourceUnitId: UnitId,
+        replacements: Schema.NonEmptyArray(
+          Schema.Struct({
+            removedSpellUnitId: UnitId,
+            addedSpellUnitId: UnitId,
+          }),
+        ),
+      }),
+    ),
+  ),
   weaponMasteryReselections: Schema.optionalKey(
     Schema.NonEmptyArray(WeaponMasteryReselectionArgsSchema),
   ),

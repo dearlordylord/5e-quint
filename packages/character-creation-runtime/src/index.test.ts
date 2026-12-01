@@ -8833,7 +8833,9 @@ describe("character creation finalization", () => {
 
     const restored = expectRight(
       restoreCharacterBuild({
-        retained: retainCharacterBuild({ build: result.build, unitLibrary }),
+        retained: Result.getOrThrow(
+          retainCharacterBuild({ build: result.build, unitLibrary }),
+        ),
         unitLibrary,
       }),
     );
@@ -8855,7 +8857,9 @@ describe("character creation finalization", () => {
     );
     const restoredAdvanced = expectRight(
       restoreCharacterBuild({
-        retained: retainCharacterBuild({ build: advanced, unitLibrary }),
+        retained: Result.getOrThrow(
+          retainCharacterBuild({ build: advanced, unitLibrary }),
+        ),
         unitLibrary,
       }),
     );

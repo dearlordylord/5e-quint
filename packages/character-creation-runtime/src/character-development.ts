@@ -1,5 +1,5 @@
 import { characterClassLevel } from "@dnd/shared/game-facts";
-import { Match } from "effect";
+import { Match, Result } from "effect";
 import {
   applyAttackRollDefenseSelection,
   applyWeaponMasterySelection,
@@ -8,10 +8,9 @@ import {
 import { weaponMasteryChoiceProfileForFeature } from "./weapon-mastery.ts";
 import { validateCharacterBuildEquipmentLoadout } from "./character-build-equipment.ts";
 import { characterProgressionNextLevel } from "./character-progression-types.ts";
-import { Result } from "effect";
 import {
   applyCharacterBuildClassLevel,
-  preparedSpellIdsForLevelGain,
+  preparationSourceForLevelGain,
   type CharacterBuildClassLevelGain,
 } from "./character-build-advancement.ts";
 import type {
@@ -27,6 +26,7 @@ import { finalizeCharacterDecisions } from "./finalization.ts";
 import {
   preparationReplacementSource,
   restoreCharacterPreparedSpellSelection,
+  samePreparedSpellOrder,
 } from "./prepared-spell-selection.ts";
 import { resolveCharacterClassLevelGain } from "./resolve-character-class-level-gain.ts";
 import type { CharacterCreationSupportProfile } from "./support-gates.ts";
@@ -40,18 +40,88 @@ import {
 export function retainCharacterBuild(input: {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
-}): StoredCharacterBuild {
+  readonly supportProfile?: CharacterCreationSupportProfile;
+}): Result.Result<StoredCharacterBuild, CharacterDevelopmentIssue> {
   const { build, unitLibrary } = input;
   const { owned, loadout } = build.equipment;
-  return {
-    development: build.development,
-    preparedSpells: retainedPreparationSources(build, unitLibrary),
-    equipment: { owned, loadout },
-    mutableFeatureSelections: retainMutableFeatureSelections(
-      build,
+  return Result.gen(function* () {
+    const derived = yield* restoreCharacterDevelopment({
+      ...input,
+      development: build.development,
+    });
+    const preparedSpells: CharacterPreparedSpellSelection[] = [];
+    for (const { sourceUnitId } of derived.spellcasting?.sources ?? []) {
+      const selection = yield* retainedPreparationForSource({
+        build,
+        derived,
+        unitLibrary,
+        sourceUnitId,
+      });
+      if (selection !== undefined) preparedSpells.push(selection);
+    }
+    return {
+      development: build.development,
+      preparedSpells,
+      equipment: { owned, loadout },
+      mutableFeatureSelections: retainMutableFeatureSelections(
+        build,
+        unitLibrary,
+      ),
+    };
+  });
+}
+
+function retainedPreparationForSource(input: {
+  readonly build: CharacterBuild;
+  readonly derived: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly sourceUnitId: CharacterPreparedSpellSelection["sourceUnitId"];
+}): Result.Result<
+  CharacterPreparedSpellSelection | undefined,
+  RetainedPreparationIssue
+> {
+  const { build, derived, unitLibrary, sourceUnitId } = input;
+  const preparation = preparationReplacementSource({
+    build: derived,
+    unitLibrary,
+    sourceUnitId,
+  });
+  if (Result.isFailure(preparation)) return Result.succeed(undefined);
+  const live = build.spellcasting?.sources.find(
+    (source) => source.sourceUnitId === sourceUnitId,
+  );
+  if (live === undefined)
+    return Result.fail({
+      tag: "invalidRetainedPreparation",
+      cause: {
+        sourceUnitId,
+        message: "The build is missing an owned mutable preparation source.",
+      },
+    });
+  const preparedSpellIds = live.preparedSpells;
+  if (
+    preparation.success.kind === "longRest" &&
+    samePreparedSpellOrder(
+      preparation.success.source.preparedSpells,
+      preparedSpellIds,
+    )
+  )
+    return Result.succeed(undefined);
+  return Result.mapBoth(
+    restoreCharacterPreparedSpellSelection({
+      build: derived,
       unitLibrary,
-    ),
-  };
+      sourceUnitId,
+      preparedSpellIds,
+    }),
+    {
+      onFailure: (cause): RetainedPreparationIssue => ({
+        tag: "invalidRetainedPreparation",
+        cause,
+      }),
+      onSuccess: () => ({ sourceUnitId, preparedSpellIds }),
+    },
+  );
 }
 
 export function restoreCharacterDevelopment(input: {
@@ -309,22 +379,22 @@ function restorePreparationBeforeGain(input: {
     characterLevel,
     preparedSpellIdsBeforeGain,
   } = input;
-  const expected = preparedSpellIdsForLevelGain({
+  const source = preparationSourceForLevelGain({
     build,
     unitLibrary,
     levelGain,
   });
   const sourceUnitId = levelGain.classUnitId;
-  if (preparedSpellIdsBeforeGain === undefined && expected === undefined)
+  if (preparedSpellIdsBeforeGain === undefined && source?.kind !== "shortRest")
     return Result.succeed(build);
-  if (preparedSpellIdsBeforeGain === undefined || expected === undefined) {
+  if (preparedSpellIdsBeforeGain === undefined || source === undefined) {
     return Result.fail({
       tag: "invalidLevelGainPreparation",
       characterLevel,
       cause: {
         sourceUnitId,
         message:
-          expected === undefined
+          source === undefined
             ? "This level gain does not consume play-modifiable preparation."
             : "This level gain requires the prepared spells before the gain.",
       },
@@ -345,31 +415,23 @@ function restorePreparationBeforeGain(input: {
   );
 }
 
-function retainedPreparationSources(
-  build: CharacterBuild,
-  unitLibrary: UnitCatalog,
-): readonly CharacterPreparedSpellSelection[] {
-  return (
-    build.spellcasting?.sources.flatMap((source) => {
-      const { sourceUnitId, preparedSpells } = source;
-      return Result.isSuccess(
-        preparationReplacementSource({ build, unitLibrary, sourceUnitId }),
-      )
-        ? [{ sourceUnitId, preparedSpellIds: preparedSpells }]
-        : [];
-    }) ?? []
-  );
-}
-
 function restoreRetainedPreparation(
   build: CharacterBuild,
   selections: readonly CharacterPreparedSpellSelection[],
   unitLibrary: UnitCatalog,
 ): Result.Result<CharacterBuild, RetainedPreparationIssue> {
-  const missing = retainedPreparationSources(build, unitLibrary).find(
-    ({ sourceUnitId }) =>
-      !selections.some((selection) => selection.sourceUnitId === sourceUnitId),
-  );
+  const missing = build.spellcasting?.sources.find(({ sourceUnitId }) => {
+    if (selections.some((selection) => selection.sourceUnitId === sourceUnitId))
+      return false;
+    const preparation = preparationReplacementSource({
+      build,
+      unitLibrary,
+      sourceUnitId,
+    });
+    return (
+      Result.isSuccess(preparation) && preparation.success.kind === "shortRest"
+    );
+  });
   if (missing !== undefined) {
     return Result.fail({
       tag: "invalidRetainedPreparation",

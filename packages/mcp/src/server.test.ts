@@ -7896,10 +7896,13 @@ describe("MCP server route", () => {
       throw new Error("Expected test character session.");
     }
 
-    const save = retainCharacterSheet({
-      sheet: session,
-      unitLibrary: root.unitLibrary,
-    });
+    const save = expectRight(
+      retainCharacterSheet({
+        sheet: session,
+        unitLibrary: root.unitLibrary,
+        supportProfile: root.characterCreationSupportProfile,
+      }),
+    );
     const rejected = parseCharacterSheet(
       {
         ...save,

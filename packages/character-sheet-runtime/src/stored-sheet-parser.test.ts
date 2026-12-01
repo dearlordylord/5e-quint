@@ -401,7 +401,7 @@ test("stored Spell Slots retain expenditure and created slots without capacity d
 
 test("standalone save rejects missing decisions, forged choices and derived values", () => {
   const sheet = sheetAt(5);
-  const save = retainCharacterSheet({ sheet, unitLibrary });
+  const save = success(retainCharacterSheet({ sheet, unitLibrary }));
   const { build: retained } = save.sheet;
   const { creation } = retained.development;
   expect(parseCharacterSheet(sheet, unitLibrary)).toMatchObject({
@@ -517,7 +517,7 @@ test("Wizard save restores preparation around a rolled gain, expenditure, and th
       spellSlotSource: undefined,
     }),
   );
-  const save = retainCharacterSheet({ sheet: spent, unitLibrary });
+  const save = success(retainCharacterSheet({ sheet: spent, unitLibrary }));
   expect(save.sheet.build.development.levelGains).toMatchObject([
     {
       gain: { hitPointRule: { tag: "rolledHigherLevelGain", hitDieResult: 4 } },
@@ -582,8 +582,17 @@ test("both public parsers restore a character made with a supplied support profi
       conditions: [],
     }),
   );
+  expect(retainCharacterSheet({ sheet, unitLibrary })).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidCharacterSheetDevelopment",
+      cause: { tag: "invalidCreation" },
+    },
+  });
   const save = JSON.parse(
-    JSON.stringify(retainCharacterSheet({ sheet, unitLibrary })),
+    JSON.stringify(
+      success(retainCharacterSheet({ sheet, unitLibrary, supportProfile })),
+    ),
   );
   const fresh = JSON.parse(JSON.stringify(sheet));
   expect(parseCharacterSheet(save, unitLibrary)._tag).toBe("Failure");
@@ -654,7 +663,7 @@ test("restoration keeps equipment changes and rejects an unowned loadout", () =>
       unitLibrary,
     }),
   );
-  const save = retainCharacterSheet({ sheet, unitLibrary });
+  const save = success(retainCharacterSheet({ sheet, unitLibrary }));
   expect(save.sheet.build.equipment).not.toHaveProperty(
     "startingEquipmentCurrencyRemainderCp",
   );
@@ -707,7 +716,7 @@ test("standalone saves and Fresh admission retain a Long Rest mastery selection"
     );
   const fresh = create(buildFor("fighter", 1));
   const rested = reselectFighterMastery(fresh, unitLibrary);
-  const saved = retainCharacterSheet({ sheet: rested, unitLibrary });
+  const saved = success(retainCharacterSheet({ sheet: rested, unitLibrary }));
   expect(
     success(
       parseCharacterSheet(JSON.parse(JSON.stringify(saved)), unitLibrary),
@@ -721,7 +730,7 @@ test("standalone saves and Fresh admission retain a Long Rest mastery selection"
 
 test("save and Fresh envelopes reject malformed boundary claims before restoration", () => {
   const sheet = sheetAt(5);
-  const save = retainCharacterSheet({ sheet, unitLibrary });
+  const save = success(retainCharacterSheet({ sheet, unitLibrary }));
   for (const [value, message] of [
     [null, "Expected a Character Sheet save."],
     [
@@ -825,7 +834,7 @@ test("restore reports why retained creation, level gains, and mutable features w
       conditions: [],
     }),
   );
-  const save = retainCharacterSheet({ sheet, unitLibrary });
+  const save = success(retainCharacterSheet({ sheet, unitLibrary }));
   const { build } = save.sheet;
   const { development } = build;
   const gain = {
@@ -906,7 +915,9 @@ test("restore reports why retained creation, level gains, and mutable features w
     });
   }
 
-  const wizardSave = retainCharacterSheet({ sheet: sheetAt(5), unitLibrary });
+  const wizardSave = success(
+    retainCharacterSheet({ sheet: sheetAt(5), unitLibrary }),
+  );
   expect(
     parseCharacterSheet(
       {
@@ -977,8 +988,12 @@ test("save spell-state presence follows the reconstructed character", () => {
     }),
   );
   const wizard = sheetAt(5);
-  const fighterSave = retainCharacterSheet({ sheet: fighter, unitLibrary });
-  const wizardSave = retainCharacterSheet({ sheet: wizard, unitLibrary });
+  const fighterSave = success(
+    retainCharacterSheet({ sheet: fighter, unitLibrary }),
+  );
+  const wizardSave = success(
+    retainCharacterSheet({ sheet: wizard, unitLibrary }),
+  );
   expectIssue(
     parseCharacterSheet(
       {

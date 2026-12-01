@@ -26,6 +26,17 @@ export function availableSpellSlotLevels(
   );
 }
 
+export function listPreparedSpellOptionsAvailableToSpellcasting(
+  spellcasting: ListPreparedReadableSpellcasting,
+) {
+  const slotLevels = availableSpellSlotLevels(
+    spellcasting.spellSlotProjection.slots,
+  );
+  return spellcasting.preparedAccess.spells.filter((spell) =>
+    slotLevels.has(spell.spellLevel),
+  );
+}
+
 export function classSpellcastingCreationAtLevel(
   spellcasting: ReadableClassSpellcasting | undefined,
   classLevel: number,
