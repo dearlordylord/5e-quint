@@ -14,6 +14,7 @@ import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { expect, test } from "vitest";
 import {
   advanceFindFamiliarRitual,
+  characterSheetFindFamiliarRitualContract,
   findFamiliarRitualGeneration,
   interruptFindFamiliarRitual,
   reconcileFindFamiliarRitualConcentration,
@@ -101,7 +102,44 @@ test("a Wizard's unprepared Find Familiar Ritual requires 700 accepted ticks and
       });
     }
   }
+  expect(
+    requireSuccess(characterSheetFindFamiliarRitualContract(owner)),
+  ).toEqual({
+    spellId: unitId("find_familiar"),
+    spellcastingSourceUnitId: wizard,
+    requiredElapsedTicks: 700,
+  });
+  const withoutSpellbookAccess = {
+    ...owner,
+    sheet: spellbookRitualSheet({
+      characterIdText: "character:without-familiar",
+      spellbook: ["alarm"],
+    }),
+  };
+  expect(
+    characterSheetFindFamiliarRitualContract(withoutSpellbookAccess),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { message: expect.stringMatching(/spellbook/i) },
+  });
+  expect(startFindFamiliarRitual(withoutSpellbookAccess, start)).toEqual(
+    characterSheetFindFamiliarRitualContract(withoutSpellbookAccess),
+  );
   const casting = requireSuccess(startFindFamiliarRitual(owner, start));
+  expect(
+    startFindFamiliarRitual(
+      { ...owner, casting },
+      {
+        ...start,
+        expectedGeneration: findFamiliarRitualGeneration(casting),
+      },
+    ),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      message: "The caster already has an active Find Familiar Ritual.",
+    },
+  });
   const initial = casting.active?.progress;
   expect(initial?.elapsed).toBe(0);
   if (initial === undefined) throw new Error("Expected initial progress.");
@@ -174,6 +212,24 @@ test("a Wizard's unprepared Find Familiar Ritual requires 700 accepted ticks and
     tableConsumedBurningIncense: true,
     placement: { unoccupied: true, feetFromCaster: 10 },
   } as const;
+  for (const [ticks, message] of [
+    [1, "not yet ready to finish"],
+    [701, "fit its remaining casting duration"],
+  ] as const) {
+    expect(
+      advanceFindFamiliarRitual(
+        { ...owner, casting },
+        {
+          ...finish,
+          expected: initial,
+          ticks: requireSuccess(parsePositiveElapsedTimeTicks(ticks)),
+        },
+      ),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: expect.stringContaining(message) },
+    });
+  }
   const differentLibrary = twoHourFindFamiliarLibrary();
   const changedOwner = { ...owner, unitLibrary: differentLibrary };
   const twoHourAttempt = requireSuccess(
@@ -281,6 +337,21 @@ test("a Wizard's unprepared Find Familiar Ritual requires 700 accepted ticks and
       sheet: { ...sheet, conditions: [condition] },
       casting: partial.casting,
     };
+    const concentrationFailure = {
+      _tag: "Failure",
+      failure: {
+        message: "Find Familiar Ritual requires a caster who can concentrate.",
+      },
+    };
+    expect(
+      characterSheetFindFamiliarRitualContract(incapacitatedOwner),
+    ).toMatchObject(concentrationFailure);
+    expect(
+      startFindFamiliarRitual(
+        { ...owner, sheet: incapacitatedOwner.sheet },
+        start,
+      ),
+    ).toMatchObject(concentrationFailure);
     const interrupted = requireSuccess(
       advanceFindFamiliarRitual(incapacitatedOwner, finish),
     );
