@@ -1,6 +1,9 @@
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { DieRollResult, PositiveInteger } from "@dnd/shared/types";
-import { HELD_ITEM_LAST_CHARGE_DESTRUCTION } from "@dnd/surface/surface/schema";
+import {
+  HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  SharedChargePoolMagicItemMechanicsSchema,
+} from "@dnd/surface/surface/schema";
 import { Array, Option, Result, Schema } from "effect";
 import { expect, test } from "vitest";
 import {
@@ -446,6 +449,51 @@ test("consumes dawn occurrences separately for each physical charge pool", () =>
   const { poolId, expr } = success(discoverOwnedItemDawnRecharge(input));
   expect(expr).toEqual({ dice: 1, dieSize: 3 });
   const apply = { ...input, poolId, rolls: [{ results: [DieRollResult(3)] }] };
+  expect(
+    discoverOwnedItemDawnRecharge({
+      ...input,
+      equipment: { ...input.equipment, owned: [second] },
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "ownedItemInstanceMissing",
+      instanceId: first.instanceId,
+    }),
+  );
+  expect(
+    discoverOwnedItemDawnRecharge({
+      ...input,
+      equipment: { ...input.equipment, owned: [first, first] },
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "duplicateOwnedItemInstance",
+      instanceId: first.instanceId,
+    }),
+  );
+  expect(
+    discoverOwnedItemDawnRecharge({
+      ...input,
+      unitLibrary: ownedChargedItemFixture(unitLibrary).unitCatalog,
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "ownedItemDawnRechargeUnsupported",
+      instanceId: first.instanceId,
+    }),
+  );
+  const anotherPoolId = Schema.decodeUnknownSync(
+    SharedChargePoolMagicItemMechanicsSchema.fields.pool.fields.poolId,
+  )("another-pool");
+  expect(
+    applyOwnedItemDawnRecharge({ ...apply, poolId: anotherPoolId }),
+  ).toEqual(
+    Result.fail({
+      tag: "ownedItemDawnPoolMismatch",
+      instanceId: first.instanceId,
+      poolId: "another-pool",
+    }),
+  );
   const { occurrence, ...withoutAttestation } = apply;
   const idOnly = {
     ...withoutAttestation,
