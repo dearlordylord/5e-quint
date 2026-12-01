@@ -3642,6 +3642,25 @@
                       "count": 2
                     }
                   ]
+                },
+                {
+                  "atLevel": 10,
+                  "cantripCount": 0,
+                  "preparedSpellCount": 9,
+                  "spellSlots": [
+                    {
+                      "spellLevel": 1,
+                      "count": 4
+                    },
+                    {
+                      "spellLevel": 2,
+                      "count": 3
+                    },
+                    {
+                      "spellLevel": 3,
+                      "count": 2
+                    }
+                  ]
                 }
               ],
               "spellcastingFocus": "druidic_focus"
@@ -107508,6 +107527,25 @@
                 },
                 {
                   "atLevel": 9,
+                  "cantripCount": 0,
+                  "preparedSpellCount": 9,
+                  "spellSlots": [
+                    {
+                      "spellLevel": 1,
+                      "count": 4
+                    },
+                    {
+                      "spellLevel": 2,
+                      "count": 3
+                    },
+                    {
+                      "spellLevel": 3,
+                      "count": 2
+                    }
+                  ]
+                },
+                {
+                  "atLevel": 10,
                   "cantripCount": 0,
                   "preparedSpellCount": 9,
                   "spellSlots": [
