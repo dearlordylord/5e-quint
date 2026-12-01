@@ -77,6 +77,7 @@ import {
   initiativeScore,
   KNOCKED_OUT_UNCONSCIOUS,
   parseCharacterBattleClassLevels,
+  projectAuthoredStatBlock,
   reappearTemporarilyDismissedSpawnedCompanion,
   resolveBattleSubject,
   spendCharacterPointPoolResource,
@@ -4409,7 +4410,7 @@ describe("Character Sheet battle handoff", () => {
           source: {
             tag: "spellSlotSpellCast",
             spellId: authoredUnitId("find_familiar"),
-            spellLevel: 1,
+            spellLevel: spellSlotLevel(1),
           },
           selectedForm: { tag: "normalNamedForm", formId: "bat" },
           creatureTypeOverrideChoiceId: "fey",
@@ -4561,7 +4562,14 @@ describe("Character Sheet battle handoff", () => {
       const recalled = reappearTemporarilyDismissedSpawnedCompanion({
         state: changed.session.state,
         casterId: ownerId,
-        catalog: statBlockCatalog,
+        catalog: {
+          getStatBlock: (id) =>
+            Option.map(
+              statBlockCatalog.getStatBlock(id),
+              (record) =>
+                expectSuccess(projectAuthoredStatBlock(record)).runtime,
+            ),
+        },
         initiative: initiativeScore(14),
         placement: { kind: "unoccupiedSpaceWithin30Feet" },
       });
