@@ -2503,16 +2503,28 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "extraActionGrant";
       readonly restriction: ActionRestriction;
     }
-  | {
+  | ({
       readonly kind: "selfBonusActionHealing";
-      readonly dice: number;
-      readonly dieSize: number;
-      readonly flatBase: number;
-      readonly flatPerLevel: number;
-      readonly startingAtLevel: number;
-      readonly className: ClassName;
-      readonly classLevel: ClassLevel;
-    }
+    } & (
+      | {
+          readonly abilityHealing?: never;
+          readonly dice: number;
+          readonly dieSize: number;
+          readonly flatBase: number;
+          readonly flatPerLevel: number;
+          readonly startingAtLevel: number;
+          readonly className: ClassName;
+          readonly classLevel: ClassLevel;
+        }
+      | {
+          readonly dice: 1;
+          readonly dieSize: MartialArtsDieSize;
+          readonly abilityHealing: {
+            readonly ability: "wis";
+            readonly minimum: 1;
+          };
+        }
+    ))
   | {
       readonly kind: "ongoingFeature";
       readonly activationTrigger: "bonusAction" | "firstAttackRoll";
@@ -7581,13 +7593,28 @@ function parseSelfBonusActionHealingUnitFeatureProfile(
     return null;
   }
   /* v8 ignore stop -- @preserve */
-  const classLevel = findCharacterClassLevel(classLevels, unit.className);
+  const classLevel = acquiredSelfBonusActionHealingClassLevel(
+    unit,
+    classLevels,
+  );
   /* v8 ignore start -- @preserve -- Unsupported character/profile pairing: admission requires the owning class level at or above the feature's acquisition level. */
-  if (classLevel === undefined || classLevel < unit.acquiredAtLevel) {
+  if (classLevel === undefined) {
     return null;
   }
   /* v8 ignore stop -- @preserve */
   const mechanics = unit.mechanics;
+  if (mechanics.family === "martial_arts_self_healing") {
+    return {
+      kind: "selfBonusActionHealing",
+      unit,
+      dice: 1,
+      dieSize: martialArtsSrdDieSizeAtClassLevel(classLevel),
+      abilityHealing: {
+        ability: mechanics.healing.amount.ability,
+        minimum: mechanics.healing.amount.minimum,
+      },
+    };
+  }
   /* v8 ignore start -- @preserve -- Unsupported structured input: self Bonus Action healing owns one activation, use-count, reset-cadence, and direct-phase shape. The admitted healing projection remains measured below. */
   if (
     mechanics.family !== "activation" ||
@@ -7635,6 +7662,25 @@ function parseSelfBonusActionHealingUnitFeatureProfile(
     className: unit.className,
     classLevel,
   };
+}
+
+function acquiredSelfBonusActionHealingClassLevel(
+  unit: Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>,
+  classLevels: readonly CharacterBattleClassLevel[],
+): ClassLevel | undefined {
+  if (
+    unit.mechanics.family === "martial_arts_self_healing" &&
+    unit.className !== "monk"
+  ) {
+    return undefined;
+  }
+  const classLevel = findCharacterClassLevel(classLevels, unit.className);
+  /* v8 ignore start -- @preserve -- Unsupported character/profile pairing: admission requires the owning class level at or above the feature's acquisition level. */
+  if (classLevel === undefined || classLevel < unit.acquiredAtLevel) {
+    return undefined;
+  }
+  /* v8 ignore stop -- @preserve */
+  return classLevel;
 }
 
 function parseOngoingFeatureUnitFeatureProfile(

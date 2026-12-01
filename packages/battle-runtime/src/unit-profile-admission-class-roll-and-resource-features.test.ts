@@ -56,6 +56,60 @@ function fighterClassLevels(level: number): CharacterBattleClassLevels {
 }
 
 describe("QMBT7 deterministic Unit profile admission", () => {
+  test("Wholeness of Body admits the selected Monk die and Wisdom floor", () => {
+    const unit = unitLibrary.requireUnit("monk_wholeness_of_body");
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "martial_arts_self_healing"
+    ) {
+      throw new Error("Expected Wholeness of Body mechanics.");
+    }
+    const levelSix = [{ className: "monk" as const, level: classLevel(6) }];
+    const renamed = decodeUnitRecordSync({
+      ...unit,
+      id: "synthetic_martial_healing",
+      provenance: {
+        kind: "synthetic-test",
+        section: "Martial Arts healing admission",
+      },
+    });
+    for (const source of [unit, renamed]) {
+      expect(parseSupportedUnitFeatureProfile(source, levelSix)).toMatchObject({
+        kind: "selfBonusActionHealing",
+        dice: 1,
+        dieSize: 8,
+        abilityHealing: { ability: "wis", minimum: 1 },
+      });
+      expect(
+        parseSupportedUnitFeatureProfile(source, [
+          { className: "monk", level: classLevel(5) },
+          { className: "fighter", level: classLevel(8) },
+        ]),
+      ).toBeNull();
+    }
+    expect(() =>
+      decodeUnitRecordSync({
+        ...unit,
+        mechanics: {
+          ...unit.mechanics,
+          resetCadence: { kind: "short_or_long_rest" },
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      decodeUnitRecordSync({
+        ...unit,
+        mechanics: {
+          ...unit.mechanics,
+          healing: {
+            ...unit.mechanics.healing,
+            amount: { ...unit.mechanics.healing.amount, perLevel: { flat: 1 } },
+          },
+        },
+      }),
+    ).toThrow(/perLevel/);
+  });
+
   test("fighter_second_wind is admitted and projected through production feature support", () => {
     const unit = unitLibrary.requireUnit(fighterSecondWindUnitId);
     const profile = parseSupportedUnitFeatureProfile(unit, [

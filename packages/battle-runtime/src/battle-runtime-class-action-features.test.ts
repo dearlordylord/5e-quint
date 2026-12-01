@@ -897,7 +897,11 @@ describe("battle runtime: class action features", () => {
           },
         ],
       }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Second Wind healing roll fill does not match its hole.",
+    });
     expect(
       resolveBattleSubject({
         state: session.state,

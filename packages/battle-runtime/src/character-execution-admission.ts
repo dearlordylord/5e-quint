@@ -1064,16 +1064,25 @@ export function unitFeatureProcedureExecution(
         kind: value.kind,
         restriction: value.restriction,
       }),
-      selfBonusActionHealing: (value) => ({
-        kind: value.kind,
-        dice: value.dice,
-        dieSize: value.dieSize,
-        flatBase: value.flatBase,
-        flatPerLevel: value.flatPerLevel,
-        startingAtLevel: value.startingAtLevel,
-        className: value.className,
-        classLevel: value.classLevel,
-      }),
+      selfBonusActionHealing: (value) => {
+        return value.abilityHealing === undefined
+          ? {
+              kind: value.kind,
+              dice: value.dice,
+              dieSize: value.dieSize,
+              flatBase: value.flatBase,
+              flatPerLevel: value.flatPerLevel,
+              startingAtLevel: value.startingAtLevel,
+              className: value.className,
+              classLevel: value.classLevel,
+            }
+          : {
+              kind: value.kind,
+              dice: value.dice,
+              dieSize: value.dieSize,
+              abilityHealing: value.abilityHealing,
+            };
+      },
       ongoingFeature: (value) => ({
         kind: value.kind,
         activationTrigger: value.activationTrigger,

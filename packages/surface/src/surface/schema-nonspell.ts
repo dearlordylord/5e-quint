@@ -1414,6 +1414,34 @@ type MonkInitiativeFocusRecoveryMechanicsCodec = Schema.Struct<
 export const MonkInitiativeFocusRecoveryMechanicsSchema: MonkInitiativeFocusRecoveryMechanicsCodec =
   Schema.Struct(monkInitiativeFocusRecoveryMechanicsFields);
 
+const martialArtsSelfHealingMechanicsFields = codecFields({
+  family: Schema.Literal("martial_arts_self_healing"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
+  resource: Schema.Struct({
+    kind: Schema.Literal("use_count"),
+    cap: Schema.Struct({
+      kind: Schema.Literal("ability_modifier"),
+      ability: Schema.Literal("wis"),
+      minimum: Schema.Literal(1),
+    }),
+  }),
+  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
+  healing: Schema.Struct({
+    kind: Schema.Literal("heal_hp"),
+    target: Schema.Literal("self"),
+    amount: Schema.Struct({
+      kind: Schema.Literal("martial_arts_die_plus_ability_modifier"),
+      ability: Schema.Literal("wis"),
+      minimum: Schema.Literal(1),
+    }),
+  }),
+});
+type MartialArtsSelfHealingMechanicsCodec = Schema.Struct<
+  typeof martialArtsSelfHealingMechanicsFields
+>;
+const MartialArtsSelfHealingMechanicsSchema: MartialArtsSelfHealingMechanicsCodec =
+  Schema.Struct(martialArtsSelfHealingMechanicsFields);
+
 const ReferencedResourceSpendSchema = Schema.Struct({
   resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
   amount: PositiveIntegerSchema,
@@ -2361,6 +2389,7 @@ const classFeatureMechanicsMembers = codecMembers(
   FailedAbilityCheckResourceBoostMechanicsSchema,
   BonusActionHealingMovementRiderMechanicsSchema,
   MonkInitiativeFocusRecoveryMechanicsSchema,
+  MartialArtsSelfHealingMechanicsSchema,
   SpellSlotHealingModifierMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
@@ -2505,6 +2534,7 @@ export const FighterClassFeatureMechanicsSchema: FighterClassFeatureMechanicsCod
 const monkClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   MonkInitiativeFocusRecoveryMechanicsSchema,
+  MartialArtsSelfHealingMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   OpenHandTechniqueMechanicsSchema,
   StunningStrikeMechanicsSchema,

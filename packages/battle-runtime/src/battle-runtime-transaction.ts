@@ -9,6 +9,7 @@ import {
 } from "./battle-reducer/battle-codecs.ts";
 import { BattleSubjectSchema } from "./battle-subjects.ts";
 import { parseCharacterBattleClassLevels } from "./character-class-level.ts";
+import { martialArtsSrdDieSizeAtClassLevel } from "./unit-feature-execution-constants.ts";
 
 import {
   battleMechanicalFrontier,
@@ -621,6 +622,33 @@ function validateRetainedProcedureBindings(
   return Result.succeed(undefined);
 }
 
+function validateRetainedMartialArtsHealing(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const { origin } of retained.state.combatants.values()) {
+    if (origin.kind !== "character") continue;
+    const monk = origin.classLevels.find(
+      ({ className }) => className === "monk",
+    );
+    const dieSize =
+      monk === undefined
+        ? undefined
+        : martialArtsSrdDieSizeAtClassLevel(monk.level);
+    const mismatched = origin.execution.procedureBindings.some(
+      ({ procedure }) =>
+        procedure.kind === "unitFeature" &&
+        procedure.execution.kind === "selfBonusActionHealing" &&
+        procedure.execution.abilityHealing !== undefined &&
+        procedure.execution.dieSize !== dieSize,
+    );
+    if (mismatched)
+      return Result.fail(
+        "Saved Martial Arts healing die does not match the character's Monk level.",
+      );
+  }
+  return Result.succeed(undefined);
+}
+
 function validateRetainedSession(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -629,6 +657,7 @@ function validateRetainedSession(
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
+    yield* validateRetainedMartialArtsHealing(retained);
   });
 }
 
