@@ -229,23 +229,36 @@ export function checkMushroomPublication(directory: string, output: string) {
   return readFileSync(output, "utf8") === expected;
 }
 
+export function runMushroomPublicationCli(
+  args: readonly string[],
+  directory: string,
+  output: string,
+): 0 | 1 {
+  const [mode, ...rest] = args;
+  if (rest.length === 0 && mode === "--write") {
+    writeFileSync(output, renderMushroomPublication(directory));
+    return 0;
+  }
+  if (rest.length === 0 && mode === "--check") {
+    if (checkMushroomPublication(directory, output)) return 0;
+    console.error(
+      "Mushroom Surface publication drift. Run generate:mushroom-publication.",
+    );
+    return 1;
+  }
+  console.error("Expected --write or --check");
+  return 1;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const directory = fileURLToPath(new URL("../mushroom/", import.meta.url));
   const output = fileURLToPath(
     new URL("../publication/mushroom-surface.json", import.meta.url),
   );
-  const [mode, ...rest] = process.argv.slice(2);
-  if (rest.length === 0 && mode === "--write") {
-    writeFileSync(output, renderMushroomPublication(directory));
-  } else if (rest.length === 0 && mode === "--check") {
-    if (!checkMushroomPublication(directory, output)) {
-      console.error(
-        "Mushroom Surface publication drift. Run generate:mushroom-publication.",
-      );
-      process.exitCode = 1;
-    }
-  } else {
-    console.error("Expected --write or --check");
-    process.exitCode = 1;
-  }
+  const status = runMushroomPublicationCli(
+    process.argv.slice(2),
+    directory,
+    output,
+  );
+  if (status !== 0) process.exitCode = status;
 }
