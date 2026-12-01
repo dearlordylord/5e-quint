@@ -41,6 +41,14 @@ describe("Surface trace helper branches", () => {
         "replace 1 on class_level_gain",
       ],
     ],
+    [
+      "pact_slot_recovery",
+      [
+        "one_minute_rite",
+        "half_maximum_rounded_up",
+        "recover all at class level 20",
+      ],
+    ],
     ["marked_creature_defenses_disclosure", ["hunters_mark"]],
     [
       "attack_roll_defense_choice",
