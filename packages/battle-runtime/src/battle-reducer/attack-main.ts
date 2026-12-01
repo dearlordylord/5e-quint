@@ -95,7 +95,6 @@ import {
 import {
   triggeredUseFillsArePresent,
   triggeredUseFillsNameAttack,
-  type TriggeredUseFills,
 } from "./triggered-use-stage.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 
@@ -284,6 +283,7 @@ import type {
   BattleState,
   BattleTargetSpatialFact,
   BattleUnitFeatureDecisionHole,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import {
   sameBattleSubject,

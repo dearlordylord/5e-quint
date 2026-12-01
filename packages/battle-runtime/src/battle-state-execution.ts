@@ -8048,6 +8048,17 @@ export type BattleTriggeredUseDecisionFill = {
   readonly holeId: BattleHoleId;
   readonly value: TriggeredUseDecisionChoice;
 };
+/**
+ * The fills an attack received for its triggered uses: decisions, and the
+ * follow-up saving throws chosen uses ask for (Topple's).
+ */
+export type TriggeredUseFills = {
+  readonly decisions: readonly BattleTriggeredUseDecisionFill[];
+  readonly savingThrows: readonly Extract<
+    BattleFill,
+    { readonly kind: "savingThrowOutcome" }
+  >[];
+};
 export type BattleBrutalStrikeForcefulBlowMovementFill = {
   readonly kind: "movement";
   readonly holeId: BattleHoleId;

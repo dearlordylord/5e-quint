@@ -5,10 +5,10 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type {
   BattleAttackOutcomePoint,
-  BattleFill,
   BattleHoleId,
   BattleTriggeredUseDecisionFill,
   BattleTriggeredUseDecisionHole,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { TRIGGERED_USE_DECISION_CHOICES } from "../battle-state-execution.ts";
@@ -105,18 +105,6 @@ export function triggeredUseDecision(
   }
   return decision.value === "use" ? { tag: "use" } : { tag: "declined" };
 }
-
-/**
- * The fills an attack command received for its triggered uses: decisions, and
- * the follow-up saving throws chosen uses ask for (Topple's).
- */
-export type TriggeredUseFills = {
-  readonly decisions: readonly BattleTriggeredUseDecisionFill[];
-  readonly savingThrows: readonly Extract<
-    BattleFill,
-    { readonly kind: "savingThrowOutcome" }
-  >[];
-};
 
 /** Whether a triggered use hole belongs to one of these Outcome Points. */
 export function triggeredUseHoleNamesPoint(

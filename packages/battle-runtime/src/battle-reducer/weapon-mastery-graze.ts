@@ -9,11 +9,11 @@ import type {
   BattleHoleId,
   BattleState,
   BattleTriggeredUseDecisionHole,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import {
   triggeredUseDecision,
   triggeredUseFillsAtPointIssue,
-  type TriggeredUseFills,
   type OfferedTriggeredUse,
 } from "./triggered-use-stage.ts";
 import { selectedWeaponMasteryProperty } from "./attack-roll.ts";

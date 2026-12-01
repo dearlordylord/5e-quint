@@ -30,10 +30,10 @@ import type {
   BattleFill,
   BattleRolledDiceFill,
   BattleTargetSpatialFact,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
 import type { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
-import type { TriggeredUseFills } from "./triggered-use-stage.ts";
 
 export const INITIAL_ROUND: RoundType = Round(1);
 export const INITIAL_TURN_RESOURCES = resetTurnActionEconomy({

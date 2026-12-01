@@ -9,6 +9,7 @@ import type {
   BattleState,
   BattleTargetSpatialFact,
   BattleOrdinaryHole,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import {
   applyWeaponMasteryPushOnHit,
@@ -25,7 +26,6 @@ import {
   triggeredUseFollowUpHoleKeys,
   type OfferedTriggeredUse,
   type TriggeredUseDecisionOutcome,
-  type TriggeredUseFills,
 } from "./triggered-use-stage.ts";
 import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
 import {
