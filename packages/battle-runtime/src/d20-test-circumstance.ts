@@ -152,6 +152,7 @@ export type BattleSingleD20TestCircumstanceRequest =
   BattleD20TestCircumstanceRequestIdentity &
     Readonly<{
       readonly mechanicalSources: D20TestRollModeSources;
+      readonly forfeitsAdvantage?: true;
       readonly savingThrowChoiceSources?: never;
     }>;
 
@@ -399,6 +400,8 @@ function attackRollRequests(
   const testKind = "attackRoll" as const;
   const testOrdinal = testOrdinalForHole(input.hole, input.resolvedFills);
   const targetId = attackRollTargetId(input.hole, input.resolvedFills);
+  const forfeitsAdvantage =
+    "attack" in input.hole ? input.hole.forfeitsAdvantage : undefined;
   return [
     {
       requestRef: requestRef({
@@ -413,6 +416,7 @@ function attackRollRequests(
       holeInstanceKey: input.hole.holeInstanceKey,
       ...(targetId === undefined ? {} : { targetId }),
       mechanicalSources: mechanicalD20TestRollModeSources(input.hole.rollMode),
+      ...(forfeitsAdvantage === true ? { forfeitsAdvantage } : {}),
     },
   ];
 }
@@ -684,6 +688,7 @@ export function effectiveD20TestRollMode(input: {
     TableD20TestCircumstanceDecision
   >;
 }): D20TestRollMode {
+  if (input.request.forfeitsAdvantage === true) return "normal";
   return combineD20TestRollMode(
     input.request.mechanicalSources,
     input.admitted.get(input.request.requestRef)?.source,
