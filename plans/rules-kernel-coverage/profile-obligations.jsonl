@@ -217,3 +217,4 @@
 {"profileId":"unit-feature.d20-test-die-minimum","obligationIds":["BATTLE.D20_TEST.DIE_MINIMUM"]}
 {"profileId":"unit-feature.ongoing-feature-fly-speed-grant","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.ongoing-feature-size-change","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
+{"profileId":"spell.invocation-siphoning-attack-repeat","obligationIds":["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"]}

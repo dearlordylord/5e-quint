@@ -6,14 +6,14 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 
 ## Summary
 
-- Total obligations: 197
-- Covered obligations: 186
+- Total obligations: 198
+- Covered obligations: 187
 - Open transitional obligations: 5
 - Boundary or unsupported obligations: 6
 
 | Status                   | Count |
 | ------------------------ | ----: |
-| covered                  |   186 |
+| covered                  |   187 |
 | needs-qnt-owner          |     5 |
 | needs-parity-witness     |     0 |
 | needs-surface-evidence   |     0 |
@@ -23,7 +23,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | Runtime            | Count |
 | ------------------ | ----: |
 | shared-algebras    |     1 |
-| battle             |   157 |
+| battle             |   158 |
 | character-creation |    20 |
 | character-sheet    |    15 |
 | character-battle   |     4 |
@@ -229,6 +229,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE`                                 | battle             | covered                  | `unit-feature.bardic-inspiration-failed-d20-test`, `unit-feature.failed-ability-check-resource-boost`                                                                                                                                                                                                                                                                                                                                            |
 | `BATTLE.D20_TEST.ROLL_MODIFIER_TERMS`                                       | battle             | covered                  | _direct reducer entrypoint_                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `BATTLE.SPELL_EFFECTS.COMBINING`                                            | battle             | covered                  | _direct reducer entrypoint_                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | battle             | covered                  | `spell.invocation-siphoning-attack-repeat`                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ## Battle Hole Frontier
 
@@ -1029,6 +1030,8 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `packages/shared-algebras/proofs/rule-core/combining-spell-effects-core-examples.qnt`                               | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt`                              | semantic-core           | `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt`                     | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt`                                                 | semantic-core           | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt`                                           | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## QNT Registry
 
@@ -1226,6 +1229,7 @@ Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `
 | `packages/battle-runtime/battle-runtime-shape-shifting.qnt`                                                         | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-shield-reaction-decision.qnt`                                               | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-simultaneous-multi-target-force-damage.qnt`                                 | qnt-owner-role | semantic-core                                                                                                                                                                                            |
+| `packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt`                                                 | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt`                                                 | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt`                                                | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-slow-fall.qnt`                                                              | qnt-owner-role | proof-only                                                                                                                                                                                               |
@@ -1768,6 +1772,7 @@ Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for prof
 | `BATTLE.D20_TEST.ROLL_MODIFIER_TERMS`                                       | generation-subset-clean | `variant`, `record`, `pure-def`, `constant-val`, `int`, `bool`, `arithmetic`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `pattern-match`, `set`, `list`, `membership`, `fold`                                                                                                             |          |           |
 | `BATTLE.SPELL_EFFECTS.COMBINING`                                            | generation-subset-clean | `record`, `pure-def`, `int`, `bool`, `arithmetic`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `list`, `fold`                                                                                                                                                                              |          |           |
 | `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION` | semantic-core-candidate | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `list`                                                                                                                                                                               |          |           |
+| `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | generation-subset-clean | `import`, `record`, `record-update`, `pure-def`, `constant-val`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`                                                                                                                                                                  |          |           |
 
 ### Generator Readiness Backlog
 

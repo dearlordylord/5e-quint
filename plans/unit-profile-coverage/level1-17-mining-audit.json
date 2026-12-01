@@ -32,8 +32,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 29,
-      "catalog-installed-owner-evidence-present": 51,
-      "catalog-only/dead-for-now": 69,
+      "catalog-installed-owner-evidence-present": 52,
+      "catalog-only/dead-for-now": 68,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 11
     },
@@ -53,14 +53,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 661,
-      "accepted-no-battle-effect": 571,
+      "accepted": 664,
+      "accepted-no-battle-effect": 568,
       "battle-runtime-required": 82,
       "owner-evidence-required": 127
     },
     "rowsByCatalogAdmission": {
-      "installed": 1108,
-      "not-installed": 333
+      "installed": 1111,
+      "not-installed": 330
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 292,
@@ -75,9 +75,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 665,
+      "catalog-installed-owner-evidence-present": 668,
       "catalog-installed-owner-evidence-required": 1,
-      "catalog-only/dead-for-now": 340,
+      "catalog-only/dead-for-now": 337,
       "class-progression-follow-up-required": 62,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 23,
@@ -129,8 +129,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 222,
       "profile-subset-supported": 148,
-      "supported-profile": 384,
-      "unsupported-profile": 687
+      "supported-profile": 387,
+      "unsupported-profile": 684
     }
   },
   "rows": [
@@ -54116,7 +54116,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
         "state": "present"
       },
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -54132,22 +54132,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -54840,7 +54840,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
         "state": "present"
       },
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -54856,22 +54856,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -56396,7 +56396,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
         "state": "present"
       },
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -56412,22 +56412,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -79779,7 +79779,7 @@
       ],
       "levelBand": "spell-level-3",
       "nextActions": [
-        "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers."
+        "Owner-specific operational evidence is classified and present."
       ],
       "spellName": "Vampiric Touch",
       "supportSnapshot": {
@@ -79790,22 +79790,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-siphoning-attack-repeat
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
@@ -628,12 +630,17 @@ function admitSpellInvocationForResolution(input: {
     return { tag: "unavailable" };
   }
   if (input.paidSiphoningCast !== undefined) {
-    const applications = input.paidSiphoningCast.paidMetamagicApplications.filter(
-      (application) => application.effectKind !== SEEKING_METAMAGIC_EFFECT_KIND,
-    );
+    const applications =
+      input.paidSiphoningCast.paidMetamagicApplications.filter(
+        (application) =>
+          application.effectKind !== SEEKING_METAMAGIC_EFFECT_KIND,
+      );
     return {
       tag: "ok",
-      invocation: twinnedSpellTargetCountInvocation(input.invocation, applications),
+      invocation: twinnedSpellTargetCountInvocation(
+        input.invocation,
+        applications,
+      ),
       applications,
     };
   }
@@ -1911,7 +1918,10 @@ function resolveSpellActInternal(
     )
       ? boundInvocation
       : undefined);
-  const paidSiphoningCast = paidSiphoningSpellCastForReplay(input, invocationCandidate);
+  const paidSiphoningCast = paidSiphoningSpellCastForReplay(
+    input,
+    invocationCandidate,
+  );
   const invocationAdmission = admitSpellInvocationForResolution({
     state: input.state,
     actor,
@@ -1935,7 +1945,8 @@ function resolveSpellActInternal(
   }
   const invocation = invocationAdmission.invocation;
   const repeatSiphoningAttack =
-    spellAttackHasSiphoningRepeat(invocation) && invocation.access.tag === "spellEffect";
+    spellAttackHasSiphoningRepeat(invocation) &&
+    invocation.access.tag === "spellEffect";
   const repeatSubject =
     subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon"
       ? subject.mode
@@ -1946,7 +1957,10 @@ function resolveSpellActInternal(
       : !repeatSiphoningAttack ||
         repeatSubject.turn.actorId !== subject.actorId ||
         repeatSubject.turn.round !== input.state.initiative.round ||
-        combatantInsideActiveMagicSuppressionEmanation(input.state, subject.actorId)
+        combatantInsideActiveMagicSuppressionEmanation(
+          input.state,
+          subject.actorId,
+        )
   ) {
     return invalidResult(
       input.state,
@@ -2578,42 +2592,43 @@ function resolveSpellActInternal(
     !siphoningCastCommitAlreadyApplied &&
     spellInvocationIsSpellcasting(invocationForResolution)
       ? maybeOpenInterruptWindow(
-        spellAttackCastingState,
-        spellCastInterruptFrame({
-          casterId: subject.actorId,
-          invocation: invocationForResolution,
-          targetIds: [target.combatantId],
-          reactionSpellTargetFacts: fillSet.reactionSpellTargetFacts,
-          castingResource: Option.getOrElse(
-            longCastingCompletionResource(
-              castingState,
-              subject.actorId,
-              invocationForResolution,
+          spellAttackCastingState,
+          spellCastInterruptFrame({
+            casterId: subject.actorId,
+            invocation: invocationForResolution,
+            targetIds: [target.combatantId],
+            reactionSpellTargetFacts: fillSet.reactionSpellTargetFacts,
+            castingResource: Option.getOrElse(
+              longCastingCompletionResource(
+                castingState,
+                subject.actorId,
+                invocationForResolution,
+              ),
+              () =>
+                spellCastingTimeResourceForSpellCast({
+                  invocation: invocationForResolution,
+                  ...optionalProperty(
+                    "actionCostOverride",
+                    options.actionCostOverride,
+                  ),
+                }),
             ),
-            () =>
-              spellCastingTimeResourceForSpellCast({
-                invocation: invocationForResolution,
-                ...optionalProperty(
-                  "actionCostOverride",
-                  options.actionCostOverride,
-                ),
-              }),
-          ),
-          ...spellCastMetamagicApplicationsInput(
-            metamagicApplicationsForResolution ?? [],
-          ),
-          continuation: spellReplayContinuation(input),
-        }),
-        input.handledInterruptTrigger,
-      )
-    : null;
+            ...spellCastMetamagicApplicationsInput(
+              metamagicApplicationsForResolution ?? [],
+            ),
+            continuation: spellReplayContinuation(input),
+          }),
+          input.handledInterruptTrigger,
+        )
+      : null;
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }
 
-  const paidSeekingApplication = paidSiphoningCast?.paidMetamagicApplications.find(
-    (application) => application.effectKind === SEEKING_METAMAGIC_EFFECT_KIND,
-  );
+  const paidSeekingApplication =
+    paidSiphoningCast?.paidMetamagicApplications.find(
+      (application) => application.effectKind === SEEKING_METAMAGIC_EFFECT_KIND,
+    );
   const spellDamageContext = (():
     | BattleResolutionResult
     | SpellDamageResolutionContext => {
@@ -2636,7 +2651,8 @@ function resolveSpellActInternal(
         repeatSiphoningAttack
           ? undefined
           : {
-              castMetamagicApplications: metamagicApplicationsForResolution ?? [],
+              castMetamagicApplications:
+                metamagicApplicationsForResolution ?? [],
               ...(paidSeekingApplication === undefined
                 ? {}
                 : { paidSeekingReroll: true as const }),
@@ -2650,10 +2666,11 @@ function resolveSpellActInternal(
     const attackRoll = initialAttackRoll.attackRoll;
     const seekingApplication = initialAttackRoll.afterRollUses.rerolls
       .missedSpellAttackRerollTaken
-      ? paidSeekingApplication ?? seekingSpellRerollApplication({
+      ? (paidSeekingApplication ??
+        seekingSpellRerollApplication({
           actor: actorBeforeSpellAttack,
           castApplications: metamagicApplicationsForResolution ?? [],
-        })
+        }))
       : null;
     const metamagicApplicationsForDamageAndSpend =
       seekingApplication !== null && typeof seekingApplication !== "string"
@@ -2771,7 +2788,10 @@ function resolveSpellActInternal(
             actorId: subject.actorId,
             invocation: invocationForResolution,
             errorState: input.state,
-            ...optionalProperty("actionCostOverride", options.actionCostOverride),
+            ...optionalProperty(
+              "actionCostOverride",
+              options.actionCostOverride,
+            ),
             ...optionalProperty(
               "metamagicApplications",
               metamagicApplicationsForDamageAndSpend,
@@ -2928,8 +2948,10 @@ function resolveSpellActInternal(
                       ? {
                           kind: "siphoningSpellCastCommitApplied" as const,
                           actorId: subject.actorId,
-                          sourceProcedureRef: invocationForResolution.sourceProcedureRef,
-                          paidMetamagicApplications: metamagicApplicationsForDamageAndSpend ?? [],
+                          sourceProcedureRef:
+                            invocationForResolution.sourceProcedureRef,
+                          paidMetamagicApplications:
+                            metamagicApplicationsForDamageAndSpend ?? [],
                         }
                       : undefined,
                   ),
@@ -3809,7 +3831,10 @@ function spendSpellActResolutionResources(
       triggeredArmorDefense: spendSpellCast,
       spellAttackDamage: (invocation) =>
         spellAttackHasSiphoningRepeat(invocation)
-          ? spendSiphoningSpellAttack({ ...input, invocation }, invocation.repeatSiphonDurationTicks)
+          ? spendSiphoningSpellAttack(
+              { ...input, invocation },
+              invocation.repeatSiphonDurationTicks,
+            )
           : spendSpellCast(invocation),
       spellAttackSequence: spendSpellCast,
       spellCreatedHeldObject: spendSpellCast,
@@ -3831,7 +3856,9 @@ function finalizePaidSiphoningSpellHit(input: {
   readonly state: BattleState;
   readonly errorState: BattleState;
   readonly actorId: CombatantId;
-  readonly empoweredApplication: ReturnType<typeof empoweredSpellRerollApplicationForDamageRoll>;
+  readonly empoweredApplication: ReturnType<
+    typeof empoweredSpellRerollApplicationForDamageRoll
+  >;
 }): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
   const application = input.empoweredApplication;
   if (typeof application === "string") {
@@ -3857,7 +3884,10 @@ function spendSiphoningSpellAttack(
   durationTicks: import("@dnd/shared/elapsed-time").ElapsedTimeTicks,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
   if (input.invocation.access.tag === "spellEffect") {
-    const spent = spendSpellCastAction(input.state.currentTurnResources, "magicAction");
+    const spent = spendSpellCastAction(
+      input.state.currentTurnResources,
+      "magicAction",
+    );
     if (Result.isFailure(spent)) {
       return invalidResult(input.errorState, "staleSubject", spent.failure);
     }
@@ -3869,7 +3899,11 @@ function spendSiphoningSpellAttack(
   if (paid.tag !== "resolved") return paid;
   const caster = paid.state.combatants.get(input.actorId);
   if (caster === undefined) {
-    return invalidResult(input.errorState, "missingCombatant", "Spell caster is no longer in this battle.");
+    return invalidResult(
+      input.errorState,
+      "missingCombatant",
+      "Spell caster is no longer in this battle.",
+    );
   }
   const { owner, effect } = allocateBattleEffectOccurrenceForCreature({
     owner: caster,
@@ -3877,7 +3911,11 @@ function spendSiphoningSpellAttack(
       kind: "spellSiphoningAttack",
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
-      expiresAt: { kind: "concentration", combatantId: input.actorId, durationTicks },
+      expiresAt: {
+        kind: "concentration",
+        combatantId: input.actorId,
+        durationTicks,
+      },
     },
   });
   const state = {
@@ -4050,7 +4088,10 @@ export function resolveBonusActionSpellAct(
   const invocationCandidate =
     selectedInvocation ??
     antimagicSuppressedInvocationForStaleSubject(actor, subject);
-  const paidSiphoningCast = paidSiphoningSpellCastForReplay(input, invocationCandidate);
+  const paidSiphoningCast = paidSiphoningSpellCastForReplay(
+    input,
+    invocationCandidate,
+  );
   const invocationAdmission = admitSpellInvocationForResolution({
     state: input.state,
     actor,

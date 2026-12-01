@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-siphoning-attack-repeat
 // Spell target holes and target legality validation extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-warding-bond-linked-effect
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage

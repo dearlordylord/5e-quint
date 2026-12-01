@@ -9576,83 +9576,6 @@
       "unitId": "tree_stride"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
-      "closureKinds": [
-        "outside-battle-runtime"
-      ],
-      "collectionId": "srd-5.2.1",
-      "executableMechanics": true,
-      "kind": "spell",
-      "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
-      },
-      "sourceRecordPath": "packages/surface/content/vampiric_touch.json",
-      "sourceRows": [
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Sorcerer spell list Vampiric Touch",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
-          "levelBand": "spell-level-3",
-          "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 8250,
-            "lineStart": 8250,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        },
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Warlock spell list Vampiric Touch",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
-          "levelBand": "spell-level-3",
-          "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 9487,
-            "lineStart": 9487,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        },
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Wizard spell list Vampiric Touch",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
-          "levelBand": "spell-level-3",
-          "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 10879,
-            "lineStart": 10879,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        }
-      ],
-      "status": "closed-outside-battle-runtime-boundary",
-      "strictTargetClosed": true,
-      "unitId": "vampiric_touch"
-    },
-    {
       "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
@@ -10241,7 +10164,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 203,
+      "count": 204,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10433,6 +10356,7 @@
         "starry_wisp",
         "thunderwave",
         "true_strike",
+        "vampiric_touch",
         "vicious_mockery",
         "warding_bond",
         "warlock_ability_score_improvement_l4",
@@ -10542,7 +10466,7 @@
       ]
     },
     {
-      "count": 45,
+      "count": 44,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10588,7 +10512,6 @@
         "spirit_guardians",
         "stinking_cloud",
         "stoneskin",
-        "vampiric_touch",
         "wall_of_fire",
         "wind_wall"
       ]
@@ -10642,24 +10565,24 @@
       "numerator": 1070,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 642,
-        "accepted-no-battle-effect": 428
+        "accepted": 645,
+        "accepted-no-battle-effect": 425
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 134,
-      "numerator": 122,
-      "percent": "91%"
+      "denominator": 135,
+      "numerator": 123,
+      "percent": "91.1%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 134,
-      "numerator": 134,
+      "denominator": 135,
+      "numerator": 135,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 200,
-      "numerator": 160,
-      "percent": "80%"
+      "denominator": 201,
+      "numerator": 161,
+      "percent": "80.1%"
     },
     "strictFinalSupport": {
       "denominator": 387,
@@ -10668,8 +10591,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 353,
-      "numerator": 203,
-      "percent": "57.5%"
+      "numerator": 204,
+      "percent": "57.8%"
     },
     "strictTargetClosure": {
       "denominator": 353,
@@ -16987,9 +16910,9 @@
     "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 200,
-        "numerator": 160,
-        "percent": "80%"
+        "denominator": 201,
+        "numerator": 161,
+        "percent": "80.1%"
       }
     },
     "units": [
@@ -22339,6 +22262,28 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+              }
+            ],
+            "profileId": "spell.invocation-siphoning-attack-repeat",
+            "profileKind": "spell-invocation",
+            "qntOwners": [
+              "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+            ]
+          }
+        ],
+        "unitId": "vampiric_touch"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
                 "runtime": "battle",
                 "status": "covered",
@@ -22762,18 +22707,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 264,
-      "numerator": 264,
+      "denominator": 265,
+      "numerator": 265,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 32,
-      "witness-present": 232
+      "witness-present": 233
     },
     "rowsByStatus": {
       "not-applicable": 32,
-      "not-required": 89,
-      "witness-present": 232
+      "not-required": 88,
+      "witness-present": 233
     }
   },
   "sourceArtifacts": {
@@ -24484,18 +24429,18 @@
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
       "profile-subset-supported": 61,
-      "supported-profile": 203,
-      "unsupported-profile": 89
+      "supported-profile": 204,
+      "unsupported-profile": 88
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 10,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
-      "closed-outside-battle-runtime-boundary": 45,
+      "closed-outside-battle-runtime-boundary": 44,
       "closed-runtime-detached-table-adjudication": 84,
-      "supported-profile": 203
+      "supported-profile": 204
     },
-    "nonSupportedFrontier": 150,
+    "nonSupportedFrontier": 149,
     "strictDenominator": 353
   }
 }

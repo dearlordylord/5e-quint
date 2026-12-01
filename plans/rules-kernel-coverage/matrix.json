@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 197,
-    "covered": 186,
+    "total": 198,
+    "covered": 187,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 157,
+      "battle": 158,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 186,
+      "covered": 187,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7269,6 +7269,33 @@
         "ASSUMPTIONS.md#a81-a-numeric-spell-effect-is-as-potent-as-the-size-of-its-change"
       ],
       "title": "Of the castings of one spell on a creature, only the most potent numeric effect of each kind applies, or the most recent of equally potent castings, while effects of different spells add up"
+    },
+    {
+      "id": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+      "kind": "profile-procedure",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-siphoning-attack-repeat"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/creature-spell-procedure.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-targeting.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
+      "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
     }
   ],
   "battleHoleFrontier": [
@@ -10535,6 +10562,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ongoing-feature-size-change"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
+      "profileId": "spell.invocation-siphoning-attack-repeat"
     }
   ],
   "qntOwnerRoles": [
@@ -14585,6 +14616,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models current caster-turn and Concentration admission, original-slot damage scaling, one Magic Action per repeat, and self-healing from committed Necrotic damage.",
+      "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples cover current-turn and reach admission, original-slot damage scaling, hit and miss payment, damage-linked healing, and the caster HP cap.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -15552,6 +15595,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-simultaneous-multi-target-force-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt",
       "role": "semantic-core"
     },
     {
@@ -22676,6 +22724,30 @@
         "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
       ],
       "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "constant-val",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -22979,6 +23051,7 @@
     "spell.invocation-self-ability-check-advantage",
     "spell.invocation-self-teleport",
     "spell.invocation-self-transformation-mode",
+    "spell.invocation-siphoning-attack-repeat",
     "spell.invocation-sleep-repeat-save-lifecycle",
     "spell.invocation-sleep-target-admission",
     "spell.invocation-sleet-storm-area-hazard",

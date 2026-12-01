@@ -2062,13 +2062,14 @@ async function nextWizardTurn(client: Client) {
   return acts;
 }
 
-async function resolveTouchAgainst(
+async function submitTouchTarget(
   client: Client,
   act: {
     readonly subject: JsonObject;
     readonly initialHoles: readonly JsonObject[];
   },
   targetId: string,
+  distanceFeet: number,
 ) {
   const target = singleInitialHoleOfKind(act, "targetChoice");
   const request = target.spellTargetSpatialFactRequest;
@@ -2080,7 +2081,7 @@ async function resolveTouchAgainst(
   assert.equal(request.requiresEnemyProximityQualification, undefined);
   assert.ok(stringArrayAt(target, "choices").includes(targetId));
   const subject = act.subject;
-  const pending = await callTool(client, "fill_battle_hole", {
+  return callTool(client, "fill_battle_hole", {
     subject,
     fill: {
       kind: "targetChoice",
@@ -2092,11 +2093,20 @@ async function resolveTouchAgainst(
           casterId: request.casterId,
           targetId,
           sourceProcedureRef: request.sourceProcedureRef,
-          distanceFeet: 5,
+          distanceFeet,
         },
       ],
     },
   });
+}
+
+async function resolveTouchAgainst(
+  client: Client,
+  act: Parameters<typeof submitTouchTarget>[1],
+  targetId: string,
+) {
+  const pending = await submitTouchTarget(client, act, targetId, 5);
+  const subject = act.subject;
   assert.equal(get(pending, "result.tag"), "needsHoles");
   const settled = await fillAttackSequencePart(client, {
     subject,
@@ -2161,6 +2171,8 @@ export async function verifyLevelFiveWizardVampiricTouchBattleHandoff(
   assert.equal(battleActByLabel(afterCast, "Dodge"), undefined);
   assert.ok(wizardEndConcentration(afterCast));
 
+  const skipped = vampiricTouchRepeat(await nextWizardTurn(client));
+  assert.ok(skipped);
   const fresh = await nextWizardTurn(client);
   const repeat = vampiricTouchRepeat(fresh);
   assert.ok(repeat);
@@ -2172,12 +2184,34 @@ export async function verifyLevelFiveWizardVampiricTouchBattleHandoff(
     sourceProcedureRefFromSubject(repeat.subject),
     sourceProcedureRefFromSubject(cast.subject),
   );
+  await assert.rejects(
+    submitTouchTarget(client, skipped, "ogre", 5),
+    /BATTLE_ACT_NOT_AVAILABLE/,
+  );
+  const beyondReach = await submitTouchTarget(client, repeat, "ogre", 10);
+  assert.equal(get(beyondReach, "result.tag"), "invalid");
+  assertTouchEncounterHp(beyondReach, maximumHp - 4, 68, 77);
+  assert.deepEqual(wizardSpellSlots(beyondReach), wizardSpellSlots(initial));
+
   const repeated = await resolveTouchAgainst(client, repeat, "ogre");
   assertTouchEncounterHp(repeated, maximumHp, 57, 77);
   assert.deepEqual(wizardSpellSlots(repeated), wizardSpellSlots(initial));
   const afterRepeat = await callTool(client, "discover_battle_acts", {});
   assert.equal(battleActByLabel(afterRepeat, "Dodge"), undefined);
-  const end = wizardEndConcentration(afterRepeat);
+  const missedTurn = vampiricTouchRepeat(await nextWizardTurn(client));
+  assert.ok(missedTurn);
+  const targetPending = await submitTouchTarget(client, missedTurn, "ogre", 5);
+  const attackRollHole = resultHole(targetPending, "attackRoll");
+  const miss = await callTool(client, "fill_battle_hole", {
+    subject: missedTurn.subject,
+    fill: battleAttackRollFill(attackRollHole.holeId, 3, 1),
+  });
+  assert.equal(get(miss, "result.tag"), "resolved");
+  assertTouchEncounterHp(miss, maximumHp, 57, 77);
+  assert.deepEqual(wizardSpellSlots(miss), wizardSpellSlots(initial));
+  const afterMiss = await callTool(client, "discover_battle_acts", {});
+  assert.equal(battleActByLabel(afterMiss, "Dodge"), undefined);
+  const end = wizardEndConcentration(afterMiss);
   assert.ok(end && isJsonObject(end.subject));
   const ended = await callTool(client, "resolve_battle_act", {
     subject: end.subject,

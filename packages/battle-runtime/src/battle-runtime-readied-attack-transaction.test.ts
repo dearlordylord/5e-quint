@@ -1,3 +1,9 @@
+// UNIT-IDENTITY-EVIDENCE: selected-identity-replay SUR-009 vampiric_touch
+// UNIT-IDENTITY-REPLAY: SUR-009 vampiric_touch doReplayUpcastSiphoningRepeat
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SUR-009 vampiric_touch
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-siphoning-attack-repeat
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import {
   classLevel,
@@ -59,11 +65,7 @@ import {
   uncannyDodgeUnit,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
-import vampiricTouchInput from "../../surface/content/vampiric_touch.json";
-import {
-  decodeSpellRecordForTest,
-  spellRecord,
-} from "./unit-profile-admission-spell-record.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { attackFillsForAttackHitReplay } from "./battle-reducer/attack-damage-events.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -876,11 +878,11 @@ function pendingReadiedSpellHoles(result: BattleRuntimeTransactionResult) {
   return frontier;
 }
 
-function interruptedTouchBattle(seeking: boolean) {
+function interruptedTouchBattle(seeking: boolean, slotLevel: 3 | 4 = 3) {
   const touchSpellcasting = wizardSpellcasting({
     cantrips: [],
-    preparedSpells: [decodeSpellRecordForTest(vampiricTouchInput)],
-    spellSlots: [{ spellLevel: 3, count: 1 }],
+    preparedSpells: [spellRecord("vampiric_touch")],
+    spellSlots: [{ spellLevel: slotLevel, count: 1 }],
   });
   return startBattleSessionRight({
     battleId: battleId("readied-ray-interrupts-vampiric-touch"),
@@ -1318,3 +1320,98 @@ test.each([
     ).toBe(maintained);
   },
 );
+
+function replayUpcastSiphoningRepeat() {
+  const driver = transactionDriver(interruptedTouchBattle(false, 4));
+  driver.subject({
+    tag: "runtimeCommand",
+    actorId: secondWizardId,
+    command: "endTurn",
+  });
+  const cast = findAct(driver.session(), {
+    tag: "actionSpell",
+    actorId: wizardId,
+    procedureRef: requireCharacterSpellProcedureRefForTest(
+      driver.session(),
+      wizardId,
+      spellSlotInvocationRef("vampiric_touch", 4, "spellAttackDamage"),
+    ),
+    mode: { tag: "cast" },
+  });
+  const hit = ({
+    subject,
+    initialHoles,
+  }: Pick<typeof cast, "subject" | "initialHoles">) => {
+    const target = findHole(initialHoles, "targetChoice");
+    const request = target.spellTargetSpatialFactRequest;
+    if (request === undefined)
+      throw new Error("Expected a spell target reach request.");
+    const attack = pendingReadiedSpellHoles(
+      driver.subject(subject, [
+        targetFill(target, fighterId, [
+          {
+            kind: "spellTarget",
+            casterId: request.casterId,
+            targetId: fighterId,
+            sourceProcedureRef: request.sourceProcedureRef,
+            distanceFeet: movementFeet(5),
+          },
+        ]),
+      ]),
+    );
+    const damage = pendingReadiedSpellHoles(
+      driver.subject(attack.replaySubject, [
+        attackRollFill(findHole(attack.holes, "attackRoll"), {
+          total: 20,
+          naturalD20: 15,
+        }),
+      ]),
+    );
+    const roll = findHole(damage.holes, "rolledDice");
+    expect(roll.label).toBe("Spell damage (4d6-necrotic)");
+    expect(
+      driver.subject(damage.replaySubject, [
+        damageRollFillWithGroups(roll, [[1, 1, 1, 1]]),
+      ]).tag,
+    ).toBe("settled");
+  };
+  hit(cast);
+  for (const actorId of [wizardId, fighterId, secondWizardId])
+    driver.subject({ tag: "runtimeCommand", actorId, command: "endTurn" });
+  const repeat = discoverBattleActs(driver.session()).find(
+    ({ subject }) =>
+      subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon",
+  );
+  if (repeat === undefined)
+    throw new Error("Expected an occurrence-owned Siphoning repeat.");
+  hit(repeat);
+  const caster = driver.session().state.combatants.get(wizardId);
+  expect(caster?.hp).toBe(22);
+  expect(caster?.origin).toMatchObject({
+    kind: "character",
+    spellcasting: { spellSlots: [{ spellLevel: 4, count: 1, expended: 1 }] },
+  });
+  const defender = driver.session().state.combatants.get(fighterId);
+  expect(defender?.hp).toBe(22);
+  if (caster === undefined || defender === undefined)
+    throw new Error("Expected both Siphoning replay participants.");
+  return { casterHp: caster.hp, targetHp: defender.hp };
+}
+
+defineSelectedIdentityReplayWitness({
+  describeLabel: "Vampiric Touch selected identity replay",
+  taskId: "SUR-009",
+  initialProjection: { casterHp: 18, targetHp: 30 },
+  units: [
+    {
+      unitId: "vampiric_touch",
+      procedures: [
+        {
+          actionName: "doReplayUpcastSiphoningRepeat",
+          discover: () => replayUpcastSiphoningRepeat(),
+          projectionAfter: { casterHp: 22, targetHp: 22 },
+        },
+      ],
+    },
+  ],
+});

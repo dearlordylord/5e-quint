@@ -1,10 +1,5 @@
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import {
-  assertSrd521Unit,
-  buildUnitCatalog,
-  defineSrdUnitCollection,
-  srdUnitCollection,
-} from "@dnd/surface/surface/unit-catalog";
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-siphoning-attack-repeat
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, test } from "vitest";
@@ -14,8 +9,6 @@ import {
   verifyLevelFiveWizardFireballSheetScenario,
   verifyLevelFiveWizardVampiricTouchBattleHandoff,
 } from "../test-support/mcp-acceptance-scenarios.ts";
-import vampiricTouchInput from "../../surface/content/vampiric_touch.json";
-import { createMcpApplicationServices } from "./composition-root.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 
 describe("MCP level 5 Wizard spell scenarios", () => {
@@ -60,23 +53,7 @@ describe("MCP level 5 Wizard spell scenarios", () => {
   test("Wizard 5 Vampiric Touch linked healing", async () => {
     const [clientTransport, serverTransport] =
       InMemoryTransport.createLinkedPair();
-    const catalog = buildUnitCatalog({
-      collections: [
-        defineSrdUnitCollection({
-          units: [
-            ...srdUnitCollection.units,
-            assertSrd521Unit(decodeUnitRecordSync(vampiricTouchInput)),
-          ],
-        }),
-      ],
-    });
-    if (catalog.tag !== "ok") {
-      throw new Error("Expected a valid Vampiric Touch test catalog.");
-    }
-    const { server } = createDndMcpProtocolServer({
-      ...createMcpApplicationServices(),
-      unitLibrary: catalog.catalog,
-    });
+    const { server } = createDndMcpProtocolServer();
     const client = new Client({
       name: "dnd-vampiric-touch-client",
       version: "0.1.0",

@@ -44,13 +44,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 554,
-      "numerator": 409,
-      "percent": "73.8%"
+      "numerator": 410,
+      "percent": "74%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 642,
-      "numerator": 464,
-      "percent": "72.3%"
+      "numerator": 465,
+      "percent": "72.4%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 465
+      "value": 466
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 253,
-      "numerator": 241,
+      "denominator": 254,
+      "numerator": 242,
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 465,
-      "numerator": 465,
+      "denominator": 466,
+      "numerator": 466,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 176,
-      "numerator": 171,
+      "denominator": 177,
+      "numerator": 172,
       "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 176,
-      "numerator": 168,
+      "denominator": 177,
+      "numerator": 169,
       "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 221,
-      "numerator": 196,
+      "denominator": 222,
+      "numerator": 197,
       "percent": "88.7%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 221,
-      "numerator": 219,
+      "denominator": 222,
+      "numerator": 220,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 237,
-      "numerator": 195,
-      "percent": "82.3%"
+      "denominator": 238,
+      "numerator": 196,
+      "percent": "82.4%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 176,
-      "numerator": 171,
+      "denominator": 177,
+      "numerator": 172,
       "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 176,
-      "numerator": 171,
+      "denominator": 177,
+      "numerator": 172,
       "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 215,
-      "numerator": 203,
+      "denominator": 216,
+      "numerator": 204,
       "percent": "94.4%"
     },
     "supportedProfileCoverage": {
-      "denominator": 410,
-      "numerator": 253,
-      "percent": "61.7%"
+      "denominator": 411,
+      "numerator": 254,
+      "percent": "61.8%"
     }
   },
   "metricSemantics": [
@@ -8554,19 +8554,50 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-siphoning-attack-repeat",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/creature-spell-procedure.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-targeting.ts"
+      ],
+      "sourceBoundary": "Battle validates the caster's current turn, live Concentration and a caller-supplied creature in reach, spends one Magic Action per repeat without a new Spell Slot, and heals from the Necrotic damage dealt. The table supplies reach and target selection.",
+      "taskRefs": [
+        "SUR-009"
+      ],
+      "title": "Concentration-owned repeatable melee Spell Attack with damage-linked healing",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 221,
-        "numerator": 196,
+        "denominator": 222,
+        "numerator": 197,
         "percent": "88.7%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 221,
-        "numerator": 219,
+        "denominator": 222,
+        "numerator": 220,
         "percent": "99.1%"
       }
     },
@@ -12386,6 +12417,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+          }
+        ],
+        "profileId": "spell.invocation-siphoning-attack-repeat",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12396,9 +12443,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 237,
-          "numerator": 195,
-          "percent": "82.3%"
+          "denominator": 238,
+          "numerator": 196,
+          "percent": "82.4%"
         }
       },
       "units": [
@@ -18579,6 +18626,28 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+                }
+              ],
+              "profileId": "spell.invocation-siphoning-attack-repeat",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+              ]
+            }
+          ],
+          "unitId": "vampiric_touch"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
                   "runtime": "battle",
                   "status": "covered",
@@ -24236,6 +24305,22 @@
         "stat-block.spell-invocation.restricted-self-only-at-will-condition"
       ],
       "taskId": "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Battle and MCP evidence cover the published character-to-battle route, Concentration-owned repeat funding and target selection, adjusted linked healing, and replay-safe teardown.",
+      "profileIds": [
+        "spell.invocation-siphoning-attack-repeat"
+      ],
+      "taskId": "SUR-009"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Focused Quint examples execute current-turn and reach gates, original-slot damage scaling, no-slot repeat payment, and capped half-damage healing.",
+      "profileIds": [
+        "spell.invocation-siphoning-attack-repeat"
+      ],
+      "taskId": "SUR-009"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -24290,17 +24375,17 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 227,
-        "installedUnitDenominator": 227,
+        "executableUnitDenominator": 228,
+        "installedUnitDenominator": 228,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 209,
+        "profileFactDenominator": 210,
         "profileSubsetSupportedUnits": 53,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 148,
+        "selectedIdentityReplayDenominator": 149,
         "selectedIdentityReplayGapUnits": 0,
-        "selectedIdentityReplayWitnessUnits": 148,
-        "supportedProfileUnits": 99,
+        "selectedIdentityReplayWitnessUnits": 149,
+        "supportedProfileUnits": 100,
         "unsupportedOrOtherUnits": 75
       },
       {
@@ -54072,6 +54157,83 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack."
+        },
+        "profileIds": [
+          "spell.invocation-siphoning-attack-repeat"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Vampiric Touch as specified in .references/srd-5.2.1/spells.md:5744–5757",
+          "Initial action and level-3-or-higher Spell Slot",
+          "Concentration-owned later-turn Magic Action repeats using the original slot tier",
+          "Fresh creature in reach on each attack and healing equal to half the Necrotic damage dealt"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SUR-009"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "SUR-009"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-siphoning-attack-repeat",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/creature-spell-procedure.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-targeting.ts"
+          ],
+          "sourceBoundary": "Battle validates the caster's current turn, live Concentration and a caller-supplied creature in reach, spends one Magic Action per repeat without a new Spell Slot, and heals from the Necrotic damage dealt. The table supplies reach and target selection.",
+          "taskRefs": [
+            "SUR-009"
+          ],
+          "title": "Concentration-owned repeatable melee Spell Attack with damage-linked healing",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/vampiric_touch.json",
+      "unitId": "vampiric_touch"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "social-knowledge-effect",
           "owner": "runtime-detached table/social suggestion adjudication owner",
           "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity."
@@ -58860,34 +59022,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/tsunami.json",
       "unitId": "tsunami"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers."
-        },
-        "reason": "Vampiric Touch is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, Self range, V/S components, caster-owned Concentration up to 1 minute, an initial one-target melee spell attack, slot-scaled Necrotic damage, and caster self-healing linked to half the Necrotic damage dealt. No promoted battle-runtime profile is claimed because full support needs an active touch-attack Spell Effect that retains the cast occurrence, slot level, spell attack facts, and Concentration expiry; opens later caster-turn Magic Action repeats against the same creature or a different creature; resolves repeated Necrotic damage; and derives self-healing from actual damage dealt without authored-identity dispatch.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/vampiric_touch.json",
-      "unitId": "vampiric_touch"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

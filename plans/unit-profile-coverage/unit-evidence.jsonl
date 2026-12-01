@@ -678,3 +678,5 @@
 {"unitId":"species_elf_elven_lineage","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-LINEAGES","ownerPath":"packages/character-battle-runtime/src/species-lineage-battle.test.ts"}}
 {"unitId":"species_dragonborn_draconic_flight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-DRAGONBORN-FLIGHT","ownerPath":"packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts"}}
 {"unitId":"species_goliath_large_form","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-LARGE-FORM","ownerPath":"packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"}}
+{"unitId":"vampiric_touch","evidence":{"tag":"deterministic-admission-projection","taskId":"SUR-009","ownerPath":"packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"}}
+{"unitId":"vampiric_touch","evidence":{"tag":"selected-identity-replay","taskId":"SUR-009","ownerPath":"packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"}}
