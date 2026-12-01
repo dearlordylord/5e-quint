@@ -583,7 +583,6 @@ export {
   type BattleStatBlockInitializationIssue,
   type BattleStateInitIssueFacts,
   type BattleStateInitLeafIssue,
-  type BattleSuccessfulAbilityCheckFacts,
   type BattleFallingCreatureMitigationTriggerFact,
   type BattleAttackExecutionSelection,
   type BattleSelectedSpellInvocation,
@@ -602,8 +601,6 @@ export {
   type WeaponAttackDamageEnhancementBonus,
   type WeaponAttackDamageEnhancementSpellInvocation,
   type TemporaryAbilityCheckRollModeSpellInvocation,
-  type SuccessfulAbilityCheckReactionReductionResolutionInput,
-  type SuccessfulAbilityCheckReactionReductionResolutionResult,
 } from "./battle-state-execution.ts";
 export type {
   BattleInitializationIssue,
@@ -713,7 +710,6 @@ export {
   resolveFlySpeedGrantEndFallCleanup,
   snapshotBattle,
 } from "./battle-execution-composition.ts";
-export { resolveSuccessfulAbilityCheckReactionReduction } from "./battle-reducer/unit-features.ts";
 export {
   PRONE_ATTACK_ADVANTAGE_DISTANCE_FEET,
   SHOVE_PUSH_DISTANCE_FEET,

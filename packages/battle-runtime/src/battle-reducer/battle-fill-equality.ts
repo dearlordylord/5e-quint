@@ -245,7 +245,8 @@ export function isBattleRerollDecisionFill(
 /**
  * Whether a fill submitted again for a hole the pending frontier asks again
  * keeps the accepted fill: it is the same fill, except that it may add
- * after-roll decisions after the accepted ones.
+ * after-roll decisions after the accepted ones, and an ability check the
+ * table's range facts for the reactors who could lower it.
  */
 export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
@@ -302,7 +303,15 @@ function resubmittedFillAtAcceptedDecisions(
             : undefined,
           d20TestAddedDieDecisionsEqual,
         );
-        return value === null ? null : { ...fill, value };
+        if (value === null) return null;
+        // A check that stands successful is asked again for the range of
+        // the reactors who could lower it, so the facts may be added too.
+        const { reactionReductionRangeFacts: _addedRangeFacts, ...unplaced } =
+          fill;
+        return accepted.kind === "abilityCheck" &&
+          accepted.reactionReductionRangeFacts === undefined
+          ? { ...unplaced, value }
+          : { ...fill, value };
       },
       concentrationSavingThrow: (fill) => {
         const value = valueAtAcceptedAddedDice(

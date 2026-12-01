@@ -6,9 +6,9 @@
 // roll is reduced by 2 times your Exhaustion level." "Your Speed is reduced
 // by a number of feet equal to 5 times your Exhaustion level."
 //
-// No battle procedure gives or removes Exhaustion, so a creature keeps the
-// level it starts the battle with. A level of 6 is death, so a living
-// creature in a battle holds 0 to 5.
+// Battle initialization supports levels 0 to 5. The runtime carries that
+// starting level through the encounter. In-battle changes, including the
+// levels gained and lost from suffocation, require a separate procedure.
 import { EXHAUSTION_LEVELS } from "@dnd/shared/types";
 
 type ExhaustionLevelValue = (typeof EXHAUSTION_LEVELS)[number];

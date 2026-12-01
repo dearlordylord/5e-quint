@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { difficultyClass } from "@dnd/shared/types";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { BattleHole } from "@dnd/battle-runtime";
 import {
   battleProcedureExecutionRefForTest,
   fighterId,
+  goblinId,
   goblinTurnBattle,
   testQuarterstaffAttack,
 } from "../../../battle-runtime/src/battle-runtime.test-support.ts";
@@ -44,6 +50,44 @@ describe("roll modifier input guidance", () => {
     );
   });
 
+  it("applies an escape modifier before the table reports success", () => {
+    const hole: BattleHole = {
+      kind: "grappleOutcome",
+      mode: "escapeCheck",
+      holeId: holeId("escape"),
+      holeInstanceKey: holeInstanceKey("escape"),
+      label: "Escape a grapple",
+      actorId: fighterId,
+      targetId: goblinId,
+      dc: difficultyClass(12),
+      d20RollModifiers: [
+        {
+          ...blessTerm,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForTest("guidance-escape"),
+        },
+      ],
+    };
+    const guidance = guidanceFor(hole);
+    expect(guidance.instructions.join(" ")).toContain(
+      "when determining the result",
+    );
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "escape check fill"),
+    );
+    expect(
+      validate({
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: { succeeded: true },
+      }).valid,
+    ).toBe(true);
+    expect(
+      validate({ kind: hole.kind, holeId: hole.holeId, value: { total: 15 } })
+        .valid,
+    ).toBe(false);
+  });
+
   it("names an Exhaustion term among the roll's terms", () => {
     const hole: BattleHole = {
       ...attackRollHole(undefined, testQuarterstaffAttack(), "normal"),
@@ -69,6 +113,7 @@ describe("roll modifier input guidance", () => {
     expect(guidance.instructions.join(" ")).toContain(
       "Roll modifier terms reach this Death Saving Throw: +1d4. Keep value as the d20's face.",
     );
+    expect(guidance.instructions.join(" ")).toContain("dice larger than d1");
     const validate = createDraft2020JsonSchemaValidator().getValidator(
       requireJsonSchema(guidance.fillSchema, "death save fill"),
     );

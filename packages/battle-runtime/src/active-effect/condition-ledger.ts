@@ -65,7 +65,8 @@ export function givesSameConditions(
 export type ConditionLedgerCreature = Pick<
   BattleCreatureState,
   "standaloneConditions" | "activeEffects"
->;
+> &
+  Partial<Pick<BattleCreatureState, "origin">>;
 
 function conditionImmunities(
   activeEffects: readonly BattleActiveEffect[],
@@ -92,11 +93,15 @@ export function combatantConditions(
   creature: ConditionLedgerCreature,
 ): ConditionState {
   const immunities = conditionImmunities(creature.activeEffects);
+  const immuneToProne =
+    immunities.some(({ condition }) => condition === "prone") ||
+    (creature.origin?.kind === "statBlock" &&
+      creature.origin.mechanics.immunities.conditions.includes("prone"));
   const standalone = immunities.reduce(
     (conditions, immunity) => removeCondition(conditions, immunity.condition),
     creature.standaloneConditions,
   );
-  return creature.activeEffects
+  const conditions = creature.activeEffects
     .filter(isConditionActiveEffect)
     .flatMap((effect) => effect.conditions)
     .filter(
@@ -104,6 +109,7 @@ export function combatantConditions(
         !immunities.some((immunity) => immunity.condition === condition),
     )
     .reduce(applyCondition, standalone);
+  return immuneToProne ? { ...conditions, prone: false } : conditions;
 }
 
 /**
@@ -117,11 +123,17 @@ export function standaloneConditionsWithActiveEffects<
 >(
   standaloneConditions: Conditions,
   activeEffects: readonly BattleActiveEffect[],
+  origin: BattleCreatureState["origin"],
 ): Conditions {
-  const immuneToUnconscious = conditionImmunities(activeEffects).some(
-    (immunity) => immunity.condition === "unconscious",
-  );
-  return !immuneToUnconscious &&
+  const preventsProne = (condition: string) =>
+    condition === "unconscious" || condition === "prone";
+  const immune =
+    conditionImmunities(activeEffects).some(({ condition }) =>
+      preventsProne(condition),
+    ) ||
+    (origin.kind === "statBlock" &&
+      origin.mechanics.immunities.conditions.some(preventsProne));
+  return !immune &&
     !standaloneConditions.prone &&
     activeEffects
       .filter(isConditionActiveEffect)
@@ -148,6 +160,7 @@ export function battleCreatureWithActiveEffects(
         standaloneConditions: standaloneConditionsWithActiveEffects(
           combatant.standaloneConditions,
           activeEffects,
+          combatant.origin,
         ),
       }
     : {
@@ -156,6 +169,7 @@ export function battleCreatureWithActiveEffects(
         standaloneConditions: standaloneConditionsWithActiveEffects(
           combatant.standaloneConditions,
           activeEffects,
+          combatant.origin,
         ),
       };
 }
