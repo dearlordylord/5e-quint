@@ -139,4 +139,30 @@ module triggeredUseStageCoreExamples {
       Set(openHandSave),
     ))),
   }
+
+  // A use that just happens and whose effect asks for a save: no decision
+  // chooses its effect.
+  pure val automaticWithSave: OfferedUse = {
+    point: hit,
+    useRef: "automaticWithSave",
+    optional: false,
+    choices: Set(),
+    followUpSteps: Set({ choice: JUST_HAPPENS, step: "save" }),
+  }
+
+  run aFollowUpBelongsToAUseThatJustHappens = all {
+    assert(followUpsValid(
+      hit,
+      Set(automaticWithSave),
+      Set(),
+      Set({ point: hit, useRef: "automaticWithSave", step: "save" }),
+    )),
+    // Sap asks for no save.
+    assert(not(followUpsValid(
+      hit,
+      Set(sap),
+      Set(),
+      Set({ point: hit, useRef: "sap", step: "save" }),
+    ))),
+  }
 }

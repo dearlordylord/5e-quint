@@ -141,6 +141,23 @@ describe("battle runtime: Open Hand Technique", () => {
     // Topple ran on the target Stunning Strike left, so both effects stand.
     expect(hasCondition(combatantConditions(target), "stunned")).toBe(true);
     expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
+    // The point checks every decision it received before asking for one it
+    // didn't: a bad Open Hand choice is invalid while Stunning Strike's
+    // decision is still unanswered.
+    expect(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [
+          ...window.hitFills,
+          triggeredUseDecisionFill(openHandDecision, "use"),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A triggered use decision must choose one of the choices its hole offers.",
+    });
   });
 
   test("a decision with a choice its hole doesn't offer is invalid", () => {

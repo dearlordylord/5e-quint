@@ -35,6 +35,9 @@ module triggeredUseStageCore {
   // The answer that leaves an offered use unused.
   pure val DECLINE = "decline"
 
+  // The one effect of a use that just happens, which no decision chooses.
+  pure val JUST_HAPPENS = "justHappens"
+
   // A follow-up step one choice of a use asks for (Topple's "save").
   type ChoiceStep = {
     choice: str,
@@ -44,7 +47,7 @@ module triggeredUseStageCore {
   // A use whose trigger fired at a point. optional: its text says its owner
   // "can" use it. choices: the answers its decision offers, decline among
   // them ("use", or one of its effects). followUpSteps: the steps each
-  // choice's effect asks for.
+  // choice's effect asks for (JUST_HAPPENS's, for a use that just happens).
   type OfferedUse = {
     point: OutcomePoint,
     useRef: str,
@@ -122,8 +125,24 @@ module triggeredUseStageCore {
       )
       .map(u => u.useRef)
 
-  // A follow-up fill is valid only for a step that the chosen effect of a use
-  // that runs at its point asks for: Open Hand's Addle asks for no save.
+  // The effect a use that runs at the point causes: the choice its owner
+  // made, or, for a use that just happens, its one effect.
+  pure def effectsThatRun(
+    point: OutcomePoint,
+    offered: Set[OfferedUse],
+    decisions: Set[UseDecision],
+  ): Set[(str, str)] =
+    offeredAt(point, offered)
+      .filter(u => not(u.optional))
+      .map(u => (u.useRef, JUST_HAPPENS))
+      .union(
+        decisionsAt(point, decisions)
+          .filter(d => d.choice != DECLINE)
+          .map(d => (d.useRef, d.choice))
+      )
+
+  // A follow-up fill is valid only for a step that the effect of a use that
+  // runs at its point asks for: Open Hand's Addle asks for no save.
   pure def followUpsValid(
     point: OutcomePoint,
     offered: Set[OfferedUse],
@@ -135,10 +154,9 @@ module triggeredUseStageCore {
       .forall(f =>
         offeredAt(point, offered).exists(u =>
           u.useRef == f.useRef
-            and decisionsAt(point, decisions).exists(d =>
-              d.useRef == f.useRef
-                and d.choice != DECLINE
-                and u.followUpSteps.contains({ choice: d.choice, step: f.step })
+            and effectsThatRun(point, offered, decisions).exists(e =>
+              e._1 == f.useRef
+                and u.followUpSteps.contains({ choice: e._2, step: f.step })
             )
         )
       )

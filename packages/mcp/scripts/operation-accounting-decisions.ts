@@ -3891,7 +3891,7 @@ export const OPERATION_ACCOUNTING = {
       "openHandTechnique",
       at(
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
+        "openHandTechniqueHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -4039,7 +4039,7 @@ export const OPERATION_ACCOUNTING = {
       "stunningStrike",
       at(
         "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
-        "resolveStunningStrikeAfterHit",
+        "stunningStrikeHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -4414,7 +4414,7 @@ export const OPERATION_ACCOUNTING = {
       "openHandTechnique",
       at(
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
+        "openHandTechniqueHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -4562,7 +4562,7 @@ export const OPERATION_ACCOUNTING = {
       "stunningStrike",
       at(
         "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
-        "resolveStunningStrikeAfterHit",
+        "stunningStrikeHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),

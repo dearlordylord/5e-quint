@@ -6,6 +6,7 @@ import {
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   BattleAttackOutcomePoint,
+  BattleCreatureState,
   BattleHoleId,
   BattleOrdinaryHole,
   BattleShovePushOutcome,
@@ -223,13 +224,38 @@ export function resolveTriggeredUsesAtPoint(input: {
     bodies.flatMap((body) => body.followUps),
   );
   if (issue !== null) return { tag: "invalid", message: issue };
-  for (const decision of decisions) {
-    if (decision.tag === "invalid") return decision;
-    if (decision.tag === "needsDecision") {
-      return { tag: "needsHoles", holes: [decision.hole] };
-    }
+  const invalid = decisions.find((decision) => decision.tag === "invalid");
+  if (invalid !== undefined) return invalid;
+  const unanswered = decisions.find(
+    (decision) => decision.tag === "needsDecision",
+  );
+  if (unanswered !== undefined) {
+    return { tag: "needsHoles", holes: [unanswered.hole] };
   }
   return runTriggeredUseBodies(input.state, bodies);
+}
+
+/**
+ * A step of a use on one creature of the attack, as the uses before it at the
+ * point left the battle. No use at a point removes a creature from the
+ * battle; a use whose creature has gone is invalid rather than acting on a
+ * stale copy.
+ */
+export function withCombatantAtPoint(
+  state: BattleState,
+  combatantId: CombatantId,
+  step: (combatant: BattleCreatureState) => TriggeredUseBodyResult,
+): TriggeredUseBodyResult {
+  const combatant = state.combatants.get(combatantId);
+  /* v8 ignore start -- @preserve -- Internal invariant: no use at a point removes a creature from the battle. */
+  if (combatant === undefined) {
+    return {
+      tag: "invalid",
+      message: "A triggered use's creature left the battle before the use.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  return step(combatant);
 }
 
 function runTriggeredUseBodies(

@@ -39,10 +39,10 @@ export function resolveAttackHitUses(
     entries: input.hit ? attackHitUseEntries(input, point) : [],
   });
   if (result.tag !== "ok" || !input.hit) return result;
-  return {
-    ...result,
-    state: weaponMasterySapOnHit({ ...input, state: result.state }),
-  };
+  const sapped = weaponMasterySapOnHit({ ...input, state: result.state });
+  return sapped.tag === "ok"
+    ? { ...sapped, shovePushes: result.shovePushes }
+    : sapped;
 }
 
 function attackHitUseEntries(

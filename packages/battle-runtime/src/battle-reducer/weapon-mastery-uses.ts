@@ -22,6 +22,7 @@ import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
 import {
   offeredTriggeredUse,
   resolveTriggeredUsesAtPoint,
+  withCombatantAtPoint,
   triggeredUseEntry,
   triggeredUseFillsAtPointIssue,
   triggeredUseFollowUpHoleKeys,
@@ -131,14 +132,16 @@ export function weaponMasteryHitUseEntries(
           triggeredUseEntry(push, () => ({
             followUps: [],
             run: (state) =>
-              applyWeaponMasteryPushOnHit({
-                state,
-                attacker: participantAfterHitUses(state, input.attacker),
-                target: participantAfterHitUses(state, input.target),
-                attack: input.attack,
-                grantedBy: input.grantedBy,
-                targetSpatialFacts: input.targetSpatialFacts,
-              }),
+              withParticipantsAtPoint(state, input, (attacker, target) =>
+                applyWeaponMasteryPushOnHit({
+                  state,
+                  attacker,
+                  target,
+                  attack: input.attack,
+                  grantedBy: input.grantedBy,
+                  targetSpatialFacts: input.targetSpatialFacts,
+                }),
+              ),
           })),
         ]),
     ...(topple === null ? [] : [toppleUseEntry(input, point, topple)]),
@@ -148,14 +151,34 @@ export function weaponMasteryHitUseEntries(
 /** Sap, which just happens when the attack hits a creature. */
 export function weaponMasterySapOnHit(
   input: WeaponMasteryUseInput,
-): BattleState {
-  return applyWeaponMasterySapOnHit({
-    state: input.state,
-    attacker: participantAfterHitUses(input.state, input.attacker),
-    target: participantAfterHitUses(input.state, input.target),
-    attack: input.attack,
-    grantedBy: input.grantedBy,
-  });
+): TriggeredUseBodyResult {
+  return withParticipantsAtPoint(input.state, input, (attacker, target) => ({
+    tag: "ok",
+    state: applyWeaponMasterySapOnHit({
+      state: input.state,
+      attacker,
+      target,
+      attack: input.attack,
+      grantedBy: input.grantedBy,
+    }),
+    shovePushes: [],
+  }));
+}
+
+/** A step on the attacker and target as the uses before it left them. */
+function withParticipantsAtPoint(
+  state: BattleState,
+  input: Pick<WeaponMasteryUseInput, "attacker" | "target">,
+  step: (
+    attacker: BattleCreatureState,
+    target: BattleCreatureState,
+  ) => TriggeredUseBodyResult,
+): TriggeredUseBodyResult {
+  return withCombatantAtPoint(state, input.attacker.combatantId, (attacker) =>
+    withCombatantAtPoint(state, input.target.combatantId, (target) =>
+      step(attacker, target),
+    ),
+  );
 }
 
 /** Topple: a chosen use asks for the target's Constitution save. */
@@ -176,18 +199,18 @@ function toppleUseEntry(
         (fill) => fill.holeId === saveHole.holeId,
       );
       if (save === undefined) {
-        return {
+        return withParticipantsAtPoint(state, input, (attacker, target) => ({
           tag: "needsHoles",
           holes: [
             weaponMasteryToppleSavingThrowHole({
               hole: saveHole,
               state,
-              attacker: participantAfterHitUses(state, input.attacker),
-              target: participantAfterHitUses(state, input.target),
+              attacker,
+              target,
               attack: topple.selection.attack,
             }),
           ],
-        };
+        }));
       }
       const toppled = applyWeaponMasteryToppleSavingThrow(
         state,
@@ -299,18 +322,4 @@ export function weaponMasteryDamageDealtUsesWithoutDamageIssue(
     [],
     [],
   );
-}
-
-/** A participant as the hit uses left it: they keep both in the battle. */
-export function participantAfterHitUses(
-  state: BattleState,
-  participant: BattleCreatureState,
-): BattleCreatureState {
-  const current = state.combatants.get(participant.combatantId);
-  /* v8 ignore start -- @preserve -- Internal invariant: the hit uses before damage keep the attacker and target in the battle. */
-  if (current === undefined) {
-    throw new Error("Hit uses must keep the attacker and target.");
-  }
-  /* v8 ignore stop -- @preserve */
-  return current;
 }

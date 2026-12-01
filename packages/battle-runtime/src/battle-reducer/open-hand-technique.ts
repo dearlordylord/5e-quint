@@ -47,6 +47,7 @@ import {
 } from "./domain-constants.ts";
 import {
   triggeredUseEntry,
+  withCombatantAtPoint,
   triggeredUseFollowUpHoleKeys,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
@@ -117,11 +118,16 @@ export function openHandTechniqueHitUseEntry(
       Match.value(choice).pipe(
         Match.when("denyOpportunityAttacks", () => ({
           followUps: [],
-          run: (state: BattleState) => ({
-            tag: "ok" as const,
-            state: applyOpenHandTechniqueOpportunityAttackDenial(state, hit),
-            shovePushes: [],
-          }),
+          run: (state: BattleState) =>
+            withCombatantAtPoint(state, hit.targetId, (target) => ({
+              tag: "ok",
+              state: applyOpenHandTechniqueOpportunityAttackDenial(
+                state,
+                hit,
+                target,
+              ),
+              shovePushes: [],
+            })),
         })),
         Match.whenOr(
           "pushAwayOnFailedSave",
@@ -208,7 +214,9 @@ function resolveOpenHandTechniqueSaveChoice(
   }
   return choice === "pushAwayOnFailedSave"
     ? applyOpenHandTechniquePushAway(savingThrowState, hit, push)
-    : applyOpenHandTechniqueApplyProne(savingThrowState, hit);
+    : withCombatantAtPoint(savingThrowState, hit.targetId, (target) =>
+        applyOpenHandTechniqueApplyProne(savingThrowState, hit, target),
+      );
 }
 
 function openHandTechniqueSavingThrowHole(
@@ -249,8 +257,8 @@ function openHandTechniqueSavingThrowHole(
 function applyOpenHandTechniqueOpportunityAttackDenial(
   state: BattleState,
   hit: OpenHandTechniqueHit,
+  target: BattleCreatureState,
 ): BattleState {
-  const target = openHandTechniqueTarget(state, hit);
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
@@ -320,8 +328,8 @@ function applyOpenHandTechniquePushAway(
 function applyOpenHandTechniqueApplyProne(
   state: BattleState,
   hit: OpenHandTechniqueHit,
+  target: BattleCreatureState,
 ): TriggeredUseBodyResult {
-  const target = openHandTechniqueTarget(state, hit);
   return {
     tag: "ok",
     state: {
@@ -360,20 +368,6 @@ function validateOpenHandTechniquePushDisposition(
   return null;
 }
 /* v8 ignore stop -- @preserve */
-
-/** The target as the uses before this one at the point left it. */
-function openHandTechniqueTarget(
-  state: BattleState,
-  hit: OpenHandTechniqueHit,
-): BattleCreatureState {
-  const target = state.combatants.get(hit.targetId);
-  /* v8 ignore start -- @preserve -- Internal invariant: the uses at the hit point keep the attacker and target in the battle. */
-  if (target === undefined) {
-    throw new Error("Open Hand Technique's target must stay in the battle.");
-  }
-  /* v8 ignore stop -- @preserve */
-  return target;
-}
 
 /**
  * The Open Hand Technique this hit offers: the attacker's Open Hand Technique

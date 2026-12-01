@@ -42,6 +42,7 @@ import { SPEED_HALVED_RATIO } from "./domain-constants.ts";
 import {
   offeredTriggeredUse,
   triggeredUseEntry,
+  withCombatantAtPoint,
   triggeredUseFollowUpHoleKeys,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
@@ -183,13 +184,14 @@ function applyStunningStrikeSavingThrow(
     };
   }
   /* v8 ignore stop -- @preserve */
-  return {
+  const succeeded = outcomes[0].succeeded;
+  return withCombatantAtPoint(savingThrowState, hit.targetId, (target) => ({
     tag: "ok",
-    state: outcomes[0].succeeded
-      ? applyStunningStrikeSuccess(savingThrowState, hit)
-      : applyStunningStrikeFailure(savingThrowState, hit),
+    state: succeeded
+      ? applyStunningStrikeSuccess(savingThrowState, hit, target)
+      : applyStunningStrikeFailure(savingThrowState, hit, target),
     shovePushes: [],
-  };
+  }));
 }
 
 type StunningStrikeSaveHoleKeys = ReturnType<
@@ -252,8 +254,8 @@ function spendStunningStrikeFocus(
 function applyStunningStrikeFailure(
   state: BattleState,
   hit: StunningStrikeHit,
+  target: BattleCreatureState,
 ): BattleState {
-  const target = stunningStrikeTarget(state, hit);
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
@@ -283,8 +285,8 @@ function applyStunningStrikeFailure(
 function applyStunningStrikeSuccess(
   state: BattleState,
   hit: StunningStrikeHit,
+  target: BattleCreatureState,
 ): BattleState {
-  const target = stunningStrikeTarget(state, hit);
   const allocation = allocateBattleEffectOccurrencesForCreature({
     owner: target,
     effects: [
@@ -312,20 +314,6 @@ function applyStunningStrikeSuccess(
       activeEffects: [...allocation.owner.activeEffects, ...allocation.effects],
     }),
   };
-}
-
-/** The target as the uses before this one at the point left it. */
-function stunningStrikeTarget(
-  state: BattleState,
-  hit: StunningStrikeHit,
-): BattleCreatureState {
-  const target = state.combatants.get(hit.targetId);
-  /* v8 ignore start -- @preserve -- Internal invariant: the uses at the hit point keep the attacker and target in the battle. */
-  if (target === undefined) {
-    throw new Error("Stunning Strike's target must stay in the battle.");
-  }
-  /* v8 ignore stop -- @preserve */
-  return target;
 }
 
 function stunningStrikeHit(input: {

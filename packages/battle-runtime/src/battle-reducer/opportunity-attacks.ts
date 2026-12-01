@@ -149,7 +149,6 @@ import {
 import { resolveAttackHitUses } from "./attack-hit-uses.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 import {
-  participantAfterHitUses,
   resolveWeaponMasteryDamageDealtUses,
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
@@ -1198,13 +1197,22 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       ),
     };
   }
+  const target = hitUses.state.combatants.get(input.target.combatantId);
+  /* v8 ignore start -- @preserve -- Internal invariant: no use at the hit removes a creature from the battle. */
+  if (target === undefined) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.context.input.state,
+        "invalidFill",
+        "A reaction attack's target left the battle at its hit.",
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
   return {
     tag: "ok",
-    afterHitUses: {
-      ...input,
-      attackRolledState: hitUses.state,
-      target: participantAfterHitUses(hitUses.state, input.target),
-    },
+    afterHitUses: { ...input, attackRolledState: hitUses.state, target },
     shovePushes: hitUses.shovePushes,
   };
 }
