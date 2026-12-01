@@ -249,6 +249,15 @@ describe("atomic Weapon Mastery procedure admission", () => {
       },
     },
     {
+      unitId: "mastery_cleave",
+      name: "fires for a ranged attack roll",
+      trigger: {
+        kind: "attack_outcome",
+        on: "attack_hit",
+        filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+      },
+    },
+    {
       unitId: "mastery_graze",
       name: "fires for an object in one alternative",
       trigger: {

@@ -18,11 +18,7 @@ const ATTACK_OUTCOME_EVENT_BY_AUTHORED_EVENT = {
   AttackOutcomeEvent
 >;
 
-/**
- * How each authored facet reads in the runtime's vocabulary. Every authored
- * facet has an entry, so a facet Surface adds can't be dropped silently and
- * widen the attacks a trigger fires for.
- */
+/** How each authored facet value reads in the runtime's vocabulary. */
 const ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET = {
   attackSource: {
     weapon: "weapon",
@@ -31,10 +27,42 @@ const ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET = {
   attackRange: { melee: "melee", ranged: "ranged" },
   target: { creature: "creature", object: "object" },
 } as const satisfies {
-  readonly [Facet in keyof Required<AuthoredAttackOutcomeFacets>]: Record<
+  readonly [Facet in AuthoredAttackOutcomeFacet]: Record<
     NonNullable<AuthoredAttackOutcomeFacets[Facet]>,
     NonNullable<AttackOutcomeFacets[Facet]>
   >;
+};
+
+type AuthoredAttackOutcomeFacet = keyof Required<AuthoredAttackOutcomeFacets>;
+
+/**
+ * How each authored facet parses. Every authored facet has an entry and the
+ * parsed alternative is built from every entry, so a facet Surface adds can't
+ * be dropped silently and widen the attacks a trigger fires for.
+ */
+const ATTACK_OUTCOME_FACET_PARSERS: {
+  readonly [Facet in AuthoredAttackOutcomeFacet]: (
+    facets: AuthoredAttackOutcomeFacets,
+  ) => Pick<AttackOutcomeFacets, Facet>;
+} = {
+  attackSource: ({ attackSource }) =>
+    attackSource === undefined
+      ? {}
+      : {
+          attackSource:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackSource[attackSource],
+        },
+  attackRange: ({ attackRange }) =>
+    attackRange === undefined
+      ? {}
+      : {
+          attackRange:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackRange[attackRange],
+        },
+  target: ({ target }) =>
+    target === undefined
+      ? {}
+      : { target: ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.target[target] },
 };
 
 /** Parses a record's attack outcome trigger into the runtime's vocabulary. */
@@ -56,16 +84,10 @@ export function attackOutcomeTriggerForAuthoredTrigger(
 function attackOutcomeFacetsForAuthoredFacets(
   facets: AuthoredAttackOutcomeFacets,
 ): AttackOutcomeFacets {
-  const byFacet = ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET;
-  return {
-    ...(facets.attackSource === undefined
-      ? {}
-      : { attackSource: byFacet.attackSource[facets.attackSource] }),
-    ...(facets.attackRange === undefined
-      ? {}
-      : { attackRange: byFacet.attackRange[facets.attackRange] }),
-    ...(facets.target === undefined
-      ? {}
-      : { target: byFacet.target[facets.target] }),
-  };
+  return Object.values(
+    ATTACK_OUTCOME_FACET_PARSERS,
+  ).reduce<AttackOutcomeFacets>(
+    (parsed, parseFacet) => ({ ...parsed, ...parseFacet(facets) }),
+    {},
+  );
 }
