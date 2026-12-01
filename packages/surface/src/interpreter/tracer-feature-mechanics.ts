@@ -367,7 +367,9 @@ export function traceClassFeatureMechanics(
       },
       self_restoration: (m) => {
         const conditionRemovalId = ids("self-restoration-condition-removal");
-        const exhaustionPreventionId = ids("self-restoration-exhaustion-prevention");
+        const exhaustionPreventionId = ids(
+          "self-restoration-exhaustion-prevention",
+        );
         nodes.push(
           {
             id: conditionRemovalId,
