@@ -145,10 +145,15 @@ export const CREATURE_ATTACK_TARGET = "creature" satisfies AttackTargetKind;
 
 /**
  * The facts of a character's attack that an Attack Outcome Trigger's filter
- * reads: what it is made with, whether its attack roll is melee or ranged, and
- * what it is made against.
+ * reads: what it is made with, whether its attack roll is melee or ranged,
+ * what it is made against, the ability its roll uses, whether it is made on the
+ * attacker's turn, and whether its weapon has a mastery property the attacker
+ * can use. A weapon option carries `masteryProperty` only when the attacker
+ * can use it.
  */
 export function attackOutcomeFactsForCharacterAttack(
+  state: BattleState,
+  attackerId: CombatantId,
   attack: CharacterAttackActionOption,
   target: AttackTargetKind,
 ): AttackOutcomeFacts {
@@ -164,6 +169,14 @@ export function attackOutcomeFactsForCharacterAttack(
       Match.exhaustive,
     ),
     target,
+    attackAbility:
+      attack.kind === "weapon" ? attack.ability : attack.attackAbility,
+    turn:
+      currentActorId(state) === attackerId ? "attackersTurn" : "anotherTurn",
+    weaponMastery:
+      attack.kind === "weapon" && "masteryProperty" in attack.weapon
+        ? "usable"
+        : "none",
   };
 }
 
@@ -807,6 +820,12 @@ function huntersPreyColossusSlayerRiders(input: {
   if (target === undefined || target.hp >= target.maxHp) {
     return [];
   }
+  const facts = attackOutcomeFactsForCharacterAttack(
+    input.state,
+    input.attackerId,
+    attack,
+    CREATURE_ATTACK_TARGET,
+  );
   return input.attacker.origin.execution.procedureBindings.flatMap(
     (binding) => {
       if (
@@ -828,6 +847,7 @@ function huntersPreyColossusSlayerRiders(input: {
       const huntersPrey = binding.procedure.execution.huntersPrey;
       if (
         huntersPrey.kind !== "woundedTargetWeaponDamage" ||
+        !attackOutcomeTriggerFires(huntersPrey.trigger, "attackHit", facts) ||
         huntersPrey.damage.kind !== "addAttackDamageDice"
       ) {
         return [];
@@ -1220,7 +1240,12 @@ export function eligibleWeaponDamageDiceRollChoiceProcedureRefs(
   if (attacker?.origin.kind !== "character" || attack.kind !== "weapon") {
     return [];
   }
-  const facts = attackOutcomeFactsForCharacterAttack(attack, target);
+  const facts = attackOutcomeFactsForCharacterAttack(
+    state,
+    attackerId,
+    attack,
+    target,
+  );
   return attacker.origin.execution.procedureBindings.flatMap((binding) =>
     binding.procedure.kind === "unitSupportProfile" &&
     typeof binding.procedure.execution === "object" &&

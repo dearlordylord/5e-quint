@@ -22,7 +22,16 @@
         "id": "colossus_slayer",
         "targetPredicate": "missing_any_hit_points",
         "trigger": {
-          "kind": "hit_creature_with_weapon"
+          "filter": {
+            "anyOf": [
+              {
+                "attackSource": "weapon",
+                "target": "creature"
+              }
+            ]
+          },
+          "kind": "attack_outcome",
+          "on": "attack_hit"
         },
         "usageLimit": {
           "kind": "once_per_turn"
@@ -40,7 +49,16 @@
         },
         "id": "horde_breaker",
         "trigger": {
-          "kind": "make_weapon_attack"
+          "filter": {
+            "anyOf": [
+              {
+                "attackSource": "weapon",
+                "turn": "your_turn"
+              }
+            ]
+          },
+          "kind": "attack_outcome",
+          "on": "attack_made"
         },
         "usageLimit": {
           "kind": "once_per_turn"

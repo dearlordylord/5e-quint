@@ -94,6 +94,7 @@ import {
   type BattleHole,
   type BattleState,
   type BattleSubject,
+  HORDE_BREAKER_TRIGGER,
 } from "./battle-runtime.test-support.ts";
 import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type { BattleUnitRef } from "./index.ts";
@@ -1962,7 +1963,7 @@ function huntersPreyHordeBreakerUnitRef(): BattleUnitRef {
         kind: "huntersPrey",
         huntersPrey: {
           kind: "nearbyDifferentTargetSameWeaponAttack",
-          trigger: "makeWeaponAttack",
+          trigger: HORDE_BREAKER_TRIGGER,
           usageLimit: "oncePerTurn",
           extraAttack: {
             weapon: "sameWeapon",

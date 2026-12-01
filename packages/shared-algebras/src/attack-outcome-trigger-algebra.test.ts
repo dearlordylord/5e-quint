@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import {
   attackOutcomeFilterMatches,
   attackOutcomeTriggerFires,
+  attackOutcomeTriggerFiresForEveryAttack,
   attackOutcomeTriggerFiresOnlyFor,
   type AttackOutcomeFacets,
   type AttackOutcomeFacts,
@@ -50,6 +51,9 @@ const meleeWeaponAttackOnACreature: AttackOutcomeFacts = {
   attackSource: "weapon",
   attackRange: "melee",
   target: "creature",
+  attackAbility: "str",
+  turn: "attackersTurn",
+  weaponMastery: "usable",
 };
 
 describe("attack outcome trigger algebra", () => {
@@ -237,6 +241,123 @@ describe("attack outcome trigger algebra", () => {
     ).toBe(false);
     expect(
       attackOutcomeTriggerFiresOnlyFor(savageAttackerTrigger, "attackHit", {}),
+    ).toBe(true);
+  });
+
+  // Remarkable Athlete: "immediately after you score a Critical Hit".
+  test("a critical hit trigger fires only at the critical hit", () => {
+    const remarkableAthlete: AttackOutcomeTrigger = {
+      on: "criticalHit",
+      filter: { anyOf: [{}] },
+    };
+
+    expect(
+      attackOutcomeTriggerFires(
+        remarkableAthlete,
+        "criticalHit",
+        meleeWeaponAttackOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(
+        remarkableAthlete,
+        "attackHit",
+        meleeWeaponAttackOnACreature,
+      ),
+    ).toBe(false);
+  });
+
+  // Brutal Strike: "one Strength-based attack roll of your choice on your
+  // turn"; Tactical Master: "When you attack with a weapon whose mastery
+  // property you can use".
+  test("ability, turn and weapon mastery facets read the attack", () => {
+    const brutalStrike: AttackOutcomeTrigger = {
+      on: "attackHit",
+      filter: { anyOf: [{ attackAbility: "str", turn: "attackersTurn" }] },
+    };
+    const tacticalMaster: AttackOutcomeTrigger = {
+      on: "attackMade",
+      filter: { anyOf: [{ attackSource: "weapon", weaponMastery: "usable" }] },
+    };
+
+    expect(
+      attackOutcomeTriggerFires(
+        brutalStrike,
+        "attackHit",
+        meleeWeaponAttackOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(brutalStrike, "attackHit", {
+        ...meleeWeaponAttackOnACreature,
+        attackAbility: "dex",
+      }),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFires(brutalStrike, "attackHit", {
+        ...meleeWeaponAttackOnACreature,
+        turn: "anotherTurn",
+      }),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFires(
+        tacticalMaster,
+        "attackMade",
+        meleeWeaponAttackOnACreature,
+      ),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFires(tacticalMaster, "attackMade", {
+        ...meleeWeaponAttackOnACreature,
+        weaponMastery: "none",
+      }),
+    ).toBe(false);
+  });
+
+  // Alter Self's Natural Weapons use the spellcasting ability, whichever it
+  // is, so a Strength-based filter doesn't match them.
+  test("a spellcasting ability attack isn't a Strength-based attack", () => {
+    const brutalStrike: AttackOutcomeTrigger = {
+      on: "attackHit",
+      filter: { anyOf: [{ attackAbility: "str", turn: "attackersTurn" }] },
+    };
+
+    expect(
+      attackOutcomeTriggerFires(brutalStrike, "attackHit", {
+        ...meleeWeaponAttackOnACreature,
+        attackSource: "unarmedStrike",
+        attackAbility: "spellcasting",
+      }),
+    ).toBe(false);
+  });
+
+  // Remarkable Athlete and Peerless Aim act on any attack, a spell attack too.
+  test("fires for every attack only with an alternative that names no facet", () => {
+    const peerlessAim: AttackOutcomeTrigger = {
+      on: "attackMissed",
+      filter: { anyOf: [{}] },
+    };
+
+    expect(
+      attackOutcomeTriggerFiresForEveryAttack(peerlessAim, "attackMissed"),
+    ).toBe(true);
+    expect(
+      attackOutcomeTriggerFiresForEveryAttack(peerlessAim, "attackHit"),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresForEveryAttack(
+        savageAttackerTrigger,
+        "attackHit",
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFiresForEveryAttack(
+        {
+          on: "attackHit",
+          filter: { anyOf: [weaponAttackOnACreature, {}] },
+        },
+        "attackHit",
+      ),
     ).toBe(true);
   });
 });

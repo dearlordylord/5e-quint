@@ -4,6 +4,7 @@ import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleFill,
   BattleCreatureState,
+  BattleState,
   BattleUnitFeatureDecisionHole,
 } from "../battle-state-execution.ts";
 import { selectedWeaponMasteryProperty } from "./attack-roll.ts";
@@ -52,6 +53,7 @@ export type WeaponMasteryGrazeOutcome =
  * the target's Resistance and Vulnerability still apply (ASSUMPTIONS.md A54).
  */
 export function resolveWeaponMasteryGraze(input: {
+  readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly decisionHole: Pick<
     BattleUnitFeatureDecisionHole,
@@ -65,7 +67,7 @@ export function resolveWeaponMasteryGraze(input: {
 }): WeaponMasteryGrazeOutcome {
   const damageByType = input.hit
     ? null
-    : weaponMasteryGrazeDamageByType(input.attacker, input.attack);
+    : weaponMasteryGrazeDamageByType(input.state, input.attacker, input.attack);
   if (damageByType === null) {
     return input.decision === undefined
       ? { tag: "notApplicable" }
@@ -98,10 +100,12 @@ export function resolveWeaponMasteryGraze(input: {
 }
 
 function weaponMasteryGrazeDamageByType(
+  state: BattleState,
   attacker: BattleCreatureState,
   attack: SupportedAttackActionOption,
 ): readonly [DamageAmountByTypeEntry] | null {
   const selection = selectedWeaponMasteryProperty({
+    state,
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,

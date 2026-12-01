@@ -118,6 +118,7 @@ import {
   requireResolved,
   targetFill,
   wizardSpellcasting,
+  TACTICAL_MASTER_TRIGGER,
 } from "./battle-runtime.test-support.ts";
 import type { UnitRecord } from "./unit-profile-admission.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
@@ -2320,6 +2321,7 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
 
     expect(battleTacticalMasterReplacementSupportForUnit(unit)).toEqual({
       kind: TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
+      trigger: TACTICAL_MASTER_TRIGGER,
       replacementProperties: TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES,
     });
     expect(
@@ -2346,6 +2348,7 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
         supportProfiles: [
           {
             kind: TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
+            trigger: TACTICAL_MASTER_TRIGGER,
             replacementProperties:
               TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES,
           },

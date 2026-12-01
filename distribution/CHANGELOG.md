@@ -2,6 +2,30 @@
 
 ## 0.2.0 — unreleased
 
+- Brutal Strike, Tactical Master, Hunter's Prey, Remarkable Athlete and Boon of
+  Combat Prowess now say when they fire with an Attack Outcome Trigger too. The
+  trigger gains the events `attack_made` and `critical_hit` and the facets
+  `attackAbility` (an ability), `turn` (`your_turn` or `another_turn`) and
+  `weaponMastery` (`usable` or `none`). This replaces the trigger kinds
+  `reckless_attack_strength_attack_hit`,
+  `attack_with_weapon_mastery_property_you_can_use`,
+  `hit_creature_with_weapon`, `make_weapon_attack`, `score_critical_hit` and
+  `miss_with_attack_roll`. Brutal Strike's Reckless Attack prerequisite and
+  its `advantageForgone` and `attackMustNotHaveDisadvantage` move to a new
+  `chosenAttackRoll` field, so the trigger's `prerequisiteUnitId` dependency
+  path is now `mechanics.chosenAttackRoll.prerequisiteUnitId`, and its
+  `timing` field is gone (the filter's `turn` says it).
+  Battle reads the trigger: the `brutalStrike`, `tacticalMasterReplacement`
+  and `huntersPrey` support profiles carry the parsed trigger in place of
+  their trigger literals, Brutal Strike's profile gains `chosenAttackRoll`,
+  and each feature acts only for an attack its trigger's filter matches. The
+  runtime filter's `attackAbility` may also be `spellcasting`, for an attack
+  roll that uses the spellcasting ability (Alter Self's Natural Weapons).
+  Remarkable Athlete and Boon of Combat Prowess act on any attack, a spell
+  attack too, so they admit only a trigger that fires for every attack.
+  Saved battles, character executions and continuations that store the old
+  profiles must be migrated by hand.
+
 - Weapon Mastery records and Savage Attacker now say when they fire with one
   Attack Outcome Trigger:
   `trigger: { kind: "attack_outcome", on, filter: { anyOf } }`, where `on` is

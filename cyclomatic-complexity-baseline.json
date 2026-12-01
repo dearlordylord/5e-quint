@@ -87,8 +87,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/attack-roll.ts": {
       "module/binding:applyWeaponMasteryToppleSavingThrow": 9,
-      "module/binding:attackRollOngoingFeatureActivationProfile": 13,
-      "module/binding:tacticalMasterReplacementSelection": 9
+      "module/binding:attackRollOngoingFeatureActivationProfile": 13
     },
     "packages/battle-runtime/src/battle-reducer/attack-routes.ts": {
       "module/binding:battleActionRouteForResolution": 11,
@@ -583,7 +582,7 @@
       "module/binding:battleRetaliationReactionAttackSupportForUnit": 25,
       "module/binding:battleTacticalMasterReplacementSupportForUnit": 9,
       "module/binding:battleUnitRefWithSupportProfiles": 10,
-      "module/binding:battleUnitSupportProfilesForInputWithHuntersPreyAdmission": 85,
+      "module/binding:battleUnitSupportProfilesForInputWithHuntersPreyAdmission": 84,
       "module/binding:bonusActionDashTemporaryHitPointsProfileForUnit": 19,
       "module/binding:breathWeaponDamageAmount": 15,
       "module/binding:enemyZeroHitPointTemporaryHitPointsProfileForUnit": 9,

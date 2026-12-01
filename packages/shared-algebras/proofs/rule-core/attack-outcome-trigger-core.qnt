@@ -11,17 +11,29 @@
 //   you hit a creature with this weapon and deal damage to it".
 // - .references/srd-5.2.1/feats.md "Savage Attacker": "when you hit a target
 //   with a weapon", so an object hit counts as well as a creature hit.
+//   "Boon of Combat Prowess": "When you miss with an attack roll".
+// - .references/srd-5.2.1/classes.md "Remarkable Athlete": "immediately after
+//   you score a Critical Hit"; "Tactical Master": "When you attack with a
+//   weapon whose mastery property you can use"; "Brutal Strike": "one
+//   Strength-based attack roll of your choice on your turn"; "Hunter's Prey"
+//   Horde Breaker: "Once on each of your turns when you make an attack with a
+//   weapon".
+// - .references/srd-5.2.1/spells.md "Alter Self" Natural Weapons: "you use
+//   your spellcasting ability modifier for the attack and damage rolls".
 // - UBIQUITOUS_LANGUAGE.md defines Attack Outcome Trigger.
 //
 // Scope: this module owns whether one attack matches a trigger: its event, and
 // a filter that is a list of alternatives, each a set of facets that must all
-// hold; and whether a trigger fires only for attacks with given facets, which
-// a feature whose effect needs one of those facts requires. It does not model
+// hold; whether a trigger fires only for attacks with given facets, which a
+// feature whose effect needs one of those facts requires; and whether it fires
+// for every attack, which a feature that acts on any attack requires. It does not model
 // what a feature does once it fires, its costs or its once-per-turn limits.
 
 module attackOutcomeTriggerCore {
   type AttackOutcomeEvent =
+    | AttackMade
     | AttackHit
+    | CriticalHit
     | AttackMissed
     | AttackDamageDealt
 
@@ -37,6 +49,25 @@ module attackOutcomeTriggerCore {
     | CreatureTarget
     | ObjectTarget
 
+  // An attack roll uses one of the six abilities, or the attacker's
+  // spellcasting ability, whichever that is (Alter Self's Natural Weapons).
+  type AttackAbility =
+    | StrengthAttack
+    | DexterityAttack
+    | ConstitutionAttack
+    | IntelligenceAttack
+    | WisdomAttack
+    | CharismaAttack
+    | SpellcastingAbilityAttack
+
+  type AttackTurn =
+    | AttackersTurn
+    | AnotherTurn
+
+  type AttackWeaponMastery =
+    | UsableWeaponMastery
+    | NoWeaponMastery
+
   // A facet a filter alternative leaves out doesn't constrain the attack.
   type AttackSourceFacet =
     | AnyAttackSource
@@ -50,10 +81,25 @@ module attackOutcomeTriggerCore {
     | AnyAttackTarget
     | OnlyAttackTarget(AttackTargetKind)
 
+  type AttackAbilityFacet =
+    | AnyAttackAbility
+    | OnlyAttackAbility(AttackAbility)
+
+  type AttackTurnFacet =
+    | AnyAttackTurn
+    | OnlyAttackTurn(AttackTurn)
+
+  type AttackWeaponMasteryFacet =
+    | AnyWeaponMastery
+    | OnlyWeaponMastery(AttackWeaponMastery)
+
   type AttackOutcomeFacets = {
     attackSource: AttackSourceFacet,
     attackRange: AttackRangeFacet,
     target: AttackTargetFacet,
+    attackAbility: AttackAbilityFacet,
+    turn: AttackTurnFacet,
+    weaponMastery: AttackWeaponMasteryFacet,
   }
 
   // The filter's alternatives are a non-empty list in the runtime; an empty
@@ -67,12 +113,18 @@ module attackOutcomeTriggerCore {
     attackSource: AttackSource,
     attackRange: AttackRange,
     target: AttackTargetKind,
+    attackAbility: AttackAbility,
+    turn: AttackTurn,
+    weaponMastery: AttackWeaponMastery,
   }
 
   pure val unconstrainedFacets: AttackOutcomeFacets = {
     attackSource: AnyAttackSource,
     attackRange: AnyAttackRange,
     target: AnyAttackTarget,
+    attackAbility: AnyAttackAbility,
+    turn: AnyAttackTurn,
+    weaponMastery: AnyWeaponMastery,
   }
 
   pure def attackSourceFacetHolds(
@@ -99,6 +151,30 @@ module attackOutcomeTriggerCore {
     | OnlyAttackTarget(required) => required == target
   }
 
+  pure def attackAbilityFacetHolds(
+    facet: AttackAbilityFacet,
+    ability: AttackAbility,
+  ): bool = match facet {
+    | AnyAttackAbility => true
+    | OnlyAttackAbility(required) => required == ability
+  }
+
+  pure def attackTurnFacetHolds(
+    facet: AttackTurnFacet,
+    turn: AttackTurn,
+  ): bool = match facet {
+    | AnyAttackTurn => true
+    | OnlyAttackTurn(required) => required == turn
+  }
+
+  pure def attackWeaponMasteryFacetHolds(
+    facet: AttackWeaponMasteryFacet,
+    weaponMastery: AttackWeaponMastery,
+  ): bool = match facet {
+    | AnyWeaponMastery => true
+    | OnlyWeaponMastery(required) => required == weaponMastery
+  }
+
   pure def attackOutcomeFacetsHold(
     facets: AttackOutcomeFacets,
     facts: AttackOutcomeFacts,
@@ -106,6 +182,9 @@ module attackOutcomeTriggerCore {
     attackSourceFacetHolds(facets.attackSource, facts.attackSource),
     attackRangeFacetHolds(facets.attackRange, facts.attackRange),
     attackTargetFacetHolds(facets.target, facts.target),
+    attackAbilityFacetHolds(facets.attackAbility, facts.attackAbility),
+    attackTurnFacetHolds(facets.turn, facts.turn),
+    attackWeaponMasteryFacetHolds(facets.weaponMastery, facts.weaponMastery),
   }
 
   pure def attackOutcomeFilterMatches(
@@ -141,6 +220,30 @@ module attackOutcomeTriggerCore {
     | OnlyAttackTarget(_) => required == named
   }
 
+  pure def attackAbilityFacetRequired(
+    required: AttackAbilityFacet,
+    named: AttackAbilityFacet,
+  ): bool = match required {
+    | AnyAttackAbility => true
+    | OnlyAttackAbility(_) => required == named
+  }
+
+  pure def attackTurnFacetRequired(
+    required: AttackTurnFacet,
+    named: AttackTurnFacet,
+  ): bool = match required {
+    | AnyAttackTurn => true
+    | OnlyAttackTurn(_) => required == named
+  }
+
+  pure def attackWeaponMasteryFacetRequired(
+    required: AttackWeaponMasteryFacet,
+    named: AttackWeaponMasteryFacet,
+  ): bool = match required {
+    | AnyWeaponMastery => true
+    | OnlyWeaponMastery(_) => required == named
+  }
+
   pure def attackOutcomeFacetsNameRequired(
     required: AttackOutcomeFacets,
     named: AttackOutcomeFacets,
@@ -148,6 +251,9 @@ module attackOutcomeTriggerCore {
     attackSourceFacetRequired(required.attackSource, named.attackSource),
     attackRangeFacetRequired(required.attackRange, named.attackRange),
     attackTargetFacetRequired(required.target, named.target),
+    attackAbilityFacetRequired(required.attackAbility, named.attackAbility),
+    attackTurnFacetRequired(required.turn, named.turn),
+    attackWeaponMasteryFacetRequired(required.weaponMastery, named.weaponMastery),
   }
 
   pure def attackOutcomeTriggerFiresOnlyFor(
@@ -158,6 +264,18 @@ module attackOutcomeTriggerCore {
     trigger.on == event,
     trigger.anyOf.foldl(true, (every, facets) =>
       every and attackOutcomeFacetsNameRequired(required, facets)
+    ),
+  }
+
+  // A feature that acts on attacks the facets can't describe, such as a spell
+  // attack, needs a trigger with an alternative that names no facet.
+  pure def attackOutcomeTriggerFiresForEveryAttack(
+    trigger: AttackOutcomeTrigger,
+    event: AttackOutcomeEvent,
+  ): bool = all {
+    trigger.on == event,
+    trigger.anyOf.foldl(false, (found, facets) =>
+      found or facets == unconstrainedFacets
     ),
   }
 

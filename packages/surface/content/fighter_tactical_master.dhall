@@ -16,7 +16,11 @@ let tacticalMaster =
       , mechanics =
           { family = "weapon_mastery_property_replacement"
           , trigger =
-              { kind = "attack_with_weapon_mastery_property_you_can_use" }
+              { kind = "attack_outcome"
+              , on = "attack_made"
+              , filter.anyOf =
+                [ { attackSource = "weapon", weaponMastery = "usable" } ]
+              }
           , replacement =
               { timing = "for_that_attack"
               , chooseOne = [ "push", "sap", "slow" ]

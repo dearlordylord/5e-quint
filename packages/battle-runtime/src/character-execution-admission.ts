@@ -1706,6 +1706,7 @@ export function unitSupportProcedureExecution(
       }),
       tacticalMasterReplacement: (value) => ({
         kind: value.kind,
+        trigger: value.trigger,
         replacementProperties: value.replacementProperties,
       }),
       weaponMasterySap: (value) => ({

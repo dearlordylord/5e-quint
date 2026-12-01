@@ -16,7 +16,13 @@
       "opportunityAttacks": "does_not_provoke",
       "timing": "immediately_after_trigger",
       "trigger": {
-        "kind": "score_critical_hit"
+        "filter": {
+          "anyOf": [
+            {}
+          ]
+        },
+        "kind": "attack_outcome",
+        "on": "critical_hit"
       }
     },
     "family": "remarkable_athlete",

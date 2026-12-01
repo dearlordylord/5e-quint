@@ -1,6 +1,17 @@
 let HunterOption : Type =
       { id : Text
-      , trigger : { kind : Text }
+      , trigger :
+          { kind : Text
+          , on : Text
+          , filter :
+              { anyOf :
+                  List
+                    { attackSource : Text
+                    , target : Optional Text
+                    , turn : Optional Text
+                    }
+              }
+          }
       , targetPredicate : Optional Text
       , usageLimit : { kind : Text }
       , damage :
@@ -36,7 +47,16 @@ let huntersPrey =
               { kind = "choose_one", replaceOn = "short_or_long_rest" }
           , options =
             [ { id = "colossus_slayer"
-              , trigger = { kind = "hit_creature_with_weapon" }
+              , trigger =
+                  { kind = "attack_outcome"
+                  , on = "attack_hit"
+                  , filter.anyOf =
+                    [ { attackSource = "weapon"
+                      , target = Some "creature"
+                      , turn = None Text
+                      }
+                    ]
+                  }
               , targetPredicate = Some "missing_any_hit_points"
               , usageLimit = { kind = "once_per_turn" }
               , damage =
@@ -57,7 +77,16 @@ let huntersPrey =
                     }
               }
             , { id = "horde_breaker"
-              , trigger = { kind = "make_weapon_attack" }
+              , trigger =
+                  { kind = "attack_outcome"
+                  , on = "attack_made"
+                  , filter.anyOf =
+                    [ { attackSource = "weapon"
+                      , target = None Text
+                      , turn = Some "your_turn"
+                      }
+                    ]
+                  }
               , targetPredicate = None Text
               , usageLimit = { kind = "once_per_turn" }
               , damage =

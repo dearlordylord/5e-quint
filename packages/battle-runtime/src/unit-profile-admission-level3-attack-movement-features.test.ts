@@ -57,7 +57,11 @@ import {
   resolveBattleSubject,
   startBattle,
 } from "./unit-profile-admission.test-support.ts";
-import { battleUnitSupportProfilesForUnit } from "./unit-feature-support.ts";
+import {
+  battleAttackRollMissToHitReplacementSupportForUnit,
+  battleTacticalMasterReplacementSupportForUnit,
+  battleUnitSupportProfilesForUnit,
+} from "./unit-feature-support.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
   characterCreature,
@@ -291,7 +295,10 @@ const huntersPreyWoundedTargetWeaponDamageSupport = {
   kind: HUNTERS_PREY_SUPPORT_PROFILE,
   huntersPrey: {
     kind: "woundedTargetWeaponDamage",
-    trigger: "hitCreatureWithWeapon",
+    trigger: {
+      on: "attackHit",
+      filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+    },
     targetPredicate: "missingAnyHitPoints",
     usageLimit: "oncePerTurn",
     damage: {
@@ -306,7 +313,10 @@ const huntersPreyNearbyDifferentTargetSameWeaponAttackSupport = {
   kind: HUNTERS_PREY_SUPPORT_PROFILE,
   huntersPrey: {
     kind: "nearbyDifferentTargetSameWeaponAttack",
-    trigger: "makeWeaponAttack",
+    trigger: {
+      on: "attackMade",
+      filter: { anyOf: [{ attackSource: "weapon", turn: "attackersTurn" }] },
+    },
     usageLimit: "oncePerTurn",
     extraAttack: {
       weapon: "sameWeapon",
@@ -1541,6 +1551,109 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
               ...remarkableAthlete.mechanics.abilityCheck,
               skill: "acrobatics",
             },
+          },
+        }),
+      ),
+    ).toBe("unsupported");
+  });
+
+  // Each reader acts on the attacks the runtime can describe, so a trigger
+  // wider than that isn't admitted.
+  test("attack outcome triggers wider than their feature's reader aren't admitted", () => {
+    const weaponOnly = {
+      kind: "attack_outcome",
+      filter: { anyOf: [{ attackSource: "weapon" }] },
+    } as const;
+    const remarkableAthlete = unitLibrary.requireUnit(
+      fighterRemarkableAthleteUnitId,
+    );
+    const peerlessAim = unitLibrary.requireUnit("feat_boon_of_combat_prowess");
+    const huntersPrey = unitLibrary.requireUnit("ranger_hunters_prey");
+    const tacticalMaster = unitLibrary.requireUnit("fighter_tactical_master");
+    if (
+      remarkableAthlete.kind !== "class_feature" ||
+      remarkableAthlete.mechanics.family !== "remarkable_athlete" ||
+      peerlessAim.kind !== "feat" ||
+      peerlessAim.mechanics.family !== "triggered_replacement" ||
+      huntersPrey.kind !== "class_feature" ||
+      huntersPrey.mechanics.family !== "hunters_prey" ||
+      tacticalMaster.kind !== "class_feature" ||
+      tacticalMaster.mechanics.family !== "weapon_mastery_property_replacement"
+    ) {
+      throw new Error("Expected the attack outcome feature mechanics.");
+    }
+    const [colossusSlayer, hordeBreaker] = huntersPrey.mechanics.options;
+
+    // Remarkable Athlete and Peerless Aim act on any attack, a spell attack
+    // too, so they need a trigger that fires for every attack.
+    expect(
+      battleRemarkableAthleteSupportForUnit(
+        unitMechanicsVariant(remarkableAthlete, {
+          id: "synthetic_remarkable_athlete_weapon_critical_hit",
+          mechanics: {
+            ...remarkableAthlete.mechanics,
+            criticalHitMovement: {
+              ...remarkableAthlete.mechanics.criticalHitMovement,
+              trigger: { ...weaponOnly, on: "critical_hit" },
+            },
+          },
+        }),
+      ),
+    ).toBe("unsupported");
+    expect(
+      battleAttackRollMissToHitReplacementSupportForUnit(
+        unitMechanicsVariant(peerlessAim, {
+          id: "synthetic_peerless_aim_weapon_miss",
+          mechanics: {
+            ...peerlessAim.mechanics,
+            trigger: { ...weaponOnly, on: "attack_missed" },
+          },
+        }),
+      ),
+    ).toBe("unsupported");
+    // Colossus Slayer's damage needs a creature, Horde Breaker's extra attack
+    // the attacker's turn and Tactical Master a weapon with a usable mastery.
+    expect(
+      battleHuntersPreySupportForUnit(
+        unitMechanicsVariant(huntersPrey, {
+          id: "synthetic_colossus_slayer_any_target",
+          mechanics: {
+            ...huntersPrey.mechanics,
+            options: [
+              {
+                ...colossusSlayer,
+                trigger: { ...weaponOnly, on: "attack_hit" },
+              },
+              hordeBreaker,
+            ],
+          },
+        }),
+      ),
+    ).toBe("unsupported");
+    expect(
+      battleHuntersPreySupportForUnit(
+        unitMechanicsVariant(huntersPrey, {
+          id: "synthetic_horde_breaker_any_turn",
+          mechanics: {
+            ...huntersPrey.mechanics,
+            options: [
+              colossusSlayer,
+              {
+                ...hordeBreaker,
+                trigger: { ...weaponOnly, on: "attack_made" },
+              },
+            ],
+          },
+        }),
+      ),
+    ).toBe("unsupported");
+    expect(
+      battleTacticalMasterReplacementSupportForUnit(
+        unitMechanicsVariant(tacticalMaster, {
+          id: "synthetic_tactical_master_any_weapon",
+          mechanics: {
+            ...tacticalMaster.mechanics,
+            trigger: { ...weaponOnly, on: "attack_made" },
           },
         }),
       ),

@@ -145,4 +145,22 @@ describe("Surface Attack Outcome Trigger labels", () => {
       "(attack_hit: weapon, melee attack, against creature or unarmed_strike or any attack)",
     );
   });
+
+  test("labels the ability, turn and weapon mastery facets", () => {
+    expect(
+      describeAttackOutcomeTrigger({
+        kind: "attack_outcome",
+        on: "attack_made",
+        filter: {
+          anyOf: [
+            {
+              attackAbility: "str",
+              turn: "your_turn",
+              weaponMastery: "usable",
+            },
+          ],
+        },
+      }),
+    ).toBe("(attack_made: str-based, on your_turn, weapon mastery usable)");
+  });
 });

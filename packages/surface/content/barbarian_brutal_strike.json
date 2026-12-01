@@ -4,6 +4,11 @@
   "id": "barbarian_brutal_strike",
   "kind": "class_feature",
   "mechanics": {
+    "chosenAttackRoll": {
+      "advantageForgone": true,
+      "attackMustNotHaveDisadvantage": true,
+      "prerequisiteUnitId": "barbarian_reckless_attack"
+    },
     "damage": {
       "damageType": "same_as_attack",
       "dice": {
@@ -49,11 +54,16 @@
       }
     ],
     "trigger": {
-      "advantageForgone": true,
-      "attackMustNotHaveDisadvantage": true,
-      "kind": "reckless_attack_strength_attack_hit",
-      "prerequisiteUnitId": "barbarian_reckless_attack",
-      "timing": "on_your_turn"
+      "filter": {
+        "anyOf": [
+          {
+            "attackAbility": "str",
+            "turn": "your_turn"
+          }
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_hit"
     }
   },
   "name": "Brutal Strike",

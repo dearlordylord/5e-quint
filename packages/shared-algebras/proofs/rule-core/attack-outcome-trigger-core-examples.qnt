@@ -43,6 +43,61 @@ module attackOutcomeTriggerCoreExamples {
     attackSource: WeaponAttack,
     attackRange: MeleeAttack,
     target: CreatureTarget,
+    attackAbility: StrengthAttack,
+    turn: AttackersTurn,
+    weaponMastery: UsableWeaponMastery,
+  }
+
+  // Remarkable Athlete: "immediately after you score a Critical Hit".
+  pure val remarkableAthleteTrigger: AttackOutcomeTrigger = {
+    on: CriticalHit,
+    anyOf: [unconstrainedFacets],
+  }
+
+  // Brutal Strike: "one Strength-based attack roll of your choice on your turn".
+  pure val brutalStrikeTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: [{
+      ...unconstrainedFacets,
+      attackAbility: OnlyAttackAbility(StrengthAttack),
+      turn: OnlyAttackTurn(AttackersTurn),
+    }],
+  }
+
+  // Tactical Master: "When you attack with a weapon whose mastery property you
+  // can use".
+  pure val tacticalMasterTrigger: AttackOutcomeTrigger = {
+    on: AttackMade,
+    anyOf: [{
+      ...unconstrainedFacets,
+      attackSource: OnlyAttackSource(WeaponAttack),
+      weaponMastery: OnlyWeaponMastery(UsableWeaponMastery),
+    }],
+  }
+
+  run criticalHitTriggerFiresOnlyAtTheCriticalHit = all {
+    assert(attackOutcomeTriggerFires(remarkableAthleteTrigger, CriticalHit, meleeWeaponAttackOnACreature)),
+    assert(not(attackOutcomeTriggerFires(remarkableAthleteTrigger, AttackHit, meleeWeaponAttackOnACreature))),
+  }
+
+  run abilityTurnAndWeaponMasteryFacetsReadTheAttack = all {
+    assert(attackOutcomeTriggerFires(brutalStrikeTrigger, AttackHit, meleeWeaponAttackOnACreature)),
+    assert(not(attackOutcomeTriggerFires(
+      brutalStrikeTrigger,
+      AttackHit,
+      { ...meleeWeaponAttackOnACreature, attackAbility: DexterityAttack },
+    ))),
+    assert(not(attackOutcomeTriggerFires(
+      brutalStrikeTrigger,
+      AttackHit,
+      { ...meleeWeaponAttackOnACreature, turn: AnotherTurn },
+    ))),
+    assert(attackOutcomeTriggerFires(tacticalMasterTrigger, AttackMade, meleeWeaponAttackOnACreature)),
+    assert(not(attackOutcomeTriggerFires(
+      tacticalMasterTrigger,
+      AttackMade,
+      { ...meleeWeaponAttackOnACreature, weaponMastery: NoWeaponMastery },
+    ))),
   }
 
   run creatureWeaponHitFiresOnlyForAWeaponHitOnACreature = all {
@@ -153,5 +208,24 @@ module attackOutcomeTriggerCoreExamples {
       onACreature,
     ))),
     assert(attackOutcomeTriggerFiresOnlyFor(savageAttackerTrigger, AttackHit, unconstrainedFacets)),
+  }
+
+  // Remarkable Athlete and Peerless Aim act on any attack, a spell attack too,
+  // so their trigger must fire for every attack at its event.
+  pure val peerlessAimTrigger: AttackOutcomeTrigger = {
+    on: AttackMissed,
+    anyOf: [unconstrainedFacets],
+  }
+
+  run firesForEveryAttackNeedsAnUnconstrainedAlternative = all {
+    assert(attackOutcomeTriggerFiresForEveryAttack(remarkableAthleteTrigger, CriticalHit)),
+    assert(attackOutcomeTriggerFiresForEveryAttack(peerlessAimTrigger, AttackMissed)),
+    assert(not(attackOutcomeTriggerFiresForEveryAttack(peerlessAimTrigger, AttackHit))),
+    assert(not(attackOutcomeTriggerFiresForEveryAttack(savageAttackerTrigger, AttackHit))),
+    assert(attackOutcomeTriggerFiresForEveryAttack(
+      { on: AttackHit, anyOf: [weaponHitOnACreature, unconstrainedFacets] },
+      AttackHit,
+    )),
+    assert(not(attackOutcomeTriggerFiresForEveryAttack({ on: AttackHit, anyOf: [] }, AttackHit))),
   }
 }

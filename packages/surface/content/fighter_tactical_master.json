@@ -14,7 +14,16 @@
       "timing": "for_that_attack"
     },
     "trigger": {
-      "kind": "attack_with_weapon_mastery_property_you_can_use"
+      "filter": {
+        "anyOf": [
+          {
+            "attackSource": "weapon",
+            "weaponMastery": "usable"
+          }
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_made"
     }
   },
   "name": "Tactical Master",

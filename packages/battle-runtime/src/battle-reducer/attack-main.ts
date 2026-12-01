@@ -31,6 +31,7 @@ import { Match } from "effect";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 
 import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
+import { attackOutcomeFilterMatches } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 
 import {
   damageAmount as toDamageAmount,
@@ -226,6 +227,8 @@ import {
   recordAttackRollMissToHitReplacementUsed,
   selectedAttackDamageRiders,
   selectedAttackRollMissToHitReplacement,
+  attackOutcomeFactsForCharacterAttack,
+  CREATURE_ATTACK_TARGET,
   selectedWeaponDamage,
 } from "./statblock-attacks.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
@@ -434,14 +437,11 @@ function recklessAttackIsAvailableOrActiveForBrutalStrike(
   );
 }
 
-type BrutalStrikeEligibleAttack =
-  | (Extract<SupportedAttackActionOption, { readonly kind: "weapon" }> & {
-      readonly ability: "str";
-    })
-  | (Extract<
-      SupportedAttackActionOption,
-      { readonly kind: "unarmedStrike" }
-    > & { readonly attackAbility: "str" });
+/** Brutal Strike's damage is "of the same type dealt by the weapon or Unarmed Strike". */
+type BrutalStrikeEligibleAttack = Extract<
+  SupportedAttackActionOption,
+  { readonly kind: "weapon" | "unarmedStrike" }
+>;
 
 type BrutalStrikeSelection = {
   readonly attackerId: CombatantId;
@@ -458,23 +458,33 @@ function brutalStrikeSelection(
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
 ): BrutalStrikeSelection | null {
-  if (
-    currentActorId(state) !== attackerId ||
-    !attackUsesStrengthWeaponOrUnarmedStrike(attack)
-  ) {
+  if (attack.kind === "statBlockAttack") {
     return null;
   }
   const attacker = state.combatants.get(attackerId);
   if (attacker?.origin.kind !== "character") {
     return null;
   }
+  // Brutal Strike is chosen for an attack roll before it is rolled and acts
+  // if that roll hits, so the choice is offered for an attack its trigger's
+  // filter matches; admission pins the trigger's event to the hit.
+  const facts = attackOutcomeFactsForCharacterAttack(
+    state,
+    attackerId,
+    attack,
+    CREATURE_ATTACK_TARGET,
+  );
   for (const binding of attacker.origin.execution.procedureBindings) {
     const procedure = binding.procedure;
     if (
       (procedure.kind === "unitFeature" ||
         procedure.kind === "unitSupportProfile") &&
       typeof procedure.execution === "object" &&
-      procedure.execution.kind === BRUTAL_STRIKE_SUPPORT_PROFILE
+      procedure.execution.kind === BRUTAL_STRIKE_SUPPORT_PROFILE &&
+      attackOutcomeFilterMatches(
+        procedure.execution.brutalStrike.trigger.filter,
+        facts,
+      )
     ) {
       return {
         attackerId,
@@ -1002,15 +1012,6 @@ function brutalStrikeForcefulBlowMovementHole(
     movementBudgetFeet: budget.movementBudgetFeet,
     speedKinds: budget.speedKinds,
   };
-}
-
-function attackUsesStrengthWeaponOrUnarmedStrike(
-  attack: SupportedAttackActionOption,
-): attack is BrutalStrikeEligibleAttack {
-  return (
-    (attack.kind === "weapon" && attack.ability === "str") ||
-    (attack.kind === "unarmedStrike" && attack.attackAbility === "str")
-  );
 }
 
 function attackDamageTypeForBrutalStrike(attack: BrutalStrikeEligibleAttack) {

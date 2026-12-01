@@ -24,7 +24,13 @@
       "kind": "start_of_next_turn"
     },
     "trigger": {
-      "kind": "miss_with_attack_roll"
+      "filter": {
+        "anyOf": [
+          {}
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_missed"
     }
   },
   "name": "Boon of Combat Prowess",

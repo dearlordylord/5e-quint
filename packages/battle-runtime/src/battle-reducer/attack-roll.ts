@@ -521,6 +521,7 @@ export function applyWeaponMasterySapOnHit(input: {
   const { state, attacker, target, attack } = input;
   const attackerId = attacker.combatantId;
   const selectedMastery = selectedWeaponMasteryProperty({
+    state: input.state,
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,
@@ -660,6 +661,7 @@ export function applyWeaponMasteryPushOnHit(input: {
   | { readonly tag: "invalid"; readonly message: string } {
   const { attacker, target } = input;
   const selectedMastery = selectedWeaponMasteryProperty({
+    state: input.state,
     attacker,
     attack: input.attack,
     target: CREATURE_ATTACK_TARGET,
@@ -759,6 +761,7 @@ export function applyWeaponMasterySlowAfterDamage(input: {
   const { attacker, target } = input;
   const attackerId = attacker.combatantId;
   const selectedMastery = selectedWeaponMasteryProperty({
+    state: input.state,
     attacker,
     attack: input.attack,
     target: CREATURE_ATTACK_TARGET,
@@ -1205,7 +1208,6 @@ export function huntersPreyHordeBreakerSelection(
     // Horde Breaker's second attack uses the same weapon, which a throw has
     // already sent out of the attacker's hand.
     weaponAttackIsThrown(attack) ||
-    currentActorId(state) !== attackerId ||
     !state.combatants.has(targetId)
   ) {
     return null;
@@ -1214,6 +1216,12 @@ export function huntersPreyHordeBreakerSelection(
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
+  const facts = attackOutcomeFactsForCharacterAttack(
+    state,
+    attackerId,
+    attack,
+    CREATURE_ATTACK_TARGET,
+  );
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) => {
       const procedure = candidate.procedure;
@@ -1227,7 +1235,12 @@ export function huntersPreyHordeBreakerSelection(
         typeof procedure.execution === "object" &&
         procedure.execution.kind === HUNTERS_PREY_SUPPORT_PROFILE &&
         procedure.execution.huntersPrey.kind ===
-          "nearbyDifferentTargetSameWeaponAttack"
+          "nearbyDifferentTargetSameWeaponAttack" &&
+        attackOutcomeTriggerFires(
+          procedure.execution.huntersPrey.trigger,
+          "attackMade",
+          facts,
+        )
       );
     },
   );
@@ -1327,6 +1340,7 @@ function weaponMasteryCleaveSelection(
   const attacker = state.combatants.get(attackerId);
   if (attacker === undefined) return null;
   return selectedWeaponMasteryProperty({
+    state,
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,
@@ -1340,6 +1354,8 @@ function tacticalMasterReplacementSelection(
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
 ): TacticalMasterReplacementSelection | null {
+  // The replacement is offered with the attacker's own attack decisions, so
+  // only on the attacker's turn.
   if (attack.kind !== "weapon" || currentActorId(state) !== attackerId) {
     return null;
   }
@@ -1347,15 +1363,23 @@ function tacticalMasterReplacementSelection(
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
-  if (!("masteryProperty" in attack.weapon)) {
-    return null;
-  }
+  const facts = attackOutcomeFactsForCharacterAttack(
+    state,
+    attackerId,
+    attack,
+    CREATURE_ATTACK_TARGET,
+  );
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) =>
       candidate.procedure.kind === "unitSupportProfile" &&
       typeof candidate.procedure.execution === "object" &&
       candidate.procedure.execution.kind ===
-        TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
+        TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE &&
+      attackOutcomeTriggerFires(
+        candidate.procedure.execution.trigger,
+        "attackMade",
+        facts,
+      ),
   );
   return binding === undefined ||
     binding.procedure.kind !== "unitSupportProfile" ||
@@ -1406,6 +1430,7 @@ function creatureSizeIsAtMost(
  * attack against this kind of target.
  */
 export function selectedWeaponMasteryProperty(input: {
+  readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly attack: SupportedAttackActionOption;
   readonly target: AttackTargetKind;
@@ -1428,7 +1453,12 @@ export function selectedWeaponMasteryProperty(input: {
   if (!isCharacterBattleCreatureState(attacker)) {
     return null;
   }
-  const facts = attackOutcomeFactsForCharacterAttack(attack, input.target);
+  const facts = attackOutcomeFactsForCharacterAttack(
+    input.state,
+    attacker.combatantId,
+    attack,
+    input.target,
+  );
   const binding = attacker.origin.execution.procedureBindings.find(
     (candidate) =>
       candidate.procedure.kind === "unitSupportProfile" &&

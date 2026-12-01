@@ -28,7 +28,10 @@ import {
   traceResetCadence,
 } from "./tracer-activated-abilities.ts";
 
-import { traceOnHitTriggerMechanics } from "./tracer-mastery.ts";
+import {
+  describeAttackOutcomeTrigger,
+  traceOnHitTriggerMechanics,
+} from "./tracer-mastery.ts";
 
 export function traceClassFeatureMechanics(
   m: ClassFeatureMechanics,
@@ -266,7 +269,8 @@ export function traceClassFeatureMechanics(
           label:
             `remarkable_athlete\n${m.initiative.roll} ${m.initiative.kind}\n` +
             `${m.abilityCheck.ability} ${m.abilityCheck.skill} ${m.abilityCheck.kind}\n` +
-            `${m.criticalHitMovement.trigger.kind}\n${m.criticalHitMovement.distance.kind}\n${m.criticalHitMovement.opportunityAttacks}`,
+            `${describeAttackOutcomeTrigger(m.criticalHitMovement.trigger)}\n` +
+            `${m.criticalHitMovement.distance.kind}\n${m.criticalHitMovement.opportunityAttacks}`,
         });
         return [remarkableId];
       },
@@ -318,7 +322,8 @@ export function traceClassFeatureMechanics(
           category: "procedure",
           atomKind: "brutal_strike",
           label:
-            `brutal_strike\n${m.trigger.kind}:${m.trigger.prerequisiteUnitId}\n` +
+            `brutal_strike\n${describeAttackOutcomeTrigger(m.trigger)}\n` +
+            `after ${m.chosenAttackRoll.prerequisiteUnitId}\n` +
             `${m.damage.dice.dice}d${m.damage.dice.dieSize} ${m.damage.damageType}\n` +
             m.options.map((option) => option.id).join(" | "),
         });
@@ -345,7 +350,7 @@ export function traceClassFeatureMechanics(
           category: "procedure",
           atomKind: "weapon_mastery_property_replacement",
           label:
-            `weapon_mastery_property_replacement\n${m.trigger.kind}\n` +
+            `weapon_mastery_property_replacement\n${describeAttackOutcomeTrigger(m.trigger)}\n` +
             `${m.replacement.timing}\n` +
             m.replacement.chooseOne.join(" | "),
         });

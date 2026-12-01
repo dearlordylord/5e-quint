@@ -1103,6 +1103,7 @@ function resolveReactionAttackDamagePath(
   }
   return Match.value(
     resolveWeaponMasteryGraze({
+      state: input.context.input.state,
       attacker: input.context.reactor,
       attack: input.attack,
       hit: input.hit,

@@ -5,13 +5,21 @@
 // this weapon"; "Graze": "If your attack roll with this weapon misses a
 // creature"; "Slow": "If you hit a creature with this weapon and deal damage to
 // it"; .references/srd-5.2.1/feats.md "Savage Attacker": "when you hit a target
-// with a weapon". This algebra owns whether one attack matches such a trigger;
+// with a weapon"; classes.md "Remarkable Athlete": "immediately after you
+// score a Critical Hit"; "Tactical Master": "When you attack with a weapon
+// whose mastery property you can use"; "Brutal Strike": "one Strength-based
+// attack roll of your choice on your turn". spells.md "Alter Self" Natural
+// Weapons: "you use your spellcasting ability modifier for the attack and
+// damage rolls". This algebra owns whether one attack matches such a trigger;
 // each feature still owns what it does once it fires.
+import { ABILITIES } from "@dnd/shared/game-facts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 
 /** The points in an attack that a feature's trigger can name. */
 export const ATTACK_OUTCOME_EVENTS = [
+  "attackMade",
   "attackHit",
+  "criticalHit",
   "attackMissed",
   "attackDamageDealt",
 ] as const;
@@ -34,6 +42,25 @@ export const ATTACK_TARGET_KINDS = ["creature", "object"] as const;
 export type AttackTargetKind = (typeof ATTACK_TARGET_KINDS)[number];
 
 /**
+ * The ability an attack roll uses: one of the six, or the attacker's
+ * spellcasting ability, as Alter Self's Natural Weapons use, whichever ability
+ * that is.
+ */
+export const ATTACK_ROLL_ABILITIES = [...ABILITIES, "spellcasting"] as const;
+export type AttackRollAbility = (typeof ATTACK_ROLL_ABILITIES)[number];
+
+/** Whether the attack is made on the attacker's own turn. */
+export const ATTACK_TURNS = ["attackersTurn", "anotherTurn"] as const;
+export type AttackTurn = (typeof ATTACK_TURNS)[number];
+
+/**
+ * Whether the attack is made with a weapon whose mastery property the attacker
+ * can use.
+ */
+export const ATTACK_WEAPON_MASTERIES = ["usable", "none"] as const;
+export type AttackWeaponMastery = (typeof ATTACK_WEAPON_MASTERIES)[number];
+
+/**
  * One alternative of a filter. Every facet it names must hold; a facet it
  * leaves out doesn't constrain the attack.
  */
@@ -41,6 +68,10 @@ export type AttackOutcomeFacets = {
   readonly attackSource?: AttackSource;
   readonly attackRange?: AttackRange;
   readonly target?: AttackTargetKind;
+  /** The ability the attack roll uses, as in "a Strength-based attack roll". */
+  readonly attackAbility?: AttackRollAbility;
+  readonly turn?: AttackTurn;
+  readonly weaponMastery?: AttackWeaponMastery;
 };
 
 /** An attack matches the filter when it matches any one of its alternatives. */
@@ -59,7 +90,26 @@ export type AttackOutcomeFacts = {
   readonly attackSource: AttackSource;
   readonly attackRange: AttackRange;
   readonly target: AttackTargetKind;
+  readonly attackAbility: AttackRollAbility;
+  readonly turn: AttackTurn;
+  readonly weaponMastery: AttackWeaponMastery;
 };
+
+/**
+ * Every facet a filter alternative can name. The `satisfies` clause needs each
+ * key of the facets type, so a facet added there is compared here too.
+ */
+const ATTACK_OUTCOME_FACET_NAMES = {
+  attackSource: true,
+  attackRange: true,
+  target: true,
+  attackAbility: true,
+  turn: true,
+  weaponMastery: true,
+} as const satisfies Record<keyof AttackOutcomeFacets, true>;
+const ATTACK_OUTCOME_FACETS = Object.keys(
+  ATTACK_OUTCOME_FACET_NAMES,
+) as readonly (keyof AttackOutcomeFacets)[];
 
 /** Whether every facet the alternative names holds for the attack. */
 export function attackOutcomeFacetsHold(
@@ -74,12 +124,8 @@ function facetsAgreeWhereNamed(
   named: AttackOutcomeFacets,
   values: AttackOutcomeFacets,
 ): boolean {
-  return (
-    (named.attackSource === undefined ||
-      named.attackSource === values.attackSource) &&
-    (named.attackRange === undefined ||
-      named.attackRange === values.attackRange) &&
-    (named.target === undefined || named.target === values.target)
+  return ATTACK_OUTCOME_FACETS.every(
+    (facet) => named[facet] === undefined || named[facet] === values[facet],
   );
 }
 
@@ -117,6 +163,23 @@ export function attackOutcomeTriggerFiresOnlyFor(
     trigger.on === event &&
     trigger.filter.anyOf.every((facets) =>
       facetsAgreeWhereNamed(required, facets),
+    )
+  );
+}
+
+/**
+ * Whether the trigger fires at the given event for every attack: some
+ * alternative of its filter names no facet. A feature that acts on attacks a
+ * filter can't describe, such as a spell attack, admits only such a trigger.
+ */
+export function attackOutcomeTriggerFiresForEveryAttack(
+  trigger: AttackOutcomeTrigger,
+  event: AttackOutcomeEvent,
+): boolean {
+  return (
+    trigger.on === event &&
+    trigger.filter.anyOf.some((facets) =>
+      ATTACK_OUTCOME_FACETS.every((facet) => facets[facet] === undefined),
     )
   );
 }

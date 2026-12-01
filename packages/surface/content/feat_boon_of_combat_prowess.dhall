@@ -13,7 +13,11 @@ let boonOfCombatProwess =
         , family = "triggered_replacement"
         , optional = True
         , resetCadence.kind = "start_of_next_turn"
-        , trigger.kind = "miss_with_attack_roll"
+        , trigger =
+          { kind = "attack_outcome"
+          , on = "attack_missed"
+          , filter.anyOf = [ {=} ]
+          }
         }
       , name = "Boon of Combat Prowess"
       , provenance =

@@ -99,6 +99,7 @@ import {
   speciesHalflingLuckUnitId,
 } from "./unit-profile-admission.test-support.ts";
 import { describe, expect, test } from "vitest";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
@@ -583,6 +584,56 @@ describe("battle runtime: Weapon Mastery", () => {
     expect(
       selectedNonSapWeapon.combatants.get(goblinId)?.activeEffects,
     ).toEqual([]);
+  });
+
+  test("Fighter Tactical Master is offered only for an attack its trigger's filter matches", () => {
+    const tacticalMaster = unitLibrary.requireUnit("fighter_tactical_master");
+    if (
+      tacticalMaster.kind !== "class_feature" ||
+      tacticalMaster.mechanics.family !== "weapon_mastery_property_replacement"
+    ) {
+      throw new Error("Expected Tactical Master mechanics.");
+    }
+    const dexterityOnly = decodeUnitRecordSync({
+      ...tacticalMaster,
+      id: "synthetic_tactical_master_dexterity",
+      mechanics: {
+        ...tacticalMaster.mechanics,
+        trigger: {
+          ...tacticalMaster.mechanics.trigger,
+          filter: {
+            anyOf: [
+              {
+                attackSource: "weapon",
+                weaponMastery: "usable",
+                attackAbility: "dex",
+              },
+            ],
+          },
+        },
+      },
+    });
+    const state = fighterVsGoblinBattle({
+      characterUnitRefs: tacticalMasterReplacementUnitRefs().map((unitRef) =>
+        "unit" in unitRef && unitRef.unit.id === tacticalMaster.id
+          ? supportedBattleUnitRef(dexterityOnly)
+          : unitRef,
+      ),
+      weaponMasteries: longswordWeaponMasterySelections(),
+    });
+    const subject = fighterAttackSubject(state);
+    const targetHole = attackInitialTargetHole(state, subject);
+
+    // The Strength longsword attack isn't Dexterity-based, so no replacement
+    // choice comes before its attack roll.
+    requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [targetFill(targetHole, goblinId)],
+      }),
+      "attackRoll",
+    );
   });
 
   test("Fighter Tactical Master can replace Longsword Sap with Push for one attack", () => {

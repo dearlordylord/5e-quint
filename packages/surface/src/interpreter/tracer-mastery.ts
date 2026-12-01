@@ -222,6 +222,13 @@ function describeAttackOutcomeFacets(facets: AttackOutcomeFacets): string {
       ? undefined
       : `${facets.attackRange} attack`,
     facets.target === undefined ? undefined : `against ${facets.target}`,
+    facets.attackAbility === undefined
+      ? undefined
+      : `${facets.attackAbility}-based`,
+    facets.turn === undefined ? undefined : `on ${facets.turn}`,
+    facets.weaponMastery === undefined
+      ? undefined
+      : `weapon mastery ${facets.weaponMastery}`,
   ].filter((part) => part !== undefined);
   return parts.length === 0 ? "any attack" : parts.join(", ");
 }

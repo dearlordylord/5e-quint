@@ -34,9 +34,12 @@ let brutalStrike =
       , mechanics =
           { family = "brutal_strike"
           , trigger =
-              { kind = "reckless_attack_strength_attack_hit"
-              , prerequisiteUnitId = "barbarian_reckless_attack"
-              , timing = "on_your_turn"
+              { kind = "attack_outcome"
+              , on = "attack_hit"
+              , filter.anyOf = [ { attackAbility = "str", turn = "your_turn" } ]
+              }
+          , chosenAttackRoll =
+              { prerequisiteUnitId = "barbarian_reckless_attack"
               , advantageForgone = True
               , attackMustNotHaveDisadvantage = True
               }

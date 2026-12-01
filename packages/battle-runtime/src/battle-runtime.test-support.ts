@@ -1,3 +1,4 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
@@ -1481,6 +1482,7 @@ export function tacticalMasterReplacementUnitRefs(): Extract<
       supportProfiles: [
         {
           kind: TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
+          trigger: TACTICAL_MASTER_TRIGGER,
           replacementProperties: TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES,
         },
       ],
@@ -4660,6 +4662,30 @@ export function testRangedCleaveLongbowUnitRef(): BattleUnitRef {
   };
 }
 
+/** Colossus Slayer's trigger: "When you hit a creature with a weapon". */
+export const COLOSSUS_SLAYER_TRIGGER = {
+  on: "attackHit",
+  filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+} as const satisfies AttackOutcomeTrigger;
+
+/**
+ * Horde Breaker's trigger: "Once on each of your turns when you make an attack
+ * with a weapon".
+ */
+export const HORDE_BREAKER_TRIGGER = {
+  on: "attackMade",
+  filter: { anyOf: [{ attackSource: "weapon", turn: "attackersTurn" }] },
+} as const satisfies AttackOutcomeTrigger;
+
+/**
+ * Tactical Master's trigger: "When you attack with a weapon whose mastery
+ * property you can use".
+ */
+export const TACTICAL_MASTER_TRIGGER = {
+  on: "attackMade",
+  filter: { anyOf: [{ attackSource: "weapon", weaponMastery: "usable" }] },
+} as const satisfies AttackOutcomeTrigger;
+
 /** A Hunter's Prey unit ref with the chosen option's support profile. */
 export function huntersPreyUnitRef(
   optionId: "colossusSlayer" | "hordeBreaker",
@@ -4669,7 +4695,7 @@ export function huntersPreyUnitRef(
     optionId === "colossusSlayer"
       ? {
           kind: "woundedTargetWeaponDamage" as const,
-          trigger: "hitCreatureWithWeapon" as const,
+          trigger: COLOSSUS_SLAYER_TRIGGER,
           targetPredicate: "missingAnyHitPoints" as const,
           usageLimit: "oncePerTurn" as const,
           damage: {
@@ -4680,7 +4706,7 @@ export function huntersPreyUnitRef(
         }
       : {
           kind: "nearbyDifferentTargetSameWeaponAttack" as const,
-          trigger: "makeWeaponAttack" as const,
+          trigger: HORDE_BREAKER_TRIGGER,
           usageLimit: "oncePerTurn" as const,
           extraAttack: {
             weapon: "sameWeapon" as const,

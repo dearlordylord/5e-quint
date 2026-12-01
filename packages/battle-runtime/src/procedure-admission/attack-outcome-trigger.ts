@@ -10,7 +10,9 @@ import type {
 } from "@dnd/surface/surface/types";
 
 const ATTACK_OUTCOME_EVENT_BY_AUTHORED_EVENT = {
+  attack_made: "attackMade",
   attack_hit: "attackHit",
+  critical_hit: "criticalHit",
   attack_missed: "attackMissed",
   attack_damage_dealt: "attackDamageDealt",
 } as const satisfies Record<
@@ -26,6 +28,16 @@ const ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET = {
   },
   attackRange: { melee: "melee", ranged: "ranged" },
   target: { creature: "creature", object: "object" },
+  attackAbility: {
+    str: "str",
+    dex: "dex",
+    con: "con",
+    int: "int",
+    wis: "wis",
+    cha: "cha",
+  },
+  turn: { your_turn: "attackersTurn", another_turn: "anotherTurn" },
+  weaponMastery: { usable: "usable", none: "none" },
 } as const satisfies {
   readonly [Facet in AuthoredAttackOutcomeFacet]: Record<
     NonNullable<AuthoredAttackOutcomeFacets[Facet]>,
@@ -63,6 +75,24 @@ const ATTACK_OUTCOME_FACET_PARSERS: {
     target === undefined
       ? {}
       : { target: ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.target[target] },
+  attackAbility: ({ attackAbility }) =>
+    attackAbility === undefined
+      ? {}
+      : {
+          attackAbility:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackAbility[attackAbility],
+        },
+  turn: ({ turn }) =>
+    turn === undefined
+      ? {}
+      : { turn: ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.turn[turn] },
+  weaponMastery: ({ weaponMastery }) =>
+    weaponMastery === undefined
+      ? {}
+      : {
+          weaponMastery:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponMastery[weaponMastery],
+        },
 };
 
 /** Parses a record's attack outcome trigger into the runtime's vocabulary. */

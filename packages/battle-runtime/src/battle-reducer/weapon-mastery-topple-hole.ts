@@ -29,6 +29,7 @@ export function weaponMasteryToppleSavingThrowHole({
 }): BattleUnitFeatureSavingThrowOutcomeHole | null {
   const attackerId = attacker.combatantId;
   const selection = selectedWeaponMasteryProperty({
+    state,
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,

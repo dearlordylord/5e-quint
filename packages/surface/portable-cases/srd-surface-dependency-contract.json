@@ -17,6 +17,13 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.chosenAttackRoll.prerequisiteUnitId",
+      "fieldName": "prerequisiteUnitId",
+      "targetKind": "unit",
+      "relation": "unit-reference"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.creature.normalForms[].statBlockId",
       "fieldName": "statBlockId",
       "targetKind": "statBlock",
@@ -119,13 +126,6 @@
       "fieldName": "resourceUnitId",
       "targetKind": "unit",
       "relation": "resource-link"
-    },
-    {
-      "sourceKind": "unit",
-      "path": "mechanics.trigger.prerequisiteUnitId",
-      "fieldName": "prerequisiteUnitId",
-      "targetKind": "unit",
-      "relation": "unit-reference"
     },
     {
       "sourceKind": "unit",

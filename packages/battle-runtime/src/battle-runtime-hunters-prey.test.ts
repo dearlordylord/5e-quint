@@ -1695,6 +1695,100 @@ describe("battle runtime: Hunter's Prey", () => {
     ).toBe(1);
   });
 
+  test("Hunter's Prey options act only for attacks their trigger's filter matches", () => {
+    const dexterityWeaponOnly = (on: "attackHit" | "attackMade") =>
+      ({
+        on,
+        filter: {
+          anyOf: [
+            {
+              attackSource: "weapon",
+              target: "creature",
+              attackAbility: "dex",
+              turn: "attackersTurn",
+            },
+          ],
+        },
+      }) as const;
+    const withTrigger = (
+      optionId: "colossusSlayer" | "hordeBreaker",
+      trigger: ReturnType<typeof dexterityWeaponOnly>,
+    ) => {
+      const ref = huntersPreyUnitRef(optionId);
+      return {
+        ...ref,
+        supportProfiles: ref.supportProfiles.map((profile) =>
+          typeof profile === "object" && profile.kind === "huntersPrey"
+            ? { ...profile, huntersPrey: { ...profile.huntersPrey, trigger } }
+            : profile,
+        ),
+      };
+    };
+    const stateWith = (unitRef: ReturnType<typeof withTrigger>) =>
+      startBattleSessionRight({
+        battleId: battleId("battle-hunters-prey-trigger-filter"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            characterUnitRefs: [unitRef],
+            attack: testLongswordAttack(),
+          }),
+          statBlockCreatureInit({ initiative: 10, currentHp: 6 }),
+          statBlockCreatureInit({
+            combatantId: skeletonId,
+            statBlockName: "Second Target",
+            initiative: 9,
+          }),
+        ],
+      }).state;
+
+    // The Strength longsword attack isn't Dexterity-based.
+    const colossusState = stateWith(
+      withTrigger("colossusSlayer", dexterityWeaponOnly("attackHit")),
+    );
+    const colossusSubject = fighterAttackSubject(colossusState, "Longsword");
+    const colossusTarget = attackInitialTargetHole(
+      colossusState,
+      colossusSubject,
+    );
+    const damage = attackDamageHoleAfterHit(
+      colossusState,
+      colossusTarget,
+      attackRollHoleAfterTarget(
+        colossusState,
+        colossusTarget,
+        colossusSubject,
+        goblinId,
+      ),
+      { total: 15, naturalD20: 10 },
+      colossusSubject,
+      goblinId,
+    );
+    expect(damage).not.toHaveProperty("attackDamageRiders");
+
+    const hordeState = stateWith(
+      withTrigger("hordeBreaker", dexterityWeaponOnly("attackMade")),
+    );
+    const hordeSubject = fighterAttackSubject(hordeState, "Longsword");
+    const hordeTarget = attackInitialTargetHole(hordeState, hordeSubject);
+    const hordeRoll = attackRollHoleAfterTarget(
+      hordeState,
+      hordeTarget,
+      hordeSubject,
+      goblinId,
+    );
+    requireResolved(
+      resolveBattleSubject({
+        state: hordeState,
+        subject: hordeSubject,
+        fills: [
+          targetFill(hordeTarget, goblinId),
+          attackRollFill(hordeRoll, { total: 7, naturalD20: 2 }),
+        ],
+      }),
+    );
+  });
+
   test("Horde Breaker can be declined after the original weapon attack misses", () => {
     const { state, subject, primaryFills, decision } =
       hordeBreakerAfterPrimaryMissFixture({

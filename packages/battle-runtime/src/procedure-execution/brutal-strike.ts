@@ -1,3 +1,4 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { MovementDeltaFeet, MovementFeet } from "@dnd/shared/types";
 
 export type BrutalStrikeOptionId = (typeof BRUTAL_STRIKE_OPTION_IDS)[number];
@@ -8,8 +9,8 @@ export const BRUTAL_STRIKE_OPTION_IDS = [
 ] as const;
 
 export type BrutalStrikeProfile = {
-  readonly trigger: {
-    readonly kind: "recklessAttackStrengthAttackHit";
+  readonly trigger: AttackOutcomeTrigger;
+  readonly chosenAttackRoll: {
     readonly advantageForgone: true;
     readonly attackMustNotHaveDisadvantage: true;
   };

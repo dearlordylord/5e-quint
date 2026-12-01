@@ -37,6 +37,8 @@ import {
   testLongswordAttack,
   unitFeatureDecisionFill,
   unitLibrary,
+  COLOSSUS_SLAYER_TRIGGER,
+  HORDE_BREAKER_TRIGGER,
 } from "./battle-runtime.test-support.ts";
 
 type HuntersPreyProjection = {
@@ -574,7 +576,7 @@ function huntersPreyUnitRef(optionId: HuntersPreyOptionId): BattleUnitRef {
     optionId === "colossusSlayer"
       ? {
           kind: "woundedTargetWeaponDamage" as const,
-          trigger: "hitCreatureWithWeapon" as const,
+          trigger: COLOSSUS_SLAYER_TRIGGER,
           targetPredicate: "missingAnyHitPoints" as const,
           usageLimit: "oncePerTurn" as const,
           damage: {
@@ -585,7 +587,7 @@ function huntersPreyUnitRef(optionId: HuntersPreyOptionId): BattleUnitRef {
         }
       : {
           kind: "nearbyDifferentTargetSameWeaponAttack" as const,
-          trigger: "makeWeaponAttack" as const,
+          trigger: HORDE_BREAKER_TRIGGER,
           usageLimit: "oncePerTurn" as const,
           extraAttack: {
             weapon: "sameWeapon" as const,
