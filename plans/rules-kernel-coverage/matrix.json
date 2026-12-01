@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 196,
-    "covered": 185,
+    "total": 197,
+    "covered": 186,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 156,
       "character-creation": 20,
-      "character-sheet": 15,
+      "character-sheet": 16,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 185,
+      "covered": 186,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7236,6 +7236,41 @@
         "ASSUMPTIONS.md#a81-a-numeric-spell-effect-is-as-potent-as-the-size-of-its-change"
       ],
       "title": "Of the castings of one spell on a creature, only the most potent numeric effect of each kind applies, or the most recent of equally potent castings, while effects of different spells add up"
+    },
+    {
+      "id": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.mbt.test.ts",
+          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-find-familiar-ritual.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["character-sheet.find-familiar-ritual-progress"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt"
+      ],
+      "reason": "The Wizard reads the selected spellbook and spends no Spell Slot. Only certified continuous casting advances the attempt. Interruption discards progress, and reaching the authored casting time plus the Ritual surcharge admits a single familiar effect.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/find-familiar-ritual.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 1: Ritual Adept",
+        ".references/srd-5.2.1/spells.md#Casting without Slots",
+        ".references/srd-5.2.1/spells.md#Longer Casting Times",
+        ".references/srd-5.2.1/spells.md#Find Familiar",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration"
+      ],
+      "title": "Character Sheet retains progress for Wizard spellbook casting of Find Familiar as a Ritual"
     }
   ],
   "battleHoleFrontier": [
@@ -10496,6 +10531,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ongoing-feature-size-change"
+    },
+    {
+      "obligationIds": ["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"],
+      "profileId": "character-sheet.find-familiar-ritual-progress"
     }
   ],
   "qntOwnerRoles": [
@@ -14532,6 +14571,30 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Admits and advances certified spellbook Ritual casting intervals, interrupts on loss of casting ability and admits the terminal effect only at the required duration.",
+      "obligationIds": ["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Converts a minute or hour casting time to the common six-second increment consumed by longer casting procedures.",
+      "obligationIds": ["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Closed Wizard Find Familiar examples exercise the Ritual duration, casting evidence, interruption, restart and terminal effect.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "The Sheet fixture exercises the order of retained casting commands, stale cursors, interruption and settlement against the Character Sheet owner.",
+      "obligationIds": [],
+      "ownerPath": "packages/character-sheet-runtime/character-sheet-find-familiar-ritual.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [
@@ -16253,6 +16316,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core-examples.qnt",
       "role": "proof-only"
     },
@@ -16294,6 +16367,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-attack-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt",
       "role": "semantic-core"
     },
     {
@@ -22589,6 +22667,35 @@
         "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "constant-val",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt",
+        "packages/character-sheet-runtime/character-sheet-find-familiar-ritual.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -22786,6 +22893,7 @@
     "character-sheet.dream-session-invocation",
     "character-sheet.druid-circle-land-spell-access",
     "character-sheet.fighter-heroic-warrior",
+    "character-sheet.find-familiar-ritual-progress",
     "character-sheet.font-of-magic-slot-to-sorcery-points",
     "character-sheet.font-of-magic-sorcery-points-to-spell-slot",
     "character-sheet.geas-session-invocation",
