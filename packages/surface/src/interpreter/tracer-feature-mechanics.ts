@@ -516,6 +516,16 @@ export function traceClassFeatureMechanics(
         });
         return [accessId];
       },
+      marked_damage_secondary_target: (m) => {
+        const damageId = ids("marked-damage-secondary-target");
+        nodes.push({
+          id: damageId,
+          category: "procedure",
+          atomKind: m.family,
+          label: `${m.trigger.kind} (${m.spellId})\noptional, ${m.usageLimit.kind}\n${m.target.kind} within ${m.target.withinFeetOfOriginalTarget} feet of marked creature\n${m.damage.kind}`,
+        });
+        return [damageId];
+      },
       marked_creature_defenses_disclosure: (m) => {
         const disclosureId = ids("marked-creature-defenses-disclosure");
         nodes.push({

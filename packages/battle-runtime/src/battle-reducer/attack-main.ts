@@ -1,3 +1,8 @@
+import {
+  withMarkedAttackDamage,
+  type SettleAttackDamage,
+} from "./marked-secondary-damage.ts";
+import { openPrimaryAttackAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import { qualifiedAttackRollMode } from "./attack-roll.ts";
 import * as Result from "effect/Result";
 // Main Attack action resolution extracted from attack-resolution.ts.
@@ -1732,6 +1737,40 @@ export function resolveSelectedAttackProcedure<
   selectedAttack: Attack,
   spendSelectedAttackProcedure: SpendAttackProcedure<Attack>,
 ): BattleResolutionResult {
+  const supportsMarkedDamage =
+    input.subject.tag === "action" &&
+    input.subject.action === "attack" &&
+    (selectedAttack.kind === "weapon" ||
+      selectedAttack.kind === "unarmedStrike");
+  if (supportsMarkedDamage)
+    return withMarkedAttackDamage(input, (host, settle) =>
+      resolveSelectedAttackBeforeDamage(
+        host,
+        selectedAttack,
+        spendSelectedAttackProcedure,
+        settle,
+      ),
+    );
+  return resolveSelectedAttackBeforeDamage(
+    input,
+    selectedAttack,
+    spendSelectedAttackProcedure,
+    (damage) => ({
+      tag: "settled",
+      state: applyAttackDamageAmount(damage),
+      consumed: 0,
+    }),
+  );
+}
+
+function resolveSelectedAttackBeforeDamage<
+  Attack extends BoundSupportedAttackActionOption,
+>(
+  input: AttackProcedureResolutionInput,
+  selectedAttack: Attack,
+  spendSelectedAttackProcedure: SpendAttackProcedure<Attack>,
+  settleDamage: SettleAttackDamage,
+): BattleResolutionResult {
   let attack = selectedAttack;
   const pendingAttackDamageReductions =
     input.pendingAttackDamageReductions ?? [];
@@ -3071,26 +3110,34 @@ export function resolveSelectedAttackProcedure<
       );
     }
     /* v8 ignore stop -- @preserve */
-    const fixedDamageAppliedState = applyAttackDamageAmount({
-      state: grapplerPunchAndGrab.state,
-      attackerId,
-      targetId: target.combatantId,
-      damageAmount: toDamageAmount(reducedFixedDamageAmount),
-      deathFailuresAtZeroHp: critical ? 2 : 1,
-      damageDisposition: fillSet.damageDisposition,
-      attackDamageRiders: [],
-      concentrationSavingThrow: primaryConcentrationSavingThrow,
-      saveGatedConditionDamageRepeatSave: {
-        kind: "repeatSave",
-        fills: primaryDamageRepeatSaveFills,
-        occurrenceKey:
-          saveGatedConditionDamageOccurrenceKeyForHole(ATTACK_ROLL_HOLE_ID),
+    const fixedDamage = settleDamage(
+      {
+        state: grapplerPunchAndGrab.state,
+        attackerId,
+        targetId: target.combatantId,
+        damageAmount: toDamageAmount(reducedFixedDamageAmount),
+        deathFailuresAtZeroHp: critical ? 2 : 1,
+        damageDisposition: fillSet.damageDisposition,
+        attackDamageRiders: [],
+        concentrationSavingThrow: primaryConcentrationSavingThrow,
+        saveGatedConditionDamageRepeatSave: {
+          kind: "repeatSave",
+          fills: primaryDamageRepeatSaveFills,
+          occurrenceKey:
+            saveGatedConditionDamageOccurrenceKeyForHole(ATTACK_ROLL_HOLE_ID),
+        },
+        linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+          primaryConcentrationSavingThrows,
+        spatialFacts: fillSet.targetSpatialFacts,
+        relationshipDecisions: relationshipCheck.decisions,
       },
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        primaryConcentrationSavingThrows,
-      spatialFacts: fillSet.targetSpatialFacts,
-      relationshipDecisions: relationshipCheck.decisions,
-    });
+      ATTACK_ROLL_HOLE_ID,
+    );
+    if (fixedDamage.tag === "invalid")
+      return invalidResult(input.state, "invalidFill", fixedDamage.message);
+    if (fixedDamage.tag === "needsHoles")
+      return needsHolesResult(input.state, input.subject, fixedDamage.holes);
+    const fixedDamageAppliedState = fixedDamage.state;
     // A weapon has one mastery property per attack, so Slow never applies to
     // Graze miss damage.
     const fixedDamageWithWeaponMasterySpeedReductionState =
@@ -3123,6 +3170,24 @@ export function resolveSelectedAttackProcedure<
         damageSourceId: attackerId,
       }),
     } satisfies BattleAfterDamageEvent;
+    if (fixedDamage.deferredMarkedSecondary !== undefined)
+      return withOpenHandTechniqueShovePushes(
+        openPrimaryAttackAfterDamageSequenceInterruptWindow({
+          state: spent.state,
+          subject: input.subject,
+          firstTargetId: target.combatantId,
+          attack,
+          fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+          events: [primaryAfterDamageEvent],
+          deferredMarkedSecondary: fixedDamage.deferredMarkedSecondary,
+          objectDamages: [],
+          objectIgnitions: [],
+          droppedObjects: [],
+          handledInterruptTrigger: input.handledInterruptTrigger,
+          attackResolvers: ATTACK_RESOLVERS,
+        }),
+        shovePushes,
+      );
     const primaryAfterDamageReactionWindow = maybeOpenInterruptWindow(
       spent.state,
       {
@@ -3635,28 +3700,36 @@ export function resolveSelectedAttackProcedure<
       );
     }
     /* v8 ignore stop -- @preserve */
-    const damageAppliedState = applyAttackDamageAmount({
-      state: grapplerPunchAndGrab.state,
-      attackerId,
-      targetId: target.combatantId,
-      damageAmount: toDamageAmount(reducedDamageAmount),
-      deathFailuresAtZeroHp: critical ? 2 : 1,
-      damageDisposition: fillSet.damageDisposition,
-      attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
-      weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
-      concentrationSavingThrow: primaryConcentrationSavingThrow,
-      saveGatedConditionDamageRepeatSave: {
-        kind: "repeatSave",
-        fills: primaryDamageRepeatSaveFills,
-        occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-          fillSet.damageRoll.holeId,
-        ),
+    const rolledDamage = settleDamage(
+      {
+        state: grapplerPunchAndGrab.state,
+        attackerId,
+        targetId: target.combatantId,
+        damageAmount: toDamageAmount(reducedDamageAmount),
+        deathFailuresAtZeroHp: critical ? 2 : 1,
+        damageDisposition: fillSet.damageDisposition,
+        attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+        weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
+        concentrationSavingThrow: primaryConcentrationSavingThrow,
+        saveGatedConditionDamageRepeatSave: {
+          kind: "repeatSave",
+          fills: primaryDamageRepeatSaveFills,
+          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
+            fillSet.damageRoll.holeId,
+          ),
+        },
+        linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+          primaryConcentrationSavingThrows,
+        spatialFacts: fillSet.targetSpatialFacts,
+        relationshipDecisions: relationshipCheck.decisions,
       },
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        primaryConcentrationSavingThrows,
-      spatialFacts: fillSet.targetSpatialFacts,
-      relationshipDecisions: relationshipCheck.decisions,
-    });
+      fillSet.damageRoll.holeId,
+    );
+    if (rolledDamage.tag === "invalid")
+      return invalidResult(input.state, "invalidFill", rolledDamage.message);
+    if (rolledDamage.tag === "needsHoles")
+      return needsHolesResult(input.state, input.subject, rolledDamage.holes);
+    const damageAppliedState = rolledDamage.state;
     const cunningStrike = resolveCunningStrikeAfterAttackDamage({
       state: damageAppliedState,
       selected: selectedCunningStrike,
@@ -3725,6 +3798,24 @@ export function resolveSelectedAttackProcedure<
         damageSourceId: attackerId,
       }),
     } satisfies BattleAfterDamageEvent;
+    if (rolledDamage.deferredMarkedSecondary !== undefined)
+      return withOpenHandTechniqueShovePushes(
+        openPrimaryAttackAfterDamageSequenceInterruptWindow({
+          state: spent.state,
+          subject: input.subject,
+          firstTargetId: target.combatantId,
+          attack,
+          fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+          events: [primaryAfterDamageEvent],
+          deferredMarkedSecondary: rolledDamage.deferredMarkedSecondary,
+          objectDamages: [],
+          objectIgnitions: [],
+          droppedObjects: [],
+          handledInterruptTrigger: input.handledInterruptTrigger,
+          attackResolvers: ATTACK_RESOLVERS,
+        }),
+        [...shovePushes, ...brutalStrikeApplied.shovePushes],
+      );
     const primaryAfterDamageReactionWindow = maybeOpenInterruptWindow(
       spent.state,
       {

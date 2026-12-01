@@ -393,6 +393,7 @@ export {
   CunningStrikeMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
+  MarkedDamageSecondaryTargetMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
   MagicEquipmentVariantSchema,
   MagicItemVariantSchema,

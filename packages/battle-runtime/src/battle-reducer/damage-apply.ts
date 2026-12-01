@@ -1000,7 +1000,7 @@ function applySaveGatedConditionWithRepeatDamageRepeatSaves(
   );
 }
 
-export function applyAttackDamageAmount(input: {
+export type AttackDamageApplication = {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
@@ -1020,12 +1020,14 @@ export function applyAttackDamageAmount(input: {
   readonly relationshipDecisions?:
     | BattleDamageRelationshipDecisions
     | undefined;
-}): BattleState {
+};
+
+export function attackHitPointDamageApplication(
+  input: AttackDamageApplication,
+) {
   const target = input.state.combatants.get(input.targetId);
-  if (target == null) {
-    return input.state;
-  }
-  const afterDamage = applyBattleHitPointDamage({
+  if (target === undefined) return undefined;
+  return {
     state: input.state,
     target,
     damageAmount: Number(input.damageAmount),
@@ -1039,7 +1041,22 @@ export function applyAttackDamageAmount(input: {
       input.saveGatedConditionDamageRepeatSave,
     spatialFacts: input.spatialFacts ?? [],
     ...optionalProperty("relationshipDecisions", input.relationshipDecisions),
-  });
+  };
+}
+
+export function applyAttackDamageAmount(
+  input: AttackDamageApplication,
+): BattleState {
+  const damage = attackHitPointDamageApplication(input);
+  return damage === undefined
+    ? input.state
+    : finishAttackDamageApplication(input, applyBattleHitPointDamage(damage));
+}
+
+export function finishAttackDamageApplication(
+  input: AttackDamageApplication,
+  afterDamage: BattleState,
+): BattleState {
   return normalizeBattleGrapples(
     recordAttackDamageUnitsUsed(
       afterDamage,

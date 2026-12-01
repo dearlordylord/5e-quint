@@ -70,11 +70,14 @@ import {
   dismissDruidWildShapeForm,
 } from "./druid-wild-shape.ts";
 import {
-  applyBattleHitPointDamage,
   applyHpHealing,
   breakBattleConcentration,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
+import {
+  belongsToMarkedSecondaryDamage,
+  settleAttributedCreatureDamage,
+} from "./marked-secondary-damage.ts";
 import { damageAmountByTypeAfterTargetAdjustments } from "./damage-helpers.ts";
 import {
   extendSavingThrowOngoingFeatures,
@@ -693,7 +696,10 @@ function resolveMagicActionAreaSaveDamageHealingUnitFeature(
       candidate.resourcePoolRef ===
       unitFeature.damageHealing.spends.resourcePoolRef,
   );
-  if (resource === undefined || !resourceHasUsesRemaining(resource)) {
+  if (
+    resource?.usesRemaining === undefined ||
+    !resourceHasUsesRemaining(resource)
+  ) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -710,7 +716,7 @@ function resolveMagicActionAreaSaveDamageHealingUnitFeature(
   }
 
   const fills = magicActionAreaSaveDamageHealingFills(
-    input.fills,
+    input.fills.filter((fill) => !belongsToMarkedSecondaryDamage(fill)),
     input.subject.procedureRef,
     unitFeature,
   );
@@ -794,6 +800,11 @@ function resolveMagicActionAreaSaveDamageHealingUnitFeature(
   return resolveMagicActionAreaSaveDamageHealingAfterSpend({
     input,
     actor,
+    damageOccurrenceId: paidAreaDamageOccurrenceId(
+      fills.value.damageRoll.holeId,
+      resource.resourcePoolRef,
+      resource.usesRemaining,
+    ),
     damageType: unitFeature.damageHealing.damage.damageType,
     damageTargetIds: validation.damageTargetIds,
     outcomesByTargetId: validation.outcomesByTargetId,
@@ -907,19 +918,30 @@ function resolveUnitFeatureAreaDamageEntries(input: {
   return { tag: "ok", entries };
 }
 
+function paidAreaDamageOccurrenceId(
+  rollId: BattleHoleId,
+  pool: CharacterBattleResourceState["resourcePoolRef"],
+  usesBeforePayment: NonNullable<CharacterBattleResourceState["usesRemaining"]>,
+): BattleHoleId {
+  return holeId(JSON.stringify([rollId, pool, usesBeforePayment]));
+}
+
 function applyUnitFeatureAreaDamageEntries(input: {
   readonly state: BattleState;
   readonly entries: readonly UnitFeatureAreaDamageEntry[];
   readonly damageSourceId: CombatantId;
+  readonly damageOccurrenceId: BattleHoleId;
+  readonly fills: readonly BattleFill[];
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
-}): BattleState {
-  return input.entries.reduce<BattleState>((state, entry) => {
+}): ReturnType<typeof settleAttributedCreatureDamage> {
+  const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
+  let consumed = 0;
+  let state = input.state;
+  for (const entry of input.entries) {
     const target = state.combatants.get(entry.targetId);
-    /* v8 ignore start -- @preserve -- Damage-entry discovery proves every target exists, and damage application preserves combatant-map membership. */
-    if (target === undefined) return state;
-    /* v8 ignore stop -- @preserve */
-    return normalizeBattleGrapples(
-      applyBattleHitPointDamage({
+    if (target === undefined) continue;
+    const result = settleAttributedCreatureDamage(
+      {
         saveGatedConditionDamageRepeatSave: entry.damageRepeatSave.context,
         state,
         target,
@@ -927,13 +949,26 @@ function applyUnitFeatureAreaDamageEntries(input: {
         deathFailuresAtZeroHp: 1,
         damageSourceId: input.damageSourceId,
         spatialFacts: input.spatialFacts,
-      }),
+      },
+      input.damageOccurrenceId,
+      featureFills.slice(consumed),
     );
-  }, input.state);
+    if (result.tag !== "settled") return result;
+    consumed += result.consumed;
+    state = normalizeBattleGrapples(result.state);
+  }
+  return consumed === featureFills.length
+    ? { tag: "settled", state, consumed }
+    : {
+        tag: "invalid",
+        message:
+          "Secondary damage fills require an eligible damage occurrence.",
+      };
 }
 
 function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
   readonly input: UnitFeatureBattleResolutionInput;
+  readonly damageOccurrenceId: BattleHoleId;
   readonly actor: CharacterBattleCreatureState;
   readonly stateAfterSpend: BattleState;
   readonly damageTargetIds: readonly CombatantId[];
@@ -969,12 +1004,23 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
       damage.missingHoles,
     );
   }
-  const stateAfterDamage = applyUnitFeatureAreaDamageEntries({
+  const applied = applyUnitFeatureAreaDamageEntries({
+    damageOccurrenceId: input.damageOccurrenceId,
+    fills: input.input.fills,
     state: input.stateAfterSpend,
     entries: damage.entries,
     damageSourceId: input.actor.combatantId,
     spatialFacts: input.savingThrows.spatialFacts ?? [],
   });
+  if (applied.tag === "invalid")
+    return invalidResult(input.input.state, "invalidFill", applied.message);
+  if (applied.tag === "needsHoles")
+    return needsHolesResult(
+      input.input.state,
+      input.input.subject,
+      applied.holes,
+    );
+  const stateAfterDamage = applied.state;
   const healingTarget = stateAfterDamage.combatants.get(input.healingTargetId);
   /* v8 ignore start -- @preserve -- Validation proves the healing target exists, and damage application preserves combatant-map membership. */
   if (healingTarget === undefined) {
@@ -1847,7 +1893,10 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
   resource: CharacterBattleResourceState,
   unitFeature: AttackActionAreaSaveDamageReplacementProfile,
 ): BattleResolutionResult {
-  if (!resourceHasUsesRemaining(resource)) {
+  if (
+    resource.usesRemaining === undefined ||
+    !resourceHasUsesRemaining(resource)
+  ) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -1856,7 +1905,7 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
   }
 
   const fills = attackActionAreaSaveDamageReplacementFills(
-    input.fills,
+    input.fills.filter((fill) => !belongsToMarkedSecondaryDamage(fill)),
     actor,
     unitFeature,
     input.subject.procedureRef,
@@ -1964,6 +2013,12 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
     relationshipFacts,
   );
   if (validation.damageTargetIds.length === 0) {
+    if (input.fills.some(belongsToMarkedSecondaryDamage))
+      return invalidResult(
+        input.state,
+        "invalidFill",
+        "No target took the triggering damage.",
+      );
     return {
       tag: "resolved",
       state: stateAfterSpend,
@@ -1984,6 +2039,11 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
   return resolveAttackActionAreaSaveDamageAfterSpend({
     input,
     actor,
+    damageOccurrenceId: paidAreaDamageOccurrenceId(
+      damageRoll.holeId,
+      resource.resourcePoolRef,
+      resource.usesRemaining,
+    ),
     stateAfterSpend,
     damageTargetIds: validation.damageTargetIds,
     outcomesByTargetId: validation.outcomesByTargetId,
@@ -1996,6 +2056,7 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
 
 function resolveAttackActionAreaSaveDamageAfterSpend(input: {
   readonly input: UnitFeatureBattleResolutionInput;
+  readonly damageOccurrenceId: BattleHoleId;
   readonly actor: CharacterBattleCreatureState;
   readonly stateAfterSpend: BattleState;
   readonly damageTargetIds: readonly CombatantId[];
@@ -2029,12 +2090,23 @@ function resolveAttackActionAreaSaveDamageAfterSpend(input: {
       damage.missingHoles,
     );
   }
-  const stateAfterDamage = applyUnitFeatureAreaDamageEntries({
+  const applied = applyUnitFeatureAreaDamageEntries({
+    damageOccurrenceId: input.damageOccurrenceId,
+    fills: input.input.fills,
     state: input.stateAfterSpend,
     entries: damage.entries,
     damageSourceId: input.actor.combatantId,
     spatialFacts: input.savingThrows.spatialFacts ?? [],
   });
+  if (applied.tag === "invalid")
+    return invalidResult(input.input.state, "invalidFill", applied.message);
+  if (applied.tag === "needsHoles")
+    return needsHolesResult(
+      input.input.state,
+      input.input.subject,
+      applied.holes,
+    );
+  const stateAfterDamage = applied.state;
   return {
     tag: "resolved",
     state: stateAfterDamage,

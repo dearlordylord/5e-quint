@@ -53,10 +53,8 @@ import { battleStatBlockProjectionFailureMessage } from "../stat-block-projectio
 
 import {
   characterUnitProcedureBindings,
-  characterExecutionWithSpellInvocations,
-  bindAuthoredSelectedSpellInvocation,
-  characterSpellProcedureExecution,
-  spellInvocationMatchesExecution,
+  admitCharacterSpellInvocationBindings,
+  bindMarkedSecondaryDamageFeature,
 } from "../character-execution-admission.ts";
 import {
   battleCreatureStateAdmissionFromInit,
@@ -127,7 +125,10 @@ function battleInitializationIssue(
   facts: BattleStateInitIssueFacts,
   message: string,
   ownerPath?: readonly (string | number)[],
-): BattleInitializationLeafIssue {
+): Extract<
+  BattleInitializationLeafIssue,
+  { readonly tag: "battleStateInitIssue" }
+> {
   return {
     tag: "battleStateInitIssue",
     message,
@@ -138,13 +139,25 @@ function battleInitializationIssue(
 
 function characterSpellProcedureInitializationIssue(
   combatantId: CombatantId,
-  issue: RegisteredSpellProcedureAdmissionIssue,
+  issue: RegisteredSpellProcedureAdmissionIssue | BattleUnitSupportProfileIssue,
   issueIndex: number,
   ownerPath?: readonly (string | number)[],
 ): Extract<
   BattleInitializationLeafIssue,
-  { readonly kind: "characterSpellProcedureInvalid" }
+  | { readonly tag: "battleStateInitIssue" }
+  | { readonly kind: "characterSpellProcedureInvalid" }
 > {
+  if (issue.tag === "battleUnitSupportProfileIssue")
+    return battleInitializationIssue(
+      {
+        kind: "characterAdmissionInvalid",
+        combatantId,
+        phase: "executionBindings",
+        issueIndex,
+      },
+      issue.message,
+      ownerPath,
+    );
   return {
     tag: "battleAdmissionInitIssue",
     kind: "characterSpellProcedureInvalid",
@@ -1535,8 +1548,11 @@ function admitCharacterSpellExecution(input: {
   | {
       readonly tag: "rejected";
       readonly issues: readonly [
-        RegisteredSpellProcedureAdmissionIssue,
-        ...RegisteredSpellProcedureAdmissionIssue[],
+        RegisteredSpellProcedureAdmissionIssue | BattleUnitSupportProfileIssue,
+        ...(
+          | RegisteredSpellProcedureAdmissionIssue
+          | BattleUnitSupportProfileIssue
+        )[],
       ];
     } {
   const admitted = admittedSpellActs(
@@ -1545,10 +1561,19 @@ function admitCharacterSpellExecution(input: {
     input.runtimeContext.spellcastingPresentationSource,
   );
   if (admitted.tag === "rejected") return admitted;
-  const execution = characterExecutionWithSpellInvocations(
+  const spellBindings = admitCharacterSpellInvocationBindings(
     input.combatant.origin.execution,
     admitted.invocations,
   );
+  const bound = bindMarkedSecondaryDamageFeature({
+    execution: spellBindings.execution,
+    unitRefs: input.runtimeContext.unitPresentationSources,
+    classLevels: input.combatant.origin.classLevels,
+    spells: spellBindings.spellPresentationSources,
+  });
+  if (Result.isFailure(bound))
+    return { tag: "rejected", issues: [bound.failure] };
+  const { execution, unitProcedureOwnership } = bound.success;
   const spawnedCompanionLifecycle = admitted.staticMechanics.find(
     (
       mechanics,
@@ -1579,44 +1604,11 @@ function admitCharacterSpellExecution(input: {
     },
     runtimeContext: {
       ...input.runtimeContext,
-      spellPresentationSources: execution.procedureBindings.flatMap(
-        ({ procedureRef, procedure }) =>
-          Match.value(procedure).pipe(
-            Match.discriminatorsExhaustive("kind")({
-              spellInvocation: () => {
-                const storedExecution = characterSpellProcedureExecution(
-                  execution,
-                  procedureRef,
-                );
-                const invocation =
-                  storedExecution === undefined
-                    ? undefined
-                    : admitted.invocations.find((candidate) =>
-                        spellInvocationMatchesExecution(
-                          candidate,
-                          storedExecution,
-                        ),
-                      );
-                return invocation === undefined
-                  ? []
-                  : [
-                      {
-                        procedureRef,
-                        invocation: bindAuthoredSelectedSpellInvocation(
-                          invocation,
-                          procedureRef,
-                        ),
-                      },
-                    ];
-              },
-              /* v8 ignore next -- @preserve -- Fresh lifecycle admission allocates a new execution, then adds only currently admitted spells, so it cannot contain a retained unavailable spell binding. */
-              unavailableSpellInvocation: () => [],
-              effectOccurrenceSource: () => [],
-              unitFeature: () => [],
-              unitSupportProfile: () => [],
-            }),
-          ),
-      ),
+      spellPresentationSources: spellBindings.spellPresentationSources,
+      unitProcedureOwnership: [
+        ...input.runtimeContext.unitProcedureOwnership,
+        ...unitProcedureOwnership,
+      ],
     },
   };
 }

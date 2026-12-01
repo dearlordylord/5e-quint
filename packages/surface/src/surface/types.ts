@@ -1641,6 +1641,9 @@ function isPassiveClassFeatureUnitRecord(
 export type MarkedCreatureDefensesDisclosureMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.MarkedCreatureDefensesDisclosureMechanicsSchema
 >;
+export type MarkedDamageSecondaryTargetMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.MarkedDamageSecondaryTargetMechanicsSchema
+>;
 export type AttackRollDefenseChoiceMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.AttackRollDefenseChoiceMechanicsSchema
 >;

@@ -139,6 +139,10 @@ export function battleTurnSnapshot(state: BattleState): BattleTurnSnapshot {
     attackRollMadeThisTurn: resources.attackRollMadeThisTurn,
     weaponChangeAfterAttack: resources.weaponChangeAfterAttack,
     brutalStrikeChosenThisTurn: resources.brutalStrike.kind !== "available",
+    ...optionalProperty(
+      "markedDamageSecondaryTargetUses",
+      resources.markedDamageSecondaryTargetUses,
+    ),
     attackDamageRidersUsedThisTurn: resources.attackDamageRidersUsedThisTurn,
     stunningStrikesUsedThisTurn: resources.stunningStrikesUsedThisTurn,
     recklessAttackWhileRagingUsedThisTurn:

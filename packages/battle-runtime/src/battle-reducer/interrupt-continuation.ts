@@ -1,3 +1,17 @@
+import {
+  CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
+  CUNNING_STRIKE_MOVEMENT_HOLE_ID,
+  CUNNING_STRIKE_SAVE_HOLE_ID,
+  CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
+} from "./domain-constants.ts";
+import { optionalProperty } from "../optional-property.ts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  belongsToMarkedSecondaryDamage,
+  deferredMarkedDamageAnswerOffset,
+  settleAttributedAttackDamage,
+} from "./marked-secondary-damage.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import { stateForSubjectContinuation } from "./subject-continuation-phase.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 import { Match } from "effect";
@@ -26,7 +40,10 @@ import type {
   BattleAttackResolvers,
   BattleAttackRouteResolvers,
 } from "./attack-resolvers.ts";
-import { battleFillPrefixAccumulated } from "./battle-fill-equality.ts";
+import {
+  battleFillPrefixAccumulated,
+  battleResubmittedFillKeepsAcceptedFill,
+} from "./battle-fill-equality.ts";
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import {
@@ -45,6 +62,7 @@ import {
   attackDamageContinuationRepeatSaveFrame,
   openAfterDamageSequenceInterruptWindow,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
+  resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
 import { resolveMoveAfterMovement } from "./movement-procedures.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -83,6 +101,10 @@ export function resumeInterruptedProcedure(
       state,
       subject: continuation.subject,
       events: continuation.events,
+      ...optionalProperty(
+        "deferredMarkedSecondary",
+        continuation.deferredMarkedSecondary,
+      ),
       objectDamages: continuation.objectDamages,
       objectIgnitions: continuation.objectIgnitions,
       droppedObjects: continuation.droppedObjects,
@@ -100,6 +122,10 @@ export function resumeInterruptedProcedure(
       attack: continuation.attack,
       fills: continuation.fills,
       events: continuation.events,
+      ...optionalProperty(
+        "deferredMarkedSecondary",
+        continuation.deferredMarkedSecondary,
+      ),
       objectDamages: continuation.objectDamages,
       objectIgnitions: continuation.objectIgnitions,
       droppedObjects: continuation.droppedObjects,
@@ -170,7 +196,50 @@ export function resumeInterruptedProcedure(
   throw new Error("Unhandled interrupted procedure variant.");
 }
 
+export function markedBonusAttackPaymentMatches(
+  state: BattleState,
+  subject: Extract<BattleSubject, { readonly tag: "bonusAction" }>,
+): boolean {
+  if (
+    state.currentTurnResources.currentHasBonusAction ||
+    subject.actorId !== currentActorId(state)
+  )
+    return false;
+  const actor = state.combatants.get(subject.actorId);
+  if (actor?.origin.kind !== "character") return false;
+  if (subject.action === "offHandAttack")
+    return subject.procedureRef === actor.origin.offHandAttack?.procedureRef;
+  return (
+    subject.action === "martialArtsUnarmedStrike" &&
+    subject.procedureRef === actor.origin.unarmedStrike.procedureRef
+  );
+}
+
+export function supportsMarkedAttackDamageContinuation(
+  state: BattleState,
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { readonly kind: "attackDamage" }
+  >,
+): boolean {
+  const primary = continuation.continuation;
+  const participant = continuation.participant;
+  if (participant.tag === "bonusAction")
+    return (
+      primary.kind === "damageOnly" &&
+      markedBonusAttackPaymentMatches(state, participant)
+    );
+  return (
+    continuation.participant.tag === "action" &&
+    continuation.participant.action === "attack" &&
+    primary.kind === "primaryAttackDamage" &&
+    (primary.attack.kind === "weapon" ||
+      primary.attack.kind === "unarmedStrike")
+  );
+}
+
 function resumeAttackDamageInterruptedProcedure(input: {
+  readonly markedDamageFills?: readonly BattleFill[];
   readonly state: BattleState;
   readonly continuation: Extract<
     BattleInterruptedProcedure,
@@ -242,7 +311,7 @@ function resumeAttackDamageInterruptedProcedure(input: {
       DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
     );
   }
-  const damagedState = applyAttackDamageAmount({
+  const application = {
     state,
     attackerId: attackDamageInterruptionParticipantId(continuation),
     targetId: continuation.target.combatantId,
@@ -261,7 +330,41 @@ function resumeAttackDamageInterruptedProcedure(input: {
       continuationConcentrationSavingThrows,
     spatialFacts: attackDamageContinuationTargetSpatialFacts(continuation),
     relationshipDecisions: continuation.continuation.relationshipDecisions,
-  });
+  };
+  const supportsMarkedDamage = supportsMarkedAttackDamageContinuation(
+    state,
+    continuation,
+  );
+  const fills = input.markedDamageFills ?? [];
+  const damage = supportsMarkedDamage
+    ? settleAttributedAttackDamage(
+        application,
+        holeId("battle:resumed-primary-attack-damage"),
+        fills,
+      )
+    : { tag: "settled" as const, state: applyAttackDamageAmount(application) };
+  if (damage.tag === "invalid")
+    return invalidResult(state, "invalidFill", damage.message);
+  if (damage.tag === "needsHoles") {
+    const pendingState: BattleState = {
+      ...state,
+      interruptStack: [
+        ...state.interruptStack,
+        {
+          kind: "attackDamageContinuationMarkedSecondary",
+          continuation,
+          handledInterruptTrigger,
+          acceptedFills: fills,
+        },
+      ],
+    };
+    return needsHolesResult(
+      pendingState,
+      continuation.participant,
+      damage.holes,
+      DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+    );
+  }
   const afterDamageEvent = {
     damageSourceId: attackDamageInterruptionParticipantId(continuation),
     damagedId: continuation.target.combatantId,
@@ -273,11 +376,15 @@ function resumeAttackDamageInterruptedProcedure(input: {
     }),
   } satisfies BattleAfterDamageEvent;
   return resolveAttackDamageContinuationCunningStrike({
-    state: damagedState,
+    state: damage.state,
     frame: {
       kind: "attackDamageContinuationCunningStrike",
       continuation,
       afterDamageEvent,
+      ...("deferredMarkedSecondary" in damage &&
+      damage.deferredMarkedSecondary !== undefined
+        ? { deferredMarkedSecondary: damage.deferredMarkedSecondary }
+        : {}),
       handledInterruptTrigger,
     },
     subject: continuation.participant,
@@ -387,6 +494,91 @@ export class InterruptContinuationExecution {
     });
   }
 
+  resumeMarkedSecondary(input: {
+    readonly state: BattleState;
+    readonly frame: Extract<
+      BattleInterruptFrame,
+      { readonly kind: "attackDamageContinuationMarkedSecondary" }
+    >;
+    readonly fills: readonly BattleFill[];
+  }): BattleResolutionResult {
+    const { frame } = input;
+    if (
+      !supportsMarkedAttackDamageContinuation(
+        input.state,
+        frame.continuation,
+      ) ||
+      input.fills.some((fill) => !belongsToMarkedSecondaryDamage(fill))
+    )
+      return invalidResult(
+        input.state,
+        "invalidFill",
+        "Only marked damage answers belong to this committed attack.",
+      );
+    const accumulated = frame.acceptedFills.every((accepted, index) => {
+      const submitted = input.fills[index];
+      return (
+        submitted !== undefined &&
+        battleResubmittedFillKeepsAcceptedFill(accepted, submitted)
+      );
+    });
+    const added = accumulated
+      ? input.fills.slice(frame.acceptedFills.length)
+      : input.fills;
+    const fills = [...frame.acceptedFills, ...added];
+    const state = {
+      ...input.state,
+      interruptStack: input.state.interruptStack.slice(0, -1),
+    };
+    const result = resumeAttackDamageInterruptedProcedure({
+      state,
+      continuation: frame.continuation,
+      handledInterruptTrigger: frame.handledInterruptTrigger,
+      attackResolvers: this.attackResolvers,
+      markedDamageFills: fills,
+    });
+    return result.tag === "invalid"
+      ? invalidResult(input.state, result.reason, result.message)
+      : result;
+  }
+
+  resumeMarkedSecondaryAfterPrimary(input: {
+    readonly state: BattleState;
+    readonly frame: Extract<
+      BattleInterruptFrame,
+      { readonly kind: "markedSecondaryAfterPrimary" }
+    >;
+    readonly fills: readonly BattleFill[];
+  }): BattleResolutionResult {
+    const work = input.frame.continuation.deferredMarkedSecondary;
+    const alreadyAccepted = deferredMarkedDamageAnswerOffset(work, input.fills);
+    const supplied =
+      alreadyAccepted === null
+        ? input.fills
+        : input.fills.slice(alreadyAccepted);
+    const retained = work.lifecycleFills;
+    const repeatsPrefix = retained.every((accepted, index) => {
+      const submitted = supplied[index];
+      return (
+        submitted !== undefined &&
+        battleResubmittedFillKeepsAcceptedFill(accepted, submitted)
+      );
+    });
+    const fills = repeatsPrefix ? supplied : [...retained, ...supplied];
+    const result = resumeMarkedSecondaryAfterPrimary(
+      {
+        ...input.state,
+        interruptStack: input.state.interruptStack.slice(0, -1),
+      },
+      input.frame.continuation,
+      fills,
+      this.attackResolvers,
+    );
+    return result.tag === "invalid"
+      ? invalidResult(input.state, result.reason, result.message)
+      : result;
+  }
+
   resolveAttackDamageCunningStrike(
     input: Omit<
       Parameters<typeof resolveAttackDamageContinuationCunningStrike>[0],
@@ -407,7 +599,9 @@ type ActiveInterruptContinuationResolution =
         BattleInterruptFrame,
         | { readonly kind: "attackDamageContinuationConcentration" }
         | { readonly kind: "attackDamageContinuationRepeatSave" }
+        | { readonly kind: "attackDamageContinuationMarkedSecondary" }
         | { readonly kind: "attackDamageContinuationCunningStrike" }
+        | { readonly kind: "markedSecondaryAfterPrimary" }
         | { readonly kind: "replayContinuation" }
       >;
     }
@@ -446,6 +640,36 @@ export function resolveActiveInterruptContinuation(input: {
         }),
       );
     }),
+    byInterruptFrameKind("attackDamageContinuationMarkedSecondary", (frame) =>
+      activeContinuationResult(
+        sameBattleSubject(input.subject, frame.continuation.participant)
+          ? input.execution.resumeMarkedSecondary({
+              state: input.state,
+              frame,
+              fills: input.fills,
+            })
+          : invalidResult(
+              input.state,
+              "staleSubject",
+              "The marked damage decision belongs to the accepted attack.",
+            ),
+      ),
+    ),
+    byInterruptFrameKind("markedSecondaryAfterPrimary", (frame) =>
+      activeContinuationResult(
+        sameBattleSubject(input.subject, frame.continuation.subject)
+          ? input.execution.resumeMarkedSecondaryAfterPrimary({
+              state: input.state,
+              frame,
+              fills: input.fills,
+            })
+          : invalidResult(
+              input.state,
+              "staleSubject",
+              "The secondary damage belongs to the paid primary procedure.",
+            ),
+      ),
+    ),
     byInterruptFrameKind("attackDamageContinuationRepeatSave", (frame) => {
       if (!sameBattleSubject(input.subject, frame.continuation.participant)) {
         return activeContinuationResult(
@@ -643,6 +867,10 @@ function openAttackDamageAfterDamageSequence(input: {
     state: input.state,
     subject: continuation.participant,
     events: [input.frame.afterDamageEvent],
+    ...optionalProperty(
+      "deferredMarkedSecondary",
+      input.frame.deferredMarkedSecondary,
+    ),
     objectDamages: [],
     objectIgnitions: [],
     droppedObjects: [],
@@ -1068,6 +1296,21 @@ function isCunningStrikeContinuationFill(
     fill.kind === "movement" ||
     fill.kind === "toolPossessionFacts" ||
     fill.kind === "cunningStrikeEndTurnCoverFacts"
+  );
+}
+
+export function isCunningStrikeAfterDamageAnswer(
+  fill: BattleFill,
+): fill is BattleCunningStrikeContinuationFill {
+  return (
+    (fill.kind === "savingThrowOutcome" &&
+      fill.holeId === CUNNING_STRIKE_SAVE_HOLE_ID) ||
+    (fill.kind === "movement" &&
+      fill.holeId === CUNNING_STRIKE_MOVEMENT_HOLE_ID) ||
+    (fill.kind === "toolPossessionFacts" &&
+      fill.holeId === CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID) ||
+    (fill.kind === "cunningStrikeEndTurnCoverFacts" &&
+      fill.holeId === CUNNING_STRIKE_END_TURN_COVER_HOLE_ID)
   );
 }
 

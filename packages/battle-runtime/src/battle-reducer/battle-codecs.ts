@@ -864,6 +864,11 @@ const UnitFeatureVisibleTargetFactRequestFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
 };
+const VisibleSecondaryDamageTargetRequest = Schema.Struct({
+  observerId: CombatantId,
+  originalTargetId: CombatantId,
+  rangeFromOriginalTargetFeet: MovementFeet,
+});
 const UnitFeatureAreaInputRequestSchema = Schema.Struct({
   kind: Schema.Literal("areaMembership"),
   originAnchorId: CombatantId,
@@ -978,6 +983,14 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   Schema.Struct({
     ...UnitFeatureVisibleTargetFactRequestFields,
     targetId: CombatantId,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("visibleSecondaryDamageTarget"),
+    observerId: CombatantId,
+    originalTargetId: CombatantId,
+    targetId: CombatantId,
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    distanceFromOriginalTargetFeet: MovementFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("spawnedCompanionTouchSpellTarget"),
@@ -2716,6 +2729,9 @@ const BattleHolePayloadMembers = [
           Schema.Literal(true),
         ),
       }),
+    ),
+    visibleSecondaryDamageTargetRequest: Schema.optionalKey(
+      VisibleSecondaryDamageTargetRequest,
     ),
     spellLeapTargetSpatialFactRequest: Schema.optionalKey(
       Schema.Struct({
@@ -6932,6 +6948,11 @@ const BattleTurnSnapshotInferredSchema = Schema.Struct({
   attackRollMadeThisTurn: Schema.Boolean,
   weaponChangeAfterAttack: Schema.Literals(WEAPON_CHANGE_AFTER_ATTACK_STATES),
   brutalStrikeChosenThisTurn: Schema.Boolean,
+  markedDamageSecondaryTargetUses: Schema.optionalKey(
+    Schema.NonEmptyArray(BattleProcedureExecutionRef).pipe(
+      Schema.check(Schema.isUnique()),
+    ),
+  ),
   attackDamageRidersUsedThisTurn: Schema.Array(
     Schema.Struct({
       attackerId: CombatantId,
@@ -7942,10 +7963,43 @@ function characterProcedureBindingsAreValid(
     ) &&
     new Set(procedureBindings.map((binding) => binding.procedureRef)).size ===
       procedureBindings.length &&
+    markedSecondaryDamageSpellBindingsAreValid(procedureBindings) &&
     procedureBindings.every((binding) =>
       characterProcedureBindingSourceIsValid(
         binding,
         characterOrigin.resources,
+      ),
+    )
+  );
+}
+
+function markedSecondaryDamageSpellBindingsAreValid(
+  bindings: EncodedCharacterBattleCreatureOrigin["execution"]["procedureBindings"],
+): boolean {
+  const features = bindings.flatMap(({ procedure }) =>
+    procedure.kind === "unitSupportProfile" &&
+    typeof procedure.execution === "object" &&
+    procedure.execution.kind === "markedDamageSecondaryTarget"
+      ? [
+          {
+            source: procedure.source,
+            refs: procedure.execution.markSpellProcedureRefs,
+          },
+        ]
+      : [],
+  );
+  const [feature, duplicate] = features;
+  if (feature === undefined) return true;
+  return (
+    duplicate === undefined &&
+    feature.source.kind === "intrinsic" &&
+    new Set(feature.refs).size === feature.refs.length &&
+    feature.refs.every((ref) =>
+      bindings.some(
+        (binding) =>
+          binding.procedureRef === ref &&
+          (binding.procedure.kind === "spellInvocation" ||
+            binding.procedure.kind === "unavailableSpellInvocation"),
       ),
     )
   );

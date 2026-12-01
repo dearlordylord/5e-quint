@@ -714,3 +714,14 @@ back when the form ends, since the creature no longer had the trait while the
 effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
 in `creature-state-queries.ts`, read through the ongoing feature profile's
 `wildShapeRetention`.
+
+## A78: Superior Hunter's Prey checks sight and distance when the first damage triggers it
+
+The feature allows the Hunter to choose a different creature they can see
+within 30 feet of the creature just damaged (SRD 5.2.1, `classes.md:6833–6835`).
+A Reaction immediately follows its trigger (SRD 5.2.1,
+`playing-the-game.md:693–697`). The rules leave open whether the secondary
+choice must be requalified after a Reaction to the first damage. Resolve sight
+and distance together at the first damage. The accepted choice survives the
+first damage's Reaction, provided the chosen creature is still in play when
+the secondary damage can be applied.

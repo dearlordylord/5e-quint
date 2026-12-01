@@ -2100,6 +2100,24 @@ export const HuntersPreyMechanicsSchema: HuntersPreyMechanicsCodec =
   Schema.Struct(huntersPreyMechanicsFields);
 /* v8 ignore stop -- @preserve */
 
+const markedDamageSecondaryTargetMechanicsFields = codecFields({
+  family: Schema.Literal("marked_damage_secondary_target"),
+  spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+  trigger: Schema.Struct({
+    kind: Schema.Literal("deal_damage_to_creature_marked_by_your_spell"),
+  }),
+  optional: Schema.Literal(true),
+  usageLimit: Schema.Struct({ kind: Schema.Literal("once_per_turn") }),
+  target: Schema.Struct({
+    kind: Schema.Literal("different_creature_you_can_see"),
+    withinFeetOfOriginalTarget: Schema.Literal(30),
+  }),
+  damage: Schema.Struct({ kind: Schema.Literal("marked_spell_extra_damage") }),
+});
+export const MarkedDamageSecondaryTargetMechanicsSchema = Schema.Struct(
+  markedDamageSecondaryTargetMechanicsFields,
+);
+
 const markedCreatureDefensesDisclosureMechanicsFields = codecFields({
   family: Schema.Literal("marked_creature_defenses_disclosure"),
   spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
@@ -2379,6 +2397,7 @@ const classFeatureMechanicsMembers = codecMembers(
   SacredWeaponMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
+  MarkedDamageSecondaryTargetMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,
@@ -2534,6 +2553,7 @@ const rangerClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
+  MarkedDamageSecondaryTargetMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
 );
 type RangerClassFeatureMechanicsCodec = Schema.Union<

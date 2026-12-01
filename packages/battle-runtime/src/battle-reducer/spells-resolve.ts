@@ -54,6 +54,13 @@ import {
 } from "@dnd/shared-algebras/attack-roll-algebra";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import { Result, Match } from "effect";
+import {
+  belongsToMarkedSecondaryDamage,
+  settleAttributedCreatureDamage,
+} from "./marked-secondary-damage.ts";
+import { spellDamageApplication } from "./spells-damage-fills.ts";
+import { applyBattleHitPointDamage } from "./damage-apply.ts";
+import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import { battleSubjectForReplay } from "../battle-subjects.ts";
 import {
   type AdmittedActionSpellBattleResolutionInput,
@@ -166,7 +173,6 @@ import {
 import {
   applySpellActiveEffects,
   applySpellLightEmitterEffects,
-  applySpellDamage,
   spellObjectTargetHole,
   spellAttackRollHole,
   spellDamageByTypeForTarget,
@@ -368,6 +374,11 @@ type SharedSpellAttackDamageInvocation =
   | DirectSpellAttackDamageInvocation
   | ProfileDelegatedSpellAttackDamageExecution;
 
+type SettleMarkedSpellDamage = (
+  application: Parameters<typeof settleAttributedCreatureDamage>[0],
+  damageRollId: Extract<BattleFill, { kind: "rolledDice" }>["holeId"],
+) => ReturnType<typeof settleAttributedCreatureDamage>;
+
 type ResolveSpellActInternalOptions =
   | {
       readonly kind: "registeredProcedure";
@@ -376,6 +387,7 @@ type ResolveSpellActInternalOptions =
     }
   | {
       readonly kind: "sharedSpellAttackDamage";
+      readonly settleMarkedDamage?: SettleMarkedSpellDamage;
       readonly actionCostOverride?: SpellProcedureActionCostOverride;
       readonly metamagicApplications?: readonly SpellMetamagicApplicationFact[];
     }
@@ -1822,11 +1834,54 @@ export function resolveSpellAttackDamageAct(
   input: SpellProcedureProfileResolveInput<ProfileDelegatedSpellAttackDamageInvocation>,
   executionRegistry: SpellProcedureExecutionRegistry,
 ): BattleResolutionResult {
-  return resolveSpellActInternal(input.input, executionRegistry, {
-    kind: "sharedSpellAttackDamage",
+  const cast = input.input;
+  const options = {
+    kind: "sharedSpellAttackDamage" as const,
     ...optionalProperty("actionCostOverride", input.actionCostOverride),
     ...optionalProperty("metamagicApplications", input.metamagicApplications),
+  };
+  if (!isOrdinaryMarkedSpellDamageHost(cast.subject, input.invocation)) {
+    return resolveSpellActInternal(cast, executionRegistry, options);
+  }
+  const answers = cast.fills.filter(belongsToMarkedSecondaryDamage);
+  let reachedDamage = false;
+  const result = resolveSpellActInternal(cast, executionRegistry, {
+    ...options,
+    settleMarkedDamage: (application, damageRollId) => {
+      reachedDamage = true;
+      const resolved = settleAttributedCreatureDamage(
+        application,
+        { kind: "attackDamage", damageRollId },
+        answers,
+        "afterPrimaryReaction",
+      );
+      return resolved.tag === "settled" && resolved.consumed !== answers.length
+        ? {
+            tag: "invalid",
+            message: "The spell did not offer these marked damage choices.",
+          }
+        : resolved;
+    },
   });
+  return answers.length > 0 && !reachedDamage
+    ? invalidResult(
+        cast.state,
+        "invalidFill",
+        "Marked damage answers require the spell to deal damage to a marked creature.",
+      )
+    : result;
+}
+
+function isOrdinaryMarkedSpellDamageHost(
+  subject: SpellActInternalInput["subject"],
+  invocation: BattleExecutableSpellInvocation,
+): boolean {
+  return (
+    subject.tag === "actionSpell" &&
+    subject.mode.tag === "cast" &&
+    invocation.procedure === "spellAttackDamage" &&
+    !spellRequiresConcentration(invocation)
+  );
 }
 
 function resolveSpellActInternal(
@@ -2124,7 +2179,9 @@ function resolveSpellActInternal(
   }
 
   const fillSet = spellFillSet(
-    input.fills,
+    isOrdinaryMarkedSpellDamageHost(subject, invocation)
+      ? input.fills.filter((fill) => !belongsToMarkedSecondaryDamage(fill))
+      : input.fills,
     invocation,
     invocation.sourceProcedureRef,
     subject.actorId,
@@ -3270,33 +3327,57 @@ function resolveSpellActInternal(
     return invalidResult(input.state, "invalidFill", relationshipCheck.message);
   }
   /* v8 ignore stop -- @preserve */
-  const damaged = applySpellDamage(
+  const damageContext = {
+    concentrationSavingThrow: concentrationFill,
+    linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+      fillSet.concentrationSavingThrows,
+    damageDisposition,
+    spellMarkedDamageRiders,
+    sourceDamageRollPenaltyRoll,
+    spellDamageReductionRoll: spellReductionRoll,
+    saveGatedConditionDamageRepeatSave: {
+      kind: "repeatSave",
+      fills: fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+      occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
+        damageRoll.holeId,
+      ),
+    },
+    damageSourceId: subject.actorId,
+    saveDamageResult: spellDamageResult,
+    spatialFacts: fillSet.targetSpatialFacts,
+    ...optionalProperty("relationshipDecisions", relationshipCheck.decisions),
+  } satisfies Parameters<typeof spellDamageApplication>[5];
+  const settleMarkedDamage =
+    options.kind === "sharedSpellAttackDamage"
+      ? options.settleMarkedDamage
+      : undefined;
+  const application = spellDamageApplication(
     spellDamageBaseState,
     target.combatantId,
     damageInvocation,
     effectiveDamageRoll,
-    spellAttackHit && critical,
-    {
-      concentrationSavingThrow: concentrationFill,
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        fillSet.concentrationSavingThrows,
-      damageDisposition,
-      spellMarkedDamageRiders,
-      sourceDamageRollPenaltyRoll,
-      spellDamageReductionRoll: spellReductionRoll,
-      saveGatedConditionDamageRepeatSave: {
-        kind: "repeatSave",
-        fills: fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-        occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-          damageRoll.holeId,
-        ),
-      },
-      damageSourceId: subject.actorId,
-      saveDamageResult: spellDamageResult,
-      spatialFacts: fillSet.targetSpatialFacts,
-      ...optionalProperty("relationshipDecisions", relationshipCheck.decisions),
-    },
+    critical,
+    damageContext,
   );
+  const applied: ReturnType<typeof settleAttributedCreatureDamage> =
+    settleMarkedDamage !== undefined && application !== undefined
+      ? settleMarkedDamage(
+          { ...application, damageSourceId: subject.actorId },
+          damageRoll.holeId,
+        )
+      : {
+          tag: "settled",
+          state:
+            application === undefined
+              ? spellDamageBaseState
+              : applyBattleHitPointDamage(application),
+          consumed: 0,
+        };
+  if (applied.tag === "invalid")
+    return invalidResult(input.state, "invalidFill", applied.message);
+  if (applied.tag === "needsHoles")
+    return needsHolesResult(input.state, subject, applied.holes);
+  const damaged = applied.state;
   const effected = spellAttackHit
     ? applySpellActiveEffects(
         damaged,
@@ -3348,22 +3429,34 @@ function resolveSpellActInternal(
     return spentResources;
   }
   const nextState = spentResources.state;
+  const primaryEvent = {
+    damageSourceId: subject.actorId,
+    damagedId: target.combatantId,
+    damageAmount: toDamageAmount(spellDamageAmount),
+    reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+      facts: fillSet.targetSpatialFacts,
+      damagedId: target.combatantId,
+      damageSourceId: subject.actorId,
+    }),
+  };
+  if (applied.deferredMarkedSecondary !== undefined) {
+    return openAfterDamageSequenceInterruptWindow({
+      state: nextState,
+      subject: input.subject,
+      events: [primaryEvent],
+      deferredMarkedSecondary: applied.deferredMarkedSecondary,
+      objectDamages: [],
+      objectIgnitions: [],
+      droppedObjects: [],
+      handledInterruptTrigger: input.handledInterruptTrigger,
+    });
+  }
   const afterDamageReactionWindow = maybeOpenInterruptWindow(
     nextState,
     {
       trigger: "afterDamage",
-      damageSourceId: subject.actorId,
-      damagedId: target.combatantId,
-      damageAmount: toDamageAmount(spellDamageAmount),
-      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-        facts: fillSet.targetSpatialFacts,
-        damagedId: target.combatantId,
-        damageSourceId: subject.actorId,
-      }),
-      continuation: {
-        kind: "resolved",
-        subject: input.subject,
-      },
+      ...primaryEvent,
+      continuation: { kind: "resolved", subject: input.subject },
     },
     input.handledInterruptTrigger,
   );
