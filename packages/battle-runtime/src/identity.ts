@@ -774,21 +774,23 @@ export function battleEffectExecutionRefImmediatelyPrecedes(
   laterRef: BattleEffectExecutionRef,
   scopeRef: BattleExecutionScopeRef,
 ): boolean {
-  const earlier = parseExecutionReference(earlierRef);
-  const later = parseExecutionReference(laterRef);
-  return (
-    earlier !== null &&
-    later !== null &&
-    earlier.kind === "effectOccurrence" &&
-    later.kind === "effectOccurrence" &&
-    earlier.ownerScopeRef === scopeRef &&
-    later.ownerScopeRef === scopeRef &&
-    nonNegativeIntegerProperty(earlier, "ordinal") &&
-    nonNegativeIntegerProperty(later, "ordinal") &&
-    Number(earlier.ordinal) + 1 === Number(later.ordinal) &&
-    battleEffectExecutionReferenceIsCanonical(earlierRef) &&
-    battleEffectExecutionReferenceIsCanonical(laterRef)
-  );
+  const earlier = scopedEffectExecutionOrdinal(earlierRef, scopeRef);
+  const later = scopedEffectExecutionOrdinal(laterRef, scopeRef);
+  return earlier !== undefined && later !== undefined && earlier + 1 === later;
+}
+
+function scopedEffectExecutionOrdinal(
+  ref: BattleEffectExecutionRef,
+  scopeRef: BattleExecutionScopeRef,
+): number | undefined {
+  const decoded = parseExecutionReference(ref);
+  return decoded !== null &&
+    decoded.kind === "effectOccurrence" &&
+    decoded.ownerScopeRef === scopeRef &&
+    nonNegativeIntegerProperty(decoded, "ordinal") &&
+    battleEffectExecutionReferenceIsCanonical(ref)
+    ? Number(decoded.ordinal)
+    : undefined;
 }
 
 export function battleEffectExecutionRefBelongsToScope(

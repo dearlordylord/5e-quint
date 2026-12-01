@@ -92,8 +92,6 @@ type DirectConditionRemovalInvocation = Extract<
   SupportedSpellInvocation,
   { readonly procedure: "directConditionRemoval" }
 >;
-type DirectConditionRemovalCondition =
-  DirectConditionRemovalInvocation["conditionChoices"][number];
 type DirectConditionRemovalRange = Extract<
   SpellDefinitionRuleFacts["range"],
   { readonly kind: "touch" }

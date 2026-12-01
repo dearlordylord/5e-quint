@@ -5282,7 +5282,7 @@ function resolveEndTurnWithNobodyAlive(
   );
 }
 
-function resolveSeededSelfRestorationEndTurn(input: {
+type SeededEndTurnResolution = {
   readonly resolution: EndTurnResolutionInput;
   readonly parent: ReplayParentContinuation;
   readonly actor: BattleCreatureState | undefined;
@@ -5293,8 +5293,12 @@ function resolveSeededSelfRestorationEndTurn(input: {
   readonly countedRepeatSaves: readonly SpellConditionCountedEndTurnSaveEffect[];
   readonly unitFeatureRepeatSaves: readonly UnitFeatureConditionEndTurnSaveEffect[];
   readonly damageEffects: readonly SpellTurnEndDamageEffect[];
-}): BattleResolutionResult | undefined {
-  const { resolution, actor, sourceTurn } = input;
+};
+
+function seededSelfRestorationChoice(
+  input: SeededEndTurnResolution,
+): BattleSelfRestorationChoiceHole | undefined {
+  const { actor, sourceTurn } = input;
   if (actor?.origin.kind !== "character") return undefined;
   const sourceProcedureRef = characterUnitProcedureBindings(
     actor.origin.execution,
@@ -5304,12 +5308,36 @@ function resolveSeededSelfRestorationEndTurn(input: {
       procedure.execution === "selfRestorationAtTurnEnd",
   )?.procedureRef;
   if (sourceProcedureRef === undefined) return undefined;
-  const { state, subject, fills } = resolution;
   const { actorId, round } = sourceTurn;
   const conditions = SELF_RESTORATION_CONDITIONS.filter((condition) =>
     hasCondition(combatantConditions(actor), condition),
   );
   if (!isReadonlyArrayNonEmpty(conditions)) return undefined;
+  const choiceKey = JSON.stringify([
+    "selfRestorationChoice",
+    actorId,
+    round,
+    sourceProcedureRef,
+  ]);
+  return {
+    kind: "selfRestorationChoice",
+    holeId: holeId(choiceKey),
+    holeInstanceKey: holeInstanceKey(choiceKey),
+    label: "Choose a condition to end or decline Self-Restoration",
+    sourceTurn,
+    sourceProcedureRef,
+    conditions,
+  };
+}
+
+function resolveSeededSelfRestorationEndTurn(
+  input: SeededEndTurnResolution,
+): BattleResolutionResult | undefined {
+  const { resolution, sourceTurn } = input;
+  const { state, subject, fills } = resolution;
+  const { actorId } = sourceTurn;
+  const choice = seededSelfRestorationChoice(input);
+  if (choice === undefined) return undefined;
   const conditionExpiries = timedOutgoingConditionExpiries(state, sourceTurn);
   if (
     input.competingHoles.length > 0 ||
@@ -5325,21 +5353,6 @@ function resolveSeededSelfRestorationEndTurn(input: {
     );
   }
 
-  const choiceKey = JSON.stringify([
-    "selfRestorationChoice",
-    actorId,
-    round,
-    sourceProcedureRef,
-  ]);
-  const choice: BattleSelfRestorationChoiceHole = {
-    kind: "selfRestorationChoice",
-    holeId: holeId(choiceKey),
-    holeInstanceKey: holeInstanceKey(choiceKey),
-    label: "Choose a condition to end or decline Self-Restoration",
-    sourceTurn,
-    sourceProcedureRef,
-    conditions,
-  };
   const accepted: EndTurnFillIdentity[] = [];
   const request = (hole: BattleOrdinaryHole): BattleResolutionResult =>
     fills.every((fill) => accepted.some(acceptsEndTurnFill(fill)))
@@ -5358,7 +5371,39 @@ function resolveSeededSelfRestorationEndTurn(input: {
       "invalidFill",
       "End Turn fill does not match the current outgoing occurrence.",
     );
-  const effectOccurrences: SeededOutgoingEffectOccurrence[] = [
+  const effectOccurrences = seededOutgoingEffectOccurrences(
+    input,
+    conditionExpiries,
+  );
+  const order = resolveSeededOutgoingOrder(choice, effectOccurrences, fills);
+  if (order.kind === "invalid") return reject();
+  if (order.kind === "needsHole") return request(order.hole);
+  accepted.push(...order.accepted);
+  const traversal = traverseSeededOutgoingOccurrences({
+    state,
+    choice,
+    effectOccurrences,
+    orderedIds: order.orderedIds,
+    fills,
+    accepted,
+  });
+  if (traversal.kind === "invalid") return reject();
+  if (traversal.kind === "needsHole") return request(traversal.hole);
+  return resolveStartTurnAfterEndTurn(
+    resolution,
+    input.parent,
+    expireEndOfTurnTimings(traversal.state, sourceTurn),
+    accepted,
+  );
+}
+
+function seededOutgoingEffectOccurrences(
+  input: SeededEndTurnResolution,
+  conditionExpiries: readonly TimedOutgoingConditionExpiry[],
+): readonly SeededOutgoingEffectOccurrence[] {
+  const { sourceTurn } = input;
+  const { actorId, round } = sourceTurn;
+  return [
     ...input.repeatSaves.map((effect) => ({
       kind: "spellConditionRepeatSave" as const,
       occurrenceId: seededOutgoingEffectOccurrenceId(
@@ -5409,101 +5454,185 @@ function resolveSeededSelfRestorationEndTurn(input: {
       effect,
     })),
   ];
-  const firstEffectOccurrence = effectOccurrences[0];
-  const orderFills = fills.filter(
-    (fill) => fill.kind === "endTurnOccurrenceOrder",
-  );
-  let orderedIds: readonly BattleHoleId[] = [choice.holeId];
-  if (firstEffectOccurrence !== undefined) {
-    const key = JSON.stringify([
-      "endTurnOccurrenceOrder",
-      actorId,
-      round,
-      sourceProcedureRef,
-    ]);
-    const order: BattleEndTurnOccurrenceOrderHole = {
-      kind: "endTurnOccurrenceOrder",
-      holeId: holeId(key),
-      holeInstanceKey: holeInstanceKey(key),
-      label: "Choose the order of simultaneous end-turn effects",
-      sourceTurn,
-      occurrences: [
-        { kind: "selfRestoration", occurrenceId: choice.holeId },
-        seededOutgoingEffectOccurrenceOption(firstEffectOccurrence),
-        ...effectOccurrences.slice(1).map(seededOutgoingEffectOccurrenceOption),
-      ],
-    };
-    const fill = orderFills[0];
-    if (fill === undefined) return request(order);
-    const offeredIds = new Set(
-      order.occurrences.map(({ occurrenceId }) => occurrenceId),
-    );
-    orderedIds = fill.value.occurrenceIds;
-    if (
-      orderFills.length !== 1 ||
-      fill.holeId !== order.holeId ||
-      offeredIds.size !== order.occurrences.length ||
-      orderedIds.length !== offeredIds.size ||
-      new Set(orderedIds).size !== offeredIds.size ||
-      !orderedIds.every((id) => offeredIds.has(id))
-    )
-      return reject();
-    accepted.push(order);
-  } else if (orderFills.length !== 0) {
-    return reject();
-  }
+}
 
+function traverseSeededOutgoingOccurrences(input: {
+  readonly state: BattleState;
+  readonly choice: BattleSelfRestorationChoiceHole;
+  readonly effectOccurrences: readonly SeededOutgoingEffectOccurrence[];
+  readonly orderedIds: readonly BattleHoleId[];
+  readonly fills: readonly BattleFill[];
+  readonly accepted: EndTurnFillIdentity[];
+}): SeededOutgoingEffectStep {
+  const { choice, effectOccurrences, fills, accepted } = input;
   const choiceFills = fills.filter(
     (fill) => fill.kind === "selfRestorationChoice",
   );
-  let next = state;
-  for (const occurrenceId of orderedIds) {
-    if (occurrenceId !== choice.holeId) {
-      const occurrence = effectOccurrences.find(
-        (option) => option.occurrenceId === occurrenceId,
-      );
-      if (occurrence === undefined) return reject();
-      const step = resolveSeededOutgoingEffectOccurrence(
-        next,
+  let state = input.state;
+  for (const occurrenceId of input.orderedIds) {
+    const step =
+      occurrenceId === choice.holeId
+        ? resolveSeededSelfRestorationChoice(state, choice, choiceFills)
+        : resolveSeededOutgoingNonChoice(
+            state,
+            choice.sourceTurn,
+            effectOccurrences,
+            occurrenceId,
+            fills,
+          );
+    if (step.kind === "invalid") return step;
+    accepted.push(...step.accepted);
+    if (step.kind === "needsHole") return step;
+    state = step.state;
+  }
+  return { kind: "resolved", state, accepted };
+}
+
+function resolveSeededOutgoingNonChoice(
+  state: BattleState,
+  sourceTurn: ParticipantTurn,
+  occurrences: readonly SeededOutgoingEffectOccurrence[],
+  occurrenceId: BattleHoleId,
+  fills: readonly BattleFill[],
+): SeededOutgoingEffectStep {
+  const occurrence = occurrences.find(
+    (option) => option.occurrenceId === occurrenceId,
+  );
+  return occurrence === undefined
+    ? { kind: "invalid" }
+    : resolveSeededOutgoingEffectOccurrence(
+        state,
         sourceTurn,
         occurrence,
         fills,
       );
-      if (step.kind === "invalid") return reject();
-      accepted.push(...step.accepted);
-      if (step.kind === "needsHole") return request(step.hole);
-      next = step.state;
-      continue;
+}
+
+function seededOutgoingOrderHole(
+  choice: BattleSelfRestorationChoiceHole,
+  firstEffectOccurrence: SeededOutgoingEffectOccurrence,
+  otherEffects: readonly SeededOutgoingEffectOccurrence[],
+): BattleEndTurnOccurrenceOrderHole {
+  const { sourceTurn, sourceProcedureRef } = choice;
+  const { actorId, round } = sourceTurn;
+  const key = JSON.stringify([
+    "endTurnOccurrenceOrder",
+    actorId,
+    round,
+    sourceProcedureRef,
+  ]);
+  return {
+    kind: "endTurnOccurrenceOrder",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label: "Choose the order of simultaneous end-turn effects",
+    sourceTurn,
+    occurrences: [
+      { kind: "selfRestoration", occurrenceId: choice.holeId },
+      seededOutgoingEffectOccurrenceOption(firstEffectOccurrence),
+      ...otherEffects.map(seededOutgoingEffectOccurrenceOption),
+    ],
+  };
+}
+
+function resolveSeededOutgoingOrder(
+  choice: BattleSelfRestorationChoiceHole,
+  effects: readonly SeededOutgoingEffectOccurrence[],
+  fills: readonly BattleFill[],
+):
+  | Extract<SeededOutgoingEffectStep, { kind: "invalid" }>
+  | {
+      readonly kind: "needsHole";
+      readonly hole: BattleEndTurnOccurrenceOrderHole;
     }
-    const target = next.combatants.get(actorId);
-    const current =
-      target === undefined
-        ? []
-        : SELF_RESTORATION_CONDITIONS.filter((condition) =>
-            hasCondition(combatantConditions(target), condition),
-          );
-    if (!isReadonlyArrayNonEmpty(current)) {
-      if (choiceFills.length !== 0) return reject();
-      continue;
-    }
-    const fill = choiceFills[0];
-    if (fill === undefined) {
-      return request({ ...choice, conditions: current });
-    }
-    if (choiceFills.length !== 1 || fill.holeId !== choice.holeId)
-      return reject();
-    if (fill.value.kind === "remove") {
-      if (!current.includes(fill.value.condition)) return reject();
-      next = battleAfterConditionRemoval(next, actorId, fill.value.condition);
-    }
-    accepted.push(choice);
-  }
-  return resolveStartTurnAfterEndTurn(
-    resolution,
-    input.parent,
-    expireEndOfTurnTimings(next, sourceTurn),
-    accepted,
+  | {
+      readonly kind: "ordered";
+      readonly orderedIds: readonly BattleHoleId[];
+      readonly accepted: readonly EndTurnFillIdentity[];
+    } {
+  const orderFills = fills.filter(
+    (fill) => fill.kind === "endTurnOccurrenceOrder",
   );
+  const [firstEffect, ...otherEffects] = effects;
+  if (firstEffect === undefined) {
+    return orderFills.length === 0
+      ? { kind: "ordered", orderedIds: [choice.holeId], accepted: [] }
+      : { kind: "invalid" };
+  }
+  const hole = seededOutgoingOrderHole(choice, firstEffect, otherEffects);
+  const [fill] = orderFills;
+  if (fill === undefined) return { kind: "needsHole", hole };
+  const orderedIds = fill.value.occurrenceIds;
+  return orderFills.length === 1 &&
+    fill.holeId === hole.holeId &&
+    isExactSeededOutgoingOrder(hole, orderedIds)
+    ? { kind: "ordered", orderedIds, accepted: [hole] }
+    : { kind: "invalid" };
+}
+
+function isExactSeededOutgoingOrder(
+  order: BattleEndTurnOccurrenceOrderHole,
+  orderedIds: readonly BattleHoleId[],
+): boolean {
+  const offeredIds = new Set(
+    order.occurrences.map(({ occurrenceId }) => occurrenceId),
+  );
+  return (
+    offeredIds.size === order.occurrences.length &&
+    orderedIds.length === offeredIds.size &&
+    new Set(orderedIds).size === offeredIds.size &&
+    orderedIds.every((id) => offeredIds.has(id))
+  );
+}
+
+function resolveSeededSelfRestorationChoice(
+  state: BattleState,
+  choice: BattleSelfRestorationChoiceHole,
+  fills: readonly Extract<BattleFill, { kind: "selfRestorationChoice" }>[],
+): SeededOutgoingEffectStep {
+  const { actorId } = choice.sourceTurn;
+  const target = state.combatants.get(actorId);
+  const current =
+    target === undefined
+      ? []
+      : SELF_RESTORATION_CONDITIONS.filter((condition) =>
+          hasCondition(combatantConditions(target), condition),
+        );
+  if (!isReadonlyArrayNonEmpty(current)) {
+    return fills.length === 0
+      ? { kind: "resolved", state, accepted: [] }
+      : { kind: "invalid" };
+  }
+  const [fill] = fills;
+  if (fill === undefined)
+    return {
+      kind: "needsHole",
+      hole: { ...choice, conditions: current },
+      accepted: [],
+    };
+  if (fills.length !== 1 || fill.holeId !== choice.holeId)
+    return { kind: "invalid" };
+  return settleSeededSelfRestorationChoice(state, choice, current, fill.value);
+}
+
+function settleSeededSelfRestorationChoice(
+  state: BattleState,
+  choice: BattleSelfRestorationChoiceHole,
+  conditions: BattleSelfRestorationChoiceHole["conditions"],
+  value: Extract<BattleFill, { kind: "selfRestorationChoice" }>["value"],
+): SeededOutgoingEffectStep {
+  if (value.kind !== "remove")
+    return { kind: "resolved", state, accepted: [choice] };
+  if (!conditions.includes(value.condition)) return { kind: "invalid" };
+  return {
+    kind: "resolved",
+    state: battleAfterConditionRemoval(
+      state,
+      choice.sourceTurn.actorId,
+      value.condition,
+    ),
+    accepted: [choice],
+  };
 }
 
 type SeededOutgoingEffectOccurrence =
@@ -5700,19 +5829,47 @@ function resolveSeededOutgoingDamage(
   if (target === undefined || effect === undefined)
     return { kind: "resolved", state, accepted: [] };
 
+  const play = admitSeededOutgoingDamageRoll(actorId, effect, fills);
+  if (play.kind !== "admitted") return play;
+  return settleSeededOutgoingDamage(
+    state,
+    actorId,
+    target,
+    effect,
+    play.roll,
+    fills,
+  );
+}
+
+function admitSeededOutgoingDamageRoll(
+  actorId: CombatantId,
+  effect: SpellTurnEndDamageEffect,
+  fills: readonly BattleFill[],
+) {
   const rollHole = spellTurnEndDamageRollHole(actorId, effect);
   const rollFills = fills
     .filter((fill) => fill.kind === "rolledDice")
     .filter((fill) => fill.holeId === rollHole.holeId);
   const [roll] = rollFills;
   if (roll === undefined)
-    return { kind: "needsHole", hole: rollHole, accepted: [] };
+    return { kind: "needsHole" as const, hole: rollHole, accepted: [] };
   if (
     rollFills.length !== 1 ||
     validateRolledDiceFillForDiceExpr(roll, effect.damage.expr) !== null
   )
-    return { kind: "invalid" };
+    return { kind: "invalid" as const };
 
+  return { kind: "admitted" as const, roll };
+}
+
+function settleSeededOutgoingDamage(
+  state: BattleState,
+  actorId: CombatantId,
+  target: BattleCreatureState,
+  effect: SpellTurnEndDamageEffect,
+  roll: Extract<BattleFill, { kind: "rolledDice" }>,
+  fills: readonly BattleFill[],
+): SeededOutgoingEffectStep {
   const occurrence = projectEndTurnSpellDamageOccurrence(
     state,
     target,
@@ -5720,6 +5877,49 @@ function resolveSeededOutgoingDamage(
     roll,
   );
   const accepted: EndTurnFillIdentity[] = [roll];
+  const repeatSave = admitSeededOutgoingDamageRepeatSave(
+    effect,
+    occurrence,
+    fills,
+  );
+  if (repeatSave.kind === "invalid") return repeatSave;
+  accepted.push(...repeatSave.accepted);
+  if (repeatSave.kind === "needsHole") return { ...repeatSave, accepted };
+  const concentration = admitSeededOutgoingDamageConcentration(
+    effect,
+    occurrence,
+    fills,
+  );
+  if (concentration.kind === "invalid") return concentration;
+  accepted.push(...concentration.accepted);
+  if (concentration.kind === "needsHole") return { ...concentration, accepted };
+
+  const disposition = admitSeededOutgoingDamageDisposition(
+    effect,
+    occurrence,
+    fills,
+  );
+  if (disposition.kind === "invalid") return disposition;
+  accepted.push(...disposition.accepted);
+  if (disposition.kind === "needsHole") return { ...disposition, accepted };
+
+  return {
+    kind: "resolved",
+    state: applyEndTurnSpellDamageOccurrence(actorId, occurrence, {
+      spellTurnEndDamageRolls: [roll],
+      concentrationSavingThrows: concentration.accepted,
+      damageDispositions: disposition.accepted,
+      endTurnSaveGatedConditionWithRepeatDamageRepeatSaves: repeatSave.accepted,
+    }),
+    accepted,
+  };
+}
+
+function admitSeededOutgoingDamageRepeatSave(
+  effect: SpellTurnEndDamageEffect,
+  occurrence: ReturnType<typeof projectEndTurnSpellDamageOccurrence>,
+  fills: readonly BattleFill[],
+) {
   const savingThrows = fills.filter(
     (fill) => fill.kind === "savingThrowOutcome",
   );
@@ -5732,7 +5932,7 @@ function resolveSeededOutgoingDamage(
     !distinctEndTurnFillIds(repeatFills) ||
     repeatFills.some((fill) => fill.relationshipFacts !== undefined)
   )
-    return { kind: "invalid" };
+    return { kind: "invalid" as const };
   const repeatCheck = checkSaveGatedConditionWithRepeatDamageRepeatSaveFills({
     holes: occurrence.repeatSaveHoles,
     fills: spellTurnEndDamageDownstreamFillsForRawHoles(
@@ -5741,18 +5941,29 @@ function resolveSeededOutgoingDamage(
       savingThrows,
     ),
   });
-  if (repeatCheck.tag === "invalid") return { kind: "invalid" };
-  accepted.push(...repeatFills);
+  if (repeatCheck.tag === "invalid") return { kind: "invalid" as const };
   if (repeatCheck.tag === "needsHoles") {
     const [missingHole] = spellTurnEndDamageDownstreamHoles(
       effect,
       repeatCheck.holes,
     );
     return missingHole === undefined
-      ? { kind: "invalid" }
-      : { kind: "needsHole", hole: missingHole, accepted };
+      ? { kind: "invalid" as const }
+      : {
+          kind: "needsHole" as const,
+          hole: missingHole,
+          accepted: repeatFills,
+        };
   }
 
+  return { kind: "admitted" as const, accepted: repeatFills };
+}
+
+function admitSeededOutgoingDamageConcentration(
+  effect: SpellTurnEndDamageEffect,
+  occurrence: ReturnType<typeof projectEndTurnSpellDamageOccurrence>,
+  fills: readonly BattleFill[],
+) {
   const concentrationHoles = spellTurnEndDamageDownstreamHoles(
     effect,
     occurrence.concentrationHoles,
@@ -5762,18 +5973,29 @@ function resolveSeededOutgoingDamage(
     concentrationHoles,
   );
   if (!distinctEndTurnFillIds(concentrationSavingThrows))
-    return { kind: "invalid" };
+    return { kind: "invalid" as const };
   const missingConcentration = concentrationHoles.find(
     (hole) =>
       concentrationSavingThrowFillFor(concentrationSavingThrows, hole) ===
       undefined,
   );
-  accepted.push(...concentrationSavingThrows);
   if (missingConcentration !== undefined)
-    return { kind: "needsHole", hole: missingConcentration, accepted };
+    return {
+      kind: "needsHole" as const,
+      hole: missingConcentration,
+      accepted: concentrationSavingThrows,
+    };
   if (concentrationSavingThrows.length !== concentrationHoles.length)
-    return { kind: "invalid" };
+    return { kind: "invalid" as const };
 
+  return { kind: "admitted" as const, accepted: concentrationSavingThrows };
+}
+
+function admitSeededOutgoingDamageDisposition(
+  effect: SpellTurnEndDamageEffect,
+  occurrence: ReturnType<typeof projectEndTurnSpellDamageOccurrence>,
+  fills: readonly BattleFill[],
+) {
   const dispositionHoles = spellTurnEndDamageDownstreamHoles(
     effect,
     occurrence.dispositionHoles,
@@ -5788,24 +6010,18 @@ function resolveSeededOutgoingDamage(
       fills: damageDispositions,
     }) !== null
   )
-    return { kind: "invalid" };
+    return { kind: "invalid" as const };
   const missingDisposition = dispositionHoles.find(
     (hole) => damageDispositionFillFor(damageDispositions, hole) === undefined,
   );
-  accepted.push(...damageDispositions);
   if (missingDisposition !== undefined)
-    return { kind: "needsHole", hole: missingDisposition, accepted };
+    return {
+      kind: "needsHole" as const,
+      hole: missingDisposition,
+      accepted: damageDispositions,
+    };
 
-  return {
-    kind: "resolved",
-    state: applyEndTurnSpellDamageOccurrence(actorId, occurrence, {
-      spellTurnEndDamageRolls: [roll],
-      concentrationSavingThrows,
-      damageDispositions,
-      endTurnSaveGatedConditionWithRepeatDamageRepeatSaves: repeatFills,
-    }),
-    accepted,
-  };
+  return { kind: "admitted" as const, accepted: damageDispositions };
 }
 
 function distinctEndTurnFillIds(
@@ -6613,30 +6829,12 @@ function resolveEndTurnCommandForParent(
       holes: missingDamageDispositionHoles,
     });
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    deathSavingThrowFill?.kind === "deathSavingThrow" &&
-    deathSavingThrowFill.holeId !== DEATH_SAVING_THROW_HOLE_ID
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Death Saving Throw fill does not match the requested hole.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    rechargeRollFill?.kind === "statBlockRechargeRoll" &&
-    rechargeRollFill.holeId !== STAT_BLOCK_RECHARGE_ROLL_HOLE_ID
-  ) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Stat Block Recharge roll fill does not match the requested hole.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  const fixedIncomingIssue = validateEndTurnFixedIncomingFillIdentities(
+    input.state,
+    deathSavingThrowFill,
+    rechargeRollFill,
+  );
+  if (fixedIncomingIssue !== undefined) return fixedIncomingIssue;
   const outgoing = finishOutgoingTurn({
     state: input.state,
     hitPointBudgetConditionRepeatSaves,
@@ -6663,6 +6861,41 @@ function resolveEndTurnCommandForParent(
     ),
   ];
   return resolveStartTurnAfterEndTurn(input, parent, outgoing, outgoingFills);
+}
+
+function validateEndTurnFixedIncomingFillIdentities(
+  state: BattleState,
+  deathSavingThrowFill:
+    | Extract<BattleFill, { kind: "deathSavingThrow" }>
+    | undefined,
+  rechargeRollFill:
+    | Extract<BattleFill, { kind: "statBlockRechargeRoll" }>
+    | undefined,
+) {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    deathSavingThrowFill?.kind === "deathSavingThrow" &&
+    deathSavingThrowFill.holeId !== DEATH_SAVING_THROW_HOLE_ID
+  ) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "Death Saving Throw fill does not match the requested hole.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    rechargeRollFill?.kind === "statBlockRechargeRoll" &&
+    rechargeRollFill.holeId !== STAT_BLOCK_RECHARGE_ROLL_HOLE_ID
+  ) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "Stat Block Recharge roll fill does not match the requested hole.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 type EndTurnFillIdentity = Pick<BattleFill, "kind" | "holeId">;
