@@ -984,7 +984,7 @@
       ],
       "buildProjection": [
         "packages/character-creation-runtime/src/finalization.ts:characterBuildFeatureUnitIds",
-        "packages/character-creation-runtime/src/character-build-advancement.ts:advanceCharacterBuildClassLevel"
+        "packages/character-creation-runtime/src/character-development.ts:advanceCharacterBuildClassLevel"
       ],
       "tests": [
         "packages/character-creation-runtime/src/index.test.ts:finalizes supported Fighter 1 build",
@@ -2966,7 +2966,7 @@
         "packages/character-creation-runtime/src/finalization.ts:characterBuildFeatureUnitIds",
         "packages/character-creation-runtime/src/sorcerer-metamagic.ts:characterBuildSorcererMetamagicFacts",
         "packages/character-creation-runtime/src/character-build-advancement.ts:sorcererLevelGain",
-        "packages/character-creation-runtime/src/character-build-advancement.ts:advanceCharacterBuildClassLevel"
+        "packages/character-creation-runtime/src/character-development.ts:advanceCharacterBuildClassLevel"
       ],
       "tests": [
         "packages/character-creation-runtime/src/index.test.ts:projects Sorcerer Metamagic known option facts from finalized CharacterBuild selections",
@@ -2990,7 +2990,7 @@
       ],
       "finalization": [
         "packages/character-creation-runtime/src/finalization.ts:allFinalizedChoicesSupported",
-        "packages/character-creation-runtime/src/character-build-advancement.ts:advanceCharacterBuildClassLevel"
+        "packages/character-creation-runtime/src/character-development.ts:advanceCharacterBuildClassLevel"
       ],
       "buildProjection": [
         "packages/character-creation-runtime/src/finalization.ts:finalizedClassChoiceFeaturesForSupportedChoices",
