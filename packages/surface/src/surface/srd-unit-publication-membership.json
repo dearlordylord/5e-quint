@@ -43,6 +43,8 @@
     "fighter_weapon_mastery",
     "fighter_action_surge",
     "fighter_extra_attack",
+    "fighter_two_extra_attacks",
+    "fighter_three_extra_attacks",
     "fighter_tactical_shift",
     "fighter_tactical_mind",
     "fighter_indomitable",

@@ -57,7 +57,7 @@ import {
   finishShortRest,
   startShortRest,
 } from "@dnd/character-sheet-runtime";
-
+import { classUnitIdFromUnitId } from "@dnd/character-creation-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
@@ -88,6 +88,7 @@ import {
   characterSheet,
   damageRollFillWithGroups,
   knownWillingSpellTargetFill,
+  legalFighterBuild,
   levelFiveBardBuild,
   levelFiveClericBuild,
   levelFiveDruidWildShapeKnownFormStatBlockIds,
@@ -243,6 +244,8 @@ const slowSuccessfulSaveTargetId = combatantId(
 
 const barbarianExtraAttackUnitId = "barbarian_extra_attack";
 const fighterExtraAttackUnitId = "fighter_extra_attack";
+const fighterTwoExtraAttacksUnitId = "fighter_two_extra_attacks";
+const fighterThreeExtraAttacksUnitId = "fighter_three_extra_attacks";
 const paladinExtraAttackUnitId = "paladin_extra_attack";
 const rangerExtraAttackUnitId = "ranger_extra_attack";
 const monkExtraAttackUnitId = "monk_extra_attack";
@@ -404,6 +407,39 @@ type ReactionRollOrDamageReductionChoice = ReactionModifierChoice & {
   >;
 };
 
+function fighterExtraAttackProjectionBuild(input: {
+  readonly fighterLevel: number;
+  readonly barbarianLevel: number;
+}): FixtureBuild {
+  // These progressions exceed the creation routes exercised here. Supply class
+  // levels only to exercise feature admission and Attack action payment.
+  const fighter = levelFiveLegalFighterBuild();
+  const barbarianClass = requireSuccess(
+    classUnitIdFromUnitId({
+      unitLibrary,
+      classUnitId: authoredUnitId("class_barbarian"),
+    }),
+  );
+  return {
+    ...fighter,
+    progression: {
+      startingClass: fighter.progression.startingClass,
+      advancements: [
+        ...Array.from({ length: input.fighterLevel - 1 }, () => ({
+          classUnitId: fighter.progression.startingClass,
+          hitPointRule: { tag: "fixedHigherLevelGain" as const },
+          constitutionModifierAtGain: 2,
+        })),
+        ...Array.from({ length: input.barbarianLevel }, () => ({
+          classUnitId: barbarianClass,
+          hitPointRule: { tag: "fixedHigherLevelGain" as const },
+          constitutionModifierAtGain: 2,
+        })),
+      ],
+    },
+  };
+}
+
 describe("level 5 SDK tracer bullets", () => {
   test("Barbarian Fast Movement projects through sheet handoff and increases Speed plus Dash without Heavy armor", () => {
     assertLevelFiveFastMovementHandoff();
@@ -461,6 +497,172 @@ describe("level 5 SDK tracer bullets", () => {
       attackName: "Longsword",
     });
   });
+
+  test.each([
+    { scope: "creation", fighterLevel: 4, barbarianLevel: 0, attacks: 1 },
+    { scope: "creation", fighterLevel: 5, barbarianLevel: 0, attacks: 2 },
+    { scope: "projection", fighterLevel: 10, barbarianLevel: 0, attacks: 2 },
+    {
+      scope: "projection",
+      fighterLevel: 11,
+      barbarianLevel: 0,
+      attacks: 3,
+      winningUnitId: fighterTwoExtraAttacksUnitId,
+    },
+    {
+      scope: "projection",
+      fighterLevel: 19,
+      barbarianLevel: 0,
+      attacks: 3,
+      winningUnitId: fighterTwoExtraAttacksUnitId,
+    },
+    {
+      scope: "projection",
+      fighterLevel: 20,
+      barbarianLevel: 0,
+      attacks: 4,
+      winningUnitId: fighterThreeExtraAttacksUnitId,
+    },
+    { scope: "projection", fighterLevel: 4, barbarianLevel: 5, attacks: 2 },
+    { scope: "projection", fighterLevel: 5, barbarianLevel: 5, attacks: 2 },
+    { scope: "projection", fighterLevel: 10, barbarianLevel: 5, attacks: 2 },
+    {
+      scope: "projection",
+      fighterLevel: 11,
+      barbarianLevel: 5,
+      attacks: 3,
+      winningUnitId: fighterTwoExtraAttacksUnitId,
+    },
+  ] as const)(
+    "$scope fixture: Fighter $fighterLevel / Barbarian $barbarianLevel resolves $attacks attacks per Attack action",
+    (row) => {
+      const { fighterLevel, barbarianLevel, attacks } = row;
+      const build =
+        row.scope === "creation"
+          ? legalFighterBuild(row.fighterLevel)
+          : fighterExtraAttackProjectionBuild({ fighterLevel, barbarianLevel });
+      const actorId = legalExtraAttackFighterId;
+      let session = battleSessionFromSheets({
+        battleIdText: "battle:fighter-extra-attack-scaling",
+        characters: [
+          characterSheet({
+            characterIdText: "character:fighter-extra-attack-scaling",
+            build,
+            combatantId: actorId,
+            initiative: 20,
+          }),
+        ],
+        monsters: [
+          monsterBattleInput(
+            monsterId,
+            10,
+            srdStatBlock(authoredStatBlockId("stat_block_skeleton")),
+          ),
+        ],
+      });
+
+      if (barbarianLevel === 5) {
+        const scalingSources = session.context.characters
+          .get(actorId)
+          ?.unitPresentationSources.filter(({ supportProfiles }) =>
+            supportProfiles.some(
+              (profile) =>
+                typeof profile === "object" &&
+                profile.kind ===
+                  ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE,
+            ),
+          )
+          .map(({ unit }) => unit.id);
+        const expectedSources = [barbarianExtraAttackUnitId];
+        if (fighterLevel >= 5) expectedSources.push(fighterExtraAttackUnitId);
+        if (fighterLevel >= 11)
+          expectedSources.push(fighterTwoExtraAttacksUnitId);
+        expect(scalingSources).toHaveLength(expectedSources.length);
+        expect(scalingSources).toEqual(expect.arrayContaining(expectedSources));
+      }
+
+      const start = discoverBattleActs(session).find(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" && subject.command === "startTurn",
+      );
+      if (start !== undefined) {
+        const subject = start.subject;
+        const state = session.state;
+        const choice = requireHole(
+          resolveBattleSubject({ state, subject, fills: [] }),
+          "turnStartHeroicInspirationChoice",
+        );
+        session = battleRuntimeSessionForTest({
+          state: requireResolved(
+            resolveBattleSubject({
+              state,
+              subject,
+              fills: [
+                {
+                  kind: choice.kind,
+                  holeId: choice.holeId,
+                  value: "decline",
+                },
+              ],
+            }),
+          ).state,
+          context: session.context,
+        });
+      }
+
+      const winningUnitId =
+        "winningUnitId" in row ? row.winningUnitId : undefined;
+      const winningProcedureRef =
+        winningUnitId === undefined
+          ? undefined
+          : session.context.characters
+              .get(actorId)
+              ?.unitProcedureOwnership.find(
+                ({ unitId }) => unitId === authoredUnitId(winningUnitId),
+              )?.procedureRef;
+      if (winningUnitId !== undefined) {
+        expect(
+          winningProcedureRef,
+          `Missing procedure ownership for ${winningUnitId}`,
+        ).toBeDefined();
+      }
+
+      for (let resolved = 1; resolved <= attacks; resolved++) {
+        const result = resolveWeaponAttackMiss({
+          session,
+          actorId,
+          targetId: monsterId,
+          attackName: "Longsword",
+        });
+        const remaining = attacks - resolved;
+        expect(snapshotBattle(result.state).turn.actionResources).toEqual(
+          Array.from({ length: remaining }, () =>
+            expect.objectContaining({
+              source: "classFeatureExtraAttack",
+              sourceOwnerId: actorId,
+              ...(winningProcedureRef === undefined
+                ? {}
+                : { sourceProcedureRef: winningProcedureRef }),
+            }),
+          ),
+        );
+        session = battleRuntimeSessionForTest({
+          state: result.state,
+          context: session.context,
+        });
+      }
+
+      expect(discoverBattleActs(session)).not.toContainEqual(
+        expect.objectContaining({
+          subject: expect.objectContaining({
+            tag: "action",
+            action: "attack",
+            actorId,
+          }),
+        }),
+      );
+    },
+  );
 
   test("rule-legal Fighter 5 carries Tactical Shift through sheet handoff to Second Wind", () => {
     const actorId = combatantId("combatant:l5-tactical-shift");
@@ -4153,34 +4355,30 @@ function resolveWeaponAttackMiss(input: {
     resolveBattleSubject({ state, subject, fills: [] }),
     "targetChoice",
   );
+  const fills: BattleFill[] = [
+    attackTargetFill(target, input.actorId, input.targetId, input.attackName),
+  ];
+  const afterTarget = resolveBattleSubject({ state, subject, fills });
+  if (
+    afterTarget.tag === "needsHoles" &&
+    afterTarget.frontier.kind === "holes"
+  ) {
+    const decision = afterTarget.frontier.holes.find(
+      (hole) => hole.kind === "unitFeatureDecision",
+    );
+    if (decision !== undefined) {
+      fills.push(unitFeatureDecisionFill(decision, "decline"));
+    }
+  }
   const roll = requireHole(
-    resolveBattleSubject({
-      state,
-      subject,
-      fills: [
-        attackTargetFill(
-          target,
-          input.actorId,
-          input.targetId,
-          input.attackName,
-        ),
-      ],
-    }),
+    resolveBattleSubject({ state, subject, fills }),
     "attackRoll",
   );
   return requireResolved(
     resolveBattleSubject({
       state,
       subject,
-      fills: [
-        attackTargetFill(
-          target,
-          input.actorId,
-          input.targetId,
-          input.attackName,
-        ),
-        attackRollFill(roll, { total: 1, naturalD20: 1 }),
-      ],
+      fills: [...fills, attackRollFill(roll, { total: 1, naturalD20: 1 })],
     }),
   );
 }

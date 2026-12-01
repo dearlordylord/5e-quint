@@ -4,6 +4,7 @@ let thief =
       , featureGrants =
           [ { level = 3, unitId = "rogue_fast_hands" }
           , { level = 3, unitId = "rogue_second_story_work" }
+          , { level = 9, unitId = "rogue_supreme_sneak" }
           ]
       , id = "subclass_rogue_thief"
       , kind = "subclass"

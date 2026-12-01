@@ -2454,6 +2454,14 @@
               {
                 "unitId": "fighter_tactical_master",
                 "level": 9
+              },
+              {
+                "unitId": "fighter_two_extra_attacks",
+                "level": 11
+              },
+              {
+                "unitId": "fighter_three_extra_attacks",
+                "level": 20
               }
             ],
             "multiclassProficiencies": {
@@ -2602,6 +2610,10 @@
                 "level": 2
               },
               {
+                "unitId": "monk_deflect_attacks",
+                "level": 3
+              },
+              {
                 "unitId": "monk_ability_score_improvement_l4",
                 "level": 4
               },
@@ -2616,6 +2628,10 @@
               {
                 "unitId": "monk_stunning_strike",
                 "level": 5
+              },
+              {
+                "unitId": "monk_evasion",
+                "level": 7
               },
               {
                 "unitId": "monk_ability_score_improvement_l4",
@@ -3761,6 +3777,10 @@
                 "level": 1
               },
               {
+                "unitId": "rogue_cunning_action",
+                "level": 2
+              },
+              {
                 "unitId": "rogue_steady_aim",
                 "level": 3
               },
@@ -3777,16 +3797,16 @@
                 "level": 5
               },
               {
+                "unitId": "rogue_evasion",
+                "level": 7
+              },
+              {
                 "unitId": "rogue_reliable_talent",
                 "level": 7
               },
               {
                 "unitId": "rogue_ability_score_improvement_l4",
                 "level": 8
-              },
-              {
-                "unitId": "rogue_supreme_sneak",
-                "level": 9
               },
               {
                 "unitId": "rogue_ability_score_improvement_l10",
@@ -4782,6 +4802,10 @@
                   },
                   {
                     "spellId": "contact_other_plane",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "hold_monster",
                     "spellLevel": 5
                   }
                 ],
@@ -6589,6 +6613,10 @@
               {
                 "unitId": "rogue_second_story_work",
                 "level": 3
+              },
+              {
+                "unitId": "rogue_supreme_sneak",
+                "level": 9
               }
             ],
             "provenance": {
@@ -6876,6 +6904,48 @@
               "section": "classes.md:4826-4828"
             },
             "rulesExcerpt": "#### Level 5: Extra Attack\n\nYou can attack twice instead of once whenever you take the Attack action on your turn."
+          },
+          {
+            "id": "fighter_two_extra_attacks",
+            "name": "Two Extra Attacks",
+            "kind": "class_feature",
+            "acquiredAtLevel": 11,
+            "className": "fighter",
+            "mechanics": {
+              "family": "passive",
+              "grants": [
+                {
+                  "kind": "scale_attack_count",
+                  "additional": 2
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md:4844-4846"
+            },
+            "rulesExcerpt": "#### Level 11: Two Extra Attacks\n\nYou can attack three times instead of once whenever you take the Attack action on your turn."
+          },
+          {
+            "id": "fighter_three_extra_attacks",
+            "name": "Three Extra Attacks",
+            "kind": "class_feature",
+            "acquiredAtLevel": 20,
+            "className": "fighter",
+            "mechanics": {
+              "family": "passive",
+              "grants": [
+                {
+                  "kind": "scale_attack_count",
+                  "additional": 3
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md:4856-4858"
+            },
+            "rulesExcerpt": "#### Level 20: Three Extra Attacks\n\nYou can attack four times instead of once whenever you take the Attack action on your turn."
           },
           {
             "id": "fighter_tactical_shift",
@@ -106250,6 +106320,14 @@
               {
                 "unitId": "fighter_tactical_master",
                 "level": 9
+              },
+              {
+                "unitId": "fighter_two_extra_attacks",
+                "level": 11
+              },
+              {
+                "unitId": "fighter_three_extra_attacks",
+                "level": 20
               }
             ],
             "multiclassProficiencies": {
@@ -106398,6 +106476,10 @@
                 "level": 2
               },
               {
+                "unitId": "monk_deflect_attacks",
+                "level": 3
+              },
+              {
                 "unitId": "monk_ability_score_improvement_l4",
                 "level": 4
               },
@@ -106412,6 +106494,10 @@
               {
                 "unitId": "monk_stunning_strike",
                 "level": 5
+              },
+              {
+                "unitId": "monk_evasion",
+                "level": 7
               },
               {
                 "unitId": "monk_ability_score_improvement_l4",
@@ -107557,6 +107643,10 @@
                 "level": 1
               },
               {
+                "unitId": "rogue_cunning_action",
+                "level": 2
+              },
+              {
                 "unitId": "rogue_steady_aim",
                 "level": 3
               },
@@ -107573,16 +107663,16 @@
                 "level": 5
               },
               {
+                "unitId": "rogue_evasion",
+                "level": 7
+              },
+              {
                 "unitId": "rogue_reliable_talent",
                 "level": 7
               },
               {
                 "unitId": "rogue_ability_score_improvement_l4",
                 "level": 8
-              },
-              {
-                "unitId": "rogue_supreme_sneak",
-                "level": 9
               },
               {
                 "unitId": "rogue_ability_score_improvement_l10",
@@ -108578,6 +108668,10 @@
                   },
                   {
                     "spellId": "contact_other_plane",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "hold_monster",
                     "spellLevel": 5
                   }
                 ],
@@ -110101,6 +110195,10 @@
               {
                 "unitId": "rogue_second_story_work",
                 "level": 3
+              },
+              {
+                "unitId": "rogue_supreme_sneak",
+                "level": 9
               }
             ],
             "provenance": {
@@ -112602,6 +112700,20 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[4].featureGrants[12].unitId",
+              "targetKind": "unit",
+              "targetId": "fighter_two_extra_attacks",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "fighter_three_extra_attacks",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[4].startingEquipment[0].items[0].unitId",
               "targetKind": "unit",
               "targetId": "armor_chain_mail",
@@ -112644,49 +112756,56 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[5].unitId",
-              "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[6].unitId",
               "targetKind": "unit",
-              "targetId": "monk_slow_fall",
+              "targetId": "monk_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[7].unitId",
               "targetKind": "unit",
-              "targetId": "monk_extra_attack",
+              "targetId": "monk_slow_fall",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[9].unitId",
+              "path": "$.units[5].featureGrants[8].unitId",
               "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
+              "targetId": "monk_extra_attack",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[10].unitId",
               "targetKind": "unit",
-              "targetId": "monk_acrobatic_movement",
+              "targetId": "monk_evasion",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[11].unitId",
               "targetKind": "unit",
-              "targetId": "monk_heightened_focus",
+              "targetId": "monk_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[12].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_acrobatic_movement",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_heightened_focus",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[14].unitId",
               "targetKind": "unit",
               "targetId": "monk_self_restoration",
               "relation": "unit-reference"
@@ -112842,40 +112961,54 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[4].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_steady_aim",
+              "targetId": "rogue_cunning_action",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_ability_score_improvement_l4",
+              "targetId": "rogue_steady_aim",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[8].featureGrants[7].unitId",
+              "path": "$.units[8].featureGrants[6].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_uncanny_dodge",
+              "targetId": "rogue_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[8].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_reliable_talent",
+              "targetId": "rogue_uncanny_dodge",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[9].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_ability_score_improvement_l4",
+              "targetId": "rogue_evasion",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].featureGrants[10].unitId",
+              "targetKind": "unit",
+              "targetId": "rogue_reliable_talent",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[11].unitId",
+              "targetKind": "unit",
+              "targetId": "rogue_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].featureGrants[12].unitId",
               "targetKind": "unit",
               "targetId": "rogue_ability_score_improvement_l10",
               "relation": "unit-reference"
@@ -114735,6 +114868,20 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[4].featureGrants[12].unitId",
+              "targetKind": "unit",
+              "targetId": "fighter_two_extra_attacks",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "fighter_three_extra_attacks",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[4].featureGrants[1].unitId",
               "targetKind": "unit",
               "targetId": "fighter_second_wind",
@@ -115206,19 +115353,33 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[10].unitId",
               "targetKind": "unit",
-              "targetId": "monk_acrobatic_movement",
+              "targetId": "monk_evasion",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[11].unitId",
               "targetKind": "unit",
-              "targetId": "monk_heightened_focus",
+              "targetId": "monk_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[12].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_acrobatic_movement",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_heightened_focus",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[14].unitId",
               "targetKind": "unit",
               "targetId": "monk_self_restoration",
               "relation": "unit-reference"
@@ -115246,30 +115407,23 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[5].unitId",
-              "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[6].unitId",
               "targetKind": "unit",
-              "targetId": "monk_slow_fall",
+              "targetId": "monk_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[7].unitId",
               "targetKind": "unit",
-              "targetId": "monk_extra_attack",
+              "targetId": "monk_slow_fall",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[5].featureGrants[9].unitId",
+              "path": "$.units[5].featureGrants[8].unitId",
               "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
+              "targetId": "monk_extra_attack",
               "relation": "unit-reference"
             },
             {
@@ -115400,7 +115554,21 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[8].featureGrants[10].unitId",
+              "targetKind": "unit",
+              "targetId": "rogue_reliable_talent",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[11].unitId",
+              "targetKind": "unit",
+              "targetId": "rogue_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].featureGrants[12].unitId",
               "targetKind": "unit",
               "targetId": "rogue_ability_score_improvement_l10",
               "relation": "unit-reference"
@@ -115430,35 +115598,35 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[4].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_steady_aim",
+              "targetId": "rogue_cunning_action",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_ability_score_improvement_l4",
+              "targetId": "rogue_steady_aim",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[8].featureGrants[7].unitId",
+              "path": "$.units[8].featureGrants[6].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_uncanny_dodge",
+              "targetId": "rogue_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[8].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_reliable_talent",
+              "targetId": "rogue_uncanny_dodge",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[9].unitId",
               "targetKind": "unit",
-              "targetId": "rogue_ability_score_improvement_l4",
+              "targetId": "rogue_evasion",
               "relation": "unit-reference"
             },
             {

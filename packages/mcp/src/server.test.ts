@@ -39,6 +39,11 @@ import {
   battleRuntimeSessionForTest,
 } from "@dnd/battle-runtime/test-support";
 import {
+  completeSupportedProgressionDraft,
+  manifestFixtureOptionIds,
+  testProgression,
+} from "@dnd/character-creation-runtime/test-support";
+import {
   characterDraftId,
   characterBuildHitPoints,
   characterBuildCatalogEquipmentItem,
@@ -4617,6 +4622,144 @@ describe("MCP server route", () => {
     });
     expect(root.sessionStore.battleSession).toBeNull();
   });
+
+  test.each([
+    {
+      spend: { tag: "useCountResource", resourceUnitId: "druid_wild_shape" },
+      resourceExpenditures: [
+        { tag: "useCountResource", unitId: "druid_wild_shape", expended: 1 },
+      ],
+      spellSlotExpenditures: [],
+    },
+    {
+      spend: { tag: "spellSlot", spellLevel: 1 },
+      resourceExpenditures: [],
+      spellSlotExpenditures: [{ spellLevel: 1, expended: 1 }],
+    },
+  ])(
+    "hands off funded Wild Companion ($spend.tag) through the owner's Long Rest",
+    ({ spend, resourceExpenditures, spellSlotExpenditures }) => {
+      const root = createMcpPlaySessionRoot();
+      const draftId = "draft:mcp-funded-wild-companion";
+      const draft = completeSupportedProgressionDraft({
+        unitLibrary: root.unitLibrary,
+        fixtureOptionIds: manifestFixtureOptionIds,
+        draftId,
+        progression: testProgression(
+          root.unitLibrary,
+          unitId("class_druid"),
+          2,
+        ),
+      });
+      root.sessionStore.drafts.set(draft.draftId, draft);
+      const finalized = readPayload(
+        handleToolCall(root, "finalize_character", {
+          draftId,
+          druidWildShapeKnownFormStatBlockIds: [
+            "stat_block_rat",
+            "stat_block_riding_horse",
+            "stat_block_spider",
+            "stat_block_wolf",
+          ],
+        }),
+      );
+      expect(finalized.finalization.tag).toBe("ready");
+      const characterId = testCharacterId(draftId);
+      const companion = {
+        tag: "retainedOneAtATime",
+        companion: {
+          companionId: "durable-wild-companion",
+          protocol: { tag: "ownerLongRestFamiliarLikeOneAtATime" },
+          manifestation: {
+            tag: "embodiedOutsideBattle",
+            resolvedStatBlockId: "stat_block_cat",
+            creatureTypeOverride: "fey",
+          },
+        },
+      };
+      const funded = readPayload(
+        handleToolCall(root, "apply_character_session_operation", {
+          characterId,
+          operation: {
+            kind: "retainOneAtATimeCompanion",
+            companionId: "durable-wild-companion",
+            source: {
+              tag: "classFeatureSpellCast",
+              featureUnitId: "druid_wild_companion",
+              spend,
+            },
+            selectedForm: { tag: "normalNamedForm", formId: "cat" },
+          },
+        }),
+      );
+      expect(funded.character).toMatchObject({ companion });
+      expect(root.sessionStore.characters.get(characterId)).toMatchObject({
+        resourceExpenditures,
+        spellSlotExpenditures,
+      });
+
+      const started = readPayload(
+        handleToolCall(root, "start_battle", {
+          battleId: "battle:mcp-funded-wild-companion",
+          initiativeMode: "direct",
+          initialCombatants: [
+            {
+              kind: "characterSession",
+              characterId,
+              combatantId: "druid",
+              initiative: 12,
+              ammunitionStocks: [],
+            },
+          ],
+          companionAdmissions: [
+            {
+              ownerCharacterId: characterId,
+              companionCombatantId: "wild-companion",
+              initiative: 18,
+              ammunitionStocks: [],
+            },
+          ],
+        }),
+      );
+      expect(started.envelope.checkpoint).toMatchObject({
+        currentActorId: "wild-companion",
+        companions: [
+          {
+            ownerId: "druid",
+            companionId: "wild-companion",
+            resolvedStatBlockId: "stat_block_cat",
+            creatureTypeOverride: "fey",
+          },
+        ],
+      });
+
+      const ended = readPayload(handleToolCall(root, "end_battle", {}));
+      expect(ended.characters).toMatchObject([
+        { characterId, session: { companion } },
+      ]);
+      expect(root.sessionStore.characters.get(characterId)).toMatchObject({
+        resourceExpenditures,
+        spellSlotExpenditures,
+      });
+
+      const rested = readPayload(
+        handleToolCall(root, "apply_character_session_operation", {
+          characterId,
+          operation: {
+            kind: "completeLongRest",
+            timing: { tag: "noPriorLongRest" },
+            restedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 8,
+          },
+        }),
+      );
+      expect(rested.result).toMatchObject({ tag: "longRestCompleted" });
+      expect(root.sessionStore.characters.get(characterId)).toMatchObject({
+        companion: { tag: "none" },
+        resourceExpenditures: [],
+        spellSlotExpenditures: [],
+      });
+    },
+  );
 
   test("start_battle admits a retained companion from Character Sheet state", () => {
     const root = createMcpPlaySessionRoot();
