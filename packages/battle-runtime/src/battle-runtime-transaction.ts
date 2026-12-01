@@ -808,6 +808,23 @@ function retainedSiphoningAttackHitCheckpointIssue(
   if (checkpoint === undefined) {
     return "A saved attack-hit cast is missing its paid siphoning checkpoint.";
   }
+  return retainedSiphoningAttackHitPaymentIssue(
+    state,
+    continuation,
+    cast,
+    checkpoint,
+  );
+}
+
+function retainedSiphoningAttackHitPaymentIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  continuation: Extract<
+    BattleInterruptCheckpoint["continuation"],
+    { readonly kind: "replay" }
+  >,
+  cast: NonNullable<ReturnType<typeof retainedSiphoningAttackHitCast>>,
+  checkpoint: BattleSiphoningSpellCastCommitCheckpoint,
+): string | null {
   if (
     !siphoningCheckpointMatchesCast(checkpoint, cast.subject) ||
     continuation.spatialMeleeSpellAttackProxyCommitCheckpoint !== undefined
