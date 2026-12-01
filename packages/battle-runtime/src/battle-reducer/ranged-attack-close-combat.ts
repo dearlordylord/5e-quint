@@ -188,6 +188,7 @@ export function isSpatialQualificationIssue(
 export function rangedAttackCloseCombatDisadvantage(
   state: BattleState,
   evidence: RangedAttackEnemyProximityEvidence,
+  enemySeeingWithBlindsight: CombatantId | null = null,
 ): boolean | SpatialQualificationIssue {
   const enemies = evidence.qualification.enemies.map((entry) => ({
     ...entry,
@@ -201,7 +202,8 @@ export function rangedAttackCloseCombatDisadvantage(
   return enemies.some(
     (entry) =>
       entry.distanceFeet <= RANGED_ATTACK_ENEMY_PROXIMITY_FEET &&
-      entry.enemyCanSeeAttacker &&
+      (entry.enemyCanSeeAttacker ||
+        entry.enemyId === enemySeeingWithBlindsight) &&
       entry.enemy !== undefined &&
       !isIncapacitated(entry.enemy.conditions),
   );

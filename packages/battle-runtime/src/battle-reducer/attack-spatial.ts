@@ -37,6 +37,7 @@ export function attackExecutionSelectionMatchesOption(
 
 type CreatureAttackTargetAdmission = {
   readonly cover: DirectTargetCover;
+  readonly attackerCover: CoverType | undefined;
   readonly distanceFeet: MovementFeet;
 };
 
@@ -67,22 +68,16 @@ export function creatureAttackTargetAdmission(
 ): CreatureAttackTargetAdmission | null {
   const targetId = target.combatantId;
   const constraint = attackTargetConstraint(attack);
-  const distanceFeet = attackTargetDistanceFeet(
-    facts,
-    actorId,
-    targetId,
-    attack,
-  );
-  const cover = directTargetCover(
-    attackTargetStatedCover(facts, actorId, targetId, attack),
-  );
+  const distance = attackTargetDistanceFact(facts, actorId, targetId, attack);
+  const distanceFeet = distance?.distanceFeet ?? null;
+  const cover = directTargetCover(distance?.cover);
   return actorId !== targetId &&
     distanceFeet !== null &&
     cover !== null &&
     (constraint.kind === "meleeReach"
       ? Number(distanceFeet) <= Number(constraint.reachFeet)
       : attackTargetRangeBand(facts, actorId, targetId, attack) !== null)
-    ? { cover, distanceFeet }
+    ? { cover, distanceFeet, attackerCover: distance?.attackerCover }
     : null;
 }
 
@@ -149,17 +144,27 @@ function attackTargetDistanceFact(
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
 ): AttackTargetDistanceFact | null {
+  let matched: AttackTargetDistanceFact | null = null;
   for (const fact of facts) {
     if (
-      fact.kind === "attackTargetDistance" &&
-      fact.actorId === actorId &&
-      fact.targetId === targetId &&
-      attackExecutionSelectionMatchesOption(fact, attack)
+      fact.kind !== "attackTargetDistance" ||
+      fact.actorId !== actorId ||
+      fact.targetId !== targetId ||
+      !attackExecutionSelectionMatchesOption(fact, attack)
     ) {
-      return fact;
+      continue;
     }
+    if (
+      matched !== null &&
+      (matched.distanceFeet !== fact.distanceFeet ||
+        matched.cover !== fact.cover ||
+        matched.attackerCover !== fact.attackerCover)
+    ) {
+      return null;
+    }
+    matched = fact;
   }
-  return null;
+  return matched;
 }
 
 /**
@@ -177,6 +182,7 @@ export function qualifyAttackTargetFacts(
   | SpatialQualificationIssue
   | {
       readonly cover: DirectTargetCover;
+      readonly attackerCover: CoverType | undefined;
       readonly distanceFeet: MovementFeet;
       readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
     } {

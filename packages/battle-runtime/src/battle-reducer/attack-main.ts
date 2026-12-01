@@ -1,3 +1,4 @@
+import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import { qualifiedAttackRollMode } from "./attack-roll.ts";
 import * as Result from "effect/Result";
 // Main Attack action resolution extracted from attack-resolution.ts.
@@ -2078,6 +2079,7 @@ export function resolveSelectedAttackProcedure<
   }
   /* v8 ignore stop -- @preserve */
 
+  const perceptionSession = attackPerceptionSession(input);
   const initialRequiredRollMode = requiredAttackRollMode(
     input.state,
     attackerId,
@@ -2086,11 +2088,19 @@ export function resolveSelectedAttackProcedure<
     fillSet.targetSpatialFacts,
     targetAdmission.enemyProximity,
     false,
-    attackObserverUsesBlindsight(
-      input.perceptionSession,
-      attackerId,
-      targetAdmission,
-    ),
+    {
+      attackerSeesWithBlindsight: attackObserverUsesBlindsight(
+        perceptionSession,
+        attackerId,
+        targetAdmission,
+      ),
+      targetSeesWithBlindsight:
+        targetAdmission.attackerCover !== undefined &&
+        attackObserverUsesBlindsight(perceptionSession, target.combatantId, {
+          cover: targetAdmission.attackerCover,
+          distanceFeet: targetAdmission.distanceFeet,
+        }),
+    },
   );
   if (typeof initialRequiredRollMode === "object")
     return invalidResult(
@@ -6088,6 +6098,15 @@ function hordeBreakerFillIsAbsent(
       huntersPreyHordeBreakerAdditionalWeaponAttackFills(fillSet),
     )
   );
+}
+
+function attackPerceptionSession(
+  input: AttackProcedureResolutionInput,
+): AttackProcedureResolutionInput["perceptionSession"] {
+  const session = input.perceptionSession;
+  return session === undefined || session.state === input.state
+    ? session
+    : battleRuntimeSessionWithState(session, input.state);
 }
 
 function attackObserverUsesBlindsight(

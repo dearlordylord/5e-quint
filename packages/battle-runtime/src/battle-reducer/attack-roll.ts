@@ -220,7 +220,7 @@ export function requiredAttackRollMode(
   targetSpatialFacts: readonly BattleTargetSpatialFact[],
   enemyProximity: RangedAttackEnemyProximityEvidence | null,
   opportunityAttack = false,
-  attackerSeesWithBlindsight = false,
+  sight?: CreatureAttackBlindsight,
 ): AttackRollMode | undefined | SpatialQualificationIssue {
   const contributions = creatureTargetAttackRollModeContributions(state, {
     attackerId,
@@ -228,12 +228,17 @@ export function requiredAttackRollMode(
     means: { kind: "attack", attack, opportunityAttack },
     targetSpatialFacts,
     enemyProximity,
-    attackerSeesWithBlindsight,
+    ...sight,
   });
   return "tag" in contributions
     ? contributions
     : attackRollModeFromContributions(contributions);
 }
+
+type CreatureAttackBlindsight = {
+  readonly attackerSeesWithBlindsight?: boolean;
+  readonly targetSeesWithBlindsight?: boolean;
+};
 
 function creatureTargetAttackRollModeContributions(
   state: BattleState,
@@ -243,8 +248,7 @@ function creatureTargetAttackRollModeContributions(
     readonly means: AttackRollModeMeans;
     readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
     readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
-    readonly attackerSeesWithBlindsight?: boolean;
-  },
+  } & CreatureAttackBlindsight,
 ): readonly AttackRollModeContribution[] | SpatialQualificationIssue {
   const ranged = rangedAttackRollCircumstances(state, {
     ...input,
@@ -259,6 +263,9 @@ function creatureTargetAttackRollModeContributions(
     ranged,
     ...(input.attackerSeesWithBlindsight === true
       ? { attackerSeesWithBlindsight: true }
+      : {}),
+    ...(input.targetSeesWithBlindsight === true
+      ? { targetSeesWithBlindsight: true }
       : {}),
   });
 }

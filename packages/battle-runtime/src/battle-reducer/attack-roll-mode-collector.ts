@@ -38,6 +38,7 @@ import {
 } from "./attack-spatial.ts";
 import {
   combatantCanSee,
+  combatantHasSeeInvisibleAndEtherealEffect,
   combatantInvisibleBenefitDenied,
 } from "./creature-state-leaves.ts";
 import {
@@ -143,6 +144,7 @@ export type AttackRollModeContext = {
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly ranged: RangedAttackRollCircumstances;
   readonly attackerSeesWithBlindsight?: true;
+  readonly targetSeesWithBlindsight?: true;
 };
 
 type CollectorFacts = AttackRollModeContext & {
@@ -187,23 +189,33 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
   targetCannotSeeAttacker: (facts) =>
     forCreatureTarget(facts, (target) =>
       advantageIf(
-        hasAttackSightFact(
-          facts.targetSpatialFacts,
-          "attackTargetCannotSeeAttacker",
-          facts.attackerId,
-          target.combatantId,
-        ),
+        facts.targetSeesWithBlindsight !== true &&
+          hasAttackSightFact(
+            facts.targetSpatialFacts,
+            "attackTargetCannotSeeAttacker",
+            facts.attackerId,
+            target.combatantId,
+          ),
       ),
     ),
   // SRD Invisible: "your attack rolls have Advantage", unless the target can
   // see you. An object never sees the attacker.
   hiddenAttacker: (facts) =>
-    advantageIf(combatantHasHiddenAttackRollBenefit(facts.attacker)),
+    advantageIf(
+      facts.targetSeesWithBlindsight !== true &&
+        combatantHasHiddenOrInvisibleAttackRollBenefit(
+          facts.attacker,
+          facts.target.kind === "creature" ? facts.target.creature : undefined,
+        ),
+    ),
   hiddenTarget: (facts) =>
     forCreatureTarget(facts, (target) =>
       disadvantageIf(
         facts.attackerSeesWithBlindsight !== true &&
-          combatantHasHiddenAttackRollBenefit(target),
+          combatantHasHiddenOrInvisibleAttackRollBenefit(
+            target,
+            facts.attacker,
+          ),
       ),
     ),
   dodgingTarget: (facts) =>
@@ -354,6 +366,7 @@ export function rangedAttackRollCircumstances(
   input: {
     readonly attackerId: CombatantId;
     readonly targetId: CombatantId | null;
+    readonly targetSeesWithBlindsight?: boolean;
     readonly means: AttackRollModeMeans;
     readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
     readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
@@ -371,6 +384,7 @@ export function rangedAttackRollCircumstances(
   const closeCombat = rangedAttackCloseCombatDisadvantage(
     state,
     input.enemyProximity,
+    input.targetSeesWithBlindsight === true ? input.targetId : null,
   );
   if (typeof closeCombat !== "boolean") return closeCombat;
   return {
@@ -469,13 +483,16 @@ function proneTargetSources(
     : proneAttackRollModeSources(distanceFeet);
 }
 
-function combatantHasHiddenAttackRollBenefit(
+function combatantHasHiddenOrInvisibleAttackRollBenefit(
   combatant: BattleCreatureState | undefined,
+  observer: BattleCreatureState | undefined,
 ): boolean {
   return (
-    combatant?.hidden !== null &&
-    combatant?.hidden !== undefined &&
-    !combatantInvisibleBenefitDenied(combatant)
+    combatant !== undefined &&
+    !combatantInvisibleBenefitDenied(combatant) &&
+    (combatant.hidden !== null ||
+      (hasCondition(combatant.conditions, "invisible") &&
+        !combatantHasSeeInvisibleAndEtherealEffect(observer)))
   );
 }
 
@@ -546,6 +563,10 @@ function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
     attack: facts.attack,
     targetSpatialFacts: facts.targetSpatialFacts,
     ...optionalProperty("attackerCanSeeTarget", attackerCanSeeTarget(facts)),
+    ...optionalProperty(
+      "attackerSeesWithBlindsight",
+      facts.attackerSeesWithBlindsight,
+    ),
   };
   return {
     advantage: activeEffectGrantsAttackRollMode(
@@ -722,6 +743,7 @@ export function activeEffectGrantsAttackRollMode(
   context: {
     readonly attack?: SupportedAttackActionOption | undefined;
     readonly attackerCanSeeTarget?: boolean;
+    readonly attackerSeesWithBlindsight?: true;
     readonly targetSpatialFacts?: readonly BattleTargetSpatialFact[];
   } = {},
 ): boolean {
@@ -765,6 +787,7 @@ export function activeEffectGrantsAttackRollMode(
           mode === "disadvantage" &&
           attacker !== undefined &&
           target !== undefined &&
+          context.attackerSeesWithBlindsight !== true &&
           !attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
             context.targetSpatialFacts ?? [],
             attacker.combatantId,

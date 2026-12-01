@@ -1857,6 +1857,8 @@ export type BattleTargetSpatialFact =
        * Without it, no cover applies.
        */
       readonly cover?: RuledCoverType;
+      /** The attacker's cover from the target, when the table assessed it. */
+      readonly attackerCover?: CoverType;
     } & BattleAttackExecutionSelection)
   | {
       readonly kind: "attackAttackerCannotSeeTarget";

@@ -15,7 +15,7 @@ import {
   openCreatureFallsInterruptWindow,
   resolveAdmittedBattleSubject,
   resolveAdmittedCompanionReappearanceSubject,
-  resolveBattleInterrupt,
+  resolveBattleInterruptForRuntimeSession,
   snapshotBattle,
 } from "./battle-execution-composition.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
@@ -159,7 +159,7 @@ export type BattleRuntimeResolutionResult =
 export function currentBattleCheckpointFrontierEnvelope(
   session: BattleRuntimeSession,
 ): BattleCheckpointFrontierEnvelope {
-  return battleCheckpointFrontierEnvelope(session.state);
+  return battleCurrentFrontierEnvelope(session.state, session);
 }
 
 /** Project the runtime-owned checkpoint and continuation frontier from state. */
@@ -237,6 +237,7 @@ function battleResolvedFrontierEnvelope(
 
 function battleCurrentFrontierEnvelope(
   state: BattleRuntimeSession["state"],
+  session?: BattleRuntimeSession,
 ): BattleCheckpointFrontierEnvelope {
   const interruptFrontier = interruptDecisionFrontier(state);
   if (interruptFrontier !== null) {
@@ -247,10 +248,11 @@ function battleCurrentFrontierEnvelope(
   }
   const continuation = battleCurrentContinuation(state);
   if (continuation !== null) {
-    const pending = resolveBattleSubject({
+    const pending = resolveBattleSubjectWithInterruptRoute({
       state,
       subject: continuation.subject,
       fills: continuation.fills,
+      ...optionalProperty("perceptionSession", session),
     });
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
       return battleHolesEnvelope(
@@ -338,7 +340,7 @@ function precedingBattleRetryFrontier(
   if (input.fills.length === 0) {
     return {
       session: input.session,
-      envelope: battleCurrentFrontierEnvelope(input.session.state),
+      envelope: currentBattleCheckpointFrontierEnvelope(input.session),
     };
   }
   const preceding = resolveBattleRuntimeSubject({
@@ -671,7 +673,7 @@ function battleRuntimeResolutionFromMechanical(
         ? precedingBattleRetryFrontier(retryInput)
         : {
             session,
-            envelope: battleCurrentFrontierEnvelope(session.state),
+            envelope: currentBattleCheckpointFrontierEnvelope(session),
           };
       return {
         ...outcome,
@@ -704,7 +706,7 @@ export function resolveBattleRuntimeInterrupt(input: {
 }): BattleRuntimeResolutionResult {
   return battleRuntimeResolutionFromMechanical(
     input.session,
-    resolveBattleInterrupt({ state: input.session.state, fill: input.fill }),
+    resolveBattleInterruptForRuntimeSession(input.session, input.fill),
     "interrupt",
   );
 }
@@ -820,7 +822,7 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
       session: input.session,
       reason: "staleSubject",
       message: "Resolve the current fall request before reporting a new fall.",
-      envelope: battleCurrentFrontierEnvelope(input.session.state),
+      envelope: currentBattleCheckpointFrontierEnvelope(input.session),
     };
   }
   return battleRuntimeResolutionFromMechanical(

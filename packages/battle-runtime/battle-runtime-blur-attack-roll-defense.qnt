@@ -18,6 +18,7 @@
 module battleRuntimeBlurAttackRollDefense {
   import battleRuntimePerceptionGatedAttackRollDefense.* from "./battle-runtime-perception-gated-attack-roll-defense"
   import battleRuntimeModel.* from "./battle-runtime-model"
+  import attackRollModeCollectorCore as Sight from "../shared-algebras/proofs/rule-core/attack-roll-mode-collector-core"
   import battleRuntimeConcentration.* from "./battle-runtime-concentration"
   import battleRuntimeSpellAttackRollAndVisibilityFacts.* from "./battle-runtime-spell-attack-roll-and-visibility-facts"
 
@@ -32,19 +33,23 @@ module battleRuntimeBlurAttackRollDefense {
   pure def blurAttackRollDefenseAttackRollMode(
     attackerEffects: Set[ActiveEffect],
     targetEffects: Set[ActiveEffect],
-    attackerCanSeeTarget: bool,
-    attackerPerceivesBlurredTargetWithBlindsightOrTruesight: bool,
-  ): SpellAttackRollMode =
+    attackerCanSeeTargetBySight: bool,
+    attackerBlindsight: Sight::ObserverBlindsight,
+    targetDistanceFeet: int,
+    tableWitnessesBypassSense: bool,
+  ): SpellAttackRollMode = {
+    val perceivesWithBlindsight = Sight::seesWithBlindsight(attackerBlindsight, targetDistanceFeet)
     match perceptionGatedAttackRollMode(
-      activeEffectsGrantAttackRollAdvantage(targetEffects, attackerCanSeeTarget),
+      activeEffectsGrantAttackRollAdvantage(targetEffects, attackerCanSeeTargetBySight or perceivesWithBlindsight),
       activeEffectsGrantAttackRollDisadvantage(attackerEffects),
       activeEffectsContainBlurAttackRollDefense(targetEffects),
-      attackerPerceivesBlurredTargetWithBlindsightOrTruesight,
+      perceivesWithBlindsight or tableWitnessesBypassSense,
     ) {
       | PerceptionGatedAdvantageAttackRoll => AdvantageSpellAttackRoll
       | PerceptionGatedDisadvantageAttackRoll => DisadvantageSpellAttackRoll
       | PerceptionGatedNormalAttackRoll => NormalSpellAttackRoll
     }
+  }
 
   pure def combatantWithBlurAttackRollDefenseApplied(caster: Combatant): Combatant = {
     val concentrationBase = breakConcentration(caster)

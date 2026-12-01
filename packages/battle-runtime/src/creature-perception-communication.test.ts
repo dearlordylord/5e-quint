@@ -1,7 +1,13 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  NO_HEROIC_INSPIRATION,
+  statBlockId,
+  unitId,
+} from "@dnd/shared/game-facts";
+import {
+  DieRollResult,
   Integer,
   movementFeet,
   NonNegativeInteger,
@@ -9,7 +15,7 @@ import {
 } from "@dnd/shared/types";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.druid-wild-shape-known-form
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-SENSE-LANGUAGE-PROJECTION druid_wild_shape
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { expect, test } from "vitest";
 
 import {
@@ -17,9 +23,12 @@ import {
   combatantCanSeeWithBlindsight,
   combatantPerceptionCommunicationProjection,
   emptyBattleRuntimeContext,
+  BattleFillSchema,
+  resolveBattleInterrupt,
   type BattleFill,
   type BattleCreatureState,
   type BattleHole,
+  type BattlePendingTransaction,
   type BattleRuntimeSession,
   type BattleState,
   type BattleSubject,
@@ -32,6 +41,8 @@ import {
   characterSeed,
   combatantId,
   discoverBattleActs,
+  defaultArmorClassState,
+  interruptDecisionFill,
   requireResolved,
   resolveBattleSubject,
   spellRecord,
@@ -49,6 +60,8 @@ import {
   resolveBattleRuntimeSubject,
   resolveBattleRuntimeSubjectWithTableD20TestCircumstances,
 } from "./battle-session-execution.ts";
+import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { d20TestResolutionId } from "./d20-test-circumstance.ts";
 import {
   battlePendingTransactionEnvelopeForSession,
@@ -61,6 +74,22 @@ import type { StatBlockRecord, UnitRecord } from "@dnd/surface/surface/types";
 
 const characterCombatantId = combatantId("projection-character");
 const statBlockCombatantId = combatantId("projection-stat-block");
+
+function battleAfterBlur(session: BattleRuntimeSession): BattleRuntimeSession {
+  const act = spellAct({ session, spellId: unitId("blur"), slotLevel: 2 });
+  const cast = resolveBattleRuntimeSubject({
+    session,
+    subject: act.subject,
+    fills: [],
+  });
+  if (cast.tag !== "resolved") throw new Error("Expected Blur to resolve.");
+  const turn = endBattleRuntimeTurn({
+    session: cast.session,
+    actorId: statBlockCombatantId,
+  });
+  if (turn.tag !== "resolved") throw new Error("Expected attacker turn.");
+  return turn.session;
+}
 
 const syntheticDruidBlindsight = {
   kind: "class_feature",
@@ -76,41 +105,109 @@ const syntheticDruidBlindsight = {
 } satisfies UnitRecord;
 
 test.each([
-  { circumstance: "Blinded", blinded: true, earned: true, disadvantage: true },
-  { circumstance: "Blinded", blinded: true, earned: false, disadvantage: true },
+  { circumstance: "Blinded", earned: true, mode: "disadvantage" },
+  { circumstance: "Blinded", earned: false, mode: "disadvantage" },
+  { circumstance: "Darkness only", earned: true, mode: "normal" },
+  { circumstance: "Darkness only", earned: false, mode: "disadvantage" },
+  { circumstance: "Blur", earned: true, mode: "normal" },
+  { circumstance: "Blur", earned: false, mode: "disadvantage" },
   {
-    circumstance: "Darkness only",
-    blinded: false,
+    circumstance: "Invisible attacker",
     earned: true,
-    disadvantage: false,
+    reverseCover: "none",
+    mode: "normal",
   },
   {
-    circumstance: "Darkness only",
-    blinded: false,
-    earned: false,
-    disadvantage: true,
+    circumstance: "Invisible attacker with unseen fact",
+    earned: true,
+    reverseCover: "none",
+    mode: "normal",
   },
-])(
-  "ordinary attack uses scoped sight and independent conditions ($circumstance, earned: $earned)",
-  ({ blinded, earned, disadvantage }) => {
-    const session = startBattleSessionRight({
+  {
+    circumstance: "Invisible attacker",
+    earned: false,
+    reverseCover: "none",
+    mode: "advantage",
+  },
+  {
+    circumstance: "Invisible attacker",
+    earned: true,
+    reverseCover: "total",
+    mode: "advantage",
+  },
+  { circumstance: "Invisible attacker", earned: true, mode: "advantage" },
+  {
+    circumstance: "Invisible attacker and Blinded defender",
+    earned: true,
+    reverseCover: "none",
+    mode: "advantage",
+  },
+] as const)(
+  "ordinary attack uses scoped sight and independent effects ($circumstance, earned: $earned, mode: $mode)",
+  (scenario) => {
+    const { circumstance, earned, mode } = scenario;
+    const blur = circumstance === "Blur";
+    const reciprocal = circumstance.startsWith("Invisible attacker");
+    const perceptionGrant = earned
+      ? [{ unit: syntheticDruidBlindsight, supportProfiles: [] }]
+      : [];
+    const reverseCover =
+      "reverseCover" in scenario ? scenario.reverseCover : undefined;
+    const opening = startBattleSessionRight({
       battleId: battleId("battle:blindsight-attack"),
       combatants: [
         characterSeed({
           combatantId: characterCombatantId,
           initiative: 20,
           classLevels: [{ className: "druid", level: 2 }],
-          conditions: blinded ? ["blinded"] : [],
-          characterUnitRefs: earned
-            ? [{ unit: syntheticDruidBlindsight, supportProfiles: [] }]
-            : [],
+          conditions:
+            circumstance === "Blinded"
+              ? ["blinded"]
+              : reciprocal
+                ? ["invisible"]
+                : [],
+          characterUnitRefs: reciprocal ? [] : perceptionGrant,
+          ...(blur && earned
+            ? { heroicInspiration: HEROIC_INSPIRATION_AVAILABLE }
+            : {}),
         }),
-        statBlockCreatureInit({
-          combatantId: statBlockCombatantId,
-          initiative: 10,
-        }),
+        blur || reciprocal
+          ? characterSeed({
+              combatantId: statBlockCombatantId,
+              initiative: blur ? 21 : 10,
+              classLevels: [
+                blur
+                  ? { className: "wizard", level: 3 }
+                  : { className: "druid", level: 2 },
+              ],
+              conditions:
+                circumstance === "Invisible attacker and Blinded defender"
+                  ? ["blinded"]
+                  : [],
+              characterUnitRefs: reciprocal ? perceptionGrant : [],
+              ...(blur
+                ? {
+                    armorClass: defaultArmorClassState(),
+                    spellcasting: wizardSpellcasting({
+                      preparedSpells: [
+                        spellRecord("blur"),
+                        spellRecord("shield"),
+                      ],
+                      spellSlots: [
+                        { spellLevel: 1, count: 1 },
+                        { spellLevel: 2, count: 1 },
+                      ],
+                    }),
+                  }
+                : {}),
+            })
+          : statBlockCreatureInit({
+              combatantId: statBlockCombatantId,
+              initiative: 10,
+            }),
       ],
     });
+    const session = blur ? battleAfterBlur(opening) : opening;
     const subject = characterAttackSubjectForTest(
       session.state,
       characterCombatantId,
@@ -148,14 +245,47 @@ test.each([
         subject,
         fills: [targetFill(target, statBlockCombatantId, spatial)],
       });
+    if (
+      circumstance === "Invisible attacker" &&
+      earned &&
+      reverseCover === "none"
+    ) {
+      const exposed = {
+        ...distance,
+        cover: "threeQuarters",
+        attackerCover: "none",
+      } as const;
+      const concealed = { ...exposed, attackerCover: "total" } as const;
+      expect(resolve([exposed, concealed])).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+      });
+      expect(resolve([concealed, exposed])).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+      });
+      expect(resolve([exposed, exposed])).toMatchObject({ tag: "needsHoles" });
+    }
     const selectedTarget = targetFill(target, statBlockCombatantId, [
-      { ...distance, cover: "threeQuarters" },
-      sight,
+      {
+        ...distance,
+        cover: "threeQuarters",
+        ...(reverseCover === undefined ? {} : { attackerCover: reverseCover }),
+      },
+      ...(circumstance === "Invisible attacker with unseen fact"
+        ? [{ ...sight, kind: "attackTargetCannotSeeAttacker" as const }]
+        : blur || reciprocal
+          ? []
+          : [sight]),
     ]);
+    const admittedTarget = Schema.decodeUnknownSync(BattleFillSchema)(
+      Schema.encodeSync(BattleFillSchema)(selectedTarget),
+    );
+    expect(admittedTarget).toEqual(selectedTarget);
     const pending = settleBattleRuntimeTransaction({
       session,
       transaction: null,
-      operation: { kind: "ordinarySubject", subject, fills: [selectedTarget] },
+      operation: { kind: "ordinarySubject", subject, fills: [admittedTarget] },
     });
     if (pending.tag !== "needsHoles")
       throw new Error("Expected pending attack.");
@@ -183,7 +313,7 @@ test.each([
     );
     if (roll?.kind !== "attackRoll")
       throw new Error("Expected restored attack roll.");
-    expect(roll.rollMode).toBe(disadvantage ? "disadvantage" : undefined);
+    expect(roll.rollMode).toBe(mode === "normal" ? undefined : mode);
 
     const replay = battlePendingTransactionReplaySessionForSession(
       transaction,
@@ -208,11 +338,21 @@ test.each([
     const [request] = requests;
     if (requests.length !== 1 || request?.testKind !== "attackRoll")
       throw new Error("Expected one scoped attack roll request.");
-    const submit = (rollMode: "normal" | "disadvantage") => {
+    const submit = (rollMode: typeof mode) => {
       const naturalOne = attackRollFill(roll, {
         total: 1 + roll.attackBonus,
         naturalD20: 1,
         rollMode,
+        ...(blur && earned
+          ? {
+              d20TestRerolls: [
+                {
+                  kind: "decline",
+                  effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                },
+              ],
+            }
+          : {}),
       });
       const ruled = resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
         ...resolution,
@@ -232,7 +372,7 @@ test.each([
       });
       return { ruled, completed };
     };
-    if (disadvantage) {
+    if (mode !== "normal") {
       const rejected = submit("normal");
       expect(rejected.ruled).toMatchObject({
         tag: "invalid",
@@ -246,15 +386,121 @@ test.each([
         },
       });
     }
-    const accepted = submit(disadvantage ? "disadvantage" : "normal");
+    const accepted = submit(mode);
     expect(accepted.ruled).toMatchObject({ tag: "resolved" });
-    expect(accepted.completed).toMatchObject({ tag: "resolved" });
+    expect(accepted.completed).toMatchObject({ tag: "settled" });
+    if (blur && earned)
+      expectShieldReplaysOrdinaryAttack(current, transaction, subject, roll);
     expect(resolve([{ ...distance, cover: "total" }, sight])).toMatchObject({
       tag: "invalid",
     });
     expect(resolve([sight])).toMatchObject({ tag: "invalid" });
   },
 );
+
+function expectShieldReplaysOrdinaryAttack(
+  session: BattleRuntimeSession,
+  transaction: BattlePendingTransaction,
+  subject: BattleSubject,
+  roll: Extract<BattleHole, { readonly kind: "attackRoll" }>,
+): void {
+  const openingTarget = session.state.combatants.get(statBlockCombatantId);
+  if (openingTarget === undefined) throw new Error("Expected the Blur caster.");
+  const hitTotal = 16;
+  const interrupted = settleBattleRuntimeTransaction({
+    session,
+    transaction,
+    operation: {
+      kind: "ordinarySubject",
+      subject,
+      fills: [
+        attackRollFill(roll, {
+          total: 2 + roll.attackBonus,
+          naturalD20: 2,
+          rollMode: "normal",
+          d20TestRerolls: [
+            {
+              kind: "reroll",
+              effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+              replacement: {
+                total: hitTotal,
+                d20TestRoll: {
+                  tag: "single",
+                  naturalD20: DieRollResult(hitTotal - roll.attackBonus),
+                },
+              },
+            },
+          ],
+        }),
+      ],
+    },
+  });
+  if (
+    interrupted.tag !== "needsHoles" ||
+    interrupted.resolution.envelope.frontier.kind !== "interruptDecision"
+  )
+    throw new Error("Expected an attack-hit reaction.");
+  const { frontier } = interrupted.resolution.envelope;
+  const shield = frontier.choices.find(
+    (choice) =>
+      choice.kind === "nestedProcedure" &&
+      choice.subject.command === "castTriggeredReactionSpell" &&
+      choice.subject.reactorId === statBlockCombatantId,
+  );
+  if (
+    shield?.kind !== "nestedProcedure" ||
+    shield.subject.command !== "castTriggeredReactionSpell"
+  )
+    throw new Error("Expected the Blur caster's Shield reaction.");
+  expect(shield.initialHoles).toEqual([]);
+
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(
+      interrupted.resolution.session,
+      interrupted.transaction,
+    ),
+  );
+  const reopened = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(structuredClone(retained)),
+  );
+  const decision = interruptDecisionFill(frontier.decisionHole, {
+    kind: "resolve",
+    responderId: statBlockCombatantId,
+    choice: {
+      kind: "castTriggeredReactionSpell",
+      procedureRef: shield.subject.procedureRef,
+      fills: [],
+    },
+  });
+  const stateOnlyRequest = {
+    state: reopened.session.state,
+    fill: decision,
+    perceptionSession: reopened.session,
+  };
+  expect(resolveBattleInterrupt(stateOnlyRequest)).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message: expect.stringMatching(/Heroic Inspiration replacement roll mode/),
+  });
+  const outcome = settleBattleRuntimeTransaction({
+    ...reopened,
+    operation: { kind: "interruptDecision", fill: decision },
+  });
+  if (outcome.tag !== "settled")
+    throw new Error("Expected Shield to settle the ordinary attack as a miss.");
+  const target =
+    outcome.resolution.session.state.combatants.get(statBlockCombatantId);
+  expect(target).toMatchObject({
+    hp: openingTarget.hp,
+    reactionAvailable: false,
+  });
+  const attacker =
+    outcome.resolution.session.state.combatants.get(characterCombatantId);
+  expect(attacker?.origin).toMatchObject({
+    heroicInspiration: NO_HEROIC_INSPIRATION,
+  });
+  expect(outcome.resolution.session.state.interruptStack).toHaveLength(0);
+}
 
 test("projects Stat Block senses and authored communication text", () => {
   const base = statBlockRecord();

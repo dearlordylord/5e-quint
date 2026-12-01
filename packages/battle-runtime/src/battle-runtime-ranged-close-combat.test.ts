@@ -3,6 +3,8 @@
 // attacks on creatures: one table-supplied enemy proximity fact per ranged
 // attack, the same fact ranged Spell Attacks use.
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import type { Condition } from "@dnd/shared/types";
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
@@ -24,9 +26,13 @@ import {
   requireResolved,
   resolveBattleSubject,
   startBattleRight,
+  startBattleSessionRight,
+  statBlockCatalog,
   statBlockCreatureInit,
   targetFill,
 } from "./battle-runtime.test-support.ts";
+
+import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 
 type ProximityEnemy = Extract<
   BattleTargetSpatialFact,
@@ -157,6 +163,82 @@ describe("battle runtime: Ranged Attacks in Close Combat", () => {
         }),
       ),
     ).toBe("disadvantage");
+  });
+
+  test("selected defender Blindsight contributes close-combat Disadvantage only for that enemy", () => {
+    const otherEnemyId = combatantId("synthetic-unseeing-adjacent-enemy");
+    const session = startBattleSessionRight({
+      battleId: battleId("battle:shortbow-against-blindsight"),
+      combatants: [
+        statBlockCreatureInit({ initiative: 20 }),
+        statBlockCreatureInit({
+          combatantId: fighterId,
+          initiative: 10,
+          statBlock: assertStatBlockForTest(
+            statBlockCatalog,
+            statBlockId("stat_block_giant_bat"),
+          ),
+        }),
+        characterSeed({ combatantId: otherEnemyId, initiative: 5 }),
+      ],
+    });
+    const subject = goblinAttackSubject(session.state, "Shortbow");
+    const discovery = resolveBattleRuntimeSubject({
+      session,
+      subject,
+      fills: [],
+    });
+    if (
+      discovery.tag !== "needsHoles" ||
+      discovery.envelope.frontier.kind !== "holes"
+    )
+      throw new Error("Expected Shortbow target selection.");
+    const target = discovery.envelope.frontier.holes.find(
+      ({ kind }) => kind === "targetChoice",
+    );
+    if (target === undefined) throw new Error("Expected Shortbow target hole.");
+
+    const targetHoleId = target.holeId;
+
+    function modeForListedEnemy(enemyId: ProximityEnemy["enemyId"]) {
+      const result = resolveBattleRuntimeSubject({
+        session,
+        subject,
+        fills: [
+          {
+            kind: "targetChoice",
+            holeId: targetHoleId,
+            value: fighterId,
+            spatialFacts: [
+              {
+                kind: "attackTargetDistance",
+                actorId: goblinId,
+                targetId: fighterId,
+                ...attackExecutionSelectionForSubjectForTest(subject),
+                distanceFeet: movementFeet(5),
+                attackerCover: "none",
+              },
+              shortbowProximity(session.state, [
+                fighterWithin5Feet({ enemyId, enemyCanSeeAttacker: false }),
+              ]),
+            ],
+          },
+        ],
+      });
+      if (
+        result.tag !== "needsHoles" ||
+        result.envelope.frontier.kind !== "holes"
+      )
+        throw new Error("Expected a scoped Shortbow roll frontier.");
+      const roll = result.envelope.frontier.holes.find(
+        ({ kind }) => kind === "attackRoll",
+      );
+      if (roll === undefined) throw new Error("Expected Shortbow roll hole.");
+      return roll.rollMode;
+    }
+
+    expect(modeForListedEnemy(fighterId)).toBe("disadvantage");
+    expect(modeForListedEnemy(otherEnemyId)).toBeUndefined();
   });
 
   test("a Prone target 5 feet away cancels the close-combat Disadvantage", () => {
