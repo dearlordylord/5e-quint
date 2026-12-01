@@ -1429,7 +1429,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+      "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -8756,8 +8756,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 2",
         "metrics": {
-          "denominator": 43,
-          "numerator": 43,
+          "denominator": 44,
+          "numerator": 44,
           "percent": "100%"
         },
         "rows": [
@@ -9069,6 +9069,15 @@
           },
           {
             "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
             "ownerUnitId": "class_sorcerer",
             "ready": true,
             "relation": "class.featureGrants.level-1",
@@ -9150,7 +9159,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 43
+          "installed": 44
         }
       },
       {
@@ -9341,8 +9350,8 @@
       }
     ],
     "metrics": {
-      "denominator": 109,
-      "numerator": 109,
+      "denominator": 110,
+      "numerator": 110,
       "percent": "100%"
     },
     "openBlockerCount": 0

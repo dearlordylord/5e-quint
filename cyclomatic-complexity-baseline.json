@@ -626,7 +626,7 @@
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
       "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 30,
-      "module/binding:characterBattlePersistedUsesRemaining": 18,
+      "module/binding:characterBattlePersistedUsesRemaining": 15,
       "module/binding:characterBattleResourceInit": 10
     },
     "packages/character-battle-runtime/src/battle-support-profiles.ts": {
@@ -763,7 +763,6 @@
       "module/binding:layOnHandsHealingPoolResourceForUnit": 16,
       "module/binding:recoverSorceryPointsWithSorcerousRestoration": 9,
       "module/binding:resourceExpendituresFromInput": 13,
-      "module/binding:tirelessTemporaryHitPointsProfile": 28,
       "module/binding:useRangerTirelessTemporaryHitPoints": 9
     },
     "packages/character-sheet-runtime/src/restoration-death-spells.ts": {

@@ -1191,7 +1191,20 @@ type WarlockPactSlotRecoveryMechanicsCodec = Schema.Struct<
 export const WarlockPactSlotRecoveryMechanicsSchema: WarlockPactSlotRecoveryMechanicsCodec =
   Schema.Struct(warlockPactSlotRecoveryMechanicsFields);
 
+const ShortRestExhaustionReductionMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("rest_triggered_exhaustion_reduction"),
+  trigger: Schema.Struct({
+    kind: Schema.Literal("finish_rest"),
+    rest: Schema.Literal("short"),
+  }),
+  effect: Schema.Struct({
+    kind: Schema.Literal("decrease_exhaustion"),
+    levels: Schema.Literal(1),
+  }),
+});
+
 const classFeatureComponentMechanicsMembers = codecMembers(
+  ShortRestExhaustionReductionMechanicsSchema,
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
     Schema.annotate({ identifier: "PassiveMechanics" }),
   ),

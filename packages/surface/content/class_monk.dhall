@@ -17,10 +17,12 @@ let monk =
         , { level = 2, unitId = "monk_monks_focus" }
         , { level = 2, unitId = "monk_unarmored_movement" }
         , { level = 2, unitId = "monk_uncanny_metabolism" }
+        , { level = 3, unitId = "monk_deflect_attacks" }
         , { level = 4, unitId = "monk_ability_score_improvement_l4" }
         , { level = 4, unitId = "monk_slow_fall" }
         , { level = 5, unitId = "monk_extra_attack" }
         , { level = 5, unitId = "monk_stunning_strike" }
+        , { level = 7, unitId = "monk_evasion" }
         , { level = 8, unitId = "monk_ability_score_improvement_l4" }
         , { level = 9, unitId = "monk_acrobatic_movement" }
         , { level = 10, unitId = "monk_heightened_focus" }

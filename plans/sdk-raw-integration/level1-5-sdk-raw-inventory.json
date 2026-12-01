@@ -13026,11 +13026,13 @@
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
           "character-battle-to-battle",
           "character-sheet"
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
+          "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
           "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
         ]
       },
@@ -13056,8 +13058,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "SRDINV78 later-level scaling",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "owner": "Character Creation Ranger progression",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -21964,14 +21966,14 @@
       "category": "subclass feature",
       "className": "Ranger",
       "concept": "Ranger Hunter's Lore",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "level-3",
-      "nextAction": "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
-      "ownerBoundaryStatus": "unresolved-review",
-      "proposedOwnerBoundary": "character-sheet-or-build-closure",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
+      "ownerBoundaryStatus": "resolved",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
       "rowKind": "subclass-feature-grant",
-      "sdkInventoryDisposition": "closure-review-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 6816,
         "lineStart": 6813,
@@ -21985,7 +21987,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
@@ -21998,7 +22000,7 @@
           "state": "installed",
           "unitId": "ranger_hunters_lore"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"
@@ -51307,7 +51309,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -52739,7 +52741,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -55572,7 +55574,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -56169,8 +56171,8 @@
         "numerator": 610,
         "percent": "100%",
         "rowsByStatus": {
-          "accepted": 448,
-          "accepted-no-battle-effect": 162
+          "accepted": 449,
+          "accepted-no-battle-effect": 161
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-3-full-support.json",
@@ -58730,7 +58732,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -59328,8 +59330,8 @@
         "numerator": 635,
         "percent": "100%",
         "rowsByStatus": {
-          "accepted": 461,
-          "accepted-no-battle-effect": 174
+          "accepted": 462,
+          "accepted-no-battle-effect": 173
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-4-full-support.json",
@@ -59409,8 +59411,8 @@
           "numerator": 610,
           "percent": "100%",
           "rowsByStatus": {
-            "accepted": 448,
-            "accepted-no-battle-effect": 162
+            "accepted": 449,
+            "accepted-no-battle-effect": 161
           }
         },
         "strictDenominator": 206,
@@ -59427,8 +59429,8 @@
           "numerator": 635,
           "percent": "100%",
           "rowsByStatus": {
-            "accepted": 461,
-            "accepted-no-battle-effect": 174
+            "accepted": 462,
+            "accepted-no-battle-effect": 173
           }
         },
         "strictDenominator": 219,
@@ -59485,12 +59487,11 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 328,
+      "character-battle-to-battle": 329,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 10,
-      "character-sheet-or-build-closure": 1,
       "character-sheet-spell-access": 12,
       "future-runtime-owner-before-sdk": 65,
       "multi-owner-sdk-split": 8,
@@ -59498,8 +59499,8 @@
       "table-only-closure": 26
     },
     "levelOneFiveRowsByOwnerBoundaryStatus": {
-      "resolved": 666,
-      "unresolved-review": 107
+      "resolved": 667,
+      "unresolved-review": 106
     },
     "levelOneFiveRowsByRowKind": {
       "class-container": 12,
@@ -59516,18 +59517,18 @@
       "subclass-spell-access": 5
     },
     "levelOneFiveRowsBySdkInventoryDisposition": {
-      "closure-review-needed": 107,
+      "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
       "future-owner-before-sdk": 65,
-      "sdk-scenario-needed": 403,
+      "sdk-scenario-needed": 404,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
     "levelOneFourRows": 635,
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
-      "battle-feature-sdk": 26,
+      "battle-feature-sdk": 27,
       "battle-spell-sdk": 71,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
@@ -59537,7 +59538,6 @@
       "future-owner-before-sdk": 31,
       "multi-owner-feature-sdk": 7,
       "seed-present": 112,
-      "sheet-build-closure": 1,
       "sheet-spell-access-sdk": 12,
       "spell-effect-owner-review": 34,
       "table-only-closure": 8
@@ -70942,6 +70942,41 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
+      "candidateUnitIds": ["ranger_hunters_lore"],
+      "categories": ["subclass feature"],
+      "classNames": ["Ranger"],
+      "groupId": "l15-sdk-raw-05:battle-feature-sdk:ranger-hunters-lore",
+      "lane": "battle-feature-sdk",
+      "levelBands": ["level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-feature-sdk\",\"ranger_hunters_lore\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:6813"],
+      "rowCount": 1,
+      "rowKinds": ["subclass-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "ranger_hunters_lore",
+          "className": "Ranger",
+          "concept": "Ranger Hunter's Lore",
+          "levelBand": "level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 6816,
+            "lineStart": 6813,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Ranger Hunter's Lore"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "suggestedScenario": "Build or sheet the class at the required level, project to battle, discover/resolve the feature act or trigger, and assert RAW-facing effects and resources.",
+      "taskId": "L15-SDK-RAW-05"
+    },
+    {
       "candidateUnitIds": ["ranger_hunters_prey"],
       "categories": ["subclass feature"],
       "classNames": ["Ranger"],
@@ -74929,41 +74964,6 @@
       "sampleConcepts": ["Barbarian Primal Knowledge"],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "suggestedScenario": "Split the SDK coverage by profile owner: assert build/sheet facts at their owner, then add battle projection/resolution only for the executable profile facts.",
-      "taskId": "L15-SDK-RAW-05"
-    },
-    {
-      "candidateUnitIds": ["ranger_hunters_lore"],
-      "categories": ["subclass feature"],
-      "classNames": ["Ranger"],
-      "groupId": "l15-sdk-raw-05:sheet-build-closure:ranger-hunters-lore",
-      "lane": "sheet-build-closure",
-      "levelBands": ["level-3"],
-      "ownerBoundaryStatuses": ["unresolved-review"],
-      "proposedOwnerBoundaries": ["character-sheet-or-build-closure"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"sheet-build-closure\",\"ranger_hunters_lore\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:6813"],
-      "rowCount": 1,
-      "rowKinds": ["subclass-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "ranger_hunters_lore",
-          "className": "Ranger",
-          "concept": "Ranger Hunter's Lore",
-          "levelBand": "level-3",
-          "ownerBoundaryStatus": "unresolved-review",
-          "proposedOwnerBoundary": "character-sheet-or-build-closure",
-          "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
-          "sdkInventoryDisposition": "closure-review-needed",
-          "source": {
-            "lineEnd": 6816,
-            "lineStart": 6813,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Ranger Hunter's Lore"],
-      "sdkInventoryDispositions": ["closure-review-needed"],
-      "suggestedScenario": "Review lower-owner evidence and either add a build/sheet SDK assertion for user-reachable state or retain an explicit closure with the local RAW anchor.",
       "taskId": "L15-SDK-RAW-05"
     },
     {

@@ -38,37 +38,36 @@ says what still needs SDK-level scenarios or explicit SDK-scope closure.
 
 | SDK disposition           | Rows |
 | ------------------------- | ---: |
-| closure-review-needed     |  107 |
+| closure-review-needed     |  106 |
 | explicit-closure-needed   |   48 |
 | explicit-closure-recorded |   12 |
 | future-owner-before-sdk   |   65 |
-| sdk-scenario-needed       |  403 |
+| sdk-scenario-needed       |  404 |
 | seed-scenario-present     |  112 |
 | table-only-closure-needed |   26 |
 
 ### All Level 1-5 Rows by Proposed Owner Boundary
 
-| Proposed owner boundary          | Rows |
-| -------------------------------- | ---: |
-| build-progression                |   60 |
-| character-battle-to-battle       |  328 |
-| character-build-to-battle        |   17 |
-| character-build-to-sheet         |  112 |
-| character-creation               |   28 |
-| character-sheet                  |   10 |
-| character-sheet-or-build-closure |    1 |
-| character-sheet-spell-access     |   12 |
-| future-runtime-owner-before-sdk  |   65 |
-| multi-owner-sdk-split            |    8 |
-| spell-effect-owner-review        |  106 |
-| table-only-closure               |   26 |
+| Proposed owner boundary         | Rows |
+| ------------------------------- | ---: |
+| build-progression               |   60 |
+| character-battle-to-battle      |  329 |
+| character-build-to-battle       |   17 |
+| character-build-to-sheet        |  112 |
+| character-creation              |   28 |
+| character-sheet                 |   10 |
+| character-sheet-spell-access    |   12 |
+| future-runtime-owner-before-sdk |   65 |
+| multi-owner-sdk-split           |    8 |
+| spell-effect-owner-review       |  106 |
+| table-only-closure              |   26 |
 
 ### All Level 1-5 Rows by Owner Boundary Status
 
 | Owner boundary status | Rows |
 | --------------------- | ---: |
-| resolved              |  666 |
-| unresolved-review     |  107 |
+| resolved              |  667 |
+| unresolved-review     |  106 |
 
 ### Scenario Groups by Task
 
@@ -84,7 +83,7 @@ says what still needs SDK-level scenarios or explicit SDK-scope closure.
 
 | Lane                      | Groups |
 | ------------------------- | -----: |
-| battle-feature-sdk        |     26 |
+| battle-feature-sdk        |     27 |
 | battle-spell-sdk          |     71 |
 | build-battle-sdk          |     12 |
 | build-sheet-sdk           |     24 |
@@ -94,7 +93,6 @@ says what still needs SDK-level scenarios or explicit SDK-scope closure.
 | future-owner-before-sdk   |     31 |
 | multi-owner-feature-sdk   |      7 |
 | seed-present              |    112 |
-| sheet-build-closure       |      1 |
 | sheet-spell-access-sdk    |     12 |
 | spell-effect-owner-review |     34 |
 | table-only-closure        |      8 |

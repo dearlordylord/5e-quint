@@ -115,6 +115,8 @@ export const CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS = [
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("cleric_divine_intervention"),
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("cleric_channel_divinity"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("ranger_tireless"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export type CharacterSheetUseCountResourceUnitId =
@@ -713,6 +715,12 @@ export type CharacterSheetPassiveDefenseProjection = {
 export const CHARACTER_SHEET_EXHAUSTION_LEVELS = [0, 1, 2, 3, 4, 5, 6] as const;
 export type CharacterSheetExhaustionLevel =
   (typeof CHARACTER_SHEET_EXHAUSTION_LEVELS)[number];
+
+export function decreaseExhaustionLevel(
+  exhaustionLevel: CharacterSheetExhaustionLevel,
+): CharacterSheetExhaustionLevel {
+  return CHARACTER_SHEET_EXHAUSTION_LEVELS[exhaustionLevel - 1] ?? 0;
+}
 
 export type CharacterSheet<
   History extends SheetBuildHistory = CanonicalDevelopment,

@@ -64,8 +64,8 @@ This is the default `%` for character-level-1 through character-level-3 readines
 
 #### Character Levels 1-3 Battle Readiness by Status
 
-- accepted: 448
-- accepted-no-battle-effect: 162
+- accepted: 449
+- accepted-no-battle-effect: 161
 
 ### Expanded Progress Metric: Character Levels 1-4 Battle Readiness
 
@@ -75,8 +75,8 @@ This is the default `%` for character-level-1 through character-level-4 readines
 
 #### Character Levels 1-4 Battle Readiness by Status
 
-- accepted: 461
-- accepted-no-battle-effect: 174
+- accepted: 462
+- accepted-no-battle-effect: 173
 
 ### Level-3 Class/Subclass Battle Readiness
 
@@ -86,8 +86,8 @@ This metric is a separate seed for level-3 class feature, subclass selection, su
 
 #### Level-3 Class/Subclass Battle Readiness by Status
 
-- accepted: 38
-- accepted-no-battle-effect: 13
+- accepted: 39
+- accepted-no-battle-effect: 12
 
 ### Level-4 Class Feature Battle Readiness
 
@@ -155,8 +155,7 @@ This metric is a separate seed for spell-level-6 pressure only. It belongs to th
 
 ### Level-3 Class/Subclass Rows by Disposition
 
-- catalog-installed-owner-evidence-present: 38
-- catalog-only/dead-for-now: 1
+- catalog-installed-owner-evidence-present: 39
 - non-runtime: 12
 
 ### Level-4 Class Feature Rows by Disposition
@@ -199,7 +198,8 @@ This metric is a separate seed for spell-level-6 pressure only. It belongs to th
 
 ### Level-11 Class/Subclass Mining Rows by Disposition
 
-- class-progression-follow-up-required: 7
+- catalog-installed-owner-evidence-required: 1
+- class-progression-follow-up-required: 6
 - non-runtime: 12
 
 ### Level-12 Class/Subclass Mining Rows by Disposition
@@ -406,7 +406,7 @@ These batches are generated planning recommendations for future tracker-authorit
 |Monk Martial Arts|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:5130|
 |Monk Unarmored Defense|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:5145|
 |Paladin Lay On Hands|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; character-sheet-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:5619|
-|Ranger Favored Enemy|class feature||current-surface-can-express-source-facts|authored-record-present|installed|profile-subset-supported|catalog-installed-owner-evidence-present|accepted|profile-subset-remaining-mechanics-closed: SRDINV78 later-level scaling|Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:6414|
+|Ranger Favored Enemy|class feature||current-surface-can-express-source-facts|authored-record-present|installed|profile-subset-supported|catalog-installed-owner-evidence-present|accepted|profile-subset-remaining-mechanics-closed: Character Creation Ranger progression|Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:6414|
 |Rogue Expertise|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; character-creation-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7033|
 |Rogue Sneak Attack|class feature||current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7039|
 |Rogue Thieves' Cant|class feature||current-surface-can-express-source-facts|authored-record-present|installed|unsupported-profile|catalog-installed-owner-evidence-present|accepted|character-fact-and-runtime-detached-split: character-creation-runtime and runtime-detached language/communication adjudication owner|Unit catalog/admission: catalog evidence; character-creation-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7045|
@@ -608,7 +608,7 @@ These batches are generated planning recommendations for future tracker-authorit
 |Fighter Remarkable Athlete|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:4870|
 |Monk Open Hand Technique|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:5264|
 |Paladin Sacred Weapon|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:6043|
-|Ranger Hunter's Lore|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-only/dead-for-now|accepted-no-battle-effect|outside-battle-runtime: table-caller.marked-creature-defenses|Unit catalog/admission: catalog evidence; runtime-detached table/stat-block knowledge owner: catalog-only/dead-for-now closure|Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.|.references/srd-5.2.1/classes.md:6813|
+|Ranger Hunter's Lore|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted|outside-battle-runtime: table-caller.marked-creature-defenses|Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:6813|
 |Ranger Hunter's Prey|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; battle-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:6817|
 |Rogue Fast Hands|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|profile-subset-supported|catalog-installed-owner-evidence-present|accepted|profile-subset-remaining-mechanics-closed: table/tool-check owner; Utilize action owner; magic-item activation owner|Unit catalog/admission: catalog evidence; battle-runtime admission plus closed delegated owners: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7135|
 |Rogue Second-Story Work|subclass feature|current-surface-can-express-source-facts|authored-record-present|installed|supported-profile|catalog-installed-owner-evidence-present|accepted||Unit catalog/admission: catalog evidence; character-sheet-runtime: owner evidence present|Owner-specific operational evidence is classified and present.|.references/srd-5.2.1/classes.md:7143|

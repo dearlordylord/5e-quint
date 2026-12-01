@@ -3092,7 +3092,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+      "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -4100,8 +4100,8 @@
       "numerator": 610,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 448,
-        "accepted-no-battle-effect": 162
+        "accepted": 449,
+        "accepted-no-battle-effect": 161
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -12562,8 +12562,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 3",
         "metrics": {
-          "denominator": 46,
-          "numerator": 46,
+          "denominator": 48,
+          "numerator": 48,
           "percent": "100%"
         },
         "rows": [
@@ -12776,6 +12776,15 @@
           },
           {
             "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
+            "status": "installed",
+            "unitId": "monk_deflect_attacks"
+          },
+          {
+            "kind": "class_feature",
             "ownerUnitId": "class_paladin",
             "ready": true,
             "relation": "class.featureGrants.level-1",
@@ -12895,6 +12904,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_rogue",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
             "relation": "class.featureGrants.level-3",
             "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
             "status": "installed",
@@ -12983,7 +13001,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 46
+          "installed": 48
         }
       },
       {
@@ -13174,8 +13192,8 @@
       }
     ],
     "metrics": {
-      "denominator": 112,
-      "numerator": 112,
+      "denominator": 114,
+      "numerator": 114,
       "percent": "100%"
     },
     "openBlockerCount": 0

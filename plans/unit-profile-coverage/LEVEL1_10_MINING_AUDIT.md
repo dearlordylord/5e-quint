@@ -46,8 +46,8 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Disposition | Rows |
 | --- | ---: |
-| catalog-installed-owner-evidence-present | 651 |
-| catalog-only/dead-for-now | 287 |
+| catalog-installed-owner-evidence-present | 652 |
+| catalog-only/dead-for-now | 286 |
 | missing-authored-runtime-closed | 21 |
 | non-runtime | 120 |
 
@@ -71,8 +71,8 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Battle readiness status | Rows |
 | --- | ---: |
-| accepted | 647 |
-| accepted-no-battle-effect | 432 |
+| accepted | 648 |
+| accepted-no-battle-effect | 431 |
 
 ## Later-Frontier Spell Pressure Summary
 
@@ -357,7 +357,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Monk Martial Arts | level-1 | character-level | class feature | `monk_martial_arts` | `.references/srd-5.2.1/classes.md:5130` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Monk Unarmored Defense | level-1 | character-level | class feature | `monk_unarmored_defense` | `.references/srd-5.2.1/classes.md:5145` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Paladin Lay On Hands | level-1 | character-level | class feature | `paladin_lay_on_hands` | `.references/srd-5.2.1/classes.md:5619` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
-| Ranger Favored Enemy | level-1 | character-level | class feature | `ranger_favored_enemy` | `.references/srd-5.2.1/classes.md:6414` |  | present |  |  | installed | profile-subset-supported | catalog-installed-owner-evidence-present | accepted | profile-subset-remaining-mechanics-closed: SRDINV78 later-level scaling | Owner-specific operational evidence is classified and present. |
+| Ranger Favored Enemy | level-1 | character-level | class feature | `ranger_favored_enemy` | `.references/srd-5.2.1/classes.md:6414` |  | present |  |  | installed | profile-subset-supported | catalog-installed-owner-evidence-present | accepted | profile-subset-remaining-mechanics-closed: Character Creation Ranger progression | Owner-specific operational evidence is classified and present. |
 | Rogue Expertise | level-1 | character-level | class feature | `rogue_expertise` | `.references/srd-5.2.1/classes.md:7033` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Rogue Sneak Attack | level-1 | character-level | class feature | `rogue_sneak_attack` | `.references/srd-5.2.1/classes.md:7039` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Rogue Thieves' Cant | level-1 | character-level | class feature | `rogue_thieves_cant` | `.references/srd-5.2.1/classes.md:7045` |  | present |  |  | installed | unsupported-profile | catalog-installed-owner-evidence-present | accepted | character-fact-and-runtime-detached-split: character-creation-runtime and runtime-detached language/communication adjudication owner | Owner-specific operational evidence is classified and present. |
@@ -574,7 +574,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Fighter Remarkable Athlete | level-3 | character-level | subclass feature | `fighter_remarkable_athlete` | `.references/srd-5.2.1/classes.md:4870` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Monk Open Hand Technique | level-3 | character-level | subclass feature | `monk_open_hand_technique` | `.references/srd-5.2.1/classes.md:5264` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Paladin Sacred Weapon | level-3 | character-level | subclass feature | `paladin_sacred_weapon` | `.references/srd-5.2.1/classes.md:6043` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
-| Ranger Hunter's Lore | level-3 | character-level | subclass feature | `ranger_hunters_lore` | `.references/srd-5.2.1/classes.md:6813` |  | present |  |  | installed | supported-profile | catalog-only/dead-for-now | accepted-no-battle-effect | outside-battle-runtime: table-caller.marked-creature-defenses | Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state. |
+| Ranger Hunter's Lore | level-3 | character-level | subclass feature | `ranger_hunters_lore` | `.references/srd-5.2.1/classes.md:6813` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | outside-battle-runtime: table-caller.marked-creature-defenses | Owner-specific operational evidence is classified and present. |
 | Ranger Hunter's Prey | level-3 | character-level | subclass feature | `ranger_hunters_prey` | `.references/srd-5.2.1/classes.md:6817` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Rogue Fast Hands | level-3 | character-level | subclass feature | `rogue_fast_hands` | `.references/srd-5.2.1/classes.md:7135` |  | present |  |  | installed | profile-subset-supported | catalog-installed-owner-evidence-present | accepted | profile-subset-remaining-mechanics-closed: table/tool-check owner; Utilize action owner; magic-item activation owner | Owner-specific operational evidence is classified and present. |
 | Rogue Second-Story Work | level-3 | character-level | subclass feature | `rogue_second_story_work` | `.references/srd-5.2.1/classes.md:7143` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |

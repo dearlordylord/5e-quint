@@ -32,6 +32,7 @@ import {
   type PactOfTheChainSpawnedCompanionFormEligibility,
 } from "@dnd/surface/surface/find-familiar-forms";
 import {
+  numericSpellFreeCastCap,
   speciesLineageOptionSpellGrants,
   speciesTraitSpellGrants,
   spellHasTopLevelRitualTag,
@@ -1331,7 +1332,7 @@ function classFeatureSpellFreeCastResource(
   }
   return {
     kind: "use_count",
-    cap: { kind: "fixed", uses: freeCastGrant.count },
+    cap: numericSpellFreeCastCap(freeCastGrant),
   };
 }
 

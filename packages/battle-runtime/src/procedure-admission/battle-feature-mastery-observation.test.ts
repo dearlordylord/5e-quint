@@ -64,6 +64,8 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "fighter_tactical_master",
   "fighter_tactical_mind",
   "fighter_tactical_shift",
+  "fighter_three_extra_attacks",
+  "fighter_two_extra_attacks",
   "mastery_cleave",
   "mastery_graze",
   "mastery_push",

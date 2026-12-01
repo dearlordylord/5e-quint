@@ -76,6 +76,7 @@ import {
   CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
   MAGICAL_CUNNING_REST_FEATURE_TAG,
   characterSheetIssue,
+  decreaseExhaustionLevel,
   characterSheetLongRestCompletionBrand,
   characterSheetLongRestStartBrand,
   characterSheetShortRestCompletionBrand,
@@ -83,7 +84,6 @@ import {
   getRequiredUnit,
   type CharacterSheet,
   type SheetBuildHistory,
-  type CharacterSheetExhaustionLevel,
   type CharacterSheetHeroicInspiration,
   type CharacterSheetIssue,
   type CharacterSheetArcaneRecoveryRestRouteResult,
@@ -133,8 +133,6 @@ type CharacterSheetRestTriggeredHeroicInspirationFeature =
   CharacterSheetSpeciesTraitFacts & {
     readonly mechanics: RestTriggeredHeroicInspirationMechanics;
   };
-
-const RANGER_TIRELESS_UNIT_ID = "ranger_tireless" as const;
 
 export function startShortRest<History extends SheetBuildHistory>(
   input: CharacterSheetShortRestStartInput<History>,
@@ -220,10 +218,6 @@ function completeShortRestSelectionBenefits<History extends SheetBuildHistory>(
     return Result.fail(preparedSheet.failure);
   return Result.succeed({
     ...preparedSheet.success,
-    exhaustionLevel: shortRestExhaustionLevelAfterTireless({
-      sheet: sheet,
-      unitLibrary: input.unitLibrary,
-    }),
     ...(fiendishResilience.success === undefined
       ? {}
       : { fiendishResilience: fiendishResilience.success }),
@@ -279,24 +273,6 @@ export function completeShortRestArcaneRecoveryWithRoute<
     issue: result.issue,
     qRoute: [rejectArcaneRecoveryRouteEvent(result.owner)],
   };
-}
-
-function shortRestExhaustionLevelAfterTireless(input: {
-  readonly sheet: CharacterSheet<SheetBuildHistory>;
-  readonly unitLibrary: UnitCatalog;
-}): CharacterSheetExhaustionLevel {
-  return characterBuildFeatureUnitIds(
-    input.sheet.build,
-    input.unitLibrary,
-  ).includes(authoredUnitId(RANGER_TIRELESS_UNIT_ID))
-    ? decreaseExhaustionLevel(input.sheet.exhaustionLevel)
-    : input.sheet.exhaustionLevel;
-}
-
-function decreaseExhaustionLevel(
-  exhaustionLevel: CharacterSheetExhaustionLevel,
-): CharacterSheetExhaustionLevel {
-  return Math.max(0, exhaustionLevel - 1) as CharacterSheetExhaustionLevel;
 }
 
 export function characterSheetLongRestCalendarGate(

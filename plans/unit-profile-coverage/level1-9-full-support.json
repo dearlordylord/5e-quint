@@ -7544,12 +7544,12 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "later-level-only"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Promote Favored Enemy's class-level free-cast count scaling by consuming the Surface grant_spell_free_casts scaling tiers instead of the current fixed base count, including the Ranger level 5 capacity increase to three Hunter's Mark free casts while preserving the existing marked-damage-rider invocation, Concentration, Bonus Action, Long Rest reset, and Spell Slot fallback behavior. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: Supported-profile or profile-subset-supported ranger_favored_enemy claim update with deterministic admission/resource projection evidence, focused Character Sheet and Character Battle runtime tests, and promoted Quint/runtime parity if the battle resource model changes; no authored-identity dispatch or duplicate free-cast state.",
+      "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -7574,7 +7574,7 @@
           "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-later-level-only",
       "strictTargetClosed": true,
       "unitId": "ranger_favored_enemy"
     },
@@ -10594,7 +10594,7 @@
       ]
     },
     {
-      "count": 10,
+      "count": 9,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
@@ -10606,7 +10606,6 @@
         "magic_circle",
         "meld_into_stone",
         "phantom_steed",
-        "ranger_favored_enemy",
         "wizard_evocation_savant"
       ]
     },
@@ -10634,6 +10633,14 @@
         "rogue_thieves_cant",
         "sorcerer_font_of_magic"
       ]
+    },
+    {
+      "count": 1,
+      "description": "The in-scope behavior is complete and every remaining residual is outside this strict accounting scope.",
+      "status": "closed-later-level-only",
+      "unitIds": [
+        "ranger_favored_enemy"
+      ]
     }
   ],
   "metrics": {
@@ -10642,8 +10649,8 @@
       "numerator": 1070,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 641,
-        "accepted-no-battle-effect": 429
+        "accepted": 642,
+        "accepted-no-battle-effect": 428
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -23366,8 +23373,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 9",
         "metrics": {
-          "denominator": 98,
-          "numerator": 98,
+          "denominator": 101,
+          "numerator": 101,
           "percent": "100%"
         },
         "rows": [
@@ -23780,6 +23787,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_monk",
             "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
+            "status": "installed",
+            "unitId": "monk_deflect_attacks"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/monk_ability_score_improvement_l4.json",
             "status": "installed",
@@ -23811,6 +23827,15 @@
             "sourceRecordPath": "packages/surface/content/monk_stunning_strike.json",
             "status": "installed",
             "unitId": "monk_stunning_strike"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/monk_evasion.json",
+            "status": "installed",
+            "unitId": "monk_evasion"
           },
           {
             "kind": "class_feature",
@@ -24032,6 +24057,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_rogue",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
             "relation": "class.featureGrants.level-3",
             "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
             "status": "installed",
@@ -24069,6 +24103,15 @@
             "ownerUnitId": "class_rogue",
             "ready": true,
             "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/rogue_evasion.json",
+            "status": "installed",
+            "unitId": "rogue_evasion"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
             "sourceRecordPath": "packages/surface/content/rogue_reliable_talent.json",
             "status": "installed",
             "unitId": "rogue_reliable_talent"
@@ -24081,15 +24124,6 @@
             "sourceRecordPath": "packages/surface/content/rogue_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "rogue_ability_score_improvement_l4"
-          },
-          {
-            "kind": "class_feature",
-            "ownerUnitId": "class_rogue",
-            "ready": true,
-            "relation": "class.featureGrants.level-9",
-            "sourceRecordPath": "packages/surface/content/rogue_supreme_sneak.json",
-            "status": "installed",
-            "unitId": "rogue_supreme_sneak"
           },
           {
             "kind": "class_feature",
@@ -24255,7 +24289,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 98
+          "installed": 101
         }
       },
       {
@@ -24446,8 +24480,8 @@
       }
     ],
     "metrics": {
-      "denominator": 164,
-      "numerator": 164,
+      "denominator": 167,
+      "numerator": 167,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24461,9 +24495,10 @@
       "unsupported-profile": 89
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 10,
+      "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
+      "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 45,
       "closed-runtime-detached-table-adjudication": 84,
       "supported-profile": 203

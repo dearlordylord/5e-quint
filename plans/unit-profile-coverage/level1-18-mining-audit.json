@@ -54,14 +54,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 660,
-      "accepted-no-battle-effect": 585,
+      "accepted": 661,
+      "accepted-no-battle-effect": 584,
       "battle-runtime-required": 82,
       "owner-evidence-required": 136
     },
     "rowsByCatalogAdmission": {
-      "installed": 1119,
-      "not-installed": 344
+      "installed": 1120,
+      "not-installed": 343
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 304,
@@ -76,9 +76,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 664,
-      "catalog-only/dead-for-now": 342,
-      "class-progression-follow-up-required": 72,
+      "catalog-installed-owner-evidence-present": 665,
+      "catalog-installed-owner-evidence-required": 1,
+      "catalog-only/dead-for-now": 341,
+      "class-progression-follow-up-required": 71,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 216
@@ -128,9 +129,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 232,
+      "not-recorded": 231,
       "profile-subset-supported": 148,
-      "supported-profile": 383,
+      "supported-profile": 384,
       "unsupported-profile": 700
     }
   },
@@ -1187,8 +1188,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "SRDINV78 later-level scaling",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "owner": "Character Creation Ranger progression",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -8824,7 +8825,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
+          "state": "authored-record-present",
+          "unitId": "fighter_two_extra_attacks"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -8834,12 +8837,13 @@
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "fighter_two_extra_attacks"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -21887,7 +21891,7 @@
         "sourceInventoryRowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
         "state": "present"
       },
-      "nextAction": "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -21904,7 +21908,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
@@ -21917,7 +21921,7 @@
           "state": "installed",
           "unitId": "ranger_hunters_lore"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"

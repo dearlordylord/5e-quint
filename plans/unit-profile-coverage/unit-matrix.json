@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 552,
-      "numerator": 407,
-      "percent": "73.7%"
+      "denominator": 554,
+      "numerator": 409,
+      "percent": "73.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 640,
-      "numerator": 462,
-      "percent": "72.2%"
+      "denominator": 642,
+      "numerator": 464,
+      "percent": "72.3%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,16 +59,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 463
+      "value": 465
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 251,
+      "denominator": 253,
       "numerator": 241,
-      "percent": "96%"
+      "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 463,
-      "numerator": 463,
+      "denominator": 465,
+      "numerator": 465,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -92,9 +92,9 @@
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 235,
-      "numerator": 193,
-      "percent": "82.1%"
+      "denominator": 237,
+      "numerator": 195,
+      "percent": "82.3%"
     },
     "runtimeMappingCoverage": {
       "denominator": 175,
@@ -107,14 +107,14 @@
       "percent": "97.1%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 213,
+      "denominator": 215,
       "numerator": 203,
-      "percent": "95.3%"
+      "percent": "94.4%"
     },
     "supportedProfileCoverage": {
-      "denominator": 408,
-      "numerator": 251,
-      "percent": "61.5%"
+      "denominator": 410,
+      "numerator": 253,
+      "percent": "61.7%"
     }
   },
   "metricSemantics": [
@@ -6950,10 +6950,12 @@
       "profileKind": "character-sheet",
       "qntOwners": [],
       "runtimeOwners": [
-        "packages/character-creation-runtime/src/support-gates.ts",
+        "packages/character-creation-runtime/src/finalization.ts",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/resources.ts",
         "packages/character-sheet-runtime/src/rests.ts",
-        "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+        "packages/surface/src/surface/mechanics-admission.ts"
       ],
       "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
       "taskRefs": [
@@ -12350,9 +12352,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 235,
-          "numerator": 193,
-          "percent": "82.1%"
+          "denominator": 237,
+          "numerator": 195,
+          "percent": "82.3%"
         }
       },
       "units": [
@@ -14713,6 +14715,50 @@
             }
           ],
           "unitId": "fighter_tactical_shift"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-action-attack-count-scaling",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "fighter_three_extra_attacks"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-action-attack-count-scaling",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "fighter_two_extra_attacks"
         },
         {
           "joinStatus": "mapped-open",
@@ -18914,8 +18960,42 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 13,
+    "rowCount": 15,
     "rows": [
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/fighter_three_extra_attacks.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.attack-action-attack-count-scaling"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "fighter_three_extra_attacks"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.attack-action-attack-count-scaling"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "fighter_two_extra_attacks"
+      },
       {
         "catalogAdmissionStatus": "installed",
         "collectionId": "srd-5.2.1",
@@ -24164,17 +24244,17 @@
         "unsupportedOrOtherUnits": 75
       },
       {
-        "executableUnitDenominator": 129,
-        "installedUnitDenominator": 129,
+        "executableUnitDenominator": 131,
+        "installedUnitDenominator": 131,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 181,
+        "profileFactDenominator": 183,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 92,
-        "selectedIdentityReplayGapUnits": 0,
+        "selectedIdentityReplayDenominator": 94,
+        "selectedIdentityReplayGapUnits": 2,
         "selectedIdentityReplayWitnessUnits": 92,
-        "supportedProfileUnits": 117,
+        "supportedProfileUnits": 119,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -25297,6 +25377,106 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_extra_attack.json",
       "unitId": "fighter_extra_attack"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.attack-action-attack-count-scaling"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.attack-action-attack-count-scaling",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT37"
+          ],
+          "title": "Unit feature adds ordinary attack slots inside the Attack action",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
+      "unitId": "fighter_two_extra_attacks"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.attack-action-attack-count-scaling"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.attack-action-attack-count-scaling",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT37"
+          ],
+          "title": "Unit feature adds ordinary attack slots inside the Attack action",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/fighter_three_extra_attacks.json",
+      "unitId": "fighter_three_extra_attacks"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -30336,22 +30516,12 @@
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
-              "firstTriggerCharacterLevel": 5,
+              "firstTriggerCharacterLevel": 13,
               "kind": "later-level-only",
-              "owner": "SRDINV78 later-level scaling",
-              "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim."
+              "owner": "Character Creation Ranger progression",
+              "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9."
             },
-            "followUpTaskId": "SRDINV78",
-            "mechanic": "later-level Favored Enemy free-cast count scaling beyond two uses"
-          }
-        ],
-        "followUpTasks": [
-          {
-            "id": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING",
-            "mechanic": "Promote Favored Enemy's class-level free-cast count scaling by consuming the Surface grant_spell_free_casts scaling tiers instead of the current fixed base count, including the Ranger level 5 capacity increase to three Hunter's Mark free casts while preserving the existing marked-damage-rider invocation, Concentration, Bonus Action, Long Rest reset, and Spell Slot fallback behavior.",
-            "owner": "Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners",
-            "requiredOutput": "Supported-profile or profile-subset-supported ranger_favored_enemy claim update with deterministic admission/resource projection evidence, focused Character Sheet and Character Battle runtime tests, and promoted Quint/runtime parity if the battle resource model changes; no authored-identity dispatch or duplicate free-cast state.",
-            "title": "Ranger Favored Enemy Free-Cast Scaling"
+            "mechanic": "normal Character Creation progression and end-to-end SDK acquisition of the higher Favored Enemy free-cast tiers at Ranger levels 13 and 17"
           }
         ],
         "profileIds": [
@@ -30362,9 +30532,11 @@
         ],
         "supportedMechanics": [
           "always-prepared Hunter's Mark access through retained prepared Spell Access",
-          "two-use Favored Enemy Long Rest free-cast resource at Ranger level 1",
+          "Ranger-level Favored Enemy Long Rest free-cast capacity, including the increase from two uses to three at Ranger level 5 while preserving two prior expenditures through advancement",
           "free-cast Hunter's Mark uses the existing marked damage rider, target gate, Concentration ownership, and Bonus Action cost",
-          "normal Spell Slot Hunter's Mark casting remains available when the free-cast resource is exhausted"
+          "normal Spell Slot Hunter's Mark casting remains available when the free-cast resource is exhausted",
+          "finite caster-owned source and spell expenditure settles from battle remaining uses without expending a Spell Slot",
+          "deterministic level-5 Ranger replay uses all three free casts across fresh encounters initialized from each settled Character Sheet, preserves Spell Slots and idempotent settlement, retains depletion through Short Rest, and restores availability on Long Rest"
         ],
         "tag": "profile-subset-supported"
       },
@@ -30379,6 +30551,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING"
         }
       ],
       "executableMechanics": true,
@@ -30580,10 +30757,12 @@
           "profileKind": "character-sheet",
           "qntOwners": [],
           "runtimeOwners": [
-            "packages/character-creation-runtime/src/support-gates.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
             "packages/character-sheet-runtime/src/resources.ts",
             "packages/character-sheet-runtime/src/rests.ts",
-            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+            "packages/surface/src/surface/mechanics-admission.ts"
           ],
           "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
           "taskRefs": [
