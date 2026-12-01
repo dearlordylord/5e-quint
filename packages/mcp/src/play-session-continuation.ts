@@ -11,6 +11,7 @@ import type { GeneratorState } from "@drdice/prng";
 import { Match, Result } from "effect";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type {
+  AvailableCharacterSession,
   InBattleCharacterSession,
   McpSessionStoreContinuation,
 } from "./session-store-types.ts";
@@ -40,10 +41,13 @@ type BattleContinuation =
       >["consumedSwapSources"];
     };
 
+type StoredSessionSheet = StoredCharacterSheet &
+  Pick<AvailableCharacterSession, "findFamiliarRitual">;
+
 type StoredCharacterSession =
-  | StoredCharacterSheet
+  | StoredSessionSheet
   | (Omit<InBattleCharacterSession, "sheet"> & {
-      readonly sheet: StoredCharacterSheet;
+      readonly sheet: StoredSessionSheet;
     });
 
 export type PlaySessionContinuation = {
@@ -54,6 +58,19 @@ export type PlaySessionContinuation = {
   readonly battle: BattleContinuation;
   readonly dice: GeneratorState;
 };
+
+function retainSessionSheet(
+  root: McpPlaySessionRoot,
+  sheet: AvailableCharacterSession,
+): StoredSessionSheet {
+  const stored = retainCharacterSheetState({
+    sheet,
+    unitLibrary: root.unitLibrary,
+  });
+  return sheet.findFamiliarRitual === undefined
+    ? stored
+    : { ...stored, findFamiliarRitual: sheet.findFamiliarRitual };
+}
 
 export function retainPlaySessionContinuation(
   root: McpPlaySessionRoot,
@@ -125,15 +142,9 @@ export function retainPlaySessionContinuation(
       character.tag === "inBattle"
         ? {
             ...character,
-            sheet: retainCharacterSheetState({
-              sheet: character.sheet,
-              unitLibrary: root.unitLibrary,
-            }),
+            sheet: retainSessionSheet(root, character.sheet),
           }
-        : retainCharacterSheetState({
-            sheet: character,
-            unitLibrary: root.unitLibrary,
-          }),
+        : retainSessionSheet(root, character),
     ),
     selectedStatBlockId: store.selectedStatBlockId,
     selectionOrdinal: store.actionSelection.ordinal,

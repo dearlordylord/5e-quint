@@ -269,6 +269,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     interruptShortRest: tool("interrupt_short_rest"),
     passCalendarTime: tool("pass_calendar_time"),
     replaceDruidWildShapeKnownForm: tool("replace_druid_wild_shape_known_form"),
+    findFamiliarRitual: tool("cast_find_familiar_ritual"),
     retainOneAtATimeCompanion: tool("retain_one_at_a_time_companion"),
     setEquipmentLoadout: tool("set_equipment_loadout"),
     spendSpellAccessFreeCast: tool("spend_spell_access_free_cast"),

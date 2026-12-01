@@ -1046,7 +1046,11 @@ describe("MCP protocol server", () => {
             operation: {
               kind: "retainOneAtATimeCompanion",
               companionId: "row-coverage-familiar",
-              source: { tag: "ritualSpell", spellId: "find_familiar" },
+              source: {
+                tag: "spellSlotSpellCast",
+                spellId: "find_familiar",
+                spellLevel: 1,
+              },
               selectedForm: { tag: "normalNamedForm", formId: "cat" },
               creatureTypeOverrideChoiceId: "fey",
             },
@@ -1513,7 +1517,11 @@ describe("MCP protocol server", () => {
             operation: {
               kind: "retainOneAtATimeCompanion",
               companionId: "row-coverage-familiar",
-              source: { tag: "ritualSpell", spellId: "find_familiar" },
+              source: {
+                tag: "spellSlotSpellCast",
+                spellId: "find_familiar",
+                spellLevel: 1,
+              },
               selectedForm: { tag: "normalNamedForm", formId: "cat" },
               creatureTypeOverrideChoiceId: "fey",
             },

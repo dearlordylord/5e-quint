@@ -1,3 +1,7 @@
+import {
+  wizardFamiliarStart,
+  wizardFamiliarInterval,
+} from "../test-support/find-familiar-ritual.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { isDeepStrictEqual } from "node:util";
 import { ChatGptBattleGuidanceSchema } from "./chatgpt/battle-guidance-schema.ts";
@@ -27,6 +31,7 @@ import {
   attackSubjectFromActs,
   attackTargetFill,
   createAndFinalizeElfWizardFiveWithCounterspell,
+  createAndFinalizeElfWizardTwo,
   createBaselineCharacterSession,
   rolledDiceFill,
 } from "../test-support/mcp-acceptance-scenarios.ts";
@@ -86,6 +91,320 @@ afterEach(async () => {
 });
 
 describe("recoverable Play Session protocol", () => {
+  test(
+    "restores a Wizard’s Find Familiar Ritual at 699 ticks and settles the same attempt once at 700",
+    async () => {
+      const directory = await mkdtemp(join(tmpdir(), "dnd-familiar-ritual-"));
+      temporaryDirectories.push(directory);
+      const path = join(directory, "play-sessions.sqlite");
+      const draftId = "draft:recovered-wizard-familiar";
+      const characterId = characterIdFromDraftId(characterDraftId(draftId));
+      const inspect = async (client: Client, playSessionId: string) =>
+        objectField(
+          operationResult(
+            await callStructuredTool(client, {
+              name: "inspect_character_session",
+              arguments: { playSessionId, characterId },
+            }),
+          ),
+          "detail",
+        );
+      const first = openRepository(path);
+      const original = await connectClient(first);
+      const saved = await (async () => {
+        try {
+          const created = await callStructuredTool(original.client, {
+            name: "create_play_session",
+            arguments: {},
+          });
+          const playSessionId = stringField(created, "playSessionId");
+          await createAndFinalizeElfWizardTwo(original.client, draftId);
+          const initial = await inspect(original.client, playSessionId);
+          const state = objectField(initial, "findFamiliarRitual");
+          expect(state).toMatchObject({
+            tag: "idle",
+            requiredElapsedTicks: 700,
+            spellcastingSourceUnitId: "class_wizard",
+          });
+          const slots = arrayField(
+            objectField(initial, "sheetProjection"),
+            "spellSlots",
+          );
+          expect(slots).toContainEqual({
+            spellLevel: 1,
+            count: 3,
+            expended: 0,
+          });
+          const rejection = async (
+            name: string,
+            args: Record<string, unknown>,
+          ) => {
+            const rejected = await original.client.callTool({
+              name,
+              arguments: await acceptancePlaySessionRoutedArgs(
+                original.client,
+                name,
+                { playSessionId, ...args },
+              ),
+            });
+            expect(rejected.isError).toBe(true);
+            return JSON.stringify(rejected.content);
+          };
+          const legacy = {
+            kind: "retainOneAtATimeCompanion",
+            companionId: "instant-familiar",
+            selectedForm: { tag: "normalNamedForm", formId: "cat" },
+            creatureTypeOverrideChoiceId: "fey",
+          };
+          expect(
+            await rejection("apply_character_session_operation", {
+              characterId,
+              operation: {
+                ...legacy,
+                source: { tag: "ritualSpell", spellId: "find_familiar" },
+              },
+            }),
+          ).toContain("INVALID_ARGUMENTS");
+          const tome = {
+            tag: "bookOfShadowsRitualSpell",
+            spellId: "find_familiar",
+            spellcastingSourceUnitId: "class_warlock",
+          };
+          expect(
+            await rejection("apply_character_session_operation", {
+              characterId,
+              operation: { ...legacy, source: tome },
+            }),
+          ).toContain("INVALID_ARGUMENTS");
+          expect(
+            await rejection("apply_character_session_operation", {
+              characterId,
+              operation: {
+                ...legacy,
+                source: {
+                  ...tome,
+                  tableCompletedRitual: {
+                    readOnPersonBook: true,
+                    completedRequiredCastingTimeAndMagicActions: true,
+                    maintainedConcentration: true,
+                    suppliedComponentsAndConsumedRequiredMaterial: true,
+                    fulfilledEffectPlacement: true,
+                  },
+                },
+              },
+            }),
+          ).toContain("CHARACTER_SESSION_OPERATION_INVALID");
+          const call = async (operation: Record<string, unknown>) =>
+            objectField(
+              operationResult(
+                await callStructuredTool(original.client, {
+                  name: "apply_character_session_operation",
+                  arguments: { playSessionId, characterId, operation },
+                }),
+              ),
+              "result",
+            );
+          const start = wizardFamiliarStart(
+            state.expectedGeneration,
+            "recovered-familiar",
+          );
+          const started = await call(start);
+          const zero = objectField(started, "progress");
+          expect(zero).toMatchObject({
+            casterId: characterId,
+            elapsed: 0,
+            requiredElapsedTicks: 700,
+          });
+          const recoveredStart = await inspect(original.client, playSessionId);
+          expect(
+            objectField(recoveredStart, "findFamiliarRitual"),
+          ).toMatchObject({ tag: "casting", progress: zero });
+          expect(objectField(recoveredStart, "sheetProjection")).toMatchObject({
+            companion: { tag: "none" },
+            spellSlots: slots,
+          });
+          expect(
+            await rejection("start_battle", {
+              battleId: "ritual-owner-battle",
+              initiativeMode: "direct",
+              companionAdmissions: [],
+              initialCombatants: [
+                {
+                  kind: "characterSession",
+                  characterId,
+                  combatantId: "wizard",
+                  initiative: 12,
+                  ammunitionStocks: [],
+                },
+              ],
+            }),
+          ).toContain("characterSessionCastingRitual");
+          await callStructuredTool(original.client, {
+            name: "apply_character_session_operation",
+            arguments: {
+              playSessionId,
+              characterId,
+              operation: {
+                kind: "passCalendarTime",
+                duration: { kind: "timeSpan", unit: "minute", amount: 1 },
+                fills: [],
+              },
+            },
+          });
+          expect(
+            objectField(
+              await inspect(original.client, playSessionId),
+              "findFamiliarRitual",
+            ),
+          ).toMatchObject({ tag: "casting", progress: zero });
+          const casting = await call(
+            wizardFamiliarInterval(zero, 699, "continuousCasting"),
+          );
+          expect(casting).toMatchObject({
+            tag: "casting",
+            progress: { ...zero, elapsed: 699 },
+          });
+          return {
+            playSessionId,
+            slots,
+            start,
+            progress: objectField(casting, "progress"),
+          };
+        } finally {
+          await original.close();
+          first.close();
+        }
+      })();
+      const second = openRepository(path);
+      const resumed = await connectClient(second, "chatgpt");
+      retainAcceptancePlaySessionAccess(resumed.client, {
+        playSessionId: saved.playSessionId,
+      });
+      const audit = new DatabaseSync(path, { readOnly: true });
+      const count = () =>
+        audit
+          .prepare(
+            "SELECT json_array_length(operations_json) AS n FROM play_sessions WHERE play_session_id = ?",
+          )
+          .get(saved.playSessionId)?.n;
+      try {
+        const reopened = await inspect(resumed.client, saved.playSessionId);
+        expect(objectField(reopened, "findFamiliarRitual")).toMatchObject({
+          tag: "casting",
+          progress: saved.progress,
+          companionId: "recovered-familiar",
+        });
+        expect(objectField(reopened, "sheetProjection")).toMatchObject({
+          companion: { tag: "none" },
+          spellSlots: saved.slots,
+        });
+        const before = count();
+        expect(typeof before).toBe("number");
+        const progress = objectField(
+          objectField(reopened, "findFamiliarRitual"),
+          "progress",
+        );
+        const finish = wizardFamiliarInterval(progress, 1, "completion");
+        const args = {
+          playSessionId: saved.playSessionId,
+          characterId,
+          operation: finish,
+        };
+        const settled = await callStructuredTool(resumed.client, {
+          name: "cast_find_familiar_ritual",
+          arguments: args,
+        });
+        expect(operationResult(settled)).toMatchObject({
+          result: { tag: "settled", companionId: "recovered-familiar" },
+        });
+        expect(count()).toBe(Number(before) + 1);
+        const detail = await inspect(resumed.client, saved.playSessionId);
+        expect(detail).toMatchObject({
+          findFamiliarRitual: { tag: "idle", expectedGeneration: 2 },
+          sheetProjection: {
+            companion: {
+              tag: "retainedOneAtATime",
+              companion: {
+                companionId: "recovered-familiar",
+                manifestation: { resolvedStatBlockId: "stat_block_cat" },
+              },
+            },
+            spellSlots: saved.slots,
+          },
+        });
+        for (const operation of [finish, saved.start]) {
+          const args = await acceptancePlaySessionRoutedArgs(
+            resumed.client,
+            "cast_find_familiar_ritual",
+            { playSessionId: saved.playSessionId, characterId, operation },
+          );
+          const replay = await resumed.client.callTool({
+            name: "cast_find_familiar_ritual",
+            arguments: args,
+          });
+          expect(replay.isError).toBe(true);
+          expect(JSON.stringify(replay.content)).toContain(
+            "FAMILIAR_RITUAL_STALE",
+          );
+        }
+        expect(count()).toBe(Number(before) + 1);
+        expect(await inspect(resumed.client, saved.playSessionId)).toEqual(
+          detail,
+        );
+        const recast = wizardFamiliarStart(
+          objectField(detail, "findFamiliarRitual").expectedGeneration,
+          "recovered-familiar",
+          "owl",
+        );
+        const restarting = await callStructuredTool(resumed.client, {
+          name: "cast_find_familiar_ritual",
+          arguments: {
+            playSessionId: saved.playSessionId,
+            characterId,
+            operation: recast,
+          },
+        });
+        const actualCursor = objectField(
+          objectField(operationResult(restarting), "result"),
+          "progress",
+        );
+        const stopped = await callStructuredTool(resumed.client, {
+          name: "cast_find_familiar_ritual",
+          arguments: {
+            playSessionId: saved.playSessionId,
+            characterId,
+            operation: {
+              kind: "findFamiliarRitual",
+              step: {
+                kind: "interrupt",
+                expected: actualCursor,
+                cause: "stoppedCasting",
+              },
+            },
+          },
+        });
+        expect(operationResult(stopped)).toMatchObject({
+          result: {
+            tag: "interrupted",
+            cause: "stoppedCasting",
+            expectedGeneration: 3,
+          },
+        });
+        expect(
+          await inspect(resumed.client, saved.playSessionId),
+        ).toMatchObject({
+          findFamiliarRitual: { tag: "idle", expectedGeneration: 3 },
+          sheetProjection: detail.sheetProjection,
+        });
+      } finally {
+        audit.close();
+        await resumed.close();
+        second.close();
+      }
+    },
+    TEST_TIMEOUT,
+  );
+
   test(
     "retains the original cancellation identity after recovering an unanswered selection",
     async () => {

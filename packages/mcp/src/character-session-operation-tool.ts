@@ -22,6 +22,7 @@ import {
 import { applyHealingCharacterSessionOperation } from "./character-session-healing-operation.ts";
 import { applySetEquipmentLoadoutOperation } from "./character-session-equipment-operation.ts";
 import { applyRetainOneAtATimeCompanionOperation } from "./character-session-companion-operation.ts";
+import { applyFindFamiliarRitualOperation } from "./character-session-ritual-operation.ts";
 import { applyPassCalendarTimeOperation } from "./character-session-calendar-operation.ts";
 import {
   applyCharacterSessionResourceOperation,
@@ -46,6 +47,26 @@ export function applyCharacterSessionOperation(
   root: McpPlaySessionRoot,
   input: ApplyCharacterSessionOperationToolInput,
 ) {
+  const id = characterId(input.characterId);
+  const session = root.sessionStore.characters.get(id);
+  if (
+    session?.tag === "available" &&
+    session.findFamiliarRitual?.active !== undefined &&
+    (input.operation.kind === "retainOneAtATimeCompanion" ||
+      input.operation.kind === "applySpellRestBenefit" ||
+      input.operation.kind === "completeShortRest" ||
+      input.operation.kind === "completeLongRest" ||
+      input.operation.kind === "interruptShortRest" ||
+      input.operation.kind === "interruptLongRest")
+  ) {
+    return errorContent(
+      "Finish or interrupt the active Find Familiar Ritual before beginning another casting or rest.",
+      {
+        code: "CHARACTER_SESSION_CASTING_RITUAL",
+        characterId: id,
+      },
+    );
+  }
   if (
     input.operation.kind === "applyLayOnHands" ||
     input.operation.kind === "applySpellRestBenefit"
@@ -55,8 +76,6 @@ export function applyCharacterSessionOperation(
       operation: input.operation,
     });
   }
-  const id = characterId(input.characterId);
-  const session = root.sessionStore.characters.get(id);
   if (session === undefined) {
     return errorContent(`Unknown character session: ${input.characterId}`, {
       code: "UNKNOWN_CHARACTER_SESSION",
@@ -74,6 +93,9 @@ export function applyCharacterSessionOperation(
   }
 
   return Match.value(input.operation).pipe(
+    Match.when({ kind: "findFamiliarRitual" }, ({ step }) =>
+      applyFindFamiliarRitualOperation(root, session, step),
+    ),
     Match.when({ kind: "retainOneAtATimeCompanion" }, (operation) =>
       applyRetainOneAtATimeCompanionOperation(root, {
         session,

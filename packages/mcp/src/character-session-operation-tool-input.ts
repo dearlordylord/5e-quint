@@ -1,12 +1,17 @@
 import {
   CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES,
   CharacterSheetIdSchema,
+  RitualAttemptOrdinalSchema,
+  FindFamiliarRitualProgressSchema,
   CharacterSheetRetainedCompanionId,
   FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES,
 } from "@dnd/character-sheet-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { CharacterBuildClassLevelGainSchema } from "@dnd/character-creation-runtime";
-import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
+import {
+  PositiveElapsedTimeTicksSchema,
+  TIME_SPAN_UNITS,
+} from "@dnd/shared/elapsed-time";
 import { StatBlockId, UnitId } from "@dnd/shared/game-facts";
 import { DAMAGE_TYPES, WeaponGripSchema } from "@dnd/shared/types";
 import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
@@ -86,6 +91,67 @@ const RetainedCompanionChallengeRatingZeroBeastSelectionArgsSchema =
     tag: Schema.Literal("challengeRatingZeroBeast"),
     statBlockId: StatBlockId,
   });
+const RitualStartTableFacts = Schema.Struct({
+  readingSpellbookForSource: UnitId,
+  concentrationEstablished: Schema.Literal(true),
+  verbalAndSomaticComponentsAvailable: Schema.Literal(true),
+  burningIncenseValueGp: Schema.Number,
+});
+const ritualIntervalFields = {
+  expected: FindFamiliarRitualProgressSchema,
+  ticks: PositiveElapsedTimeTicksSchema,
+  readingSpellbookForSource: UnitId,
+  keptConcentration: Schema.Literal(true),
+  tookRequiredMagicActions: Schema.Literal(true),
+  suppliedVerbalAndSomaticComponents: Schema.Literal(true),
+  burningIncenseValueGp: Schema.Number,
+};
+const FindFamiliarRitualArgsSchema = Schema.Struct({
+  kind: Schema.Literal("findFamiliarRitual"),
+  step: Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("start"),
+      expectedGeneration: RitualAttemptOrdinalSchema,
+      effect: Schema.Struct({
+        companionId: CharacterSheetRetainedCompanionId,
+        selectedForm: Schema.Union([
+          RetainedCompanionNormalFormSelectionArgsSchema,
+          RetainedCompanionChallengeRatingZeroBeastSelectionArgsSchema,
+        ]),
+        creatureTypeOverrideChoiceId: Schema.optionalKey(
+          Schema.Trimmed.check(Schema.isNonEmpty()),
+        ),
+      }),
+      table: RitualStartTableFacts,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("continuousCasting"),
+      ...ritualIntervalFields,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("completion"),
+      ...ritualIntervalFields,
+      tableConsumedBurningIncense: Schema.Literal(true),
+      placement: Schema.optionalKey(
+        Schema.Struct({
+          unoccupied: Schema.Literal(true),
+          feetFromCaster: Schema.Number.pipe(
+            Schema.check(Schema.isGreaterThanOrEqualTo(0)),
+          ),
+        }),
+      ),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("interrupt"),
+      expected: FindFamiliarRitualProgressSchema,
+      cause: Schema.Literals([
+        "concentrationBroken",
+        "stoppedReadingSpellbook",
+        "stoppedCasting",
+      ]),
+    }),
+  ]),
+});
 const RetainedCompanionSpecialFormSelectionArgsSchema = Schema.Struct({
   tag: Schema.Literal("pactOfTheChainSpecialForm"),
   formId: Schema.Trimmed.check(Schema.isNonEmpty()),
@@ -108,8 +174,16 @@ const RetainedCompanionSourceArgsSchema = Schema.Union([
     ),
   }),
   Schema.Struct({
-    tag: Schema.Literal("ritualSpell"),
+    tag: Schema.Literal("bookOfShadowsRitualSpell"),
     spellId: UnitId,
+    spellcastingSourceUnitId: UnitId,
+    tableCompletedRitual: Schema.Struct({
+      readOnPersonBook: Schema.Literal(true),
+      completedRequiredCastingTimeAndMagicActions: Schema.Literal(true),
+      maintainedConcentration: Schema.Literal(true),
+      suppliedComponentsAndConsumedRequiredMaterial: Schema.Literal(true),
+      fulfilledEffectPlacement: Schema.Literal(true),
+    }),
   }),
   Schema.Struct({
     tag: Schema.Literal("invocationSpellAccess"),
@@ -318,6 +392,7 @@ const ConvertFontOfMagicSorceryPointsToSpellSlotOperationArgsSchema =
     spellLevel: SpellSlotLevelSchema,
   });
 export const CHARACTER_SESSION_OPERATION_SCHEMAS = {
+  findFamiliarRitual: FindFamiliarRitualArgsSchema,
   retainOneAtATimeCompanion: RetainOneAtATimeCompanionOperationArgsSchema,
   applyLayOnHands: LayOnHandsOperationArgsSchema,
   applySpellRestBenefit: SpellRestBenefitOperationArgsSchema,
@@ -348,7 +423,7 @@ export const ApplyCharacterSessionOperationArgsSchema = Schema.Struct({
   }),
   operation: CharacterSessionOperationArgsSchema.annotate({
     description:
-      "Choose exactly one kind and provide that variant's fields. Use setEquipmentLoadout for equipment, advanceClassLevel for advancement, the form or companion kinds for retained selections, healing or rest kinds for recovery, passCalendarTime for elapsed-time recovery, and resource kinds to spend or convert uses. For an interrupted Long Rest, submit every interruption segment and the final completion together with strictly increasing cumulativeRestedTicks; no intermediate rest is retained. All referenced characters must belong to this Play Session and be available outside Battle.",
+      "Choose exactly one kind and provide that variant's fields. Use setEquipmentLoadout for equipment, advanceClassLevel for advancement, findFamiliarRitual for Wizard spellbook casting, the form or companion kinds for other retained selections, healing or rest kinds for recovery, passCalendarTime for elapsed-time recovery, and resource kinds to spend or convert uses. For an interrupted Long Rest, submit every interruption segment and the final completion together with strictly increasing cumulativeRestedTicks; no intermediate rest is retained. All referenced characters must belong to this Play Session and be available outside Battle.",
   }),
 });
 

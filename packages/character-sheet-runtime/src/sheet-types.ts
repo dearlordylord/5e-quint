@@ -607,8 +607,9 @@ export type CharacterSheetRetainedCompanionCreationSource =
       readonly spellLevel: SpellSlotLevel;
     }
   | {
-      readonly tag: "ritualSpell";
+      readonly tag: "bookOfShadowsRitualSpell";
       readonly spellId: UnitRecord["id"];
+      readonly spellcastingSourceUnitId: UnitRecord["id"];
     }
   | {
       readonly tag: "invocationSpellAccess";
@@ -1861,6 +1862,7 @@ export type CharacterSheetSpellbookRitualAccessInput = {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
+  readonly spellcastingSourceUnitId?: UnitRecord["id"];
 };
 
 export type CharacterSheetSpellbookRitualAccess = {

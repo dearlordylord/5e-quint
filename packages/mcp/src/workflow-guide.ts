@@ -36,6 +36,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
         ? "If end_turn asks for a Death Saving Throw hole, answer it through provide_battle_input with fill and no subject before taking other Battle actions."
         : `If end_turn asks for a Death Saving Throw hole, copy envelope.frontier.replaySubject into the next ${fillOperation} request as its subject and fill that pending replay subject before taking other battle actions.`,
       "Call end_battle only when no Battle continuation inputs are pending, then list_characters for durable HP, zero-HP lifecycle, and Spell Slot handoff.",
+      `For Wizard spellbook Find Familiar, inspect_character_session returns findFamiliarRitual. Copy its generation to start, then its progress for each continuous casting interval, completion or interruption using ${toolSurface === "chatgpt" ? "cast_find_familiar_ritual" : "apply_character_session_operation"}. Calendar time alone supplies no casting activity.`,
       `Call ${characterQuery} with one returned characterId and a discriminated query variant to inspect existing Character Sheet projections; it returns typed rejection while that character is in Battle and admits only ritual Spell Invocation inspection outside Battle.`,
     ],
     resultPaths: {

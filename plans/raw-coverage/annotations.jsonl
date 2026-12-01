@@ -5433,8 +5433,8 @@
 {"spanId":"SRD521-CLASSES-WIZARD-0056-045","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
 {"spanId":"SRD521-CLASSES-WIZARD-0056-046","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
 {"spanId":"SRD521-CLASSES-WIZARD-0094-001","classification":"definition","closure":{"tag":"requirement","requirementIds":["RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
-{"spanId":"SRD521-CLASSES-WIZARD-0094-002","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
-{"spanId":"SRD521-CLASSES-WIZARD-0094-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
+{"spanId":"SRD521-CLASSES-WIZARD-0094-002","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
+{"spanId":"SRD521-CLASSES-WIZARD-0094-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
 {"spanId":"SRD521-CLASSES-WIZARD-0098-001","classification":"definition","closure":{"tag":"requirement","requirementIds":["RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
 {"spanId":"SRD521-CLASSES-WIZARD-0098-002","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
 {"spanId":"SRD521-CLASSES-WIZARD-0098-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-CLASSES-WIZARD","RAW-QCORE9-UNIT-FEATURE-PROFILES-001"]}}
@@ -20595,9 +20595,9 @@
 {"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0283-010","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-001","classification":"definition","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-002","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
-{"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
+{"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-003","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
 {"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-004","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
-{"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-005","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
+{"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-005","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
 {"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-006","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-007","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-DESCRIPTIONS-E-L-0296-008","classification":"authored-data","closure":{"tag":"requirement","requirementIds":["RAW-DATA-SPELLS-DESCRIPTIONS-E-L","RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
@@ -23850,7 +23850,7 @@
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-003","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-004","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-005","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
-{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-006","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
+{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-006","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-007","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-008","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0052-009","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
@@ -23890,10 +23890,10 @@
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0098-002","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0098-003","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-001","classification":"definition","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001"]}}
-{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-002","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001"]}}
-{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-003","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001"]}}
-{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-004","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001"]}}
-{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-005","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001"]}}
+{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-002","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
+{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-003","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
+{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-004","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
+{"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-005","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001","RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0102-006","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001","RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0108-001","classification":"definition","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
 {"spanId":"SRD521-SPELLS-GAINING-AND-CASTING-0108-002","classification":"rule-procedure","closure":{"tag":"requirement","requirementIds":["RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"]}}
