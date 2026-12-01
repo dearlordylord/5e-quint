@@ -7,10 +7,6 @@ import type {
   BattleState,
   BattleCreatureState,
 } from "../battle-state-execution.ts";
-import {
-  WEAPON_MASTERY_TOPPLE_SAVE_HOLE_ID,
-  WEAPON_MASTERY_TOPPLE_SAVE_HOLE_INSTANCE,
-} from "./domain-constants.ts";
 import { combatantProficiencyBonus } from "./movement-speed.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import { selectedWeaponMasteryProperty } from "./attack-roll.ts";
@@ -23,7 +19,13 @@ export function weaponMasteryToppleSavingThrowHole({
   target,
   attack,
   grantedBy,
+  hole,
 }: {
+  /** The save's hole, which a chosen Topple use owns. */
+  readonly hole: Pick<
+    BattleUnitFeatureSavingThrowOutcomeHole,
+    "holeId" | "holeInstanceKey"
+  >;
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
@@ -45,8 +47,7 @@ export function weaponMasteryToppleSavingThrowHole({
   }
   return {
     kind: "savingThrowOutcome",
-    holeId: WEAPON_MASTERY_TOPPLE_SAVE_HOLE_ID,
-    holeInstanceKey: WEAPON_MASTERY_TOPPLE_SAVE_HOLE_INSTANCE,
+    ...hole,
     label: "Topple Constitution saving throw",
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,

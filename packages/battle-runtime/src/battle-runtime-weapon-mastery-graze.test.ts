@@ -1,5 +1,5 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH530-WEAPON-MASTERY-GRAZE mastery_graze
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-graze
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -38,18 +38,23 @@ import {
   targetFill,
   testGrazeWeaponAttack,
   testGrazeWeaponUnitRef,
+  triggeredUseDecisionFill,
   unitFeatureDecisionFill,
   unitLibrary,
+  weaponMasteryUseDecisionHoleIdForTest,
 } from "./battle-runtime.test-support.ts";
 import type {
   BattleFill,
   BattleHole,
   BattleState,
 } from "./battle-runtime.test-support.ts";
-import {
-  HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
-  WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
-} from "./battle-reducer/domain-constants.ts";
+import type {
+  BattleHoleId,
+  BattleTriggeredUseDecisionFill,
+} from "./battle-state-execution.ts";
+import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./battle-reducer/domain-constants.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
 import { admitWeaponMasteryProcedure } from "./procedure-admission/weapon-mastery.ts";
 import {
@@ -112,12 +117,25 @@ function resolveGrazeAttack(
   });
 }
 
+function grazeDecisionHoleId(
+  state: BattleState,
+  attackRollHoleId: BattleHoleId = ATTACK_ROLL_HOLE_ID,
+): BattleHoleId {
+  return weaponMasteryUseDecisionHoleIdForTest(
+    state,
+    fighterId,
+    WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+    { attackRollHoleId, outcome: "attackMissed" },
+  );
+}
+
 function grazeDecisionFill(
+  state: BattleState,
   value: "use" | "decline",
-): Extract<BattleFill, { readonly kind: "unitFeatureDecision" }> {
+): BattleTriggeredUseDecisionFill {
   return {
-    kind: "unitFeatureDecision",
-    holeId: WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
+    kind: "triggeredUseDecision",
+    holeId: grazeDecisionHoleId(state),
     value,
   };
 }
@@ -203,8 +221,8 @@ describe("battle runtime: Weapon Mastery Graze", () => {
         kind: "holes",
         holes: [
           {
-            kind: "unitFeatureDecision",
-            holeId: WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
+            kind: "triggeredUseDecision",
+            holeId: grazeDecisionHoleId(state),
             label: "Use Graze",
             choices: ["use", "decline"],
           },
@@ -220,13 +238,13 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     const hpBefore = goblinHp(state);
     const decisionHole = requireHole(
       resolveGrazeAttack(state, rollFills(state, MISS)),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
 
     const resolved = requireResolved(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        unitFeatureDecisionFill(decisionHole, "use"),
+        triggeredUseDecisionFill(decisionHole, "use"),
       ]),
     );
 
@@ -241,7 +259,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     const resolved = requireResolved(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        grazeDecisionFill("decline"),
+        grazeDecisionFill(state, "decline"),
       ]),
     );
 
@@ -256,7 +274,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     const resolved = requireResolved(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        grazeDecisionFill("use"),
+        grazeDecisionFill(state, "use"),
       ]),
     );
 
@@ -270,7 +288,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     const resolved = requireResolved(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        grazeDecisionFill("use"),
+        grazeDecisionFill(state, "use"),
       ]),
     );
 
@@ -284,7 +302,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     const resolved = requireResolved(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        grazeDecisionFill("use"),
+        grazeDecisionFill(state, "use"),
       ]),
     );
 
@@ -299,7 +317,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     const resolved = requireResolved(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        grazeDecisionFill("use"),
+        grazeDecisionFill(state, "use"),
       ]),
     );
 
@@ -315,9 +333,9 @@ describe("battle runtime: Weapon Mastery Graze", () => {
           state,
           rollFills(state, { total: 4, naturalD20: 1 }),
         ),
-        "unitFeatureDecision",
+        "triggeredUseDecision",
       ),
-    ).toMatchObject({ holeId: WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID });
+    ).toMatchObject({ holeId: grazeDecisionHoleId(state) });
   });
 
   test("Graze damage that drops a creature to 0 Hit Points asks whether to knock it out", () => {
@@ -336,7 +354,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
         statBlockCreatureInit({ initiative: 10, currentHp: 3 }),
       ],
     });
-    const fills = [...rollFills(state, MISS), grazeDecisionFill("use")];
+    const fills = [...rollFills(state, MISS), grazeDecisionFill(state, "use")];
     const disposition = requireHole(
       resolveGrazeAttack(state, fills),
       "attackDamageDisposition",
@@ -366,7 +384,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       },
     }));
     const hpBefore = goblinHp(state);
-    const fills = [...rollFills(state, MISS), grazeDecisionFill("use")];
+    const fills = [...rollFills(state, MISS), grazeDecisionFill(state, "use")];
 
     const saveHole = requireHole(
       resolveGrazeAttack(state, fills),
@@ -409,7 +427,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       ],
     });
     const hpBefore = goblinHp(state);
-    const fills = [...rollFills(state, MISS), grazeDecisionFill("use")];
+    const fills = [...rollFills(state, MISS), grazeDecisionFill(state, "use")];
 
     const hordeBreaker = requireHole(
       resolveGrazeAttack(state, fills),
@@ -458,7 +476,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       });
       const primaryFills = [
         ...rollFills(state, MISS),
-        grazeDecisionFill(primaryChoice),
+        grazeDecisionFill(state, primaryChoice),
       ];
       const horde = requireHole(
         resolveGrazeAttack(state, primaryFills),
@@ -498,18 +516,21 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       );
       const missedFills = [...targetedFills, attackRollFill(roll, MISS)];
       const awaiting = resolveGrazeAttack(state, missedFills);
-      const followup = requireHole(awaiting, "unitFeatureDecision");
+      const followup = requireHole(awaiting, "triggeredUseDecision");
       expect(followup).toMatchObject({
-        holeId: HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
+        holeId: grazeDecisionHoleId(
+          state,
+          HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+        ),
         choices: ["use", "decline"],
       });
-      expect(followup.holeId).not.toBe(WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID);
+      expect(followup.holeId).not.toBe(grazeDecisionHoleId(state));
       // Replay the same host with the additional choice; the primary choice is
       // retained once and neither attack receives the weapon's damage bonus.
       const resolved = requireResolved(
         resolveGrazeAttack(state, [
           ...missedFills,
-          unitFeatureDecisionFill(followup, followupChoice),
+          triggeredUseDecisionFill(followup, followupChoice),
         ]),
       );
       expect(goblinHp(resolved.state)).toBe(
@@ -528,7 +549,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
         resolveGrazeAttack(state, [
           ...targetedFills,
           attackRollFill(roll, HIT),
-          unitFeatureDecisionFill(followup, "use"),
+          triggeredUseDecisionFill(followup, "use"),
         ]),
       ).toMatchObject({ tag: "invalid" });
     },
@@ -546,12 +567,12 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     expect(
       resolveGrazeAttack(state, [
         ...rollFills(state, HIT),
-        grazeDecisionFill("use"),
+        grazeDecisionFill(state, "use"),
       ]),
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Weapon Mastery Graze decision is only valid after an eligible Graze weapon miss.",
+        "A triggered use decision names a use the attackMissed outcome did not offer.",
     });
   });
 
@@ -568,12 +589,24 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       expect(goblinHp(resolved.state)).toBe(hpBefore);
       expect(actionSpent(resolved.state)).toBe(true);
 
+      const unofferedDecision: BattleTriggeredUseDecisionFill = {
+        kind: "triggeredUseDecision",
+        holeId: triggeredUseDecisionHoleId(
+          { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackMissed" },
+          battleProcedureExecutionRefForTest("synthetic:unoffered-graze"),
+        ),
+        value: "use",
+      };
       expect(
         resolveGrazeAttack(state, [
           ...rollFills(state, MISS),
-          grazeDecisionFill("use"),
+          unofferedDecision,
         ]),
-      ).toMatchObject({ tag: "invalid" });
+      ).toMatchObject({
+        tag: "invalid",
+        message:
+          "A triggered use decision names a use the attackMissed outcome did not offer.",
+      });
     }
   });
 
@@ -591,14 +624,14 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       }));
       const decision = requireHole(
         resolveGrazeAttack(state, rollFills(state, MISS)),
-        "unitFeatureDecision",
+        "triggeredUseDecision",
       );
       expect(decision).toMatchObject({ choices: ["use", "decline"] });
       for (const choice of ["use", "decline"] as const) {
         const resolved = requireResolved(
           resolveGrazeAttack(state, [
             ...rollFills(state, MISS),
-            unitFeatureDecisionFill(decision, choice),
+            triggeredUseDecisionFill(decision, choice),
           ]),
         );
         expect(resolved.state.combatants.get(goblinId)).toMatchObject({
@@ -632,7 +665,7 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     });
     const result = resolveGrazeAttack(state, [
       ...rollFills(state, MISS),
-      grazeDecisionFill("use"),
+      grazeDecisionFill(state, "use"),
       damageRollFillWithGroups(penalty, [[1]]),
     ]);
     expect(result).toMatchObject({
@@ -649,29 +682,29 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     expect(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        grazeDecisionFill("use"),
-        grazeDecisionFill("decline"),
+        grazeDecisionFill(state, "use"),
+        grazeDecisionFill(state, "decline"),
       ]),
     ).toMatchObject({
       tag: "invalid",
-      message: "Weapon Mastery Graze decision was filled twice.",
+      message: "A triggered use decision was filled twice.",
     });
   });
 
-  test("rejects a Graze decision that is neither use nor decline", () => {
+  test("rejects a Graze decision filled as another decision kind", () => {
     const state = grazeBattle();
     const hole: BattleHole = requireHole(
       resolveGrazeAttack(state, rollFills(state, MISS)),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(
       resolveGrazeAttack(state, [
         ...rollFills(state, MISS),
-        unitFeatureDecisionFill(hole, "attempt"),
+        { kind: "unitFeatureDecision", holeId: hole.holeId, value: "use" },
       ]),
     ).toMatchObject({
       tag: "invalid",
-      message: "Weapon Mastery Graze decision must be use or decline.",
+      message: "Unit feature decision fill uses an unexpected Attack hole.",
     });
   });
 });

@@ -2,9 +2,15 @@ import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-t
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
+  BattleAttackOutcomePoint,
+  BattleHoleId,
   BattleInputFrontier,
   BattleOrdinaryHoleFrontier,
+  BattleTriggeredUseDecisionFill,
+  TriggeredUseDecisionChoice,
 } from "./battle-state-execution.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
+import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
 import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -3474,6 +3480,39 @@ export function unitFeatureDecisionFill(
     holeId: hole.holeId,
     value,
   };
+}
+
+export function triggeredUseDecisionFill(
+  hole: BattleHole,
+  value: TriggeredUseDecisionChoice,
+): BattleTriggeredUseDecisionFill {
+  if (hole.kind !== "triggeredUseDecision") {
+    throw new Error("Expected triggeredUseDecision hole.");
+  }
+  return { kind: "triggeredUseDecision", holeId: hole.holeId, value };
+}
+
+/** The decision hole of a combatant's Weapon Mastery use at one attack outcome. */
+export function weaponMasteryUseDecisionHoleIdForTest(
+  state: BattleState,
+  combatantId: CombatantId,
+  supportProfile: WeaponMasteryPropertySupportProfile,
+  point: BattleAttackOutcomePoint,
+): BattleHoleId {
+  const combatant = state.combatants.get(combatantId);
+  if (!isCharacterBattleCreatureState(combatant)) {
+    throw new Error(`Expected character combatant ${combatantId}.`);
+  }
+  const binding = combatant.origin.execution.procedureBindings.find(
+    (candidate) =>
+      candidate.procedure.kind === "unitSupportProfile" &&
+      typeof candidate.procedure.execution === "object" &&
+      candidate.procedure.execution.kind === supportProfile,
+  );
+  if (binding === undefined) {
+    throw new Error(`Expected ${supportProfile} for ${combatantId}.`);
+  }
+  return triggeredUseDecisionHoleId(point, binding.procedureRef);
 }
 
 export function deathSavingThrowFill(

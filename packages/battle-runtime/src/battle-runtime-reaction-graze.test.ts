@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-graze
 import { Result } from "effect";
 import { classLevel } from "@dnd/shared/types";
@@ -27,25 +27,32 @@ import {
   goblinId,
   grazeWeaponMasterySelections,
   interruptDecisionFill,
+  longswordWeaponMasterySelections,
   masteryGrazeUnitRefs,
+  masterySapUnitRefs,
+  masteryToppleUnitRefs,
   movementFeet,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
+  quarterstaffWeaponMasterySelections,
   readyDeclarationFillForTest,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
+  savingThrowOutcomeFill,
   resolveBattleSubject,
   startBattleRight,
   statBlockCreatureInit,
   targetFill,
   testGrazeWeaponAttack,
   testGrazeWeaponUnitRef,
-  unitFeatureDecisionFill,
+  testQuarterstaffAttack,
+  triggeredUseDecisionFill,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 
 const WEAPON = String(testGrazeWeaponUnitRef().unit.id);
 const MISS = { total: 10, naturalD20: 8 } as const;
@@ -86,6 +93,7 @@ function beginReaction(
   kind: "opportunityAttack" | "releaseReadiedAttack" | "retaliationAttack",
   targetState?: (state: BattleState) => BattleState,
   retaliationWitness = false,
+  weapon: string = WEAPON,
 ) {
   const initial =
     kind === "retaliationAttack"
@@ -93,7 +101,7 @@ function beginReaction(
       : fighterVsGoblinBattle(grazeSeed);
   const state = targetState === undefined ? initial : targetState(initial);
   const selection = attackExecutionSelectionForSubjectForTest(
-    fighterAttackSubject(state, WEAPON),
+    fighterAttackSubject(state, weapon),
   );
   const facts: BattleFill = {
     kind: "targetSpatialFacts",
@@ -274,7 +282,7 @@ describe("reaction attack Graze", () => {
       });
       if (offered.tag !== "needsHoles")
         throw new Error("Expected Graze decision frontier.");
-      const decision = requireHole(offered, "unitFeatureDecision");
+      const decision = requireHole(offered, "triggeredUseDecision");
       expect(decision).toMatchObject({ label: "Use Graze" });
       expect(offered.state.combatants.get(goblinId)?.hp).toBe(
         started.state.combatants.get(goblinId)?.hp,
@@ -286,7 +294,7 @@ describe("reaction attack Graze", () => {
           resolveBattleSubject({
             state: started.state,
             subject,
-            fills: [...fills, unitFeatureDecisionFill(decision, value)],
+            fills: [...fills, triggeredUseDecisionFill(decision, value)],
           }),
         );
         expect(Number(result.state.combatants.get(goblinId)?.hp)).toBe(
@@ -303,7 +311,7 @@ describe("reaction attack Graze", () => {
           resolveBattleSubject({
             state: result.state,
             subject,
-            fills: [...fills, unitFeatureDecisionFill(decision, value)],
+            fills: [...fills, triggeredUseDecisionFill(decision, value)],
           }),
         ).toMatchObject({ tag: "invalid" });
       }
@@ -313,8 +321,8 @@ describe("reaction attack Graze", () => {
           subject,
           fills: [
             ...fills,
-            unitFeatureDecisionFill(decision, "use"),
-            unitFeatureDecisionFill(decision, "decline"),
+            triggeredUseDecisionFill(decision, "use"),
+            triggeredUseDecisionFill(decision, "decline"),
           ],
         }),
       ).toMatchObject({ tag: "invalid" });
@@ -335,7 +343,7 @@ describe("reaction attack Graze", () => {
           fills: [
             facts,
             attackRollFill(roll, HIT),
-            unitFeatureDecisionFill(decision, "use"),
+            triggeredUseDecisionFill(decision, "use"),
           ],
         }),
       ).toMatchObject({ tag: "invalid" });
@@ -367,9 +375,9 @@ describe("reaction attack Graze", () => {
     ];
     const decision = requireHole(
       resolveBattleSubject({ state: started.state, subject, fills: rolled }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
-    const fills = [...rolled, unitFeatureDecisionFill(decision, "use")];
+    const fills = [...rolled, triggeredUseDecisionFill(decision, "use")];
     const saving = resolveBattleSubject({
       state: started.state,
       subject,
@@ -415,9 +423,9 @@ describe("reaction attack Graze", () => {
     ];
     const decision = requireHole(
       resolveBattleSubject({ state: started.state, subject, fills: rolled }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
-    const fills = [...rolled, unitFeatureDecisionFill(decision, "use")];
+    const fills = [...rolled, triggeredUseDecisionFill(decision, "use")];
     const disposition = requireHole(
       resolveBattleSubject({ state: started.state, subject, fills }),
       "attackDamageDisposition",
@@ -482,16 +490,16 @@ describe("reaction attack Graze", () => {
     expect(battleResolutionHolesForTest(offered)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "unitFeatureDecision",
+          kind: "triggeredUseDecision",
           label: "Use Graze",
         }),
       ]),
     );
-    const decision = requireHole(offered, "unitFeatureDecision");
+    const decision = requireHole(offered, "triggeredUseDecision");
     const damaged = resolveBattleSubject({
       state: started.state,
       subject,
-      fills: [...rolled, unitFeatureDecisionFill(decision, "use")],
+      fills: [...rolled, triggeredUseDecisionFill(decision, "use")],
     });
     if (damaged.tag !== "needsHoles")
       throw new Error("Expected after-damage interrupt.");
@@ -535,7 +543,7 @@ describe("reaction attack Graze", () => {
         attackRollFill(requireHole(eligible.started, "attackRoll"), MISS),
       ],
     });
-    const decision = requireHole(offered, "unitFeatureDecision");
+    const decision = requireHole(offered, "triggeredUseDecision");
     const { started, subject, facts } = beginReaction("opportunityAttack", () =>
       fighterVsGoblinBattle({
         characterUnitRefs: [testGrazeWeaponUnitRef()],
@@ -549,7 +557,7 @@ describe("reaction attack Graze", () => {
         fills: [
           facts,
           attackRollFill(requireHole(started, "attackRoll"), MISS),
-          unitFeatureDecisionFill(decision, "use"),
+          triggeredUseDecisionFill(decision, "use"),
         ],
       }),
     ).toMatchObject({ tag: "invalid" });
@@ -585,4 +593,170 @@ describe("reaction attack Graze", () => {
       expect(late.snapshot).toEqual(completed.snapshot);
     },
   );
+});
+
+// SRD 5.2.1 equipment.md, Mastery Properties: a mastery property applies to
+// any attack with the weapon, so a Reaction attack carries Topple and Sap too.
+describe("reaction attack Weapon Mastery uses", () => {
+  const toppleState = () =>
+    fighterVsGoblinBattle({
+      characterUnitRefs: masteryToppleUnitRefs(),
+      weaponMasteries: quarterstaffWeaponMasterySelections(),
+      attack: testQuarterstaffAttack(),
+    });
+
+  test("an Opportunity Attack offers Topple, and its save knocks the target Prone", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      toppleState,
+      false,
+      "Quarterstaff",
+    );
+    const hitFills = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Use Topple",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+    const useTopple = triggeredUseDecisionFill(decision, "use");
+    const save = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, useTopple],
+      }),
+      "savingThrowOutcome",
+    );
+    const failed = savingThrowOutcomeFill(save, [
+      { targetId: goblinId, succeeded: false, withoutRoll: true as const },
+    ]);
+    const damage = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, useTopple, failed],
+      }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, useTopple, failed, damageRollFill(damage, 2)],
+      }),
+    );
+    expect(
+      resolved.snapshot.combatants.find((c) => c.combatantId === goblinId)
+        ?.conditions,
+    ).toContain("prone");
+
+    const declined = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [
+          ...hitFills,
+          triggeredUseDecisionFill(decision, "decline"),
+          damageRollFill(damage, 2),
+        ],
+      }),
+    );
+    expect(
+      declined.snapshot.combatants.find((c) => c.combatantId === goblinId)
+        ?.conditions,
+    ).not.toContain("prone");
+  });
+
+  test("an Opportunity Attack rejects a Topple decision on a miss, and a Slow decision without damage", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      toppleState,
+      false,
+      "Quarterstaff",
+    );
+    const roll = requireHole(started, "attackRoll");
+    const decision = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [facts, attackRollFill(roll, HIT)],
+      }),
+      "triggeredUseDecision",
+    );
+    const missFills = [facts, attackRollFill(roll, MISS)];
+    expect(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...missFills, triggeredUseDecisionFill(decision, "use")],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A triggered use decision names a use the attackHit outcome did not offer.",
+    });
+    expect(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [
+          ...missFills,
+          {
+            kind: "triggeredUseDecision",
+            holeId: triggeredUseDecisionHoleId(
+              { attackRollHoleId: roll.holeId, outcome: "attackDamageDealt" },
+              decision.kind === "triggeredUseDecision"
+                ? decision.useRef
+                : battleProcedureExecutionRefForTest("unreachable"),
+            ),
+            value: "use",
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A triggered use decision names a use the attackDamageDealt outcome did not offer.",
+    });
+  });
+
+  test("an Opportunity Attack applies Sap on a hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      () =>
+        fighterVsGoblinBattle({
+          characterUnitRefs: masterySapUnitRefs(),
+          weaponMasteries: longswordWeaponMasterySelections(),
+        }),
+      false,
+      "Longsword",
+    );
+    const hitFills = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const damage = requireHole(
+      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [...hitFills, damageRollFill(damage, 1)],
+      }),
+    );
+    expect(resolved.state.combatants.get(goblinId)?.activeEffects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sourceCombatantId: fighterId }),
+      ]),
+    );
+  });
 });

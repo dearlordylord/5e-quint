@@ -1,10 +1,10 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
 import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.fighter-tactical-master unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.fighter-tactical-master unit-feature.weapon-mastery-push unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-slow unit-feature.weapon-mastery-topple
 import {
   attackBonus,
   classLevel,
@@ -79,6 +79,7 @@ import {
   resolveBattleInterrupt,
   resolveBattleSubject,
   supportedBattleUnitRef,
+  triggeredUseDecisionFill,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { battleAmmunitionStock } from "./index.ts";
@@ -699,15 +700,27 @@ describe("battle runtime: Weapon Mastery", () => {
       resolveBattleSubject({ state, subject, fills: [target, replacement] }),
       "attackRoll",
     );
+    const roll = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
+    const pushDecision = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, replacement, roll],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(pushDecision).toMatchObject({
+      label: "Use Push",
+      actorId: fighterId,
+      point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
+      choices: ["use", "decline"],
+    });
+    const usePush = triggeredUseDecisionFill(pushDecision, "use");
     const damageHole = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [
-          target,
-          replacement,
-          attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
-        ],
+        fills: [target, replacement, roll, usePush],
       }),
       "rolledDice",
     );
@@ -718,11 +731,26 @@ describe("battle runtime: Weapon Mastery", () => {
         fills: [
           target,
           replacement,
-          attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+          roll,
+          usePush,
           damageRollFill(damageHole, 1),
         ],
       }),
     );
+    const declined = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          target,
+          replacement,
+          roll,
+          triggeredUseDecisionFill(pushDecision, "decline"),
+          damageRollFill(damageHole, 1),
+        ],
+      }),
+    );
+    expect(declined.shovePushes).toBeUndefined();
 
     expect(hit.shovePushes).toEqual([
       { targetId: goblinId, disposition: pushDisposition },
@@ -756,18 +784,47 @@ describe("battle runtime: Weapon Mastery", () => {
       resolveBattleSubject({ state, subject, fills: [target, replacement] }),
       "attackRoll",
     );
+    const roll = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
     const damageHole = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, replacement, roll],
+      }),
+      "rolledDice",
+    );
+    const damage = damageRollFill(damageHole, 1);
+    const slowDecision = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, replacement, roll, damage],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(slowDecision).toMatchObject({
+      label: "Use Slow",
+      point: {
+        attackRollHoleId: rollHole.holeId,
+        outcome: "attackDamageDealt",
+      },
+    });
+    const declined = requireResolved(
       resolveBattleSubject({
         state,
         subject,
         fills: [
           target,
           replacement,
-          attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+          roll,
+          damage,
+          triggeredUseDecisionFill(slowDecision, "decline"),
         ],
       }),
-      "rolledDice",
     );
+    expect(
+      declined.state.combatants.get(goblinId)?.activeEffects,
+    ).not.toContainEqual(expect.objectContaining({ kind: "speedModifier" }));
     const hit = requireResolved(
       resolveBattleSubject({
         state,
@@ -775,8 +832,9 @@ describe("battle runtime: Weapon Mastery", () => {
         fills: [
           target,
           replacement,
-          attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
-          damageRollFill(damageHole, 1),
+          roll,
+          damage,
+          triggeredUseDecisionFill(slowDecision, "use"),
         ],
       }),
     );
@@ -863,7 +921,7 @@ describe("battle runtime: Weapon Mastery", () => {
     );
   });
 
-  test("Weapon Mastery Topple opens an optional Constitution save on a selected Topple weapon hit", () => {
+  test("Weapon Mastery Topple offers a decision, then a Constitution save, on a selected Topple weapon hit", () => {
     const state = fighterVsGoblinBattle({
       characterUnitRefs: masteryToppleUnitRefs(),
       weaponMasteries: quarterstaffWeaponMasterySelections(),
@@ -872,17 +930,29 @@ describe("battle runtime: Weapon Mastery", () => {
     const subject = fighterAttackSubject(state, "Quarterstaff");
     const targetHole = attackInitialTargetHole(state, subject);
     const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
+    const hitFills = [
+      targetFill(targetHole, goblinId),
+      attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+    ];
 
-    const result = resolveBattleSubject({
-      state,
-      subject,
-      fills: [
-        targetFill(targetHole, goblinId),
-        attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
-      ],
+    const decision = requireHole(
+      resolveBattleSubject({ state, subject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Use Topple",
+      actorId: fighterId,
+      point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
+      choices: ["use", "decline"],
     });
 
-    expect(result).toMatchObject({
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...hitFills, triggeredUseDecisionFill(decision, "use")],
+      }),
+    ).toMatchObject({
       tag: "needsHoles",
       frontier: {
         kind: "holes",
@@ -900,7 +970,7 @@ describe("battle runtime: Weapon Mastery", () => {
     });
   });
 
-  test("Weapon Mastery Topple applies Prone on failed save and does nothing on success or decline", () => {
+  test("Weapon Mastery Topple applies Prone on a failed save, and nothing on a success or a declined use", () => {
     const state = fighterVsGoblinBattle({
       characterUnitRefs: masteryToppleUnitRefs(),
       weaponMasteries: quarterstaffWeaponMasterySelections(),
@@ -913,20 +983,23 @@ describe("battle runtime: Weapon Mastery", () => {
       targetFill(targetHole, goblinId),
       attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
     ];
-    const saveHole = requireHole(
+    const decision = requireHole(
       resolveBattleSubject({ state, subject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    const useTopple = triggeredUseDecisionFill(decision, "use");
+    const saveHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: [...hitFills, useTopple] }),
       "savingThrowOutcome",
     );
+    const failedSaveFill = savingThrowOutcomeFill(saveHole, [
+      { targetId: goblinId, succeeded: false, withoutRoll: true as const },
+    ]);
 
     const failedSave = resolveBattleSubject({
       state,
       subject,
-      fills: [
-        ...hitFills,
-        savingThrowOutcomeFill(saveHole, [
-          { targetId: goblinId, succeeded: false, withoutRoll: true as const },
-        ]),
-      ],
+      fills: [...hitFills, useTopple, failedSaveFill],
     });
     const failedDamageHole = requireHole(failedSave, "rolledDice");
     expect(failedSave).toMatchObject({
@@ -946,13 +1019,8 @@ describe("battle runtime: Weapon Mastery", () => {
         subject,
         fills: [
           ...hitFills,
-          savingThrowOutcomeFill(saveHole, [
-            {
-              targetId: goblinId,
-              succeeded: false,
-              withoutRoll: true as const,
-            },
-          ]),
+          useTopple,
+          failedSaveFill,
           damageRollFill(failedDamageHole, 1),
         ],
       }),
@@ -966,16 +1034,19 @@ describe("battle runtime: Weapon Mastery", () => {
       hasCondition(combatantConditions(resolvedFailureTarget), "prone"),
     ).toBe(true);
 
-    for (const toppleFill of [
-      savingThrowOutcomeFill(saveHole, [
-        { targetId: goblinId, succeeded: true, withoutRoll: true as const },
-      ]),
-      savingThrowOutcomeFill(saveHole, []),
+    for (const toppleFills of [
+      [
+        useTopple,
+        savingThrowOutcomeFill(saveHole, [
+          { targetId: goblinId, succeeded: true, withoutRoll: true as const },
+        ]),
+      ],
+      [triggeredUseDecisionFill(decision, "decline")],
     ]) {
       const noOp = resolveBattleSubject({
         state,
         subject,
-        fills: [...hitFills, toppleFill],
+        fills: [...hitFills, ...toppleFills],
       });
       expect(noOp).toMatchObject({
         tag: "needsHoles",
@@ -988,7 +1059,37 @@ describe("battle runtime: Weapon Mastery", () => {
           ]),
         },
       });
+      requireHole(noOp, "rolledDice");
     }
+
+    // A chosen Topple forces the save: an empty outcome is not a decline.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...hitFills, useTopple, savingThrowOutcomeFill(saveHole, [])],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Weapon Mastery Topple save must have one outcome, for the attacked creature.",
+    });
+    // A declined Topple asks for no save.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...hitFills,
+          triggeredUseDecisionFill(decision, "decline"),
+          failedSaveFill,
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A fill names a triggered use step the attackHit outcome did not ask for.",
+    });
   });
 
   test("Weapon Mastery Topple is gated by hit, selected mastery ownership, Topple weapon property, and support profile", () => {
@@ -1004,14 +1105,20 @@ describe("battle runtime: Weapon Mastery", () => {
       targetHole,
       subject,
     );
+    const hitFills = [
+      targetFill(targetHole, goblinId),
+      attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({ state: eligibleState, subject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    const useTopple = triggeredUseDecisionFill(decision, "use");
     const saveHole = requireHole(
       resolveBattleSubject({
         state: eligibleState,
         subject,
-        fills: [
-          targetFill(targetHole, goblinId),
-          attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
-        ],
+        fills: [...hitFills, useTopple],
       }),
       "savingThrowOutcome",
     );
@@ -1019,39 +1126,6 @@ describe("battle runtime: Weapon Mastery", () => {
       { targetId: goblinId, succeeded: false, withoutRoll: true as const },
     ]);
 
-    const missesWithSelection = resolveBattleSubject({
-      state: eligibleState,
-      subject,
-      fills: [
-        targetFill(targetHole, goblinId),
-        attackRollFill(rollHole, { total: 1, naturalD20: 1 }),
-        toppleSaveFill,
-      ],
-    });
-    const noSelection = resolveBattleSubject({
-      state: fighterVsGoblinBattle({
-        characterUnitRefs: masteryToppleUnitRefs(),
-        attack: testQuarterstaffAttack(),
-      }),
-      subject,
-      fills: [
-        targetFill(targetHole, goblinId),
-        attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
-        toppleSaveFill,
-      ],
-    });
-    const noSupport = resolveBattleSubject({
-      state: fighterVsGoblinBattle({
-        weaponMasteries: quarterstaffWeaponMasterySelections(),
-        attack: testQuarterstaffAttack(),
-      }),
-      subject,
-      fills: [
-        targetFill(targetHole, goblinId),
-        attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
-        toppleSaveFill,
-      ],
-    });
     const nonToppleWeaponState = fighterVsGoblinBattle({
       characterUnitRefs: masteryToppleUnitRefs(),
       weaponMasteries: longswordWeaponMasterySelections(),
@@ -1066,26 +1140,63 @@ describe("battle runtime: Weapon Mastery", () => {
       nonToppleTargetHole,
       nonToppleWeaponSubject,
     );
-    const nonToppleWeapon = resolveBattleSubject({
-      state: nonToppleWeaponState,
-      subject: nonToppleWeaponSubject,
-      fills: [
-        targetFill(nonToppleTargetHole, goblinId),
-        attackRollFill(nonToppleRollHole, { total: 15, naturalD20: 10 }),
-        toppleSaveFill,
-      ],
-    });
+    const ineligible = [
+      {
+        state: eligibleState,
+        subject,
+        attack: [
+          targetFill(targetHole, goblinId),
+          attackRollFill(rollHole, { total: 1, naturalD20: 1 }),
+        ],
+      },
+      {
+        state: fighterVsGoblinBattle({
+          characterUnitRefs: masteryToppleUnitRefs(),
+          attack: testQuarterstaffAttack(),
+        }),
+        subject,
+        attack: hitFills,
+      },
+      {
+        state: fighterVsGoblinBattle({
+          weaponMasteries: quarterstaffWeaponMasterySelections(),
+          attack: testQuarterstaffAttack(),
+        }),
+        subject,
+        attack: hitFills,
+      },
+      {
+        state: nonToppleWeaponState,
+        subject: nonToppleWeaponSubject,
+        attack: [
+          targetFill(nonToppleTargetHole, goblinId),
+          attackRollFill(nonToppleRollHole, { total: 15, naturalD20: 10 }),
+        ],
+      },
+    ];
 
-    for (const result of [
-      missesWithSelection,
-      noSelection,
-      noSupport,
-      nonToppleWeapon,
-    ]) {
-      expect(result).toMatchObject({
+    for (const scenario of ineligible) {
+      expect(
+        resolveBattleSubject({
+          state: scenario.state,
+          subject: scenario.subject,
+          fills: [...scenario.attack, useTopple],
+        }),
+      ).toMatchObject({
         tag: "invalid",
         message:
-          "Weapon Mastery Topple Saving Throw is only valid for an eligible Topple weapon hit.",
+          "A triggered use decision names a use the attackHit outcome did not offer.",
+      });
+      expect(
+        resolveBattleSubject({
+          state: scenario.state,
+          subject: scenario.subject,
+          fills: [...scenario.attack, toppleSaveFill],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        message:
+          "A fill names a triggered use step the attackHit outcome did not ask for.",
       });
     }
   });

@@ -825,17 +825,15 @@ export function applyWeaponMasteryToppleSavingThrow(
   | { readonly tag: "ok"; readonly state: BattleState }
   | { readonly tag: "invalid"; readonly message: string } {
   const outcomes = savingThrowOutcomesThatStand(fill.value).outcomes;
-  if (outcomes.length === 0) {
-    return { tag: "ok", state };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  // A chosen Topple forces the save: the use's owner declines with the use
+  // decision, so the save has exactly the attacked creature's outcome.
   if (outcomes.length !== 1 || outcomes[0]?.targetId !== targetId) {
     return {
       tag: "invalid",
-      message: "Weapon Mastery Topple save must target the attacked creature.",
+      message:
+        "Weapon Mastery Topple save must have one outcome, for the attacked creature.",
     };
   }
-  /* v8 ignore stop -- @preserve */
   const relationshipFacts = parseSavingThrowRelationshipFacts(
     fill.relationshipFacts ?? [],
     attackerId,

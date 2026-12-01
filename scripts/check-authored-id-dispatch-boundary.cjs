@@ -2802,17 +2802,6 @@ for (const [spellId, relativePath, identifiers, reason] of [
 }
 EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
   ...exactCollisionsAt(
-    "slow",
-    "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-    [
-      {
-        identifier: "applyWeaponMasterySlowToPresentParticipants",
-        roles: ["declaration-identifier"],
-      },
-    ],
-    "slow names the parsed weapon-mastery effect applied to present post-damage participants, not the spell",
-  ),
-  ...exactCollisionsAt(
     "light",
     "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
     [
@@ -2857,7 +2846,7 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "b92d2e27d422513e9e4ee86a586f374a679225d8c6df6663386d232f3dadadfe",
+  sha256: "ec7c7b813a7bfd4c24cbceca641429b3e38345ddf2465f798b77461a5feaf031",
   siteCount: 1773,
   violationCount: 1903,
 };

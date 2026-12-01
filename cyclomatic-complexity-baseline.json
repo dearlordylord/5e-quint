@@ -60,7 +60,7 @@
       "module/binding:resolveBrutalStrikeForcefulBlowMovement": 16,
       "module/binding:resolveGrapplerPunchAndGrabAfterHit": 11,
       "module/binding:resolveHuntersPreyHordeBreakerAfterPrimaryDamage": 21,
-      "module/binding:resolveSelectedAttackProcedure": 213,
+      "module/binding:resolveSelectedAttackProcedure": 209,
       "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
     },
     "packages/battle-runtime/src/battle-reducer/attack-offhand.ts": {
@@ -86,12 +86,11 @@
       "module/binding:activeEffectGrantsAttackRollMode/call:target?.activeEffects.some:argument-0": 17
     },
     "packages/battle-runtime/src/battle-reducer/attack-roll.ts": {
-      "module/binding:applyWeaponMasteryToppleSavingThrow": 9,
       "module/binding:attackRollOngoingFeatureActivationProfile": 13
     },
     "packages/battle-runtime/src/battle-reducer/attack-routes.ts": {
       "module/binding:battleActionRouteForResolution": 11,
-      "module/binding:weaponAttackRouteForResolution": 23,
+      "module/binding:weaponAttackRouteForResolution": 20,
       "module/binding:weaponHostedAttackCompositionRouteForResolution": 23
     },
     "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": {
@@ -242,7 +241,7 @@
       "module/binding:resolveOpenHandTechniqueSaveChoice": 12
     },
     "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts": {
-      "module/binding:resolveReactionAttackDamageTransaction": 19
+      "module/binding:resolveReactionAttackDamageTransaction": 18
     },
     "packages/battle-runtime/src/battle-reducer/passive-projection-routes.ts": {
       "module/binding:passiveProjectionRouteForDiscoveredAct": 10,

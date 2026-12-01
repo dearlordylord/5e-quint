@@ -30,6 +30,7 @@ import type {
   BattleFill,
   BattleRolledDiceFill,
   BattleTargetSpatialFact,
+  BattleTriggeredUseDecisionFill,
 } from "../battle-state-execution.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
 import type { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
@@ -254,9 +255,13 @@ export type AttackFillSet =
       readonly attackDamageReductionRedirectDamage:
         | BattleRolledDiceFill
         | undefined;
-      readonly weaponMasteryToppleSavingThrow:
-        | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-        | undefined;
+      /** Decisions on the uses an attack outcome offered, by outcome point and use. */
+      readonly triggeredUseDecisions: readonly BattleTriggeredUseDecisionFill[];
+      /** Saving throws a chosen triggered use's body asks for (Topple's). */
+      readonly triggeredUseSavingThrows: readonly Extract<
+        BattleFill,
+        { readonly kind: "savingThrowOutcome" }
+      >[];
       readonly tacticalMasterReplacementDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
@@ -342,12 +347,6 @@ export type AttackFillSet =
         | undefined;
       readonly grapplerPunchAndGrabOutcome:
         | Extract<BattleFill, { readonly kind: "grappleOutcome" }>
-        | undefined;
-      readonly weaponMasteryGrazeDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly huntersPreyHordeBreakerGrazeDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
     }
   | { readonly tag: "invalid"; readonly message: string };

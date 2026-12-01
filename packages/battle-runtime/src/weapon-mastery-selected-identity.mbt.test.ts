@@ -333,19 +333,17 @@ function observeToppleMasteryPropertySaveGateRoute(): readonly BattleReducerRout
   const state = weaponMasteryBattle("mastery_topple");
   const scenario = weaponMasteryPropertyScenarios.mastery_topple;
   const walk = initialWeaponMasteryRouteWalk(state, scenario.attackName);
-  const attackRoll = requireHole(walk.awaitingAttackRoll, "attackRoll");
-  const awaitingSave = resolveBattleSubject({
-    state,
-    subject: walk.subject,
-    fills: [
-      walk.targetChoice,
-      attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-    ],
-  });
-  return routeEventsFromWalk(walk.route, awaitingSave);
+  return toppleRouteWalk().routeAfterSaveGate;
 }
 
 function observeToppleMasteryPropertyConditionRoute(): readonly BattleReducerRouteEvent[] {
+  return toppleRouteWalk().routeAfterCondition;
+}
+
+function toppleRouteWalk(): {
+  readonly routeAfterSaveGate: readonly BattleReducerRouteEvent[];
+  readonly routeAfterCondition: readonly BattleReducerRouteEvent[];
+} {
   const state = weaponMasteryBattle("mastery_topple");
   const scenario = weaponMasteryPropertyScenarios.mastery_topple;
   const walk = initialWeaponMasteryRouteWalk(state, scenario.attackName);
@@ -354,10 +352,21 @@ function observeToppleMasteryPropertyConditionRoute(): readonly BattleReducerRou
     total: 15,
     naturalD20: 10,
   });
-  const awaitingSave = resolveBattleSubject({
+  const awaitingDecision = resolveBattleSubject({
     state,
     subject: walk.subject,
     fills: [walk.targetChoice, attackRollFilled],
+  });
+  const decision = requireHole(awaitingDecision, "triggeredUseDecision");
+  const useTopple: BattleFill = {
+    kind: "triggeredUseDecision",
+    holeId: decision.holeId,
+    value: "use",
+  };
+  const awaitingSave = resolveBattleSubject({
+    state,
+    subject: walk.subject,
+    fills: [walk.targetChoice, attackRollFilled, useTopple],
   });
   const savingThrow = requireHole(awaitingSave, "savingThrowOutcome");
   const awaitingDamage = resolveBattleSubject({
@@ -366,10 +375,23 @@ function observeToppleMasteryPropertyConditionRoute(): readonly BattleReducerRou
     fills: [
       walk.targetChoice,
       attackRollFilled,
+      useTopple,
       savingThrowOutcomeFill(savingThrow, primaryTargetId, false),
     ],
   });
-  return routeEventsFromWalk(walk.route, awaitingSave, awaitingDamage);
+  return {
+    routeAfterSaveGate: routeEventsFromWalk(
+      walk.route,
+      awaitingDecision,
+      awaitingSave,
+    ),
+    routeAfterCondition: routeEventsFromWalk(
+      walk.route,
+      awaitingDecision,
+      awaitingSave,
+      awaitingDamage,
+    ),
+  };
 }
 
 function observeCleaveMasteryPropertyDecisionRoute(): readonly BattleReducerRouteEvent[] {
@@ -626,11 +648,21 @@ function resolveToppleMasteryPropertyFailedSavingThrow(): WeaponMasteryProjectio
     holesAfterFills(state, subject, [targetChoice]),
     "attackRoll",
   );
+  const hitFills = [
+    targetChoice,
+    attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+  ];
+  const decision = requireHole(
+    holesAfterFills(state, subject, hitFills),
+    "triggeredUseDecision",
+  );
+  const useTopple: BattleFill = {
+    kind: "triggeredUseDecision",
+    holeId: decision.holeId,
+    value: "use",
+  };
   const savingThrow = requireHole(
-    holesAfterFills(state, subject, [
-      targetChoice,
-      attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-    ]),
+    holesAfterFills(state, subject, [...hitFills, useTopple]),
     "savingThrowOutcome",
   );
   return resultProjection(
@@ -638,8 +670,8 @@ function resolveToppleMasteryPropertyFailedSavingThrow(): WeaponMasteryProjectio
       state,
       subject,
       fills: [
-        targetChoice,
-        attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+        ...hitFills,
+        useTopple,
         savingThrowOutcomeFill(savingThrow, primaryTargetId, false),
       ],
     }),

@@ -5,19 +5,22 @@ import {
 } from "./battle-reducer/attack-damage-apply.ts";
 import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
 import {
-  HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
+  HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
 } from "./battle-reducer/domain-constants.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   battleId,
   attackExecutionSelectionForSubjectForTest,
   attackTargetSpatialFact,
   attackRollFill,
   battleProcedureExecutionRefForSpellHoleForTest,
+  battleProcedureExecutionRefForTest,
   damageRollFillWithGroups,
   grazeWeaponMasterySelections,
   masteryGrazeUnitRefs,
   targetFill,
+  triggeredUseDecisionFill,
   testGrazeWeaponAttack,
   testGrazeWeaponUnitRef,
   characterSeed,
@@ -80,8 +83,14 @@ test.each(["withoutFeature", "declined"] as const)(
     const before = snapshotBattle(state);
     expect(requireResolved(resolve(decisionFills)).snapshot).toEqual(before);
     const staleGraze: BattleFill = {
-      kind: "unitFeatureDecision",
-      holeId: HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
+      kind: "triggeredUseDecision",
+      holeId: triggeredUseDecisionHoleId(
+        {
+          attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+          outcome: "attackMissed",
+        },
+        battleProcedureExecutionRefForTest("stale-graze"),
+      ),
       value: "use",
     };
     expect(resolve([...decisionFills, staleGraze])).toMatchObject({
@@ -154,9 +163,12 @@ test("a missed Horde Breaker attack with fixed Graze damage rejects supplied dam
     ...targeted,
     attackRollFill(roll, { total: 10, naturalD20: 8 }),
   ];
-  const graze = requireHole(resolve(missed), "unitFeatureDecision");
-  expect(graze.holeId).toBe(HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID);
-  const fixedDamage = [...missed, unitFeatureDecisionFill(graze, "use")];
+  const graze = requireHole(resolve(missed), "triggeredUseDecision");
+  expect(graze.point).toEqual({
+    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+    outcome: "attackMissed",
+  });
+  const fixedDamage = [...missed, triggeredUseDecisionFill(graze, "use")];
   const resolved = requireResolved(resolve(fixedDamage));
   expect(Number(resolved.state.combatants.get(skeletonId)?.hp)).toBe(
     Number(state.combatants.get(skeletonId)?.hp) - 3,

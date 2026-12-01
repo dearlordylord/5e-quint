@@ -214,6 +214,7 @@ const PLAYER_HOLE_ADMISSION = {
   startTurnOccurrenceOrder: true,
   temporaryHitPointChoice: true,
   turnStartHeroicInspirationChoice: true,
+  triggeredUseDecision: true,
 } as const satisfies Record<BattleHole["kind"], true>;
 
 const CharacterResourceStateSchema = Schema.Struct({

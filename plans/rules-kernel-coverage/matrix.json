@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 197,
-    "covered": 186,
+    "total": 198,
+    "covered": 187,
     "open": 5,
     "nonSemantic": 6,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 157,
+      "battle": 158,
       "character-creation": 20,
       "character-sheet": 15,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 186,
+      "covered": 187,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -27,14 +27,14 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 210,
+    "total": 212,
     "bySubject": {
-      "battle-hole-family": 104,
-      "battle-fill-kind": 63,
+      "battle-hole-family": 105,
+      "battle-fill-kind": 64,
       "battle-subject-kind": 43
     },
     "byClassification": {
-      "semantic-frontier": 155,
+      "semantic-frontier": 157,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 55,
       "unsupported-dead-branch": 0
@@ -6596,6 +6596,45 @@
       "title": "A creature with a failed saving throw reroll feature can reroll a saving throw that stands failed, a rolled Death Saving Throw included, with a bonus equal to its class level, must use the new roll, and spends a use"
     },
     {
+      "id": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery-graze.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts"
+        }
+      ],
+      "profiles": [
+        "unit-feature.weapon-mastery-graze",
+        "unit-feature.weapon-mastery-push",
+        "unit-feature.weapon-mastery-sap",
+        "unit-feature.weapon-mastery-slow",
+        "unit-feature.weapon-mastery-topple"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
+      ],
+      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, the uses that run are the automatic ones and the chosen ones, a decision must name an optional use its trigger offered at that point, and a follow-up step (Topple's save) belongs to a use that runs. The runtime offers Push and Topple at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary and Reaction attacks alike, rejects decisions and saves the point did not ask for, and applies Sap without asking.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/equipment.md#Mastery Properties"
+      ],
+      "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+    },
+    {
       "id": "BATTLE.FEATURE.WEAPON_MASTERY_GRAZE",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -8131,6 +8170,15 @@
     },
     {
       "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
+      "followUpTaskIds": [],
+      "holeKind": "triggeredUseDecision",
+      "id": "BattleTriggeredUseDecisionHole",
+      "reason": "A use-or-decline decision for a Triggered Use its Attack Outcome Trigger offered at one point of one attack (Push, Topple, Slow, Graze). Choosing a use runs its effect at that point, and may ask for a follow-up such as Topple's saving throw.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "followUpTaskIds": [],
       "holeKind": "unitFeatureDecision",
@@ -8412,6 +8460,15 @@
       "followUpTaskIds": [],
       "id": "movableLightPlacement",
       "reason": "Light positions, spacing, and movement are table spatial facts.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
+      "fillKind": "triggeredUseDecision",
+      "followUpTaskIds": [],
+      "id": "triggeredUseDecision",
+      "reason": "Use/decline fills decide whether an offered Triggered Use runs at its point of the attack. A decision for a use the point did not offer is invalid.",
       "subject": "battle-fill-kind"
     },
     {
@@ -9795,11 +9852,17 @@
       "profileId": "unit-feature.weapon-mastery-cleave"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.weapon-mastery-sap"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.weapon-mastery-topple"
     },
     {
@@ -10505,11 +10568,17 @@
       "profileId": "unit-feature.brutal-strike"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.weapon-mastery-push"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "profileId": "unit-feature.weapon-mastery-slow"
     },
     {
@@ -10555,6 +10624,7 @@
     {
       "obligationIds": [
         "BATTLE.FEATURE.WEAPON_MASTERY_GRAZE",
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
       ],
       "profileId": "unit-feature.weapon-mastery-graze"
@@ -14365,6 +14435,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns the Triggered Use stage at one outcome point of one attack: which optional uses wait for a decision, which uses run, which decisions are valid, and which follow-up fills belong to a use that runs, independently of battle or authored identity.",
+      "obligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover an optional use waiting for its decision, an automatic use never asked, chosen and declined uses, decisions rejected for unoffered, automatic, other-point or duplicate uses, and a follow-up save only for a chosen use.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Owns when Weapon Mastery Graze is offered after an attack roll and the miss damage it deals, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_GRAZE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-graze-core.qnt",
@@ -16740,6 +16822,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -22290,6 +22382,31 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-failed-saving-throw-reroll-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "bool",
+        "comparison",
+        "boolean-connective",
+        "set",
+        "filter",
+        "map",
+        "forall",
+        "exists",
+        "implies",
+        "membership"
+      ],
+      "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
       ],
       "status": "generation-subset-clean"
     },

@@ -1,9 +1,11 @@
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { expect, test } from "vitest";
 import { resolveOpportunityAttackCommand } from "./battle-reducer/opportunity-attacks.ts";
-import { HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID } from "./battle-reducer/domain-constants.ts";
+import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./battle-reducer/domain-constants.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
+  battleProcedureExecutionRefForTest,
   attackTargetSpatialFact,
   battleFrontierInterruptDecisionForState,
   endTurn,
@@ -101,8 +103,15 @@ test.each(["contradictoryDistance", "foreignGraze"] as const)(
         : scenario === "foreignGraze"
           ? [
               {
-                kind: "unitFeatureDecision",
-                holeId: HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
+                kind: "triggeredUseDecision",
+                holeId: triggeredUseDecisionHoleId(
+                  {
+                    attackRollHoleId:
+                      HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+                    outcome: "attackMissed",
+                  },
+                  battleProcedureExecutionRefForTest("foreign-graze"),
+                ),
                 value: "use",
               },
             ]
