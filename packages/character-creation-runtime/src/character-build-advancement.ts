@@ -260,6 +260,7 @@ export type CharacterBuildSorcererMetamagicLevelGain = {
   readonly tag: "sorcererLevelGain";
   readonly classUnitId: SorcererClassUnitId;
   readonly hitPointRule: HigherLevelClassHitPointRule;
+  readonly preparedSpellcasting?: CharacterBuildListPreparedSpellcastingLevelGain;
   readonly metamagic: {
     readonly gainedOptions: readonly SorcererMetamagicOptionId[];
     readonly replacement?: {
@@ -735,6 +736,11 @@ export type CharacterBuildAdvancementIssue =
       readonly sorcererLevel: number;
       readonly expectedCount: number;
       readonly actualCount: number;
+      readonly message: string;
+    }
+  | {
+      readonly code: "unsupportedSorcererPreparedSpellcastingGain";
+      readonly sorcererLevel: number;
       readonly message: string;
     }
   | {
@@ -1217,6 +1223,7 @@ export function sorcererLevelGain(input: {
   readonly unitLibrary: UnitCatalog;
   readonly classUnitId: ClassUnitId;
   readonly hitPointRule: HigherLevelClassHitPointRule;
+  readonly preparedSpellcasting?: CharacterBuildListPreparedSpellcastingLevelGain;
   readonly gainedOptions: readonly (string | SorcererMetamagicOptionId)[];
   readonly replacement?: {
     readonly replaceOptionId: string | SorcererMetamagicOptionId;
@@ -1247,6 +1254,9 @@ export function sorcererLevelGain(input: {
     tag: "sorcererLevelGain",
     classUnitId: classUnitId.success,
     hitPointRule: input.hitPointRule,
+    ...(input.preparedSpellcasting === undefined
+      ? {}
+      : { preparedSpellcasting: input.preparedSpellcasting }),
     metamagic: {
       gainedOptions: gainedOptions.success,
       ...(replacement === undefined
@@ -1682,8 +1692,32 @@ function updateSpellcastingForClassLevelGain(
   if (input.levelGain.tag === "classLevelGainWithListPreparedSpellcasting") {
     return updateListPreparedSpellcasting({
       ...input,
-      levelGain: input.levelGain,
+      classUnitId: input.levelGain.classUnitId,
+      preparedSpellcasting: input.levelGain.preparedSpellcasting,
     });
+  }
+
+  if (input.levelGain.tag === "sorcererLevelGain") {
+    const { classUnitId, preparedSpellcasting } = input.levelGain;
+    const { progression } = input.build;
+    const sorcererLevel = classLevelForUnit(progression, classUnitId);
+    if (sorcererLevel === 1 && progression.advancements.length === 0) {
+      return updateListPreparedSpellcasting({
+        ...input,
+        classUnitId,
+        preparedSpellcasting: preparedSpellcasting ?? {
+          gainedPreparedSpells: [],
+        },
+      });
+    }
+    if (preparedSpellcasting !== undefined) {
+      return Result.fail({
+        code: "unsupportedSorcererPreparedSpellcastingGain",
+        sorcererLevel,
+        message:
+          "Combined Sorcerer Spellcasting and Metamagic advancement is supported from single-class Sorcerer level 1.",
+      });
+    }
   }
 
   if (input.levelGain.tag !== "classLevelGain") {
@@ -1728,12 +1762,8 @@ function updateClassSpellcastingForClassLevelGain(
   ) {
     return updateListPreparedSpellcasting({
       ...input,
-      levelGain: {
-        tag: "classLevelGainWithListPreparedSpellcasting",
-        classUnitId: input.levelGain.classUnitId,
-        hitPointRule: input.levelGain.hitPointRule,
-        preparedSpellcasting: { gainedPreparedSpells: [] },
-      },
+      classUnitId: input.levelGain.classUnitId,
+      preparedSpellcasting: { gainedPreparedSpells: [] },
     });
   }
   if (facts.className !== WARLOCK_CLASS_NAME) {
@@ -1779,19 +1809,22 @@ function unchangedWarlockSpellcastingForClassLevelGain(
 }
 
 function updateListPreparedSpellcasting(
-  input: SpellcastingLevelGainInput<CharacterBuildListPreparedSpellcastingOnlyLevelGain>,
+  input: Omit<SpellcastingLevelGainInput, "levelGain"> & {
+    readonly classUnitId: ClassUnitId;
+    readonly preparedSpellcasting: CharacterBuildListPreparedSpellcastingLevelGain;
+  },
 ): Result.Result<
   CharacterBuildProjection["spellcasting"],
   CharacterBuildAdvancementIssue
 > {
   const spellcasting = input.build.spellcasting;
   const source = spellcasting?.sources.find(
-    (candidate) => candidate.sourceUnitId === input.levelGain.classUnitId,
+    (candidate) => candidate.sourceUnitId === input.classUnitId,
   );
   if (spellcasting === undefined || source === undefined) {
     return Result.fail({
       code: "missingListPreparedSpellcasting",
-      classUnitId: input.levelGain.classUnitId,
+      classUnitId: input.classUnitId,
       message:
         "Cannot advance list-prepared spellcasting because the build has no matching class spellcasting source.",
     });
@@ -1801,9 +1834,9 @@ function updateListPreparedSpellcasting(
     build: input.build,
     gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
-    classUnitId: input.levelGain.classUnitId,
+    classUnitId: input.classUnitId,
     source,
-    levelGain: input.levelGain.preparedSpellcasting,
+    levelGain: input.preparedSpellcasting,
   });
   if (Result.isFailure(preparedSpellcasting)) {
     return Result.fail(preparedSpellcasting.failure);
@@ -1814,7 +1847,7 @@ function updateListPreparedSpellcasting(
     sources: mapCharacterBuildSpellcastingSources(
       spellcasting.sources,
       (candidate) =>
-        candidate.sourceUnitId === input.levelGain.classUnitId
+        candidate.sourceUnitId === input.classUnitId
           ? {
               ...candidate,
               preparedSpells: preparedSpellcasting.success.preparedSpells,
