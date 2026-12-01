@@ -46,14 +46,14 @@
       "spell-level": 791
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 649,
+      "accepted": 650,
       "accepted-no-battle-effect": 524,
       "battle-runtime-required": 47,
-      "owner-evidence-required": 69
+      "owner-evidence-required": 68
     },
     "rowsByCatalogAdmission": {
-      "installed": 1049,
-      "not-installed": 240
+      "installed": 1050,
+      "not-installed": 239
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 256,
@@ -68,10 +68,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
-      "catalog-installed-owner-evidence-present": 653,
+      "catalog-installed-owner-evidence-present": 654,
       "catalog-installed-owner-evidence-required": 1,
       "catalog-only/dead-for-now": 329,
-      "class-progression-follow-up-required": 36,
+      "class-progression-follow-up-required": 35,
       "missing-authored-record": 47,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 168
@@ -115,9 +115,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 129,
+      "not-recorded": 128,
       "profile-subset-supported": 138,
-      "supported-profile": 382,
+      "supported-profile": 383,
       "unsupported-profile": 640
     }
   },
@@ -10180,7 +10180,7 @@
     },
     {
       "axis": "character-level",
-      "candidateUnitId": "fighter_ability_score_improvement_l12",
+      "candidateUnitId": "fighter_ability_score_improvement_l4",
       "category": "class feature",
       "className": "Fighter",
       "concept": "Fighter Ability Score Improvement",
@@ -10190,7 +10190,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:fighter_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10210,22 +10210,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/fighter_ability_score_improvement_l4.json",
+          "state": "authored-record-present",
+          "unitId": "fighter_ability_score_improvement_l4"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "selection-grant-container",
+          "owner": "Character Creation feat grant occurrences plus selected feat Unit profiles",
+          "reason": "The canonical feature owns selection at each authored class grant level. Each selected feat owns execution.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
-          "unitId": "fighter_ability_score_improvement_l12"
+          "state": "installed",
+          "unitId": "fighter_ability_score_improvement_l4"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
