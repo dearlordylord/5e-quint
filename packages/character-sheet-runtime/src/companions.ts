@@ -160,15 +160,12 @@ export function settleWizardSpellbookFamiliar<
     ? characterSheetIssue(
         "Find Familiar Ritual requires familiar form eligibility.",
       )
-    : createRetainedFamiliarLikeCompanionFromSource(
-        input,
-        {
-          tag: "ordinaryFamiliarLike",
-          eligibility,
-          protocol: ordinaryFamiliarLikeProtocol(),
-          spend: { tag: "none" },
-        },
-      );
+    : createRetainedFamiliarLikeCompanionFromSource(input, {
+        tag: "ordinaryFamiliarLike",
+        eligibility,
+        protocol: ordinaryFamiliarLikeProtocol(),
+        spend: { tag: "none" },
+      });
 }
 
 function createRetainedFamiliarLikeCompanionFromSource<

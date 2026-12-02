@@ -157,12 +157,11 @@ function retainCharacterSession(
     return Result.fail(
       `Cannot retain character ${sheet.characterId}: ${retained.failure.message}`,
     );
-  const stored = sheet.findFamiliarRitual === undefined
-    ? retained.success
-    : { ...retained.success, findFamiliarRitual: sheet.findFamiliarRitual };
+  const stored =
+    sheet.findFamiliarRitual === undefined
+      ? retained.success
+      : { ...retained.success, findFamiliarRitual: sheet.findFamiliarRitual };
   return Result.succeed(
-    character.tag === "inBattle"
-      ? { ...character, sheet: stored }
-      : stored,
+    character.tag === "inBattle" ? { ...character, sheet: stored } : stored,
   );
 }

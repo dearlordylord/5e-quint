@@ -64,7 +64,11 @@ import {
   belongsToMarkedSecondaryDamage,
   settleAttributedCreatureDamage,
 } from "./marked-secondary-damage.ts";
-import { applyLinkedSpellSelfHealing, resolvedSpellDamageApplication, spellDamageApplication } from "./spells-damage-fills.ts";
+import {
+  applyLinkedSpellSelfHealing,
+  resolvedSpellDamageApplication,
+  spellDamageApplication,
+} from "./spells-damage-fills.ts";
 import { applyBattleHitPointDamage } from "./damage-apply.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import { battleSubjectForReplay } from "../battle-subjects.ts";
@@ -3598,14 +3602,26 @@ function resolveSpellActInternal(
     options.kind === "sharedSpellAttackDamage"
       ? options.settleMarkedDamage
       : undefined;
-  const application = linkedDamage === undefined ? spellDamageApplication(
-    spellDamageBaseState,
-    target.combatantId,
-    damageInvocation,
-    effectiveDamageRoll,
-    spellAttackHit && critical,
-    damageContext,
-  ) : resolvedSpellDamageApplication(spellDamageBaseState, {targetId:target.combatantId, damageAmount:linkedDamage.total, spellDamageReductionConsumption:spellReduction.consumption},critical,damageContext);
+  const application =
+    linkedDamage === undefined
+      ? spellDamageApplication(
+          spellDamageBaseState,
+          target.combatantId,
+          damageInvocation,
+          effectiveDamageRoll,
+          spellAttackHit && critical,
+          damageContext,
+        )
+      : resolvedSpellDamageApplication(
+          spellDamageBaseState,
+          {
+            targetId: target.combatantId,
+            damageAmount: linkedDamage.total,
+            spellDamageReductionConsumption: spellReduction.consumption,
+          },
+          critical,
+          damageContext,
+        );
   const applied: ReturnType<typeof settleAttributedCreatureDamage> =
     settleMarkedDamage !== undefined && application !== undefined
       ? settleMarkedDamage(
@@ -3624,7 +3640,13 @@ function resolveSpellActInternal(
     return invalidResult(input.state, "invalidFill", applied.message);
   if (applied.tag === "needsHoles")
     return needsHolesResult(input.state, subject, applied.holes);
-  const damaged = linkedDamage === undefined ? applied.state : applyLinkedSpellSelfHealing(applied.state, {casterId:subject.actorId,dealtDamage:linkedDamage.linked});
+  const damaged =
+    linkedDamage === undefined
+      ? applied.state
+      : applyLinkedSpellSelfHealing(applied.state, {
+          casterId: subject.actorId,
+          dealtDamage: linkedDamage.linked,
+        });
   const effected = spellAttackHit
     ? applyCreatureSpellAttackHitEffects(
         damaged,

@@ -696,9 +696,7 @@ test("restoration keeps equipment changes and rejects an unowned loadout", () =>
 test("public Sheet saves preserve separate charge balances for two owned copies", () => {
   const { unitCatalog, first, second } = ownedChargedItemFixture(unitLibrary);
   const build = buildFor("fighter", 1);
-  const retained = success(
-    retainCharacterBuild({ build, unitLibrary }),
-  );
+  const retained = success(retainCharacterBuild({ build, unitLibrary }));
   const { equipment } = success(
     decodeStoredCharacterBuild({
       ...retained,
@@ -719,7 +717,9 @@ test("public Sheet saves preserve separate charge balances for two owned copies"
     }),
   );
   const save: unknown = JSON.parse(
-    JSON.stringify(success(retainCharacterSheet({ sheet, unitLibrary: unitCatalog }))),
+    JSON.stringify(
+      success(retainCharacterSheet({ sheet, unitLibrary: unitCatalog })),
+    ),
   );
   const reopened = success(parseCharacterSheet(save, unitCatalog));
   expect(reopened.build.equipment.owned).toEqual([

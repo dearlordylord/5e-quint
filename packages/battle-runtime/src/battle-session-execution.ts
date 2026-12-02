@@ -861,9 +861,11 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
   );
 }
 
-export function resolveBattleSubject(
-  { state, subject, fills }: Omit<BattleResolutionInput, "battleBlindsight">,
-): BattleResolutionResult {
+export function resolveBattleSubject({
+  state,
+  subject,
+  fills,
+}: Omit<BattleResolutionInput, "battleBlindsight">): BattleResolutionResult {
   const issue = heldChargeActivationSubmissionIssue(subject, fills);
   if (issue !== null)
     return {

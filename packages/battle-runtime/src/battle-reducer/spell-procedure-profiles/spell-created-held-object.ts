@@ -1375,22 +1375,20 @@ export const spellCreatedHeldObjectProfile: SpellProcedureDeclaration<
   resolve: resolveSpellCreatedHeldObject,
 };
 
-export const spellCreatedHeldObjectAttackProfile: SynthesizedSpellProcedureDeclaration<
-  "spellCreatedHeldObjectAttack"
-> = {
-  admission: "synthesized",
-  procedure: "spellCreatedHeldObjectAttack",
-  executionSchema: SpellCreatedHeldObjectAttackInvocationSchema,
-  discoverCastAct: discoverSpellCreatedHeldObjectAttackCastAct,
-  resolve: resolveSpellCreatedHeldObjectAttack,
-};
+export const spellCreatedHeldObjectAttackProfile: SynthesizedSpellProcedureDeclaration<"spellCreatedHeldObjectAttack"> =
+  {
+    admission: "synthesized",
+    procedure: "spellCreatedHeldObjectAttack",
+    executionSchema: SpellCreatedHeldObjectAttackInvocationSchema,
+    discoverCastAct: discoverSpellCreatedHeldObjectAttackCastAct,
+    resolve: resolveSpellCreatedHeldObjectAttack,
+  };
 
-export const spellCreatedHeldObjectReEvokeProfile: SynthesizedSpellProcedureDeclaration<
-  "spellCreatedHeldObjectReEvoke"
-> = {
-  admission: "synthesized",
-  procedure: "spellCreatedHeldObjectReEvoke",
-  executionSchema: SpellCreatedHeldObjectReEvokeInvocationSchema,
-  discoverCastAct: discoverSpellCreatedHeldObjectReEvokeCastAct,
-  resolve: resolveSpellCreatedHeldObjectReEvoke,
-};
+export const spellCreatedHeldObjectReEvokeProfile: SynthesizedSpellProcedureDeclaration<"spellCreatedHeldObjectReEvoke"> =
+  {
+    admission: "synthesized",
+    procedure: "spellCreatedHeldObjectReEvoke",
+    executionSchema: SpellCreatedHeldObjectReEvokeInvocationSchema,
+    discoverCastAct: discoverSpellCreatedHeldObjectReEvokeCastAct,
+    resolve: resolveSpellCreatedHeldObjectReEvoke,
+  };

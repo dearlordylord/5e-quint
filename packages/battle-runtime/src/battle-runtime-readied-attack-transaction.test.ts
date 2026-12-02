@@ -44,7 +44,6 @@ import {
   movementFill,
   attackExecutionSelectionForSubjectForTest,
   statBlockAttackSubjectForTest,
-  fighterAttackSubject,
   attackDamageDispositionFill,
   attackRollFill,
   damageRollFill,
