@@ -1802,6 +1802,38 @@ test("a prepared-spell source must still identify a class in the catalog", () =>
   );
 });
 
+test("retaining a Ranger rejects counting an always-prepared spell as a selected spell", () => {
+  const sourceUnitId = unitId("class_ranger");
+  const cure = unitId("cure_wounds");
+  const build = buildWithPreparedChoices(sourceUnitId, 1, [
+    cure,
+    unitId("ensnaring_strike"),
+  ]);
+  if (build.spellcasting === undefined)
+    throw new Error("Expected Ranger spellcasting.");
+  const [source] = build.spellcasting.sources;
+  expect(
+    retainCharacterBuild({
+      build: {
+        ...build,
+        spellcasting: {
+          ...build.spellcasting,
+          sources: [
+            { ...source, preparedSpells: [cure, unitId("hunters_mark")] },
+          ],
+        },
+      },
+      unitLibrary,
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidRetainedPreparation",
+      cause: { sourceUnitId, message: expect.stringContaining("hunters_mark") },
+    },
+  });
+});
+
 test("retained preparation requires an owned mutable source in both directions", () => {
   const build = buildFor("ranger", 1);
   const sourceUnitId = build.progression.startingClass;
