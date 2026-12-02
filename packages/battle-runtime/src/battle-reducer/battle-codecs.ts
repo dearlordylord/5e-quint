@@ -2635,6 +2635,26 @@ const SelfRestorationChoiceHoleSchema = Schema.Struct({
   conditions: Schema.NonEmptyArray(SelfRestorationConditionSchema),
 });
 
+const ConsumableHealingRecipientValueSchema = Schema.Struct({
+  recipient: Schema.Union([
+    Schema.Struct({ kind: Schema.Literal("drink") }),
+    Schema.Struct({
+      kind: Schema.Literal("administer"),
+      targetId: CombatantId,
+      distanceFeet: MovementFeet,
+    }),
+  ]),
+  swallowed: Schema.Literal(true),
+});
+
+const ConsumableHealingRecipientHoleSchema = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("consumableHealingRecipient"),
+  actorId: CombatantId,
+  choices: Schema.Array(CombatantId),
+  administerRangeFeet: MovementFeet,
+});
+
 const AdditionalStructuralHolePayloadMembers = [
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -4180,6 +4200,7 @@ const BattleHolePayloadUnionSchema = Schema.Union([
   ...GenericSavingThrowHolePayloadMembers,
   DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
   ...AdditionalStructuralHolePayloadMembers,
+  ConsumableHealingRecipientHoleSchema,
 ]);
 
 const BattleHolePayloadSchema = exhaustiveBattleHoleSchema(
@@ -4202,6 +4223,7 @@ const BattleOrdinaryHolePayloadUnionSchema = Schema.Union([
   ...GenericSavingThrowHolePayloadMembers,
   DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
   ...AdditionalStructuralHolePayloadMembers,
+  ConsumableHealingRecipientHoleSchema,
 ]);
 export const BattleOrdinaryHoleSchema: Schema.Codec<
   BattleOrdinaryHole,
@@ -4231,6 +4253,7 @@ const BattleMechanicalOrdinaryHoleCodecSchema = Schema.Union([
     DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
   ),
   ...AdditionalStructuralMechanicalHolePayloadMembers,
+  mechanicalBattleHoleSchemaFromLabeled(ConsumableHealingRecipientHoleSchema),
 ]);
 export const BattleMechanicalOrdinaryHoleSchema: typeof BattleMechanicalOrdinaryHoleCodecSchema =
   BattleMechanicalOrdinaryHoleCodecSchema.annotate({
@@ -5164,6 +5187,11 @@ type BattleFillEncoded =
       readonly value: {
         readonly occurrenceIds: readonly [string, string, ...string[]];
       };
+    }
+  | {
+      readonly kind: "consumableHealingRecipient";
+      readonly holeId: string;
+      readonly value: (typeof ConsumableHealingRecipientValueSchema)["Encoded"];
     }
   | {
       readonly kind: "temporaryHitPointChoice";
@@ -6519,6 +6547,11 @@ export const BattleFillSchema: Schema.Codec<
           [BattleStartTurnOccurrenceId],
         ),
       }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("consumableHealingRecipient"),
+      holeId: BattleHoleIdSchema,
+      value: ConsumableHealingRecipientValueSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("temporaryHitPointChoice"),
@@ -9658,6 +9691,7 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       startTurnOccurrenceOrder: () => [],
+      consumableHealingRecipient: noSerializedExecutionReferences,
       temporaryHitPointChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceCombatantId),
         boundOccurrence(
@@ -9911,6 +9945,7 @@ function serializedRuntimeCommandReferencePolicy(
       interactWithObject: actorOwned,
       pickUpHeldWeapon: actorOwned,
       changeWeaponAfterAttack: actorOwned,
+      consumeHeldHealingPotion: actorOwned,
       activateHeldItemCharge: actorOwned,
       changeWeaponGrip: actorOwned,
       linkedDefenseResistanceDamageShareSeparation: actorOwned,

@@ -8,52 +8,25 @@
     "activationCost": {
       "kind": "bonus_action"
     },
-    "family": "activation",
-    "phases": [
-      {
-        "attachment": {
-          "holeId": "magic_item_potions_of_healing_target",
-          "kind": "hole",
-          "label": "target",
-          "value": {
-            "kind": "target",
-            "selection": {
-              "mode": "one"
-            }
-          }
-        },
-        "effects": [
-          {
-            "amount": {
-              "expr": {
-                "dice": 2,
-                "dieSize": 4,
-                "flat": 2
-              },
-              "kind": "fixed"
-            },
-            "kind": "heal_hp",
-            "target": "target_creature"
-          }
-        ],
-        "kind": "direct"
-      }
-    ],
-    "resetCadence": {
-      "kind": "never"
-    },
-    "resource": {
-      "cap": {
-        "kind": "fixed",
-        "uses": 1
+    "amount": {
+      "expr": {
+        "dice": 2,
+        "dieSize": 4,
+        "flat": 2
       },
-      "kind": "use_count"
+      "kind": "fixed"
+    },
+    "family": "consumable_healing",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
     }
   },
   "name": "Potion of Healing",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Equipment#Potion of Healing"
+    "section": "equipment.md:1596;magic-items.md:229"
   },
   "rarity": "common",
   "requiresAttunement": false

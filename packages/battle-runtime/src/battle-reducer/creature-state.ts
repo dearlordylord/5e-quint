@@ -1,3 +1,7 @@
+import {
+  heldConsumableHealingIssue,
+  initializeHeldConsumableHealing,
+} from "../held-consumable-healing.ts";
 import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import {
   heldItemChargePoolInitIssue,
@@ -789,6 +793,10 @@ export function battleCreatureStateAdmissionFromInit(
           "heldItemChargePool",
           initializeAdmittedHeldItemChargePool(creatureInit.heldItemChargePool),
         ),
+        ...optionalProperty(
+          "heldConsumableHealing",
+          initializeHeldConsumableHealing(creatureInit.heldConsumableHealing),
+        ),
         unarmoredArmorClassBases:
           creatureInit.unarmoredArmorClassBases ??
           (() => {
@@ -1222,8 +1230,16 @@ function characterBattleHeldItemHandIssues(
     heldItem,
     creatureInit.heldItemChargePool,
   );
-  if (poolIssue !== null)
-    return [{ tag: "battleStateInitIssue", message: poolIssue }];
+  const itemIssue =
+    poolIssue ??
+    heldConsumableHealingIssue(
+      heldItem,
+      creatureInit.heldItemChargePool,
+      creatureInit.heldConsumableHealing,
+      "initial",
+    );
+  if (itemIssue !== null)
+    return [{ tag: "battleStateInitIssue", message: itemIssue }];
   if (heldItem === undefined) return [];
   return loadoutHandUse(creatureInit.armorClass, heldItem.hand) === "free"
     ? []

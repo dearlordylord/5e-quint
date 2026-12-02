@@ -797,6 +797,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   interactWithObject: "Interact with an Object",
   pickUpHeldWeapon: "Pick Up Weapon",
   changeWeaponAfterAttack: "Equip or Unequip Weapon",
+  consumeHeldHealingPotion: "Use Held Potion of Healing",
   activateHeldItemCharge: "Activate Held Magic Item",
   changeWeaponGrip: "Change Grip",
   releaseReadiedSpell: "Release Readied Spell",

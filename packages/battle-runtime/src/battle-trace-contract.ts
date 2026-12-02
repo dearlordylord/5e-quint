@@ -26,6 +26,7 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "objectInteractionRuling",
   "compelledDropPosition",
   "weaponDropPosition",
+  "consumableHealingRecipient",
   "spawnedCompanionConnection",
   "companionReappearancePlacement",
   "companionReappearanceInitiative",

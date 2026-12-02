@@ -31,6 +31,7 @@ export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "endTurnOccurrenceOrder",
   "selfRestorationChoice",
   "startTurnOccurrenceOrder",
+  "consumableHealingRecipient",
   "temporaryHitPointChoice",
   "turnStartHeroicInspirationChoice",
   "toolPossessionFacts",
@@ -147,6 +148,10 @@ export function battleContinuationFillEquals(
         b.kind === "startTurnOccurrenceOrder" &&
         left.holeId === b.holeId &&
         arrayValuesEqual(left.value.occurrenceIds, b.value.occurrenceIds),
+      consumableHealingRecipient: (left) =>
+        b.kind === "consumableHealingRecipient" &&
+        left.holeId === b.holeId &&
+        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
       temporaryHitPointChoice: (left) =>
         b.kind === "temporaryHitPointChoice" &&
         left.holeId === b.holeId &&

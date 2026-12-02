@@ -212,6 +212,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "weaponDropPosition" as const,
       ),
       byBattleFillKind(
+        "consumableHealingRecipient",
+        () => "consumableHealingRecipient" as const,
+      ),
+      byBattleFillKind(
         "temporaryHitPointChoice",
         () => "temporaryHitPointChoice" as const,
       ),
@@ -547,6 +551,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeAttackWeaponChange" as const,
       ),
       byCommand("changeWeaponGrip", () => "runtimeWeaponGrip" as const),
+      byCommand(
+        "consumeHeldHealingPotion",
+        () => "runtimeCommandConsumeHeldHealingPotion" as const,
+      ),
       byCommand(
         "activateHeldItemCharge",
         () => "runtimeHeldItemChargeActivation" as const,

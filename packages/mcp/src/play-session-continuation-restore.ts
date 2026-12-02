@@ -1,4 +1,4 @@
-import { validateCharacterBattleHeldItemChargePool } from "@dnd/character-battle-runtime";
+import { validateCharacterBattleHeldItem } from "@dnd/character-battle-runtime";
 import { claimedCompanionId } from "./character-session-registry.ts";
 import { characterSessionsOwnBattleState } from "./battle-session-store-commit.ts";
 import {
@@ -196,7 +196,7 @@ function validateArchivedCharacterHeldItem(input: {
       `Saved Battle replay admission is contradictory for ${combatantId}.`,
     );
   return Result.mapBoth(
-    validateCharacterBattleHeldItemChargePool({
+    validateCharacterBattleHeldItem({
       origin,
       equipment: opening.sheet.build.equipment,
       unitLibrary: input.unitLibrary,

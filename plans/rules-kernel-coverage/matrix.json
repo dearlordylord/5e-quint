@@ -1,9 +1,9 @@
 {
   "summary": {
     "total": 208,
-    "covered": 195,
+    "covered": 196,
     "open": 5,
-    "nonSemantic": 8,
+    "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 166,
@@ -12,12 +12,12 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 195,
+      "covered": 196,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
-      "unsupported-by-admission": 3
+      "unsupported-by-admission": 2
     }
   },
   "derivedFields": {
@@ -27,16 +27,16 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 219,
+    "total": 222,
     "bySubject": {
-      "battle-hole-family": 108,
-      "battle-fill-kind": 67,
-      "battle-subject-kind": 44
+      "battle-hole-family": 109,
+      "battle-fill-kind": 68,
+      "battle-subject-kind": 45
     },
     "byClassification": {
-      "semantic-frontier": 162,
+      "semantic-frontier": 163,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 57,
+      "table-owned-fact": 59,
       "unsupported-dead-branch": 0
     }
   },
@@ -7672,16 +7672,23 @@
     {
       "id": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
       "kind": "state-transition",
-      "parityWitnesses": [],
-      "profiles": [],
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["magic-item.owned-consumable-healing"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
       ],
-      "reason": "Quint models the owned Common Potion of Healing activation with focused witnesses. The item is outside executable runtime Unit admission.",
+      "reason": "The admitted owned Common Potion of Healing settles a fresh Bonus Action, exact vial consumption and immediate Hit Point regain through the public Battle and Character Sheet route.",
       "runtime": "battle",
-      "runtimeOwners": [],
-      "status": "unsupported-by-admission",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts"
+      ],
+      "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/equipment.md#Potion-of-Healing-(50-GP)",
         ".references/srd-5.2.1/magic-items.md#Consumable-Items",
@@ -10050,6 +10057,42 @@
       "reason": "The admitted runtime command selects one owned held copy and an authored activation. The owning transition binds its rolled-dice frontier to that same occurrence and settles the charge, healing and Magic action together.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeHeldItemChargeActivation"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "consumableHealingRecipient",
+      "id": "BattleConsumableHealingRecipientHole",
+      "reason": "Battle identifies the owner and possible creature recipients for the exact held-vial occurrence. The table supplies a recipient swallowing the potion and the distance to another recipient.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"
+      ],
+      "fillKind": "consumableHealingRecipient",
+      "followUpTaskIds": [],
+      "id": "consumableHealingRecipient",
+      "reason": "The table confirms that the selected creature swallows the exact offered potion and supplies distance for another creature. Battle owns the range bound, action payment, vial custody and healing settlement.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeCommandConsumeHeldHealingPotion",
+      "reason": "The admitted held-vial command binds one selected owned instance. Its recipient and roll frontiers qualify that occurrence before Battle spends the Bonus Action, consumes the vial, and applies healing.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeCommandConsumeHeldHealingPotion"
     }
   ],
   "profileObligations": [
@@ -11074,6 +11117,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
       "profileId": "spell.invocation-siphoning-attack-repeat"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"],
+      "profileId": "magic-item.owned-consumable-healing"
     }
   ],
   "qntOwnerRoles": [
@@ -23701,6 +23748,34 @@
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "membership",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
+      ],
+      "status": "semantic-core-candidate"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -23938,6 +24013,7 @@
     "character-sheet.weapon-mastery-reselection",
     "magic-item.held-charge-healing",
     "magic-item.held-last-charge-destruction",
+    "magic-item.owned-consumable-healing",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",

@@ -222,3 +222,4 @@
 {"profileId":"character-sheet.find-familiar-ritual-progress","obligationIds":["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"]}
 {"profileId":"unit-feature.self-restoration-end-turn","obligationIds":["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"]}
 {"profileId":"spell.invocation-siphoning-attack-repeat","obligationIds":["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"]}
+{"profileId":"magic-item.owned-consumable-healing","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"]}

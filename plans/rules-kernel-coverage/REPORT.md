@@ -7,18 +7,18 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 ## Summary
 
 - Total obligations: 208
-- Covered obligations: 195
+- Covered obligations: 196
 - Open transitional obligations: 5
-- Boundary or unsupported obligations: 8
+- Boundary or unsupported obligations: 7
 
 | Status                   | Count |
 | ------------------------ | ----: |
-| covered                  |   195 |
+| covered                  |   196 |
 | needs-qnt-owner          |     5 |
 | needs-parity-witness     |     0 |
 | needs-surface-evidence   |     0 |
 | boundary-only            |     5 |
-| unsupported-by-admission |     3 |
+| unsupported-by-admission |     2 |
 
 | Runtime            | Count |
 | ------------------ | ----: |
@@ -239,23 +239,23 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS`                          | character-sheet    | covered                  | `character-sheet.find-familiar-ritual-progress`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | battle             | covered                  | `unit-feature.self-restoration-end-turn`                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | battle             | covered                  | `spell.invocation-siphoning-attack-repeat`                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `BATTLE.ITEM.OWNED_CONSUMABLE_HEALING`                                      | battle             | unsupported-by-admission | _outside reducer semantics_                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `BATTLE.ITEM.OWNED_CONSUMABLE_HEALING`                                      | battle             | covered                  | `magic-item.owned-consumable-healing`                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## Battle Hole Frontier
 
-- Total classified rows: 219
+- Total classified rows: 222
 
 | Subject             | Count |
 | ------------------- | ----: |
-| battle-hole-family  |   108 |
-| battle-fill-kind    |    67 |
-| battle-subject-kind |    44 |
+| battle-hole-family  |   109 |
+| battle-fill-kind    |    68 |
+| battle-subject-kind |    45 |
 
 | Classification                    | Count |
 | --------------------------------- | ----: |
-| semantic-frontier                 |   162 |
+| semantic-frontier                 |   163 |
 | deterministic-boundary-projection |     0 |
-| table-owned-fact                  |    57 |
+| table-owned-fact                  |    59 |
 | unsupported-dead-branch           |     0 |
 
 | Subject             | Id                                                                        | Kind                                             | Classification    | Coverage                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Follow-up |
@@ -479,6 +479,9 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | battle-subject-kind | `runtimeAttackWeaponChange`                                               | `runtimeAttackWeaponChange`                      | semantic-frontier | `BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | _none_    |
 | battle-subject-kind | `runtimeWeaponGrip`                                                       | `runtimeWeaponGrip`                              | semantic-frontier | `BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | _none_    |
 | battle-subject-kind | `runtimeHeldItemChargeActivation`                                         | `runtimeHeldItemChargeActivation`                | semantic-frontier | `BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY`, `BATTLE.ITEM.HELD_CHARGE_HEALING`, `BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | _none_    |
+| battle-hole-family  | `BattleConsumableHealingRecipientHole`                                    | `consumableHealingRecipient`                     | table-owned-fact  | `BATTLE.TABLE.HOLE_FACT_BOUNDARIES`, `BATTLE.ITEM.OWNED_CONSUMABLE_HEALING`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | _none_    |
+| battle-fill-kind    | `consumableHealingRecipient`                                              | `consumableHealingRecipient`                     | table-owned-fact  | `BATTLE.TABLE.HOLE_FACT_BOUNDARIES`, `BATTLE.ITEM.OWNED_CONSUMABLE_HEALING`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | _none_    |
+| battle-subject-kind | `runtimeCommandConsumeHeldHealingPotion`                                  | `runtimeCommandConsumeHeldHealingPotion`         | semantic-frontier | `BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY`, `BATTLE.ITEM.OWNED_CONSUMABLE_HEALING`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | _none_    |
 
 ## QNT Owner Roles
 
@@ -1840,6 +1843,7 @@ Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for prof
 | `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION` | semantic-core-candidate | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `list`                                                                                                                                                                                         |          |           |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | generation-subset-clean | `variant`, `record`, `pure-def`, `bool`, `int`, `if-expression`, `comparison`, `boolean-connective`, `pattern-match`, `set`, `membership`, `set-operators`                                                                                                                                                                   |          |           |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | generation-subset-clean | `import`, `record`, `record-update`, `pure-def`, `constant-val`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`                                                                                                                                                                            |          |           |
+| `BATTLE.ITEM.OWNED_CONSUMABLE_HEALING`                                      | semantic-core-candidate | `all-block`, `arithmetic`, `bool`, `boolean-connective`, `comparison`, `if-expression`, `import`, `int`, `let-binding`, `membership`, `pure-def`, `record`, `set`, `set-operators`, `variant`                                                                                                                                |          |           |
 
 ### Generator Readiness Backlog
 

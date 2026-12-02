@@ -43,6 +43,7 @@ import {
   traceActivatedAbility,
   traceMagicItemSpawnedCreature,
   traceSharedChargePoolMagicItem,
+  traceConsumableHealingMagicItem,
   traceTriggeredReactionAbility,
 } from "./tracer-activated-abilities.ts";
 
@@ -144,20 +145,29 @@ export function traceMagicItemMechanics(
   edges: TraceEdge[],
   ids: IdGen,
 ): TraceNodeId[] {
-  switch (m.family) {
-    case "passive":
-    case "activation":
-      return [tracePassiveOrActivated(m, nodes, edges, ids)];
-    case "on_hit_trigger":
-      return [traceOnHitTriggerMechanics(m, nodes, edges, ids)];
-    case "spawned_creature":
-      return [traceMagicItemSpawnedCreature(m, nodes, edges, ids)];
-    case "triggered_reaction":
-      return [traceTriggeredReactionAbility(m, nodes, edges, ids)];
-    case "shared_charge_pool":
-      return traceSharedChargePoolMagicItem(m, nodes, edges, ids);
-    case "composite":
-      return m.parts.map((part) => {
+  return Match.value(m).pipe(
+    Match.whenOr(
+      { family: "passive" },
+      { family: "activation" },
+      (mechanics) => [tracePassiveOrActivated(mechanics, nodes, edges, ids)],
+    ),
+    Match.when({ family: "on_hit_trigger" }, (mechanics) => [
+      traceOnHitTriggerMechanics(mechanics, nodes, edges, ids),
+    ]),
+    Match.when({ family: "spawned_creature" }, (mechanics) => [
+      traceMagicItemSpawnedCreature(mechanics, nodes, edges, ids),
+    ]),
+    Match.when({ family: "triggered_reaction" }, (mechanics) => [
+      traceTriggeredReactionAbility(mechanics, nodes, edges, ids),
+    ]),
+    Match.when({ family: "consumable_healing" }, (mechanics) => [
+      traceConsumableHealingMagicItem(mechanics, nodes, edges, ids),
+    ]),
+    Match.when({ family: "shared_charge_pool" }, (mechanics) =>
+      traceSharedChargePoolMagicItem(mechanics, nodes, edges, ids),
+    ),
+    Match.when({ family: "composite" }, ({ parts }) =>
+      parts.map((part) => {
         switch (part.family) {
           case "passive":
           case "activation":
@@ -177,16 +187,10 @@ export function traceMagicItemMechanics(
           }
           /* v8 ignore stop -- @preserve */
         }
-      });
-    /* v8 ignore start -- @preserve -- magic-item mechanics are decoder-narrowed to the handled families above */
-    default: {
-      const _exhaustive: never = m;
-      throw new Error(
-        `unhandled magic-item mechanics family: ${String((_exhaustive as { family: string }).family)}`,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-  }
+      }),
+    ),
+    Match.exhaustive,
+  );
 }
 
 // ============================================================

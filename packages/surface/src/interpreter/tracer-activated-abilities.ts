@@ -32,6 +32,33 @@ import { traceSpawnedCreature } from "./tracer-creature-actions.ts";
 import { tracePhases } from "./tracer-activation.ts";
 import { traceDecisionCommit } from "./tracer-decision.ts";
 
+export function traceConsumableHealingMagicItem(
+  mechanics: Extract<MagicItemMechanics, { family: "consumable_healing" }>,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const procId = ids("act");
+  const healId = ids("eff");
+  nodes.push(
+    {
+      id: procId,
+      category: "procedure",
+      atomKind: mechanics.family,
+      label: `drink or administer within ${mechanics.recipient.administerRangeFeet} ft\nrecipient must swallow`,
+    },
+    {
+      id: healId,
+      category: "effect",
+      atomKind: "heal_hp",
+      label: `heal_hp\n${describeDiceAmount(mechanics.amount)} HP`,
+    },
+  );
+  edges.push({ from: procId, to: healId, relation: "applies" });
+  traceActivationCost(mechanics.activationCost, procId, nodes, edges, ids);
+  return procId;
+}
+
 export function traceSharedChargePoolMagicItem(
   mechanics: Extract<MagicItemMechanics, { family: "shared_charge_pool" }>,
   nodes: TraceNode[],

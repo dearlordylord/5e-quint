@@ -47,6 +47,7 @@ module battleRuntimeSubjectKinds {
     | RuntimeObjectInteractionSubjectKind
     | RuntimeAttackWeaponChangeSubjectKind
     | RuntimeHeldItemChargeActivationSubjectKind
+    | RuntimeCommandConsumeHeldHealingPotionSubjectKind
     | RuntimeWeaponGripSubjectKind
     | RuntimeProtectionSaveSubjectKind
     | RuntimeProtectionPreventionSubjectKind

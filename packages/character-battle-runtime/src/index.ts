@@ -1,5 +1,7 @@
 import {
   ownedItemChargePoolDefinition,
+  ownedConsumableHealingDefinition,
+  ownedConsumableIsIntact,
   validateRetainedCharacterEquipment,
   characterBuildEquipmentIssueMessage,
   type CharacterBuildEquipment,
@@ -408,7 +410,7 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
   const { sheet, combatant, state, unitLibrary } = input;
-  const source = validateCharacterBattleHeldItemChargePool({
+  const source = validateCharacterBattleHeldItem({
     origin: combatant.origin,
     equipment: sheet.build.equipment,
     unitLibrary,
@@ -421,17 +423,14 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
     combatant.origin.execution.scopeRef,
     copy.instanceId,
   );
-  const destroyed = disposition.kind === "destroyed";
-  if (
-    destroyed &&
-    state.objectCustody.get(combatant.combatantId)?.has(objectId)
-  )
+  const removed = heldItemLeavesInventory(disposition);
+  if (removed && state.objectCustody.get(combatant.combatantId)?.has(objectId))
     return characterBattleHandoffValidationIssue(
       "heldItemOwnershipMismatch",
-      "A destroyed held item also has Battle object custody.",
+      heldItemCustodyMismatchMessage(disposition),
     );
   const clearHand =
-    destroyed || battleObjectIsOnGround(state, combatant.combatantId, objectId);
+    removed || battleObjectIsOnGround(state, combatant.combatantId, objectId);
   const { heldItem: _held, ...withoutHeld } = equipment.loadout;
   const updated = {
     ...equipment,
@@ -465,21 +464,44 @@ type HeldItemSettlement = {
     CharacterBuildEquipment["owned"][number],
     { kind: "itemInstance" }
   >;
-  readonly disposition: NonNullable<
-    CharacterBattleCreatureState["origin"]["heldItemChargePool"]
-  >["disposition"];
+  readonly disposition:
+    | NonNullable<
+        CharacterBattleCreatureState["origin"]["heldItemChargePool"]
+      >["disposition"]
+    | NonNullable<
+        CharacterBattleCreatureState["origin"]["heldConsumableHealing"]
+      >["disposition"];
 };
+
+function heldItemCustodyMismatchMessage(
+  disposition: HeldItemSettlement["disposition"],
+): string {
+  return disposition.kind === "consumed"
+    ? "A consumed held item also has Battle object custody."
+    : "A destroyed held item also has Battle object custody.";
+}
+
+function heldItemLeavesInventory({
+  kind,
+}: HeldItemSettlement["disposition"]): boolean {
+  return kind === "destroyed" || kind === "consumed";
+}
 
 function settledOwnedItems(
   owned: CharacterBuildEquipment["owned"],
   copy: HeldItemSettlement["copy"],
   disposition: HeldItemSettlement["disposition"],
 ): CharacterBuildEquipment["owned"] {
-  return disposition.kind === "destroyed"
-    ? owned.filter((item) => item !== copy)
-    : owned.map((item) =>
-        item === copy ? { ...copy, remaining: disposition.remaining } : item,
-      );
+  return Match.value(disposition).pipe(
+    Match.whenOr({ kind: "destroyed" }, { kind: "consumed" }, () =>
+      owned.filter((item) => item !== copy),
+    ),
+    Match.when({ kind: "intact" }, () => owned),
+    Match.when({ kind: "live" }, ({ remaining }) =>
+      owned.map((item) => (item === copy ? { ...copy, remaining } : item)),
+    ),
+    Match.exhaustive,
+  );
 }
 
 function selectedOwnedCopy(
@@ -495,7 +517,7 @@ function selectedOwnedCopy(
     : undefined;
 }
 
-export function validateCharacterBattleHeldItemChargePool(input: {
+export function validateCharacterBattleHeldItem(input: {
   readonly origin: CharacterBattleCreatureState["origin"];
   readonly equipment: CharacterBuildEquipment;
   readonly unitLibrary: UnitCatalog;
@@ -510,25 +532,61 @@ export function validateCharacterBattleHeldItemChargePool(input: {
     battleHeld: held,
   });
   if (Result.isFailure(ownership)) return Result.fail(ownership.failure);
-  const pool = origin.heldItemChargePool;
   const invalid = () =>
     characterBattleHandoffValidationIssue(
       "heldItemOwnershipMismatch",
-      "Battle held item charge pool does not match the opening owned item instance.",
+      origin.heldConsumableHealing === undefined
+        ? "Battle held item charge pool does not match the opening owned item instance."
+        : "Battle held healing consumable does not match the opening owned item instance.",
     );
   if (held === undefined)
-    return pool === undefined ? Result.succeed(undefined) : invalid();
-  if (pool === undefined) return invalid();
+    return origin.heldItemChargePool === undefined &&
+      origin.heldConsumableHealing === undefined
+      ? Result.succeed(undefined)
+      : invalid();
   const copy = selectedOwnedCopy(equipment, held.instanceId);
-  if (
-    copy === undefined ||
-    !heldItemSettlesFromOpeningCopy(copy, pool, unitLibrary)
-  )
-    return invalid();
-  return Result.succeed({ copy, disposition: pool.disposition });
+  if (copy === undefined) return invalid();
+  const disposition = heldItemDispositionFromOpeningCopy(
+    copy,
+    origin,
+    unitLibrary,
+  );
+  return disposition === undefined
+    ? invalid()
+    : Result.succeed({ copy, disposition });
 }
 
-function heldItemSettlesFromOpeningCopy(
+function heldItemDispositionFromOpeningCopy(
+  copy: HeldItemSettlement["copy"],
+  origin: CharacterBattleCreatureState["origin"],
+  unitLibrary: UnitCatalog,
+): HeldItemSettlement["disposition"] | undefined {
+  const { heldItemChargePool, heldConsumableHealing } = origin;
+  if (heldConsumableHealing === undefined)
+    return heldItemChargePool !== undefined &&
+      heldChargePoolSettlesFromOpeningCopy(
+        copy,
+        heldItemChargePool,
+        unitLibrary,
+      )
+      ? heldItemChargePool.disposition
+      : undefined;
+  if (heldItemChargePool !== undefined) return undefined;
+  const { disposition, ...binding } = heldConsumableHealing;
+  const authored = Option.getOrUndefined(
+    Option.map(
+      unitLibrary.getUnit(copy.definitionId),
+      ownedConsumableHealingDefinition,
+    ),
+  );
+  return authored !== undefined &&
+    ownedConsumableIsIntact(copy) &&
+    canonicalStructuralKey(authored) === canonicalStructuralKey(binding)
+    ? disposition
+    : undefined;
+}
+
+function heldChargePoolSettlesFromOpeningCopy(
   copy: HeldItemSettlement["copy"],
   pool: NonNullable<
     CharacterBattleCreatureState["origin"]["heldItemChargePool"]

@@ -38,6 +38,8 @@ import {
   characterBuildHitPoints,
   characterBuildProficiencies,
   ownedItemChargePoolDefinition,
+  ownedConsumableHealingDefinition,
+  ownedConsumableIsIntact,
   characterBuildSorcererFontOfMagicFacts,
   characterBuildSorcererMetamagicFacts,
   characterBuildSpeciesLineageTraitProjection,
@@ -45,6 +47,7 @@ import {
   computeTotalLevel,
   progressionClassLevels,
   type CharacterBuildProjection,
+  type CharacterBuildOwnedItemInstance,
   type CharacterBuildDruidWildShapeFacts,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
@@ -336,22 +339,25 @@ function characterWeaponAndSupportAdmission(input: {
   });
 }
 
-function heldItemChargePoolInitFromBuild(
+function heldItemExecutionInitFromBuild(
   input: Pick<CharacterBuildCreatureInput, "build"> & {
     readonly unitLibrary: UnitCatalog;
   },
   held: CharacterBattleCreatureInit["selectedLoadout"]["heldItem"],
 ): Result.Result<
-  Pick<CharacterBattleCreatureInit, "heldItemChargePool">,
+  Pick<
+    CharacterBattleCreatureInit,
+    "heldItemChargePool" | "heldConsumableHealing"
+  >,
   BattleCreatureInitIssue
 > {
   if (held === undefined) return Result.succeed({});
 
   const owned = input.build.equipment.owned.find(
-    (item) =>
+    (item): item is CharacterBuildOwnedItemInstance =>
       item.kind === "itemInstance" && item.instanceId === held.instanceId,
   );
-  if (owned?.kind !== "itemInstance") {
+  if (owned === undefined) {
     return battleCreatureInitIssue(
       `Held item instance ${held.instanceId} is not owned.`,
     );
@@ -359,6 +365,14 @@ function heldItemChargePoolInitFromBuild(
   const definition = input.unitLibrary.getUnit(owned.definitionId);
   if (Option.isNone(definition)) {
     return battleCreatureInitIssue(`Unknown Unit: ${owned.definitionId}.`);
+  }
+  const consumable = ownedConsumableHealingDefinition(definition.value);
+  if (consumable !== undefined) {
+    if (!ownedConsumableIsIntact(owned))
+      return battleCreatureInitIssue(
+        `Held consumable ${held.instanceId} must be intact and has no dawn recharge.`,
+      );
+    return Result.succeed({ heldConsumableHealing: consumable });
   }
   const admitted = ownedItemChargePoolDefinition(definition.value);
   if (
@@ -517,7 +531,7 @@ export function battleCreatureInitFromCharacterBuild(
       build: input.build,
       unitLibrary: input.unitLibrary,
     });
-    const heldItemPoolInit = yield* heldItemChargePoolInitFromBuild(
+    const heldItemExecutionInit = yield* heldItemExecutionInitFromBuild(
       input,
       selectedLoadout.heldItem,
     );
@@ -617,7 +631,7 @@ export function battleCreatureInitFromCharacterBuild(
           ? {}
           : { zeroHpLifecycle: input.zeroHpLifecycle }),
         selectedLoadout,
-        ...heldItemPoolInit,
+        ...heldItemExecutionInit,
         weaponMasteries: weaponMasteries.success,
         invocationFeatures: characterInvocationFeatures(input.build),
         attack: weaponAttackOptions.attack,

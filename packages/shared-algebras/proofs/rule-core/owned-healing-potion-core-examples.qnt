@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.owned-consumable-healing
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.owned-consumable-healing
 // -*- mode: Bluespec; -*-
 // KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING
 

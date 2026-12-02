@@ -175,6 +175,10 @@ function actionEligibilityFacts(
       { tag: "runtimeCommand", command: "activateHeldItemCharge" },
       () => ({ tag: "magicAction" }) as const,
     ),
+    Match.when(
+      { tag: "runtimeCommand", command: "consumeHeldHealingPotion" },
+      () => ({ tag: "bonusAction" }) as const,
+    ),
     byTag("runtimeCommand", () => ({ tag: "notApplicable" }) as const),
     byTag("unitFeature", () => ({ tag: "unitFeatureActor" }) as const),
     Match.exhaustive,

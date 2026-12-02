@@ -118,6 +118,10 @@ type OwnedItemInstanceIssue =
       readonly cap: number;
     }
   | {
+      readonly tag: "ownedConsumableUnavailable";
+      readonly instanceId: OwnedItemInstanceId;
+    }
+  | {
       readonly tag: "ownedItemDawnHistoryIncompatible";
       readonly instanceId: OwnedItemInstanceId;
       readonly poolId: SharedChargePool["poolId"];
@@ -142,7 +146,20 @@ export function ownedItemInstanceIssues(
       });
     }
     seen.add(item.instanceId);
-    const pool = ownedItemChargePool(item, unitLibrary);
+    const definition = unitLibrary.getUnit(item.definitionId);
+    if (
+      Option.isSome(definition) &&
+      ownedConsumableHealingDefinition(definition.value) !== undefined
+    ) {
+      if (!ownedConsumableIsIntact(item)) {
+        issues.push({
+          tag: "ownedConsumableUnavailable",
+          instanceId: item.instanceId,
+        });
+      }
+      continue;
+    }
+    const pool = ownedItemChargePool(item, definition);
     if (Result.isFailure(pool)) issues.push(pool.failure);
   }
   return issues;
@@ -150,10 +167,9 @@ export function ownedItemInstanceIssues(
 
 function ownedItemChargePool(
   item: CharacterBuildOwnedItemInstance,
-  unitLibrary: UnitCatalog,
+  definition: Option.Option<UnitRecord>,
 ): Result.Result<SharedChargePool, OwnedItemInstanceIssue> {
   const { instanceId, definitionId, remaining } = item;
-  const definition = unitLibrary.getUnit(definitionId);
   if (Option.isNone(definition)) {
     return Result.fail({
       tag: "ownedItemDefinitionMissing",
@@ -206,6 +222,32 @@ function rollsForHeldItemDestruction(policy: ItemDestructionPolicy): boolean {
     policy.die === HELD_ITEM_LAST_CHARGE_DESTRUCTION.die &&
     policy.destroyOn === HELD_ITEM_LAST_CHARGE_DESTRUCTION.destroyOn
   );
+}
+
+export function ownedConsumableIsIntact(
+  item: Pick<CharacterBuildOwnedItemInstance, "remaining" | "dawnRecharge">,
+): boolean {
+  return item.remaining === 1 && item.dawnRecharge === undefined;
+}
+
+export function ownedConsumableHealingDefinition(unit: UnitRecord):
+  | {
+      readonly definitionId: UnitRecord["id"];
+      readonly mechanics: Extract<
+        MagicItemMechanics,
+        { family: "consumable_healing" }
+      >;
+    }
+  | undefined {
+  if (
+    unit.kind !== "magic_item" ||
+    !("mechanics" in unit) ||
+    unit.requiresAttunement ||
+    unit.mechanics.family !== "consumable_healing" ||
+    unit.destruction.kind !== "permanent_on_empty"
+  )
+    return undefined;
+  return { definitionId: unit.id, mechanics: unit.mechanics };
 }
 
 export function ownedItemChargePoolDefinition(unit: UnitRecord):
@@ -319,8 +361,9 @@ function resolveOwnedItemDawnRecharge(
   if (copies.length > 1) {
     return Result.fail({ tag: "duplicateOwnedItemInstance", instanceId });
   }
-  return Result.flatMap(ownedItemChargePool(item, unitLibrary), (pool) =>
-    resolveOwnedItemDawnRoll(item, pool, occurrenceId),
+  return Result.flatMap(
+    ownedItemChargePool(item, unitLibrary.getUnit(item.definitionId)),
+    (pool) => resolveOwnedItemDawnRoll(item, pool, occurrenceId),
   );
 }
 
@@ -528,6 +571,11 @@ export function characterBuildEquipmentIssueMessage(
       { tag: "ownedItemBalanceAboveCap" },
       ({ instanceId, remaining, cap }) =>
         `Owned item instance ${instanceId} has ${remaining} charges and its cap is ${cap}.`,
+    ),
+    Match.when(
+      { tag: "ownedConsumableUnavailable" },
+      ({ instanceId }) =>
+        `Owned consumable ${instanceId} must be intact and has no dawn recharge.`,
     ),
     Match.when(
       { tag: "ownedItemDawnHistoryIncompatible" },

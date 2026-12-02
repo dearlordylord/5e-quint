@@ -20,39 +20,21 @@ let potionOfHealing =
       , requiresAttunement = False
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Equipment#Potion of Healing"
+          , section = "equipment.md:1596;magic-items.md:229"
           }
 
       , mechanics =
-          { family = "activation"
+          { family = "consumable_healing"
           , activationCost = { kind = "bonus_action" }
-          , resource =
-              { kind = "use_count"
-              , cap = { kind = "fixed", uses = 1 }
+          , recipient =
+              { kind = "drink_or_administer"
+              , administerRangeFeet = 5
+              , requirement = "swallow"
               }
-          , resetCadence = { kind = "never" }
-          , phases =
-              [ { kind = "direct"
-                , attachment =
-                    { kind = "hole"
-                    , holeId = "magic_item_potions_of_healing_target"
-                    , label = "target"
-                    , value =
-                        { kind = "target"
-                        , selection = { mode = "one" }
-                        }
-                    }
-                , effects =
-                    [ { kind = "heal_hp"
-                      , amount =
-                          { kind = "fixed"
-                          , expr = { dice = 2, dieSize = 4, flat = 2 }
-                          }
-                      , target = "target_creature"
-                      }
-                    ]
-                }
-              ]
+          , amount =
+              { kind = "fixed"
+              , expr = { dice = 2, dieSize = 4, flat = 2 }
+              }
           }
       , destruction = { kind = "permanent_on_empty" }
       }
