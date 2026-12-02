@@ -7,7 +7,10 @@ import {
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
 import { describe, expect, test } from "vitest";
+import { DieRollResult } from "@dnd/shared/types";
 import {
+  characterBuildHitPoints,
+  classUnitId,
   createCharacterDraft,
   creationFillFact,
   creationHoleFact,
@@ -15,10 +18,13 @@ import {
   decodeCreationHoleFact,
   discoverCreationHoles,
   fillCreationHoles,
+  finalizeCharacterDraft,
+  parseCharacterDraft,
 } from "./index.ts";
 import { CHARACTER_CREATION_SUPPORT_PROFILE } from "./support-gates.ts";
 import {
   choiceFill,
+  completeSupportedProgressionDraft,
   progressionFill,
 } from "./supported-progression-fill.test-support.ts";
 
@@ -64,8 +70,8 @@ describe("guided class paths", () => {
     expect(hole).toMatchObject({
       capabilities: profile.progressionCapabilities,
       classes: expect.arrayContaining([
-        { classUnitId: fighter, label: "Fighter" },
-        { classUnitId: wizard, label: "Wizard" },
+        { classUnitId: fighter, label: "Fighter", hitPointDie: 10 },
+        { classUnitId: wizard, label: "Wizard", hitPointDie: 6 },
       ]),
     });
     expect(hole?.classes.map(({ classUnitId }) => classUnitId)).not.toContain(
@@ -162,6 +168,115 @@ describe("guided class paths", () => {
     );
   });
 
+  test("checks a rolled Hit Die against the gained class and leaves the draft available for retry", () => {
+    const draft = createCharacterDraft({ unitLibrary });
+    const submit = (hitDieResult: number) =>
+      fillCreationHoles({
+        draft,
+        unitLibrary,
+        expectedRevision: draft.revision,
+        fills: [
+          progressionFill([
+            fighter,
+            {
+              classUnitId: wizard,
+              hitPointRule: {
+                tag: "rolledHigherLevelGain",
+                hitDieResult: DieRollResult(hitDieResult),
+              },
+            },
+          ]),
+        ],
+      });
+
+    const rejected = submit(7);
+    expect(rejected.draft).toBe(draft);
+    expect(rejected).toMatchObject({
+      tag: "rejected",
+      issues: [
+        {
+          code: "rolledHitDieResultAboveHitDie",
+          message:
+            "Character level 2: Rolled Hit Die result 7 exceeds the d6 Hit Die of class class_wizard.",
+        },
+      ],
+      holes: expect.arrayContaining([
+        expect.objectContaining({ kind: "progression" }),
+      ]),
+    });
+    expect(submit(6)).toMatchObject({
+      tag: "accepted",
+      draft: {
+        selections: {
+          progression: {
+            startingClass: fighter,
+            advancements: [
+              {
+                classUnitId: wizard,
+                hitPointRule: { tag: "rolledHigherLevelGain", hitDieResult: 6 },
+              },
+            ],
+          },
+        },
+      },
+    });
+  });
+
+  test.for([
+    { includeFixedLevel: false, maximum: 23 },
+    { includeFixedLevel: true, maximum: 31 },
+  ])(
+    "finalizes guided Hit Point rules after reopening a draft ($maximum HP)",
+    ({ includeFixedLevel, maximum }) => {
+      const fighterClassId = classUnitId(fighter);
+      const levelTwo = {
+        classUnitId: fighterClassId,
+        hitPointRule: {
+          tag: "rolledHigherLevelGain",
+          hitDieResult: DieRollResult(9),
+        },
+      } as const;
+      const levelThree = {
+        classUnitId: fighterClassId,
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+      } as const;
+      const advancements = includeFixedLevel
+        ? [levelTwo, levelThree]
+        : [levelTwo];
+      const draft = completeSupportedProgressionDraft({
+        draftId: "draft:guided-hit-points",
+        unitLibrary,
+        progression: { startingClass: fighterClassId, advancements },
+        standardArrayAssignment: {
+          str: 15,
+          dex: 13,
+          con: 14,
+          int: 8,
+          wis: 12,
+          cha: 10,
+        },
+      });
+      const reopened = parseCharacterDraft(JSON.parse(JSON.stringify(draft)));
+      expect(reopened).toMatchObject({ _tag: "Success", success: draft });
+      if (reopened._tag !== "Success")
+        expect.fail("The guided draft must reopen.");
+      const ready = finalizeCharacterDraft({
+        draft: reopened.success,
+        unitLibrary,
+      });
+      if (ready.tag !== "ready") expect.fail(JSON.stringify(ready));
+      expect(
+        ready.build.progression.advancements.map(
+          ({ hitPointRule }) => hitPointRule,
+        ),
+      ).toEqual(advancements.map(({ hitPointRule }) => hitPointRule));
+      expect(characterBuildHitPoints(ready.build, unitLibrary)).toMatchObject({
+        _tag: "Success",
+        success: { maximum },
+      });
+    },
+  );
+
   test("round-trips progression protocol facts and rejects an empty or malformed path", () => {
     const draft = createCharacterDraft({ unitLibrary });
     const hole = discoverCreationHoles({ draft, unitLibrary }).find(
@@ -177,14 +292,21 @@ describe("guided class paths", () => {
       holeId: hole.holeId,
       source: hole.source,
       capabilities: hole.capabilities,
-      classes: hole.classes.map(({ classUnitId }) => ({ classUnitId })),
+      classes: hole.classes.map(({ classUnitId, hitPointDie }) => ({
+        classUnitId,
+        hitPointDie,
+      })),
     });
     const fact = creationFillFact(progressionFill([fighter, wizard]));
     expect(decodeCreationFillFact(fact)).toMatchObject({
       _tag: "Success",
       success: { kind: "progression", classPath: [fighter, wizard] },
     });
-    for (const classPath of [[], fighter, [""], [1]]) {
+    const invalidRoll = {
+      classUnitId: wizard,
+      hitPointRule: { tag: "rolledHigherLevelGain", hitDieResult: 0 },
+    };
+    for (const classPath of [[], fighter, [""], [1], [fighter, invalidRoll]]) {
       expect(decodeCreationFillFact({ ...fact, classPath })).toHaveProperty(
         "_tag",
         "Failure",

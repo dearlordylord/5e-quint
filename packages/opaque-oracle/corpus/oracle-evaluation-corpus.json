@@ -2329,40 +2329,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -8046,40 +8058,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -8407,40 +8431,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -14124,40 +14160,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -19942,40 +19990,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -25524,40 +25584,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -31337,40 +31409,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -37152,40 +37236,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -43039,40 +43135,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -49006,40 +49114,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -54581,40 +54701,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },
@@ -54950,40 +55082,52 @@
               },
               "classes": [
                 {
-                  "classUnitId": "class_barbarian"
+                  "classUnitId": "class_barbarian",
+                  "hitPointDie": 12
                 },
                 {
-                  "classUnitId": "class_bard"
+                  "classUnitId": "class_bard",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_cleric"
+                  "classUnitId": "class_cleric",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_druid"
+                  "classUnitId": "class_druid",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_fighter"
+                  "classUnitId": "class_fighter",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_monk"
+                  "classUnitId": "class_monk",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_paladin"
+                  "classUnitId": "class_paladin",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_ranger"
+                  "classUnitId": "class_ranger",
+                  "hitPointDie": 10
                 },
                 {
-                  "classUnitId": "class_rogue"
+                  "classUnitId": "class_rogue",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_sorcerer"
+                  "classUnitId": "class_sorcerer",
+                  "hitPointDie": 6
                 },
                 {
-                  "classUnitId": "class_warlock"
+                  "classUnitId": "class_warlock",
+                  "hitPointDie": 8
                 },
                 {
-                  "classUnitId": "class_wizard"
+                  "classUnitId": "class_wizard",
+                  "hitPointDie": 6
                 }
               ]
             },

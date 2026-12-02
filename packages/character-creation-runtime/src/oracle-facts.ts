@@ -21,6 +21,7 @@ import {
   CHARACTER_DRAFT_CHOICE_PATHS,
   CREATION_BATCH_ISSUE_CODES,
   CreationClassPathSchema,
+  CreationProgressionClassFactSchema,
   CREATION_FILL_ISSUE_CODES,
   INITIAL_PROGRESSION_DRAFT_PATH,
   ProgressionCapabilitiesSchema,
@@ -179,7 +180,7 @@ export const CreationHoleFactSchema = Schema.Union([
       path: Schema.Literal(INITIAL_PROGRESSION_DRAFT_PATH),
     }),
     capabilities: ProgressionCapabilitiesSchema,
-    classes: Schema.Array(Schema.Struct({ classUnitId: UnitIdSchema })),
+    classes: Schema.Array(CreationProgressionClassFactSchema),
   }),
 ]).pipe(
   Schema.check(
@@ -993,9 +994,14 @@ export function creationHoleFact(hole: CreationHole): CreationHoleFact {
         source: { tag, path },
         capabilities,
         classes: classes.map(
-          ({ classUnitId, label: _label, ...unprojectedClass }) => {
+          ({
+            classUnitId,
+            hitPointDie,
+            label: _label,
+            ...unprojectedClass
+          }) => {
             noUnprojectedFields(unprojectedClass);
-            return { classUnitId };
+            return { classUnitId, hitPointDie };
           },
         ),
       };

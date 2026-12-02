@@ -66,6 +66,7 @@ import type {
   WeaponProficiencyCategory,
   WizardSpellcastingCreation,
 } from "@dnd/surface/surface/types";
+import { RolledHigherLevelClassHitPointRuleSchema } from "./character-progression-types.ts";
 import type {
   CharacterBuildProgression,
   CharacterProgression,
@@ -1048,6 +1049,11 @@ export const ProgressionCapabilitiesSchema = Schema.Struct({
 });
 export type ProgressionCapabilities = typeof ProgressionCapabilitiesSchema.Type;
 
+export const CreationProgressionClassFactSchema = Schema.Struct({
+  classUnitId: UnitIdSchema,
+  hitPointDie: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
+});
+
 export type ProgressionCreationHole = {
   readonly kind: "progression";
   readonly holeId: CreationHoleId;
@@ -1056,6 +1062,7 @@ export type ProgressionCreationHole = {
   readonly classes: readonly {
     readonly classUnitId: ClassUnitId;
     readonly label: string;
+    readonly hitPointDie: typeof CreationProgressionClassFactSchema.Type.hitPointDie;
   }[];
 };
 
@@ -1080,7 +1087,15 @@ export type ChoiceCreationHole = Extract<
   { readonly kind: "choice" }
 >;
 
-export const CreationClassPathSchema = Schema.NonEmptyArray(UnitIdSchema);
+export const RolledCreationClassLevelSchema = Schema.Struct({
+  classUnitId: UnitIdSchema,
+  hitPointRule: RolledHigherLevelClassHitPointRuleSchema,
+});
+
+export const CreationClassPathSchema = Schema.TupleWithRest(
+  Schema.Tuple([UnitIdSchema]),
+  [Schema.Union([UnitIdSchema, RolledCreationClassLevelSchema])],
+);
 
 export type ProgressionCreationFill = {
   readonly kind: "progression";
@@ -1114,6 +1129,7 @@ export const CREATION_FILL_ISSUE_CODES = [
   "invalidAbilityScores",
   "invalidClassReference",
   "unsupportedClassPath",
+  "rolledHitDieResultAboveHitDie",
   "tooFewChoices",
   "tooManyChoices",
   "unsupportedChoice",

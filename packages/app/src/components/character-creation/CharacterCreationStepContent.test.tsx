@@ -55,8 +55,30 @@ describe("CharacterCreationStepContent", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Class progression" }), {
       target: { value: multiclassTarget.getAttribute("value") }
     })
+    const roll = screen.getByRole("spinbutton", { name: "Level 2 Wizard Hit Die result (d6)" })
+    fireEvent.change(roll, { target: { value: "7" } })
+    expect(submit).toHaveProperty("disabled", true)
+    expect(screen.getByRole("alert").textContent).toContain("size of the Hit Die")
+    fireEvent.change(roll, { target: { value: "6" } })
     fireEvent.click(submit)
-    expect(onFill).toHaveBeenCalledWith({
+    expect(onFill).toHaveBeenLastCalledWith({
+      kind: "progression",
+      holeId: "cc:draft:draft.progression.initial",
+      classPath: [
+        "class_fighter",
+        {
+          classUnitId: "class_wizard",
+          hitPointRule: { tag: "rolledHigherLevelGain", hitDieResult: 6 }
+        }
+      ]
+    })
+    const path = screen.getByRole("combobox", { name: "Class progression" })
+    fireEvent.change(path, { target: { value: "level:2" } })
+    expect(screen.getByRole("spinbutton", { name: "Level 2 Fighter Hit Die result (d10)" })).toHaveProperty("value", "")
+    fireEvent.change(path, { target: { value: multiclassTarget.getAttribute("value") } })
+    expect(screen.getByRole("spinbutton", { name: "Level 2 Wizard Hit Die result (d6)" })).toHaveProperty("value", "")
+    fireEvent.click(submit)
+    expect(onFill).toHaveBeenLastCalledWith({
       kind: "progression",
       holeId: "cc:draft:draft.progression.initial",
       classPath: ["class_fighter", "class_wizard"]

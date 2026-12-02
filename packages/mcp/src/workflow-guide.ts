@@ -103,7 +103,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
     ],
     limits: [
       `Use get_character_creation_choices, list_characters, inspect_character_session, ${characterQuery}, list_stat_blocks, and discover_battle_acts for the currently executable workflows, projections, and acts.`,
-      "The progression hole lists singleClassLevelFrontiers and firstMulticlassLevelGains. Follow those capabilities to build classPath. Guided creation uses fixed HP for later levels.",
+      "The progression hole lists singleClassLevelFrontiers and firstMulticlassLevelGains. Follow those capabilities to build classPath. For each level after 1, use a class Unit id for fixed HP or supply its rolled Hit Die result in the advertised fill schema.",
       "roll_dice is an optional independent raw-face sampler: it returns bounded groups from the declared DRDice semantic profiles, and each call advances the Play Session's dice sequence. It does not derive modifiers or outcomes, inspect or auto-fill Battle holes, or retain Battle history; calculations must use canonical returned facts.",
       "Treat the returned Battle checkpoint as the source of applied HP, resources, and effects. A pending request is not proof that its proposed outcome occurred. Build map status from that checkpoint and keep table-supplied positions distinct. External narration or raw dice do not update the saved Battle.",
       "Character Session queries do not persist derived facts, expose generic out-of-Battle casting, maintain a spell ledger, or add search, pagination, indexing, or recommendation infrastructure.",

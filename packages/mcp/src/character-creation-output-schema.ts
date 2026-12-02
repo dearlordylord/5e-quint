@@ -10,6 +10,7 @@ import {
   CREATION_BATCH_ISSUE_CODES,
   CREATION_FILL_ISSUE_CODES,
   CreationFinalizationIssueSchema,
+  CreationProgressionClassFactSchema,
   INITIAL_PROGRESSION_DRAFT_PATH,
   LOADOUT_SLOTS,
   ProgressionCapabilitiesSchema,
@@ -85,7 +86,10 @@ const CreationHoleSchema = Schema.Union([
     }),
     capabilities: ProgressionCapabilitiesSchema,
     classes: Schema.Array(
-      Schema.Struct({ classUnitId: UnitId, label: Schema.String }),
+      Schema.Struct({
+        ...CreationProgressionClassFactSchema.fields,
+        label: Schema.String,
+      }),
     ),
   }),
 ]);

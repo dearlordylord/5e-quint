@@ -4,6 +4,7 @@ import {
   abilityScoreAssignment,
   characterDraftId,
   CreationClassPathSchema,
+  RolledCreationClassLevelSchema,
   creationChoiceOptionId,
   draftRevision,
   parseCreationHoleId,
@@ -100,7 +101,7 @@ const AbilityScoreCreationFillArgsSchema = Schema.Struct({
 });
 
 const progressionClassPathDescription =
-  "Ordered class Unit ids from the progression hole's classes, one per character level, starting at level 1. Follow the hole's capabilities. Later levels use fixed HP.";
+  "One entry per character level. Level 1 is a class Unit id. For later levels, use a class Unit id for fixed HP or an object with classUnitId and hitPointRule (tag rolledHigherLevelGain and hitDieResult). Follow the hole's capabilities and the chosen class's hitPointDie.";
 const ProgressionCreationFillArgsSchema = Schema.Struct({
   kind: Schema.Literal("progression"),
   holeId: Schema.String.pipe(
@@ -176,15 +177,22 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
             ({ throughClassLevel }) => throughClassLevel,
           ),
         );
+        const classIds = Schema.Literals(
+          progression.classes.map(({ classUnitId }) => classUnitId),
+        );
         return mcpObjectJsonSchema(
           Schema.Struct({
             ...ProgressionCreationFillArgsSchema.fields,
             holeId: Schema.Literal(progression.holeId),
-            classPath: Schema.NonEmptyArray(
-              Schema.Literals(
-                progression.classes.map(({ classUnitId }) => classUnitId),
-              ),
-            ).pipe(
+            classPath: Schema.TupleWithRest(Schema.Tuple([classIds]), [
+              Schema.Union([
+                classIds,
+                RolledCreationClassLevelSchema.mapFields((fields) => ({
+                  ...fields,
+                  classUnitId: classIds,
+                })),
+              ]),
+            ]).pipe(
               Schema.check(Schema.isMaxLength(maximumLevel)),
               Schema.annotate({ description: progressionClassPathDescription }),
             ),

@@ -9,8 +9,14 @@ import {
 import { isValidAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
 import { traverseValidation } from "@dnd/shared/validation";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import { Match, Result } from "effect";
-import { classUnitIdFromUnitId } from "./character-progression-algebra.ts";
+import { Match, Option, Result } from "effect";
+import { classUnitRecordFromUnitId } from "./character-progression-algebra.ts";
+import {
+  classUnitId,
+  rolledHitDieResultAboveHitDie,
+  rolledHitDieResultAboveHitDieMessage,
+  type CharacterProgressionEntry,
+} from "./character-progression-types.ts";
 import { discoverCreationHoles, sameCreationHoleSource } from "./discovery.ts";
 import { finalizeCharacterDraft } from "./finalization.ts";
 import {
@@ -19,7 +25,6 @@ import {
 } from "./hole-factories.ts";
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
-  fixedProgressionForClassPath,
   isSupportedClassPath,
   unsupportedHoleSelectionOptionId,
   type CharacterCreationSupportProfile,
@@ -555,9 +560,10 @@ function acceptedProgressionFill(
   if (fill.kind !== "progression")
     return Result.fail([wrongFillKindIssue(fill, fillIndex, hole)]);
 
-  const classPath = traverseValidation(fill.classPath, (classUnitId, index) =>
-    Result.mapError(
-      classUnitIdFromUnitId({ unitLibrary, classUnitId }),
+  const levels = traverseValidation(fill.classPath, (level, index) => {
+    const unitId = typeof level === "string" ? level : level.classUnitId;
+    const classUnit = Result.mapError(
+      classUnitRecordFromUnitId({ unitLibrary, classUnitId: unitId }),
       (cause): CreationFillIssue => ({
         tag: "illegalFill",
         holeId: fill.holeId,
@@ -577,18 +583,47 @@ function acceptedProgressionFill(
           Match.exhaustive,
         ),
       }),
-    ),
-  );
-  if (Result.isFailure(classPath)) return Result.fail(classPath.failure);
+    );
+    if (Result.isFailure(classUnit)) return Result.fail(classUnit.failure);
 
-  if (!isSupportedClassPath(classPath.success, hole.capabilities)) {
+    const entry: CharacterProgressionEntry = {
+      classUnitId: classUnitId(classUnit.success.id),
+      hitPointRule:
+        typeof level === "string"
+          ? { tag: "fixedHigherLevelGain" }
+          : level.hitPointRule,
+    };
+    const aboveHitDie = rolledHitDieResultAboveHitDie({
+      ...entry,
+      hitPointDie: classUnit.success.hitPointDie,
+    });
+    return Option.isSome(aboveHitDie)
+      ? Result.fail<CreationFillIssue>({
+          tag: "illegalFill",
+          holeId: fill.holeId,
+          fillIndex,
+          code: "rolledHitDieResultAboveHitDie",
+          message: `Character level ${index + 1}: ${rolledHitDieResultAboveHitDieMessage(aboveHitDie.value)}`,
+        })
+      : Result.succeed(entry);
+  });
+  if (Result.isFailure(levels)) return Result.fail(levels.failure);
+
+  const [startingLevel, ...advancements] = levels.success;
+  const startingClass = startingLevel.classUnitId;
+  const classPath: NonEmptyReadonlyArray<typeof startingClass> = [
+    startingClass,
+    ...advancements.map((entry) => entry.classUnitId),
+  ];
+
+  if (!isSupportedClassPath(classPath, hole.capabilities)) {
     return Result.fail([
       {
         tag: "illegalFill",
         holeId: fill.holeId,
         fillIndex,
         code: "unsupportedClassPath",
-        message: `Unsupported class path: ${classPath.success.join(" → ")}.`,
+        message: `Unsupported class path: ${classPath.join(" → ")}.`,
       },
     ]);
   }
@@ -599,7 +634,7 @@ function acceptedProgressionFill(
       tag: "initialProgression",
       hole,
       fill,
-      progression: fixedProgressionForClassPath(classPath.success),
+      progression: { startingClass, advancements },
     },
   });
 }
