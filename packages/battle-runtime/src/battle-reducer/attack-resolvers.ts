@@ -14,11 +14,6 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-  WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
-} from "./domain-constants.ts";
-import { sourceDamageRollPenaltyRollFillMatchesDamageRoll } from "./damage-helpers.ts";
 
 export type BattleAttackContinuationResolutionInput = {
   readonly state: BattleState;
@@ -29,8 +24,8 @@ export type BattleAttackContinuationResolutionInput = {
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
   /**
    * What the attack's hit left for once its damage is dealt, when that work
-   * waited for a Reaction to the damage. It runs before Cleave and Horde
-   * Breaker.
+   * waited for a Reaction to the damage or a follow-up attack: the things its
+   * order put after the damage (or after that follow-up attack), then Slow.
    */
   readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
 };
@@ -79,46 +74,25 @@ export type BattleAttackRouteResolvers = BattleAttackResolvers & {
   ) => BattleResolutionResult;
 };
 
+/**
+ * What follows the primary attack once its damage, if any, is dealt and a
+ * Reaction to it has had its turn: the hit's work after its damage (the
+ * things its order put after the damage, follow-up attacks among them, then
+ * Slow) when it left any; otherwise Horde Breaker can still follow a miss.
+ */
 export function resolveAttackFollowUpContinuations(
   attackResolvers: Pick<
     BattleAttackResolvers,
-    | "resolveWeaponMasteryCleaveContinuation"
     | "resolveHuntersPreyHordeBreakerContinuation"
     | "resolveAttackHitUsesAfterDamageContinuation"
   >,
   input: BattleAttackContinuationResolutionInput,
 ): BattleResolutionResult {
   const { hitUsesAfterDamage } = input;
-  if (hitUsesAfterDamage !== undefined) {
-    return attackResolvers.resolveAttackHitUsesAfterDamageContinuation({
-      ...input,
-      hitUsesAfterDamage,
-    });
-  }
-  const cleave = attackResolvers.resolveWeaponMasteryCleaveContinuation({
-    ...input,
-    fills: input.fills.filter(
-      (fill) =>
-        fill.kind !== "rolledDice" ||
-        !sourceDamageRollPenaltyRollFillMatchesDamageRoll(
-          fill,
-          HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-        ),
-    ),
-  });
-  if (cleave.tag !== "resolved") {
-    return cleave;
-  }
-  return attackResolvers.resolveHuntersPreyHordeBreakerContinuation({
-    ...input,
-    state: cleave.state,
-    fills: input.fills.filter(
-      (fill) =>
-        fill.kind !== "rolledDice" ||
-        !sourceDamageRollPenaltyRollFillMatchesDamageRoll(
-          fill,
-          WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
-        ),
-    ),
-  });
+  return hitUsesAfterDamage === undefined
+    ? attackResolvers.resolveHuntersPreyHordeBreakerContinuation(input)
+    : attackResolvers.resolveAttackHitUsesAfterDamageContinuation({
+        ...input,
+        hitUsesAfterDamage,
+      });
 }

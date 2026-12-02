@@ -355,7 +355,7 @@ describe("battle runtime: Stunning Strike", () => {
       // The stored order put Stunning Strike before the damage; with no
       // Focus left, the damage is the only thing at the hit.
       message:
-        "A simultaneous effect order names the attackHit outcome, where fewer than two things happen.",
+        "A simultaneous effect order names the attackHit outcome, where the things that happen come in only one order.",
     });
     const actor = nextMonkTurn.state.combatants.get(fighterId);
     expect(

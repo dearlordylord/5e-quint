@@ -1187,6 +1187,9 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     // chosen on its owner's turn.
     brutalStrike: null,
     attackAction: false,
+    // A Reaction attack has no Cleave or Horde Breaker after it, so the uses
+    // after its damage never reach a follow-up attack's turn.
+    followUpAttacks: [],
   });
   if (hitUses.tag === "invalid") {
     return {

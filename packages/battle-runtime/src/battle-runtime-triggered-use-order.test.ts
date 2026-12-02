@@ -15,16 +15,18 @@ import {
   goblinId,
 } from "./battle-runtime.test-support.ts";
 import {
+  followUpAttackEntry,
   offeredTriggeredUse,
   resolveTriggeredUsesAfterAttackDamage,
   resolveTriggeredUsesAtPoint,
   resolveTriggeredUsesBeforeAttackDamage,
+  triggeredUsesAfterAttackDamageFromOrder,
   triggeredUseDecisionHoleId,
   triggeredUseEntry,
   triggeredUseFollowUp,
   simultaneousEffectOrderHoleId,
   type EarlierTriggeredUses,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
 } from "./battle-reducer/triggered-use-stage.ts";
 import {
   battleCharacterExecutionScopeRef,
@@ -73,7 +75,7 @@ function recordingEntry(
   useRef: BattleProcedureExecutionRef,
   actorId: CombatantId,
   movedCreatureIds: readonly CombatantId[] = [],
-): TriggeredUseEntry {
+): TriggeredUseBodyEntry {
   return triggeredUseEntry(
     offeredTriggeredUse({ useRef, actorId, actsOn: [goblinId], label }),
     (_choice, earlier) => ({
@@ -180,7 +182,7 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
     ).toEqual({
       tag: "invalid",
       message:
-        "A simultaneous effect order names the attackHit outcome, where fewer than two things happen.",
+        "A simultaneous effect order names the attackHit outcome, where the things that happen come in only one order.",
     });
   });
 
@@ -307,7 +309,7 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
     const pushingEntry = (
       useRef: BattleProcedureExecutionRef,
       disposition: BattleShovePushDisposition,
-    ): TriggeredUseEntry =>
+    ): TriggeredUseBodyEntry =>
       triggeredUseEntry(
         offeredTriggeredUse({
           useRef,
@@ -564,5 +566,214 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
       }),
     ).toMatchObject({ tag: "ok" });
     expect(ran).toEqual([]);
+  });
+});
+
+describe("battle runtime: follow-up attacks among the things at a hit", () => {
+  const cleaveRef = useRef(2);
+  const hordeBreakerRef = useRef(3);
+
+  function followUp(ref: BattleProcedureExecutionRef, label: string) {
+    return followUpAttackEntry({ useRef: ref, actorId: fighterId, label });
+  }
+
+  test("one follow-up attack and the damage ask for no order: the attack comes after the damage", () => {
+    const state = fighterVsGoblinBattle();
+    const before = resolveTriggeredUsesBeforeAttackDamage({
+      state,
+      fills: noFills,
+      point,
+      entries: [followUp(cleaveRef, "Use Cleave")],
+    });
+    expect(before).toMatchObject({
+      tag: "ok",
+      afterDamage: {
+        entries: [{ kind: "followUpAttack", offered: { useRef: cleaveRef } }],
+      },
+    });
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: { ...noFills, orders: [orderFill([damage, cleaveRef])] },
+        point,
+        entries: [followUp(cleaveRef, "Use Cleave")],
+      }),
+    ).toEqual({
+      tag: "invalid",
+      message:
+        "A simultaneous effect order names the attackHit outcome, where the things that happen come in only one order.",
+    });
+  });
+
+  test("two follow-up attacks ask for their order, after the damage", () => {
+    const state = fighterVsGoblinBattle();
+    const entries = [
+      followUp(cleaveRef, "Use Cleave"),
+      followUp(hordeBreakerRef, "Use Horde Breaker"),
+    ];
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: noFills,
+        point,
+        entries,
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "simultaneousEffectOrder",
+          effects: [
+            { kind: "attackDamage" },
+            { kind: "triggeredUse", useRef: cleaveRef },
+            { kind: "triggeredUse", useRef: hordeBreakerRef },
+          ],
+        },
+      ],
+    });
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: {
+          ...noFills,
+          orders: [orderFill([damage, hordeBreakerRef, cleaveRef])],
+        },
+        point,
+        entries,
+      }),
+    ).toMatchObject({
+      tag: "ok",
+      afterDamage: {
+        entries: [
+          { offered: { useRef: hordeBreakerRef } },
+          { offered: { useRef: cleaveRef } },
+        ],
+      },
+    });
+  });
+
+  test("an order that puts a follow-up attack before the damage is refused", () => {
+    const state = fighterVsGoblinBattle();
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: {
+          ...noFills,
+          orders: [orderFill([firstRef, cleaveRef, damage])],
+        },
+        point,
+        entries: [
+          recordingEntry([], "First", firstRef, fighterId),
+          followUp(cleaveRef, "Use Cleave"),
+        ],
+      }),
+    ).toEqual({
+      tag: "invalid",
+      message:
+        "A simultaneous effect order must put each follow-up attack after the attack's damage.",
+    });
+  });
+
+  test("the run after the damage stops at a follow-up attack's turn, keeping the things after it", () => {
+    const state = fighterVsGoblinBattle();
+    const ran: Ran[] = [];
+    const entries = [
+      recordingEntry(ran, "First", firstRef, fighterId, [goblinId]),
+      followUp(cleaveRef, "Use Cleave"),
+      recordingEntry(ran, "Second", secondRef, fighterId),
+    ];
+    const fills = {
+      ...noFills,
+      orders: [orderFill([damage, firstRef, cleaveRef, secondRef])],
+      decisions: [decisionFill(firstRef, "use")],
+    };
+    const before = resolveTriggeredUsesBeforeAttackDamage({
+      state,
+      fills,
+      point,
+      entries,
+    });
+    if (before.tag !== "ok")
+      throw new Error("Expected the uses before the damage.");
+    expect(ran).toEqual([]);
+    const turn = resolveTriggeredUsesAfterAttackDamage({
+      state: before.state,
+      fills,
+      afterDamage: before.afterDamage,
+    });
+    expect(turn).toMatchObject({
+      tag: "followUpAttack",
+      useRef: cleaveRef,
+      movedCreatureIds: [goblinId],
+      remaining: [{ offered: { useRef: secondRef } }],
+    });
+    expect(ran.map((entry) => entry.label)).toEqual(["First"]);
+    if (turn.tag !== "followUpAttack")
+      throw new Error("Expected the follow-up attack's turn.");
+    expect([...turn.earlier.relocatedCreatureIds]).toEqual([goblinId]);
+
+    // Resumed after the follow-up attack, the order gives the things after it.
+    const resumed = triggeredUsesAfterAttackDamageFromOrder(
+      { state: turn.state, fills, point, entries },
+      turn.earlier,
+      { kind: "triggeredUse", useRef: cleaveRef },
+    );
+    expect(resumed.entries.map((entry) => entry.offered.useRef)).toEqual([
+      secondRef,
+    ]);
+    // Without an order, the one follow-up attack comes right after the damage.
+    expect(
+      triggeredUsesAfterAttackDamageFromOrder(
+        { state, fills: noFills, point, entries: [followUp(cleaveRef, "C")] },
+        turn.earlier,
+        { kind: "attackDamage" },
+      ).entries.map((entry) => entry.offered.useRef),
+    ).toEqual([cleaveRef]);
+    expect(
+      triggeredUsesAfterAttackDamageFromOrder(
+        { state, fills: noFills, point, entries: [followUp(cleaveRef, "C")] },
+        turn.earlier,
+        { kind: "triggeredUse", useRef: cleaveRef },
+      ).entries,
+    ).toEqual([]);
+  });
+
+  test("a follow-up attack ordered after the damage is not made when its attacker is dead", () => {
+    const state = fighterVsGoblinBattle();
+    const before = resolveTriggeredUsesBeforeAttackDamage({
+      state,
+      fills: noFills,
+      point,
+      entries: [followUp(cleaveRef, "Use Cleave")],
+    });
+    if (before.tag !== "ok")
+      throw new Error("Expected the uses before the damage.");
+    const gone = new Map(state.combatants);
+    gone.delete(fighterId);
+    expect(
+      resolveTriggeredUsesAfterAttackDamage({
+        state: { ...state, combatants: gone },
+        fills: noFills,
+        afterDamage: before.afterDamage,
+      }),
+    ).toMatchObject({ tag: "ok" });
+    // The creature it will attack is chosen when its turn comes, so a dead
+    // first target does not stop it.
+    const goblin = state.combatants.get(goblinId);
+    if (goblin === undefined || goblin.positiveHpUnconscious !== null)
+      throw new Error("Expected the conscious Goblin.");
+    expect(
+      resolveTriggeredUsesAfterAttackDamage({
+        state: {
+          ...state,
+          combatants: new Map(state.combatants).set(goblinId, {
+            ...goblin,
+            hp: Hp(0),
+          }),
+        },
+        fills: noFills,
+        afterDamage: before.afterDamage,
+      }),
+    ).toMatchObject({ tag: "followUpAttack", useRef: cleaveRef });
   });
 });

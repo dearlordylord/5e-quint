@@ -21,7 +21,7 @@ import {
   triggeredUseFollowUp,
   triggeredUseFollowUpFill,
   type TriggeredUseBodyResult,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
   type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
 
@@ -42,7 +42,7 @@ export function remarkableAthleteHitUseEntry(
     readonly fills: TriggeredUseFills;
   },
   point: BattleAttackOutcomePoint,
-): TriggeredUseEntry | null {
+): TriggeredUseBodyEntry | null {
   if (!input.criticalHit) return null;
   const useRef = remarkableAthleteCriticalHitMovementRef(
     input.state.combatants.get(input.actorId),

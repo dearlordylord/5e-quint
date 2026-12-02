@@ -147,6 +147,10 @@ export function resumeInterruptedProcedure(
       firstTargetId: continuation.firstTargetId,
       attack: continuation.attack,
       fills: continuation.fills,
+      ...optionalProperty(
+        "hitUsesAfterDamage",
+        continuation.hitUsesAfterDamage,
+      ),
       handledInterruptTrigger:
         handledInterruptTrigger === "afterDamage"
           ? undefined
@@ -160,6 +164,10 @@ export function resumeInterruptedProcedure(
       firstTargetId: continuation.firstTargetId,
       attack: continuation.attack,
       fills: continuation.fills,
+      ...optionalProperty(
+        "hitUsesAfterDamage",
+        continuation.hitUsesAfterDamage,
+      ),
       handledInterruptTrigger:
         handledInterruptTrigger === "afterDamage"
           ? undefined
@@ -926,11 +934,21 @@ function openAttackDamageAfterDamageSequence(input: {
         hitUsesAfterDamage: {
           ...primary.hitAfterDamage,
           damageAmount: input.frame.afterDamageEvent.damageAmount,
+          resumeAfter: { kind: "attackDamage" },
         },
       }),
     ),
-    byAttackDamageContinuationKind("damageOnly", () =>
-      openAfterDamageSequenceInterruptWindow(common),
+    byAttackDamageContinuationKind("damageOnly", ({ primaryAttackFollowUp }) =>
+      primaryAttackFollowUp === undefined
+        ? openAfterDamageSequenceInterruptWindow(common)
+        : // A follow-up attack's damage: the hit's things ordered after the
+          // follow-up attack come once a Reaction to its damage has had its
+          // turn.
+          openPrimaryAttackAfterDamageSequenceInterruptWindow({
+            ...common,
+            ...primaryAttackFollowUp,
+            attackResolvers: input.attackResolvers,
+          }),
     ),
     Match.exhaustive,
   );

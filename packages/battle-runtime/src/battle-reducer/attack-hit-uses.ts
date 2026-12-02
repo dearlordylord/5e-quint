@@ -24,10 +24,13 @@ import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-move
 import { invalidResult } from "./result-helpers.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
+  followUpAttackEntry,
   resolveTriggeredUsesAtPoint,
   resolveTriggeredUsesBeforeAttackDamage,
   triggeredUsesAfterAttackDamageFromOrder,
   type EarlierTriggeredUses,
+  type OfferedFollowUpAttack,
+  type TriggeredUseBodyEntry,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
   type TriggeredUsesAfterAttackDamage,
@@ -48,18 +51,21 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
   readonly brutalStrike: BrutalStrikeSelection | null;
   /** Whether the attack is part of the Attack action. */
   readonly attackAction: boolean;
+  /** The follow-up attacks the hit offers (Cleave's, Horde Breaker's). */
+  readonly followUpAttacks: readonly OfferedFollowUpAttack[];
 };
 
 /**
  * The uses at a weapon attack's hit point, as one stage: Remarkable Athlete,
  * Stunning Strike, Open Hand Technique, Push, Topple, Punch and Grab and
  * Brutal Strike's effect are offered with their decisions, and with the
- * attack's damage they are the things that happen at the hit, in the order the
- * turn's creature gives them (ASSUMPTIONS.md A88). The uses ordered before the
- * damage run here; Sap, which just happens and acts on nothing another use
- * reads, comes after them. The uses ordered after the damage come back, to run
- * once the damage is dealt. On a miss nothing is offered, so an order,
- * decision or follow-up for this point is invalid.
+ * attack's damage and its follow-up attacks (Cleave's, Horde Breaker's) they
+ * are the things that happen at the hit, in the order the turn's creature
+ * gives them (ASSUMPTIONS.md A88). The uses ordered before the damage run
+ * here; Sap, which just happens and acts on nothing another use reads, comes
+ * after them. The things ordered after the damage come back, to run once the
+ * damage is dealt. On a miss nothing is offered, so an order, decision or
+ * follow-up for this point is invalid.
  */
 export function resolveAttackHitUses(input: AttackHitUsesInput):
   | (Extract<TriggeredUseBodyResult, { readonly tag: "ok" }> & {
@@ -97,13 +103,15 @@ export function resolveAttackHitUses(input: AttackHitUsesInput):
 }
 
 /**
- * The uses at a weapon attack's hit that its order put after the damage,
- * rebuilt on the battle as it stands once a Reaction to the damage has had its
+ * The things at a weapon attack's hit that its order put after `resumeAfter`
+ * (the damage, or a follow-up attack after it), rebuilt on the battle as it
+ * stands once a Reaction to the damage, or the follow-up attack, has had its
  * turn (ASSUMPTIONS.md A90).
  */
 export function attackHitUsesAfterDamage(
   input: AttackHitUsesInput,
   earlier: EarlierTriggeredUses,
+  resumeAfter: Parameters<typeof triggeredUsesAfterAttackDamageFromOrder>[2],
 ): TriggeredUsesAfterAttackDamage {
   const point = attackHitPoint(input.attackRollHoleId);
   return triggeredUsesAfterAttackDamageFromOrder(
@@ -114,6 +122,7 @@ export function attackHitUsesAfterDamage(
       entries: attackHitUseEntries(input, point),
     },
     earlier,
+    resumeAfter,
   );
 }
 
@@ -135,6 +144,7 @@ export function attackHitUsesAfterDamageWork(
     : {
         ...attackHitAfterDamage(input),
         damageAmount: damageAmount(input.damageDealt.damageAmount),
+        resumeAfter: { kind: "attackDamage" },
       };
 }
 
@@ -213,6 +223,7 @@ function attackHitUseEntries(
           },
           point,
         ),
+    ...input.followUpAttacks.map(followUpAttackEntry),
   ].flatMap((entry) => (entry === null ? [] : [entry]));
 }
 
@@ -230,7 +241,7 @@ type AnyAttackHitUseInput = {
 function anyAttackHitUseEntries(
   input: AnyAttackHitUseInput,
   point: BattleAttackOutcomePoint,
-): readonly TriggeredUseEntry[] {
+): readonly TriggeredUseBodyEntry[] {
   const entry = remarkableAthleteHitUseEntry(input, point);
   return entry === null ? [] : [entry];
 }

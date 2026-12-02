@@ -908,8 +908,12 @@ before the damage run before it is dealt; the uses ordered after it are
 decided once it is dealt, each when its turn comes. A use whose owner, or a
 creature it acts on, is dead by then is skipped; a creature dying at 0 Hit
 Points is still alive. Brutal Strike's extra die stays part of the attack's
-damage roll, not a separate thing in the order. Slow, whose trigger needs the
-damage dealt, comes after the whole set.
+damage roll, not a separate thing in the order. Cleave's and Horde Breaker's
+extra attack is one of the things too: the model orders it after the damage,
+with the uses ordered there, and a hit offering both asks for their order. An
+extra attack whose owner is dead by its turn is skipped; the creature it
+attacks is chosen when its turn comes. Slow, whose trigger needs the damage
+dealt, comes after the whole set.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Simultaneous Effects": "If two or more things happen at the same time on a
@@ -923,7 +927,14 @@ attack hits, and the rule doesn't say whether the damage is among the things
 ordered. The model orders it with them, and adds Brutal Strike's extra die
 ("the target takes an extra 1d10 damage of the same type dealt by the
 weapon", `.references/srd-5.2.1/classes.md`, "Level 9: Brutal Strike") to the
-damage roll rather than ordering it apart. The rules don't say what becomes
+damage roll rather than ordering it apart. Cleave ("If you hit a creature
+with a melee attack roll using this weapon, you can make a melee attack roll
+with the weapon against a second creature", `.references/srd-5.2.1/equipment.md`,
+"Cleave") and Horde Breaker ("when you make an attack with a weapon, you can
+make another attack with the same weapon against a different creature",
+`.references/srd-5.2.1/classes.md`, "Horde Breaker") give another attack when
+the first is made, and say nothing of where it falls among the hit's other
+effects. The rules don't say what becomes
 of a use ordered after the damage when the damage kills its target or owner.
 A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
 "Dead"), and a dead owner can't choose, so the model skips the use rather than

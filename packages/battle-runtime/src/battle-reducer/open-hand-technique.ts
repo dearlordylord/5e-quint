@@ -52,7 +52,7 @@ import {
   triggeredUseFollowUpFill,
   type TriggeredUseFollowUp,
   type TriggeredUseBodyResult,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
 } from "./triggered-use-stage.ts";
 import {
   stateWithUnitFeatureSavingThrowRelationships,
@@ -96,7 +96,7 @@ export function openHandTechniqueHitUseEntry(
     readonly fills: TriggeredUseFills;
   },
   point: BattleAttackOutcomePoint,
-): TriggeredUseEntry | null {
+): TriggeredUseBodyEntry | null {
   const hit = openHandTechniqueHit(input);
   if (hit === null) return null;
   const saveHole = triggeredUseFollowUp(

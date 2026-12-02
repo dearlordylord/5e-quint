@@ -32,7 +32,7 @@ import {
   type ChosenTriggeredUse,
   type OfferedTriggeredUse,
   type TriggeredUseBodyResult,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
   type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
 import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
@@ -123,7 +123,7 @@ export function weaponMasteryHitUseEntries(
     readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   },
   point: BattleAttackOutcomePoint,
-): readonly TriggeredUseEntry[] {
+): readonly TriggeredUseBodyEntry[] {
   const push = weaponMasteryPushCanMoveTarget(input.state, input.target)
     ? offeredWeaponMasteryUse(input, WEAPON_MASTERY_PUSH_SUPPORT_PROFILE, point)
     : null;
@@ -150,7 +150,7 @@ function pushUseEntry(
   },
   point: BattleAttackOutcomePoint,
   push: OfferedWeaponMasteryUse,
-): TriggeredUseEntry {
+): TriggeredUseBodyEntry {
   const freshFactsStep = triggeredUseFollowUp(
     point,
     push.useRef,
@@ -253,7 +253,7 @@ function toppleUseEntry(
   input: WeaponMasteryUseInput,
   point: BattleAttackOutcomePoint,
   topple: OfferedWeaponMasteryUse,
-): TriggeredUseEntry {
+): TriggeredUseBodyEntry {
   const saveHole = triggeredUseFollowUp(
     point,
     topple.useRef,

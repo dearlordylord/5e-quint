@@ -30,7 +30,7 @@ import {
   type ChosenTriggeredUse,
   type EarlierTriggeredUses,
   type TriggeredUseBodyResult,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
   type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
 
@@ -62,7 +62,7 @@ type PunchAndGrabHit = {
 export function punchAndGrabHitUseEntry(
   input: PunchAndGrabHitInput,
   point: BattleAttackOutcomePoint,
-): TriggeredUseEntry | null {
+): TriggeredUseBodyEntry | null {
   const hit = punchAndGrabHit(input);
   if (hit === null) return null;
   const steps = {

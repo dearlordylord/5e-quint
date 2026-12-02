@@ -38,6 +38,7 @@ import {
   fighterAttackSubject,
   attackExecutionSelectionForSubjectForTest,
   goblinAttackSubject,
+  huntersPreyUnitRef,
   attackInitialTargetHole,
   attackRollHoleAfterTarget,
   attackDamageHoleAfterHit,
@@ -115,7 +116,10 @@ import {
   fighterRemarkableAthleteUnitId,
   linkedDefenseResistanceDamageShareUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { followUpAttackWithSameWeapon } from "./battle-reducer/attack-roll.ts";
+import {
+  followUpAttackWithSameWeapon,
+  WEAPON_MASTERY_CLEAVE_DECISION_HOLE,
+} from "./battle-reducer/attack-roll.ts";
 import { CLEAVE_SECOND_TARGET_FACT_QUESTION } from "./procedure-admission/follow-up-attack.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
@@ -1925,6 +1929,59 @@ describe("battle runtime: Weapon Mastery", () => {
     ).toEqual([fighterId]);
   });
 
+  test("Weapon Mastery Cleave is offered only when the attack hits", () => {
+    const state = startBattleRight({
+      battleId: battleId("battle-weapon-mastery-cleave-miss"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: masteryCleaveUnitRefs(),
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        }),
+        statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
+        statBlockCreatureInit({
+          combatantId: skeletonId,
+          statBlockName: "Second Target",
+          initiative: 9,
+        }),
+      ],
+    });
+    const subject = fighterAttackSubject(state, "Greataxe");
+    const target = attackInitialTargetHole(state, subject);
+    const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
+    const missFills = [
+      attackTargetFill(
+        target,
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(subject),
+      ),
+      attackRollFill(roll, { total: 5, naturalD20: 2 }),
+    ];
+    const missed = requireResolved(
+      resolveBattleSubject({ state, subject, fills: missFills }),
+    );
+    expect(missed.state.combatants.get(goblinId)?.hp).toBe(
+      state.combatants.get(goblinId)?.hp,
+    );
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...missFills,
+          unitFeatureDecisionFill(WEAPON_MASTERY_CLEAVE_DECISION_HOLE, "use"),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Weapon Mastery additional weapon attack is only valid after an eligible weapon hit.",
+    });
+  });
+
   test("Cleave applies a fresh Ray of Enfeeblement damage penalty after Remarkable Athlete movement", () => {
     const remarkableAthlete = unitLibrary.requireUnit(
       fighterRemarkableAthleteUnitId,
@@ -2962,6 +3019,8 @@ describe("battle runtime: Weapon Mastery", () => {
       options: {
         readonly concentratingGoblin?: boolean;
         readonly reactionAttack?: "opportunityAttack" | "releaseReadiedAttack";
+        /** A Skeleton beside the Goblin, for a follow-up attack. */
+        readonly secondTarget?: boolean;
       } = {},
     ) {
       let session = startBattleSessionRight({
@@ -2976,6 +3035,15 @@ describe("battle runtime: Weapon Mastery", () => {
           }),
           characterSeed({ initiative: 20, ...fighter }),
           statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
+          ...(options.secondTarget === true
+            ? [
+                statBlockCreatureInit({
+                  combatantId: skeletonId,
+                  statBlockName: "Second Target",
+                  initiative: 9,
+                }),
+              ]
+            : []),
         ],
       });
       const goblin = session.state.combatants.get(goblinId);
@@ -3529,6 +3597,99 @@ describe("battle runtime: Weapon Mastery", () => {
         table.answer(unitFeatureDecisionFill(decision, "decline")).tag,
       ).toBe("settled");
       expect(table.state().combatants.get(goblinId)?.hp).toBe(Hp(6));
+    });
+
+    test("comes after Cleave's damage, and Horde Breaker ordered after Cleave is still decided", () => {
+      const table = readiedWizardTable(
+        "battle-cleave-damage-reaction-then-horde-breaker",
+        {
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            ...masteryCleaveUnitRefs(),
+          ],
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        },
+        "Greataxe",
+        { secondTarget: true },
+      );
+      const selection = attackExecutionSelectionForSubjectForTest(
+        table.subject,
+      );
+      const rollHole = pendingHole(
+        table.answer(
+          attackTargetFill(
+            attackInitialTargetHole(table.state(), table.subject),
+            fighterId,
+            goblinId,
+            selection,
+          ),
+        ),
+        "attackRoll",
+      );
+      const orderHole = pendingHole(
+        table.answer(attackRollFill(rollHole, { total: 15, naturalD20: 10 })),
+        "simultaneousEffectOrder",
+      );
+      const damageHole = pendingHole(
+        table.answer(
+          simultaneousEffectOrderFill(orderHole, [
+            "The attack's damage",
+            "Use Cleave",
+            "Use Horde Breaker",
+          ]),
+        ),
+        "rolledDice",
+      );
+      const cleaveDecision = pendingHole(
+        table.decline(table.answer(damageRollFill(damageHole, 1))),
+        "unitFeatureDecision",
+      );
+      expect(cleaveDecision).toMatchObject({ label: "Use Cleave" });
+      const cleaveTarget = pendingHole(
+        table.answer(unitFeatureDecisionFill(cleaveDecision, "use")),
+        "targetChoice",
+      );
+      const cleaveRoll = pendingHole(
+        table.answer(
+          targetFill(cleaveTarget, skeletonId, [
+            attackTargetSpatialFact(fighterId, skeletonId, selection),
+            {
+              kind: "cleaveSecondTargetWithin5FeetOfFirstTarget" as const,
+              attackerId: fighterId,
+              firstTargetId: goblinId,
+              secondTargetId: skeletonId,
+            },
+          ]),
+        ),
+        "attackRoll",
+      );
+      const cleaveDamage = pendingHole(
+        table.answer(attackRollFill(cleaveRoll, { total: 15, naturalD20: 10 })),
+        "rolledDice",
+      );
+      const skeletonHp = table.state().combatants.get(skeletonId)?.hp ?? 0;
+      const cleaveDamaged = table.answer(damageRollFill(cleaveDamage, 1));
+      // The Wizard's Reaction to Cleave's damage comes before Horde Breaker.
+      expect(pendingFrontier(cleaveDamaged)).toMatchObject({
+        kind: "interruptDecision",
+        trigger: "afterDamage",
+      });
+      expect(table.state().combatants.get(skeletonId)?.hp ?? 0).toBeLessThan(
+        skeletonHp,
+      );
+      const hordeDecision = pendingHole(
+        table.decline(cleaveDamaged),
+        "unitFeatureDecision",
+      );
+      expect(hordeDecision).toMatchObject({ label: "Use Horde Breaker" });
+      expect(
+        table.answer(unitFeatureDecisionFill(hordeDecision, "decline")).tag,
+      ).toBe("settled");
+      expect(
+        table.state().currentTurnResources
+          .weaponMasteryCleaveAttackersUsedThisTurn,
+      ).toEqual([fighterId]);
     });
 
     test("comes before the Slow decision", () => {
