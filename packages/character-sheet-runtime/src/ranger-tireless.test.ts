@@ -2,13 +2,27 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L10-SHEET-RANGER-TIRELESS ranger_tireless
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L10-SHEET-RANGER-TIRELESS ranger_tireless
 // UNIT-IDENTITY-REPLAY: L10-SHEET-RANGER-TIRELESS ranger_tireless doUseRangerTireless
+import {
+  advanceCharacterBuildClassLevel,
+  characterBuildHitPoints,
+  characterBuildUnitRefs,
+  finalizeCharacterDraft,
+} from "@dnd/character-creation-runtime";
+import {
+  completeSupportedProgressionDraft,
+  constitutionModifierOf,
+  testProgression,
+} from "@dnd/character-creation-runtime/test-support";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   buildUnitCatalog,
   defineSrdUnitCollection,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
+import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-core";
+import { Option } from "effect";
 import { describe, expect, it, test } from "vitest";
+import { characterSheetSpellAccessesForBuild } from "./class-feature-spells.ts";
 
 import {
   CHARACTER_SHEET_SHORT_REST_TICKS,
@@ -81,6 +95,169 @@ const selectedUnitIdentityReplays = [
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
 describe("Character Sheet runtime / Ranger Tireless", () => {
+  test("a Ranger advances from level 9 to 10 and uses Tireless on the resulting Sheet", () => {
+    const draft = completeSupportedProgressionDraft({
+      draftId: "draft:ranger-tireless-advancement",
+      unitLibrary,
+      progression: testProgression(
+        unitLibrary,
+        authoredUnitId("class_ranger"),
+        9,
+      ),
+      standardArrayAssignment: {
+        str: 13,
+        dex: 15,
+        con: 14,
+        int: 8,
+        wis: 12,
+        cha: 10,
+      },
+    });
+    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+    if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
+    const rangerNine = finalized.build;
+    const levelGain = {
+      classUnitId: rangerNine.progression.startingClass,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+    } as const;
+    const rangerNineSpells = rangerNine.spellcasting?.sources.find(
+      (source) => source.sourceUnitId === "class_ranger",
+    )?.preparedSpells;
+    expect(rangerNineSpells).toHaveLength(9);
+    expect(rangerNineSpells).not.toContain("hunters_mark");
+
+    expect(
+      advanceCharacterBuildClassLevel({
+        build: rangerNine,
+        unitLibrary,
+        levelGain: {
+          ...levelGain,
+          tag: "classLevelGainWithListPreparedSpellcasting",
+          preparedSpellcasting: {
+            gainedPreparedSpells: [authoredUnitId("goodberry")],
+          },
+        },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { code: "invalidListPreparedSpellGainCount", expectedGains: 0 },
+    });
+
+    const replaceSpellId = rangerNineSpells?.[0];
+    if (rangerNineSpells === undefined || replaceSpellId === undefined) {
+      throw new Error("Expected a prepared Ranger spell to replace.");
+    }
+    const selectedSpellId = authoredUnitId("jump");
+    expect(rangerNineSpells).not.toContain(selectedSpellId);
+    expect(
+      classSpellListForClassName({ unitLibrary, className: "ranger" })?.leveled,
+    ).toContainEqual({ spellId: selectedSpellId, spellLevel: 1 });
+    expect(Option.isSome(unitLibrary.getUnit(selectedSpellId))).toBe(true);
+    expect(
+      advanceCharacterBuildClassLevel({
+        build: rangerNine,
+        unitLibrary,
+        levelGain: {
+          ...levelGain,
+          tag: "classLevelGainWithListPreparedSpellcasting",
+          preparedSpellcasting: {
+            gainedPreparedSpells: [],
+            preparedSpellReplacement: { replaceSpellId, selectedSpellId },
+          },
+        },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { code: "listPreparedSpellReplacementRequiresLongRest" },
+    });
+
+    const rangerTen = requireSuccess(
+      advanceCharacterBuildClassLevel({
+        build: rangerNine,
+        unitLibrary,
+        levelGain: { ...levelGain, tag: "classLevelGain" },
+      }),
+    );
+    const rangerNineHp = requireSuccess(
+      characterBuildHitPoints(rangerNine, unitLibrary),
+    );
+    const rangerTenHp = requireSuccess(
+      characterBuildHitPoints(rangerTen, unitLibrary),
+    );
+    expect(rangerTenHp.maximum - rangerNineHp.maximum).toBe(
+      6 + constitutionModifierOf(rangerNine),
+    );
+    expect(rangerTenHp.hitDice).toEqual([
+      { classUnitId: "class_ranger", dieSize: 10, total: 10 },
+    ]);
+    const tirelessId = authoredUnitId("ranger_tireless");
+    expect(
+      characterBuildUnitRefs(rangerNine, unitLibrary).filter(
+        (ref) => ref.unitId === tirelessId,
+      ),
+    ).toHaveLength(0);
+    expect(
+      characterBuildUnitRefs(rangerTen, unitLibrary).filter(
+        (ref) => ref.unitId === tirelessId,
+      ),
+    ).toHaveLength(1);
+    expect(
+      rangerTen.spellcasting?.sources.find(
+        (source) => source.sourceUnitId === "class_ranger",
+      )?.preparedSpells,
+    ).toEqual(rangerNineSpells);
+    expect(rangerTen.spellcasting?.slotPools.spellcasting?.slots).toEqual([
+      { spellLevel: 1, count: 4 },
+      { spellLevel: 2, count: 3 },
+      { spellLevel: 3, count: 2 },
+    ]);
+
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:ranger-tireless-advancement"),
+        build: rangerTen,
+        unitLibrary,
+        currentHp: Hp(rangerTenHp.maximum),
+        tempHp: Hp(0),
+        exhaustionLevel: 2,
+      }),
+    );
+    const markAccess = requireSuccess(
+      characterSheetSpellAccessesForBuild({
+        build: sheet.build,
+        unitLibrary,
+      }),
+    ).filter((access) => access.spellId === "hunters_mark");
+    expect(markAccess).toEqual([
+      {
+        source: "classFeature",
+        sourceUnitId: "ranger_favored_enemy",
+        spellId: "hunters_mark",
+        spellcastingAbility: "wis",
+        preparation: "alwaysPrepared",
+      },
+    ]);
+    const used = requireSuccess(
+      useRangerTirelessTemporaryHitPoints({
+        sheet,
+        unitLibrary,
+        tirelessRoll: DieRollResult(8),
+      }),
+    );
+    expect(used.hitPoints.tempHp).toBeGreaterThan(0);
+    const expenditure = {
+      tag: "useCountResource",
+      unitId: tirelessId,
+      expended: resourceCount(1),
+    };
+    expect(used.resourceExpenditures).toContainEqual(expenditure);
+    const rested = requireSuccess(
+      completeShortRest({ sheet: used, unitLibrary }),
+    );
+    expect(rested.exhaustionLevel).toBe(1);
+    expect(rested.resourceExpenditures).toContainEqual(expenditure);
+  });
+
   it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions =

@@ -33255,7 +33255,7 @@
       "className": "Ranger",
       "concept": "Ranger spell list Hunter's Mark",
       "existingSdkScenario": {
-        "label": "level1-sdk-raw-integration: Ranger Hunter's Mark resolves from a level-1 prepared spell-list choice through a Spell Slot",
+        "label": "level1-sdk-raw-integration: Ranger Favored Enemy keeps Hunter's Mark available through a Spell Slot at level 1",
         "path": "packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts",
         "rawSources": [
           ".references/srd-5.2.1/classes.md:6396-6419",
@@ -83654,7 +83654,7 @@
       "className": "Ranger",
       "evidenceNeedles": [],
       "existingSdkScenario": {
-        "label": "level1-sdk-raw-integration: Ranger Hunter's Mark resolves from a level-1 prepared spell-list choice through a Spell Slot",
+        "label": "level1-sdk-raw-integration: Ranger Favored Enemy keeps Hunter's Mark available through a Spell Slot at level 1",
         "path": "packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts",
         "rawSources": [
           ".references/srd-5.2.1/classes.md:6396-6419",
@@ -83664,12 +83664,12 @@
       },
       "helperNeedles": [
         {
-          "anchor": "function finalizedLevelOneRangerSpellListHuntersMarkBuild(): CharacterBuild",
+          "anchor": "function finalizedLevelOneRangerHuntersMarkBuild(): CharacterBuild",
           "needles": [
             "finalizedLevelOneRangerBuild({",
-            "draftIdText: \"draft:l1-sdk-ranger-hunters-mark-spell-slot\"",
-            "expectedBuildLabel: \"Ranger Hunter's Mark Spell Slot\"",
-            "preparedSpells: [huntersMarkSpellId, \"cure_wounds\"]"
+            "draftIdText: \"draft:l1-sdk-ranger-hunters-mark\"",
+            "expectedBuildLabel: \"Ranger Hunter's Mark\"",
+            "preparedSpells: [\"cure_wounds\", \"ensnaring_strike\"]"
           ]
         },
         {
@@ -83738,11 +83738,12 @@
       "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_hunters_mark",
       "rowKey": "spell-level-1:Ranger:hunters_mark",
       "tracerNeedles": [
-        "const rangerBuild = finalizedLevelOneRangerSpellListHuntersMarkBuild();",
+        "const rangerBuild = finalizedLevelOneRangerHuntersMarkBuild();",
         "sourceUnitId: \"class_ranger\"",
         "spellcastingAbility: \"wis\"",
+        "preparedSpells: expect.arrayContaining([\"cure_wounds\", \"ensnaring_strike\"])",
+        "expect(rangerSpellcasting?.preparedSpells).not.toContain(",
         "huntersMarkSpellId",
-        "\"cure_wounds\"",
         "slots: [{ spellLevel: 1, count: 2 }]",
         "assertLevelOneHuntersMarkSpellSlot({",
         "casterId: huntersMarkSpellSlotRangerId"

@@ -11,10 +11,12 @@ export function reselectFighterMastery(
   sheet: CharacterSheet,
   unitLibrary: UnitCatalog,
 ) {
-  const original = retainCharacterSheet({
-    sheet,
-    unitLibrary,
-  }).sheet.build.mutableFeatureSelections.find(
+  const original = success(
+    retainCharacterSheet({
+      sheet,
+      unitLibrary,
+    }),
+  ).sheet.build.mutableFeatureSelections.find(
     (selection) => selection.kind === "weaponMastery",
   );
   if (original === undefined)

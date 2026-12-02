@@ -20,6 +20,7 @@ import {
   creationChoiceOptionId,
   decodeStoredCharacterBuild,
   finalizeCharacterDraft,
+  longRestPreparationSource,
   replaceCharacterBuildPreparedSpell,
   restoreCharacterBuild,
   retainCharacterBuild,
@@ -32,10 +33,12 @@ import {
   characterEquipmentItemId,
   characterEquipmentItemUnitId,
 } from "./types.ts";
+import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
 import { characterBuildFeaturesWithWeaponMasterySelections } from "./mutable-class-choices.ts";
 import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
   CLASS_SUBCLASS_CHOICE_KEY,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
 } from "./phase1-manifest.ts";
@@ -57,7 +60,7 @@ function success<A, E>(result: Result.Result<A, E>): A {
 }
 
 function retain(build: CharacterBuild): StoredCharacterBuild {
-  return retainCharacterBuild({ build, unitLibrary });
+  return success(retainCharacterBuild({ build, unitLibrary }));
 }
 
 function restore(retained: StoredCharacterBuild) {
@@ -1193,23 +1196,348 @@ test("restoring with the caller's support profile checks the original class path
   });
 });
 
-test("retained preparation cannot claim a replacement from a list-prepared class", () => {
-  const retained = retain(buildFor("cleric", 1));
-  const sourceUnitId = unitId("class_cleric");
+function buildWithPreparedChoices(
+  sourceUnitId: ReturnType<typeof unitId>,
+  level: number,
+  spellIds: readonly ReturnType<typeof unitId>[],
+): CharacterBuild {
+  const draft = completeSupportedProgressionDraft({
+    draftId: `rest-preparation-${sourceUnitId}-${spellIds.join("-")}`,
+    unitLibrary,
+    progression: testProgression(unitLibrary, sourceUnitId, level),
+    fixtureOptionIds: ({ choiceKey }) =>
+      choiceKey === "class_prepared_spell_choices"
+        ? spellIds.map(creationChoiceOptionId)
+        : undefined,
+  });
+  const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+  if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
+  return finalized.build;
+}
+
+test("Ranger replay applies preparation between gains and accepts reselecting an earlier gained spell", () => {
+  const mark = unitId("hunters_mark");
+  const starting = buildWithPreparedChoices(unitId("class_ranger"), 2, [
+    unitId("cure_wounds"),
+    unitId("ensnaring_strike"),
+    unitId("goodberry"),
+  ]);
+  const sourceUnitId = starting.progression.startingClass;
+  const sourceFor = (build: CharacterBuild) =>
+    success(longRestPreparationSource({ build, sourceUnitId, unitLibrary }));
+  const startingSource = sourceFor(starting);
+  const startingIds = startingSource.source.preparedSpells;
+  const [earlierGain, replacement] = [...startingSource.eligible].filter(
+    (spellId) => !startingIds.includes(spellId) && spellId !== mark,
+  );
+  if (earlierGain === undefined || replacement === undefined)
+    throw new Error("Ranger fixture needs two unprepared class spells.");
+
+  const gain = (build: CharacterBuild, spellId: typeof earlierGain) =>
+    advanceWithRequiredClassChoices({
+      build,
+      unitLibrary,
+      levelGain: {
+        tag: "classLevelGainWithListPreparedSpellcasting",
+        classUnitId: sourceUnitId,
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: { gainedPreparedSpells: [spellId] },
+      },
+    });
+
+  const three = success(gain(starting, earlierGain));
+  const earnedIds = [...startingIds, earlierGain];
+  const noSwap = retain(three);
+  expect(noSwap.preparedSpells).toEqual([]);
+  expect(noSwap.development.levelGains[0]).not.toHaveProperty(
+    "preparedSpellIdsBeforeGain",
+  );
+  expect(sourceFor(success(restore(noSwap))).source.preparedSpells).toEqual(
+    earnedIds,
+  );
+
+  const accepted = noSwap.development.levelGains[0];
+  const replacedSpell = startingIds[0];
+  if (
+    accepted?.gain.tag !== "classLevelGainWithListPreparedSpellcasting" ||
+    replacedSpell === undefined
+  ) {
+    throw new Error("Expected the Ranger's accepted spell gain.");
+  }
+  const oldGain = {
+    ...accepted.gain,
+    classUnitId: sourceUnitId,
+    preparedSpellcasting: {
+      ...accepted.gain.preparedSpellcasting,
+      preparedSpellReplacement: {
+        replaceSpellId: replacedSpell,
+        selectedSpellId: replacement,
+      },
+    },
+  };
+  const historical = {
+    ...noSwap,
+    development: {
+      ...noSwap.development,
+      levelGains: [{ gain: oldGain }],
+    },
+  };
+  const restoredHistorical = success(restore(historical));
+  expect(sourceFor(restoredHistorical).source.preparedSpells).toEqual([
+    replacement,
+    ...startingIds.slice(1),
+    earlierGain,
+  ]);
+  expect(retain(restoredHistorical)).toEqual(historical);
+  expect(
+    advanceWithRequiredClassChoices({
+      build: starting,
+      unitLibrary,
+      levelGain: {
+        tag: oldGain.tag,
+        classUnitId: sourceUnitId,
+        hitPointRule: oldGain.hitPointRule,
+        preparedSpellcasting: oldGain.preparedSpellcasting,
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { code: "listPreparedSpellReplacementRequiresLongRest" },
+  });
+
+  const playedIds = [...startingIds, replacement];
+  const played = success(
+    restore({
+      ...noSwap,
+      preparedSpells: [{ sourceUnitId, preparedSpellIds: playedIds }],
+    }),
+  );
+  expect(retain(played).preparedSpells).toEqual([
+    { sourceUnitId, preparedSpellIds: playedIds },
+  ]);
+  expect(gain(three, earlierGain)).toMatchObject({
+    _tag: "Failure",
+    failure: { code: "duplicateListPreparedSpellSelection" },
+  });
+
+  const four = success(gain(played, earlierGain));
+  const retained = retain(four);
+  expect(retained.preparedSpells).toEqual([]);
+  expect(
+    retained.development.levelGains.map(
+      (entry) => entry.preparedSpellIdsBeforeGain,
+    ),
+  ).toEqual([undefined, playedIds]);
+  expect(sourceFor(success(restore(retained))).source.preparedSpells).toEqual([
+    ...playedIds,
+    earlierGain,
+  ]);
+
+  const [first, second] = retained.development.levelGains;
+  if (first === undefined || second === undefined)
+    throw new Error("Ranger fixture needs two accepted gains.");
   expect(
     restore({
       ...retained,
-      preparedSpells: [{ sourceUnitId, preparedSpellIds: [unitId("bless")] }],
+      development: {
+        ...retained.development,
+        levelGains: [
+          first,
+          { ...second, preparedSpellIdsBeforeGain: earnedIds },
+        ],
+      },
     }),
-  ).toEqual(
-    Result.fail({
-      tag: "invalidRetainedPreparation",
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidLevelGainPreparation",
+      cause: { sourceUnitId, message: expect.stringContaining("must differ") },
+    },
+  });
+  expect(
+    restore({
+      ...retained,
+      development: {
+        ...retained.development,
+        levelGains: [
+          first,
+          { ...second, preparedSpellIdsBeforeGain: [...startingIds, mark] },
+        ],
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidLevelGainPreparation",
       cause: {
         sourceUnitId,
-        message: "Prepared Spell replacement requires Spellbook Spellcasting.",
+        message: expect.stringContaining(
+          "hunters_mark, which is already prepared",
+        ),
+      },
+    },
+  });
+  const { preparedSpellIdsBeforeGain: _, ...withoutCheckpoint } = second;
+  expect(
+    restore({
+      ...retained,
+      development: {
+        ...retained.development,
+        levelGains: [first, withoutCheckpoint],
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidLevelGain",
+      cause: { code: "duplicateListPreparedSpellSelection" },
+    },
+  });
+});
+
+test("retained Ranger preparation validates count, order, distinctness and class-local eligibility", () => {
+  const build = buildFor("ranger", 1);
+  const sourceUnitId = build.progression.startingClass;
+  const { source, eligible, replacementCount } = success(
+    longRestPreparationSource({
+      build,
+      unitLibrary,
+      sourceUnitId,
+    }),
+  );
+  expect(replacementCount).toBe(1);
+  const [first, second] = source.preparedSpells;
+  if (first === undefined || second === undefined)
+    throw new Error("Ranger fixture needs two selected spells.");
+  const retained = retain(build);
+  const withSpells = (preparedSpellIds: readonly (typeof first)[]) => ({
+    ...retained,
+    preparedSpells: [{ sourceUnitId, preparedSpellIds }],
+  });
+  for (const [spells, reason] of [
+    [[first, second], "must differ"],
+    [[first], "earned number"],
+    [[first, first], "distinct spells"],
+    [[first, unitId("spike_growth")], "owning class level"],
+    [[first, unitId("bless")], "owning class level"],
+  ] as const) {
+    expect(restore(withSpells(spells))).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "invalidRetainedPreparation",
+        cause: { sourceUnitId, message: expect.stringContaining(reason) },
+      },
+    });
+  }
+  expect(
+    retain(success(restore(withSpells([second, first])))).preparedSpells,
+  ).toEqual(withSpells([second, first]).preparedSpells);
+  const cumulative = [...eligible]
+    .filter(
+      (spellId) =>
+        !source.preparedSpells.includes(spellId) &&
+        spellId !== unitId("hunters_mark"),
+    )
+    .slice(0, 2);
+  expect(cumulative).toHaveLength(2);
+  const changed = withSpells(cumulative);
+  expect(retain(success(restore(changed))).preparedSpells).toEqual(
+    changed.preparedSpells,
+  );
+});
+
+test("Ranger canonical restoration rejects counting a first-level automatic spell during creation or a Long Rest", () => {
+  const sourceUnitId = unitId("class_ranger");
+  const mark = unitId("hunters_mark");
+  const cure = unitId("cure_wounds");
+  const ensnaringStrike = unitId("ensnaring_strike");
+  const retained = retain(
+    buildWithPreparedChoices(sourceUnitId, 1, [cure, ensnaringStrike]),
+  );
+  expect(retain(success(restore(retained)))).toEqual(retained);
+  expect(
+    restore({
+      ...retained,
+      preparedSpells: [
+        { sourceUnitId, preparedSpellIds: [mark, ensnaringStrike] },
+      ],
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidRetainedPreparation",
+      cause: { sourceUnitId, message: expect.stringContaining("hunters_mark") },
+    },
+  });
+  const choices = retained.development.creation.choices.map((choice) =>
+    choice.source.tag === "unitChoice" &&
+    choice.source.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY
+      ? {
+          source: choice.source,
+          optionIds: [
+            creationChoiceOptionId(mark),
+            creationChoiceOptionId(ensnaringStrike),
+          ] as const,
+        }
+      : choice,
+  );
+  expect(
+    restore({
+      ...retained,
+      development: {
+        ...retained.development,
+        creation: { ...retained.development.creation, choices },
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { tag: "invalidCreationChoices" },
+  });
+});
+
+test("Paladin retained preparation preserves Divine Smite selected before its automatic grant", () => {
+  const smite = unitId("divine_smite");
+  const bless = unitId("bless");
+  const command = unitId("command");
+  const cure = unitId("cure_wounds");
+  const starting = buildWithPreparedChoices(unitId("class_paladin"), 1, [
+    smite,
+    bless,
+  ]);
+  const sourceUnitId = starting.progression.startingClass;
+  const sourceFor = (build: CharacterBuild) =>
+    success(longRestPreparationSource({ build, sourceUnitId, unitLibrary }));
+  expect(sourceFor(starting).source.preparedSpells).toEqual([smite, bless]);
+  expect(sourceFor(starting).alwaysPrepared.has(smite)).toBe(false);
+
+  const advanced = success(
+    advanceCharacterBuildClassLevel({
+      build: starting,
+      unitLibrary,
+      levelGain: {
+        tag: "classLevelGainWithListPreparedSpellcasting",
+        classUnitId: sourceUnitId,
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: { gainedPreparedSpells: [command] },
       },
     }),
   );
+  expect(sourceFor(advanced).source.preparedSpells).toEqual([
+    smite,
+    bless,
+    command,
+  ]);
+  expect(sourceFor(advanced).alwaysPrepared.has(smite)).toBe(true);
+
+  const preparedSpellIds = [smite, cure, command];
+  const changed = {
+    ...retain(advanced),
+    preparedSpells: [{ sourceUnitId, preparedSpellIds }],
+  };
+  const restored = success(restore(changed));
+  expect(sourceFor(restored).source.preparedSpells).toEqual(preparedSpellIds);
+  expect(sourceFor(restored).alwaysPrepared.has(smite)).toBe(true);
+  expect(retain(restored)).toEqual(changed);
 });
 
 test("a live prep change requires the saved source to exist in the current catalog", () => {
@@ -1383,6 +1711,122 @@ test("Short Rest preparation rejects a missing Spellcasting row for the current 
       sourceUnitId,
       message:
         "Prepared Spell replacement requires an admitted Spellcasting table row.",
+    }),
+  );
+});
+
+test("Cleric Long Rest preparation includes earned Life Domain spell tiers", () => {
+  const sourceUnitId = unitId("class_cleric");
+  const alwaysPreparedAt = (level: number) =>
+    success(
+      longRestPreparationSource({
+        build: buildFor("cleric", level),
+        unitLibrary,
+        sourceUnitId,
+      }),
+    ).alwaysPrepared;
+  const tierThree = [
+    unitId("aid"),
+    unitId("bless"),
+    unitId("cure_wounds"),
+    unitId("lesser_restoration"),
+  ];
+  expect(alwaysPreparedAt(3)).toEqual(new Set(tierThree));
+  expect(alwaysPreparedAt(5)).toEqual(
+    new Set([...tierThree, unitId("mass_healing_word"), unitId("revivify")]),
+  );
+});
+
+test("rest preparation applies only to the timing of its Spellcasting source", () => {
+  const wizard = buildFor("wizard", 5);
+  const wizardUnitId = unitId("class_wizard");
+  expect(
+    longRestPreparationSource({
+      build: wizard,
+      unitLibrary,
+      sourceUnitId: wizardUnitId,
+    }),
+  ).toEqual(
+    Result.fail({
+      sourceUnitId: wizardUnitId,
+      message:
+        "Prepared Spell replacement requires a Long Rest Spellcasting source.",
+    }),
+  );
+
+  const cleric = buildFor("cleric", 3);
+  const clericUnitId = unitId("class_cleric");
+  expect(
+    replaceCharacterBuildPreparedSpell({
+      build: cleric,
+      unitLibrary,
+      sourceUnitId: clericUnitId,
+      removedSpellUnitId: unitId("bless"),
+      addedSpellUnitId: unitId("healing_word"),
+    }),
+  ).toEqual(
+    Result.fail({
+      sourceUnitId: clericUnitId,
+      message: "Prepared Spell replacement requires Spellbook Spellcasting.",
+    }),
+  );
+});
+
+test("a prepared-spell source must still identify a class in the catalog", () => {
+  const build = buildFor("wizard", 5);
+  const sourceUnitId = unitId("class_wizard");
+  const catalog = {
+    ...unitLibrary,
+    getUnit: (id: Parameters<typeof unitLibrary.getUnit>[0]) =>
+      unitLibrary.getUnit(id === sourceUnitId ? unitId("shield") : id),
+  };
+  expect(
+    replaceCharacterBuildPreparedSpell({
+      build,
+      unitLibrary: catalog,
+      sourceUnitId,
+      removedSpellUnitId: unitId("magic_missile"),
+      addedSpellUnitId: unitId("shield"),
+    }),
+  ).toEqual(
+    Result.fail({
+      sourceUnitId,
+      message: "Prepared Spell replacement requires Spellbook Spellcasting.",
+    }),
+  );
+});
+
+test("retained preparation requires an owned mutable source in both directions", () => {
+  const build = buildFor("ranger", 1);
+  const sourceUnitId = build.progression.startingClass;
+  const { spellcasting: _, ...withoutSpellcasting } = build;
+
+  expect(
+    retainCharacterBuild({ build: withoutSpellcasting, unitLibrary }),
+  ).toEqual(
+    Result.fail({
+      tag: "invalidRetainedPreparation",
+      cause: {
+        sourceUnitId,
+        message: "The build is missing an owned mutable preparation source.",
+      },
+    }),
+  );
+
+  const unownedSource = unitId("class_cleric");
+  expect(
+    restore({
+      ...retain(build),
+      preparedSpells: [{ sourceUnitId: unownedSource, preparedSpellIds: [] }],
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "invalidRetainedPreparation",
+      cause: {
+        sourceUnitId: unownedSource,
+        message:
+          "Prepared Spell replacement requires an owned Spellcasting source.",
+      },
     }),
   );
 });

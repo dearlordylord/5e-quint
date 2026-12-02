@@ -1,4 +1,4 @@
-import type { AcceptedCharacterLevelGain } from "./character-development-types.ts";
+import type { CharacterDevelopmentIssue } from "./character-development-types.ts";
 import {
   characterBuildFeaturesWithWeaponMasterySelections,
   selectedWeaponMasteryUnitIds,
@@ -122,6 +122,7 @@ import {
 import {
   availableSpellSlotLevels,
   classSpellcastingCreationAtLevel,
+  spellsAlwaysPreparedFromFirstClassLevel,
   isListPreparedSpellcastingCreation,
   type ListPreparedReadableSpellcasting,
 } from "./class-spellcasting.ts";
@@ -351,6 +352,15 @@ void (true satisfies [MissingClassLevelGainTags] extends [never]
   : false);
 
 export type CharacterBuildAdvancementIssue =
+  | {
+      readonly code: "listPreparedSpellReplacementRequiresLongRest";
+      readonly message: string;
+    }
+  | {
+      readonly code: "invalidPreparationReplay";
+      readonly cause: CharacterDevelopmentIssue;
+      readonly message: string;
+    }
   | { readonly code: "invalidFeatChoiceGains"; readonly message: string }
   | ({
       readonly code: "rolledHitDieResultAboveHitDie";
@@ -1280,49 +1290,19 @@ type SpellcastingLevelGainInput<
   readonly gainedProgression: CharacterBuildProgression;
 };
 
-export function preparedSpellIdsForLevelGain(
+export function preparationSourceForLevelGain(
   input: CharacterBuildLevelGainInput,
-): readonly UnitRecord["id"][] | undefined {
-  if (input.levelGain.tag !== "classLevelGain") return undefined;
+) {
   const preparation = preparationReplacementSource({
     build: input.build,
     unitLibrary: input.unitLibrary,
     sourceUnitId: input.levelGain.classUnitId,
   });
-  return Result.isSuccess(preparation)
-    ? preparation.success.source.preparedSpells
+  if (Result.isFailure(preparation)) return undefined;
+  const source = preparation.success;
+  return source.kind === "longRest" || input.levelGain.tag === "classLevelGain"
+    ? source
     : undefined;
-}
-
-export function advanceCharacterBuildClassLevel(
-  input: CharacterBuildLevelGainInput & { readonly build: CharacterBuild },
-): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
-  return Result.map(applyCharacterBuildClassLevel(input), (build) => {
-    const { levelGain } = input;
-    const preparedSpellIdsBeforeGain = preparedSpellIdsForLevelGain(input);
-    const preparation =
-      preparedSpellIdsBeforeGain === undefined
-        ? {}
-        : { preparedSpellIdsBeforeGain };
-    const accepted: AcceptedCharacterLevelGain =
-      "weaponMastery" in levelGain
-        ? {
-            gain: levelGain,
-            masteredWeaponIdsBeforeGain: selectedWeaponMasteryUnitIds(
-              input.build,
-              levelGain.weaponMastery.featureUnitId,
-            ),
-            ...preparation,
-          }
-        : { gain: levelGain, ...preparation };
-    return {
-      ...build,
-      development: {
-        ...input.build.development,
-        levelGains: [...input.build.development.levelGains, accepted],
-      },
-    };
-  });
 }
 
 export function applyCharacterBuildClassLevel(
@@ -1555,68 +1535,6 @@ export type CharacterBuildWarlockInvocationRouteRejectionIssue = Extract<
   }
 >;
 
-export function advanceCharacterBuildFightingStyleReplacementWithRoute<
-  RouteEvent,
->(input: {
-  readonly build: CharacterBuild;
-  readonly unitLibrary: UnitCatalog;
-  readonly levelGain: CharacterBuildFighterFightingStyleReplacementLevelGain;
-  readonly route: readonly RouteEvent[];
-}): Result.Result<
-  CharacterBuildFightingStyleReplacementRoute<RouteEvent>,
-  CharacterBuildAdvancementIssue
-> {
-  const advanced = advanceCharacterBuildClassLevel({
-    build: input.build,
-    unitLibrary: input.unitLibrary,
-    levelGain: input.levelGain,
-  });
-  /* v8 ignore start -- @preserve -- The route constructor already admitted every class-level gain invariant consumed by the reducer. */
-  if (Result.isFailure(advanced)) return Result.fail(advanced.failure);
-  /* v8 ignore stop -- @preserve */
-
-  return Result.succeed({
-    build: advanced.success,
-    route: [...input.route, routeApplyFightingStyleReplacementFill()],
-  });
-}
-
-export function applyCharacterBuildWarlockLevelGainWithRoute<
-  RouteEvent,
->(input: {
-  readonly build: CharacterBuild;
-  readonly unitLibrary: UnitCatalog;
-  readonly levelGain: CharacterBuildWarlockLevelGain;
-  readonly route: readonly RouteEvent[];
-}): Result.Result<
-  CharacterBuildWarlockLevelGainRoute<RouteEvent>,
-  CharacterBuildAdvancementIssue
-> {
-  const advanced = advanceCharacterBuildClassLevel({
-    build: input.build,
-    unitLibrary: input.unitLibrary,
-    levelGain: input.levelGain,
-  });
-  if (Result.isSuccess(advanced)) {
-    return Result.succeed({
-      tag: "accepted",
-      build: advanced.success,
-      route: [...input.route, routeApplyWarlockLevelGainFill()],
-    });
-  }
-
-  if (isWarlockInvocationRouteRejectionIssue(advanced.failure)) {
-    return Result.succeed({
-      tag: "rejected",
-      build: input.build,
-      issue: advanced.failure,
-      route: [...input.route, routeRejectWarlockInvocationSelectionFill()],
-    });
-  }
-
-  return Result.fail(advanced.failure);
-}
-
 function characterBuildWithSpellcasting(
   build: CharacterBuildProjection,
   spellcasting: CharacterBuildProjection["spellcasting"],
@@ -1625,46 +1543,6 @@ function characterBuildWithSpellcasting(
   return spellcasting === undefined
     ? buildWithoutSpellcasting
     : { ...buildWithoutSpellcasting, spellcasting };
-}
-
-function routeApplyFightingStyleReplacementFill(): CharacterBuildFightingStyleReplacementRouteEvent {
-  return {
-    kind: "applyCreationFillBatch",
-    subject: "selectedReference",
-    fills: ["choiceSet"],
-    holes: [],
-    owner: "characterBuild",
-  };
-}
-
-function routeApplyWarlockLevelGainFill(): CharacterBuildWarlockLevelGainAcceptedRouteEvent {
-  return {
-    kind: "applyCreationFillBatch",
-    subject: "selectedReference",
-    fills: ["choiceSet"],
-    holes: [],
-    owner: "characterBuild",
-  };
-}
-
-function routeRejectWarlockInvocationSelectionFill(): CharacterBuildWarlockLevelGainRejectedRouteEvent {
-  return {
-    kind: "applyCreationFillBatch",
-    subject: "selectedReference",
-    fills: ["choiceSet"],
-    holes: ["unitChoice"],
-    owner: "creationSupportProfileAdmission",
-  };
-}
-
-function isWarlockInvocationRouteRejectionIssue(
-  issue: CharacterBuildAdvancementIssue,
-): issue is CharacterBuildWarlockInvocationRouteRejectionIssue {
-  return (
-    issue.code === "lockedEldritchInvocationReplacement" ||
-    issue.code === "duplicateEldritchInvocationSelection" ||
-    issue.code === "unmetEldritchInvocationPrerequisite"
-  );
 }
 
 function updateSorcererSpellcasting(
@@ -2699,11 +2577,9 @@ function updateFightingStyleCantrips(
     source,
     levelGain: input.levelGain.preparedSpellcasting,
   });
-  /* v8 ignore start -- @preserve -- The typed list-prepared route was admitted against this exact spellcasting source and level row. */
   if (Result.isFailure(preparedSpellcasting)) {
     return Result.fail(preparedSpellcasting.failure);
   }
-  /* v8 ignore stop -- @preserve */
 
   return Result.succeed({
     ...spellcasting,
@@ -2862,6 +2738,10 @@ function applyListPreparedSpellcastingLevelGain(input: {
   /* v8 ignore stop -- @preserve */
 
   const preparedSpells = applyListPreparedSpellChanges({
+    alwaysPrepared: spellsAlwaysPreparedFromFirstClassLevel(
+      facts,
+      input.unitLibrary,
+    ),
     eligibleSpellLists: listPreparedSpellEligibleSpellLists({
       build: {
         features: input.build.features,
@@ -2889,6 +2769,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
 }
 
 function applyListPreparedSpellChanges(input: {
+  readonly alwaysPrepared: ReadonlySet<UnitRecord["id"]>;
   readonly eligibleSpellLists: readonly ClassSpellListName[];
   readonly unitLibrary: UnitCatalog;
   readonly currentPreparedSpells: readonly UnitRecord["id"][];
@@ -2942,6 +2823,7 @@ function applyListPreparedSpellChanges(input: {
     input.nextSpellcasting.spellSlotProjection.slots,
   );
   const invalidSpell = finalPreparedSpells.find((spellId) => {
+    if (input.alwaysPrepared.has(spellId)) return true;
     const spellLevel = preparedSpellLevelFromEligibleLists(
       input.eligibleSpellLists,
       spellId,
@@ -2954,7 +2836,7 @@ function applyListPreparedSpellChanges(input: {
       code: "invalidListPreparedSpellChoice",
       spellId: invalidSpell,
       message:
-        "List-prepared spell choices must come from the class spell list at a level available to the new class level.",
+        "List-prepared spell choices must come from an eligible class list at an available level and exclude spells always prepared from the first class level.",
     });
   }
 

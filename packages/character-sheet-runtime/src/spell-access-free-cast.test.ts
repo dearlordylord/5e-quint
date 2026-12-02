@@ -246,7 +246,9 @@ describe("Character Sheet Spell Access free casts", () => {
         },
       }),
     );
-    const save = retainCharacterSheet({ sheet: spent, unitLibrary });
+    const save = requireSuccess(
+      retainCharacterSheet({ sheet: spent, unitLibrary }),
+    );
     expect(save.sheet.build).not.toHaveProperty("magicInitiateSpellAccesses");
     expect(
       requireSuccess(

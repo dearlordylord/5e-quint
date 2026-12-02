@@ -6334,6 +6334,40 @@
       "title": "Character Sheet replaces one prepared spell from the owned spellbook after a Short Rest"
     },
     {
+      "id": "SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "The literal driver replays finite source-allowance, class-slot eligibility and always-prepared cases. The pure rule core separately owns replacement legality and selection retention.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-sheet-runtime/src/long-rest-prepared-spells.mbt.test.ts",
+          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt",
+        "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt"
+      ],
+      "reason": "Ranger and Paladin each replace one selected spell. Cleric and Druid can replace multiple distinct selected spells. Additions must be eligible for the owning class sources and cannot consume automatic grants. Failed replacement leaves prepared positions and slot use intact.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/prepared-spell-rest-replacement.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Cleric Class Features",
+        ".references/srd-5.2.1/classes.md#Druid Class Features",
+        ".references/srd-5.2.1/classes.md#Paladin Class Features",
+        ".references/srd-5.2.1/classes.md#Ranger Class Features",
+        ".references/srd-5.2.1/classes.md#Level 3: Circle of the Land Spells",
+        ".references/srd-5.2.1/spells.md#Always-Prepared Spells"
+      ],
+      "title": "A completed Long Rest replaces eligible selected spells within the class source allowance"
+    },
+    {
       "id": "CREATION.SPELL_ACCESS.CHOSEN_PREPARED_PAIR",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -14211,6 +14245,24 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Adjudicates distinct ordered replacements for one completed class-owned list-preparation source.",
+      "obligationIds": ["SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Checks allowances, eligibility, ordered replacement and admission of existing overlap against the semantic core.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Literal deterministic trace of the selected positions and slot use at the Sheet Long Rest boundary.",
+      "obligationIds": ["SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT"],
+      "ownerPath": "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Canonical feature source retains exactly two distinct eligible spell identities. Cross-list eligibility is derived from canonical class spell lists and owned Spell Slots; one chosen spell may be replaced on a later class level gain independently of ordinary prepared spell replacement. Sheet and Battle derive always-prepared access from that selected source.",
       "obligationIds": ["CREATION.SPELL_ACCESS.CHOSEN_PREPARED_PAIR"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/chosen-prepared-spell-access.qnt",
@@ -16298,6 +16350,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/lay-on-hands-resource.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt",
       "role": "semantic-core"
     },
     {
@@ -22061,6 +22123,35 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/prepared-spell-rest-replacement.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "fold",
+        "forall",
+        "if-expression",
+        "int",
+        "let-binding",
+        "list",
+        "membership",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators"
+      ],
+      "obligationId": "SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt",
+        "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt"
       ],
       "status": "generation-subset-clean"
     },

@@ -2,9 +2,12 @@ import {
   applyAttackRollDefenseSelection,
   applyWeaponMasterySelection,
 } from "@dnd/character-creation-runtime";
-import { characterSheetWithPreparedSpellRestReplacement } from "./prepared-spell-rest-replacement.ts";
+import {
+  characterSheetWithLongRestPreparedSpells,
+  characterSheetWithPreparedSpellRestReplacement,
+} from "./prepared-spell-rest-replacement.ts";
 // KERNEL-COVERAGE: runtime-owner SHEET.HP_REST_HIT_DICE.TRANSITIONS
-// KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
+// KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS
 // KERNEL-COVERAGE: runtime-owner SHEET.WEAPON_MASTERY.RESELECTION SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.weapon-mastery-reselection character-sheet.weapon-mastery-class-level-reselection
@@ -344,7 +347,9 @@ export function finishLongRest<History extends SheetBuildHistory>(
 export function completeLongRest<History extends SheetBuildHistory>(
   input: CharacterSheetLongRestInput<History>,
 ): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
-  const sheet = input.completion.startedRest.sheet;
+  const preparation = characterSheetWithLongRestPreparedSpells(input);
+  if (Result.isFailure(preparation)) return Result.fail(preparation.failure);
+  const sheet = preparation.success;
   /* v8 ignore start -- @preserve -- Malformed Long Rest input: a rest cannot complete while the character has zero HP. */
   if (characterSheetCurrentHp(sheet) < Hp(1)) {
     return characterSheetIssue(
@@ -413,9 +418,7 @@ export function completeLongRest<History extends SheetBuildHistory>(
       ...(druidCircleLand.success === undefined
         ? {}
         : { druidCircleLand: druidCircleLand.success }),
-      ...(fiendishResilience.success === undefined
-        ? {}
-        : { fiendishResilience: fiendishResilience.success }),
+      ...longRestFiendishResilienceIfPresent(fiendishResilience.success),
       spellSlotExpenditures: [],
       createdSpellSlots: [],
       pactSlotExpenditure: undefined,
@@ -473,6 +476,14 @@ export function completeLongRest<History extends SheetBuildHistory>(
       ? {}
       : { fiendishResilience: fiendishResilience.success }),
   });
+}
+
+function longRestFiendishResilienceIfPresent(
+  fiendishResilience: Result.Result.Success<
+    ReturnType<typeof fiendishResilienceAfterLongRest>
+  >,
+) {
+  return fiendishResilience === undefined ? {} : { fiendishResilience };
 }
 
 export function completeLongRestArcaneRecoveryResetWithRoute<

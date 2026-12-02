@@ -1434,7 +1434,11 @@ describe("Character Sheet battle handoff", () => {
     const restored = expectSuccess(
       parseCharacterSheet(
         JSON.parse(
-          JSON.stringify(retainCharacterSheet({ sheet: settled, unitLibrary })),
+          JSON.stringify(
+            expectSuccess(
+              retainCharacterSheet({ sheet: settled, unitLibrary }),
+            ),
+          ),
         ),
         unitLibrary,
         statBlockCatalog,
@@ -6620,7 +6624,7 @@ describe("Character Sheet battle handoff", () => {
     );
     const parsed = expectSuccess(
       parseCharacterSheet(
-        retainCharacterSheet({ sheet, unitLibrary }),
+        expectSuccess(retainCharacterSheet({ sheet, unitLibrary })),
         unitLibrary,
       ),
     );

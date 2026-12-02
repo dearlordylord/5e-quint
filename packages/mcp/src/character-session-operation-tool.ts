@@ -197,6 +197,7 @@ function applyAdvanceClassLevelOperation(
     build: input.session.build,
     unitLibrary: root.unitLibrary,
     levelGain: levelGain.success,
+    supportProfile: root.characterCreationSupportProfile,
   });
   if (Result.isFailure(build)) {
     return characterSessionOperationInvalid(

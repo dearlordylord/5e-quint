@@ -7,9 +7,7 @@ import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { CharacterCreationSupportProfile } from "@dnd/character-creation-runtime";
 import {
-  characterBuildEquipmentIssueMessage,
   characterBuildMonkUncannyMetabolismFacts,
-  characterCreationIssueMessage,
   decodeStoredCharacterBuild,
   restoreCharacterBuild,
   restoreCharacterBuildPlayState,
@@ -18,7 +16,6 @@ import {
   CharacterPreparedSpellSelectionsSchema,
   RetainedCharacterEquipmentSchema,
   StoredCharacterDevelopmentSchema,
-  type CharacterDevelopmentIssue,
   CharacterMutableFeatureSelectionsSchema,
   type StoredCharacterBuild,
   type CharacterBuild,
@@ -122,6 +119,8 @@ import {
 
 import {
   CHARACTER_SHEET_SAVE_FORMAT_VERSION,
+  characterSheetDevelopmentIssue,
+  characterDevelopmentIssueMessage,
   type CharacterSheetRestoreIssue,
   type CharacterSheetSaveIssue,
   type StoredCharacterSheet,
@@ -562,72 +561,9 @@ export function restoreCharacterSheet(input: {
           ? {}
           : { supportProfile: input.supportProfile }),
       }),
-      (cause) => ({
-        tag: "invalidCharacterSheetDevelopment" as const,
-        cause,
-        message: characterDevelopmentIssueMessage(cause),
-      }),
+      characterSheetDevelopmentIssue,
     ),
     (build) => rebuildRetainedCharacterSheet({ ...input, build }),
-  );
-}
-
-function characterDevelopmentIssueMessage(
-  cause: CharacterDevelopmentIssue,
-): string {
-  return Match.value(cause).pipe(
-    Match.when({ tag: "invalidCreation" }, ({ issues }) =>
-      issues.map(characterCreationIssueMessage).join(" "),
-    ),
-    Match.when(
-      { tag: "invalidCreationChoices" },
-      ({ choices }) =>
-        `Character creation has ${choices.length} invalid retained choice selections.`,
-    ),
-    Match.when(
-      { tag: "missingCreationChoices" },
-      ({ sources }) =>
-        `Character creation is missing decisions for ${sources.length} choice sources.`,
-    ),
-    Match.when(
-      { tag: "invalidLevelGain" },
-      ({ characterLevel, cause }) =>
-        `Character level ${characterLevel} gain is invalid (${cause.code}).`,
-    ),
-    Match.when(
-      { tag: "invalidLevelGainPreparation" },
-      ({ characterLevel, cause }) =>
-        `Character level ${characterLevel} preparation for ${cause.sourceUnitId} is invalid. ${cause.message}`,
-    ),
-    Match.when(
-      { tag: "invalidRetainedPreparation" },
-      ({ cause }) =>
-        `Retained preparation for ${cause.sourceUnitId} is invalid. ${cause.message}`,
-    ),
-    Match.when({ tag: "invalidRetainedEquipment" }, ({ causes }) =>
-      causes.map(characterBuildEquipmentIssueMessage).join(" "),
-    ),
-    Match.when(
-      { tag: "invalidLevelGainMastery" },
-      ({ characterLevel, cause }) =>
-        `Character level ${characterLevel} Weapon Mastery for ${cause.featureUnitId} is invalid. ${cause.message}`,
-    ),
-    Match.when(
-      { tag: "unexpectedLevelGainMasteryCheckpoint" },
-      ({ characterLevel }) =>
-        `Character level ${characterLevel} has an unexpected Weapon Mastery checkpoint.`,
-    ),
-    Match.when(
-      { tag: "invalidRetainedFeatureSelection" },
-      ({ cause }) =>
-        `Retained selection for ${cause.featureUnitId} is invalid. ${cause.message}`,
-    ),
-    Match.when(
-      { tag: "levelGainBeyondMaximum" },
-      ({ gainIndex }) =>
-        `Character level gain at index ${gainIndex} exceeds the maximum character level.`,
-    ),
-    Match.exhaustive,
   );
 }
 
@@ -847,7 +783,15 @@ function parseFreshBuildClaims(
       decodeRuntimeEquipment({ owned: claims.owned, loadout: claims.loadout }),
       sheetSchemaIssue,
     );
-    const expected = retainCharacterBuild({ build: earned, unitLibrary });
+    const expected = yield* Result.mapError(
+      retainCharacterBuild({
+        build: earned,
+        unitLibrary,
+        ...(supportProfile === undefined ? {} : { supportProfile }),
+      }),
+      (cause) =>
+        sheetSchemaIssue({ message: characterDevelopmentIssueMessage(cause) }),
+    );
     const mutableFeatureSelections = yield* Result.mapError(
       Schema.decodeUnknownResult(CharacterMutableFeatureSelectionsSchema)(
         claimedMutableFeatureSelections(
@@ -859,7 +803,11 @@ function parseFreshBuildClaims(
     );
     const preparedSpells = yield* Result.mapError(
       decodeRuntimePreparation(
-        claimedMutablePreparation(value.spellcasting, expected.preparedSpells),
+        claimedMutablePreparation(
+          value.spellcasting,
+          earned,
+          expected.preparedSpells,
+        ),
       ),
       sheetSchemaIssue,
     );
@@ -931,22 +879,29 @@ function claimedMutableFeatureSelections(
 
 function claimedMutablePreparation(
   spellcasting: unknown,
+  earned: CharacterBuild,
   expected: StoredCharacterBuild["preparedSpells"],
 ) {
   const sources: readonly unknown[] =
     isRecord(spellcasting) && Array.isArray(spellcasting.sources)
       ? spellcasting.sources
       : [];
-  return expected.map(({ sourceUnitId }) => {
-    const source = sources.find(
-      (candidate) =>
-        isRecord(candidate) && candidate.sourceUnitId === sourceUnitId,
-    );
-    return {
-      sourceUnitId,
-      preparedSpellIds: isRecord(source) ? source.preparedSpells : undefined,
-    };
-  });
+  return (earned.spellcasting?.sources ?? []).flatMap(
+    ({ sourceUnitId, preparedSpells }) => {
+      const source = sources.find(
+        (candidate) =>
+          isRecord(candidate) && candidate.sourceUnitId === sourceUnitId,
+      );
+      const claimed = isRecord(source) ? source.preparedSpells : undefined;
+      if (
+        !expected.some((row) => row.sourceUnitId === sourceUnitId) &&
+        canonicalStructuralKey(claimed) ===
+          canonicalStructuralKey(preparedSpells)
+      )
+        return [];
+      return [{ sourceUnitId, preparedSpellIds: claimed }];
+    },
+  );
 }
 
 function requireFreshCharacterSheet(

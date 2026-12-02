@@ -1300,7 +1300,9 @@ describe("Character Sheet runtime / rests", () => {
     expect(
       requireSuccess(
         parseCharacterSheet(
-          retainCharacterSheet({ sheet: recovered, unitLibrary }),
+          requireSuccess(
+            retainCharacterSheet({ sheet: recovered, unitLibrary }),
+          ),
           unitLibrary,
         ),
       ).restFeatureUses,

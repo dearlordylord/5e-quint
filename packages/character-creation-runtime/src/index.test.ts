@@ -7775,6 +7775,35 @@ describe("character creation finalization", () => {
     ]);
   });
 
+  test("rejects a Paladin prepared spell replacement during an otherwise legal Fighting Style cantrip swap", () => {
+    const build = finalizedPaladinFightingStyleCantripBuild(
+      "draft:paladin-cantrip-swap-with-long-rest-preparation",
+    );
+    const levelGain = expectRight(
+      classLevelGainWithFightingStyleCantripReplacement({
+        unitLibrary,
+        classUnitId: testClassUnitId(authoredUnitId("class_paladin")),
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+        replaceCantripId: authoredUnitId("guidance"),
+        selectedCantripId: authoredUnitId("thaumaturgy"),
+        preparedSpellcasting: {
+          gainedPreparedSpells: [authoredUnitId("command")],
+          preparedSpellReplacement: {
+            replaceSpellId: authoredUnitId("heroism"),
+            selectedSpellId: authoredUnitId("cure_wounds"),
+          },
+        },
+      }),
+    );
+
+    expect(
+      advanceWithRequiredClassChoices({ build, unitLibrary, levelGain }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { code: "listPreparedSpellReplacementRequiresLongRest" },
+    });
+  });
+
   test("rejects incoherent Fighting Style cantrip replacement state", () => {
     const build = finalizedPaladinFightingStyleCantripBuild(
       "draft:paladin-fighting-style-cantrip-errors",
@@ -8132,10 +8161,27 @@ describe("character creation finalization", () => {
         replaceCantripId: authoredUnitId("starry_wisp"),
         selectedCantripId: authoredUnitId("druidcraft"),
         preparedSpellcasting: {
-          gainedPreparedSpells: [authoredUnitId("hunters_mark")],
+          gainedPreparedSpells: [authoredUnitId("goodberry")],
         },
       }),
     );
+
+    const countedMark = {
+      gainedPreparedSpells: [authoredUnitId("hunters_mark")],
+    };
+    expect(
+      advanceWithRequiredClassChoices({
+        build: finalized.build,
+        unitLibrary,
+        levelGain: { ...levelGain, preparedSpellcasting: countedMark },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        code: "invalidListPreparedSpellChoice",
+        spellId: "hunters_mark",
+      },
+    });
 
     const result = expectRight(
       advanceWithRequiredClassChoices({
@@ -8145,6 +8191,44 @@ describe("character creation finalization", () => {
       }),
     );
 
+    const retained = expectRight(
+      retainCharacterBuild({ build: result, unitLibrary }),
+    );
+    expect(
+      expectRight(restoreCharacterBuild({ retained, unitLibrary })),
+    ).toEqual(result);
+    const [retainedGain] = retained.development.levelGains;
+    if (
+      retained.development.levelGains.length !== 1 ||
+      retainedGain?.gain.tag !==
+        "classLevelGainWithFightingStyleCantripReplacement"
+    )
+      throw new Error("Expected the retained Ranger level gain.");
+    const retainedGains = [
+      {
+        ...retainedGain,
+        gain: { ...retainedGain.gain, preparedSpellcasting: countedMark },
+      },
+    ];
+    expect(
+      restoreCharacterBuild({
+        unitLibrary,
+        retained: {
+          ...retained,
+          development: { ...retained.development, levelGains: retainedGains },
+        },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "invalidLevelGain",
+        cause: {
+          code: "invalidListPreparedSpellChoice",
+          spellId: "hunters_mark",
+        },
+      },
+    });
+
     expect(computeTotalLevel(result.progression)).toBe(3);
     expect(
       spellcastingSourceCantrips(result, authoredUnitId("class_ranger")),
@@ -8153,12 +8237,7 @@ describe("character creation finalization", () => {
       result.spellcasting?.sources.find(
         (source) => source.sourceUnitId === "class_ranger",
       )?.preparedSpells,
-    ).toEqual([
-      "cure_wounds",
-      "ensnaring_strike",
-      "longstrider",
-      "hunters_mark",
-    ]);
+    ).toEqual(["cure_wounds", "ensnaring_strike", "longstrider", "goodberry"]);
     expect(result.spellcasting?.slotPools.spellcasting?.slots).toEqual([
       { count: 3, spellLevel: 1 },
     ]);
@@ -8981,7 +9060,9 @@ describe("character creation finalization", () => {
 
     const restored = expectRight(
       restoreCharacterBuild({
-        retained: retainCharacterBuild({ build: result.build, unitLibrary }),
+        retained: Result.getOrThrow(
+          retainCharacterBuild({ build: result.build, unitLibrary }),
+        ),
         unitLibrary,
       }),
     );
@@ -9003,7 +9084,9 @@ describe("character creation finalization", () => {
     );
     const restoredAdvanced = expectRight(
       restoreCharacterBuild({
-        retained: retainCharacterBuild({ build: advanced, unitLibrary }),
+        retained: Result.getOrThrow(
+          retainCharacterBuild({ build: advanced, unitLibrary }),
+        ),
         unitLibrary,
       }),
     );
