@@ -30,6 +30,7 @@ import {
   type LeaseFailure,
 } from "./publication-lease.ts";
 const STAGING_LINK = ".surface-publication-next";
+const STAGED_MEMBER = ".surface-publication-member";
 const SLOT_NAMES = [
   ".surface-publication-a",
   ".surface-publication-b",
@@ -39,6 +40,7 @@ const OWNER_VERSION = "srd-surface-publication:v2";
 const ARTIFACT_NAMES = SURFACE_PUBLICATION_MEMBERS.map(
   (member) => SRD_SURFACE_PUBLICATION_FILE_NAMES[member],
 );
+const SLOT_MEMBER_NAMES = [...ARTIFACT_NAMES, STAGED_MEMBER] as const;
 type Slot = (typeof SLOT_NAMES)[number];
 
 const ENTRY_KINDS = ["directory", "link", "file", "other"] as const;
@@ -208,7 +210,7 @@ function inspectSlot(fs: PublicationFileSystem, parent: string, slot: Slot) {
     const unexpectedMember = entries.find(
       (member) =>
         member.kind !== FILE ||
-        !ARTIFACT_NAMES.some((name) => name === member.name),
+        !SLOT_MEMBER_NAMES.some((name) => name === member.name),
     );
     if (unexpectedMember !== undefined)
       return yield* invalidEntry(join(directory, unexpectedMember.name));
@@ -219,6 +221,8 @@ function inspectSlot(fs: PublicationFileSystem, parent: string, slot: Slot) {
 function validateComplete(parent: string, slot: Slot, state: SlotState) {
   return Effect.gen(function* () {
     if (state.kind !== OWNED) return yield* invalidEntry(join(parent, slot));
+    if (state.members.includes(STAGED_MEMBER))
+      return yield* invalidEntry(join(parent, slot, STAGED_MEMBER));
     for (const name of ARTIFACT_NAMES) {
       if (!state.members.includes(name))
         return yield* invalidEntry(join(parent, slot, name));
@@ -311,7 +315,7 @@ function clearSlotArtifacts(
   members: readonly string[],
 ) {
   return Effect.gen(function* () {
-    for (const name of ARTIFACT_NAMES) {
+    for (const name of SLOT_MEMBER_NAMES) {
       if (!members.includes(name)) continue;
       const path = join(directory, name);
       yield* checkedEntry("unlink", path, () => fs.unlink(path));
@@ -327,7 +331,8 @@ function discardPartialArtifacts(
 ) {
   if (
     state.kind !== OWNED ||
-    ARTIFACT_NAMES.every((name) => state.members.includes(name))
+    (!state.members.includes(STAGED_MEMBER) &&
+      ARTIFACT_NAMES.every((name) => state.members.includes(name)))
   ) {
     return Effect.void;
   }
@@ -381,10 +386,14 @@ function publish<SourceFailure>(
     );
     yield* removeStaging(fs, inactive);
     yield* prepareSlot(fs, parent, slot, previous);
+    const stagedMemberPath = join(directory, STAGED_MEMBER);
     for (const member of SURFACE_PUBLICATION_MEMBERS) {
       const path = join(directory, SRD_SURFACE_PUBLICATION_FILE_NAMES[member]);
-      yield* checkedEntry("write", path, () =>
-        fs.write(path, artifacts[member]),
+      yield* checkedEntry("write", stagedMemberPath, () =>
+        fs.write(stagedMemberPath, artifacts[member]),
+      );
+      yield* checkedEntry("swap", stagedMemberPath, () =>
+        fs.swap(stagedMemberPath, path),
       );
     }
     yield* checkedEntry("link", stagingPath, () => fs.link(slot, stagingPath));

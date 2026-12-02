@@ -28,6 +28,7 @@ type MemoryEntry =
 const ROOT = "/store";
 const PUBLIC_PATH = join(ROOT, "publication");
 const STAGING_PATH = join(ROOT, ".surface-publication-next");
+const STAGED_MEMBER = ".surface-publication-member";
 const OLD_ARTIFACTS = {
   aggregate: Buffer.from("old aggregate"),
   schema: Buffer.from("old schema"),
@@ -159,17 +160,20 @@ describe("Surface publication store", () => {
           write: (path, bytes) => {
             if (
               operation === "write" &&
-              basename(path) === SRD_SURFACE_PUBLICATION_FILE_NAMES.schema
+              Buffer.from(bytes).equals(NEW_ARTIFACTS.schema)
             ) {
               throw new Error(point);
             }
             fileSystem.write(path, bytes);
           },
           swap: (from, to) => {
+            if (operation !== "swap" || to !== PUBLIC_PATH) {
+              fileSystem.swap(from, to);
+              return;
+            }
             if (point === "after swapping the public link")
               fileSystem.swap(from, to);
-            if (operation === "swap") throw new Error(point);
-            fileSystem.swap(from, to);
+            throw new Error(point);
           },
         },
         NEW_ARTIFACTS,
@@ -211,8 +215,9 @@ describe("Surface publication store", () => {
     const unpublished = memoryStore(
       {
         ...fileSystem,
-        swap: () => {
-          throw new Error("interrupted swap");
+        swap: (from, to) => {
+          if (to === PUBLIC_PATH) throw new Error("interrupted swap");
+          fileSystem.swap(from, to);
         },
       },
       NEW_ARTIFACTS,
@@ -334,6 +339,7 @@ describe("Surface publication store", () => {
     const store = memoryStore(fileSystem, OLD_ARTIFACTS);
     const standby = join(ROOT, ".surface-publication-b");
     fileSystem.createDirectory(standby);
+    fileSystem.write(join(standby, STAGED_MEMBER), Buffer.from("foreign"));
     const before = new Map(entries);
 
     for (const operation of ["inspect", "publish", "recover"] as const) {
@@ -361,48 +367,63 @@ describe("Surface publication store", () => {
     expect(entries).toEqual(before);
   });
 
-  it("removes only incomplete owned artifacts during recovery", async () => {
-    const { fileSystem, entries } = memoryFileSystem();
-    const original = memoryStore(fileSystem, OLD_ARTIFACTS);
-    const replacement = memoryStore(fileSystem, NEW_ARTIFACTS);
-    await Effect.runPromise(original("publish"));
-    const interrupted = memoryStore(
-      {
-        ...fileSystem,
-        write: (path, bytes) => {
-          if (basename(path) === SRD_SURFACE_PUBLICATION_FILE_NAMES.schema)
-            throw new Error("interrupted schema write");
-          fileSystem.write(path, bytes);
+  it.each(["aggregate", "schema"] as const)(
+    "recovers a partial %s write without discarding a complete standby",
+    async (interruptedMember) => {
+      const { fileSystem, entries } = memoryFileSystem();
+      const original = memoryStore(fileSystem, OLD_ARTIFACTS);
+      const replacement = memoryStore(fileSystem, NEW_ARTIFACTS);
+      await Effect.runPromise(original("publish"));
+      const interrupted = memoryStore(
+        {
+          ...fileSystem,
+          write: (path, bytes) => {
+            if (Buffer.from(bytes).equals(NEW_ARTIFACTS[interruptedMember])) {
+              fileSystem.write(path, bytes.subarray(0, 4));
+              throw new Error("interrupted member write");
+            }
+            fileSystem.write(path, bytes);
+          },
         },
-      },
-      NEW_ARTIFACTS,
-    );
-    const result = await Effect.runPromise(
-      Effect.result(interrupted("publish")),
-    );
-    expect(Result.isFailure(result)).toBe(true);
-    const standby = join(ROOT, ".surface-publication-b");
-    const partial = join(standby, SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate);
-    const beforeInspection = new Map(entries);
-    expect(entries.has(partial)).toBe(true);
-    await expect(Effect.runPromise(original("inspect"))).resolves.toEqual({
-      kind: "read",
-      artifacts: Option.some(OLD_ARTIFACTS),
-    });
-    expect(entries).toEqual(beforeInspection);
+        NEW_ARTIFACTS,
+      );
+      const result = await Effect.runPromise(
+        Effect.result(interrupted("publish")),
+      );
+      expect(Result.isFailure(result) && result.failure).toMatchObject({
+        kind: "fileSystem",
+        operation: "write",
+      });
+      const standby = join(ROOT, ".surface-publication-b");
+      const beforeInspection = new Map(entries);
+      await expect(Effect.runPromise(original("inspect"))).resolves.toEqual({
+        kind: "read",
+        artifacts: Option.some(OLD_ARTIFACTS),
+      });
+      expect(entries).toEqual(beforeInspection);
 
-    await expect(Effect.runPromise(original("recover"))).resolves.toEqual({
-      kind: "recovered",
-    });
-    expect(entries.has(partial)).toBe(false);
-    expect(entries.has(standby + ".owner")).toBe(true);
-    await Effect.runPromise(replacement("publish"));
-    const completePair = new Map(entries);
-    await expect(Effect.runPromise(replacement("recover"))).resolves.toEqual({
-      kind: "recovered",
-    });
-    expect(entries).toEqual(completePair);
-  });
+      await expect(Effect.runPromise(original("recover"))).resolves.toEqual({
+        kind: "recovered",
+      });
+      expect(fileSystem.list(standby)).toEqual([]);
+      expect(entries.has(standby + ".owner")).toBe(true);
+      await expect(Effect.runPromise(original("read"))).resolves.toEqual({
+        kind: "read",
+        artifacts: Option.some(OLD_ARTIFACTS),
+      });
+
+      await Effect.runPromise(replacement("publish"));
+      const completePair = new Map(entries);
+      await expect(Effect.runPromise(replacement("recover"))).resolves.toEqual({
+        kind: "recovered",
+      });
+      expect(entries).toEqual(completePair);
+      await expect(Effect.runPromise(replacement("read"))).resolves.toEqual({
+        kind: "read",
+        artifacts: Option.some(NEW_ARTIFACTS),
+      });
+    },
+  );
 
   it("propagates a typed lease failure before file access or artifact acquisition", async () => {
     const { fileSystem, entries } = memoryFileSystem();
@@ -514,34 +535,56 @@ describe("Surface publication store", () => {
     expect(entries).toEqual(before);
   });
 
-  it("refuses to remove a linked artifact in an owned standby slot", async () => {
+  it.each([SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate, STAGED_MEMBER])(
+    "refuses to remove linked %s in an owned standby slot",
+    async (name) => {
+      const { fileSystem, entries } = memoryFileSystem();
+      const original = memoryStore(fileSystem, OLD_ARTIFACTS);
+      const replacement = memoryStore(fileSystem, NEW_ARTIFACTS);
+      await Effect.runPromise(original("publish"));
+      await Effect.runPromise(replacement("publish"));
+      const source = join(
+        ROOT,
+        ".surface-publication-b",
+        SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate,
+      );
+      const link = join(ROOT, ".surface-publication-a", name);
+      if (entries.has(link)) fileSystem.unlink(link);
+      fileSystem.link(source, link);
+      const before = new Map(entries);
+
+      const result = await Effect.runPromise(
+        Effect.result(replacement("recover")),
+      );
+      expect(Result.isFailure(result) && result.failure).toEqual({
+        kind: "invalidEntry",
+        path: link,
+      });
+      expect(entries).toEqual(before);
+    },
+  );
+
+  it("rejects a staged member in the active slot without discarding it", async () => {
     const { fileSystem, entries } = memoryFileSystem();
-    const original = memoryStore(fileSystem, OLD_ARTIFACTS);
-    const replacement = memoryStore(fileSystem, NEW_ARTIFACTS);
-    await Effect.runPromise(original("publish"));
-    await Effect.runPromise(replacement("publish"));
-    const source = join(
-      ROOT,
-      ".surface-publication-b",
-      SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate,
-    );
-    const link = join(
-      ROOT,
-      ".surface-publication-a",
-      SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate,
-    );
-    fileSystem.unlink(link);
-    fileSystem.link(source, link);
+    const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+    await Effect.runPromise(store("publish"));
+    const path = join(ROOT, fileSystem.readLink(PUBLIC_PATH), STAGED_MEMBER);
+    fileSystem.write(path, Buffer.from("partial bytes"));
     const before = new Map(entries);
 
-    const result = await Effect.runPromise(
-      Effect.result(replacement("recover")),
-    );
-    expect(Result.isFailure(result) && result.failure).toEqual({
-      kind: "invalidEntry",
-      path: link,
-    });
-    expect(entries).toEqual(before);
+    for (const operation of [
+      "read",
+      "inspect",
+      "recover",
+      "publish",
+    ] as const) {
+      const result = await Effect.runPromise(Effect.result(store(operation)));
+      expect(Result.isFailure(result) && result.failure).toEqual({
+        kind: "invalidEntry",
+        path,
+      });
+      expect(entries).toEqual(before);
+    }
   });
 
   it("rejects a regular file occupying the inactive slot path", async () => {
