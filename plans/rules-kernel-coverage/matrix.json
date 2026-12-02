@@ -562,6 +562,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-d20-test-natural-one-reroll-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-hide-obscurement-permission-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core.qnt",
@@ -3089,6 +3090,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt"
@@ -12375,7 +12377,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt is the covered obligation QNT owner carrying Sneak Attack, Champion Improved Critical, Savage Attacker, Archery, and miss-to-hit replacement attack facts without importing authored Unit catalog rows.",
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt is the covered obligation QNT owner carrying Sneak Attack, Champion Improved Critical, Savage Attacker, and miss-to-hit replacement attack facts without importing authored Unit catalog rows.",
       "obligationIds": [
         "BATTLE.DAMAGE.ATTACK_BRANCHES",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
@@ -12396,10 +12398,6 @@
         },
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-          "profileId": "unit-feature.passive-ranged-attack-roll-bonus"
-        },
-        {
-          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "profileId": "unit-feature.weapon-critical-range-19"
         },
         {
@@ -12408,6 +12406,27 @@
         }
       ],
       "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt applies Archery once by weapon category and resolves the attack with its qualified critical tier.",
+      "obligationIds": [
+        "BATTLE.DAMAGE.ATTACK_BRANCHES",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.passive-ranged-attack-roll-bonus"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt exercises the Archery attack route with normal and critical outcomes and thrown weapons.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt",
+      "role": "proof-only"
     },
     {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core.qnt is the covered obligation QNT owner carrying Dexterity Saving Throw advantage and save-damage replacement semantics without importing authored Unit catalog rows.",
@@ -17476,6 +17495,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core-examples.qnt",
       "role": "proof-only"
     },
@@ -18267,7 +18296,7 @@
       "qntOwners": [
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -18916,13 +18945,15 @@
         "packages/battle-runtime/battle-runtime-brutal-strike-bridge-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-d20-test-natural-one-reroll-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-hide-obscurement-permission-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core.qnt",
@@ -20940,6 +20971,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core.qnt"

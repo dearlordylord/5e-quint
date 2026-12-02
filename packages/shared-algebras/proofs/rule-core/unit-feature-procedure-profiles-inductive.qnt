@@ -36,6 +36,8 @@ module unitFeatureProcedureProfilesInductive {
   import unitFeatureActionCountCore.* from "./unit-feature-action-count-core"
   import unitFeatureRageRecklessCore.* from "./unit-feature-rage-reckless-core"
   import unitFeatureAttackRiderCore.* from "./unit-feature-attack-rider-core"
+  import thrownWeaponAttack.* from "./thrown-weapon-attack"
+  import unitFeatureArcheryCore.* from "./unit-feature-archery-core"
   import unitFeatureSaveDamageCore.* from "./unit-feature-save-damage-core"
   import unitFeatureReactionReductionCore.* from "./unit-feature-reaction-reduction-core"
   import unitFeaturePassiveMovementDefenseCore.* from "./unit-feature-passive-movement-defense-core"
@@ -425,11 +427,10 @@ module unitFeatureProcedureProfilesInductive {
       naturalD20: naturalD20,
       total: 1,
       armorClass: 30,
-      criticalThreshold:
-        if (championImprovedCritical) attackCriticalThreshold(ChampionImprovedCriticalThresholdProfile({
-          attackForm: attackForm,
-        }))
-        else attackCriticalThreshold(StandardAttackCriticalThresholdProfile),
+      criticalThreshold: attackCriticalThreshold({
+        attackForm: attackForm,
+        tier: if (championImprovedCritical) ImprovedCriticalTier else StandardCriticalTier,
+      }),
     })
     all {
       qLastDamageAmount' = if (attackRollOutcomeIsCriticalHit(outcome)) 1 else 0,
@@ -548,29 +549,32 @@ module unitFeatureProcedureProfilesInductive {
   }
 
   action doArcheryAttackRollBonus = {
-    nondet weaponKind = Set(RangedWeapon, OtherWeapon).oneOf()
-    val result = resolveArcheryAttackRoll({
-      weaponKind: weaponKind,
+    nondet weaponCategory = Set(RangedWeaponCategory, MeleeWeaponCategory).oneOf()
+    match resolveArcheryAttackRoll({
+      weaponCategory: weaponCategory,
+      criticalTier: StandardCriticalTier,
       baseAttackRollTotal: 14,
       targetArmorClass: 16,
       naturalD20: 10,
-    })
-    all {
-      qLastDamageAmount' = result.bonus,
-      qLastArmorClass' = result.effectiveAttackRollTotal,
-      qFeatureUsesRemaining' = qFeatureUsesRemaining,
-      qFeatureMaximumUses' = qFeatureMaximumUses,
-      qActionSurgeGrant' = qActionSurgeGrant,
-      qRageOccurrence' = qRageOccurrence,
-      qInterruptedConcentration' = qInterruptedConcentration,
-      qReactorConcentration' = qReactorConcentration,
-      qRecklessOccurrence' = qRecklessOccurrence,
-      qAttackRollMadeThisTurn' = qAttackRollMadeThisTurn,
-      qSneakAttackUsedThisTurn' = qSneakAttackUsedThisTurn,
-      qFrenzyUsedThisTurn' = qFrenzyUsedThisTurn,
-      qWeaponDamageDiceRollChoiceUsedThisTurn' = qWeaponDamageDiceRollChoiceUsedThisTurn,
-      qAttackRollMissToHitReplacementUsedSinceTurnStart' = qAttackRollMissToHitReplacementUsedSinceTurnStart,
-      recordTurn(qTurn),
+    }) {
+      | InvalidArcheryAttackRoll => false
+      | ArcheryAttackRollResolved(result) => all {
+          qLastDamageAmount' = result.bonus,
+          qLastArmorClass' = result.effectiveAttackRollTotal,
+          qFeatureUsesRemaining' = qFeatureUsesRemaining,
+          qFeatureMaximumUses' = qFeatureMaximumUses,
+          qActionSurgeGrant' = qActionSurgeGrant,
+          qRageOccurrence' = qRageOccurrence,
+          qInterruptedConcentration' = qInterruptedConcentration,
+          qReactorConcentration' = qReactorConcentration,
+          qRecklessOccurrence' = qRecklessOccurrence,
+          qAttackRollMadeThisTurn' = qAttackRollMadeThisTurn,
+          qSneakAttackUsedThisTurn' = qSneakAttackUsedThisTurn,
+          qFrenzyUsedThisTurn' = qFrenzyUsedThisTurn,
+          qWeaponDamageDiceRollChoiceUsedThisTurn' = qWeaponDamageDiceRollChoiceUsedThisTurn,
+          qAttackRollMissToHitReplacementUsedSinceTurnStart' = qAttackRollMissToHitReplacementUsedSinceTurnStart,
+          recordTurn(qTurn),
+        }
     }
   }
 
