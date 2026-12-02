@@ -252,6 +252,9 @@ function inspectInactive(
       ? SLOT_NAMES[1]
       : SLOT_NAMES[0];
     const previous = yield* inspectSlot(fs, parent, slot);
+    const standby = Option.isNone(active)
+      ? Option.some(yield* inspectSlot(fs, parent, SLOT_NAMES[1]))
+      : Option.none<SlotState>();
     const stagingPath = join(parent, STAGING_LINK);
     const staged = yield* inspectStaging(
       fs,
@@ -260,7 +263,7 @@ function inspectInactive(
       slot,
       previous,
     );
-    return { slot, previous, stagingPath, staged };
+    return { slot, previous, standby, stagingPath, staged };
   });
 }
 
@@ -272,6 +275,20 @@ function recover(
   return Effect.gen(function* () {
     const inactive = yield* inspectInactive(fs, parent, active);
     yield* removeStaging(fs, inactive);
+    yield* discardPartialArtifacts(
+      fs,
+      parent,
+      inactive.slot,
+      inactive.previous,
+    );
+    if (Option.isSome(inactive.standby)) {
+      yield* discardPartialArtifacts(
+        fs,
+        parent,
+        SLOT_NAMES[1],
+        inactive.standby.value,
+      );
+    }
   });
 }
 
@@ -288,6 +305,35 @@ function removeStaging(
     : Effect.void;
 }
 
+function clearSlotArtifacts(
+  fs: PublicationFileSystem,
+  directory: string,
+  members: readonly string[],
+) {
+  return Effect.gen(function* () {
+    for (const name of ARTIFACT_NAMES) {
+      if (!members.includes(name)) continue;
+      const path = join(directory, name);
+      yield* checkedEntry("unlink", path, () => fs.unlink(path));
+    }
+  });
+}
+
+function discardPartialArtifacts(
+  fs: PublicationFileSystem,
+  parent: string,
+  slot: Slot,
+  state: SlotState,
+) {
+  if (
+    state.kind !== OWNED ||
+    ARTIFACT_NAMES.every((name) => state.members.includes(name))
+  ) {
+    return Effect.void;
+  }
+  return clearSlotArtifacts(fs, join(parent, slot), state.members);
+}
+
 function prepareSlot(
   fs: PublicationFileSystem,
   parent: string,
@@ -298,13 +344,7 @@ function prepareSlot(
   const owner = ownershipPath(parent, slot);
   return Match.value(previous).pipe(
     Match.when({ kind: OWNED }, ({ members }) =>
-      Effect.gen(function* () {
-        for (const name of ARTIFACT_NAMES) {
-          if (!members.includes(name)) continue;
-          const path = join(directory, name);
-          yield* checkedEntry("unlink", path, () => fs.unlink(path));
-        }
-      }),
+      clearSlotArtifacts(fs, directory, members),
     ),
     Match.when({ kind: RESERVED }, () =>
       checkedEntry("createDirectory", directory, () =>
@@ -441,7 +481,11 @@ export function makeSurfacePublicationStore<SourceFailure>(input: {
         ),
       ),
       Match.when(INSPECT, () =>
-        withStore((parent, active) => read(fs, parent, active)).pipe(
+        withStore((parent, active) =>
+          inspectInactive(fs, parent, active).pipe(
+            Effect.andThen(read(fs, parent, active)),
+          ),
+        ).pipe(
           Effect.map((artifacts) => ({ kind: "read", artifacts }) as const),
         ),
       ),

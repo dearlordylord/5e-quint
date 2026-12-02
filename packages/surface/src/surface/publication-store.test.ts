@@ -293,10 +293,9 @@ describe("Surface publication store", () => {
       path: join(ROOT, inactive),
     });
     expect(entries).toEqual(savedEntries);
-    await expect(Effect.runPromise(original("inspect"))).resolves.toEqual({
-      kind: "read",
-      artifacts: Option.some(OLD_ARTIFACTS),
-    });
+    await expect(
+      Effect.runPromise(Effect.result(original("inspect"))),
+    ).resolves.toEqual(result);
     expect(entries).toEqual(savedEntries);
   });
 
@@ -324,11 +323,85 @@ describe("Surface publication store", () => {
       path: marker,
     });
     expect(entries).toEqual(malformed);
-    await expect(Effect.runPromise(store("inspect"))).resolves.toEqual({
+    await expect(
+      Effect.runPromise(Effect.result(store("inspect"))),
+    ).resolves.toEqual(result);
+    expect(entries).toEqual(malformed);
+  });
+
+  it("rejects an unowned second slot before the first publication", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+    const standby = join(ROOT, ".surface-publication-b");
+    fileSystem.createDirectory(standby);
+    const before = new Map(entries);
+
+    for (const operation of ["inspect", "publish", "recover"] as const) {
+      const result = await Effect.runPromise(Effect.result(store(operation)));
+      expect(Result.isFailure(result) && result.failure).toEqual({
+        kind: "invalidEntry",
+        path: standby,
+      });
+      expect(entries).toEqual(before);
+    }
+  });
+
+  it("inspects the staging link without changing it", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+    await Effect.runPromise(store("publish"));
+    fileSystem.link(fileSystem.readLink(PUBLIC_PATH), STAGING_PATH);
+    const before = new Map(entries);
+
+    const result = await Effect.runPromise(Effect.result(store("inspect")));
+    expect(Result.isFailure(result) && result.failure).toEqual({
+      kind: "invalidEntry",
+      path: STAGING_PATH,
+    });
+    expect(entries).toEqual(before);
+  });
+
+  it("removes only incomplete owned artifacts during recovery", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const original = memoryStore(fileSystem, OLD_ARTIFACTS);
+    const replacement = memoryStore(fileSystem, NEW_ARTIFACTS);
+    await Effect.runPromise(original("publish"));
+    const interrupted = memoryStore(
+      {
+        ...fileSystem,
+        write: (path, bytes) => {
+          if (basename(path) === SRD_SURFACE_PUBLICATION_FILE_NAMES.schema)
+            throw new Error("interrupted schema write");
+          fileSystem.write(path, bytes);
+        },
+      },
+      NEW_ARTIFACTS,
+    );
+    const result = await Effect.runPromise(
+      Effect.result(interrupted("publish")),
+    );
+    expect(Result.isFailure(result)).toBe(true);
+    const standby = join(ROOT, ".surface-publication-b");
+    const partial = join(standby, SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate);
+    const beforeInspection = new Map(entries);
+    expect(entries.has(partial)).toBe(true);
+    await expect(Effect.runPromise(original("inspect"))).resolves.toEqual({
       kind: "read",
       artifacts: Option.some(OLD_ARTIFACTS),
     });
-    expect(entries).toEqual(malformed);
+    expect(entries).toEqual(beforeInspection);
+
+    await expect(Effect.runPromise(original("recover"))).resolves.toEqual({
+      kind: "recovered",
+    });
+    expect(entries.has(partial)).toBe(false);
+    expect(entries.has(standby + ".owner")).toBe(true);
+    await Effect.runPromise(replacement("publish"));
+    const completePair = new Map(entries);
+    await expect(Effect.runPromise(replacement("recover"))).resolves.toEqual({
+      kind: "recovered",
+    });
+    expect(entries).toEqual(completePair);
   });
 
   it("propagates a typed lease failure before file access or artifact acquisition", async () => {
