@@ -2213,6 +2213,152 @@ describe("level 5 SDK tracer bullets", () => {
     }
   });
 
+  test.each([
+    { targetKind: "combatant", recipientDispels: false },
+    { targetKind: "magicalEffect", recipientDispels: false },
+    { targetKind: "combatant", recipientDispels: true },
+  ] as const)(
+    "Dispel Magic ends Haste on its recipient and applies lethargy ($targetKind, recipient dispels: $recipientDispels)",
+    ({ targetKind, recipientDispels }) => {
+      const hasteCasterId = combatantId("combatant:dispel-haste-caster");
+      const dispellerId = combatantId("combatant:dispel-haste-dispeller");
+      const recipientId = recipientDispels
+        ? dispellerId
+        : combatantId("combatant:dispel-haste-recipient");
+      const session = battleSessionFromSheets({
+        battleIdText: "battle:dispel-haste",
+        characters: [
+          characterSheet({
+            characterIdText: "character:dispel-haste-caster",
+            build: levelFiveWizardBuild({
+              preparedSpells: [authoredUnitId(hasteSpellId)],
+            }),
+            combatantId: hasteCasterId,
+            initiative: 20,
+          }),
+          characterSheet({
+            characterIdText: "character:dispel-haste-dispeller",
+            build: levelFiveClericBuild({
+              preparedSpells: [authoredUnitId(dispelMagicSpellId)],
+            }),
+            combatantId: dispellerId,
+            initiative: 15,
+          }),
+          ...(recipientDispels
+            ? []
+            : [
+                characterSheet({
+                  characterIdText: "character:dispel-haste-recipient",
+                  build: levelFiveLegalFighterBuild(),
+                  combatantId: recipientId,
+                  initiative: 10,
+                }),
+              ]),
+        ],
+        monsters: [],
+      });
+      const haste = spellSlotActForProcedure(
+        session,
+        hasteSpellId,
+        hasteCastLevel,
+        "compositeTargetBuffWithAftermath",
+      );
+      const hastened = requireResolved(
+        resolveBattleSubject({
+          state: session.state,
+          subject: haste.subject,
+          fills: [
+            knownWillingSpellTargetFill(
+              requireHoleFromList(haste.initialHoles, "targetChoice"),
+              hasteSpellId,
+              hasteCasterId,
+              recipientId,
+            ),
+          ],
+        }),
+      );
+      expect(
+        requireCharacterCombatant(hastened.state, hasteCasterId).concentration,
+      ).toMatchObject({ sourceProcedureRef: haste.subject.procedureRef });
+      const hasteOccurrence = requireCharacterCombatant(
+        hastened.state,
+        recipientId,
+      ).activeEffects.find((effect) => effect.kind === "spellEndTargetState");
+      expect(hasteOccurrence?.sourceProcedureRef).toBe(
+        haste.subject.procedureRef,
+      );
+      if (hasteOccurrence === undefined)
+        throw new Error("Expected active Haste occurrence");
+      const nextTurn = requireResolved(
+        endTurn({ state: hastened.state, actorId: hasteCasterId }),
+      );
+      const active = battleRuntimeSessionForTest({
+        ...session,
+        state: nextTurn.state,
+      });
+      const dispel = spellSlotActForProcedure(
+        active,
+        dispelMagicSpellId,
+        dispelMagicCastLevel,
+        "ongoingSpellEnd",
+      );
+      const ended = requireResolved(
+        resolveBattleSubject({
+          state: active.state,
+          subject: dispel.subject,
+          fills: [
+            ongoingSpellTargetFill({
+              hole: requireHoleFromList(
+                dispel.initialHoles,
+                "ongoingSpellTargetChoice",
+              ),
+              casterId: dispellerId,
+              target:
+                targetKind === "combatant"
+                  ? { kind: "combatant", combatantId: recipientId }
+                  : {
+                      kind: "magicalEffect",
+                      effect: {
+                        kind: "spellActiveEffect",
+                        activeEffectKind: hasteOccurrence.kind,
+                        effectRef: hasteOccurrence.effectRef,
+                      },
+                    },
+            }),
+          ],
+        }),
+      );
+      expect(
+        requireCharacterCombatant(ended.state, hasteCasterId).concentration,
+      ).toBeNull();
+      const recipient = requireCharacterCombatant(ended.state, recipientId);
+      expect(
+        recipient.activeEffects.some(
+          (effect) =>
+            effect.kind === "spellEndTargetState" ||
+            effect.kind === "spellGrantedActionResource",
+        ),
+      ).toBe(false);
+      expect(combatantConditions(recipient).directIncapacitated).toBe(true);
+      expect(ended.snapshot.combatants).toContainEqual(
+        expect.objectContaining({
+          combatantId: recipientId,
+          movement: expect.objectContaining({ speedFeet: 0 }),
+        }),
+      );
+      expect(
+        requireCharacterCombatant(ended.state, dispellerId).origin.spellcasting
+          ?.spellSlots,
+      ).toContainEqual(
+        expect.objectContaining({
+          spellLevel: dispelMagicCastLevel,
+          expended: 1,
+        }),
+      );
+      expect(ended.snapshot.turn.actionResources).toEqual([]);
+    },
+  );
+
   test("Fireball projects Sorcerer and Wizard access and resolves point-origin Sphere Fire damage with unattended object ignition", () => {
     const fireballCases = [
       {

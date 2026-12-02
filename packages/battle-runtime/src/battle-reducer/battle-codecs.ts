@@ -1645,19 +1645,39 @@ const BattleLightEmitterAttachmentSchema = Schema.Union([
   }),
 ]);
 
+const BattleOngoingSpellLightEmitterRefSchema = Schema.Struct({
+  kind: Schema.Literal("spellLightEmitter"),
+  effectRef: BattleEffectExecutionRef,
+});
+const BattleMagicSuppressionActiveEffectKinds = [
+  "spellObjectContactDamage",
+  "spatialMeleeSpellAttackProxy",
+] as const;
+const BattleOngoingSpellActiveEffectRefFields = {
+  kind: Schema.Literal("spellActiveEffect"),
+  effectRef: BattleEffectExecutionRef,
+};
+const BattleMagicSuppressionOngoingSpellEffectRefSchema = Schema.Union([
+  BattleOngoingSpellLightEmitterRefSchema,
+  Schema.Struct({
+    ...BattleOngoingSpellActiveEffectRefFields,
+    activeEffectKind: Schema.Literals(BattleMagicSuppressionActiveEffectKinds),
+  }),
+]);
+const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
+  ...BattleOngoingSpellActiveEffectRefFields,
+  activeEffectKind: Schema.Literals([
+    ...BattleMagicSuppressionActiveEffectKinds,
+    "spellEndTargetState",
+  ]),
+});
+const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([
+  BattleOngoingSpellLightEmitterRefSchema,
+  BattleOngoingSpellActiveEffectRefSchema,
+]);
 const BattleOngoingSpellEffectRefSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("spellLightEmitter"),
-    effectRef: BattleEffectExecutionRef,
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("spellActiveEffect"),
-    activeEffectKind: Schema.Literals([
-      "spellObjectContactDamage",
-      "spatialMeleeSpellAttackProxy",
-    ]),
-    effectRef: BattleEffectExecutionRef,
-  }),
+  BattleOngoingSpellLightEmitterRefSchema,
+  BattleOngoingSpellActiveEffectRefSchema,
   Schema.Struct({
     kind: Schema.Literal("magicSuppressionEmanation"),
     effectRef: BattleEffectExecutionRef,
@@ -1665,22 +1685,6 @@ const BattleOngoingSpellEffectRefSchema = Schema.Union([
     sourceCombatantId: CombatantId,
   }),
 ]);
-const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("spellLightEmitter"),
-    effectRef: BattleEffectExecutionRef,
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("spellActiveEffect"),
-    activeEffectKind: Schema.Literals([
-      "spellObjectContactDamage",
-      "spatialMeleeSpellAttackProxy",
-    ]),
-    effectRef: BattleEffectExecutionRef,
-  }),
-]);
-const BattleMagicSuppressionOngoingSpellEffectRefSchema =
-  BattleOngoingSpellOccurrenceRefSchema;
 
 const BattleOngoingSpellCombatantTargetSchema = Schema.Struct({
   kind: Schema.Literal("combatant"),
@@ -4921,7 +4925,8 @@ type BattleFillEncoded =
                   readonly kind: "spellActiveEffect";
                   readonly activeEffectKind:
                     | "spellObjectContactDamage"
-                    | "spatialMeleeSpellAttackProxy";
+                    | "spatialMeleeSpellAttackProxy"
+                    | "spellEndTargetState";
                   readonly effectRef: string;
                 }
               | {
@@ -4955,7 +4960,8 @@ type BattleFillEncoded =
                     readonly kind: "spellActiveEffect";
                     readonly activeEffectKind:
                       | "spellObjectContactDamage"
-                      | "spatialMeleeSpellAttackProxy";
+                      | "spatialMeleeSpellAttackProxy"
+                      | "spellEndTargetState";
                     readonly effectRef: string;
                   }
                 | {
@@ -10252,15 +10258,21 @@ function serializedSpellcastingAbilityCheckTargetMatchesOccurrence(
             ),
         ),
       spellActiveEffect: ({ effectRef, activeEffectKind }) =>
-        target.kind === "object" &&
-        activeEffectKind === "spellObjectContactDamage" &&
         owner.activeEffectOccurrences.some(
           (occurrence) =>
-            occurrence.kind === "activeEffect" &&
             occurrence.effectRef === effectRef &&
             occurrence.activeEffectKind === activeEffectKind &&
-            occurrence.location.kind === "object" &&
-            occurrence.location.objectId === target.objectId,
+            Match.value(target).pipe(
+              Match.discriminatorsExhaustive("kind")({
+                combatant: ({ combatantId }) =>
+                  activeEffectKind === "spellEndTargetState" &&
+                  owner.combatantId === combatantId,
+                object: ({ objectId }) =>
+                  activeEffectKind === "spellObjectContactDamage" &&
+                  occurrence.location.kind === "object" &&
+                  occurrence.location.objectId === objectId,
+              }),
+            ),
         ),
     }),
   );
