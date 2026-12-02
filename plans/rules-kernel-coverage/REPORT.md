@@ -6,10 +6,10 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 
 ## Summary
 
-- Total obligations: 207
+- Total obligations: 208
 - Covered obligations: 195
 - Open transitional obligations: 5
-- Boundary or unsupported obligations: 7
+- Boundary or unsupported obligations: 8
 
 | Status                   | Count |
 | ------------------------ | ----: |
@@ -18,12 +18,12 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | needs-parity-witness     |     0 |
 | needs-surface-evidence   |     0 |
 | boundary-only            |     5 |
-| unsupported-by-admission |     2 |
+| unsupported-by-admission |     3 |
 
 | Runtime            | Count |
 | ------------------ | ----: |
 | shared-algebras    |     1 |
-| battle             |   165 |
+| battle             |   166 |
 | character-creation |    20 |
 | character-sheet    |    17 |
 | character-battle   |     4 |
@@ -239,6 +239,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS`                          | character-sheet    | covered                  | `character-sheet.find-familiar-ritual-progress`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | battle             | covered                  | `unit-feature.self-restoration-end-turn`                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | battle             | covered                  | `spell.invocation-siphoning-attack-repeat`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `BATTLE.EQUIPMENT.LOADING_WEAPON`                                           | battle             | unsupported-by-admission | _outside reducer semantics_                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Battle Hole Frontier
 
@@ -1071,6 +1072,8 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `packages/battle-runtime/battle-runtime-self-restoration-tests.qnt`                                                 | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt`                                                 | semantic-core           | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt`                                           | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt`                                                 | semantic-core           | `BATTLE.EQUIPMENT.LOADING_WEAPON`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt`                                        | proof-only              | `BATTLE.EQUIPMENT.LOADING_WEAPON`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ## QNT Registry
 
@@ -1406,6 +1409,8 @@ Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `
 | `packages/shared-algebras/proofs/rule-core/hit-point-recovery-inductive.qnt`                                        | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/hit-point-recovery.qnt`                                                  | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/lay-on-hands-resource.qnt`                                               | qnt-owner-role | semantic-core                                                                                                                                                                                            |
+| `packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt`                                        | qnt-owner-role | proof-only                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt`                                                 | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt`                                  | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt`                                           | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/marked-creature-disclosure-core.qnt`                                     | qnt-owner-role | semantic-core                                                                                                                                                                                            |

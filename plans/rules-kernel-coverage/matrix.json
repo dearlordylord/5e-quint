@@ -1,12 +1,12 @@
 {
   "summary": {
-    "total": 207,
+    "total": 208,
     "covered": 195,
     "open": 5,
-    "nonSemantic": 7,
+    "nonSemantic": 8,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
@@ -17,7 +17,7 @@
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
-      "unsupported-by-admission": 2
+      "unsupported-by-admission": 3
     }
   },
   "derivedFields": {
@@ -7668,6 +7668,22 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "BATTLE.EQUIPMENT.LOADING_WEAPON",
+      "kind": "state-transition",
+      "parityWitnesses": [],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt"
+      ],
+      "reason": "Quint models Loading for a physical weapon and an action occurrence. The Loading weapons are outside executable SRD catalog admission and Battle does not yet enforce this limit.",
+      "runtime": "battle",
+      "runtimeOwners": [],
+      "status": "unsupported-by-admission",
+      "surfaceEvidence": [".references/srd-5.2.1/equipment.md#Loading"],
+      "title": "A Loading weapon can fire one piece of ammunition per action, Bonus Action, or Reaction occurrence"
     }
   ],
   "battleHoleFrontier": [
@@ -15254,6 +15270,18 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns eligibility for a fresh fire from a Loading weapon using the accepted fires for its physical identity and action occurrence.",
+      "obligationIds": ["BATTLE.EQUIPMENT.LOADING_WEAPON"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises physical weapon copies, distinct action, Bonus Action, and Reaction occurrences, and composition with ammunition and Extra Attack.",
+      "obligationIds": ["BATTLE.EQUIPMENT.LOADING_WEAPON"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -16926,6 +16954,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/lay-on-hands-resource.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
       "role": "semantic-core"
     },
     {
