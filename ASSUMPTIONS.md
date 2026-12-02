@@ -935,10 +935,10 @@ make another attack with the same weapon against a different creature",
 `.references/srd-5.2.1/classes.md`, "Horde Breaker") give another attack,
 Cleave when the first attack hits and Horde Breaker when it is made, and
 neither says where that attack falls among the hit's other effects, so it is
-ordered with them. The model makes the extra attack only once the first
-attack's damage is dealt: the first attack is resolved in full, damage
-included, before another attack is made, so an order putting the extra attack
-before the damage is refused. The rules don't say what becomes
+ordered with them. Simultaneous Effects would also let the table put it
+before the damage; the model doesn't. The first attack's damage is dealt
+before another attack is made, so an order putting the extra attack before the
+damage is refused. The rules don't say what becomes
 of a use ordered after the damage when the damage kills its target or owner.
 A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
 "Dead"), and a dead owner can't choose, so the model skips the use rather than
