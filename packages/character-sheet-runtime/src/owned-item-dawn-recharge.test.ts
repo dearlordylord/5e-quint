@@ -139,7 +139,7 @@ test("Sheet requires the exact copy, pool, and occurrence roll reference", () =>
     }),
   ).hole;
 
-  const save = JSON.stringify(retainCharacterSheet({ sheet, unitLibrary }));
+  const save = JSON.stringify(success(retainCharacterSheet({ sheet, unitLibrary })));
   const invalidFills = [
     {},
     {
@@ -173,7 +173,7 @@ test("Sheet requires the exact copy, pool, and occurrence roll reference", () =>
     _tag: "Failure",
     failure: { tag: "invalidOwnedItemDawnRechargeRoll" },
   });
-  expect(JSON.stringify(retainCharacterSheet({ sheet, unitLibrary }))).toBe(
+  expect(JSON.stringify(success(retainCharacterSheet({ sheet, unitLibrary })))).toBe(
     save,
   );
   expect(
@@ -260,7 +260,7 @@ test("Sheet saves per-copy consumption, including at full cap, and rejects resto
   });
 
   const saved: unknown = JSON.parse(
-    JSON.stringify(retainCharacterSheet({ sheet: resolved, unitLibrary })),
+    JSON.stringify(success(retainCharacterSheet({ sheet: resolved, unitLibrary }))),
   );
   const restored = success(parseCharacterSheet(saved, unitLibrary));
   expect(restored).toEqual(resolved);
@@ -271,7 +271,9 @@ test("Sheet saves per-copy consumption, including at full cap, and rejects resto
       ? { ...item, remaining: resourceCount(1) }
       : item,
   );
-  const spentSave = retainCharacterSheet({ sheet: restored, unitLibrary });
+  const spentSave = success(
+    retainCharacterSheet({ sheet: restored, unitLibrary }),
+  );
   const spent = success(
     parseCharacterSheet(
       {

@@ -719,7 +719,7 @@ test("public Sheet saves preserve separate charge balances for two owned copies"
     }),
   );
   const save: unknown = JSON.parse(
-    JSON.stringify(retainCharacterSheet({ sheet, unitLibrary: unitCatalog })),
+    JSON.stringify(success(retainCharacterSheet({ sheet, unitLibrary: unitCatalog }))),
   );
   const reopened = success(parseCharacterSheet(save, unitCatalog));
   expect(reopened.build.equipment.owned).toEqual([
