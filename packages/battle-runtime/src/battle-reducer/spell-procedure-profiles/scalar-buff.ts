@@ -54,7 +54,6 @@ import {
   type BattleActDiscoveryCandidate,
   type BattleActiveEffectExpiration,
   type BattleExecutableSpellInvocation,
-  type BattleFill,
   type BattleHole,
   type BattleTemporaryHitPointChoiceHole,
   type BattleResolutionResult,
