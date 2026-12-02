@@ -1,20 +1,20 @@
 {
   "summary": {
-    "total": 207,
+    "total": 208,
     "covered": 195,
-    "open": 5,
+    "open": 6,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 165,
       "character-creation": 20,
-      "character-sheet": 17,
+      "character-sheet": 18,
       "character-battle": 4
     },
     "byStatus": {
       "covered": 195,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 0,
+      "needs-parity-witness": 1,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -4217,6 +4217,25 @@
         ".references/srd-5.2.1/character-creation.md#Hit Points and Hit Point Dice"
       ],
       "title": "Character Sheet Hit Point healing, Short Rest, Long Rest, interruption, and Hit Point Dice transitions"
+    },
+    {
+      "id": "SHEET.HP.STABLE_RECOVERY",
+      "kind": "state-transition",
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stable-recovery.qnt"
+      ],
+      "reason": "Quint checks the elapsed threshold and cancellation by damage or healing. Existing runtime tests exercise time advancement; a QNT-derived replay can compare the formal threshold with Character Sheet settlement.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/shared-algebras/src/stable-recovery-algebra.ts",
+        "packages/character-sheet-runtime/src/hit-points.ts"
+      ],
+      "status": "needs-parity-witness",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Stabilizing a Character"
+      ],
+      "title": "Stable character regains 1 Hit Point after its uninterrupted 1d4-hour interval"
     },
     {
       "id": "SHEET.HIT_POINTS.MAXIMUM_DERIVATION",
@@ -12074,6 +12093,12 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "Models the SRD 5.2.1 Stable 1d4-hour recovery threshold and composes with the Zero-HP Lifecycle and Hit Point Recovery semantic owners.",
+      "obligationIds": ["SHEET.HP.STABLE_RECOVERY"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stable-recovery.qnt",
+      "role": "semantic-core"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple.qnt is the covered obligation QNT owner carrying executable reducer semantics.",
       "obligationIds": ["BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple.qnt",
@@ -17277,6 +17302,17 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "category": "proof-only-example",
+      "classification": "exempt",
+      "evidence": "Focused examples for the registered Stable recovery semantic core.",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stable-recovery-examples.qnt"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stable-recovery.qnt",
       "role": "semantic-core"
     },
     {

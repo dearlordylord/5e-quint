@@ -186,6 +186,13 @@ const qntRegistryExemptionCategories = new Set(
 const qntRegistryExemptions = [
   {
     ownerPath:
+      "packages/shared-algebras/proofs/rule-core/stable-recovery-examples.qnt",
+    category: "proof-only-example",
+    evidence:
+      "Focused examples for the registered Stable recovery semantic core.",
+  },
+  {
+    ownerPath:
       "packages/shared-algebras/proofs/rule-core/d20-test-roll-mode.qnt",
     category: "pure-algebra-leaf",
     evidence:
