@@ -31,11 +31,10 @@ export const MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE =
   "martialArtsAttackProjection";
 export const ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE =
   "attackActionAttackCountScaling";
-export const BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS = [
-  1, 2, 3,
-] as const satisfies ReadonlyArray<number>;
-export type BattleAttackActionAdditionalAttacks =
-  (typeof BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS)[number];
+export {
+  BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS,
+  type BattleAttackActionAdditionalAttacks,
+} from "@dnd/shared-algebras/action-economy-algebra";
 export const BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE =
   "bonusActionDashTemporaryHitPoints";
 export const BONUS_ACTION_DELEGATED_STANDARD_ACTIONS_SUPPORT_PROFILE =

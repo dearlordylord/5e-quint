@@ -303,6 +303,8 @@ describe("Stat Block extracted composition coverage", () => {
       classFeatureExtraAttack: {
         kind: "action",
         source: "classFeatureExtraAttack",
+        remainingAttacks: 1,
+        firedLoadingWeaponObjectIds: [],
         sourceOwnerId: goblinId,
         sourceProcedureRef: battleProcedureExecutionRefForTest(
           "multiattack-extra-attack-resource",

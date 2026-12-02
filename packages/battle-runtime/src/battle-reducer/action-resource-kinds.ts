@@ -158,6 +158,9 @@ export function actionResourceCollectionOwnershipActivityAndUniquenessAreValid(
   if (
     actionResources.filter((resource) => resource.source === "turn").length >
       1 ||
+    actionResources.filter(
+      (resource) => resource.source === "classFeatureExtraAttack",
+    ).length > 1 ||
     new Set(spellEffectRefs).size !== spellEffectRefs.length
   ) {
     return false;

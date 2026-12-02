@@ -15472,11 +15472,14 @@ function projectExtraAttackMbtState(input: {
     actionAvailable: snapshot.turn.actionResources.some(
       (resource) => resource.source === "turn",
     ),
-    extraAttackSlotsAvailable: snapshot.turn.actionResources.filter(
-      (resource) =>
+    extraAttackSlotsAvailable: snapshot.turn.actionResources.reduce(
+      (total, resource) =>
         resource.source === "classFeatureExtraAttack" &&
-        resource.sourceOwnerId === fighterId,
-    ).length,
+        resource.sourceOwnerId === fighterId
+          ? total + resource.remainingAttacks
+          : total,
+      0,
+    ),
     movementSpentFeet: Number(fighter.movement.spentFeet),
     lastResult: input.lastResult,
     lastInvalidReason: input.lastInvalidReason,

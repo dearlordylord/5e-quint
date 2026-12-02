@@ -1,4 +1,5 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: qnt-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 
 module loadingWeaponCore {
   // SRD 5.2.1 equipment.md:78, Loading: "You can fire only one piece of

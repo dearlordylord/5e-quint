@@ -7,18 +7,18 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 ## Summary
 
 - Total obligations: 208
-- Covered obligations: 195
+- Covered obligations: 196
 - Open transitional obligations: 5
-- Boundary or unsupported obligations: 8
+- Boundary or unsupported obligations: 7
 
 | Status                   | Count |
 | ------------------------ | ----: |
-| covered                  |   195 |
+| covered                  |   196 |
 | needs-qnt-owner          |     5 |
 | needs-parity-witness     |     0 |
 | needs-surface-evidence   |     0 |
 | boundary-only            |     5 |
-| unsupported-by-admission |     3 |
+| unsupported-by-admission |     2 |
 
 | Runtime            | Count |
 | ------------------ | ----: |
@@ -239,7 +239,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS`                          | character-sheet    | covered                  | `character-sheet.find-familiar-ritual-progress`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | battle             | covered                  | `unit-feature.self-restoration-end-turn`                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | battle             | covered                  | `spell.invocation-siphoning-attack-repeat`                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `BATTLE.EQUIPMENT.LOADING_WEAPON`                                           | battle             | unsupported-by-admission | _outside reducer semantics_                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `BATTLE.EQUIPMENT.LOADING_WEAPON`                                           | battle             | covered                  | _direct reducer entrypoint_                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Battle Hole Frontier
 
@@ -1840,6 +1840,7 @@ Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for prof
 | `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION` | semantic-core-candidate | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `list`                                                                                                                                                                                         |          |           |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | generation-subset-clean | `variant`, `record`, `pure-def`, `bool`, `int`, `if-expression`, `comparison`, `boolean-connective`, `pattern-match`, `set`, `membership`, `set-operators`                                                                                                                                                                   |          |           |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | generation-subset-clean | `import`, `record`, `record-update`, `pure-def`, `constant-val`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`                                                                                                                                                                            |          |           |
+| `BATTLE.EQUIPMENT.LOADING_WEAPON`                                           | generation-subset-clean | `variant`, `record`, `pure-def`, `int`, `bool`, `boolean-connective`, `set`, `membership`                                                                                                                                                                                                                                    |          |           |
 
 ### Generator Readiness Backlog
 

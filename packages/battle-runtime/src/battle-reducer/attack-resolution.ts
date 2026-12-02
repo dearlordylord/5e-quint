@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 // Owns attack pipelines, standard action resolvers, off-hand/statblock/grapple
 // commands, attack fill validation, and attack action-resource spending.
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-BONUS-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-MULTIATTACK-001
@@ -17,6 +18,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-haste-positive
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
+import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
 import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import {
   stateWithWeaponChangeAfterAttackAllowance,
@@ -2567,16 +2569,18 @@ export function openClassFeatureExtraAttackResource(input: {
     ...input.state.currentTurnResources,
     actionResources: [
       ...input.state.currentTurnResources.actionResources,
-      ...Array.from({ length: extraAttack.additionalAttacks }, () => ({
-        kind: "action" as const,
-        source: "classFeatureExtraAttack" as const,
+      {
+        kind: "action",
+        source: "classFeatureExtraAttack",
         sourceOwnerId: input.actorId,
         sourceProcedureRef: extraAttack.sourceProcedureRef,
         restriction: {
-          kind: "exclude" as const,
+          kind: "exclude",
           actions: ATTACK_ONLY_ACTION_RESOURCE_EXCLUDED_ACTIONS,
         },
-      })),
+        remainingAttacks: extraAttack.additionalAttacks,
+        firedLoadingWeaponObjectIds: [],
+      },
     ],
   };
 }
@@ -2658,15 +2662,23 @@ export function spendAttackAction(
           actorId,
           spentResource,
         });
+  const afterLoadingWeaponFire =
+    timing.kind === "acceptedAttack"
+      ? recordLoadingWeaponFireInAttackAction(
+          afterExtraAttackResource,
+          actorId,
+          attack,
+        )
+      : afterExtraAttackResource;
   const nextTurnResources =
     attack.kind === "weapon" && isLightMeleeWeapon(attack.weapon)
       ? {
-          ...afterExtraAttackResource,
+          ...afterLoadingWeaponFire,
           lightWeaponAttackMade: {
             weaponItemId: heldWeaponItemIdForAttack(state, actorId, attack),
           },
         }
-      : afterExtraAttackResource;
+      : afterLoadingWeaponFire;
   const nextTurnResourcesWithoutPendingReplacement =
     clearPendingAttackRollMissToHitReplacementSelection(
       nextTurnResources,

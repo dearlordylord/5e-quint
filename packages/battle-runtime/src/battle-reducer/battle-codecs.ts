@@ -52,6 +52,7 @@ import { COVER_BONUS_BY_DEGREE } from "@dnd/shared-algebras/cover-algebra";
 import { STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS } from "@dnd/shared-algebras/conditions-algebra";
 import {
   AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
+  BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS,
   OBJECT_INTERACTION_STATES,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { RETAINED_COMPANION_PROTOCOL_TAGS } from "@dnd/shared-algebras/companion-protocol-algebra";
@@ -7076,6 +7077,10 @@ export const RuntimeActionResourceSchema = Schema.Union([
     sourceProcedureRef: BattleProcedureExecutionRef,
     sourceUnitId: Schema.optionalKey(Schema.Never),
     restriction: BattleActionRestrictionSchema,
+    remainingAttacks: Schema.Literals(BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS),
+    firedLoadingWeaponObjectIds: Schema.Array(BattleObjectId).pipe(
+      Schema.check(Schema.isUnique()),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("action"),

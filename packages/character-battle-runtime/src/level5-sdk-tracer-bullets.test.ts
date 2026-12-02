@@ -636,15 +636,19 @@ describe("level 5 SDK tracer bullets", () => {
         });
         const remaining = attacks - resolved;
         expect(snapshotBattle(result.state).turn.actionResources).toEqual(
-          Array.from({ length: remaining }, () =>
-            expect.objectContaining({
-              source: "classFeatureExtraAttack",
-              sourceOwnerId: actorId,
-              ...(winningProcedureRef === undefined
-                ? {}
-                : { sourceProcedureRef: winningProcedureRef }),
-            }),
-          ),
+          remaining === 0
+            ? []
+            : [
+                expect.objectContaining({
+                  source: "classFeatureExtraAttack",
+                  sourceOwnerId: actorId,
+                  remainingAttacks: remaining,
+                  firedLoadingWeaponObjectIds: [],
+                  ...(winningProcedureRef === undefined
+                    ? {}
+                    : { sourceProcedureRef: winningProcedureRef }),
+                }),
+              ],
         );
         session = battleRuntimeSessionForTest({
           state: result.state,

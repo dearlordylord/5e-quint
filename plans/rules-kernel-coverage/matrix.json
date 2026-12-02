@@ -1,9 +1,9 @@
 {
   "summary": {
     "total": 208,
-    "covered": 195,
+    "covered": 196,
     "open": 5,
-    "nonSemantic": 8,
+    "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 166,
@@ -12,12 +12,12 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 195,
+      "covered": 196,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
-      "unsupported-by-admission": 3
+      "unsupported-by-admission": 2
     }
   },
   "derivedFields": {
@@ -7672,18 +7672,35 @@
     {
       "id": "BATTLE.EQUIPMENT.LOADING_WEAPON",
       "kind": "state-transition",
-      "parityWitnesses": [],
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/loading-weapon.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-loading-weapon.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/loading-weapon.test.ts"
+        }
+      ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
         "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt"
       ],
-      "reason": "Quint models Loading for a physical weapon and an action occurrence. The Loading weapons are outside executable SRD catalog admission and Battle does not yet enforce this limit.",
+      "reason": "Battle uses accepted fires from the ordinary Attack action continuation, keyed to each physical weapon. The witness covers spend on a miss, preservation of Extra Attack, and the distinction between an accepted roll and a prevented attack. Bonus Action and Reaction multi-attack contexts remain formal only. Loading weapon publication is a separate admission decision.",
       "runtime": "battle",
-      "runtimeOwners": [],
-      "status": "unsupported-by-admission",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/loading-weapon.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
+        "packages/battle-runtime/src/battle-reducer/owned-weapon-custody.ts"
+      ],
+      "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/equipment.md#Loading"],
-      "title": "A Loading weapon can fire one piece of ammunition per action, Bonus Action, or Reaction occurrence"
+      "title": "An ordinary Attack action can fire one piece of ammunition per physical Loading weapon"
     }
   ],
   "battleHoleFrontier": [
@@ -23695,6 +23712,27 @@
       ],
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "boolean-connective",
+        "set",
+        "membership"
+      ],
+      "obligationId": "BATTLE.EQUIPMENT.LOADING_WEAPON",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

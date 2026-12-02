@@ -135,6 +135,8 @@ const statBlockMultiattackActionResource = {
 const classFeatureExtraAttackActionResource = {
   kind: "action",
   source: "classFeatureExtraAttack",
+  remainingAttacks: 1,
+  firedLoadingWeaponObjectIds: [],
   sourceOwnerId,
   sourceProcedureRef: unitActionProcedureRef,
   restriction: attackOnlyRestriction,
@@ -741,6 +743,8 @@ describe("action-economy-algebra", () => {
       actionResourceAllowsAdditionalAttacks({
         kind: "action",
         source: "classFeatureExtraAttack",
+        remainingAttacks: 1,
+        firedLoadingWeaponObjectIds: [],
         sourceOwnerId,
         sourceProcedureRef: unitActionProcedureRef,
         restriction: unrestricted,

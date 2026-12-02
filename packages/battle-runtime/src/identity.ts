@@ -36,12 +36,7 @@ export const CombatantId = CreatureId.pipe(Schema.brand("CombatantId"));
 export type CombatantId = typeof CombatantId.Type;
 export const combatantId: (value: string) => CombatantId = CombatantId.make;
 
-export const BattleObjectId = NonEmptyTrimmedStringSchema.pipe(
-  Schema.brand("BattleObjectId"),
-);
-export type BattleObjectId = typeof BattleObjectId.Type;
-export const battleObjectId: (value: string) => BattleObjectId =
-  BattleObjectId.make;
+export { BattleObjectId, battleObjectId } from "@dnd/shared/types";
 
 export const BattleAreaId = NonEmptyTrimmedStringSchema.pipe(
   Schema.brand("BattleAreaId"),

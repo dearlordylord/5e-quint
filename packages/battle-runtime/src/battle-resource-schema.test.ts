@@ -47,6 +47,8 @@ describe("Battle action resource schema", () => {
       decode({
         kind: "action",
         source: "classFeatureExtraAttack",
+        remainingAttacks: 1,
+        firedLoadingWeaponObjectIds: [],
         sourceOwnerId: ownerId,
         sourceUnitId: "synthetic-unit",
         restriction,

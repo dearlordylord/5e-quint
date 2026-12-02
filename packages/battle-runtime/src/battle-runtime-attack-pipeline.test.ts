@@ -1309,6 +1309,8 @@ describe("battle runtime: attack pipeline boundaries", () => {
     const extraAttack = {
       kind: "action" as const,
       source: "classFeatureExtraAttack" as const,
+      remainingAttacks: 1 as const,
+      firedLoadingWeaponObjectIds: [],
       sourceOwnerId: fighterId,
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-extra-attack",

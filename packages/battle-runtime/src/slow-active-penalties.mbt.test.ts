@@ -1732,9 +1732,13 @@ function saveGatedTurnConstraintBundleProjection(
           candidate.subject.actorId === spellTargetId &&
           candidate.subject.action === "attack",
       ),
-    extraAttackResourceCount: turnResources.actionResources.filter(
-      (resource) => resource.source === "classFeatureExtraAttack",
-    ).length,
+    extraAttackResourceCount: turnResources.actionResources.reduce(
+      (total, resource) =>
+        resource.source === "classFeatureExtraAttack"
+          ? total + resource.remainingAttacks
+          : total,
+      0,
+    ),
     actionTakenThisTurn: turnResources.actionTakenThisTurn,
     actionTakingResourceCount: turnResources.actionResources.filter(
       actionResourceConsumptionTakesAction,

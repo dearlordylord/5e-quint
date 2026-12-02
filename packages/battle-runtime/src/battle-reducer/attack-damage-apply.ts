@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
 import { loadoutWeaponSlot } from "./battle-object-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ACTION.ATTACK_WEAPON_CHANGE BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 import { Match } from "effect";
@@ -105,7 +107,11 @@ import { activeSelfTransformationNaturalWeaponsEffect } from "./spells-active-ef
 import { scoreModifier } from "./domain-helpers.ts";
 import { statBlockAttackActionOptions } from "./statblock.ts";
 import { statBlockProcedureResourcesAvailable } from "../stat-block-execution-state.ts";
-import { ammunitionForAttackIsReady } from "../battle-ammunition.ts";
+import {
+  acceptedAttackAmmunitionWasSpent,
+  ammunitionForAttackIsReady,
+} from "../battle-ammunition.ts";
+import { sameBattleSubject } from "../battle-subjects.ts";
 import {
   activeDruidWildShape,
   activeDruidWildShapeEffect,
@@ -427,8 +433,22 @@ export function attackActionOptionForSubject(
     { readonly tag: "action"; readonly action: "attack" }
   >,
 ): BoundSupportedAttackActionOption | undefined {
-  return attackActionOptionsForActor(state, subject.actorId).find((attack) =>
-    boundAttackExecutionSelectionMatchesOption(subject, attack),
+  const phase = state.subjectResolutionPhase;
+  const sameContinuation =
+    phase.kind === "subjectContinuation" &&
+    sameBattleSubject(phase.subject, subject);
+  const wasAlreadyFired = (attack: BoundSupportedAttackActionOption) =>
+    sameContinuation &&
+    acceptedAttackAmmunitionWasSpent(state, subject.actorId, attack);
+  return attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
+    (attack) =>
+      boundAttackExecutionSelectionMatchesOption(subject, attack) &&
+      (wasAlreadyFired(attack) ||
+        loadingWeaponFireAllowedForAttackAction(
+          state.currentTurnResources,
+          subject.actorId,
+          attack,
+        )),
   );
 }
 
@@ -436,10 +456,20 @@ export function attackActionOptionsForActor(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BoundSupportedAttackActionOption[] {
+  return attackActionOptions(state, actorId, () => false);
+}
+
+function attackActionOptions(
+  state: BattleState,
+  actorId: CombatantId,
+  wasAlreadyFired: (attack: BoundSupportedAttackActionOption) => boolean,
+): readonly BoundSupportedAttackActionOption[] {
   if (isPresentSpawnedCompanionCombatant(state, actorId)) {
     return [];
   }
   const actor = state.combatants.get(actorId);
+  const ammunitionReady = (attack: BoundSupportedAttackActionOption) =>
+    wasAlreadyFired(attack) || ammunitionForAttackIsReady(state, actor, attack);
   if (isCharacterBattleCreatureState(actor)) {
     const wildShape = activeDruidWildShape(actor);
     if (wildShape !== null) {
@@ -452,9 +482,11 @@ export function attackActionOptionsForActor(
             ),
         ),
         ...wildShapeWornWeaponAttackOptions(state, actor, wildShape.effect),
-      ].filter((attack) => ammunitionForAttackIsReady(state, actor, attack));
+      ].filter(ammunitionReady);
     }
-    return characterAttackActionOptions(state, actor, state);
+    return characterAttackActionOptions(state, actor, state).filter(
+      ammunitionReady,
+    );
   }
 
   if (actor?.origin.kind === "statBlock") {
@@ -482,7 +514,7 @@ export function attackActionOptionsForActor(
                 option.procedureRef,
               ),
             ))) &&
-        ammunitionForAttackIsReady(state, actor, option),
+        ammunitionReady(option),
     );
   }
 
@@ -498,7 +530,10 @@ export function attackActionOptionsAfterWeaponChange(
   const query = ownedWeaponChangeAttackQuery(state, actorId, change);
   return query.tag === "invalid"
     ? []
-    : characterAttackActionOptions(state, query.actor, query.equipment);
+    : characterAttackActionOptions(state, query.actor, query.equipment).filter(
+        (attack) =>
+          ammunitionForAttackIsReady(query.equipment, query.actor, attack),
+      );
 }
 
 function characterAttackActionOptions(
@@ -514,7 +549,7 @@ function characterAttackActionOptions(
     ...mainWeaponAttackOptions(state, actor, equipment),
     ...carriedThrownWeaponAttackOptions(state, actor, equipment),
     unarmedStrike,
-  ].filter((attack) => ammunitionForAttackIsReady(equipment, actor, attack));
+  ];
 }
 
 /** The attacks a character's main weapon can make now. */

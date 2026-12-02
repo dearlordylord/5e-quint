@@ -1,4 +1,5 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: qnt-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 
 module loadingWeaponCoreExamples {
   import loadingWeaponCore.* from "./loading-weapon-core"
