@@ -1842,15 +1842,20 @@ function resolveSelectedAttackBeforeDamage<
         criticalHit: critical,
         fills: fillSet.triggeredUseFills,
       });
-      if (hitUses.tag === "result") return hitUses.result;
-      return spendAttackProcedure(
-        battleStateAfterBrutalStrikeAttackCompletion(
-          hitUses.state,
-          brutalStrikePending,
+      return Match.value(hitUses).pipe(
+        Match.when({ tag: "result" }, ({ result }) => result),
+        Match.when({ tag: "ok" }, ({ state }) =>
+          spendAttackProcedure(
+            battleStateAfterBrutalStrikeAttackCompletion(
+              state,
+              brutalStrikePending,
+            ),
+            attackerId,
+            attack,
+            { kind: "acceptedAttack" },
+          ),
         ),
-        attackerId,
-        attack,
-        { kind: "acceptedAttack" },
+        Match.exhaustive,
       );
     }
   }
@@ -3193,27 +3198,27 @@ function withOpenHandTechniqueShovePushes(
 function attackPostDuplicateHitInterceptionFillsArePresent(
   fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
 ): boolean {
-  return (
+  return [
     triggeredUseFillsOutsidePoint(fillSet.triggeredUseFills, {
       attackRollHoleId: ATTACK_ROLL_HOLE_ID,
       outcome: "attackHit",
-    }) ||
-    !cleaveFillIsAbsent(fillSet) ||
-    fillSet.damageRoll !== undefined ||
-    fillSet.damageDispositionFilled ||
-    fillSet.spellDamageReductionRoll !== undefined ||
-    fillSet.sourceDamageRollPenaltyRolls.length > 0 ||
+    }),
+    !cleaveFillIsAbsent(fillSet),
+    fillSet.damageRoll !== undefined,
+    fillSet.damageDispositionFilled,
+    fillSet.spellDamageReductionRoll !== undefined,
+    fillSet.sourceDamageRollPenaltyRolls.length > 0,
     [
       fillSet.attackDamageReductionRedirectDamageType,
       fillSet.attackDamageReductionRedirectDecision,
       fillSet.attackDamageReductionRedirectTarget,
       fillSet.attackDamageReductionRedirectSave,
       fillSet.attackDamageReductionRedirectDamage,
-    ].some((fill) => fill !== undefined) ||
-    fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0 ||
-    fillSet.concentrationSavingThrows.length > 0 ||
-    !hordeBreakerFillIsAbsent(fillSet)
-  );
+    ].some((fill) => fill !== undefined),
+    fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0,
+    fillSet.concentrationSavingThrows.length > 0,
+    !hordeBreakerFillIsAbsent(fillSet),
+  ].some(Boolean);
 }
 
 function attackFollowUpAfterPrimaryDamageContinuation(input: {

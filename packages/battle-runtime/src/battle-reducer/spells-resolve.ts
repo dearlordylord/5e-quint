@@ -2975,9 +2975,20 @@ function resolveSpellActInternal(
       );
     }
     /* v8 ignore stop -- @preserve */
-    let interceptedState:
-      | typeof attackRolledStateBeforeHitContinuations
-      | undefined;
+    const resolveHitUses = (
+      state: typeof attackRolledStateBeforeHitContinuations,
+    ) =>
+      resolveAnyAttackHitUsesForSubject({
+        state,
+        beforeDuplicateDestroyed: attackRolledStateBeforeHitContinuations,
+        subject: input.subject,
+        invalidFillState: attackRolledStateBeforeHitContinuations,
+        actorId: subject.actorId,
+        attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+        hit,
+        criticalHit: critical,
+        fills: fillSet.triggeredUseFills,
+      });
     if (hit) {
       const duplicateInterceptionAttacker =
         attackRolledStateBeforeHitContinuations.combatants.get(subject.actorId);
@@ -3029,7 +3040,43 @@ function resolveSpellActInternal(
           );
         }
         /* v8 ignore stop -- @preserve */
-        interceptedState = duplicateInterceptionCheck.state;
+        return Match.value(
+          resolveHitUses(duplicateInterceptionCheck.state),
+        ).pipe(
+          Match.when({ tag: "result" }, ({ result }) => result),
+          Match.when({ tag: "ok" }, ({ state }) => {
+            if (
+              siphoningInitialCast ||
+              invocationForResolution.procedure ===
+                "spatialMeleeSpellAttackProxy"
+            ) {
+              return {
+                tag: "resolved" as const,
+                state,
+                snapshot: snapshotBattle(state),
+              };
+            }
+            return spendSpellActResolutionResources({
+              state,
+              actorId: subject.actorId,
+              invocation: invocationForResolution,
+              errorState: input.state,
+              ...optionalProperty(
+                "actionCostOverride",
+                options.actionCostOverride,
+              ),
+              ...optionalProperty(
+                "metamagicApplications",
+                metamagicApplicationsForDamageAndSpend,
+              ),
+              ...optionalProperty(
+                "spatialMeleeSpellAttackProxyPosition",
+                spatialMeleeSpellAttackProxyPosition,
+              ),
+            });
+          }),
+          Match.exhaustive,
+        );
       }
     }
     const spellMarkedDamageRiders = hit
@@ -3040,11 +3087,7 @@ function resolveSpellActInternal(
           target.combatantId,
         )
       : [];
-    if (
-      hit &&
-      interceptedState === undefined &&
-      input.handledInterruptTrigger !== "attackHit"
-    ) {
+    if (hit && input.handledInterruptTrigger !== "attackHit") {
       const attackHitDamageTypes = isSupportedDamageSpellInvocation(
         invocationForResolution,
       )
@@ -3095,45 +3138,8 @@ function resolveSpellActInternal(
         return reactionWindow;
       }
     }
-    const hitUses = resolveAnyAttackHitUsesForSubject({
-      state: interceptedState ?? attackRolledStateBeforeHitContinuations,
-      beforeDuplicateDestroyed: attackRolledStateBeforeHitContinuations,
-      subject: input.subject,
-      invalidFillState: attackRolledStateBeforeHitContinuations,
-      actorId: subject.actorId,
-      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-      hit,
-      criticalHit: critical,
-      fills: fillSet.triggeredUseFills,
-    });
+    const hitUses = resolveHitUses(attackRolledStateBeforeHitContinuations);
     if (hitUses.tag === "result") return hitUses.result;
-    if (interceptedState !== undefined) {
-      if (
-        siphoningInitialCast ||
-        invocationForResolution.procedure === "spatialMeleeSpellAttackProxy"
-      ) {
-        return {
-          tag: "resolved",
-          state: hitUses.state,
-          snapshot: snapshotBattle(hitUses.state),
-        };
-      }
-      return spendSpellActResolutionResources({
-        state: hitUses.state,
-        actorId: subject.actorId,
-        invocation: invocationForResolution,
-        errorState: input.state,
-        ...optionalProperty("actionCostOverride", options.actionCostOverride),
-        ...optionalProperty(
-          "metamagicApplications",
-          metamagicApplicationsForDamageAndSpend,
-        ),
-        ...optionalProperty(
-          "spatialMeleeSpellAttackProxyPosition",
-          spatialMeleeSpellAttackProxyPosition,
-        ),
-      });
-    }
     const spellResolutionState = hitUses.state;
     const spellAttackHalfInitialMiss =
       !hit &&
