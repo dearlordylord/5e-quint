@@ -717,6 +717,13 @@ function interruptConsumerRouteOptions(
             ? occurrence.spatialMeleeSpellAttackProxyCommitCheckpoint
             : undefined),
       ),
+      ...optionalProperty(
+        "siphoningSpellCastCommitCheckpoint",
+        options.siphoningSpellCastCommitCheckpoint ??
+          (occurrence.trigger === "attackHit"
+            ? occurrence.siphoningSpellCastCommitCheckpoint
+            : undefined),
+      ),
     };
   }
   return handledInterruptRouteOption;
@@ -878,9 +885,7 @@ function battleSubjectObligationAdmissionResult(
       "Pending Stat Block Multiattack dispatches must be resolved, Movement or Drop Prone may be taken between attacks, or the turn must end before other battle subjects.",
     );
   }
-  if (
-    spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(input, options)
-  ) {
+  if (paidSpellCastCheckpointMatchesSubject(input, options)) {
     return null;
   }
   if (
@@ -902,6 +907,18 @@ function battleSubjectObligationAdmissionResult(
   return actionEligibilityIssue === null
     ? null
     : invalidResult(input.state, "staleSubject", actionEligibilityIssue);
+}
+
+function paidSpellCastCheckpointMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  return (
+    spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
+      input,
+      options,
+    ) || siphoningSpellCastCommitCheckpointMatchesSubject(input, options)
+  );
 }
 
 function statBlockMultiattackObligationBlocksSubject(
@@ -927,7 +944,7 @@ function spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
     return false;
   }
   const subject = input.subject;
-  if (!isSpatialMeleeSpellAttackProxySubject(subject)) return false;
+  if (!isOrdinarySpellAttackSubject(subject)) return false;
   return (
     checkpoint.actorId === subject.actorId &&
     checkpoint.sourceProcedureRef === subject.procedureRef
@@ -949,7 +966,39 @@ function spatialMeleeSpellAttackProxyCommitCheckpoint(
     .spatialMeleeSpellAttackProxyCommitCheckpoint;
 }
 
-function isSpatialMeleeSpellAttackProxySubject(
+function siphoningSpellCastCommitCheckpointMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  const checkpoint = siphoningSpellCastCommitCheckpoint(options);
+  if (checkpoint?.kind !== "siphoningSpellCastCommitApplied") {
+    return false;
+  }
+  const subject = input.subject;
+  if (!isOrdinarySpellAttackSubject(subject) || subject.mode.tag !== "cast")
+    return false;
+  return (
+    checkpoint.actorId === subject.actorId &&
+    checkpoint.sourceProcedureRef === subject.procedureRef
+  );
+}
+
+function siphoningSpellCastCommitCheckpoint(
+  options: ResolveBattleSubjectInternalOptions,
+) {
+  const routeOptions = options.interruptRouteOptions;
+  if (routeOptions.siphoningSpellCastCommitCheckpoint !== undefined) {
+    return routeOptions.siphoningSpellCastCommitCheckpoint;
+  }
+  if (routeOptions.replayingInterruptedProcedure !== true) return undefined;
+  if (routeOptions.handledInterruptOccurrence?.trigger !== "attackHit") {
+    return undefined;
+  }
+  return routeOptions.handledInterruptOccurrence
+    .siphoningSpellCastCommitCheckpoint;
+}
+
+function isOrdinarySpellAttackSubject(
   subject: BattleSubject,
 ): subject is Extract<
   BattleSubject,

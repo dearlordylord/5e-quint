@@ -23,6 +23,7 @@ import { ItemChargeActivationIdSchema } from "@dnd/surface/surface/schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
 import { Match, Schema } from "effect";
+import { semanticRefinement } from "@dnd/shared/semantic-refinement";
 import { STANDARD_ACTION_KINDS } from "@dnd/shared/game-facts";
 import { WeaponGripSchema, type HandUse } from "@dnd/shared/types";
 import {
@@ -33,6 +34,7 @@ import {
 } from "@dnd/shared/types";
 import { AbilitySchema, DamageTypeSchema } from "@dnd/surface/surface/schema";
 import type { DamageType } from "@dnd/surface/surface/types";
+import { BattleRoundSchema } from "./active-effect/round-codec.ts";
 import { BATTLE_READIED_SPELL_TRIGGERS } from "./battle-interrupt-triggers.ts";
 import {
   BattleAreaId,
@@ -51,6 +53,7 @@ import {
   battleProcedureExecutionRefBelongsToCombatant,
   SpellId,
   spellId as makeSpellId,
+  spellEffectProcedureSource,
 } from "./identity.ts";
 import {
   SELF_TRANSFORMATION_NATURAL_WEAPONS_MODE_KIND,
@@ -490,6 +493,7 @@ export const SpellInvocationRefSchema = Schema.Union([
       "objectContactDamageRepeat",
       "spatialMeleeSpellAttackProxy",
       "spellCreatedHeldObjectAttack",
+      "spellSiphoningAttack",
       "spellCreatedHeldObjectReEvoke",
     ]),
   }),
@@ -560,12 +564,10 @@ export function spellSlotInvocationRef(
 export function spellEffectInvocationRef(
   rawSpellId: string,
   sourceCombatantId: CombatantId,
-  procedure:
-    | "markedDamageRiderTransfer"
-    | "objectContactDamageRepeat"
-    | "spatialMeleeSpellAttackProxy"
-    | "spellCreatedHeldObjectAttack"
-    | "spellCreatedHeldObjectReEvoke",
+  procedure: Extract<
+    SpellInvocationRef,
+    { readonly tag: "spellEffect" }
+  >["procedure"],
 ): SpellInvocationRef {
   return {
     tag: "spellEffect",
@@ -622,7 +624,7 @@ export function armorOfShadowsSpellInvocationRef(
   };
 }
 
-export const SpellSubjectModeSchema = Schema.Union([
+const InitialSpellSubjectModeSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("cast"),
   }),
@@ -630,6 +632,17 @@ export const SpellSubjectModeSchema = Schema.Union([
     tag: Schema.Literal("ready"),
     trigger: Schema.Literals(BATTLE_READIED_SPELL_TRIGGERS),
   }),
+]);
+const RepeatSiphoningSpellSubjectModeSchema = Schema.Struct({
+  tag: Schema.Literal("repeatSiphon"),
+  turn: Schema.Struct({
+    actorId: CombatantId,
+    round: BattleRoundSchema,
+  }),
+});
+export const SpellSubjectModeSchema = Schema.Union([
+  InitialSpellSubjectModeSchema,
+  RepeatSiphoningSpellSubjectModeSchema,
 ]);
 export type SpellSubjectMode = typeof SpellSubjectModeSchema.Type;
 const SpellCastSubjectModeSchema = Schema.Struct({
@@ -1118,7 +1131,21 @@ export const BattleSubjectSchema = Schema.Union([
     mode: SpellSubjectModeSchema,
     metamagic: Schema.optionalKey(SpellMetamagicSelectionsSchema),
     componentWeaponObjectId: Schema.optionalKey(Schema.Never),
-  }),
+  }).check(
+    Schema.makeFilter(
+      ({ actorId, procedureRef, mode, metamagic }) =>
+        mode.tag !== "repeatSiphon" ||
+        (metamagic === undefined &&
+          mode.turn.actorId === actorId &&
+          spellEffectProcedureSource(procedureRef) !== undefined &&
+          battleProcedureExecutionRefBelongsToCombatant(procedureRef, actorId)),
+      {
+        ...semanticRefinement("siphoningRepeatSubjectOwnershipCorrelation"),
+        message:
+          "A Siphoning repeat must belong to its caster and cannot select Metamagic.",
+      },
+    ),
+  ),
   Schema.Struct({
     tag: Schema.Literal("bonusActionSpell"),
     actorId: CombatantId,
@@ -2092,7 +2119,13 @@ export function sameBattleSubject(
 }
 
 function spellSubjectModeKey(mode: SpellSubjectMode): readonly unknown[] {
-  return mode.tag === "cast" ? [mode.tag] : [mode.tag, mode.trigger];
+  return Match.value(mode).pipe(
+    Match.discriminatorsExhaustive("tag")({
+      cast: ({ tag }) => [tag],
+      ready: ({ tag, trigger }) => [tag, trigger],
+      repeatSiphon: ({ tag, turn }) => [tag, turn.actorId, turn.round],
+    }),
+  );
 }
 
 function spellMetamagicSelectionKey(

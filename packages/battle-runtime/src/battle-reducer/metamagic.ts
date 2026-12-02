@@ -279,6 +279,7 @@ export function seekingSpellAttackRerollOption(input: {
 export function empoweredSpellDamageRerollOption(input: {
   readonly actor: BattleCreatureState | undefined;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
+  readonly castApplicationsAlreadyPaid?: boolean;
 }): BattleSpellDamageRerollOption | null {
   const application = empoweredSpellMetamagicApplication(input.actor);
   if (application === null) {
@@ -288,6 +289,7 @@ export function empoweredSpellDamageRerollOption(input: {
     empoweredSpellCombinedUseIssue({
       actor: input.actor,
       castApplications: input.castApplications,
+      castApplicationsAlreadyPaid: input.castApplicationsAlreadyPaid === true,
       empoweredApplication: application,
     }) !== null
   ) {
@@ -350,6 +352,7 @@ export function empoweredSpellRerollApplicationForDamageRoll(input: {
   readonly actor: BattleCreatureState | undefined;
   readonly damageRoll: BattleRolledDiceFill;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
+  readonly castApplicationsAlreadyPaid?: boolean;
 }): EmpoweredSpellApplicationFact | string | null {
   if (input.damageRoll.spellDamageReroll === undefined) {
     return null;
@@ -361,6 +364,7 @@ export function empoweredSpellRerollApplicationForDamageRoll(input: {
   const combinedUseIssue = empoweredSpellCombinedUseIssue({
     actor: input.actor,
     castApplications: input.castApplications,
+    castApplicationsAlreadyPaid: input.castApplicationsAlreadyPaid === true,
     empoweredApplication: application,
   });
   if (combinedUseIssue !== null) {
@@ -374,6 +378,7 @@ export function empoweredSpellDamageRerollValidationIssue(input: {
   readonly invocation: RuntimeSpellProcedure;
   readonly damageRoll: BattleRolledDiceFill;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
+  readonly castApplicationsAlreadyPaid?: boolean;
 }): string | null {
   const decision = input.damageRoll.spellDamageReroll;
   if (decision === undefined) {
@@ -386,6 +391,7 @@ export function empoweredSpellDamageRerollValidationIssue(input: {
     actor: input.actor,
     damageRoll: input.damageRoll,
     castApplications: input.castApplications,
+    castApplicationsAlreadyPaid: input.castApplicationsAlreadyPaid === true,
   });
   if (typeof application === "string") {
     return application;
@@ -486,6 +492,7 @@ export function empoweredSpellStackingIssue(input: {
 export function empoweredSpellCombinedUseIssue(input: {
   readonly actor: BattleCreatureState | undefined;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
+  readonly castApplicationsAlreadyPaid?: boolean;
   readonly empoweredApplication: CharacterBattleMetamagicOptionFact;
 }): string | null {
   const stackingIssue = empoweredSpellStackingIssue({
@@ -500,7 +507,10 @@ export function empoweredSpellCombinedUseIssue(input: {
   }
   return metamagicSorceryPointSpendIssue({
     actor: input.actor,
-    applications: [...input.castApplications, input.empoweredApplication],
+    applications:
+      input.castApplicationsAlreadyPaid === true
+        ? [input.empoweredApplication]
+        : [...input.castApplications, input.empoweredApplication],
   }) === null
     ? null
     : "Empowered Spell requires enough unexpended Sorcery Points for all Metamagic options used on this spell.";

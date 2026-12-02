@@ -855,7 +855,7 @@ describe("battle runtime transaction completion unwind", () => {
     expect(result.resolution.reason).toBe("staleSubject");
   });
 
-  test("returns the existing interrupt frontier after a nested Ready report closes", () => {
+  test("returns the owned interrupt frontier after a nested Ready report closes", () => {
     const session = readyMovementSession();
     const outerSubject = moveSubjectFor(session, goblinId);
     const initial = requireNeedsHoles(
@@ -893,25 +893,36 @@ describe("battle runtime transaction completion unwind", () => {
       }),
       "root-over-stack opportunity attack",
     );
-    const rootReport = requireNeedsHoles(
+    const reportReady = {
+      kind: "ordinarySubject",
+      subject: {
+        tag: "runtimeCommand",
+        actorId: goblinId,
+        command: "reportReadyTrigger",
+        readiedActorId: fighterId,
+      },
+      fills: [],
+    } as const;
+    expect(
+      settleBattleRuntimeTransaction({
+        session: outerInterrupt.resolution.session,
+        transaction: null,
+        operation: reportReady,
+      }),
+    ).toMatchObject({
+      tag: "defect",
+      issue: { tag: "unsettledSubjectContinuation" },
+    });
+    const report = requireNeedsHoles(
       settleBattleRuntimeTransaction({
         session: outerInterrupt.resolution.session,
         transaction: outerInterrupt.transaction,
-        operation: {
-          kind: "ordinarySubject",
-          subject: {
-            tag: "runtimeCommand",
-            actorId: goblinId,
-            command: "reportReadyTrigger",
-            readiedActorId: fighterId,
-          },
-          fills: [],
-        },
+        operation: reportReady,
       }),
-      "root Ready report over interrupt stack",
+      "Ready report nested over the owned Opportunity Attack",
     );
 
-    const closed = settledByDeclining(savedFrontier(rootReport), fighterId);
+    const closed = settledByDeclining(savedFrontier(report), fighterId);
     const remaining = requireNeedsHoles(
       closed,
       "the existing Opportunity Attack after root Ready decline",
@@ -923,7 +934,7 @@ describe("battle runtime transaction completion unwind", () => {
     expect(remainingFrontier.decisionHole.trigger).toBe("opportunityAttack");
   });
 
-  test("returns a typed defect when a root Ready report overlays a subject continuation", () => {
+  test("rejects a root Ready report over an unowned subject continuation", () => {
     const session = readyMovementSession();
     const outerSubject = moveSubjectFor(session, goblinId);
     const continuationSession = battleRuntimeSessionWithState(session, {
@@ -933,7 +944,7 @@ describe("battle runtime transaction completion unwind", () => {
         subject: outerSubject,
       },
     });
-    const closed = settleBattleRuntimeTransaction({
+    const report = settleBattleRuntimeTransaction({
       session: continuationSession,
       transaction: null,
       operation: {
@@ -947,10 +958,11 @@ describe("battle runtime transaction completion unwind", () => {
         fills: [],
       },
     });
-    if (closed.tag !== "defect") {
-      throw new Error("Expected rejection of an unowned subject continuation.");
-    }
-    expect(closed.issue).toEqual({ tag: "unsettledSubjectContinuation" });
+
+    expect(report).toMatchObject({
+      tag: "defect",
+      issue: { tag: "unsettledSubjectContinuation" },
+    });
   });
 
   test("replays an outer attack when a nested reaction changes a hit to a miss", () => {
@@ -1388,10 +1400,32 @@ describe("battle runtime transaction completion unwind", () => {
     );
     expect(opened.frontier.kind).toBe("interruptDecision");
 
+    const retained = Result.getOrThrow(
+      retainBattleRuntimeContinuation(
+        opened.resolution.session,
+        opened.transaction,
+      ),
+    );
+    expect(retained.pendingReplay?.operations).toEqual([
+      {
+        kind: "creatureFalls",
+        fallingCreatureId: fighterId,
+        reactionSpellTargetFacts: [],
+      },
+    ]);
+    const reopened = savedFrontier(opened);
     const declined = settledByDeclining(opened, fighterId);
+    const restoredDecline = settledByDeclining(reopened, fighterId);
 
     expect(declined.tag).toBe("settled");
-    if (declined.tag !== "settled") return;
+    expect(restoredDecline.tag).toBe("settled");
+    if (declined.tag !== "settled" || restoredDecline.tag !== "settled") return;
+    expect(restoredDecline.resolution.session.state).toEqual(
+      declined.resolution.session.state,
+    );
+    expect(restoredDecline.resolution.envelope).toEqual(
+      declined.resolution.envelope,
+    );
     expect(declined.resolution.session.state.interruptStack).toEqual([]);
     expect(declined.resolution.envelope.frontier.kind).toBe("acts");
   });

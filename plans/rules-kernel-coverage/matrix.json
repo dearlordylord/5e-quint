@@ -6,7 +6,7 @@
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 157,
+      "battle": 158,
       "character-creation": 20,
       "character-sheet": 16,
       "character-battle": 4
@@ -15769,6 +15769,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
       "role": "semantic-core"
     },
@@ -23284,6 +23289,7 @@
     "spell.invocation-self-ability-check-advantage",
     "spell.invocation-self-teleport",
     "spell.invocation-self-transformation-mode",
+    "spell.invocation-siphoning-attack-repeat",
     "spell.invocation-sleep-repeat-save-lifecycle",
     "spell.invocation-sleep-target-admission",
     "spell.invocation-sleet-storm-area-hazard",

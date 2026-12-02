@@ -1358,8 +1358,19 @@ export type SpellAttackDamagePreparedSpellProcedureExecution =
     /** The spell, for "Combining Spell Effects" between its riders' effects. */
     readonly spellCombiningKey: SpellCombiningKey;
     readonly resource: LeveledSpellInvocationResource;
+    readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
     readonly targeting: SpellAttackDamageTargeting;
   };
+
+export type SpellSiphoningAttackLiveProcedureExecution = Omit<
+  SpellAttackDamagePreparedSpellProcedureExecution,
+  "access" | "resource" | "attackKind" | "repeatSiphonDurationTicks"
+> & {
+  readonly access: SpellEffectSpellAccess;
+  readonly resource: NoSpellInvocationResource;
+  readonly attackKind: "melee_spell_attack";
+  readonly repeatSiphonDurationTicks: ElapsedTimeTicks;
+};
 
 export type SpellAttackSequenceClassCantripSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1815,13 +1826,19 @@ type SpellExecutionWithLiveEffects<Execution> =
     ? LiveDynamicSpellProcedureExecution<Execution>
     : Execution;
 export type SpellExecutableExecutionOf<Input extends SpellProcedureInput> =
-  Input extends { readonly spellRuleFacts: SpellRuleExecutionFacts }
-    ? SpellExecutionWithLiveEffects<CorrelatedSpellExecution<Input>>
-    : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>>;
+  | (Input extends { readonly spellRuleFacts: SpellRuleExecutionFacts }
+      ? SpellExecutionWithLiveEffects<CorrelatedSpellExecution<Input>>
+      : SpellExecutionWithLiveEffects<SpellProcedureExecution<Input>>)
+  | ([Extract<Input, { readonly procedure: "spellAttackDamage" }>] extends [
+      never,
+    ]
+      ? never
+      : SpellSiphoningAttackLiveProcedureExecution);
 export type BattleStoredSpellProcedureExecution =
   SpellProcedureExecution<AnyBattleSpellProcedureExecution>;
 export type RuntimeSpellProcedureExecution =
-  SpellExecutionWithLiveEffects<BattleStoredSpellProcedureExecution>;
+  | SpellExecutionWithLiveEffects<BattleStoredSpellProcedureExecution>
+  | SpellSiphoningAttackLiveProcedureExecution;
 export type BattleSpellProcedureExecution<
   Input extends SpellProcedureInput = never,
 > = ([Input] extends [never]

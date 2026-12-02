@@ -417,6 +417,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.procedureGateway,
     ),
+    "actionSpell.repeatSiphon": account(
+      "operation",
+      "actionSpell.repeatSiphon",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "resolveSpellAct",
+      ),
+      REASONS.admittedSubject,
+    ),
     "bonusAction.martialArtsUnarmedStrike": account(
       "operation",
       "bonusAction.martialArtsUnarmedStrike",

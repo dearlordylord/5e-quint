@@ -964,6 +964,12 @@ export type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly operation: "createAndAttack" | "repositionAndAttack";
 };
+export type BattleSiphoningSpellCastCommitCheckpoint = {
+  readonly kind: "siphoningSpellCastCommitApplied";
+  readonly actorId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly paidMetamagicApplications: readonly import("./battle-reducer/metamagic-support.ts").SpellMetamagicApplicationFact[];
+};
 /** A Reaction's reduction of an attack roll or an ability check, keyed to the roll's hole. */
 export type BattleReactionRollReduction = {
   readonly holeId: BattleHoleId;
@@ -1008,6 +1014,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly attackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+        readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       }
     | {
         readonly kind: "replay";
@@ -1019,6 +1026,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+        readonly siphoningSpellCastCommitCheckpoint?: never;
       }
     | {
         readonly kind: "replay";
@@ -1033,6 +1041,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+        readonly siphoningSpellCastCommitCheckpoint?: never;
       }
     | {
         readonly kind: "resolved";
@@ -1579,6 +1588,7 @@ export type BattleHandledInterruptOccurrence =
   | {
       readonly trigger: "attackHit";
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+      readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     }
   | {
       [T in Exclude<BattleInterruptTrigger, "saveFailed" | "attackHit">]: {
@@ -3716,6 +3726,7 @@ type SupportedSpellInvocationShape =
       readonly laterDamage: SpellTurnEndDamage | null;
       readonly postDamageRiders: readonly SpellPostDamageRider[];
       readonly objectHitEffect: SpellObjectHitEffect;
+      readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
     })
   | (CantripDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -8809,6 +8820,7 @@ export type BattleInterruptRouteOptions =
       readonly pendingAttackDamageReductions?: never;
       readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+      readonly siphoningSpellCastCommitCheckpoint?: never;
     }
   | (BattleHandledInterruptRouteProjection & {
       readonly replayingInterruptedProcedure: true;
@@ -8817,6 +8829,7 @@ export type BattleInterruptRouteOptions =
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
       readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+      readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     });
 export type BattleInterruptConsumerOptions =
   | {
@@ -8826,6 +8839,7 @@ export type BattleInterruptConsumerOptions =
       readonly pendingAttackDamageReductions?: never;
       readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+      readonly siphoningSpellCastCommitCheckpoint?: never;
     }
   | {
       readonly replayingInterruptedProcedure: true;
@@ -8834,6 +8848,7 @@ export type BattleInterruptConsumerOptions =
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
       readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+      readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     };
 export type AttackBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<BattleSubject, { readonly tag: "action"; readonly action: "attack" }>

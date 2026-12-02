@@ -263,6 +263,24 @@ export function spellEffectProcedureRef(
     : Result.fail("effectSourceScopeMismatch");
 }
 
+export function spellEffectProcedureSource(
+  procedureRef: BattleProcedureExecutionRef,
+):
+  | {
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly effectRef: BattleEffectExecutionRef;
+    }
+  | undefined {
+  const decoded = parseExecutionReference(procedureRef);
+  return isDecodedSpellEffectSource(decoded) &&
+    Schema.is(BattleEffectExecutionRef)(decoded.activeEffectRef)
+    ? {
+        sourceProcedureRef: decoded.sourceProcedureRef,
+        effectRef: decoded.activeEffectRef,
+      }
+    : undefined;
+}
+
 export const BattleResourcePoolExecutionRef = NonEmptyTrimmedStringSchema.pipe(
   Schema.check(
     Schema.makeFilter(battleResourcePoolExecutionReferenceIsCanonical, {

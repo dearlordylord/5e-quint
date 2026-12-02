@@ -362,6 +362,13 @@ function extractBattleSubjectKindCases(rootPath) {
     }
     if (!ts.isCallExpression(node)) return;
     if (
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === "check"
+    ) {
+      visitSchema(node.expression.expression, resolvingBindings);
+      return;
+    }
+    if (
       isSchemaCall(node, "Struct") ||
       (ts.isIdentifier(node.expression) &&
         node.expression.text ===

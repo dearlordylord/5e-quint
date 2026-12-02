@@ -1312,8 +1312,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 208,
-              "numerator": 208,
+              "denominator": 209,
+              "numerator": 209,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1339,12 +1339,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 73,
-              "numerator": 73
+              "denominator": 74,
+              "numerator": 74
             },
             "qntCoveredObligations": {
-              "denominator": 84,
-              "numerator": 84
+              "denominator": 85,
+              "numerator": 85
             }
           },
           "generatorBlockingRows": [],
@@ -1356,8 +1356,8 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 84,
-              "numerator": 84
+              "denominator": 85,
+              "numerator": 85
             },
             "witnessKinds": {
               "contract-test": 18,
@@ -1512,6 +1512,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -1593,12 +1594,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 74,
-              "numerator": 74
+              "denominator": 75,
+              "numerator": 75
             },
             "qntCoveredObligations": {
-              "denominator": 85,
-              "numerator": 85
+              "denominator": 86,
+              "numerator": 86
             }
           },
           "generatorBlockingRows": [],
@@ -1610,8 +1611,8 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 85,
-              "numerator": 85
+              "denominator": 86,
+              "numerator": 86
             },
             "witnessKinds": {
               "contract-test": 18,
@@ -1766,6 +1767,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -1848,12 +1850,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 76,
+              "numerator": 76
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             }
           },
           "generatorBlockingRows": [],
@@ -1865,8 +1867,8 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "witnessKinds": {
               "contract-test": 18,
@@ -2022,6 +2024,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2104,12 +2107,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 76,
+              "numerator": 76
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             }
           },
           "generatorBlockingRows": [],
@@ -2121,8 +2124,8 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "witnessKinds": {
               "contract-test": 18,
@@ -2278,6 +2281,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2360,12 +2364,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 76,
+              "numerator": 76
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             }
           },
           "generatorBlockingRows": [],
@@ -2377,8 +2381,8 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "witnessKinds": {
               "contract-test": 18,
@@ -2522,6 +2526,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2767,6 +2772,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2892,15 +2898,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 173,
-            "numerator": 173
+            "denominator": 174,
+            "numerator": 174
           },
           "joinedEvidenceRows": {
-            "denominator": 173,
-            "numerator": 173
+            "denominator": 174,
+            "numerator": 174
           },
           "missingJoinRows": {
-            "denominator": 173,
+            "denominator": 174,
             "numerator": 0
           }
         },

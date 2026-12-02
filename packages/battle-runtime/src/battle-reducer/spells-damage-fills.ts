@@ -71,6 +71,7 @@ import {
 } from "./damage-helpers.ts";
 import {
   applyBattleHitPointDamage,
+  applyHpHealing,
   type SaveGatedConditionDamageRepeatSaveContext,
 } from "./damage-apply.ts";
 import {
@@ -2076,7 +2077,7 @@ export function applyResolvedSpellDamage(
   );
 }
 
-function resolvedSpellDamageApplication(
+export function resolvedSpellDamageApplication(
   state: BattleState,
   resolved: ResolvedSpellDamage,
   critical: boolean,
@@ -2117,6 +2118,21 @@ function resolvedSpellDamageApplication(
     ),
     saveGatedConditionDamageRepeatSave,
   };
+}
+
+export function applyLinkedSpellSelfHealing(
+  state: BattleState,
+  healing: { readonly casterId: CombatantId; readonly dealtDamage: number },
+): BattleState {
+  const caster = state.combatants.get(healing.casterId);
+  if (caster === undefined) return state;
+  const healed = applyHpHealing(caster, Math.floor(healing.dealtDamage / 2));
+  return healed === caster
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(healing.casterId, healed),
+      };
 }
 
 export function applySpellDamage(

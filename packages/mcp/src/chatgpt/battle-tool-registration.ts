@@ -93,6 +93,9 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   redirect_spell_area: defineChatGptBattleTool("redirect_spell_area"),
   release_readied_spell: defineChatGptBattleTool("release_readied_spell"),
   release_spell_object: defineChatGptBattleTool("release_spell_object"),
+  repeat_melee_spell_attack: defineChatGptBattleTool(
+    "repeat_melee_spell_attack",
+  ),
   repeat_spell_contact_damage: defineChatGptBattleTool(
     "repeat_spell_contact_damage",
   ),

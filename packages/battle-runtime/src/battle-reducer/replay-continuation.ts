@@ -425,6 +425,13 @@ function replayInterruptRouteOptions(
           ? handledInterruptOccurrence.spatialMeleeSpellAttackProxyCommitCheckpoint
           : undefined),
     ),
+    ...optionalProperty(
+      "siphoningSpellCastCommitCheckpoint",
+      continuation.siphoningSpellCastCommitCheckpoint ??
+        (handledInterruptOccurrence.trigger === "attackHit"
+          ? handledInterruptOccurrence.siphoningSpellCastCommitCheckpoint
+          : undefined),
+    ),
   };
 }
 

@@ -23,7 +23,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | Runtime            | Count |
 | ------------------ | ----: |
 | shared-algebras    |     1 |
-| battle             |   157 |
+| battle             |   158 |
 | character-creation |    20 |
 | character-sheet    |    16 |
 | character-battle   |     4 |
@@ -1242,6 +1242,7 @@ Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `
 | `packages/battle-runtime/battle-runtime-shape-shifting.qnt`                                                         | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-shield-reaction-decision.qnt`                                               | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-simultaneous-multi-target-force-damage.qnt`                                 | qnt-owner-role | semantic-core                                                                                                                                                                                            |
+| `packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt`                                                 | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt`                                                 | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt`                                                | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/battle-runtime/battle-runtime-slow-fall.qnt`                                                              | qnt-owner-role | proof-only                                                                                                                                                                                               |

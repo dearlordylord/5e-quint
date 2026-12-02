@@ -4,6 +4,7 @@ import type {
   BattleFill,
   BattleInterruptedProcedure,
   BattleSpatialMeleeSpellAttackProxyCommitCheckpoint,
+  BattleSiphoningSpellCastCommitCheckpoint,
   BonusActionSpellBattleResolutionInput,
 } from "../battle-state-execution.ts";
 import { optionalProperty } from "../optional-property.ts";
@@ -24,6 +25,7 @@ type SpellReplayContinuationInput =
       readonly reactionContinuation?: SpellReactionContinuation;
       readonly glyphStoredSpellReleaseReplay?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+      readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     };
 
 export function spellReplayContinuation(
@@ -50,6 +52,10 @@ export function spellReplayContinuation(
     ...optionalProperty(
       "spatialMeleeSpellAttackProxyCommitCheckpoint",
       input.spatialMeleeSpellAttackProxyCommitCheckpoint,
+    ),
+    ...optionalProperty(
+      "siphoningSpellCastCommitCheckpoint",
+      input.siphoningSpellCastCommitCheckpoint,
     ),
   };
 }
