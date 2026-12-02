@@ -436,12 +436,26 @@ const SpellCreatedHeldObjectDisappearanceTriggerSchema = Schema.Literals(
   SPELL_CREATED_HELD_OBJECT_DISAPPEARANCE_TRIGGERS,
 );
 
+type ScalingValueCodec<Decoded, Encoded, RD, RE> = Schema.ConstraintCodec<
+  Decoded,
+  Encoded,
+  RD,
+  RE
+> & {
+  readonly "~type.optionality": "required";
+  readonly "~encoded.optionality": "required";
+  readonly "~type.mutability": "readonly";
+  readonly "~encoded.mutability": "readonly";
+};
+
 function levelScalingAxis<
   Axis extends typeof LevelAxisSchema.Type,
   Level extends Schema.Constraint,
 >(axis: Axis, level: Level) {
   return {
-    thresholdTiers: <Value extends Schema.Constraint>(value: Value) =>
+    thresholdTiers: <Decoded, Encoded, RD, RE>(
+      value: ScalingValueCodec<Decoded, Encoded, RD, RE>,
+    ) =>
       Schema.Struct({
         kind: Schema.Literal("threshold_tiers"),
         axis: Schema.Literal(axis),
@@ -458,16 +472,63 @@ function levelScalingAxis<
   };
 }
 
+const scalingLevelSchemas = {
+  proficiency_bonus: ProficiencyBonus,
+  character: CharacterLevel,
+  class: ClassLevel,
+  slot: CheckedSpellSlotLevel,
+  subclass: ClassLevel,
+} satisfies Record<typeof LevelAxisSchema.Type, Schema.Constraint>;
+
+type ScalingAxis = keyof typeof scalingLevelSchemas;
+type ScalingLevel<
+  Axis extends ScalingAxis,
+  Side extends "Type" | "Encoded",
+> = (typeof scalingLevelSchemas)[Axis][Side];
+type ThresholdTiers<Value, Side extends "Type" | "Encoded"> = {
+  [Axis in ScalingAxis]: {
+    readonly kind: "threshold_tiers";
+    readonly axis: Axis;
+    readonly base: Value;
+    readonly tiers: ReadonlyNonEmptyArray<{
+      readonly atLevel: ScalingLevel<Axis, Side>;
+      readonly value: Value;
+    }>;
+  };
+}[ScalingAxis];
+type LinearPerLevelNumber<Side extends "Type" | "Encoded"> = {
+  [Axis in ScalingAxis]: {
+    readonly kind: "linear_per_level";
+    readonly axis: Axis;
+    readonly base: number;
+    readonly perLevel: number;
+    readonly startingAtLevel: ScalingLevel<Axis, Side>;
+  };
+}[ScalingAxis];
+
 const proficiencyScaling = levelScalingAxis(
   "proficiency_bonus",
-  ProficiencyBonus,
+  scalingLevelSchemas.proficiency_bonus,
 );
-const characterScaling = levelScalingAxis("character", CharacterLevel);
-const classScaling = levelScalingAxis("class", ClassLevel);
-const slotScaling = levelScalingAxis("slot", CheckedSpellSlotLevel);
-const subclassScaling = levelScalingAxis("subclass", ClassLevel);
+const characterScaling = levelScalingAxis(
+  "character",
+  scalingLevelSchemas.character,
+);
+const classScaling = levelScalingAxis("class", scalingLevelSchemas.class);
+const slotScaling = levelScalingAxis("slot", scalingLevelSchemas.slot);
+const subclassScaling = levelScalingAxis(
+  "subclass",
+  scalingLevelSchemas.subclass,
+);
 
-function buildThresholdTiers<Value extends Schema.Constraint>(value: Value) {
+function thresholdTiers<Decoded, Encoded, RD, RE>(
+  value: ScalingValueCodec<Decoded, Encoded, RD, RE>,
+): Schema.Codec<
+  ThresholdTiers<Decoded, "Type">,
+  ThresholdTiers<Encoded, "Encoded">,
+  RD,
+  RE
+> {
   return Schema.Union([
     proficiencyScaling.thresholdTiers(value),
     characterScaling.thresholdTiers(value),
@@ -477,30 +538,16 @@ function buildThresholdTiers<Value extends Schema.Constraint>(value: Value) {
   ]);
 }
 
-type ThresholdTiersSchema<Value extends Schema.Constraint> = ReturnType<
-  typeof buildThresholdTiers<Value>
->;
-
-const thresholdTiers: <Value extends Schema.Constraint>(
-  value: Value,
-) => Schema.Codec<
-  ThresholdTiersSchema<Value>["Type"],
-  ThresholdTiersSchema<Value>["Encoded"],
-  ThresholdTiersSchema<Value>["DecodingServices"],
-  ThresholdTiersSchema<Value>["EncodingServices"]
-> = buildThresholdTiers;
-
-const LinearPerLevelNumber = Schema.Union([
+export const LinearPerLevelNumberSchema: Schema.Codec<
+  LinearPerLevelNumber<"Type">,
+  LinearPerLevelNumber<"Encoded">
+> = Schema.Union([
   proficiencyScaling.linear,
   characterScaling.linear,
   classScaling.linear,
   slotScaling.linear,
   subclassScaling.linear,
 ]);
-export const LinearPerLevelNumberSchema: Schema.Codec<
-  typeof LinearPerLevelNumber.Type,
-  typeof LinearPerLevelNumber.Encoded
-> = LinearPerLevelNumber;
 export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
 export const TargetCountThresholdTiersSchema = thresholdTiers(
   PositiveIntegerSchema,
