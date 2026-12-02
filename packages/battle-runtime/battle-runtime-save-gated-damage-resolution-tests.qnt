@@ -8,6 +8,7 @@ module battleRuntimeSaveGatedDamageResolutionTests {
   import battleRuntimeSaveGatedDamageResolution.* from "./battle-runtime-save-gated-damage-resolution"
   import battleRuntimeTimedEffects.* from "./battle-runtime-timed-effects"
   import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
+  import coverDefenseCore as Cover from "../shared-algebras/proofs/rule-core/cover-defense-core"
 
   pure val acidSplashFailedSave: AcidSplashTargetResolution = {
     savingThrowSucceeded: false,
@@ -207,28 +208,131 @@ module battleRuntimeSaveGatedDamageResolutionTests {
     }
   }
 
+  pure val sacredFlameFailedSaveCast: SacredFlameCast = {
+    hasSpellAccess: true,
+    canProvideVerbalAndSomaticComponents: true,
+    target: { distanceFeet: 60, visible: true, cover: Cover::NoCover },
+    characterLevel: 1,
+    saveDc: 10,
+    save: SacredFlameRolledSave({ naturalD20: 9, nonCoverModifier: 0 }),
+    damage: SacredFlameDamageRoll([7]),
+  }
+
+  pure val sacredFlameSuccessfulSaveCast: SacredFlameCast = {
+    ...sacredFlameFailedSaveCast,
+    save: SacredFlameRolledSave({ naturalD20: 1, nonCoverModifier: 9 }),
+    damage: NoSacredFlameDamageRoll,
+  }
+
   run test_sacred_flame_applies_radiant_damage_only_on_failed_saving_throw = {
-    val failed = resolveSacredFlame(initialState, false, 7, true)
-    val succeeded = resolveSacredFlame(initialState, true, 7, true)
+    val failed = resolveSacredFlame(initialState, sacredFlameFailedSaveCast, true)
+    val succeeded = resolveSacredFlame(initialState, sacredFlameSuccessfulSaveCast, true)
+    val extraneousRoll = { ...sacredFlameSuccessfulSaveCast, damage: SacredFlameDamageRoll([7]) }
     all {
-      assert(failed.actionAvailable == false),
+      assert(not(failed.actionAvailable)),
       assert(failed.goblin.hp == 3),
       assert(not(battleActorHasSpellSlotUse(failed, Fighter))),
-      assert(succeeded.actionAvailable == false),
+      assert(not(succeeded.actionAvailable)),
       assert(succeeded.goblin.hp == 10),
       assert(not(battleActorHasSpellSlotUse(succeeded, Fighter))),
+      assert(resolveSacredFlame(initialState, extraneousRoll, true) == initialState),
+    }
+  }
+
+  run test_sacred_flame_requires_spell_access_and_components = {
+    val noAccess = { ...sacredFlameFailedSaveCast, hasSpellAccess: false }
+    val missingComponents = { ...sacredFlameFailedSaveCast, canProvideVerbalAndSomaticComponents: false }
+    all {
+      assert(resolveSacredFlame(initialState, noAccess, true) == initialState),
+      assert(resolveSacredFlame(initialState, missingComponents, true) == initialState),
+    }
+  }
+
+  run test_sacred_flame_requires_visible_target_within_range_and_clear_path = {
+    val cast = sacredFlameFailedSaveCast
+    val far = { ...cast, target: { ...cast.target, distanceFeet: 61 } }
+    val unseen = { ...cast, target: { ...cast.target, visible: false } }
+    val blocked = { ...cast, target: { ...cast.target, cover: Cover::TotalCover } }
+    all {
+      assert(resolveSacredFlame(initialState, cast, true).goblin.hp == 3),
+      assert(resolveSacredFlame(initialState, far, true) == initialState),
+      assert(resolveSacredFlame(initialState, unseen, true) == initialState),
+      assert(resolveSacredFlame(initialState, blocked, true) == initialState),
+    }
+  }
+
+  run test_sacred_flame_uses_signed_save_total_without_cover_or_attack_roll_rules = {
+    val negative = {
+      ...sacredFlameFailedSaveCast,
+      saveDc: 0,
+      save: SacredFlameRolledSave({ naturalD20: 20, nonCoverModifier: -21 }),
+    }
+    val equal = {
+      ...sacredFlameSuccessfulSaveCast,
+      saveDc: 0,
+      save: SacredFlameRolledSave({ naturalD20: 1, nonCoverModifier: -1 }),
+    }
+    val invalidLow = { ...negative, save: SacredFlameRolledSave({ naturalD20: 0, nonCoverModifier: -1 }) }
+    val invalidHigh = { ...negative, save: SacredFlameRolledSave({ naturalD20: 21, nonCoverModifier: -22 }) }
+    val missing = { ...negative, save: NoSacredFlameSaveRoll }
+    all {
+      assert(resolveSacredFlame(initialState, negative, true).goblin.hp == 3),
+      assert(resolveSacredFlame(initialState, equal, true) == { ...initialState, actionAvailable: false }),
+      assert(resolveSacredFlame(initialState, invalidLow, true) == initialState),
+      assert(resolveSacredFlame(initialState, invalidHigh, true) == initialState),
+      assert(resolveSacredFlame(initialState, missing, true) == initialState),
+      Set(Cover::HalfCover, Cover::ThreeQuartersCover).forall(cover => {
+        val cast = sacredFlameFailedSaveCast
+        val covered = { ...cast, target: { ...cast.target, cover: cover } }
+        assert(resolveSacredFlame(initialState, covered, true).goblin.hp == 3)
+      }),
     }
   }
 
   run test_sacred_flame_unconscious_target_automatically_fails_dexterity_save = {
     val unconscious = { ...initialState, goblin: applyKnockOut(initialState.goblin) }
-    val suppliedSuccess = resolveSacredFlame(unconscious, true, 1, true)
+    val cast = {
+      ...sacredFlameSuccessfulSaveCast,
+      save: SacredFlameRolledSave({ naturalD20: 20, nonCoverModifier: 10 }),
+      damage: SacredFlameDamageRoll([1]),
+    }
+    val suppliedSuccess = resolveSacredFlame(unconscious, cast, true)
+    val automaticFailure = { ...cast, save: NoSacredFlameSaveRoll }
     val actionSpent = { ...unconscious, actionAvailable: false }
     all {
       assert(suppliedSuccess.goblin.hp == 0),
       assert(not(suppliedSuccess.actionAvailable)),
       assert(not(battleActorHasSpellSlotUse(suppliedSuccess, Fighter))),
-      assert(resolveSacredFlame(actionSpent, true, 1, true) == actionSpent),
+      assert(resolveSacredFlame(unconscious, automaticFailure, true) == suppliedSuccess),
+      assert(resolveSacredFlame(actionSpent, cast, true) == actionSpent),
+    }
+  }
+
+  run test_sacred_flame_voluntary_failure_rolls_exact_d8_faces_at_total_character_level = {
+    val cast = { ...sacredFlameFailedSaveCast, save: SacredFlameVoluntaryFailure }
+    val exactTiers = Set(
+      { level: 4, faces: [1] },
+      { level: 5, faces: [1, 1] },
+      { level: 10, faces: [1, 1] },
+      { level: 11, faces: [1, 1, 1] },
+      { level: 16, faces: [1, 1, 1] },
+      { level: 17, faces: [1, 1, 1, 1] },
+    )
+    all {
+      exactTiers.forall(tier => {
+        val atTier = { ...cast, characterLevel: tier.level }
+        val resolved = resolveSacredFlame(initialState, { ...atTier, damage: SacredFlameDamageRoll(tier.faces) }, true)
+        all {
+          assert(resolved.goblin.hp == 10 - tier.faces.length()),
+          assert(not(resolved.actionAvailable)),
+          assert(resolveSacredFlame(initialState, { ...atTier, damage: SacredFlameDamageRoll(tier.faces.append(1)) }, true) == initialState),
+        }
+      }),
+      assert(resolveSacredFlame(initialState, { ...cast, damage: SacredFlameDamageRoll([8]) }, true).goblin.hp == 2),
+      assert(resolveSacredFlame(initialState, { ...cast, damage: SacredFlameDamageRoll([0]) }, true) == initialState),
+      assert(resolveSacredFlame(initialState, { ...cast, damage: SacredFlameDamageRoll([9]) }, true) == initialState),
+      assert(resolveSacredFlame(initialState, { ...cast, damage: SacredFlameDamageRoll([]) }, true) == initialState),
+      assert(resolveSacredFlame(initialState, { ...cast, damage: NoSacredFlameDamageRoll }, true) == initialState),
     }
   }
 
