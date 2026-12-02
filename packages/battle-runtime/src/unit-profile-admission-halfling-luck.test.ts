@@ -664,12 +664,15 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
         session: battleRuntimeSessionWithState(session, afterQualifyingAttack),
         subject: offHandAttack,
         fills: [targetFill(target, goblinId), staleBrutalStrike],
-        d20TestResolutionId: d20TestResolutionId("off-hand-stale-brutal-strike"),
+        d20TestResolutionId: d20TestResolutionId(
+          "off-hand-stale-brutal-strike",
+        ),
         tableD20TestCircumstanceDecisions: [],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: "Brutal Strike is only valid for an eligible Reckless Strength attack.",
+      message:
+        "Brutal Strike is only valid for an eligible Reckless Strength attack.",
     });
     const tableRoll = resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
       session: battleRuntimeSessionWithState(session, afterQualifyingAttack),
