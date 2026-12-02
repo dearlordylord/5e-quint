@@ -1220,6 +1220,8 @@ describe("character creation hole discovery", () => {
         "weapon_greatclub",
         "weapon_trident",
         "weapon_war_pick",
+        "weapon_battleaxe",
+        "weapon_warhammer",
       ]),
     );
     if (weaponMasteryHole === undefined) {
@@ -1239,6 +1241,12 @@ describe("character creation hole discovery", () => {
     );
     expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
       "weapon_war_pick",
+    );
+    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
+      "weapon_battleaxe",
+    );
+    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
+      "weapon_warhammer",
     );
     expect(
       holeById(

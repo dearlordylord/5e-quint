@@ -2908,6 +2908,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -3234,6 +3246,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -3788,6 +3812,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -4329,6 +4365,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -4826,6 +4874,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -5282,6 +5342,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -5697,6 +5769,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -6078,6 +6162,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -9178,6 +9274,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -9504,6 +9612,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -10058,6 +10178,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -10599,6 +10731,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -11096,6 +11240,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -11552,6 +11708,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -11967,6 +12135,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -12348,6 +12528,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -15087,6 +15279,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -15413,6 +15617,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -15967,6 +16183,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -16508,6 +16736,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -17005,6 +17245,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -17461,6 +17713,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -17876,6 +18140,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -18257,6 +18533,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -21097,6 +21385,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -21423,6 +21723,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -21977,6 +22289,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -22518,6 +22842,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -23015,6 +23351,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -23471,6 +23819,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -23886,6 +24246,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -24267,6 +24639,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -26871,6 +27255,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -27197,6 +27593,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -27751,6 +28159,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -28292,6 +28712,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -28789,6 +29221,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -29245,6 +29689,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -29660,6 +30116,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -30041,6 +30509,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -32876,6 +33356,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -33202,6 +33694,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -33756,6 +34260,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -34297,6 +34813,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -34794,6 +35322,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -35250,6 +35790,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -35665,6 +36217,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -36046,6 +36610,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -38883,6 +39459,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -39209,6 +39797,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -39763,6 +40363,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -40304,6 +40916,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -40801,6 +41425,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -41257,6 +41893,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -41672,6 +42320,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -42053,6 +42713,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -44962,6 +45634,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -45288,6 +45972,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -45842,6 +46538,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -46383,6 +47091,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -46880,6 +47600,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -47336,6 +48068,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -47751,6 +48495,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -48132,6 +48888,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -51121,6 +51889,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -51447,6 +52227,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -52001,6 +52793,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -52542,6 +53346,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -53039,6 +53855,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -53495,6 +54323,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -53910,6 +54750,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -54291,6 +55143,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]
@@ -57257,6 +58121,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -57583,6 +58459,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -58137,6 +59025,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -58678,6 +59578,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -59175,6 +60087,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -59631,6 +60555,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -60046,6 +60982,18 @@
                     "unitRef": {
                       "unitId": "weapon_war_pick"
                     }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
+                    }
                   }
                 ]
               },
@@ -60427,6 +61375,18 @@
                     "optionId": "weapon_war_pick",
                     "unitRef": {
                       "unitId": "weapon_war_pick"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_battleaxe",
+                    "unitRef": {
+                      "unitId": "weapon_battleaxe"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_warhammer",
+                    "unitRef": {
+                      "unitId": "weapon_warhammer"
                     }
                   }
                 ]

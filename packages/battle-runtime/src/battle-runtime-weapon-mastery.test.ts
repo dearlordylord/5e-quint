@@ -18,6 +18,7 @@ import {
   classLevel,
   DieRollResult,
   movementDeltaFeet,
+  type WeaponGrip,
 } from "@dnd/shared/types";
 import { Result } from "effect";
 import {
@@ -224,6 +225,36 @@ function withWardingBondTargetAndConcentratingCaster(
   };
 }
 
+function fighterWithMasteredPublishedWeapon(
+  weaponId: string,
+  grip: WeaponGrip,
+) {
+  const weapon = unitLibrary.requireUnit(weaponId);
+  if (weapon.kind !== "weapon") {
+    throw new Error(`Expected weapon Unit ${weaponId}.`);
+  }
+  const state = startBattleRight({
+    battleId: battleId("battle-selected-mastery-weapon"),
+    combatants: [
+      characterSeed({
+        initiative: 20,
+        characterUnitRefs: [admittedWeaponMasteryUnitRef(weapon.masteryUnitId)],
+        weaponMasteries: [{ weaponUnitId: weapon.id }],
+        selectedLoadout: {
+          weapon: {
+            itemId: battleObjectId(`main:${weapon.id}`),
+            unitId: weapon.id,
+            grip,
+          },
+        },
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+  const subject = fighterAttackSubject(state, weapon.name);
+  return { state, subject };
+}
+
 describe("battle runtime: Weapon Mastery", () => {
   test("attack resolution rejects an Unconscious current character at 0 HP", () => {
     const state = startBattleRight({
@@ -393,31 +424,10 @@ describe("battle runtime: Weapon Mastery", () => {
   ] as const)(
     "Sap applies on a hit with $weaponId using the $grip grip (d$dieSize)",
     ({ weaponId, grip, dieSize }) => {
-      const weapon = unitLibrary.requireUnit(weaponId);
-      if (weapon.kind !== "weapon") {
-        throw new Error(`Expected weapon Unit ${weaponId}.`);
-      }
-      const state = startBattleRight({
-        battleId: battleId("battle-selected-sap-weapon"),
-        combatants: [
-          characterSeed({
-            initiative: 20,
-            characterUnitRefs: [
-              admittedWeaponMasteryUnitRef(weapon.masteryUnitId),
-            ],
-            weaponMasteries: [{ weaponUnitId: weapon.id }],
-            selectedLoadout: {
-              weapon: {
-                itemId: battleObjectId(`main:${weapon.id}`),
-                unitId: weapon.id,
-                grip,
-              },
-            },
-          }),
-          statBlockCreatureInit({ initiative: 10 }),
-        ],
-      });
-      const subject = fighterAttackSubject(state, weapon.name);
+      const { state, subject } = fighterWithMasteredPublishedWeapon(
+        weaponId,
+        grip,
+      );
       const targetHole = attackInitialTargetHole(state, subject);
       const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
       const damageHole = attackDamageHoleAfterHit(
@@ -488,6 +498,132 @@ describe("battle runtime: Weapon Mastery", () => {
       ).not.toContainEqual(
         expect.objectContaining({ sourceProcedureRef: expect.any(String) }),
       );
+    },
+  );
+
+  test.each([
+    { grip: "one_handed", dieSize: 8 },
+    { grip: "two_handed", dieSize: 10 },
+  ] as const)(
+    "the published Battleaxe deals d$dieSize and offers its Topple with a $grip grip",
+    ({ grip, dieSize }) => {
+      const { state, subject } = fighterWithMasteredPublishedWeapon(
+        "weapon_battleaxe",
+        grip,
+      );
+      const targetHole = attackInitialTargetHole(state, subject);
+      const target = targetFill(targetHole, goblinId);
+      const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
+      const roll = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
+      const topple = requireHole(
+        resolveBattleSubject({ state, subject, fills: [target, roll] }),
+        "triggeredUseDecision",
+      );
+      expect(topple).toMatchObject({
+        label: "Use Topple",
+        point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
+      });
+      const useTopple = triggeredUseDecisionFill(topple, "use");
+      const save = requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [target, roll, useTopple],
+        }),
+        "savingThrowOutcome",
+      );
+      expect(save).toMatchObject({
+        ability: "con",
+        dc: { kind: "fixed", dc: difficultyClass(13) },
+        targetIds: [goblinId],
+      });
+      const failure = savingThrowOutcomeFill(save, [
+        { targetId: goblinId, succeeded: false, naturalD20: 5 },
+      ]);
+      const fills = [target, roll, useTopple, failure];
+      const damage = requireHole(
+        resolveBattleSubject({ state, subject, fills }),
+        "rolledDice",
+      );
+      expect(damage.damageDice.groups).toEqual([{ dice: 1, dieSize }]);
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [...fills, damageRollFill(damage, 1)],
+        }),
+      );
+      expect(resolved.snapshot.combatants).toContainEqual(
+        expect.objectContaining({
+          combatantId: goblinId,
+          conditions: expect.arrayContaining(["prone"]),
+        }),
+      );
+    },
+  );
+
+  test.each([
+    { grip: "one_handed", dieSize: 8 },
+    { grip: "two_handed", dieSize: 10 },
+  ] as const)(
+    "the published Warhammer deals d$dieSize and offers its Push with a $grip grip",
+    ({ grip, dieSize }) => {
+      const { state, subject } = fighterWithMasteredPublishedWeapon(
+        "weapon_warhammer",
+        grip,
+      );
+      const targetHole = attackInitialTargetHole(state, subject);
+      const selection = attackExecutionSelectionForSubjectForTest(subject);
+      const disposition = {
+        kind: "pushed",
+        distanceFeet: movementFeet(10),
+        destinationId: battleTablePositionId("warhammer-push-destination"),
+        provokesOpportunityAttacks: false,
+      } as const;
+      const target = attackTargetFill(
+        targetHole,
+        fighterId,
+        goblinId,
+        selection,
+        [
+          {
+            kind: "weaponMasteryPushDisposition",
+            attackerId: fighterId,
+            targetId: goblinId,
+            ...selection,
+            disposition,
+          },
+        ],
+      );
+      const rollHole = requireHole(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+        "attackRoll",
+      );
+      const roll = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
+      const push = requireHole(
+        resolveBattleSubject({ state, subject, fills: [target, roll] }),
+        "triggeredUseDecision",
+      );
+      expect(push).toMatchObject({
+        label: "Use Push",
+        point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
+      });
+      const fills = [target, roll, triggeredUseDecisionFill(push, "use")];
+      const damage = requireHole(
+        resolveBattleSubject({ state, subject, fills }),
+        "rolledDice",
+      );
+      expect(damage.damageDice.groups).toEqual([{ dice: 1, dieSize }]);
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [...fills, damageRollFill(damage, 1)],
+        }),
+      );
+      expect(resolved.shovePushes).toEqual([
+        { targetId: goblinId, disposition },
+      ]);
     },
   );
 

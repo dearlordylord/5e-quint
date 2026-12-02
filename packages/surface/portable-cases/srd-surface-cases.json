@@ -34828,6 +34828,70 @@
             "rulesExcerpt": "<td>War Pick</td>\n      <td>1d8 Piercing</td>\n      <td>Versatile (1d10)</td>\n      <td>Sap</td>\n      <td>2 lb.</td>\n      <td>5 GP</td>"
           },
           {
+            "id": "weapon_battleaxe",
+            "name": "Battleaxe",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 8,
+              "damageType": "slashing"
+            },
+            "properties": [
+              {
+                "kind": "versatile",
+                "damage": {
+                  "kind": "dice",
+                  "dice": 1,
+                  "dieSize": 10,
+                  "damageType": "slashing"
+                }
+              }
+            ],
+            "masteryUnitId": "mastery_topple",
+            "weightPounds": 4,
+            "costGp": 10,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:250-255"
+            },
+            "rulesExcerpt": "<td>Battleaxe</td>\n      <td>1d8 Slashing</td>\n      <td>Versatile (1d10)</td>\n      <td>Topple</td>\n      <td>4 lb.</td>\n      <td>10 GP</td>"
+          },
+          {
+            "id": "weapon_warhammer",
+            "name": "Warhammer",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 8,
+              "damageType": "bludgeoning"
+            },
+            "properties": [
+              {
+                "kind": "versatile",
+                "damage": {
+                  "kind": "dice",
+                  "dice": 1,
+                  "dieSize": 10,
+                  "damageType": "bludgeoning"
+                }
+              }
+            ],
+            "masteryUnitId": "mastery_push",
+            "weightPounds": 5,
+            "costGp": 15,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:370-375"
+            },
+            "rulesExcerpt": "<td>Warhammer</td>\n      <td>1d8 Bludgeoning</td>\n      <td>Versatile (1d10)</td>\n      <td>Push</td>\n      <td>5 lb.</td>\n      <td>15 GP</td>"
+          },
+          {
             "id": "wizard_memorize_spell",
             "name": "Memorize Spell",
             "kind": "class_feature",

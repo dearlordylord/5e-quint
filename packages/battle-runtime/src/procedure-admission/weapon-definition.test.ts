@@ -100,6 +100,16 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_sap",
     masteryProperty: "sap",
   },
+  {
+    weaponUnitId: "weapon_battleaxe",
+    masteryUnitId: "mastery_topple",
+    masteryProperty: "topple",
+  },
+  {
+    weaponUnitId: "weapon_warhammer",
+    masteryUnitId: "mastery_push",
+    masteryProperty: "push",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
