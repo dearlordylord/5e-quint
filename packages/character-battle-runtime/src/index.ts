@@ -1,9 +1,18 @@
+import {
+  ownedItemChargePoolDefinition,
+  validateRetainedCharacterEquipment,
+  characterBuildEquipmentIssueMessage,
+  type CharacterBuildEquipment,
+} from "@dnd/character-creation-runtime/consumer-protocol";
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // KERNEL-COVERAGE: runtime-owner SHEET.FEATURE_RESOURCES.TRANSITIONS CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION CHARACTER.BATTLE.HANDOFF.SETTLEMENT CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS CHARACTER.LIFECYCLE.LAYER_PROJECTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   combatantKnockedOutUnconscious,
+  battleObjectIsOnGround,
+  heldItemBattleObjectId,
   admitResourceFeature,
   combatantHasActiveDruidWildShape,
   classFeatureSpellFreeCastProfileForResource,
@@ -13,6 +22,7 @@ import {
   characterBattleResourceMaxUsesForExecutionFacts,
   characterBattleResourceSupportedForUnit,
   resourceFeatureExecutionFacts,
+  scoreModifier,
   type BattleCreatureState,
   type BattleStateInitIssue,
   type BattleRuntimeSession,
@@ -54,6 +64,7 @@ import {
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import {
   CONDITIONS,
+  abilityModifier,
   resourceCount,
   type Condition,
   type Hp,
@@ -70,7 +81,7 @@ import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
-import { Result, Match } from "effect";
+import { Result, Match, Option } from "effect";
 
 import {
   CHARACTER_BATTLE_INIT_MAX_HP_EXCEEDS_BUILD_MAX_MESSAGE,
@@ -351,8 +362,15 @@ export function settleCharacterSheetFromBattle<
     runtimeContext,
   });
   if (Result.isFailure(settledCharacter)) return settledCharacter;
-  return settleCompanionFromBattle({
+  const settledHolding = settleHeldItemFromBattle({
     sheet: settledCharacter.success,
+    state,
+    combatant,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(settledHolding)) return settledHolding;
+  return settleCompanionFromBattle({
+    sheet: settledHolding.success,
     state,
     ownerCombatantId: combatant.combatantId,
     unitLibrary: input.unitLibrary,
@@ -365,6 +383,183 @@ export function settleCharacterSheetFromBattle<
       ? {}
       : { statBlockCatalog: input.statBlockCatalog }),
   });
+}
+
+export function validateCharacterBattleHeldItemOwnership(input: {
+  readonly openingHeld: CharacterSheet<BattleSheetHistory>["build"]["equipment"]["loadout"]["heldItem"];
+  readonly battleHeld: CharacterBattleCreatureState["origin"]["selectedLoadout"]["heldItem"];
+}): Result.Result<void, CharacterSheetBattleHandoffIssue> {
+  if (
+    input.battleHeld?.instanceId !== input.openingHeld?.instanceId ||
+    input.battleHeld?.hand !== input.openingHeld?.hand
+  ) {
+    return characterBattleHandoffValidationIssue(
+      "heldItemOwnershipMismatch",
+      "Battle held item does not match the Character Sheet loadout.",
+    );
+  }
+  return Result.succeed(undefined);
+}
+
+function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
+  readonly state: BattleRuntimeSession["state"];
+  readonly combatant: CharacterBattleCreatureState;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
+  const { sheet, combatant, state, unitLibrary } = input;
+  const source = validateCharacterBattleHeldItemChargePool({
+    origin: combatant.origin,
+    equipment: sheet.build.equipment,
+    unitLibrary,
+  });
+  if (Result.isFailure(source)) return Result.fail(source.failure);
+  if (source.success === undefined) return Result.succeed(sheet);
+  const { copy, disposition } = source.success;
+  const equipment = sheet.build.equipment;
+  const objectId = heldItemBattleObjectId(
+    combatant.origin.execution.scopeRef,
+    copy.instanceId,
+  );
+  const destroyed = disposition.kind === "destroyed";
+  if (
+    destroyed &&
+    state.objectCustody.get(combatant.combatantId)?.has(objectId)
+  )
+    return characterBattleHandoffValidationIssue(
+      "heldItemOwnershipMismatch",
+      "A destroyed held item also has Battle object custody.",
+    );
+  const clearHand =
+    destroyed || battleObjectIsOnGround(state, combatant.combatantId, objectId);
+  const { heldItem: _held, ...withoutHeld } = equipment.loadout;
+  const updated = {
+    ...equipment,
+    owned: settledOwnedItems(equipment.owned, copy, disposition),
+    loadout: clearHand ? withoutHeld : equipment.loadout,
+  };
+  const checked = validateRetainedCharacterEquipment({
+    build: sheet.build,
+    equipment: updated,
+    unitLibrary,
+  });
+  return Result.match(checked, {
+    onFailure: (issue) =>
+      characterBattleHandoffValidationIssue(
+        "heldItemLoadoutInvalid",
+        characterBuildEquipmentIssueMessage(issue.causes[0]),
+      ),
+    onSuccess: () => {
+      // Narrow the Sheet before rebuilding so its build and spell state stay paired.
+      const settled: CharacterSheet<History> =
+        sheet.spellSlotExpenditures === undefined
+          ? { ...sheet, build: { ...sheet.build, equipment: updated } }
+          : { ...sheet, build: { ...sheet.build, equipment: updated } };
+      return Result.succeed(settled);
+    },
+  });
+}
+
+type HeldItemSettlement = {
+  readonly copy: Extract<
+    CharacterBuildEquipment["owned"][number],
+    { kind: "itemInstance" }
+  >;
+  readonly disposition: NonNullable<
+    CharacterBattleCreatureState["origin"]["heldItemChargePool"]
+  >["disposition"];
+};
+
+function settledOwnedItems(
+  owned: CharacterBuildEquipment["owned"],
+  copy: HeldItemSettlement["copy"],
+  disposition: HeldItemSettlement["disposition"],
+): CharacterBuildEquipment["owned"] {
+  return disposition.kind === "destroyed"
+    ? owned.filter((item) => item !== copy)
+    : owned.map((item) =>
+        item === copy ? { ...copy, remaining: disposition.remaining } : item,
+      );
+}
+
+function selectedOwnedCopy(
+  equipment: CharacterBuildEquipment,
+  instanceId: HeldItemSettlement["copy"]["instanceId"],
+) {
+  const copies = equipment.owned.filter(
+    (item) => item.kind === "itemInstance" && item.instanceId === instanceId,
+  );
+  const copy = copies[0];
+  return copies.length === 1 && copy?.kind === "itemInstance"
+    ? copy
+    : undefined;
+}
+
+export function validateCharacterBattleHeldItemChargePool(input: {
+  readonly origin: CharacterBattleCreatureState["origin"];
+  readonly equipment: CharacterBuildEquipment;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  HeldItemSettlement | undefined,
+  CharacterSheetBattleHandoffIssue
+> {
+  const { origin, equipment, unitLibrary } = input;
+  const held = origin.selectedLoadout.heldItem;
+  const ownership = validateCharacterBattleHeldItemOwnership({
+    openingHeld: equipment.loadout.heldItem,
+    battleHeld: held,
+  });
+  if (Result.isFailure(ownership)) return Result.fail(ownership.failure);
+  const pool = origin.heldItemChargePool;
+  const invalid = () =>
+    characterBattleHandoffValidationIssue(
+      "heldItemOwnershipMismatch",
+      "Battle held item charge pool does not match the opening owned item instance.",
+    );
+  if (held === undefined)
+    return pool === undefined ? Result.succeed(undefined) : invalid();
+  if (pool === undefined) return invalid();
+  const copy = selectedOwnedCopy(equipment, held.instanceId);
+  if (
+    copy === undefined ||
+    !heldItemSettlesFromOpeningCopy(copy, pool, unitLibrary)
+  )
+    return invalid();
+  return Result.succeed({ copy, disposition: pool.disposition });
+}
+
+function heldItemSettlesFromOpeningCopy(
+  copy: HeldItemSettlement["copy"],
+  pool: NonNullable<
+    CharacterBattleCreatureState["origin"]["heldItemChargePool"]
+  >,
+  unitLibrary: UnitCatalog,
+): boolean {
+  const admitted = Option.getOrUndefined(
+    Option.map(
+      unitLibrary.getUnit(copy.definitionId),
+      ownedItemChargePoolDefinition,
+    ),
+  );
+  const { disposition, ...binding } = pool;
+  if (
+    admitted === undefined ||
+    copy.definitionId !== pool.definitionId ||
+    copy.remaining > admitted.mechanics.pool.cap.uses ||
+    canonicalStructuralKey(admitted) !== canonicalStructuralKey(binding)
+  )
+    return false;
+  if (disposition.kind === "live")
+    return disposition.remaining <= copy.remaining;
+  return (
+    admitted.lastChargeDestruction !== undefined &&
+    disposition.preSpendRemaining <= copy.remaining &&
+    admitted.mechanics.activations.some(
+      (activation) =>
+        activation.activationId === disposition.activationId &&
+        activation.chargeCost === disposition.preSpendRemaining,
+    )
+  );
 }
 
 function validateBattleCombatantForCharacterSheet(input: {
@@ -752,6 +947,7 @@ function characterResourceExpendituresFromBattle(input: {
     {
       resources: battleResources,
       classLevels: input.combatant.origin.classLevels,
+      abilityScores: input.combatant.origin.d20Statistics.abilityScores,
       sheetResources: sheetResources.success,
     },
   );
@@ -797,6 +993,7 @@ type CharacterSheetBattlePointPoolExpenditure = Extract<
 function characterSheetResourceExpendituresByKindFromBattle(input: {
   readonly resources: readonly OwnedCharacterBattleResource[];
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   {
@@ -813,6 +1010,7 @@ function characterSheetResourceExpendituresByKindFromBattle(input: {
     const expenditure = characterSheetResourceExpenditureFromBattle({
       resource,
       classLevels: input.classLevels,
+      abilityScores: input.abilityScores,
       sheetResources: input.sheetResources,
     });
     if (Result.isFailure(expenditure)) {
@@ -862,7 +1060,7 @@ function validateCharacterBattleResourceClassOwnership(input: {
  */
 type CharacterBattleOwnedSheetResources = {
   readonly battleFreeCastKeys: ReadonlySet<string>;
-  readonly battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>;
+  readonly battleUseCountResourceUnitIds: ReadonlySet<UnitRecord["id"]>;
   readonly battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>;
 };
 
@@ -912,8 +1110,7 @@ function characterBattleResourceUnitIds(input: {
         : [freeCastResourceKey(resource.ownership.unit.id, spellId)];
     }),
   );
-  const battleUseCountResourceUnitIds =
-    new Set<CharacterSheetUseCountResourceUnitId>();
+  const battleUseCountResourceUnitIds = new Set<UnitRecord["id"]>();
   const battlePointPoolResourceUnitIds =
     new Set<CharacterSheetPointPoolResourceUnitId>();
   for (const resource of input.resources) {
@@ -941,6 +1138,7 @@ function characterBattleResourceUnitIds(input: {
 function characterSheetResourceExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleResource;
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   CharacterSheetBattleResourceExpenditure | null,
@@ -973,6 +1171,7 @@ function characterSheetResourceExpenditureFromBattle(input: {
 function characterSheetUnitUseCountExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleUnitResource;
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   Exclude<
@@ -996,6 +1195,7 @@ function characterSheetUnitUseCountExpenditureFromBattle(input: {
 
 function characterSheetClassFeatureFreeCastExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleUnitResource;
+  readonly classLevels: CharacterBattleClassLevels;
   readonly sheetResources: readonly CharacterSheetResourceState[];
   readonly spellId: UnitRecord["id"];
 }): Result.Result<
@@ -1005,26 +1205,38 @@ function characterSheetClassFeatureFreeCastExpenditureFromBattle(input: {
   > | null,
   CharacterSheetBattleHandoffIssue
 > {
-  if (!isFixedUseCountBattleResourceState(input.resource.state)) {
+  const executionFacts = ownedResourceExecutionFacts(input.resource);
+  const maxUses = characterBattleResourceMaxUsesForExecutionFacts({
+    unit: input.resource.ownership.unit,
+    resource: executionFacts,
+    classLevels: input.classLevels,
+  });
+  const remaining = input.resource.state.usesRemaining;
+  if (maxUses === undefined || remaining === undefined) {
     return characterBattleHandoffValidationIssue(
       "spellAccessFreeCastCapShapeInvalid",
-      "Spell Access free casts must use a fixed battle resource cap during battle handoff.",
+      "Class feature free casts require a finite battle resource during battle handoff.",
     );
   }
-  const fixedUses = input.resource.state.resource.cap.uses;
   const sheetCount = sheetFreeCastResourceCapacity({
     sheetResources: input.sheetResources,
     sourceUnitId: input.resource.ownership.unit.id,
     spellId: input.spellId,
   });
   if (Result.isFailure(sheetCount)) return Result.fail(sheetCount.failure);
-  if (fixedUses !== sheetCount.success) {
+  if (
+    maxUses !== sheetCount.success ||
+    !characterBattleResourceExecutionFactsEqual(
+      input.resource.state.resource,
+      executionFacts,
+    )
+  ) {
     return characterBattleHandoffValidationIssue(
       "spellAccessFreeCastCapacityMismatch",
       "Spell Access free-cast battle capacity must match Character Sheet resource capacity.",
     );
   }
-  const expended = fixedUses - input.resource.state.usesRemaining;
+  const expended = maxUses - remaining;
   if (expended < 0) {
     return characterBattleHandoffValidationIssue(
       "spellAccessFreeCastRemainingUsesInvalid",
@@ -1046,6 +1258,7 @@ function characterSheetClassFeatureFreeCastExpenditureFromBattle(input: {
 function characterSheetUseCountExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleUnitResource;
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   Extract<
@@ -1058,11 +1271,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
     input.resource,
   );
   if (unitId === null) return Result.succeed(null);
-  const maxUses = characterBattleResourceMaxUsesForExecutionFacts({
-    unit: input.resource.ownership.unit,
-    resource: ownedResourceExecutionFacts(input.resource),
-    classLevels: input.classLevels,
-  });
+  const maxUses = characterBattleUseCountCapacity(input);
   if (
     maxUses === undefined ||
     input.resource.state.usesRemaining === undefined
@@ -1101,8 +1310,28 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   });
 }
 
+function characterBattleUseCountCapacity(input: {
+  readonly resource: OwnedCharacterBattleUnitResource;
+  readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
+}): ResourceCount | undefined {
+  const resource = ownedResourceExecutionFacts(input.resource);
+  const capAbilityModifier =
+    resource.kind === "use_count" && resource.cap.kind === "ability_modifier"
+      ? abilityModifier(
+          scoreModifier(input.abilityScores[resource.cap.ability]),
+        )
+      : undefined;
+  return characterBattleResourceMaxUsesForExecutionFacts({
+    unit: input.resource.ownership.unit,
+    resource,
+    ...(capAbilityModifier === undefined ? {} : { capAbilityModifier }),
+    classLevels: input.classLevels,
+  });
+}
+
 function characterSheetUseCountExpenditureFromRemainingUses(input: {
-  readonly unitId: CharacterSheetUseCountResourceUnitId;
+  readonly unitId: UnitRecord["id"];
   readonly maxUses: ResourceCount;
   readonly usesRemaining: ResourceCount;
 }): Result.Result<
@@ -1265,7 +1494,6 @@ function retainedCharacterSheetResourceExpenditure(
         freeCastResourceKey(expenditure.sourceUnitId, expenditure.spellId),
       )) &&
     (expenditure.tag !== "useCountResource" ||
-      !isCharacterSheetUseCountResourceUnitId(expenditure.unitId) ||
       !battleUseCountResourceUnitIds.has(expenditure.unitId)) &&
     (expenditure.tag !== "pointPoolResource" ||
       !isCharacterSheetPointPoolResourceUnitId(expenditure.unitId) ||
@@ -1586,12 +1814,22 @@ function characterBattleOwnedUnitResource(input: {
 
 function characterSheetUseCountResourceUnitIdForBattleResource(
   resource: OwnedCharacterBattleResource,
-): CharacterSheetUseCountResourceUnitId | null {
-  return resource.tag === "unitResource" &&
-    resource.state.resource.kind === "use_count" &&
-    isCharacterSheetUseCountResourceUnitId(resource.ownership.unit.id)
-    ? resource.ownership.unit.id
-    : null;
+): UnitRecord["id"] | null {
+  if (
+    resource.tag !== "unitResource" ||
+    resource.state.resource.kind !== "use_count"
+  )
+    return null;
+  const unit = resource.ownership.unit;
+  if (ownsMartialArtsHealingResource(unit)) return unit.id;
+  return isCharacterSheetUseCountResourceUnitId(unit.id) ? unit.id : null;
+}
+
+function ownsMartialArtsHealingResource(unit: UnitRecord): boolean {
+  return (
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "martial_arts_self_healing"
+  );
 }
 
 function sheetPointPoolResourceCapacity(input: {
@@ -1613,7 +1851,7 @@ function sheetPointPoolResourceCapacity(input: {
 
 function sheetUseCountResourceCapacity(input: {
   readonly sheetResources: readonly CharacterSheetResourceState[];
-  readonly unitId: CharacterSheetUseCountResourceUnitId;
+  readonly unitId: UnitRecord["id"];
 }): Result.Result<ResourceCount, CharacterSheetBattleHandoffIssue> {
   const resource = input.sheetResources.find(
     (candidate) =>

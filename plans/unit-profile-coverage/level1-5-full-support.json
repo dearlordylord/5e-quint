@@ -2903,6 +2903,78 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
+      "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+      "selectedIdentity": {
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
+      },
+      "sourceRecordPath": "packages/surface/content/illusory_script.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Bard spell list Illusory Script",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
+          "levelBand": "spell-level-1",
+          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 1093,
+            "lineStart": 1093,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Warlock spell list Illusory Script",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
+          "levelBand": "spell-level-1",
+          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 9339,
+            "lineStart": 9339,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Wizard spell list Illusory Script",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
+          "levelBand": "spell-level-1",
+          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 10481,
+            "lineStart": 10481,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        }
+      ],
+      "status": "closed-runtime-detached-table-adjudication",
+      "strictTargetClosed": true,
+      "unitId": "illusory_script"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "unsupported-profile",
+      "closureKinds": [
+        "outside-runtime-presentation-exploration"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
       "reason": "Object access-prevention state, Arcane Lock suppression on a target object, open/close adjudication, and audible sound propagation are table/object facts outside promoted battle runtime.",
       "selectedIdentity": {
         "reason": "Selected identity replay evidence is only required for supported profile claims.",
@@ -4487,12 +4559,12 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "later-level-only"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING: Promote Favored Enemy's class-level free-cast count scaling by consuming the Surface grant_spell_free_casts scaling tiers instead of the current fixed base count, including the Ranger level 5 capacity increase to three Hunter's Mark free casts while preserving the existing marked-damage-rider invocation, Concentration, Bonus Action, Long Rest reset, and Spell Slot fallback behavior. Owner: Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners. Required output: Supported-profile or profile-subset-supported ranger_favored_enemy claim update with deterministic admission/resource projection evidence, focused Character Sheet and Character Battle runtime tests, and promoted Quint/runtime parity if the battle resource model changes; no authored-identity dispatch or duplicate free-cast state.",
+      "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -4517,7 +4589,7 @@
           "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-later-level-only",
       "strictTargetClosed": true,
       "unitId": "ranger_favored_enemy"
     },
@@ -5876,83 +5948,6 @@
       "unitId": "tongues"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
-      "closureKinds": [
-        "outside-battle-runtime"
-      ],
-      "collectionId": "srd-5.2.1",
-      "executableMechanics": true,
-      "kind": "spell",
-      "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
-      },
-      "sourceRecordPath": "packages/surface/content/vampiric_touch.json",
-      "sourceRows": [
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Sorcerer spell list Vampiric Touch",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
-          "levelBand": "spell-level-3",
-          "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 8250,
-            "lineStart": 8250,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        },
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Warlock spell list Vampiric Touch",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
-          "levelBand": "spell-level-3",
-          "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 9487,
-            "lineStart": 9487,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        },
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Wizard spell list Vampiric Touch",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
-          "levelBand": "spell-level-3",
-          "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 10879,
-            "lineStart": 10879,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        }
-      ],
-      "status": "closed-outside-battle-runtime-boundary",
-      "strictTargetClosed": true,
-      "unitId": "vampiric_touch"
-    },
-    {
       "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
@@ -6304,7 +6299,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 183,
+      "count": 184,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -6477,6 +6472,7 @@
         "starry_wisp",
         "thunderwave",
         "true_strike",
+        "vampiric_touch",
         "vicious_mockery",
         "warding_bond",
         "warlock_ability_score_improvement_l4",
@@ -6494,7 +6490,7 @@
       ]
     },
     {
-      "count": 53,
+      "count": 54,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -6521,6 +6517,7 @@
         "gentle_repose",
         "gust_of_wind",
         "identify",
+        "illusory_script",
         "knock",
         "locate_animals_or_plants",
         "locate_object",
@@ -6554,7 +6551,7 @@
       ]
     },
     {
-      "count": 21,
+      "count": 20,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6577,12 +6574,11 @@
         "sorcerer_metamagic",
         "spirit_guardians",
         "stinking_cloud",
-        "vampiric_touch",
         "wind_wall"
       ]
     },
     {
-      "count": 10,
+      "count": 9,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
@@ -6594,7 +6590,6 @@
         "magic_circle",
         "meld_into_stone",
         "phantom_steed",
-        "ranger_favored_enemy",
         "wizard_evocation_savant"
       ]
     },
@@ -6618,6 +6613,14 @@
         "druid_wild_companion",
         "find_steed"
       ]
+    },
+    {
+      "count": 1,
+      "description": "The in-scope behavior is complete and every remaining residual is outside this strict accounting scope.",
+      "status": "closed-later-level-only",
+      "unitIds": [
+        "ranger_favored_enemy"
+      ]
     }
   ],
   "metrics": {
@@ -6626,24 +6629,24 @@
       "numerator": 791,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 514,
-        "accepted-no-battle-effect": 277
+        "accepted": 518,
+        "accepted-no-battle-effect": 273
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 124,
-      "numerator": 112,
-      "percent": "90.3%"
+      "denominator": 125,
+      "numerator": 113,
+      "percent": "90.4%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 124,
-      "numerator": 124,
+      "denominator": 125,
+      "numerator": 125,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 181,
-      "numerator": 144,
-      "percent": "79.6%"
+      "denominator": 182,
+      "numerator": 145,
+      "percent": "79.7%"
     },
     "strictFinalSupport": {
       "denominator": 283,
@@ -6651,13 +6654,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 274,
-      "numerator": 183,
-      "percent": "66.8%"
+      "denominator": 275,
+      "numerator": 184,
+      "percent": "66.9%"
     },
     "strictTargetClosure": {
-      "denominator": 274,
-      "numerator": 274,
+      "denominator": 275,
+      "numerator": 275,
       "percent": "100%"
     }
   },
@@ -6951,105 +6954,6 @@
           }
         ],
         "unitId": "goodberry"
-      },
-      {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/illusory_script.md",
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "state": "not-recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Bard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "not-recorded"
-          },
-          {
-            "battleReadinessClosure": {
-              "state": "not-recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Warlock spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "not-recorded"
-          },
-          {
-            "battleReadinessClosure": {
-              "state": "not-recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "not-recorded"
-          }
-        ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Bard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 1093,
-              "lineStart": 1093,
-              "path": ".references/srd-5.2.1/classes.md"
-            }
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Warlock spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 9339,
-              "lineStart": 9339,
-              "path": ".references/srd-5.2.1/classes.md"
-            }
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Wizard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 10481,
-              "lineStart": 10481,
-              "path": ".references/srd-5.2.1/classes.md"
-            }
-          }
-        ],
-        "unitId": "illusory_script"
       },
       {
         "inventoryAccounting": [
@@ -10660,9 +10564,9 @@
     "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 181,
-        "numerator": 144,
-        "percent": "79.6%"
+        "denominator": 182,
+        "numerator": 145,
+        "percent": "79.7%"
       }
     },
     "units": [
@@ -11166,7 +11070,7 @@
                 "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
               },
               {
                 "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -12499,7 +12403,7 @@
                 "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
               },
               {
                 "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -12508,7 +12412,7 @@
                 "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
               }
             ],
-            "profileId": "unit-feature.failed-ability-check-resource-boost",
+            "profileId": "unit-feature.d20-test-feature-die",
             "profileKind": "resource",
             "qntOwners": [
               "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -15613,6 +15517,28 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+              }
+            ],
+            "profileId": "spell.invocation-siphoning-attack-repeat",
+            "profileKind": "spell-invocation",
+            "qntOwners": [
+              "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+            ]
+          }
+        ],
+        "unitId": "vampiric_touch"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
                 "runtime": "battle",
                 "status": "covered",
@@ -16010,18 +15936,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 208,
-      "numerator": 208,
+      "denominator": 209,
+      "numerator": 209,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 21,
-      "witness-present": 187
+      "witness-present": 188
     },
     "rowsByStatus": {
       "not-applicable": 21,
       "not-required": 66,
-      "witness-present": 187
+      "witness-present": 188
     }
   },
   "sourceArtifacts": {
@@ -16614,8 +16540,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 5",
         "metrics": {
-          "denominator": 72,
-          "numerator": 72,
+          "denominator": 76,
+          "numerator": 76,
           "percent": "100%"
         },
         "rows": [
@@ -16645,6 +16571,24 @@
             "sourceRecordPath": "packages/surface/content/barbarian_weapon_mastery.json",
             "status": "installed",
             "unitId": "barbarian_weapon_mastery"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_danger_sense.json",
+            "status": "installed",
+            "unitId": "barbarian_danger_sense"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_reckless_attack.json",
+            "status": "installed",
+            "unitId": "barbarian_reckless_attack"
           },
           {
             "kind": "class_feature",
@@ -16920,6 +16864,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_monk",
             "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
+            "status": "installed",
+            "unitId": "monk_deflect_attacks"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/monk_ability_score_improvement_l4.json",
             "status": "installed",
@@ -17109,6 +17062,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_rogue",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
+            "status": "installed",
+            "unitId": "rogue_cunning_action"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_rogue",
+            "ready": true,
             "relation": "class.featureGrants.level-3",
             "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
             "status": "installed",
@@ -17269,7 +17231,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 72
+          "installed": 76
         }
       },
       {
@@ -17460,8 +17422,8 @@
       }
     ],
     "metrics": {
-      "denominator": 138,
-      "numerator": 138,
+      "denominator": 142,
+      "numerator": 142,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -17471,18 +17433,19 @@
     "candidateUnitIdsBeforeExclusions": 296,
     "groupsByClaimTag": {
       "profile-subset-supported": 25,
-      "supported-profile": 183,
+      "supported-profile": 184,
       "unsupported-profile": 66
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 10,
+      "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 3,
-      "closed-outside-battle-runtime-boundary": 21,
-      "closed-runtime-detached-table-adjudication": 53,
-      "supported-profile": 183
+      "closed-later-level-only": 1,
+      "closed-outside-battle-runtime-boundary": 20,
+      "closed-runtime-detached-table-adjudication": 54,
+      "supported-profile": 184
     },
     "nonSupportedFrontier": 91,
-    "strictDenominator": 274
+    "strictDenominator": 275
   }
 }

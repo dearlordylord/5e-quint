@@ -97,7 +97,9 @@ test("both completed rests replace only the earned Ranger defense option", () =>
       attackRollDefenseReplacement: replacement,
     }),
   );
-  const saved = retainCharacterSheet({ sheet: rested, unitLibrary });
+  const saved = requireSuccess(
+    retainCharacterSheet({ sheet: rested, unitLibrary }),
+  );
   expect(
     requireSuccess(
       parseCharacterSheet(JSON.parse(JSON.stringify(saved)), unitLibrary),

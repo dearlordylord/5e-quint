@@ -2133,7 +2133,7 @@ describe("Find Familiar lifecycle", () => {
     ).toMatchObject({ usesRemaining: 0 });
   });
 
-  test("Wild Companion recast restores a temporarily dismissed familiar with its retained Hit Points", () => {
+  test("a funded Wild Companion recast changes its dismissed form before a separate paid recall", () => {
     const session = startWildCompanionDruidFixtureBattle({
       wildShapeUsesRemaining: 2,
     });
@@ -2175,10 +2175,9 @@ describe("Find Familiar lifecycle", () => {
     expect(recastTurn.tag).toBe("resolved");
     if (recastTurn.tag !== "resolved") return;
 
-    const recast = castWildCompanion({
+    const request = {
       state: recastTurn.state,
       casterId,
-      ammunitionStocks: [],
       catalog: statBlockCatalog,
       mechanics: familiarMechanics,
       selection: { tag: "normalNamedForm", formId: "rat" },
@@ -2186,19 +2185,71 @@ describe("Find Familiar lifecycle", () => {
         kind: "wildShapeUse",
         resourcePoolRef: wildShapeResourcePoolRef,
       },
+    } as const;
+    const replacement = castWildCompanion({
+      ...request,
       familiarId: replacementFamiliarId,
+      ammunitionStocks: [],
       initiative: initiativeScore(15),
       placement: { kind: "unoccupiedSpaceWithinSpellRange" },
     });
-
+    expect(replacement).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      snapshot: snapshotBattle(recastTurn.state),
+    });
+    const recast = castWildCompanion(request);
     expect(recast.tag).toBe("resolved");
     if (recast.tag !== "resolved") return;
-    expect(recast.state.combatants.get(replacementFamiliarId)).toMatchObject({
-      hp: Hp(1),
-      tempHp: Hp(3),
-      origin: expect.objectContaining({ statBlockId: "stat_block_rat" }),
+    const before = spawnedCompanionForOwner(recastTurn.state, casterId);
+    const after = spawnedCompanionForOwner(recast.state, casterId);
+    expect(after).toEqual({
+      ...before,
+      resolvedStatBlockId: "stat_block_rat",
+      hitPoints: { currentHp: Hp(1), tempHp: Hp(3) },
+    });
+    expect(after).toMatchObject({
+      status: "temporarilyDismissed",
+      reappearanceCombatantId: familiarId,
     });
     expect(recast.state.combatants.has(familiarId)).toBe(false);
+    expect(recast.state.combatants.has(replacementFamiliarId)).toBe(false);
+    expect(recast.snapshot.turnOrder).toEqual(recastTurn.snapshot.turnOrder);
+    const druid = recast.state.combatants.get(casterId);
+    expect(
+      druid?.origin.kind === "character"
+        ? druid.origin.resources.find(
+            (r) => r.resourcePoolRef === wildShapeResourcePoolRef,
+          )
+        : undefined,
+    ).toMatchObject({ usesRemaining: 0 });
+    const recall = {
+      catalog: runtimeStatBlockCatalog,
+      casterId,
+      initiative: initiativeScore(14),
+      placement: { kind: "unoccupiedSpaceWithin30Feet" },
+    } as const;
+    expect(
+      reappearTemporarilyDismissedSpawnedCompanion({
+        ...recall,
+        state: recast.state,
+      }).tag,
+    ).toBe("invalid");
+    const reappeared = reappearTemporarilyDismissedSpawnedCompanion({
+      ...recall,
+      state: withFreshMagicAction(recast.state),
+    });
+    expect(reappeared.tag).toBe("resolved");
+    if (reappeared.tag !== "resolved") return;
+    expect(reappeared.state.combatants.get(familiarId)).toMatchObject({
+      hp: Hp(1),
+      tempHp: Hp(3),
+      origin: { statBlockId: "stat_block_rat" },
+    });
+    expect(spawnedCompanionForOwner(reappeared.state, casterId)).toMatchObject({
+      status: "present",
+      placement: { kind: "unoccupiedSpaceWithin30Feet" },
+    });
   });
 
   test("reappears a temporarily dismissed Wild Companion without Find Familiar spell access", () => {

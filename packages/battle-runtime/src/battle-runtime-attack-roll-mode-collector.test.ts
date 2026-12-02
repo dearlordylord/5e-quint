@@ -2,6 +2,8 @@
 // RAW: .references/srd-5.2.1/rules-glossary.md
 // - Grappled, "Attacks Affected.": "You have Disadvantage on attack rolls
 //   against any target other than the grappler."
+// - Blinded, "Attacks Affected.": the attacker and target condition sources
+//   apply independently of the sight sources.
 // - Restrained, "Attacks Affected.": "your attack rolls have Disadvantage."
 // - Prone, "Attacks Affected.": "An attack roll against you has Advantage if
 //   the attacker is within 5 feet of you."
@@ -353,6 +355,61 @@ describe("attack-roll mode collector: one rule on every route", () => {
       }),
     };
     expect(fighterRollModeAgainstObject(hidden)).toBe("advantage");
+  });
+
+  test("Blinded condition and unseen attack sources remain independent and do not stack", () => {
+    const base = fighterVsGoblinBattle();
+    const attack = firstMeleeAttack(base, fighterId);
+    const contributions = (
+      state: BattleState,
+      targetSpatialFacts: AttackRollModeContext["targetSpatialFacts"],
+      attackerSeesWithBlindsight?: true,
+    ) =>
+      attackRollModeContributions(state, {
+        attackerId: fighterId,
+        target: {
+          kind: "creature",
+          creature: requireCombatant(state, goblinId),
+        },
+        means: { kind: "attack", attack, opportunityAttack: false },
+        ranged: { longRange: false, closeCombat: false },
+        targetSpatialFacts,
+        ...(attackerSeesWithBlindsight === true
+          ? { attackerSeesWithBlindsight }
+          : {}),
+      });
+
+    const blindedAttacker = withCondition(base, "blinded", fighterId);
+    const unseenTarget = {
+      kind: "attackAttackerCannotSeeTarget",
+      attackerId: fighterId,
+      targetId: goblinId,
+    } as const;
+    const outgoing = contributions(blindedAttacker, [unseenTarget]);
+    expect(outgoing).toEqual([
+      { source: "attackerCondition", mode: "disadvantage" },
+      { source: "attackerCannotSeeTarget", mode: "disadvantage" },
+    ]);
+    expect(attackRollModeFromContributions(outgoing)).toBe("disadvantage");
+    expect(contributions(blindedAttacker, [unseenTarget], true)).toEqual([
+      { source: "attackerCondition", mode: "disadvantage" },
+    ]);
+
+    const blindedTarget = withCondition(base, "blinded", goblinId);
+    const unseenAttacker = {
+      kind: "attackTargetCannotSeeAttacker",
+      attackerId: fighterId,
+      targetId: goblinId,
+    } as const;
+    const incoming = contributions(blindedTarget, [unseenAttacker]);
+    expect(incoming).toEqual([
+      { source: "targetCannotSeeAttacker", mode: "advantage" },
+      { source: "targetCondition", mode: "advantage" },
+    ]);
+    expect(attackRollModeFromContributions(incoming)).toBe("advantage");
+    expect(contributions(blindedTarget, [])).toEqual([
+      { source: "targetCondition", mode: "advantage" },
+    ]);
   });
 
   // RAW: playing-the-game.md, "Unseen Attackers and Targets": "When you make

@@ -151,6 +151,20 @@ module battleRuntimeFeatureBridge {
     result.state.additionalAttacksRemaining
   }
 
+  pure def battleRuntimeTakeFighterAttackAction(
+    state: AttackActionAttackCountState,
+    fighterLevel: int,
+    applicableOtherAdditionalAttacks: AttackActionAdditionalAttacks
+  ): AttackActionAttackCountResult =
+    match projectFighterAttackCount(fighterLevel, applicableOtherAdditionalAttacks) {
+      | InvalidFighterClassLevel => {
+        state: state,
+        actionWasSpent: false,
+        attackWasResolved: false,
+      }
+      | FighterAttackCount(facts) => takeAttackActionWithAttackCountScaling(state, facts)
+    }
+
   pure def battleRuntimeRagePreventsSpellcasting(active: bool): bool =
     ragePreventsConcentrationOrSpellcasting(battleRuntimeRageState(active))
 
@@ -183,15 +197,13 @@ module battleRuntimeFeatureBridge {
   pure def battleRuntimeRecklessAttackActivates(
     active: bool,
     attackRollMadeThisTurn: bool,
-    choosesRecklessAttack: bool,
-    strengthAttackRoll: bool
+    choosesRecklessAttack: bool
   ): bool = {
     val before = battleRuntimeRecklessAttackState(active, attackRollMadeThisTurn)
     val after = activateRecklessAttackOnFirstAttackRoll(
       before,
       {
         choosesRecklessAttack: choosesRecklessAttack,
-        strengthAttackRoll: strengthAttackRoll,
       },
     )
     before.occurrence == NoRecklessAttackOccurrence and after.occurrence == RecklessAttackUntilStartOfTurn
@@ -295,13 +307,7 @@ module battleRuntimeFeatureBridge {
     dexterityModifier: int,
     monkLevel: int
   ): int =
-    deflectAttacksDamageAfterReduction({
-      incomingDamage: damage,
-      damageIncludesBludgeoningPiercingOrSlashing: true,
-      deflectRoll: deflectRoll,
-      dexterityModifier: dexterityModifier,
-      monkLevel: monkLevel,
-    })
+    deflectAttacksDamageAfterReduction(damage, deflectRoll, dexterityModifier, monkLevel)
 
   pure def battleRuntimeDeflectAttacksRedirectTargetEligible(
     targetSeen: bool,
@@ -318,18 +324,16 @@ module battleRuntimeFeatureBridge {
       targetBehindTotalCover: targetBehindTotalCover,
     })
 
-  pure def battleRuntimeDeflectAttacksRedirectDamage(
-    reducedDamage: int,
+  pure def battleRuntimeDeflectAttacksRedirectProjection(
+    reduction: DeflectAttacksReductionResult,
     focusUsesRemaining: int,
     targetEligible: bool,
-    savingThrowSucceeded: bool,
-    firstMartialArtsRoll: int,
-    secondMartialArtsRoll: int,
+    save: DeflectRedirectSave,
     dexterityModifier: int
-  ): int =
+  ): DeflectAttacksRedirectResult =
     resolveDeflectAttacksZeroDamageRedirect(
       { usesRemaining: focusUsesRemaining, maximumUses: if (focusUsesRemaining > 0) focusUsesRemaining else 0 },
-      reducedDamage,
+      reduction,
       {
         target: {
           targetSeen: targetEligible,
@@ -338,35 +342,10 @@ module battleRuntimeFeatureBridge {
           targetWithinSixtyFeet: true,
           targetBehindTotalCover: false,
         },
-        savingThrowSucceeded: savingThrowSucceeded,
-        firstMartialArtsRoll: firstMartialArtsRoll,
-        secondMartialArtsRoll: secondMartialArtsRoll,
+        save: save,
         dexterityModifier: dexterityModifier,
       },
-    ).redirectedDamage
-
-  pure def battleRuntimeDeflectAttacksRedirectFocusRemaining(
-    reducedDamage: int,
-    focusUsesRemaining: int,
-    targetEligible: bool
-  ): int =
-    resolveDeflectAttacksZeroDamageRedirect(
-      { usesRemaining: focusUsesRemaining, maximumUses: if (focusUsesRemaining > 0) focusUsesRemaining else 0 },
-      reducedDamage,
-      {
-        target: {
-          targetSeen: targetEligible,
-          attackWasMelee: true,
-          targetWithinFiveFeet: true,
-          targetWithinSixtyFeet: true,
-          targetBehindTotalCover: false,
-        },
-        savingThrowSucceeded: false,
-        firstMartialArtsRoll: 1,
-        secondMartialArtsRoll: 1,
-        dexterityModifier: 0,
-      },
-    ).pool.usesRemaining
+    )
 
   pure def battleRuntimeMartialArtsAttackProjection(
     unarmored: bool,

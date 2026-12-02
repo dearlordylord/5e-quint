@@ -1,6 +1,7 @@
 import { DamageAmount } from "@dnd/shared/types";
 import { JsonSerializableObjectSchema as JsonObjectSchema } from "./tool-content.ts";
 import {
+  BattleCarriedCreaturePlacementOutcomeSchema,
   BattleInitiativePositionSchema,
   BattleObjectDamageOutcomeSchema,
   BattleObjectIgnitionOutcomeSchema,
@@ -48,6 +49,14 @@ const BattleResolutionResolvedResultSchema = Schema.Struct({
     Schema.Array(BattleDroppedObjectOutcomeSchema),
   ),
   shovePushes: Schema.optionalKey(Schema.Array(BattleShovePushOutcomeSchema)),
+  carriedCreaturePlacements: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        carrierId: CombatantId,
+        carriedCreature: BattleCarriedCreaturePlacementOutcomeSchema,
+      }),
+    ),
+  ),
 });
 
 const BattleResolutionNeedsHolesResultSchema = Schema.Struct({

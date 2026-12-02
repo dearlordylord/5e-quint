@@ -50,6 +50,8 @@ export const SURFACE_IDENTITY_KINDS = [
 export const SURFACE_PROTOCOL_KINDS = [
   "choiceKey",
   "holeId",
+  "itemChargeActivationId",
+  "itemChargePoolId",
   "limitGroup",
   "optionId",
 ] as const;

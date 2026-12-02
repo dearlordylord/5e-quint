@@ -107,6 +107,7 @@ const CharacterBuildSorcererMetamagicLevelGainSchema = Schema.Struct({
   classUnitId: UnitId,
   hitPointRule: HigherLevelClassHitPointRuleSchema,
   gainedChoices: Schema.optionalKey(ChoiceGainsSchema),
+  preparedSpellcasting: Schema.optionalKey(ListPreparedSpellcastingGainSchema),
   metamagic: Schema.Struct({
     gainedOptions: Schema.Array(NonEmptyTrimmedStringSchema),
     replacement: Schema.optionalKey(

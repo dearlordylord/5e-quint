@@ -64,6 +64,8 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "fighter_tactical_master",
   "fighter_tactical_mind",
   "fighter_tactical_shift",
+  "fighter_three_extra_attacks",
+  "fighter_two_extra_attacks",
   "mastery_cleave",
   "mastery_graze",
   "mastery_push",
@@ -77,6 +79,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "monk_martial_arts",
   "monk_monks_focus",
   "monk_open_hand_technique",
+  "monk_self_restoration",
   "monk_slow_fall",
   "monk_stunning_strike",
   "monk_unarmored_movement",
@@ -109,6 +112,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "species_halfling_naturally_stealthy",
   "species_halfling_nimbleness",
   "warlock_dark_ones_blessing",
+  "warlock_dark_ones_own_luck",
   "wizard_potent_cantrip",
 ] as const;
 
@@ -133,6 +137,7 @@ const EXPECTED_CONTEXTUAL_OR_SUPPORT_ONLY_ROOT_IDS = [
   "mastery_slow",
   "mastery_topple",
   "monk_monks_focus",
+  "monk_self_restoration",
   "ranger_hunters_lore",
   "rogue_cunning_action",
   "species_dragonborn_damage_resistance",

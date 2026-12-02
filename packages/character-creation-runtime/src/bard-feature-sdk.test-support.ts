@@ -1,6 +1,6 @@
 import { Array as EffectArray, Result } from "effect";
 import { unitId } from "@dnd/shared/game-facts";
-import { advanceCharacterBuildClassLevel } from "./character-build-advancement.ts";
+import { advanceCharacterBuildClassLevel } from "./character-development.ts";
 import { classUnitIdFromUnitId as parseClassUnit } from "./character-progression-algebra.ts";
 import {
   creationChoiceOptionId,

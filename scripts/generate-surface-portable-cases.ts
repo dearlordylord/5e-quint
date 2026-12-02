@@ -666,6 +666,34 @@ function buildDocument(repositoryRoot: string): PortableCaseDocument {
     units: [dependencyFreeUnit],
     statBlocks: [firstStatBlock],
   };
+  const pactSlotRecovery = units.find(
+    (record) => record.id === "warlock_magical_cunning",
+  );
+  const recoveryMechanics = requireObject(
+    pactSlotRecovery?.mechanics,
+    "Magical Cunning mechanics",
+  );
+  const pactSlotRecoveryCases = [
+    { name: "Pact Slot recovery upgrade follows acquisition", level: 20 },
+    { name: "Pact Slot recovery upgrade equals acquisition", level: 2 },
+    { name: "Pact Slot recovery upgrade precedes acquisition", level: 1 },
+    { name: "Pact Slot recovery without an upgrade", level: undefined },
+  ].map(({ name, level }) =>
+    makeCase(independentExpectations, name, {
+      input: withRecord(compactPublication, "units", [
+        {
+          ...pactSlotRecovery,
+          mechanics: {
+            ...recoveryMechanics,
+            recoveryCap: {
+              kind: "half_maximum_rounded_up",
+              ...(level === undefined ? {} : { recoverAllAtClassLevel: level }),
+            },
+          },
+        },
+      ]),
+    }),
+  );
   const compactDependencyPublication = {
     ...publication,
     units: [dependencySourceUnit],
@@ -798,6 +826,7 @@ function buildDocument(repositoryRoot: string): PortableCaseDocument {
         input: dependencyFailure,
       },
     ),
+    ...pactSlotRecoveryCases,
     ...contract.map((role) =>
       makeCase(
         independentExpectations,

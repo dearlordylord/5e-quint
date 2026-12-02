@@ -42,6 +42,22 @@ export function traceClassFeatureMechanics(
   if (isResourceLinkedClassMechanics(m)) {
     return traceResourceLinkedClassMechanics(m, nodes, ids);
   }
+  function traceRestExhaustionReduction(
+    value: Extract<
+      ClassFeatureMechanics,
+      { family: "rest_triggered_exhaustion_reduction" }
+    >,
+  ): TraceNodeId {
+    const effectId = ids("exhaustion-reduction");
+    nodes.push({
+      id: effectId,
+      category: "effect",
+      atomKind: value.effect.kind,
+      label: `${value.effect.kind}\n${value.effect.levels} after ${value.trigger.rest} rest`,
+    });
+    return effectId;
+  }
+
   return Match.value(m).pipe(
     Match.discriminatorsExhaustive("family")({
       ongoing_feature_activation_movement_rider: (m) => {
@@ -184,6 +200,9 @@ export function traceClassFeatureMechanics(
             `pact_slot_recovery\nactivation ${m.activationCost.kind}\n` +
             `resource ${m.resource.kind}\n` +
             `${m.recoveryCap.kind}\n` +
+            (m.recoveryCap.recoverAllAtClassLevel === undefined
+              ? ""
+              : `recover all at class level ${m.recoveryCap.recoverAllAtClassLevel}\n`) +
             `reset ${m.resetCadence.kind}`,
         });
         return [recoveryId];
@@ -370,6 +389,27 @@ export function traceClassFeatureMechanics(
         });
         return [abjureId];
       },
+      self_restoration: (m) => {
+        const conditionRemovalId = ids("self-restoration-condition-removal");
+        const exhaustionPreventionId = ids(
+          "self-restoration-exhaustion-prevention",
+        );
+        nodes.push(
+          {
+            id: conditionRemovalId,
+            category: "procedure",
+            atomKind: "self_restoration_condition_removal",
+            label: `self_restoration_condition_removal\n${m.timing}\n${m.removableConditions.join(" | ")}`,
+          },
+          {
+            id: exhaustionPreventionId,
+            category: "effect",
+            atomKind: "self_restoration_exhaustion_prevention",
+            label: "self_restoration_exhaustion_prevention\nfood_and_drink",
+          },
+        );
+        return [conditionRemovalId, exhaustionPreventionId];
+      },
       acrobatic_movement: (m) => {
         const acrobaticId = ids("acrobatic-movement");
         nodes.push({
@@ -434,6 +474,16 @@ export function traceClassFeatureMechanics(
         });
         return [steadyAimId];
       },
+      saving_throw_proficiency_grant: (m) => {
+        const proficiencyId = ids("saving-throw-proficiency");
+        nodes.push({
+          id: proficiencyId,
+          category: "effect",
+          atomKind: m.family,
+          label: `${m.family}\n${m.abilities.join(" | ")}`,
+        });
+        return [proficiencyId];
+      },
       d20_test_die_minimum: (m) => {
         const minimumId = ids("d20-test-die-minimum");
         nodes.push({
@@ -457,6 +507,16 @@ export function traceClassFeatureMechanics(
             `${m.outcomes.join(" | ")}\n${m.damage.kind}\n${m.additionalEffect}`,
         });
         return [cantripId];
+      },
+      martial_arts_self_healing: (m) => {
+        const id = ids("martialArtsSelfHealing");
+        nodes.push({
+          id,
+          category: "procedure",
+          atomKind: m.family,
+          label: `Bonus Action: heal Martial Arts die + Wisdom (minimum ${m.healing.amount.minimum})\nWisdom uses (minimum ${m.resource.cap.minimum}), reset on Long Rest`,
+        });
+        return [id];
       },
       initiative_focus_recovery: (m) => {
         return [traceInitiativeFocusRecoveryMechanics(m, nodes, edges, ids)];
@@ -504,6 +564,16 @@ export function traceClassFeatureMechanics(
           label: `${m.family}\nchoose ${m.choiceCount}\n${m.eligibleSpellLists.join(" | ")}\n${m.eligibleSpellLevel}\n${m.preparation}\nreplace ${m.replacement.maximumCount} on ${m.replacement.trigger}`,
         });
         return [accessId];
+      },
+      marked_damage_secondary_target: (m) => {
+        const damageId = ids("marked-damage-secondary-target");
+        nodes.push({
+          id: damageId,
+          category: "procedure",
+          atomKind: m.family,
+          label: `${m.trigger.kind} (${m.spellId})\noptional, ${m.usageLimit.kind}\n${m.target.kind} within ${m.target.withinFeetOfOriginalTarget} feet of marked creature\n${m.damage.kind}`,
+        });
+        return [damageId];
       },
       marked_creature_defenses_disclosure: (m) => {
         const disclosureId = ids("marked-creature-defenses-disclosure");
@@ -581,6 +651,9 @@ export function traceClassFeatureMechanics(
         });
         return [modifierId];
       },
+      rest_triggered_exhaustion_reduction: (m) => [
+        traceRestExhaustionReduction(m),
+      ],
       composite: (m) => {
         return m.parts.map((part) =>
           Match.value(part).pipe(
@@ -589,6 +662,10 @@ export function traceClassFeatureMechanics(
             ),
             Match.when({ family: "passive" }, (value) =>
               tracePassiveMechanics(value, nodes, edges, ids),
+            ),
+            Match.when(
+              { family: "rest_triggered_exhaustion_reduction" },
+              traceRestExhaustionReduction,
             ),
             Match.when({ family: "alternate_action_cost" }, (value) =>
               traceAlternateActionCostMechanics(value, nodes, ids),
@@ -617,6 +694,7 @@ type ResourceLinkedClassMechanics = Extract<
   {
     readonly family:
       | "failed_ability_check_resource_boost"
+      | "d20_test_feature_die"
       | "bonus_action_healing_movement_rider";
   }
 >;
@@ -626,6 +704,7 @@ function isResourceLinkedClassMechanics(
 ): mechanics is ResourceLinkedClassMechanics {
   return (
     mechanics.family === "failed_ability_check_resource_boost" ||
+    mechanics.family === "d20_test_feature_die" ||
     mechanics.family === "bonus_action_healing_movement_rider"
   );
 }
@@ -648,6 +727,26 @@ function traceResourceLinkedClassMechanics(
           `+${m.bonus.expr.dice}d${m.bonus.expr.dieSize}`,
       });
       return [tacticalId];
+    }),
+    Match.when({ family: "d20_test_feature_die" }, (m) => {
+      const featureDieId = ids("feature-die");
+      const spends = Match.value(m.spends).pipe(
+        Match.discriminatorsExhaustive("kind")({
+          linked_resource_use: ({ resourceUnitId }) => resourceUnitId,
+          own_use: () => "own use",
+        }),
+      );
+      nodes.push({
+        id: featureDieId,
+        category: "resource",
+        atomKind: "d20_test_feature_die",
+        label:
+          `d20_test_feature_die\n` +
+          `${m.trigger.tests.join(", ")}\n` +
+          `spend ${spends}\n` +
+          `+${m.bonus.expr.dice}d${m.bonus.expr.dieSize}`,
+      });
+      return [featureDieId];
     }),
     Match.when({ family: "bonus_action_healing_movement_rider" }, (m) => {
       const movementId = ids("healing-movement");

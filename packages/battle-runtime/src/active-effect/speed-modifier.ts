@@ -22,6 +22,7 @@ import {
   type MovementDeltaFeet,
   type MovementFeet,
 } from "@dnd/shared/types";
+import type { BattleEffectExecutionRef } from "../identity.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import type {
   BattleActiveEffectExpiration,
@@ -55,13 +56,20 @@ type ExpirationOf<Kind extends BattleActiveEffectExpiration["kind"]> = Extract<
 export type SpellSpeedModifier<
   Change extends SpeedModifierChange = SpeedModifierChange,
 > = {
-  readonly change: Change;
   readonly overlap: {
     readonly kind: "sameSpell";
     readonly spellCombiningKey: SpellCombiningKey;
   };
-  readonly expiresAt: BattleActiveEffectExpiration;
-};
+} & (Change extends { readonly kind: "zero" }
+  ? {
+      readonly change: Change;
+      readonly lethargyConditionEffectRef: BattleEffectExecutionRef;
+      readonly expiresAt: ExpirationOf<"endOfTurn">;
+    }
+  : {
+      readonly change: Change;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    });
 
 /**
  * Weapon Mastery Slow's reduction, until the start of the attacker's next

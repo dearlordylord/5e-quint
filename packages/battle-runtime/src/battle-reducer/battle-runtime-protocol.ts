@@ -246,6 +246,12 @@ export type AttackFillSet =
       readonly duplicateHitInterceptionRoll: BattleRolledDiceFill | undefined;
       readonly spellDamageReductionRoll: BattleRolledDiceFill | undefined;
       readonly sourceDamageRollPenaltyRolls: readonly BattleRolledDiceFill[];
+      readonly attackDamageReductionRedirectDamageType:
+        | Extract<BattleFill, { readonly kind: "damageTypeChoice" }>
+        | undefined;
+      readonly attackDamageReductionRedirectDecision:
+        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
+        | undefined;
       readonly attackDamageReductionRedirectTarget:
         | Extract<BattleFill, { readonly kind: "targetChoice" }>
         | undefined;

@@ -5,7 +5,7 @@ import {
   combatantId,
   requiredInitiativeRollModeForCombatant,
   resolveBattleSubject,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+  D20_TEST_FEATURE_DIE_EFFECT_KIND,
 } from "@dnd/battle-runtime";
 import { DieRollResult, difficultyClass } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
@@ -81,7 +81,7 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
     ).toMatchObject({
       procedure: {
         kind: "unitFeature",
-        execution: { kind: "failedAbilityCheckResourceBoost" },
+        execution: { kind: "d20TestFeatureDie" },
       },
     });
     for (const { unitId, procedure } of [
@@ -142,7 +142,7 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
         "abilityCheck",
       ),
     ).toMatchObject({
-      failedAbilityCheckResourceBoosts: [{ rollerId: actorId, dieSize: 10 }],
+      d20TestFeatureDice: [{ rollerId: actorId, dieSize: 10 }],
     });
     const boosted = resolveBattleSubject({
       state: session.state,
@@ -155,7 +155,7 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
             d20TestAddedDice: [
               {
                 kind: "addDie",
-                effectKind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+                effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
                 dieRoll: DieRollResult(3),
               },
             ],

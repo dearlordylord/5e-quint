@@ -165,6 +165,21 @@
   it is knocked out. Saved battles that store `conditions` must be migrated by
   hand.
 
+- Support level-6 Warlock Fiend Patron Dark One's Own Luck: any ability
+  check or saving throw, a Death Saving Throw included and one that succeeds
+  too, offers the roller's 1d10 once its rerolls are decided, alongside the
+  other added dice, and each use is spent when the die is added
+  (ASSUMPTIONS.md A78). Dark One's Own Luck is authored in a new Surface
+  family, `d20_test_feature_die`, which names the tests it adds to, whether
+  it is offered only on a failed one (`failed_d20_test`) or on any
+  (`d20_test`), and spends a linked resource or the feature's own uses.
+  Tactical Mind keeps its published `failed_ability_check_resource_boost`
+  shape, and Battle reads both as one D20 Test feature die. Battle holes and
+  fills rename `failedAbilityCheckResourceBoosts` to `d20TestFeatureDice` and
+  the effect kind `failed_ability_check_resource_boost` to
+  `d20_test_feature_die`; saving throw and Death Saving Throw holes offer it
+  too.
+
 - Add the Goliath's Large Form. From character level 5 a Goliath can use a
   Bonus Action, once per Long Rest, to become Large for 10 minutes, with
   Advantage on Strength checks and 10 more feet of Speed. It ends with the

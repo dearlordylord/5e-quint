@@ -8,8 +8,9 @@ let rangerTireless =
           { kind = "srd-5.2.1"
           , section = "classes.md#Level 10: Tireless"
           }
+      }
 
-      , mechanics =
+let temporaryHitPoints =
           { family = "activation"
           , activationCost = { kind = "standard_action", action = "magic" }
           , resource =
@@ -35,6 +36,46 @@ let rangerTireless =
                 }
               ]
           }
+
+let decreaseExhaustion =
+      { family = "rest_triggered_exhaustion_reduction"
+      , trigger = { kind = "finish_rest", rest = "short" }
+      , effect = { kind = "decrease_exhaustion", levels = 1 }
       }
 
-in  rangerTireless
+in  rangerTireless // {
+      mechanics =
+        { family = "composite"
+        , parts =
+            let Part =
+                  < Activation :
+                      { family : Text
+                      , activationCost : { kind : Text, action : Text }
+                      , resource :
+                          { kind : Text
+                          , cap : { kind : Text, ability : Text, minimum : Natural }
+                          }
+                      , resetCadence : { kind : Text }
+                      , phases :
+                          List
+                            { kind : Text
+                            , attachment : { kind : Text }
+                            , effects :
+                                List
+                                  { kind : Text
+                                  , amount :
+                                      { kind : Text
+                                      , expr : { dice : Natural, dieSize : Natural, abilityModifier : Text }
+                                      }
+                                  }
+                            }
+                      }
+                  | Rest :
+                      { family : Text
+                      , trigger : { kind : Text, rest : Text }
+                      , effect : { kind : Text, levels : Natural }
+                      }
+                  >
+            in  [ Part.Activation temporaryHitPoints, Part.Rest decreaseExhaustion ]
+        }
+    }

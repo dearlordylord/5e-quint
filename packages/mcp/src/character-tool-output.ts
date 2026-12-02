@@ -7,6 +7,11 @@ import {
   FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES,
   type CharacterSheetRetainedCompanionManifestation,
 } from "@dnd/character-sheet-runtime";
+import {
+  RitualAttemptOrdinalSchema,
+  FindFamiliarRitualProgressSchema,
+  CharacterSheetRetainedCompanionId,
+} from "@dnd/character-sheet-runtime";
 import { UnitId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
 
@@ -262,6 +267,46 @@ export function parseCharacterSessionSheetProjection(
   )(candidate);
 }
 
+const ritualContractFields = {
+  spellId: UnitId,
+  spellcastingSourceUnitId: UnitId,
+};
+export const FindFamiliarRitualStateSchema = Schema.Union([
+  Schema.Struct({
+    tag: Schema.Literal("idle"),
+    ...ritualContractFields,
+    requiredElapsedTicks:
+      FindFamiliarRitualProgressSchema.fields.requiredElapsedTicks,
+    expectedGeneration: RitualAttemptOrdinalSchema,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("casting"),
+    ...ritualContractFields,
+    progress: FindFamiliarRitualProgressSchema,
+    companionId: CharacterSheetRetainedCompanionId,
+  }),
+]);
+export const FindFamiliarRitualOutcomeSchema = Schema.Union([
+  Schema.Struct({
+    tag: Schema.Literal("casting"),
+    progress: FindFamiliarRitualProgressSchema,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("settled"),
+    expectedGeneration: RitualAttemptOrdinalSchema,
+    companionId: CharacterSheetRetainedCompanionId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("interrupted"),
+    expectedGeneration: RitualAttemptOrdinalSchema,
+    cause: Schema.Literals([
+      "casterIncapacitated",
+      "stoppedCasting",
+      "stoppedReadingSpellbook",
+      "concentrationBroken",
+    ]),
+  }),
+]);
 const CharacterSessionDetailSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("available"),
@@ -269,6 +314,7 @@ const CharacterSessionDetailSchema = Schema.Union([
     displayName: Schema.String,
     build: JsonObjectSchema,
     sheetProjection: CharacterSessionSheetProjectionSchema,
+    findFamiliarRitual: Schema.optionalKey(FindFamiliarRitualStateSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("inBattle"),
@@ -280,6 +326,10 @@ const CharacterSessionDetailSchema = Schema.Union([
 ]);
 
 export const CharacterSessionOperationOutputSchema = Schema.Union([
+  Schema.Struct({
+    result: FindFamiliarRitualOutcomeSchema,
+    session: McpSessionSummarySchema,
+  }),
   Schema.Struct({
     character: JsonObjectSchema,
     result: Schema.optionalKey(CharacterSessionOperationResultSchema),

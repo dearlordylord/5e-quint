@@ -588,9 +588,20 @@ describe("battle fill protocol boundary owners", () => {
       }),
       "attackRoll",
     );
+    if (
+      !("forfeitsAdvantage" in attackRoll) ||
+      attackRoll.forfeitsAdvantage !== true ||
+      attackRoll.ongoingFeatureActivations?.length !== 1
+    ) {
+      throw new Error(
+        "Expected a Brutal Strike roll offering Reckless Attack.",
+      );
+    }
+    const [recklessActivation] = attackRoll.ongoingFeatureActivations;
     const attackRollValue = attackRollFill(attackRoll, {
       total: 15,
       naturalD20: 10,
+      activatedOngoingFeatureProcedureRef: recklessActivation.procedureRef,
     });
     const effect = requireHole(
       resolveBattleSubject({

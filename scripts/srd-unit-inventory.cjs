@@ -545,15 +545,6 @@ const levelThreeClassFeatureOwnerSplits = new Map([
     },
   ],
   [
-    "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
-    {
-      kind: "catalog-only-closure",
-      owner: "runtime-detached table/stat-block knowledge owner",
-      reason:
-        "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
-    },
-  ],
-  [
     "srd521:classes:level-3:subclass-feature-grant:rogue_fast_hands",
     {
       owner:
@@ -738,14 +729,6 @@ const spellUnitMissingClassifications = new Map([
       kind: "catalog-only-closure",
       reason:
         "Created consumable berries, nourishment, inventory persistence, and later Bonus Action consumption are item/character-sheet pressure outside current promoted runtime owners.",
-    },
-  ],
-  [
-    "illusory_script",
-    {
-      kind: "catalog-only-closure",
-      reason:
-        "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
     },
   ],
   [
@@ -2403,9 +2386,6 @@ function levelThreeClassOwnerClassification(row, ownerEvidenceSources) {
       row.id,
     );
     if (levelThreeClassFeatureSplit !== undefined) {
-      if (levelThreeClassFeatureSplit.kind === "catalog-only-closure") {
-        return levelThreeClassFeatureSplit;
-      }
       return {
         kind: "evidence-required",
         ...levelThreeClassFeatureSplit,
@@ -6768,6 +6748,27 @@ function validateSrdUnitInventory(report) {
     if (installedClosureInvalid && authoredNotInstalledClosureInvalid) {
       issues.push(
         `Spell Unit catalog-only closure ${row.candidateUnitId} must reference either an authored, installed Spell Unit row classified catalog-only/dead-for-now or an authored not-installed Spell Unit row classified catalog-only/dead-for-now.`,
+      );
+    }
+  }
+  if (!spellUnitRowsByUnitId.has("illusory_script")) {
+    issues.push("Installed Illusory Script has no spell pressure row.");
+  }
+  for (const row of report.rows.filter(
+    (candidate) =>
+      candidate.rowKind === "spell-unit-pressure" &&
+      candidate.candidateUnitId === "illusory_script",
+  )) {
+    if (
+      row.authoredContent.state !== "authored-record-present" ||
+      row.catalogAdmission.state !== "installed" ||
+      row.unitProfileDisposition !== "unsupported-profile" ||
+      row.finalDisposition !== "catalog-only/dead-for-now" ||
+      row.battleReadinessClosure?.kind !==
+        "outside-runtime-presentation-exploration"
+    ) {
+      issues.push(
+        `${row.id} must reference the installed Illusory Script Spell Definition and its catalog-only document adjudication closure.`,
       );
     }
   }

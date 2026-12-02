@@ -28,7 +28,10 @@
           "value": {
             "kind": "target",
             "selection": {
-              "mode": "one"
+              "mode": "one",
+              "targetKinds": [
+                "creature"
+              ]
             }
           }
         },
@@ -78,11 +81,18 @@
     "range": {
       "kind": "self"
     },
+    "repeatAttack": {
+      "cost": {
+        "action": "magic",
+        "kind": "standard_action"
+      },
+      "kind": "on_caster_spends_action"
+    },
     "school": "necromancy"
   },
   "name": "Vampiric Touch",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-S-Z#Vampiric Touch"
+    "section": "spells.md#Vampiric Touch"
   }
 }

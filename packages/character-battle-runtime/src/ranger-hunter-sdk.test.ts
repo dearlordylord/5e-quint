@@ -1,3 +1,4 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING ranger_favored_enemy
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-585 ranger_defensive_tactics
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-568 ranger_hunters_lore
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.ATTACK_ROLL_DEFENSE
@@ -9,13 +10,7 @@ import { describe, expect, test } from "vitest";
 import { unitId, statBlockId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import {
-  completeSupportedProgressionDraft,
-  testProgression,
-  testUnitChoiceSourceKey,
-} from "@dnd/character-creation-runtime/test-support";
-import {
   creationChoiceOptionId,
-  finalizeCharacterDraft,
   characterBuildUnitRefs,
   classUnitIdFromUnitId,
   advanceCharacterBuildClassLevel,
@@ -24,12 +19,15 @@ import {
   discloseMarkedCreatureDefenses,
   combatantId,
   discoverBattleActs,
-  battleActSpellSlotPresentation,
+  battleActSpellPresentation,
   resolveBattleRuntimeSubject,
   resolveBattleSubject,
   endTurn,
+  type CharacterBattleResourceState,
 } from "@dnd/battle-runtime";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
+  characterSheetResources,
   parseCharacterSheet,
   retainCharacterSheet,
   startShortRest,
@@ -43,7 +41,6 @@ import {
 } from "@dnd/character-sheet-runtime";
 import {
   unitLibrary,
-  battleProcedureExecutionRefForHole,
   characterSheet,
   battleSessionFromSheets,
   monsterBattleInput,
@@ -56,49 +53,18 @@ import {
   ordinaryAttackDamageFills,
 } from "./sdk-integration.test-support.ts";
 
-const rangerId = combatantId("ranger:hunter-sdk");
-const preyId = combatantId("prey:hunter-sdk");
-function ranger(selection = "escape_the_horde", level = 7) {
-  const draft = completeSupportedProgressionDraft({
-    draftId: "draft:hunter-sdk",
-    unitLibrary,
-    progression: testProgression(unitLibrary, unitId("class_ranger"), level),
-    fixtureOptionIds: (source) =>
-      source.choiceKey === "equipment_purchase"
-        ? [creationChoiceOptionId("weapon_longsword")]
-        : undefined,
-    preferredOptionIdsBySource: {
-      [testUnitChoiceSourceKey(
-        unitId("ranger_weapon_mastery"),
-        "weapon_mastery_options",
-      )]: [
-        creationChoiceOptionId("weapon_longsword"),
-        creationChoiceOptionId("weapon_spear"),
-      ],
-      [testUnitChoiceSourceKey(
-        unitId("class_ranger"),
-        "class_subclass_choice",
-      )]: [creationChoiceOptionId("subclass_ranger_hunter")],
-      [testUnitChoiceSourceKey(unitId("ranger_hunters_prey"), "hunters_prey")]:
-        [creationChoiceOptionId("colossus_slayer")],
-      [testUnitChoiceSourceKey(
-        unitId("ranger_defensive_tactics"),
-        "attack_roll_defense_choice",
-      )]: [creationChoiceOptionId(selection)],
-    },
-  });
-  const finalized = finalizeCharacterDraft({ draft, unitLibrary });
-  if (finalized.tag !== "ready")
-    throw new Error(
-      `Expected legal Ranger7 build: ${JSON.stringify(finalized)}`,
-    );
-  return characterSheet({
-    characterIdText: "character:hunter-sdk",
-    combatantId: rangerId,
-    build: finalized.build,
-    initiative: 20,
-  });
-}
+import { settleCharacterSheetFromBattle } from "./index.ts";
+
+import {
+  castFavoredEnemyMark,
+  discoverFavoredEnemyCast,
+  endFavoredEnemyMark,
+  favoredEnemyMark,
+  favoredEnemyMarkSpellId,
+  preyId,
+  ranger,
+  rangerId,
+} from "./ranger-hunter-sdk.test-support.ts";
 
 describe("Hunter Ranger public SDK route", () => {
   test("Ranger6 earns exactly one Defensive Tactics choice at7 through public advancement", () => {
@@ -195,13 +161,178 @@ describe("Hunter Ranger public SDK route", () => {
     });
     expect(session.context.characters.has(rangerId)).toBe(true);
   });
+  test.each([
+    [4, 2],
+    [5, 3],
+    [9, 4],
+  ])("legal Ranger %i has %i Favored Enemy uses", (level, count) => {
+    const { sheet } = ranger("escape_the_horde", level);
+    expect(
+      Result.getOrThrow(characterSheetResources(sheet, unitLibrary)),
+    ).toContainEqual(expect.objectContaining({ ...favoredEnemyMark, count }));
+  });
+
+  test("advancing Ranger 4 to 5 opens one Favored Enemy cast with two uses still expended", () => {
+    const before = ranger("escape_the_horde", 4, 2);
+    const nextBuild = ranger("escape_the_horde", 5).sheet.build;
+    const classUnitId = Result.getOrThrow(
+      classUnitIdFromUnitId({
+        unitLibrary,
+        classUnitId: unitId("class_ranger"),
+      }),
+    );
+    const oldPreparation = before.sheet.build.spellcasting?.sources.find(
+      (source) => source.sourceUnitId === classUnitId,
+    );
+    const nextPreparation = nextBuild.spellcasting?.sources.find(
+      (source) => source.sourceUnitId === classUnitId,
+    );
+    if (oldPreparation === undefined || nextPreparation === undefined)
+      throw new Error("Expected Ranger spell preparation at both levels.");
+    const gainedSpell = nextPreparation.preparedSpells.find(
+      (id) => !oldPreparation.preparedSpells.includes(id),
+    );
+    if (gainedSpell === undefined)
+      throw new Error("Expected an additional Ranger preparation choice.");
+    const build = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build: before.sheet.build,
+        unitLibrary,
+        levelGain: {
+          tag: "classLevelGainWithListPreparedSpellcasting",
+          classUnitId,
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+          preparedSpellcasting: {
+            gainedPreparedSpells: [gainedSpell],
+          },
+        },
+      }),
+    );
+    const advanced = characterSheet({
+      characterIdText: before.sheet.characterId,
+      combatantId: rangerId,
+      build,
+      initiative: before.initiative,
+      resourceExpenditures: before.sheet.resourceExpenditures,
+    });
+    const monsters = [
+      monsterBattleInput(
+        preyId,
+        10,
+        srdStatBlock(statBlockId("stat_block_skeleton")),
+      ),
+    ];
+    const beforeBattle = battleSessionFromSheets({
+      battleIdText: "battle:hunter-before-capacity-gain",
+      characters: [before],
+      monsters,
+    });
+    expect(discoverFavoredEnemyCast(beforeBattle)).toBeUndefined();
+
+    const advancedBattle = battleSessionFromSheets({
+      battleIdText: "battle:hunter-after-capacity-gain",
+      characters: [advanced],
+      monsters,
+    });
+    const settled = Result.getOrThrow(
+      settleCharacterSheetFromBattle({
+        sheet: advanced.sheet,
+        battleSession: endFavoredEnemyMark(
+          castFavoredEnemyMark(advancedBattle),
+        ),
+        combatantId: rangerId,
+        unitLibrary,
+      }),
+    );
+    expect(settled.resourceExpenditures).toContainEqual({
+      ...favoredEnemyMark,
+      expended: 3,
+    });
+    expect(settled.spellSlotExpenditures).toEqual(
+      advanced.sheet.spellSlotExpenditures,
+    );
+  });
+
+  test("settlement rejects a Favored Enemy pool without a finite remaining use count", () => {
+    const fixture = ranger("escape_the_horde", 5);
+    const battleSession = battleSessionFromSheets({
+      battleIdText: "battle:hunter-free-cast-without-remaining-uses",
+      characters: [fixture],
+      monsters: [
+        monsterBattleInput(
+          preyId,
+          10,
+          srdStatBlock(statBlockId("stat_block_skeleton")),
+        ),
+      ],
+    });
+    const handoff = {
+      sheet: fixture.sheet,
+      combatantId: rangerId,
+      unitLibrary,
+    };
+    const settled = Result.getOrThrow(
+      settleCharacterSheetFromBattle({ ...handoff, battleSession }),
+    );
+    expect(settled.resourceExpenditures).toEqual(
+      fixture.sheet.resourceExpenditures,
+    );
+
+    const combatant = battleSession.state.combatants.get(rangerId);
+    const ownership = battleSession.context.characters
+      .get(rangerId)
+      ?.resourceOwnership.find(
+        ({ unit }) => unit.id === favoredEnemyMark.sourceUnitId,
+      );
+    if (combatant?.origin.kind !== "character" || ownership === undefined)
+      throw new Error("Expected the Ranger and its owned Favored Enemy pool.");
+    const resources = combatant.origin.resources.map(
+      (resource): CharacterBattleResourceState =>
+        resource.resourcePoolRef === ownership.resourcePoolRef
+          ? {
+              resourcePoolRef: resource.resourcePoolRef,
+              resource: { kind: "use_count", cap: { kind: "unlimited" } },
+              usedThisTurn: false,
+            }
+          : resource,
+    );
+    const invalidBattleSession = battleRuntimeSessionForTest({
+      state: {
+        ...battleSession.state,
+        combatants: new Map(battleSession.state.combatants).set(rangerId, {
+          ...combatant,
+          origin: { ...combatant.origin, resources },
+        }),
+      },
+      context: battleSession.context,
+    });
+
+    expect(
+      settleCharacterSheetFromBattle({
+        ...handoff,
+        battleSession: invalidBattleSession,
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "characterSheetBattleHandoffIssue",
+        message:
+          "Class feature free casts require a finite battle resource during battle handoff.",
+        handoffReason: "validation",
+        check: "spellAccessFreeCastCapShapeInvalid",
+      }),
+    );
+  });
+
   test("legal catalog creation retains one defense and grants marked creature knowledge", () => {
-    const fixture = ranger();
+    const fixture = ranger("escape_the_horde", 7, 2);
+    const observerId = combatantId("observer:hunter-sdk");
     const storedSheet = Result.getOrThrow(
       parseCharacterSheet(
         JSON.parse(
           JSON.stringify(
-            retainCharacterSheet({ sheet: fixture.sheet, unitLibrary }),
+            Result.getOrThrow(
+              retainCharacterSheet({ sheet: fixture.sheet, unitLibrary }),
+            ),
           ),
         ),
         unitLibrary,
@@ -218,7 +349,15 @@ describe("Hunter Ranger public SDK route", () => {
     });
     const session = battleSessionFromSheets({
       battleIdText: "battle:hunter-sdk",
-      characters: [fixture],
+      characters: [
+        fixture,
+        characterSheet({
+          characterIdText: "character:observer-hunter-sdk",
+          combatantId: observerId,
+          build: storedSheet.build,
+          initiative: 15,
+        }),
+      ],
       monsters: [
         monsterBattleInput(
           preyId,
@@ -234,41 +373,17 @@ describe("Hunter Ranger public SDK route", () => {
         targetId: preyId,
       }),
     ).toEqual({ kind: "ineligible", reason: "targetNotMarked" });
-    const act = discoverBattleActs(session).find(
-      (act) =>
-        battleActSpellSlotPresentation(act)?.invocation.spellId ===
-        "hunters_mark",
-    );
-    if (act === undefined)
-      throw new Error("Expected Hunter's Mark SDK spell route.");
-    const target = act.initialHoles.find(
-      (hole) => hole.kind === "targetChoice",
-    );
-    if (target === undefined) throw new Error("Expected mark target.");
-    const result = resolveBattleRuntimeSubject({
-      session,
-      subject: act.subject,
-      fills: [
-        {
-          kind: "targetChoice",
-          holeId: target.holeId,
-          value: preyId,
-          spatialFacts: [
-            {
-              kind: "spellTarget",
-              casterId: rangerId,
-              targetId: preyId,
-              sourceProcedureRef: battleProcedureExecutionRefForHole(target),
-            },
-          ],
-        },
-      ],
-    });
-    if (result.tag !== "resolved")
-      throw new Error(`Expected marked state: ${JSON.stringify(result)}`);
+    const marked = castFavoredEnemyMark(session);
     expect(
       discloseMarkedCreatureDefenses({
-        session: result.session,
+        session: marked,
+        actorId: observerId,
+        targetId: preyId,
+      }),
+    ).toEqual({ kind: "ineligible", reason: "targetNotMarked" });
+    expect(
+      discloseMarkedCreatureDefenses({
+        session: marked,
         actorId: rangerId,
         targetId: preyId,
       }),
@@ -282,6 +397,69 @@ describe("Hunter Ranger public SDK route", () => {
         },
       },
     });
+
+    const ended = endFavoredEnemyMark(marked);
+    expect(
+      discloseMarkedCreatureDefenses({
+        session: ended,
+        actorId: rangerId,
+        targetId: preyId,
+      }),
+    ).toEqual({ kind: "ineligible", reason: "targetNotMarked" });
+
+    const settled = Result.getOrThrow(
+      settleCharacterSheetFromBattle({
+        sheet: storedSheet,
+        battleSession: ended,
+        combatantId: rangerId,
+        unitLibrary,
+      }),
+    );
+    expect(settled.resourceExpenditures).toContainEqual({
+      ...favoredEnemyMark,
+      expended: 3,
+    });
+    expect(settled.spellSlotExpenditures).toEqual(
+      storedSheet.spellSlotExpenditures,
+    );
+
+    const nextBattle = battleSessionFromSheets({
+      battleIdText: "battle:hunter-sdk-after-settlement",
+      characters: [{ ...fixture, sheet: settled }],
+      monsters: [
+        monsterBattleInput(
+          preyId,
+          10,
+          srdStatBlock(statBlockId("stat_block_skeleton")),
+        ),
+      ],
+    });
+    const invocations = discoverBattleActs(nextBattle).flatMap((act) => {
+      const invocation = battleActSpellPresentation(act)?.invocation;
+      return invocation?.spellId === favoredEnemyMarkSpellId
+        ? [invocation.tag]
+        : [];
+    });
+    expect(invocations).toContain("spellSlot");
+    expect(invocations).not.toContain("spellAccessFreeCast");
+
+    const longStart = Result.getOrThrow(
+      startLongRest({ sheet: settled, timing: { tag: "noPriorLongRest" } }),
+    );
+    const completion = Result.getOrThrow(
+      finishLongRest({
+        rest: longStart,
+        restedTicks: CHARACTER_SHEET_LONG_REST_BASE_TICKS,
+      }),
+    );
+    const rested = Result.getOrThrow(
+      completeLongRest({ completion, unitLibrary }),
+    );
+    expect(
+      Result.getOrThrow(characterSheetResources(rested, unitLibrary)),
+    ).toContainEqual(
+      expect.objectContaining({ ...favoredEnemyMark, count: 3, expended: 0 }),
+    );
   });
   test("a legal Fighter attack triggers disadvantage on its next attack against the same Ranger this turn", () => {
     const fighterId = combatantId("fighter:hunter-sdk");

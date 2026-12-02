@@ -51,7 +51,7 @@ selected identity denominator and still lack selected identity replay evidence:
 | ------------------------- | ----------------------------- | -------------------------- | ----------------------------------------------------- |
 | L1H-MASS-CURE-WOUNDS      | `mass_cure_wounds`            | outside strict denominator | `spell.hit-point-restoration`                         |
 | L1H-MASS-HEALING-WORD     | `mass_healing_word`           | outside strict denominator | `spell.hit-point-restoration`                         |
-| L1H-FIGHTER-TACTICAL-MIND | `fighter_tactical_mind`       | outside strict denominator | `unit-feature.failed-ability-check-resource-boost`    |
+| L1H-FIGHTER-TACTICAL-MIND | `fighter_tactical_mind`       | outside strict denominator | `unit-feature.d20-test-feature-die`                   |
 | L1H-BOON-COMBAT-PROWESS   | `feat_boon_of_combat_prowess` | outside strict denominator | `unit-feature.attack-roll-miss-to-hit-replacement`    |
 | L1H-ORC-ADRENALINE-RUSH   | `orc_adrenaline_rush`         | outside strict denominator | `unit-feature.bonus-action-dash-temporary-hit-points` |
 | L1H-PALADIN-EXTRA-ATTACK  | `paladin_extra_attack`        | outside strict denominator | `unit-feature.attack-action-attack-count-scaling`     |

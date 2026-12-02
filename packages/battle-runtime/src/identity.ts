@@ -126,6 +126,10 @@ export const SpellId = NonEmptyTrimmedStringSchema.pipe(
 export type SpellId = typeof SpellId.Type;
 export const spellId: (value: string) => SpellId = SpellId.make;
 
+export const BattleHoleIdSchema = NonEmptyTrimmedStringSchema.pipe(
+  Schema.brand("HoleId"),
+);
+
 export const BattleId = NonEmptyTrimmedStringSchema.pipe(
   Schema.brand("BattleId"),
 );
@@ -257,6 +261,24 @@ export function spellEffectProcedureRef(
   return spellEffectProcedureReferenceIsCanonical(reference)
     ? Result.succeed(BattleProcedureExecutionRef.make(reference))
     : Result.fail("effectSourceScopeMismatch");
+}
+
+export function spellEffectProcedureSource(
+  procedureRef: BattleProcedureExecutionRef,
+):
+  | {
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly effectRef: BattleEffectExecutionRef;
+    }
+  | undefined {
+  const decoded = parseExecutionReference(procedureRef);
+  return isDecodedSpellEffectSource(decoded) &&
+    Schema.is(BattleEffectExecutionRef)(decoded.activeEffectRef)
+    ? {
+        sourceProcedureRef: decoded.sourceProcedureRef,
+        effectRef: decoded.activeEffectRef,
+      }
+    : undefined;
 }
 
 export const BattleResourcePoolExecutionRef = NonEmptyTrimmedStringSchema.pipe(
@@ -769,18 +791,35 @@ export function battleEffectExecutionRefOrdinalIsBefore(
   );
 }
 
+export function battleEffectExecutionRefImmediatelyPrecedes(
+  earlierRef: BattleEffectExecutionRef,
+  laterRef: BattleEffectExecutionRef,
+  scopeRef: BattleExecutionScopeRef,
+): boolean {
+  const earlier = canonicalEffectOrdinalInScope(earlierRef, scopeRef);
+  const later = canonicalEffectOrdinalInScope(laterRef, scopeRef);
+  return earlier !== undefined && later === earlier + 1;
+}
+
+function canonicalEffectOrdinalInScope(
+  ref: BattleEffectExecutionRef,
+  scopeRef: BattleExecutionScopeRef,
+): number | undefined {
+  const parsed = parseExecutionReference(ref);
+  return parsed !== null &&
+    parsed.kind === "effectOccurrence" &&
+    parsed.ownerScopeRef === scopeRef &&
+    nonNegativeIntegerProperty(parsed, "ordinal") &&
+    battleEffectExecutionReferenceIsCanonical(ref)
+    ? Number(parsed.ordinal)
+    : undefined;
+}
+
 export function battleEffectExecutionRefBelongsToScope(
   effectRef: BattleEffectExecutionRef,
   scopeRef: BattleExecutionScopeRef,
 ): boolean {
-  const decoded = parseExecutionReference(effectRef);
-  return (
-    decoded !== null &&
-    decoded.ownerScopeRef === scopeRef &&
-    decoded.kind === "effectOccurrence" &&
-    nonNegativeIntegerProperty(decoded, "ordinal") &&
-    battleEffectExecutionReferenceIsCanonical(effectRef)
-  );
+  return canonicalEffectOrdinalInScope(effectRef, scopeRef) !== undefined;
 }
 
 function executionReferenceBelongsToScope(

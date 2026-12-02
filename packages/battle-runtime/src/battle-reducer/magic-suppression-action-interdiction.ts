@@ -193,6 +193,7 @@ function runtimeCommandSubjectSpendsMagicAction(
   subject: RuntimeCommandSubject,
 ): boolean {
   if (
+    subject.command === "activateHeldItemCharge" ||
     subject.command === "grantedAreaSaveDamageAction" ||
     subject.command === "controlledVerticalSuspensionAltitudeControl" ||
     subject.command === "replaceSelfTransformationMode"

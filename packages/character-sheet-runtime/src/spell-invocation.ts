@@ -138,8 +138,9 @@ export function characterBuildHasSpellbookSpell(input: {
   );
 }
 
-function characterSheetBookOfShadowsRitualInvocation(
+export function characterSheetBookOfShadowsRitualInvocation(
   input: CharacterSheetSpellInvocationInput,
+  selectedSourceUnitId?: UnitRecord["id"],
 ): Result.Result<
   CharacterSheetBookOfShadowsRitualInvocation,
   CharacterSheetIssue
@@ -147,10 +148,13 @@ function characterSheetBookOfShadowsRitualInvocation(
   if (!isSpellcastingBuild(input.sheet.build)) {
     return null;
   }
-  const source = input.sheet.build.spellcasting.sources.find((candidate) =>
-    candidate.bookOfShadows?.ritualSpells.some(
-      (spellId) => spellId === input.spellId,
-    ),
+  const source = input.sheet.build.spellcasting.sources.find(
+    (candidate) =>
+      (selectedSourceUnitId === undefined ||
+        candidate.sourceUnitId === selectedSourceUnitId) &&
+      candidate.bookOfShadows?.ritualSpells.some(
+        (spellId) => spellId === input.spellId,
+      ),
   );
   if (source === undefined) {
     return null;
@@ -216,6 +220,8 @@ function characterSheetSpellbookRitualAccessForSpell(
   if (Result.isFailure(spell)) return Result.fail(spell.failure);
   const spellbookSources = input.build.spellcasting.sources.filter(
     (candidate) =>
+      (input.spellcastingSourceUnitId === undefined ||
+        candidate.sourceUnitId === input.spellcastingSourceUnitId) &&
       candidate.spellbook.some((spellId) => spellId === input.spellId),
   );
   if (spellbookSources.length === 0) {

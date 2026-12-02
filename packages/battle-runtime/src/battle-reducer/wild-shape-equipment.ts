@@ -8,7 +8,10 @@ import type {
   BattleState,
   CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
-import { characterEffectiveLoadout } from "./character-effective-loadout.ts";
+import {
+  characterEffectiveLoadoutFromOrigin,
+  heldItemBattleObjectId,
+} from "./character-effective-loadout.ts";
 import {
   battleObjectIsOnGround,
   ownedWeaponObjectIds,
@@ -92,8 +95,24 @@ export function wildShapeEquipmentObjectRefs(
   actor: CharacterBattleCreatureState,
 ): readonly WildShapeEquipmentObjectRef[] {
   const selected = wildShapeLoadoutObjectRefs(actor.origin.selectedLoadout);
+  const carried = characterEffectiveLoadoutFromOrigin(
+    state,
+    actor.combatantId,
+    actor.origin,
+  );
   return [
-    ...wildShapeLoadoutObjectRefs(characterEffectiveLoadout(state, actor)),
+    ...wildShapeLoadoutObjectRefs(carried),
+    ...(carried.heldItem === undefined
+      ? []
+      : [
+          {
+            kind: "ownedItem" as const,
+            objectId: heldItemBattleObjectId(
+              actor.origin.execution.scopeRef,
+              carried.heldItem.instanceId,
+            ),
+          },
+        ]),
     ...ownedWeaponObjectIds(actor).flatMap((objectId) =>
       selected.some((item) => item.objectId === objectId) ||
       battleObjectIsOnGround(state, actor.combatantId, objectId)

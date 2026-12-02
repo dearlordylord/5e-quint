@@ -11,6 +11,22 @@ export const DRACONIC_ANCESTRY_DAMAGE_TYPES = [
   "lightning",
   "poison",
 ] as const satisfies ReadonlyArray<DamageType>;
+/** The D20 Tests a D20 Test feature die adds to. */
+export const D20_TEST_FEATURE_DIE_TESTS = [
+  "abilityCheck",
+  "savingThrow",
+] as const;
+export type D20TestFeatureDieTest = (typeof D20_TEST_FEATURE_DIE_TESTS)[number];
+/**
+ * Which rolls a source that adds a die to a D20 Test is offered on: only a
+ * roll that stands failed, or any roll once it is seen.
+ */
+export const D20_TEST_ADDED_DIE_OFFER_WINDOWS = [
+  "failedD20Test",
+  "anyD20Test",
+] as const;
+export type D20TestAddedDieOfferWindow =
+  (typeof D20_TEST_ADDED_DIE_OFFER_WINDOWS)[number];
 export const MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE =
   "martialArtsAttackProjection";
 export const ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE =

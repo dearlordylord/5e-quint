@@ -48,6 +48,7 @@ import {
   Hp,
   Integer,
   movementFeet,
+  OwnedItemInstanceIdSchema,
   PositiveInteger,
 } from "@dnd/shared/types";
 import type { SpellRecord, StatBlockRecord } from "@dnd/surface/surface/types";
@@ -138,6 +139,7 @@ import {
   combatantAbilityCheckModifier,
   combatantD20AbilityScore,
   characterEffectiveLoadout,
+  heldItemBattleObjectId,
   combatantHasActiveDruidWildShape,
   combatantIsShapeShifted,
   combatantSavingThrowModifier,
@@ -885,6 +887,173 @@ test("derives Wild Shape equipment disposition candidates from selected loadout 
   ]);
   expect(wildShapeLoadoutObjectRefs({})).toEqual([]);
 });
+
+test("Battle admission rejects a spare weapon using the held copy's object identity", () => {
+  const heldItem = {
+    instanceId: OwnedItemInstanceIdSchema.make("copy:one"),
+    hand: "right",
+  } as const;
+  const initial = druidWildShapeBattle({ selectedLoadout: { heldItem } });
+  const druid = requireCharacter(initial, druidId);
+  const objectId = heldItemBattleObjectId(
+    druid.origin.execution.scopeRef,
+    heldItem.instanceId,
+  );
+  const result = startBattle({
+    battleId: initial.battleId,
+    combatants: [
+      druidWildShapeCreatureInit({
+        selectedLoadout: { heldItem },
+        otherOwnedWeapons: [
+          {
+            itemId: objectId,
+            attack: testCharacterWeaponAttackForUnit(
+              parseSharedUnitId("weapon_dagger"),
+            ),
+          },
+        ],
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+  if (Result.isSuccess(result))
+    throw new Error("Expected held item object identity conflict.");
+  expect(battleInitializationIssueMessage(result.failure)).toBe(
+    "A held item instance must have a distinct Battle object identity.",
+  );
+});
+
+test.each([
+  "falls",
+  "merges",
+  "worn",
+  "wearFallbackFalls",
+  "wearFallbackMerges",
+] as const)(
+  "Wild Shape resolves %s for the physical copy in the Druid's left hand",
+  (choiceKind) => {
+    const heldItem = {
+      instanceId: OwnedItemInstanceIdSchema.make("copy:one"),
+      hand: "left",
+    } as const;
+    const session = druidWildShapeSession({ selectedLoadout: { heldItem } });
+    const initial = session.state;
+    const druid = requireCharacter(initial, druidId);
+    const objectId = heldItemBattleObjectId(
+      druid.origin.execution.scopeRef,
+      heldItem.instanceId,
+    );
+    expect(canonicalHeldObjectIdsForActor(initial, druidId)).toEqual([
+      objectId,
+    ]);
+    const subject = wildShapeSubject(initial, {
+      action: "assumeForm",
+      formStatBlockId: ridingHorseId,
+    });
+    const requested = resolveDruidWildShape(initial, subject);
+    if (requested.tag !== "needsHoles")
+      throw new Error("Expected Wild Shape equipment choice.");
+    const hole = requireWildShapeEquipmentDispositionHole(
+      battleResolutionHolesForTest(requested),
+    );
+    const item = { kind: "ownedItem", objectId } as const;
+    expect(hole.candidates).toEqual([item]);
+    const fall = {
+      disposition: "falls",
+      fallInActorSpace: {
+        kind: "actorSpace",
+        positionId: druidGroundPositionId,
+      },
+    } as const;
+    const merge = { disposition: "merges" } as const;
+    const choices = {
+      falls: { item, ...fall },
+      merges: { item, ...merge },
+      worn: {
+        item,
+        disposition: "worn",
+        practicality: { kind: "practicalToWear" },
+      },
+      wearFallbackFalls: {
+        item,
+        disposition: "worn",
+        practicality: { kind: "notPracticalToWear", fallback: fall },
+      },
+      wearFallbackMerges: {
+        item,
+        disposition: "worn",
+        practicality: { kind: "notPracticalToWear", fallback: merge },
+      },
+    } as const satisfies Record<
+      typeof choiceKind,
+      WildShapeEquipmentDispositionChoice
+    >;
+    const fill = wildShapeDispositionFill(hole, [choices[choiceKind]], {
+      kind: "cannotHandleObjects",
+    });
+    expect(
+      Result.isSuccess(Schema.decodeUnknownResult(BattleFillSchema)(fill)),
+    ).toBe(true);
+    const assumed = requireResolved(
+      resolveDruidWildShape(initial, subject, [fill]),
+    );
+    const active = requireCharacter(assumed.state, druidId);
+    const falls = choiceKind === "falls" || choiceKind === "wearFallbackFalls";
+    expect(activeDruidWildShapeEffect(active)?.equipmentDisposition).toEqual(
+      falls
+        ? []
+        : [{ item, disposition: choiceKind === "worn" ? "worn" : "merges" }],
+    );
+    expect(battleObjectIsOnGround(assumed.state, druidId, objectId)).toBe(
+      falls,
+    );
+    expect(
+      characterEffectiveLoadout(assumed.state, active).heldItem,
+    ).toBeUndefined();
+    expect(
+      combatantHandUses(assumed.state, active, assumed.state.grapples).left,
+    ).toBe("free");
+    expect(canonicalHeldObjectIdsForActor(assumed.state, druidId)).toEqual([]);
+    expect(wildShapeEquipmentObjectRefs(assumed.state, active)).toEqual(
+      falls ? [] : [item],
+    );
+    const retained = retainBattleRuntimeContinuation(
+      battleRuntimeSessionForTest({
+        state: assumed.state,
+        context: session.context,
+      }),
+      null,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    const resumed = restoreBattleRuntimeContinuation(
+      structuredClone(retained.success),
+    );
+    if (Result.isFailure(resumed)) throw new Error(resumed.failure);
+    const goblinTurn = requireResolved(
+      endTurn({ state: resumed.success.session.state, actorId: druidId }),
+    ).state;
+    const nextTurn = requireResolved(
+      endTurn({ state: goblinTurn, actorId: goblinId }),
+    ).state;
+    const reverted = requireResolved(
+      resolveDruidWildShape(
+        nextTurn,
+        wildShapeSubject(nextTurn, { action: "dismiss" }),
+      ),
+    );
+    const restored = requireCharacter(reverted.state, druidId);
+    expect(restored.origin.selectedLoadout.heldItem).toEqual(heldItem);
+    expect(
+      characterEffectiveLoadout(reverted.state, restored).heldItem,
+    ).toEqual(falls ? undefined : heldItem);
+    expect(
+      combatantHandUses(reverted.state, restored, reverted.state.grapples).left,
+    ).toBe(falls ? "free" : "ownedItem");
+    expect(canonicalHeldObjectIdsForActor(reverted.state, druidId)).toEqual(
+      falls ? [] : [objectId],
+    );
+  },
+);
 
 test.each(["falls", "merges", "worn"] as const)(
   "Wild Shape gives a carried spare weapon its own %s choice without equipping it",

@@ -9,7 +9,8 @@
     },
     "family": "pact_slot_recovery",
     "recoveryCap": {
-      "kind": "half_maximum_rounded_up"
+      "kind": "half_maximum_rounded_up",
+      "recoverAllAtClassLevel": 20
     },
     "requiresExpendedSlots": true,
     "resetCadence": {
@@ -23,6 +24,6 @@
   "name": "Magical Cunning",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "classes.md#Level 2: Magical Cunning"
+    "section": "classes.md#Level 2: Magical Cunning; classes.md#Level 20: Eldritch Master"
   }
 }

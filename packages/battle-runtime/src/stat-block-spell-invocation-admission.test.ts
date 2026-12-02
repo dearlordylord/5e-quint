@@ -1,22 +1,44 @@
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
+import {
+  combatantConditions,
+  isConditionActiveEffectEndingBy,
+} from "./active-effect/condition-ledger.ts";
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
 import { statBlockSpellcastingGroupOrdinal } from "./identity.ts";
-import { unitId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { admitStatBlockSpellInvocations } from "./stat-block-spell-invocation-admission.ts";
 import { PositiveInteger } from "@dnd/shared/types";
-import { StatBlockProcedureResourceOrdinalSchema } from "@dnd/surface/surface/schema";
+import {
+  CastingTimeSchema,
+  StatBlockProcedureResourceOrdinalSchema,
+} from "@dnd/surface/surface/schema";
 import { Option, Result, Schema } from "effect";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { describe, expect, it } from "vitest";
-import { StatBlockExecutionSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
-import { restoreAuthoredStatBlockExecutionAdmission } from "./index.ts";
+import { isStatBlockBattleCreatureState } from "./battle-reducer/battle-discovery.ts";
+import {
+  BattleSnapshotSchema,
+  StatBlockExecutionSnapshotSchema,
+} from "./battle-reducer/battle-codecs.ts";
+import {
+  discoverBattleActsWithStatBlockProjectionIssues,
+  resolveBattleSubject,
+  restoreAuthoredStatBlockExecutionAdmission,
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./index.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { restoreStatBlockExecutionAdmission } from "./stat-block-execution.ts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { spellTargetListHoleId } from "./battle-reducer/spells-targeting.ts";
 import { startBattle } from "./battle-start.ts";
 import {
   battleId,
+  hasCondition,
   admittedStatBlockSource,
+  statBlockCatalog,
   statBlockCreatureInit,
   statBlockRecord,
   unitLibrary,
@@ -58,6 +80,276 @@ function casterRecord() {
 }
 
 describe("Stat Block invocation production admission", () => {
+  it("discovers the Oni’s self-only Invisibility and casts it as a Bonus Action", () => {
+    const actorId = combatantId("oni");
+    const otherId = combatantId("other-creature");
+    const oni = assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_oni"),
+    );
+    const session = Result.getOrThrow(
+      startBattle({
+        battleId: battleId("oni-invisibility-admission"),
+        combatants: [
+          statBlockCreatureInit({
+            combatantId: actorId,
+            statBlock: oni,
+            initiative: 20,
+          }),
+          statBlockCreatureInit({ combatantId: otherId, initiative: 10 }),
+        ],
+      }),
+    );
+    const { state } = session;
+    const actor = state.combatants.get(actorId);
+    if (!isStatBlockBattleCreatureState(actor))
+      throw new Error("Expected the canonical Oni combatant");
+
+    const { acts } = discoverBattleActsWithStatBlockProjectionIssues(session);
+    const casts = acts.filter(
+      ({ subject }) =>
+        subject.tag === "bonusActionSpell" && subject.actorId === actorId,
+    );
+    expect(casts).toHaveLength(1);
+    const [cast] = casts;
+    if (cast?.subject.tag !== "bonusActionSpell")
+      throw new Error("Expected the Oni's Bonus Action cast");
+    expect(cast.subject.mode).toEqual({ tag: "cast" });
+    expect(cast.presentation).toMatchObject({
+      kind: "spell",
+      procedureRef: cast.subject.procedureRef,
+      invocation: {
+        tag: "statBlock",
+        spellId: "invisibility",
+        procedure: "directCondition",
+      },
+    });
+    expect(cast.initialHoles).toEqual([]);
+    const invocation = statBlockSpellProcedure(
+      actor.origin.execution,
+      cast.subject.procedureRef,
+    );
+    expect(invocation).toMatchObject({
+      procedure: "directCondition",
+      actionCost: "bonusAction",
+      resource: { tag: "statBlockAtWill", castLevel: 2 },
+      targeting: { kind: "self" },
+      spellRuleFacts: {
+        components: { verbal: false, somatic: false, hasMaterial: false },
+      },
+    });
+    if (invocation?.access.tag !== "statBlockLeveled")
+      throw new Error("Expected the selected Stat Block spell invocation");
+    expect(cast.presentation).toMatchObject({
+      invocation: { invocationRef: invocation.access.invocationRef },
+    });
+
+    const encoded = Schema.encodeSync(StatBlockExecutionSnapshotSchema)(
+      actor.origin.execution,
+    );
+    const decode = Schema.decodeUnknownResult(StatBlockExecutionSnapshotSchema);
+    const decoded = Result.getOrThrow(
+      decode(JSON.parse(JSON.stringify(encoded))),
+    );
+    const restoredExecution = Result.getOrThrow(
+      restoreAuthoredStatBlockExecutionAdmission({
+        state,
+        actorId,
+        statBlock: oni,
+        unitCatalog: unitLibrary,
+        snapshot: decoded,
+      }),
+    );
+    expect(
+      statBlockSpellProcedure(
+        restoredExecution.execution,
+        cast.subject.procedureRef,
+      ),
+    ).toEqual(invocation);
+    const forged = mutateEncodedSnapshot(encoded, (node) => {
+      if (Reflect.get(node, "procedure") === "directCondition") {
+        Reflect.set(node, "targeting", {
+          kind: "targetList",
+          minTargets: 1,
+          maxTargets: 1,
+        });
+      }
+    });
+    expect(Result.isFailure(decode(forged))).toBe(true);
+
+    const reactionTime = Schema.decodeUnknownSync(CastingTimeSchema)({
+      kind: "reaction",
+      trigger: { kind: "hit_by_attack_roll" },
+    });
+    const reactionSnapshot = mutateEncodedSnapshot(encoded, (node) => {
+      if (
+        Reflect.get(node, "tag") === "statBlock" &&
+        Reflect.get(node, "actionCost") === "bonusAction"
+      ) {
+        Reflect.set(node, "castingTime", reactionTime);
+      }
+    });
+    expect(reactionSnapshot).not.toEqual(encoded);
+    expect(Result.isFailure(decode(reactionSnapshot))).toBe(true);
+
+    const reactionPlan = statBlockSpellInvocationAdmissionPlan(
+      oni,
+      unitLibrary,
+    ).map((candidate) => {
+      const { definitionJoin } = candidate;
+      if (
+        definitionJoin.kind !== "joined" ||
+        definitionJoin.value.continuation.kind !== "restricted"
+      )
+        return candidate;
+      return {
+        ...candidate,
+        definitionJoin: {
+          ...definitionJoin,
+          value: { ...definitionJoin.value, castingTime: reactionTime },
+        },
+      };
+    });
+    const rejected = Result.getOrThrow(
+      admitStatBlockSpellInvocations(actor, state, reactionPlan),
+    );
+    expect(
+      statBlockSpellProcedure(
+        rejected.creature.origin.execution,
+        cast.subject.procedureRef,
+      ),
+    ).toBeUndefined();
+
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: cast.subject,
+        fills: [
+          {
+            kind: "spellTargetList",
+            holeId: spellTargetListHoleId(invocation),
+            value: { targetIds: [otherId] },
+            spatialFacts: [],
+          },
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    const resolved = resolveBattleSubject({
+      state,
+      subject: cast.subject,
+      fills: [],
+    });
+    if (resolved.tag !== "resolved")
+      throw new Error("Expected the Oni's self-only cast to resolve");
+    const caster = resolved.state.combatants.get(actorId);
+    const other = resolved.state.combatants.get(otherId);
+    if (caster?.origin.kind !== "statBlock" || other === undefined)
+      throw new Error("Expected both combatants after the cast");
+    expect(hasCondition(combatantConditions(caster), "invisible")).toBe(true);
+    expect(hasCondition(combatantConditions(other), "invisible")).toBe(false);
+    expect(caster.concentration).toMatchObject({
+      sourceProcedureRef: cast.subject.procedureRef,
+    });
+    expect(resolved.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+    expect(resolved.state.currentTurnResources.actionResources).toEqual(
+      state.currentTurnResources.actionResources,
+    );
+    const after = discoverBattleActsWithStatBlockProjectionIssues(
+      battleRuntimeSessionWithState(session, resolved.state),
+    ).acts;
+    expect(
+      after.some(
+        ({ subject }) =>
+          subject.tag === "bonusActionSpell" && subject.actorId === actorId,
+      ),
+    ).toBe(false);
+    const isClawAttack = ({ presentation }: (typeof acts)[number]) =>
+      presentation.kind === "attack" && presentation.name === "Claw";
+    const claw = acts.find(isClawAttack);
+    expect(claw).toBeDefined();
+    expect(after.find(isClawAttack)?.subject).toEqual(claw?.subject);
+
+    const encodedBattle = Schema.encodeSync(BattleSnapshotSchema)(
+      resolved.snapshot,
+    );
+    const decodedBattle = Schema.decodeUnknownSync(BattleSnapshotSchema)(
+      JSON.parse(JSON.stringify(encodedBattle)),
+    );
+    expect(decodedBattle.turn.bonusActionQuotaAvailable).toBe(false);
+    const savedCaster = decodedBattle.combatants.find(
+      ({ combatantId }) => combatantId === actorId,
+    );
+    if (savedCaster?.origin.kind !== "statBlock")
+      throw new Error("Expected the persisted Oni execution");
+    expect(savedCaster.activeEffectOccurrences).toContainEqual(
+      expect.objectContaining({
+        activeEffectKind: "condition",
+      }),
+    );
+    const readmitted = Result.getOrThrow(
+      restoreAuthoredStatBlockExecutionAdmission({
+        state: resolved.state,
+        actorId,
+        statBlock: oni,
+        unitCatalog: unitLibrary,
+        snapshot: savedCaster.origin.execution,
+      }),
+    );
+    expect(
+      statBlockSpellProcedure(readmitted.execution, cast.subject.procedureRef),
+    ).toEqual(invocation);
+    const retained = Result.getOrThrow(
+      retainBattleRuntimeContinuation(
+        battleRuntimeSessionWithState(session, {
+          ...resolved.state,
+          combatants: new Map(resolved.state.combatants).set(actorId, {
+            ...caster,
+            origin: { ...caster.origin, execution: readmitted.execution },
+          }),
+        }),
+        null,
+      ),
+    );
+    const restored = Result.getOrThrow(
+      restoreBattleRuntimeContinuation(retained),
+    );
+    const restoredState = restored.session.state;
+    expect(restored.transaction).toBeNull();
+    expect(restoredState.currentTurnResources).toEqual(
+      resolved.state.currentTurnResources,
+    );
+    expect(restoredState.combatants.get(actorId)).toMatchObject({
+      concentration: caster.concentration,
+      activeEffects: caster.activeEffects,
+    });
+    expect(
+      resolveBattleSubject({
+        state: restoredState,
+        subject: cast.subject,
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+
+    const ended = resolveBattleSubject({
+      state: restoredState,
+      subject: { tag: "runtimeCommand", command: "endConcentration", actorId },
+      fills: [],
+    });
+    if (ended.tag !== "resolved")
+      throw new Error("Expected the restored Oni to end Concentration");
+    const endedCaster = ended.state.combatants.get(actorId);
+    if (endedCaster === undefined) throw new Error("Expected the restored Oni");
+    expect(endedCaster.concentration).toBeNull();
+    expect(endedCaster.activeEffects).toEqual(
+      caster.activeEffects.filter(
+        (effect) => !isConditionActiveEffectEndingBy(effect, "targetAction"),
+      ),
+    );
+    expect(hasCondition(combatantConditions(endedCaster), "invisible")).toBe(
+      false,
+    );
+  });
+
   it("consumes the caller catalog once and retains only executable mechanical facts", () => {
     const casterId = combatantId("synthetic-spellcaster");
     const started = startBattle({

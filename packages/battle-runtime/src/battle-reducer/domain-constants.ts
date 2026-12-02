@@ -16,6 +16,31 @@ import type {
   Skill,
 } from "@dnd/surface/surface/types";
 
+export const CREATURE_REVEAL_EMISSION_RADIUS_FEET = 10;
+const CreatureRevealEmissionRadius = Schema.Literal(
+  CREATURE_REVEAL_EMISSION_RADIUS_FEET,
+).pipe(Schema.brand("MovementFeet"));
+export const CREATURE_REVEAL_EMISSION_FACTS = {
+  emission: {
+    kind: "dim",
+    radiusFeet: CreatureRevealEmissionRadius.make(
+      CREATURE_REVEAL_EMISSION_RADIUS_FEET,
+    ),
+  },
+  opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
+} as const;
+export const CreatureRevealEmissionFactsSchema = Schema.Struct({
+  emission: Schema.Struct({
+    kind: Schema.Literal(CREATURE_REVEAL_EMISSION_FACTS.emission.kind),
+    radiusFeet: CreatureRevealEmissionRadius,
+  }),
+  opaqueCoverInteraction: Schema.Struct({
+    kind: Schema.Literal(
+      CREATURE_REVEAL_EMISSION_FACTS.opaqueCoverInteraction.kind,
+    ),
+  }),
+});
+
 export const CRITICAL_HIT_THRESHOLDS = [19, 20] as const;
 export const BATTLE_ATTACK_RANGE_BANDS = ["normal", "long"] as const;
 /** Ordinary creature melee reach from the SRD default reach rule. */
@@ -478,6 +503,12 @@ export function multiRaySpellAttackRayCount(
     null
   );
 }
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID =
+  holeId("battle:attack-damage-reduction-zero-damage-redirect:decision");
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_INSTANCE =
+  holeInstanceKey(
+    "battle:attack-damage-reduction-zero-damage-redirect:decision",
+  );
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID =
   holeId("battle:attack-damage-reduction-zero-damage-redirect:target");
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_INSTANCE =
@@ -487,6 +518,12 @@ export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID = holeId(
 );
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_INSTANCE =
   holeInstanceKey("battle:attack-damage-reduction-zero-damage-redirect:save");
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID =
+  holeId("battle:attack-damage-reduction-zero-damage-redirect:damage-type");
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_INSTANCE =
+  holeInstanceKey(
+    "battle:attack-damage-reduction-zero-damage-redirect:damage-type",
+  );
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID =
   holeId("battle:attack-damage-reduction-zero-damage-redirect:damage");
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_INSTANCE =
