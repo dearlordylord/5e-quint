@@ -389,9 +389,9 @@ function conditionImmunityTemporaryHitPointsHasWillingTargetWitness(
   }
   const selection = mechanics.attachment.value.selection;
   return (
-    selection.targetKinds?.includes("creature") === true &&
     "disposition" in selection &&
-    selection.disposition === "willing"
+    selection.disposition === "willing" &&
+    selection.targetKinds?.includes("creature") === true
   );
 }
 
