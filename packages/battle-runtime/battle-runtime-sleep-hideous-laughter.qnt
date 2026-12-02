@@ -368,10 +368,16 @@ module battleRuntimeSleepHideousLaughter {
       | HypnoticPatternEffect(data) => data.hadIncapacitated
       | _ => false
     })
-    {
+    val retained = {
       ...target,
-      incapacitated: if (hadHypnoticPattern) hadIncapacitated else target.incapacitated,
       activeEffects: activeEffectsWithoutHypnoticPattern(target.activeEffects, source, targetActor),
+    }
+    {
+      ...retained,
+      incapacitated: if (hadHypnoticPattern)
+        hadIncapacitated or hypnoticPatternControls(retained.activeEffects) or
+          incapacitatedApartFromHypnoticPattern(retained)
+      else target.incapacitated,
     }
   }
 
