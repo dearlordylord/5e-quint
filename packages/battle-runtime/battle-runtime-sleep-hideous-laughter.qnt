@@ -332,7 +332,8 @@ module battleRuntimeSleepHideousLaughter {
         | HypnoticPatternEffect(_) => true
         | _ => false
       }),
-      hadIncapacitated: target.incapacitated,
+      hadIncapacitated: if (hypnoticPatternControls(target.activeEffects))
+        incapacitatedApartFromHypnoticPattern(target) else target.incapacitated,
       durationTicks: hypnoticPatternDurationTicks,
     })
 
@@ -349,7 +350,7 @@ module battleRuntimeSleepHideousLaughter {
     })
 
   pure def combatantHasHypnoticPatternCharmedProjection(target: Combatant): bool =
-    combatantHasHypnoticPattern(target) and not(combatantHasCharmedImmunity(target))
+    hypnoticPatternControls(target.activeEffects)
 
   pure def combatantHasCharmedImmunity(target: Combatant): bool =
     target.activeEffects.contains(CalmEmotionsCharmedImmunity)
@@ -396,12 +397,12 @@ module battleRuntimeSleepHideousLaughter {
       target
     else {
       val withoutPrior = combatantWithoutHypnoticPattern(target, source, targetActor)
-      val controlled = {
-        ...withoutPrior,
+      val settled = breakConcentrationFromSleepAppliedIncapacitated(withoutPrior, targetActor)
+      {
+        ...settled,
         incapacitated: true,
-        activeEffects: withoutPrior.activeEffects.union(Set(hypnoticPatternEffect(source, targetActor, withoutPrior))),
+        activeEffects: settled.activeEffects.union(Set(hypnoticPatternEffect(source, targetActor, settled))),
       }
-      breakConcentrationFromSleepAppliedIncapacitated(controlled, targetActor)
     }
 
   pure def resolveHypnoticPattern(

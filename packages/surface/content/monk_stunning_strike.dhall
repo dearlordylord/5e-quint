@@ -6,6 +6,9 @@
 --   throw. A failed save applies Stunned until the start of the Monk's next
 --   turn. A successful save halves Speed until then and grants Advantage on
 --   the next attack roll made against the target before then.
+--
+-- RAW (Classes / Monk / Level 1: Martial Arts): Monk weapons are "Simple
+--   Melee weapons" and "Martial Melee weapons that have the Light property".
 
 let stunningStrike =
       { kind = "class_feature"
@@ -21,10 +24,30 @@ let stunningStrike =
       , mechanics =
           { family = "stunning_strike"
           , trigger =
-              { kind =
-                  "hit_creature_with_monk_weapon_or_unarmed_strike"
-              , usageLimit = "once_per_turn"
+              { kind = "attack_outcome"
+              , on = "attack_hit"
+              , filter.anyOf =
+                [ { attackSource = Some "unarmed_strike"
+                  , weaponCategory = None Text
+                  , weaponUsage = None Text
+                  , weaponProperties = None (List Text)
+                  , target = "creature"
+                  }
+                , { attackSource = None Text
+                  , weaponCategory = Some "simple"
+                  , weaponUsage = Some "melee"
+                  , weaponProperties = None (List Text)
+                  , target = "creature"
+                  }
+                , { attackSource = None Text
+                  , weaponCategory = Some "martial"
+                  , weaponUsage = Some "melee"
+                  , weaponProperties = Some [ "light" ]
+                  , target = "creature"
+                  }
+                ]
               }
+          , usageLimit = { kind = "once_per_turn" }
           , optional = True
           , spends = { resourceUnitId = "monk_monks_focus", amount = 1 }
           , savingThrow = { ability = "con" }

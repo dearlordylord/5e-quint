@@ -49,6 +49,7 @@ describe("attack-roll reducer boundaries", () => {
       tacticalState,
       fighterId,
       tacticalAttack,
+      "attackAction",
     );
     if (decisionHole === null) {
       throw new Error("Expected the admitted Tactical Master decision.");
@@ -63,6 +64,7 @@ describe("attack-roll reducer boundaries", () => {
         state: fighterVsGoblinBattle(),
         attackerId: fighterId,
         attack: testLongswordAttack(),
+        grantedBy: "attackAction",
         decision: pushDecision,
       }),
     ).toEqual({

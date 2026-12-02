@@ -43,6 +43,7 @@ import {
   WeaponCategorySchema,
   WeaponDamageSchema,
   WeaponPropertyDetailSchema,
+  WeaponPropertySchema,
   WeaponUsageSchema,
 } from "./schema-base.ts";
 import { ForbiddenValueSchema, exactOptional } from "./schema-helpers.ts";
@@ -53,9 +54,9 @@ import {
   SURFACE_ATTACK_MADE,
   SURFACE_ATTACK_MISSED,
   SURFACE_ATTACK_RANGES,
-  SURFACE_ATTACK_SOURCES,
   SURFACE_ATTACK_TARGET_KINDS,
   SURFACE_ATTACK_TURNS,
+  SURFACE_ATTACK_GRANTS,
   SURFACE_ATTACK_WEAPON_MASTERIES,
   SURFACE_CRITICAL_HIT,
 } from "./surface-vocabulary.ts";
@@ -78,21 +79,35 @@ import {
   SpawnedCreatureStatBlockSchema,
 } from "./schema-spell.ts";
 
-/**
- * One alternative of an attack outcome filter. Every facet it names must hold;
- * a facet it leaves out doesn't constrain the attack. It names at least one
- * facet: a trigger that fires for every attack leaves out its filter.
- */
-export const AttackOutcomeFacetsSchema = Schema.Struct({
-  attackSource: exactOptional(Schema.Literals(SURFACE_ATTACK_SOURCES)),
+const commonAttackOutcomeFacets = {
   attackRange: exactOptional(Schema.Literals(SURFACE_ATTACK_RANGES)),
   target: exactOptional(Schema.Literals(SURFACE_ATTACK_TARGET_KINDS)),
   attackAbility: exactOptional(AbilitySchema),
   turn: exactOptional(Schema.Literals(SURFACE_ATTACK_TURNS)),
-  weaponMastery: exactOptional(
-    Schema.Literals(SURFACE_ATTACK_WEAPON_MASTERIES),
-  ),
-}).check(Schema.isMinProperties(1));
+  grantedBy: exactOptional(Schema.Literals(SURFACE_ATTACK_GRANTS)),
+};
+
+/** Every named facet must hold. An omitted source can match any compatible attack. */
+export const AttackOutcomeFacetsSchema = Schema.Union([
+  Schema.Struct({
+    ...commonAttackOutcomeFacets,
+    attackSource: exactOptional(Schema.Literal("weapon")),
+    weaponMastery: exactOptional(
+      Schema.Literals(SURFACE_ATTACK_WEAPON_MASTERIES),
+    ),
+    weaponCategory: exactOptional(WeaponCategorySchema),
+    weaponUsage: exactOptional(WeaponUsageSchema),
+    weaponProperties: exactOptional(Schema.NonEmptyArray(WeaponPropertySchema)),
+  }).check(Schema.isMinProperties(1)),
+  Schema.Struct({
+    ...commonAttackOutcomeFacets,
+    attackSource: Schema.Literal("unarmed_strike"),
+    weaponMastery: exactOptional(Schema.Literal("none")),
+    weaponCategory: exactOptional(ForbiddenValueSchema),
+    weaponUsage: exactOptional(ForbiddenValueSchema),
+    weaponProperties: exactOptional(ForbiddenValueSchema),
+  }),
+]);
 
 /** Matches an attack when any one of its alternatives does. */
 const AttackOutcomeFilterSchema = Schema.Struct({
@@ -1650,14 +1665,7 @@ export const RemarkableAthleteMechanicsSchema: RemarkableAthleteMechanicsCodec =
 
 const openHandTechniqueMechanicsFields = codecFields({
   family: Schema.Literal("open_hand_technique"),
-  trigger: Schema.Struct({
-    kind: Schema.Literal("hit_with_attack_granted_by"),
-    resourceOptionUnitId: surfaceProjection(
-      Schema.Literal("monk_monks_focus"),
-      "derived-reference",
-    ),
-    optionId: surfaceProtocol(Schema.Literal("flurry_of_blows"), "optionId"),
-  }),
+  trigger: AttackHitTriggerSchema,
   optional: Schema.Literal(true),
   effectSaveDc: Schema.Struct({
     kind: Schema.Literal("class_feature_ability_save_dc"),
@@ -1700,12 +1708,14 @@ type OpenHandTechniqueMechanicsCodec = Schema.Struct<
 export const OpenHandTechniqueMechanicsSchema: OpenHandTechniqueMechanicsCodec =
   Schema.Struct(openHandTechniqueMechanicsFields);
 
+const OncePerTurnUsageLimitSchema = Schema.Struct({
+  kind: Schema.Literal("once_per_turn"),
+});
+
 const stunningStrikeMechanicsFields = codecFields({
   family: Schema.Literal("stunning_strike"),
-  trigger: Schema.Struct({
-    kind: Schema.Literal("hit_creature_with_monk_weapon_or_unarmed_strike"),
-    usageLimit: Schema.Literal("once_per_turn"),
-  }),
+  trigger: AttackHitTriggerSchema,
+  usageLimit: OncePerTurnUsageLimitSchema,
   optional: Schema.Literal(true),
   spends: Schema.Struct({
     resourceUnitId: surfaceExactDependency("monk_monks_focus", "resource-link"),
@@ -2977,10 +2987,6 @@ export const OnHitRiderEffectSchema = Schema.Union([
 const OnHitTriggerMechanicsBaseFields = {
   family: Schema.Literal("on_hit_trigger"),
 };
-
-const OncePerTurnUsageLimitSchema = Schema.Struct({
-  kind: Schema.Literal("once_per_turn"),
-});
 
 export const SapMasteryMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,

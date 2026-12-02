@@ -41,9 +41,16 @@
     "family": "open_hand_technique",
     "optional": true,
     "trigger": {
-      "kind": "hit_with_attack_granted_by",
-      "optionId": "flurry_of_blows",
-      "resourceOptionUnitId": "monk_monks_focus"
+      "filter": {
+        "anyOf": [
+          {
+            "grantedBy": "flurry_of_blows",
+            "target": "creature"
+          }
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_hit"
     }
   },
   "name": "Open Hand Technique",

@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
+import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleFill,
@@ -60,6 +61,7 @@ export function resolveWeaponMasteryGraze(input: {
     "holeId" | "holeInstanceKey"
   >;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
   readonly hit: boolean;
   readonly decision:
     | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
@@ -67,7 +69,12 @@ export function resolveWeaponMasteryGraze(input: {
 }): WeaponMasteryGrazeOutcome {
   const damageByType = input.hit
     ? null
-    : weaponMasteryGrazeDamageByType(input.state, input.attacker, input.attack);
+    : weaponMasteryGrazeDamageByType(
+        input.state,
+        input.attacker,
+        input.attack,
+        input.grantedBy,
+      );
   if (damageByType === null) {
     return input.decision === undefined
       ? { tag: "notApplicable" }
@@ -103,12 +110,14 @@ function weaponMasteryGrazeDamageByType(
   state: BattleState,
   attacker: BattleCreatureState,
   attack: SupportedAttackActionOption,
+  grantedBy: AttackGrant,
 ): readonly [DamageAmountByTypeEntry] | null {
   const selection = selectedWeaponMasteryProperty({
     state,
     attacker,
     attack,
     target: CREATURE_ATTACK_TARGET,
+    grantedBy,
     supportProfile: WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
     event: "attackMissed",
   });

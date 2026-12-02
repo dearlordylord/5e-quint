@@ -50,6 +50,25 @@ export const SURFACE_ATTACK_TURNS = ["your_turn", "another_turn"] as const;
  * can use.
  */
 export const SURFACE_ATTACK_WEAPON_MASTERIES = ["usable", "none"] as const;
+/**
+ * The act that granted an attack: the Attack action, the Light property's
+ * extra attack, Martial Arts' Bonus Unarmed Strike, Flurry of Blows, an
+ * Opportunity Attack, a readied attack, a spell, a Reaction attack against a
+ * creature that damaged the attacker, another attack with the same weapon that
+ * an earlier attack grants, or a companion's attack.
+ */
+export const SURFACE_ATTACK_GRANTS = [
+  "attack_action",
+  "light_weapon_extra_attack",
+  "martial_arts_bonus_unarmed_strike",
+  "flurry_of_blows",
+  "opportunity_attack",
+  "readied_attack",
+  "spell",
+  "retaliation_attack",
+  "additional_weapon_attack",
+  "companion_attack",
+] as const;
 
 export type SurfaceWeaponFilter<ItemReference> =
   | { readonly kind: typeof SURFACE_WEAPON_FILTER_SOURCE_ITEM }

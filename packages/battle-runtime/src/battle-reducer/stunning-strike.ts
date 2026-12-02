@@ -1,10 +1,18 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 // Stunning Strike Monk attack-hit rider.
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.stunning-strike
 
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
-import { isMonkWeapon } from "@dnd/shared-algebras/martial-arts-algebra";
+import {
+  attackOutcomeTriggerFires,
+  type AttackGrant,
+} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import {
+  attackOutcomeFactsForCharacterAttack,
+  CREATURE_ATTACK_TARGET,
+} from "./statblock-attacks.ts";
 import { difficultyClass, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
@@ -17,7 +25,7 @@ import {
   type UnitSupportProcedureExecution,
 } from "../character-execution-vocabulary.ts";
 import type {
-  CharacterWeaponAttackActionOption,
+  CharacterAttackActionOption,
   SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import type {
@@ -82,6 +90,7 @@ export function resolveStunningStrikeAfterHit(input: {
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
   readonly decision:
     | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
     | undefined;
@@ -331,8 +340,9 @@ function stunningStrikeHit(input: {
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
 }): StunningStrikeHit | null {
-  if (!stunningStrikeAttackEligible(input.attack)) return null;
+  if (input.attack.kind === "statBlockAttack") return null;
   const actor = input.state.combatants.get(input.actorId);
   const target = input.state.combatants.get(input.targetId);
   if (actor?.origin.kind !== "character" || target === undefined) {
@@ -340,28 +350,24 @@ function stunningStrikeHit(input: {
   }
   const focus = monkFocusResourceForActor(input.state, input.actorId);
   if (focus === null) return null;
-  const selected = actor.origin.execution.procedureBindings.flatMap(
-    (binding) => {
+  if (!resourceHasUsesRemaining(focus.resource)) return null;
+  const attackContext = {
+    state: input.state,
+    actorId: input.actorId,
+    attack: input.attack,
+    grantedBy: input.grantedBy,
+  };
+  const selected = actor.origin.execution.procedureBindings
+    .flatMap((binding) => {
       const execution = stunningStrikeExecution(binding);
       return execution !== undefined &&
         execution.stunningStrike.spends.resourcePoolRef ===
           focus.resource.resourcePoolRef
         ? [{ binding, execution }]
         : [];
-    },
-  )[0];
-  if (selected === undefined || !resourceHasUsesRemaining(focus.resource)) {
-    return null;
-  }
-  if (
-    input.state.currentTurnResources.stunningStrikesUsedThisTurn.some(
-      (usage) =>
-        usage.attackerId === input.actorId &&
-        usage.procedureRef === selected.binding.procedureRef,
-    )
-  ) {
-    return null;
-  }
+    })
+    .find((candidate) => stunningStrikeRiderOffered(attackContext, candidate));
+  if (selected === undefined) return null;
   return {
     target,
     actorId: input.actorId,
@@ -370,6 +376,43 @@ function stunningStrikeHit(input: {
     execution: selected.execution,
     focus,
   };
+}
+
+/**
+ * Whether the selected Stunning Strike rider is offered for this hit: its
+ * Attack Outcome Trigger fires for the attack, and the attacker has not used
+ * this rider yet this turn.
+ */
+function stunningStrikeRiderOffered(
+  input: {
+    readonly state: BattleState;
+    readonly actorId: CombatantId;
+    readonly attack: CharacterAttackActionOption;
+    readonly grantedBy: AttackGrant;
+  },
+  selected: {
+    readonly binding: CharacterProcedureBinding;
+    readonly execution: StunningStrikeExecution;
+  },
+): boolean {
+  return (
+    attackOutcomeTriggerFires(
+      selected.execution.stunningStrike.trigger,
+      "attackHit",
+      attackOutcomeFactsForCharacterAttack(
+        input.state,
+        input.actorId,
+        input.attack,
+        CREATURE_ATTACK_TARGET,
+        input.grantedBy,
+      ),
+    ) &&
+    !input.state.currentTurnResources.stunningStrikesUsedThisTurn.some(
+      (usage) =>
+        usage.attackerId === input.actorId &&
+        usage.procedureRef === selected.binding.procedureRef,
+    )
+  );
 }
 
 function stunningStrikeExecution(
@@ -388,21 +431,6 @@ function stunningStrikeExecution(
       effectOccurrenceSource: () => undefined,
     }),
   );
-}
-
-function stunningStrikeAttackEligible(
-  attack: SupportedAttackActionOption,
-): boolean {
-  return (
-    attack.kind === "unarmedStrike" ||
-    (isCharacterWeaponAttack(attack) && isMonkWeapon(attack.weapon))
-  );
-}
-
-function isCharacterWeaponAttack(
-  attack: SupportedAttackActionOption,
-): attack is CharacterWeaponAttackActionOption {
-  return attack.kind === "weapon";
 }
 
 function isStunningStrikeChoice(

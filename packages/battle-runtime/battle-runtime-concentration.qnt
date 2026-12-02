@@ -256,7 +256,7 @@ module battleRuntimeConcentration {
       {
         ...state,
         fighter: damagedFighter,
-        goblin: { ...state.goblin, activeEffects: activeEffectsWithoutSpellEffectConcentration(state.goblin.activeEffects) },
+        goblin: combatantAfterCasterConcentrationEnds(state.goblin, Fighter, false),
       }
     else
       { ...state, fighter: damagedFighter }
@@ -273,12 +273,7 @@ module battleRuntimeConcentration {
             {
               ...state,
               goblin: damagedActor,
-              fighter: {
-                ...state.fighter,
-                activeEffects: activeEffectsWithoutSpellEffectConcentration(
-                  state.fighter.activeEffects,
-                ),
-              },
+              fighter: combatantAfterCasterConcentrationEnds(state.fighter, Goblin, false),
             }
           else
             { ...state, goblin: damagedActor }
@@ -298,13 +293,52 @@ module battleRuntimeConcentration {
   pure def combatantWithoutSleepEffects(target: Combatant): Combatant =
     combatantWithSleepEffectsRemoved(target, activeEffectsWithoutSleepEffects(target.activeEffects))
 
+  pure def hypnoticPatternControls(effects: Set[ActiveEffect]): bool =
+    not(effects.contains(CalmEmotionsCharmedImmunity)) and effects.exists(effect => match effect {
+      | HypnoticPatternEffect(_) => true
+      | _ => false
+    })
+
+  pure def incapacitatedApartFromHypnoticPattern(target: Combatant): bool =
+    target.unconscious or target.activeEffects.exists(effect => match effect {
+      | HypnoticPatternEffect(data) => data.hadIncapacitated
+      | HoldPersonParalyzed(_) => true
+      | HideousLaughterEffect(_) => true
+      | SleepPendingRepeatSave(_) => true
+      | SleepUnconscious(_) => true
+      | _ => false
+    })
+
+  pure def combatantAfterCasterConcentrationEnds(target: Combatant, caster: Actor, isCaster: bool): Combatant = {
+    val retainedPatterns = target.activeEffects.filter(effect => match effect {
+      | HypnoticPatternEffect(data) => data.source != caster
+      | _ => false
+    })
+    val withoutConcentration = if (isCaster) breakConcentration(target)
+      else combatantWithoutSpellEffectConcentrationEffects(target)
+    val remaining = withoutConcentration.activeEffects.union(retainedPatterns)
+    val lostControl = hypnoticPatternControls(target.activeEffects) and not(hypnoticPatternControls(remaining))
+    val hadIndependentIncapacity = target.activeEffects.exists(effect => match effect {
+      | HypnoticPatternEffect(data) => data.source == caster and data.hadIncapacitated
+      | _ => false
+    })
+    {
+      ...withoutConcentration,
+      activeEffects: remaining,
+      incapacitated: hypnoticPatternControls(remaining) or
+        (if (lostControl) hadIndependentIncapacity or
+          incapacitatedApartFromHypnoticPattern({ ...withoutConcentration, activeEffects: remaining })
+         else withoutConcentration.incapacitated),
+    }
+  }
+
   pure def breakConcentrationSpellEffects(state: BattleState, caster: Actor): BattleState =
     match caster {
       | Fighter =>
         {
           ...state,
-          fighter: breakConcentration(state.fighter),
-          goblin: combatantWithoutSpellEffectConcentrationEffects(state.goblin),
+          fighter: combatantAfterCasterConcentrationEnds(state.fighter, Fighter, true),
+          goblin: combatantAfterCasterConcentrationEnds(state.goblin, Fighter, false),
           objectOutlines: state.objectOutlines.filter(outline => match outline {
             | FaerieFireObjectOutline(data) => data.source != Fighter
           }),
@@ -312,8 +346,8 @@ module battleRuntimeConcentration {
       | Goblin =>
         {
           ...state,
-          goblin: breakConcentration(state.goblin),
-          fighter: combatantWithoutSpellEffectConcentrationEffects(state.fighter),
+          goblin: combatantAfterCasterConcentrationEnds(state.goblin, Goblin, true),
+          fighter: combatantAfterCasterConcentrationEnds(state.fighter, Goblin, false),
           objectOutlines: state.objectOutlines.filter(outline => match outline {
             | FaerieFireObjectOutline(data) => data.source != Goblin
           }),

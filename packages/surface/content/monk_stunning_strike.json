@@ -29,8 +29,32 @@
       "resourceUnitId": "monk_monks_focus"
     },
     "trigger": {
-      "kind": "hit_creature_with_monk_weapon_or_unarmed_strike",
-      "usageLimit": "once_per_turn"
+      "filter": {
+        "anyOf": [
+          {
+            "attackSource": "unarmed_strike",
+            "target": "creature"
+          },
+          {
+            "target": "creature",
+            "weaponCategory": "simple",
+            "weaponUsage": "melee"
+          },
+          {
+            "target": "creature",
+            "weaponCategory": "martial",
+            "weaponProperties": [
+              "light"
+            ],
+            "weaponUsage": "melee"
+          }
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_hit"
+    },
+    "usageLimit": {
+      "kind": "once_per_turn"
     }
   },
   "name": "Stunning Strike",

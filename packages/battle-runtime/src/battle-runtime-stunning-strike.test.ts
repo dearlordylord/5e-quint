@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -21,6 +22,7 @@ import {
   battleStunningStrikeSupportForUnit,
   parseSupportedUnitFeatureProfile,
 } from "./unit-feature-support.ts";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
   attackRollFill,
   battleId,
@@ -41,6 +43,7 @@ import {
   targetFill,
   testCharacterD20Statistics,
   testLongswordAttack,
+  testShortswordAttack,
   unitFeatureDecisionFill,
   unitLibrary,
   wizardSpellcasting,
@@ -420,6 +423,69 @@ describe("battle runtime: Stunning Strike", () => {
       ).not.toBe("unitFeatureDecision");
     }
   });
+
+  // A shortsword is a Martial Melee weapon with the Light property, so a Monk
+  // weapon; its properties reach the trigger's weaponProperties facet.
+  test("offers the rider on a Martial Melee weapon hit with the Light property", () => {
+    const result = resolveBattleSubjectAfterHit(
+      stunningStrikeBattle({ attack: testShortswordAttack() }),
+    );
+
+    expect(result.tag).toBe("needsHoles");
+    if (result.tag === "needsHoles") {
+      expect(battleResolutionHolesForTest(result)[0]?.kind).toBe(
+        "unitFeatureDecision",
+      );
+    }
+  });
+
+  test("offers the rider only for an attack its trigger's filter matches", () => {
+    const unit = unitLibrary.requireUnit("monk_stunning_strike");
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "stunning_strike"
+    ) {
+      throw new Error("Expected Stunning Strike mechanics.");
+    }
+    const monkWeaponsOnly = decodeUnitRecordSync({
+      ...unit,
+      id: "synthetic_stunning_strike_monk_weapons",
+      mechanics: {
+        ...unit.mechanics,
+        trigger: {
+          ...unit.mechanics.trigger,
+          filter: {
+            anyOf: [
+              {
+                weaponCategory: "simple",
+                weaponUsage: "melee",
+                target: "creature",
+              },
+            ],
+          },
+        },
+      },
+    });
+    const support = battleStunningStrikeSupportForUnit(monkWeaponsOnly);
+    if (support === null || support === "unsupported") {
+      throw new Error("Expected Stunning Strike support profile.");
+    }
+    const result = resolveBattleSubjectAfterHit(
+      stunningStrikeBattleWithAdmission({
+        admission: {
+          kind: "supportProfile",
+          characterUnitRef: {
+            unit: monkWeaponsOnly,
+            supportProfiles: [support],
+          },
+        },
+      }),
+    );
+
+    // The trigger names only Simple Melee weapons, so the Unarmed Strike hit
+    // resolves with no Stunning Strike choice.
+    expect(result.tag).toBe("resolved");
+  });
 });
 
 function stunningStrikeHitWindow(state = stunningStrikeBattle()): {
@@ -602,7 +668,7 @@ function stateWithUnavailableSpellBindings(state: BattleState): BattleState {
 function stunningStrikeUnitRef() {
   const unit = unitLibrary.requireUnit("monk_stunning_strike");
   const support = battleStunningStrikeSupportForUnit(unit);
-  if (support === null) {
+  if (support === null || support === "unsupported") {
     throw new Error("Expected Stunning Strike support profile.");
   }
   return { unit, supportProfiles: [support] };

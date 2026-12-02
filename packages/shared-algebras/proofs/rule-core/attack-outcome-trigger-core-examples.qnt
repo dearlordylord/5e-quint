@@ -39,13 +39,85 @@ module attackOutcomeTriggerCoreExamples {
     anyOf: [{ ...unconstrainedFacets, attackSource: OnlyAttackSource(WeaponAttack) }],
   }
 
+  pure val longsword: AttackWeaponFacts = {
+    category: MartialWeapon,
+    usage: MeleeWeapon,
+    properties: Set(VersatileProperty),
+  }
+
   pure val meleeWeaponAttackOnACreature: AttackOutcomeFacts = {
-    attackSource: WeaponAttack,
+    madeWith: MadeWithWeapon({ weapon: longsword, mastery: UsableWeaponMastery }),
     attackRange: MeleeAttack,
     target: CreatureTarget,
     attackAbility: NamedAbilityAttack(StrengthAttack),
     turn: AttackersTurn,
-    weaponMastery: UsableWeaponMastery,
+    grantedBy: AttackActionGrant,
+  }
+
+  // Stunning Strike: "when you hit a creature with a Monk weapon or an Unarmed
+  // Strike"; Monk weapons are "Simple Melee weapons" and "Martial Melee
+  // weapons that have the Light property".
+  pure val monkWeaponOrUnarmedStrikeOnACreature: List[AttackOutcomeFacets] = [
+    {
+      ...unconstrainedFacets,
+      attackSource: OnlyAttackSource(UnarmedStrikeAttack),
+      target: OnlyAttackTarget(CreatureTarget),
+    },
+    {
+      ...unconstrainedFacets,
+      weaponCategory: OnlyWeaponCategory(SimpleWeapon),
+      weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+      target: OnlyAttackTarget(CreatureTarget),
+    },
+    {
+      ...unconstrainedFacets,
+      weaponCategory: OnlyWeaponCategory(MartialWeapon),
+      weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+      weaponProperties: AllWeaponProperties(Set(LightProperty)),
+      target: OnlyAttackTarget(CreatureTarget),
+    },
+  ]
+
+  pure val stunningStrikeTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: monkWeaponOrUnarmedStrikeOnACreature,
+  }
+
+  // A thrown dagger is still a Simple Melee weapon.
+  pure val thrownDaggerOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    attackRange: RangedAttack,
+    madeWith: MadeWithWeapon({
+      weapon: {
+        category: SimpleWeapon,
+        usage: MeleeWeapon,
+        properties: Set(FinesseProperty, LightProperty, ThrownProperty),
+      },
+      mastery: UsableWeaponMastery,
+    }),
+  }
+
+  pure val unarmedStrikeOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    madeWith: MadeWithUnarmedStrike,
+  }
+
+  // Open Hand Technique: "Whenever you hit a creature with an attack granted
+  // by your Flurry of Blows".
+  pure val flurryOfBlowsHitOnACreature: AttackOutcomeFacets = {
+    ...unconstrainedFacets,
+    grantedBy: OnlyGrantedBy(FlurryOfBlowsGrant),
+    target: OnlyAttackTarget(CreatureTarget),
+  }
+
+  pure val openHandTechniqueTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: [flurryOfBlowsHitOnACreature],
+  }
+
+  pure val flurryOfBlowsStrikeOnACreature: AttackOutcomeFacts = {
+    ...unarmedStrikeOnACreature,
+    grantedBy: FlurryOfBlowsGrant,
   }
 
   // Remarkable Athlete: "immediately after you score a Critical Hit".
@@ -103,7 +175,10 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(
       tacticalMasterTrigger,
       AttackMade,
-      { ...meleeWeaponAttackOnACreature, weaponMastery: NoWeaponMastery },
+      {
+        ...meleeWeaponAttackOnACreature,
+        madeWith: MadeWithWeapon({ weapon: longsword, mastery: NoWeaponMastery }),
+      },
     ))),
   }
 
@@ -122,7 +197,7 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(
       creatureWeaponHitTrigger,
       AttackHit,
-      { ...meleeWeaponAttackOnACreature, attackSource: UnarmedStrikeAttack },
+      unarmedStrikeOnACreature,
     ))),
     assert(not(attackOutcomeTriggerFires(creatureWeaponHitTrigger, AttackMissed, meleeWeaponAttackOnACreature))),
     assert(not(attackOutcomeTriggerFires(creatureWeaponHitTrigger, AttackDamageDealt, meleeWeaponAttackOnACreature))),
@@ -166,7 +241,7 @@ module attackOutcomeTriggerCoreExamples {
     assert(not(attackOutcomeTriggerFires(
       savageAttackerTrigger,
       AttackHit,
-      { ...meleeWeaponAttackOnACreature, attackSource: UnarmedStrikeAttack },
+      unarmedStrikeOnACreature,
     ))),
   }
 
@@ -234,5 +309,105 @@ module attackOutcomeTriggerCoreExamples {
       AttackHit,
     )),
     assert(not(attackOutcomeTriggerFiresForEveryAttack({ on: AttackHit, anyOf: [] }, AttackHit))),
+  }
+
+  run weaponFacetsReadTheWeaponTheAttackIsMadeWith = all {
+    assert(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, thrownDaggerOnACreature)),
+    assert(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, unarmedStrikeOnACreature)),
+    assert(attackOutcomeTriggerFires(
+      stunningStrikeTrigger,
+      AttackHit,
+      {
+        ...meleeWeaponAttackOnACreature,
+        madeWith: MadeWithWeapon({
+          weapon: {
+            category: MartialWeapon,
+            usage: MeleeWeapon,
+            properties: Set(FinesseProperty, LightProperty, VersatileProperty),
+          },
+          mastery: UsableWeaponMastery,
+        }),
+      },
+    )),
+    // A longsword is a Martial weapon without the Light property.
+    assert(not(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, meleeWeaponAttackOnACreature))),
+    // An Unarmed Strike has no weapon, so no weapon facet matches it.
+    assert(not(attackOutcomeFacetsHold(
+      { ...unconstrainedFacets, weaponCategory: OnlyWeaponCategory(SimpleWeapon) },
+      unarmedStrikeOnACreature,
+    ))),
+  }
+
+  run firesOnlyForAnyOfNeedsEachAlternativeAtLeastAsNarrow = all {
+    assert(attackOutcomeTriggerFiresOnlyForAnyOf(
+      stunningStrikeTrigger,
+      AttackHit,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    )),
+    // Naming more properties is narrower.
+    assert(attackOutcomeTriggerFiresOnlyForAnyOf(
+      {
+        on: AttackHit,
+        anyOf: [{
+          ...unconstrainedFacets,
+          weaponCategory: OnlyWeaponCategory(MartialWeapon),
+          weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+          weaponProperties: AllWeaponProperties(Set(LightProperty, FinesseProperty)),
+          target: OnlyAttackTarget(CreatureTarget),
+        }],
+      },
+      AttackHit,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    )),
+    // A Martial melee weapon without Light isn't a Monk weapon.
+    assert(not(attackOutcomeTriggerFiresOnlyForAnyOf(
+      {
+        on: AttackHit,
+        anyOf: [{
+          ...unconstrainedFacets,
+          weaponCategory: OnlyWeaponCategory(MartialWeapon),
+          weaponUsage: OnlyWeaponUsage(MeleeWeapon),
+          target: OnlyAttackTarget(CreatureTarget),
+        }],
+      },
+      AttackHit,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    ))),
+    assert(not(attackOutcomeTriggerFiresOnlyForAnyOf(
+      stunningStrikeTrigger,
+      AttackMissed,
+      monkWeaponOrUnarmedStrikeOnACreature,
+    ))),
+  }
+
+  run grantedByReadsTheActThatGrantedTheAttack = all {
+    assert(attackOutcomeTriggerFires(openHandTechniqueTrigger, AttackHit, flurryOfBlowsStrikeOnACreature)),
+    // Martial Arts' Bonus Unarmed Strike isn't granted by Flurry of Blows.
+    assert(not(attackOutcomeTriggerFires(
+      openHandTechniqueTrigger,
+      AttackHit,
+      { ...flurryOfBlowsStrikeOnACreature, grantedBy: MartialArtsBonusUnarmedStrikeGrant },
+    ))),
+    assert(not(attackOutcomeTriggerFires(
+      openHandTechniqueTrigger,
+      AttackHit,
+      { ...flurryOfBlowsStrikeOnACreature, target: ObjectTarget },
+    ))),
+    assert(not(attackOutcomeTriggerFires(openHandTechniqueTrigger, AttackMissed, flurryOfBlowsStrikeOnACreature))),
+    assert(attackOutcomeTriggerFiresOnlyFor(openHandTechniqueTrigger, AttackHit, flurryOfBlowsHitOnACreature)),
+    // An Unarmed Strike hit on a creature isn't always granted by Flurry of
+    // Blows.
+    assert(not(attackOutcomeTriggerFiresOnlyFor(
+      {
+        on: AttackHit,
+        anyOf: [{
+          ...unconstrainedFacets,
+          attackSource: OnlyAttackSource(UnarmedStrikeAttack),
+          target: OnlyAttackTarget(CreatureTarget),
+        }],
+      },
+      AttackHit,
+      flurryOfBlowsHitOnACreature,
+    ))),
   }
 }

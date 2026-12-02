@@ -21,9 +21,12 @@ import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   attackOutcomeTriggerFiresForEveryAttack,
   attackOutcomeTriggerFiresOnlyFor,
+  attackOutcomeTriggerFiresOnlyForAnyOf,
+  type AttackOutcomeFacets,
   type AttackOutcomeTrigger,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
+import { MONK_WEAPON_ATTACK_FACETS } from "@dnd/shared-algebras/martial-arts-algebra";
 import {
   ARMOR_CATEGORIES,
   CONDITIONS as ALL_CONDITIONS,
@@ -250,7 +253,6 @@ const CLERIC_CHANNEL_DIVINITY_RESOURCE_UNIT_ID = unitId(
 );
 const DRUID_WILD_SHAPE_RESOURCE_UNIT_ID = unitId("druid_wild_shape");
 const MONK_FOCUS_RESOURCE_UNIT_ID = unitId("monk_monks_focus");
-const MONK_FLURRY_OF_BLOWS_OPTION_ID = "flurry_of_blows" as const;
 type DraconicAncestryDamageTypeSource =
   DragonbornSpeciesSource["draconicAncestry"]["damageType"];
 type DraconicAncestryDamageType =
@@ -786,11 +788,7 @@ export type BattleRemarkableAthleteSupportProfile = {
   readonly remarkableAthlete: RemarkableAthleteProfile;
 };
 export type OpenHandTechniqueProfile = {
-  readonly trigger: {
-    readonly kind: "hitWithAttackGrantedBy";
-    readonly resourceUnitId: typeof MONK_FOCUS_RESOURCE_UNIT_ID;
-    readonly optionId: typeof MONK_FLURRY_OF_BLOWS_OPTION_ID;
-  };
+  readonly trigger: AttackOutcomeTrigger;
   readonly optional: true;
   readonly effectSaveDc: {
     readonly kind: "classFeatureAbilitySaveDc";
@@ -819,10 +817,8 @@ export type BattleOpenHandTechniqueSupportProfile = {
   readonly technique: OpenHandTechniqueProfile;
 };
 export type StunningStrikeProfile = {
-  readonly trigger: {
-    readonly kind: "hitCreatureWithMonkWeaponOrUnarmedStrike";
-    readonly usageLimit: "oncePerTurn";
-  };
+  readonly trigger: AttackOutcomeTrigger;
+  readonly usageLimit: "oncePerTurn";
   readonly optional: true;
   readonly spends: {
     readonly resourceUnitId: typeof MONK_FOCUS_RESOURCE_UNIT_ID;
@@ -1982,10 +1978,14 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(openHandTechniqueSupport);
   }
 
-  const stunningStrikeSupport = battleStunningStrikeSupportForUnit(input.unit);
-  if (stunningStrikeSupport !== null) {
-    supportProfiles.push(stunningStrikeSupport);
+  const stunningStrikeSupport = focusedUnitHookSupportProfiles(
+    battleStunningStrikeSupportForUnit(input.unit),
+    `Unsupported battle Stunning Strike Unit hook: ${input.unit.id}.`,
+  );
+  if (Result.isFailure(stunningStrikeSupport)) {
+    return Result.fail(stunningStrikeSupport.failure);
   }
+  supportProfiles.push(...stunningStrikeSupport.success);
 
   const cunningStrikeSupport = battleCunningStrikeSupportForUnit(input.unit);
   if (cunningStrikeSupport !== null) {
@@ -2829,7 +2829,9 @@ export type BattleOpenHandTechniqueSupport =
   | "unsupported"
   | null;
 export type BattleStunningStrikeSupport =
-  BattleStunningStrikeSupportProfile | null;
+  | BattleStunningStrikeSupportProfile
+  | "unsupported"
+  | null;
 export type BattleCunningStrikeSupport =
   BattleCunningStrikeSupportProfile | null;
 export type BattleCunningStrikeOptionGrantSupport =
@@ -3767,10 +3769,12 @@ export function battleStunningStrikeSupportForUnit(
     return null;
   }
   const profile = stunningStrikeProfileForAdmittedUnit(unit);
-  return {
-    kind: STUNNING_STRIKE_SUPPORT_PROFILE,
-    stunningStrike: profile.stunningStrike,
-  };
+  return profile === null
+    ? "unsupported"
+    : {
+        kind: STUNNING_STRIKE_SUPPORT_PROFILE,
+        stunningStrike: profile.stunningStrike,
+      };
 }
 
 export function battleCunningStrikeSupportForUnit(
@@ -6049,6 +6053,16 @@ function remarkableAthleteProfileForUnit(
   };
 }
 
+/**
+ * Open Hand Technique acts "whenever you hit a creature with an attack granted
+ * by your Flurry of Blows", so it admits only a trigger that fires at a hit on
+ * a creature for an attack Flurry of Blows grants.
+ */
+const OPEN_HAND_TECHNIQUE_ATTACK = {
+  target: "creature",
+  grantedBy: "flurryOfBlows",
+} as const satisfies AttackOutcomeFacets;
+
 function openHandTechniqueProfileForUnit(
   unit: AuthoredUnitSource,
 ): Extract<
@@ -6063,12 +6077,13 @@ function openHandTechniqueProfileForUnit(
     return null;
   }
   const mechanics = unit.mechanics;
+  const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   if (
-    mechanics.trigger.kind !== "hit_with_attack_granted_by" ||
-    // authored-id-dispatch-allow: battle-runtime-unit-feature-support-profile-boundary
-    mechanics.trigger.resourceOptionUnitId !== MONK_FOCUS_RESOURCE_UNIT_ID ||
-    // authored-id-dispatch-allow: battle-runtime-unit-feature-support-profile-boundary
-    mechanics.trigger.optionId !== MONK_FLURRY_OF_BLOWS_OPTION_ID ||
+    !attackOutcomeTriggerFiresOnlyFor(
+      trigger,
+      "attackHit",
+      OPEN_HAND_TECHNIQUE_ATTACK,
+    ) ||
     mechanics.optional !== true ||
     mechanics.effectSaveDc.kind !== "class_feature_ability_save_dc" ||
     mechanics.effectSaveDc.base !== 8 ||
@@ -6108,11 +6123,7 @@ function openHandTechniqueProfileForUnit(
     kind: "openHandTechnique",
     unit,
     technique: {
-      trigger: {
-        kind: "hitWithAttackGrantedBy",
-        resourceUnitId: MONK_FOCUS_RESOURCE_UNIT_ID,
-        optionId: MONK_FLURRY_OF_BLOWS_OPTION_ID,
-      },
+      trigger,
       optional: true,
       effectSaveDc: {
         kind: "classFeatureAbilitySaveDc",
@@ -6139,18 +6150,11 @@ function openHandTechniqueProfileForUnit(
   };
 }
 
-const STUNNING_STRIKE_TRIGGER_KIND = {
-  hit_creature_with_monk_weapon_or_unarmed_strike:
-    "hitCreatureWithMonkWeaponOrUnarmedStrike",
-} as const satisfies Record<
-  StunningStrikeMechanics["trigger"]["kind"],
-  StunningStrikeProfile["trigger"]["kind"]
->;
 const STUNNING_STRIKE_USAGE_LIMIT = {
   once_per_turn: "oncePerTurn",
 } as const satisfies Record<
-  StunningStrikeMechanics["trigger"]["usageLimit"],
-  StunningStrikeProfile["trigger"]["usageLimit"]
+  StunningStrikeMechanics["usageLimit"]["kind"],
+  StunningStrikeProfile["usageLimit"]
 >;
 const STUNNING_STRIKE_CONDITION_EFFECT_KIND = {
   apply_condition: "applyCondition",
@@ -6187,18 +6191,32 @@ function isStunningStrikeUnit(
   );
 }
 
+/**
+ * Stunning Strike acts "when you hit a creature with a Monk weapon or an
+ * Unarmed Strike", so it admits only a trigger that fires at a hit for one of
+ * those attacks on a creature.
+ */
 function stunningStrikeProfileForAdmittedUnit(
   unit: StunningStrikeUnit,
-): StunningStrikeSupportedUnitFeatureProfile {
+): StunningStrikeSupportedUnitFeatureProfile | null {
   const mechanics = unit.mechanics;
+  const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
+  if (
+    !attackOutcomeTriggerFiresOnlyForAnyOf(trigger, "attackHit", [
+      { attackSource: "unarmedStrike", target: "creature" },
+      ...MONK_WEAPON_ATTACK_FACETS.map(
+        (facets): AttackOutcomeFacets => ({ ...facets, target: "creature" }),
+      ),
+    ])
+  ) {
+    return null;
+  }
   return {
     kind: "stunningStrike",
     unit,
     stunningStrike: {
-      trigger: {
-        kind: STUNNING_STRIKE_TRIGGER_KIND[mechanics.trigger.kind],
-        usageLimit: STUNNING_STRIKE_USAGE_LIMIT[mechanics.trigger.usageLimit],
-      },
+      trigger,
+      usageLimit: STUNNING_STRIKE_USAGE_LIMIT[mechanics.usageLimit.kind],
       optional: mechanics.optional,
       spends: {
         resourceUnitId: mechanics.spends.resourceUnitId,

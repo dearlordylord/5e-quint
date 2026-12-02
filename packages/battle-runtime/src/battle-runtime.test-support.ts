@@ -4686,6 +4686,26 @@ export const TACTICAL_MASTER_TRIGGER = {
   filter: { anyOf: [{ attackSource: "weapon", weaponMastery: "usable" }] },
 } as const satisfies AttackOutcomeTrigger;
 
+/**
+ * Stunning Strike's trigger: "when you hit a creature with a Monk weapon or an
+ * Unarmed Strike".
+ */
+export const STUNNING_STRIKE_TRIGGER = {
+  on: "attackHit",
+  filter: {
+    anyOf: [
+      { attackSource: "unarmedStrike", target: "creature" },
+      { weaponCategory: "simple", weaponUsage: "melee", target: "creature" },
+      {
+        weaponCategory: "martial",
+        weaponUsage: "melee",
+        weaponProperties: ["light"],
+        target: "creature",
+      },
+    ],
+  },
+} as const satisfies AttackOutcomeTrigger;
+
 /** A Hunter's Prey unit ref with the chosen option's support profile. */
 export function huntersPreyUnitRef(
   optionId: "colossusSlayer" | "hordeBreaker",

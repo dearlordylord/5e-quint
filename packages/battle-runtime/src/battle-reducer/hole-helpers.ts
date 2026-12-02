@@ -119,6 +119,7 @@ import { attackTargetConstraint } from "./statblock-attacks.ts";
 import {
   attackRollMissToHitReplacementHolePayloadForAttacker,
   eligibleAttackDamageDieFloorProcedureRefs,
+  ATTACK_ACTION_GRANT,
   eligibleWeaponDamageDiceRollChoiceProcedureRefs,
 } from "./statblock-attacks.ts";
 import { activeSpellWeaponDamageRiders } from "./damage-helpers.ts";
@@ -442,6 +443,7 @@ export function ordinaryObjectAttackOptionIsSupported(
           actorId,
           option,
           "object",
+          ATTACK_ACTION_GRANT,
         ).length === 0 &&
         eligibleAttackDamageDieFloorProcedureRefs(
           state,

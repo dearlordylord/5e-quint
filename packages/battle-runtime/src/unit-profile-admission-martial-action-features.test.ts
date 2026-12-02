@@ -119,6 +119,7 @@ import {
   requireResolved,
   targetFill,
   wizardSpellcasting,
+  STUNNING_STRIKE_TRIGGER,
   TACTICAL_MASTER_TRIGGER,
 } from "./battle-runtime.test-support.ts";
 import type { UnitRecord } from "./unit-profile-admission.test-support.ts";
@@ -1972,15 +1973,45 @@ describe("QMBT68 Monk Deflect Attacks deterministic Unit profile admission", () 
     ).toBe("unsupported");
   });
 
+  test.each([
+    [
+      "any weapon on a creature",
+      [{ attackSource: "weapon", target: "creature" }],
+    ],
+    [
+      "a Martial melee weapon without Light",
+      [{ weaponCategory: "martial", weaponUsage: "melee", target: "creature" }],
+    ],
+    ["an Unarmed Strike on any target", [{ attackSource: "unarmed_strike" }]],
+  ] as const)(
+    "monk_stunning_strike admission rejects a trigger that fires for %s",
+    (_label, anyOf) => {
+      const unit = unitLibrary.requireUnit(monkStunningStrikeUnitId);
+      if (
+        unit.kind !== "class_feature" ||
+        unit.mechanics.family !== "stunning_strike"
+      ) {
+        throw new Error("Expected Stunning Strike mechanics.");
+      }
+      const widened = unitMechanicsVariant(unit, {
+        id: "synthetic_stunning_strike_widened",
+        mechanics: {
+          ...unit.mechanics,
+          trigger: { ...unit.mechanics.trigger, filter: { anyOf } },
+        },
+      });
+
+      expect(battleStunningStrikeSupportForUnit(widened)).toBe("unsupported");
+    },
+  );
+
   test("monk_stunning_strike admits attack-hit Focus rider executable facts", () => {
     const unit = unitLibrary.requireUnit(monkStunningStrikeUnitId);
     const supportProfile = {
       kind: STUNNING_STRIKE_SUPPORT_PROFILE,
       stunningStrike: {
-        trigger: {
-          kind: "hitCreatureWithMonkWeaponOrUnarmedStrike",
-          usageLimit: "oncePerTurn",
-        },
+        trigger: STUNNING_STRIKE_TRIGGER,
+        usageLimit: "oncePerTurn",
         optional: true,
         spends: { resourceUnitId: "monk_monks_focus", amount: 1 },
         savingThrow: { ability: "con" },

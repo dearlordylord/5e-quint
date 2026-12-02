@@ -5,6 +5,9 @@
 
 module battleRuntimeHypnoticPatternTests {
   import battleRuntimeModel.* from "./battle-runtime-model"
+  import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"
+  import battleRuntimeSaveConditionCalmEmotions.* from "./battle-runtime-save-condition-calm-emotions"
+  import battleRuntimeConcentration.* from "./battle-runtime-concentration"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeSleepHideousLaughter.* from "./battle-runtime-sleep-hideous-laughter"
   import battleRuntimeTimedEffects.* from "./battle-runtime-timed-effects"
@@ -76,12 +79,15 @@ module battleRuntimeHypnoticPatternTests {
 
   run test_hypnotic_pattern_charm_immunity_suppresses_control_without_ending_effect = {
     val controlled = hypnoticPatternTarget(initialState.goblin, Goblin, false, Fighter)
-    val protected = {
-      ...controlled,
-      activeEffects: controlled.activeEffects.union(Set(CalmEmotionsCharmedImmunity)),
-    }
-    val restored = { ...protected, activeEffects: controlled.activeEffects }
+    val protected = calmEmotionsTarget(controlled, false)
+    val restored = breakConcentrationSpellEffects({ ...initialState, goblin: protected }, Goblin).goblin
+    val independentlyIncapacitated = hypnoticPatternTarget(
+      { ...initialState.goblin, incapacitated: true }, Goblin, false, Fighter)
     all {
+      assert(not(combatantCanReact(controlled))),
+      assert(combatantCanReact(protected)),
+      assert(not(combatantCanReact(restored))),
+      assert(not(combatantCanReact(calmEmotionsTarget(independentlyIncapacitated, false)))),
       assert(combatantHasHypnoticPatternCharmedProjection(controlled)),
       assert(hypnoticPatternEffectiveSpeed(controlled) == 0),
       assert(combatantHasHypnoticPattern(protected)),

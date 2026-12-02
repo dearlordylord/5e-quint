@@ -281,7 +281,7 @@ export function traceClassFeatureMechanics(
           category: "procedure",
           atomKind: "open_hand_technique",
           label:
-            `open_hand_technique\n${m.trigger.resourceOptionUnitId}:${m.trigger.optionId}\n` +
+            `open_hand_technique\n${describeAttackOutcomeTrigger(m.trigger)}\n` +
             `${m.effectSaveDc.ability} save DC\n` +
             m.choices.map((choice) => choice.id).join(" | "),
         });
@@ -294,7 +294,7 @@ export function traceClassFeatureMechanics(
           category: "procedure",
           atomKind: "stunning_strike",
           label:
-            `stunning_strike\n${m.trigger.kind}\n` +
+            `stunning_strike\n${describeAttackOutcomeTrigger(m.trigger)} ${m.usageLimit.kind}\n` +
             `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
             `${m.savingThrow.ability} save via ${m.spends.resourceUnitId}\n` +
             `${m.onFail.condition} until ${m.onFail.expires}\n` +

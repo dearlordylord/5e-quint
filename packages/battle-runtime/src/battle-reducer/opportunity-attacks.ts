@@ -114,6 +114,7 @@ import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlet
 import { invalidResult } from "./result-helpers.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
+  attackGrantForHostSubject,
   eligibleAttackDamageRiders,
   frenzyDamageTypeDecision,
   eligibleAttackDamageDieFloorProcedureRefs,
@@ -987,6 +988,7 @@ function reactionAttackHitRiderFacts(input: {
           input.subject.reactorId,
           input.subject.targetId,
           input.attack,
+          attackGrantForHostSubject(input.subject),
           input.effectiveAttackRoll,
           [],
           input.frenzyDamageType,
@@ -1032,6 +1034,7 @@ function reactionAttackHitFacts(input: {
         input.subject.reactorId,
         input.attack,
         "creature",
+        attackGrantForHostSubject(input.subject),
       )
     : [];
   const eligibleDamageDieFloorChoiceUnitIds = input.hit
@@ -1106,6 +1109,7 @@ function resolveReactionAttackDamagePath(
       state: input.context.input.state,
       attacker: input.context.reactor,
       attack: input.attack,
+      grantedBy: attackGrantForHostSubject(input.context.input.subject),
       hit: input.hit,
       decision: input.fillSet.weaponMasteryGrazeDecision,
       decisionHole: {

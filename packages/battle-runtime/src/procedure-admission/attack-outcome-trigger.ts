@@ -1,9 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
-import type {
-  AttackOutcomeEvent,
-  AttackOutcomeFacets,
-  AttackOutcomeFilter,
-  AttackOutcomeTrigger,
+import {
+  ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY,
+  type AttackOutcomeEvent,
+  type AttackOutcomeFacets,
+  type AttackOutcomeFilter,
+  type AttackOutcomeTrigger,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
   AttackOutcomeFacets as AuthoredAttackOutcomeFacets,
@@ -39,32 +40,47 @@ const ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET = {
   },
   turn: { your_turn: "attackersTurn", another_turn: "anotherTurn" },
   weaponMastery: { usable: "usable", none: "none" },
+  weaponCategory: { simple: "simple", martial: "martial" },
+  weaponUsage: { melee: "melee", ranged: "ranged" },
+  grantedBy: {
+    attack_action: "attackAction",
+    light_weapon_extra_attack: "lightWeaponExtraAttack",
+    martial_arts_bonus_unarmed_strike: "martialArtsBonusUnarmedStrike",
+    flurry_of_blows: "flurryOfBlows",
+    opportunity_attack: "opportunityAttack",
+    readied_attack: "readiedAttack",
+    spell: "spell",
+    retaliation_attack: "retaliationAttack",
+    additional_weapon_attack: "additionalWeaponAttack",
+    companion_attack: "companionAttack",
+  },
 } as const satisfies {
-  readonly [Facet in AuthoredAttackOutcomeFacet]: Record<
+  readonly [Facet in AuthoredAttackOutcomeValueFacet]: Record<
     NonNullable<AuthoredAttackOutcomeFacets[Facet]>,
     NonNullable<AttackOutcomeFacets[Facet]>
   >;
 };
 
 type AuthoredAttackOutcomeFacet = keyof Required<AuthoredAttackOutcomeFacets>;
+/** The facets that name one value; `weaponProperties` lists several. */
+type AuthoredAttackOutcomeValueFacet = Exclude<
+  AuthoredAttackOutcomeFacet,
+  "weaponProperties"
+>;
 
-/**
- * How each authored facet parses. Every authored facet has an entry and the
- * parsed alternative is built from every entry, so a facet Surface adds can't
- * be dropped silently and widen the attacks a trigger fires for.
- */
-const ATTACK_OUTCOME_FACET_PARSERS: {
-  readonly [Facet in AuthoredAttackOutcomeFacet]: (
+type SourceFacet =
+  | "attackSource"
+  | "weaponMastery"
+  | "weaponCategory"
+  | "weaponUsage"
+  | "weaponProperties";
+type CommonFacet = Exclude<AuthoredAttackOutcomeFacet, SourceFacet>;
+
+const COMMON_ATTACK_OUTCOME_FACET_PARSERS: {
+  readonly [Facet in CommonFacet]: (
     facets: AuthoredAttackOutcomeFacets,
   ) => Pick<AttackOutcomeFacets, Facet>;
 } = {
-  attackSource: ({ attackSource }) =>
-    attackSource === undefined
-      ? {}
-      : {
-          attackSource:
-            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackSource[attackSource],
-        },
   attackRange: ({ attackRange }) =>
     attackRange === undefined
       ? {}
@@ -87,12 +103,12 @@ const ATTACK_OUTCOME_FACET_PARSERS: {
     turn === undefined
       ? {}
       : { turn: ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.turn[turn] },
-  weaponMastery: ({ weaponMastery }) =>
-    weaponMastery === undefined
+  grantedBy: ({ grantedBy }) =>
+    grantedBy === undefined
       ? {}
       : {
-          weaponMastery:
-            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponMastery[weaponMastery],
+          grantedBy:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.grantedBy[grantedBy],
         },
 };
 
@@ -132,10 +148,66 @@ function attackOutcomeFilterForAuthoredFilter(
 function attackOutcomeFacetsForAuthoredFacets(
   facets: AuthoredAttackOutcomeFacets,
 ): AttackOutcomeFacets {
-  return Object.values(
-    ATTACK_OUTCOME_FACET_PARSERS,
-  ).reduce<AttackOutcomeFacets>(
-    (parsed, parseFacet) => ({ ...parsed, ...parseFacet(facets) }),
-    {},
-  );
+  const common = Object.values(COMMON_ATTACK_OUTCOME_FACET_PARSERS).reduce<
+    Pick<AttackOutcomeFacets, CommonFacet>
+  >((parsed, parseFacet) => ({ ...parsed, ...parseFacet(facets) }), {});
+  const { attackSource, weaponMastery } = facets;
+  if (attackSource === "unarmed_strike") {
+    return {
+      ...common,
+      attackSource:
+        ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackSource[attackSource],
+      ...(weaponMastery === undefined
+        ? {}
+        : {
+            weaponMastery:
+              ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponMastery[
+                weaponMastery
+              ],
+          }),
+    };
+  }
+  const { weaponCategory, weaponUsage, weaponProperties } = facets;
+  return {
+    ...common,
+    ...(attackSource === undefined
+      ? {}
+      : {
+          attackSource:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackSource[attackSource],
+        }),
+    ...(weaponMastery === undefined
+      ? {}
+      : {
+          weaponMastery:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponMastery[weaponMastery],
+        }),
+    ...(weaponCategory === undefined
+      ? {}
+      : {
+          weaponCategory:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponCategory[
+              weaponCategory
+            ],
+        }),
+    ...(weaponUsage === undefined
+      ? {}
+      : {
+          weaponUsage:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponUsage[weaponUsage],
+        }),
+    ...(weaponProperties === undefined
+      ? {}
+      : {
+          weaponProperties: [
+            ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY[weaponProperties[0]],
+            ...weaponProperties
+              .slice(1)
+              .map(
+                (property) =>
+                  ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY[property],
+              ),
+          ],
+        }),
+  };
 }

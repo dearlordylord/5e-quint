@@ -7,7 +7,11 @@ import {
   ATTACK_SOURCES,
   ATTACK_TARGET_KINDS,
   ATTACK_TURNS,
+  ATTACK_WEAPON_CATEGORIES,
   ATTACK_WEAPON_MASTERIES,
+  ATTACK_WEAPON_PROPERTIES,
+  ATTACK_GRANTS,
+  ATTACK_WEAPON_USAGES,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import {
@@ -75,6 +79,14 @@ export const AttackOutcomeTriggerExecutionSchema = Schema.Struct({
         weaponMastery: Schema.optionalKey(
           Schema.Literals(ATTACK_WEAPON_MASTERIES),
         ),
+        weaponCategory: Schema.optionalKey(
+          Schema.Literals(ATTACK_WEAPON_CATEGORIES),
+        ),
+        weaponUsage: Schema.optionalKey(Schema.Literals(ATTACK_WEAPON_USAGES)),
+        weaponProperties: Schema.optionalKey(
+          Schema.NonEmptyArray(Schema.Literals(ATTACK_WEAPON_PROPERTIES)),
+        ),
+        grantedBy: Schema.optionalKey(Schema.Literals(ATTACK_GRANTS)),
       }),
     ),
   }),
@@ -1186,11 +1198,7 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
 export const OpenHandTechniqueProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("openHandTechnique"),
   technique: Schema.Struct({
-    trigger: Schema.Struct({
-      kind: Schema.Literal("hitWithAttackGrantedBy"),
-      resourcePoolRef: BattleResourcePoolExecutionRef,
-      optionId: Schema.Literal("flurry_of_blows"),
-    }),
+    trigger: AttackOutcomeTriggerExecutionSchema,
     optional: Schema.Literal(true),
     effectSaveDc: Schema.Struct({
       kind: Schema.Literal("classFeatureAbilitySaveDc"),
@@ -1219,10 +1227,8 @@ export const OpenHandTechniqueProcedureExecutionSchema = Schema.Struct({
 export const StunningStrikeProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("stunningStrike"),
   stunningStrike: Schema.Struct({
-    trigger: Schema.Struct({
-      kind: Schema.Literal("hitCreatureWithMonkWeaponOrUnarmedStrike"),
-      usageLimit: Schema.Literal("oncePerTurn"),
-    }),
+    trigger: AttackOutcomeTriggerExecutionSchema,
+    usageLimit: Schema.Literal("oncePerTurn"),
     optional: Schema.Literal(true),
     spends: MechanicalSingleResourceSpendSchema,
     savingThrow: Schema.Struct({ ability: Schema.Literal("con") }),
