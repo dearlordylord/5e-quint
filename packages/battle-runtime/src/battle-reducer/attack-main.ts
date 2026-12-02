@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import {
   withMarkedAttackDamage,
   type SettleAttackDamage,
@@ -107,6 +107,7 @@ import {
   resolveTriggeredUsesAfterAttackDamage,
   triggeredUseFillsArePresent,
   triggeredUseFillsNameAttack,
+  type FollowUpAttackProcedure,
   type FollowUpAttackTurn,
   type OfferedFollowUpAttack,
   type TriggeredUsesAfterAttackDamage,
@@ -219,7 +220,7 @@ import {
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_INSTANCE,
 } from "./domain-constants.ts";
-import { invalidResult } from "./result-helpers.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import {
   battleStateAfterTargetActionEarlyEndForActor,
@@ -3159,7 +3160,8 @@ function resolvePrimaryAttackAfterDamage(input: {
     },
     followUp,
   });
-  if (work.tag === "result") return work.result;
+  if (work.tag === "result")
+    return withEarlierShovePushes(work.result, input.shovePushes);
   return withOpenHandTechniqueShovePushes(
     hitUsesAfterDamage === undefined
       ? // Nothing was left at the hit after its damage: Horde Breaker can
@@ -3171,10 +3173,6 @@ function resolvePrimaryAttackAfterDamage(input: {
       : resolvedResult(work.state),
     [...input.shovePushes, ...work.shovePushes],
   );
-}
-
-function resolvedResult(state: BattleState): BattleResolutionResult {
-  return { tag: "resolved", state, snapshot: snapshotBattle(state) };
 }
 
 /**
@@ -3259,16 +3257,18 @@ function followUpAttackOffers(
   return [
     {
       selection: selections.cleave,
+      procedure: "weaponMasteryCleave" as const,
       label: WEAPON_MASTERY_CLEAVE_DECISION_HOLE.label,
     },
     {
       selection: selections.hordeBreaker,
+      procedure: "huntersPreyHordeBreaker" as const,
       label: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE.label,
     },
-  ].flatMap(({ selection, label }) =>
+  ].flatMap(({ selection, procedure, label }) =>
     selection === null
       ? []
-      : [{ useRef: selection.procedureRef, actorId, label }],
+      : [{ useRef: selection.procedureRef, procedure, actorId, label }],
   );
 }
 
@@ -3340,7 +3340,7 @@ function resolveAttackHitWorkAfterDamage(input: {
     if (ran.tag === "result") {
       return {
         tag: "result",
-        result: withOpenHandTechniqueShovePushes(ran.result, shovePushes),
+        result: withEarlierShovePushes(ran.result, shovePushes),
       };
     }
     shovePushes = [...shovePushes, ...ran.shovePushes];
@@ -3351,17 +3351,17 @@ function resolveAttackHitWorkAfterDamage(input: {
     const made = resolveFollowUpAttackTurn({
       ...input.followUp,
       state: turn.state,
-      useRef: turn.useRef,
+      procedure: turn.procedure,
       then: {
         ...input.hit,
         relocatedCreatureIds: [...turn.earlier.relocatedCreatureIds],
-        resumeAfter: { kind: "triggeredUse", useRef: turn.useRef },
+        resumeAfter: { kind: "followUpAttack", useRef: turn.useRef },
       },
     });
     if (made.tag === "result") {
       return {
         tag: "result",
-        result: withOpenHandTechniqueShovePushes(made.result, shovePushes),
+        result: withEarlierShovePushes(made.result, shovePushes),
       };
     }
     uses = {
@@ -3385,33 +3385,33 @@ function resolveAttackHitWorkAfterDamage(input: {
  */
 function resolveFollowUpAttackTurn(
   input: Omit<BattleAttackContinuationResolutionInput, "hitUsesAfterDamage"> & {
-    readonly useRef: BattleProcedureExecutionRef;
+    readonly procedure: FollowUpAttackProcedure;
     readonly then: BattleAttackHitUsesAfterDamage;
   },
 ): ReturnType<typeof makeHuntersPreyHordeBreakerAttack> {
-  const { useRef, then, ...attack } = input;
+  const { procedure, then, ...attack } = input;
   const made = { ...attack, hitUsesAfterDamage: then };
-  return weaponMasteryCleaveSelection(
-    input.state,
-    input.subject.actorId,
-    input.firstTargetId,
-    input.attack,
-    attackGrantForHostSubject(input.subject),
-  )?.procedureRef === useRef
-    ? makeWeaponMasteryCleaveAttack({
+  return Match.value(procedure).pipe(
+    Match.when("weaponMasteryCleave", () =>
+      makeWeaponMasteryCleaveAttack({
         ...made,
         fills: fillsWithoutDamageRollPenaltyRollsOf(
           input.fills,
           HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
         ),
-      })
-    : makeHuntersPreyHordeBreakerAttack({
+      }),
+    ),
+    Match.when("huntersPreyHordeBreaker", () =>
+      makeHuntersPreyHordeBreakerAttack({
         ...made,
         fills: fillsWithoutDamageRollPenaltyRollsOf(
           input.fills,
           WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
         ),
-      });
+      }),
+    ),
+    Match.exhaustive,
+  );
 }
 
 /** The fills without the source damage roll penalty rolls of one damage roll. */
@@ -3592,6 +3592,40 @@ function resumedAttackHitUsesAfterDamage(
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     fills: fills.fills,
   };
+  const afterDamage = attackHitUsesAfterDamage(
+    {
+      ...hitInput,
+      hit: true,
+      criticalHit: work.criticalHit,
+      targetSpatialFacts: work.targetSpatialFacts,
+      brutalStrike: work.brutalStrikeChosen
+        ? brutalStrikeSelection(
+            input.state,
+            attackerId,
+            input.attack,
+            grantedBy,
+          )
+        : null,
+      attackAction:
+        input.subject.tag === "action" && input.subject.action === "attack",
+      followUpAttacks: followUpAttackOffers(
+        followUpAttackSelections({
+          state: input.state,
+          subject: input.subject,
+          firstTargetId: input.firstTargetId,
+          attack: input.attack,
+        }),
+        input.subject.actorId,
+      ),
+    },
+    { relocatedCreatureIds: new Set(work.relocatedCreatureIds) },
+    work.resumeAfter,
+  );
+  if (afterDamage.tag === "invalid")
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", afterDamage.message),
+    };
   return {
     tag: "uses",
     uses: {
@@ -3600,35 +3634,7 @@ function resumedAttackHitUsesAfterDamage(
       subject: input.subject,
       preDamageState: input.state,
       damageAmount: Number(work.damageAmount),
-      afterDamage: attackHitUsesAfterDamage(
-        {
-          ...hitInput,
-          hit: true,
-          criticalHit: work.criticalHit,
-          targetSpatialFacts: work.targetSpatialFacts,
-          brutalStrike: work.brutalStrikeChosen
-            ? brutalStrikeSelection(
-                input.state,
-                attackerId,
-                input.attack,
-                grantedBy,
-              )
-            : null,
-          attackAction:
-            input.subject.tag === "action" && input.subject.action === "attack",
-          followUpAttacks: followUpAttackOffers(
-            followUpAttackSelections({
-              state: input.state,
-              subject: input.subject,
-              firstTargetId: input.firstTargetId,
-              attack: input.attack,
-            }),
-            input.subject.actorId,
-          ),
-        },
-        { relocatedCreatureIds: new Set(work.relocatedCreatureIds) },
-        work.resumeAfter,
-      ),
+      afterDamage: afterDamage.afterDamage,
     },
   };
 }
@@ -3742,6 +3748,19 @@ function requireCurrentAttackParticipant(
   }
   /* v8 ignore stop -- @preserve */
   return currentParticipant;
+}
+
+/**
+ * A result with the pushes that came before it in the same resolution, which
+ * its own pushes follow.
+ */
+function withEarlierShovePushes(
+  result: BattleResolutionResult,
+  earlier: readonly BattleShovePushOutcome[],
+): BattleResolutionResult {
+  return result.tag === "resolved" && earlier.length > 0
+    ? { ...result, shovePushes: [...earlier, ...(result.shovePushes ?? [])] }
+    : result;
 }
 
 function withOpenHandTechniqueShovePushes(

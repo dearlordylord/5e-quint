@@ -106,13 +106,14 @@ export function resolveAttackHitUses(input: AttackHitUsesInput):
  * The things at a weapon attack's hit that its order put after `resumeAfter`
  * (the damage, or a follow-up attack after it), rebuilt on the battle as it
  * stands once a Reaction to the damage, or the follow-up attack, has had its
- * turn (ASSUMPTIONS.md A90).
+ * turn (ASSUMPTIONS.md A90). An order that does not list `resumeAfter` is
+ * invalid.
  */
 export function attackHitUsesAfterDamage(
   input: AttackHitUsesInput,
   earlier: EarlierTriggeredUses,
   resumeAfter: Parameters<typeof triggeredUsesAfterAttackDamageFromOrder>[2],
-): TriggeredUsesAfterAttackDamage {
+): ReturnType<typeof triggeredUsesAfterAttackDamageFromOrder> {
   const point = attackHitPoint(input.attackRollHoleId);
   return triggeredUsesAfterAttackDamageFromOrder(
     {

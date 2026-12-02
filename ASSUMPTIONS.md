@@ -932,9 +932,12 @@ with a melee attack roll using this weapon, you can make a melee attack roll
 with the weapon against a second creature", `.references/srd-5.2.1/equipment.md`,
 "Cleave") and Horde Breaker ("when you make an attack with a weapon, you can
 make another attack with the same weapon against a different creature",
-`.references/srd-5.2.1/classes.md`, "Horde Breaker") give another attack when
-the first is made, and say nothing of where it falls among the hit's other
-effects. The rules don't say what becomes
+`.references/srd-5.2.1/classes.md`, "Horde Breaker") give another attack,
+Cleave when the first attack hits and Horde Breaker when it is made, and
+neither says where that attack falls among the hit's other effects, so it is
+ordered with them. Simultaneous Effects would also let the table put it
+before the damage; the model doesn't offer that yet, and makes the extra
+attack once the first attack's damage is dealt. The rules don't say what becomes
 of a use ordered after the damage when the damage kills its target or owner.
 A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
 "Dead"), and a dead owner can't choose, so the model skips the use rather than

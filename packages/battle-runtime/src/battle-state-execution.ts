@@ -1035,12 +1035,19 @@ export type BattleAttackHitAfterDamage = {
 /** The hit's work for after its damage, once the damage it dealt is known. */
 export type BattleAttackHitUsesAfterDamage = BattleAttackHitAfterDamage & {
   readonly damageAmount: DamageAmount;
-  /**
-   * Where the hit's order resumes: right after the damage, or after a
-   * follow-up attack ordered after it, once that attack has been made.
-   */
-  readonly resumeAfter: BattleSimultaneousEffectRef;
+  readonly resumeAfter: BattleHitOrderResumePoint;
 };
+
+/**
+ * Where a weapon attack's hit's order resumes: right after the damage, or
+ * after a follow-up attack ordered after it, once that attack has been made.
+ */
+export type BattleHitOrderResumePoint =
+  | { readonly kind: "attackDamage" }
+  | {
+      readonly kind: "followUpAttack";
+      readonly useRef: BattleProcedureExecutionRef;
+    };
 
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
   (

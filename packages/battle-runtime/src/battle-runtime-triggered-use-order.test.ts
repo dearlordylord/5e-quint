@@ -17,6 +17,7 @@ import {
 import {
   followUpAttackEntry,
   offeredTriggeredUse,
+  resolveTriggeredUseBodiesAfterAttackDamage,
   resolveTriggeredUsesAfterAttackDamage,
   resolveTriggeredUsesAtPoint,
   resolveTriggeredUsesBeforeAttackDamage,
@@ -574,7 +575,15 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
   const hordeBreakerRef = useRef(3);
 
   function followUp(ref: BattleProcedureExecutionRef, label: string) {
-    return followUpAttackEntry({ useRef: ref, actorId: fighterId, label });
+    return followUpAttackEntry({
+      useRef: ref,
+      procedure:
+        ref === hordeBreakerRef
+          ? "huntersPreyHordeBreaker"
+          : "weaponMasteryCleave",
+      actorId: fighterId,
+      label,
+    });
   }
 
   test("one follow-up attack and the damage ask for no order: the attack comes after the damage", () => {
@@ -713,29 +722,85 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     expect([...turn.earlier.relocatedCreatureIds]).toEqual([goblinId]);
 
     // Resumed after the follow-up attack, the order gives the things after it.
-    const resumed = triggeredUsesAfterAttackDamageFromOrder(
-      { state: turn.state, fills, point, entries },
-      turn.earlier,
-      { kind: "triggeredUse", useRef: cleaveRef },
-    );
-    expect(resumed.entries.map((entry) => entry.offered.useRef)).toEqual([
-      secondRef,
-    ]);
-    // Without an order, the one follow-up attack comes right after the damage.
+    const resumedRefs = (
+      resumed: ReturnType<typeof triggeredUsesAfterAttackDamageFromOrder>,
+    ) => {
+      if (resumed.tag !== "ok") throw new Error(resumed.message);
+      return resumed.afterDamage.entries.map((entry) => entry.offered.useRef);
+    };
+    expect(
+      resumedRefs(
+        triggeredUsesAfterAttackDamageFromOrder(
+          { state: turn.state, fills, point, entries },
+          turn.earlier,
+          { kind: "followUpAttack", useRef: cleaveRef },
+        ),
+      ),
+    ).toEqual([secondRef]);
+    // An order that does not list where the work resumes is invalid.
     expect(
       triggeredUsesAfterAttackDamageFromOrder(
-        { state, fills: noFills, point, entries: [followUp(cleaveRef, "C")] },
+        { state: turn.state, fills, point, entries },
         turn.earlier,
-        { kind: "attackDamage" },
-      ).entries.map((entry) => entry.offered.useRef),
+        { kind: "followUpAttack", useRef: hordeBreakerRef },
+      ),
+    ).toEqual({
+      tag: "invalid",
+      message:
+        "A simultaneous effect order does not list the thing the hit's work resumes after.",
+    });
+    // Without an order, the one follow-up attack comes right after the damage.
+    const alone = {
+      state,
+      fills: noFills,
+      point,
+      entries: [followUp(cleaveRef, "C")],
+    };
+    expect(
+      resumedRefs(
+        triggeredUsesAfterAttackDamageFromOrder(alone, turn.earlier, {
+          kind: "attackDamage",
+        }),
+      ),
     ).toEqual([cleaveRef]);
     expect(
-      triggeredUsesAfterAttackDamageFromOrder(
-        { state, fills: noFills, point, entries: [followUp(cleaveRef, "C")] },
-        turn.earlier,
-        { kind: "triggeredUse", useRef: cleaveRef },
-      ).entries,
+      resumedRefs(
+        triggeredUsesAfterAttackDamageFromOrder(alone, turn.earlier, {
+          kind: "followUpAttack",
+          useRef: cleaveRef,
+        }),
+      ),
     ).toEqual([]);
+  });
+
+  test("an attack offering no follow-up attack refuses one after its damage", () => {
+    const state = fighterVsGoblinBattle();
+    expect(
+      resolveTriggeredUseBodiesAfterAttackDamage({
+        state,
+        fills: noFills,
+        afterDamage: {
+          point,
+          entries: [followUp(cleaveRef, "Use Cleave")],
+          earlier: { relocatedCreatureIds: new Set() },
+        },
+      }),
+    ).toEqual({
+      tag: "invalid",
+      message:
+        "A follow-up attack is ordered after the damage of an attack that offers none.",
+    });
+    expect(
+      resolveTriggeredUseBodiesAfterAttackDamage({
+        state,
+        fills: noFills,
+        afterDamage: {
+          point,
+          entries: [],
+          earlier: { relocatedCreatureIds: new Set() },
+        },
+      }),
+    ).toMatchObject({ tag: "ok" });
   });
 
   test("a follow-up attack ordered after the damage is not made when its attacker is dead", () => {

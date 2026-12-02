@@ -3020,7 +3020,7 @@ describe("battle runtime: Weapon Mastery", () => {
         readonly concentratingGoblin?: boolean;
         readonly reactionAttack?: "opportunityAttack" | "releaseReadiedAttack";
         /** A Skeleton beside the Goblin, for a follow-up attack. */
-        readonly secondTarget?: boolean;
+        readonly secondTarget?: "skeleton";
       } = {},
     ) {
       let session = startBattleSessionRight({
@@ -3035,7 +3035,7 @@ describe("battle runtime: Weapon Mastery", () => {
           }),
           characterSeed({ initiative: 20, ...fighter }),
           statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
-          ...(options.secondTarget === true
+          ...(options.secondTarget === "skeleton"
             ? [
                 statBlockCreatureInit({
                   combatantId: skeletonId,
@@ -3611,7 +3611,7 @@ describe("battle runtime: Weapon Mastery", () => {
           attack: testGreataxeAttack(),
         },
         "Greataxe",
-        { secondTarget: true },
+        { secondTarget: "skeleton" },
       );
       const selection = attackExecutionSelectionForSubjectForTest(
         table.subject,

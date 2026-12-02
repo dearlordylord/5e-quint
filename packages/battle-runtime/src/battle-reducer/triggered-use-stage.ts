@@ -13,6 +13,7 @@ import type {
   BattleOrdinaryHole,
   BattleShovePushOutcome,
   BattleSimultaneousEffectOrderOption,
+  BattleHitOrderResumePoint,
   BattleSimultaneousEffectRef,
   BattleState,
   BattleTargetChoiceHole,
@@ -374,9 +375,20 @@ export function triggeredUseEntry<Choices extends TriggeredUseDecisionChoices>(
  */
 export type OfferedFollowUpAttack = {
   readonly useRef: BattleProcedureExecutionRef;
+  /** The procedure that makes the attack when its turn comes. */
+  readonly procedure: FollowUpAttackProcedure;
   readonly actorId: CombatantId;
   readonly label: string;
 };
+
+/** The procedures that make a follow-up attack at a hit. */
+export const FOLLOW_UP_ATTACK_PROCEDURES = [
+  "weaponMasteryCleave",
+  "huntersPreyHordeBreaker",
+] as const;
+
+export type FollowUpAttackProcedure =
+  (typeof FOLLOW_UP_ATTACK_PROCEDURES)[number];
 
 /** A follow-up attack offered at a hit, which the attack procedure makes. */
 export type FollowUpAttackEntry = {
@@ -401,6 +413,7 @@ export type TriggeredUseEntry = TriggeredUseBodyEntry | FollowUpAttackEntry;
 export type FollowUpAttackTurn = {
   readonly tag: "followUpAttack";
   readonly useRef: BattleProcedureExecutionRef;
+  readonly procedure: FollowUpAttackProcedure;
   readonly state: BattleState;
   readonly shovePushes: readonly BattleShovePushOutcome[];
   readonly movedCreatureIds: readonly CombatantId[];
@@ -487,30 +500,82 @@ export function resolveTriggeredUsesBeforeAttackDamage(
  * for the hit's work that waited for a Reaction or a follow-up attack. The
  * entries are built on the battle as it now stands; a use no longer offered
  * there is left out. Without an order fill the hit had no use after its damage
- * and at most one follow-up attack, which comes right after the damage.
+ * and at most one follow-up attack, which comes right after the damage. An
+ * order that does not list `resumeAfter` is invalid.
  */
 export function triggeredUsesAfterAttackDamageFromOrder(
   input: TriggeredUsesAtPointInput<TriggeredUseEntry>,
   earlier: EarlierTriggeredUses,
-  resumeAfter: BattleSimultaneousEffectRef,
-): TriggeredUsesAfterAttackDamage {
+  resumeAfter: BattleHitOrderResumePoint,
+):
+  | { readonly tag: "ok"; readonly afterDamage: TriggeredUsesAfterAttackDamage }
+  | { readonly tag: "invalid"; readonly message: string } {
   const id = simultaneousEffectOrderHoleId(input.point);
   const order = input.fills.orders.find((fill) => fill.holeId === id);
-  const entries =
-    order === undefined
-      ? resumeAfter.kind === "attackDamage"
-        ? input.entries.filter((entry) => entry.kind === "followUpAttack")
-        : []
-      : order.value.effects
-          .slice(
-            order.value.effects.findIndex(
-              (effect) =>
-                simultaneousEffectKey(effect) ===
-                simultaneousEffectKey(resumeAfter),
-            ) + 1,
-          )
-          .flatMap((effect) => entriesOfEffect(input.entries, effect));
-  return { point: input.point, entries, earlier };
+  if (order === undefined) {
+    return {
+      tag: "ok",
+      afterDamage: {
+        point: input.point,
+        entries: thingsAfterWithoutOrder(input.entries, resumeAfter),
+        earlier,
+      },
+    };
+  }
+  const resumeKey = simultaneousEffectKey(resumePointEffect(resumeAfter));
+  const index = order.value.effects.findIndex(
+    (effect) => simultaneousEffectKey(effect) === resumeKey,
+  );
+  if (index === -1) {
+    return {
+      tag: "invalid",
+      message:
+        "A simultaneous effect order does not list the thing the hit's work resumes after.",
+    };
+  }
+  return {
+    tag: "ok",
+    afterDamage: {
+      point: input.point,
+      entries: order.value.effects
+        .slice(index + 1)
+        .flatMap((effect) => entriesOfEffect(input.entries, effect)),
+      earlier,
+    },
+  };
+}
+
+/**
+ * The things after `resumeAfter` at a hit that asked no order: the one
+ * follow-up attack, if any, right after the damage, and nothing after it.
+ */
+function thingsAfterWithoutOrder(
+  entries: readonly TriggeredUseEntry[],
+  resumeAfter: BattleHitOrderResumePoint,
+): readonly TriggeredUseEntry[] {
+  return Match.value(resumeAfter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      attackDamage: () => followUpAttackEntries(entries),
+      followUpAttack: () => [],
+    }),
+  );
+}
+
+/** The thing in a hit's order that a resume point names. */
+function resumePointEffect(
+  resumeAfter: BattleHitOrderResumePoint,
+): BattleSimultaneousEffectRef {
+  return Match.value(resumeAfter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      attackDamage: (): BattleSimultaneousEffectRef => ({
+        kind: "attackDamage",
+      }),
+      followUpAttack: ({ useRef }): BattleSimultaneousEffectRef => ({
+        kind: "triggeredUse",
+        useRef,
+      }),
+    }),
+  );
 }
 
 /**
@@ -541,11 +606,32 @@ export function resolveTriggeredUsesAfterAttackDamage(input: {
   );
 }
 
+/**
+ * The uses ordered after the damage of an attack whose hit offers no follow-up
+ * attack (a Reaction attack): the run never stops for one, and a follow-up
+ * attack among the things after the damage is invalid.
+ */
+export function resolveTriggeredUseBodiesAfterAttackDamage(
+  input: Parameters<typeof resolveTriggeredUsesAfterAttackDamage>[0],
+): TriggeredUseBodyResult {
+  const result = resolveTriggeredUsesAfterAttackDamage(input);
+  return result.tag === "followUpAttack"
+    ? {
+        tag: "invalid",
+        message:
+          "A follow-up attack is ordered after the damage of an attack that offers none.",
+      }
+    : result;
+}
+
 /** The creatures that must be alive for a thing after the damage to happen. */
 function creaturesOfEntry(entry: TriggeredUseEntry): readonly CombatantId[] {
-  return entry.kind === "body"
-    ? [entry.offered.actorId, ...entry.offered.actsOn]
-    : [entry.offered.actorId];
+  return Match.value(entry).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      body: ({ offered }) => [offered.actorId, ...offered.actsOn],
+      followUpAttack: ({ offered }) => [offered.actorId],
+    }),
+  );
 }
 
 const NO_EARLIER_USES: EarlierTriggeredUses = {
@@ -624,14 +710,26 @@ function orderedSimultaneousEffects(
 function useBodyEntries(
   entries: readonly TriggeredUseEntry[],
 ): readonly TriggeredUseBodyEntry[] {
-  return entries.flatMap((entry) => (entry.kind === "body" ? [entry] : []));
+  return entries.flatMap((entry) =>
+    Match.value(entry).pipe(
+      Match.discriminatorsExhaustive("kind")({
+        body: (body) => [body],
+        followUpAttack: () => [],
+      }),
+    ),
+  );
 }
 
 function followUpAttackEntries(
   entries: readonly TriggeredUseEntry[],
 ): readonly FollowUpAttackEntry[] {
   return entries.flatMap((entry) =>
-    entry.kind === "followUpAttack" ? [entry] : [],
+    Match.value(entry).pipe(
+      Match.discriminatorsExhaustive("kind")({
+        body: () => [],
+        followUpAttack: (followUpAttack) => [followUpAttack],
+      }),
+    ),
   );
 }
 
@@ -688,17 +786,21 @@ function usesAroundAttackDamage(
     readonly damageOrdered: boolean;
   }>(
     (current, effect) =>
-      effect.kind === "attackDamage"
-        ? { ...current, damageOrdered: true }
-        : current.damageOrdered
-          ? {
-              ...current,
-              after: [...current.after, ...entriesOfEffect(entries, effect)],
-            }
-          : {
-              ...current,
-              before: [...current.before, ...entriesOfEffect(entries, effect)],
-            },
+      Match.value(effect).pipe(
+        Match.discriminatorsExhaustive("kind")({
+          attackDamage: () => ({ ...current, damageOrdered: true }),
+          triggeredUse: (use) =>
+            current.damageOrdered
+              ? {
+                  ...current,
+                  after: [...current.after, ...entriesOfEffect(entries, use)],
+                }
+              : {
+                  ...current,
+                  before: [...current.before, ...entriesOfEffect(entries, use)],
+                },
+        }),
+      ),
     { before: [], after: [], damageOrdered: false },
   );
   const usesBefore = useBodyEntries(split.before);
@@ -765,6 +867,7 @@ function runOrderedThingsToFollowUpAttack(
   return {
     tag: "followUpAttack",
     useRef: followUpAttack.offered.useRef,
+    procedure: followUpAttack.offered.procedure,
     state: ran.state,
     shovePushes: ran.shovePushes,
     movedCreatureIds: ran.movedCreatureIds,
