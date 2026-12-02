@@ -24,6 +24,7 @@ import type {
 } from "../procedure-execution/brutal-strike.ts";
 import { BRUTAL_STRIKE_EFFECT_DECISION_CHOICES } from "../unit-feature-execution-constants.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
+import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import {
@@ -151,7 +152,12 @@ function forcefulBlowUse(input: {
         : [input.followUps.moveDecision],
     run: (state) => {
       const moved = resolveForcefulBlowMovement({
-        state,
+        state: endGrapplesAfterStraightAwayPush(
+          state,
+          input.selection.attackerId,
+          input.targetId,
+          input.effect.pushFeet,
+        ),
         attackerId: input.selection.attackerId,
         targetId: input.targetId,
         effect: input.effect,

@@ -45,6 +45,7 @@ import {
   fighterAttackSubject,
   grapplerUnitRefs,
   attackExecutionSelectionForSubjectForTest,
+  attackTargetDistanceSpatialFact,
   goblinAttackSubject,
   attackInitialTargetHole,
   attackRollHoleAfterTarget,
@@ -4659,12 +4660,9 @@ describe("battle runtime: class action features", () => {
     expect(resolved.state.combatants.get(goblinId)?.hp).toBe(
       declined.state.combatants.get(goblinId)?.hp,
     );
-    expect(resolved.state.grapples).toEqual([
-      expect.objectContaining({
-        grapplerId: fighterId,
-        targetId: goblinId,
-      }),
-    ]);
+    expect(resolved.state.grapples).toEqual([]);
+    expect(declined.state.grapples).toEqual([]);
+    expect(zeroSpeedResolution.state.grapples).toEqual(zeroSpeedState.grapples);
     expect(switchedSpeed.state.combatants.get(goblinId)?.hp).toBe(
       resolved.state.combatants.get(goblinId)?.hp,
     );
@@ -4698,6 +4696,50 @@ describe("battle runtime: class action features", () => {
       choices: [goblinId],
       requiresTableSpatialFact: true,
     });
+    const distance = (feet: number) =>
+      attackTargetDistanceSpatialFact(
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(attackSubject),
+        movementFeet(feet),
+      );
+    const statedWithinReach = {
+      kind: "grappleTargetWithinReach" as const,
+      grapplerId: fighterId,
+      targetId: goblinId,
+    };
+    for (const answer of [
+      {},
+      { spatialFacts: [] },
+      {
+        spatialFacts: [
+          {
+            kind: "grappleTargetWithinReach" as const,
+            grapplerId: wizardId,
+            targetId: goblinId,
+          },
+        ],
+      },
+      { spatialFacts: [{ ...distance(15), actorId: wizardId }] },
+      { spatialFacts: [distance(5), distance(15)] },
+      { spatialFacts: [statedWithinReach, distance(15)] },
+    ]) {
+      expect(
+        resolveBattleSubject({
+          state: afterRoll.state,
+          subject: attackSubject,
+          fills: [
+            ...brutalStrikeFirst,
+            {
+              kind: "targetChoice",
+              holeId: reach.holeId,
+              value: goblinId,
+              ...answer,
+            },
+          ],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    }
     // Pushed out of reach: no grapple, but Punch and Grab is spent.
     const outOfReach = [
       ...brutalStrikeFirst,
@@ -4705,7 +4747,7 @@ describe("battle runtime: class action features", () => {
         kind: "targetChoice" as const,
         holeId: reach.holeId,
         value: goblinId,
-        spatialFacts: [],
+        spatialFacts: [distance(15)],
       },
     ];
     const outOfReachDamage = requireHole(
@@ -4739,13 +4781,7 @@ describe("battle runtime: class action features", () => {
         kind: "targetChoice" as const,
         holeId: reach.holeId,
         value: goblinId,
-        spatialFacts: [
-          {
-            kind: "grappleTargetWithinReach" as const,
-            grapplerId: fighterId,
-            targetId: goblinId,
-          },
-        ],
+        spatialFacts: [statedWithinReach],
       },
     ];
     const freshGrapple = requireHole(
@@ -4756,6 +4792,24 @@ describe("battle runtime: class action features", () => {
       }),
       "grappleOutcome",
     );
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state: afterRoll.state,
+          subject: attackSubject,
+          fills: [
+            ...brutalStrikeFirst,
+            {
+              kind: "targetChoice",
+              holeId: reach.holeId,
+              value: goblinId,
+              spatialFacts: [distance(5)],
+            },
+          ],
+        }),
+        "grappleOutcome",
+      ).holeId,
+    ).toBe(freshGrapple.holeId);
     const freshGrappleFill = grappleOutcomeFill(freshGrapple, false);
     const freshDamage = requireHole(
       resolveBattleSubject({
