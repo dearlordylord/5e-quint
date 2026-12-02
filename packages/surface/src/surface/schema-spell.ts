@@ -1,8 +1,12 @@
 import { Effect, Schema, Tuple } from "effect";
 import {
   AbilityScore,
+  CharacterLevel,
+  ClassLevel,
   DamageDieSizeSchema,
+  ProficiencyBonus,
   SPELL_SCHOOLS,
+  SpellSlotLevel as CheckedSpellSlotLevel,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import {
@@ -442,28 +446,38 @@ export const LinearPerLevelNumberSchema = Schema.Struct({
   startingAtLevel: Schema.Finite,
 });
 
-export const ThresholdTierNumberSchema = Schema.Struct({
-  atLevel: Schema.Finite,
-  value: Schema.Finite,
-});
+function thresholdTiersForAxis<
+  Axis extends typeof LevelAxisSchema.Type,
+  Level extends Schema.Constraint,
+  Value extends Schema.Constraint,
+>(axis: Axis, level: Level, value: Value) {
+  return Schema.Struct({
+    kind: Schema.Literal("threshold_tiers"),
+    axis: Schema.Literal(axis),
+    base: value,
+    tiers: nonEmpty(Schema.Struct({ atLevel: level, value })),
+  });
+}
 
-export const ThresholdTiersNumberSchema = Schema.Struct({
-  kind: Schema.Literal("threshold_tiers"),
-  axis: LevelAxisSchema,
-  base: Schema.Finite,
-  tiers: nonEmpty(ThresholdTierNumberSchema),
-});
+function thresholdTiers<Value extends Schema.Constraint>(value: Value) {
+  return Schema.Union([
+    thresholdTiersForAxis("proficiency_bonus", ProficiencyBonus, value),
+    thresholdTiersForAxis("character", CharacterLevel, value),
+    thresholdTiersForAxis("class", ClassLevel, value),
+    thresholdTiersForAxis("slot", CheckedSpellSlotLevel, value),
+    thresholdTiersForAxis("subclass", ClassLevel, value),
+  ]);
+}
+
+export const ThresholdTiersNumberSchema = thresholdTiers(Schema.Finite);
 export const TargetCountThresholdTierSchema = Schema.Struct({
   atLevel: PositiveIntegerSchema,
   value: PositiveIntegerSchema,
 });
 
-export const TargetCountThresholdTiersSchema = Schema.Struct({
-  kind: Schema.Literal("threshold_tiers"),
-  axis: LevelAxisSchema,
-  base: PositiveIntegerSchema,
-  tiers: nonEmpty(TargetCountThresholdTierSchema),
-});
+export const TargetCountThresholdTiersSchema = thresholdTiers(
+  PositiveIntegerSchema,
+);
 
 export const DiceExprBaseSchema = Schema.Struct({
   dice: Schema.Finite,

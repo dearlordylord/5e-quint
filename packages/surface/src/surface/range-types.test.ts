@@ -1,4 +1,6 @@
+import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { RangeSchema } from "./schema-spell.ts";
 import {
   isFixedDistancePointRange,
   isThresholdTierPointRange,
@@ -11,7 +13,7 @@ describe("Surface range narrowing", () => {
       kind: "point",
       feet: 60,
     } as const satisfies Range;
-    const tiered = {
+    const tiered = Schema.decodeUnknownSync(RangeSchema)({
       kind: "point",
       feet: {
         kind: "threshold_tiers",
@@ -19,12 +21,31 @@ describe("Surface range narrowing", () => {
         base: 15,
         tiers: [{ atLevel: 5, value: 30 }],
       },
-    } as const satisfies Range;
+    });
 
     expect(isFixedDistancePointRange(fixed)).toBe(true);
     expect(isThresholdTierPointRange(fixed)).toBe(false);
     expect(isFixedDistancePointRange(tiered)).toBe(false);
     expect(isThresholdTierPointRange(tiered)).toBe(true);
+  });
+
+  test.each([
+    ["character", 0],
+    ["class", 3.5],
+    ["slot", 10],
+    ["proficiency_bonus", 7],
+  ])("rejects an invalid %s threshold of %s", (axis, atLevel) => {
+    expect(() =>
+      Schema.decodeUnknownSync(RangeSchema)({
+        kind: "point",
+        feet: {
+          kind: "threshold_tiers",
+          axis,
+          base: 15,
+          tiers: [{ atLevel, value: 30 }],
+        },
+      }),
+    ).toThrow();
   });
 
   test("does not classify non-point ranges as point ranges", () => {

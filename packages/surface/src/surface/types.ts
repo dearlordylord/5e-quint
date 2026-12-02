@@ -421,7 +421,7 @@ export type FixedDistancePointRange = Omit<PointRange, "feet"> & {
   readonly feet: number;
 };
 export type ThresholdTierPointRange = Omit<PointRange, "feet"> & {
-  readonly feet: ThresholdTiers<number>;
+  readonly feet: Exclude<PointRange["feet"], number>;
 };
 
 export function isFixedDistancePointRange(
