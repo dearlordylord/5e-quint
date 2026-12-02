@@ -9568,8 +9568,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "unarmed_strike",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "unarmed_strike"
                     },
                     {
                       "target": "creature",
@@ -12467,8 +12467,8 @@
                     "filter": {
                       "anyOf": [
                         {
-                          "attackSource": "weapon",
-                          "target": "creature"
+                          "target": "creature",
+                          "attackSource": "weapon"
                         }
                       ]
                     }
@@ -12494,8 +12494,8 @@
                     "filter": {
                       "anyOf": [
                         {
-                          "attackSource": "weapon",
-                          "turn": "your_turn"
+                          "turn": "your_turn",
+                          "attackSource": "weapon"
                         }
                       ]
                     }
@@ -12689,9 +12689,9 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "weapon",
                       "attackRange": "melee",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "weapon"
                     }
                   ]
                 }
@@ -12731,8 +12731,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "weapon",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "weapon"
                     }
                   ]
                 }
@@ -12791,8 +12791,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "weapon",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "weapon"
                     }
                   ]
                 }
@@ -12823,8 +12823,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "weapon",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "weapon"
                     }
                   ]
                 }
@@ -12860,8 +12860,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "weapon",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "weapon"
                     }
                   ]
                 }
@@ -12894,8 +12894,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "weapon",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "weapon"
                     }
                   ]
                 }
@@ -12935,8 +12935,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "weapon",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "weapon"
                     }
                   ]
                 }
@@ -110867,8 +110867,8 @@
                 "filter": {
                   "anyOf": [
                     {
-                      "attackSource": "unarmed_strike",
-                      "target": "creature"
+                      "target": "creature",
+                      "attackSource": "unarmed_strike"
                     },
                     {
                       "target": "creature",
