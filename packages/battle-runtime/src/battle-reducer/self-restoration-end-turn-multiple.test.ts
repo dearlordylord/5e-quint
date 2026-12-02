@@ -170,12 +170,14 @@ function opening() {
     session,
     advanceCaster(deafness.state),
   );
-  const retreat = discoverBattleActs(targetTurn).find(
-    (act) =>
+  const retreat = discoverBattleActs(targetTurn).find((act) => {
+    const spell = battleActSpellSlotPresentation(act);
+    return (
       act.subject.tag === "bonusActionDashSpell" &&
       act.subject.actorId === spellTargetId &&
-      battleActSpellSlotPresentation(act)?.invocation.slotLevel === 1,
-  );
+      spell?.invocation.slotLevel === 1
+    );
+  });
   if (retreat?.subject.tag !== "bonusActionDashSpell") {
     throw new Error("Expected the Monk's Expeditious Retreat Dash spell.");
   }

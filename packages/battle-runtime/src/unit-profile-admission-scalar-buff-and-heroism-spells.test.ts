@@ -11,7 +11,6 @@ import type {
   BattleActiveEffect,
   BattleSpellSpeedModifierEffect,
 } from "./active-effect/types.ts";
-import type { SpeedModifierChange } from "./active-effect/speed-modifier.ts";
 import aidInput from "../../surface/content/aid.json";
 import falseLifeInput from "../../surface/content/false_life.json";
 import heroismInput from "../../surface/content/heroism.json";
@@ -485,8 +484,7 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
     const expiringTarget = {
       ...target,
       activeEffects: target.activeEffects.map((effect) =>
-        isSpellSpeedModifierFrom(effect, spellCasterId) &&
-        !("lethargyConditionEffectRef" in effect)
+        isSpellSpeedDeltaFrom(effect, spellCasterId)
           ? {
               ...effect,
               expiresAt: {
@@ -3692,13 +3690,14 @@ function shieldOfFaithWithObjectTarget(): ReturnType<typeof spellRecord> {
   } as ReturnType<typeof spellRecord>;
 }
 
-function isSpellSpeedModifierFrom(
+function isSpellSpeedDeltaFrom(
   effect: BattleActiveEffect,
   casterId: CombatantId,
-): effect is BattleSpellSpeedModifierEffect<SpeedModifierChange["kind"]> {
+): effect is BattleSpellSpeedModifierEffect<"delta"> {
   return (
     effect.kind === "speedModifier" &&
     effect.overlap.kind === "sameSpell" &&
+    effect.change.kind === "delta" &&
     effect.sourceCombatantId === casterId
   );
 }

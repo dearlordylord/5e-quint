@@ -175,25 +175,21 @@ export function spellEndTargetStateLethargyOwnershipIsValid(
       (candidate) => candidate.effectRef === effect.lethargyConditionEffectRef,
     );
     return (
-      condition === undefined ||
-      lethargyConditionMatchesSpeedLimit(condition, effect)
+      condition === undefined || isLethargyConditionPartner(condition, effect)
     );
   });
 }
 
-function lethargyConditionMatchesSpeedLimit(
+function isLethargyConditionPartner(
   condition: BattleCreatureState["activeEffects"][number],
   effect: BattleSpellSpeedModifierEffect<"zero">,
 ): boolean {
-  if (
-    condition.kind !== "spellCondition" ||
-    condition.condition !== "incapacitated" ||
-    condition.sourceCombatantId !== effect.sourceCombatantId ||
-    condition.sourceProcedureRef !== effect.sourceProcedureRef ||
-    condition.expiresAt.kind !== "endOfTurn"
-  )
-    return false;
   return (
+    condition.kind === "spellCondition" &&
+    condition.condition === "incapacitated" &&
+    condition.sourceCombatantId === effect.sourceCombatantId &&
+    condition.sourceProcedureRef === effect.sourceProcedureRef &&
+    condition.expiresAt.kind === "endOfTurn" &&
     condition.expiresAt.combatantId === effect.expiresAt.combatantId &&
     condition.expiresAt.round === effect.expiresAt.round
   );
