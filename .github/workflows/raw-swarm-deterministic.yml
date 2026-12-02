@@ -1,4 +1,5 @@
 name: Retain exact declaration evidence
+run-name: Declaration evidence for ${{ inputs.source_sha }}
 
 on:
   workflow_dispatch:
@@ -58,4 +59,5 @@ jobs:
           name: declarations-${{ inputs.source_sha }}
           path: .audit/declarations/hosted
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 2
