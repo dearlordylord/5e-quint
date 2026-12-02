@@ -1292,6 +1292,9 @@ function classFeatureBattleResourceForUnit(
   ) {
     return unit.mechanics.resource;
   }
+  if (unit.mechanics.family === "martial_arts_self_healing") {
+    return unit.mechanics.resource;
+  }
   if (unit.mechanics.family === "resource_container") {
     return activationResourceIsSupportedByBattleForUnit(
       unit,

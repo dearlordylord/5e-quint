@@ -680,3 +680,5 @@
 {"unitId":"species_dragonborn_draconic_flight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-DRAGONBORN-FLIGHT","ownerPath":"packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts"}}
 {"unitId":"species_goliath_large_form","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-LARGE-FORM","ownerPath":"packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"}}
 {"unitId":"rogue_slippery_mind","evidence":{"tag":"deterministic-admission-projection","taskId":"ROGUE-SLIPPERY-MIND","ownerPath":"packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"}}
+{"unitId":"monk_wholeness_of_body","evidence":{"tag":"deterministic-admission-projection","taskId":"GH797-MONK-WHOLENESS-OF-BODY","ownerPath":"packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"}}
+{"unitId":"monk_wholeness_of_body","evidence":{"tag":"selected-identity-replay","taskId":"GH797-MONK-WHOLENESS-OF-BODY","ownerPath":"packages/character-battle-runtime/src/index.test.ts"}}

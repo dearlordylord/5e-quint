@@ -20,6 +20,8 @@ import {
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
   DRACONIC_ANCESTRY_DAMAGE_TYPES,
   DRACONIC_ANCESTRY_DAMAGE_TYPE_HOLE_ID,
+  MARTIAL_ARTS_BASE_DIE_SIZE,
+  MARTIAL_ARTS_DIE_TIERS,
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
   ONGOING_FEATURE_WILD_SHAPE_RETENTIONS,
   PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
@@ -669,16 +671,38 @@ export const ExtraActionGrantProcedureExecutionSchema = Schema.Struct({
   restriction: ActionRestrictionSchema,
 });
 
-export const SelfBonusActionHealingProcedureExecutionSchema = Schema.Struct({
-  kind: Schema.Literal("selfBonusActionHealing"),
-  dice: Schema.Finite,
-  dieSize: Schema.Finite,
-  flatBase: Schema.Finite,
-  flatPerLevel: Schema.Finite,
-  startingAtLevel: Schema.Finite,
-  className: Schema.Literals(CLASS_NAMES),
-  classLevel: ClassLevel,
-});
+const selfBonusActionHealingKind = Schema.Literal("selfBonusActionHealing");
+
+export const SelfBonusActionHealingProcedureExecutionSchema = Schema.Union([
+  Schema.Struct({
+    kind: selfBonusActionHealingKind,
+    dice: Schema.Finite,
+    dieSize: Schema.Finite,
+    abilityHealing: Schema.optionalKey(Schema.Never),
+    flatBase: Schema.Finite,
+    flatPerLevel: Schema.Finite,
+    startingAtLevel: Schema.Finite,
+    className: Schema.Literals(CLASS_NAMES),
+    classLevel: ClassLevel,
+  }),
+  Schema.Struct({
+    kind: selfBonusActionHealingKind,
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literals([
+      MARTIAL_ARTS_BASE_DIE_SIZE,
+      ...MARTIAL_ARTS_DIE_TIERS.map(({ dieSize }) => dieSize),
+    ]),
+    abilityHealing: Schema.Struct({
+      ability: Schema.Literal("wis"),
+      minimum: Schema.Literal(1),
+    }),
+    flatBase: Schema.optionalKey(Schema.Never),
+    flatPerLevel: Schema.optionalKey(Schema.Never),
+    startingAtLevel: Schema.optionalKey(Schema.Never),
+    className: Schema.optionalKey(Schema.Never),
+    classLevel: Schema.optionalKey(Schema.Never),
+  }),
+]);
 
 export const BonusActionHealingMovementRiderProcedureExecutionSchema =
   Schema.Struct({

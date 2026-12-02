@@ -479,6 +479,16 @@ export function traceClassFeatureMechanics(
         });
         return [cantripId];
       },
+      martial_arts_self_healing: (m) => {
+        const id = ids("martialArtsSelfHealing");
+        nodes.push({
+          id,
+          category: "procedure",
+          atomKind: m.family,
+          label: `Bonus Action: heal Martial Arts die + Wisdom (minimum ${m.healing.amount.minimum})\nWisdom uses (minimum ${m.resource.cap.minimum}), reset on Long Rest`,
+        });
+        return [id];
+      },
       initiative_focus_recovery: (m) => {
         return [traceInitiativeFocusRecoveryMechanics(m, nodes, edges, ids)];
       },

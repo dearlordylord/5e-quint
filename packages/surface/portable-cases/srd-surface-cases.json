@@ -6562,6 +6562,10 @@
               {
                 "unitId": "monk_open_hand_technique",
                 "level": 3
+              },
+              {
+                "unitId": "monk_wholeness_of_body",
+                "level": 6
               }
             ],
             "provenance": {
@@ -9713,6 +9717,44 @@
               "section": "classes.md:5264-5274"
             },
             "rulesExcerpt": "#### Level 3: Open Hand Technique\n\nWhenever you hit a creature with an attack granted by your Flurry of Blows, you can impose one of the following effects on that target.\n\n**Addle.** The target can't make Opportunity Attacks until the start of its next turn.\n\n**Push.** The target must succeed on a Strength saving throw or be pushed up to 15 feet away from you.\n\n**Topple.** The target must succeed on a Dexterity saving throw or have the Prone condition.\n\n#### Level 6: Wholeness of Body"
+          },
+          {
+            "id": "monk_wholeness_of_body",
+            "name": "Wholeness of Body",
+            "kind": "class_feature",
+            "acquiredAtLevel": 6,
+            "className": "monk",
+            "mechanics": {
+              "family": "martial_arts_self_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "resource": {
+                "kind": "use_count",
+                "cap": {
+                  "kind": "ability_modifier",
+                  "ability": "wis",
+                  "minimum": 1
+                }
+              },
+              "resetCadence": {
+                "kind": "long_rest"
+              },
+              "healing": {
+                "kind": "heal_hp",
+                "target": "self",
+                "amount": {
+                  "kind": "martial_arts_die_plus_ability_modifier",
+                  "ability": "wis",
+                  "minimum": 1
+                }
+              }
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md:5274-5278"
+            },
+            "rulesExcerpt": "#### Level 6: Wholeness of Body\n\nYou gain the ability to heal yourself. As a Bonus Action, you can roll your Martial Arts die. You regain a number of Hit Points equal to the number rolled plus your Wisdom modifier (minimum of 1 Hit Point regained).\n\nYou can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest."
           },
           {
             "id": "ranger_ability_score_improvement_l4",
@@ -110349,6 +110391,10 @@
               {
                 "unitId": "monk_open_hand_technique",
                 "level": 3
+              },
+              {
+                "unitId": "monk_wholeness_of_body",
+                "level": 6
               }
             ],
             "provenance": {
@@ -113538,6 +113584,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[21].featureGrants[1].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_wholeness_of_body",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[22].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "paladin_oath_of_devotion_spells",
@@ -114715,6 +114768,13 @@
               "path": "$.units[21].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "monk_open_hand_technique",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[21].featureGrants[1].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_wholeness_of_body",
               "relation": "unit-reference"
             },
             {

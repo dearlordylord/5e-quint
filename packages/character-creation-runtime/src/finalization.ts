@@ -6559,6 +6559,9 @@ function supportedCharacterBuildResourceForUnit(
   )
     return undefined;
   const mechanics = projection.value.facts.mechanics;
+  if (mechanics.family === "martial_arts_self_healing") {
+    return { unitId: unit.id, resource: mechanics.resource };
+  }
   const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
   if (restExhaustionActivation !== undefined) {
     return { unitId: unit.id, resource: restExhaustionActivation.resource };

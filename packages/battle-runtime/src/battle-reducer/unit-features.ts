@@ -162,7 +162,6 @@ import {
   ongoingFeatureIsAvailable,
   sacredWeaponHeldMeleeWeapons,
   selfBonusActionHealingRollHole,
-  selfBonusActionHealingRollHoleId,
   wildShapeEquipmentDispositionHole,
 } from "./unit-feature-discovery.ts";
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
@@ -3199,11 +3198,14 @@ export function resolveSelfBonusActionHealingUnitFeature(
     );
   }
 
-  const healingRoll = selfBonusActionHealingRollFill(
-    input.fills.filter(
-      (fill) => fill.holeId === selfBonusActionHealingRollHoleId(),
-    ),
+  const hole = selfBonusActionHealingRollHole(
     unitFeature,
+    input.subject.procedureRef,
+  );
+  const healingRoll = selfBonusActionHealingRollFill(
+    input.fills.filter((fill) => fill.holeId === hole.holeId),
+    unitFeature,
+    hole.holeId,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (healingRoll.tag === "invalid") {
@@ -3216,17 +3218,18 @@ export function resolveSelfBonusActionHealingUnitFeature(
       return invalidResult(
         input.state,
         "invalidFill",
-        "Second Wind healing roll fill does not match its hole.",
+        unitFeature.abilityHealing === undefined
+          ? "Second Wind healing roll fill does not match its hole."
+          : "Self-healing roll fill does not match its hole.",
       );
     }
-    return needsHolesResult(input.state, input.subject, [
-      selfBonusActionHealingRollHole(unitFeature),
-    ]);
+    return needsHolesResult(input.state, input.subject, [hole]);
   }
 
   const healingAmount = selfBonusActionHealingAmount(
     unitFeature,
     healingRoll.value,
+    actor,
   );
   const healedState = {
     ...input.state,
@@ -3242,9 +3245,7 @@ export function resolveSelfBonusActionHealingUnitFeature(
     subject: input.subject,
     actor,
     resourcePoolRef: resource.resourcePoolRef,
-    fills: input.fills.filter(
-      (fill) => fill.holeId !== selfBonusActionHealingRollHoleId(),
-    ),
+    fills: input.fills.filter((fill) => fill.holeId !== hole.holeId),
   });
   if (movement.tag === "result") return movement.result;
   return finishSelfBonusActionHealingUnitFeature(
@@ -3454,15 +3455,13 @@ function activateOngoingFeatureUnitFeature(
 export function selfBonusActionHealingRollFill(
   fills: readonly BattleFill[],
   unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
+  expectedHoleId: BattleFill["holeId"],
 ): UnitFeatureRolledDiceFill {
   let healingRoll:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
   for (const fill of fills) {
-    if (
-      fill.kind === "rolledDice" &&
-      fill.holeId === selfBonusActionHealingRollHoleId()
-    ) {
+    if (fill.kind === "rolledDice" && fill.holeId === expectedHoleId) {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
       if (healingRoll !== undefined) {
         /* v8 ignore next -- @preserve -- Malformed Unit-feature fill set: this validation result rejects duplicate, mismatched, out-of-range, or mechanically contradictory feature fills. */
@@ -3504,6 +3503,7 @@ export function selfBonusActionHealingStaleMessage(): string {
 export function selfBonusActionHealingAmount(
   unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
   healingRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  actor: CharacterBattleCreatureState,
 ): number {
   const diceTotal = healingRoll.value.reduce(
     (total, group) =>
@@ -3514,6 +3514,14 @@ export function selfBonusActionHealingAmount(
       ),
     0,
   );
+  if (unitFeature.abilityHealing !== undefined) {
+    const { ability, minimum } = unitFeature.abilityHealing;
+    return Math.max(
+      minimum,
+      diceTotal +
+        scoreModifier(actor.origin.d20Statistics.abilityScores[ability]),
+    );
+  }
   return (
     diceTotal +
     unitFeature.flatBase +

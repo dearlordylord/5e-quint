@@ -22,6 +22,7 @@ import {
   characterBattleResourceMaxUsesForExecutionFacts,
   characterBattleResourceSupportedForUnit,
   resourceFeatureExecutionFacts,
+  scoreModifier,
   type BattleCreatureState,
   type BattleStateInitIssue,
   type BattleRuntimeSession,
@@ -63,6 +64,7 @@ import {
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import {
   CONDITIONS,
+  abilityModifier,
   resourceCount,
   type Condition,
   type Hp,
@@ -945,6 +947,7 @@ function characterResourceExpendituresFromBattle(input: {
     {
       resources: battleResources,
       classLevels: input.combatant.origin.classLevels,
+      abilityScores: input.combatant.origin.d20Statistics.abilityScores,
       sheetResources: sheetResources.success,
     },
   );
@@ -990,6 +993,7 @@ type CharacterSheetBattlePointPoolExpenditure = Extract<
 function characterSheetResourceExpendituresByKindFromBattle(input: {
   readonly resources: readonly OwnedCharacterBattleResource[];
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   {
@@ -1006,6 +1010,7 @@ function characterSheetResourceExpendituresByKindFromBattle(input: {
     const expenditure = characterSheetResourceExpenditureFromBattle({
       resource,
       classLevels: input.classLevels,
+      abilityScores: input.abilityScores,
       sheetResources: input.sheetResources,
     });
     if (Result.isFailure(expenditure)) {
@@ -1055,7 +1060,7 @@ function validateCharacterBattleResourceClassOwnership(input: {
  */
 type CharacterBattleOwnedSheetResources = {
   readonly battleFreeCastKeys: ReadonlySet<string>;
-  readonly battleUseCountResourceUnitIds: ReadonlySet<CharacterSheetUseCountResourceUnitId>;
+  readonly battleUseCountResourceUnitIds: ReadonlySet<UnitRecord["id"]>;
   readonly battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>;
 };
 
@@ -1105,8 +1110,7 @@ function characterBattleResourceUnitIds(input: {
         : [freeCastResourceKey(resource.ownership.unit.id, spellId)];
     }),
   );
-  const battleUseCountResourceUnitIds =
-    new Set<CharacterSheetUseCountResourceUnitId>();
+  const battleUseCountResourceUnitIds = new Set<UnitRecord["id"]>();
   const battlePointPoolResourceUnitIds =
     new Set<CharacterSheetPointPoolResourceUnitId>();
   for (const resource of input.resources) {
@@ -1134,6 +1138,7 @@ function characterBattleResourceUnitIds(input: {
 function characterSheetResourceExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleResource;
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   CharacterSheetBattleResourceExpenditure | null,
@@ -1166,6 +1171,7 @@ function characterSheetResourceExpenditureFromBattle(input: {
 function characterSheetUnitUseCountExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleUnitResource;
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   Exclude<
@@ -1252,6 +1258,7 @@ function characterSheetClassFeatureFreeCastExpenditureFromBattle(input: {
 function characterSheetUseCountExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleUnitResource;
   readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
   readonly sheetResources: readonly CharacterSheetResourceState[];
 }): Result.Result<
   Extract<
@@ -1264,11 +1271,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
     input.resource,
   );
   if (unitId === null) return Result.succeed(null);
-  const maxUses = characterBattleResourceMaxUsesForExecutionFacts({
-    unit: input.resource.ownership.unit,
-    resource: ownedResourceExecutionFacts(input.resource),
-    classLevels: input.classLevels,
-  });
+  const maxUses = characterBattleUseCountCapacity(input);
   if (
     maxUses === undefined ||
     input.resource.state.usesRemaining === undefined
@@ -1307,8 +1310,28 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   });
 }
 
+function characterBattleUseCountCapacity(input: {
+  readonly resource: OwnedCharacterBattleUnitResource;
+  readonly classLevels: CharacterBattleClassLevels;
+  readonly abilityScores: CharacterBattleCreatureState["origin"]["d20Statistics"]["abilityScores"];
+}): ResourceCount | undefined {
+  const resource = ownedResourceExecutionFacts(input.resource);
+  const capAbilityModifier =
+    resource.kind === "use_count" && resource.cap.kind === "ability_modifier"
+      ? abilityModifier(
+          scoreModifier(input.abilityScores[resource.cap.ability]),
+        )
+      : undefined;
+  return characterBattleResourceMaxUsesForExecutionFacts({
+    unit: input.resource.ownership.unit,
+    resource,
+    ...(capAbilityModifier === undefined ? {} : { capAbilityModifier }),
+    classLevels: input.classLevels,
+  });
+}
+
 function characterSheetUseCountExpenditureFromRemainingUses(input: {
-  readonly unitId: CharacterSheetUseCountResourceUnitId;
+  readonly unitId: UnitRecord["id"];
   readonly maxUses: ResourceCount;
   readonly usesRemaining: ResourceCount;
 }): Result.Result<
@@ -1471,7 +1494,6 @@ function retainedCharacterSheetResourceExpenditure(
         freeCastResourceKey(expenditure.sourceUnitId, expenditure.spellId),
       )) &&
     (expenditure.tag !== "useCountResource" ||
-      !isCharacterSheetUseCountResourceUnitId(expenditure.unitId) ||
       !battleUseCountResourceUnitIds.has(expenditure.unitId)) &&
     (expenditure.tag !== "pointPoolResource" ||
       !isCharacterSheetPointPoolResourceUnitId(expenditure.unitId) ||
@@ -1792,12 +1814,22 @@ function characterBattleOwnedUnitResource(input: {
 
 function characterSheetUseCountResourceUnitIdForBattleResource(
   resource: OwnedCharacterBattleResource,
-): CharacterSheetUseCountResourceUnitId | null {
-  return resource.tag === "unitResource" &&
-    resource.state.resource.kind === "use_count" &&
-    isCharacterSheetUseCountResourceUnitId(resource.ownership.unit.id)
-    ? resource.ownership.unit.id
-    : null;
+): UnitRecord["id"] | null {
+  if (
+    resource.tag !== "unitResource" ||
+    resource.state.resource.kind !== "use_count"
+  )
+    return null;
+  const unit = resource.ownership.unit;
+  if (ownsMartialArtsHealingResource(unit)) return unit.id;
+  return isCharacterSheetUseCountResourceUnitId(unit.id) ? unit.id : null;
+}
+
+function ownsMartialArtsHealingResource(unit: UnitRecord): boolean {
+  return (
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "martial_arts_self_healing"
+  );
 }
 
 function sheetPointPoolResourceCapacity(input: {
@@ -1819,7 +1851,7 @@ function sheetPointPoolResourceCapacity(input: {
 
 function sheetUseCountResourceCapacity(input: {
   readonly sheetResources: readonly CharacterSheetResourceState[];
-  readonly unitId: CharacterSheetUseCountResourceUnitId;
+  readonly unitId: UnitRecord["id"];
 }): Result.Result<ResourceCount, CharacterSheetBattleHandoffIssue> {
   const resource = input.sheetResources.find(
     (candidate) =>

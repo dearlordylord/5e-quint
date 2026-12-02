@@ -814,6 +814,13 @@
           },
           {
             "code": "dangling-authored-dependency",
+            "path": "$.units[21].featureGrants[1].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_wholeness_of_body",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
             "path": "$.units[22].featureGrants[0].unitId",
             "targetKind": "unit",
             "targetId": "paladin_oath_of_devotion_spells",

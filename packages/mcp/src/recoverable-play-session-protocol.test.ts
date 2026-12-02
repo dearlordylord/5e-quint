@@ -29,7 +29,12 @@ import {
   createAndFinalizeElfWizardFiveWithCounterspell,
   createBaselineCharacterSession,
   rolledDiceFill,
+  statBlockCombatant,
 } from "../test-support/mcp-acceptance-scenarios.ts";
+import {
+  loadoutHoleId,
+  unitHoleId,
+} from "../test-support/creation-hole-ids.ts";
 import { characterIdFromDraftId } from "./session-store.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { createDndMcpHttpServer as createBaseDndMcpHttpServer } from "./public-http-server.ts";
@@ -410,6 +415,153 @@ describe("recoverable Play Session protocol", () => {
       } finally {
         await connection.close();
         recovered.close();
+      }
+    },
+    TEST_TIMEOUT,
+  );
+
+  test(
+    "recovers the authenticated Wholeness of Body healing roll and spends one use",
+    async () => {
+      const directory = await mkdtemp(join(tmpdir(), "dnd-wholeness-replay-"));
+      temporaryDirectories.push(directory);
+      const databasePath = join(directory, "play-sessions.sqlite");
+      const repository = openRepository(databasePath);
+      const regular = await connectClient(repository);
+      const chatgpt = await connectClient(repository, "chatgpt");
+      const readBattle = (client: Client, playSessionId: string) =>
+        callStructuredTool(client, {
+          name: "read_battle_state",
+          arguments: { playSessionId },
+        }).then(operationResult);
+      const prepared = await (async () => {
+        try {
+          const direct = await prepareWholenessBattle(regular.client);
+          const settled = operationResult(
+            await callStructuredTool(regular.client, {
+              name: "fill_battle_hole",
+              arguments: {
+                playSessionId: direct.playSessionId,
+                subject: direct.subject,
+                fill: rolledDiceFill(direct.holeId, [[4]]),
+              },
+            }),
+          );
+          expect(settled.result).toMatchObject({ tag: "resolved" });
+          const expected = wholenessBattleFacts(settled);
+          expect(expected).toEqual({
+            hp: direct.before.hp + 7,
+            bonusActionAvailable: false,
+            usesRemaining: [1, 2, 3, 6],
+          });
+
+          await expectWholenessSheetSpend(regular.client, direct.playSessionId);
+
+          const replay = await prepareWholenessBattle(regular.client);
+          expect(replay.before).toEqual(direct.before);
+          retainAcceptancePlaySessionAccess(chatgpt.client, {
+            playSessionId: replay.playSessionId,
+          });
+          const started = operationResult(
+            await callStructuredTool(chatgpt.client, {
+              name: "heal_self",
+              arguments: {
+                playSessionId: replay.playSessionId,
+                subject: replay.subject,
+              },
+            }),
+          );
+          expect(started.result).toMatchObject({ tag: "needsHoles" });
+          expectWholenessFrontier(started, replay);
+          return { replay, expected };
+        } finally {
+          await Promise.allSettled([regular.close(), chatgpt.close()]);
+          repository.close();
+        }
+      })();
+
+      const { replay, expected } = prepared;
+      const recovered = openRepository(databasePath);
+      const http = createDndMcpHttpServer({
+        playSessionRepository: recovered,
+        toolSurface: "chatgpt",
+      });
+      let client: Client | undefined;
+      try {
+        client = await connectHttpClient(await listen(http));
+        retainAcceptancePlaySessionAccess(client, {
+          playSessionId: replay.playSessionId,
+        });
+        const provide = {
+          name: "provide_battle_input",
+          arguments: { playSessionId: replay.playSessionId },
+        };
+        expectWholenessFrontier(
+          await readBattle(client, replay.playSessionId),
+          replay,
+        );
+        const wrongHole = await callToolWithAccess(client, {
+          ...provide,
+          arguments: {
+            ...provide.arguments,
+            fill: rolledDiceFill("battle:unrelated-wholeness-roll", [[4]]),
+          },
+        });
+        expect(wrongHole.isError).toBe(true);
+        expect(wrongHole.structuredContent).toMatchObject({
+          operation: {
+            result: { details: { code: "BATTLE_FILL_HOLE_MISMATCH" } },
+          },
+        });
+        expectWholenessFrontier(
+          await readBattle(client, replay.playSessionId),
+          replay,
+        );
+
+        const invalidFace = operationResult(
+          await callStructuredTool(client, {
+            ...provide,
+            arguments: {
+              ...provide.arguments,
+              fill: rolledDiceFill(replay.holeId, [[9]]),
+            },
+          }),
+        );
+        expect(invalidFace.result).toMatchObject({
+          tag: "invalid",
+          reason: "invalidFill",
+        });
+        expectWholenessFrontier(
+          await readBattle(client, replay.playSessionId),
+          replay,
+        );
+        const resumed = operationResult(
+          await callStructuredTool(client, {
+            ...provide,
+            arguments: {
+              ...provide.arguments,
+              fill: rolledDiceFill(replay.holeId, [[4]]),
+            },
+          }),
+        );
+        expect(resumed.result).toMatchObject({ tag: "resolved" });
+        expect(wholenessBattleFacts(resumed)).toEqual(expected);
+        const after = await readBattle(client, replay.playSessionId);
+        expect(objectField(battleEnvelope(after), "frontier").kind).toBe(
+          "acts",
+        );
+        expect(wholenessBattleFacts(after)).toEqual(expected);
+        await expectWholenessSheetSpend(client, replay.playSessionId);
+      } finally {
+        try {
+          await client?.close();
+        } finally {
+          try {
+            await close(http);
+          } finally {
+            recovered.close();
+          }
+        }
       }
     },
     TEST_TIMEOUT,
@@ -1875,6 +2027,290 @@ function cancellationArguments(result: unknown) {
       }),
     }),
   )(result).chatGptBattleOperations.cancellation.arguments;
+}
+
+const wholenessActor = "wholeness-monk";
+const wholenessEnemy = "wholeness-goblin";
+const wholenessUnit = "monk_wholeness_of_body";
+const wholenessDraftId = "draft:recoverable-wholeness";
+const wholenessCharacterId = characterIdFromDraftId(
+  characterDraftId(wholenessDraftId),
+);
+
+async function prepareWholenessBattle(client: Client) {
+  const createdSession = await callStructuredTool(client, {
+    name: "create_play_session",
+    arguments: {},
+  });
+  const playSessionId = stringField(createdSession, "playSessionId");
+  const invoke = async (name: string, args: Record<string, unknown> = {}) =>
+    operationResult(
+      await callStructuredTool(client, {
+        name,
+        arguments: { playSessionId, ...args },
+      }),
+    );
+  const draftId = wholenessDraftId;
+  const created = await callStructuredTool(client, {
+    name: "create_character_draft",
+    arguments: { playSessionId, draftId },
+  });
+  const classPath = Array.from({ length: 6 }, () => "class_monk");
+  const choice = (holeId: string, ...optionIds: string[]) => ({
+    kind: "choice",
+    holeId,
+    optionIds,
+  });
+  const apply = async (expectedRevision: number, fills: readonly unknown[]) => {
+    const outcome = await invoke("apply_character_creation_choices", {
+      draftId,
+      expectedRevision,
+      fills,
+    });
+    expect(outcome.result).toMatchObject({ tag: "accepted" });
+  };
+  await apply(0, [
+    discoveredProgressionFill(created, classPath),
+    choice("cc:draft:draft.background", "background_soldier"),
+    choice("cc:draft:draft.species", "species_orc"),
+    {
+      kind: "abilityScores",
+      holeId: "cc:draft:draft.abilityScoreGeneration",
+      method: "standardArray",
+      value: { str: 10, dex: 15, con: 13, int: 12, wis: 14, cha: 8 },
+    },
+    choice("cc:draft:draft.languages", "Dwarvish", "Goblin"),
+    choice("cc:draft:draft.alignment", "lawful_good"),
+  ]);
+  const improvement = "monk_ability_score_improvement_l4";
+  await apply(1, [
+    choice(
+      unitHoleId("class_monk", "class_skill_proficiency_choice"),
+      "acrobatics",
+      "stealth",
+    ),
+    choice(
+      unitHoleId("class_monk", "class_tool_proficiency_choice"),
+      "tool:tool_lute",
+    ),
+    choice(
+      unitHoleId("class_monk", "class_subclass_choice"),
+      "subclass_monk_warrior_of_the_open_hand",
+    ),
+    choice(
+      unitHoleId(improvement, "class_feature_feat_choice"),
+      "feat_ability_score_improvement",
+    ),
+    choice(
+      unitHoleId("background_soldier", "background_ability_score_increase"),
+      "two_and_one:str:con",
+    ),
+    choice(
+      unitHoleId("background_soldier", "background_tool_choice"),
+      "tool_dice_set",
+    ),
+    choice(unitHoleId("class_monk", "class_equipment_choice"), "option_b"),
+    choice(
+      unitHoleId("background_soldier", "background_equipment_choice"),
+      "option_b",
+    ),
+  ]);
+  await apply(2, [
+    choice(
+      unitHoleId(improvement, "class_feature_ability_score_increase_choice"),
+      "ability_score:wis:+2:max20",
+    ),
+    choice(
+      unitHoleId("class_monk", "equipment_purchase"),
+      "weapon_quarterstaff",
+    ),
+  ]);
+  await apply(3, [
+    choice(
+      loadoutHoleId("weapon_quarterstaff", "weapon"),
+      "wielded_one_handed",
+    ),
+  ]);
+  expect(
+    (await invoke("finalize_character", { draftId })).finalization,
+  ).toMatchObject({ tag: "ready" });
+  await invoke("start_battle", {
+    battleId: "battle:recoverable-wholeness",
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      statBlockCombatant(wholenessEnemy, "stat_block_goblin_warrior", 20, [
+        { ammunition: "arrow", remaining: 20 },
+      ]),
+      {
+        kind: "characterSession",
+        characterId: wholenessCharacterId,
+        combatantId: wholenessActor,
+        initiative: 10,
+        ammunitionStocks: [],
+      },
+    ],
+  });
+  const initial = await invoke("discover_battle_acts");
+  const attack = attackSubjectFromActs(initial, wholenessEnemy, "Scimitar");
+  const attackFill = (fill: unknown) =>
+    invoke("fill_battle_hole", { subject: attack, fill });
+  const startedAttack = await attackFill(
+    attackTargetFill(attack, wholenessActor),
+  );
+  const roll = battleHole(startedAttack, "attackRoll");
+  const bonus = roll.attackBonus;
+  if (typeof bonus !== "number")
+    throw new Error("Expected the goblin's attack bonus.");
+  const hit = await attackFill(attackRollFill(18 + bonus, 18));
+  const reaction = objectField(battleEnvelope(hit), "frontier");
+  expect(reaction.kind).toBe("interruptDecision");
+  const decision = objectField(reaction, "decisionHole");
+  const declined = await attackFill({
+    kind: "interruptDecision",
+    holeId: stringField(decision, "holeId"),
+    value: { kind: "decline", responderId: wholenessActor },
+  });
+  await attackFill(
+    rolledDiceFill(stringField(battleHole(declined, "rolledDice"), "holeId"), [
+      [6],
+    ]),
+  );
+  const available = await invoke("end_turn", { actorId: wholenessEnemy });
+  const acts = objectField(battleEnvelope(available), "frontier");
+  const offered = arrayField(acts, "acts")
+    .filter(isJsonObject)
+    .filter(
+      (act) =>
+        isJsonObject(act.presentation) &&
+        act.presentation.kind === "unit" &&
+        act.presentation.unitId === wholenessUnit,
+    );
+  const [act] = offered;
+  expect(offered).toHaveLength(1);
+  if (act === undefined)
+    throw new Error("Expected an earned Wholeness of Body act.");
+  const subject = objectField(act, "subject");
+  expect(subject).toMatchObject({
+    tag: "unitFeature",
+    actorId: wholenessActor,
+  });
+  const hole = singleBattleHole(act, "initialHoles", "rolledDice");
+  expect(hole.label).toBe("Self-healing (1d8)");
+  const before = wholenessBattleFacts(available);
+  expect(wholenessBattleFacts(initial).hp - before.hp).toBe(8);
+  expect(before).toMatchObject({
+    bonusActionAvailable: true,
+    usesRemaining: [1, 3, 3, 6],
+  });
+  return {
+    playSessionId,
+    subject,
+    holeId: stringField(hole, "holeId"),
+    before,
+  };
+}
+
+function battleEnvelope(result: Readonly<Record<string, unknown>>) {
+  return objectField(result, "envelope");
+}
+
+function battleHole(result: Readonly<Record<string, unknown>>, kind: string) {
+  return singleBattleHole(
+    objectField(battleEnvelope(result), "frontier"),
+    "holes",
+    kind,
+  );
+}
+
+function singleBattleHole(
+  result: Readonly<Record<string, unknown>>,
+  field: string,
+  kind: string,
+) {
+  const matching = arrayField(result, field)
+    .filter(isJsonObject)
+    .filter((hole) => hole.kind === kind);
+  const [hole] = matching;
+  if (matching.length !== 1 || hole === undefined)
+    throw new Error(`Expected one ${kind} hole.`);
+  return hole;
+}
+
+function wholenessBattleFacts(result: Readonly<Record<string, unknown>>) {
+  const checkpoint = objectField(battleEnvelope(result), "checkpoint");
+  const monk = arrayField(checkpoint, "combatants")
+    .filter(isJsonObject)
+    .find((combatant) => combatant.combatantId === wholenessActor);
+  if (monk === undefined || typeof monk.hp !== "number")
+    throw new Error("Expected the Monk's current HP.");
+  const resources = arrayField(objectField(monk, "origin"), "resources").filter(
+    isJsonObject,
+  );
+  return {
+    hp: monk.hp,
+    bonusActionAvailable: objectField(checkpoint, "turn")
+      .bonusActionQuotaAvailable,
+    usesRemaining: resources
+      .flatMap((resource) =>
+        resource.usage === "limited" &&
+        typeof resource.usesRemaining === "number"
+          ? [resource.usesRemaining]
+          : [],
+      )
+      .sort((a, b) => a - b),
+  };
+}
+
+async function expectWholenessSheetSpend(
+  client: Client,
+  playSessionId: string,
+) {
+  await callStructuredTool(client, {
+    name: "end_battle",
+    arguments: { playSessionId },
+  });
+  const inspected = operationResult(
+    await callStructuredTool(client, {
+      name: "inspect_character_session",
+      arguments: { playSessionId, characterId: wholenessCharacterId },
+    }),
+  );
+  const sheet = objectField(
+    objectField(inspected, "detail"),
+    "sheetProjection",
+  );
+  const resources = arrayField(sheet, "resources").filter(isJsonObject);
+  expect(
+    resources.filter(
+      (row) =>
+        row.tag === "useCountResource" &&
+        typeof row.expended === "number" &&
+        row.expended > 0,
+    ),
+  ).toEqual([
+    expect.objectContaining({
+      unitId: wholenessUnit,
+      tag: "useCountResource",
+      count: 3,
+      expended: 1,
+    }),
+  ]);
+}
+
+function expectWholenessFrontier(
+  result: Readonly<Record<string, unknown>>,
+  replay: Awaited<ReturnType<typeof prepareWholenessBattle>>,
+) {
+  const frontier = requireOrdinaryHoleFrontier(
+    objectField(battleEnvelope(result), "frontier"),
+  );
+  expect(frontier.replaySubject).toEqual(replay.subject);
+  expect(singleBattleHole(frontier, "holes", "rolledDice")).toMatchObject({
+    holeId: replay.holeId,
+    label: "Self-healing (1d8)",
+  });
+  expect(wholenessBattleFacts(result)).toEqual(replay.before);
 }
 
 async function currentPublicActArguments(

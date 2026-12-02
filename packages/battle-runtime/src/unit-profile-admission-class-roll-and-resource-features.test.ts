@@ -1,3 +1,4 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT7 fighter_second_wind barbarian_reckless_attack rogue_evasion monk_evasion
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT62 fighter_tactical_mind
@@ -56,6 +57,61 @@ function fighterClassLevels(level: number): CharacterBattleClassLevels {
 }
 
 describe("QMBT7 deterministic Unit profile admission", () => {
+  test("Wholeness of Body admits the selected Monk die and Wisdom floor", () => {
+    const unit = unitLibrary.requireUnit("monk_wholeness_of_body");
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "martial_arts_self_healing"
+    ) {
+      throw new Error("Expected Wholeness of Body mechanics.");
+    }
+    const { mechanics } = unit;
+    const levelSix = [{ className: "monk" as const, level: classLevel(6) }];
+    const renamed = decodeUnitRecordSync({
+      ...unit,
+      id: "synthetic_martial_healing",
+      provenance: {
+        kind: "synthetic-test",
+        section: "Martial Arts healing admission",
+      },
+    });
+    for (const source of [unit, renamed]) {
+      expect(parseSupportedUnitFeatureProfile(source, levelSix)).toMatchObject({
+        kind: "selfBonusActionHealing",
+        dice: 1,
+        dieSize: 8,
+        abilityHealing: { ability: "wis", minimum: 1 },
+      });
+      expect(
+        parseSupportedUnitFeatureProfile(source, [
+          { className: "monk", level: classLevel(5) },
+          { className: "fighter", level: classLevel(8) },
+        ]),
+      ).toBeNull();
+    }
+    expect(() =>
+      decodeUnitRecordSync({
+        ...unit,
+        mechanics: {
+          ...mechanics,
+          resetCadence: { kind: "short_or_long_rest" },
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      decodeUnitRecordSync({
+        ...unit,
+        mechanics: {
+          ...mechanics,
+          healing: {
+            ...mechanics.healing,
+            amount: { ...mechanics.healing.amount, perLevel: { flat: 1 } },
+          },
+        },
+      }),
+    ).toThrow(/perLevel/);
+  });
+
   test("fighter_second_wind is admitted and projected through production feature support", () => {
     const unit = unitLibrary.requireUnit(fighterSecondWindUnitId);
     const profile = parseSupportedUnitFeatureProfile(unit, [

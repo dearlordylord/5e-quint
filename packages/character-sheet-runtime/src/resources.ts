@@ -1017,6 +1017,12 @@ function admittedUseCountResourceResetCadence(
   unit: UnitRecord,
 ): Option.Option<RestResetCadence | undefined> {
   const projection = projectCharacterSheetClassFeature(unit);
+  if (
+    Option.isSome(projection) &&
+    projection.value.mechanics.family === "martial_arts_self_healing"
+  ) {
+    return Option.some(projection.value.mechanics.resetCadence);
+  }
   const restExhaustionActivation = Option.isSome(projection)
     ? shortRestExhaustionActivation(projection.value.mechanics)
     : undefined;
