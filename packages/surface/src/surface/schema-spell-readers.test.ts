@@ -2,7 +2,9 @@ import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import alarmInput from "../../content/alarm.json";
+import animateDeadInput from "../../content/animate_dead.json";
 import counterspellInput from "../../content/counterspell.json";
+import createUndeadInput from "../../content/create_undead.json";
 import illusoryScriptInput from "../../content/illusory_script.json";
 import magicMouthInput from "../../content/magic_mouth.json";
 import mirrorImageInput from "../../content/mirror_image.json";
@@ -21,6 +23,7 @@ import {
   DurationSchema,
   ModalActivationMechanicsSchema,
   PassiveHitInterceptMechanicsSchema,
+  ReanimationSlotEntrySchema,
   SixAbilityScoresSchema,
   ShapeShiftKnownFormsRosterSourceSchema,
   StatBlockValueSchema,
@@ -47,6 +50,42 @@ describe("Surface spell schema readers", () => {
       ).toThrow();
     }
   });
+
+  test("checks spell-slot levels and creature counts in reanimation menu rows", () => {
+    const option = { monsterId: "synthetic_undead", count: 1 };
+    const entry = { slotLevel: 1, options: [option] };
+    expect(decode(ReanimationSlotEntrySchema, entry)).toEqual(entry);
+    const levelNineEntry = { ...entry, slotLevel: 9 };
+    expect(
+      Schema.encodeSync(ReanimationSlotEntrySchema)(
+        decode(ReanimationSlotEntrySchema, levelNineEntry),
+      ),
+    ).toEqual(levelNineEntry);
+
+    for (const slotLevel of [-1, 0, 1.5, 10]) {
+      expect(() =>
+        decode(ReanimationSlotEntrySchema, { ...entry, slotLevel }),
+      ).toThrow();
+    }
+    for (const count of [-1, 0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() =>
+        decode(ReanimationSlotEntrySchema, {
+          ...entry,
+          options: [{ ...option, count }],
+        }),
+      ).toThrow();
+    }
+  });
+
+  test.each([animateDeadInput, createUndeadInput])(
+    "retains $name authored reanimation rows and options",
+    (input) => {
+      expect(decodeSpellRecordSync(input).mechanics).toMatchObject({
+        family: "reanimated_creature",
+        menu: input.mechanics.menu,
+      });
+    },
+  );
 
   test("keeps challenge rating tiers in the authored challenge rating domain", () => {
     const decodeRatings = Schema.decodeUnknownSync(

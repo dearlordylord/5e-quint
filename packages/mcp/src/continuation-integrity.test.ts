@@ -6,7 +6,10 @@ import {
   characterSheetId,
   retainCharacterSheetState,
 } from "@dnd/character-sheet-runtime";
-import { Hp } from "@dnd/shared/types";
+import { Hp, classLevel, proficiencyBonus } from "@dnd/shared/types";
+import assert from "node:assert/strict";
+import { spellRecord } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { generatedDiceSeed } from "./dice-sampling-service.ts";
@@ -36,6 +39,7 @@ import {
   decodeContinuationGraph,
   encodeContinuationGraph,
 } from "./continuation-graph.ts";
+import { parseCanonicalContinuation } from "./continuation-validation.ts";
 import { parseContinuationDescriptors } from "./continuation-type-descriptor.ts";
 import { handleToolCall } from "./server.ts";
 
@@ -210,6 +214,99 @@ describe("continuation storage integrity", () => {
         _tag: "Failure",
         failure: expect.stringContaining("ownership is contradictory"),
       });
+    }
+  });
+
+  test("validates reanimation counts in retained spell presentation", () => {
+    const root = createMcpPlaySessionRoot();
+    const spell = spellRecord("animate_dead");
+    const mechanics = spell.mechanics;
+    assert(mechanics.family === "reanimated_creature");
+    const battle = spellBattle({
+      preparedSpells: [spell],
+      casterClassLevels: [{ className: "wizard", level: classLevel(5) }],
+      casterProficiencyBonus: proficiencyBonus(3),
+      spellSlots: [
+        { spellLevel: 1, count: 4 },
+        { spellLevel: 2, count: 3 },
+        { spellLevel: 3, count: 2 },
+      ],
+    });
+    const continuation = value(retainPlaySessionContinuation(root));
+    const retained = value(retainBattleRuntimeContinuation(battle, null));
+    const saved = {
+      ...continuation,
+      battle: { tag: "activeBattle", battle: retained, selectionId: null },
+    };
+    const reopen = (entry: unknown) => {
+      const graph = value(encodeContinuationGraph(root, entry));
+      const parsed = value(
+        parseContinuationGraph(JSON.parse(JSON.stringify(graph))),
+      );
+      return parseCanonicalContinuation(
+        value(decodeContinuationGraph(root, parsed)),
+      );
+    };
+
+    const reopened = value(reopen(saved));
+    assert(reopened.battle.tag === "activeBattle");
+    const preparedSpells = reopened.battle.battle.sessions.flatMap((session) =>
+      Array.from(session.characters.values()).flatMap(
+        ({ spellcastingPresentationSource }) =>
+          spellcastingPresentationSource?.preparedSpells ?? [],
+      ),
+    );
+    expect(preparedSpells.map(({ spell }) => spell.mechanics)).toContainEqual(
+      spell.mechanics,
+    );
+
+    const malformed = (count: number) => ({
+      ...saved,
+      battle: {
+        ...saved.battle,
+        battle: {
+          ...retained,
+          sessions: retained.sessions.map((session) => ({
+            ...session,
+            characters: new Map(
+              Array.from(session.characters, ([id, character]) => {
+                const presentation = character.spellcastingPresentationSource;
+                if (presentation === undefined) return [id, character] as const;
+                return [
+                  id,
+                  {
+                    ...character,
+                    spellcastingPresentationSource: {
+                      ...presentation,
+                      preparedSpells: presentation.preparedSpells.map(
+                        (entry) => ({
+                          ...entry,
+                          spell: {
+                            ...spell,
+                            mechanics: {
+                              ...mechanics,
+                              menu: mechanics.menu.map((row) => ({
+                                ...row,
+                                options: row.options.map((option) => ({
+                                  ...option,
+                                  count,
+                                })),
+                              })),
+                            },
+                          },
+                        }),
+                      ),
+                    },
+                  },
+                ] as const;
+              }),
+            ),
+          })),
+        },
+      },
+    });
+    for (const count of [-1, 0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(Result.isFailure(reopen(malformed(count)))).toBe(true);
     }
   });
 

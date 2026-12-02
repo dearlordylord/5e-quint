@@ -7877,13 +7877,18 @@ export const ReanimationTargetKindSchema = Schema.Literals([
   "corpse_of_small_or_medium_humanoid",
 ]);
 
+export const ReanimationCreatureCount = PositiveIntegerSchema.pipe(
+  Schema.brand("ReanimationCreatureCount"),
+);
+export type ReanimationCreatureCount = typeof ReanimationCreatureCount.Type;
+
 export const ReanimationSlotOptionSchema = Schema.Struct({
   monsterId: surfaceStatBlockDependency(Schema.String, "monster-reference"),
-  count: Schema.Finite,
+  count: ReanimationCreatureCount,
 });
 
 export const ReanimationSlotEntrySchema = Schema.Struct({
-  slotLevel: Schema.Finite,
+  slotLevel: SpellSlotLevelSchema,
   options: nonEmpty(ReanimationSlotOptionSchema),
 });
 

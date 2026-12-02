@@ -217,6 +217,7 @@ export {
   RandomTableRollSchema,
   ReactionTriggerSchema,
   ReanimatedCreatureMechanicsSchema,
+  ReanimationCreatureCount,
   ReanimationMenuSchema,
   ReanimationReassertWindowSchema,
   ReanimationSlotEntrySchema,
