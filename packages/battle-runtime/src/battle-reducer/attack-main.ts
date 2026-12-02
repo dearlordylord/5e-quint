@@ -79,7 +79,9 @@ import {
   weaponMasteryCleaveAttackRollHole,
   weaponMasteryCleaveDamageHole,
   weaponMasteryCleaveDecisionHole,
-  weaponMasteryCleaveExtraAttack,
+  followUpAttackWithSameWeapon,
+  type FollowUpAttackSelection,
+  weaponMasteryCleaveSelection,
   weaponMasteryCleaveTargetHole,
   weaponMasteryCleaveTargetAdmission,
   huntersPreyHordeBreakerAttackRollHole,
@@ -264,6 +266,7 @@ import {
   BRUTAL_STRIKE_ROLL_DECISION_CHOICES,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   type BrutalStrikeRollDecisionChoice,
+  type BattleFollowUpAttack,
 } from "../unit-feature-execution-constants.ts";
 
 import {
@@ -3571,12 +3574,14 @@ type AdditionalWeaponAttackActiveFills<
 
 type WeaponMasteryTurnAdditionalWeaponAttackFamily = {
   readonly kind: "weaponMasteryTurn";
+  readonly followUpAttack: BattleFollowUpAttack;
   readonly fills: AdditionalWeaponAttackActiveFills<WeaponMasteryTurnAdditionalWeaponAttackFills>;
 };
 
 type ProcedureExecutionAdditionalWeaponAttackFamily = {
   readonly kind: "procedureExecution";
   readonly procedureRef: BattleProcedureExecutionRef;
+  readonly followUpAttack: BattleFollowUpAttack;
   readonly fills: AdditionalWeaponAttackActiveFills<ProcedureExecutionAdditionalWeaponAttackFills>;
 };
 
@@ -3589,6 +3594,7 @@ type AdditionalWeaponAttackDecisionCommon = {
   readonly subject: BattleAttackHostSubject;
   readonly decisionHole: BattleUnitFeatureDecisionHole | null;
   readonly attack: BoundSupportedAttackActionOption;
+  readonly selection: FollowUpAttackSelection | null;
 };
 
 type WeaponMasteryTurnAdditionalWeaponAttackDecisionInput =
@@ -3601,17 +3607,18 @@ type ProcedureExecutionAdditionalWeaponAttackDecisionInput =
   AdditionalWeaponAttackDecisionCommon & {
     readonly kind: "procedureExecution";
     readonly fills: ProcedureExecutionAdditionalWeaponAttackFills;
-    readonly selection: ReturnType<typeof huntersPreyHordeBreakerSelection>;
   };
 
 type AdditionalWeaponAttackDecisionFamily =
   | {
       readonly kind: "weaponMasteryTurn";
+      readonly followUpAttack: BattleFollowUpAttack;
       readonly fills: WeaponMasteryTurnAdditionalWeaponAttackFills;
     }
   | {
       readonly kind: "procedureExecution";
       readonly procedureRef: BattleProcedureExecutionRef;
+      readonly followUpAttack: BattleFollowUpAttack;
       readonly fills: ProcedureExecutionAdditionalWeaponAttackFills;
     };
 
@@ -3781,6 +3788,19 @@ function resolveAdditionalWeaponAttackDecision(
     return { tag: "ok", state: input.state };
   }
   const decisionHole = input.decisionHole;
+  /* v8 ignore start -- @preserve -- Stale subject: an emitted follow-up attack decision may be replayed only while the use that grants it remains active. */
+  if (input.selection === null) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.state,
+        "staleSubject",
+        "The use that grants this follow-up attack is no longer available.",
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const { followUpAttack, procedureRef } = input.selection;
   return Match.value(input).pipe(
     byKind("weaponMasteryTurn", (weaponMasteryInput) =>
       resolveAdditionalWeaponAttackDecisionForFamily({
@@ -3790,35 +3810,25 @@ function resolveAdditionalWeaponAttackDecision(
         decisionHole,
         family: {
           kind: "weaponMasteryTurn",
+          followUpAttack,
           fills: weaponMasteryInput.fills,
         },
       }),
     ),
-    byKind("procedureExecution", (procedureInput) => {
-      /* v8 ignore start -- @preserve -- Stale subject: an emitted Horde Breaker decision may be replayed only while its execution binding remains active. */
-      if (procedureInput.selection === null) {
-        return {
-          tag: "result" as const,
-          result: invalidResult(
-            procedureInput.state,
-            "staleSubject",
-            "Procedure-bound additional weapon attack execution binding is no longer available.",
-          ),
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      return resolveAdditionalWeaponAttackDecisionForFamily({
+    byKind("procedureExecution", (procedureInput) =>
+      resolveAdditionalWeaponAttackDecisionForFamily({
         state: procedureInput.state,
         subject: procedureInput.subject,
         attack: procedureInput.attack,
         decisionHole,
         family: {
           kind: "procedureExecution",
-          procedureRef: procedureInput.selection.procedureRef,
+          procedureRef,
+          followUpAttack,
           fills: procedureInput.fills,
         },
-      });
-    }),
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -3842,7 +3852,10 @@ function additionalWeaponAttackNotMadeResult(
 }
 
 function resolveAdditionalWeaponAttackDecisionForFamily(
-  input: Omit<AdditionalWeaponAttackDecisionCommon, "decisionHole"> & {
+  input: Omit<
+    AdditionalWeaponAttackDecisionCommon,
+    "decisionHole" | "selection"
+  > & {
     readonly decisionHole: BattleUnitFeatureDecisionHole;
     readonly family: AdditionalWeaponAttackDecisionFamily;
   },
@@ -3901,11 +3914,13 @@ function resolveAdditionalWeaponAttackDecisionForFamily(
   const family = Match.value(input.family).pipe(
     byKind("weaponMasteryTurn", (weaponMasteryFamily) => ({
       kind: "weaponMasteryTurn" as const,
+      followUpAttack: weaponMasteryFamily.followUpAttack,
       fills: additionalWeaponAttackActiveFills(weaponMasteryFamily.fills),
     })),
     byKind("procedureExecution", (procedureFamily) => ({
       kind: "procedureExecution" as const,
       procedureRef: procedureFamily.procedureRef,
+      followUpAttack: procedureFamily.followUpAttack,
       fills: additionalWeaponAttackActiveFills(procedureFamily.fills),
     })),
     Match.exhaustive,
@@ -4692,10 +4707,20 @@ function prepareWeaponMasteryCleaveAttack(input: {
     ),
     attack: input.attack,
     fills: weaponMasteryCleaveAdditionalWeaponAttackFills(input.fillSet),
+    selection: weaponMasteryCleaveSelection(
+      input.state,
+      input.subject.actorId,
+      input.firstTargetId,
+      input.attack,
+      attackGrantForHostSubject(input.subject),
+    ),
   });
   if (decision.tag !== "use") return decision;
   const primaryAttack = decision.attack;
-  const cleaveAttack = weaponMasteryCleaveExtraAttack(primaryAttack);
+  const cleaveAttack = followUpAttackWithSameWeapon(
+    primaryAttack,
+    decision.family.followUpAttack,
+  );
   const targetFill = input.fillSet.weaponMasteryCleaveTarget;
   if (targetFill === undefined) {
     return {
@@ -5490,7 +5515,10 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
 }): HuntersPreyHordeBreakerPreparation {
   const decision = resolveHuntersPreyHordeBreakerDecision(input);
   if (decision.tag !== "use") return decision;
-  const hordeBreakerAttack = decision.attack;
+  const hordeBreakerAttack = followUpAttackWithSameWeapon(
+    decision.attack,
+    decision.family.followUpAttack,
+  );
   const { procedureRef } = decision.family;
   const targetFill = input.fillSet.huntersPreyHordeBreakerTarget;
   if (targetFill === undefined) {

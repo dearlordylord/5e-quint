@@ -321,14 +321,16 @@ const huntersPreyNearbyDifferentTargetSameWeaponAttackSupport = {
       filter: { anyOf: [{ attackSource: "weapon", turn: "attackersTurn" }] },
     },
     usageLimit: "oncePerTurn",
-    extraAttack: {
+    followUpAttack: {
       weapon: "sameWeapon",
+      attackRange: "any",
       target: {
-        kind: "differentCreatureNearOriginalTarget",
-        withinFeetOfOriginalTarget: movementFeet(5),
-        withinWeaponRange: true,
+        kind: "differentCreatureNearFirstTarget",
+        withinFeetOfFirstTarget: movementFeet(5),
+        alsoWithin: "weaponRange",
         notAttackedThisTurn: true,
       },
+      damageAbilityModifier: "added",
     },
   },
 } as const;

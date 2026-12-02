@@ -2055,14 +2055,16 @@ function huntersPreyHordeBreakerUnitRef(): BattleUnitRef {
           kind: "nearbyDifferentTargetSameWeaponAttack",
           trigger: HORDE_BREAKER_TRIGGER,
           usageLimit: "oncePerTurn",
-          extraAttack: {
+          followUpAttack: {
             weapon: "sameWeapon",
+            attackRange: "any",
             target: {
-              kind: "differentCreatureNearOriginalTarget",
-              withinFeetOfOriginalTarget: movementFeet(5),
-              withinWeaponRange: true,
+              kind: "differentCreatureNearFirstTarget",
+              withinFeetOfFirstTarget: movementFeet(5),
+              alsoWithin: "weaponRange",
               notAttackedThisTurn: true,
             },
+            damageAbilityModifier: "added",
           },
         },
       },

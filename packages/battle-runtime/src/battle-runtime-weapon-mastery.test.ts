@@ -115,7 +115,8 @@ import {
   fighterRemarkableAthleteUnitId,
   linkedDefenseResistanceDamageShareUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { weaponMasteryCleaveExtraAttack } from "./battle-reducer/attack-roll.ts";
+import { followUpAttackWithSameWeapon } from "./battle-reducer/attack-roll.ts";
+import { CLEAVE_SECOND_TARGET_FACT_QUESTION } from "./procedure-admission/follow-up-attack.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
 import {
@@ -2211,23 +2212,30 @@ describe("battle runtime: Weapon Mastery", () => {
   });
 
   test("Weapon Mastery Cleave removes positive damage modifiers from every ability choice", () => {
-    const cleaveAttack = weaponMasteryCleaveExtraAttack({
-      ...testGreataxeAttack(),
-      alternateAbilityChoices: [
-        {
-          ability: "dex",
-          abilityModifier: battleAbilityModifier(2),
-          attackBonus: attackBonus(4),
-          damageAbilityModifier: battleAbilityModifier(2),
-        },
-        {
-          ability: "int",
-          abilityModifier: battleAbilityModifier(-1),
-          attackBonus: attackBonus(1),
-          damageAbilityModifier: battleAbilityModifier(-1),
-        },
-      ],
-    });
+    const cleaveAttack = followUpAttackWithSameWeapon(
+      {
+        ...testGreataxeAttack(),
+        alternateAbilityChoices: [
+          {
+            ability: "dex",
+            abilityModifier: battleAbilityModifier(2),
+            attackBonus: attackBonus(4),
+            damageAbilityModifier: battleAbilityModifier(2),
+          },
+          {
+            ability: "int",
+            abilityModifier: battleAbilityModifier(-1),
+            attackBonus: attackBonus(1),
+            damageAbilityModifier: battleAbilityModifier(-1),
+          },
+        ],
+      },
+      {
+        ...CLEAVE_SECOND_TARGET_FACT_QUESTION,
+        weapon: "sameWeapon",
+        damageAbilityModifier: "negativeOnly",
+      },
+    );
 
     expect(cleaveAttack).toMatchObject({
       damageAbilityModifier: battleAbilityModifier(0),

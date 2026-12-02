@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Cleave and Horde Breaker now share one Surface shape for their extra
+  attack, `follow_up_attack`: another attack with the same weapon, its
+  `attackRange` (`melee` or `any`), its `target` (a different creature within
+  `withinFeetOfFirstTarget` feet of the first target, `alsoWithin` your reach
+  or the weapon's range, and whether it must not have been attacked this
+  turn) and its `damageAbilityModifier` (`added`, or `negative_only`). It
+  replaces Cleave's `grant_weapon_attack` effect (with its `secondaryTarget`
+  and `onHit`) and Horde Breaker's `extraAttack`. The runtime reads the
+  damage rule from the record instead of from which mastery it is.
+
 - A Reaction attack (an Opportunity Attack, a Readied attack or a
   Retaliation attack) now names the reacting creature as its attacker
   throughout its damage. A Reaction that answers that damage and needs to see
