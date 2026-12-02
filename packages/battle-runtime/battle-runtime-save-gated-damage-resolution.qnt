@@ -241,8 +241,23 @@ module battleRuntimeSaveGatedDamageResolution {
     savingThrowSucceeded: bool,
     damageRoll: int,
     concentrationSaveSucceeded: bool,
-  ): BattleState =
-    resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, savingThrowSucceeded, damageRoll, concentrationSaveSucceeded)
+  ): BattleState = {
+    // SRD 5.2.1 spells.md:4696 requires Dexterity; rules-glossary.md:1513
+    // makes that save fail automatically while the target is Unconscious.
+    val saveRequirement = Saves::savingThrowRequirement({
+      ability: Saves::DexteritySave,
+      dodgeBenefit: false,
+      restrained: false,
+      failsStrengthAndDexteritySaves: combatantVitals(state.goblin).unconscious,
+      succeedsAutomatically: false,
+      otherAdvantageSources: 0,
+      otherDisadvantageSources: 0,
+      bonuses: [],
+    })
+    val effectiveSaveSucceeded =
+      saveRequirement != Saves::AutomaticallyFailedSave and savingThrowSucceeded
+    resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, effectiveSaveSucceeded, damageRoll, concentrationSaveSucceeded)
+  }
   pure def resolveInflictWounds(
     state: BattleState,
     savingThrowSucceeded: bool,

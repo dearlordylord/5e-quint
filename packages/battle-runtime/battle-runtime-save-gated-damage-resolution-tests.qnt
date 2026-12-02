@@ -3,6 +3,7 @@
 
 module battleRuntimeSaveGatedDamageResolutionTests {
   import battleRuntimeModel.* from "./battle-runtime-model"
+  import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeSaveGatedDamageResolution.* from "./battle-runtime-save-gated-damage-resolution"
   import battleRuntimeTimedEffects.* from "./battle-runtime-timed-effects"
@@ -216,6 +217,18 @@ module battleRuntimeSaveGatedDamageResolutionTests {
       assert(succeeded.actionAvailable == false),
       assert(succeeded.goblin.hp == 10),
       assert(not(battleActorHasSpellSlotUse(succeeded, Fighter))),
+    }
+  }
+
+  run test_sacred_flame_unconscious_target_automatically_fails_dexterity_save = {
+    val unconscious = { ...initialState, goblin: applyKnockOut(initialState.goblin) }
+    val suppliedSuccess = resolveSacredFlame(unconscious, true, 1, true)
+    val actionSpent = { ...unconscious, actionAvailable: false }
+    all {
+      assert(suppliedSuccess.goblin.hp == 0),
+      assert(not(suppliedSuccess.actionAvailable)),
+      assert(not(battleActorHasSpellSlotUse(suppliedSuccess, Fighter))),
+      assert(resolveSacredFlame(actionSpent, true, 1, true) == actionSpent),
     }
   }
 
