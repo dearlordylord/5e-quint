@@ -89,7 +89,6 @@ export function resolveWeaponMasteryGraze(input: {
     input.fills,
     point,
     graze === null ? [] : [graze.use],
-    [],
   );
   if (issue !== null) return { tag: "invalid", message: issue };
   if (graze === null) return { tag: "notApplicable" };

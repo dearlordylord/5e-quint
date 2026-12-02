@@ -330,6 +330,5 @@ export function weaponMasteryDamageDealtUsesWithoutDamageIssue(
     fills,
     { attackRollHoleId, outcome: "attackDamageDealt" },
     [],
-    [],
   );
 }

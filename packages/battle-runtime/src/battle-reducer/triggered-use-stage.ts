@@ -569,30 +569,24 @@ export function triggeredUseHoleNamesPoint(
 }
 
 /**
- * The issue with a fill at this point that the point did not ask for: an
- * order where fewer than two uses were offered, or one that does not list
- * every offered use once; a decision for a use its trigger did not offer there
- * (or the attack never reached the point); or a follow-up no chosen use
- * requested, or of another kind than it asked for. Every Outcome Point an
- * attack can reach checks its fills here, with nothing offered when its
- * trigger did not fire.
+ * The issue with a fill at a point whose uses ask no follow-up: an order where
+ * fewer than two uses were offered, or one that does not list every offered
+ * use once; a decision for a use its trigger did not offer there (or the
+ * attack never reached the point); or any follow-up. The Outcome Points
+ * checked outside `resolveTriggeredUsesAtPoint` (Graze at a miss, and the
+ * damage-dealt point of an attack that dealt no damage) check their fills
+ * here, with nothing offered when the trigger did not fire.
  */
 export function triggeredUseFillsAtPointIssue(
   fills: TriggeredUseFills,
   point: BattleAttackOutcomePoint,
   offered: readonly OfferedTriggeredUse[],
-  requestedFollowUps: readonly TriggeredUseFollowUp[],
 ): string | null {
   const issue = triggeredUseFillsOfferedAtPointIssue(fills, point, offered);
   if (issue !== null) return issue;
   const prefix = pointKey(point);
-  const unrequested = fills.followUps.find(
-    (fill) =>
-      String(fill.holeId).startsWith(prefix) &&
-      !requestedFollowUps.some(
-        (followUp) =>
-          followUp.holeId === fill.holeId && followUp.kind === fill.kind,
-      ),
+  const unrequested = fills.followUps.find((fill) =>
+    String(fill.holeId).startsWith(prefix),
   );
   return unrequested === undefined
     ? null

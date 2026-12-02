@@ -4779,6 +4779,41 @@ describe("battle runtime: class action features", () => {
     expect(grappledAfterPush.state.grapples).toEqual([
       expect.objectContaining({ grapplerId: fighterId, targetId: goblinId }),
     ]);
+    // The fresh reach names the creature the attack hit, and the order is
+    // given once.
+    expect(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: [
+          ...brutalStrikeFirst,
+          {
+            kind: "targetChoice" as const,
+            holeId: reach.holeId,
+            value: fighterId,
+            spatialFacts: [],
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Punch and Grab's reach names the creature the attack hit.",
+    });
+    expect(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: [
+          ...brutalStrikeFirst,
+          triggeredUseOrderFill(order, ["Brutal Strike", "Punch and Grab"]),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "A triggered use order was filled twice.",
+    });
   });
 
   test("Brutal Strike Hamstring Blow reduces Speed until the Barbarian's next turn", () => {
