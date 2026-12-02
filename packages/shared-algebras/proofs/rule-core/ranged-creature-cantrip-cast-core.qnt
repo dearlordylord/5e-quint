@@ -2,10 +2,10 @@
 
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE
 
-// SRD 5.2.1, spells.md: Casting Time, Components, Targets, and Poison Spray.
+// SRD 5.2.1, spells.md: Casting Time, Components, Targets, Fire Bolt, and Poison Spray.
 // The caller supplies Spell Access, V/S availability, the table's target
 // geometry, and the settled Attack Roll for this instantaneous creature cast.
-module poisonSprayCreatureCastCore {
+module rangedCreatureCantripCastCore {
   import attackDamageComposition.* from "./attack-damage-composition"
   import attackRollDamageDiceCore.* from "./attack-roll-damage-dice-core"
   import coverDefenseCore.* from "./cover-defense-core"
@@ -15,7 +15,21 @@ module poisonSprayCreatureCastCore {
   import spellInvocationResourceCore.* from "./spell-invocation-resource-core"
   import zeroHitPointLifecycle.* from "./zero-hit-point-lifecycle"
 
-  type PoisonSprayCreatureCastFacts[t] = {
+  type RangedCreatureCantripProfile = PoisonSprayCreatureCantrip | FireBoltCreatureCantrip
+
+  pure def rangedCreatureCantripSpellFacts(profile: RangedCreatureCantripProfile): {
+    attackProfile: SpellAttackDamageProfile,
+    rangeFeet: int,
+    damageDieSize: int,
+  } =
+    match profile {
+      | PoisonSprayCreatureCantrip =>
+          { attackProfile: PoisonSpraySpellAttackProfile, rangeFeet: 30, damageDieSize: 12 }
+      | FireBoltCreatureCantrip =>
+          { attackProfile: FireBoltSpellAttackProfile, rangeFeet: 120, damageDieSize: 10 }
+    }
+
+  type RangedCreatureCantripCastFacts[t] = {
     hasSpellAccess: bool,
     canProvideVerbalAndSomaticComponents: bool,
     characterLevel: int,
@@ -31,9 +45,9 @@ module poisonSprayCreatureCastCore {
     damageDice: List[int],
   }
 
-  type PoisonSprayCreatureCastResult[t] =
-    | RejectedPoisonSprayCreatureCast
-    | ResolvedPoisonSprayCreatureCast({
+  type RangedCreatureCantripCastResult[t] =
+    | RejectedRangedCreatureCantripCast
+    | ResolvedRangedCreatureCantripCast({
       spellcasting: SpellcastingProcedureState,
       target: t,
       attackOutcome: AttackRollOutcome,
@@ -41,18 +55,20 @@ module poisonSprayCreatureCastCore {
       targetDeathSavingThrows: DeathSavingThrowLifecycle,
     })
 
-  pure def poisonSprayBaseDamageDice(characterLevel: int): int =
+  pure def rangedCreatureCantripBaseDamageDice(characterLevel: int): int =
     if (characterLevel >= 17) 4
     else if (characterLevel >= 11) 3
     else if (characterLevel >= 5) 2
     else 1
 
-  pure def resolvePoisonSprayCreatureCast(
+  pure def resolveRangedCreatureCantripCast(
     spellcasting: SpellcastingProcedureState,
-    facts: PoisonSprayCreatureCastFacts[t],
-  ): PoisonSprayCreatureCastResult[t] = {
+    profile: RangedCreatureCantripProfile,
+    facts: RangedCreatureCantripCastFacts[t],
+  ): RangedCreatureCantripCastResult[t] = {
+    val spell = rangedCreatureCantripSpellFacts(profile)
     val targetInRange = legalAttackTargetFact(RangedAttack, resolveAttackRangeFacts(RangedAttack, {
-      capability: SingleRangedRangeCapability({ rangeFeet: 30 }),
+      capability: SingleRangedRangeCapability({ rangeFeet: spell.rangeFeet }),
       distanceFeet: facts.distanceFeet,
     }))
     val invocationFacts = {
@@ -82,10 +98,10 @@ module poisonSprayCreatureCastCore {
     val criticalHit = attackRollOutcomeIsCriticalHit(attackOutcome)
     val legalDamageRoll = if (hit)
       damageDiceCountMatchesCritical(
-        poisonSprayBaseDamageDice(facts.characterLevel),
+        rangedCreatureCantripBaseDamageDice(facts.characterLevel),
         facts.damageDice.length(),
         criticalHit,
-      ) and facts.damageDice.foldl(true, (legal, face) => legal and face >= 1 and face <= 12)
+      ) and facts.damageDice.foldl(true, (legal, face) => legal and face >= 1 and face <= spell.damageDieSize)
       else facts.damageDice.length() == 0
     if (
       facts.characterLevel < 1 or not(facts.canProvideVerbalAndSomaticComponents) or
@@ -93,12 +109,12 @@ module poisonSprayCreatureCastCore {
       not(attackTargetCanTakeDamage(facts.targetVitals, facts.targetDeathSavingThrows)) or
       not(spellInvocationResourceCanAffectTargets(invocation, invocationFacts)) or
       not(legalDamageRoll)
-    ) RejectedPoisonSprayCreatureCast
+    ) RejectedRangedCreatureCantripCast
     else {
       val targetAfterCast = if (hit) {
         val settled = resolveAttackDamage(facts.targetVitals, facts.targetDeathSavingThrows, {
           attackKind: RangedAttack,
-          damageType: spellAttackDamageProfileDamageType(PoisonSpraySpellAttackProfile),
+          damageType: spellAttackDamageProfileDamageType(spell.attackProfile),
           rolledDamage: facts.damageDice.foldl(0, (total, face) => total + face),
           damageModifier: 0,
           targetAdjustments: facts.targetAdjustments,
@@ -108,7 +124,7 @@ module poisonSprayCreatureCastCore {
       } else {
         { vitals: facts.targetVitals, deathSavingThrows: facts.targetDeathSavingThrows }
       }
-      ResolvedPoisonSprayCreatureCast({
+      ResolvedRangedCreatureCantripCast({
         spellcasting: invocation.state,
         target: facts.target,
         attackOutcome: attackOutcome,

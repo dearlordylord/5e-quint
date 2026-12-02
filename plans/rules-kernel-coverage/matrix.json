@@ -699,7 +699,7 @@
         "packages/battle-runtime/battle-runtime-saving-throw-roll-mode.qnt",
         "packages/battle-runtime/battle-runtime-spell-attack-burst-bridge.qnt",
         "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
-        "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -13069,15 +13069,15 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt composes Poison Spray creature targeting, spell invocation resources, and tier-derived attack damage through Hit Point settlement.",
+      "evidence": "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-core.qnt composes Fire Bolt and Poison Spray creature targeting, spell invocation resources, and tier-derived attack damage through Hit Point settlement.",
       "obligationIds": ["BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-core.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt exercises the qualified Poison Spray creature cast transition.",
+      "evidence": "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-examples.qnt exercises the qualified Fire Bolt and Poison Spray creature cast transitions.",
       "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -17013,16 +17013,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt",
-      "role": "proof-only"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/prepared-spell-rest-replacement-examples.qnt",
       "role": "proof-only"
     },
@@ -17030,6 +17020,16 @@
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/prepared-spell-rest-replacement.qnt",
       "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-examples.qnt",
+      "role": "proof-only"
     },
     {
       "classification": "qnt-owner-role",
@@ -21054,7 +21054,7 @@
       "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-magic-missile-arithmetic.qnt",
-        "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-examples.qnt"
       ],
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-simultaneous-multi-target-force-damage.qnt",
@@ -21068,7 +21068,7 @@
         "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt",
         "packages/battle-runtime/battle-runtime-saving-throw-roll-mode.qnt",
         "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
-        "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/ranged-creature-cantrip-cast-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
