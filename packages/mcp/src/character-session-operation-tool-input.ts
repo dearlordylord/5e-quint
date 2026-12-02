@@ -280,9 +280,18 @@ const LongRestResumptionCompletionArgsFields = {
   cumulativeRestedTicks: NonNegativeIntegerSchema,
   ...LongRestCompletionChoiceFields,
 } as const;
+const LongRestStartArgsFields = {
+  timing: LongRestTimingArgsSchema,
+  method: Schema.optionalKey(
+    Schema.Literal("trancelikeMeditation").annotate({
+      description:
+        "The character spends the rested time in Trance granted by an earned species trait.",
+    }),
+  ),
+} as const;
 const CompleteLongRestOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("completeLongRest"),
-  timing: LongRestTimingArgsSchema,
+  ...LongRestStartArgsFields,
   ...LongRestCompletionArgsFields,
 });
 const LongRestInterruptionSegmentArgsSchema = Schema.Struct({
@@ -292,7 +301,7 @@ const LongRestInterruptionSegmentArgsSchema = Schema.Struct({
 });
 const InterruptLongRestOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("interruptLongRest"),
-  timing: LongRestTimingArgsSchema,
+  ...LongRestStartArgsFields,
   interruptionSegments: Schema.NonEmptyArray(
     LongRestInterruptionSegmentArgsSchema,
   ),

@@ -6,6 +6,7 @@ module characterSheetHpRestHitDiceMbt {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import hitPointRecovery.* from "../shared-algebras/proofs/rule-core/hit-point-recovery"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
+  import longRestTiming.* from "../shared-algebras/proofs/rule-core/long-rest-timing"
 
   type CharacterSheetHpRestHitDiceOutcome =
     | CharacterSheetHpRestHitDiceInit
@@ -48,7 +49,7 @@ module characterSheetHpRestHitDiceMbt {
   }
 
   pure def shortRestTicks: int = 600
-  pure def longRestBaseTicks: int = 8 * shortRestTicks
+  pure def longRestBaseTicks: int = ordinaryLongRestRequiredTicks(shortRestTicks)
   pure def longRestWaitTicks: int = 16 * shortRestTicks
 
   pure def effectiveHitPointMaximum(sheet: SheetHpState): int =
@@ -225,7 +226,7 @@ module characterSheetHpRestHitDiceMbt {
       true,
       "none",
       woundedWizard,
-      longRestBaseTicks + shortRestTicks,
+      longRestRequiredTicksAfterInterruption(longRestBaseTicks, shortRestTicks),
       0,
       6,
     ),
@@ -238,7 +239,7 @@ module characterSheetHpRestHitDiceMbt {
       true,
       "none",
       spendHitPointDie(woundedWizard, 4, 1),
-      longRestBaseTicks + shortRestTicks,
+      longRestRequiredTicksAfterInterruption(longRestBaseTicks, shortRestTicks),
       0,
       7,
     ),

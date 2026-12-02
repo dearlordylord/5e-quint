@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness SHEET.HP_REST_HIT_DICE.TRANSITIONS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-ELF-TRAITS species_elf_fey_ancestry
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-ELF-TRAITS species_elf_trance
 import { savingThrowTargetModifiers } from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
@@ -9,6 +10,19 @@ import {
   combatantConditions,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import {
+  CHARACTER_SHEET_LONG_REST_BASE_TICKS,
+  characterSheetCurrentHp,
+  characterSheetHitPointMaximum,
+  completeLongRest,
+  finishLongRest,
+  interruptLongRest,
+  startLongRest,
+} from "@dnd/character-sheet-runtime";
+import {
+  elapsedTimeTicks,
+  ELAPSED_TIME_TICKS_PER_HOUR,
+} from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   characterBuildUnitRefs,
   classUnitId,
@@ -27,6 +41,7 @@ import {
   requireCombatant,
   requireHoleFromList,
   requireResolved,
+  requireSuccess,
   spellSlotActForProcedure,
   srdStatBlock,
   unitLibrary,
@@ -208,6 +223,94 @@ describe("Elf species traits real-catalog SDK handoff", () => {
     expect(charmedSaveRollModes("species_orc")).toEqual({
       charmed: [],
       frightened: [],
+    });
+  });
+
+  test("Trance can complete a four-hour Long Rest", () => {
+    const elf = characterSheet({
+      characterIdText: "character:elf-trance-rest",
+      combatantId: elfId,
+      build: traitBearerBuild("species_elf"),
+      initiative: 20,
+      currentHp: 4,
+    });
+    const fourHours = elapsedTimeTicks(4 * ELAPSED_TIME_TICKS_PER_HOUR);
+    const ordinary = requireSuccess(
+      startLongRest({ sheet: elf.sheet, timing: { tag: "noPriorLongRest" } }),
+    );
+    expect(ordinary.requiredRestTicks).toBe(
+      CHARACTER_SHEET_LONG_REST_BASE_TICKS,
+    );
+    expect(
+      finishLongRest({ rest: ordinary, restedTicks: fourHours })._tag,
+    ).toBe("Failure");
+    const rest = requireSuccess(
+      startLongRest({
+        sheet: elf.sheet,
+        timing: { tag: "noPriorLongRest" },
+        method: { kind: "trancelikeMeditation", unitLibrary },
+      }),
+    );
+    expect(rest.requiredRestTicks).toBe(fourHours);
+    expect(rest.sheet.conditions).toEqual(elf.sheet.conditions);
+    expect(
+      finishLongRest({
+        rest,
+        restedTicks: elapsedTimeTicks(Number(fourHours) - 1),
+      })._tag,
+    ).toBe("Failure");
+    const healed = requireSuccess(
+      completeLongRest({
+        completion: requireSuccess(
+          finishLongRest({ rest, restedTicks: fourHours }),
+        ),
+        unitLibrary,
+      }),
+    );
+    expect(characterSheetCurrentHp(healed)).toBe(
+      requireSuccess(
+        characterSheetHitPointMaximum({ sheet: healed, unitLibrary }),
+      ),
+    );
+
+    const oneHour = elapsedTimeTicks(ELAPSED_TIME_TICKS_PER_HOUR);
+    const interrupted = requireSuccess(
+      interruptLongRest({
+        rest,
+        unitLibrary,
+        interruption: "rollInitiative",
+        timing: {
+          cumulativeRestedTicks: oneHour,
+          elapsedSincePreviousInterruptionTicks: oneHour,
+        },
+      }),
+    );
+    const fiveHours = elapsedTimeTicks(5 * ELAPSED_TIME_TICKS_PER_HOUR);
+    expect(interrupted.requiredLongRestTicks).toBe(fiveHours);
+    expect(
+      finishLongRest({ rest: interrupted.rest, restedTicks: fourHours })._tag,
+    ).toBe("Failure");
+    expect(
+      finishLongRest({ rest: interrupted.rest, restedTicks: fiveHours })._tag,
+    ).toBe("Success");
+  });
+
+  test("Trancelike meditation requires an earned species trait", () => {
+    const orc = characterSheet({
+      characterIdText: "character:orc-trance-rest",
+      combatantId: orcId,
+      build: traitBearerBuild("species_orc"),
+      initiative: 20,
+    });
+    expect(
+      startLongRest({
+        sheet: orc.sheet,
+        timing: { tag: "noPriorLongRest" },
+        method: { kind: "trancelikeMeditation", unitLibrary },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: expect.stringContaining("earned species trait") },
     });
   });
 

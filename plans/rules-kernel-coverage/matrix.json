@@ -4192,16 +4192,21 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T14 keeps Character Sheet HP/rest/Hit Dice as a deterministic replay, not a generative sheet-runtime MBT. The closed fixture covers the named gate and benefit cases: Short Rest and Long Rest start HP gates, 16-hour Long Rest calendar wait rejection, Short Rest and Long Rest duration-proof rejections at the benefit boundary, one-die and two-die sequential Short Rest Hit Point Dice spends, interrupted Short Rest no-benefit, Long Rest HP/Hit Point Dice/max-HP-reduction reset, interrupted Long Rest before/after the one-hour Short Rest benefit threshold, Long Rest physical-exertion threshold rejection, and interruption-at-required-duration rejection. The fixture projects from existing Character Sheet facts into the shared hit-point-recovery semantic core for positive Hit Point healing only; Short Rest timing, Long Rest timing, Hit Point Dice spending, Stable calendar recovery, and positive-Hit-Point healing remain distinct rule facts and runtime owners. The manual Rust dry-run remains documentation-only generator-readiness evidence for the pure healing projection, with no generated Rust source, ABI, or parallel sheet recovery state. Random branch interleavings are not the risk at this sheet boundary.",
+          "deterministicReplayRationale": "DRP-T14 keeps Character Sheet HP/rest/Hit Dice as a deterministic replay, not a generative sheet-runtime MBT. The closed fixture covers the named gate and benefit cases: Short Rest and Long Rest start HP gates, 16-hour Long Rest calendar wait rejection, Short Rest and Long Rest duration-proof rejections at the benefit boundary, one-die and two-die sequential Short Rest Hit Point Dice spends, interrupted Short Rest no-benefit, Long Rest HP/Hit Point Dice/max-HP-reduction reset, interrupted Long Rest before/after the one-hour Short Rest benefit threshold, Long Rest physical-exertion threshold rejection, and interruption-at-required-duration rejection. The fixture projects positive Hit Point healing through hit-point-recovery and ordinary Long Rest duration and interruption extension through long-rest-timing. Short Rest timing, Hit Point Dice spending, and Stable calendar recovery remain distinct rule facts and runtime owners. The manual Rust dry-run remains documentation-only generator-readiness evidence for the pure healing projection, with no generated Rust source, ABI, or parallel sheet recovery state. Random branch interleavings are not the risk at this sheet boundary.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/hp-rest-hit-dice.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-hp-rest-hit-dice.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/elf-species-traits-sdk-handoff.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/hit-point-recovery.qnt",
+        "packages/shared-algebras/proofs/rule-core/long-rest-timing.qnt",
         "packages/character-sheet-runtime/character-sheet-hp-rest-hit-dice.mbt.qnt"
       ],
       "runtime": "character-sheet",
@@ -4214,7 +4219,8 @@
         ".references/srd-5.2.1/playing-the-game.md#Healing",
         ".references/srd-5.2.1/rules-glossary.md#Short Rest",
         ".references/srd-5.2.1/rules-glossary.md#Long Rest",
-        ".references/srd-5.2.1/character-creation.md#Hit Points and Hit Point Dice"
+        ".references/srd-5.2.1/character-creation.md#Hit Points and Hit Point Dice",
+        ".references/srd-5.2.1/character-origins.md#Elf"
       ],
       "title": "Character Sheet Hit Point healing, Short Rest, Long Rest, interruption, and Hit Point Dice transitions"
     },
@@ -12074,6 +12080,12 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "Shared Long Rest method admission, base duration, and interruption extension.",
+      "obligationIds": ["SHEET.HP_REST_HIT_DICE.TRANSITIONS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing.qnt",
+      "role": "semantic-core"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple.qnt is the covered obligation QNT owner carrying executable reducer semantics.",
       "obligationIds": ["BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple.qnt",
@@ -12589,6 +12601,12 @@
       "evidence": "packages/shared-algebras/proofs/rule-core/hit-point-recovery-examples.qnt is assessed generator-readiness proofOnly example evidence for Hit Point recovery.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-recovery-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Long Rest timing examples cover earned Trance, ordinary rest, and interruption extension.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -16940,6 +16958,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-timing.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/marked-creature-disclosure-core.qnt",
       "role": "semantic-core"
     },
@@ -21242,15 +21270,18 @@
         "comparison",
         "boolean-connective",
         "implies",
-        "all-block"
+        "all-block",
+        "pattern-match"
       ],
       "obligationId": "SHEET.HP_REST_HIT_DICE.TRANSITIONS",
       "proofOnly": [
         "packages/shared-algebras/proofs/rule-core/hit-point-recovery-inductive.qnt",
-        "packages/shared-algebras/proofs/rule-core/hit-point-recovery-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/hit-point-recovery-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/long-rest-timing-examples.qnt"
       ],
       "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/hit-point-recovery.qnt"
+        "packages/shared-algebras/proofs/rule-core/hit-point-recovery.qnt",
+        "packages/shared-algebras/proofs/rule-core/long-rest-timing.qnt"
       ],
       "status": "generation-subset-clean"
     },

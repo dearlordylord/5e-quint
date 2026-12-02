@@ -1199,6 +1199,11 @@ export type CharacterSheetLongRestStartInput<
 > = {
   readonly sheet: CharacterSheet<History>;
   readonly timing: CharacterSheetLongRestStartTiming;
+  /** The player spends the rested time in the earned trancelike meditation. */
+  readonly method?: {
+    readonly kind: "trancelikeMeditation";
+    readonly unitLibrary: UnitCatalog;
+  };
 };
 
 export type CharacterSheetLongRestStart<
