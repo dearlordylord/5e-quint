@@ -80,6 +80,20 @@ export type SurfaceMechanicsAdmission<
   }) => StatBlockMechanicsAdmissionResult<StatBlockMechanicsPath>;
 };
 
+export function d20TestFeatureDieOwnUse(
+  mechanics: ClassFeatureRecord["mechanics"],
+) {
+  if (
+    mechanics.family !== "d20_test_feature_die" ||
+    mechanics.spends.kind !== "own_use" ||
+    mechanics.spends.resource.cap.kind !== "ability_modifier" ||
+    mechanics.spends.resetCadence.kind !== "long_rest"
+  ) {
+    return undefined;
+  }
+  return mechanics.spends;
+}
+
 export function shortRestExhaustionActivation(
   mechanics: ClassFeatureRecord["mechanics"],
 ) {

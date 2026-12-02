@@ -1265,15 +1265,13 @@ function characterBattlePersistedUsesRemaining(
   if (useCountExpenditure === undefined) {
     return Result.succeed(undefined);
   }
-  const resource =
-    "resource" in unit.mechanics ? unit.mechanics.resource : undefined;
-  if (resource?.kind !== "use_count") {
+  if (battleResource.kind !== "use_count") {
     return Result.succeed(undefined);
   }
   const capAbilityModifier =
-    resource.cap.kind === "ability_modifier"
+    battleResource.cap.kind === "ability_modifier"
       ? abilityModifier(
-          scoreModifier(build.abilityScores[resource.cap.ability]),
+          scoreModifier(build.abilityScores[battleResource.cap.ability]),
         )
       : undefined;
   const maxUses = characterBattleResourceMaxUsesForExecutionFacts({

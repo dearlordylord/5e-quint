@@ -48,7 +48,10 @@ import {
   type SurfaceReadIssue,
   type UnitReaderResult,
 } from "@dnd/surface/surface/character-creation-readers";
-import { shortRestExhaustionActivation } from "@dnd/surface/surface/mechanics-admission";
+import {
+  d20TestFeatureDieOwnUse,
+  shortRestExhaustionActivation,
+} from "@dnd/surface/surface/mechanics-admission";
 import { SKILLS } from "@dnd/surface/surface/types";
 import type {
   Ability,
@@ -6567,6 +6570,9 @@ function supportedCharacterBuildResourceForUnit(
   if (restExhaustionActivation !== undefined) {
     return { unitId: unit.id, resource: restExhaustionActivation.resource };
   }
+  const ownUse = d20TestFeatureDieOwnUse(mechanics);
+  if (ownUse !== undefined)
+    return { unitId: unit.id, resource: ownUse.resource };
   if (!supportsCharacterBuildResourceUnitId(unit.id, supportProfile))
     return undefined;
   const resource = Match.value(mechanics).pipe(

@@ -78,6 +78,7 @@ import {
   deathSaveStateSuccesses,
 } from "@dnd/shared-algebras/death-saves-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -1822,6 +1823,12 @@ function characterSheetUseCountResourceUnitIdForBattleResource(
     return null;
   const unit = resource.ownership.unit;
   if (ownsMartialArtsHealingResource(unit)) return unit.id;
+  if (
+    unit.kind === "class_feature" &&
+    d20TestFeatureDieOwnUse(unit.mechanics) !== undefined
+  ) {
+    return unit.id;
+  }
   return isCharacterSheetUseCountResourceUnitId(unit.id) ? unit.id : null;
 }
 
