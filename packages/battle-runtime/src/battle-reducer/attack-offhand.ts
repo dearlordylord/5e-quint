@@ -122,6 +122,7 @@ import {
   participantAfterHitUses,
   resolveWeaponMasteryDamageDealtUses,
   resolveWeaponMasteryHitUses,
+  weaponMasteryDamageOutcome,
 } from "./weapon-mastery-uses.ts";
 import { invalidResult } from "./result-helpers.ts";
 
@@ -998,6 +999,17 @@ function resolveBonusActionAttackDamage(
           continuation: {
             kind: "damageOnly",
             ...nonEmptyArrayProperty("shovePushes", hitUses.shovePushes),
+            ...optionalProperty(
+              "weaponMasteryDamageOutcome",
+              input.subject.action === "offHandAttack"
+                ? weaponMasteryDamageOutcome({
+                    ...masteryInput,
+                    state: spellReducedState,
+                    attacker: masteryAttacker,
+                    target: spellReduction.target,
+                  })
+                : undefined,
+            ),
             concentrationSavingThrows: fillSet.concentrationSavingThrows,
             saveGatedConditionWithRepeatDamageRepeatSaves:
               fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,

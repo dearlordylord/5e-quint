@@ -320,6 +320,10 @@ function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
       attackDamageContinuation,
     ),
     Match.when(
+      { kind: "attackDamageContinuationWeaponMastery" },
+      attackDamageContinuation,
+    ),
+    Match.when(
       { kind: "attackDamageContinuationCunningStrike" },
       attackDamageContinuation,
     ),

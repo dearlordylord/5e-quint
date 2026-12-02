@@ -24,7 +24,9 @@ import type {
   BattleAttackDamageContinuationConcentrationFrame,
   BattleAttackDamageContinuationRepeatSaveFrame,
   BattleAttackDamageContinuationCunningStrikeFrame,
+  BattleAttackDamageContinuationWeaponMasteryFrame,
   BattleAttackDamageContinuationWithoutConcentration,
+  BattleWeaponMasteryDamageInterruption,
   BattleConcentrationSavingThrowHole,
   BattleCunningStrikeContinuationFill,
   BattleFill,
@@ -57,6 +59,7 @@ import {
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
 import { resolveCunningStrikeAfterAttackDamage } from "./cunning-strike.ts";
+import { resolveWeaponMasteryDamageDealtUses } from "./weapon-mastery-uses.ts";
 import {
   attackDamageContinuationConcentrationFrame,
   attackDamageContinuationRepeatSaveFrame,
@@ -385,22 +388,49 @@ function settleResumedAttackDamage(
       damageSourceId: attackDamageInterruptionParticipantId(continuation),
     }),
   } satisfies BattleAfterDamageEvent;
-  return resolveAttackDamageContinuationCunningStrike({
+  const frameFacts = {
+    afterDamageEvent,
+    ...("deferredMarkedSecondary" in damage
+      ? optionalProperty(
+          "deferredMarkedSecondary",
+          damage.deferredMarkedSecondary,
+        )
+      : {}),
+    handledInterruptTrigger,
+  };
+  const common = {
     state: damage.state,
-    frame: {
-      kind: "attackDamageContinuationCunningStrike",
-      continuation,
-      afterDamageEvent,
-      ...("deferredMarkedSecondary" in damage &&
-      damage.deferredMarkedSecondary !== undefined
-        ? { deferredMarkedSecondary: damage.deferredMarkedSecondary }
-        : {}),
-      handledInterruptTrigger,
-    },
     subject: continuation.participant,
-    fills: attackDamageContinuationCunningStrikePrefixFills(continuation),
     attackResolvers,
-  });
+  };
+  return carriesWeaponMasteryDamageOutcome(continuation)
+    ? resolveAttackDamageContinuationWeaponMastery({
+        ...common,
+        frame: {
+          kind: "attackDamageContinuationWeaponMastery",
+          continuation,
+          ...frameFacts,
+        },
+        fills: [],
+      })
+    : resolveAttackDamageContinuationCunningStrike({
+        ...common,
+        frame: {
+          kind: "attackDamageContinuationCunningStrike",
+          continuation,
+          ...frameFacts,
+        },
+        fills: attackDamageContinuationCunningStrikePrefixFills(continuation),
+      });
+}
+
+function carriesWeaponMasteryDamageOutcome(
+  continuation: BattleAttackDamageContinuationWithoutConcentration,
+): continuation is BattleWeaponMasteryDamageInterruption {
+  return (
+    continuation.continuation.kind === "damageOnly" &&
+    continuation.continuation.weaponMasteryDamageOutcome !== undefined
+  );
 }
 
 function resumeMovementContinuation(
@@ -589,6 +619,18 @@ export class InterruptContinuationExecution {
       : result;
   }
 
+  resolveAttackDamageWeaponMastery(
+    input: Omit<
+      Parameters<typeof resolveAttackDamageContinuationWeaponMastery>[0],
+      "attackResolvers"
+    >,
+  ): BattleResolutionResult {
+    return resolveAttackDamageContinuationWeaponMastery({
+      ...input,
+      attackResolvers: this.attackResolvers,
+    });
+  }
+
   resolveAttackDamageCunningStrike(
     input: Omit<
       Parameters<typeof resolveAttackDamageContinuationCunningStrike>[0],
@@ -610,6 +652,7 @@ type ActiveInterruptContinuationResolution =
         | { readonly kind: "attackDamageContinuationConcentration" }
         | { readonly kind: "attackDamageContinuationRepeatSave" }
         | { readonly kind: "attackDamageContinuationMarkedSecondary" }
+        | { readonly kind: "attackDamageContinuationWeaponMastery" }
         | { readonly kind: "attackDamageContinuationCunningStrike" }
         | { readonly kind: "markedSecondaryAfterPrimary" }
         | { readonly kind: "replayContinuation" }
@@ -699,6 +742,25 @@ export function resolveActiveInterruptContinuation(input: {
         }),
       );
     }),
+    byInterruptFrameKind("attackDamageContinuationWeaponMastery", (frame) => {
+      if (!sameBattleSubject(input.subject, frame.continuation.participant)) {
+        return activeContinuationResult(
+          invalidResult(
+            input.state,
+            "staleSubject",
+            "The attack's mastery outcome must be resolved before other battle subjects.",
+          ),
+        );
+      }
+      return activeContinuationResult(
+        input.execution.resolveAttackDamageWeaponMastery({
+          state: input.state,
+          frame,
+          subject: input.subject,
+          fills: input.fills,
+        }),
+      );
+    }),
     byInterruptFrameKind("attackDamageContinuationCunningStrike", (frame) => {
       /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: legal continuation discovery exposes only the stored Cunning Strike participant while this frame is active. */
       if (!sameBattleSubject(input.subject, frame.continuation.participant)) {
@@ -770,6 +832,91 @@ export function resolveInterruptContinuation(input: {
   readonly execution: InterruptContinuationExecution;
 }): BattleResolutionResult {
   return input.execution.execute(input);
+}
+
+function resolveAttackDamageContinuationWeaponMastery(input: {
+  readonly state: BattleState;
+  readonly frame: BattleAttackDamageContinuationWeaponMasteryFrame;
+  readonly subject: BattleSubject;
+  readonly fills: readonly BattleFill[];
+  readonly attackResolvers: BattleAttackResolvers;
+}): BattleResolutionResult {
+  const { continuation, afterDamageEvent } = input.frame;
+  const state =
+    currentInterruptFrame(input.state)?.kind ===
+    "attackDamageContinuationWeaponMastery"
+      ? {
+          ...input.state,
+          interruptStack: input.state.interruptStack.slice(0, -1),
+        }
+      : input.state;
+  const [fill] = input.fills;
+  const attacker = state.combatants.get(afterDamageEvent.damageSourceId);
+  const target = state.combatants.get(afterDamageEvent.damagedId);
+  if (
+    (attacker === undefined &&
+      state.executionScopeCursors.get(afterDamageEvent.damageSourceId)?.kind !==
+        "retired") ||
+    (target === undefined &&
+      state.executionScopeCursors.get(afterDamageEvent.damagedId)?.kind !==
+        "retired")
+  ) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The attack damage mastery participant is missing.",
+    );
+  }
+  if (
+    input.fills.length > 1 ||
+    (fill !== undefined &&
+      (fill.kind !== "triggeredUseDecision" ||
+        attacker === undefined ||
+        target === undefined))
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Attack damage mastery accepts only its requested triggered use decision.",
+    );
+  }
+  const resolved =
+    attacker === undefined || target === undefined
+      ? { tag: "ok" as const, state }
+      : resolveWeaponMasteryDamageDealtUses(
+          {
+            ...continuation.continuation.weaponMasteryDamageOutcome,
+            state,
+            attacker,
+            target,
+            damageAmount: afterDamageEvent.damageAmount,
+            fills: {
+              decisions: fill === undefined ? [] : [fill],
+              savingThrows: [],
+            },
+          },
+          "pendingOutcome",
+        );
+  if (resolved.tag === "invalid")
+    return invalidResult(input.state, "invalidFill", resolved.message);
+  if (resolved.tag === "needsHoles") {
+    return needsHolesResult(
+      {
+        ...state,
+        interruptStack: [...state.interruptStack, input.frame],
+      },
+      input.subject,
+      resolved.holes,
+      DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+    );
+  }
+  return resolveAttackDamageContinuationCunningStrike({
+    state: resolved.state,
+    frame: { ...input.frame, kind: "attackDamageContinuationCunningStrike" },
+    subject: input.subject,
+    fills: attackDamageContinuationCunningStrikePrefixFills(continuation),
+    attackResolvers: input.attackResolvers,
+  });
 }
 
 function resolveAttackDamageContinuationCunningStrike(input: {

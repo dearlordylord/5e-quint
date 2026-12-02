@@ -1,6 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
-import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import type {
+  BoundSupportedAttackActionOption,
+  SupportedAttackActionOption,
+} from "../battle-action-options.ts";
 import type {
   BattleAttackOutcomePoint,
   BattleCreatureState,
@@ -8,6 +11,7 @@ import type {
   BattleShovePushOutcome,
   BattleState,
   BattleTargetSpatialFact,
+  BattleWeaponMasteryDamageOutcome,
   BattleOrdinaryHole,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
@@ -22,6 +26,7 @@ import {
 import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
 import {
   triggeredUseDecision,
+  triggeredUseDecisionHoleId,
   triggeredUseFillsAtPointIssue,
   triggeredUseFollowUpHoleKeys,
   type OfferedTriggeredUse,
@@ -279,12 +284,27 @@ function resolveToppleUse(
  */
 export function resolveWeaponMasteryDamageDealtUses(
   input: WeaponMasteryUseInput & { readonly damageAmount: number },
+  fillScope: "attack" | "pendingOutcome" = "attack",
 ): WeaponMasteryUsesResult<object> {
   const point = {
     attackRollHoleId: input.attackRollHoleId,
     outcome: "attackDamageDealt",
   } as const satisfies BattleAttackOutcomePoint;
   const offered = offeredDamageDealtUse(input, point);
+  if (
+    fillScope === "pendingOutcome" &&
+    input.fills.decisions.some(
+      (fill) =>
+        offered === null ||
+        fill.holeId !== triggeredUseDecisionHoleId(point, offered.use.useRef),
+    )
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "Attack damage mastery accepts only its requested triggered use decision.",
+    };
+  }
   const issue = triggeredUseFillsAtPointIssue(
     input.fills,
     point,
@@ -314,6 +334,24 @@ export function resolveWeaponMasteryDamageDealtUses(
           damageAmount: input.damageAmount,
         }),
       };
+}
+
+export function weaponMasteryDamageOutcome(
+  input: Omit<WeaponMasteryUseInput, "attack"> & {
+    readonly attack: BoundSupportedAttackActionOption;
+  },
+): BattleWeaponMasteryDamageOutcome | undefined {
+  const { attack, grantedBy, attackRollHoleId } = input;
+  if (
+    attack.kind !== "weapon" ||
+    offeredWeaponMasteryUse(input, WEAPON_MASTERY_SLOW_SUPPORT_PROFILE, {
+      attackRollHoleId,
+      outcome: "attackDamageDealt",
+    }) === null
+  ) {
+    return undefined;
+  }
+  return { attack, grantedBy, attackRollHoleId };
 }
 
 /** The use offered at the damage-dealt point, with the participants it acts on. */

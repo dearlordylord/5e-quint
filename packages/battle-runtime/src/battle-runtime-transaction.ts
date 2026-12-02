@@ -1,4 +1,7 @@
 import type { BattleActiveEffect } from "./active-effect/types.ts";
+import { boundAttackExecutionSelectionMatchesOption } from "./battle-action-options.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+
 import {
   heldChargeActivationSubmissionIssue,
   heldChargeDestructionOccurrenceMatches,
@@ -914,7 +917,10 @@ function retainedPaidBonusAttackMatchesTransaction(
 function deferredMarkedWorkForFrame(
   frame: RetainedInterruptFrame,
 ): BattleDeferredMarkedSecondaryDamage | undefined {
-  if (frame.kind === "attackDamageContinuationCunningStrike")
+  if (
+    frame.kind === "attackDamageContinuationWeaponMastery" ||
+    frame.kind === "attackDamageContinuationCunningStrike"
+  )
     return frame.deferredMarkedSecondary;
   if (frame.kind === "markedSecondaryAfterPrimary")
     return frame.continuation.deferredMarkedSecondary;
@@ -1397,11 +1403,78 @@ function validateRetainedSession(
     if (deferredMarkedIssue !== null)
       return yield* Result.fail(deferredMarkedIssue);
     yield* validateRetainedMarkedCheckpoints(retained.state);
+    yield* validateRetainedWeaponMasteryDamageCheckpoints(retained.state);
     yield* validateRetainedMartialArtsHealing(retained);
     yield* validateRetainedCreatureRevealPairs(retained);
     yield* validateRetainedSiphoningSpellAttacks(retained);
     yield* validateRetainedSiphoningAttackHitCheckpoints(retained);
   });
+}
+
+function validateRetainedWeaponMasteryDamageCheckpoints(
+  state: RetainedBattleState,
+): Result.Result<void, string> {
+  for (const [index, frame] of state.interruptStack.entries()) {
+    const continuation =
+      frame.kind === "interruptCheckpoint"
+        ? frame.frame.continuation
+        : "continuation" in frame
+          ? frame.continuation
+          : undefined;
+    if (
+      continuation?.kind !== "attackDamage" ||
+      continuation.continuation.kind !== "damageOnly"
+    ) {
+      continue;
+    }
+    const source = continuation.continuation.weaponMasteryDamageOutcome;
+    if (source === undefined) continue;
+    const { participant, target } = continuation;
+    if (
+      participant.tag !== "bonusAction" ||
+      participant.action !== "offHandAttack" ||
+      source.grantedBy !== "lightWeaponExtraAttack" ||
+      source.attackRollHoleId !== ATTACK_ROLL_HOLE_ID ||
+      continuation.damageInput.kind !== "rolledDamage" ||
+      !boundAttackExecutionSelectionMatchesOption(participant, source.attack)
+    ) {
+      return Result.fail(
+        "Saved attack damage mastery requires its owning rolled Light attack.",
+      );
+    }
+    if (frame.kind !== "attackDamageContinuationWeaponMastery") continue;
+    const event = frame.afterDamageEvent;
+    if (
+      event.damageSourceId !== participant.actorId ||
+      event.damagedId !== target.combatantId
+    ) {
+      return Result.fail(
+        "Saved attack damage mastery does not match its damage event participants.",
+      );
+    }
+    const pending = resolveBattleSubject({
+      state: {
+        ...state,
+        interruptStack: state.interruptStack.slice(0, index + 1),
+      },
+      subject: participant,
+      fills: [],
+    });
+    if (
+      pending.tag !== "needsHoles" ||
+      pending.frontier.kind !== "holes" ||
+      pending.frontier.holes.length !== 1 ||
+      pending.frontier.holes[0].kind !== "triggeredUseDecision" ||
+      pending.frontier.holes[0].point.attackRollHoleId !==
+        source.attackRollHoleId ||
+      pending.frontier.holes[0].point.outcome !== "attackDamageDealt"
+    ) {
+      return Result.fail(
+        "Saved attack damage mastery does not replay to its pending outcome.",
+      );
+    }
+  }
+  return Result.succeed(undefined);
 }
 
 function validateRetainedMarkedCheckpoints(
@@ -2826,6 +2899,12 @@ function preparePendingSubjectFills(input: {
   readonly submitted: readonly BattleFill[];
 }): readonly BattleFill[] {
   const frame = input.session.state.interruptStack.at(-1);
+  if (
+    frame?.kind === "attackDamageContinuationWeaponMastery" &&
+    sameBattleSubject(frame.continuation.participant, input.subject)
+  ) {
+    return input.submitted;
+  }
   if (
     frame?.kind === "attackDamageContinuationMarkedSecondary" &&
     sameBattleSubject(frame.continuation.participant, input.subject)

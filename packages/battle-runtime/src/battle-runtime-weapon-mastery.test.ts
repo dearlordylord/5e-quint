@@ -2,6 +2,12 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { masteredLightAttack } from "./light-weapon-mastery.test-support.ts";
 import {
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+  type BattlePendingTransaction,
+} from "./battle-runtime-transaction.ts";
+import {
   requireSpellDamageReductionHole,
   withResistanceEffect,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -57,6 +63,8 @@ import {
   unitFeatureDecisionFill,
   concentrationSavingThrowFill,
   interruptDecisionFill,
+  reactionModifierChoice,
+  rolledDiceGroup,
   savingThrowOutcomeFill,
   damageRollFill,
   damageRollFillWithGroups,
@@ -3726,3 +3734,167 @@ test.each(["attackDamage", "afterDamage"] as const)(
     expect(settled.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
   },
 );
+
+test("a Light Club offers Slow after resuming damage without applying the damage twice", () => {
+  const { resolve, beforeRoll, roll, bardId, subject, session } =
+    masteredLightAttack("selected", undefined, "attackDamage");
+  const hit = [...beforeRoll, roll];
+  const damage = [
+    ...hit,
+    damageRollFill(requireHole(resolve(hit), "rolledDice"), 2),
+  ];
+  const pending = resolve(damage);
+  if (
+    pending.tag !== "needsHoles" ||
+    pending.frontier.kind !== "interruptDecision"
+  ) {
+    throw new Error("Expected a Reaction before applying attack damage.");
+  }
+  expect(pending.frontier.trigger).toBe("attackDamage");
+  expect(pending.state.combatants.get(goblinId)?.hp).toBe(10);
+  const reduction = reactionModifierChoice(
+    pending.frontier.choices,
+    "Cutting Words",
+    "damageRollReduction",
+  );
+  const reductionHole = reduction.initialHoles[0];
+  if (reductionHole === undefined)
+    throw new Error("Expected the Cutting Words reduction roll.");
+  const prevented = requireResolved(
+    resolveBattleInterrupt({
+      state: pending.state,
+      fill: interruptDecisionFill(pending.frontier.decisionHole, {
+        kind: "resolve",
+        responderId: bardId,
+        choice: {
+          kind: "reactionRollOrDamageReduction",
+          procedureRef: reduction.modifier.procedureRef,
+          modifierKind: "damageRollReduction",
+          fills: [
+            {
+              kind: "rolledDice",
+              holeId: reductionHole.holeId,
+              value: [rolledDiceGroup([2])],
+            },
+          ],
+        },
+      }),
+    }),
+  );
+  expect(prevented.state.combatants.get(goblinId)?.hp).toBe(10);
+  expect(prevented.state.combatants.get(goblinId)?.activeEffects).toEqual([]);
+  const resumed = resolveBattleInterrupt({
+    state: pending.state,
+    fill: interruptDecisionFill(pending.frontier.decisionHole, {
+      kind: "decline",
+      responderId: bardId,
+    }),
+  });
+  const slow = requireHole(resumed, "triggeredUseDecision");
+  expect(slow).toMatchObject({
+    label: "Use Slow",
+    point: { attackRollHoleId: roll.holeId, outcome: "attackDamageDealt" },
+  });
+  expect(resumed.state.combatants.get(goblinId)?.hp).toBe(8);
+  let currentSession = session;
+  let transaction: BattlePendingTransaction | null = null;
+  for (const fill of damage) {
+    const result = settleBattleRuntimeTransaction({
+      session: currentSession,
+      transaction,
+      operation: { kind: "ordinarySubject", subject, fills: [fill] },
+    });
+    if (result.tag !== "needsHoles")
+      throw new Error("Expected the Light attack transaction to remain open.");
+    currentSession = result.resolution.session;
+    transaction = result.transaction;
+  }
+  const transactionFrontier = battleFrontierInterruptDecisionForState(
+    currentSession.state,
+  );
+  if (transactionFrontier === null)
+    throw new Error("Expected the damage Reaction in the transaction.");
+  const transactionalSlow = settleBattleRuntimeTransaction({
+    session: currentSession,
+    transaction,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(transactionFrontier.decisionHole, {
+        kind: "decline",
+        responderId: bardId,
+      }),
+    },
+  });
+  if (transactionalSlow.tag !== "needsHoles")
+    throw new Error("Expected the Light attack transaction to offer Slow.");
+  const retained = retainBattleRuntimeContinuation(
+    transactionalSlow.resolution.session,
+    transactionalSlow.transaction,
+  );
+  if (Result.isFailure(retained)) throw new Error(retained.failure);
+  expect(restoreBattleRuntimeContinuation(retained.success)).toMatchObject({
+    _tag: "Success",
+  });
+  const mismatchedTarget = retained.success.sessions.map((entry) => ({
+    ...entry,
+    state: {
+      ...entry.state,
+      interruptStack: entry.state.interruptStack.map((frame) =>
+        frame.kind === "attackDamageContinuationWeaponMastery"
+          ? {
+              ...frame,
+              afterDamageEvent: {
+                ...frame.afterDamageEvent,
+                damagedId: bardId,
+              },
+            }
+          : frame,
+      ),
+    },
+  }));
+  expect(
+    restoreBattleRuntimeContinuation({
+      ...retained.success,
+      sessions: mismatchedTarget,
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure:
+      "Saved attack damage mastery does not match its damage event participants.",
+  });
+
+  const answer = (
+    fill: Parameters<typeof resolveBattleSubject>[0]["fills"][number],
+  ) => resolveBattleSubject({ state: resumed.state, subject, fills: [fill] });
+  const use = triggeredUseDecisionFill(slow, "use");
+  expect(answer(roll)).toMatchObject({ tag: "invalid" });
+  expect(
+    answer({
+      ...use,
+      holeId: weaponMasteryUseDecisionHoleIdForTest(
+        resumed.state,
+        fighterId,
+        "weaponMasterySlow",
+        { attackRollHoleId: roll.holeId, outcome: "attackHit" },
+      ),
+    }),
+  ).toMatchObject({ tag: "invalid" });
+  const applied = requireResolved(answer(use));
+  expect(
+    resolveBattleSubject({ state: applied.state, subject, fills: [use] }),
+  ).toMatchObject({ tag: "invalid" });
+  const declined = requireResolved(
+    answer(triggeredUseDecisionFill(slow, "decline")),
+  );
+  for (const settled of [applied, declined]) {
+    expect(settled.state.combatants.get(goblinId)?.hp).toBe(8);
+    expect(settled.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+  }
+  expect(applied.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
+    expect.objectContaining({
+      kind: "speedModifier",
+      overlap: { kind: "reductionCap", feature: "weaponMasterySlow" },
+    }),
+  );
+  expect(declined.state.combatants.get(goblinId)?.activeEffects).toEqual([]);
+});

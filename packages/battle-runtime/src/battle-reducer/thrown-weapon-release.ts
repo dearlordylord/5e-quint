@@ -314,6 +314,7 @@ function interruptFrameProcedure(
       attackDamageContinuationConcentration: resumedContinuation,
       attackDamageContinuationRepeatSave: resumedContinuation,
       attackDamageContinuationMarkedSecondary: resumedContinuation,
+      attackDamageContinuationWeaponMastery: resumedContinuation,
       attackDamageContinuationCunningStrike: resumedContinuation,
       markedSecondaryAfterPrimary: resumedContinuation,
     }),

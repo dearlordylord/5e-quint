@@ -1,6 +1,10 @@
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
-import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
+import type {
+  BoundSupportedAttackActionOption,
+  BoundCharacterWeaponAttackActionOption,
+} from "./battle-action-options.ts";
+import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 import type { AttackPresentationJoinIssue } from "./attack-presentation-contract.ts";
@@ -880,11 +884,19 @@ export type BattleAttackDamageInterruptionContinuationFacts = {
   readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill;
   readonly cunningStrike?: BattleCunningStrikeDamageContinuation;
 };
+export type BattleWeaponMasteryDamageOutcome = {
+  readonly attack: BoundCharacterWeaponAttackActionOption;
+  readonly grantedBy: AttackGrant;
+  readonly attackRollHoleId: BattleHoleId;
+};
+type BattleDamageOnlyContinuation =
+  BattleAttackDamageInterruptionContinuationFacts & {
+    readonly kind: "damageOnly";
+    readonly weaponMasteryDamageOutcome?: BattleWeaponMasteryDamageOutcome;
+    readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+  };
 export type BattleAttackDamageInterruptionContinuation =
-  | (BattleAttackDamageInterruptionContinuationFacts & {
-      readonly kind: "damageOnly";
-      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
-    })
+  | BattleDamageOnlyContinuation
   | (BattleAttackDamageInterruptionContinuationFacts & {
       readonly kind: "primaryAttackDamage";
       /**
@@ -1540,6 +1552,7 @@ export type BattleInterruptFrame =
   | BattleAttackDamageContinuationConcentrationFrame
   | BattleAttackDamageContinuationRepeatSaveFrame
   | BattleAttackDamageContinuationMarkedSecondaryFrame
+  | BattleAttackDamageContinuationWeaponMasteryFrame
   | BattleAttackDamageContinuationCunningStrikeFrame
   | BattleMarkedSecondaryAfterPrimaryFrame;
 export type BattleInterruptCheckpointFrame = Extract<
@@ -1636,13 +1649,31 @@ export type BattleAttackDamageContinuationMarkedSecondaryFrame = {
   readonly acceptedFills: readonly BattleFill[];
   readonly handledInterruptTrigger: BattleInterruptTrigger;
 };
-export type BattleAttackDamageContinuationCunningStrikeFrame = {
-  readonly kind: "attackDamageContinuationCunningStrike";
-  readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
+export type BattleWeaponMasteryDamageInterruption = Omit<
+  BattleAttackDamageContinuationWithoutConcentration,
+  "continuation"
+> & {
+  readonly continuation: BattleDamageOnlyContinuation & {
+    readonly weaponMasteryDamageOutcome: BattleWeaponMasteryDamageOutcome;
+  };
+};
+
+type BattleAppliedAttackDamage<
+  Continuation = BattleAttackDamageContinuationWithoutConcentration,
+> = {
+  readonly continuation: Continuation;
   readonly afterDamageEvent: BattleAfterDamageEvent;
   readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
 };
+export type BattleAttackDamageContinuationWeaponMasteryFrame =
+  BattleAppliedAttackDamage<BattleWeaponMasteryDamageInterruption> & {
+    readonly kind: "attackDamageContinuationWeaponMastery";
+  };
+export type BattleAttackDamageContinuationCunningStrikeFrame =
+  BattleAppliedAttackDamage & {
+    readonly kind: "attackDamageContinuationCunningStrike";
+  };
 export type BattleAfterDamageSequence = Extract<
   BattleInterruptedProcedure,
   {
