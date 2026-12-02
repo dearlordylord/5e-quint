@@ -440,15 +440,9 @@ export function triggeredUsesAfterAttackDamageFromOrder(
   const id = simultaneousEffectOrderHoleId(input.point);
   const effects =
     input.fills.orders.find((fill) => fill.holeId === id)?.value.effects ?? [];
-  const damageAt = effects.findIndex(
-    (effect) => effect.kind === "attackDamage",
-  );
   return {
     point: input.point,
-    entries:
-      damageAt < 0
-        ? []
-        : usesForEffects(input.entries, effects.slice(damageAt + 1)),
+    entries: usesAroundAttackDamage(input.entries, effects).after,
     earlier,
   };
 }
@@ -544,34 +538,42 @@ function orderedSimultaneousEffects(
       ],
     };
   }
-  const effects = order.value.effects;
-  const damageAt = effects.findIndex(
-    (effect) => effect.kind === "attackDamage",
-  );
-  const usesOf = (refs: readonly BattleSimultaneousEffectRef[]) =>
-    usesForEffects(input.entries, refs);
-  return damageAt < 0
-    ? { tag: "ordered", uses: usesOf(effects), usesAfterDamage: [] }
-    : {
-        tag: "ordered",
-        uses: usesOf(effects.slice(0, damageAt)),
-        usesAfterDamage: usesOf(effects.slice(damageAt + 1)),
-      };
+  const split = usesAroundAttackDamage(input.entries, order.value.effects);
+  return { tag: "ordered", uses: split.before, usesAfterDamage: split.after };
 }
 
-/** The entries of the uses an order lists, in its order. */
-function usesForEffects(
+/**
+ * The entries of the uses an order lists, in its order: those before the
+ * attack's damage, and those after it. An order without the damage lists
+ * every use before.
+ */
+function usesAroundAttackDamage(
   entries: readonly TriggeredUseEntry[],
-  refs: readonly BattleSimultaneousEffectRef[],
-): readonly TriggeredUseEntry[] {
-  return refs.flatMap((ref) =>
-    Match.value(ref).pipe(
-      Match.discriminatorsExhaustive("kind")({
-        triggeredUse: (use) =>
-          entries.filter((entry) => entry.offered.useRef === use.useRef),
-        attackDamage: () => [],
-      }),
-    ),
+  effects: readonly BattleSimultaneousEffectRef[],
+): {
+  readonly before: readonly TriggeredUseEntry[];
+  readonly after: readonly TriggeredUseEntry[];
+} {
+  return effects.reduce<{
+    readonly before: readonly TriggeredUseEntry[];
+    readonly after: readonly TriggeredUseEntry[];
+    readonly damageOrdered: boolean;
+  }>(
+    (split, effect) =>
+      Match.value(effect).pipe(
+        Match.discriminatorsExhaustive("kind")({
+          triggeredUse: (use) => {
+            const uses = entries.filter(
+              (entry) => entry.offered.useRef === use.useRef,
+            );
+            return split.damageOrdered
+              ? { ...split, after: [...split.after, ...uses] }
+              : { ...split, before: [...split.before, ...uses] };
+          },
+          attackDamage: () => ({ ...split, damageOrdered: true }),
+        }),
+      ),
+    { before: [], after: [], damageOrdered: false },
   );
 }
 
