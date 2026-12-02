@@ -9184,6 +9184,78 @@
       "unitId": "stinking_cloud"
     },
     {
+      "catalogStatus": "installed",
+      "claimTag": "unsupported-profile",
+      "closureKinds": [
+        "outside-runtime-presentation-exploration"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
+      "reason": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
+      "selectedIdentity": {
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
+      },
+      "sourceRecordPath": "packages/surface/content/stone_shape.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Cleric spell list Stone Shape",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_stone_shape",
+          "levelBand": "spell-level-4",
+          "nextAction": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 2668,
+            "lineStart": 2668,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Druid spell list Stone Shape",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_stone_shape",
+          "levelBand": "spell-level-4",
+          "nextAction": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 4101,
+            "lineStart": 4101,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Wizard spell list Stone Shape",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_stone_shape",
+          "levelBand": "spell-level-4",
+          "nextAction": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 11013,
+            "lineStart": 11013,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        }
+      ],
+      "status": "closed-runtime-detached-table-adjudication",
+      "strictTargetClosed": true,
+      "unitId": "stone_shape"
+    },
+    {
       "catalogDisposition": {
         "category": "srd-candidate",
         "planningLane": "QMBT14-QMBT16",
@@ -10673,7 +10745,7 @@
       ]
     },
     {
-      "count": 87,
+      "count": 88,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10750,6 +10822,7 @@
         "speak_with_dead",
         "speak_with_plants",
         "spike_growth",
+        "stone_shape",
         "suggestion",
         "telekinesis",
         "telepathic_bond",
@@ -10898,13 +10971,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 370,
+      "denominator": 371,
       "numerator": 218,
-      "percent": "58.9%"
+      "percent": "58.8%"
     },
     "strictTargetClosure": {
-      "denominator": 370,
-      "numerator": 370,
+      "denominator": 371,
+      "numerator": 371,
       "percent": "100%"
     }
   },
@@ -12262,119 +12335,6 @@
           }
         ],
         "unitId": "sorcerer_sorcery_incarnate"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-runtime-presentation-exploration",
-              "owner": "runtime-detached stone object and terrain-shaping owner",
-              "reason": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric spell list Stone Shape",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_stone_shape",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-runtime-presentation-exploration",
-              "owner": "runtime-detached stone object and terrain-shaping owner",
-              "reason": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid spell list Stone Shape",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_stone_shape",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-runtime-presentation-exploration",
-              "owner": "runtime-detached stone object and terrain-shaping owner",
-              "reason": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard spell list Stone Shape",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_stone_shape",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has spell-level-4 spell-list Unit pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Cleric spell list Stone Shape",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_stone_shape",
-            "levelBand": "spell-level-4",
-            "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 2668,
-              "lineStart": 2668,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Druid spell list Stone Shape",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_stone_shape",
-            "levelBand": "spell-level-4",
-            "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 4101,
-              "lineStart": 4101,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Wizard spell list Stone Shape",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_stone_shape",
-            "levelBand": "spell-level-4",
-            "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 11013,
-              "lineStart": 11013,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "stone_shape"
       },
       {
         "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/unseen_servant.md",
@@ -22881,7 +22841,7 @@
     },
     "rowsByStatus": {
       "not-applicable": 39,
-      "not-required": 91,
+      "not-required": 92,
       "witness-present": 240
     }
   },
@@ -24675,7 +24635,7 @@
     "groupsByClaimTag": {
       "profile-subset-supported": 61,
       "supported-profile": 218,
-      "unsupported-profile": 91
+      "unsupported-profile": 92
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
@@ -24683,10 +24643,10 @@
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 44,
-      "closed-runtime-detached-table-adjudication": 87,
+      "closed-runtime-detached-table-adjudication": 88,
       "supported-profile": 218
     },
-    "nonSupportedFrontier": 152,
-    "strictDenominator": 370
+    "nonSupportedFrontier": 153,
+    "strictDenominator": 371
   }
 }

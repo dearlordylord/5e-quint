@@ -17,8 +17,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-installed-owner-evidence-present": 13,
-      "catalog-only/dead-for-now": 54,
-      "missing-authored-runtime-closed": 9
+      "catalog-only/dead-for-now": 55,
+      "missing-authored-runtime-closed": 8
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -35,8 +35,8 @@
       "accepted-no-battle-effect": 375
     },
     "rowsByCatalogAdmission": {
-      "installed": 803,
-      "not-installed": 100
+      "installed": 806,
+      "not-installed": 97
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 172,
@@ -51,8 +51,8 @@
     },
     "rowsByFinalDisposition": {
       "catalog-installed-owner-evidence-present": 532,
-      "catalog-only/dead-for-now": 273,
-      "missing-authored-runtime-closed": 14,
+      "catalog-only/dead-for-now": 276,
+      "missing-authored-runtime-closed": 11,
       "non-runtime": 84
     },
     "rowsByLevelBand": {
@@ -42490,7 +42490,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_stone_shape",
         "state": "present"
       },
-      "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
+      "nextAction": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_stone_shape",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -42500,7 +42500,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/stone_shape.json",
+          "state": "authored-record-present",
+          "unitId": "stone_shape"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -42514,10 +42516,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stone_shape"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -43380,7 +43382,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_stone_shape",
         "state": "present"
       },
-      "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
+      "nextAction": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_stone_shape",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -43390,7 +43392,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/stone_shape.json",
+          "state": "authored-record-present",
+          "unitId": "stone_shape"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -43404,10 +43408,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stone_shape"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -45772,7 +45776,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_stone_shape",
         "state": "present"
       },
-      "nextAction": "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
+      "nextAction": "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_stone_shape",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -45782,7 +45786,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/stone_shape.json",
+          "state": "authored-record-present",
+          "unitId": "stone_shape"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -45796,10 +45802,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stone_shape"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -50966,12 +50972,14 @@
       ],
       "levelBand": "spell-level-4",
       "nextActions": [
-        "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts."
+        "A future owner must consume stone material identity, object/section size, shape intent, passage/door/hinge/latch outcomes, and mechanical-detail limits. Object geometry and terrain changes belong to table/object owners rather than generic spell reducers."
       ],
       "spellName": "Stone Shape",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/stone_shape.json",
+          "state": "authored-record-present",
+          "unitId": "stone_shape"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -50985,10 +50993,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stone_shape"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"

@@ -246,6 +246,7 @@ export function traceEffectAtomScaling(
         "block_reanimation",
         "ignite_objects",
         "create_object",
+        "shape_stone",
         "create_illusion",
         "create_phantasmal_illusion",
         "force_drop_item",

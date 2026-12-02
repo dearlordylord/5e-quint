@@ -79,6 +79,28 @@ function describeSpellFreeCastCount(
   return typeof count === "number" ? String(count) : "Proficiency Bonus";
 }
 
+export function traceStoneShapingEffectAtom(
+  effect: Extract<AreaDirectEffectAtom, { readonly kind: "shape_stone" }>,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const id = ids("eff");
+  nodes.push({
+    id,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [
+      effect.kind,
+      `stone object: ${effect.subject.object.maximumSize} or smaller`,
+      `stone section: at most ${effect.subject.section.maximumDimensionFeet} ft in each dimension`,
+      `shape: ${effect.shape}`,
+      `created object: at most ${effect.createdObject.maximumHinges} hinges and ${effect.createdObject.maximumLatches} latch`,
+      `finer mechanical detail: ${effect.createdObject.finerMechanicalDetail}`,
+    ].join("\n"),
+  });
+  return id;
+}
+
 export function traceObjectAndBarrierEffectAtom(
   e: ObjectAndBarrierEffectAtom,
   nodes: TraceNode[],

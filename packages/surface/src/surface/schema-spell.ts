@@ -1866,6 +1866,7 @@ type EffectAtom =
     }
   | { readonly kind: "block_reanimation" }
   | { readonly kind: "ignite_objects"; readonly filter: ObjectFilter }
+  | Schema.Schema.Type<typeof StoneShapingEffectSchema>
   | {
       readonly kind: "create_object";
       readonly maxSize: Size;
@@ -2596,6 +2597,13 @@ export const TargetCastingRequirementSchema = Schema.Struct({
 export const TargetSelectionSchema = Schema.Union([
   Schema.Struct({
     mode: Schema.Literal("one"),
+    targetKinds: Schema.Tuple([
+      Schema.Literal("object"),
+      Schema.Literal("location"),
+    ]),
+  }),
+  Schema.Struct({
+    mode: Schema.Literal("one"),
     targetKinds: CreatureOrObjectTargetKindsSchema,
     objectFilter: Schema.suspend(() => ObjectFilterSchema).pipe(
       Schema.annotate({
@@ -2940,6 +2948,20 @@ export const AttachmentSchema = Schema.Union([
   AttachmentBaseSchema,
   makeHoleSchema(AttachmentBaseSchema),
 ]);
+
+const StoneShapingEffectSchema = Schema.Struct({
+  kind: Schema.Literal("shape_stone"),
+  subject: Schema.Struct({
+    object: Schema.Struct({ maximumSize: Schema.Literal("medium") }),
+    section: Schema.Struct({ maximumDimensionFeet: Schema.Literal(5) }),
+  }),
+  shape: Schema.Literal("caster_chosen"),
+  createdObject: Schema.Struct({
+    maximumHinges: Schema.Literal(2),
+    maximumLatches: Schema.Literal(1),
+    finerMechanicalDetail: Schema.Literal("impossible"),
+  }),
+});
 
 export const ExtradimensionalSpaceEffectSchema = Schema.Struct({
   kind: Schema.Literal("create_extradimensional_space"),
@@ -4520,6 +4542,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("ignite_objects"),
           filter: ObjectFilterSchema,
         }),
+        StoneShapingEffectSchema,
         Schema.Struct({
           kind: Schema.Literal("create_object"),
           maxSize: SizeSchema,

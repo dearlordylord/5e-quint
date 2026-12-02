@@ -796,14 +796,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "stone_shape",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Stone object or terrain-section reshaping, object geometry, passage/door/hinge/latch outcomes, and mechanical-detail limits are runtime-detached object and terrain-shaping facts.",
-    },
-  ],
-  [
     "purify_food_and_drink",
     {
       kind: "catalog-only-closure",

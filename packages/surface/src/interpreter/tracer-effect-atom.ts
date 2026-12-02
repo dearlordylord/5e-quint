@@ -11,7 +11,10 @@ import { traceOutcomeEffectAtom } from "./tracer-effect-outcomes.ts";
 
 import { traceActionAndRollEffectAtom } from "./tracer-effect-actions-rolls.ts";
 
-import { traceObjectAndBarrierEffectAtom } from "./tracer-effect-objects-barriers.ts";
+import {
+  traceObjectAndBarrierEffectAtom,
+  traceStoneShapingEffectAtom,
+} from "./tracer-effect-objects-barriers.ts";
 
 import { traceAttachmentAndAreaEffectAtom } from "./tracer-effect-attachments-areas.ts";
 
@@ -61,6 +64,7 @@ export function traceEffectAtom(
       });
       return id;
     }),
+    byKind("shape_stone", (e) => traceStoneShapingEffectAtom(e, nodes, ids)),
     byKind("half_initial_damage_only", () => {
       const id = ids("eff");
       nodes.push({

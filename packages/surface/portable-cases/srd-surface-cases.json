@@ -30386,6 +30386,74 @@
             "rulesExcerpt": "## Giant Insect\n#### Meld into Stone\n\n_Level 3 Transmutation (Cleric, Druid, Ranger)_\n\n**Casting Time:** Action or Ritual\n**Range:** Touch\n**Components:** V, S\n**Duration:** 8 hours\n\nYou step into a stone object or surface large enough to fully contain your body, merging yourself and your equipment with the stone for the duration. You must touch the stone to do so. Nothing of your presence remains visible or otherwise detectable by nonmagical senses.\n\nWhile merged with the stone, you can't see what occurs outside it, and any Wisdom (Perception) checks you make to hear sounds outside it are made with Disadvantage. You remain aware of the passage of time and can cast spells on yourself while merged in the stone. You can use 5 feet of movement to leave the stone where you entered it, which ends the spell. You otherwise can't move.\n\nMinor physical damage to the stone doesn't harm you, but its partial destruction or a change in its shape (to the extent that you no longer fit within it) expels you and deals 6d6 Force damage to you. The stone's complete destruction (or transmutation into a different substance) expels you and deals 50 Force damage to you. If expelled, you move into an unoccupied space closest to where you first entered and have the Prone condition."
           },
           {
+            "id": "stone_shape",
+            "name": "Stone Shape",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "transmutation",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "soft clay"
+              },
+              "duration": {
+                "kind": "instantaneous"
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "touched_stone",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one",
+                        "targetKinds": [
+                          "object",
+                          "location"
+                        ]
+                      }
+                    },
+                    "label": "touched stone object or section"
+                  },
+                  "effects": [
+                    {
+                      "kind": "shape_stone",
+                      "subject": {
+                        "object": {
+                          "maximumSize": "medium"
+                        },
+                        "section": {
+                          "maximumDimensionFeet": 5
+                        }
+                      },
+                      "shape": "caster_chosen",
+                      "createdObject": {
+                        "maximumHinges": 2,
+                        "maximumLatches": 1,
+                        "finerMechanicalDetail": "impossible"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Stone Shape"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Stone Shape\n\n_Level 4 Transmutation (Cleric, Druid, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S, M (soft clay)\n**Duration:** Instantaneous\n\nYou touch a stone object of Medium size or smaller or a section of stone no more than 5 feet in any dimension and form it into any shape you like. For example, you could shape a large rock into a weapon, statue, or coffer, or you could make a small passage through a wall that is 5 feet thick. You could also shape a stone door or its frame to seal the door shut. The object you create can have up to two hinges and a latch, but finer mechanical detail isn't possible."
+          },
+          {
             "id": "mind_spike",
             "name": "Mind Spike",
             "kind": "spell",

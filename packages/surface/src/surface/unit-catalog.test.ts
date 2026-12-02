@@ -300,6 +300,7 @@ const requiredFirstVerticalUnitIds = [
   "lightning_bolt",
   "locate_animals_or_plants",
   "locate_creature",
+  "stone_shape",
   "locate_object",
   "hellish_rebuke",
   "hold_person",
@@ -2326,6 +2327,44 @@ describe("SRD Unit catalog boundary", () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  test("publishes Stone Shape as an instantaneous touch spell with one stone subject", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+    const stoneShape = result.catalog.requireUnit("stone_shape");
+
+    expect(stoneShape).toMatchObject({
+      kind: "spell",
+      name: "Stone Shape",
+      provenance: { kind: "srd-5.2.1", section: "spells.md#Stone Shape" },
+      mechanics: {
+        family: "activation",
+        level: 4,
+        school: "transmutation",
+        castingTime: { kind: "action" },
+        range: { kind: "touch" },
+        components: { v: true, s: true, m: "soft clay" },
+        duration: { kind: "instantaneous" },
+        phases: [
+          {
+            kind: "direct",
+            attachment: {
+              kind: "hole",
+              value: {
+                kind: "target",
+                selection: { mode: "one", targetKinds: ["object", "location"] },
+              },
+            },
+          },
+        ],
+      },
+    });
+    expect(publishedRulesExcerpt(stoneShape.id)).toContain(
+      "The object you create can have up to two hinges and a latch",
+    );
   });
 
   test("decodes Meld into Stone with stone containment, hidden occupancy, and expulsion facts", () => {

@@ -40,6 +40,7 @@ import silenceInput from "../../content/silence.json";
 import searingSmiteInput from "../../content/searing_smite.json";
 import spiritualWeaponInput from "../../content/spiritual_weapon.json";
 import spikeGrowthInput from "../../content/spike_growth.json";
+import stoneShapeInput from "../../content/stone_shape.json";
 import summonDragonInput from "../../content/summon_dragon.json";
 import goblinWarriorInput from "../../content/stat_block_goblin_warrior.json";
 import webInput from "../../content/web.json";
@@ -1800,6 +1801,26 @@ describe("Surface trace interpreter", () => {
             "subjects: beast, plant_creature, nonmagical_plant",
             "closest within 26400 ft",
             "direction_and_distance",
+          ].join("\n"),
+        }),
+      ]),
+    );
+  });
+
+  test("renders Stone Shape's two stone subjects and the created object's limits", () => {
+    const trace = traceUnit(decodeUnitRecordSync(stoneShapeInput));
+
+    expect(trace.nodes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          atomKind: "shape_stone",
+          label: [
+            "shape_stone",
+            "stone object: medium or smaller",
+            "stone section: at most 5 ft in each dimension",
+            "shape: caster_chosen",
+            "created object: at most 2 hinges and 1 latch",
+            "finer mechanical detail: impossible",
           ].join("\n"),
         }),
       ]),

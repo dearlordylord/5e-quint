@@ -1,0 +1,67 @@
+{
+  "id": "stone_shape",
+  "kind": "spell",
+  "mechanics": {
+    "castingTime": {
+      "kind": "action"
+    },
+    "components": {
+      "m": "soft clay",
+      "s": true,
+      "v": true
+    },
+    "duration": {
+      "kind": "instantaneous"
+    },
+    "family": "activation",
+    "level": 4,
+    "phases": [
+      {
+        "attachment": {
+          "holeId": "touched_stone",
+          "kind": "hole",
+          "label": "touched stone object or section",
+          "value": {
+            "kind": "target",
+            "selection": {
+              "mode": "one",
+              "targetKinds": [
+                "object",
+                "location"
+              ]
+            }
+          }
+        },
+        "effects": [
+          {
+            "createdObject": {
+              "finerMechanicalDetail": "impossible",
+              "maximumHinges": 2,
+              "maximumLatches": 1
+            },
+            "kind": "shape_stone",
+            "shape": "caster_chosen",
+            "subject": {
+              "object": {
+                "maximumSize": "medium"
+              },
+              "section": {
+                "maximumDimensionFeet": 5
+              }
+            }
+          }
+        ],
+        "kind": "direct"
+      }
+    ],
+    "range": {
+      "kind": "touch"
+    },
+    "school": "transmutation"
+  },
+  "name": "Stone Shape",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Stone Shape"
+  }
+}
