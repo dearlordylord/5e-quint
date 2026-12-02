@@ -1908,6 +1908,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    triggeredUseOrder: account(
+      "continuation",
+      "triggeredUseOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     toolPossessionFacts: account(
       "continuation",
       "toolPossessionFacts",

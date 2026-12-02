@@ -396,7 +396,8 @@ function weaponAttackOrderingInvalidHoles(
 
 /**
  * The route of an attack's roll and of the Triggered Uses it offers: a use's
- * decision is the feature's, and Topple's saving throw changes conditions.
+ * order and decision are the feature's, and Topple's saving throw changes
+ * conditions.
  */
 function weaponAttackOutcomeRoute(
   routeFill: BattleReducerRouteFill,
@@ -408,11 +409,15 @@ function weaponAttackOutcomeRoute(
   ) => BattleReducerRouteEvent,
 ): BattleReducerRouteEvents | undefined {
   if (routeFill === "attackRoll") {
-    return holes.includes("triggeredUseDecision")
+    return holes.includes("triggeredUseDecision") ||
+      holes.includes("triggeredUseOrder")
       ? [event("weaponMasteryProperty", "battleFeatureResource")]
       : [event(routeSubject, "battleAttackRoll")];
   }
-  if (routeFill === "triggeredUseDecision") {
+  if (
+    routeFill === "triggeredUseDecision" ||
+    routeFill === "triggeredUseOrder"
+  ) {
     return [event("weaponMasteryProperty", "battleFeatureResource")];
   }
   if (routeFill === "savingThrowOutcome") {

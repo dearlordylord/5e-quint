@@ -126,6 +126,7 @@ export function openHandTechniqueHitUseEntry(
                 target,
               ),
               shovePushes: [],
+              movedCreatureIds: [],
             })),
         })),
         Match.whenOr(
@@ -209,7 +210,12 @@ function resolveOpenHandTechniqueSaveChoice(
       };
     }
     /* v8 ignore stop -- @preserve */
-    return { tag: "ok", state: savingThrowState, shovePushes: [] };
+    return {
+      tag: "ok",
+      state: savingThrowState,
+      shovePushes: [],
+      movedCreatureIds: [],
+    };
   }
   return choice === "pushAwayOnFailedSave"
     ? applyOpenHandTechniquePushAway(savingThrowState, hit, push)
@@ -322,7 +328,7 @@ function applyOpenHandTechniquePushAway(
     return { tag: "invalid", message: validation };
   }
   /* v8 ignore stop -- @preserve */
-  return { tag: "ok", state, shovePushes: [push] };
+  return { tag: "ok", state, shovePushes: [push], movedCreatureIds: [] };
 }
 
 function applyOpenHandTechniqueApplyProne(
@@ -346,6 +352,7 @@ function applyOpenHandTechniqueApplyProne(
       }),
     },
     shovePushes: [],
+    movedCreatureIds: [],
   };
 }
 

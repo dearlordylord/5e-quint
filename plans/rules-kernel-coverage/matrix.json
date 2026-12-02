@@ -27,14 +27,14 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 212,
+    "total": 214,
     "bySubject": {
-      "battle-hole-family": 105,
-      "battle-fill-kind": 64,
+      "battle-hole-family": 106,
+      "battle-fill-kind": 65,
       "battle-subject-kind": 43
     },
     "byClassification": {
-      "semantic-frontier": 157,
+      "semantic-frontier": 159,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 55,
       "unsupported-dead-branch": 0
@@ -6650,7 +6650,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
       ],
-      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, and a follow-up step (a save) belongs to the effect the owner chose. The runtime offers Remarkable Athlete's move at the hit of any attack roll that scores a Critical Hit, spell attacks and Cleave's attack included, and Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks every decision at a point before any chosen use runs, rejects decisions, choices and saves the point did not ask for, and applies Sap without asking.",
+      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, a follow-up step (a save) belongs to the effect the owner chose, two or more optional uses at a point are ordered once, listing each of them, and each use's decision is asked when its turn in that order comes. The runtime offers Remarkable Athlete's move at the hit of any attack roll that scores a Critical Hit, spell attacks and Cleave's attack included, and Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks the creature whose turn it is to order two or more uses at a point (Simultaneous Effects, ASSUMPTIONS.md A88), asks each use's decision when its turn comes and runs a chosen use in full before the next, asks Punch and Grab for fresh reach when a use before it moved the attacker or the target, rejects orders, decisions, choices and saves the point did not ask for, and applies Sap without asking.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
@@ -6669,7 +6669,8 @@
         ".references/srd-5.2.1/classes.md#Level 3: Open Hand Technique",
         ".references/srd-5.2.1/classes.md#Level 9: Brutal Strike",
         ".references/srd-5.2.1/feats.md#Grappler",
-        ".references/srd-5.2.1/classes.md#Level 3: Remarkable Athlete"
+        ".references/srd-5.2.1/classes.md#Level 3: Remarkable Athlete",
+        ".references/srd-5.2.1/rules-glossary.md#Simultaneous Effects"
       ],
       "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
     },
@@ -8218,6 +8219,15 @@
     },
     {
       "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
+      "followUpTaskIds": [],
+      "holeKind": "triggeredUseOrder",
+      "id": "BattleTriggeredUseOrderHole",
+      "reason": "Two or more Triggered Uses offered at one point of one attack happen at the same time, so the creature whose turn it is orders them (Simultaneous Effects), also on a turn another creature attacks; each use is then decided when its turn in that order comes.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "followUpTaskIds": [],
       "holeKind": "unitFeatureDecision",
@@ -8508,6 +8518,15 @@
       "followUpTaskIds": [],
       "id": "triggeredUseDecision",
       "reason": "Use/decline fills decide whether an offered Triggered Use runs at its point of the attack. A decision for a use the point did not offer is invalid.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
+      "fillKind": "triggeredUseOrder",
+      "followUpTaskIds": [],
+      "id": "triggeredUseOrder",
+      "reason": "The order of the uses offered at one point lists each of them once. An order at a point that offered fewer than two uses, or that leaves out or repeats a use, is invalid.",
       "subject": "battle-fill-kind"
     },
     {

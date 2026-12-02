@@ -34,14 +34,10 @@ import {
 /**
  * The uses at an attack's hit point, as one stage: Remarkable Athlete,
  * Stunning Strike, Open Hand Technique, Push, Topple, Punch and Grab and
- * Brutal Strike's effect are offered with their decisions, the chosen ones run
- * in that order, and Sap, which just happens, comes last. On a miss nothing is
- * offered, so a decision or follow-up for this point is invalid.
- *
- * Punch and Grab comes before Brutal Strike's effect, as its grapple came
- * before that effect when it ran after the damage: the grapple's reach is the
- * one the attack's facts gave, from before Forceful Blow's push and move. The
- * turn owner's choice of order (Simultaneous Effects) is a later step.
+ * Brutal Strike's effect are offered with their decisions, in the order the
+ * turn's creature gives them, and Sap, which just happens and acts on nothing
+ * another use reads, comes after them. On a miss nothing is offered, so an
+ * order, decision or follow-up for this point is invalid.
  */
 export function resolveAttackHitUses(
   input: WeaponMasteryUseInput & {
@@ -67,7 +63,11 @@ export function resolveAttackHitUses(
   if (result.tag !== "ok" || !input.hit) return result;
   const sapped = weaponMasterySapOnHit({ ...input, state: result.state });
   return sapped.tag === "ok"
-    ? { ...sapped, shovePushes: result.shovePushes }
+    ? {
+        ...sapped,
+        shovePushes: result.shovePushes,
+        movedCreatureIds: result.movedCreatureIds,
+      }
     : sapped;
 }
 

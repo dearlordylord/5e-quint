@@ -165,4 +165,53 @@ module triggeredUseStageCoreExamples {
       Set({ point: hit, useRef: "sap", step: "save" }),
     ))),
   }
+
+  pure val push: OfferedUse = {
+    point: hit,
+    useRef: "push",
+    optional: true,
+    choices: useOrDecline,
+    followUpSteps: Set(),
+  }
+
+  pure val pushThenTopple: UseOrder = { point: hit, useRefs: ["push", "topple"] }
+
+  run twoOptionalUsesAreOrderedByTheTurnsPerson = all {
+    assert(orderAsked(hit, Set(push, topple))),
+    // One optional use, with Sap beside it, is not ordered.
+    assert(not(orderAsked(hit, Set(topple, sap)))),
+    assert(orderValid(hit, Set(push, topple), Set(pushThenTopple))),
+    assert(orderValid(hit, Set(push, topple), Set({ point: hit, useRefs: ["topple", "push"] }))),
+    // An order lists each offered use once.
+    assert(not(orderValid(hit, Set(push, topple), Set({ point: hit, useRefs: ["push"] })))),
+    assert(not(orderValid(hit, Set(push, topple), Set({ point: hit, useRefs: ["push", "push"] })))),
+    assert(not(orderValid(
+      hit,
+      Set(push, topple),
+      Set({ point: hit, useRefs: ["push", "topple", "sap"] }),
+    ))),
+    // A point with one optional use asks for no order.
+    assert(not(orderValid(hit, Set(topple), Set({ point: hit, useRefs: ["topple"] })))),
+  }
+
+  run eachUseIsDecidedWhenItsTurnInTheOrderComes = all {
+    // Nothing is decided before the order.
+    assert(nextAwaitedDecision(hit, Set(push, topple), Set(), Set()) == Set()),
+    assert(nextAwaitedDecision(hit, Set(push, topple), Set(pushThenTopple), Set()) == Set("push")),
+    // Push answered, whichever way: Topple's turn comes.
+    assert(nextAwaitedDecision(
+      hit,
+      Set(push, topple),
+      Set(pushThenTopple),
+      Set({ point: hit, useRef: "push", choice: DECLINE }),
+    ) == Set("topple")),
+    assert(nextAwaitedDecision(
+      hit,
+      Set(push, topple),
+      Set({ point: hit, useRefs: ["topple", "push"] }),
+      Set(),
+    ) == Set("topple")),
+    // One optional use is asked without an order.
+    assert(nextAwaitedDecision(hit, Set(topple, sap), Set(), Set()) == Set("topple")),
+  }
 }

@@ -2579,6 +2579,16 @@ const BattleAttackOutcomePointSchema = Schema.Struct({
   outcome: Schema.Literals(ATTACK_OUTCOME_POINT_EVENTS),
 });
 
+const BattleTriggeredUseOrderOptionSchema = Schema.Struct({
+  useRef: BattleProcedureExecutionRef,
+  actorId: CombatantId,
+  label: Schema.String,
+});
+const BattleMechanicalTriggeredUseOrderOptionSchema = Schema.Struct({
+  useRef: BattleProcedureExecutionRef,
+  actorId: CombatantId,
+});
+
 const AdditionalStructuralHolePayloadMembers = [
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2645,6 +2655,19 @@ const AdditionalStructuralHolePayloadMembers = [
       ]),
     ]),
   }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("triggeredUseOrder"),
+    actorId: CombatantId,
+    point: BattleAttackOutcomePointSchema,
+    uses: Schema.TupleWithRest(
+      Schema.Tuple([
+        BattleTriggeredUseOrderOptionSchema,
+        BattleTriggeredUseOrderOptionSchema,
+      ]),
+      [BattleTriggeredUseOrderOptionSchema],
+    ),
+  }),
 ] as const;
 
 const AdditionalStructuralMechanicalHolePayloadMembers = [
@@ -2672,6 +2695,19 @@ const AdditionalStructuralMechanicalHolePayloadMembers = [
   mechanicalBattleHoleSchemaFromLabeled(
     AdditionalStructuralHolePayloadMembers[4],
   ),
+  Schema.Struct({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("triggeredUseOrder"),
+    actorId: CombatantId,
+    point: BattleAttackOutcomePointSchema,
+    uses: Schema.TupleWithRest(
+      Schema.Tuple([
+        BattleMechanicalTriggeredUseOrderOptionSchema,
+        BattleMechanicalTriggeredUseOrderOptionSchema,
+      ]),
+      [BattleMechanicalTriggeredUseOrderOptionSchema],
+    ),
+  }),
 ] as const;
 
 const BattleSpellSaveCoverSchema = Schema.Union([
@@ -5088,6 +5124,13 @@ type BattleFillEncoded =
       readonly value: (typeof TRIGGERED_USE_CHOICES)[number];
     }
   | {
+      readonly kind: "triggeredUseOrder";
+      readonly holeId: string;
+      readonly value: {
+        readonly useRefs: readonly [string, string, ...string[]];
+      };
+    }
+  | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly holeId: string;
       readonly value: {
@@ -6387,6 +6430,19 @@ export const BattleFillSchema: Schema.Codec<
       kind: Schema.Literal("turnStartHeroicInspirationChoice"),
       holeId: BattleHoleIdSchema,
       value: Schema.Literals(BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("triggeredUseOrder"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        useRefs: Schema.TupleWithRest(
+          Schema.Tuple([
+            BattleProcedureExecutionRef,
+            BattleProcedureExecutionRef,
+          ]),
+          [BattleProcedureExecutionRef],
+        ),
+      }),
     }),
     Schema.Struct({
       kind: Schema.Literal("triggeredUseDecision"),
@@ -9462,6 +9518,8 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       triggeredUseDecision: (value) => [source(value.useRef, value.actorId)],
+      triggeredUseOrder: (value) =>
+        value.uses.map((use) => source(use.useRef, use.actorId)),
       statBlockRechargeRoll: (value) =>
         value.rechargeTargets.map((ref) => owned(ref, value.combatantId)),
       spellcastingAbilityCheck: (value) => {

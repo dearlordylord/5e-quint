@@ -52,6 +52,7 @@ import {
   attackDamageDispositionFill,
   unitFeatureDecisionFill,
   triggeredUseDecisionFill,
+  triggeredUseOrderFill,
   characterSeed,
   heavyArmorClassState,
   statBlockCreatureInit,
@@ -4035,11 +4036,41 @@ describe("battle runtime: class action features", () => {
       subject: attackSubject,
       targetId: goblinId,
     });
-    // Both uses at the hit are asked first: Punch and Grab, then Brutal
-    // Strike's effect. Their bodies then run in that order, each asking for
-    // its follow-ups, before the damage.
-    const punchAndGrabDecision = findHole(
+    // The turn's creature orders the two uses at the hit first. Each is then
+    // decided when its turn comes and runs in full before the next: Punch
+    // and Grab's grapple, then Brutal Strike's effect, then the damage.
+    const order = findHole(
       battleResolutionHolesForTest(afterRoll),
+      "triggeredUseOrder",
+    );
+    expect(order).toMatchObject({
+      actorId: fighterId,
+      uses: [{ label: "Punch and Grab" }, { label: "Brutal Strike" }],
+    });
+    const orderFill = triggeredUseOrderFill(order, [
+      "Punch and Grab",
+      "Brutal Strike",
+    ]);
+    const afterOrder = resolveBattleSubject({
+      state: afterRoll.state,
+      subject: attackSubject,
+      fills: [
+        targetFill(target, goblinId),
+        unitFeatureDecisionFill(decision, "use"),
+        attackRollFill(roll, {
+          total: 15,
+          naturalD20: 10,
+          activatedOngoingFeatureProcedureRef:
+            requireRecklessAttackProcedureRef(state),
+        }),
+        orderFill,
+      ],
+    });
+    if (afterOrder.tag !== "needsHoles") {
+      throw new Error("Expected the hit to ask about Punch and Grab.");
+    }
+    const punchAndGrabDecision = findHole(
+      battleResolutionHolesForTest(afterOrder),
       "triggeredUseDecision",
     );
     expect(punchAndGrabDecision).toMatchObject({
@@ -4055,6 +4086,7 @@ describe("battle runtime: class action features", () => {
         activatedOngoingFeatureProcedureRef:
           requireRecklessAttackProcedureRef(state),
       }),
+      orderFill,
       triggeredUseDecisionFill(punchAndGrabDecision, "use"),
     ] as const;
     const afterPunchAndGrabDecision = resolveBattleSubject({
@@ -4063,10 +4095,29 @@ describe("battle runtime: class action features", () => {
       fills: rollFills,
     });
     if (afterPunchAndGrabDecision.tag !== "needsHoles") {
+      throw new Error("Expected Punch and Grab to need its grapple outcome.");
+    }
+    // Brutal Strike's effect is not asked before Punch and Grab has run.
+    expect(
+      battleResolutionHolesForTest(afterPunchAndGrabDecision).map(
+        (hole) => hole.kind,
+      ),
+    ).toEqual(["grappleOutcome"]);
+    const punchAndGrabOutcome = findHole(
+      battleResolutionHolesForTest(afterPunchAndGrabDecision),
+      "grappleOutcome",
+    );
+    const grappleOutcome = grappleOutcomeFill(punchAndGrabOutcome, false);
+    const afterGrapple = resolveBattleSubject({
+      state: afterPunchAndGrabDecision.state,
+      subject: attackSubject,
+      fills: [...rollFills, grappleOutcome],
+    });
+    if (afterGrapple.tag !== "needsHoles") {
       throw new Error("Expected the hit to ask about Brutal Strike's effect.");
     }
     const effectDecision = findHole(
-      battleResolutionHolesForTest(afterPunchAndGrabDecision),
+      battleResolutionHolesForTest(afterGrapple),
       "triggeredUseDecision",
     );
     expect(effectDecision).toMatchObject({
@@ -4078,32 +4129,17 @@ describe("battle runtime: class action features", () => {
       triggeredUseDecisionFill(effectDecision, "forceful_blow"),
     ] as const;
     const afterDecisions = resolveBattleSubject({
-      state: afterPunchAndGrabDecision.state,
-      subject: attackSubject,
-      fills: decisionFills,
-    });
-    if (afterDecisions.tag !== "needsHoles") {
-      throw new Error("Expected Punch and Grab to need its grapple outcome.");
-    }
-    // Punch and Grab's grapple comes first, then Forceful Blow's push and
-    // its optional move, then the damage.
-    const punchAndGrabOutcome = findHole(
-      battleResolutionHolesForTest(afterDecisions),
-      "grappleOutcome",
-    );
-    const grappleOutcome = grappleOutcomeFill(punchAndGrabOutcome, false);
-    const afterGrapple = resolveBattleSubject({
-      state: afterDecisions.state,
+      state: afterGrapple.state,
       subject: attackSubject,
       fills: [...decisionFills, grappleOutcome],
     });
-    if (afterGrapple.tag !== "needsHoles") {
+    if (afterDecisions.tag !== "needsHoles") {
       throw new Error(
         "Expected Forceful Blow to offer its optional follow-up movement.",
       );
     }
     const movementDecision = findHole(
-      battleResolutionHolesForTest(afterGrapple),
+      battleResolutionHolesForTest(afterDecisions),
       "unitFeatureDecision",
     );
     expect(movementDecision).toMatchObject({
@@ -4111,7 +4147,7 @@ describe("battle runtime: class action features", () => {
       choices: ["use", "decline"],
     });
     const afterMoveDeclined = resolveBattleSubject({
-      state: afterGrapple.state,
+      state: afterDecisions.state,
       subject: attackSubject,
       fills: [
         ...decisionFills,
@@ -4324,6 +4360,117 @@ describe("battle runtime: class action features", () => {
     expect(switchedSpeed.state.combatants.get(goblinId)?.hp).toBe(
       resolved.state.combatants.get(goblinId)?.hp,
     );
+
+    // Ordered the other way, Forceful Blow's push comes first, so Punch and
+    // Grab names its target again for the table's fresh reach before its
+    // grapple.
+    const brutalStrikeFirst = [
+      targetFill(target, goblinId),
+      unitFeatureDecisionFill(decision, "use"),
+      attackRollFill(roll, {
+        total: 15,
+        naturalD20: 10,
+        activatedOngoingFeatureProcedureRef:
+          requireRecklessAttackProcedureRef(state),
+      }),
+      triggeredUseOrderFill(order, ["Brutal Strike", "Punch and Grab"]),
+      triggeredUseDecisionFill(effectDecision, "forceful_blow"),
+      unitFeatureDecisionFill(movementDecision, "decline"),
+      triggeredUseDecisionFill(punchAndGrabDecision, "use"),
+    ] as const;
+    const reach = requireHole(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: brutalStrikeFirst,
+      }),
+      "targetChoice",
+    );
+    expect(reach).toMatchObject({
+      choices: [goblinId],
+      requiresTableSpatialFact: true,
+    });
+    // Pushed out of reach: no grapple, and Punch and Grab is not used.
+    const outOfReach = [
+      ...brutalStrikeFirst,
+      {
+        kind: "targetChoice" as const,
+        holeId: reach.holeId,
+        value: goblinId,
+        spatialFacts: [],
+      },
+    ];
+    const outOfReachDamage = requireHole(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: outOfReach,
+      }),
+      "rolledDice",
+    );
+    const notGrappled = requireResolved(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: [
+          ...outOfReach,
+          damageRollFillWithGroups(outOfReachDamage, [[1]]),
+        ],
+      }),
+    );
+    expect(
+      notGrappled.state.grapples.filter((link) => link.targetId === goblinId),
+    ).toEqual([]);
+    expect(
+      notGrappled.state.currentTurnResources.grapplerPunchAndGrabUsedThisTurn,
+    ).toEqual([]);
+    // Still within reach: the grapple's save is asked, and the grapple holds.
+    const withinReach = [
+      ...brutalStrikeFirst,
+      {
+        kind: "targetChoice" as const,
+        holeId: reach.holeId,
+        value: goblinId,
+        spatialFacts: [
+          {
+            kind: "grappleTargetWithinReach" as const,
+            grapplerId: fighterId,
+            targetId: goblinId,
+          },
+        ],
+      },
+    ];
+    const freshGrapple = requireHole(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: withinReach,
+      }),
+      "grappleOutcome",
+    );
+    const freshGrappleFill = grappleOutcomeFill(freshGrapple, false);
+    const freshDamage = requireHole(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: [...withinReach, freshGrappleFill],
+      }),
+      "rolledDice",
+    );
+    const grappledAfterPush = requireResolved(
+      resolveBattleSubject({
+        state: afterRoll.state,
+        subject: attackSubject,
+        fills: [
+          ...withinReach,
+          freshGrappleFill,
+          damageRollFillWithGroups(freshDamage, [[1]]),
+        ],
+      }),
+    );
+    expect(grappledAfterPush.state.grapples).toEqual([
+      expect.objectContaining({ grapplerId: fighterId, targetId: goblinId }),
+    ]);
   });
 
   test("Brutal Strike Hamstring Blow reduces Speed until the Barbarian's next turn", () => {

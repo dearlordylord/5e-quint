@@ -123,6 +123,7 @@ function resolveRemarkableAthleteMove(
     tag: "ok",
     state: applyBattleMovement(state, movement.movement),
     shovePushes: [],
+    movedCreatureIds: [actorId],
   };
 }
 

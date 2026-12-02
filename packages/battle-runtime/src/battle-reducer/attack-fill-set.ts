@@ -17,6 +17,7 @@ import {
   type BattleState,
   type BattleTargetSpatialFact,
   type BattleTriggeredUseDecisionFill,
+  type BattleTriggeredUseOrderFill,
   type TriggeredUseFollowUpFill,
 } from "../battle-state-execution.ts";
 import {
@@ -125,6 +126,7 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerTarget,
     huntersPreyHordeBreakerAttackRoll,
     huntersPreyHordeBreakerDamageRoll,
+    triggeredUseOrders,
     triggeredUseDecisions,
     triggeredUseFollowUps,
   } = context;
@@ -220,6 +222,7 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerDamageDisposition,
     huntersPreyHordeBreakerDamageDispositionFilled,
     triggeredUseFills: {
+      orders: triggeredUseOrders,
       decisions: triggeredUseDecisions,
       followUps: triggeredUseFollowUps,
     },
@@ -263,6 +266,7 @@ type SelectedAttackFillContext = SelectedAttackCreatureFillContext & {
     { readonly kind: "savingThrowOutcome" }
   >[];
   sourceDamageRollPenaltyRolls: BattleRolledDiceFill[];
+  triggeredUseOrders: BattleTriggeredUseOrderFill[];
   triggeredUseDecisions: BattleTriggeredUseDecisionFill[];
   triggeredUseFollowUps: TriggeredUseFollowUpFill[];
   weaponMasteryCleaveTarget: BattleAttackTargetChoiceFill | undefined;
@@ -321,6 +325,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     huntersPreyHordeBreakerTarget: undefined,
     huntersPreyHordeBreakerAttackRoll: undefined,
     huntersPreyHordeBreakerDamageRoll: undefined,
+    triggeredUseOrders: [],
     triggeredUseDecisions: [],
     triggeredUseFollowUps: [],
   };
@@ -433,6 +438,7 @@ const SELECTED_ATTACK_SUPPORTED_FILL_KINDS = [
   "targetingSaveInterdictionOutcome",
   "unitFeatureDecision",
   "triggeredUseDecision",
+  "triggeredUseOrder",
   "movement",
   "targetChoice",
   "objectTargetChoice",
@@ -496,6 +502,13 @@ function processSelectedAttackSupportedFill(input: {
         context.triggeredUseDecisions,
         value,
         "A triggered use decision was filled twice.",
+      ),
+    ),
+    Match.when({ kind: "triggeredUseOrder" }, (value) =>
+      rememberTriggeredUseFill(
+        context.triggeredUseOrders,
+        value,
+        "A triggered use order was filled twice.",
       ),
     ),
     Match.when({ kind: "movement" }, (value) =>

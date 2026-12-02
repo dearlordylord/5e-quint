@@ -179,6 +179,7 @@ function forcefulBlowUse(input: {
             },
           },
         ],
+        movedCreatureIds: moved.movedCreatureIds,
       };
     },
   };
@@ -200,6 +201,7 @@ function hamstringBlowUse(input: {
       tag: "ok",
       state: applyHamstringBlow(state, input),
       shovePushes: [],
+      movedCreatureIds: [],
     }),
   };
 }
@@ -281,7 +283,12 @@ function resolveForcefulBlowMovement(input: {
       };
     }
     /* v8 ignore stop -- @preserve */
-    return { tag: "ok", state: input.state, shovePushes: [] };
+    return {
+      tag: "ok",
+      state: input.state,
+      shovePushes: [],
+      movedCreatureIds: [],
+    };
   }
   if (input.moveDecision === undefined) {
     return {
@@ -290,7 +297,12 @@ function resolveForcefulBlowMovement(input: {
     };
   }
   if (input.moveDecision.value === "decline") {
-    return { tag: "ok", state: input.state, shovePushes: [] };
+    return {
+      tag: "ok",
+      state: input.state,
+      shovePushes: [],
+      movedCreatureIds: [],
+    };
   }
   /* v8 ignore start -- @preserve -- Malformed fill: the move decision's hole offers use and decline. */
   if (input.moveDecision.value !== "use") {
@@ -402,7 +414,12 @@ function applyForcefulBlowMovement(input: {
     movementCostSoFar += Number(movement.movement.movementCostFeet);
     movedState = applyBattleMovement(movedState, movement.movement);
   }
-  return { tag: "ok", state: movedState, shovePushes: [] };
+  return {
+    tag: "ok",
+    state: movedState,
+    shovePushes: [],
+    movedCreatureIds: [input.attackerId],
+  };
 }
 
 function forcefulBlowSegmentIssue(

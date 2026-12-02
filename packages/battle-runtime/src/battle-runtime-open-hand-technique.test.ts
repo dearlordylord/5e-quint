@@ -29,6 +29,8 @@ import {
   testCharacterD20Statistics,
   testUnarmedStrikeDieAttack,
   triggeredUseDecisionFill,
+  triggeredUseOrderFill,
+  battleResolutionHolesForTest,
   unitLibrary,
   type BattleFill,
   type BattleHole,
@@ -73,9 +75,10 @@ describe("battle runtime: Open Hand Technique", () => {
   });
 
   // SRD 5.2.1 classes.md: Stunning Strike and Open Hand Technique both fire
-  // "when you hit"; each is offered at the hit, both decisions come first,
-  // then the chosen uses run in turn with their saves.
-  test("Stunning Strike and Open Hand Topple at one hit: both decisions, then both saves", () => {
+  // "when you hit"; the turn's creature orders them (Simultaneous Effects),
+  // then each is decided when its turn comes and runs with its save before
+  // the next is asked.
+  test("Stunning Strike and Open Hand Topple at one hit: each decided and saved in turn", () => {
     const window = openHandTechniqueHitWindow(
       openHandTechniqueBattle({ withStunningStrike: true }),
     );
@@ -85,11 +88,25 @@ describe("battle runtime: Open Hand Technique", () => {
       choices: ["use", "decline"],
     });
     const useStunningStrike = triggeredUseDecisionFill(window.decision, "use");
-    const openHandDecision = requireHole(
+    const stunningSave = requireHole(
       resolveBattleSubject({
         state: window.state,
         subject: window.subject,
         fills: [...window.hitFills, useStunningStrike],
+      }),
+      "savingThrowOutcome",
+    );
+    expect(stunningSave).toMatchObject({ ability: "con" });
+    const afterStunningStrike = [
+      ...window.hitFills,
+      useStunningStrike,
+      openHandSavingThrowFill(stunningSave, false),
+    ];
+    const openHandDecision = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: afterStunningStrike,
       }),
       "triggeredUseDecision",
     );
@@ -103,24 +120,14 @@ describe("battle runtime: Open Hand Technique", () => {
       ],
     });
     const decisions = [
-      ...window.hitFills,
-      useStunningStrike,
+      ...afterStunningStrike,
       triggeredUseDecisionFill(openHandDecision, "applyConditionOnFailedSave"),
     ];
-    const stunningSave = requireHole(
-      resolveBattleSubject({
-        state: window.state,
-        subject: window.subject,
-        fills: decisions,
-      }),
-      "savingThrowOutcome",
-    );
-    expect(stunningSave).toMatchObject({ ability: "con" });
     const openHandSave = requireHole(
       resolveBattleSubject({
         state: window.state,
         subject: window.subject,
-        fills: [...decisions, openHandSavingThrowFill(stunningSave, false)],
+        fills: decisions,
       }),
       "savingThrowOutcome",
     );
@@ -129,11 +136,7 @@ describe("battle runtime: Open Hand Technique", () => {
       resolveBattleSubject({
         state: window.state,
         subject: window.subject,
-        fills: [
-          ...decisions,
-          openHandSavingThrowFill(stunningSave, false),
-          openHandSavingThrowFill(openHandSave, false),
-        ],
+        fills: [...decisions, openHandSavingThrowFill(openHandSave, false)],
       }),
     );
     const target = resolved.state.combatants.get(goblinId);
@@ -141,9 +144,9 @@ describe("battle runtime: Open Hand Technique", () => {
     // Topple ran on the target Stunning Strike left, so both effects stand.
     expect(hasCondition(combatantConditions(target), "stunned")).toBe(true);
     expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
-    // The point checks every decision it received before asking for one it
-    // didn't: a bad Open Hand choice is invalid while Stunning Strike's
-    // decision is still unanswered.
+    // The point checks every decision's choice before asking for one: a bad
+    // Open Hand choice is invalid while Stunning Strike's decision is still
+    // unanswered.
     expect(
       resolveBattleSubject({
         state: window.state,
@@ -567,10 +570,22 @@ function openHandTechniqueHitWindow(session = openHandTechniqueBattle()): {
     }),
     "attackRoll",
   );
-  const hitFills = [
+  const hitFills: BattleFill[] = [
     targetFill(target, goblinId),
     attackRollFill(roll, { total: 20, naturalD20: 15 }),
   ];
+  const atHit = resolveBattleSubject({
+    state: activated.state,
+    subject,
+    fills: hitFills,
+  });
+  const order =
+    atHit.tag === "needsHoles"
+      ? battleResolutionHolesForTest(atHit).find(
+          (hole) => hole.kind === "triggeredUseOrder",
+        )
+      : undefined;
+  if (order !== undefined) hitFills.push(triggeredUseOrderFill(order));
   const decision = requireHole(
     resolveBattleSubject({
       state: activated.state,

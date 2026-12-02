@@ -34,9 +34,7 @@ import {
   type BattleTargetSpatialFact,
   type BonusActionSpellBattleResolutionInput,
   type BattleExecutableSpellInvocation,
-  type BattleTriggeredUseDecisionFill,
   type TriggeredUseFills,
-  type TriggeredUseFollowUpFill,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
@@ -102,10 +100,7 @@ import {
 } from "./roll-trigger-relationship-facts.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
-import {
-  triggeredUseFillsNameAttack,
-  triggeredUseFollowUpFillOf,
-} from "./triggered-use-stage.ts";
+import { triggeredUseFillsNameAttack } from "./triggered-use-stage.ts";
 import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
@@ -138,6 +133,7 @@ import {
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import {
   admitSpellTriggeredUseFill,
+  receivedSpellTriggeredUseFills,
   parseSpellCastReactionFactsFill,
   type SpellCastReactionFact,
 } from "./spells-resolve-fill-set.ts";
@@ -1123,8 +1119,7 @@ export function chainedSpellFillSet(
     { length: Number(spellInvocationCastLevel(invocation)) + 1 },
     () => emptyChainedSpellStepFills(),
   );
-  const triggeredUseDecisions: BattleTriggeredUseDecisionFill[] = [];
-  const triggeredUseFollowUps: TriggeredUseFollowUpFill[] = [];
+  const triggeredUseFills = receivedSpellTriggeredUseFills();
   const triggeredUsePoints = chainedSpellOutcomePointsWithUses(invocation);
   const concentrationSavingThrows: Extract<
     BattleFill,
@@ -1212,21 +1207,11 @@ export function chainedSpellFillSet(
       damageType = fill;
       continue;
     }
-    const triggeredUseFollowUp = triggeredUseFollowUpFillOf(fill);
-    const triggeredUseIssue =
-      fill.kind === "triggeredUseDecision"
-        ? admitSpellTriggeredUseFill(
-            triggeredUseDecisions,
-            fill,
-            triggeredUsePoints,
-          )
-        : triggeredUseFollowUp === null
-          ? undefined
-          : admitSpellTriggeredUseFill(
-              triggeredUseFollowUps,
-              triggeredUseFollowUp,
-              triggeredUsePoints,
-            );
+    const triggeredUseIssue = admitSpellTriggeredUseFill(
+      triggeredUseFills,
+      fill,
+      triggeredUsePoints,
+    );
     if (triggeredUseIssue !== undefined) {
       if (triggeredUseIssue !== null) {
         return { tag: "invalid", message: triggeredUseIssue };
@@ -1394,10 +1379,7 @@ export function chainedSpellFillSet(
     tag: "ok",
     damageType,
     steps,
-    triggeredUseFills: {
-      decisions: triggeredUseDecisions,
-      followUps: triggeredUseFollowUps,
-    },
+    triggeredUseFills,
     concentrationSavingThrows,
     saveGatedConditionWithRepeatDamageRepeatSaves,
     damageDispositions,

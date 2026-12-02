@@ -192,6 +192,7 @@ function applyStunningStrikeSavingThrow(
       ? applyStunningStrikeSuccess(savingThrowState, hit, target)
       : applyStunningStrikeFailure(savingThrowState, hit, target),
     shovePushes: [],
+    movedCreatureIds: [],
   }));
 }
 

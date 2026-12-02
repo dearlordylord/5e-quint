@@ -14,6 +14,7 @@ import type {
   BattleState,
   BattleTriggeredUseDecisionFill,
   BattleTriggeredUseDecisionHole,
+  BattleTriggeredUseOrderHole,
   TriggeredUseChoice,
   TriggeredUseDecisionChoices,
   TriggeredUseFills,
@@ -25,6 +26,7 @@ import {
   TRIGGERED_USE_FOLLOW_UP_FILL_KINDS,
   USE_OR_DECLINE_CHOICES,
 } from "../battle-state-execution.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 
 /**
  * Triggered uses: a record whose Attack Outcome Trigger fires at a point of an
@@ -35,6 +37,14 @@ import {
  * it or decline it, or pick one of its body's effects or decline. A use that
  * just happens (Sap) is not asked. A decision for a use the point did not
  * offer is invalid, so a use can't run where its trigger did not fire.
+ *
+ * The uses offered at one point happen at the same time, so when there are two
+ * or more, the creature whose turn it is orders them first with one
+ * `triggeredUseOrder` hole (Simultaneous Effects; ASSUMPTIONS.md A88). Then,
+ * in that order, each use's decision is asked when its turn comes, and a
+ * chosen use's body runs in full before the next use is asked. The uses
+ * offered are fixed when the trigger fires; each body runs on the battle as
+ * the uses before it left it.
  */
 
 const TRIGGERED_USE_HOLE_ID_PREFIX = "battle:triggered-use:";
@@ -48,6 +58,21 @@ function useKey(
   useRef: BattleProcedureExecutionRef,
 ): string {
   return `${pointKey(point)}${String(useRef)}`;
+}
+
+/** The start of every follow-up hole id of one use at a point. */
+function useStepPrefix(
+  point: BattleAttackOutcomePoint,
+  useRef: BattleProcedureExecutionRef,
+): string {
+  return `${useKey(point, useRef)}:`;
+}
+
+/** No use ref starts with `#`, so the order hole is no use's key. */
+export function triggeredUseOrderHoleId(
+  point: BattleAttackOutcomePoint,
+): BattleHoleId {
+  return holeId(`${pointKey(point)}#order`);
 }
 
 /** A use its trigger offered at one point, before its owner decides. */
@@ -90,7 +115,7 @@ export function triggeredUseFollowUp<Kind extends TriggeredUseFollowUpFillKind>(
   step: string,
   kind: Kind,
 ): TriggeredUseFollowUp<Kind> {
-  const key = `${useKey(point, useRef)}:${step}`;
+  const key = `${useStepPrefix(point, useRef)}${step}`;
   return { holeId: holeId(key), holeInstanceKey: holeInstanceKey(key), kind };
 }
 
@@ -213,6 +238,12 @@ export type TriggeredUseBodyResult =
       readonly tag: "ok";
       readonly state: BattleState;
       readonly shovePushes: readonly BattleShovePushOutcome[];
+      /**
+       * The creatures the body moved with a move of their own (Remarkable
+       * Athlete's, Forceful Blow's); the creatures it pushed are in
+       * `shovePushes`.
+       */
+      readonly movedCreatureIds: readonly CombatantId[];
     }
   | {
       readonly tag: "needsHoles";
@@ -220,12 +251,19 @@ export type TriggeredUseBodyResult =
     }
   | { readonly tag: "invalid"; readonly message: string };
 
+/** What the uses that ran before a use at its point did. */
+export type EarlierTriggeredUses = {
+  /** The creatures an earlier use at the point moved or pushed. */
+  readonly relocatedCreatureIds: ReadonlySet<CombatantId>;
+};
+
 /** One use offered at a point, with the body its owner's choice selects. */
 export type TriggeredUseEntry = {
   readonly offered: OfferedTriggeredUse;
   readonly decide: (
     decisions: readonly BattleTriggeredUseDecisionFill[],
     point: BattleAttackOutcomePoint,
+    earlier: EarlierTriggeredUses,
   ) =>
     | Exclude<TriggeredUseDecisionOutcome, { readonly tag: "chosen" }>
     | { readonly tag: "chosen"; readonly body: ChosenTriggeredUse };
@@ -234,14 +272,17 @@ export type TriggeredUseEntry = {
 /** An offered use with the body each of its choices selects. */
 export function triggeredUseEntry<Choices extends TriggeredUseDecisionChoices>(
   offered: OfferedTriggeredUse<Choices>,
-  body: (choice: Exclude<Choices[number], "decline">) => ChosenTriggeredUse,
+  body: (
+    choice: Exclude<Choices[number], "decline">,
+    earlier: EarlierTriggeredUses,
+  ) => ChosenTriggeredUse,
 ): TriggeredUseEntry {
   return {
     offered,
-    decide: (decisions, point) => {
+    decide: (decisions, point, earlier) => {
       const decision = triggeredUseDecision(decisions, point, offered);
       return decision.tag === "chosen"
-        ? { tag: "chosen", body: body(decision.choice) }
+        ? { tag: "chosen", body: body(decision.choice, earlier) }
         : decision;
     },
   };
@@ -249,10 +290,10 @@ export function triggeredUseEntry<Choices extends TriggeredUseDecisionChoices>(
 
 /**
  * The uses offered at one Outcome Point, run as one operation: the point's
- * fills are checked against what it offered, each offered use's decision is
- * asked, and then the chosen bodies run in the order given. A question asked
- * here carries no part of the point's effects, so the caller keeps the state
- * from before the point.
+ * fills are checked against what it offered, the order of its uses is asked
+ * when it offers two or more, and then each use in that order is decided and,
+ * if chosen, runs. A question asked here carries no part of the point's
+ * effects, so the caller keeps the state from before the point.
  */
 export function resolveTriggeredUsesAtPoint(input: {
   readonly state: BattleState;
@@ -260,28 +301,180 @@ export function resolveTriggeredUsesAtPoint(input: {
   readonly point: BattleAttackOutcomePoint;
   readonly entries: readonly TriggeredUseEntry[];
 }): TriggeredUseBodyResult {
-  const decisions = input.entries.map((entry) =>
-    entry.decide(input.fills.decisions, input.point),
-  );
-  const bodies = decisions.flatMap((decision) =>
-    decision.tag === "chosen" ? [decision.body] : [],
-  );
-  const issue = triggeredUseFillsAtPointIssue(
+  const offered = input.entries.map((entry) => entry.offered);
+  const issue = triggeredUseFillsOfferedAtPointIssue(
     input.fills,
     input.point,
-    input.entries.map((entry) => entry.offered),
-    bodies.flatMap((body) => body.followUps),
+    offered,
   );
   if (issue !== null) return { tag: "invalid", message: issue };
-  const invalid = decisions.find((decision) => decision.tag === "invalid");
-  if (invalid !== undefined) return invalid;
-  const unanswered = decisions.find(
-    (decision) => decision.tag === "needsDecision",
-  );
-  if (unanswered !== undefined) {
-    return { tag: "needsHoles", holes: [unanswered.hole] };
+  const ordered = orderedTriggeredUseEntries(input);
+  return ordered.tag === "ordered"
+    ? runOrderedTriggeredUses(input, ordered.entries)
+    : ordered;
+}
+
+type OrderedTriggeredUseEntries =
+  | {
+      readonly tag: "ordered";
+      readonly entries: readonly TriggeredUseEntry[];
+    }
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: readonly [BattleTriggeredUseOrderHole];
+    };
+
+/**
+ * The point's uses in the order the turn's creature gave them. One use needs
+ * no order. The order fill was checked to list every offered use once.
+ */
+function orderedTriggeredUseEntries(input: {
+  readonly state: BattleState;
+  readonly fills: TriggeredUseFills;
+  readonly point: BattleAttackOutcomePoint;
+  readonly entries: readonly TriggeredUseEntry[];
+}): OrderedTriggeredUseEntries {
+  const [first, second, ...rest] = input.entries;
+  if (first === undefined || second === undefined) {
+    return { tag: "ordered", entries: input.entries };
   }
-  return runTriggeredUseBodies(input.state, bodies);
+  const id = triggeredUseOrderHoleId(input.point);
+  const order = input.fills.orders.find((fill) => fill.holeId === id);
+  if (order === undefined) {
+    const option = (entry: TriggeredUseEntry) => ({
+      useRef: entry.offered.useRef,
+      actorId: entry.offered.actorId,
+      label: entry.offered.label,
+    });
+    return {
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "triggeredUseOrder",
+          holeId: id,
+          holeInstanceKey: holeInstanceKey(String(id)),
+          label: "Order the uses that happen at the same time",
+          actorId: currentActorId(input.state),
+          point: input.point,
+          uses: [option(first), option(second), ...rest.map(option)],
+        },
+      ],
+    };
+  }
+  return {
+    tag: "ordered",
+    entries: order.value.useRefs.flatMap((useRef) =>
+      input.entries.filter((entry) => entry.offered.useRef === useRef),
+    ),
+  };
+}
+
+/**
+ * Each use in order: its decision is asked when its turn comes, and a chosen
+ * body runs on the battle the uses before it left, in full, before the next
+ * use is asked. A use's steps are checked when its turn comes, since only
+ * then is it known what it asks for.
+ */
+function runOrderedTriggeredUses(
+  input: {
+    readonly state: BattleState;
+    readonly fills: TriggeredUseFills;
+    readonly point: BattleAttackOutcomePoint;
+  },
+  entries: readonly TriggeredUseEntry[],
+): TriggeredUseBodyResult {
+  const offered = entries.map((entry) => entry.offered);
+  let current = input.state;
+  const shovePushes: BattleShovePushOutcome[] = [];
+  const movedCreatureIds: CombatantId[] = [];
+  for (const entry of entries) {
+    const decision = entry.decide(input.fills.decisions, input.point, {
+      relocatedCreatureIds: relocatedCreatureIds(shovePushes, movedCreatureIds),
+    });
+    if (decision.tag === "invalid") return decision;
+    const issue = triggeredUseStepsIssue(
+      input.fills,
+      input.point,
+      offered,
+      entry.offered.useRef,
+      decision.tag === "chosen" ? decision.body.followUps : [],
+    );
+    if (issue !== null) return { tag: "invalid", message: issue };
+    if (decision.tag === "needsDecision") {
+      return { tag: "needsHoles", holes: [decision.hole] };
+    }
+    if (decision.tag === "chosen") {
+      const result = decision.body.run(current);
+      if (result.tag !== "ok") return result;
+      current = result.state;
+      shovePushes.push(...result.shovePushes);
+      movedCreatureIds.push(...result.movedCreatureIds);
+    }
+  }
+  return { tag: "ok", state: current, shovePushes, movedCreatureIds };
+}
+
+function relocatedCreatureIds(
+  shovePushes: readonly BattleShovePushOutcome[],
+  movedCreatureIds: readonly CombatantId[],
+): ReadonlySet<CombatantId> {
+  return new Set([
+    ...movedCreatureIds,
+    ...shovePushes.flatMap((push) =>
+      push.disposition.kind === "pushed" ? [push.targetId] : [],
+    ),
+  ]);
+}
+
+/**
+ * The issue with a fill at one use's step that the use, now that its turn has
+ * come, does not ask for: any step of a use not chosen (yet), or a step of a
+ * chosen use with another kind of fill than its body asks for.
+ */
+function triggeredUseStepsIssue(
+  fills: TriggeredUseFills,
+  point: BattleAttackOutcomePoint,
+  offered: readonly OfferedTriggeredUse[],
+  useRef: BattleProcedureExecutionRef,
+  followUps: readonly TriggeredUseFollowUp[],
+): string | null {
+  const unasked = fills.followUps.find(
+    (fill) =>
+      triggeredUseOfStep(fill.holeId, point, offered) === useRef &&
+      !followUps.some(
+        (followUp) =>
+          followUp.holeId === fill.holeId && followUp.kind === fill.kind,
+      ),
+  );
+  return unasked === undefined
+    ? null
+    : `A fill names a triggered use step the ${point.outcome} outcome did not ask for.`;
+}
+
+/**
+ * The offered use a step's hole is keyed by: the one with the longest key the
+ * hole id starts with, so a use ref that begins another's never claims its
+ * steps.
+ */
+function triggeredUseOfStep(
+  candidate: BattleHoleId,
+  point: BattleAttackOutcomePoint,
+  offered: readonly OfferedTriggeredUse[],
+): BattleProcedureExecutionRef | null {
+  let owner: {
+    readonly useRef: BattleProcedureExecutionRef;
+    readonly length: number;
+  } | null = null;
+  for (const use of offered) {
+    const prefix = useStepPrefix(point, use.useRef);
+    if (
+      String(candidate).startsWith(prefix) &&
+      (owner === null || prefix.length > owner.length)
+    ) {
+      owner = { useRef: use.useRef, length: prefix.length };
+    }
+  }
+  return owner?.useRef ?? null;
 }
 
 /**
@@ -305,21 +498,6 @@ export function withCombatantAtPoint(
   }
   /* v8 ignore stop -- @preserve */
   return step(combatant);
-}
-
-function runTriggeredUseBodies(
-  state: BattleState,
-  bodies: readonly ChosenTriggeredUse[],
-): TriggeredUseBodyResult {
-  let current = state;
-  const shovePushes: BattleShovePushOutcome[] = [];
-  for (const body of bodies) {
-    const result = body.run(current);
-    if (result.tag !== "ok") return result;
-    current = result.state;
-    shovePushes.push(...result.shovePushes);
-  }
-  return { tag: "ok", state: current, shovePushes };
 }
 
 /**
@@ -351,11 +529,13 @@ export function triggeredUseHoleNamesPoint(
 }
 
 /**
- * The issue with a fill at this point that the point did not ask for: a
- * decision for a use its trigger did not offer there (or the attack never
- * reached the point), or a follow-up no chosen use requested, or of another
- * kind than it asked for. Every Outcome Point an attack can reach checks its
- * fills here, with nothing offered when its trigger did not fire.
+ * The issue with a fill at this point that the point did not ask for: an
+ * order where fewer than two uses were offered, or one that does not list
+ * every offered use once; a decision for a use its trigger did not offer there
+ * (or the attack never reached the point); or a follow-up no chosen use
+ * requested, or of another kind than it asked for. Every Outcome Point an
+ * attack can reach checks its fills here, with nothing offered when its
+ * trigger did not fire.
  */
 export function triggeredUseFillsAtPointIssue(
   fills: TriggeredUseFills,
@@ -363,18 +543,9 @@ export function triggeredUseFillsAtPointIssue(
   offered: readonly OfferedTriggeredUse[],
   requestedFollowUps: readonly TriggeredUseFollowUp[],
 ): string | null {
+  const issue = triggeredUseFillsOfferedAtPointIssue(fills, point, offered);
+  if (issue !== null) return issue;
   const prefix = pointKey(point);
-  const offeredIds = new Set(
-    offered.map((use) => String(triggeredUseDecisionHoleId(point, use.useRef))),
-  );
-  const unoffered = fills.decisions.find(
-    (fill) =>
-      String(fill.holeId).startsWith(prefix) &&
-      !offeredIds.has(String(fill.holeId)),
-  );
-  if (unoffered !== undefined) {
-    return `A triggered use decision names a use the ${point.outcome} outcome did not offer.`;
-  }
   const unrequested = fills.followUps.find(
     (fill) =>
       String(fill.holeId).startsWith(prefix) &&
@@ -388,9 +559,84 @@ export function triggeredUseFillsAtPointIssue(
     : `A fill names a triggered use step the ${point.outcome} outcome did not ask for.`;
 }
 
+/**
+ * The issue with a fill at this point that the point could never ask for,
+ * whatever its uses decide: an order it does not ask for, a decision for a use
+ * it did not offer or with a choice the use does not offer, or a follow-up of
+ * no offered use. Checked before any use
+ * runs, since a later use's follow-ups are known only when its turn comes.
+ */
+function triggeredUseFillsOfferedAtPointIssue(
+  fills: TriggeredUseFills,
+  point: BattleAttackOutcomePoint,
+  offered: readonly OfferedTriggeredUse[],
+): string | null {
+  const orderIssue = triggeredUseOrderIssue(fills, point, offered);
+  if (orderIssue !== null) return orderIssue;
+  const prefix = pointKey(point);
+  const offeredIds = new Set(
+    offered.map((use) => String(triggeredUseDecisionHoleId(point, use.useRef))),
+  );
+  const unoffered = fills.decisions.find(
+    (fill) =>
+      String(fill.holeId).startsWith(prefix) &&
+      !offeredIds.has(String(fill.holeId)),
+  );
+  if (unoffered !== undefined) {
+    return `A triggered use decision names a use the ${point.outcome} outcome did not offer.`;
+  }
+  const offChoice = fills.decisions.find((fill) =>
+    offered.some(
+      (use) =>
+        triggeredUseDecisionHoleId(point, use.useRef) === fill.holeId &&
+        !use.choices.some((choice) => choice === fill.value),
+    ),
+  );
+  if (offChoice !== undefined) {
+    return "A triggered use decision must choose one of the choices its hole offers.";
+  }
+  const ofNoOfferedUse = fills.followUps.find(
+    (fill) =>
+      String(fill.holeId).startsWith(prefix) &&
+      triggeredUseOfStep(fill.holeId, point, offered) === null,
+  );
+  return ofNoOfferedUse === undefined
+    ? null
+    : `A fill names a triggered use step the ${point.outcome} outcome did not ask for.`;
+}
+
+/**
+ * The issue with the order fill at this point: the point asks for an order
+ * only when it offers two or more uses, and the order lists each of them once.
+ */
+function triggeredUseOrderIssue(
+  fills: TriggeredUseFills,
+  point: BattleAttackOutcomePoint,
+  offered: readonly OfferedTriggeredUse[],
+): string | null {
+  const id = triggeredUseOrderHoleId(point);
+  const order = fills.orders.find((fill) => fill.holeId === id);
+  if (order === undefined) return null;
+  if (offered.length < 2) {
+    return `A triggered use order names the ${point.outcome} outcome, which offered fewer than two uses.`;
+  }
+  const listed = order.value.useRefs.map(String);
+  const listsEachOnce =
+    listed.length === offered.length &&
+    new Set(listed).size === listed.length &&
+    offered.every((use) => listed.includes(String(use.useRef)));
+  return listsEachOnce
+    ? null
+    : "A triggered use order must list each use its point offered once.";
+}
+
 /** Whether the command received any triggered use fill. */
 export function triggeredUseFillsArePresent(fills: TriggeredUseFills): boolean {
-  return fills.decisions.length > 0 || fills.followUps.length > 0;
+  return (
+    fills.orders.length > 0 ||
+    fills.decisions.length > 0 ||
+    fills.followUps.length > 0
+  );
 }
 
 /** Whether any triggered use fill names a point of this attack roll. */
@@ -399,7 +645,7 @@ export function triggeredUseFillsNameAttack(
   attackRollHoleId: BattleHoleId,
 ): boolean {
   const prefix = `${TRIGGERED_USE_HOLE_ID_PREFIX}${String(attackRollHoleId)}:`;
-  return [...fills.decisions, ...fills.followUps].some((fill) =>
-    String(fill.holeId).startsWith(prefix),
+  return [...fills.orders, ...fills.decisions, ...fills.followUps].some(
+    (fill) => String(fill.holeId).startsWith(prefix),
   );
 }

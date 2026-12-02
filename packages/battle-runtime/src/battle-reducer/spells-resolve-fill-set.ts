@@ -38,6 +38,7 @@ import {
   type BattleTargetSpatialFact,
   type BattleState,
   type BattleTriggeredUseDecisionFill,
+  type BattleTriggeredUseOrderFill,
   type TriggeredUseFills,
   type TriggeredUseFollowUpFill,
 } from "../battle-state-execution.ts";
@@ -455,8 +456,7 @@ export function spellFillSet(
           damageRoll: undefined,
         }))
       : [];
-  const triggeredUseDecisions: BattleTriggeredUseDecisionFill[] = [];
-  const triggeredUseFollowUps: TriggeredUseFollowUpFill[] = [];
+  const triggeredUseFills = receivedSpellTriggeredUseFills();
   const triggeredUsePoints = spellAttackOutcomePointsWithUses(invocation);
   let savingThrowOutcomes: BattleSpellSavingThrowOutcomeValue | undefined;
   let savingThrowRelationshipFacts: readonly BattleSavingThrowRelationshipFact[] =
@@ -543,21 +543,11 @@ export function spellFillSet(
       continue;
     }
 
-    const triggeredUseFollowUp = triggeredUseFollowUpFillOf(fill);
-    const triggeredUseIssue =
-      fill.kind === "triggeredUseDecision"
-        ? admitSpellTriggeredUseFill(
-            triggeredUseDecisions,
-            fill,
-            triggeredUsePoints,
-          )
-        : triggeredUseFollowUp === null
-          ? undefined
-          : admitSpellTriggeredUseFill(
-              triggeredUseFollowUps,
-              triggeredUseFollowUp,
-              triggeredUsePoints,
-            );
+    const triggeredUseIssue = admitSpellTriggeredUseFill(
+      triggeredUseFills,
+      fill,
+      triggeredUsePoints,
+    );
     if (triggeredUseIssue !== undefined) {
       if (triggeredUseIssue !== null) {
         return { tag: "invalid", message: triggeredUseIssue };
@@ -2163,10 +2153,7 @@ export function spellFillSet(
     targetList,
     attackSequencePartFills,
     attackRoll,
-    triggeredUseFills: {
-      decisions: triggeredUseDecisions,
-      followUps: triggeredUseFollowUps,
-    },
+    triggeredUseFills,
     savingThrowOutcomes,
     savingThrowRelationshipFacts,
     skillChoice,
@@ -2242,24 +2229,42 @@ function spellAttackOutcomePointsWithUses(
     : [];
 }
 
+/** A spell act's triggered use fills as its fill set receives them. */
+type ReceivedSpellTriggeredUseFills = {
+  readonly orders: BattleTriggeredUseOrderFill[];
+  readonly decisions: BattleTriggeredUseDecisionFill[];
+  readonly followUps: TriggeredUseFollowUpFill[];
+};
+
+export function receivedSpellTriggeredUseFills(): ReceivedSpellTriggeredUseFills {
+  return { orders: [], decisions: [], followUps: [] };
+}
+
 /**
- * Keeps a triggered use fill, once per hole. A fill whose hole names no
+ * Keeps a triggered use fill, once per hole: `undefined` when the fill is not
+ * one, `null` when kept, or why it is invalid. A fill whose hole names no
  * Outcome Point of the spell act is invalid, since no point can ask for it.
  */
-export function admitSpellTriggeredUseFill<
-  Fill extends { readonly holeId: BattleHoleId },
->(
-  received: Fill[],
-  fill: Fill,
+export function admitSpellTriggeredUseFill(
+  received: ReceivedSpellTriggeredUseFills,
+  fill: BattleFill,
   points: readonly BattleAttackOutcomePoint[],
-): string | null {
-  const issue = admitTriggeredUseFill(received, fill, points);
+): string | null | undefined {
+  const followUp = triggeredUseFollowUpFillOf(fill);
+  const issue =
+    fill.kind === "triggeredUseOrder"
+      ? admitTriggeredUseFill(received.orders, fill, points)
+      : fill.kind === "triggeredUseDecision"
+        ? admitTriggeredUseFill(received.decisions, fill, points)
+        : followUp === null
+          ? undefined
+          : admitTriggeredUseFill(received.followUps, followUp, points);
   if (issue === "unknownPoint") {
     return "A triggered use fill names an Outcome Point this spell act does not have.";
   }
   return issue === "duplicate"
     ? "A triggered use fill was filled twice."
-    : null;
+    : issue;
 }
 
 function spellInvocationMakesOneAttackRoll(

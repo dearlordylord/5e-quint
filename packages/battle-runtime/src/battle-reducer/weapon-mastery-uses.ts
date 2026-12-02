@@ -133,16 +133,19 @@ export function weaponMasteryHitUseEntries(
           triggeredUseEntry(push, () => ({
             followUps: [],
             run: (state) =>
-              withParticipantsAtPoint(state, input, (attacker, target) =>
-                applyWeaponMasteryPushOnHit({
+              withParticipantsAtPoint(state, input, (attacker, target) => {
+                const pushed = applyWeaponMasteryPushOnHit({
                   state,
                   attacker,
                   target,
                   attack: input.attack,
                   grantedBy: input.grantedBy,
                   targetSpatialFacts: input.targetSpatialFacts,
-                }),
-              ),
+                });
+                return pushed.tag === "ok"
+                  ? { ...pushed, movedCreatureIds: [] }
+                  : pushed;
+              }),
           })),
         ]),
     ...(topple === null ? [] : [toppleUseEntry(input, point, topple)]),
@@ -163,6 +166,7 @@ export function weaponMasterySapOnHit(
       grantedBy: input.grantedBy,
     }),
     shovePushes: [],
+    movedCreatureIds: [],
   }));
 }
 
@@ -219,7 +223,12 @@ function toppleUseEntry(
         save,
       );
       return toppled.tag === "ok"
-        ? { tag: "ok", state: toppled.state, shovePushes: [] }
+        ? {
+            tag: "ok",
+            state: toppled.state,
+            shovePushes: [],
+            movedCreatureIds: [],
+          }
         : toppled;
     },
   }));
@@ -258,6 +267,7 @@ export function resolveWeaponMasteryDamageDealtUses(
                   damageAmount: input.damageAmount,
                 }),
                 shovePushes: [],
+                movedCreatureIds: [],
               }),
             })),
           ],
