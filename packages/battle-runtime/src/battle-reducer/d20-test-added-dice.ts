@@ -15,7 +15,7 @@
 // adds to the d20, and the engine judges it (A69); an attack roll's adds to
 // its total, and the engine judges the hit.
 
-import type { DifficultyClass } from "@dnd/shared/types";
+import type { DifficultyClass, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   deathSavingThrowRollFails,
   deathSavingThrowRollWithAddedDie,
@@ -39,6 +39,7 @@ import {
   type BattleRolledOutcomeAddedDieDecision,
   type BattleState,
 } from "../battle-state-execution.ts";
+import type { BattleProcedureExecutionRef } from "../identity.ts";
 import type { D20TestFeatureDieTest } from "../unit-feature-execution-constants.ts";
 import {
   battleStateAfterBardicInspirationDie,
@@ -57,7 +58,6 @@ import {
 } from "./d20-test-added-die-roll.ts";
 import {
   d20TestDecisions,
-  d20TestRollAfterDecisions,
   type D20TestAddedDieSource,
 } from "./d20-test-decision-sequence.ts";
 import type { D20TestSpendScope } from "./d20-test-source-spend.ts";
@@ -65,21 +65,22 @@ import type { D20TestAbilityCheckValue } from "./d20-test-rolls-that-stand.ts";
 import {
   battleStateAfterD20TestFeatureDie,
   d20TestFeatureDieDecisionIssue,
-  d20TestFeatureDieForRoll,
+  d20TestFeatureDiceForRoll,
   d20TestFeatureDieOption,
   d20TestFeatureDieUseForRoll,
-  NO_D20_TEST_FEATURE_DIE_USE,
+  d20TestFeatureDieUsesArePayable,
+  D20_TEST_FEATURE_DIE_MESSAGES,
   type D20TestFeatureDieUse,
 } from "./d20-test-feature-die.ts";
 
 const D20_TEST_ADDED_DIE_HOLE_REQUIRED_MESSAGE =
   "Dice added to an ability check need the discovered hole that states its DC.";
 
-/** The sources that may add a die to an ability check or a saving throw. */
-const CHECK_OR_SAVE_ADDED_DIE_SOURCES = [
-  "bardicInspiration",
-  "d20TestFeatureDie",
-] as const satisfies readonly D20TestAddedDieSource[];
+function featureDieSource(
+  procedureRef: BattleProcedureExecutionRef,
+): `feature:${BattleProcedureExecutionRef}` {
+  return `feature:${procedureRef}`;
+}
 
 /** The sources that may add a die to an attack roll. */
 const ATTACK_ROLL_ADDED_DIE_SOURCES = [
@@ -93,7 +94,7 @@ export type D20TestAddedDieOptions = {
 
 /** The dice an ability check or a saving throw hole is asked again with. */
 export type CheckOrSaveAddedDieOptions = D20TestAddedDieOptions & {
-  readonly d20TestFeatureDie?: BattleD20TestFeatureDieOption;
+  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
 };
 
 /** What the dice an admitted attack roll took cost its roller. */
@@ -103,12 +104,12 @@ export type D20TestAddedDieUses = {
 
 /** What the dice an admitted ability check or saving throw took cost its roller. */
 export type CheckOrSaveAddedDieUses = D20TestAddedDieUses & {
-  readonly d20TestFeatureDie: D20TestFeatureDieUse;
+  readonly d20TestFeatureDice: readonly D20TestFeatureDieUse[];
 };
 
 const NO_CHECK_OR_SAVE_ADDED_DIE_USES: CheckOrSaveAddedDieUses = {
   bardicInspiration: NO_BARDIC_INSPIRATION_DIE_USE,
-  d20TestFeatureDie: NO_D20_TEST_FEATURE_DIE_USE,
+  d20TestFeatureDice: [],
 };
 
 /** Spends what each admitted attack roll's added dice cost, in order. */
@@ -130,9 +131,9 @@ export function battleStateAfterCheckOrSaveAddedDieUses(
 ): BattleState {
   return uses.reduce(
     (current, use) =>
-      battleStateAfterD20TestFeatureDie(
+      use.d20TestFeatureDice.reduce(
+        battleStateAfterD20TestFeatureDie,
         battleStateAfterD20TestAddedDieUses(current, [use]),
-        use.d20TestFeatureDie,
       ),
     state,
   );
@@ -279,23 +280,19 @@ function checkOrSaveAddedDice<
     context.scope,
     context.roll,
   );
-  // The roller's feature die depends on the roll as it stands, since each
-  // feature is offered on the rolls its window covers.
-  const featureDieFor = (roll: Roll) =>
-    d20TestFeatureDieForRoll({
-      ...context,
-      test: input.test,
-      standsFailed: standsFailed(roll),
-    });
-  const decisions = d20TestDecisions<
-    Roll,
-    Decision,
-    (typeof CHECK_OR_SAVE_ADDED_DIE_SOURCES)[number]
-  >({
+  const featureDice = d20TestFeatureDiceForRoll({
+    ...context,
+    test: input.test,
+  });
+  const sources: readonly D20TestAddedDieSource[] = [
+    "bardicInspiration",
+    ...featureDice.map(({ procedureRef }) => featureDieSource(procedureRef)),
+  ];
+  const decisions = d20TestDecisions<Roll, Decision, D20TestAddedDieSource>({
     roll: input.roll,
     decisions: input.decisions,
     rules: {
-      sources: CHECK_OR_SAVE_ADDED_DIE_SOURCES,
+      sources,
       step: (roll, decision) =>
         Match.value<CheckOrSaveAddedDieDecision>(decision).pipe(
           Match.discriminatorsExhaustive("effectKind")({
@@ -308,9 +305,12 @@ function checkOrSaveAddedDice<
               }),
             }),
             [D20_TEST_FEATURE_DIE_EFFECT_KIND]: (featureDieDecision) => ({
-              source: "d20TestFeatureDie" as const,
+              source: featureDieSource(featureDieDecision.procedureRef),
               issue: d20TestFeatureDieDecisionIssue({
-                featureDie: featureDieFor(roll),
+                featureDie: featureDice.find(
+                  ({ procedureRef }) =>
+                    procedureRef === featureDieDecision.procedureRef,
+                ),
                 standsFailed: standsFailed(roll),
                 decision: featureDieDecision,
               }),
@@ -325,11 +325,16 @@ function checkOrSaveAddedDice<
             source: die,
             standsFailed: standsFailed(roll),
           }),
-        d20TestFeatureDie: (roll) =>
-          d20TestAddedDieOffered({
-            source: featureDieFor(roll),
-            standsFailed: standsFailed(roll),
-          }),
+        ...Object.fromEntries(
+          featureDice.map((featureDie) => [
+            featureDieSource(featureDie.procedureRef),
+            (roll: Roll) =>
+              d20TestAddedDieOffered({
+                source: featureDie,
+                standsFailed: standsFailed(roll),
+              }),
+          ]),
+        ),
       },
     },
   });
@@ -341,74 +346,66 @@ function checkOrSaveAddedDice<
           options.bardicInspiration && die.availability === "available"
             ? bardicInspirationDieOption(die, context.roll)
             : undefined;
-        const featureDie = featureDieFor(
-          d20TestRollAfterDecisions(
-            input.roll,
-            input.decisions,
-            input.rollAfter,
-          ),
+        const [firstFeature, ...restFeatures] = featureDice.flatMap(
+          (featureDie) =>
+            options[featureDieSource(featureDie.procedureRef)] &&
+            featureDie.availability === "available"
+              ? [d20TestFeatureDieOption(featureDie, context.roll)]
+              : [],
         );
-        const d20TestFeatureDie =
-          options.d20TestFeatureDie && featureDie.availability === "available"
-            ? d20TestFeatureDieOption(featureDie, context.roll)
-            : undefined;
         return {
           tag: "decisionsRequired" as const,
           options: {
             ...(bardicInspirationDie === undefined
               ? {}
               : { bardicInspirationDie }),
-            ...(d20TestFeatureDie === undefined ? {} : { d20TestFeatureDie }),
+            ...(firstFeature === undefined
+              ? {}
+              : {
+                  d20TestFeatureDice: [firstFeature, ...restFeatures] as const,
+                }),
           },
         };
       },
-      resolved: (resolved) => ({
-        tag: "resolved" as const,
-        roll: resolved.roll,
-        uses: {
-          bardicInspiration: bardicInspirationDieUseForRoll({
-            ...context,
-            added: resolved.taken.bardicInspiration,
-          }),
-          d20TestFeatureDie: d20TestFeatureDieUseForRoll({
-            ...context,
-            featureDie: featureDieFor(
-              rollBeforeFeatureDie(
-                input.roll,
-                input.decisions,
-                input.rollAfter,
-              ),
-            ),
-            added: resolved.taken.d20TestFeatureDie,
-            succeeded: !standsFailed(resolved.roll),
-          }),
-        },
-      }),
-    }),
-  );
-}
+      resolved: (resolved) => {
+        const succeeded = !standsFailed(resolved.roll);
+        const featureDieUses = featureDice.flatMap((featureDie) =>
+          resolved.taken[featureDieSource(featureDie.procedureRef)]
+            ? [
+                d20TestFeatureDieUseForRoll({
+                  ...context,
+                  featureDie,
+                  added: true,
+                  succeeded,
+                }),
+              ]
+            : [],
+        );
+        if (
+          !d20TestFeatureDieUsesArePayable({
+            state: context.state,
+            rollerId: context.roll.rollerId,
+            uses: featureDieUses,
+          })
+        )
+          return {
+            tag: "invalid" as const,
+            issue: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
+          };
 
-/**
- * The roll a test's feature die decision was made on: the roll the decisions
- * before it left, or the roll every decision leaves when none takes the die.
- */
-function rollBeforeFeatureDie<
-  Roll,
-  Decision extends CheckOrSaveAddedDieDecision,
->(
-  roll: Roll,
-  decisions: readonly Decision[],
-  rollAfter: (roll: Roll, decision: Decision) => Roll,
-): Roll {
-  const index = decisions.findIndex(
-    (decision) =>
-      decision.effectKind === D20_TEST_FEATURE_DIE_EFFECT_KIND &&
-      d20TestAddedDieDecisionTakesDie(decision),
-  );
-  return d20TestRollAfterDecisions(
-    roll,
-    index < 0 ? decisions : decisions.slice(0, index),
-    rollAfter,
+        return {
+          tag: "resolved" as const,
+          roll: resolved.roll,
+          uses: {
+            bardicInspiration: bardicInspirationDieUseForRoll({
+              ...context,
+              added: resolved.taken.bardicInspiration,
+            }),
+            d20TestFeatureDice: featureDieUses,
+          },
+        };
+      },
+    }),
   );
 }
 
@@ -506,10 +503,10 @@ export function checkOrSaveHoleWithAddedDieOptions<
   T extends BattleCheckOrSaveAddedDieHoleOptions,
 >(hole: T, options: CheckOrSaveAddedDieOptions): T {
   const withBardicInspiration = d20TestHoleWithAddedDieOptions(hole, options);
-  return options.d20TestFeatureDie === undefined
+  return options.d20TestFeatureDice === undefined
     ? withBardicInspiration
     : {
         ...withBardicInspiration,
-        d20TestFeatureDice: [options.d20TestFeatureDie],
+        d20TestFeatureDice: options.d20TestFeatureDice,
       };
 }

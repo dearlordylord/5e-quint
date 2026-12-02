@@ -10,6 +10,8 @@
 // A roll takes two such sequences: its rerolls, and then the dice added to
 // the roll the rerolls leave (ASSUMPTIONS.md A68).
 
+import type { BattleProcedureExecutionRef } from "../identity.ts";
+
 /** Every source that may reroll a D20 Test's d20. */
 export const D20_TEST_REROLL_SOURCES = [
   "naturalOne",
@@ -24,13 +26,9 @@ export type D20TestRerollSource = (typeof D20_TEST_REROLL_SOURCES)[number];
  * Every source that may add a die to a D20 Test that stands failed, once its
  * rerolls are decided.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for D20TestAddedDieSource.
-const D20_TEST_ADDED_DIE_SOURCES = [
-  "bardicInspiration",
-  "d20TestFeatureDie",
-] as const;
-/** One of {@link D20_TEST_ADDED_DIE_SOURCES}. */
-export type D20TestAddedDieSource = (typeof D20_TEST_ADDED_DIE_SOURCES)[number];
+export type D20TestAddedDieSource =
+  | "bardicInspiration"
+  | `feature:${BattleProcedureExecutionRef}`;
 
 /** A source that decides on a D20 Test after the roll. */
 export type D20TestDecisionSource = D20TestRerollSource | D20TestAddedDieSource;

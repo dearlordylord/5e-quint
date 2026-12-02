@@ -1983,14 +1983,20 @@ const D20TestFeatureDieHoleOptionsFields = (() => {
   const member = pairedBattleHoleNestedMember({
     effectKind: Schema.Literal(D20_TEST_FEATURE_DIE_EFFECT_KIND),
     rollerId: CombatantId,
+    procedureRef: BattleProcedureExecutionRef,
+    refundSpendOnStillFailed: Schema.Boolean,
     dieSize: DamageDieSizeSchema,
   });
   return {
     labeled: {
-      d20TestFeatureDice: Schema.optionalKey(Schema.Tuple([member.labeled])),
+      d20TestFeatureDice: Schema.optionalKey(
+        Schema.NonEmptyArray(member.labeled),
+      ),
     },
     mechanical: {
-      d20TestFeatureDice: Schema.optionalKey(Schema.Tuple([member.mechanical])),
+      d20TestFeatureDice: Schema.optionalKey(
+        Schema.NonEmptyArray(member.mechanical),
+      ),
     },
   };
 })();
@@ -4433,17 +4439,39 @@ function battleD20TestOutcomeAddedDieDecisionSchema<
   ]);
 }
 
+const D20TestFeatureDieDecisionFields = {
+  effectKind: Schema.Literal(D20_TEST_FEATURE_DIE_EFFECT_KIND),
+  procedureRef: BattleProcedureExecutionRef,
+} as const;
+const D20TestFeatureDieDeclineSchema = Schema.Struct({
+  ...D20TestFeatureDieDecisionFields,
+  kind: Schema.Literal("decline"),
+});
+const D20TestFeatureDieRollFields = {
+  ...D20TestFeatureDieDecisionFields,
+  kind: Schema.Literal("addDie"),
+  dieRoll: BattleDieRollResultSchema,
+} as const;
+const D20TestFeatureDieDecisionSchema = Schema.Union([
+  D20TestFeatureDieDeclineSchema,
+  Schema.Struct(D20TestFeatureDieRollFields),
+]);
+const D20TestOutcomeFeatureDieDecisionSchema = Schema.Union([
+  D20TestFeatureDieDeclineSchema,
+  Schema.Struct({ ...D20TestFeatureDieRollFields, succeeded: Schema.Boolean }),
+]);
+
 const BattleAbilityCheckAddedDieDecisionsSchema = Schema.NonEmptyArray(
   Schema.Union([
     battleD20TestAddedDieDecisionSchema(BARDIC_INSPIRATION_DIE_EFFECT_KIND),
-    battleD20TestAddedDieDecisionSchema(D20_TEST_FEATURE_DIE_EFFECT_KIND),
+    D20TestFeatureDieDecisionSchema,
   ]),
 );
 
 const BattleDeathSavingThrowAddedDieDecisionsSchema = Schema.NonEmptyArray(
   Schema.Union([
     battleD20TestAddedDieDecisionSchema(BARDIC_INSPIRATION_DIE_EFFECT_KIND),
-    battleD20TestAddedDieDecisionSchema(D20_TEST_FEATURE_DIE_EFFECT_KIND),
+    D20TestFeatureDieDecisionSchema,
   ]),
 );
 
@@ -4456,9 +4484,7 @@ const BattleRolledOutcomeAddedDieDecisionsSchema = Schema.NonEmptyArray(
     battleD20TestOutcomeAddedDieDecisionSchema(
       BARDIC_INSPIRATION_DIE_EFFECT_KIND,
     ),
-    battleD20TestOutcomeAddedDieDecisionSchema(
-      D20_TEST_FEATURE_DIE_EFFECT_KIND,
-    ),
+    D20TestOutcomeFeatureDieDecisionSchema,
   ]),
 );
 

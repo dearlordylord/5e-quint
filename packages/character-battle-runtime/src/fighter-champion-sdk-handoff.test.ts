@@ -142,7 +142,9 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
         "abilityCheck",
       ),
     ).toMatchObject({
-      d20TestFeatureDice: [{ rollerId: actorId, dieSize: 10 }],
+      d20TestFeatureDice: [
+        { rollerId: actorId, dieSize: 10, procedureRef: tacticalMindRef },
+      ],
     });
     const boosted = resolveBattleSubject({
       state: session.state,
@@ -156,6 +158,7 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
               {
                 kind: "addDie",
                 effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+                procedureRef: tacticalMindRef,
                 dieRoll: DieRollResult(3),
               },
             ],

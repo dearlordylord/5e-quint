@@ -155,7 +155,11 @@ function ownLuckResource(
 describe("Warlock Dark One's Own Luck real-catalog SDK handoff", () => {
   test("a Fiend Warlock 6 who fails a Burning Hands save is offered the d10, and taking it spends a use", () => {
     const { session, act, save } = warlockUnderBurningHands(6);
-    expect(requireHole(failedSaveHole(6), "savingThrowOutcome")).toMatchObject({
+    const offered = requireHole(failedSaveHole(6), "savingThrowOutcome");
+    const procedureRef = offered.d20TestFeatureDice?.[0].procedureRef;
+    if (procedureRef === undefined)
+      throw new Error("Expected the offered feature procedure.");
+    expect(offered).toMatchObject({
       d20TestFeatureDice: [
         {
           effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
@@ -174,6 +178,7 @@ describe("Warlock Dark One's Own Luck real-catalog SDK handoff", () => {
             {
               kind: "addDie",
               effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+              procedureRef,
               dieRoll: DieRollResult(9),
               succeeded: true,
             },

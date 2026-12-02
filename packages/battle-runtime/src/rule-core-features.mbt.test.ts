@@ -1523,6 +1523,17 @@ function createRuleCoreFeatureDriver(
       if (check.kind !== "abilityCheck") {
         throw new Error("Expected the Hide ability check fill.");
       }
+      const origin = state.combatants.get(actorId)?.origin;
+      const procedureRef =
+        origin?.kind === "character"
+          ? origin.execution.procedureBindings.find(
+              ({ procedure }) =>
+                procedure.kind === "unitFeature" &&
+                procedure.execution.kind === "d20TestFeatureDie",
+            )?.procedureRef
+          : undefined;
+      if (procedureRef === undefined)
+        throw new Error("Expected Tactical Mind procedure.");
       const boosted = {
         ...check,
         value: {
@@ -1531,6 +1542,7 @@ function createRuleCoreFeatureDriver(
             {
               kind: "addDie",
               effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+              procedureRef,
               dieRoll: DieRollResult(input.boostRoll),
             },
           ],

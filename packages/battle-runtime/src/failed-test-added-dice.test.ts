@@ -1,3 +1,4 @@
+import { Result } from "effect";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bardic-inspiration-failed-d20-test unit-feature.d20-test-feature-die
 // KERNEL-COVERAGE: parity-witness BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // Dice added to a D20 Test through the battle: a Bardic Inspiration die on
@@ -33,6 +34,7 @@ import {
   resource,
   resourceCount,
   startBattleRight,
+  startBattleSessionRight,
   statBlockCreatureInit,
   supportedBattleUnitRef,
   unitLibrary,
@@ -75,7 +77,15 @@ import {
   spellCasterId,
   spellTargetId,
   type CombatantId,
+  type BattleProcedureExecutionRef,
 } from "./unit-profile-admission.test-support.ts";
+
+import {
+  PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
 
 type AbilityCheckFill = Extract<BattleFill, { readonly kind: "abilityCheck" }>;
 type AbilityCheckAddedDice = NonNullable<
@@ -113,7 +123,11 @@ describe("Tactical Mind's feature die on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "tacticalMind"), 3),
+          ]),
+        ],
       }),
     ).state;
 
@@ -132,7 +146,11 @@ describe("Tactical Mind's feature die on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 10), [featureDie(4)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 10), [
+            featureDie(featureDieRef(state, "tacticalMind"), 4),
+          ]),
+        ],
       }),
     ).state;
 
@@ -160,7 +178,9 @@ describe("Tactical Mind's feature die on a Hide check", () => {
         state,
         subject,
         fills: [
-          withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+          withAddedDice(abilityCheckFill(check, 15), [
+            declineFeatureDie(featureDieRef(state, "tacticalMind")),
+          ]),
         ],
       }),
     ).toMatchObject({
@@ -185,7 +205,11 @@ describe("Tactical Mind's feature die on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "tacticalMind"), 3),
+          ]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -200,7 +224,11 @@ describe("Tactical Mind's feature die on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(11)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "tacticalMind"), 11),
+          ]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -210,7 +238,9 @@ describe("Tactical Mind's feature die on a Hide check", () => {
 
   test("a replay accepts a feature die the first pass took though the check still failed", () => {
     const { state, subject, check } = hideCheck({ tacticalMindUses: 0 });
-    const fill = withAddedDice(abilityCheckFill(check, 10), [featureDie(4)]);
+    const fill = withAddedDice(abilityCheckFill(check, 10), [
+      featureDie(featureDieRef(state, "tacticalMind"), 4),
+    ]);
     const replaying = withTakenFeatureDie(state, subject, {
       holeId: check.holeId,
       useSpent: false,
@@ -239,7 +269,11 @@ describe("Tactical Mind's feature die on a Hide check", () => {
       resolveBattleSubject({
         state: replaying,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "tacticalMind"), 3),
+          ]),
+        ],
       }),
     ).state;
 
@@ -265,7 +299,9 @@ describe("Tactical Mind's feature die on a Hide check", () => {
           state: replaying,
           subject,
           fills: [
-            withAddedDice(abilityCheckFill(check, 13), [declineFeatureDie()]),
+            withAddedDice(abilityCheckFill(check, 13), [
+              declineFeatureDie(featureDieRef(state, "tacticalMind")),
+            ]),
           ],
         }),
       ).state.combatants.get(fighterId)?.hidden,
@@ -274,7 +310,11 @@ describe("Tactical Mind's feature die on a Hide check", () => {
       resolveBattleSubject({
         state: replaying,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "tacticalMind"), 3),
+          ]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -295,7 +335,9 @@ describe("Tactical Mind's feature die on a Hide check", () => {
         state: replaying,
         subject,
         fills: [
-          withAddedDice(abilityCheckFill(check, 13), [declineFeatureDie()]),
+          withAddedDice(abilityCheckFill(check, 13), [
+            declineFeatureDie(featureDieRef(state, "tacticalMind")),
+          ]),
         ],
       }),
     ).toMatchObject({
@@ -336,7 +378,11 @@ describe("Dark One's Own Luck on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "ownLuck"), 3),
+          ]),
+        ],
       }),
     ).state;
 
@@ -355,7 +401,11 @@ describe("Dark One's Own Luck on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 10), [featureDie(4)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 10), [
+            featureDie(featureDieRef(state, "ownLuck"), 4),
+          ]),
+        ],
       }),
     ).state;
 
@@ -395,7 +445,11 @@ describe("Dark One's Own Luck on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(5)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 15), [
+            featureDie(featureDieRef(state, "ownLuck"), 5),
+          ]),
+        ],
       }),
     ).state;
 
@@ -415,7 +469,9 @@ describe("Dark One's Own Luck on a Hide check", () => {
         state,
         subject,
         fills: [
-          withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+          withAddedDice(abilityCheckFill(check, 15), [
+            declineFeatureDie(featureDieRef(state, "ownLuck")),
+          ]),
         ],
       }),
     ).state;
@@ -444,7 +500,11 @@ describe("Dark One's Own Luck on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "ownLuck"), 3),
+          ]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -465,7 +525,9 @@ describe("Dark One's Own Luck on a Hide check", () => {
           state: replaying,
           subject,
           fills: [
-            withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+            withAddedDice(abilityCheckFill(check, 15), [
+              declineFeatureDie(featureDieRef(state, "ownLuck")),
+            ]),
           ],
         }),
       ).state.combatants.get(fighterId)?.hidden,
@@ -474,7 +536,11 @@ describe("Dark One's Own Luck on a Hide check", () => {
       resolveBattleSubject({
         state: replaying,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 15), [
+            featureDie(featureDieRef(state, "ownLuck"), 3),
+          ]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -489,7 +555,11 @@ describe("Dark One's Own Luck on a Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 15), [
+            featureDie(featureDieRef(state, "ownLuck"), 3),
+          ]),
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -507,11 +577,21 @@ describe("Dark One's Own Luck on a Hide check", () => {
         fills: [withAddedDice(abilityCheckFill(check, 10), dice)],
       });
 
-    expect(repeated([featureDie(3), featureDie(2)])).toMatchObject({
+    expect(
+      repeated([
+        featureDie(featureDieRef(state, "ownLuck"), 3),
+        featureDie(featureDieRef(state, "ownLuck"), 2),
+      ]),
+    ).toMatchObject({
       tag: "invalid",
       message: D20_TEST_SOURCE_REPEATED_MESSAGE,
     });
-    expect(repeated([declineFeatureDie(), featureDie(2)])).toMatchObject({
+    expect(
+      repeated([
+        declineFeatureDie(featureDieRef(state, "ownLuck")),
+        featureDie(featureDieRef(state, "ownLuck"), 2),
+      ]),
+    ).toMatchObject({
       tag: "invalid",
       message: D20_TEST_SOURCE_REPEATED_MESSAGE,
     });
@@ -519,6 +599,298 @@ describe("Dark One's Own Luck on a Hide check", () => {
 });
 
 describe("Tactical Mind and Dark One's Own Luck on one Hide check", () => {
+  test.each([
+    { first: "tacticalMind", second: "ownLuck", ownLuckFirst: true },
+    { first: "ownLuck", second: "tacticalMind", ownLuckFirst: false },
+  ] as const)(
+    "a failed check can take $first then $second",
+    ({ first, second, ownLuckFirst }) => {
+      const { state, subject, check } = hideCheck({
+        tacticalMindUses: 2,
+        ownLuckUses: 2,
+        ownLuckFirst,
+      });
+      const firstRef = featureDieRef(state, first);
+      const secondRef = featureDieRef(state, second);
+      const failedCheck = abilityCheckFill(check, 10);
+      const firstOffer = requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [failedCheck] }),
+        "abilityCheck",
+      );
+      expect(
+        new Map(
+          firstOffer.d20TestFeatureDice?.map((die) => [
+            die.procedureRef,
+            die.refundSpendOnStillFailed,
+          ]),
+        ),
+      ).toEqual(
+        new Map([
+          [featureDieRef(state, "tacticalMind"), true],
+          [featureDieRef(state, "ownLuck"), false],
+        ]),
+      );
+
+      const firstDie = featureDie(firstRef, 2);
+      const secondOffer = requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [withAddedDice(failedCheck, [firstDie])],
+        }),
+        "abilityCheck",
+      );
+      expect(
+        secondOffer.d20TestFeatureDice?.map((die) => die.procedureRef),
+      ).toEqual([secondRef]);
+
+      const filled = withAddedDice(failedCheck, [
+        firstDie,
+        featureDie(secondRef, 3),
+      ]);
+      const resolved = requireResolved(
+        resolveBattleSubject({ state, subject, fills: [filled] }),
+      ).state;
+      expect(resolved.combatants.get(fighterId)?.hidden).toEqual({
+        discoveryDc: difficultyClass(15),
+      });
+      expect(characterResourceUses(resolved, fighterId)).toEqual([
+        resourceCount(1),
+        resourceCount(1),
+      ]);
+
+      const initialActor = requireCombatant(state, fighterId);
+      const chargedActor = requireCombatant(resolved, fighterId);
+      if (
+        initialActor.origin.kind !== "character" ||
+        chargedActor.origin.kind !== "character"
+      )
+        throw new Error("Expected the character that used both features.");
+      const replaying: BattleState = {
+        ...state,
+        combatants: new Map(state.combatants).set(fighterId, {
+          ...initialActor,
+          origin: {
+            ...initialActor.origin,
+            resources: chargedActor.origin.resources,
+          },
+        }),
+        subjectResolutionPhase: {
+          kind: "subjectContinuation",
+          subject,
+          acceptedD20TestFeatureDice: [
+            {
+              rollerId: fighterId,
+              holeId: check.holeId,
+              procedureRef: featureDieRef(state, "tacticalMind"),
+              useSpent: true,
+            },
+            {
+              rollerId: fighterId,
+              holeId: check.holeId,
+              procedureRef: featureDieRef(state, "ownLuck"),
+              useSpent: true,
+            },
+          ],
+        },
+      };
+      const replayed = requireResolved(
+        resolveBattleSubject({ state: replaying, subject, fills: [filled] }),
+      ).state;
+      expect(characterResourceUses(replayed, fighterId)).toEqual([
+        resourceCount(1),
+        resourceCount(1),
+      ]);
+    },
+  );
+
+  test("rejects two charges against one shared use and admits one charge when the other refunds", () => {
+    const { state, subject, check } = hideCheck({
+      tacticalMindUses: 1,
+      ownLuckUses: 1,
+    });
+    const actor = requireCombatant(state, fighterId);
+    const origin = actor.origin;
+    if (origin.kind !== "character")
+      throw new Error("Expected the character with both procedures.");
+    const mindRef = featureDieRef(state, "tacticalMind");
+    const luckRef = featureDieRef(state, "ownLuck");
+    const mind = origin.execution.procedureBindings.find(
+      ({ procedureRef }) => procedureRef === mindRef,
+    )?.procedure;
+    if (
+      mind?.kind !== "unitFeature" ||
+      mind.execution.kind !== "d20TestFeatureDie"
+    )
+      throw new Error("Expected the Tactical Mind procedure.");
+    const spends = mind.execution.d20Test.spends;
+    const sharedPool: BattleState = {
+      ...state,
+      combatants: new Map(state.combatants).set(fighterId, {
+        ...actor,
+        origin: {
+          ...origin,
+          execution: {
+            ...origin.execution,
+            procedureBindings: origin.execution.procedureBindings.map(
+              (binding) => {
+                const { procedure } = binding;
+                return binding.procedureRef === luckRef &&
+                  procedure.kind === "unitFeature" &&
+                  procedure.execution.kind === "d20TestFeatureDie"
+                  ? {
+                      ...binding,
+                      procedure: {
+                        ...procedure,
+                        execution: {
+                          ...procedure.execution,
+                          d20Test: { ...procedure.execution.d20Test, spends },
+                        },
+                      },
+                    }
+                  : binding;
+              },
+            ),
+          },
+        },
+      }),
+    };
+    const resolve = (firstFace: number, secondFace: number) =>
+      resolveBattleSubject({
+        state: sharedPool,
+        subject,
+        fills: [
+          withAddedDice(abilityCheckFill(check, 10), [
+            featureDie(mindRef, firstFace),
+            featureDie(luckRef, secondFace),
+          ]),
+        ],
+      });
+    expect(resolve(2, 3)).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
+    });
+    expect(characterResourceUses(sharedPool, fighterId)).toEqual([
+      resourceCount(1),
+      resourceCount(1),
+    ]);
+
+    const failed = requireResolved(resolve(1, 1)).state;
+    expect(failed.combatants.get(fighterId)?.hidden).toBeNull();
+    expect(characterResourceUses(failed, fighterId)).toEqual([
+      resourceCount(0),
+      resourceCount(1),
+    ]);
+  });
+
+  test("restored pending choices keep the accepted procedure and allow a further payable choice", () => {
+    const { state, session, subject, check } = hideCheck({
+      tacticalMindUses: 2,
+      ownLuckUses: 2,
+    });
+    const failed = abilityCheckFill(check, 10);
+    const mindRef = featureDieRef(state, "tacticalMind");
+    const luckRef = featureDieRef(state, "ownLuck");
+    const started = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject, fills: [] },
+    });
+    if (started.tag !== "needsHoles")
+      throw new Error("Expected the check frontier.");
+    const pending = settleBattleRuntimeTransaction({
+      session: started.resolution.session,
+      transaction: started.transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [withAddedDice(failed, [featureDie(mindRef, 2)])],
+      },
+    });
+    if (pending.tag !== "needsHoles")
+      throw new Error("Expected the second offered feature.");
+    const retained = Result.getOrThrow(
+      retainBattleRuntimeContinuation(
+        pending.resolution.session,
+        pending.transaction,
+      ),
+    );
+    const restored = Result.getOrThrow(
+      restoreBattleRuntimeContinuation(structuredClone(retained)),
+    );
+    const submit = (decisions: AbilityCheckAddedDice) =>
+      settleBattleRuntimeTransaction({
+        ...restored,
+        operation: {
+          kind: "ordinarySubject",
+          subject,
+          fills: [withAddedDice(failed, decisions)],
+        },
+      });
+
+    expect(
+      submit([featureDie(luckRef, 2), featureDie(mindRef, 3)]),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution: { message: PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE },
+    });
+    const accepted = submit([featureDie(mindRef, 2), featureDie(luckRef, 3)]);
+    expect(accepted.tag).toBe("settled");
+    expect(
+      characterResourceUses(accepted.resolution.session.state, fighterId),
+    ).toEqual([resourceCount(1), resourceCount(1)]);
+  });
+
+  test("a recorded procedure choice cannot pay for a different procedure", () => {
+    const { state, subject, check } = hideCheck({
+      tacticalMindUses: 0,
+      ownLuckUses: 0,
+    });
+    const replaying = withTakenFeatureDie(state, subject, {
+      holeId: check.holeId,
+      useSpent: true,
+      offeredOn: "failedD20Test",
+    });
+    expect(
+      resolveBattleSubject({
+        state: replaying,
+        subject,
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "ownLuck"), 3),
+          ]),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_FEATURE_DIE_MESSAGES.unavailable,
+    });
+  });
+
+  test("only Tactical Mind refunds when both dice leave the check failed", () => {
+    const { state, subject, check } = hideCheck({
+      tacticalMindUses: 1,
+      ownLuckUses: 1,
+    });
+    const result = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          withAddedDice(abilityCheckFill(check, 10), [
+            featureDie(featureDieRef(state, "ownLuck"), 1),
+            featureDie(featureDieRef(state, "tacticalMind"), 1),
+          ]),
+        ],
+      }),
+    ).state;
+    expect(result.combatants.get(fighterId)?.hidden).toBeNull();
+    expect(characterResourceUses(result, fighterId)).toEqual([
+      resourceCount(1),
+      resourceCount(0),
+    ]);
+  });
+
   test.each([false, true])(
     "a check that succeeds is offered Dark One's Own Luck, whichever feature is bound first (Dark One's Own Luck first: %s)",
     (ownLuckFirst) => {
@@ -544,7 +916,11 @@ describe("Tactical Mind and Dark One's Own Luck on one Hide check", () => {
         resolveBattleSubject({
           state,
           subject,
-          fills: [withAddedDice(abilityCheckFill(check, 15), [featureDie(5)])],
+          fills: [
+            withAddedDice(abilityCheckFill(check, 15), [
+              featureDie(featureDieRef(state, "ownLuck"), 5),
+            ]),
+          ],
         }),
       ).state;
 
@@ -575,7 +951,9 @@ describe("Tactical Mind and Dark One's Own Luck on one Hide check", () => {
         state: replaying,
         subject,
         fills: [
-          withAddedDice(abilityCheckFill(check, 15), [declineFeatureDie()]),
+          withAddedDice(abilityCheckFill(check, 15), [
+            declineFeatureDie(featureDieRef(state, "tacticalMind")),
+          ]),
         ],
       }),
     ).toMatchObject({
@@ -594,7 +972,11 @@ describe("Tactical Mind and Dark One's Own Luck on one Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 13), [featureDie(3)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 13), [
+            featureDie(featureDieRef(state, "tacticalMind"), 3),
+          ]),
+        ],
       }),
     ).state;
 
@@ -617,7 +999,11 @@ describe("Tactical Mind and Dark One's Own Luck on one Hide check", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [withAddedDice(abilityCheckFill(check, 10), [featureDie(4)])],
+        fills: [
+          withAddedDice(abilityCheckFill(check, 10), [
+            featureDie(featureDieRef(state, "ownLuck"), 4),
+          ]),
+        ],
       }),
     ).state;
 
@@ -664,7 +1050,10 @@ describe("Dark One's Own Luck on a Death Saving Throw", () => {
 
   test("the die counts toward 10 and spends its use", () => {
     const dying = dyingOwnLuckHolder(1);
-    const saved = dying.resolve({ roll: 6, d20TestAddedDice: [featureDie(4)] });
+    const saved = dying.resolve({
+      roll: 6,
+      d20TestAddedDice: [featureDie(dying.procedureRef, 4)],
+    });
 
     expect(characterResourceUses(saved, fighterId)).toEqual([resourceCount(0)]);
     const lifecycle = saved.combatants.get(fighterId)?.zeroHpLifecycle;
@@ -677,7 +1066,7 @@ describe("Dark One's Own Luck on a Death Saving Throw", () => {
     const dying = dyingOwnLuckHolder(1);
     const failed = dying.resolve({
       roll: 1,
-      d20TestAddedDice: [featureDie(10)],
+      d20TestAddedDice: [featureDie(dying.procedureRef, 10)],
     });
 
     expect(characterResourceUses(failed, fighterId)).toEqual([
@@ -696,7 +1085,7 @@ describe("Dark One's Own Luck on a Death Saving Throw", () => {
 
     const revived = dying.resolve({
       roll: 20,
-      d20TestAddedDice: [featureDie(2)],
+      d20TestAddedDice: [featureDie(dying.procedureRef, 2)],
     });
 
     expect(hp(revived, fighterId)).toBe(1);
@@ -740,7 +1129,11 @@ describe("Dark One's Own Luck on a saving throw", () => {
         fills: [
           targetSelection,
           withOutcomeAddedDice(succeededSave, [
-            savingThrowFeatureDie({ dieRoll: 2, succeeded: true }),
+            savingThrowFeatureDie({
+              procedureRef: featureDieRef(state, "ownLuck", spellTargetId),
+              dieRoll: 2,
+              succeeded: true,
+            }),
           ]),
         ],
       }),
@@ -769,7 +1162,11 @@ describe("Dark One's Own Luck on a saving throw", () => {
             ]),
             [
               declineBardic(),
-              savingThrowFeatureDie({ dieRoll: 8, succeeded: true }),
+              savingThrowFeatureDie({
+                procedureRef: featureDieRef(state, "ownLuck", spellTargetId),
+                dieRoll: 8,
+                succeeded: true,
+              }),
             ],
           ),
         ],
@@ -800,7 +1197,11 @@ describe("Dark One's Own Luck on a Concentration save", () => {
     const save = exhaleSaveFill(exhale.saveHole, {
       succeeded: true,
       d20TestRoll: single(15),
-      d20TestAddedDice: [declineFeatureDie()],
+      d20TestAddedDice: [
+        declineFeatureDie(
+          featureDieRef(exhale.state, "ownLuck", spellCasterId),
+        ),
+      ],
     });
     const damage = damageRollFillWithGroups(
       requireResultHole(
@@ -855,7 +1256,15 @@ describe("Dark One's Own Luck on a Concentration save", () => {
             succeeded: true,
             d20TestRoll: single(14),
             d20TestAddedDice: [
-              savingThrowFeatureDie({ dieRoll: 1, succeeded: true }),
+              savingThrowFeatureDie({
+                procedureRef: featureDieRef(
+                  exhale.state,
+                  "ownLuck",
+                  spellCasterId,
+                ),
+                dieRoll: 1,
+                succeeded: true,
+              }),
             ],
           }),
         ],
@@ -968,16 +1377,21 @@ describe("a Bardic Inspiration die on a Hide check", () => {
 
 describe("both dice on one Hide check", () => {
   test.each([
-    ["the feature die first", [featureDie(1), bardicDie(4)]],
-    ["the Bardic die first", [bardicDie(4), featureDie(1)]],
+    ["the feature die first", true],
+    ["the Bardic die first", false],
   ] as const)(
     "with %s, each falls short alone and the check succeeds with both, spending both",
-    (_order, dice) => {
+    (_order, featureFirst) => {
       const { state, subject, check } = hideCheck({
         tacticalMindUses: 2,
         bardicInspiration: true,
       });
 
+      const boost = featureDie(featureDieRef(state, "tacticalMind"), 1);
+      const inspiration = bardicDie(4);
+      const dice: AbilityCheckAddedDice = featureFirst
+        ? [boost, inspiration]
+        : [inspiration, boost];
       const hidden = requireResolved(
         resolveBattleSubject({
           state,
@@ -1008,7 +1422,7 @@ describe("both dice on one Hide check", () => {
         subject,
         fills: [
           withAddedDice(abilityCheckFill(check, 13), [
-            featureDie(5),
+            featureDie(featureDieRef(state, "tacticalMind"), 5),
             bardicDie(1),
           ]),
         ],
@@ -1032,7 +1446,7 @@ describe("both dice on one Hide check", () => {
         fills: [
           withAddedDice(abilityCheckFill(check, 10), [
             declineBardic(),
-            featureDie(1),
+            featureDie(featureDieRef(state, "tacticalMind"), 1),
           ]),
         ],
       }),
@@ -1507,6 +1921,7 @@ function dyingOwnLuckHolder(ownLuckUses: number) {
       fills: [deathSavingThrowFill(deathSave, roll)],
     });
   return {
+    procedureRef: featureDieRef(state, "ownLuck"),
     attempt,
     resolve: (roll: Parameters<typeof deathSavingThrowFill>[1]) =>
       requireResolved(attempt(roll)).state,
@@ -1564,7 +1979,7 @@ function hideCheck(input: {
     ...(firstFeature === undefined ? [] : [firstFeature]),
     ...otherFeatures,
   ];
-  const started = startBattleRight({
+  const session = startBattleSessionRight({
     battleId: battleId("failed-test-added-dice-hide"),
     combatants: [
       characterSeed({
@@ -1594,8 +2009,8 @@ function hideCheck(input: {
   });
   const state =
     input.bardicInspiration === true
-      ? withBardicInspirationDie(started, fighterId)
-      : started;
+      ? withBardicInspirationDie(session.state, fighterId)
+      : session.state;
   const subject = {
     tag: "action",
     actorId: fighterId,
@@ -1605,7 +2020,7 @@ function hideCheck(input: {
     resolveBattleSubject({ state, subject, fills: [] }),
     "abilityCheck",
   );
-  return { state, subject, check };
+  return { state, session, subject, check };
 }
 
 /** Vicious Mockery's save, by a target that holds a Bardic Inspiration die and, if asked, has uses of Dark One's Own Luck. */
@@ -1685,26 +2100,55 @@ function withOutcomeAddedDice(
   } as SavingThrowFill;
 }
 
-function featureDie(dieRoll: number) {
+function featureDieRef(
+  state: BattleState,
+  feature: "tacticalMind" | "ownLuck",
+  actorId: CombatantId = fighterId,
+): BattleProcedureExecutionRef {
+  const origin = state.combatants.get(actorId)?.origin;
+  const binding =
+    origin?.kind === "character"
+      ? origin.execution.procedureBindings.find(
+          ({ procedure }) =>
+            procedure.kind === "unitFeature" &&
+            procedure.execution.kind === "d20TestFeatureDie" &&
+            procedure.execution.d20Test.refundSpendOnStillFailed ===
+              (feature === "tacticalMind"),
+        )
+      : undefined;
+  if (binding === undefined) throw new Error(`Missing ${feature} procedure.`);
+  return binding.procedureRef;
+}
+
+function featureDie(
+  procedureRef: BattleProcedureExecutionRef,
+  dieRoll: number,
+) {
   return {
     kind: "addDie",
     effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+    procedureRef,
     dieRoll: DieRollResult(dieRoll),
   } as const;
 }
 
-function declineFeatureDie() {
+function declineFeatureDie(procedureRef: BattleProcedureExecutionRef) {
   return {
     kind: "decline",
     effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+    procedureRef,
   } as const;
 }
 
 function savingThrowFeatureDie(input: {
+  readonly procedureRef: BattleProcedureExecutionRef;
   readonly dieRoll: number;
   readonly succeeded: boolean;
 }) {
-  return { ...featureDie(input.dieRoll), succeeded: input.succeeded } as const;
+  return {
+    ...featureDie(input.procedureRef, input.dieRoll),
+    succeeded: input.succeeded,
+  } as const;
 }
 
 function bardicDie(dieRoll: number) {
@@ -1737,10 +2181,9 @@ function savingThrowBardicDie(input: {
 function withTakenFeatureDie(
   state: BattleState,
   subject: BattleSubject,
-  taken: Pick<
-    BattleTakenD20TestFeatureDie,
-    "holeId" | "useSpent" | "offeredOn"
-  >,
+  taken: Pick<BattleTakenD20TestFeatureDie, "holeId" | "useSpent"> & {
+    readonly offeredOn: "failedD20Test" | "anyD20Test";
+  },
 ): BattleState {
   return {
     ...state,
@@ -1748,7 +2191,15 @@ function withTakenFeatureDie(
       kind: "subjectContinuation",
       subject,
       acceptedD20TestFeatureDice: [
-        { ...taken, rollerId: fighterId, dieSize: 10 },
+        {
+          holeId: taken.holeId,
+          useSpent: taken.useSpent,
+          rollerId: fighterId,
+          procedureRef: featureDieRef(
+            state,
+            taken.offeredOn === "failedD20Test" ? "tacticalMind" : "ownLuck",
+          ),
+        },
       ],
     },
   };

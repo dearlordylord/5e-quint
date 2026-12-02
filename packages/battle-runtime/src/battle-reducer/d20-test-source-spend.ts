@@ -94,6 +94,20 @@ export function d20TestSourceTakeOnRoll<
   );
 }
 
+/** All entries recorded for this roll when a record can hold several sources. */
+export function d20TestSourceTakesOnRoll<
+  Record extends D20TestSpendRecord,
+>(input: {
+  readonly state: BattleState;
+  readonly scope: D20TestSpendScope;
+  readonly record: Record;
+  readonly roll: BattleD20TestRollKey;
+}): readonly D20TestSpendRecordEntry<Record>[] {
+  return takenRolls(input.state, input.scope, input.record).filter((taken) =>
+    sameD20TestRoll(taken, input.roll),
+  );
+}
+
 /** Whether an earlier pass of the subject recorded this roll as taking its source. */
 export function d20TestSourceTakenOnRoll(input: {
   readonly state: BattleState;

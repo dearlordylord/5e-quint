@@ -3,7 +3,6 @@ import type {
   BattleD20RollModifierDiceRoll,
   BattleD20TestAddedDieDecision,
   BattleD20TestDieRerollDecision,
-  BattleD20TestOutcomeAddedDieDecision,
   BattleD20TestOutcomeRerollDecision,
   BattleD20TestRollRerollDecision,
   BattleFill,
@@ -115,7 +114,7 @@ export function battleContinuationFillEquals(
         rerollDecisionListsEqual(
           left.value.d20TestAddedDice,
           b.value.d20TestAddedDice,
-          d20TestOutcomeAddedDieDecisionsEqual,
+          d20TestAddedDieDecisionsEqual,
         ),
       savingThrowOutcome: (left) =>
         b.kind === "savingThrowOutcome" &&
@@ -338,7 +337,7 @@ function resubmittedFillAtAcceptedDecisions(
           accepted.kind === "concentrationSavingThrow"
             ? accepted.value.d20TestAddedDice
             : undefined,
-          d20TestOutcomeAddedDieDecisionsEqual,
+          d20TestAddedDieDecisionsEqual,
         );
         return value === null ? null : { ...fill, value };
       },
@@ -355,7 +354,7 @@ function resubmittedFillAtAcceptedDecisions(
               d20TestOutcomeRerollDecisionsEqual,
             ),
             acceptedOutcomes?.[index]?.d20TestAddedDice,
-            d20TestOutcomeAddedDieDecisionsEqual,
+            d20TestAddedDieDecisionsEqual,
           ),
         );
         return outcomes.includes(null)
@@ -541,33 +540,7 @@ function d20TestAddedDieDecisionsEqual<EffectKind extends string>(
   a: BattleD20TestAddedDieDecision<EffectKind>,
   b: BattleD20TestAddedDieDecision<EffectKind>,
 ): boolean {
-  return Match.value(a).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      decline: (left) =>
-        b.kind === "decline" && left.effectKind === b.effectKind,
-      addDie: (left) =>
-        b.kind === "addDie" &&
-        left.effectKind === b.effectKind &&
-        left.dieRoll === b.dieRoll,
-    }),
-  );
-}
-
-function d20TestOutcomeAddedDieDecisionsEqual<EffectKind extends string>(
-  a: BattleD20TestOutcomeAddedDieDecision<EffectKind>,
-  b: BattleD20TestOutcomeAddedDieDecision<EffectKind>,
-): boolean {
-  return Match.value(a).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      decline: (left) =>
-        b.kind === "decline" && left.effectKind === b.effectKind,
-      addDie: (left) =>
-        b.kind === "addDie" &&
-        left.effectKind === b.effectKind &&
-        left.dieRoll === b.dieRoll &&
-        left.succeeded === b.succeeded,
-    }),
-  );
+  return canonicalStructuralKey(a) === canonicalStructuralKey(b);
 }
 
 function d20TestDieRerollDecisionsEqual<EffectKind extends string>(
@@ -616,7 +589,7 @@ function savingThrowOutcomesEqual(
     rerollDecisionListsEqual(
       a.d20TestAddedDice,
       b.d20TestAddedDice,
-      d20TestOutcomeAddedDieDecisionsEqual,
+      d20TestAddedDieDecisionsEqual,
     )
   );
 }

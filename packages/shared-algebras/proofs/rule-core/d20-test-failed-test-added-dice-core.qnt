@@ -62,7 +62,7 @@ module d20TestFailedTestAddedDiceCore {
 
   type AddedDieSource =
     | BardicInspirationDie
-    | D20TestFeatureDie
+    | D20TestFeatureDie(str)
 
   type AddedDieChoice =
     | AddedDieDeclined
@@ -73,42 +73,39 @@ module d20TestFailedTestAddedDiceCore {
 
   type AddedDieDecision = { source: AddedDieSource, choice: AddedDieChoice }
 
+  type FeatureDieFacts = {
+    dieSize: int,
+    pool: str,
+    onAbilityChecks: bool,
+    onSavingThrows: bool,
+    refundsStillFailed: bool,
+    onAnyRoll: bool,
+  }
+
   type AddedDiceFacts = {
     test: AddedDieTest,
     // The size of the Bardic Inspiration die the roller holds; 0 for none.
     bardicInspirationDieSize: int,
-    // The die of the roller's D20 Test feature die; 0 for none.
-    featureDieDieSize: int,
-    featureDieUsesRemaining: int,
-    // The tests the feature names.
-    featureDieOnAbilityChecks: bool,
-    featureDieOnSavingThrows: bool,
-    // Whether a test that still fails with every added die keeps the use.
-    featureDieRefundsStillFailed: bool,
-    // Whether the feature die is offered on any roll, one that succeeds
-    // too, rather than only on one that fails.
-    featureDieOnAnyRoll: bool,
+    featureDice: str -> FeatureDieFacts,
+    featureDiePools: str -> int,
     decisions: List[AddedDieDecision],
   }
 
   type AddedDiceFold = {
     test: AddedDieTest,
     invalid: bool,
-    bardicInspirationTaken: bool,
-    featureDieTaken: bool,
-    bardicInspirationDecidedOnRoll: bool,
-    featureDieDecidedOnRoll: bool,
+    taken: Set[AddedDieSource],
+    decidedOnRoll: Set[AddedDieSource],
   }
 
   type AddedDiceResult = {
     invalid: bool,
-    // The sources the test is asked again with, after every decision.
     bardicInspirationOffered: bool,
-    featureDieOffered: bool,
+    featureDiceOffered: Set[str],
     succeeded: bool,
     test: AddedDieTest,
     bardicInspirationDieExpended: bool,
-    featureDieUsesRemainingAfter: int,
+    featureDiePoolsAfter: str -> int,
   }
 
   pure def addedDieTestSucceeded(test: AddedDieTest): bool =
@@ -119,11 +116,11 @@ module d20TestFailedTestAddedDiceCore {
       | RolledAttackRoll(roll) => attackRollOutcomeHits(resolveAttackRoll(roll))
     }
 
-  pure def featureDieNamesTest(facts: AddedDiceFacts): bool =
-    match facts.test {
-      | AbilityCheckTest(_) => facts.featureDieOnAbilityChecks
-      | RuledSavingThrow(_) => facts.featureDieOnSavingThrows
-      | RolledDeathSavingThrow(_) => facts.featureDieOnSavingThrows
+  pure def featureDieNamesTest(test: AddedDieTest, die: FeatureDieFacts): bool =
+    match test {
+      | AbilityCheckTest(_) => die.onAbilityChecks
+      | RuledSavingThrow(_) => die.onSavingThrows
+      | RolledDeathSavingThrow(_) => die.onSavingThrows
       | RolledAttackRoll(_) => false
     }
 
@@ -133,10 +130,14 @@ module d20TestFailedTestAddedDiceCore {
   ): int =
     match source {
       | BardicInspirationDie => facts.bardicInspirationDieSize
-      | D20TestFeatureDie =>
-          if (featureDieNamesTest(facts) and facts.featureDieUsesRemaining > 0)
-            facts.featureDieDieSize
-          else 0
+      | D20TestFeatureDie(id) =>
+          if (facts.featureDice.keys().contains(id)) {
+            val die = facts.featureDice.get(id)
+            if (featureDieNamesTest(facts.test, die) and
+                facts.featureDiePools.keys().contains(die.pool)) {
+              if (facts.featureDiePools.get(die.pool) > 0) die.dieSize else 0
+            } else 0
+          } else 0
     }
 
   pure def addedDieSourceAvailable(
@@ -155,23 +156,10 @@ module d20TestFailedTestAddedDiceCore {
   ): bool =
     match source {
       | BardicInspirationDie => not(addedDieTestSucceeded(test))
-      | D20TestFeatureDie =>
-          facts.featureDieOnAnyRoll or not(addedDieTestSucceeded(test))
-    }
-
-  pure def sourceTaken(sequence: AddedDiceFold, source: AddedDieSource): bool =
-    match source {
-      | BardicInspirationDie => sequence.bardicInspirationTaken
-      | D20TestFeatureDie => sequence.featureDieTaken
-    }
-
-  pure def sourceDecidedOnRoll(
-    sequence: AddedDiceFold,
-    source: AddedDieSource,
-  ): bool =
-    match source {
-      | BardicInspirationDie => sequence.bardicInspirationDecidedOnRoll
-      | D20TestFeatureDie => sequence.featureDieDecidedOnRoll
+      | D20TestFeatureDie(id) =>
+          if (facts.featureDice.keys().contains(id))
+            facts.featureDice.get(id).onAnyRoll or not(addedDieTestSucceeded(test))
+          else false
     }
 
   pure def testAfterAddedDie(
@@ -195,8 +183,8 @@ module d20TestFailedTestAddedDiceCore {
     decision: AddedDieDecision,
   ): bool =
     all {
-      not(sourceTaken(sequence, decision.source)),
-      not(sourceDecidedOnRoll(sequence, decision.source)),
+      not(sequence.taken.contains(decision.source)),
+      not(sequence.decidedOnRoll.contains(decision.source)),
       addedDieSourceOfferedOnTest(facts, decision.source, sequence.test),
       addedDieSourceAvailable(facts, decision.source),
       match decision.choice {
@@ -217,29 +205,13 @@ module d20TestFailedTestAddedDiceCore {
     else if (not(addedDieDecisionLegal(facts, sequence, decision)))
       { ...sequence, invalid: true }
     else match decision.choice {
-      | AddedDieDeclined => match decision.source {
-          | BardicInspirationDie =>
-              { ...sequence, bardicInspirationDecidedOnRoll: true }
-          | D20TestFeatureDie =>
-              { ...sequence, featureDieDecidedOnRoll: true }
-        }
+      | AddedDieDeclined =>
+          { ...sequence, decidedOnRoll: sequence.decidedOnRoll.union(Set(decision.source)) }
       | AddedDieRolled(rolled) => {
-          val added = {
-            ...sequence,
-            test: testAfterAddedDie(
-              sequence.test,
-              rolled.dieRoll,
-              rolled.ruledSucceeded,
-            ),
-            bardicInspirationDecidedOnRoll: false,
-            featureDieDecidedOnRoll: false,
-          }
-          match decision.source {
-            | BardicInspirationDie =>
-                { ...added, bardicInspirationTaken: true }
-            | D20TestFeatureDie =>
-                { ...added, featureDieTaken: true }
-          }
+          ...sequence,
+          test: testAfterAddedDie(sequence.test, rolled.dieRoll, rolled.ruledSucceeded),
+          taken: sequence.taken.union(Set(decision.source)),
+          decidedOnRoll: Set(),
         }
     }
 
@@ -251,18 +223,16 @@ module d20TestFailedTestAddedDiceCore {
     all {
       not(sequence.invalid),
       addedDieSourceAvailable(facts, source),
-      not(sourceTaken(sequence, source)),
-      not(sourceDecidedOnRoll(sequence, source)),
+      not(sequence.taken.contains(source)),
+      not(sequence.decidedOnRoll.contains(source)),
       addedDieSourceOfferedOnTest(facts, source, sequence.test),
     }
 
   pure def initialAddedDiceFold(facts: AddedDiceFacts): AddedDiceFold = {
     test: facts.test,
     invalid: false,
-    bardicInspirationTaken: false,
-    featureDieTaken: false,
-    bardicInspirationDecidedOnRoll: false,
-    featureDieDecidedOnRoll: false,
+    taken: Set(),
+    decidedOnRoll: Set(),
   }
 
   pure def foldAddedDice(facts: AddedDiceFacts): AddedDiceFold =
@@ -271,25 +241,44 @@ module d20TestFailedTestAddedDiceCore {
       (current, decision) => applyAddedDieDecision(facts, current, decision)
     )
 
+  pure def featureDieCharges(
+    facts: AddedDiceFacts,
+    sequence: AddedDiceFold,
+  ): str -> int = {
+    val succeeded = addedDieTestSucceeded(sequence.test)
+    facts.featureDiePools.keys().mapBy(pool =>
+      facts.featureDice.keys().filter(id => {
+        val die = facts.featureDice.get(id)
+        die.pool == pool and sequence.taken.contains(D20TestFeatureDie(id)) and
+          (succeeded or not(die.refundsStillFailed))
+      }).size()
+    )
+  }
+
   pure def resolveAddedDice(facts: AddedDiceFacts): AddedDiceResult = {
-    val sequence = foldAddedDice(facts)
+    val folded = foldAddedDice(facts)
+    val charges = featureDieCharges(facts, folded)
+    val sequence =
+      if (charges.keys().exists(pool => charges.get(pool) > facts.featureDiePools.get(pool)))
+        { ...folded, invalid: true }
+      else folded
     val stands = if (sequence.invalid) facts.test else sequence.test
-    val succeeded = addedDieTestSucceeded(stands)
     {
       invalid: sequence.invalid,
       bardicInspirationOffered:
         addedDieSourceOffered(facts, sequence, BardicInspirationDie),
-      featureDieOffered:
-        addedDieSourceOffered(facts, sequence, D20TestFeatureDie),
-      succeeded: succeeded,
+      featureDiceOffered: facts.featureDice.keys().filter(id =>
+        addedDieSourceOffered(facts, sequence, D20TestFeatureDie(id))
+      ),
+      succeeded: addedDieTestSucceeded(stands),
       test: stands,
       bardicInspirationDieExpended:
-        not(sequence.invalid) and sequence.bardicInspirationTaken,
-      featureDieUsesRemainingAfter:
-        if (not(sequence.invalid) and sequence.featureDieTaken and
-            (succeeded or not(facts.featureDieRefundsStillFailed)))
-          facts.featureDieUsesRemaining - 1
-        else facts.featureDieUsesRemaining,
+        not(sequence.invalid) and sequence.taken.contains(BardicInspirationDie),
+      featureDiePoolsAfter:
+        if (sequence.invalid) facts.featureDiePools
+        else facts.featureDiePools.keys().mapBy(pool =>
+          facts.featureDiePools.get(pool) - charges.get(pool)
+        ),
     }
   }
 }

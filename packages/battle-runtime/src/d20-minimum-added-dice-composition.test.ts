@@ -1,3 +1,4 @@
+import type { BattleProcedureExecutionRef } from "./identity.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.D20_TEST.DIE_MINIMUM BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 import {
   HEROIC_INSPIRATION_AVAILABLE,
@@ -51,10 +52,11 @@ const declineMinimum = {
   kind: "decline",
   effectKind: D20_TEST_DIE_MINIMUM_EFFECT_KIND,
 } as const;
-const boost = (face: number) =>
+const boost = (procedureRef: BattleProcedureExecutionRef, face: number) =>
   ({
     kind: "addDie",
     effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
+    procedureRef,
     dieRoll: DieRollResult(face),
   }) as const;
 const bardic = (face: number) =>
@@ -180,11 +182,17 @@ describe("one minimum decision through rerolls and added dice", () => {
         ],
         d20TestFeatureDice: [{ effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND }],
       });
+      const procedureRef = addedHole.d20TestFeatureDice?.[0].procedureRef;
+      if (procedureRef === undefined)
+        throw new Error("Expected a feature procedure.");
       if (offered.tag !== "needsHoles")
         throw new Error("Expected an added-die continuation.");
       const boostOnly: AbilityFill = {
         ...rerolled,
-        value: { ...rerolled.value, d20TestAddedDice: [boost(boostFace)] },
+        value: {
+          ...rerolled.value,
+          d20TestAddedDice: [boost(procedureRef, boostFace)],
+        },
       };
       const waitingForBardic = resolveBattleSubject({
         state: offered.state,
@@ -202,7 +210,10 @@ describe("one minimum decision through rerolls and added dice", () => {
         ...rerolled,
         value: {
           ...rerolled.value,
-          d20TestAddedDice: [boost(boostFace), bardic(bardicFace)],
+          d20TestAddedDice: [
+            boost(procedureRef, boostFace),
+            bardic(bardicFace),
+          ],
         },
       };
       const resolved = requireResolved(
