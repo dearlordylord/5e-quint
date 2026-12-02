@@ -45,7 +45,7 @@ import {
   readClassCreationFacts,
   readSpeciesCreationFacts,
 } from "@dnd/surface/surface/character-creation-readers";
-import { Result, Match, Option } from "effect";
+import { Result, Option } from "effect";
 
 import {
   projectCharacterSheetClassFeature,
@@ -131,6 +131,7 @@ type CharacterSheetPactSlotRecoveryFeature = CharacterSheetClassFeatureFacts & {
 type CharacterSheetPactSlotRecoveryProfile = {
   readonly feature: CharacterSheetPactSlotRecoveryFeature;
   readonly classUnitId: UnitRecord["id"];
+  readonly classLevel: ReturnType<typeof classLevelForUnit>;
 };
 type CharacterSheetRestTriggeredHeroicInspirationFeature =
   CharacterSheetSpeciesTraitFacts & {
@@ -823,9 +824,7 @@ export function completeMagicalCunningRite<History extends SheetBuildHistory>(
     pactSlots,
     profile: profile.success,
   });
-  const expendedAfterRecovery = resourceCount(
-    Math.max(0, pactSlots.expended - recovered),
-  );
+  const expendedAfterRecovery = resourceCount(pactSlots.expended - recovered);
   return Result.succeed({
     ...input.sheet,
     pactSlotExpenditure:
@@ -846,12 +845,14 @@ export function magicalCunningRecoveredPactSlots(input: {
   readonly pactSlots: CharacterSheetPactSlotState;
   readonly profile: CharacterSheetPactSlotRecoveryProfile;
 }): ResourceCount {
-  return Match.value(input.profile.feature.mechanics.recoveryCap.kind).pipe(
-    Match.when("half_maximum_rounded_up", () =>
-      resourceCount(Math.ceil(input.pactSlots.count / 2)),
-    ),
-    Match.exhaustive,
-  );
+  const { recoverAllAtClassLevel } =
+    input.profile.feature.mechanics.recoveryCap;
+  const cap =
+    recoverAllAtClassLevel !== undefined &&
+    input.profile.classLevel >= recoverAllAtClassLevel
+      ? input.pactSlots.count
+      : Math.ceil(input.pactSlots.count / 2);
+  return resourceCount(Math.min(input.pactSlots.expended, cap));
 }
 
 export function pactSlotRecoveryProfileForBuild(
@@ -879,7 +880,7 @@ export function pactSlotRecoveryProfileForBuild(
         unit.success.kind === "class" &&
         unit.success.className === projection.value.className
       ) {
-        profiles.push({ feature: projection.value, classUnitId });
+        profiles.push({ feature: projection.value, classUnitId, classLevel });
       }
     }
   }

@@ -64,6 +64,8 @@ const slotScenarios = [
   "magical-cunning-recovers-pact-slots",
   "magical-cunning-no-expended-pact-slots-rejected",
   "arcane-recovery-pact-slot-refund-rejected",
+  "magical-cunning-warlock-nineteen",
+  "magical-cunning-warlock-twenty",
 ] as const;
 type SlotScenario = (typeof slotScenarios)[number];
 const slotReplayStepCount = slotScenarios.length - 1;
@@ -99,6 +101,8 @@ const driverSchema = {
   doMagicalCunningRecoversPactSlots: {},
   doRejectMagicalCunningWithoutExpendedPactSlots: {},
   doRejectArcaneRecoveryPactSlotRefund: {},
+  doMagicalCunningWarlockNineteen: {},
+  doMagicalCunningWarlockTwenty: {},
   step: {},
 } as const;
 type SlotDriverAction = Exclude<keyof typeof driverSchema, "init" | "step">;
@@ -244,6 +248,34 @@ function createSlotDriver() {
       },
       doRejectArcaneRecoveryPactSlotRefund: () => {
         projection = rejectArcaneRecoveryPactSlotRefundProjection();
+      },
+      doMagicalCunningWarlockNineteen: () => {
+        const sheet = wizardWarlockSpentSheet(
+          "character:warlock-nineteen-wizard-one",
+          19,
+          4,
+        );
+        projection = projectAccepted({
+          outcome: "magical-cunning-warlock-nineteen",
+          sheet: requireSuccess(
+            completeMagicalCunningRite({ sheet, unitLibrary }),
+          ),
+          replayIndex: 12,
+        });
+      },
+      doMagicalCunningWarlockTwenty: () => {
+        const sheet = warlockMagicalCunningSheet({
+          characterIdText: "character:warlock-twenty",
+          warlockAdvancements: 19,
+          pactExpended: 4,
+        });
+        projection = projectAccepted({
+          outcome: "magical-cunning-warlock-twenty",
+          sheet: requireSuccess(
+            completeMagicalCunningRite({ sheet, unitLibrary }),
+          ),
+          replayIndex: 13,
+        });
       },
       step: () => {},
       getState: () => projection,
@@ -508,11 +540,15 @@ function completeLongRestForSheet(sheet: FixtureSheet) {
   return completeLongRest({ completion, unitLibrary });
 }
 
-function wizardWarlockSpentSheet(characterIdText: string): FixtureSheet {
+function wizardWarlockSpentSheet(
+  characterIdText: string,
+  warlockLevel = 1,
+  pactExpended = 1,
+): FixtureSheet {
   return requireSuccess(
     rebuildCharacterSheet({
       characterId: characterSheetId(characterIdText),
-      build: wizardWarlockSlotBuild(),
+      build: wizardWarlockSlotBuild(warlockLevel),
       currentHp: Hp(12),
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
@@ -525,7 +561,7 @@ function wizardWarlockSpentSheet(characterIdText: string): FixtureSheet {
           expended: resourceCount(1),
         },
       ],
-      pactSlots: { expended: resourceCount(1) },
+      pactSlots: { expended: resourceCount(pactExpended) },
     }),
   );
 }
@@ -640,11 +676,12 @@ function wizardSlotBuild(input: {
   };
 }
 
-function wizardWarlockSlotBuild(): FixtureBuild {
-  const pactSlots = requirePactMagicSlotsForWarlockLevel(1);
+function wizardWarlockSlotBuild(warlockLevel: number): FixtureBuild {
+  const pactSlots = requirePactMagicSlotsForWarlockLevel(warlockLevel);
   return {
     ...baseBuild({
       startingClass: "class_wizard",
+      advancements: Array.from({ length: warlockLevel }, () => "class_warlock"),
     }),
     spellcasting: {
       sources: [
@@ -1154,6 +1191,10 @@ const qntOutcomeByVariant = {
     "magical-cunning-no-expended-pact-slots-rejected",
   CharacterSheetSpellSlotsPactSlotsArcaneRecoveryPactSlotRefundRejected:
     "arcane-recovery-pact-slot-refund-rejected",
+  CharacterSheetSpellSlotsPactSlotsMagicalCunningWarlockNineteen:
+    "magical-cunning-warlock-nineteen",
+  CharacterSheetSpellSlotsPactSlotsMagicalCunningWarlockTwenty:
+    "magical-cunning-warlock-twenty",
 } as const;
 
 function outcomeField(

@@ -1,6 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.fighter-heroic-warrior character-sheet.cleric-divine-intervention-session-invocation
 import { Effect, Schema, SchemaTransformation } from "effect";
-import { UnitId, type UnitId as UnitIdType } from "@dnd/shared/game-facts";
+import {
+  CHARACTER_CLASS_LEVELS,
+  CharacterClassLevelSchema,
+  UnitId,
+  type UnitId as UnitIdType,
+} from "@dnd/shared/game-facts";
 import { AbilityScore, DamageDieSizeSchema } from "@dnd/shared/types";
 
 import {
@@ -1184,6 +1189,7 @@ const warlockPactSlotRecoveryMechanicsFields = codecFields({
   requiresExpendedSlots: Schema.Literal(true),
   recoveryCap: Schema.Struct({
     kind: Schema.Literal("half_maximum_rounded_up"),
+    recoverAllAtClassLevel: Schema.optionalKey(CharacterClassLevelSchema),
   }),
   resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
 });
@@ -4505,8 +4511,78 @@ type WarlockClassFeatureRecordCodec = Schema.Struct<
 >;
 export type WarlockClassFeatureRecord =
   Schema.Schema.Type<WarlockClassFeatureRecordCodec>;
+const maximumAcquisitionLevel = (upgradeLevel: number) => upgradeLevel - 1;
+
+type PactSlotRecoveryUpgradeSubject = {
+  readonly acquiredAtLevel: number;
+  readonly mechanics:
+    | Pick<
+        WarlockPactSlotRecoveryMechanicsCodec["Encoded"],
+        "family" | "recoveryCap"
+      >
+    | {
+        readonly family: Exclude<
+          WarlockClassFeatureMechanics["family"],
+          typeof warlockPactSlotRecoveryMechanicsFields.family.literal
+        >;
+      };
+};
+
+const pactSlotRecoveryUpgradeCheck =
+  Schema.makeFilter<PactSlotRecoveryUpgradeSubject>(
+    (feature) => {
+      if (
+        feature.mechanics.family !==
+        warlockPactSlotRecoveryMechanicsFields.family.literal
+      )
+        return true;
+      const { recoverAllAtClassLevel } = feature.mechanics.recoveryCap;
+      return (
+        recoverAllAtClassLevel === undefined ||
+        feature.acquiredAtLevel <=
+          maximumAcquisitionLevel(recoverAllAtClassLevel)
+      );
+    },
+    {
+      message: "Pact Slot recovery upgrade must follow feature acquisition.",
+      toJsonSchema: () => ({
+        allOf: CHARACTER_CLASS_LEVELS.map((level) => ({
+          if: {
+            required: ["mechanics"],
+            properties: {
+              mechanics: {
+                required: ["family", "recoveryCap"],
+                properties: {
+                  family: {
+                    const:
+                      warlockPactSlotRecoveryMechanicsFields.family.literal,
+                  },
+                  recoveryCap: {
+                    required: ["recoverAllAtClassLevel"],
+                    properties: {
+                      recoverAllAtClassLevel: { const: level },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          then: {
+            properties: {
+              acquiredAtLevel: { maximum: maximumAcquisitionLevel(level) },
+            },
+          },
+        })),
+      }),
+    },
+  );
+
 export const WarlockClassFeatureRecordSchema: WarlockClassFeatureRecordCodec =
-  Schema.Struct(warlockClassFeatureRecordFields);
+  Schema.flip(
+    Schema.flip(Schema.Struct(warlockClassFeatureRecordFields)).check(
+      pactSlotRecoveryUpgradeCheck,
+    ),
+  ).check(pactSlotRecoveryUpgradeCheck);
 
 const classFeatureRecordMembers = codecMembers(
   BardClassFeatureRecordSchema,

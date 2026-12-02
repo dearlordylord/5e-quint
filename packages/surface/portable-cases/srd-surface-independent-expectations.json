@@ -2886,6 +2886,46 @@
           }
         ]
       }
+    },
+    {
+      "name": "Pact Slot recovery upgrade follows acquisition",
+      "inputSha256": "1a5f82bb3d7c4ce133e60525438f9629059fe50287c271940b619b597fd5f259",
+      "expected": {
+        "tag": "accepted"
+      }
+    },
+    {
+      "name": "Pact Slot recovery upgrade equals acquisition",
+      "inputSha256": "0c99a3bc388545707e27982b5598df73b5a3573b79eab36334516aceb80fb15f",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "schema",
+            "path": "$.units[0]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pact Slot recovery upgrade precedes acquisition",
+      "inputSha256": "ccff540f2ea087520bab8b4d34d8cab1ff38fd64aa97d23831dae5ee23479b8b",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "schema",
+            "path": "$.units[0]"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pact Slot recovery without an upgrade",
+      "inputSha256": "d9792ab48c1cb8f7a571ec47e8d54fe2b4050ce93182716c4ec23690735c61c0",
+      "expected": {
+        "tag": "accepted"
+      }
     }
   ]
 }

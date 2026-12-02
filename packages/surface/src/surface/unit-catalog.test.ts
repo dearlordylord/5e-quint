@@ -21,6 +21,7 @@ import spikeGrowthInput from "../../content/spike_growth.json";
 import conjureAnimalsInput from "../../content/conjure_animals.json";
 import sorcererFontOfMagicInput from "../../content/sorcerer_font_of_magic.json";
 import sorcererMetamagicInput from "../../content/sorcerer_metamagic.json";
+import magicalCunningInput from "../../content/warlock_magical_cunning.json";
 import {
   ActivationPhaseSchema,
   AudibleEffectSchema,
@@ -7901,7 +7902,10 @@ describe("SRD Unit catalog boundary", () => {
         mechanics: {
           activationCost: { kind: "one_minute_rite" },
           family: "pact_slot_recovery",
-          recoveryCap: { kind: "half_maximum_rounded_up" },
+          recoveryCap: {
+            kind: "half_maximum_rounded_up",
+            recoverAllAtClassLevel: 20,
+          },
           requiresExpendedSlots: true,
           resetCadence: { kind: "long_rest" },
           resource: {
@@ -7911,11 +7915,35 @@ describe("SRD Unit catalog boundary", () => {
         },
         provenance: {
           kind: "srd-5.2.1",
-          section: "classes.md#Level 2: Magical Cunning",
+          section:
+            "classes.md#Level 2: Magical Cunning; classes.md#Level 20: Eldritch Master",
         },
       },
     );
   });
+
+  test.each([
+    { acquiredAtLevel: 2, recoverAllAtClassLevel: 1 },
+    { acquiredAtLevel: 2, recoverAllAtClassLevel: 2 },
+    { acquiredAtLevel: 2, recoverAllAtClassLevel: 21 },
+    { acquiredAtLevel: 20, recoverAllAtClassLevel: 19 },
+  ])(
+    "rejects Pact Slot recovery upgrade at $recoverAllAtClassLevel with acquisition at $acquiredAtLevel",
+    ({ acquiredAtLevel, recoverAllAtClassLevel }) => {
+      const result = Schema.decodeUnknownResult(ClassFeatureRecordSchema)({
+        ...magicalCunningInput,
+        acquiredAtLevel,
+        mechanics: {
+          ...magicalCunningInput.mechanics,
+          recoveryCap: {
+            ...magicalCunningInput.mechanics.recoveryCap,
+            recoverAllAtClassLevel,
+          },
+        },
+      });
+      expect(Result.isFailure(result)).toBe(true);
+    },
+  );
 
   test("installs Sorcerer Metamagic as shared Sorcery Point option metadata", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
