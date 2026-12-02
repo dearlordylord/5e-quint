@@ -1,3 +1,4 @@
+import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
@@ -171,6 +172,7 @@ import type {
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { BattleDamageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import {
+  type ATTACK_ROLL_FEATURE_ACTIVATION_MODES,
   type AttackRollMode,
   type AttackRollResult,
   type D20TestRoll,
@@ -4738,6 +4740,7 @@ type BattleCreatureStateCommon = {
         readonly characterId: CharacterId;
         readonly execution: CharacterExecutionState;
         readonly classLevels: CharacterBattleClassLevels;
+        readonly classFeatureSenses: readonly CreatureSense[];
         readonly knownLanguages: ReadonlyNonEmptyArray<Language>;
         readonly d20Statistics: CharacterBattleD20Statistics;
         readonly druidWildShapeAvailableForms?: readonly StatBlockExecutionAdmission<BattleDruidWildShapeKnownFormRuntime>[];
@@ -5901,7 +5904,7 @@ export type BattleAttackRollHole = Extract<
 } & BattleD20TestAddedDieHoleOptions;
 export type AttackRollFeatureActivation = {
   readonly procedureRef: BattleProcedureExecutionRef;
-  readonly rollMode: AttackRollMode;
+  readonly rollMode: (typeof ATTACK_ROLL_FEATURE_ACTIVATION_MODES)[number];
 };
 export type AttackRollMissToHitReplacement = {
   readonly procedureRef: BattleProcedureExecutionRef;
@@ -6269,6 +6272,7 @@ export type BattleSpellAttackRollHole = Extract<
   readonly rollMode?: AttackRollMode;
   /** The roll modifier effects that reach this roll, when any does. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
+  readonly ongoingFeatureActivations?: ReadonlyNonEmptyArray<AttackRollFeatureActivation>;
   readonly missToHitReplacements?: ReadonlyNonEmptyArray<AttackRollMissToHitReplacement>;
   readonly spellAttackRerolls?: readonly BattleSpellAttackRerollOption[];
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
@@ -8663,14 +8667,7 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
-export type BattleBlindsight = (
-  state: BattleState,
-  observerId: CombatantId,
-  spatial: { readonly distanceFeet: MovementFeet; readonly cover: CoverType },
-) => boolean;
-
 export type BattleResolutionCandidateInput = {
-  readonly battleBlindsight?: BattleBlindsight;
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];

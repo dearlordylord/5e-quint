@@ -56,6 +56,7 @@ import {
   attackRollModeMatches,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
+  replayingFirstAttackRollOfSequence,
   ongoingFeatureEnemyRelationshipDecisionRequired,
   requiredSpellAttackRollMode,
 } from "./attack-roll.ts";
@@ -81,7 +82,7 @@ import {
   sourceDamageRollPenaltyRollForDamageRoll,
 } from "./damage-helpers.ts";
 import {
-  attackRollAfterRollDecisions,
+  spellAttackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
 } from "./attack-roll-after-roll-decisions.ts";
@@ -556,7 +557,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
       target,
       targetAdmission.cover,
     );
-    const afterRoll = attackRollAfterRollDecisions({
+    const afterRoll = spellAttackRollAfterRollDecisions({
+      replayingAcceptedOpeningRoll: replayingFirstAttackRollOfSequence(
+        stepIndex,
+        input.input.handledInterruptTrigger,
+      ),
       state: replayState,
       subject: input.input.subject,
       attackerId: input.actorId,
@@ -620,7 +625,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
           battleStateAfterAttackRollAfterRollUses(replayState, afterRoll.uses),
           input.actorId,
           target.combatantId,
-          null,
+          afterRoll.activation,
           [...(step.target.relationshipFacts ?? [])],
           attackRollHitAfterMissToHitReplacement(
             ordinaryHit,

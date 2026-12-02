@@ -74,7 +74,6 @@ import {
 import { EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./battle-reducer/spell-reroll-issues.ts";
 import {
   battleEffectExecutionRefForTest,
-  battleRuntimeContextForStateForTest,
   attackExecutionSelectionForSubjectForTest,
   battleAreaId,
   battleProcedureExecutionRefForTest,
@@ -104,6 +103,7 @@ function spikeGrowthTargetTurnState(
   } = {},
 ): {
   readonly hazard: SpikeGrowthHazardEffect;
+  readonly context: ReturnType<typeof spellBattle>["context"];
   readonly state: BattleState;
 } {
   const spell = spellRecord(spikeGrowthUnitId);
@@ -150,6 +150,7 @@ function spikeGrowthTargetTurnState(
   const hazard = requireSpikeGrowthHazard(targetTurn.state);
   return {
     hazard,
+    context: state.context,
     state: {
       ...targetTurn.state,
       combatants: new Map(targetTurn.state.combatants).set(spellTargetId, {
@@ -1956,7 +1957,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
   });
 
   test("declined Opportunity Attack remains handled across a Spike Growth movement damage hole", () => {
-    const { hazard, state } = spikeGrowthTargetTurnState({
+    const { hazard, state, context } = spikeGrowthTargetTurnState({
       targetHp: 2,
       targetHasRelentlessEndurance: true,
     });
@@ -2081,10 +2082,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
     });
 
     const opened = settleBattleRuntimeTransaction({
-      session: battleRuntimeSessionForTest({
-        state,
-        context: battleRuntimeContextForStateForTest(state),
-      }),
+      session: battleRuntimeSessionForTest({ state, context }),
       transaction: null,
       operation: { kind: "ordinarySubject", subject, fills: [movement] },
     });

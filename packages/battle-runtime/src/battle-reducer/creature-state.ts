@@ -1,3 +1,4 @@
+import { characterClassFeatureSenses } from "../creature-perception-communication.ts";
 import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import {
   heldItemChargePoolInitIssue,
@@ -781,6 +782,10 @@ export function battleCreatureStateAdmissionFromInit(
         execution: execution.success.execution,
         classLevels,
         knownLanguages: creatureInit.knownLanguages,
+        classFeatureSenses: characterClassFeatureSenses(
+          creatureInit.characterUnitRefs,
+          classLevels,
+        ),
         d20Statistics: creatureInit.d20Statistics,
         ...admittedWildShapeFormsProjection(wildShapeAdmission),
         weaponProficiencies: creatureInit.weaponProficiencies ?? [],

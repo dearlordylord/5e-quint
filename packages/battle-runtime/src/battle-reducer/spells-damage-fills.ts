@@ -1,3 +1,4 @@
+import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-warding-bond-linked-effect
@@ -310,17 +311,14 @@ export function spellAttackRollHole(
   rollMode?: AttackRollMode,
 ): BattleSpellAttackRollHole {
   return {
-    ...spellAttackRollHoleBase(
-      state.combatants.get(attackerId),
-      invocation,
-      rollMode,
-    ),
+    ...spellAttackRollHoleBase(state, attackerId, invocation, rollMode),
     ...attackRollMissToHitReplacementHolePayload(state, attackerId),
   };
 }
 
 export function spellAttackSequencePartAttackRollHole(
-  attacker: BattleCreatureState | undefined,
+  state: BattleState,
+  attackerId: CombatantId,
   invocation: BattleExecutableSpellInvocation<
     Extract<
       RuntimeSpellProcedure,
@@ -343,7 +341,13 @@ export function spellAttackSequencePartAttackRollHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     attackBonus: invocation.attackBonus,
     ...optionalProperty("rollMode", rollMode),
-    ...d20RollModifierHoleField(attacker, { kind: "attack_roll" }),
+    ...nonEmptyArrayProperty(
+      "ongoingFeatureActivations",
+      attackRollOngoingFeatureActivations(state, attackerId, "spellAttack"),
+    ),
+    ...d20RollModifierHoleField(state.combatants.get(attackerId), {
+      kind: "attack_roll",
+    }),
   };
 }
 
@@ -370,7 +374,8 @@ function spellAttackSequencePartAttackRollProtocolId(
 }
 
 export function spellObjectAttackRollHole(
-  attacker: BattleCreatureState | undefined,
+  state: BattleState,
+  attackerId: CombatantId,
   invocation: BattleExecutableSpellInvocation<
     Extract<
       RuntimeSpellProcedure,
@@ -379,11 +384,12 @@ export function spellObjectAttackRollHole(
   >,
   rollMode?: AttackRollMode,
 ): BattleSpellAttackRollHole {
-  return spellAttackRollHoleBase(attacker, invocation, rollMode);
+  return spellAttackRollHoleBase(state, attackerId, invocation, rollMode);
 }
 
 function spellAttackRollHoleBase(
-  attacker: BattleCreatureState | undefined,
+  state: BattleState,
+  attackerId: CombatantId,
   invocation: BattleExecutableSpellInvocation<
     Extract<
       RuntimeSpellProcedure,
@@ -407,7 +413,13 @@ function spellAttackRollHoleBase(
     sourceProcedureRef: invocation.sourceProcedureRef,
     attackBonus: invocation.attackBonus,
     ...optionalProperty("rollMode", rollMode),
-    ...d20RollModifierHoleField(attacker, { kind: "attack_roll" }),
+    ...nonEmptyArrayProperty(
+      "ongoingFeatureActivations",
+      attackRollOngoingFeatureActivations(state, attackerId, "spellAttack"),
+    ),
+    ...d20RollModifierHoleField(state.combatants.get(attackerId), {
+      kind: "attack_roll",
+    }),
   };
 }
 
@@ -609,6 +621,10 @@ export function chainedSpellAttackRollHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     attackBonus: invocation.attackBonus,
     ...optionalProperty("rollMode", rollMode),
+    ...nonEmptyArrayProperty(
+      "ongoingFeatureActivations",
+      attackRollOngoingFeatureActivations(state, attackerId, "spellAttack"),
+    ),
     ...d20RollModifierHoleField(state.combatants.get(attackerId), {
       kind: "attack_roll",
     }),

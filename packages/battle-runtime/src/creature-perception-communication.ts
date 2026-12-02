@@ -11,7 +11,7 @@ import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { StatBlockCommunication } from "@dnd/surface/surface/types";
 
 import type {
-  BattleBlindsight,
+  BattleState,
   BattleCreatureState,
 } from "./battle-state-execution.ts";
 import type {
@@ -72,7 +72,7 @@ export function combatantPerceptionCommunicationProjection(
   context: BattleRuntimeContext,
 ): BattleCreaturePerceptionCommunicationProjection {
   return {
-    specialSenses: combatantSpecialSenses(combatant, context),
+    specialSenses: combatantSpecialSenses(combatant),
     passivePerception: combatantPassivePerception(combatant),
     communication: combatantCommunicationProjection(combatant, context),
   };
@@ -93,51 +93,56 @@ export function combatantCanSeeWithBlindsight(input: {
   readonly distanceFeet: MovementFeet;
   readonly cover: CoverType;
 }): boolean {
-  return battleBlindsightForContext(input.session.context)(
+  return observerCanSeeWithBlindsight(
     input.session.state,
     input.observerId,
     input,
   );
 }
 
-export function battleBlindsightForContext(
-  context: BattleRuntimeContext,
-): BattleBlindsight {
-  return (state, observerId, { cover, distanceFeet }) => {
-    const observer = state.combatants.get(observerId);
-    return (
-      observer !== undefined &&
-      cover !== "total" &&
-      combatantSpecialSenses(observer, context).some(
-        (sense) =>
-          sense.kind === "blindsight" && distanceFeet <= sense.rangeFeet,
-      )
-    );
-  };
+export function observerCanSeeWithBlindsight(
+  state: BattleState,
+  observerId: CombatantId,
+  {
+    cover,
+    distanceFeet,
+  }: { readonly cover: CoverType; readonly distanceFeet: MovementFeet },
+): boolean {
+  const observer = state.combatants.get(observerId);
+  return (
+    observer !== undefined &&
+    cover !== "total" &&
+    combatantSpecialSenses(observer).some(
+      (sense) => sense.kind === "blindsight" && distanceFeet <= sense.rangeFeet,
+    )
+  );
 }
 
 function combatantSpecialSenses(
   combatant: BattleCreatureState,
-  context: BattleRuntimeContext,
 ): readonly BattleCreatureSpecialSense[] {
-  if (combatant.origin.kind === "statBlock") {
+  if (combatant.origin.kind === "statBlock")
     return combatant.origin.mechanics.specialSenses;
-  }
-  const classLevels = combatant.origin.classLevels;
-  const classSenses =
-    context.characters
-      .get(combatant.combatantId)
-      ?.unitPresentationSources.flatMap(({ unit }) =>
-        passiveClassFeatureSenses(unit, classLevels),
-      ) ?? [];
   const activeForm = activeDruidWildShapeForm(combatant);
-  return [...(activeForm?.statBlock.senses ?? []), ...classSenses];
+  return [
+    ...(activeForm?.statBlock.senses ?? []),
+    ...combatant.origin.classFeatureSenses,
+  ];
+}
+
+export function characterClassFeatureSenses(
+  sources: readonly import("./battle-init.ts").BattleUnitRef[],
+  classLevels: readonly CharacterBattleClassLevel[],
+): readonly CreatureSense[] {
+  return sources.flatMap(({ unit }) =>
+    passiveClassFeatureSenses(unit, classLevels),
+  );
 }
 
 function passiveClassFeatureSenses(
   unit: BattleUnitSupportSource,
   classLevels: readonly CharacterBattleClassLevel[],
-): readonly BattleCreatureSpecialSense[] {
+): readonly CreatureSense[] {
   if (
     unit.kind !== "class_feature" ||
     !("className" in unit) ||

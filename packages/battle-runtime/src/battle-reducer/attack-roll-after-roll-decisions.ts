@@ -1,3 +1,4 @@
+import { attackRollOngoingFeatureActivationProfile } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
 // Every decision an attack roll takes after its roll: its rerolls
@@ -88,6 +89,31 @@ export function attackRollAfterRollDecisions(
         misses: input.misses,
       }),
   );
+}
+
+export function spellAttackRollAfterRollDecisions(
+  input: Parameters<typeof attackRollAfterRollDecisions>[0] & {
+    readonly replayingAcceptedOpeningRoll?: boolean;
+  },
+) {
+  const procedureRef = input.attackRoll.activatedOngoingFeatureProcedureRef;
+  const activation = attackRollOngoingFeatureActivationProfile(
+    input.state,
+    input.attackerId,
+    "spellAttack",
+    procedureRef,
+    input.replayingAcceptedOpeningRoll === true,
+  );
+  if (procedureRef !== undefined && activation === null) {
+    return {
+      tag: "invalid" as const,
+      issue: "The selected first-attack-roll feature is unavailable.",
+    };
+  }
+  const result = attackRollAfterRollDecisions(input);
+  return result.tag === "invalid" || result.tag === "decisionsRequired"
+    ? result
+    : { ...result, activation };
 }
 
 /** Spends what an admitted attack roll's after-roll decisions cost. */

@@ -26,13 +26,6 @@ module battleRuntimeStudiedAttacksTests {
   pure val noOtherRollModeSources: D20TestRollModeSources =
     { advantage: false, disadvantage: false }
 
-  pure def studiedNaturalD20(mode: D20TestRollMode, firstD20: int, secondD20: int): int =
-    match mode {
-      | NormalD20TestRoll => firstD20
-      | AdvantageD20TestRoll => if (secondD20 > firstD20) secondD20 else firstD20
-      | DisadvantageD20TestRoll => if (secondD20 < firstD20) secondD20 else firstD20
-    }
-
   pure def resolveStudiedWeaponAttack(
     witness: StudiedAttackWitness,
     firstD20: int,
@@ -42,7 +35,7 @@ module battleRuntimeStudiedAttacksTests {
     if (currentActor(battle) != Fighter or not(currentActorCanAttack(battle))) witness
     else {
       val mode = studiedAttackRollMode(witness.grants, Goblin, noOtherRollModeSources)
-      val naturalD20 = studiedNaturalD20(mode, firstD20, secondD20)
+      val naturalD20 = naturalD20ForRollMode(mode, firstD20, secondD20)
       val attackTotal = naturalD20 + 5
       val hit = attackHits(attackTotal, naturalD20, combatantArmorClass(battle.goblin), fighterCriticalThreshold(battle))
       {

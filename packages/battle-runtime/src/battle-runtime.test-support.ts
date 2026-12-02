@@ -207,6 +207,7 @@ import {
   type BattleRuntimeContext,
   type BattleRuntimeSession,
   type BattleStatBlockPresentationSource,
+  type CharacterBattleRuntimeContext,
 } from "./battle-runtime-context.ts";
 import {
   addBattleCombatant,
@@ -551,9 +552,21 @@ const statBlockPresentationsByExecutionScopeForTest = new Map<
   BattleStatBlockPresentationSource
 >();
 
-function registerStatBlockPresentationsForTest(
-  session: BattleRuntimeSession,
-): void {
+const characterContextByExecutionScopeForTest = new Map<
+  string,
+  CharacterBattleRuntimeContext
+>();
+
+function registerBattleContextForTest(session: BattleRuntimeSession): void {
+  for (const [combatantId, context] of session.context.characters) {
+    const combatant = session.state.combatants.get(combatantId);
+    if (combatant?.origin.kind === "character") {
+      characterContextByExecutionScopeForTest.set(
+        String(combatant.origin.execution.scopeRef),
+        context,
+      );
+    }
+  }
   for (const [combatantId, presentation] of session.context.statBlocks) {
     const combatant = session.state.combatants.get(combatantId);
     if (combatant?.origin.kind === "statBlock") {
@@ -590,15 +603,22 @@ export function statBlockProcedurePresentationsForStateForTest(
 export function battleRuntimeContextForStateForTest(
   state: BattleState,
 ): BattleRuntimeContext {
+  const characters = new Map<CombatantId, CharacterBattleRuntimeContext>();
   const statBlocks = new Map<CombatantId, BattleStatBlockPresentationSource>();
   for (const [combatantId, combatant] of state.combatants) {
-    if (combatant.origin.kind !== "statBlock") continue;
+    if (combatant.origin.kind === "character") {
+      const context = characterContextByExecutionScopeForTest.get(
+        String(combatant.origin.execution.scopeRef),
+      );
+      if (context !== undefined) characters.set(combatantId, context);
+      continue;
+    }
     const presentation = statBlockPresentationsByExecutionScopeForTest.get(
       String(combatant.origin.execution.scopeRef),
     );
     if (presentation !== undefined) statBlocks.set(combatantId, presentation);
   }
-  return battleRuntimeContextFromCharacterAdmission(new Map(), statBlocks);
+  return battleRuntimeContextFromCharacterAdmission(characters, statBlocks);
 }
 
 export type BattleActSelectorForTest =
@@ -887,7 +907,7 @@ export function startBattleRight(
   if (Result.isFailure(result)) {
     throw new Error(battleInitializationIssueMessage(result.failure));
   }
-  registerStatBlockPresentationsForTest(result.success);
+  registerBattleContextForTest(result.success);
   return result.success.state;
 }
 
@@ -915,7 +935,7 @@ export function startBattleSessionRight(
   if (Result.isFailure(result)) {
     throw new Error(battleInitializationIssueMessage(result.failure));
   }
-  registerStatBlockPresentationsForTest(result.success);
+  registerBattleContextForTest(result.success);
   return result.success;
 }
 

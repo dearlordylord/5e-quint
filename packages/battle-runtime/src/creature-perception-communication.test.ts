@@ -459,6 +459,34 @@ function expectShieldReplaysOrdinaryAttack(
       interrupted.transaction,
     ),
   );
+  const missingOwner = {
+    ...retained,
+    sessions: retained.sessions.map((entry) => ({
+      ...entry,
+      characters: new Map(
+        [...entry.characters].filter(([id]) => id !== characterCombatantId),
+      ),
+    })),
+  };
+  expect(restoreBattleRuntimeContinuation(missingOwner)).toMatchObject({
+    _tag: "Failure",
+    failure: "Saved character is missing its admitted runtime context.",
+  });
+  const changed = structuredClone(retained);
+  const archived =
+    changed.sessions[changed.currentSession]?.state.combatants.get(
+      characterCombatantId,
+    );
+  if (archived?.origin.kind !== "character")
+    throw new Error("Expected the retained attacker.");
+  expect(archived.origin.classFeatureSenses).toEqual([
+    { kind: "blindsight", rangeFeet: 30 },
+  ]);
+  Object.assign(archived.origin, { classFeatureSenses: [] });
+  expect(restoreBattleRuntimeContinuation(changed)).toMatchObject({
+    _tag: "Failure",
+    failure: "Saved character senses do not match the admitted class features.",
+  });
   const reopened = Result.getOrThrow(
     restoreBattleRuntimeContinuation(structuredClone(retained)),
   );
@@ -471,22 +499,19 @@ function expectShieldReplaysOrdinaryAttack(
       fills: [],
     },
   });
-  const stateOnlyRequest = {
-    state: reopened.session.state,
-    fill: decision,
-    battleBlindsight: () => true,
-  };
-  expect(resolveBattleInterrupt(stateOnlyRequest)).toMatchObject({
-    tag: "invalid",
-    reason: "invalidFill",
-    message: expect.stringMatching(/Heroic Inspiration replacement roll mode/),
-  });
+  const stateOnly = requireResolved(
+    resolveBattleInterrupt({
+      state: reopened.session.state,
+      fill: decision,
+    }),
+  );
   const outcome = settleBattleRuntimeTransaction({
     ...reopened,
     operation: { kind: "interruptDecision", fill: decision },
   });
   if (outcome.tag !== "settled")
     throw new Error("Expected Shield to settle the ordinary attack as a miss.");
+  expect(stateOnly.state).toEqual(outcome.resolution.session.state);
   const target =
     outcome.resolution.session.state.combatants.get(statBlockCombatantId);
   expect(target).toMatchObject({

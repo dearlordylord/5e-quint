@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 
 module unitFeatureD20TestNaturalOneRerollCore {
+  import d20TestRollMode as rollMode from "./d20-test-roll-mode"
   // RAW anchors:
   // - character-origins.md: Halfling Luck.
   // - UBIQUITOUS_LANGUAGE.md: D20 Test, Attack Roll, Ability Check, and
@@ -80,18 +81,14 @@ module unitFeatureD20TestNaturalOneRerollCore {
   pure def selectedNaturalD20ForRollMode(
     rolledDice: D20TestRolledDice,
   ): int =
-    match rolledDice.rollMode {
-      | AdvantageD20TestRoll =>
-          if (rolledDice.first >= rolledDice.second)
-            rolledDice.first
-          else
-            rolledDice.second
-      | DisadvantageD20TestRoll =>
-          if (rolledDice.first <= rolledDice.second)
-            rolledDice.first
-          else
-            rolledDice.second
-    }
+    rollMode::naturalD20ForRollMode(
+      match rolledDice.rollMode {
+        | AdvantageD20TestRoll => rollMode::AdvantageD20TestRoll
+        | DisadvantageD20TestRoll => rollMode::DisadvantageD20TestRoll
+      },
+      rolledDice.first,
+      rolledDice.second,
+    )
 
   pure def legalD20TestRolledDice(
     original: D20TestRoll,

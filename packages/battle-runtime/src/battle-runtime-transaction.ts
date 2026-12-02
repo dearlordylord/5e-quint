@@ -1,3 +1,5 @@
+import { characterClassFeatureSenses } from "./creature-perception-communication.ts";
+import { sameMultisetBy } from "./mechanical-equality.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
   heldChargeActivationSubmissionIssue,
@@ -354,10 +356,34 @@ type PendingTransactionReplay<Session> = {
   readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
 };
 
+type PendingReplayOperation = {
+  readonly operation: PendingTransactionOperation;
+  readonly previous: PendingReplayOperation | undefined;
+};
+
+type OwnedPendingTransactionReplay = {
+  readonly rootSession: BattleRuntimeSession;
+  readonly latest: PendingReplayOperation;
+};
+
 const pendingTransactionReplay = new WeakMap<
   BattlePendingTransaction,
-  PendingTransactionReplay<BattleRuntimeSession>
+  OwnedPendingTransactionReplay
 >();
+
+function retainReplayOperations(
+  latest: PendingReplayOperation,
+): ReadonlyNonEmptyArray<PendingTransactionOperation> {
+  const operations: [
+    PendingTransactionOperation,
+    ...PendingTransactionOperation[],
+  ] = [latest.operation];
+  for (let step = latest.previous; step !== undefined; step = step.previous) {
+    operations.push(step.operation);
+  }
+  operations.reverse();
+  return Object.freeze(operations);
+}
 
 type RetainedTransactionFrontier =
   | {
@@ -552,7 +578,7 @@ export function retainBattleRuntimeContinuation(
   const pending = layer(data);
   const pendingReplay = {
     rootSession: sessionIndex(replay.rootSession),
-    operations: replay.operations,
+    operations: retainReplayOperations(replay.latest),
   };
   return Result.succeed({
     sessions,
@@ -602,10 +628,35 @@ function validateRetainedCombatants(
     if (origin.kind !== "character") continue;
     if (Result.isFailure(parseCharacterBattleClassLevels(origin.classLevels)))
       return Result.fail("Saved character class-level facts are invalid.");
+    const senseIssue = retainedCharacterSenseIssue(retained, id, origin);
+    if (senseIssue !== null) return Result.fail(senseIssue);
     const itemIssue = retainedHeldItemIssue(retained.state, id, origin);
     if (itemIssue !== null) return Result.fail(itemIssue);
   }
   return Result.succeed(undefined);
+}
+
+function retainedCharacterSenseIssue(
+  retained: BattleRuntimeSessionContinuation,
+  id: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+): string | null {
+  const character = retained.characters.get(id);
+  if (character === undefined)
+    return "Saved character is missing its admitted runtime context.";
+  const expected = characterClassFeatureSenses(
+    character.unitPresentationSources,
+    origin.classLevels,
+  );
+  return Array.isArray(origin.classFeatureSenses) &&
+    sameMultisetBy(
+      origin.classFeatureSenses,
+      expected,
+      (left, right) =>
+        left.kind === right.kind && left.rangeFeet === right.rangeFeet,
+    )
+    ? null
+    : "Saved character senses do not match the admitted class features.";
 }
 
 function retainedHeldItemIssue(
@@ -2139,15 +2190,18 @@ function sameReplayInputs(
 }
 
 function sameOwnedPendingReplay(
-  left: PendingTransactionReplay<BattleRuntimeSession> | undefined,
-  right: PendingTransactionReplay<BattleRuntimeSession> | undefined,
+  left: OwnedPendingTransactionReplay | undefined,
+  right: OwnedPendingTransactionReplay | undefined,
 ): boolean {
   return (
     left === right ||
     (left !== undefined &&
       right !== undefined &&
       left.rootSession === right.rootSession &&
-      sameReplayInputs(left.operations, right.operations))
+      sameReplayInputs(
+        retainReplayOperations(left.latest),
+        retainReplayOperations(right.latest),
+      ))
   );
 }
 
@@ -2435,18 +2489,18 @@ function appendPendingReplayOperation(
   session: BattleRuntimeSession,
   transaction: BattlePendingTransaction | null,
   operation: PendingTransactionOperation,
-): PendingTransactionReplay<BattleRuntimeSession> | undefined {
+): OwnedPendingTransactionReplay | undefined {
   const previous =
     transaction === null
       ? undefined
       : pendingTransactionReplay.get(transaction);
   if (transaction !== null && previous === undefined) return undefined;
-  const owned = cloneOwnedReplayInputs(operation);
-  const operations: ReadonlyNonEmptyArray<PendingTransactionOperation> =
-    previous === undefined ? [owned] : [...previous.operations, owned];
   return {
     rootSession: previous?.rootSession ?? session,
-    operations: Object.freeze(operations),
+    latest: {
+      operation: cloneOwnedReplayInputs(operation),
+      previous: previous?.latest,
+    },
   };
 }
 

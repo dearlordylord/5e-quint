@@ -51,6 +51,7 @@ import {
   consumeHelpAttackForAttackRoll,
   consumeSelfAttackRollEffects,
   recordAttackRollOngoingFeatures,
+  replayingFirstAttackRollOfSequence,
   requiredSpellObjectTargetAttackRollMode,
   requiredSpellAttackRollMode,
 } from "./attack-roll.ts";
@@ -80,7 +81,7 @@ import {
 } from "./staged-condition-repeat-save.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
-  attackRollAfterRollDecisions,
+  spellAttackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
 } from "./attack-roll-after-roll-decisions.ts";
@@ -487,7 +488,8 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (input.partFill.attackRoll === undefined) {
     return needsHolesResult(input.state, input.input.subject, [
       spellAttackSequencePartAttackRollHole(
-        input.state.combatants.get(input.actorId),
+        input.state,
+        input.actorId,
         input.invocation,
         input.partIndex,
         requiredRollMode,
@@ -505,7 +507,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   const targetArmorClass = armorClassAgainstAttack(input.state, target, cover);
-  const afterRoll = attackRollAfterRollDecisions({
+  const afterRoll = spellAttackRollAfterRollDecisions({
+    replayingAcceptedOpeningRoll: replayingFirstAttackRollOfSequence(
+      input.partIndex,
+      input.input.handledInterruptTrigger,
+    ),
     state: input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
@@ -521,7 +527,8 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     return needsHolesResult(input.state, input.input.subject, [
       attackRollHoleAskedAfterRoll(
         spellAttackSequencePartAttackRollHole(
-          input.state.combatants.get(input.actorId),
+          input.state,
+          input.actorId,
           input.invocation,
           input.partIndex,
           requiredRollMode,
@@ -569,7 +576,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         battleStateAfterAttackRollAfterRollUses(input.state, afterRoll.uses),
         input.actorId,
         target.combatantId,
-        null,
+        afterRoll.activation,
         input.target.relationshipFacts,
         hit,
       ),
@@ -1151,7 +1158,8 @@ function resolveSpellAttackSequenceObjectPart(input: {
     requestRoll: (requiredRollMode) =>
       needsHolesResult(input.state, input.input.subject, [
         spellAttackSequencePartAttackRollHole(
-          input.state.combatants.get(input.actorId),
+          input.state,
+          input.actorId,
           input.invocation,
           input.partIndex,
           requiredRollMode,
@@ -1174,7 +1182,11 @@ function resolveSpellAttackSequenceObjectPart(input: {
     objectFact.armorClass,
     objectFact.cover,
   );
-  const afterRoll = attackRollAfterRollDecisions({
+  const afterRoll = spellAttackRollAfterRollDecisions({
+    replayingAcceptedOpeningRoll: replayingFirstAttackRollOfSequence(
+      input.partIndex,
+      input.input.handledInterruptTrigger,
+    ),
     state: input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
@@ -1190,7 +1202,8 @@ function resolveSpellAttackSequenceObjectPart(input: {
     return needsHolesResult(input.state, input.input.subject, [
       attackRollHoleAskedAfterRoll(
         spellAttackSequencePartAttackRollHole(
-          input.state.combatants.get(input.actorId),
+          input.state,
+          input.actorId,
           input.invocation,
           input.partIndex,
           requiredRollMode,
@@ -1206,15 +1219,12 @@ function resolveSpellAttackSequenceObjectPart(input: {
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    attackRoll.activatedOngoingFeatureProcedureRef !== undefined ||
-    attackRoll.missToHitReplacementProcedureRef !== undefined
-  ) {
+  if (attackRoll.missToHitReplacementProcedureRef !== undefined) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "Object-target spell attacks do not use combatant attack-roll feature selections.",
+      "Object-target spell attacks do not use miss-to-hit replacements.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -1226,13 +1236,14 @@ function resolveSpellAttackSequenceObjectPart(input: {
     afterRoll.uses,
   );
   const attackRolledState = consumeSelfAttackRollEffects(
-    {
-      ...spentState,
-      currentTurnResources: {
-        ...spentState.currentTurnResources,
-        attackRollMadeThisTurn: true,
-      },
-    },
+    recordAttackRollOngoingFeatures(
+      spentState,
+      input.actorId,
+      null,
+      afterRoll.activation,
+      [],
+      hit,
+    ),
     input.actorId,
   );
   const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(

@@ -1550,7 +1550,12 @@ describe("battle runtime: class action features", () => {
     expect(raging.state.readiedSpells.has(fighterId)).toBe(false);
   });
 
-  test("Reckless Attack is unavailable after any earlier attack roll that turn", () => {
+  test.each([true, false])(
+    "first spell attack may declare Reckless Attack (%s) before a Strength attack",
+    checkOpeningSpellAttack,
+  );
+
+  function checkOpeningSpellAttack(declareReckless: boolean) {
     const session = startBattleSessionRight({
       battleId: battleId("battle-reckless-after-spell-attack"),
       combatants: [
@@ -1604,13 +1609,24 @@ describe("battle runtime: class action features", () => {
     if (roll?.kind !== "attackRoll") {
       throw new Error("Expected Ray of Frost attack-roll hole.");
     }
+    const procedureRef = requireRecklessAttackProcedureRef(state);
+    expect(roll.ongoingFeatureActivations).toEqual([
+      { procedureRef, rollMode: "normal" },
+    ]);
+    expect(roll.rollMode ?? "normal").toBe("normal");
     const missed = requireResolved(
       resolveBattleSubject({
         state,
         subject: spellSubject,
         fills: [
           targetFill(target, goblinId),
-          attackRollFill(roll, { total: 1, naturalD20: 1 }),
+          attackRollFill(roll, {
+            total: 1,
+            naturalD20: 1,
+            ...(declareReckless
+              ? { activatedOngoingFeatureProcedureRef: procedureRef }
+              : {}),
+          }),
         ],
       }),
     );
@@ -1644,7 +1660,10 @@ describe("battle runtime: class action features", () => {
       throw new Error("Expected weapon attack-roll hole.");
     }
     expect(attackRoll.ongoingFeatureActivations).toBeUndefined();
-  });
+    expect(attackRoll.rollMode ?? "normal").toBe(
+      declareReckless ? "advantage" : "normal",
+    );
+  }
 
   test("Rage Damage scales by Barbarian level", () => {
     const session = startBattleSessionRight({

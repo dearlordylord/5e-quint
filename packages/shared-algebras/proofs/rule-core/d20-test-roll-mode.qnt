@@ -16,6 +16,13 @@ module d20TestRollMode {
     disadvantage: bool,
   }
 
+  pure def naturalD20ForRollMode(mode: D20TestRollMode, first: int, second: int): int =
+    match mode {
+      | NormalD20TestRoll => first
+      | AdvantageD20TestRoll => if (first >= second) first else second
+      | DisadvantageD20TestRoll => if (first <= second) first else second
+    }
+
   pure def d20TestRollModeFromSources(
     sources: D20TestRollModeSources,
   ): D20TestRollMode =

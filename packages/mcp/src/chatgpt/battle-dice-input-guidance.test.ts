@@ -75,7 +75,14 @@ describe("current Battle dice input", () => {
 
   for (const mode of ["normal", "advantage", "disadvantage"] as const) {
     it(`requires the current ${mode} d20 form`, () => {
-      const hole = attackRollHole(undefined, attack, mode);
+      const hole = attackRollHole(undefined, attack, mode, [
+        {
+          procedureRef: battleProcedureExecutionRefForTest(
+            "first-attack-feature",
+          ),
+          rollMode: "normal",
+        },
+      ]);
       const validate = validatorFor(hole);
       const single = { tag: "single", naturalD20: 4 };
       const multiple = { tag: "multiple", first: 4, second: 2, rollMode: mode };

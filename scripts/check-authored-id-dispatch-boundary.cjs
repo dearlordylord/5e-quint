@@ -1499,6 +1499,17 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
   ),
   ...exactCollisionsAt(
     "fly",
+    "packages/battle-runtime/src/druid-wild-shape-form-eligibility.ts",
+    [
+      {
+        identifier: "statBlockHasPotentialFlySpeed",
+        roles: ["declaration-identifier"],
+      },
+    ],
+    "the Wild Shape eligibility import reads generic Stat Block movement",
+  ),
+  ...exactCollisionsAt(
+    "fly",
     "packages/battle-runtime/src/stat-block-authored-projection.ts",
     [{ identifier: "fly", roles: ["discriminant-literal"] }],
     "fly names the authored Stat Block movement mode at projection",
@@ -2846,9 +2857,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "0b952a30238b17fb86257ac6f861583911fedf6497df064d9616954a98527fc3",
-  siteCount: 1784,
-  violationCount: 1916,
+  sha256: "5f3b2c4279bc834ebdf3a0b64523ae97426ab5b555deea8e0c92ba10f458ea60",
+  siteCount: 1785,
+  violationCount: 1917,
 };
 
 function escapeForRegExp(text) {

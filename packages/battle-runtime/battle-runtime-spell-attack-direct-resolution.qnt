@@ -235,6 +235,29 @@ module battleRuntimeSpellAttackDirectResolution {
       actionAvailable: false,
     }
   }
+  pure def fighterCanResolveRayOfFrost(state: BattleState): bool =
+    state.actionAvailable and currentActor(state) == Fighter and
+    not(state.fighter.unconscious or state.fighter.incapacitated or fighterHasRage(state))
+
+  pure def resolveRayOfFrostWithRecklessChoice(
+    state: BattleState,
+    attackTotal: int,
+    naturalD20: int,
+    damageRoll: int,
+    concentrationSaveSucceeded: bool,
+    declareRecklessAttack: bool,
+  ): BattleState = {
+    val prepared = if (declareRecklessAttack)
+      activateRecklessAttackOnFirstAttackRoll(state)
+    else
+      state
+    if (not(fighterCanResolveRayOfFrost(state)) or
+        (declareRecklessAttack and (fighterHasRecklessAttack(state) or not(fighterHasRecklessAttack(prepared)))))
+      state
+    else
+      resolveRayOfFrostWithMirrorImageDuplicateRoll(prepared, attackTotal, naturalD20, damageRoll, concentrationSaveSucceeded, 0, false)
+  }
+
   pure def resolveRayOfFrost(
     state: BattleState,
     attackTotal: int,
@@ -242,7 +265,7 @@ module battleRuntimeSpellAttackDirectResolution {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
   ): BattleState =
-    resolveRayOfFrostWithMirrorImageDuplicateRoll(state, attackTotal, naturalD20, damageRoll, concentrationSaveSucceeded, 0, false)
+    resolveRayOfFrostWithRecklessChoice(state, attackTotal, naturalD20, damageRoll, concentrationSaveSucceeded, false)
   pure def resolveRayOfFrostWithMirrorImageDuplicateRoll(
     state: BattleState,
     attackTotal: int,
@@ -289,7 +312,7 @@ module battleRuntimeSpellAttackDirectResolution {
     attackerPerceivesTargetWithBlindsightOrTruesight: bool,
     shieldOfferBoundary: DirectSpellAttackShieldOfferBoundary,
   ): BattleState =
-    if (not(state.actionAvailable) or currentActor(state) != Fighter or state.fighter.unconscious or state.fighter.incapacitated or fighterHasRage(state))
+    if (not(fighterCanResolveRayOfFrost(state)))
       state
     else if (not(attackHits(attackTotal, naturalD20, combatantArmorClass(state.goblin), 20))) {
       val rolled = recordFighterAttackRoll(revealFighterHidden(state))

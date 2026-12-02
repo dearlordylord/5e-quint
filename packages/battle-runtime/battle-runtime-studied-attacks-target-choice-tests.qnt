@@ -15,13 +15,6 @@ module battleRuntimeStudiedAttacksTargetChoiceTests {
   pure val noOtherRollModeSources: D20TestRollModeSources =
     { advantage: false, disadvantage: false }
 
-  pure def studiedNaturalD20(mode: D20TestRollMode, firstD20: int, secondD20: int): int =
-    match mode {
-      | NormalD20TestRoll => firstD20
-      | AdvantageD20TestRoll => if (secondD20 > firstD20) secondD20 else firstD20
-      | DisadvantageD20TestRoll => if (secondD20 < firstD20) secondD20 else firstD20
-    }
-
   type WitnessCreatureId = FirstCreature | SecondCreature | DistantCreature
   type WitnessAttackTarget =
     | WitnessCreatureTarget(WitnessCreatureId)
@@ -93,7 +86,7 @@ module battleRuntimeStudiedAttacksTargetChoiceTests {
       TargetRollRejected
     else {
       val roll = projectTargetRoll(witness, target)
-      val naturalD20 = studiedNaturalD20(roll.mode, firstD20, secondD20)
+      val naturalD20 = naturalD20ForRollMode(roll.mode, firstD20, secondD20)
       val hit = attackHits(
         naturalD20 + 5, naturalD20, targetFacts.get(roll.target).armorClass,
         fighterCriticalThreshold(witness.battle),

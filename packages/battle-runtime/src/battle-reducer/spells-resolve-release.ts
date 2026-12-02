@@ -79,7 +79,7 @@ import {
   unexpectedSourceDamageRollPenaltyRoll,
 } from "./damage-helpers.ts";
 import {
-  attackRollAfterRollDecisions,
+  spellAttackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
 } from "./attack-roll-after-roll-decisions.ts";
@@ -1215,7 +1215,7 @@ function prepareTargetedSpellAttackRoll(
     input.target,
     input.targetCover,
   );
-  const afterRoll = attackRollAfterRollDecisions({
+  const afterRoll = spellAttackRollAfterRollDecisions({
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.input.subject.actorId,
@@ -1280,7 +1280,7 @@ function prepareTargetedSpellAttackRoll(
         ),
         input.input.subject.actorId,
         input.target.combatantId,
-        null,
+        afterRoll.activation,
         input.fillSet.targetRelationshipFacts,
         attackRollHitAfterMissToHitReplacement(
           ordinaryHit,

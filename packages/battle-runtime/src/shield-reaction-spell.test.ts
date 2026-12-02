@@ -4,7 +4,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   HEROIC_INSPIRATION_AVAILABLE,
@@ -33,6 +33,7 @@ import {
 import type { SpellRecord } from "@dnd/surface/surface/types";
 
 import {
+  BattleHoleSchema,
   battleId,
   characterId,
   combatantId,
@@ -40,6 +41,7 @@ import {
   discoverBattleActs,
   initiativeScore,
   resolveBattleInterrupt,
+  settleBattleRuntimeTransaction,
   startBattle,
   type AvailableBattleAct,
   type BattleCreatureInit,
@@ -56,6 +58,7 @@ import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import { completeReactionSpellSlotCast } from "./battle-reducer/reaction-spell-resolution.ts";
 import {
+  recklessAttackFeature,
   resolveBattleSubject,
   battleFrontierInterruptDecisionForState,
   characterSpellInvocationRefForProcedureRefForTest,
@@ -564,12 +567,25 @@ describe("Shield Reaction spell", () => {
       "attackRoll",
     );
 
+    const activation = attackRollHole.ongoingFeatureActivations?.[0];
+    if (activation?.rollMode !== "normal")
+      throw new Error("Expected Reckless Attack on the spell opener.");
+    const rolled = attackRollFill(attackRollHole, {
+      total: 14,
+      naturalD20: 10,
+    });
     const awaitingReaction = resolveBattleSubject({
       state: session.state,
       subject: act.subject,
       fills: [
         targetFill,
-        attackRollFill(attackRollHole, { total: 14, naturalD20: 10 }),
+        {
+          ...rolled,
+          value: {
+            ...rolled.value,
+            activatedOngoingFeatureProcedureRef: activation.procedureRef,
+          },
+        },
       ],
     });
     expect(awaitingReaction).toMatchObject({
@@ -590,6 +606,20 @@ describe("Shield Reaction spell", () => {
       throw new Error("Expected Shielded spell attack to resolve as a miss.");
     }
     expect(battleFrontierInterruptDecisionForState(resolved.state)).toBeNull();
+    expect(
+      resolved.state.combatants
+        .get(spellTargetId)
+        ?.activeOngoingFeatureOccurrences.has(activation.procedureRef),
+    ).toBe(true);
+    expect(
+      resolved.snapshot.combatants.find(
+        (combatant) => combatant.combatantId === spellCasterId,
+      )?.origin,
+    ).toMatchObject({
+      spellcasting: {
+        spellSlots: [expect.objectContaining({ spellLevel: 1, expended: 1 })],
+      },
+    });
     expect(resolved.snapshot.combatants).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -600,6 +630,163 @@ describe("Shield Reaction spell", () => {
         }),
       ]),
     );
+  });
+
+  test("replays Reckless Attack on Scorching Ray's opening ray after Shield", () => {
+    const spellId = "scorching_ray";
+    const session = battleWithSpellAttack({
+      shield: srdSpellRecord(shieldUnitId),
+      spellAttack: srdSpellRecord(spellId),
+      slotLevel: 2,
+    });
+    const act = spellAct({ session, spellId });
+    const targets = act.initialHoles.flatMap((hole) =>
+      hole.kind === "targetChoice"
+        ? [spellTargetFill(hole, spellTargetId, spellCasterId)]
+        : [],
+    );
+    expect(targets).toHaveLength(3);
+    const awaitingFirstRay = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: act.subject,
+        fills: targets,
+      },
+    });
+    if (
+      awaitingFirstRay.tag !== "needsHoles" ||
+      awaitingFirstRay.resolution.envelope.frontier.kind === "interruptDecision"
+    ) {
+      throw new Error("Expected the first ray's Attack Roll.");
+    }
+    const firstRay = requireHole(
+      awaitingFirstRay.resolution.envelope.frontier.holes,
+      "attackRoll",
+    );
+    const activation = firstRay.ongoingFeatureActivations?.[0];
+    expect(activation?.rollMode).toBe("normal");
+    if (activation === undefined) {
+      throw new Error("Expected Reckless Attack on the first ray.");
+    }
+    expect(Schema.decodeUnknownResult(BattleHoleSchema)(firstRay)._tag).toBe(
+      "Success",
+    );
+    expect(
+      Schema.decodeUnknownResult(BattleHoleSchema)({
+        ...firstRay,
+        ongoingFeatureActivations: [
+          { ...activation, rollMode: "disadvantage" },
+        ],
+      })._tag,
+    ).toBe("Failure");
+    const openingRoll = attackRollFill(firstRay, { total: 14, naturalD20: 10 });
+    const awaitingShield = settleBattleRuntimeTransaction({
+      session: awaitingFirstRay.resolution.session,
+      transaction: awaitingFirstRay.transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject: act.subject,
+        fills: [
+          {
+            ...openingRoll,
+            value: {
+              ...openingRoll.value,
+              activatedOngoingFeatureProcedureRef: activation.procedureRef,
+            },
+          },
+        ],
+      },
+    });
+    if (
+      awaitingShield.tag !== "needsHoles" ||
+      awaitingShield.resolution.envelope.frontier.kind !== "interruptDecision"
+    ) {
+      throw new Error("Expected the first ray to open the Shield reaction.");
+    }
+    const reaction = battleFrontierInterruptDecisionForState(
+      awaitingShield.resolution.session.state,
+    );
+    expect(reaction?.trigger).toBe("attackHit");
+    const shield = reaction?.choices.find(
+      (choice) =>
+        choice.kind === "nestedProcedure" &&
+        choice.subject.command === "castTriggeredReactionSpell",
+    );
+    if (
+      shield?.kind !== "nestedProcedure" ||
+      shield.subject.command !== "castTriggeredReactionSpell"
+    ) {
+      throw new Error("Expected Shield to be offered for the first ray.");
+    }
+    const awaitingSecondRay = settleBattleRuntimeTransaction({
+      session: awaitingShield.resolution.session,
+      transaction: awaitingShield.transaction,
+      operation: {
+        kind: "interruptDecision",
+        fill: {
+          kind: "interruptDecision",
+          holeId:
+            awaitingShield.resolution.envelope.frontier.decisionHole.holeId,
+          value: {
+            kind: "resolve",
+            responderId: spellCasterId,
+            choice: {
+              kind: "castTriggeredReactionSpell",
+              procedureRef: shield.subject.procedureRef,
+              fills: [],
+            },
+          },
+        },
+      },
+    });
+    if (
+      awaitingSecondRay.tag !== "needsHoles" ||
+      awaitingSecondRay.resolution.envelope.frontier.kind ===
+        "interruptDecision"
+    ) {
+      throw new Error(
+        "Expected the second ray after Shield blocks the first ray.",
+      );
+    }
+    expect(
+      awaitingSecondRay.resolution.session.state.combatants
+        .get(spellTargetId)
+        ?.activeOngoingFeatureOccurrences.has(activation.procedureRef),
+    ).toBe(true);
+    const secondRay = requireHole(
+      awaitingSecondRay.resolution.envelope.frontier.holes,
+      "attackRoll",
+    );
+    expect(secondRay.holeId).not.toEqual(firstRay.holeId);
+    expect(secondRay.ongoingFeatureActivations ?? []).toHaveLength(0);
+    const secondRoll = attackRollFill(secondRay, { total: 14, naturalD20: 10 });
+    expect(
+      settleBattleRuntimeTransaction({
+        session: awaitingSecondRay.resolution.session,
+        transaction: awaitingSecondRay.transaction,
+        operation: {
+          kind: "ordinarySubject",
+          subject: act.subject,
+          fills: [
+            {
+              ...secondRoll,
+              value: {
+                ...secondRoll.value,
+                activatedOngoingFeatureProcedureRef: activation.procedureRef,
+              },
+            },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        reason: "invalidFill",
+        message: "The selected first-attack-roll feature is unavailable.",
+      },
+    });
   });
 
   test("is offered from Magic Missile target selection and negates target damage", () => {
@@ -1000,6 +1187,7 @@ function battleWithAttackers(input: {
 function battleWithSpellAttack(input: {
   readonly shield: SpellRecord;
   readonly spellAttack: SpellRecord;
+  readonly slotLevel?: 2;
 }): BattleRuntimeSession {
   const result = startBattle({
     battleId: battleId("shield-reaction-spell-attack-spell"),
@@ -1007,6 +1195,8 @@ function battleWithSpellAttack(input: {
       characterCreature({
         combatantId: spellTargetId,
         displayName: "Ray caster",
+        recklessAttack: true,
+        wizardLevel: input.slotLevel === undefined ? 1 : 3,
         initiative: 20,
         spellcasting: {
           spellcastingSource: {
@@ -1016,13 +1206,17 @@ function battleWithSpellAttack(input: {
           },
           proficiencyBonus: proficiencyBonus(2),
           canCastSpells: true,
-          cantrips: [input.spellAttack],
-          preparedSpells: [],
+          cantrips: input.slotLevel === undefined ? [input.spellAttack] : [],
+          preparedSpells:
+            input.slotLevel === undefined ? [] : [input.spellAttack],
           featurePreparedSpells: [],
           spellAccesses: [],
           spellbookRitualSpellAccesses: [],
           invocationSpellAccesses: [],
-          spellSlots: [{ spellLevel: 1, count: 2 }],
+          spellSlots:
+            input.slotLevel === undefined
+              ? [{ spellLevel: 1, count: 2 }]
+              : [{ spellLevel: 2, count: 1 }],
         },
       }),
       characterCreature({
@@ -1114,6 +1308,8 @@ function battleWithMagicMissile(input: {
 }
 
 function characterCreature(input: {
+  readonly recklessAttack?: true;
+  readonly wizardLevel?: 1 | 3;
   readonly combatantId: CombatantId;
   readonly displayName: string;
   readonly initiative: number;
@@ -1140,7 +1336,15 @@ function characterCreature(input: {
       ammunitionStocks: [],
       characterId: characterId(`${input.combatantId}-character`),
       characterUnitRefs: input.characterUnitRefs ?? [],
-      classLevels: [{ className: "wizard", level: 1 }],
+      classLevels: input.recklessAttack
+        ? [
+            { className: "barbarian", level: 2 },
+            { className: "wizard", level: input.wizardLevel ?? 1 },
+          ]
+        : [{ className: "wizard", level: 1 }],
+      ...(input.recklessAttack
+        ? { unitFeatures: [recklessAttackFeature()] }
+        : {}),
       knownLanguages: ["Common"],
       d20Statistics: testCharacterD20Statistics(),
       weaponMasteries: [],

@@ -1,5 +1,4 @@
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
-import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
@@ -17,7 +16,7 @@ import {
   openCreatureFallsInterruptWindow,
   resolveAdmittedBattleSubject,
   resolveAdmittedCompanionReappearanceSubject,
-  resolveBattleInterruptForRuntimeSession,
+  resolveBattleInterrupt,
   snapshotBattle,
 } from "./battle-execution-composition.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
@@ -164,14 +163,7 @@ export type BattleRuntimeResolutionResult =
 export function currentBattleCheckpointFrontierEnvelope(
   session: BattleRuntimeSession,
 ): BattleCheckpointFrontierEnvelope {
-  return battleCurrentFrontierEnvelope(session.state, session);
-}
-
-/** Project the runtime-owned checkpoint and continuation frontier from state. */
-export function battleCheckpointFrontierEnvelope(
-  state: BattleState,
-): BattleCheckpointFrontierEnvelope {
-  return battleCurrentFrontierEnvelope(state);
+  return battleCheckpointFrontierEnvelope(session.state);
 }
 
 export function battleFrontierHoles(
@@ -240,9 +232,9 @@ function battleResolvedFrontierEnvelope(
       };
 }
 
-function battleCurrentFrontierEnvelope(
-  state: BattleRuntimeSession["state"],
-  session?: BattleRuntimeSession,
+/** Project the runtime-owned checkpoint and continuation frontier from state. */
+export function battleCheckpointFrontierEnvelope(
+  state: BattleState,
 ): BattleCheckpointFrontierEnvelope {
   const interruptFrontier = interruptDecisionFrontier(state);
   if (interruptFrontier !== null) {
@@ -257,10 +249,6 @@ function battleCurrentFrontierEnvelope(
       state,
       subject: continuation.subject,
       fills: continuation.fills,
-      ...optionalProperty(
-        "battleBlindsight",
-        session && battleBlindsightForContext(session.context),
-      ),
     });
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
       return battleHolesEnvelope(
@@ -485,7 +473,6 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
         state: input.session.state,
         subject: input.subject,
         fills: input.fills,
-        battleBlindsight: battleBlindsightForContext(input.session.context),
       },
       input.handledInterruptOccurrence,
     ),
@@ -731,7 +718,7 @@ export function resolveBattleRuntimeInterrupt(input: {
 }): BattleRuntimeResolutionResult {
   return battleRuntimeResolutionFromMechanical(
     input.session,
-    resolveBattleInterruptForRuntimeSession(input.session, input.fill),
+    resolveBattleInterrupt({ state: input.session.state, fill: input.fill }),
     "interrupt",
   );
 }
@@ -865,7 +852,7 @@ export function resolveBattleSubject({
   state,
   subject,
   fills,
-}: Omit<BattleResolutionInput, "battleBlindsight">): BattleResolutionResult {
+}: BattleResolutionInput): BattleResolutionResult {
   const issue = heldChargeActivationSubmissionIssue(subject, fills);
   if (issue !== null)
     return {

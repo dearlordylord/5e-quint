@@ -1,4 +1,3 @@
-import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -89,33 +88,7 @@ export function resolveAdmittedBattleSubject(
   );
 }
 
-type BattleInterruptDecisionFill = Extract<
-  BattleFill,
-  { readonly kind: "interruptDecision" }
->;
-
-export function resolveBattleInterrupt({
-  state,
-  fill,
-}: {
-  readonly state: BattleState;
-  readonly fill: BattleInterruptDecisionFill;
-}): BattleResolutionResult {
-  return resolveComposedBattleInterrupt({ state, fill });
-}
-
-export function resolveBattleInterruptForRuntimeSession(
-  session: import("./battle-runtime-context.ts").BattleRuntimeSession,
-  fill: BattleInterruptDecisionFill,
-): BattleResolutionResult {
-  return resolveComposedBattleInterrupt({
-    state: session.state,
-    fill,
-    battleBlindsight: battleBlindsightForContext(session.context),
-  });
-}
-
-function resolveComposedBattleInterrupt(
+export function resolveBattleInterrupt(
   input: Parameters<typeof resolveBattleInterruptWithRegistry>[0],
 ): BattleResolutionResult {
   const executionRegistry = spellProcedureExecutionRegistry();

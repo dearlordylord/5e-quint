@@ -2,10 +2,11 @@ import { characterId } from "@dnd/battle-runtime";
 import {
   advanceFindFamiliarRitual,
   type CharacterSheetRetainedCompanionId,
+  type FindFamiliarRitualIssue,
   interruptFindFamiliarRitual,
   startFindFamiliarRitual,
 } from "@dnd/character-sheet-runtime";
-import { Result } from "effect";
+import { Match, Result } from "effect";
 import type { AvailableCharacterSession } from "./session-store-types.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import { retainedCompanionIdUsedByAnotherCharacter } from "./character-session-companion-operation.ts";
@@ -35,13 +36,25 @@ export function applyFindFamiliarRitualOperation(
     statBlockCatalog: root.statBlockCatalog,
     ...(casting === undefined ? {} : { casting }),
   };
-  const fail = (issue: { readonly tag: string; readonly message: string }) =>
+  const fail = (
+    issue:
+      | FindFamiliarRitualIssue
+      | { readonly tag: "companionIdInUse"; readonly message: string },
+  ) =>
     errorContent("Find Familiar Ritual failed.", {
-      code:
-        issue.tag === "staleRitualProgress" ||
-        issue.tag === "staleRitualGeneration"
-          ? "FAMILIAR_RITUAL_STALE"
-          : "CHARACTER_SESSION_OPERATION_INVALID",
+      code: Match.value(issue.tag).pipe(
+        Match.whenOr(
+          "staleRitualProgress",
+          "staleRitualGeneration",
+          () => "FAMILIAR_RITUAL_STALE",
+        ),
+        Match.whenOr(
+          "characterSheetIssue",
+          "companionIdInUse",
+          () => "CHARACTER_SESSION_OPERATION_INVALID",
+        ),
+        Match.exhaustive,
+      ),
       characterId: sheet.characterId,
       issue: issue.tag,
       message: issue.message,

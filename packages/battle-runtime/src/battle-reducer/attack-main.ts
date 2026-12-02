@@ -1,3 +1,4 @@
+import { observerCanSeeWithBlindsight } from "../creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import {
   withMarkedAttackDamage,
@@ -6327,11 +6328,9 @@ function attackTargetUsesBlindsight(
 function attackObserverUsesBlindsight(
   input: AttackProcedureResolutionInput,
   observerId: CombatantId,
-  spatial: Parameters<
-    NonNullable<AttackProcedureResolutionInput["battleBlindsight"]>
-  >[2],
+  spatial: Parameters<typeof observerCanSeeWithBlindsight>[2],
 ): boolean {
-  return input.battleBlindsight?.(input.state, observerId, spatial) ?? false;
+  return observerCanSeeWithBlindsight(input.state, observerId, spatial);
 }
 
 function attackRollModeAfterBrutalStrike(
