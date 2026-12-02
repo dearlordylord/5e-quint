@@ -464,8 +464,8 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
       | null
       | { readonly kind: "moveActionOrBonusAction" }
       | { readonly kind: "cannotEndProneOnItself" };
-    /** Sets the creature's Speed while it lasts. */
-    readonly speed: null | { readonly kind: "zero" };
+    /** The linked Incapacitated and Speed 0 consequences of Charmed. */
+    readonly speed: null | { readonly kind: "zeroWhileCharmed" };
   };
 
 /**

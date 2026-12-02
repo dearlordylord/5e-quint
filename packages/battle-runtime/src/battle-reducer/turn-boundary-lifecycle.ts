@@ -2418,7 +2418,9 @@ function applyHitPointBudgetConditionRepeatSaveFills(
       conditions: effect.end.followUpSave.failedSaveConditions,
       end: { ...effect.end, followUpSave: null },
     };
-    const activeEffects = [...activeEffectsWithoutPending, settledEffect];
+    const activeEffects = target.activeEffects.map((candidate) =>
+      candidate.effectRef === effect.effectRef ? settledEffect : candidate,
+    );
     const nextMap = new Map(nextCombatants).set(
       actorId,
       battleCreatureWithActiveEffects(target, activeEffects),

@@ -349,13 +349,13 @@ module battleRuntimeSleepHideousLaughter {
     })
 
   pure def combatantHasHypnoticPatternCharmedProjection(target: Combatant): bool =
-    combatantHasHypnoticPattern(target)
+    combatantHasHypnoticPattern(target) and not(combatantHasCharmedImmunity(target))
 
   pure def combatantHasCharmedImmunity(target: Combatant): bool =
     target.activeEffects.contains(CalmEmotionsCharmedImmunity)
 
   pure def hypnoticPatternEffectiveSpeed(target: Combatant): int =
-    if (combatantHasHypnoticPattern(target)) 0 else target.speed
+    if (combatantHasHypnoticPatternCharmedProjection(target)) 0 else target.speed
 
   pure def combatantWithoutHypnoticPattern(target: Combatant, source: Actor, targetActor: Actor): Combatant = {
     val expiring = target.activeEffects.filter(effect => match effect {

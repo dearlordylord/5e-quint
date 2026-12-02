@@ -74,6 +74,24 @@ module battleRuntimeHypnoticPatternTests {
     }
   }
 
+  run test_hypnotic_pattern_charm_immunity_suppresses_control_without_ending_effect = {
+    val controlled = hypnoticPatternTarget(initialState.goblin, Goblin, false, Fighter)
+    val protected = {
+      ...controlled,
+      activeEffects: controlled.activeEffects.union(Set(CalmEmotionsCharmedImmunity)),
+    }
+    val restored = { ...protected, activeEffects: controlled.activeEffects }
+    all {
+      assert(combatantHasHypnoticPatternCharmedProjection(controlled)),
+      assert(hypnoticPatternEffectiveSpeed(controlled) == 0),
+      assert(combatantHasHypnoticPattern(protected)),
+      assert(not(combatantHasHypnoticPatternCharmedProjection(protected))),
+      assert(hypnoticPatternEffectiveSpeed(protected) == initialState.goblin.speed),
+      assert(combatantHasHypnoticPatternCharmedProjection(restored)),
+      assert(hypnoticPatternEffectiveSpeed(restored) == 0),
+    }
+  }
+
   run test_hypnotic_pattern_damage_ends_only_spell_owned_control = {
     val independentlyCharmed = {
       ...initialState.goblin,

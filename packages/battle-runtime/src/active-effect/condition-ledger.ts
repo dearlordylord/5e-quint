@@ -84,6 +84,24 @@ function conditionImmunities(
   );
 }
 
+export function conditionEffectHasCharmedConsequences(
+  creature: ConditionLedgerCreature,
+  effect: BattleActiveEffect,
+): boolean {
+  return (
+    isConditionActiveEffect(effect) &&
+    effect.speed?.kind === "zeroWhileCharmed" &&
+    givesCondition(effect, "charmed") &&
+    !conditionImmunities(creature.activeEffects).some(
+      ({ condition }) => condition === "charmed",
+    ) &&
+    !(
+      creature.origin?.kind === "statBlock" &&
+      creature.origin.mechanics.immunities.conditions.includes("charmed")
+    )
+  );
+}
+
 /**
  * A creature's conditions: its standalone conditions and the conditions its
  * active effects give, less those an effect makes it immune to while that
@@ -103,7 +121,11 @@ export function combatantConditions(
   );
   const conditions = creature.activeEffects
     .filter(isConditionActiveEffect)
-    .flatMap((effect) => effect.conditions)
+    .flatMap((effect): readonly Condition[] =>
+      conditionEffectHasCharmedConsequences(creature, effect)
+        ? [...effect.conditions, "incapacitated"]
+        : effect.conditions,
+    )
     .filter(
       (condition) =>
         !immunities.some((immunity) => immunity.condition === condition),
