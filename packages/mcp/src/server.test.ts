@@ -2790,9 +2790,10 @@ describe("MCP server route", () => {
     const schemaText = JSON.stringify(fillTool?.inputSchema);
 
     expect(schemaText).toContain('"classPath"');
-    expect(schemaText).toContain(
-      "one per character level, starting at level 1",
-    );
+    expect(schemaText).toContain("One entry per character level");
+    expect(schemaText).toContain("Level 1 is a class Unit id");
+    expect(schemaText).toContain("use a class Unit id for fixed HP");
+    expect(schemaText).toContain("hitPointRule");
     expect(schemaText).not.toContain("class_fighter");
   });
 
