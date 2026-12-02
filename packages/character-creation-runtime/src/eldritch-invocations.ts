@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE
+import { unitId } from "@dnd/shared/game-facts";
 import {
   isFixedDistancePointRange,
   type EffectAtom,
@@ -100,6 +101,15 @@ const PACT_OF_THE_CHAIN_INVOCATION_ID =
 const PACT_OF_THE_TOME_INVOCATION_ID = eldritchInvocationId("pact_of_the_tome");
 const THIRSTING_BLADE_INVOCATION_ID = eldritchInvocationId("thirsting_blade");
 
+// SRD 5.2.1 classes.md:9046–9048. The invocation references a distinct Spell Unit.
+export const ARMOR_OF_SHADOWS_INVOCATION_OPTION = {
+  ...invocationOption({
+    invocationId: "armor_of_shadows",
+    label: "Armor of Shadows",
+  }),
+  slotFreeSelfCastSpellId: unitId("mage_armor") satisfies SpellRecord["id"],
+} as const;
+
 // SRD 5.2.1 classes.md:9034-9235. This catalog is character-creation
 // option ownership only; invocation execution remains outside this package.
 export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
@@ -115,10 +125,7 @@ export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
       choice: { kind: "knownWarlockCantrip", cantrip: "deals_damage" },
     },
   }),
-  invocationOption({
-    invocationId: "armor_of_shadows",
-    label: "Armor of Shadows",
-  }),
+  ARMOR_OF_SHADOWS_INVOCATION_OPTION,
   invocationOption({
     invocationId: "ascendant_step",
     label: "Ascendant Step",

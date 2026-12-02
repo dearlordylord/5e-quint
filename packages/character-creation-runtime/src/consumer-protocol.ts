@@ -133,6 +133,7 @@ export {
   weaponMasteryChoiceProfileForProgression,
 } from "./weapon-mastery.ts";
 export {
+  ARMOR_OF_SHADOWS_INVOCATION_OPTION,
   eldritchInvocationOptionForInvocationId,
   eldritchInvocationRepeatableChoiceSatisfiesRule,
 } from "./eldritch-invocations.ts";
