@@ -1,0 +1,18 @@
+{
+  "acquiredAtLevel": 15,
+  "className": "rogue",
+  "id": "rogue_slippery_mind",
+  "kind": "class_feature",
+  "mechanics": {
+    "abilities": [
+      "wis",
+      "cha"
+    ],
+    "family": "saving_throw_proficiency_grant"
+  },
+  "name": "Slippery Mind",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:7111-7113"
+  }
+}

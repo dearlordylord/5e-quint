@@ -116,6 +116,7 @@ import {
   type CharacterDefinitionSpeciesFacts,
 } from "./character-definition-projection.ts";
 import {
+  projectCharacterCreationClassFeatureSources,
   projectCharacterCreationFeature,
   type CharacterCreationSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
@@ -3100,6 +3101,7 @@ function deterministicFlatDiceDelta(amount: DiceExprDelta): number | undefined {
   /* v8 ignore stop -- @preserve */
 }
 
+// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.saving-throw-proficiency-grant
 export function characterBuildProficiencies(
   build: Pick<
     CharacterBuild,
@@ -3173,7 +3175,22 @@ export function characterBuildProficiencies(
   /* v8 ignore stop -- @preserve */
 
   return Result.succeed({
-    savingThrows: startingClassFacts.savingThrowProficiencies,
+    savingThrows: uniqueValues([
+      ...startingClassFacts.savingThrowProficiencies,
+      ...projectCharacterCreationClassFeatureSources(
+        [...classFactsByUnitId.success].flatMap(([classUnitId, facts]) =>
+          earnedClassFeatureUnitIds(
+            facts,
+            classLevelForUnit(build.progression, classUnitId),
+          ),
+        ),
+        unitLibrary,
+      ).flatMap(({ facts: { mechanics } }) =>
+        mechanics.family === "saving_throw_proficiency_grant"
+          ? mechanics.abilities
+          : [],
+      ),
+    ]),
     skills: uniqueValues([
       ...backgroundProjection.success.facts.skillProficiencies,
       ...build.proficiencyChoices.flatMap((subject) =>
@@ -3261,6 +3278,15 @@ export function characterBuildArmorTraining(
   );
 }
 
+function earnedClassFeatureUnitIds(
+  facts: Pick<CharacterDefinitionClassFacts, "featureGrants">,
+  classLevel: number,
+): readonly UnitRecord["id"][] {
+  return facts.featureGrants
+    .filter((grant) => grant.level <= classLevel)
+    .map((grant) => grant.unitId);
+}
+
 export function characterBuildFeatureUnitIds(
   build: Pick<CharacterBuild, "features"> & {
     readonly progression: CharacterProgression;
@@ -3278,12 +3304,10 @@ export function characterBuildFeatureUnitIds(
       if (projection.tag !== "readable" || projection.value.kind !== "class") {
         return [];
       }
-      return projection.value.facts.featureGrants
-        .filter(
-          (grant) =>
-            grant.level <= classLevelForUnit(build.progression, classUnitId),
-        )
-        .map((grant) => grant.unitId);
+      return earnedClassFeatureUnitIds(
+        projection.value.facts,
+        classLevelForUnit(build.progression, classUnitId),
+      );
     }),
     ...selectedClassChoiceUnitIds,
     ...selectedSubclassFeatureGrantUnitIds({
@@ -4687,12 +4711,10 @@ function characterBuildDerivedFeatureUnitIds(
       if (projection.tag !== "readable" || projection.value.kind !== "class") {
         return [];
       }
-      return projection.value.facts.featureGrants
-        .filter(
-          (grant) =>
-            grant.level <= classLevelForUnit(build.progression, classUnitId),
-        )
-        .map((grant) => grant.unitId);
+      return earnedClassFeatureUnitIds(
+        projection.value.facts,
+        classLevelForUnit(build.progression, classUnitId),
+      );
     }),
     ...backgroundOriginFeatUnitIds(build, unitLibrary),
     ...speciesTraitUnitIds(build, unitLibrary),

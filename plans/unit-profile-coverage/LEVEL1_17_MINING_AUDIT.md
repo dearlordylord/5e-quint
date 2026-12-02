@@ -58,10 +58,10 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | Disposition | Rows |
 | --- | ---: |
 | catalog-authored-review-required | 64 |
-| catalog-installed-owner-evidence-present | 665 |
+| catalog-installed-owner-evidence-present | 666 |
 | catalog-installed-owner-evidence-required | 1 |
 | catalog-only/dead-for-now | 340 |
-| class-progression-follow-up-required | 62 |
+| class-progression-follow-up-required | 61 |
 | missing-authored-record | 82 |
 | missing-authored-runtime-closed | 23 |
 | non-runtime | 204 |
@@ -86,10 +86,10 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Battle readiness status | Rows |
 | --- | ---: |
-| accepted | 661 |
+| accepted | 662 |
 | accepted-no-battle-effect | 571 |
 | battle-runtime-required | 82 |
-| owner-evidence-required | 127 |
+| owner-evidence-required | 126 |
 
 ## Later-Frontier Spell Pressure Summary
 
@@ -795,7 +795,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Barbarian Persistent Rage | level-15 | character-level | class feature | `barbarian_persistent_rage` | `.references/srd-5.2.1/classes.md:327` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Druid Improved Elemental Fury | level-15 | character-level | class feature | `druid_improved_elemental_fury` | `.references/srd-5.2.1/classes.md:3614` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Monk Perfect Focus | level-15 | character-level | class feature | `monk_perfect_focus` | `.references/srd-5.2.1/classes.md:5242` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
-| Rogue Slippery Mind | level-15 | character-level | class feature | `rogue_slippery_mind` | `.references/srd-5.2.1/classes.md:7111` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
+| Rogue Slippery Mind | level-15 | character-level | class feature | `rogue_slippery_mind` | `.references/srd-5.2.1/classes.md:7111` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Warlock Mystic Arcanum | level-15 | character-level | class feature | `warlock_mystic_arcanum` | `.references/srd-5.2.1/classes.md:8899` | dedicated-rule-text: .references/srd-5.2.1/classes.md:9016 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Barbarian level 15 feature table row | level-15 | character-level | character-creation or progression mechanic | `class_barbarian` | `.references/srd-5.2.1/classes.md:183` |  | present |  |  | installed | unsupported-profile | non-runtime | accepted-no-battle-effect | outside-battle-runtime: class-progression-accounting | No runtime work; keep classification as explicit closure. |
 | Bard level 15 feature table row | level-15 | character-level | character-creation or progression mechanic | `class_bard` | `.references/srd-5.2.1/classes.md:735` |  | present | Bardic Die: D10 -> D12 (.references/srd-5.2.1/classes.md:716 -> .references/srd-5.2.1/classes.md:735); Prepared Spells: 17 -> 18 (.references/srd-5.2.1/classes.md:716 -> .references/srd-5.2.1/classes.md:735); Spell slot level 8: — -> 1 (.references/srd-5.2.1/classes.md:716 -> .references/srd-5.2.1/classes.md:735) |  | installed | unsupported-profile | non-runtime | accepted-no-battle-effect | outside-battle-runtime: class-progression-accounting | No runtime work; keep classification as explicit closure. |
