@@ -226,7 +226,8 @@ export function supportsMarkedAttackDamageContinuation(
   const participant = continuation.participant;
   if (
     primary.kind !== "primaryAttackDamage" ||
-    (primary.attack.kind !== "weapon" && primary.attack.kind !== "unarmedStrike")
+    (primary.attack.kind !== "weapon" &&
+      primary.attack.kind !== "unarmedStrike")
   )
     return false;
   if (participant.tag === "bonusAction")
