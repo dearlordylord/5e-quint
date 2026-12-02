@@ -963,30 +963,15 @@ export function applyWeaponMasteryToppleSavingThrow(
   };
 }
 
-export function weaponMasteryCleaveDecisionHole(
-  state: BattleState,
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  attack: SupportedAttackActionOption,
-  grantedBy: AttackGrant,
-): BattleUnitFeatureDecisionHole | null {
-  const selection = weaponMasteryCleaveSelection(
-    state,
-    attackerId,
-    targetId,
-    attack,
-    grantedBy,
-  );
-  return selection !== null
-    ? {
-        kind: "unitFeatureDecision",
-        holeId: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
-        holeInstanceKey: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_INSTANCE,
-        label: "Use Cleave",
-        choices: ["use", "decline"],
-      }
-    : null;
-}
+/** The decision whether to make Cleave's attack, once it is selected. */
+export const WEAPON_MASTERY_CLEAVE_DECISION_HOLE: BattleUnitFeatureDecisionHole =
+  {
+    kind: "unitFeatureDecision",
+    holeId: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
+    holeInstanceKey: WEAPON_MASTERY_CLEAVE_DECISION_HOLE_INSTANCE,
+    label: "Use Cleave",
+    choices: ["use", "decline"],
+  };
 
 export function weaponMasteryCleaveTargetHole(
   state: BattleState,
@@ -1106,30 +1091,15 @@ export type FollowUpAttackSelection = {
   readonly followUpAttack: BattleFollowUpAttack;
 };
 
-export function huntersPreyHordeBreakerDecisionHole(
-  state: BattleState,
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  attack: SupportedAttackActionOption,
-  grantedBy: AttackGrant,
-): BattleUnitFeatureDecisionHole | null {
-  const selection = huntersPreyHordeBreakerSelection(
-    state,
-    attackerId,
-    targetId,
-    attack,
-    grantedBy,
-  );
-  return selection === null
-    ? null
-    : {
-        kind: "unitFeatureDecision",
-        holeId: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
-        holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_INSTANCE,
-        label: "Use Horde Breaker",
-        choices: ["use", "decline"],
-      };
-}
+/** The decision whether to make Horde Breaker's attack, once it is selected. */
+export const HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE: BattleUnitFeatureDecisionHole =
+  {
+    kind: "unitFeatureDecision",
+    holeId: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
+    holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_INSTANCE,
+    label: "Use Horde Breaker",
+    choices: ["use", "decline"],
+  };
 
 export function huntersPreyHordeBreakerTargetHole(
   state: BattleState,

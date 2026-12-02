@@ -78,7 +78,7 @@ import {
   consumeSelfAttackRollEffects,
   weaponMasteryCleaveAttackRollHole,
   weaponMasteryCleaveDamageHole,
-  weaponMasteryCleaveDecisionHole,
+  WEAPON_MASTERY_CLEAVE_DECISION_HOLE,
   followUpAttackWithSameWeapon,
   type FollowUpAttackSelection,
   weaponMasteryCleaveSelection,
@@ -86,7 +86,7 @@ import {
   weaponMasteryCleaveTargetAdmission,
   huntersPreyHordeBreakerAttackRollHole,
   huntersPreyHordeBreakerDamageHole,
-  huntersPreyHordeBreakerDecisionHole,
+  HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE,
   huntersPreyHordeBreakerSelection,
   huntersPreyHordeBreakerTargetHole,
   huntersPreyHordeBreakerTargetAdmission,
@@ -3592,8 +3592,10 @@ type AdditionalWeaponAttackFamily =
 type AdditionalWeaponAttackDecisionCommon = {
   readonly state: BattleState;
   readonly subject: BattleAttackHostSubject;
-  readonly decisionHole: BattleUnitFeatureDecisionHole | null;
+  /** The decision asked when the follow-up attack is selected. */
+  readonly decisionHole: BattleUnitFeatureDecisionHole;
   readonly attack: BoundSupportedAttackActionOption;
+  /** The use that grants the follow-up attack, or null when none does. */
   readonly selection: FollowUpAttackSelection | null;
 };
 
@@ -3770,7 +3772,7 @@ function resolveAdditionalWeaponAttackDecision(
     | ProcedureExecutionAdditionalWeaponAttackDecisionInput,
 ): AdditionalWeaponAttackDecisionResolution<AdditionalWeaponAttackFamily> {
   const messages = additionalWeaponAttackMessages(input.kind);
-  if (input.decisionHole === null) {
+  if (input.selection === null) {
     if (input.fills.triggeredUseFillsPresent)
       return additionalWeaponAttackNotMadeResult(input.state, messages);
     /* v8 ignore start -- @preserve -- Malformed fill set: additional-weapon-attack fills cannot exist when the completed primary attack is ineligible. */
@@ -3788,18 +3790,6 @@ function resolveAdditionalWeaponAttackDecision(
     return { tag: "ok", state: input.state };
   }
   const decisionHole = input.decisionHole;
-  /* v8 ignore start -- @preserve -- Stale subject: an emitted follow-up attack decision may be replayed only while the use that grants it remains active. */
-  if (input.selection === null) {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.state,
-        "staleSubject",
-        "The use that grants this follow-up attack is no longer available.",
-      ),
-    };
-  }
-  /* v8 ignore stop -- @preserve */
   const { followUpAttack, procedureRef } = input.selection;
   return Match.value(input).pipe(
     byKind("weaponMasteryTurn", (weaponMasteryInput) =>
@@ -4698,13 +4688,7 @@ function prepareWeaponMasteryCleaveAttack(input: {
     kind: "weaponMasteryTurn",
     state: input.state,
     subject: input.subject,
-    decisionHole: weaponMasteryCleaveDecisionHole(
-      input.state,
-      input.subject.actorId,
-      input.firstTargetId,
-      input.attack,
-      attackGrantForHostSubject(input.subject),
-    ),
+    decisionHole: WEAPON_MASTERY_CLEAVE_DECISION_HOLE,
     attack: input.attack,
     fills: weaponMasteryCleaveAdditionalWeaponAttackFills(input.fillSet),
     selection: weaponMasteryCleaveSelection(
@@ -5487,13 +5471,7 @@ function resolveHuntersPreyHordeBreakerDecision(
     kind: "procedureExecution",
     state: input.state,
     subject: input.subject,
-    decisionHole: huntersPreyHordeBreakerDecisionHole(
-      input.state,
-      input.subject.actorId,
-      input.firstTargetId,
-      input.attack,
-      attackGrantForHostSubject(input.subject),
-    ),
+    decisionHole: HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE,
     attack: input.attack,
     fills: huntersPreyHordeBreakerAdditionalWeaponAttackFills(input.fillSet),
     selection: huntersPreyHordeBreakerSelection(
