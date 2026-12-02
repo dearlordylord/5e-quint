@@ -259,6 +259,8 @@ describe("repeatedDamageAllocation static admission", () => {
 
   test("rejects represented invalid range at the exact header path", () => {
     const source = spellAdmissionSource(spellRecord(magicMissileUnitId));
+    if (source.mechanics.family !== "activation")
+      throw new Error("Expected Magic Missile activation mechanics.");
     expectUnsupportedRepeatedDamageMechanics(
       {
         ...source.mechanics,

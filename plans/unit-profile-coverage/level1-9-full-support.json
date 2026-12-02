@@ -5275,6 +5275,78 @@
     },
     {
       "catalogStatus": "installed",
+      "claimTag": "unsupported-profile",
+      "closureKinds": [
+        "outside-runtime-presentation-exploration"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
+      "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+      "selectedIdentity": {
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
+      },
+      "sourceRecordPath": "packages/surface/content/illusory_script.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Bard spell list Illusory Script",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
+          "levelBand": "spell-level-1",
+          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 1093,
+            "lineStart": 1093,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Warlock spell list Illusory Script",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
+          "levelBand": "spell-level-1",
+          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 9339,
+            "lineStart": 9339,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Wizard spell list Illusory Script",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
+          "levelBand": "spell-level-1",
+          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 10481,
+            "lineStart": 10481,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        }
+      ],
+      "status": "closed-runtime-detached-table-adjudication",
+      "strictTargetClosed": true,
+      "unitId": "illusory_script"
+    },
+    {
+      "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
         "table-spatial-derivation"
@@ -10451,7 +10523,7 @@
       ]
     },
     {
-      "count": 84,
+      "count": 85,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10494,6 +10566,7 @@
         "gust_of_wind",
         "hallow",
         "identify",
+        "illusory_script",
         "insect_plague",
         "knock",
         "legend_lore",
@@ -10674,13 +10747,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 353,
+      "denominator": 354,
       "numerator": 203,
-      "percent": "57.5%"
+      "percent": "57.3%"
     },
     "strictTargetClosure": {
-      "denominator": 353,
-      "numerator": 353,
+      "denominator": 354,
+      "numerator": 354,
       "percent": "100%"
     }
   },
@@ -11665,105 +11738,6 @@
           }
         ],
         "unitId": "hallucinatory_terrain"
-      },
-      {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/illusory_script.md",
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "state": "not-recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Bard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "not-recorded"
-          },
-          {
-            "battleReadinessClosure": {
-              "state": "not-recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Warlock spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "not-recorded"
-          },
-          {
-            "battleReadinessClosure": {
-              "state": "not-recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "not-recorded"
-          }
-        ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Bard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 1093,
-              "lineStart": 1093,
-              "path": ".references/srd-5.2.1/classes.md"
-            }
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Warlock spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 9339,
-              "lineStart": 9339,
-              "path": ".references/srd-5.2.1/classes.md"
-            }
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Wizard spell list Illusory Script",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
-            "levelBand": "spell-level-1",
-            "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 10481,
-              "lineStart": 10481,
-              "path": ".references/srd-5.2.1/classes.md"
-            }
-          }
-        ],
-        "unitId": "illusory_script"
       },
       {
         "inventoryAccounting": [
@@ -22779,7 +22753,7 @@
     },
     "rowsByStatus": {
       "not-applicable": 32,
-      "not-required": 89,
+      "not-required": 90,
       "witness-present": 232
     }
   },
@@ -23373,8 +23347,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 9",
         "metrics": {
-          "denominator": 101,
-          "numerator": 101,
+          "denominator": 103,
+          "numerator": 103,
           "percent": "100%"
         },
         "rows": [
@@ -23404,6 +23378,24 @@
             "sourceRecordPath": "packages/surface/content/barbarian_weapon_mastery.json",
             "status": "installed",
             "unitId": "barbarian_weapon_mastery"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_danger_sense.json",
+            "status": "installed",
+            "unitId": "barbarian_danger_sense"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_barbarian",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/barbarian_reckless_attack.json",
+            "status": "installed",
+            "unitId": "barbarian_reckless_attack"
           },
           {
             "kind": "class_feature",
@@ -24289,7 +24281,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 101
+          "installed": 103
         }
       },
       {
@@ -24480,8 +24472,8 @@
       }
     ],
     "metrics": {
-      "denominator": 167,
-      "numerator": 167,
+      "denominator": 169,
+      "numerator": 169,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24492,7 +24484,7 @@
     "groupsByClaimTag": {
       "profile-subset-supported": 61,
       "supported-profile": 203,
-      "unsupported-profile": 89
+      "unsupported-profile": 90
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
@@ -24500,10 +24492,10 @@
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 45,
-      "closed-runtime-detached-table-adjudication": 84,
+      "closed-runtime-detached-table-adjudication": 85,
       "supported-profile": 203
     },
-    "nonSupportedFrontier": 150,
-    "strictDenominator": 353
+    "nonSupportedFrontier": 151,
+    "strictDenominator": 354
   }
 }

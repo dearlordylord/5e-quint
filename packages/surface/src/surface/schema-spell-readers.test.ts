@@ -1,11 +1,14 @@
-import { Schema } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import alarmInput from "../../content/alarm.json";
 import counterspellInput from "../../content/counterspell.json";
+import illusoryScriptInput from "../../content/illusory_script.json";
 import magicMouthInput from "../../content/magic_mouth.json";
 import mirrorImageInput from "../../content/mirror_image.json";
 import plantGrowthInput from "../../content/plant_growth.json";
+import { traceUnit } from "../interpreter/tracer-public.ts";
+import { decodeSpellRecordSync } from "./schema.ts";
 import {
   AnchoredEventSchema,
   AnchoredFilterSchema,
@@ -13,11 +16,13 @@ import {
   AnchoredTriggerMechanicsSchema,
   AnchorTargetSchema,
   CreatureSpeedSchema,
+  DurationSchema,
   ModalActivationMechanicsSchema,
   PassiveHitInterceptMechanicsSchema,
   SixAbilityScoresSchema,
   StatBlockValueSchema,
   TriggeredReactionMechanicsSchema,
+  WrittenIllusionMechanicsSchema,
 } from "./schema-spell.ts";
 
 const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
@@ -37,6 +42,133 @@ describe("Surface spell schema readers", () => {
     expect(
       decode(AnchoredTriggerMechanicsSchema, alarmInput.mechanics),
     ).toMatchObject({ family: "anchored_trigger" });
+  });
+
+  test("admits and traces the authored Illusory Script writing contract", () => {
+    const spell = decodeSpellRecordSync(illusoryScriptInput);
+    expect(spell.mechanics).toEqual({
+      family: "written_illusion",
+      level: 1,
+      school: "illusion",
+      castingTime: { kind: "minutes", amount: 1, ritual: true },
+      range: { kind: "touch" },
+      components: {
+        v: false,
+        s: true,
+        m: "ink worth 10+ GP, which the spell consumes",
+        materialCostGp: 10,
+        materialConsumed: true,
+      },
+      duration: { kind: "timed", value: { unit: "day", amount: 10 } },
+      substrate: "suitable_writing_material",
+      normalWriting: {
+        readers: { caster: true, designatedCreatures: "chosen_at_cast" },
+        appearance: "normal",
+        handwriting: "caster_handwriting",
+        meaning: "intended_by_caster",
+      },
+      truesight: "read_hidden_message",
+      otherReaders: {
+        unintelligibleScript: "unknown_or_magical",
+        substituteWriting: {
+          meaning: "altered",
+          handwriting: "altered",
+          language: "known_to_caster",
+        },
+      },
+      onDispel: "erase_original_and_illusion",
+    });
+    const trace = Result.getOrThrow(traceUnit(spell));
+    expect(trace.nodes).toContainEqual(
+      expect.objectContaining({
+        category: "effect",
+        atomKind: "written_illusion",
+        label: expect.stringContaining(
+          "Creatures with Truesight can read the hidden message",
+        ),
+      }),
+    );
+  });
+
+  test("rejects written illusion mechanics with unsupported readers, language, and endings", () => {
+    const mechanics = illusoryScriptInput.mechanics;
+    const decodeWrittenIllusion = Schema.decodeUnknownResult(
+      WrittenIllusionMechanicsSchema,
+      { onExcessProperty: "error" },
+    );
+    for (const unsupported of [
+      {
+        normalWriting: {
+          ...mechanics.normalWriting,
+          readers: {
+            ...mechanics.normalWriting.readers,
+            designatedCreatures: "chosen_after_cast",
+          },
+        },
+      },
+      {
+        normalWriting: {
+          ...mechanics.normalWriting,
+          readers: { ...mechanics.normalWriting.readers, truesight: true },
+        },
+      },
+      {
+        normalWriting: { ...mechanics.normalWriting, handwriting: "altered" },
+      },
+      {
+        normalWriting: { ...mechanics.normalWriting, meaning: "altered" },
+      },
+      { truesight: "normal_writing" },
+      {
+        otherReaders: {
+          ...mechanics.otherReaders,
+          substituteWriting: {
+            ...mechanics.otherReaders.substituteWriting,
+            language: "any_language",
+          },
+        },
+      },
+      { onDispel: "preserve_original" },
+      { range: { kind: "point", feet: 30 } },
+      { duration: { kind: "permanent" } },
+      { originalText: "invocation-owned contents" },
+    ]) {
+      expect(
+        Result.isFailure(
+          decodeWrittenIllusion({ ...mechanics, ...unsupported }),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  test("written illusion readers reject endings permitted on other timed spells", () => {
+    const { mechanics } = illusoryScriptInput;
+    const readDuration = Schema.decodeUnknownResult(DurationSchema);
+    const readWriting = Schema.decodeUnknownResult(
+      WrittenIllusionMechanicsSchema,
+    );
+    const readStrictWriting = Schema.decodeUnknownResult(
+      WrittenIllusionMechanicsSchema,
+      { onExcessProperty: "error" },
+    );
+    for (const ending of [
+      { earlyEnd: [{ kind: "caster_recasts_spell" }] },
+      {
+        permanentAfter: {
+          kind: "repeated_casts",
+          cadence: "daily",
+          count: 30,
+          target: "same_target",
+          endsOn: ["dispel"],
+        },
+      },
+    ]) {
+      const duration = { ...mechanics.duration, ...ending };
+      const writing = { ...mechanics, duration };
+      expect(Result.isSuccess(readDuration(duration))).toBe(true);
+      expect(Result.isFailure(readWriting(writing))).toBe(true);
+      expect(Result.isFailure(readStrictWriting(writing))).toBe(true);
+    }
   });
 
   test("reads every anchored target, event, filter, and signal shape", () => {

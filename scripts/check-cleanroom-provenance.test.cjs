@@ -39,7 +39,7 @@ test("one accumulated result drives deterministic reports and rejection", () => 
   assert.doesNotMatch(firstJson, /generatedAt|timestamp|digest/i);
   assert.match(firstMarkdown, /Status: accepted/);
   assert.equal(result.metrics.warningCounts["noncanonical-provenance"], 98);
-  assert.equal(result.metrics.warningCounts["source-visible-reference"], 35);
+  assert.equal(result.metrics.warningCounts["source-visible-reference"], 31);
   const publishedSurface = JSON.parse(
     fs.readFileSync(
       path.resolve(
@@ -324,24 +324,43 @@ test("authored selection references require their owning record's evidence", () 
   );
 });
 
-test("source-evidenced class spell-list selections remain nonblocking", () => {
-  const record = structuredClone(
-    records.find((candidate) => candidate.id === "class_bard"),
+function isMissingIllusoryScriptReference(warning) {
+  return (
+    warning.code === "source-visible-reference" &&
+    warning.relation === "spell-reference" &&
+    warning.targetRecordId === "illusory_script"
   );
+}
 
-  const result = auditModule.auditRecordDelta(context, record);
+test("the authored Illusory Script resolves the Bard spell-list reference", () => {
+  const bard = records.find((record) => record.id === "class_bard");
+  assert.ok(records.some((record) => record.id === "illusory_script"));
+  const result = auditModule.auditRecordDelta(context, bard);
   assert.equal(
     result.status,
     "accepted",
     JSON.stringify(result.issues, null, 2),
   );
-  assert.ok(
-    result.warnings.some(
-      (warning) =>
-        warning.code === "source-visible-reference" &&
-        warning.relation === "spell-reference" &&
-        warning.targetRecordId === "illusory_script",
-    ),
+  assert.deepEqual(
+    result.warnings.filter(isMissingIllusoryScriptReference),
+    [],
+  );
+});
+
+test("an unauthored spell-list selection with local source evidence remains nonblocking", () => {
+  const bard = records.find((record) => record.id === "class_bard");
+  const missingTargetContext = auditModule.createAuditContext({
+    records: records.filter((record) => record.id !== "illusory_script"),
+  });
+  const result = auditModule.auditRecordDelta(missingTargetContext, bard);
+  assert.equal(
+    result.status,
+    "accepted",
+    JSON.stringify(result.issues, null, 2),
+  );
+  assert.equal(
+    result.warnings.filter(isMissingIllusoryScriptReference).length,
+    1,
     JSON.stringify(result.warnings, null, 2),
   );
 });

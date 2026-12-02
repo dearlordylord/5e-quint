@@ -141,7 +141,6 @@ const adoptedNoMatrixSrdPressureDecisionUnitIds = new Set([
   "create_or_destroy_water",
   "floating_disk",
   "goodberry",
-  "illusory_script",
   "purify_food_and_drink",
   "unseen_servant",
 ]);
