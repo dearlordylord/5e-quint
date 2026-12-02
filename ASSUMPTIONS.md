@@ -909,7 +909,7 @@ decided once it is dealt, each when its turn comes. A use whose owner, or a
 creature it acts on, is dead by then is skipped; a creature dying at 0 Hit
 Points is still alive. Brutal Strike's extra die stays part of the attack's
 damage roll, not a separate thing in the order. Cleave's and Horde Breaker's
-extra attack is one of the things too: the model orders it after the damage,
+extra attack is one of the things too: it always comes after the damage,
 with the uses ordered there, and a hit offering both asks for their order. An
 extra attack whose owner is dead by its turn is skipped; the creature it
 attacks is chosen when its turn comes. Slow, whose trigger needs the damage
@@ -935,9 +935,10 @@ make another attack with the same weapon against a different creature",
 `.references/srd-5.2.1/classes.md`, "Horde Breaker") give another attack,
 Cleave when the first attack hits and Horde Breaker when it is made, and
 neither says where that attack falls among the hit's other effects, so it is
-ordered with them. Simultaneous Effects would also let the table put it
-before the damage; the model doesn't offer that yet, and makes the extra
-attack once the first attack's damage is dealt. The rules don't say what becomes
+ordered with them. The model makes the extra attack only once the first
+attack's damage is dealt: the first attack is resolved in full, damage
+included, before another attack is made, so an order putting the extra attack
+before the damage is refused. The rules don't say what becomes
 of a use ordered after the damage when the damage kills its target or owner.
 A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
 "Dead"), and a dead owner can't choose, so the model skips the use rather than
