@@ -61,7 +61,7 @@ import {
   attackDamageDispositionFill,
   unitFeatureDecisionFill,
   triggeredUseDecisionFill,
-  triggeredUseOrderFill,
+  simultaneousEffectOrderFill,
   characterSeed,
   heavyArmorClassState,
   statBlockCreatureInit,
@@ -3665,6 +3665,25 @@ describe("battle runtime: class action features", () => {
     });
     expect(roll).not.toHaveProperty("rollMode");
 
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: state,
+          subject: attackSubject,
+          fills: [
+            targetFill(target, goblinId),
+            unitFeatureDecisionFill(decision, "use"),
+            attackRollFill(roll, {
+              total: 15,
+              naturalD20: 10,
+              activatedOngoingFeatureProcedureRef:
+                requireRecklessAttackProcedureRef(state),
+            }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const afterRoll = resolveBattleSubject({
       state,
       subject: attackSubject,
@@ -3677,6 +3696,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
+        order,
       ],
     });
     if (afterRoll.tag !== "needsHoles") {
@@ -3724,6 +3744,7 @@ describe("battle runtime: class action features", () => {
             activatedOngoingFeatureProcedureRef:
               requireRecklessAttackProcedureRef(state),
           }),
+          order,
           triggeredUseDecisionFill(effectDecision, "use"),
         ],
       }),
@@ -3744,6 +3765,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
+        order,
         triggeredUseDecisionFill(effectDecision, "decline"),
       ],
     });
@@ -3782,6 +3804,7 @@ describe("battle runtime: class action features", () => {
             activatedOngoingFeatureProcedureRef:
               requireRecklessAttackProcedureRef(state),
           }),
+          order,
           triggeredUseDecisionFill(effectDecision, "decline"),
           damageRollFillWithGroups(damage, [[1], [1]]),
         ],
@@ -3840,6 +3863,25 @@ describe("battle runtime: class action features", () => {
       "attackRoll",
     );
 
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: state,
+          subject: subject,
+          fills: [
+            targetFill(target, goblinId),
+            unitFeatureDecisionFill(decision, "use"),
+            attackRollFill(roll, {
+              total: 15,
+              naturalD20: 10,
+              activatedOngoingFeatureProcedureRef:
+                requireRecklessAttackProcedureRef(state),
+            }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const afterRoll = resolveBattleSubject({
       state,
       subject,
@@ -3852,6 +3894,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
+        order,
       ],
     });
     if (afterRoll.tag !== "needsHoles") {
@@ -3873,6 +3916,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
+        order,
         triggeredUseDecisionFill(effectDecision, "decline"),
       ],
     });
@@ -4108,15 +4152,33 @@ describe("battle runtime: class action features", () => {
         frontier: {
           kind: "holes",
           holes: expect.arrayContaining([
+            // Brutal Strike's effect and the damage are ordered first.
             expect.objectContaining({
-              kind: "triggeredUseDecision",
-              label: "Brutal Strike",
+              kind: "simultaneousEffectOrder",
+              effects: [
+                expect.objectContaining({ label: "Brutal Strike" }),
+                expect.objectContaining({ label: "The attack's damage" }),
+              ],
             }),
           ]),
         },
       },
     });
 
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: afterRecklessMiss,
+          subject: attackSubject,
+          fills: [
+            targetFill(secondTarget, goblinId),
+            unitFeatureDecisionFill(secondDecision, "use"),
+            attackRollFill(secondRoll, { total: 15, naturalD20: 10 }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const afterSecondRoll = resolveBattleSubject({
       state: afterRecklessMiss,
       subject: attackSubject,
@@ -4124,6 +4186,7 @@ describe("battle runtime: class action features", () => {
         targetFill(secondTarget, goblinId),
         unitFeatureDecisionFill(secondDecision, "use"),
         attackRollFill(secondRoll, { total: 15, naturalD20: 10 }),
+        order,
       ],
     });
     if (afterSecondRoll.tag !== "needsHoles") {
@@ -4142,6 +4205,7 @@ describe("battle runtime: class action features", () => {
         targetFill(secondTarget, goblinId),
         unitFeatureDecisionFill(secondDecision, "use"),
         attackRollFill(secondRoll, { total: 15, naturalD20: 10 }),
+        order,
         triggeredUseDecisionFill(effectDecision, "hamstring_blow"),
       ],
     });
@@ -4345,18 +4409,24 @@ describe("battle runtime: class action features", () => {
     });
     // The turn's creature orders the two uses at the hit first. Each is then
     // decided when its turn comes and runs in full before the next: Punch
-    // and Grab's grapple, then Brutal Strike's effect, then the damage.
+    // and Grab's grapple, then Brutal Strike's effect, then the attack's
+    // damage, which is one of the things ordered.
     const order = findHole(
       battleResolutionHolesForTest(afterRoll),
-      "triggeredUseOrder",
+      "simultaneousEffectOrder",
     );
     expect(order).toMatchObject({
       actorId: fighterId,
-      uses: [{ label: "Punch and Grab" }, { label: "Brutal Strike" }],
+      effects: [
+        { label: "Punch and Grab" },
+        { label: "Brutal Strike" },
+        { label: "The attack's damage" },
+      ],
     });
-    const orderFill = triggeredUseOrderFill(order, [
+    const orderFill = simultaneousEffectOrderFill(order, [
       "Punch and Grab",
       "Brutal Strike",
+      "The attack's damage",
     ]);
     const afterOrder = resolveBattleSubject({
       state: afterRoll.state,
@@ -4681,7 +4751,11 @@ describe("battle runtime: class action features", () => {
         activatedOngoingFeatureProcedureRef:
           requireRecklessAttackProcedureRef(state),
       }),
-      triggeredUseOrderFill(order, ["Brutal Strike", "Punch and Grab"]),
+      simultaneousEffectOrderFill(order, [
+        "Brutal Strike",
+        "Punch and Grab",
+        "The attack's damage",
+      ]),
       triggeredUseDecisionFill(effectDecision, "forceful_blow"),
       unitFeatureDecisionFill(movementDecision, "decline"),
       triggeredUseDecisionFill(punchAndGrabDecision, "use"),
@@ -4807,13 +4881,16 @@ describe("battle runtime: class action features", () => {
         subject: attackSubject,
         fills: [
           ...brutalStrikeFirst,
-          triggeredUseOrderFill(order, ["Brutal Strike", "Punch and Grab"]),
+          simultaneousEffectOrderFill(order, [
+            "Brutal Strike",
+            "Punch and Grab",
+          ]),
         ],
       }),
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: "A triggered use order was filled twice.",
+      message: "A simultaneous effect order was filled twice.",
     });
   });
 
@@ -4884,6 +4961,25 @@ describe("battle runtime: class action features", () => {
       }),
       "attackRoll",
     );
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: state,
+          subject: attackSubject,
+          fills: [
+            targetFill(target, goblinId),
+            unitFeatureDecisionFill(decision, "use"),
+            attackRollFill(roll, {
+              total: 15,
+              naturalD20: 10,
+              activatedOngoingFeatureProcedureRef:
+                requireRecklessAttackProcedureRef(state),
+            }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const afterRoll = resolveBattleSubject({
       state,
       subject: attackSubject,
@@ -4896,6 +4992,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
+        order,
       ],
     });
     if (afterRoll.tag !== "needsHoles") {
@@ -4917,6 +5014,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
+        order,
         triggeredUseDecisionFill(effectDecision, "hamstring_blow"),
       ],
     });
@@ -4940,6 +5038,7 @@ describe("battle runtime: class action features", () => {
             activatedOngoingFeatureProcedureRef:
               requireRecklessAttackProcedureRef(state),
           }),
+          order,
           triggeredUseDecisionFill(effectDecision, "hamstring_blow"),
           damageRollFillWithGroups(damage, [[1], [1]]),
         ],
@@ -5154,6 +5253,25 @@ describe("battle runtime: class action features", () => {
       }),
       "attackRoll",
     );
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: state,
+          subject: attackSubject,
+          fills: [
+            targetFill(target, goblinId),
+            unitFeatureDecisionFill(brutalStrikeDecision, "use"),
+            attackRollFill(roll, {
+              total: 15,
+              naturalD20: 10,
+              activatedOngoingFeatureProcedureRef:
+                requireRecklessAttackProcedureRef(state),
+            }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const awaitingBrutalStrike = resolveBattleSubject({
       state,
       subject: attackSubject,
@@ -5166,6 +5284,7 @@ describe("battle runtime: class action features", () => {
           activatedOngoingFeatureProcedureRef:
             requireRecklessAttackProcedureRef(state),
         }),
+        order,
       ],
     });
     if (awaitingBrutalStrike.tag !== "needsHoles") {

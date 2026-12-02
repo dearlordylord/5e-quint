@@ -9,7 +9,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   brutalStrikeHitUseEntry,
   type BrutalStrikeSelection,
@@ -22,8 +22,11 @@ import { invalidResult } from "./result-helpers.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   resolveTriggeredUsesAtPoint,
+  resolveTriggeredUsesBeforeAttackDamage,
+  type EarlierTriggeredUses,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
+  type TriggeredUsesAfterAttackDamage,
 } from "./triggered-use-stage.ts";
 import {
   weaponMasteryHitUseEntries,
@@ -31,48 +34,95 @@ import {
   type WeaponMasteryUseInput,
 } from "./weapon-mastery-uses.ts";
 
+/** The input of the uses at a weapon attack's hit point. */
+export type AttackHitUsesInput = WeaponMasteryUseInput & {
+  readonly hit: boolean;
+  readonly criticalHit: boolean;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  /** The Brutal Strike its owner chose for this attack's roll, if any. */
+  readonly brutalStrike: BrutalStrikeSelection | null;
+  /** Whether the attack is part of the Attack action. */
+  readonly attackAction: boolean;
+};
+
 /**
- * The uses at an attack's hit point, as one stage: Remarkable Athlete,
+ * The uses at a weapon attack's hit point, as one stage: Remarkable Athlete,
  * Stunning Strike, Open Hand Technique, Push, Topple, Punch and Grab and
- * Brutal Strike's effect are offered with their decisions, in the order the
- * turn's creature gives them, and Sap, which just happens and acts on nothing
- * another use reads, comes after them. On a miss nothing is offered, so an
- * order, decision or follow-up for this point is invalid.
+ * Brutal Strike's effect are offered with their decisions, and with the
+ * attack's damage they are the things that happen at the hit, in the order the
+ * turn's creature gives them (ASSUMPTIONS.md A88). The uses ordered before the
+ * damage run here; Sap, which just happens and acts on nothing another use
+ * reads, comes after them. The uses ordered after the damage come back, to run
+ * once the damage is dealt. On a miss nothing is offered, so an order,
+ * decision or follow-up for this point is invalid.
  */
-export function resolveAttackHitUses(
-  input: WeaponMasteryUseInput & {
-    readonly hit: boolean;
-    readonly criticalHit: boolean;
-    readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-    /** The Brutal Strike its owner chose for this attack's roll, if any. */
-    readonly brutalStrike: BrutalStrikeSelection | null;
-    /** Whether the attack is part of the Attack action. */
-    readonly attackAction: boolean;
-  },
-): TriggeredUseBodyResult {
-  const point = {
-    attackRollHoleId: input.attackRollHoleId,
-    outcome: "attackHit",
-  } as const satisfies BattleAttackOutcomePoint;
-  const result = resolveTriggeredUsesAtPoint({
+export function resolveAttackHitUses(input: AttackHitUsesInput):
+  | (Extract<TriggeredUseBodyResult, { readonly tag: "ok" }> & {
+      readonly afterDamage: TriggeredUsesAfterAttackDamage;
+    })
+  | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }> {
+  const point = attackHitPoint(input.attackRollHoleId);
+  if (!input.hit) {
+    const missed = resolveTriggeredUsesAtPoint({
+      state: input.state,
+      fills: input.fills,
+      point,
+      entries: [],
+    });
+    return missed.tag === "ok"
+      ? {
+          ...missed,
+          afterDamage: {
+            point,
+            entries: [],
+            earlier: { relocatedCreatureIds: new Set() },
+          },
+        }
+      : missed;
+  }
+  const result = resolveTriggeredUsesBeforeAttackDamage({
     state: input.state,
     fills: input.fills,
     point,
-    entries: input.hit ? attackHitUseEntries(input, point) : [],
+    entries: attackHitUseEntries(input, point),
   });
-  if (result.tag !== "ok" || !input.hit) return result;
+  if (result.tag !== "ok") return result;
   const sapped = weaponMasterySapOnHit({ ...input, state: result.state });
-  return sapped.tag === "ok"
-    ? {
-        ...sapped,
-        shovePushes: result.shovePushes,
-        movedCreatureIds: result.movedCreatureIds,
-      }
-    : sapped;
+  return sapped.tag === "ok" ? { ...result, state: sapped.state } : sapped;
+}
+
+/**
+ * The uses ordered after a weapon attack's damage, offered again from the
+ * attack's own facts when the attack resumes after a Reaction to that damage:
+ * the uses its order put after the damage, in that order, with what the uses
+ * before the damage did.
+ */
+export function attackHitUsesAfterDamage(
+  input: AttackHitUsesInput,
+  ordered: {
+    readonly useRefs: readonly BattleProcedureExecutionRef[];
+    readonly earlier: EarlierTriggeredUses;
+  },
+): TriggeredUsesAfterAttackDamage {
+  const point = attackHitPoint(input.attackRollHoleId);
+  const entries = attackHitUseEntries(input, point);
+  return {
+    point,
+    entries: ordered.useRefs.flatMap((useRef) =>
+      entries.filter((entry) => entry.offered.useRef === useRef),
+    ),
+    earlier: ordered.earlier,
+  };
+}
+
+function attackHitPoint(
+  attackRollHoleId: BattleHoleId,
+): BattleAttackOutcomePoint {
+  return { attackRollHoleId, outcome: "attackHit" };
 }
 
 function attackHitUseEntries(
-  input: Parameters<typeof resolveAttackHitUses>[0],
+  input: AttackHitUsesInput,
   point: BattleAttackOutcomePoint,
 ): readonly TriggeredUseEntry[] {
   const classFeatureInput = {

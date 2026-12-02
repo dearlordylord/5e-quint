@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import type {
   BattleAttackOutcomePoint,
   BattleShovePushDisposition,
+  BattleSimultaneousEffectRef,
   BattleState,
   TriggeredUseFills,
 } from "./battle-state-execution.ts";
@@ -15,11 +16,13 @@ import {
 } from "./battle-runtime.test-support.ts";
 import {
   offeredTriggeredUse,
+  resolveTriggeredUsesAfterAttackDamage,
   resolveTriggeredUsesAtPoint,
+  resolveTriggeredUsesBeforeAttackDamage,
   triggeredUseDecisionHoleId,
   triggeredUseEntry,
   triggeredUseFollowUp,
-  triggeredUseOrderHoleId,
+  simultaneousEffectOrderHoleId,
   type EarlierTriggeredUses,
   type TriggeredUseEntry,
 } from "./battle-reducer/triggered-use-stage.ts";
@@ -37,7 +40,8 @@ import {
 // SRD 5.2.1 rules-glossary.md, "Simultaneous Effects": "If two or more things
 // happen at the same time on a turn, the person at the game table—player or
 // GM—whose turn it is decides the order in which those things happen."
-// ASSUMPTIONS.md A88: each use is then decided when its turn comes.
+// ASSUMPTIONS.md A88: each use is then decided when its turn comes, and at a
+// weapon attack's hit the attack's damage is one of the things ordered.
 
 const point = {
   attackRollHoleId: holeId("battle:attack-roll"),
@@ -62,7 +66,7 @@ const noFills: TriggeredUseFills = { orders: [], decisions: [], followUps: [] };
 
 type Ran = { readonly label: string; readonly earlier: EarlierTriggeredUses };
 
-/** A use owned by `actorId` whose body records when it runs. */
+/** A use owned by `actorId`, acting on the goblin, whose body records when it runs. */
 function recordingEntry(
   ran: Ran[],
   label: string,
@@ -71,7 +75,7 @@ function recordingEntry(
   movedCreatureIds: readonly CombatantId[] = [],
 ): TriggeredUseEntry {
   return triggeredUseEntry(
-    offeredTriggeredUse({ useRef, actorId, label }),
+    offeredTriggeredUse({ useRef, actorId, actsOn: [goblinId], label }),
     (_choice, earlier) => ({
       followUps: [],
       run: (state: BattleState) => {
@@ -82,17 +86,25 @@ function recordingEntry(
   );
 }
 
+const damage = { kind: "attackDamage" } as const;
+
+type OrderedThing = BattleProcedureExecutionRef | typeof damage;
+
+/** An order of uses (by ref) and the attack's damage. */
 function orderFill(
-  useRefs: readonly [
-    BattleProcedureExecutionRef,
-    BattleProcedureExecutionRef,
-    ...BattleProcedureExecutionRef[],
-  ],
+  effects: readonly [OrderedThing, OrderedThing, ...OrderedThing[]],
 ) {
+  const ref = (effect: OrderedThing): BattleSimultaneousEffectRef =>
+    typeof effect === "string"
+      ? { kind: "triggeredUse", useRef: effect }
+      : effect;
+  const [first, second, ...rest] = effects;
   return {
-    kind: "triggeredUseOrder" as const,
-    holeId: triggeredUseOrderHoleId(point),
-    value: { useRefs },
+    kind: "simultaneousEffectOrder" as const,
+    holeId: simultaneousEffectOrderHoleId(point),
+    value: {
+      effects: [ref(first), ref(second), ...rest.map(ref)] as const,
+    },
   };
 }
 
@@ -125,13 +137,23 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
       tag: "needsHoles",
       holes: [
         expect.objectContaining({
-          kind: "triggeredUseOrder",
-          holeId: triggeredUseOrderHoleId(point),
+          kind: "simultaneousEffectOrder",
+          holeId: simultaneousEffectOrderHoleId(point),
           actorId: fighterId,
           point,
-          uses: [
-            { useRef: firstRef, actorId: goblinId, label: "First" },
-            { useRef: secondRef, actorId: goblinId, label: "Second" },
+          effects: [
+            {
+              kind: "triggeredUse",
+              useRef: firstRef,
+              actorId: goblinId,
+              label: "First",
+            },
+            {
+              kind: "triggeredUse",
+              useRef: secondRef,
+              actorId: goblinId,
+              label: "Second",
+            },
           ],
         }),
       ],
@@ -158,7 +180,7 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
     ).toEqual({
       tag: "invalid",
       message:
-        "A triggered use order names the attackHit outcome, which offered fewer than two uses.",
+        "A simultaneous effect order names the attackHit outcome, where fewer than two things happen.",
     });
   });
 
@@ -184,7 +206,7 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
       ).toEqual({
         tag: "invalid",
         message:
-          "A triggered use order must list each use its point offered once.",
+          "A simultaneous effect order must list each thing that happens at its point once.",
       });
     }
   });
@@ -213,7 +235,7 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
     ).toEqual({
       tag: "invalid",
       message:
-        "A triggered use order names a hole the attackHit outcome does not ask for.",
+        "A simultaneous effect order names a hole the attackHit outcome does not ask for.",
     });
   });
 
@@ -287,7 +309,12 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
       disposition: BattleShovePushDisposition,
     ): TriggeredUseEntry =>
       triggeredUseEntry(
-        offeredTriggeredUse({ useRef, actorId: fighterId, label: "Pushing" }),
+        offeredTriggeredUse({
+          useRef,
+          actorId: fighterId,
+          actsOn: [goblinId],
+          label: "Pushing",
+        }),
         () => ({
           followUps: [],
           run: (current: BattleState) => ({
@@ -380,5 +407,156 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
       message:
         "A fill names a triggered use step the attackHit outcome did not ask for.",
     });
+  });
+});
+
+describe("battle runtime: the attack's damage among the things at its hit", () => {
+  test("one use and the damage ask for their order; no use asks none", () => {
+    const state = fighterVsGoblinBattle();
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: noFills,
+        point,
+        entries: [recordingEntry([], "First", firstRef, fighterId)],
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "simultaneousEffectOrder",
+          actorId: fighterId,
+          effects: [
+            { kind: "triggeredUse", useRef: firstRef, label: "First" },
+            { kind: "attackDamage", label: "The attack's damage" },
+          ],
+        },
+      ],
+    });
+    expect(
+      resolveTriggeredUsesBeforeAttackDamage({
+        state,
+        fills: noFills,
+        point,
+        entries: [],
+      }),
+    ).toMatchObject({ tag: "ok", afterDamage: { entries: [] } });
+  });
+
+  test("an order at the hit lists the damage once", () => {
+    const state = fighterVsGoblinBattle();
+    const entries = [recordingEntry([], "First", firstRef, fighterId)];
+    for (const effects of [
+      [firstRef, secondRef],
+      [firstRef, damage, damage],
+    ] as const) {
+      expect(
+        resolveTriggeredUsesBeforeAttackDamage({
+          state,
+          fills: { ...noFills, orders: [orderFill(effects)] },
+          point,
+          entries,
+        }),
+      ).toEqual({
+        tag: "invalid",
+        message:
+          "A simultaneous effect order must list each thing that happens at its point once.",
+      });
+    }
+    // Where the damage is not among the things at a point, the order can't list it.
+    expect(
+      resolveTriggeredUsesAtPoint({
+        state,
+        fills: {
+          ...noFills,
+          orders: [orderFill([firstRef, secondRef, damage])],
+        },
+        point,
+        entries: [
+          recordingEntry([], "First", firstRef, fighterId),
+          recordingEntry([], "Second", secondRef, fighterId),
+        ],
+      }),
+    ).toEqual({
+      tag: "invalid",
+      message:
+        "A simultaneous effect order must list each thing that happens at its point once.",
+    });
+  });
+
+  test("a use ordered after the damage runs after it, seeing what the uses before the damage moved", () => {
+    const state = fighterVsGoblinBattle();
+    const ran: Ran[] = [];
+    const entries = [
+      recordingEntry(ran, "First", firstRef, fighterId, [goblinId]),
+      recordingEntry(ran, "Second", secondRef, fighterId),
+    ];
+    const fills = {
+      ...noFills,
+      orders: [orderFill([firstRef, damage, secondRef])],
+      decisions: [decisionFill(firstRef, "use")],
+    };
+    const before = resolveTriggeredUsesBeforeAttackDamage({
+      state,
+      fills,
+      point,
+      entries,
+    });
+    // The second use is not asked before the damage.
+    expect(before).toMatchObject({ tag: "ok", movedCreatureIds: [goblinId] });
+    expect(ran.map((entry) => entry.label)).toEqual(["First"]);
+    if (before.tag !== "ok")
+      throw new Error("Expected the uses before the damage.");
+    expect(
+      resolveTriggeredUsesAfterAttackDamage({
+        state: before.state,
+        fills,
+        afterDamage: before.afterDamage,
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      holes: [{ kind: "triggeredUseDecision", useRef: secondRef }],
+    });
+    expect(
+      resolveTriggeredUsesAfterAttackDamage({
+        state: before.state,
+        fills: {
+          ...fills,
+          decisions: [...fills.decisions, decisionFill(secondRef, "use")],
+        },
+        afterDamage: before.afterDamage,
+      }),
+    ).toMatchObject({ tag: "ok" });
+    expect(ran.map((entry) => entry.label)).toEqual(["First", "Second"]);
+    expect([...(ran[1]?.earlier.relocatedCreatureIds ?? [])]).toEqual([
+      goblinId,
+    ]);
+  });
+
+  test("a use ordered after the damage is not asked when the damage removed the creature it acts on", () => {
+    const state = fighterVsGoblinBattle();
+    const ran: Ran[] = [];
+    const fills = {
+      ...noFills,
+      orders: [orderFill([damage, firstRef])],
+    };
+    const before = resolveTriggeredUsesBeforeAttackDamage({
+      state,
+      fills,
+      point,
+      entries: [recordingEntry(ran, "First", firstRef, fighterId)],
+    });
+    if (before.tag !== "ok")
+      throw new Error("Expected the uses before the damage.");
+    const combatants = new Map(state.combatants);
+    combatants.delete(goblinId);
+    expect(
+      resolveTriggeredUsesAfterAttackDamage({
+        state: { ...state, combatants },
+        fills,
+        afterDamage: before.afterDamage,
+      }),
+    ).toMatchObject({ tag: "ok" });
+    expect(ran).toEqual([]);
   });
 });

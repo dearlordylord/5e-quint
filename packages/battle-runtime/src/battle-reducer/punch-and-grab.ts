@@ -83,6 +83,7 @@ export function punchAndGrabHitUseEntry(
     offeredTriggeredUse({
       useRef: hit.useRef,
       actorId: hit.attackerId,
+      actsOn: [input.targetId],
       label: "Punch and Grab",
     }),
     (_choice, earlier) => punchAndGrabUse(input, hit, steps, earlier),

@@ -110,6 +110,7 @@ export function stunningStrikeHitUseEntry(
     offeredTriggeredUse({
       useRef: hit.procedureRef,
       actorId: hit.actorId,
+      actsOn: [hit.targetId],
       label: "Stunning Strike",
     }),
     () => ({

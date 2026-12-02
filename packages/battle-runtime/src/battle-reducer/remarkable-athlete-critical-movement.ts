@@ -66,6 +66,7 @@ export function remarkableAthleteHitUseEntry(
     offeredTriggeredUse({
       useRef,
       actorId: input.actorId,
+      actsOn: [],
       label: "Remarkable Athlete",
     }),
     () => ({

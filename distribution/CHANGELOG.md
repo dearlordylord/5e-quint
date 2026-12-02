@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- At a weapon attack's hit (the Attack action's attacks and Reaction
+  attacks), the attack's damage is now one of the things ordered with the
+  hit's Triggered Uses (ASSUMPTIONS.md A88). The `triggeredUseOrder` hole and
+  fill are renamed `simultaneousEffectOrder`: the hole lists `effects`, each a
+  `triggeredUse` (`useRef`, owner and label) or the `attackDamage` ("The
+  attack's damage"), and the fill lists each of them once in `effects`. A hit
+  with one offered use now asks for this order too; a hit with none asks for
+  none. Uses ordered before the damage run before it is dealt, as before; a
+  use ordered after it is decided and run once the damage is dealt, before
+  Slow, and is skipped when the damage removed its owner or target. Brutal
+  Strike's extra die stays in the damage roll.
+
 - Two or more Triggered Uses offered at one Outcome Point of an attack are
   now ordered by the creature whose turn it is (Simultaneous Effects), also
   on a turn another creature attacks, with one new `triggeredUseOrder` hole

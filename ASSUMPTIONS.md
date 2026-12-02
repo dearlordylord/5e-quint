@@ -901,13 +901,28 @@ in that order comes, after the uses before it have been resolved in full,
 and knowing their results. The uses offered are the ones whose triggers fired
 at the point; a use's body acts on the battle as the uses before it left it.
 
+At a weapon attack's hit, the attack's damage is one of the things that happen
+at the same time, so it is ordered with the uses: a hit with one offered use
+asks for an order too, and a hit with none asks for none. The uses ordered
+before the damage run before it is dealt; the uses ordered after it are
+decided once it is dealt, each when its turn comes. A use whose owner or
+target the damage removed from the battle is skipped. Brutal Strike's extra
+die stays part of the attack's damage roll, not a separate thing in the order.
+Slow, whose trigger needs the damage dealt, comes after the whole set.
+
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Simultaneous Effects": "If two or more things happen at the same time on a
 turn, the person at the game table—player or GM—whose turn it is decides the
 order in which those things happen." The rule doesn't say whether the owners
 of optional uses commit to them before the order is played out or as each
 comes up. The model asks each when its turn comes, so a player chooses with
-what they know at that moment.
+what they know at that moment. The hit's effects ("If you hit a creature
+... you can push the creature") and the attack's damage both happen when the
+attack hits, and the rule doesn't say whether the damage is among the things
+ordered. The model orders it with them, and adds Brutal Strike's extra die
+("the target takes an extra 1d10 damage of the same type dealt by the
+weapon", `.references/srd-5.2.1/classes.md`, "Level 9: Brutal Strike") to the
+damage roll rather than ordering it apart.
 
 ## A89: Punch and Grab out of reach after an earlier use's move is spent without a grapple
 

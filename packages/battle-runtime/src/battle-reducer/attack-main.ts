@@ -102,8 +102,10 @@ import {
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import {
+  resolveTriggeredUsesAfterAttackDamage,
   triggeredUseFillsArePresent,
   triggeredUseFillsNameAttack,
+  type TriggeredUsesAfterAttackDamage,
 } from "./triggered-use-stage.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 
@@ -1924,6 +1926,7 @@ function resolveSelectedAttackBeforeDamage<
     state: attackRolledState,
     subject: input.subject,
     attacker,
+    targetId: target.combatantId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attack,
     hit,
@@ -2325,6 +2328,7 @@ function resolveSelectedAttackBeforeDamage<
       subject: input.subject,
       state: fixedDamageAppliedState,
       preDamageState: sapRedirectState,
+      afterDamage: hitUses.afterDamage,
       attacker,
       target,
       attack,
@@ -2333,6 +2337,7 @@ function resolveSelectedAttackBeforeDamage<
       fills: fillSet.triggeredUseFills,
     });
     if (fixedDamageUses.tag === "result") return fixedDamageUses.result;
+    const hitShovePushes = [...shovePushes, ...fixedDamageUses.shovePushes];
     const fixedDamageWithWeaponMasterySpeedReductionState =
       fixedDamageUses.state;
     const spent = spendAttackProcedure(
@@ -2373,7 +2378,7 @@ function resolveSelectedAttackBeforeDamage<
           handledInterruptTrigger: input.handledInterruptTrigger,
           attackResolvers: ATTACK_RESOLVERS,
         }),
-        shovePushes,
+        hitShovePushes,
       );
     const primaryAfterDamageReactionWindow = maybeOpenInterruptWindow(
       spent.state,
@@ -2405,7 +2410,7 @@ function resolveSelectedAttackBeforeDamage<
         handledInterruptTrigger: input.handledInterruptTrigger,
       },
     );
-    return withOpenHandTechniqueShovePushes(afterPrimaryDamage, shovePushes);
+    return withOpenHandTechniqueShovePushes(afterPrimaryDamage, hitShovePushes);
   }
   if (hit && fillSet.damageRoll == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2942,6 +2947,7 @@ function resolveSelectedAttackBeforeDamage<
       subject: input.subject,
       state: cunningStrike.state,
       preDamageState: sapRedirectState,
+      afterDamage: hitUses.afterDamage,
       attacker,
       target,
       attack,
@@ -2950,6 +2956,7 @@ function resolveSelectedAttackBeforeDamage<
       fills: fillSet.triggeredUseFills,
     });
     if (damageUses.tag === "result") return damageUses.result;
+    const hitShovePushes = [...shovePushes, ...damageUses.shovePushes];
     const damageWithWeaponMasterySpeedReductionState = damageUses.state;
     const spent = spendAttackProcedure(
       battleStateAfterBrutalStrikeAttackCompletion(
@@ -2989,7 +2996,7 @@ function resolveSelectedAttackBeforeDamage<
           handledInterruptTrigger: input.handledInterruptTrigger,
           attackResolvers: ATTACK_RESOLVERS,
         }),
-        shovePushes,
+        hitShovePushes,
       );
     const primaryAfterDamageReactionWindow = maybeOpenInterruptWindow(
       spent.state,
@@ -3019,7 +3026,7 @@ function resolveSelectedAttackBeforeDamage<
         fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
         handledInterruptTrigger: input.handledInterruptTrigger,
       }),
-      shovePushes,
+      hitShovePushes,
     );
   }
 
@@ -3073,6 +3080,7 @@ function weaponMasteryGrazeMissDamage(input: {
   readonly state: BattleState;
   readonly subject: BattleAttackHostSubject;
   readonly attacker: BattleCreatureState;
+  readonly targetId: CombatantId;
   readonly attackRollHoleId: BattleHoleId;
   readonly attack: SupportedAttackActionOption;
   readonly grantedBy: AttackGrant;
@@ -3104,8 +3112,9 @@ function weaponMasteryGrazeMissDamage(input: {
 }
 
 /**
- * The uses at the primary attack's damage-dealt point (Slow), or the result
- * that stops the attack first: their decision hole, or a fill they can't take.
+ * The uses at the primary attack's hit that its order put after the damage,
+ * then the uses at its damage-dealt point (Slow), or the result that stops the
+ * attack first: a decision hole or step, or a fill they can't take.
  */
 function weaponMasteryUsesAfterDamage(input: {
   readonly invalidFillState: BattleState;
@@ -3122,11 +3131,41 @@ function weaponMasteryUsesAfterDamage(input: {
   readonly grantedBy: AttackGrant;
   readonly damageAmount: number;
   readonly fills: TriggeredUseFills;
+  readonly afterDamage: TriggeredUsesAfterAttackDamage;
 }):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
-  | { readonly tag: "ok"; readonly state: BattleState } {
-  const uses = resolveWeaponMasteryDamageDealtUses({
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      readonly shovePushes: readonly BattleShovePushOutcome[];
+    } {
+  const hitUses = resolveTriggeredUsesAfterAttackDamage({
     state: input.state,
+    fills: input.fills,
+    afterDamage: input.afterDamage,
+  });
+  if (hitUses.tag === "needsHoles") {
+    return {
+      tag: "result",
+      result: needsHolesResult(
+        input.preDamageState,
+        input.subject,
+        hitUses.holes,
+      ),
+    };
+  }
+  if (hitUses.tag === "invalid") {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.invalidFillState,
+        "invalidFill",
+        hitUses.message,
+      ),
+    };
+  }
+  const uses = resolveWeaponMasteryDamageDealtUses({
+    state: hitUses.state,
     attacker: input.attacker,
     target: input.target,
     attack: input.attack,
@@ -3136,7 +3175,11 @@ function weaponMasteryUsesAfterDamage(input: {
     damageAmount: input.damageAmount,
   });
   return Match.value(uses).pipe(
-    byTag("ok", ({ state }) => ({ tag: "ok" as const, state })),
+    byTag("ok", ({ state }) => ({
+      tag: "ok" as const,
+      state,
+      shovePushes: hitUses.shovePushes,
+    })),
     byTag("needsHoles", ({ holes }) => ({
       tag: "result" as const,
       result: needsHolesResult(input.preDamageState, input.subject, holes),
@@ -4796,6 +4839,7 @@ function resolveHuntersPreyHordeBreakerMiss(input: {
     state: rolledState,
     subject: input.subject,
     attacker,
+    targetId: target.combatantId,
     attack,
     hit,
     grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,

@@ -2,7 +2,10 @@
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  withSimultaneousEffectOrder,
+} from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.stunning-strike
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.CONDITION_ROLL_MODE
 import {
@@ -349,8 +352,10 @@ describe("battle runtime: Stunning Strike", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
+      // The stored order put Stunning Strike before the damage; with no
+      // Focus left, the damage is the only thing at the hit.
       message:
-        "A triggered use decision names a use the attackHit outcome did not offer.",
+        "A simultaneous effect order names the attackHit outcome, where fewer than two things happen.",
     });
     const actor = nextMonkTurn.state.combatants.get(fighterId);
     expect(
@@ -509,10 +514,14 @@ function stunningStrikeHitWindow(state = stunningStrikeBattle()): {
     }),
     "attackRoll",
   );
-  const hitFills = [
+  const rolled = [
     targetFill(target, goblinId),
     attackRollFill(roll, { total: 20, naturalD20: 15 }),
   ];
+  const hitFills = withSimultaneousEffectOrder(
+    resolveBattleSubject({ state, subject, fills: rolled }),
+    rolled,
+  );
   const decision = requireHole(
     resolveBattleSubject({ state, subject, fills: hitFills }),
     "triggeredUseDecision",
@@ -534,13 +543,17 @@ function resolveBattleSubjectAfterHit(state: BattleState) {
     }),
     "attackRoll",
   );
+  const rolled = [
+    targetFill(target, goblinId),
+    attackRollFill(roll, { total: 20, naturalD20: 15 }),
+  ];
   return resolveBattleSubject({
     state,
     subject,
-    fills: [
-      targetFill(target, goblinId),
-      attackRollFill(roll, { total: 20, naturalD20: 15 }),
-    ],
+    fills: withSimultaneousEffectOrder(
+      resolveBattleSubject({ state, subject, fills: rolled }),
+      rolled,
+    ),
   });
 }
 

@@ -8568,8 +8568,8 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
       "followUpTaskIds": [],
-      "holeKind": "triggeredUseOrder",
-      "id": "BattleTriggeredUseOrderHole",
+      "holeKind": "simultaneousEffectOrder",
+      "id": "BattleSimultaneousEffectOrderHole",
       "reason": "Two or more Triggered Uses offered at one point of one attack happen at the same time, so the creature whose turn it is orders them (Simultaneous Effects), also on a turn another creature attacks; each use is then decided when its turn in that order comes.",
       "subject": "battle-hole-family"
     },
@@ -8870,9 +8870,9 @@
     {
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
-      "fillKind": "triggeredUseOrder",
+      "fillKind": "simultaneousEffectOrder",
       "followUpTaskIds": [],
-      "id": "triggeredUseOrder",
+      "id": "simultaneousEffectOrder",
       "reason": "The order of the uses offered at one point lists each of them once. An order at a point that offered fewer than two uses, or that leaves out or repeats a use, is invalid.",
       "subject": "battle-fill-kind"
     },

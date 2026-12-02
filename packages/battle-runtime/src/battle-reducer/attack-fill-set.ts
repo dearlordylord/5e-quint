@@ -395,7 +395,7 @@ function triggeredUseAdmissionError(
       ),
     ),
     Match.when({ tag: "duplicate", fill: "order" }, () =>
-      selectedAttackFillError("A triggered use order was filled twice."),
+      selectedAttackFillError("A simultaneous effect order was filled twice."),
     ),
     Match.when({ tag: "duplicate", fill: "decision" }, () =>
       selectedAttackFillError("A triggered use decision was filled twice."),
@@ -455,7 +455,7 @@ const SELECTED_ATTACK_SUPPORTED_FILL_KINDS = [
   "targetingSaveInterdictionOutcome",
   "unitFeatureDecision",
   "triggeredUseDecision",
-  "triggeredUseOrder",
+  "simultaneousEffectOrder",
   "movement",
   "targetChoice",
   "objectTargetChoice",
@@ -516,7 +516,7 @@ function processSelectedAttackSupportedFill(input: {
     ),
     /* v8 ignore start -- @preserve -- Internal invariant: triggered use decisions and orders are admitted above. */
     Match.when({ kind: "triggeredUseDecision" }, () => null),
-    Match.when({ kind: "triggeredUseOrder" }, () => null),
+    Match.when({ kind: "simultaneousEffectOrder" }, () => null),
     /* v8 ignore stop -- @preserve */
     Match.when({ kind: "movement" }, (value) =>
       processMovementFill(value, context),

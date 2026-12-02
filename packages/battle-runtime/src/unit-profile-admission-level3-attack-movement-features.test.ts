@@ -1,5 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  simultaneousEffectOrderFill,
+} from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { castFlyAndAdvanceToCasterTurnForTest } from "./spell-effect-fixture.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L13UG-A18 fighter_remarkable_athlete monk_open_hand_technique paladin_sacred_weapon ranger_hunters_prey rogue_steady_aim wizard_potent_cantrip
@@ -750,11 +753,21 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       total: 20,
       naturalD20: 20,
     });
+    const order = simultaneousEffectOrderFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: state,
+          subject: prefix.subject,
+          fills: [prefix.target, critical],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireResultHole(
       resolveBattleSubject({
         state,
         subject: prefix.subject,
-        fills: [prefix.target, critical],
+        fills: [prefix.target, critical, order],
       }),
       "triggeredUseDecision",
     );
@@ -770,6 +783,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
+          order,
           remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
@@ -788,6 +802,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         prefix.target,
         critical,
+        order,
         remarkableAthleteDecisionFill(decision, "use"),
         movementFill(movement, {
           distanceFeet: 10,
@@ -811,11 +826,21 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       total: 20,
       naturalD20: 20,
     });
+    const order = simultaneousEffectOrderFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: state,
+          subject: prefix.subject,
+          fills: [prefix.target, critical],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireResultHole(
       resolveBattleSubject({
         state,
         subject: prefix.subject,
-        fills: [prefix.target, critical],
+        fills: [prefix.target, critical, order],
       }),
       "triggeredUseDecision",
     );
@@ -826,6 +851,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
+          order,
           remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
@@ -875,6 +901,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
+          order,
           remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             speedKind: "fly",
@@ -891,6 +918,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         prefix.target,
         critical,
+        order,
         remarkableAthleteDecisionFill(decision, "use"),
         movementFill(movement, {
           speedKind: "fly",
@@ -1388,11 +1416,21 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       total: 20,
       naturalD20: 20,
     });
+    const order = simultaneousEffectOrderFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: state,
+          subject: prefix.subject,
+          fills: [prefix.target, critical],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireResultHole(
       resolveBattleSubject({
         state,
         subject: prefix.subject,
-        fills: [prefix.target, critical],
+        fills: [prefix.target, critical, order],
       }),
       "triggeredUseDecision",
     );
@@ -1402,6 +1440,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         prefix.target,
         critical,
+        order,
         remarkableAthleteDecisionFill(decision, "decline"),
       ],
     });
@@ -1420,11 +1459,21 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       total: 20,
       naturalD20: 20,
     });
+    const order = simultaneousEffectOrderFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: state,
+          subject: prefix.subject,
+          fills: [prefix.target, critical],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireResultHole(
       resolveBattleSubject({
         state,
         subject: prefix.subject,
-        fills: [prefix.target, critical],
+        fills: [prefix.target, critical, order],
       }),
       "triggeredUseDecision",
     );
@@ -1435,6 +1484,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
+          order,
           remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
@@ -1448,6 +1498,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
+          order,
           remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 16,
@@ -1467,6 +1518,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
+          order,
           remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 10,

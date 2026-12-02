@@ -89,9 +89,11 @@ import {
   supportedBattleUnitRef,
   statBlockRecord,
   triggeredUseDecisionFill,
-  triggeredUseOrderFill,
+  simultaneousEffectOrderFill,
   unitLibrary,
   weaponMasteryUseDecisionHoleIdForTest,
+  withSimultaneousEffectOrder,
+  withHitOrder,
 } from "./battle-runtime.test-support.ts";
 import { WEAPON_MASTERY_PUSH_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 import { battleAmmunitionStock } from "./index.ts";
@@ -713,12 +715,24 @@ describe("battle runtime: Weapon Mastery", () => {
       "attackRoll",
     );
     const roll = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: state,
+          subject: subject,
+          fills: [target, replacement, roll],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const pushDecision = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [target, replacement, roll],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state,
+          subject,
+          fills: [target, replacement, roll, order],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(pushDecision).toMatchObject({
@@ -732,7 +746,7 @@ describe("battle runtime: Weapon Mastery", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [target, replacement, roll, usePush],
+        fills: [target, replacement, roll, order, usePush],
       }),
       "rolledDice",
     );
@@ -744,6 +758,7 @@ describe("battle runtime: Weapon Mastery", () => {
           target,
           replacement,
           roll,
+          order,
           usePush,
           damageRollFill(damageHole, 1),
         ],
@@ -757,6 +772,7 @@ describe("battle runtime: Weapon Mastery", () => {
           target,
           replacement,
           roll,
+          order,
           triggeredUseDecisionFill(pushDecision, "decline"),
           damageRollFill(damageHole, 1),
         ],
@@ -837,16 +853,22 @@ describe("battle runtime: Weapon Mastery", () => {
         subject,
         fills: [target, replacement, roll],
       }),
-      "triggeredUseOrder",
+      "simultaneousEffectOrder",
     );
     const athleteFirst = [
       target,
       replacement,
       roll,
-      triggeredUseOrderFill(order, ["Remarkable Athlete", "Use Push"]),
+      simultaneousEffectOrderFill(order, [
+        "Remarkable Athlete",
+        "Use Push",
+        "The attack's damage",
+      ]),
     ];
     const athleteDecision = requireHole(
-      resolveBattleSubject({ state, subject, fills: athleteFirst }),
+      resolveBattleSubject(
+        withHitOrder({ state, subject, fills: athleteFirst }),
+      ),
       "triggeredUseDecision",
     );
     const throughAthleteDecision = [
@@ -865,7 +887,9 @@ describe("battle runtime: Weapon Mastery", () => {
       }),
     ];
     const pushDecision = requireHole(
-      resolveBattleSubject({ state, subject, fills: throughMove }),
+      resolveBattleSubject(
+        withHitOrder({ state, subject, fills: throughMove }),
+      ),
       "triggeredUseDecision",
     );
     expect(pushDecision).toMatchObject({ label: "Use Push" });
@@ -1191,13 +1215,21 @@ describe("battle runtime: Weapon Mastery", () => {
     const subject = fighterAttackSubject(state, "Quarterstaff");
     const targetHole = attackInitialTargetHole(state, subject);
     const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
-    const hitFills = [
+    const hitRolledFills = [
       targetFill(targetHole, goblinId),
       attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
 
     const decision = requireHole(
-      resolveBattleSubject({ state, subject, fills: hitFills }),
+      resolveBattleSubject(withHitOrder({ state, subject, fills: hitFills })),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -1240,12 +1272,20 @@ describe("battle runtime: Weapon Mastery", () => {
     const subject = fighterAttackSubject(state, "Quarterstaff");
     const targetHole = attackInitialTargetHole(state, subject);
     const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
-    const hitFills = [
+    const hitRolledFills = [
       targetFill(targetHole, goblinId),
       attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state, subject, fills: hitFills }),
+      resolveBattleSubject(withHitOrder({ state, subject, fills: hitFills })),
       "triggeredUseDecision",
     );
     const useTopple = triggeredUseDecisionFill(decision, "use");
@@ -1365,8 +1405,14 @@ describe("battle runtime: Weapon Mastery", () => {
     const target = targetFill(targetHole, goblinId);
     const hit = attackRollFill(rollHole, { total: 15, naturalD20: 10 });
     const miss = attackRollFill(rollHole, { total: 5, naturalD20: 4 });
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [target, hit] }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state, subject, fills: [target, hit] }),
+      resolveBattleSubject({ state, subject, fills: [target, hit, order] }),
       "triggeredUseDecision",
     );
     if (decision.kind !== "triggeredUseDecision") {
@@ -1374,7 +1420,11 @@ describe("battle runtime: Weapon Mastery", () => {
     }
     const useTopple = triggeredUseDecisionFill(decision, "use");
     const saveHole = requireHole(
-      resolveBattleSubject({ state, subject, fills: [target, hit, useTopple] }),
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, hit, order, useTopple],
+      }),
       "savingThrowOutcome",
     );
     const failedSave = savingThrowOutcomeFill(saveHole, [
@@ -1384,13 +1434,14 @@ describe("battle runtime: Weapon Mastery", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [target, hit, useTopple, failedSave],
+        fills: [target, hit, order, useTopple, failedSave],
       }),
       "rolledDice",
     );
     const hitFills = [
       target,
       hit,
+      order,
       useTopple,
       failedSave,
       damageRollFill(damageHole, 1),
@@ -1498,12 +1549,22 @@ describe("battle runtime: Weapon Mastery", () => {
       targetHole,
       subject,
     );
-    const hitFills = [
+    const hitRolledFills = [
       targetFill(targetHole, goblinId),
       attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: eligibleState,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state: eligibleState, subject, fills: hitFills }),
+      resolveBattleSubject(
+        withHitOrder({ state: eligibleState, subject, fills: hitFills }),
+      ),
       "triggeredUseDecision",
     );
     const useTopple = triggeredUseDecisionFill(decision, "use");
@@ -1548,7 +1609,7 @@ describe("battle runtime: Weapon Mastery", () => {
           attack: testQuarterstaffAttack(),
         }),
         subject,
-        attack: hitFills,
+        attack: hitRolledFills,
       },
       {
         state: fighterVsGoblinBattle({
@@ -1556,7 +1617,7 @@ describe("battle runtime: Weapon Mastery", () => {
           attack: testQuarterstaffAttack(),
         }),
         subject,
-        attack: hitFills,
+        attack: hitRolledFills,
       },
       {
         state: nonToppleWeaponState,
@@ -2032,11 +2093,13 @@ describe("battle runtime: Weapon Mastery", () => {
       rollMode: "disadvantage",
     });
     const remarkableAthleteDecision = requireHole(
-      resolveBattleSubject({
-        state: fighterTurn,
-        subject,
-        fills: [...throughSecondTarget, criticalCleaveRoll],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: fighterTurn,
+          subject,
+          fills: [...throughSecondTarget, criticalCleaveRoll],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(remarkableAthleteDecision).toMatchObject({

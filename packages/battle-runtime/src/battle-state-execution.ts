@@ -7692,30 +7692,45 @@ export type BattleTriggeredUseDecisionHole = {
   readonly point: BattleAttackOutcomePoint;
   readonly choices: TriggeredUseDecisionChoices;
 };
-/** One use offered at a point, as the point's order hole lists it. */
-export type BattleTriggeredUseOrderOption = {
-  readonly useRef: BattleProcedureExecutionRef;
-  /** The creature whose use it is. */
-  readonly actorId: CombatantId;
-  readonly label: string;
-};
 /**
- * Two or more uses offered at one point of an attack happen at the same time,
- * so the creature whose turn it is orders them (Simultaneous Effects), even
- * when the attack is made on that creature's turn by someone else.
+ * One thing that happens at a point, as the point's order hole lists it: a
+ * use its trigger offered there, or, at a weapon attack's hit, the attack's
+ * own damage (ASSUMPTIONS.md A88).
  */
-export type BattleTriggeredUseOrderHole = {
+export type BattleSimultaneousEffectOrderOption =
+  | {
+      readonly kind: "triggeredUse";
+      readonly useRef: BattleProcedureExecutionRef;
+      /** The creature whose use it is. */
+      readonly actorId: CombatantId;
+      readonly label: string;
+    }
+  | { readonly kind: "attackDamage"; readonly label: string };
+/** One thing that happens at a point, as an order fill names it. */
+export type BattleSimultaneousEffectRef =
+  | {
+      readonly kind: "triggeredUse";
+      readonly useRef: BattleProcedureExecutionRef;
+    }
+  | { readonly kind: "attackDamage" };
+/**
+ * Two or more things that happen at one point of an attack (the uses offered
+ * there, and at a weapon attack's hit its damage) happen at the same time, so
+ * the creature whose turn it is orders them (Simultaneous Effects), even when
+ * the attack is made on that creature's turn by someone else.
+ */
+export type BattleSimultaneousEffectOrderHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
-  readonly kind: "triggeredUseOrder";
+  readonly kind: "simultaneousEffectOrder";
   readonly label: string;
   /** The creature whose turn it is, who orders. */
   readonly actorId: CombatantId;
   readonly point: BattleAttackOutcomePoint;
-  readonly uses: readonly [
-    BattleTriggeredUseOrderOption,
-    BattleTriggeredUseOrderOption,
-    ...BattleTriggeredUseOrderOption[],
+  readonly effects: readonly [
+    BattleSimultaneousEffectOrderOption,
+    BattleSimultaneousEffectOrderOption,
+    ...BattleSimultaneousEffectOrderOption[],
   ];
 };
 export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
@@ -8120,7 +8135,7 @@ export type BattleHole =
   | BattleTemporaryHitPointChoiceHole
   | BattleTurnStartHeroicInspirationChoiceHole
   | BattleTriggeredUseDecisionHole
-  | BattleTriggeredUseOrderHole
+  | BattleSimultaneousEffectOrderHole
   | BattlePersistentAreaSourceTurnTranslationHole
   | BattleMovementHole
   | BattleControlledVerticalSuspensionAltitudeChangeHole
@@ -8290,15 +8305,15 @@ export type BattleTriggeredUseDecisionFill = {
   readonly holeId: BattleHoleId;
   readonly value: TriggeredUseChoice;
 };
-/** The order the turn's creature gives the uses offered at one point. */
-export type BattleTriggeredUseOrderFill = {
-  readonly kind: "triggeredUseOrder";
+/** The order the turn's creature gives the things that happen at one point. */
+export type BattleSimultaneousEffectOrderFill = {
+  readonly kind: "simultaneousEffectOrder";
   readonly holeId: BattleHoleId;
   readonly value: {
-    readonly useRefs: readonly [
-      BattleProcedureExecutionRef,
-      BattleProcedureExecutionRef,
-      ...BattleProcedureExecutionRef[],
+    readonly effects: readonly [
+      BattleSimultaneousEffectRef,
+      BattleSimultaneousEffectRef,
+      ...BattleSimultaneousEffectRef[],
     ];
   };
 };
@@ -8326,7 +8341,7 @@ export type TriggeredUseFollowUpFill = Extract<
  * point's uses, decisions, and the follow-ups chosen uses ask for.
  */
 export type TriggeredUseFills = {
-  readonly orders: readonly BattleTriggeredUseOrderFill[];
+  readonly orders: readonly BattleSimultaneousEffectOrderFill[];
   readonly decisions: readonly BattleTriggeredUseDecisionFill[];
   readonly followUps: readonly TriggeredUseFollowUpFill[];
 };
@@ -8349,7 +8364,7 @@ export type BattleFill =
   | BattleTemporaryHitPointChoiceFill
   | BattleTurnStartHeroicInspirationChoiceFill
   | BattleTriggeredUseDecisionFill
-  | BattleTriggeredUseOrderFill
+  | BattleSimultaneousEffectOrderFill
   | {
       readonly kind: "readyDeclaration";
       readonly holeId: BattleHoleId;

@@ -107,6 +107,7 @@ function offeredWeaponMasteryUse(
         ...offeredTriggeredUse({
           useRef: selection.procedureRef,
           actorId: input.attacker.combatantId,
+          actsOn: [input.target.combatantId],
           label: weaponMasteryUseLabel(supportProfile),
         }),
         selection,
