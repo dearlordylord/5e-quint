@@ -471,7 +471,7 @@ const classScaling = levelScalingAxis("class", ClassLevel);
 const slotScaling = levelScalingAxis("slot", CheckedSpellSlotLevel);
 const subclassScaling = levelScalingAxis("subclass", ClassLevel);
 
-function thresholdTiers<Value extends Schema.Constraint>(value: Value) {
+function buildThresholdTiers<Value extends Schema.Constraint>(value: Value) {
   return Schema.Union([
     proficiencyScaling.thresholdTiers(value),
     characterScaling.thresholdTiers(value),
@@ -480,6 +480,19 @@ function thresholdTiers<Value extends Schema.Constraint>(value: Value) {
     subclassScaling.thresholdTiers(value),
   ]);
 }
+
+type ThresholdTiersSchema<Value extends Schema.Constraint> = ReturnType<
+  typeof buildThresholdTiers<Value>
+>;
+
+const thresholdTiers: <Value extends Schema.Constraint>(
+  value: Value,
+) => Schema.Codec<
+  ThresholdTiersSchema<Value>["Type"],
+  ThresholdTiersSchema<Value>["Encoded"],
+  ThresholdTiersSchema<Value>["DecodingServices"],
+  ThresholdTiersSchema<Value>["EncodingServices"]
+> = buildThresholdTiers;
 
 function linearPerLevel<
   Base extends Schema.Constraint,
@@ -494,7 +507,11 @@ function linearPerLevel<
   ]);
 }
 
-const LinearPerLevelNumberSchema = linearPerLevel(Schema.Finite, Schema.Finite);
+const LinearPerLevelNumber = linearPerLevel(Schema.Finite, Schema.Finite);
+const LinearPerLevelNumberSchema: Schema.Codec<
+  typeof LinearPerLevelNumber.Type,
+  typeof LinearPerLevelNumber.Encoded
+> = LinearPerLevelNumber;
 export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
 export const TargetCountThresholdTiersSchema = thresholdTiers(
   PositiveIntegerSchema,
