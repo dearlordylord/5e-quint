@@ -27,10 +27,7 @@ import {
   type BattleSpellExecutionSource,
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
-import {
-  BattleSpellEffectLevel,
-  parseBattleSpellEffectLevel,
-} from "../spells-effective-level.ts";
+import { BattleSpellEffectLevel } from "../spells-effective-level.ts";
 import {
   LeveledSpellInvocationResourceSchema,
   MovementFeet,
@@ -99,7 +96,8 @@ const MAGICAL_DARKNESS_LEVEL = 2 as const;
 const MAGICAL_DARKNESS_RANGE_FEET = 60 as const;
 const MAGICAL_DARKNESS_DURATION_MINUTES = 10 as const;
 const MAGICAL_DARKNESS_RADIUS_FEET = 15 as const;
-const MAGICAL_DARKNESS_DISPEL_LIGHT_MAX_SPELL_LEVEL = 2 as const;
+const MAGICAL_DARKNESS_DISPEL_LIGHT_MAX_SPELL_LEVEL =
+  BattleSpellEffectLevel.make(2);
 const MAGICAL_DARKNESS_MATERIAL = "bat fur and a piece of coal" as const;
 
 type MagicalDarknessPointOriginMechanicsFacts = SpellProcedureMechanicsFacts & {
@@ -448,37 +446,29 @@ function darknessEffectIsSupported(
   );
 }
 
-function dispelLightEffectLevel(
-  operation: MagicalDarknessPointOriginOperation | undefined,
-): BattleSpellEffectLevel | undefined {
-  if (
-    operation?.effect.kind !==
-      "end_overlapping_spell_created_bright_or_dim_light" ||
-    !spellMechanicsObjectHasOnlyKeys(
-      operation.effect,
-      DISPEL_LIGHT_EFFECT_FIELDS,
-    )
-  )
-    return undefined;
-  return (
-    parseBattleSpellEffectLevel(operation.effect.maxSpellLevel) ?? undefined
-  );
-}
-
 function magicalDarknessDispelLightProjection(
   operation: MagicalDarknessPointOriginOperation | undefined,
   ordinal: PositiveInteger,
 ): MagicalDarknessSourceFactProjection<BattleSpellEffectLevel> {
-  const maxSpellLevel = dispelLightEffectLevel(operation);
-  return maxSpellLevel === MAGICAL_DARKNESS_DISPEL_LIGHT_MAX_SPELL_LEVEL
-    ? { tag: "parsed", fact: maxSpellLevel }
-    : {
-        tag: "unsupported",
-        issue: {
-          failedFact: "dispelLightEffect",
-          mechanicsPath: spellOngoingOperationEffectPath(ordinal),
-        },
-      };
+  const effect = operation?.effect;
+  if (
+    effect?.kind === "end_overlapping_spell_created_bright_or_dim_light" &&
+    spellMechanicsObjectHasOnlyKeys(effect, DISPEL_LIGHT_EFFECT_FIELDS) &&
+    effect.maxSpellLevel === MAGICAL_DARKNESS_DISPEL_LIGHT_MAX_SPELL_LEVEL
+  ) {
+    return {
+      tag: "parsed",
+      fact: MAGICAL_DARKNESS_DISPEL_LIGHT_MAX_SPELL_LEVEL,
+    };
+  }
+
+  return {
+    tag: "unsupported",
+    issue: {
+      failedFact: "dispelLightEffect",
+      mechanicsPath: spellOngoingOperationEffectPath(ordinal),
+    },
+  };
 }
 
 function magicalDarknessOperationOrdinals(input: {

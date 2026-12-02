@@ -289,7 +289,7 @@ describe("magicalDarknessPointOrigin static admission", () => {
           "end_overlapping_spell_created_bright_or_dim_light"
             ? {
                 ...operation,
-                effect: { ...operation.effect, maxSpellLevel: 3 },
+                effect: { ...operation.effect, maxSpellLevel: 3 as const },
               }
             : operation,
         ),

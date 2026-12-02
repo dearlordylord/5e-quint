@@ -21,6 +21,7 @@ import {
   AnchorTargetSchema,
   CreatureSpeedSchema,
   DurationSchema,
+  EffectAtomSchema,
   ModalActivationMechanicsSchema,
   PassiveHitInterceptMechanicsSchema,
   ReanimationSlotEntrySchema,
@@ -86,6 +87,17 @@ describe("Surface spell schema readers", () => {
       });
     },
   );
+
+  test("checks the spell level of light dispelled by magical Darkness", () => {
+    const kind = "end_overlapping_spell_created_bright_or_dim_light";
+    for (const maxSpellLevel of [0, 2, 9]) {
+      const effect = { kind, maxSpellLevel };
+      expect(decode(EffectAtomSchema, effect)).toEqual(effect);
+    }
+    for (const maxSpellLevel of [-1, 1.5, 10]) {
+      expect(() => decode(EffectAtomSchema, { kind, maxSpellLevel })).toThrow();
+    }
+  });
 
   test("keeps challenge rating tiers in the authored challenge rating domain", () => {
     const decodeRatings = Schema.decodeUnknownSync(

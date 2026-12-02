@@ -2006,7 +2006,7 @@ type EffectAtom =
   | { readonly kind: "reveal_save_outcome_to_caster" }
   | {
       readonly kind: "end_overlapping_spell_created_bright_or_dim_light";
-      readonly maxSpellLevel: number;
+      readonly maxSpellLevel: typeof SpellLevelSchema.Type;
     }
   | {
       readonly kind: "area_anchor_or_layering_requirement";
@@ -4706,7 +4706,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal(
             "end_overlapping_spell_created_bright_or_dim_light",
           ),
-          maxSpellLevel: Schema.Finite,
+          maxSpellLevel: SpellLevelSchema,
         }),
         Schema.Struct({
           kind: Schema.Literal("area_anchor_or_layering_requirement"),
