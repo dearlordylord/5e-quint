@@ -9,7 +9,7 @@ import type {
   BattleTargetSpatialFact,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
-import { TRIGGERED_USE_DECISION_CHOICES } from "../battle-state-execution.ts";
+import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 import {
   applyWeaponMasteryPushOnHit,
   applyWeaponMasterySapOnHit,
@@ -75,7 +75,7 @@ function weaponMasteryUseLabel(
 
 /** An offered mastery use, with the attack its mastery was selected for. */
 type OfferedWeaponMasteryUse = OfferedTriggeredUse<
-  typeof TRIGGERED_USE_DECISION_CHOICES
+  typeof USE_OR_DECLINE_CHOICES
 > & {
   readonly selection: NonNullable<
     ReturnType<typeof selectedWeaponMasteryProperty>

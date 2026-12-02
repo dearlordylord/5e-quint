@@ -194,6 +194,15 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     slow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     use: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
   },
+  triggeredUseDecisionChoices: {
+    applyConditionOnFailedSave: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    decline: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    denyOpportunityAttacks: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    forceful_blow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    hamstring_blow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    pushAwayOnFailedSave: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    use: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+  },
   interruptDecisions: {
     decline: tool("decline_reaction"),
     resolve: refine("interruptSelections"),

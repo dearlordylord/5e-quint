@@ -75,6 +75,9 @@ function retaliationBattle(
       "characterUnitRefs" | "weaponMasteries" | "attack"
     >
   > = grazeSeed,
+  extra: Pick<Parameters<typeof characterSeed>[0], "resources"> & {
+    readonly classLevels?: Parameters<typeof characterSeed>[0]["classLevels"];
+  } = {},
 ): BattleState {
   const unit = unitLibrary.requireUnit("barbarian_retaliation");
   const profiles = battleUnitSupportProfilesForUnit({ unit });
@@ -85,8 +88,12 @@ function retaliationBattle(
       statBlockCreatureInit({ initiative: 20 }),
       characterSeed({
         ...seed,
+        ...extra,
         initiative: 10,
-        classLevels: [{ className: "barbarian", level: 10 }],
+        classLevels: [
+          { className: "barbarian", level: 10 },
+          ...(extra.classLevels ?? []),
+        ],
         unitFeatures: [
           characterBattleFeatureInitForTest(unit, [
             { className: "barbarian", level: classLevel(10) },
@@ -609,6 +616,43 @@ describe("reaction attack Graze", () => {
 
 // SRD 5.2.1 equipment.md, Mastery Properties: a mastery property applies to
 // any attack with the weapon, so a Reaction attack carries Topple and Sap too.
+function stunningStrikeUnitRefs(): NonNullable<
+  Parameters<typeof characterSeed>[0]["characterUnitRefs"]
+> {
+  const stunningStrike = unitLibrary.requireUnit("monk_stunning_strike");
+  const support = battleStunningStrikeSupportForUnit(stunningStrike);
+  if (support === null || support === "unsupported") {
+    throw new Error("Expected Stunning Strike support profile.");
+  }
+  return [{ unit: stunningStrike, supportProfiles: [support] }];
+}
+
+function stunningStrikeMonkBattle(): BattleState {
+  return startBattleRight({
+    battleId: battleId("reaction-stunning-strike"),
+    combatants: [
+      characterSeed({
+        initiative: 20,
+        classLevels: [{ className: "monk", level: 5 }],
+        resources: [monksFocusResource({ usesRemaining: 2 })],
+        characterUnitRefs: stunningStrikeUnitRefs(),
+        attack: testQuarterstaffAttack(),
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+}
+
+/** The Monk's resource uses: Focus is the only resource these battles give. */
+function resourceUsesRemaining(
+  state: BattleState,
+): readonly (number | undefined)[] {
+  const monk = state.combatants.get(fighterId);
+  return monk?.origin.kind === "character"
+    ? monk.origin.resources.map((resource) => resource.usesRemaining)
+    : [];
+}
+
 describe("reaction attack Weapon Mastery uses", () => {
   const toppleState = () =>
     fighterVsGoblinBattle({
@@ -865,29 +909,9 @@ describe("reaction attack Weapon Mastery uses", () => {
   // creature with a Monk weapon or an Unarmed Strike". An Opportunity Attack
   // with a Quarterstaff (a Simple Melee weapon) is such a hit.
   test("an Opportunity Attack offers Stunning Strike at its hit", () => {
-    const stunningStrike = unitLibrary.requireUnit("monk_stunning_strike");
-    const support = battleStunningStrikeSupportForUnit(stunningStrike);
-    if (support === null || support === "unsupported") {
-      throw new Error("Expected Stunning Strike support profile.");
-    }
     const { started, subject, facts } = beginReaction(
       "opportunityAttack",
-      () =>
-        startBattleRight({
-          battleId: battleId("reaction-stunning-strike"),
-          combatants: [
-            characterSeed({
-              initiative: 20,
-              classLevels: [{ className: "monk", level: 5 }],
-              resources: [monksFocusResource({ usesRemaining: 2 })],
-              characterUnitRefs: [
-                { unit: stunningStrike, supportProfiles: [support] },
-              ],
-              attack: testQuarterstaffAttack(),
-            }),
-            statBlockCreatureInit({ initiative: 10 }),
-          ],
-        }),
+      stunningStrikeMonkBattle,
       false,
       "Quarterstaff",
     );
@@ -935,6 +959,93 @@ describe("reaction attack Weapon Mastery uses", () => {
       resolved.snapshot.combatants.find((c) => c.combatantId === goblinId)
         ?.conditions,
     ).toContain("stunned");
+    expect(resourceUsesRemaining(started.state)).toEqual([2]);
+    expect(resourceUsesRemaining(resolved.state)).toEqual([1]);
+  });
+
+  test("an Opportunity Attack offers no Stunning Strike once the Monk used it this turn", () => {
+    const { started, subject, facts } = beginReaction(
+      "opportunityAttack",
+      stunningStrikeMonkBattle,
+      false,
+      "Quarterstaff",
+    );
+    const hitFills = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    const usedState: BattleState = {
+      ...started.state,
+      currentTurnResources: {
+        ...started.state.currentTurnResources,
+        stunningStrikesUsedThisTurn: [
+          { attackerId: fighterId, procedureRef: decision.useRef },
+        ],
+      },
+    };
+    requireHole(
+      resolveBattleSubject({ state: usedState, subject, fills: hitFills }),
+      "rolledDice",
+    );
+  });
+
+  test("a readied attack offers Stunning Strike at its hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "releaseReadiedAttack",
+      stunningStrikeMonkBattle,
+      false,
+      "Quarterstaff",
+    );
+    const decision = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Stunning Strike",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
+  });
+
+  test("a Retaliation attack offers Stunning Strike at its hit", () => {
+    const { started, subject, facts } = beginReaction(
+      "retaliationAttack",
+      () =>
+        retaliationBattle(
+          {
+            characterUnitRefs: stunningStrikeUnitRefs(),
+            weaponMasteries: [],
+            attack: testQuarterstaffAttack(),
+          },
+          {
+            classLevels: [{ className: "monk", level: 5 }],
+            resources: [monksFocusResource({ usesRemaining: 2 })],
+          },
+        ),
+      true,
+      "Quarterstaff",
+    );
+    const decision = requireHole(
+      resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(decision).toMatchObject({
+      label: "Stunning Strike",
+      actorId: fighterId,
+      point: { outcome: "attackHit" },
+    });
   });
 
   test("an Opportunity Attack applies Sap on a hit", () => {

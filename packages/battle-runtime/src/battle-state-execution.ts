@@ -7490,7 +7490,7 @@ export const TRIGGERED_USE_CHOICES = [
 ] as const;
 export type TriggeredUseChoice = (typeof TRIGGERED_USE_CHOICES)[number];
 /** The choices of a use with one body: take it or decline it. */
-export const TRIGGERED_USE_DECISION_CHOICES = [
+export const USE_OR_DECLINE_CHOICES = [
   "use",
   "decline",
 ] as const satisfies readonly TriggeredUseChoice[];
@@ -7499,7 +7499,7 @@ export const TRIGGERED_USE_DECISION_CHOICES = [
  * of its body's effects or decline (Open Hand Technique, Brutal Strike).
  */
 export type TriggeredUseDecisionChoices =
-  | typeof TRIGGERED_USE_DECISION_CHOICES
+  | typeof USE_OR_DECLINE_CHOICES
   | typeof OPEN_HAND_TECHNIQUE_DECISION_CHOICES
   | typeof BRUTAL_STRIKE_EFFECT_DECISION_CHOICES;
 /**

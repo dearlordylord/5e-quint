@@ -20,7 +20,7 @@ import type {
   TriggeredUseFollowUpFillKind,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
-import { TRIGGERED_USE_DECISION_CHOICES } from "../battle-state-execution.ts";
+import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 
 /**
  * Triggered uses: a record whose Attack Outcome Trigger fires at a point of an
@@ -59,8 +59,8 @@ export type OfferedTriggeredUse<
 /** A use with one body, which its owner takes or declines. */
 export function offeredTriggeredUse(
   use: Omit<OfferedTriggeredUse, "choices">,
-): OfferedTriggeredUse<typeof TRIGGERED_USE_DECISION_CHOICES> {
-  return { ...use, choices: TRIGGERED_USE_DECISION_CHOICES };
+): OfferedTriggeredUse<typeof USE_OR_DECLINE_CHOICES> {
+  return { ...use, choices: USE_OR_DECLINE_CHOICES };
 }
 
 export function triggeredUseDecisionHoleId(
