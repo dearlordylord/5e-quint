@@ -25035,6 +25035,66 @@
             "rulesExcerpt": "## Giant Insect\n#### Locate Animals or Plants\n\n_Level 2 Divination (Bard, Druid, Ranger)_\n\n**Casting Time:** Action or Ritual\n**Range:** Self\n**Components:** V, S, M (fur from a bloodhound)\n**Duration:** Instantaneous\n\nDescribe or name a specific kind of Beast, Plant creature, or nonmagical plant. You learn the direction and distance to the closest creature or plant of that kind within 5 miles, if any are present."
           },
           {
+            "id": "locate_creature",
+            "name": "Locate Creature",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "divination",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "fur from a bloodhound"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "self"
+                  },
+                  "effects": [
+                    {
+                      "kind": "creature_location_sense",
+                      "searchModes": {
+                        "specificKnownCreature": "familiar_named_or_described_creature",
+                        "nearestCreatureKind": {
+                          "seenUpCloseWithinFeet": 30,
+                          "frequency": "at_least_once"
+                        }
+                      },
+                      "maxDistanceFeet": 1000,
+                      "result": {
+                        "location": "direction",
+                        "movement": "direction_when_moving"
+                      },
+                      "blockedBy": "any_thickness_of_lead_direct_path",
+                      "excludes": "named_or_described_creature_in_different_form"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Locate Creature"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Locate Creature\n\n_Level 4 Divination (Bard, Cleric, Druid, Paladin, Ranger, Wizard)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (fur from a bloodhound)\n**Duration:** Concentration, up to 1 hour\n\nDescribe or name a creature that is familiar to you. You sense the direction to the creature's location if that creature is within 1,000 feet of you. If the creature is moving, you know the direction of its movement.\n\nThe spell can locate a specific creature known to you or the nearest creature of a specific kind (such as a human or a unicorn) if you have seen such a creature up close—within 30 feet—at least once. If the creature you described or named is in a different form, such as under the effects of a _Flesh to Stone_ or _Polymorph_ spell, this spell doesn't locate the creature.\n\nThis spell can't locate a creature if any thickness of lead blocks a direct path between you and the creature."
+          },
+          {
             "id": "locate_object",
             "name": "Locate Object",
             "kind": "spell",

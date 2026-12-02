@@ -226,6 +226,7 @@ export function traceEffectAtomScaling(
         "detect",
         "locate_kind",
         "object_location_sense",
+        "creature_location_sense",
         "block_divination_targeting_and_scrying_perception",
         "divination_omen",
         "assign_courier_task",

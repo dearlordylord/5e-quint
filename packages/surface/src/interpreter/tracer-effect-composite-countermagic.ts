@@ -35,8 +35,6 @@ export type CompositeAndCountermagicEffectAtom = Extract<
       | "water_breathing"
       | "detect"
       | "magical_identity_mask"
-      | "locate_kind"
-      | "object_location_sense"
       | "block_divination_targeting_and_scrying_perception"
       | "divination_omen"
       | "planar_entity_answers"
@@ -191,6 +189,52 @@ function describeTransformTargetExtras(effect: TransformTargetEffect): string {
   ]
     .filter((s): s is string => s !== null)
     .join("\n");
+}
+
+export function traceLocationSenseEffectAtom(
+  effect: Extract<
+    AreaDirectEffectAtom,
+    {
+      readonly kind:
+        | "locate_kind"
+        | "object_location_sense"
+        | "creature_location_sense";
+    }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const details = Match.value(effect).pipe(
+    Match.when({ kind: "locate_kind" }, (location) => [
+      `subjects: ${location.subjectKinds.join(", ")}`,
+      `${location.match} within ${location.maxDistanceFeet} ft`,
+      location.result,
+    ]),
+    Match.when({ kind: "object_location_sense" }, (location) => [
+      `specific known object seen within ${location.searchModes.specificKnownObject.seenUpCloseWithinFeet} ft`,
+      `nearest ${location.searchModes.nearestObjectKind} within ${location.maxDistanceFeet} ft`,
+      location.result,
+      `blocked_by: ${location.blockedBy}`,
+    ]),
+    Match.when({ kind: "creature_location_sense" }, (location) => [
+      location.searchModes.specificKnownCreature,
+      `nearest creature kind seen within ${location.searchModes.nearestCreatureKind.seenUpCloseWithinFeet} ft (${location.searchModes.nearestCreatureKind.frequency})`,
+      `range: ${location.maxDistanceFeet} ft`,
+      `location: ${location.result.location}`,
+      `movement: ${location.result.movement}`,
+      `excludes: ${location.excludes}`,
+      `blocked_by: ${location.blockedBy}`,
+    ]),
+    Match.exhaustive,
+  );
+  const id = ids("eff");
+  nodes.push({
+    id,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...details].join("\n"),
+  });
+  return id;
 }
 
 export function traceCompositeAndCountermagicEffectAtom(
@@ -562,34 +606,6 @@ export function traceCompositeAndCountermagicEffectAtom(
           `treated by: ${e.creatureBranch.treatedAsBy}`,
           `object aura: ${e.objectBranch.auraAppearance}`,
           `observed by: ${e.objectBranch.observedBy}`,
-        ].join("\n"),
-      });
-      return id;
-    }
-    case "locate_kind": {
-      const id = ids("eff");
-      nodes.push({
-        id,
-        category: "effect",
-        atomKind: "locate_kind",
-        label:
-          `locate_kind\nsubjects: ${e.subjectKinds.join(", ")}\n` +
-          `${e.match} within ${e.maxDistanceFeet} ft\n${e.result}`,
-      });
-      return id;
-    }
-    case "object_location_sense": {
-      const id = ids("eff");
-      nodes.push({
-        id,
-        category: "effect",
-        atomKind: "object_location_sense",
-        label: [
-          "object_location_sense",
-          `specific known object seen within ${e.searchModes.specificKnownObject.seenUpCloseWithinFeet} ft`,
-          `nearest ${e.searchModes.nearestObjectKind} within ${e.maxDistanceFeet} ft`,
-          e.result,
-          `blocked_by: ${e.blockedBy}`,
         ].join("\n"),
       });
       return id;

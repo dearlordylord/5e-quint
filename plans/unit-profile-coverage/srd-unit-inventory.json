@@ -342,7 +342,7 @@
     "levelThreeSpellPressureRows": 128,
     "levelThreeInstalledSpellPressureRows": 120,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 21,
+    "levelFourInstalledSpellPressureRows": 27,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -543,8 +543,8 @@
       "non-runtime": 240,
       "class-progression-follow-up-required": 83,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 345,
-      "missing-authored-runtime-closed": 23,
+      "catalog-only/dead-for-now": 351,
+      "missing-authored-runtime-closed": 17,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 64
     },
@@ -561,11 +561,11 @@
       "catalog-installed-owner-evidence-present": 43
     },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 67,
-      "missing-authored-runtime-closed": 23
+      "catalog-only/dead-for-now": 73,
+      "missing-authored-runtime-closed": 17
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 21
+      "catalog-only/dead-for-now": 27
     },
     "levelFiveSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 95
@@ -62478,22 +62478,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "locate_creature",
+        "sourceRecordPath": "packages/surface/content/locate_creature.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "locate_creature"
       },
       "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "outside-runtime-presentation-exploration",
         "owner": "runtime-detached creature-location sensing and table knowledge owner",
         "reason": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers."
       },
-      "ownerEvidence": [],
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit locate_creature is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "runtime-detached creature-location sensing and table knowledge owner",
+          "evidence": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -62954,22 +62967,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "locate_creature",
+        "sourceRecordPath": "packages/surface/content/locate_creature.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "locate_creature"
       },
       "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "outside-runtime-presentation-exploration",
         "owner": "runtime-detached creature-location sensing and table knowledge owner",
         "reason": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers."
       },
-      "ownerEvidence": [],
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit locate_creature is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "runtime-detached creature-location sensing and table knowledge owner",
+          "evidence": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -63667,22 +63693,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "locate_creature",
+        "sourceRecordPath": "packages/surface/content/locate_creature.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "locate_creature"
       },
       "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "outside-runtime-presentation-exploration",
         "owner": "runtime-detached creature-location sensing and table knowledge owner",
         "reason": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers."
       },
-      "ownerEvidence": [],
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit locate_creature is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "runtime-detached creature-location sensing and table knowledge owner",
+          "evidence": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -64042,22 +64081,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "locate_creature",
+        "sourceRecordPath": "packages/surface/content/locate_creature.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "locate_creature"
       },
       "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "outside-runtime-presentation-exploration",
         "owner": "runtime-detached creature-location sensing and table knowledge owner",
         "reason": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers."
       },
-      "ownerEvidence": [],
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit locate_creature is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "runtime-detached creature-location sensing and table knowledge owner",
+          "evidence": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -64224,22 +64276,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "locate_creature",
+        "sourceRecordPath": "packages/surface/content/locate_creature.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "locate_creature"
       },
       "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "outside-runtime-presentation-exploration",
         "owner": "runtime-detached creature-location sensing and table knowledge owner",
         "reason": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers."
       },
-      "ownerEvidence": [],
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit locate_creature is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "runtime-detached creature-location sensing and table knowledge owner",
+          "evidence": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -65978,22 +66043,35 @@
         "state": "outside-surface-runtime-mechanics"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "locate_creature",
+        "sourceRecordPath": "packages/surface/content/locate_creature.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "locate_creature"
       },
       "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "outside-runtime-presentation-exploration",
         "owner": "runtime-detached creature-location sensing and table knowledge owner",
         "reason": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers."
       },
-      "ownerEvidence": [],
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit locate_creature is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "runtime-detached creature-location sensing and table knowledge owner",
+          "evidence": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {

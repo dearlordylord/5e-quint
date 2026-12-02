@@ -17,8 +17,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-installed-owner-evidence-present": 13,
-      "catalog-only/dead-for-now": 52,
-      "missing-authored-runtime-closed": 11
+      "catalog-only/dead-for-now": 53,
+      "missing-authored-runtime-closed": 10
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -35,8 +35,8 @@
       "accepted-no-battle-effect": 375
     },
     "rowsByCatalogAdmission": {
-      "installed": 796,
-      "not-installed": 107
+      "installed": 800,
+      "not-installed": 103
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 172,
@@ -51,8 +51,8 @@
     },
     "rowsByFinalDisposition": {
       "catalog-installed-owner-evidence-present": 532,
-      "catalog-only/dead-for-now": 266,
-      "missing-authored-runtime-closed": 21,
+      "catalog-only/dead-for-now": 270,
+      "missing-authored-runtime-closed": 17,
       "non-runtime": 84
     },
     "rowsByLevelBand": {
@@ -41876,7 +41876,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_locate_creature",
         "state": "present"
       },
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_locate_creature",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -41886,7 +41886,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/locate_creature.json",
+          "state": "authored-record-present",
+          "unitId": "locate_creature"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -41900,10 +41902,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "locate_creature"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -42430,7 +42432,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_locate_creature",
         "state": "present"
       },
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_locate_creature",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -42440,7 +42442,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/locate_creature.json",
+          "state": "authored-record-present",
+          "unitId": "locate_creature"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -42454,10 +42458,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "locate_creature"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -43260,7 +43264,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_locate_creature",
         "state": "present"
       },
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_locate_creature",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -43270,7 +43274,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/locate_creature.json",
+          "state": "authored-record-present",
+          "unitId": "locate_creature"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -43284,10 +43290,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "locate_creature"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -45430,7 +45436,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_locate_creature",
         "state": "present"
       },
-      "nextAction": "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
+      "nextAction": "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_locate_creature",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -45440,7 +45446,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/locate_creature.json",
+          "state": "authored-record-present",
+          "unitId": "locate_creature"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -45454,10 +45462,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "locate_creature"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -50590,12 +50598,14 @@
       ],
       "levelBand": "spell-level-4",
       "nextActions": [
-        "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts."
+        "A future owner must consume familiarity, naming/description, nearest-kind selection, form-change exclusion, distance, direction, movement direction, and lead-blocking facts. Creature location, movement, forms, and hidden knowledge are table/exploration state and must not be stored in battle spell reducers."
       ],
       "spellName": "Locate Creature",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/locate_creature.json",
+          "state": "authored-record-present",
+          "unitId": "locate_creature"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -50609,10 +50619,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "locate_creature"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"

@@ -780,14 +780,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "locate_creature",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Familiarity, named/described creature matching, nearest-kind selection, direction and movement-direction disclosure, form-change exclusion, range, and lead blocking are runtime-detached creature-location sensing facts.",
-    },
-  ],
-  [
     "private_sanctum",
     {
       kind: missingAuthoredRuntimeClosureKind,

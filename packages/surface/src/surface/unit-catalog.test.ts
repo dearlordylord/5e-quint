@@ -298,6 +298,7 @@ const requiredFirstVerticalUnitIds = [
   "levitate",
   "lightning_bolt",
   "locate_animals_or_plants",
+  "locate_creature",
   "locate_object",
   "hellish_rebuke",
   "hold_person",
@@ -6091,6 +6092,35 @@ describe("SRD Unit catalog boundary", () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  test("publishes Locate Creature with its casting requirements and SRD excerpt", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+    const locate = result.catalog.requireUnit("locate_creature");
+
+    expect(locate).toMatchObject({
+      kind: "spell",
+      name: "Locate Creature",
+      provenance: { kind: "srd-5.2.1", section: "spells.md#Locate Creature" },
+      mechanics: {
+        family: "activation",
+        level: 4,
+        school: "divination",
+        castingTime: { kind: "action" },
+        range: { kind: "self" },
+        components: { v: true, s: true, m: "fur from a bloodhound" },
+        duration: {
+          kind: "concentration",
+          upTo: { unit: "hour", amount: 1 },
+        },
+      },
+    });
+    expect(publishedRulesExcerpt(locate.id)).toContain(
+      "if any thickness of lead blocks a direct path",
+    );
   });
 
   test("decodes Locate Object as object location and motion disclosure", () => {

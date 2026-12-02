@@ -1,0 +1,59 @@
+{
+  "id": "locate_creature",
+  "kind": "spell",
+  "mechanics": {
+    "castingTime": {
+      "kind": "action"
+    },
+    "components": {
+      "m": "fur from a bloodhound",
+      "s": true,
+      "v": true
+    },
+    "duration": {
+      "kind": "concentration",
+      "upTo": {
+        "amount": 1,
+        "unit": "hour"
+      }
+    },
+    "family": "activation",
+    "level": 4,
+    "phases": [
+      {
+        "attachment": {
+          "kind": "self"
+        },
+        "effects": [
+          {
+            "blockedBy": "any_thickness_of_lead_direct_path",
+            "excludes": "named_or_described_creature_in_different_form",
+            "kind": "creature_location_sense",
+            "maxDistanceFeet": 1000,
+            "result": {
+              "location": "direction",
+              "movement": "direction_when_moving"
+            },
+            "searchModes": {
+              "nearestCreatureKind": {
+                "frequency": "at_least_once",
+                "seenUpCloseWithinFeet": 30
+              },
+              "specificKnownCreature": "familiar_named_or_described_creature"
+            }
+          }
+        ],
+        "kind": "direct"
+      }
+    ],
+    "range": {
+      "kind": "self"
+    },
+    "school": "divination"
+  },
+  "name": "Locate Creature",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Locate Creature"
+  }
+}

@@ -23,6 +23,7 @@ import hasteInput from "../../content/haste.json";
 import heatMetalInput from "../../content/heat_metal.json";
 import huntersMarkInput from "../../content/hunters_mark.json";
 import locateAnimalsOrPlantsInput from "../../content/locate_animals_or_plants.json";
+import locateCreatureInput from "../../content/locate_creature.json";
 import locateObjectInput from "../../content/locate_object.json";
 import bagOfHoldingInput from "../../content/magic_item_bag_of_holding.json";
 import chimeOfOpeningInput from "../../content/magic_item_chime_of_opening.json";
@@ -1798,6 +1799,28 @@ describe("Surface trace interpreter", () => {
             "subjects: beast, plant_creature, nonmagical_plant",
             "closest within 26400 ft",
             "direction_and_distance",
+          ].join("\n"),
+        }),
+      ]),
+    );
+  });
+
+  test("renders Locate Creature search criteria and exclusions", () => {
+    const trace = traceUnit(decodeUnitRecordSync(locateCreatureInput));
+
+    expect(trace.nodes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          atomKind: "creature_location_sense",
+          label: [
+            "creature_location_sense",
+            "familiar_named_or_described_creature",
+            "nearest creature kind seen within 30 ft (at_least_once)",
+            "range: 1000 ft",
+            "location: direction",
+            "movement: direction_when_moving",
+            "excludes: named_or_described_creature_in_different_form",
+            "blocked_by: any_thickness_of_lead_direct_path",
           ].join("\n"),
         }),
       ]),

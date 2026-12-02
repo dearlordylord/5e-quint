@@ -15,7 +15,10 @@ import { traceObjectAndBarrierEffectAtom } from "./tracer-effect-objects-barrier
 
 import { traceAttachmentAndAreaEffectAtom } from "./tracer-effect-attachments-areas.ts";
 
-import { traceCompositeAndCountermagicEffectAtom } from "./tracer-effect-composite-countermagic.ts";
+import {
+  traceCompositeAndCountermagicEffectAtom,
+  traceLocationSenseEffectAtom,
+} from "./tracer-effect-composite-countermagic.ts";
 import { isIlluminationEffectAtom } from "./tracer-effect-illumination.ts";
 
 const byKind = Match.discriminator("kind");
@@ -306,6 +309,12 @@ export function traceEffectAtom(
       },
     ),
     byKind(
+      "locate_kind",
+      "object_location_sense",
+      "creature_location_sense",
+      (e) => traceLocationSenseEffectAtom(e, nodes, ids),
+    ),
+    byKind(
       "composite",
       "choose_effect_mode",
       "curse_occurrence",
@@ -317,8 +326,6 @@ export function traceEffectAtom(
       "water_breathing",
       "detect",
       "magical_identity_mask",
-      "locate_kind",
-      "object_location_sense",
       "block_divination_targeting_and_scrying_perception",
       "divination_omen",
       "planar_entity_answers",

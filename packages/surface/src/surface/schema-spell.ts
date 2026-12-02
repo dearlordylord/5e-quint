@@ -293,6 +293,26 @@ type ObjectLocationSenseSearchModes = Schema.Schema.Type<
   typeof ObjectLocationSenseSearchModesSchema
 >;
 
+const CreatureLocationSenseEffectSchema = Schema.Struct({
+  kind: Schema.Literal("creature_location_sense"),
+  searchModes: Schema.Struct({
+    specificKnownCreature: Schema.Literal(
+      "familiar_named_or_described_creature",
+    ),
+    nearestCreatureKind: Schema.Struct({
+      seenUpCloseWithinFeet: PositiveIntegerSchema,
+      frequency: Schema.Literal("at_least_once"),
+    }),
+  }),
+  maxDistanceFeet: PositiveIntegerSchema,
+  result: Schema.Struct({
+    location: Schema.Literal("direction"),
+    movement: Schema.Literal("direction_when_moving"),
+  }),
+  blockedBy: Schema.Literal("any_thickness_of_lead_direct_path"),
+  excludes: Schema.Literal("named_or_described_creature_in_different_form"),
+});
+
 export const DivinationOmenEffectSchema = Schema.Struct({
   kind: Schema.Literal("divination_omen"),
   source: Schema.Literal("otherworldly_entity"),
@@ -1560,6 +1580,7 @@ type EffectAtom =
       readonly result: "direction_to_location_and_movement";
       readonly blockedBy: "any_thickness_of_lead_direct_path";
     }
+  | Schema.Schema.Type<typeof CreatureLocationSenseEffectSchema>
   | { readonly kind: "block_divination_targeting_and_scrying_perception" }
   | Schema.Schema.Type<typeof DivinationOmenEffectSchema>
   | Schema.Schema.Type<typeof PlanarEntityAnswersEffectSchema>
@@ -4315,6 +4336,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           result: Schema.Literal("direction_to_location_and_movement"),
           blockedBy: Schema.Literal("any_thickness_of_lead_direct_path"),
         }),
+        CreatureLocationSenseEffectSchema,
         Schema.Struct({
           kind: Schema.Literal(
             "block_divination_targeting_and_scrying_perception",
