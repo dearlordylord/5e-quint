@@ -2420,7 +2420,7 @@ type Duration =
       readonly kind: "slot_tiered";
       readonly base: DurationBranch;
       readonly tiers: ReadonlyNonEmptyArray<{
-        readonly atSlot: number;
+        readonly atSlot: typeof SpellSlotLevelSchema.Type;
         readonly duration: DurationBranch;
       }>;
     };
@@ -2460,9 +2460,7 @@ export const DurationSchema: Schema.Codec<Duration, unknown, never, never> =
       base: DurationBranchSchema,
       tiers: nonEmpty(
         Schema.Struct({
-          atSlot: Schema.Number.pipe(
-            Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-          ),
+          atSlot: SpellSlotLevelSchema,
           duration: DurationBranchSchema,
         }),
       ),

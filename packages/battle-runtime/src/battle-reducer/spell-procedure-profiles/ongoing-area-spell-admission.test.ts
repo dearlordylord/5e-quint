@@ -1,7 +1,10 @@
-import { DistanceFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { unitId } from "@dnd/shared/game-facts";
-import { PositiveInteger } from "@dnd/shared/types";
+import {
+  DistanceFeet,
+  PositiveInteger,
+  SpellSlotLevel,
+} from "@dnd/shared/types";
 import {
   battleSpellExecutionSourceFromAdmission,
   type BattleSpellAdmissionSource,
@@ -1124,7 +1127,7 @@ describe("ongoing area spell static admission", () => {
             },
             tiers: [
               {
-                atSlot: 2,
+                atSlot: SpellSlotLevel.make(2),
                 duration: {
                   kind: "timed",
                   value: { unit: "minute", amount: 2 },

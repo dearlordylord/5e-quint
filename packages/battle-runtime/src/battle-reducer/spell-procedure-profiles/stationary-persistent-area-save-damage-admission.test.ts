@@ -1,6 +1,9 @@
-import { DistanceFeet } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
-import { PositiveInteger } from "@dnd/shared/types";
+import {
+  DistanceFeet,
+  PositiveInteger,
+  SpellSlotLevel,
+} from "@dnd/shared/types";
 import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
 import {
   spellDurationValuePath,
@@ -89,7 +92,12 @@ describe("stationary persistent-area static admission", () => {
       {
         kind: "slot_tiered" as const,
         base: { kind: "instantaneous" as const },
-        tiers: [{ atSlot: 1, duration: { kind: "instantaneous" as const } }],
+        tiers: [
+          {
+            atSlot: SpellSlotLevel.make(1),
+            duration: { kind: "instantaneous" as const },
+          },
+        ],
       },
     ] satisfies readonly OngoingSpellMechanics["duration"][];
 

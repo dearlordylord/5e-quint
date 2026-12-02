@@ -1,5 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { PositiveInteger, spellSlotLevel } from "@dnd/shared/types";
+import {
+  PositiveInteger,
+  SpellSlotLevel,
+  spellSlotLevel,
+} from "@dnd/shared/types";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import {
   spellActivationAttachmentPath,
@@ -101,7 +105,7 @@ function slotTieredDurationWithBaseChildren(
       },
       tiers: [
         {
-          atSlot: 2,
+          atSlot: SpellSlotLevel.make(2),
           duration: { kind: "timed", value: duration.value },
         },
       ],
@@ -117,7 +121,7 @@ function slotTieredDurationWithBaseChildren(
     },
     tiers: [
       {
-        atSlot: 2,
+        atSlot: SpellSlotLevel.make(2),
         duration: { kind: "concentration", upTo: duration.upTo },
       },
     ],

@@ -1,5 +1,9 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { PositiveInteger, spellSlotLevel } from "@dnd/shared/types";
+import {
+  PositiveInteger,
+  SpellSlotLevel,
+  spellSlotLevel,
+} from "@dnd/shared/types";
 import {
   spellActivationAttachmentPath,
   spellActivationEffectPath,
@@ -442,7 +446,7 @@ describe("Spell procedure closure and evidence admission", () => {
       },
       tiers: [
         {
-          atSlot: 2,
+          atSlot: SpellSlotLevel.make(2),
           duration: {
             kind: "timed",
             value: { amount: 1, unit: "minute" },
@@ -450,7 +454,7 @@ describe("Spell procedure closure and evidence admission", () => {
           },
         },
         {
-          atSlot: 3,
+          atSlot: SpellSlotLevel.make(3),
           duration: {
             kind: "permanent",
             endsOn: ["dispel"],
