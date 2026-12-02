@@ -1,12 +1,12 @@
 {
   "summary": {
-    "total": 207,
+    "total": 208,
     "covered": 195,
-    "open": 5,
+    "open": 6,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
@@ -14,7 +14,7 @@
     "byStatus": {
       "covered": 195,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 0,
+      "needs-parity-witness": 1,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -6694,6 +6694,23 @@
         "ASSUMPTIONS.md#A69-A-bonus-to-a-Death-Saving-Throw-counts-toward-10-after-the-d20s-1-or-20"
       ],
       "title": "A creature with a failed saving throw reroll feature can reroll a saving throw that stands failed, a rolled Death Saving Throw included, with a bonus equal to its class level, must use the new roll, and spends a use"
+    },
+    {
+      "id": "BATTLE.FEATURE.COUNTERCHARM",
+      "kind": "state-transition",
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
+      ],
+      "reason": "The rule core covers the standing failed Saving Throw, target relation and distance, qualifying source condition, Reaction, and replacement roll mode and outcome. Battle still needs to connect the selected feature, source and range facts, responder, and per-target save continuation; the authored feature remains uninstalled and no runtime parity is claimed.",
+      "runtime": "battle",
+      "runtimeOwners": [],
+      "status": "needs-parity-witness",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 7: Countercharm",
+        ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage"
+      ],
+      "title": "Countercharm uses a Reaction to replace a qualifying failed Saving Throw with a new Saving Throw with Advantage"
     },
     {
       "id": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
@@ -15254,6 +15271,18 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Countercharm admission and Reaction settlement for one triggering failed Saving Throw, using standard D20 Test roll mode on the replacement.",
+      "obligationIds": ["BATTLE.FEATURE.COUNTERCHARM"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for trigger admission, range, Reaction spending, and the new Saving Throw in the rule core.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -16769,6 +16798,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm.qnt",
       "role": "semantic-core"
     },
     {
@@ -23659,6 +23698,34 @@
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "set",
+        "pure-def",
+        "all-block",
+        "bool",
+        "boolean-connective",
+        "int",
+        "comparison",
+        "membership",
+        "pattern-match",
+        "if-expression",
+        "record-update",
+        "let-binding"
+      ],
+      "obligationId": "BATTLE.FEATURE.COUNTERCHARM",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/countercharm-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
+      ],
+      "status": "semantic-core-candidate"
     }
   ],
   "generatorReadinessBacklog": [],
