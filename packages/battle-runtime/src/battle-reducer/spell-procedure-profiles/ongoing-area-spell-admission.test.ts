@@ -865,7 +865,7 @@ describe("ongoing area spell static admission", () => {
             ...mechanics.duration,
             value: {
               ...mechanics.duration.value,
-              upcastTiers: [{ atSlot: 2, amount: 2 }],
+              upcastTiers: [{ atSlot: SpellSlotLevel.make(2), amount: 2 }],
             },
           },
         };

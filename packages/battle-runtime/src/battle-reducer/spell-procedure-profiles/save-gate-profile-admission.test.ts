@@ -94,7 +94,7 @@ function slotTieredDurationWithBaseChildren(
     { readonly kind: "timed" | "concentration" }
   >,
 ): SpellRecord["mechanics"]["duration"] {
-  const extension = { atSlot: 2, amount: 1 };
+  const extension = { atSlot: SpellSlotLevel.make(2), amount: 1 };
   if (duration.kind === "timed") {
     return {
       kind: "slot_tiered",
@@ -624,7 +624,7 @@ describe("save-gate static profile admission", () => {
         ...base.mechanics.duration,
         value: {
           ...base.mechanics.duration.value,
-          upcastTiers: [{ atSlot: 2, amount: 1 }],
+          upcastTiers: [{ atSlot: SpellSlotLevel.make(2), amount: 1 }],
         },
         earlyEnd: [
           { kind: "caster_recasts_spell" },
@@ -682,7 +682,7 @@ describe("save-gate static profile admission", () => {
         ...base.mechanics.duration,
         upTo: {
           ...base.mechanics.duration.upTo,
-          upcastTiers: [{ atSlot: 3, amount: 1 }],
+          upcastTiers: [{ atSlot: SpellSlotLevel.make(3), amount: 1 }],
         },
         earlyEnd: [{ kind: "caster_recasts_spell" }],
         permanentIfMaintainedFull: true,
@@ -727,7 +727,7 @@ describe("save-gate static profile admission", () => {
         ...base.mechanics.duration,
         upTo: {
           ...base.mechanics.duration.upTo,
-          upcastTiers: [{ atSlot: 2, amount: 1 }],
+          upcastTiers: [{ atSlot: SpellSlotLevel.make(2), amount: 1 }],
         },
         earlyEnd: [
           { kind: "caster_recasts_spell" },
@@ -779,7 +779,7 @@ describe("save-gate static profile admission", () => {
         ...base.mechanics.duration,
         upTo: {
           ...base.mechanics.duration.upTo,
-          upcastTiers: [{ atSlot: 2, amount: 1 }],
+          upcastTiers: [{ atSlot: SpellSlotLevel.make(2), amount: 1 }],
         },
         earlyEnd: [{ kind: "caster_recasts_spell" }],
         permanentIfMaintainedFull: true,
