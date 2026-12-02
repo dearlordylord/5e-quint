@@ -467,4 +467,117 @@ describe("Surface publication store", () => {
       }
     },
   );
+  it.each([
+    ["directory", ROOT + "/publication"],
+    ["dangling", ROOT + "/.surface-publication-a"],
+    [
+      "missing schema",
+      ROOT + "/.surface-publication-a/srd-surface.schema.json",
+    ],
+  ] as const)(
+    "rejects a %s public entry without changing the store",
+    async (scenario, path) => {
+      const { fileSystem, entries } = memoryFileSystem();
+      const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+      const slot = ".surface-publication-a";
+      if (scenario === "directory") {
+        fileSystem.createDirectory(PUBLIC_PATH);
+      } else if (scenario === "dangling") {
+        fileSystem.link(slot, PUBLIC_PATH);
+      } else {
+        await Effect.runPromise(store("publish"));
+        fileSystem.unlink(path);
+      }
+      const before = new Map(entries);
+
+      const result = await Effect.runPromise(Effect.result(store("read")));
+      expect(Result.isFailure(result) && result.failure).toEqual({
+        kind: "invalidEntry",
+        path,
+      });
+      expect(entries).toEqual(before);
+    },
+  );
+
+  it("rejects a regular file in the ownership metadata path", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+    const marker = join(ROOT, ".surface-publication-b.owner");
+    fileSystem.write(marker, Buffer.from("unowned"));
+    const before = new Map(entries);
+
+    const result = await Effect.runPromise(Effect.result(store("inspect")));
+    expect(Result.isFailure(result) && result.failure).toEqual({
+      kind: "invalidEntry",
+      path: marker,
+    });
+    expect(entries).toEqual(before);
+  });
+
+  it("refuses to remove a linked artifact in an owned standby slot", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const original = memoryStore(fileSystem, OLD_ARTIFACTS);
+    const replacement = memoryStore(fileSystem, NEW_ARTIFACTS);
+    await Effect.runPromise(original("publish"));
+    await Effect.runPromise(replacement("publish"));
+    const source = join(
+      ROOT,
+      ".surface-publication-b",
+      SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate,
+    );
+    const link = join(
+      ROOT,
+      ".surface-publication-a",
+      SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate,
+    );
+    fileSystem.unlink(link);
+    fileSystem.link(source, link);
+    const before = new Map(entries);
+
+    const result = await Effect.runPromise(
+      Effect.result(replacement("recover")),
+    );
+    expect(Result.isFailure(result) && result.failure).toEqual({
+      kind: "invalidEntry",
+      path: link,
+    });
+    expect(entries).toEqual(before);
+  });
+
+  it("rejects a regular file occupying the inactive slot path", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+    await Effect.runPromise(store("publish"));
+    const inactive = join(ROOT, ".surface-publication-b");
+    fileSystem.write(inactive, Buffer.from("unowned"));
+    const before = new Map(entries);
+
+    const result = await Effect.runPromise(Effect.result(store("publish")));
+    expect(Result.isFailure(result) && result.failure).toEqual({
+      kind: "invalidEntry",
+      path: inactive,
+    });
+    expect(entries).toEqual(before);
+  });
+
+  it("reports artifact acquisition failure without changing either slot", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const old = memoryStore(fileSystem, OLD_ARTIFACTS);
+    await Effect.runPromise(old("publish"));
+    const before = new Map(entries);
+    const error = { kind: "invalidSource" } as const;
+    const rejected = makeSurfacePublicationStore({
+      parent: ROOT,
+      fileSystem,
+      lease: {
+        hold: (_identity, operation) => memoryLease.withPermits(1)(operation),
+      },
+      acquireArtifacts: Effect.fail(error),
+    });
+
+    await expect(
+      Effect.runPromise(Effect.result(rejected("publish"))),
+    ).resolves.toEqual(Result.fail({ kind: "artifactSource", cause: error }));
+    expect(entries).toEqual(before);
+  });
 });

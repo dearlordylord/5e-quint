@@ -197,6 +197,46 @@ setInterval(() => {}, 50);
       }
     }, 15_000);
 
+    it.each([
+      [
+        "reports a helper exit",
+        "exit 23",
+        { kind: "processExit", code: 23, signal: null },
+      ],
+      [
+        "terminates a helper past the acquisition deadline",
+        "exec sleep 60",
+        { kind: "acquisitionDeadline" },
+      ],
+    ] as const)("%s", async (_label, command, cause) => {
+      const parent = mkdtempSync(
+        join(tmpdir(), "surface-acquisition-failure-"),
+      );
+      try {
+        const executable = join(parent, "acquisition-helper");
+        writeFileSync(executable, `#!/bin/sh\n${command}\n`, { mode: 0o700 });
+        const lease = makeLinuxPublicationLease({
+          executable,
+          acquisitionMilliseconds: 100,
+        });
+        const result = await Effect.runPromise(
+          Effect.result(
+            lease.hold(
+              { canonicalParent: parent, logicalLeaf: PUBLICATION_LEAF },
+              Effect.die("failed acquisition entered publication scope"),
+            ),
+          ),
+        );
+        expect(Result.isFailure(result) && result.failure).toMatchObject({
+          kind: "lease",
+          phase: "acquire",
+          cause,
+        });
+      } finally {
+        rmSync(parent, { recursive: true, force: true });
+      }
+    });
+
     it("returns a typed process acquisition failure when flock cannot start", async () => {
       const parent = mkdtempSync(join(tmpdir(), "surface-missing-flock-"));
       try {
