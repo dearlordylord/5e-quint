@@ -905,10 +905,11 @@ At a weapon attack's hit, the attack's damage is one of the things that happen
 at the same time, so it is ordered with the uses: a hit with one offered use
 asks for an order too, and a hit with none asks for none. The uses ordered
 before the damage run before it is dealt; the uses ordered after it are
-decided once it is dealt, each when its turn comes. A use whose owner or
-target the damage removed from the battle is skipped. Brutal Strike's extra
-die stays part of the attack's damage roll, not a separate thing in the order.
-Slow, whose trigger needs the damage dealt, comes after the whole set.
+decided once it is dealt, each when its turn comes. A use whose owner, or a
+creature it acts on, is dead by then is skipped; a creature dying at 0 Hit
+Points is still alive. Brutal Strike's extra die stays part of the attack's
+damage roll, not a separate thing in the order. Slow, whose trigger needs the
+damage dealt, comes after the whole set.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Simultaneous Effects": "If two or more things happen at the same time on a
@@ -922,7 +923,11 @@ attack hits, and the rule doesn't say whether the damage is among the things
 ordered. The model orders it with them, and adds Brutal Strike's extra die
 ("the target takes an extra 1d10 damage of the same type dealt by the
 weapon", `.references/srd-5.2.1/classes.md`, "Level 9: Brutal Strike") to the
-damage roll rather than ordering it apart.
+damage roll rather than ordering it apart. The rules don't say what becomes
+of a use ordered after the damage when the damage kills its target or owner.
+A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
+"Dead"), and a dead owner can't choose, so the model skips the use rather than
+offering a choice that acts on a corpse.
 
 ## A89: Punch and Grab out of reach after an earlier use's move is spent without a grapple
 
@@ -941,3 +946,23 @@ grappler exceeds the grapple's range". The rules don't say whether a Grapple
 option whose target is already out of reach is used up, or grapples and ends
 at once. The model spends the benefit when its owner chooses it, so a choice
 that turns out to have no target within reach is still the turn's one use.
+
+## A90: A Reaction to an attack's damage comes right after the damage
+
+**Assumption:** When the damage of a weapon attack's hit triggers a Reaction
+(for example Hellish Rebuke), the Reaction is offered as soon as the damage is
+dealt, before the uses the hit's order put after the damage (A88) and before
+Slow. Those uses are then decided, each when its turn comes, on the battle as
+the Reaction left it: a use whose owner or target is dead by then is skipped
+(A88). Cleave and Horde Breaker come after them, as before. The
+same holds for a Reaction attack's hit, such as an Opportunity Attack.
+
+**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`,
+"Reactions": "A Reaction is an instant response to a trigger of some kind".
+Hellish Rebuke is cast "in response to taking damage"
+(`.references/srd-5.2.1/spells.md`, "Hellish Rebuke"), and Slow needs the
+damage dealt ("If you hit a creature with this weapon and deal damage to it",
+`.references/srd-5.2.1/equipment.md`, "Slow"). The rules don't say whether a
+Reaction to the damage waits for the other things that happen when the attack
+hits. The model reads "instant" as right after the damage, so the Reaction
+comes before anything ordered after the damage.

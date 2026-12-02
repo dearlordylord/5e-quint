@@ -303,10 +303,7 @@ function toppleUseEntry(
 export function resolveWeaponMasteryDamageDealtUses(
   input: WeaponMasteryUseInput & { readonly damageAmount: number },
 ): WeaponMasteryUsesResult<object> {
-  const point = {
-    attackRollHoleId: input.attackRollHoleId,
-    outcome: "attackDamageDealt",
-  } as const satisfies BattleAttackOutcomePoint;
+  const point = damageDealtPoint(input.attackRollHoleId);
   const offered = offeredDamageDealtUse(input, point);
   const result = resolveTriggeredUsesAtPoint({
     state: input.state,
@@ -335,6 +332,22 @@ export function resolveWeaponMasteryDamageDealtUses(
           ],
   });
   return result.tag === "ok" ? { tag: "ok", state: result.state } : result;
+}
+
+/** Whether the attack's damage-dealt point offers a use (Slow) for this damage. */
+export function weaponMasteryDamageDealtUseOffered(
+  input: WeaponMasteryUseInput & { readonly damageAmount: number },
+): boolean {
+  return (
+    offeredDamageDealtUse(input, damageDealtPoint(input.attackRollHoleId)) !==
+    null
+  );
+}
+
+function damageDealtPoint(
+  attackRollHoleId: BattleHoleId,
+): BattleAttackOutcomePoint {
+  return { attackRollHoleId, outcome: "attackDamageDealt" };
 }
 
 /** The use offered at the damage-dealt point, with the participants it acts on. */

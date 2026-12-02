@@ -5,7 +5,10 @@ import type {
   AttackBattleResolutionInput,
   BattleInterruptRouteOptions,
   BattleAttackHostSubject,
+  BattleAttackHitUsesAfterDamage,
   BattleFill,
+  BattlePrimaryAttackFollowUp,
+  BattlePrimaryAttackFollowUpFrame,
   BattleResolutionResult,
   BattleResolutionInputForSubject,
   BattleState,
@@ -24,6 +27,12 @@ export type BattleAttackContinuationResolutionInput = {
   readonly attack: BoundSupportedAttackActionOption;
   readonly fills: readonly BattleFill[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  /**
+   * What the attack's hit left for once its damage is dealt, when that work
+   * waited for a Reaction to the damage. It runs before Cleave and Horde
+   * Breaker.
+   */
+  readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
 };
 
 export type BattleAttackResolvers = {
@@ -36,6 +45,23 @@ export type BattleAttackResolvers = {
   readonly resolveHuntersPreyHordeBreakerContinuation: (
     input: BattleAttackContinuationResolutionInput,
   ) => BattleResolutionResult;
+  readonly resolveAttackHitUsesAfterDamageContinuation: (
+    input: BattleAttackContinuationResolutionInput & {
+      readonly hitUsesAfterDamage: BattleAttackHitUsesAfterDamage;
+    },
+  ) => BattleResolutionResult;
+  /** The primary attack's work after its damage, once a Reaction to it has had its turn. */
+  readonly resolvePrimaryAttackFollowUp: (input: {
+    readonly state: BattleState;
+    readonly work: BattlePrimaryAttackFollowUp;
+    readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  }) => BattleResolutionResult;
+  /** The answers to a question that work asked, resumed from its frame. */
+  readonly resumePrimaryAttackFollowUp: (input: {
+    readonly state: BattleState;
+    readonly frame: BattlePrimaryAttackFollowUpFrame;
+    readonly fills: readonly BattleFill[];
+  }) => BattleResolutionResult;
 };
 
 export type BattleAttackRouteResolvers = BattleAttackResolvers & {
@@ -58,9 +84,17 @@ export function resolveAttackFollowUpContinuations(
     BattleAttackResolvers,
     | "resolveWeaponMasteryCleaveContinuation"
     | "resolveHuntersPreyHordeBreakerContinuation"
+    | "resolveAttackHitUsesAfterDamageContinuation"
   >,
   input: BattleAttackContinuationResolutionInput,
 ): BattleResolutionResult {
+  const { hitUsesAfterDamage } = input;
+  if (hitUsesAfterDamage !== undefined) {
+    return attackResolvers.resolveAttackHitUsesAfterDamageContinuation({
+      ...input,
+      hitUsesAfterDamage,
+    });
+  }
   const cleave = attackResolvers.resolveWeaponMasteryCleaveContinuation({
     ...input,
     fills: input.fills.filter(

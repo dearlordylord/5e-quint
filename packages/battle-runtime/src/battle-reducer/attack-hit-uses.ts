@@ -1,6 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
+import { damageAmount } from "@dnd/shared/types";
 import type {
+  BattleAttackHitAfterDamage,
+  BattleAttackHitUsesAfterDamage,
   BattleAttackOutcomePoint,
   BattleHoleId,
   BattleResolutionResult,
@@ -9,7 +12,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
-import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   brutalStrikeHitUseEntry,
   type BrutalStrikeSelection,
@@ -23,12 +26,14 @@ import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   resolveTriggeredUsesAtPoint,
   resolveTriggeredUsesBeforeAttackDamage,
+  triggeredUsesAfterAttackDamageFromOrder,
   type EarlierTriggeredUses,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
   type TriggeredUsesAfterAttackDamage,
 } from "./triggered-use-stage.ts";
 import {
+  weaponMasteryDamageDealtUseOffered,
   weaponMasteryHitUseEntries,
   weaponMasterySapOnHit,
   type WeaponMasteryUseInput,
@@ -92,26 +97,66 @@ export function resolveAttackHitUses(input: AttackHitUsesInput):
 }
 
 /**
- * The uses ordered after a weapon attack's damage, offered again from the
- * attack's own facts when the attack resumes after a Reaction to that damage:
- * the uses its order put after the damage, in that order, with what the uses
- * before the damage did.
+ * The uses at a weapon attack's hit that its order put after the damage,
+ * rebuilt on the battle as it stands once a Reaction to the damage has had its
+ * turn (ASSUMPTIONS.md A90).
  */
 export function attackHitUsesAfterDamage(
   input: AttackHitUsesInput,
-  ordered: {
-    readonly useRefs: readonly BattleProcedureExecutionRef[];
-    readonly earlier: EarlierTriggeredUses;
-  },
+  earlier: EarlierTriggeredUses,
 ): TriggeredUsesAfterAttackDamage {
   const point = attackHitPoint(input.attackRollHoleId);
-  const entries = attackHitUseEntries(input, point);
+  return triggeredUsesAfterAttackDamageFromOrder(
+    {
+      state: input.state,
+      fills: input.fills,
+      point,
+      entries: attackHitUseEntries(input, point),
+    },
+    earlier,
+  );
+}
+
+/**
+ * What a weapon attack's hit leaves for once its damage is dealt: the uses its
+ * order put after the damage, or a use at its damage-dealt point (Slow). None
+ * when neither is offered.
+ */
+export function attackHitUsesAfterDamageWork(
+  input: AttackHitAfterDamageInput & {
+    readonly damageDealt: Parameters<
+      typeof weaponMasteryDamageDealtUseOffered
+    >[0];
+  },
+): BattleAttackHitUsesAfterDamage | undefined {
+  return input.afterDamage.entries.length === 0 &&
+    !weaponMasteryDamageDealtUseOffered(input.damageDealt)
+    ? undefined
+    : {
+        ...attackHitAfterDamage(input),
+        damageAmount: damageAmount(input.damageDealt.damageAmount),
+      };
+}
+
+type AttackHitAfterDamageInput = {
+  readonly afterDamage: TriggeredUsesAfterAttackDamage;
+  readonly criticalHit: boolean;
+  readonly brutalStrikeChosen: boolean;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+};
+
+/**
+ * The facts of a weapon attack's hit that its work after the damage reads,
+ * kept for when the attack waits before its damage is dealt.
+ */
+export function attackHitAfterDamage(
+  input: AttackHitAfterDamageInput,
+): BattleAttackHitAfterDamage {
   return {
-    point,
-    entries: ordered.useRefs.flatMap((useRef) =>
-      entries.filter((entry) => entry.offered.useRef === useRef),
-    ),
-    earlier: ordered.earlier,
+    criticalHit: input.criticalHit,
+    brutalStrikeChosen: input.brutalStrikeChosen,
+    targetSpatialFacts: input.targetSpatialFacts,
+    relocatedCreatureIds: [...input.afterDamage.earlier.relocatedCreatureIds],
   };
 }
 

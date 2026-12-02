@@ -893,6 +893,8 @@ export type BattleAttackDamageInterruptionContinuation =
        */
       readonly attack: BoundSupportedAttackActionOption;
       readonly fills: readonly BattleFill[];
+      /** The hit's work for once the damage is dealt. */
+      readonly hitAfterDamage: BattleAttackHitAfterDamage;
     });
 export type BattleAttackDamageInterruptionFrame = {
   readonly kind: "attackDamage";
@@ -1007,6 +1009,28 @@ export type BattleSucceededAbilityCheck = {
   readonly dc: DifficultyClass;
 };
 
+/**
+ * What a weapon attack's hit leaves for once its damage is dealt, when the
+ * attack waits before that work (ASSUMPTIONS.md A88, A90): the uses its hit's
+ * order put after the damage, then its damage-dealt point (Slow). The uses are
+ * rebuilt from the attack's fills on the battle as it then stands; these are
+ * the facts of the hit they read that the battle no longer shows.
+ */
+export type BattleAttackHitAfterDamage = {
+  readonly criticalHit: boolean;
+  /** Whether the attacker chose Brutal Strike for the attack's roll. */
+  readonly brutalStrikeChosen: boolean;
+  /** The table's facts where the creatures stood at the hit. */
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  /** The creatures the uses ordered before the damage moved or pushed. */
+  readonly relocatedCreatureIds: readonly CombatantId[];
+};
+
+/** The hit's work for after its damage, once the damage it dealt is known. */
+export type BattleAttackHitUsesAfterDamage = BattleAttackHitAfterDamage & {
+  readonly damageAmount: DamageAmount;
+};
+
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
   (
     | {
@@ -1068,6 +1092,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly firstTargetId: CombatantId;
         readonly attack: BoundSupportedAttackActionOption;
         readonly fills: readonly BattleFill[];
+        readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
         readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
         readonly objectDamages: readonly BattleObjectDamageOutcome[];
@@ -1538,7 +1563,8 @@ export type BattleInterruptFrame =
   | BattleAttackDamageContinuationRepeatSaveFrame
   | BattleAttackDamageContinuationMarkedSecondaryFrame
   | BattleAttackDamageContinuationCunningStrikeFrame
-  | BattleMarkedSecondaryAfterPrimaryFrame;
+  | BattleMarkedSecondaryAfterPrimaryFrame
+  | BattlePrimaryAttackFollowUpFrame;
 export type BattleInterruptCheckpointFrame = Extract<
   BattleInterruptFrame,
   { readonly kind: "interruptCheckpoint" }
@@ -1648,6 +1674,26 @@ export type BattleAfterDamageSequence = Extract<
       | "afterDamageSequenceWithPrimaryAttackFollowUp";
   }
 >;
+/**
+ * The primary attack's work after its damage (the hit's uses for after the
+ * damage, Slow, Cleave and Horde Breaker) while it asks a question, once a
+ * Reaction to that damage has had its turn. The work resumes from the battle
+ * as it stood when it began, with the answers accepted so far, so answering
+ * never replays the spent attack.
+ */
+export type BattlePrimaryAttackFollowUpFrame = {
+  readonly kind: "primaryAttackFollowUp";
+  readonly continuation: BattlePrimaryAttackFollowUp;
+  readonly handledInterruptTrigger?: BattleInterruptTrigger;
+};
+/** The primary attack's work after its damage, once its damage is dealt. */
+export type BattlePrimaryAttackFollowUp = {
+  readonly subject: BattleAttackHostSubject;
+  readonly firstTargetId: CombatantId;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly fills: readonly BattleFill[];
+  readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
+};
 export type BattleMarkedSecondaryAfterPrimaryFrame = {
   readonly kind: "markedSecondaryAfterPrimary";
   readonly continuation: BattleAfterDamageSequence & {

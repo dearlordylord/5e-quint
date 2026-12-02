@@ -2,33 +2,41 @@
 
 ## 0.2.0 — unreleased
 
-- At a weapon attack's hit (the Attack action's attacks and Reaction
-  attacks), the attack's damage is now one of the things ordered with the
-  hit's Triggered Uses (ASSUMPTIONS.md A88). The `triggeredUseOrder` hole and
-  fill are renamed `simultaneousEffectOrder`: the hole lists `effects`, each a
-  `triggeredUse` (`useRef`, owner and label) or the `attackDamage` ("The
-  attack's damage"), and the fill lists each of them once in `effects`. A hit
-  with one offered use now asks for this order too; a hit with none asks for
-  none. Uses ordered before the damage run before it is dealt, as before; a
-  use ordered after it is decided and run once the damage is dealt, before
-  Slow, and is skipped when the damage removed its owner or target. Brutal
-  Strike's extra die stays in the damage roll.
+- Two or more things that happen at the same time at one Outcome Point of an
+  attack are now ordered by the creature whose turn it is (Simultaneous
+  Effects), also on a turn another creature attacks, with one new
+  `simultaneousEffectOrder` hole. It lists the `effects`: each a
+  `triggeredUse` (`useRef`, owner and label) or, at a weapon attack's hit (the
+  Attack action's attacks and Reaction attacks), the `attackDamage` ("The
+  attack's damage"). Its fill lists each of them once in `effects`. A weapon
+  hit with one offered use asks for this order too; a hit with none, or
+  another point with one use, asks for none, and an order there, or one naming
+  another hole of the point, is invalid (ASSUMPTIONS.md A88).
 
-- Two or more Triggered Uses offered at one Outcome Point of an attack are
-  now ordered by the creature whose turn it is (Simultaneous Effects), also
-  on a turn another creature attacks, with one new `triggeredUseOrder` hole
-  listing the uses (`useRef`, owner and label). Its `triggeredUseOrder` fill
-  lists each use's ref once. Each use's `triggeredUseDecision` is then asked
-  when its turn in that order comes, and a chosen use runs in full, its
-  follow-ups included, before the next is asked; previously every decision
-  at the point was asked first and the uses ran in a fixed order. When a use
-  ordered before Punch and Grab or Push moved or pushed the attacker or the
-  target, that use first asks a `targetChoice` follow-up naming the target
-  again for fresh table facts. Punch and Grab reads them as the hit's facts
-  are read; out of reach, the grapple can't happen but Punch and Grab is spent
-  for the turn (A89). Push needs a fresh `weaponMasteryPushDisposition` fact. A point
-  with one use asks for no order, and an order there, or one naming another
-  hole of the point, is invalid (ASSUMPTIONS.md A88).
+  Each use's `triggeredUseDecision` is then asked when its turn in that order
+  comes, and a chosen use runs in full, its follow-ups included, before the
+  next is asked; previously every decision at the point was asked first and
+  the uses ran in a fixed order. Uses ordered before the damage run before it
+  is dealt. A Reaction to the damage (for example Hellish Rebuke) is offered
+  right after it is dealt (A90); the uses ordered after the damage come next,
+  then Slow, then Cleave and Horde Breaker, also when the damage paused the
+  attack for a Concentration save or a Reaction to the damage being taken. A
+  use ordered after the damage is skipped when its owner or target is dead.
+  Brutal Strike's extra die stays in the damage roll.
+
+  When a use ordered before Punch and Grab or Push moved or pushed the
+  attacker or the target, that use first asks a `targetChoice` follow-up
+  naming the target again for fresh table facts. Punch and Grab reads them as
+  the hit's facts are read; out of reach, the grapple can't happen but Punch
+  and Grab is spent for the turn (A89). Push needs a fresh
+  `weaponMasteryPushDisposition` fact.
+
+- While an attack's work after its damage (the uses ordered after it, Slow,
+  Cleave and Horde Breaker) asks a question once a Reaction to the damage has
+  had its turn, the battle keeps that work on the interrupt stack, so the
+  answers resume it. Previously answering, for example, Cleave's decision
+  after a declined Reaction to the damage was rejected, because the attack
+  had already been spent.
 
 - Remarkable Athlete's move after a Critical Hit is now a Triggered Use at
   the hit of the attack roll that scored it, offered with the

@@ -9748,9 +9748,12 @@ function serializedBattleHoleExecutionReferences(
       triggeredUseDecision: (value) => [source(value.useRef, value.actorId)],
       simultaneousEffectOrder: (value) =>
         value.effects.flatMap((effect) =>
-          effect.kind === "triggeredUse"
-            ? [source(effect.useRef, effect.actorId)]
-            : [],
+          Match.value(effect).pipe(
+            Match.discriminatorsExhaustive("kind")({
+              triggeredUse: (use) => [source(use.useRef, use.actorId)],
+              attackDamage: () => [],
+            }),
+          ),
         ),
       statBlockRechargeRoll: (value) =>
         value.rechargeTargets.map((ref) => owned(ref, value.combatantId)),

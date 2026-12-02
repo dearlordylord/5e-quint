@@ -539,9 +539,16 @@ function projectMechanicalSimultaneousEffect(
   BattleMechanicalOrdinaryHole,
   { readonly kind: "simultaneousEffectOrder" }
 >["effects"][number] {
-  return effect.kind === "triggeredUse"
-    ? { kind: effect.kind, useRef: effect.useRef, actorId: effect.actorId }
-    : { kind: effect.kind };
+  return Match.value(effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      triggeredUse: (use) => ({
+        kind: use.kind,
+        useRef: use.useRef,
+        actorId: use.actorId,
+      }),
+      attackDamage: (damage) => ({ kind: damage.kind }),
+    }),
+  );
 }
 
 function projectMechanicalSavingThrowHole(

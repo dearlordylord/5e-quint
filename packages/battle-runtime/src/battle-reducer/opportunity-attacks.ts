@@ -85,7 +85,10 @@ import {
   attackDamageInterruptionFrame,
   attackFillsForAttackHitReplay,
 } from "./attack-damage-events.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import {
+  maybeOpenInterruptWindow,
+  primaryAttackAfterDamageWork,
+} from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { attackTargetHole, revealHidden } from "./hole-helpers.ts";
 import type { CombatantId } from "../identity.ts";
@@ -123,10 +126,12 @@ import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.t
 import type {
   AttackDamageRider,
   BattleAttackDamageEvent,
+  BattleAttackHitUsesAfterDamage,
   BattleAttackRollResult,
   BattleCreatureState,
   BattleHoleId,
   BattleHiddenState,
+  BattleInterruptCheckpointInput,
   BattlePendingAttackDamageReduction,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
@@ -145,7 +150,11 @@ import {
   readiedReleaseFills,
   resolveReadiedReleaseWithWeaponChange,
 } from "./readied-attack-weapon-change.ts";
-import { resolveAttackHitUses } from "./attack-hit-uses.ts";
+import {
+  attackHitAfterDamage,
+  attackHitUsesAfterDamageWork,
+  resolveAttackHitUses,
+} from "./attack-hit-uses.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 import {
   resolveWeaponMasteryDamageDealtUses,
@@ -1221,6 +1230,10 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
   };
 }
 
+/**
+ * The result with pushes that came before its own: the pushes of the uses
+ * before the attack's damage come first, then those after it.
+ */
 function withReactionAttackShovePushes(
   result: BattleResolutionResult,
   shovePushes: readonly BattleShovePushOutcome[],
@@ -1228,7 +1241,7 @@ function withReactionAttackShovePushes(
   return result.tag === "resolved" && shovePushes.length > 0
     ? {
         ...result,
-        shovePushes: [...(result.shovePushes ?? []), ...shovePushes],
+        shovePushes: [...shovePushes, ...(result.shovePushes ?? [])],
       }
     : result;
 }
@@ -1674,8 +1687,18 @@ function resolveReactionAttackDamageTransaction(input: {
   }
   /* v8 ignore stop -- @preserve */
 
+  // The attack's uses after its damage and Slow wait with the damage, so
+  // they come once it is dealt (ASSUMPTIONS.md A88, A90).
   const sharedContinuationFacts = {
-    kind: "damageOnly" as const,
+    kind: "primaryAttackDamage" as const,
+    attack,
+    fills: reactionAttackFills(subject, resolutionInput.fills),
+    hitAfterDamage: attackHitAfterDamage({
+      afterDamage: input.afterDamage,
+      criticalHit: critical,
+      brutalStrikeChosen: false,
+      targetSpatialFacts,
+    }),
     concentrationSavingThrows: fillSet.concentrationSavingThrows,
     saveGatedConditionWithRepeatDamageRepeatSaves:
       fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
@@ -1702,8 +1725,9 @@ function resolveReactionAttackDamageTransaction(input: {
   );
 
   // The attack-damage window resumes from its own frame and finishes the
-  // attack there, never returning here. The accepted roll already threw a
-  // thrown weapon; the public result reports it once the attack is over.
+  // attack there, its uses after the damage included, never returning here.
+  // The accepted roll already threw a thrown weapon; the public result
+  // reports it once the attack is over.
   const attackDamageReactionWindow = maybeOpenInterruptWindow(
     spellReducedState,
     {
@@ -1842,32 +1866,37 @@ function resolveReactionAttackDamageTransaction(input: {
     Match.exhaustive,
   );
 
-  const damageDealtUses = reactionAttackDamageDealtUses({
+  const afterDamageEvent = {
+    trigger: "afterDamage" as const,
+    damageSourceId: subject.reactorId,
+    damagedId: subject.targetId,
+    damageAmount: reducedDamageAmount,
+    reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+      facts: targetSpatialFacts,
+      damagedId: subject.targetId,
+      damageSourceId: subject.reactorId,
+    }),
+  };
+  const workAfterDamage = {
     ...input,
     afterDamagePath,
     damageAmount: Number(reducedDamageAmount),
+  };
+  const hitUsesAfterDamage = reactionAttackHitUsesAfterDamage(workAfterDamage);
+  const damageDealtUses = reactionAttackReactionThenDamageDealtUses({
+    ...workAfterDamage,
+    afterDamageEvent,
+    hitUsesAfterDamage,
   });
   if (damageDealtUses.tag === "result") return damageDealtUses.result;
 
-  const afterDamageReactionWindow = maybeOpenInterruptWindow(
-    damageDealtUses.state,
-    {
-      trigger: "afterDamage",
-      damageSourceId: subject.reactorId,
-      damagedId: subject.targetId,
-      damageAmount: reducedDamageAmount,
-      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-        facts: targetSpatialFacts,
-        damagedId: subject.targetId,
-        damageSourceId: subject.reactorId,
-      }),
-      continuation: {
-        kind: "resolved",
-        subject: resolutionInput.subject,
-      },
-    },
-    resolutionInput.handledInterruptTrigger,
-  );
+  const afterDamageReactionWindow =
+    reactionAttackAfterDamageReactionWindowWithoutHitUses({
+      state: damageDealtUses.state,
+      afterDamageEvent,
+      hitUsesAfterDamage,
+      resolutionInput,
+    });
   if (afterDamageReactionWindow !== null) {
     return afterDamageReactionWindow;
   }
@@ -1880,6 +1909,104 @@ function resolveReactionAttackDamageTransaction(input: {
     },
     damageDealtUses.shovePushes,
   );
+}
+
+type ReactionAttackWorkAfterDamageInput = Parameters<
+  typeof reactionAttackDamageDealtUses
+>[0];
+
+type ReactionAttackAfterDamageEvent = Omit<
+  Extract<BattleInterruptCheckpointInput, { readonly trigger: "afterDamage" }>,
+  "continuation"
+>;
+
+/**
+ * The hit's work after the reaction attack's damage, when it has any: the
+ * uses its order put after the damage, or Slow.
+ */
+function reactionAttackHitUsesAfterDamage(
+  input: ReactionAttackWorkAfterDamageInput,
+): BattleAttackHitUsesAfterDamage | undefined {
+  const { afterDamagePath } = input;
+  return afterDamagePath.tag === "ok"
+    ? attackHitUsesAfterDamageWork({
+        afterDamage: input.afterDamage,
+        damageDealt: {
+          state: afterDamagePath.state,
+          attacker: input.attacker,
+          target: input.target,
+          attack: input.attack,
+          grantedBy: attackGrantForHostSubject(input.resolutionInput.subject),
+          attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+          fills: input.fillSet.triggeredUseFills,
+          damageAmount: input.damageAmount,
+        },
+        criticalHit: input.critical,
+        brutalStrikeChosen: false,
+        targetSpatialFacts: input.targetSpatialFacts,
+      })
+    : undefined;
+}
+
+/**
+ * A Reaction to the reaction attack's damage, when the hit has work after the
+ * damage: it comes right after the damage, before the uses the hit's order put
+ * after the damage and Slow, which wait with the attack (ASSUMPTIONS.md A90).
+ * With no such Reaction, the uses at the damage-dealt point run here.
+ */
+function reactionAttackReactionThenDamageDealtUses(
+  input: ReactionAttackWorkAfterDamageInput & {
+    readonly afterDamageEvent: ReactionAttackAfterDamageEvent;
+    readonly hitUsesAfterDamage: BattleAttackHitUsesAfterDamage | undefined;
+  },
+): ReturnType<typeof reactionAttackDamageDealtUses> {
+  const { afterDamagePath, hitUsesAfterDamage, resolutionInput } = input;
+  const subject = resolutionInput.subject;
+  const window =
+    afterDamagePath.tag === "ok" && hitUsesAfterDamage !== undefined
+      ? maybeOpenInterruptWindow(
+          afterDamagePath.state,
+          {
+            ...input.afterDamageEvent,
+            continuation: primaryAttackAfterDamageWork({
+              subject,
+              firstTargetId: subject.targetId,
+              attack: input.attack,
+              fills: reactionAttackFills(subject, resolutionInput.fills),
+              hitUsesAfterDamage,
+            }),
+          },
+          resolutionInput.handledInterruptTrigger,
+        )
+      : null;
+  return window === null
+    ? reactionAttackDamageDealtUses(input)
+    : { tag: "result", result: window };
+}
+
+/**
+ * A Reaction to the reaction attack's damage once its uses are done, for a
+ * hit with no work after the damage (otherwise that Reaction came first).
+ */
+function reactionAttackAfterDamageReactionWindowWithoutHitUses(input: {
+  readonly state: BattleState;
+  readonly afterDamageEvent: ReactionAttackAfterDamageEvent;
+  readonly hitUsesAfterDamage: BattleAttackHitUsesAfterDamage | undefined;
+  readonly resolutionInput: OpportunityAttackResolutionInput;
+}): ReturnType<typeof maybeOpenInterruptWindow> {
+  return input.hitUsesAfterDamage === undefined
+    ? maybeOpenInterruptWindow(
+        input.state,
+        {
+          ...input.afterDamageEvent,
+          continuation: {
+            kind: "resolved",
+            subject: input.resolutionInput.subject,
+          },
+        },
+        input.resolutionInput.handledInterruptTrigger,
+      )
+    : null;
 }
 
 /**

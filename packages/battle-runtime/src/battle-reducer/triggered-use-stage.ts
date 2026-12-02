@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+import { Match } from "effect";
 import {
   holeId,
   holeInstanceKey,
@@ -30,7 +31,10 @@ import {
   TRIGGERED_USE_FOLLOW_UP_FILL_KINDS,
   USE_OR_DECLINE_CHOICES,
 } from "../battle-state-execution.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  currentActorId,
+  zeroHpLifecycleIsTerminal,
+} from "./creature-state-leaves.ts";
 
 /**
  * Triggered uses: a record whose Attack Outcome Trigger fires at a point of an
@@ -424,10 +428,35 @@ export function resolveTriggeredUsesBeforeAttackDamage(
 }
 
 /**
+ * The uses a weapon attack's hit ordered after its damage, from the order its
+ * fills give, for the hit's work that waited for a Reaction to the damage. The
+ * entries are built on the battle as it now stands; a use no longer offered
+ * there is left out.
+ */
+export function triggeredUsesAfterAttackDamageFromOrder(
+  input: TriggeredUsesAtPointInput,
+  earlier: EarlierTriggeredUses,
+): TriggeredUsesAfterAttackDamage {
+  const id = simultaneousEffectOrderHoleId(input.point);
+  const effects =
+    input.fills.orders.find((fill) => fill.holeId === id)?.value.effects ?? [];
+  const damageAt = effects.findIndex(
+    (effect) => effect.kind === "attackDamage",
+  );
+  return {
+    point: input.point,
+    entries:
+      damageAt < 0
+        ? []
+        : usesForEffects(input.entries, effects.slice(damageAt + 1)),
+    earlier,
+  };
+}
+
+/**
  * The uses ordered after a weapon attack's damage, decided and run on the
- * battle as the damage left it. A use whose creature, or the creature the
- * attack hit, the damage removed from the battle is not asked: it has nothing
- * left to act on.
+ * battle as the damage left it. A use whose creature, or a creature it acts
+ * on, is dead (or gone from the battle) is not asked (ASSUMPTIONS.md A88).
  */
 export function resolveTriggeredUsesAfterAttackDamage(input: {
   readonly state: BattleState;
@@ -435,9 +464,10 @@ export function resolveTriggeredUsesAfterAttackDamage(input: {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
 }): TriggeredUseBodyResult {
   const inPlay = input.afterDamage.entries.filter((entry) =>
-    [entry.offered.actorId, ...entry.offered.actsOn].every((id) =>
-      input.state.combatants.has(id),
-    ),
+    [entry.offered.actorId, ...entry.offered.actsOn].every((id) => {
+      const creature = input.state.combatants.get(id);
+      return creature !== undefined && !zeroHpLifecycleIsTerminal(creature);
+    }),
   );
   return runOrderedTriggeredUses(
     {
@@ -519,11 +549,7 @@ function orderedSimultaneousEffects(
     (effect) => effect.kind === "attackDamage",
   );
   const usesOf = (refs: readonly BattleSimultaneousEffectRef[]) =>
-    refs.flatMap((ref) =>
-      ref.kind === "triggeredUse"
-        ? input.entries.filter((entry) => entry.offered.useRef === ref.useRef)
-        : [],
-    );
+    usesForEffects(input.entries, refs);
   return damageAt < 0
     ? { tag: "ordered", uses: usesOf(effects), usesAfterDamage: [] }
     : {
@@ -531,6 +557,22 @@ function orderedSimultaneousEffects(
         uses: usesOf(effects.slice(0, damageAt)),
         usesAfterDamage: usesOf(effects.slice(damageAt + 1)),
       };
+}
+
+/** The entries of the uses an order lists, in its order. */
+function usesForEffects(
+  entries: readonly TriggeredUseEntry[],
+  refs: readonly BattleSimultaneousEffectRef[],
+): readonly TriggeredUseEntry[] {
+  return refs.flatMap((ref) =>
+    Match.value(ref).pipe(
+      Match.discriminatorsExhaustive("kind")({
+        triggeredUse: (use) =>
+          entries.filter((entry) => entry.offered.useRef === use.useRef),
+        attackDamage: () => [],
+      }),
+    ),
+  );
 }
 
 /** How an order hole names a weapon attack's own damage among its hit's uses. */
@@ -822,7 +864,12 @@ type SimultaneousEffects = {
 
 /** One thing at a point, as a key: a use's ref, or `#damage`, which no use ref is. */
 function simultaneousEffectKey(effect: BattleSimultaneousEffectRef): string {
-  return effect.kind === "triggeredUse" ? String(effect.useRef) : "#damage";
+  return Match.value(effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      triggeredUse: (use) => String(use.useRef),
+      attackDamage: () => "#damage",
+    }),
+  );
 }
 
 /**

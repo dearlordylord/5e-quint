@@ -407,6 +407,32 @@ function triggeredUseAdmissionError(
   );
 }
 
+/**
+ * An attack's triggered use fills alone, for its hit's work that waited for a
+ * Reaction to the damage: the rest of the attack's fills were admitted when its
+ * damage was dealt.
+ */
+export function attackTriggeredUseFills(
+  fills: readonly BattleFill[],
+):
+  | { readonly tag: "ok"; readonly fills: ReceivedTriggeredUseFills }
+  | SelectedAttackFillError {
+  const received = receivedTriggeredUseFills();
+  for (const fill of fills) {
+    const admission = admitTriggeredUseFill(
+      received,
+      fill,
+      ATTACK_OUTCOME_POINTS_WITH_USES,
+    );
+    const error =
+      admission.tag === "notTriggeredUse"
+        ? null
+        : triggeredUseAdmissionError(admission);
+    if (error !== null) return error;
+  }
+  return { tag: "ok", fills: received };
+}
+
 function collectSelectedAttackFills(input: {
   readonly fills: readonly BattleFill[];
   readonly attackerId: CombatantId;

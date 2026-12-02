@@ -1,5 +1,5 @@
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { movementFeet, NonNegativeInteger } from "@dnd/shared/types";
+import { Hp, movementFeet, NonNegativeInteger } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import type {
@@ -533,7 +533,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     ]);
   });
 
-  test("a use ordered after the damage is not asked when the damage removed the creature it acts on", () => {
+  test("a use ordered after the damage is not asked when the damage killed the creature it acts on", () => {
     const state = fighterVsGoblinBattle();
     const ran: Ran[] = [];
     const fills = {
@@ -548,8 +548,14 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     });
     if (before.tag !== "ok")
       throw new Error("Expected the uses before the damage.");
-    const combatants = new Map(state.combatants);
-    combatants.delete(goblinId);
+    const goblin = state.combatants.get(goblinId);
+    if (goblin === undefined || goblin.positiveHpUnconscious !== null)
+      throw new Error("Expected the conscious Goblin.");
+    // A Stat Block creature dies at 0 Hit Points.
+    const combatants = new Map(state.combatants).set(goblinId, {
+      ...goblin,
+      hp: Hp(0),
+    });
     expect(
       resolveTriggeredUsesAfterAttackDamage({
         state: { ...state, combatants },
