@@ -309,6 +309,7 @@ const requiredFirstVerticalUnitIds = [
   "equipment_shield",
   "weapon_dagger",
   "weapon_greataxe",
+  "weapon_light_crossbow",
   "weapon_longsword",
   "weapon_spear",
   "weapon_flail",

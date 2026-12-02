@@ -282,6 +282,10 @@ export function battleSessionFromSheets(input: {
   readonly battleIdText: string;
   readonly characters: readonly SheetFixture[];
   readonly monsters: readonly AuthoredStatBlockBattleInitInput[];
+  readonly ammunitionStocksByCombatant?: ReadonlyMap<
+    CombatantId,
+    Parameters<typeof characterSheetBattleInit>[0]["ammunitionStocks"]
+  >;
   readonly hidePrerequisites?: Parameters<
     typeof startBattle
   >[0]["hidePrerequisites"];
@@ -293,7 +297,8 @@ export function battleSessionFromSheets(input: {
         combatantId: character.combatantId,
         displayName: character.sheet.characterId,
         initiative: initiativeScore(character.initiative),
-        ammunitionStocks: [],
+        ammunitionStocks:
+          input.ammunitionStocksByCombatant?.get(character.combatantId) ?? [],
         unitLibrary: character.unitLibrary ?? unitLibrary,
         statBlockCatalog,
       }),
@@ -435,11 +440,15 @@ export function levelFiveMartialBuild(input: {
   });
 }
 
-export function legalFighterBuild(fighterLevel: 4 | 5): FixtureBuild {
+export function legalFighterBuild(
+  fighterLevel: 4 | 5,
+  equipmentPurchase?: readonly CreationChoiceOptionId[],
+): FixtureBuild {
   const draft = completeCreationDraftWithFill({
     draftId: `draft:l${fighterLevel}-sdk-legal-fighter`,
     unitLibrary,
-    fillForHole: (hole) => fighterCreationFill(hole, fighterLevel),
+    fillForHole: (hole) =>
+      fighterCreationFill(hole, fighterLevel, equipmentPurchase),
   });
   const result = finalizeCharacterDraft({ draft, unitLibrary });
   if (result.tag !== "ready") {
@@ -602,6 +611,7 @@ function fighterCreationProgression(fighterLevel: 4 | 5): CharacterProgression {
 function fighterCreationFill(
   hole: CreationHole,
   fighterLevel: 4 | 5,
+  equipmentPurchase: readonly CreationChoiceOptionId[] | undefined,
 ): CreationFill {
   return Match.value(hole).pipe(
     Match.when(
@@ -638,7 +648,14 @@ function fighterCreationFill(
       { kind: "choice" },
       (hole): Extract<CreationFill, { kind: "choice" }> => {
         const optionIds = hole.options.map((option) => option.optionId);
-        const preference = fighterChoicePreference(hole);
+        const source = hole.source;
+        const preference =
+          equipmentPurchase !== undefined &&
+          source.tag === "unitChoice" &&
+          source.unitId === "class_fighter" &&
+          source.choiceKey === "equipment_purchase"
+            ? { kind: "specific" as const, optionIds: equipmentPurchase }
+            : fighterChoicePreference(hole);
         if (preference === undefined) {
           throw new Error(
             `No level-${fighterLevel} Fighter fixture preference for hole ${hole.holeId}.`,
@@ -1315,6 +1332,7 @@ export function attackTargetFill(
     BattleFill,
     { readonly kind: "targetChoice" }
   >["spatialFacts"] = [],
+  distanceFeet = movementFeet(5),
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   const selection =
     typeof attack === "string" ? hole.attack?.selection : attack;
@@ -1342,7 +1360,7 @@ export function attackTargetFill(
         kind: "attackTargetDistance",
         actorId,
         targetId,
-        distanceFeet: movementFeet(5),
+        distanceFeet,
         ...selection,
       },
       ...extraSpatialFacts,

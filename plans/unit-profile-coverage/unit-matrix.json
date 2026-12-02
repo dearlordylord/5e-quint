@@ -49,8 +49,8 @@
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 646,
-      "numerator": 469,
-      "percent": "72.6%"
+      "numerator": 470,
+      "percent": "72.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,7 +59,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 470
+      "value": 471
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 257,
@@ -67,8 +67,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 470,
-      "numerator": 470,
+      "denominator": 471,
+      "numerator": 471,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -56350,6 +56350,24 @@
         "status": "installed"
       },
       "claim": {
+        "reason": "Weapon data is runtime input to ordinary attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_light_crossbow.json",
+      "unitId": "weapon_light_crossbow"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
         "tag": "unsupported-profile"
       },
@@ -60087,24 +60105,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_lance.json",
       "unitId": "weapon_lance"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_light_crossbow.json",
-      "unitId": "weapon_light_crossbow"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

@@ -54,10 +54,17 @@ import {
   characterSheetResources,
   completeShortRest,
   rebuildCharacterSheet,
+  setCharacterSheetEquipmentLoadout,
   finishShortRest,
   startShortRest,
 } from "@dnd/character-sheet-runtime";
-import { classUnitIdFromUnitId } from "@dnd/character-creation-runtime";
+import { battleAmmunitionStock } from "@dnd/battle-runtime/consumer-protocol";
+import {
+  characterEquipmentItemId,
+  characterEquipmentItemUnitId,
+  classUnitIdFromUnitId,
+  creationChoiceOptionId,
+} from "@dnd/character-creation-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
@@ -4353,6 +4360,146 @@ function assertLevelFiveExtraAttackHandoff(input: {
 
   expect(snapshotBattle(second.state).turn.actionResources).toEqual([]);
 }
+
+test.each([1, 2])(
+  "an owned SRD Light Crossbow spends one bolt in an Attack action from %i",
+  (boltCount) => {
+    const build = legalFighterBuild(5, [
+      creationChoiceOptionId("armor_chain_mail"),
+      creationChoiceOptionId("weapon_longsword"),
+      creationChoiceOptionId("weapon_light_crossbow"),
+    ]);
+    const crossbowId = characterEquipmentItemId({
+      slot: "main",
+      unitId: requireSuccess(
+        characterEquipmentItemUnitId(authoredUnitId("weapon_light_crossbow")),
+      ),
+    });
+    const loadout = requireSuccess(
+      setCharacterSheetEquipmentLoadout({
+        build,
+        patch: { weapon: { itemId: crossbowId, grip: "two_handed" } },
+        unitLibrary,
+      }),
+    );
+    const actorId = legalExtraAttackFighterId;
+    const session = battleSessionFromSheets({
+      battleIdText: `light-crossbow-${boltCount}`,
+      characters: [
+        characterSheet({
+          characterIdText: "light-crossbow-fighter",
+          combatantId: actorId,
+          build: { ...build, equipment: { ...build.equipment, loadout } },
+          initiative: 20,
+        }),
+      ],
+      monsters: [
+        monsterBattleInput(
+          monsterId,
+          10,
+          srdStatBlock(authoredStatBlockId("stat_block_goblin_warrior")),
+        ),
+      ],
+      ammunitionStocksByCombatant: new Map([
+        [actorId, [battleAmmunitionStock("bolt", boltCount)]],
+      ]),
+    });
+    const { state } = session;
+    const subject = attackSubject(session, actorId, "Light Crossbow");
+    const target = requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
+    );
+    const attack = target.attack;
+    if (attack?.targetConstraint.kind !== "rangedRange") {
+      throw new Error(
+        "Expected the owned Light Crossbow to use ranged targeting.",
+      );
+    }
+    const distance = movementFeet(30);
+    const fills: BattleFill[] = [
+      attackTargetFill(
+        target,
+        actorId,
+        monsterId,
+        attack.selection,
+        [
+          {
+            kind: "rangedAttackEnemyProximity",
+            attackerId: attack.actorId,
+            procedureRef: attack.selection.procedureRef,
+            enemies: [
+              {
+                enemyId: monsterId,
+                distanceFeet: distance,
+                enemyCanSeeAttacker: true,
+              },
+            ],
+          },
+        ],
+        distance,
+      ),
+    ];
+    const afterTarget = resolveBattleSubject({ state, subject, fills });
+    if (
+      afterTarget.tag === "needsHoles" &&
+      afterTarget.frontier.kind === "holes"
+    ) {
+      const decision = afterTarget.frontier.holes.find(
+        (hole) => hole.kind === "unitFeatureDecision",
+      );
+      if (decision !== undefined) {
+        fills.push(unitFeatureDecisionFill(decision, "decline"));
+      }
+    }
+    const rollFrontier = resolveBattleSubject({ state, subject, fills });
+    if (rollFrontier.tag === "invalid") {
+      throw new Error(
+        `Light Crossbow Attack Roll rejected: ${rollFrontier.message}`,
+      );
+    }
+    const roll = requireHole(rollFrontier, "attackRoll");
+    fills.push(attackRollFill(roll, { total: 20, naturalD20: 15 }));
+    const pending = resolveBattleSubject({ state, subject, fills });
+    const damage = requireHole(pending, "rolledDice");
+    expect(pending.tag).toBe("needsHoles");
+    if (pending.tag !== "needsHoles")
+      throw new Error("Expected damage continuation.");
+    const spentStocks = [battleAmmunitionStock("bolt", boltCount - 1)];
+    expect(pending.state.combatants.get(actorId)?.ammunitionStocks).toEqual(
+      spentStocks,
+    );
+
+    const shot = requireResolved(
+      resolveBattleSubject({
+        state: pending.state,
+        subject,
+        fills: [...fills, damageRollFillWithGroups(damage, [[4]])],
+      }),
+    );
+    expect(shot.state.combatants.get(actorId)?.ammunitionStocks).toEqual(
+      spentStocks,
+    );
+    expect(
+      resolveBattleSubject({ state: shot.state, subject, fills: [] }).tag,
+    ).toBe("invalid");
+    expect(snapshotBattle(shot.state).turn.actionResources).toContainEqual(
+      expect.objectContaining({
+        source: "classFeatureExtraAttack",
+        remainingAttacks: 1,
+      }),
+    );
+    expect(discoverBattleActCandidates(shot.state)).toContainEqual(
+      expect.objectContaining({
+        subject: expect.objectContaining({
+          actorId,
+          action: "attack",
+          attackDamageType: "bludgeoning",
+        }),
+      }),
+    );
+  },
+);
 
 function resolveWeaponAttackMiss(input: {
   readonly session: BattleRuntimeSession;
