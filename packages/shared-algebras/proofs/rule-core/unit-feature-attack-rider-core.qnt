@@ -85,22 +85,31 @@ module unitFeatureAttackRiderCore {
     effectiveDamage: int,
   }
 
+  type OriginalAttackDamageDie = {
+    dieSize: int,
+    face: int,
+  }
+
+  type AttackDamageDieFloorChoice = KeepOriginalDamageDie | TreatLowDamageDieAsThree
+
+  type AttackDamageDieFloorSelection = {
+    original: OriginalAttackDamageDie,
+    choice: AttackDamageDieFloorChoice,
+  }
+
   type AttackDamageDieFloorFacts = {
     hitWithQualifyingAttack: bool,
-    choosesFeature: bool,
-    attackDamageDice: int,
-    firstDamageDieResult: int,
-    secondDamageDieResult: int,
-    thirdDamageDieResult: int,
-    fourthDamageDieResult: int,
+    damageDice: List[AttackDamageDieFloorSelection],
     damageModifier: int,
   }
 
-  type AttackDamageDieFloorResult = {
-    admitted: bool,
-    selectedAttackDamageDiceTotal: int,
-    effectiveDamage: int,
-  }
+  type AttackDamageDieFloorResult =
+    | InvalidAttackDamageDice
+    | ResolvedAttackDamageDieFloor({
+      admitted: bool,
+      selectedAttackDamageDiceTotal: int,
+      effectiveDamage: int,
+    })
 
   type AttackRollMissToHitReplacementFacts = {
     naturalD20: int,
@@ -186,51 +195,34 @@ module unitFeatureAttackRiderCore {
       attackDamageDieFloorMinimum
     else dieResult
 
-  pure def legalAttackDamageDieFloorFacts(facts: AttackDamageDieFloorFacts): bool = all {
-    facts.attackDamageDice >= 1,
-    facts.attackDamageDice <= 4,
-    facts.firstDamageDieResult >= 1,
-    facts.firstDamageDieResult <= 12,
-    if (facts.attackDamageDice >= 2)
-      facts.secondDamageDieResult >= 1 and facts.secondDamageDieResult <= 12
-    else facts.secondDamageDieResult == 0,
-    if (facts.attackDamageDice >= 3)
-      facts.thirdDamageDieResult >= 1 and facts.thirdDamageDieResult <= 12
-    else facts.thirdDamageDieResult == 0,
-    if (facts.attackDamageDice >= 4)
-      facts.fourthDamageDieResult >= 1 and facts.fourthDamageDieResult <= 12
-    else facts.fourthDamageDieResult == 0,
-  }
+  pure def legalOriginalAttackDamageDie(die: OriginalAttackDamageDie): bool =
+    die.dieSize > 0 and die.face >= 1 and die.face <= die.dieSize
 
-  pure def attackDamageDiceTotal(facts: AttackDamageDieFloorFacts): int =
-    facts.firstDamageDieResult +
-    (if (facts.attackDamageDice >= 2) facts.secondDamageDieResult else 0) +
-    (if (facts.attackDamageDice >= 3) facts.thirdDamageDieResult else 0) +
-    (if (facts.attackDamageDice >= 4) facts.fourthDamageDieResult else 0)
-
-  pure def attackDamageDiceTotalWithFloor(facts: AttackDamageDieFloorFacts): int =
-    attackDamageDieResultWithFloor(facts.firstDamageDieResult) +
-    (if (facts.attackDamageDice >= 2) attackDamageDieResultWithFloor(facts.secondDamageDieResult) else 0) +
-    (if (facts.attackDamageDice >= 3) attackDamageDieResultWithFloor(facts.thirdDamageDieResult) else 0) +
-    (if (facts.attackDamageDice >= 4) attackDamageDieResultWithFloor(facts.fourthDamageDieResult) else 0)
+  pure def legalAttackDamageDieFloorFacts(facts: AttackDamageDieFloorFacts): bool =
+    facts.damageDice.length() > 0 and
+    facts.damageDice.foldl(true, (legal, die) => legal and legalOriginalAttackDamageDie(die.original))
 
   pure def resolveAttackDamageDieFloor(
-    facts: AttackDamageDieFloorFacts
-  ): AttackDamageDieFloorResult = {
-    val admitted = all {
-      legalAttackDamageDieFloorFacts(facts),
-      facts.hitWithQualifyingAttack,
-      facts.choosesFeature,
+    facts: AttackDamageDieFloorFacts,
+  ): AttackDamageDieFloorResult =
+    if (not(legalAttackDamageDieFloorFacts(facts)))
+      InvalidAttackDamageDice
+    else {
+      val selectedTotal = facts.damageDice.foldl(0, (total, die) =>
+        total + (
+          if (facts.hitWithQualifyingAttack and die.choice == TreatLowDamageDieAsThree)
+            attackDamageDieResultWithFloor(die.original.face)
+          else die.original.face
+        )
+      )
+      val admitted = facts.hitWithQualifyingAttack and
+        facts.damageDice.foldl(false, (selected, die) => selected or die.choice == TreatLowDamageDieAsThree)
+      ResolvedAttackDamageDieFloor({
+        admitted: admitted,
+        selectedAttackDamageDiceTotal: selectedTotal,
+        effectiveDamage: nonnegative(selectedTotal + facts.damageModifier),
+      })
     }
-    val selectedTotal =
-      if (admitted) attackDamageDiceTotalWithFloor(facts)
-      else attackDamageDiceTotal(facts)
-    {
-      admitted: admitted,
-      selectedAttackDamageDiceTotal: selectedTotal,
-      effectiveDamage: nonnegative(selectedTotal + facts.damageModifier),
-    }
-  }
 
   pure def resolveAttackRollMissToHitReplacement(
     facts: AttackRollMissToHitReplacementFacts

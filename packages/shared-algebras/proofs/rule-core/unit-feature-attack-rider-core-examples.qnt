@@ -170,47 +170,98 @@ module unitFeatureAttackRiderCoreExamples {
     }
   }
 
+  pure def damageDie(dieSize: int, face: int, choice: AttackDamageDieFloorChoice): AttackDamageDieFloorSelection =
+    { original: { dieSize: dieSize, face: face }, choice: choice }
+
   run test_great_weapon_fighting_floors_each_qualifying_attack_damage_die = {
-    val qualifying = resolveAttackDamageDieFloor({
+    val allApply = {
       hitWithQualifyingAttack: true,
-      choosesFeature: true,
-      attackDamageDice: 2,
-      firstDamageDieResult: 1,
-      secondDamageDieResult: 2,
-      thirdDamageDieResult: 0,
-      fourthDamageDieResult: 0,
+      damageDice: [
+        damageDie(6, 1, TreatLowDamageDieAsThree),
+        damageDie(6, 2, TreatLowDamageDieAsThree),
+      ],
       damageModifier: 3,
-    })
-    val declined = resolveAttackDamageDieFloor({
-      hitWithQualifyingAttack: true,
-      choosesFeature: false,
-      attackDamageDice: 2,
-      firstDamageDieResult: 1,
-      secondDamageDieResult: 2,
-      thirdDamageDieResult: 0,
-      fourthDamageDieResult: 0,
-      damageModifier: 3,
-    })
-    val notQualifying = resolveAttackDamageDieFloor({
-      hitWithQualifyingAttack: false,
-      choosesFeature: true,
-      attackDamageDice: 2,
-      firstDamageDieResult: 1,
-      secondDamageDieResult: 2,
-      thirdDamageDieResult: 0,
-      fourthDamageDieResult: 0,
-      damageModifier: 3,
+    }
+    val mixed = { ...allApply, damageDice: [
+      damageDie(6, 1, TreatLowDamageDieAsThree),
+      damageDie(6, 2, KeepOriginalDamageDie),
+    ] }
+    val allDecline = { ...allApply, damageDice: [
+      damageDie(6, 1, KeepOriginalDamageDie),
+      damageDie(6, 2, KeepOriginalDamageDie),
+    ] }
+    val notQualifying = { ...allApply, hitWithQualifyingAttack: false }
+    val unchanged = ResolvedAttackDamageDieFloor({
+      admitted: false,
+      selectedAttackDamageDiceTotal: 3,
+      effectiveDamage: 6,
     })
     all {
-      assert(qualifying.admitted),
-      assert(qualifying.selectedAttackDamageDiceTotal == 6),
-      assert(qualifying.effectiveDamage == 9),
-      assert(not(declined.admitted)),
-      assert(declined.selectedAttackDamageDiceTotal == 3),
-      assert(declined.effectiveDamage == 6),
-      assert(not(notQualifying.admitted)),
-      assert(notQualifying.selectedAttackDamageDiceTotal == 3),
-      assert(notQualifying.effectiveDamage == 6),
+      assert(resolveAttackDamageDieFloor(allApply) == ResolvedAttackDamageDieFloor({
+        admitted: true,
+        selectedAttackDamageDiceTotal: 6,
+        effectiveDamage: 9,
+      })),
+      assert(resolveAttackDamageDieFloor(mixed) == ResolvedAttackDamageDieFloor({
+        admitted: true,
+        selectedAttackDamageDiceTotal: 5,
+        effectiveDamage: 8,
+      })),
+      assert(resolveAttackDamageDieFloor(allDecline) == unchanged),
+      assert(resolveAttackDamageDieFloor(notQualifying) == unchanged),
+    }
+  }
+
+  run test_great_weapon_fighting_checks_original_dice_before_applying_the_optional_floor = {
+    val valid = {
+      hitWithQualifyingAttack: true,
+      damageDice: [
+        damageDie(2, 2, TreatLowDamageDieAsThree),
+        damageDie(20, 13, TreatLowDamageDieAsThree),
+        damageDie(6, 2, KeepOriginalDamageDie),
+        damageDie(8, 4, KeepOriginalDamageDie),
+        damageDie(6, 1, TreatLowDamageDieAsThree),
+      ],
+      damageModifier: -1,
+    }
+    val invalidOriginalFaces = [
+      damageDie(2, 0, TreatLowDamageDieAsThree),
+      damageDie(1, 2, TreatLowDamageDieAsThree),
+    ]
+    all {
+      assert(resolveAttackDamageDieFloor(valid) == ResolvedAttackDamageDieFloor({
+        admitted: true,
+        selectedAttackDamageDiceTotal: 25,
+        effectiveDamage: 24,
+      })),
+      assert(invalidOriginalFaces.foldl(true, (allInvalid, die) =>
+        allInvalid and resolveAttackDamageDieFloor({ ...valid, damageDice: [die] }) == InvalidAttackDamageDice
+      )),
+      assert(resolveAttackDamageDieFloor({ ...valid, damageDice: [] }) == InvalidAttackDamageDice),
+    }
+  }
+
+  run test_great_weapon_fighting_resolves_critical_dice_before_target_adjustments = {
+    val criticalDice = [
+      damageDie(6, 1, TreatLowDamageDieAsThree),
+      damageDie(6, 2, KeepOriginalDamageDie),
+      damageDie(6, 3, TreatLowDamageDieAsThree),
+      damageDie(6, 1, KeepOriginalDamageDie),
+    ]
+    val floorResult = resolveAttackDamageDieFloor({
+      hitWithQualifyingAttack: true,
+      damageDice: criticalDice,
+      damageModifier: 3,
+    })
+    val targetAdjustments = noDamageAdjustmentFacts.with("resistances", Set(SlashingDamage))
+    all {
+      assert(criticalDice.length() == criticalDamageDiceCount(2, true)),
+      assert(match floorResult {
+        | InvalidAttackDamageDice => false
+        | ResolvedAttackDamageDieFloor(result) =>
+            result.effectiveDamage == 12 and
+            damageAmountAfterTargetAdjustments(result.effectiveDamage, SlashingDamage, targetAdjustments) == 6
+      }),
     }
   }
 
