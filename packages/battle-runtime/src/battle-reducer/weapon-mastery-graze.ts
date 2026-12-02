@@ -11,7 +11,7 @@ import type {
   BattleTriggeredUseDecisionHole,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
-import { TRIGGERED_USE_DECISION_CHOICES } from "../battle-state-execution.ts";
+import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 import {
   offeredTriggeredUse,
   triggeredUseDecision,
@@ -122,7 +122,7 @@ function weaponMasteryGrazeUse(
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
 ): {
-  readonly use: OfferedTriggeredUse<typeof TRIGGERED_USE_DECISION_CHOICES>;
+  readonly use: OfferedTriggeredUse<typeof USE_OR_DECLINE_CHOICES>;
   readonly damageByType: readonly [DamageAmountByTypeEntry];
 } | null {
   const selection = selectedWeaponMasteryProperty({

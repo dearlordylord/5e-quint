@@ -264,7 +264,7 @@ import {
   BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES,
   ATTACK_OUTCOME_POINT_EVENTS,
   TRIGGERED_USE_CHOICES,
-  TRIGGERED_USE_DECISION_CHOICES,
+  USE_OR_DECLINE_CHOICES,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_PRESENTATION_SIMPLE_JOIN_ISSUE_REASONS,
@@ -2629,8 +2629,8 @@ const AdditionalStructuralHolePayloadMembers = [
     point: BattleAttackOutcomePointSchema,
     choices: Schema.Union([
       Schema.Tuple([
-        Schema.Literal(TRIGGERED_USE_DECISION_CHOICES[0]),
-        Schema.Literal(TRIGGERED_USE_DECISION_CHOICES[1]),
+        Schema.Literal(USE_OR_DECLINE_CHOICES[0]),
+        Schema.Literal(USE_OR_DECLINE_CHOICES[1]),
       ]),
       Schema.Tuple([
         Schema.Literal(OPEN_HAND_TECHNIQUE_DECISION_CHOICES[0]),
