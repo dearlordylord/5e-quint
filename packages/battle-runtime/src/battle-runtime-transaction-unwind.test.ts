@@ -6,7 +6,7 @@ import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
 } from "@dnd/shared/game-facts";
-import { classLevel, DieRollResult } from "@dnd/shared/types";
+import { classLevel, DieRollResult, Hp } from "@dnd/shared/types";
 import {
   armorClass,
   defaultArmorClassState,
@@ -361,6 +361,38 @@ describe("battle runtime transaction completion unwind", () => {
         battleRuntimeSessionWithState(original, { ...original.state }),
       ),
     ).toEqual({ tag: "transactionSessionMismatch" });
+  });
+
+  test("preserves the owner when repeatedly asking for an unanswered movement hole", () => {
+    const session = readyMovementSession();
+    const subject = moveSubjectFor(session, goblinId);
+    const operation = { kind: "ordinarySubject", subject, fills: [] } as const;
+    const pending = requireNeedsHoles(
+      settleBattleRuntimeTransaction({ session, transaction: null, operation }),
+      "movement owner",
+    );
+    expect(requireHole(pending, "movement")).toBeDefined();
+    const input = {
+      session: pending.resolution.session,
+      transaction: pending.transaction,
+      operation,
+    };
+    for (let repeat = 0; repeat < 3; repeat++) {
+      const again = requireNeedsHoles(
+        settleBattleRuntimeTransaction(input),
+        "same unanswered movement",
+      );
+      expect(again.transaction).toBe(pending.transaction);
+      expect(again.resolution.session).toBe(pending.resolution.session);
+      expect(again.frontier).toEqual(pending.frontier);
+    }
+    const retained = retainBattleRuntimeContinuation(
+      input.session,
+      input.transaction,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    expect(retained.success.pendingReplay?.operations).toEqual([operation]);
+    savedFrontier(pending);
   });
 
   test("compares private ownership only after validating both exact sessions", () => {
@@ -823,7 +855,7 @@ describe("battle runtime transaction completion unwind", () => {
     expect(result.resolution.reason).toBe("staleSubject");
   });
 
-  test("returns the existing interrupt frontier after a root Ready report closes", () => {
+  test("returns the existing interrupt frontier after a nested Ready report closes", () => {
     const session = readyMovementSession();
     const outerSubject = moveSubjectFor(session, goblinId);
     const initial = requireNeedsHoles(
@@ -864,7 +896,7 @@ describe("battle runtime transaction completion unwind", () => {
     const rootReport = requireNeedsHoles(
       settleBattleRuntimeTransaction({
         session: outerInterrupt.resolution.session,
-        transaction: null,
+        transaction: outerInterrupt.transaction,
         operation: {
           kind: "ordinarySubject",
           subject: {
@@ -901,31 +933,22 @@ describe("battle runtime transaction completion unwind", () => {
         subject: outerSubject,
       },
     });
-    const report = requireNeedsHoles(
-      settleBattleRuntimeTransaction({
-        session: continuationSession,
-        transaction: null,
-        operation: {
-          kind: "ordinarySubject",
-          subject: {
-            tag: "runtimeCommand",
-            actorId: goblinId,
-            command: "reportReadyTrigger",
-            readiedActorId: fighterId,
-          },
-          fills: [],
+    const closed = settleBattleRuntimeTransaction({
+      session: continuationSession,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: {
+          tag: "runtimeCommand",
+          actorId: goblinId,
+          command: "reportReadyTrigger",
+          readiedActorId: fighterId,
         },
-      }),
-      "root Ready report over subject continuation",
-    );
-
-    const closed = settledByDeclining(report, fighterId);
-
-    expect(closed.tag).toBe("defect");
+        fills: [],
+      },
+    });
     if (closed.tag !== "defect") {
-      throw new Error(
-        "Expected the root Ready report to retain the subject continuation.",
-      );
+      throw new Error("Expected rejection of an unowned subject continuation.");
     }
     expect(closed.issue).toEqual({ tag: "unsettledSubjectContinuation" });
   });
@@ -1557,6 +1580,57 @@ describe("battle runtime transaction completion unwind", () => {
     expect(resumed.frontier.holes.map((hole) => hole.kind)).toEqual([
       "rolledDice",
     ]);
+    savedFrontier(released);
+    savedFrontier(resumed);
+
+    const retained = retainBattleRuntimeContinuation(
+      resumed.resolution.session,
+      resumed.transaction,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    const archivedReplay = retained.success.pendingReplay;
+    if (archivedReplay === null) throw new Error("Expected retained replay.");
+    const originalOperations = structuredClone(archivedReplay.operations);
+    expect(Reflect.deleteProperty(archivedReplay.operations, "0")).toBe(false);
+    const retainedAgain = retainBattleRuntimeContinuation(
+      resumed.resolution.session,
+      resumed.transaction,
+    );
+    if (Result.isFailure(retainedAgain)) throw new Error(retainedAgain.failure);
+    expect(retainedAgain.success.pendingReplay?.operations).toEqual(
+      originalOperations,
+    );
+    const damaged = structuredClone(retained.success);
+    const replay = damaged.pendingReplay;
+    if (replay === null) throw new Error("Expected the owning attack inputs.");
+    const before =
+      damaged.sessions[replay.rootSession]?.state.combatants.get(
+        failedTargetId,
+      );
+    const after =
+      damaged.sessions[damaged.currentSession]?.state.combatants.get(
+        failedTargetId,
+      );
+    if (before === undefined || after === undefined)
+      throw new Error("Expected the paid reaction damage target.");
+    const paidHp = after.hp;
+    expect(paidHp).toBe(before.hp - 4);
+    for (const snapshot of damaged.sessions) {
+      const target = snapshot.state.combatants.get(failedTargetId);
+      if (target?.hp === paidHp)
+        Object.assign(target, { hp: Hp(before.hp - 3) });
+    }
+    expect(restoreBattleRuntimeContinuation(damaged)).toMatchObject({
+      _tag: "Failure",
+      failure:
+        "Saved pending Battle transaction differs from its replayed predecessor.",
+    });
+    const omitted = structuredClone(retained.success);
+    expect(Reflect.deleteProperty(omitted, "pendingReplay")).toBe(true);
+    expect(restoreBattleRuntimeContinuation(omitted)).toMatchObject({
+      _tag: "Failure",
+      failure: "Saved pending Battle transaction has no owning inputs.",
+    });
   });
 
   test("keeps the next Ready responder after the first attack-hit decline", () => {

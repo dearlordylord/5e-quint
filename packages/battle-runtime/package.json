@@ -41,6 +41,7 @@
     "test:mbt:creature-size-change-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/creature-size-change-lifecycle.mbt.test.ts",
     "test:mbt:direct-condition-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/direct-condition-lifecycle.mbt.test.ts",
     "test:mbt:dispel-magic-ongoing-spell-ending": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
+    "test:mbt:marked-secondary-damage": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/dragonborn-breath-weapon-runtime.mbt.test.ts -t 'ordered marked damage Reaction parity'",
     "test:mbt:dragons-breath-granted-action": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/dragons-breath-granted-action.mbt.test.ts",
     "test:mbt:dragons-breath-initial-effect": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/dragons-breath-initial-effect.mbt.test.ts",
     "test:mbt:druid-wild-shape-form-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/druid-wild-shape-form-lifecycle.mbt.test.ts",

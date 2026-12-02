@@ -49,6 +49,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   magicActionHealingPool: tool("heal_from_resource_pool"),
   magicActionSaveGatedCondition: tool("apply_feature_condition"),
   markedCreatureDefensesDisclosure: internal(),
+  markedDamageSecondaryTarget: boundContinuation(),
   martialArtsAttackProjection: internal(),
   monkFocusBattleOptions: tools(
     "begin_flurry",
@@ -198,6 +199,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   sleepless: UNIT_PROCEDURE_EXPOSURE["sleepless"],
   markedCreatureDefensesDisclosure:
     UNIT_PROCEDURE_EXPOSURE["markedCreatureDefensesDisclosure"],
+  markedDamageSecondaryTarget:
+    UNIT_PROCEDURE_EXPOSURE["markedDamageSecondaryTarget"],
   passiveDamageResistance: UNIT_PROCEDURE_EXPOSURE["passiveDamageResistance"],
   tacticalMasterReplacement:
     UNIT_PROCEDURE_EXPOSURE["tacticalMasterReplacement"],

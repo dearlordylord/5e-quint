@@ -4445,6 +4445,19 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    markedDamageSecondaryTarget: account(
+      "continuation",
+      "markedDamageSecondaryTarget",
+      at(
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "selectMarkedSecondaryDamage",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "settleDeferredMarkedSecondaryDamage",
+      ),
+    ),
     monkFocusBattleOptions: account(
       "operation",
       "monkFocusBattleOptions",

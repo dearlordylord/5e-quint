@@ -47,6 +47,7 @@ import type {
   BattleInterruptRouteOptions,
   BattleResolutionInput,
   BattleResolutionResult,
+  BattleMarkedSecondaryOutcome,
   BattleSnapshot,
   BattleState,
 } from "./battle-state-execution.ts";
@@ -125,6 +126,7 @@ export type BattleRuntimeResolutionResult =
       readonly tag: "resolved";
       readonly session: BattleRuntimeSession;
       readonly envelope: BattleResolvedCheckpointFrontierEnvelope;
+      readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
       readonly fallLanding?: ResolvedBattleResult["fallLanding"];
       readonly objectDamages?: ResolvedBattleResult["objectDamages"];
@@ -138,6 +140,7 @@ export type BattleRuntimeResolutionResult =
       readonly tag: "needsHoles";
       readonly session: BattleRuntimeSession;
       readonly envelope: BattleNeedsHolesEnvelope;
+      readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
     }
   | {
@@ -295,6 +298,17 @@ function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
       { kind: "attackDamageContinuationConcentration" },
       attackDamageContinuation,
     ),
+    Match.when(
+      { kind: "attackDamageContinuationMarkedSecondary" },
+      (frame) => ({
+        subject: frame.continuation.participant,
+        fills: frame.acceptedFills,
+      }),
+    ),
+    Match.when({ kind: "markedSecondaryAfterPrimary" }, ({ continuation }) => ({
+      subject: continuation.subject,
+      fills: continuation.deferredMarkedSecondary.lifecycleFills,
+    })),
     Match.when(
       { kind: "attackDamageContinuationRepeatSave" },
       attackDamageContinuation,
@@ -665,6 +679,10 @@ function battleRuntimeResolutionFromMechanical(
           session: checkpointSession,
           envelope,
           ...optionalProperty("routeEvents", outcome.routeEvents),
+          ...optionalProperty(
+            "markedSecondaryOutcome",
+            outcome.markedSecondaryOutcome,
+          ),
         };
       },
     ),

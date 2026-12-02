@@ -66,7 +66,11 @@ export class DamageRelationshipDecisionsByHole {
   static parse(input: {
     readonly fills: readonly BattleFill[];
     readonly damageEventHoleIds: ReadonlySet<BattleHoleId>;
-    readonly owner: "an Attack" | "a Spell" | "a chained Spell";
+    readonly owner:
+      | "an Attack"
+      | "a Spell"
+      | "a chained Spell"
+      | "a damage feature";
   }): DamageRelationshipDecisionParseResult {
     const fills = new Map<BattleHoleId, BattleDamageRelationshipDecisionFill>();
     for (const fill of input.fills) {

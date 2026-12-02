@@ -60,11 +60,11 @@
       "module/binding:resolveBrutalStrikeForcefulBlowMovement": 16,
       "module/binding:resolveGrapplerPunchAndGrabAfterHit": 11,
       "module/binding:resolveHuntersPreyHordeBreakerAfterPrimaryDamage": 21,
-      "module/binding:resolveSelectedAttackProcedure": 213,
+      "module/binding:resolveSelectedAttackBeforeDamage": 219,
       "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
     },
     "packages/battle-runtime/src/battle-reducer/attack-offhand.ts": {
-      "module/binding:resolveBonusActionAttack": 76
+      "module/binding:resolveBonusActionAttackDamage": 79
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
       "module/binding:classFeatureExtraAttackForActor": 10,
@@ -471,7 +471,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
       "module/binding:resolveBonusActionSpellAct": 27,
-      "module/binding:resolveSpellActInternal": 192,
+      "module/binding:resolveSpellActInternal": 199,
       "module/binding:resolveSpellActInternal/call:iife:argument--1": 50
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
@@ -504,10 +504,10 @@
     "packages/battle-runtime/src/battle-reducer/unit-features.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementFills": 9,
       "module/binding:magicActionAreaSaveDamageHealingFills": 14,
-      "module/binding:resolveAttackActionAreaSaveDamageReplacementUnitFeature": 12,
+      "module/binding:resolveAttackActionAreaSaveDamageReplacementUnitFeature": 14,
       "module/binding:resolveBardicInspirationGrantUnitFeature": 17,
       "module/binding:resolveDruidWildShapeUnitFeature": 15,
-      "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 12,
+      "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 13,
       "module/binding:resolveMagicActionHealingPoolUnitFeature": 9,
       "module/binding:resolveMagicActionSaveGatedConditionUnitFeature": 10,
       "module/binding:resolveUnitFeature": 15,

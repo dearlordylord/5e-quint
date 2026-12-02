@@ -1,4 +1,5 @@
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
+import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
@@ -1019,6 +1020,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
     | {
         readonly kind: "afterDamageSequence";
         readonly subject: BattleSubject;
+        readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
         readonly objectDamages: readonly BattleObjectDamageOutcome[];
         readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
@@ -1030,6 +1032,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly firstTargetId: CombatantId;
         readonly attack: BoundSupportedAttackActionOption;
         readonly fills: readonly BattleFill[];
+        readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
         readonly objectDamages: readonly BattleObjectDamageOutcome[];
         readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
@@ -1497,7 +1500,9 @@ export type BattleInterruptFrame =
   | BattleReplayContinuationFrame
   | BattleAttackDamageContinuationConcentrationFrame
   | BattleAttackDamageContinuationRepeatSaveFrame
-  | BattleAttackDamageContinuationCunningStrikeFrame;
+  | BattleAttackDamageContinuationMarkedSecondaryFrame
+  | BattleAttackDamageContinuationCunningStrikeFrame
+  | BattleMarkedSecondaryAfterPrimaryFrame;
 export type BattleInterruptCheckpointFrame = Extract<
   BattleInterruptFrame,
   { readonly kind: "interruptCheckpoint" }
@@ -1585,11 +1590,32 @@ export type BattleAttackDamageContinuationRepeatSaveFrame = {
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
 };
+export type BattleAttackDamageContinuationMarkedSecondaryFrame = {
+  readonly kind: "attackDamageContinuationMarkedSecondary";
+  readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
+  readonly acceptedFills: readonly BattleFill[];
+  readonly handledInterruptTrigger: BattleInterruptTrigger;
+};
 export type BattleAttackDamageContinuationCunningStrikeFrame = {
   readonly kind: "attackDamageContinuationCunningStrike";
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly afterDamageEvent: BattleAfterDamageEvent;
+  readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
+};
+export type BattleAfterDamageSequence = Extract<
+  BattleInterruptedProcedure,
+  {
+    readonly kind:
+      | "afterDamageSequence"
+      | "afterDamageSequenceWithPrimaryAttackFollowUp";
+  }
+>;
+export type BattleMarkedSecondaryAfterPrimaryFrame = {
+  readonly kind: "markedSecondaryAfterPrimary";
+  readonly continuation: BattleAfterDamageSequence & {
+    readonly deferredMarkedSecondary: BattleDeferredMarkedSecondaryDamage;
+  };
 };
 export type BattleInterruptCheckpointInput =
   BattleInterruptCheckpoint extends infer T
@@ -1974,6 +2000,14 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "visibleSecondaryDamageTarget";
+      readonly observerId: CombatantId;
+      readonly originalTargetId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly distanceFromOriginalTargetFeet: MovementFeet;
     }
   | {
       readonly kind: "spawnedCompanionTouchSpellTarget";
@@ -4416,6 +4450,7 @@ export type BattleTurnResources = ActionEconomyState & {
       }
     | { readonly kind: "spent" };
   readonly attackDamageRidersUsedThisTurn: readonly AttackDamageRiderUsage[];
+  readonly markedDamageSecondaryTargetUses?: ReadonlyNonEmptyArray<BattleProcedureExecutionRef>;
   readonly stunningStrikesUsedThisTurn: readonly StunningStrikeUsage[];
   readonly recklessAttackWhileRagingUsedThisTurn: readonly RecklessAttackWhileRagingUsage[];
   readonly weaponDamageDiceRollChoicesUsedThisTurn: readonly WeaponDamageDiceRollChoiceUsage[];
@@ -5198,6 +5233,11 @@ export type BattleTargetChoiceHole = Extract<
   readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly visibleSecondaryDamageTargetRequest?: {
+    readonly observerId: CombatantId;
+    readonly originalTargetId: CombatantId;
+    readonly rangeFromOriginalTargetFeet: MovementFeet;
+  };
   readonly attack?: BattleAttackTargetRequest & {
     readonly acceptsObjectTarget?: true;
     /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
@@ -8837,11 +8877,19 @@ export type BattleInputFrontier =
   | BattleOrdinaryHoleFrontier
   | BattleInterruptDecisionFrontier;
 
+export type BattleMarkedSecondaryOutcome = {
+  readonly work: BattleDeferredMarkedSecondaryDamage;
+} & (
+  | { readonly kind: "settled"; readonly event: BattleAfterDamageEvent }
+  | { readonly kind: "skipped" }
+);
+
 export type BattleResolutionResult =
   | {
       readonly tag: "resolved";
       readonly state: BattleState;
       readonly snapshot: BattleSnapshot;
+      readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
       readonly fallLanding?: BattleFallDamageLandingOutcome;
       readonly objectDamages?: readonly BattleObjectDamageOutcome[];
@@ -8858,6 +8906,7 @@ export type BattleResolutionResult =
       readonly snapshot: BattleSnapshot;
       /** Set when this result advances the runtime's durable checkpoint. */
       readonly checkpointBoundary?: BattleResolutionCheckpointBoundary;
+      readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
     }
   | {
@@ -9095,6 +9144,7 @@ export type BattleTurnSnapshot = {
   readonly weaponChangeAfterAttack: WeaponChangeAfterAttackState;
   readonly brutalStrikeChosenThisTurn: boolean;
   readonly attackDamageRidersUsedThisTurn: readonly AttackDamageRiderUsage[];
+  readonly markedDamageSecondaryTargetUses?: ReadonlyNonEmptyArray<BattleProcedureExecutionRef>;
   readonly stunningStrikesUsedThisTurn: readonly StunningStrikeUsage[];
   readonly recklessAttackWhileRagingUsedThisTurn: readonly RecklessAttackWhileRagingUsage[];
   readonly weaponDamageDiceRollChoicesUsedThisTurn: readonly WeaponDamageDiceRollChoiceUsage[];

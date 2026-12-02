@@ -1,10 +1,12 @@
 import { unitId } from "@dnd/shared/game-facts";
 import { classLevel } from "@dnd/shared/types";
-import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { expect, test } from "vitest";
+import { Result } from "effect";
 import {
   settleBattleRuntimeTransaction,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import {
@@ -12,13 +14,14 @@ import {
   characterSeed,
   statBlockCreatureInit,
   startBattleSessionRight,
-  requireNeedsHoles,
-  resolveBattleSubject,
   fighterId,
   goblinId,
   readyDeclarationFillForTest,
   attackTargetDistanceSpatialFact,
   movementFeet,
+  movementFill,
+  attackExecutionSelectionForSubjectForTest,
+  statBlockAttackSubjectForTest,
   attackDamageDispositionFill,
   attackRollFill,
   damageRollFill,
@@ -227,31 +230,76 @@ function releaseReadiedAttack(
 }
 
 test("a fatal readied attack closes the dead actor's suspended procedure", () => {
-  const preparing = transactionDriver(
+  const reactorId = combatantId("opportunity-reactor");
+  const driver = transactionDriver(
     startBattleSessionRight({
       battleId: battleId("fatal-readied-attack-transaction"),
       combatants: [
-        characterSeed({ initiative: 20 }),
+        characterSeed({ initiative: 30 }),
+        statBlockCreatureInit({ combatantId: reactorId, initiative: 20 }),
         statBlockCreatureInit({ initiative: 10, currentHp: 1 }),
       ],
     }),
   );
-  const response = readyAttack(preparing, [fighterId]);
-  const session = preparing.session();
-  const move = requireNeedsHoles(
-    resolveBattleSubject({
-      state: session.state,
-      subject: { tag: "runtimeCommand", actorId: goblinId, command: "move" },
-      fills: [],
+  const response = readyAttack(driver, [fighterId, reactorId]);
+  const move = {
+    tag: "runtimeCommand",
+    actorId: goblinId,
+    command: "move",
+  } as const;
+  const movement = pendingFrontier(driver.subject(move));
+  if (movement.kind !== "holes") throw new Error("Expected movement.");
+  const opportunityAttack = statBlockAttackSubjectForTest(
+    driver.session().state,
+    reactorId,
+    "Scimitar",
+    "actions",
+  );
+  const interrupted = driver.subject(move, [
+    movementFill(findHole(movement.holes, "movement"), {
+      distanceFeet: 5,
+      provokedOpportunityAttacks: [
+        {
+          reactorId,
+          distanceFeet: movementFeet(5),
+          ...attackExecutionSelectionForSubjectForTest(opportunityAttack),
+        },
+      ],
     }),
-  );
-  expect(move.state.subjectResolutionPhase).toMatchObject({
-    kind: "subjectContinuation",
-    subject: { actorId: goblinId, command: "move" },
+  ]);
+  expect(pendingFrontier(interrupted)).toMatchObject({
+    kind: "interruptDecision",
+    decisionHole: { trigger: "opportunityAttack" },
   });
-  const driver = transactionDriver(
-    battleRuntimeSessionWithState(session, move.state),
+  if (interrupted.tag !== "needsHoles")
+    throw new Error("Expected an owned movement interrupt.");
+  const saved = retainBattleRuntimeContinuation(
+    interrupted.resolution.session,
+    interrupted.transaction,
   );
+  if (Result.isFailure(saved)) throw new Error(saved.failure);
+  const [link, ...remaining] = saved.success.checkpointLinks;
+  if (link === undefined)
+    throw new Error("Expected a saved interrupt checkpoint.");
+  for (const [checkpointLinks, message] of [
+    [
+      [{ ...link, identity: -1 }, ...remaining],
+      "A saved interrupt identity ordinal is invalid.",
+    ],
+    [
+      [link, link, ...remaining],
+      "A saved interrupt checkpoint has duplicate ownership.",
+    ],
+    [
+      [{ ...link, frame: Number.MAX_SAFE_INTEGER }, ...remaining],
+      "A saved interrupt checkpoint reference is absent.",
+    ],
+    [remaining, "Saved interrupt checkpoint identity is missing."],
+  ] as const) {
+    expect(
+      restoreBattleRuntimeContinuation({ ...saved.success, checkpointLinks }),
+    ).toEqual(Result.fail(message));
+  }
   const readied = reportReadyAttackTrigger(driver, goblinId, response);
   const attack = releaseReadiedAttack(driver, readied, goblinId);
   const damage = pendingFrontier(
@@ -270,14 +318,25 @@ test("a fatal readied attack closes the dead actor's suspended procedure", () =>
   );
   if (disposition.kind !== "holes")
     throw new Error("Expected damage disposition");
-  const result = driver.subject(disposition.replaySubject, [
-    attackDamageDispositionFill(
-      findHole(disposition.holes, "attackDamageDisposition"),
-      {
-        kind: "ordinaryDamage",
-      },
-    ),
-  ]);
+  const suspendedMovement = pendingFrontier(
+    driver.subject(disposition.replaySubject, [
+      attackDamageDispositionFill(
+        findHole(disposition.holes, "attackDamageDisposition"),
+        {
+          kind: "ordinaryDamage",
+        },
+      ),
+    ]),
+  );
+  if (suspendedMovement.kind !== "interruptDecision")
+    throw new Error("Expected the original Opportunity Attack decision.");
+  const result = driver.settle({
+    kind: "interruptDecision",
+    fill: interruptDecisionFill(suspendedMovement.decisionHole, {
+      kind: "decline",
+      responderId: reactorId,
+    }),
+  });
   expect(result).toMatchObject({
     tag: "settled",
     resolution: {

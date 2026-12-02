@@ -737,6 +737,17 @@ and gives one damage amount. It does not select a type when the hit
 dealt several. The table supplies the choice from types actually dealt;
 the hit's component order supplies no tie-breaker.
 
+## A81: Superior Hunter's Prey checks sight and distance when the first damage triggers it
+
+The feature allows the Hunter to choose a different creature they can see
+within 30 feet of the creature just damaged (SRD 5.2.1, `classes.md:6833–6835`).
+A Reaction immediately follows its trigger (SRD 5.2.1,
+`playing-the-game.md:693–697`). The rules leave open whether the secondary
+choice must be requalified after a Reaction to the first damage. Resolve sight
+and distance together at the first damage. The accepted choice survives the
+first damage's Reaction, provided the chosen creature is still in play when
+the secondary damage can be applied.
+
 ## A79: One casting of a spell applies at a time, and potency is the average
 
 **Assumption:** A roll modifier effect carries the spell it comes from. Of
