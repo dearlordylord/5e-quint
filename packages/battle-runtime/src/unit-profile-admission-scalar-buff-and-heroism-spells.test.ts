@@ -505,6 +505,18 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
           fills: [roll, selection, selection],
         }),
       ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(
+        resolveBattleSubject({
+          state: baseline.state,
+          subject: act.subject,
+          fills: [roll, selection],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+        message:
+          "Each Temporary Hit Point choice must answer a different offered choice.",
+      });
       const longstrider = spellAct({
         session,
         spellId: longstriderUnitId,
