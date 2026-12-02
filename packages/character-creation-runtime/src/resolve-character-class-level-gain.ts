@@ -82,8 +82,16 @@ export function resolveCharacterClassLevelGain(input: {
           fightingStyleReplacement,
         }),
     ),
-    Match.when({ tag: "sorcererLevelGain" }, ({ metamagic }) =>
-      sorcererLevelGain({ ...common, ...metamagic }),
+    Match.when(
+      { tag: "sorcererLevelGain" },
+      ({ metamagic, preparedSpellcasting }) =>
+        sorcererLevelGain({
+          ...common,
+          ...metamagic,
+          ...(preparedSpellcasting === undefined
+            ? {}
+            : { preparedSpellcasting }),
+        }),
     ),
     Match.when(
       { tag: "warlockLevelGain" },

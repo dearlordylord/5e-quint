@@ -10,7 +10,7 @@ import {
 } from "@dnd/shared/game-facts";
 
 import { describe, expect, it, test } from "vitest";
-import { Result, Option } from "effect";
+import { Result, Option, Schema } from "effect";
 import fc from "fast-check";
 import {
   buildUnitCatalog,
@@ -66,6 +66,8 @@ import {
   SRD_ELDRITCH_INVOCATION_OPTIONS,
   UNIT_CHOICE_KEYS,
   advanceCharacterBuildClassLevel,
+  CharacterBuildClassLevelGainSchema,
+  resolveCharacterClassLevelGain,
   advanceCharacterBuildFightingStyleReplacementWithRoute,
   applyCharacterBuildWarlockLevelGainWithRoute,
   isListPreparedSpellcastingCreation,
@@ -6509,6 +6511,152 @@ describe("character creation finalization", () => {
       "sorcerer_seeking_spell",
       "sorcerer_subtle_spell",
     ]);
+  });
+
+  test("advances Sorcerer 1 to 2 with both awards and rejects stale selections", () => {
+    const classUnitId = authoredUnitId("class_sorcerer");
+    const cantrips = [
+      "light",
+      "prestidigitation",
+      "shocking_grasp",
+      "sorcerous_burst",
+    ];
+    const preparedSpells = ["burning_hands", "detect_magic"];
+    const gainedOptions = [
+      "sorcerer_empowered_spell",
+      "sorcerer_heightened_spell",
+    ];
+    const draft = completeSupportedProgressionDraft({
+      unitLibrary,
+      fixtureOptionIds: manifestFixtureOptionIds,
+      draftId: "draft:sorcerer-level-two-gain",
+      progression: testProgression(unitLibrary, classUnitId, 1),
+      preferredOptionIdsBySource: {
+        [testUnitChoiceSourceKey(classUnitId, CLASS_CANTRIP_CHOICE_KEY)]:
+          cantrips.map(creationChoiceOptionId),
+        [testUnitChoiceSourceKey(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY)]:
+          preparedSpells.map(creationChoiceOptionId),
+      },
+    });
+    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+    if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
+    const { build } = finalized;
+    const beforeGain = structuredClone(build);
+    const request = {
+      tag: "sorcererLevelGain",
+      classUnitId,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+      metamagic: { gainedOptions },
+    };
+    const decode = Schema.decodeUnknownSync(CharacterBuildClassLevelGainSchema);
+    const resolve = (candidate: unknown) =>
+      expectRight(
+        resolveCharacterClassLevelGain({
+          gain: decode(candidate),
+          unitLibrary,
+        }),
+      );
+    const gainedPreparedSpells = ["shield", "magic_missile"];
+    const completeGain = {
+      ...request,
+      preparedSpellcasting: { gainedPreparedSpells },
+    };
+    const levelGain = resolve(completeGain);
+    const advanced = expectRight(
+      advanceCharacterBuildClassLevel({ build, unitLibrary, levelGain }),
+    );
+    expect(progressionClassPath(advanced.progression)).toEqual([
+      classUnitId,
+      classUnitId,
+    ]);
+    expect(advanced.development.levelGains).toEqual([{ gain: levelGain }]);
+    expect(
+      selectedBuildSorcererMetamagicOptionIds(
+        advanced,
+        authoredUnitId(SORCERER_METAMAGIC_UNIT_ID),
+      ),
+    ).toEqual(gainedOptions);
+    expect(
+      advanced.spellcasting?.sources.find(
+        (source) => source.sourceUnitId === classUnitId,
+      ),
+    ).toMatchObject({
+      cantrips,
+      preparedSpells: [...preparedSpells, ...gainedPreparedSpells],
+    });
+    expect(advanced.spellcasting?.slotPools.spellcasting?.slots).toEqual([
+      { spellLevel: 1, count: 3 },
+    ]);
+    expect(
+      expectRight(
+        restoreCharacterBuild({
+          retained: retainCharacterBuild({ build: advanced, unitLibrary }),
+          unitLibrary,
+        }),
+      ),
+    ).toEqual(advanced);
+
+    const rejectedGains = [
+      {
+        candidate: {
+          ...request,
+          preparedSpellcasting: {
+            gainedPreparedSpells: ["shield", "misty_step"],
+          },
+        },
+        failure: {
+          code: "invalidListPreparedSpellChoice",
+          spellId: "misty_step",
+        },
+      },
+      {
+        candidate: {
+          ...request,
+          preparedSpellcasting: {
+            gainedPreparedSpells,
+            preparedSpellReplacement: {
+              replaceSpellId: "shield",
+              selectedSpellId: "mage_armor",
+            },
+          },
+        },
+        failure: {
+          code: "missingListPreparedSpellReplacement",
+          spellId: "shield",
+        },
+      },
+      {
+        candidate: request,
+        failure: {
+          code: "invalidListPreparedSpellGainCount",
+          expectedGains: 2,
+          actualGains: 0,
+        },
+      },
+    ];
+    for (const { candidate, failure } of rejectedGains) {
+      expect(
+        advanceCharacterBuildClassLevel({
+          build,
+          unitLibrary,
+          levelGain: resolve(candidate),
+        }),
+      ).toMatchObject({ _tag: "Failure", failure });
+    }
+    expect(
+      advanceCharacterBuildClassLevel({
+        build: advanced,
+        unitLibrary,
+        levelGain,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        code: "unsupportedSorcererPreparedSpellcastingGain",
+        sorcererLevel: 2,
+      },
+    });
+    expect(build).toEqual(beforeGain);
   });
 
   test("advances a finalized Sorcerer build and replaces one Metamagic option", () => {
