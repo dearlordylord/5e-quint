@@ -893,8 +893,8 @@ the secondary damage can be applied.
 ## A88: The turn's creature orders the uses at an attack's Outcome Point, and each is decided when its turn comes
 
 **Assumption:** When two or more Triggered Uses are offered at one Outcome
-Point of an attack (for example Stunning Strike, Push and Punch and Grab at a
-hit), the player or GM whose creature's turn it is orders them, also when
+Point of an attack (for example Remarkable Athlete, Stunning Strike and
+Punch and Grab at a Critical Hit), the player or GM whose creature's turn it is orders them, also when
 the attack is made on that turn by another creature, such as an Opportunity
 Attack. Each use's owner then decides whether to take it only when its turn
 in that order comes, after the uses before it have been resolved in full,
@@ -908,3 +908,21 @@ order in which those things happen." The rule doesn't say whether the owners
 of optional uses commit to them before the order is played out or as each
 comes up. The model asks each when its turn comes, so a player chooses with
 what they know at that moment.
+
+## A89: Punch and Grab out of reach after an earlier use's move is not used
+
+**Assumption:** When a use ordered before Punch and Grab at a hit (A88) moves
+or pushes the attacker or the target, and the table's fresh facts no longer
+put the target within the grappler's reach, the Grapple option can't be used:
+no saving throw is made, the target isn't Grappled, and the once-per-turn
+benefit is not spent.
+
+**Rules basis / gap:** `.references/srd-5.2.1/feats.md`, Punch and Grab: "you
+can use both the Damage and the Grapple option. You can use this benefit only
+once per turn." `.references/srd-5.2.1/rules-glossary.md`, Unarmed Strike: a
+melee attack that grapples "a target within 5 feet of you"; Grappling: the
+condition "also ends if the distance between the Grappled target and the
+grappler exceeds the grapple's range". The rules don't say whether a Grapple
+option whose target is already out of reach is used up, or grapples and ends
+at once. The model treats it as an option that can't be used, since its target
+is no longer within reach when it would happen.

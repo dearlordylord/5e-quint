@@ -1,11 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
-import { Result } from "effect";
+import { Match, Result } from "effect";
 
 import type {
   BattleAttackOutcomePoint,
   BattleGrappleLink,
   BattleState,
-  BattleTargetChoiceHole,
   BattleTargetSpatialFact,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
@@ -18,6 +17,7 @@ import { grappleOutcomeHole } from "./hole-helpers.ts";
 import {
   attackTargetDistanceFeet,
   grappleLinkForTarget,
+  hasGrappleReachFact,
 } from "./movement-speed.ts";
 import { admitStrengthOrDexteritySaveOutcome } from "./saving-throw-outcome-check.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
@@ -26,6 +26,7 @@ import {
   triggeredUseEntry,
   triggeredUseFollowUp,
   triggeredUseFollowUpFill,
+  tableFactsAtUse,
   type ChosenTriggeredUse,
   type EarlierTriggeredUses,
   type TriggeredUseBodyResult,
@@ -51,9 +52,12 @@ type PunchAndGrabHit = {
  *
  * The grapple's reach is the one the attack's facts gave, unless a use ordered
  * before it at the point moved or pushed the attacker or the target: then the
- * use first names its target again for fresh table facts. Without a
- * `grappleTargetWithinReach` fact among them the target is out of reach, so
- * the grapple can't happen and the benefit is not used.
+ * use first names its target again for fresh table facts, read as the hit's
+ * facts are (a `grappleTargetWithinReach` fact, or a distance within the
+ * Unarmed Strike's reach). Out of reach, the grapple can't happen and the
+ * benefit is not used (ASSUMPTIONS.md A89). The grapple's hold (hand, escape
+ * DC, reach) doesn't depend on where the creatures stand, so the hit's link
+ * stands.
  */
 export function punchAndGrabHitUseEntry(
   input: PunchAndGrabHitInput,
@@ -106,73 +110,61 @@ function punchAndGrabUse(
   steps: PunchAndGrabSteps,
   earlier: EarlierTriggeredUses,
 ): ChosenTriggeredUse {
-  if (
-    !earlier.relocatedCreatureIds.has(input.attackerId) &&
-    !earlier.relocatedCreatureIds.has(input.targetId)
-  ) {
-    return {
-      followUps: [steps.grapple],
-      run: (state) =>
-        resolvePunchAndGrab(state, input.fills, hit, steps.grapple),
-    };
-  }
-  const reach = triggeredUseFollowUpFill(input.fills, steps.reach);
-  if (reach === undefined) {
-    return {
-      followUps: [steps.reach],
-      run: () => ({
-        tag: "needsHoles",
-        holes: [punchAndGrabReachHole(input, hit, steps.reach)],
-      }),
-    };
-  }
-  if (reach.value !== input.targetId) {
-    return {
-      followUps: [steps.reach],
-      run: () => ({
-        tag: "invalid",
-        message: "Punch and Grab's reach names the creature the attack hit.",
-      }),
-    };
-  }
-  const withinReach = (reach.spatialFacts ?? []).some(
-    (fact) =>
-      fact.kind === "grappleTargetWithinReach" &&
-      fact.grapplerId === input.attackerId &&
-      fact.targetId === input.targetId,
-  );
-  if (!withinReach) {
-    return {
-      followUps: [steps.reach],
-      run: (state) => ({
-        tag: "ok",
-        state,
-        shovePushes: [],
-        movedCreatureIds: [],
-      }),
-    };
-  }
-  return {
-    followUps: [steps.reach, steps.grapple],
+  const grappleUse = (
+    followUps: readonly TriggeredUseFollowUp[],
+  ): ChosenTriggeredUse => ({
+    followUps,
     run: (state) => resolvePunchAndGrab(state, input.fills, hit, steps.grapple),
-  };
-}
-
-/** Names the hit creature again, for the table's facts after a move. */
-function punchAndGrabReachHole(
-  input: PunchAndGrabHitInput,
-  hit: PunchAndGrabHit,
-  reach: TriggeredUseFollowUp<"targetChoice">,
-): BattleTargetChoiceHole {
-  return {
-    kind: "targetChoice",
-    holeId: reach.holeId,
-    holeInstanceKey: reach.holeInstanceKey,
+  });
+  const facts = tableFactsAtUse({
+    fills: input.fills,
+    earlier,
+    step: steps.reach,
+    useRef: hit.useRef,
+    attackerId: input.attackerId,
+    targetId: input.targetId,
     label: "Punch and Grab target, within reach after the move?",
-    choices: [input.targetId],
-    procedureRef: hit.useRef,
-    requiresTableSpatialFact: true,
-  };
+  });
+  return Match.value(facts).pipe(
+    Match.discriminator("tag")("atHit", () => grappleUse([steps.grapple])),
+    Match.discriminator("tag")(
+      "needsFacts",
+      ({ hole }): ChosenTriggeredUse => ({
+        followUps: [steps.reach],
+        run: () => ({ tag: "needsHoles", holes: [hole] }),
+      }),
+    ),
+    Match.discriminator("tag")(
+      "invalid",
+      ({ message }): ChosenTriggeredUse => ({
+        followUps: [steps.reach],
+        run: () => ({ tag: "invalid", message }),
+      }),
+    ),
+    Match.discriminator("tag")(
+      "fresh",
+      ({ facts: freshFacts }): ChosenTriggeredUse =>
+        hasGrappleReachFact(
+          grappleFactsForUnarmedStrikeHit({
+            ...input,
+            targetSpatialFacts: freshFacts,
+          }),
+          input.attackerId,
+          input.targetId,
+        )
+          ? grappleUse([steps.reach, steps.grapple])
+          : {
+              followUps: [steps.reach],
+              run: (state) => ({
+                tag: "ok",
+                state,
+                shovePushes: [],
+                movedCreatureIds: [],
+              }),
+            },
+    ),
+    Match.exhaustive,
+  );
 }
 
 function resolvePunchAndGrab(
@@ -253,11 +245,10 @@ function grappleFactsForUnarmedStrikeHit(input: {
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 }): readonly BattleTargetSpatialFact[] {
   if (
-    input.targetSpatialFacts.some(
-      (fact) =>
-        fact.kind === "grappleTargetWithinReach" &&
-        fact.grapplerId === input.attackerId &&
-        fact.targetId === input.targetId,
+    hasGrappleReachFact(
+      input.targetSpatialFacts,
+      input.attackerId,
+      input.targetId,
     )
   ) {
     return input.targetSpatialFacts;

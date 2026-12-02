@@ -12,6 +12,8 @@ import type {
   BattleOrdinaryHole,
   BattleShovePushOutcome,
   BattleState,
+  BattleTargetChoiceHole,
+  BattleTargetSpatialFact,
   BattleTriggeredUseDecisionFill,
   BattleTriggeredUseDecisionHole,
   BattleTriggeredUseOrderFill,
@@ -257,6 +259,61 @@ export type EarlierTriggeredUses = {
   /** The creatures an earlier use at the point moved or pushed. */
   readonly relocatedCreatureIds: ReadonlySet<CombatantId>;
 };
+
+/**
+ * The table facts a use reads where the creatures stand: the attack's own,
+ * given for the hit, unless a use ordered before it at the point moved or
+ * pushed the attacker or the target. Then the use names its target again in a
+ * `targetChoice` follow-up for fresh table facts, and reads only those.
+ */
+export type TableFactsAtUse =
+  | { readonly tag: "atHit" }
+  | {
+      readonly tag: "fresh";
+      readonly facts: readonly BattleTargetSpatialFact[];
+    }
+  | { readonly tag: "needsFacts"; readonly hole: BattleTargetChoiceHole }
+  | { readonly tag: "invalid"; readonly message: string };
+
+export function tableFactsAtUse(input: {
+  readonly fills: TriggeredUseFills;
+  readonly earlier: EarlierTriggeredUses;
+  readonly step: TriggeredUseFollowUp<"targetChoice">;
+  readonly useRef: BattleProcedureExecutionRef;
+  readonly attackerId: CombatantId;
+  readonly targetId: CombatantId;
+  /** The question the follow-up asks the table. */
+  readonly label: string;
+}): TableFactsAtUse {
+  if (
+    !input.earlier.relocatedCreatureIds.has(input.attackerId) &&
+    !input.earlier.relocatedCreatureIds.has(input.targetId)
+  ) {
+    return { tag: "atHit" };
+  }
+  const fill = triggeredUseFollowUpFill(input.fills, input.step);
+  if (fill === undefined) {
+    return {
+      tag: "needsFacts",
+      hole: {
+        kind: "targetChoice",
+        holeId: input.step.holeId,
+        holeInstanceKey: input.step.holeInstanceKey,
+        label: input.label,
+        choices: [input.targetId],
+        procedureRef: input.useRef,
+        requiresTableSpatialFact: true,
+      },
+    };
+  }
+  return fill.value === input.targetId
+    ? { tag: "fresh", facts: fill.spatialFacts ?? [] }
+    : {
+        tag: "invalid",
+        message:
+          "A use's fresh table facts must name the creature the attack hit.",
+      };
+}
 
 /** One use offered at a point, with the body its owner's choice selects. */
 export type TriggeredUseEntry = {
@@ -641,7 +698,8 @@ function triggeredUseFillsOfferedAtPointIssue(
 
 /**
  * The issue with the order fill at this point: the point asks for an order
- * only when it offers two or more uses, and the order lists each of them once.
+ * only in its one order hole, only when it offers two or more uses, and the
+ * order lists each of them once.
  */
 function triggeredUseOrderIssue(
   fills: TriggeredUseFills,
@@ -649,6 +707,13 @@ function triggeredUseOrderIssue(
   offered: readonly OfferedTriggeredUse[],
 ): string | null {
   const id = triggeredUseOrderHoleId(point);
+  const prefix = pointKey(point);
+  const misnamed = fills.orders.find(
+    (fill) => String(fill.holeId).startsWith(prefix) && fill.holeId !== id,
+  );
+  if (misnamed !== undefined) {
+    return `A triggered use order names a hole the ${point.outcome} outcome does not ask for.`;
+  }
   const order = fills.orders.find((fill) => fill.holeId === id);
   if (order === undefined) return null;
   if (offered.length < 2) {

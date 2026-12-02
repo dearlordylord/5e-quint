@@ -286,7 +286,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       triggeredUseDecision: (value) =>
         projectHoleWithoutPresentationLabel(value),
-      triggeredUseOrder: (value) => projectHoleWithoutPresentationLabel(value),
+      triggeredUseOrder: (value) =>
+        projectMechanicalTriggeredUseOrderHole(value),
       turnStartHeroicInspirationChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
       toolPossessionFacts: (value) =>
@@ -511,6 +512,24 @@ function projectMechanicalRolledDiceHole(
     };
   }
   return mechanical;
+}
+
+/** An order hole without its labels, its own and each offered use's. */
+function projectMechanicalTriggeredUseOrderHole(
+  hole: Extract<BattleHole, { readonly kind: "triggeredUseOrder" }>,
+): Extract<
+  BattleMechanicalOrdinaryHole,
+  { readonly kind: "triggeredUseOrder" }
+> {
+  const [first, second, ...rest] = hole.uses;
+  return {
+    ...projectHoleWithoutPresentationLabel(hole),
+    uses: [
+      projectNestedPresentationLabel(first),
+      projectNestedPresentationLabel(second),
+      ...rest.map(projectNestedPresentationLabel),
+    ],
+  };
 }
 
 function projectMechanicalSavingThrowHole(

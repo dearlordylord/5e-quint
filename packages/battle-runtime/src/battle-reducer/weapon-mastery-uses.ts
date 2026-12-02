@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+import { Match } from "effect";
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
@@ -27,9 +28,12 @@ import {
   triggeredUseFillsAtPointIssue,
   triggeredUseFollowUp,
   triggeredUseFollowUpFill,
+  tableFactsAtUse,
+  type ChosenTriggeredUse,
   type OfferedTriggeredUse,
   type TriggeredUseBodyResult,
   type TriggeredUseEntry,
+  type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
 import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
 import {
@@ -49,6 +53,7 @@ import {
  */
 
 const TOPPLE_SAVE_STEP = "save";
+const PUSH_FRESH_FACTS_STEP = "freshFacts";
 
 export type WeaponMasteryUseInput = {
   readonly state: BattleState;
@@ -127,29 +132,85 @@ export function weaponMasteryHitUseEntries(
     point,
   );
   return [
-    ...(push === null
-      ? []
-      : [
-          triggeredUseEntry(push, () => ({
-            followUps: [],
-            run: (state) =>
-              withParticipantsAtPoint(state, input, (attacker, target) => {
-                const pushed = applyWeaponMasteryPushOnHit({
-                  state,
-                  attacker,
-                  target,
-                  attack: input.attack,
-                  grantedBy: input.grantedBy,
-                  targetSpatialFacts: input.targetSpatialFacts,
-                });
-                return pushed.tag === "ok"
-                  ? { ...pushed, movedCreatureIds: [] }
-                  : pushed;
-              }),
-          })),
-        ]),
+    ...(push === null ? [] : [pushUseEntry(input, point, push)]),
     ...(topple === null ? [] : [toppleUseEntry(input, point, topple)]),
   ];
+}
+
+/**
+ * Push: the target moves straight away from the attacker as the table's push
+ * fact says. The attack's fact was given for where the creatures stood at the
+ * hit; after a use ordered before Push moved either of them, Push asks for a
+ * fresh one.
+ */
+function pushUseEntry(
+  input: WeaponMasteryUseInput & {
+    readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  },
+  point: BattleAttackOutcomePoint,
+  push: OfferedWeaponMasteryUse,
+): TriggeredUseEntry {
+  const freshFactsStep = triggeredUseFollowUp(
+    point,
+    push.useRef,
+    PUSH_FRESH_FACTS_STEP,
+    "targetChoice",
+  );
+  const pushWith = (
+    followUps: readonly TriggeredUseFollowUp[],
+    targetSpatialFacts: readonly BattleTargetSpatialFact[],
+  ): ChosenTriggeredUse => ({
+    followUps,
+    run: (state) =>
+      withParticipantsAtPoint(state, input, (attacker, target) => {
+        const pushed = applyWeaponMasteryPushOnHit({
+          state,
+          attacker,
+          target,
+          attack: input.attack,
+          grantedBy: input.grantedBy,
+          targetSpatialFacts,
+        });
+        return pushed.tag === "ok"
+          ? { ...pushed, movedCreatureIds: [] }
+          : pushed;
+      }),
+  });
+  return triggeredUseEntry(push, (_choice, earlier) =>
+    Match.value(
+      tableFactsAtUse({
+        fills: input.fills,
+        earlier,
+        step: freshFactsStep,
+        useRef: push.useRef,
+        attackerId: input.attacker.combatantId,
+        targetId: input.target.combatantId,
+        label: "Push target, where does it go after the move?",
+      }),
+    ).pipe(
+      Match.discriminator("tag")("atHit", () =>
+        pushWith([], input.targetSpatialFacts),
+      ),
+      Match.discriminator("tag")("fresh", ({ facts }) =>
+        pushWith([freshFactsStep], facts),
+      ),
+      Match.discriminator("tag")(
+        "needsFacts",
+        ({ hole }): ChosenTriggeredUse => ({
+          followUps: [freshFactsStep],
+          run: () => ({ tag: "needsHoles", holes: [hole] }),
+        }),
+      ),
+      Match.discriminator("tag")(
+        "invalid",
+        ({ message }): ChosenTriggeredUse => ({
+          followUps: [freshFactsStep],
+          run: () => ({ tag: "invalid", message }),
+        }),
+      ),
+      Match.exhaustive,
+    ),
+  );
 }
 
 /** Sap, which just happens when the attack hits a creature. */

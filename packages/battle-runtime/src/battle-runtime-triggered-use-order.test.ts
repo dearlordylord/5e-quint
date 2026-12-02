@@ -1,9 +1,10 @@
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { NonNegativeInteger } from "@dnd/shared/types";
+import { movementFeet, NonNegativeInteger } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import type {
   BattleAttackOutcomePoint,
+  BattleShovePushDisposition,
   BattleState,
   TriggeredUseFills,
 } from "./battle-state-execution.ts";
@@ -27,6 +28,7 @@ import {
   battleExecutionScopeOrdinal,
   battleId,
   battleProcedureExecutionRef,
+  battleTablePositionId,
   combatantId,
   type BattleProcedureExecutionRef,
   type CombatantId,
@@ -187,6 +189,34 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
     }
   });
 
+  test("an order names the point's order hole", () => {
+    const state = fighterVsGoblinBattle();
+    const entries = [
+      recordingEntry([], "First", firstRef, fighterId),
+      recordingEntry([], "Second", secondRef, fighterId),
+    ];
+    expect(
+      resolveTriggeredUsesAtPoint({
+        state,
+        fills: {
+          ...noFills,
+          orders: [
+            {
+              ...orderFill([firstRef, secondRef]),
+              holeId: triggeredUseDecisionHoleId(point, firstRef),
+            },
+          ],
+        },
+        point,
+        entries,
+      }),
+    ).toEqual({
+      tag: "invalid",
+      message:
+        "A triggered use order names a hole the attackHit outcome does not ask for.",
+    });
+  });
+
   test("each use is decided when its turn in the order comes, after the uses before it ran", () => {
     const state = fighterVsGoblinBattle();
     const ran: Ran[] = [];
@@ -248,6 +278,68 @@ describe("battle runtime: the order of the uses at an Outcome Point", () => {
     expect([...(ran[1]?.earlier.relocatedCreatureIds ?? [])]).toEqual([
       goblinId,
     ]);
+  });
+
+  test("a later use sees a creature an earlier use pushed, but not one a push left in place", () => {
+    const state = fighterVsGoblinBattle();
+    const pushingEntry = (
+      useRef: BattleProcedureExecutionRef,
+      disposition: BattleShovePushDisposition,
+    ): TriggeredUseEntry =>
+      triggeredUseEntry(
+        offeredTriggeredUse({ useRef, actorId: fighterId, label: "Pushing" }),
+        () => ({
+          followUps: [],
+          run: (current: BattleState) => ({
+            tag: "ok",
+            state: current,
+            shovePushes: [{ targetId: goblinId, disposition }],
+            movedCreatureIds: [],
+          }),
+        }),
+      );
+    const fills = {
+      ...noFills,
+      orders: [orderFill([firstRef, secondRef])],
+      decisions: [
+        decisionFill(firstRef, "use"),
+        decisionFill(secondRef, "use"),
+      ],
+    };
+    for (const [disposition, relocated] of [
+      [
+        {
+          kind: "pushed",
+          distanceFeet: movementFeet(10),
+          destinationId: battleTablePositionId("pushed-goblin"),
+          provokesOpportunityAttacks: false,
+        },
+        [goblinId],
+      ],
+      [
+        {
+          kind: "blocked",
+          distanceFeet: movementFeet(0),
+          reason: "blocked",
+          provokesOpportunityAttacks: false,
+        },
+        [],
+      ],
+    ] as const) {
+      const ran: Ran[] = [];
+      resolveTriggeredUsesAtPoint({
+        state,
+        fills,
+        point,
+        entries: [
+          pushingEntry(firstRef, disposition),
+          recordingEntry(ran, "Second", secondRef, fighterId),
+        ],
+      });
+      expect([...(ran[0]?.earlier.relocatedCreatureIds ?? [])]).toEqual(
+        relocated,
+      );
+    }
   });
 
   test("a step of a use whose turn has come but which is not chosen is invalid", () => {

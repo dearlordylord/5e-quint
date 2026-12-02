@@ -4798,7 +4798,7 @@ describe("battle runtime: class action features", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: "Punch and Grab's reach names the creature the attack hit.",
+      message: "A use's fresh table facts must name the creature the attack hit.",
     });
     expect(
       resolveBattleSubject({
