@@ -8,9 +8,17 @@ import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { CharacterBuildClassLevelGainSchema } from "@dnd/character-creation-runtime";
 import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { StatBlockId, UnitId } from "@dnd/shared/game-facts";
-import { DAMAGE_TYPES, WeaponGripSchema } from "@dnd/shared/types";
+import {
+  DAMAGE_TYPES,
+  HeldOwnedItemSchema,
+  WeaponGripSchema,
+} from "@dnd/shared/types";
 import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
+import {
+  FindFamiliarRitualArgsSchema,
+  RetainedCompanionFormSelectionArgsSchema,
+} from "./character-session-companion-operation-input.ts";
 
 const NonNegativeIntegerSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
@@ -77,24 +85,6 @@ const SpellRestBenefitOperationArgsSchema = Schema.Struct({
   recipients: Schema.NonEmptyArray(SpellRestBenefitRecipientArgsSchema),
 });
 
-const RetainedCompanionNormalFormSelectionArgsSchema = Schema.Struct({
-  tag: Schema.Literal("normalNamedForm"),
-  formId: UnitId,
-});
-const RetainedCompanionChallengeRatingZeroBeastSelectionArgsSchema =
-  Schema.Struct({
-    tag: Schema.Literal("challengeRatingZeroBeast"),
-    statBlockId: StatBlockId,
-  });
-const RetainedCompanionSpecialFormSelectionArgsSchema = Schema.Struct({
-  tag: Schema.Literal("pactOfTheChainSpecialForm"),
-  formId: Schema.Trimmed.check(Schema.isNonEmpty()),
-});
-const RetainedCompanionFormSelectionArgsSchema = Schema.Union([
-  RetainedCompanionNormalFormSelectionArgsSchema,
-  RetainedCompanionChallengeRatingZeroBeastSelectionArgsSchema,
-  RetainedCompanionSpecialFormSelectionArgsSchema,
-]);
 const RetainedCompanionSourceArgsSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("spellSlotSpellCast"),
@@ -108,8 +98,16 @@ const RetainedCompanionSourceArgsSchema = Schema.Union([
     ),
   }),
   Schema.Struct({
-    tag: Schema.Literal("ritualSpell"),
+    tag: Schema.Literal("bookOfShadowsRitualSpell"),
     spellId: UnitId,
+    spellcastingSourceUnitId: UnitId,
+    tableCompletedRitual: Schema.Struct({
+      readOnPersonBook: Schema.Literal(true),
+      completedRequiredCastingTimeAndMagicActions: Schema.Literal(true),
+      maintainedConcentration: Schema.Literal(true),
+      suppliedComponentsAndConsumedRequiredMaterial: Schema.Literal(true),
+      fulfilledEffectPlacement: Schema.Literal(true),
+    }),
   }),
   Schema.Struct({
     tag: Schema.Literal("invocationSpellAccess"),
@@ -159,6 +157,7 @@ const ReplaceDruidWildShapeKnownFormOperationArgsSchema = Schema.Struct({
 
 const EquipmentItemReferenceSchema = Schema.Trimmed.check(Schema.isNonEmpty());
 const EquipmentLoadoutPatchSchema = Schema.Struct({
+  heldItem: Schema.optionalKey(Schema.NullOr(HeldOwnedItemSchema)),
   armor: Schema.optionalKey(Schema.NullOr(EquipmentItemReferenceSchema)),
   shield: Schema.optionalKey(Schema.NullOr(EquipmentItemReferenceSchema)),
   weapon: Schema.optionalKey(
@@ -244,6 +243,19 @@ const InterruptShortRestOperationArgsSchema = Schema.Struct({
   interruption: ShortRestInterruptionArgsSchema,
 });
 const LongRestCompletionChoiceFields = {
+  preparedSpellReplacements: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        spellcastingSourceUnitId: UnitId,
+        replacements: Schema.NonEmptyArray(
+          Schema.Struct({
+            removedSpellUnitId: UnitId,
+            addedSpellUnitId: UnitId,
+          }),
+        ),
+      }),
+    ),
+  ),
   weaponMasteryReselections: Schema.optionalKey(
     Schema.NonEmptyArray(WeaponMasteryReselectionArgsSchema),
   ),
@@ -318,6 +330,7 @@ const ConvertFontOfMagicSorceryPointsToSpellSlotOperationArgsSchema =
     spellLevel: SpellSlotLevelSchema,
   });
 export const CHARACTER_SESSION_OPERATION_SCHEMAS = {
+  findFamiliarRitual: FindFamiliarRitualArgsSchema,
   retainOneAtATimeCompanion: RetainOneAtATimeCompanionOperationArgsSchema,
   applyLayOnHands: LayOnHandsOperationArgsSchema,
   applySpellRestBenefit: SpellRestBenefitOperationArgsSchema,
@@ -348,7 +361,7 @@ export const ApplyCharacterSessionOperationArgsSchema = Schema.Struct({
   }),
   operation: CharacterSessionOperationArgsSchema.annotate({
     description:
-      "Choose exactly one kind and provide that variant's fields. Use setEquipmentLoadout for equipment, advanceClassLevel for advancement, the form or companion kinds for retained selections, healing or rest kinds for recovery, passCalendarTime for elapsed-time recovery, and resource kinds to spend or convert uses. For an interrupted Long Rest, submit every interruption segment and the final completion together with strictly increasing cumulativeRestedTicks; no intermediate rest is retained. All referenced characters must belong to this Play Session and be available outside Battle.",
+      "Choose exactly one kind and provide that variant's fields. Use setEquipmentLoadout for equipment, advanceClassLevel for advancement, findFamiliarRitual for Wizard spellbook casting, the form or companion kinds for other retained selections, healing or rest kinds for recovery, passCalendarTime for elapsed-time recovery, and resource kinds to spend or convert uses. For an interrupted Long Rest, submit every interruption segment and the final completion together with strictly increasing cumulativeRestedTicks; no intermediate rest is retained. All referenced characters must belong to this Play Session and be available outside Battle.",
   }),
 });
 

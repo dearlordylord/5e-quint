@@ -1,0 +1,43 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "warlock",
+  "id": "warlock_dark_ones_own_luck",
+  "kind": "class_feature",
+  "mechanics": {
+    "bonus": {
+      "expr": {
+        "dice": 1,
+        "dieSize": 10
+      },
+      "kind": "dice"
+    },
+    "family": "d20_test_feature_die",
+    "refundSpendOnStillFailed": false,
+    "spends": {
+      "kind": "own_use",
+      "resetCadence": {
+        "kind": "long_rest"
+      },
+      "resource": {
+        "cap": {
+          "ability": "cha",
+          "kind": "ability_modifier",
+          "minimum": 1
+        },
+        "kind": "use_count"
+      }
+    },
+    "trigger": {
+      "kind": "d20_test",
+      "tests": [
+        "ability_check",
+        "saving_throw"
+      ]
+    }
+  },
+  "name": "Dark One's Own Luck",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 6: Dark One's Own Luck"
+  }
+}

@@ -1115,7 +1115,7 @@ function applySaveGatedAreaControlControlEffects(
         sourceCombatantId: actorId,
         // RAW: Charmed, and while Charmed the creature has the Incapacitated
         // condition and a Speed of 0.
-        conditions: ["charmed", "incapacitated"],
+        conditions: ["charmed"],
         end: {
           kind: "shake" as const,
           shakerReach: "physicalReach" as const,
@@ -1123,7 +1123,7 @@ function applySaveGatedAreaControlControlEffects(
         },
         turnStartDamage: null,
         turnRestriction: null,
-        speed: { kind: "zero" as const },
+        speed: { kind: "zeroWhileCharmed" as const },
         expiresAt: {
           kind: "concentration" as const,
           combatantId: actorId,

@@ -130,6 +130,10 @@ export function characterCreature(input: {
     { readonly kind: "character" }
   >["d20Statistics"];
   readonly weaponProficiencies?: readonly WeaponProficiency[];
+  readonly weaponMasteries?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["weaponMasteries"];
   readonly currentHp?: number;
   readonly maxHp?: number;
   readonly tempHp?: number;
@@ -221,7 +225,7 @@ export function characterCreature(input: {
       classLevels: input.classLevels ?? [{ className: "wizard", level: 1 }],
       knownLanguages: ["Common"],
       d20Statistics: input.d20Statistics ?? testCharacterD20Statistics(),
-      weaponMasteries: [],
+      weaponMasteries: input.weaponMasteries ?? [],
       ...(input.weaponProficiencies === undefined
         ? {}
         : { weaponProficiencies: input.weaponProficiencies }),

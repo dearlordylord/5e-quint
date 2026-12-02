@@ -1,0 +1,37 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "monk",
+  "id": "monk_wholeness_of_body",
+  "kind": "class_feature",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "family": "martial_arts_self_healing",
+    "healing": {
+      "amount": {
+        "ability": "wis",
+        "kind": "martial_arts_die_plus_ability_modifier",
+        "minimum": 1
+      },
+      "kind": "heal_hp",
+      "target": "self"
+    },
+    "resetCadence": {
+      "kind": "long_rest"
+    },
+    "resource": {
+      "cap": {
+        "ability": "wis",
+        "kind": "ability_modifier",
+        "minimum": 1
+      },
+      "kind": "use_count"
+    }
+  },
+  "name": "Wholeness of Body",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:5274-5278"
+  }
+}

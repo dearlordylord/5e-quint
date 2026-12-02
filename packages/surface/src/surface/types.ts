@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Array as Arr, Order, Schema } from "effect";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   CREATURE_TYPES as SHARED_CREATURE_TYPES,
@@ -1128,6 +1128,9 @@ export type RestSpellSlotRecoveryMechanics = Schema.Schema.Type<
 export type FailedAbilityCheckResourceBoostMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.FailedAbilityCheckResourceBoostMechanicsSchema
 >;
+export type D20TestFeatureDieMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.D20TestFeatureDieMechanicsSchema
+>;
 export type SpellSlotHealingModifierMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpellSlotHealingModifierMechanicsSchema
 >;
@@ -1459,6 +1462,29 @@ export type SpellFreeCastGrant = Extract<
 export type NumericSpellFreeCastGrant = SpellFreeCastGrant & {
   readonly count: number;
 };
+export function numericSpellFreeCastCap(
+  grant: Pick<NumericSpellFreeCastGrant, "count" | "scaling">,
+):
+  | Extract<UseCountCap, { readonly kind: "fixed" }>
+  | (ThresholdTiers<number> & { readonly axis: "class" }) {
+  if (grant.scaling === undefined) {
+    return { kind: "fixed", uses: grant.count };
+  }
+  return {
+    kind: "threshold_tiers",
+    axis: grant.scaling.axis,
+    base: grant.count,
+    tiers: Arr.sortWith(
+      Arr.map(grant.scaling.tiers, ({ atLevel, count }) => ({
+        atLevel,
+        value: count,
+      })),
+      (tier) => tier.atLevel,
+      Order.Number,
+    ),
+  };
+}
+
 export type PreparedSpellAccessGrant = Extract<
   EffectAtom,
   { readonly kind: "grant_spell_access"; readonly mode: "prepared" }
@@ -1640,6 +1666,9 @@ function isPassiveClassFeatureUnitRecord(
 
 export type MarkedCreatureDefensesDisclosureMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.MarkedCreatureDefensesDisclosureMechanicsSchema
+>;
+export type MarkedDamageSecondaryTargetMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.MarkedDamageSecondaryTargetMechanicsSchema
 >;
 export type AttackRollDefenseChoiceMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.AttackRollDefenseChoiceMechanicsSchema

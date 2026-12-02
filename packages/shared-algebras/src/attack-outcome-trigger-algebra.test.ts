@@ -1,6 +1,6 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 // Mirrors proofs/rule-core/attack-outcome-trigger-core-examples.qnt.
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 
 import {
   attackOutcomeFilterMatches,
@@ -13,6 +13,14 @@ import {
   type AttackOutcomeTrigger,
   type AttackWeaponFacts,
 } from "./attack-outcome-trigger-algebra.ts";
+
+test("weapon facets constrain only compatible attack sources", () => {
+  expectTypeOf<{
+    attackSource: "unarmedStrike";
+    weaponCategory: "simple";
+  }>().not.toExtend<AttackOutcomeFacets>();
+  expectTypeOf<{ weaponCategory: "simple" }>().toExtend<AttackOutcomeFacets>();
+});
 
 const weaponAttackOnACreature: AttackOutcomeFacets = {
   attackSource: "weapon",

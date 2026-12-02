@@ -73,6 +73,10 @@ const semanticFamiliesByPressureOwner = new Map([
     "battle-runtime Stat Block spell invocation",
     "stat-block.spell-invocation.unrestricted",
   ],
+  [
+    "battle-runtime self-only at-will Stat Block condition invocation",
+    "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+  ],
   ["battle-runtime Stat Block Action lifecycle", "stat-block.action-lifecycle"],
   [
     "battle-runtime Stat Block Bonus Action lifecycle",
@@ -167,6 +171,18 @@ const semanticFamilyDefinitions = [
     obligationId: "BATTLE.STAT_BLOCK.SPELLCASTING_PROCEDURE",
   },
   {
+    id: "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+    title: "Self-only at-will Stat Block condition invocation",
+    state: "executable",
+    rawRequirementIds: [
+      "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001",
+    ],
+    profileId:
+      "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+    obligationId:
+      "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+  },
+  {
     id: "stat-block.resource-lifecycle",
     title: "Stat Block limited-use and recharge resource lifecycle",
     state: "executable",
@@ -182,6 +198,7 @@ const formallyCoveredFamilyIds = new Set([
   "stat-block.legendary-action-lifecycle",
   "stat-block.multiattack",
   "stat-block.spellcasting.procedure",
+  "stat-block.spell-invocation.restricted-self-only-at-will-condition",
   "stat-block.resource-lifecycle",
 ]);
 
@@ -501,6 +518,18 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
     )
       fail(
         "Unrestricted invocation partition must remain101 executable and185 typed unsupported.",
+      );
+    const selfOnly = families.find(
+      (family) =>
+        family.id ===
+        "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+    );
+    const restricted = families.find(
+      (family) => family.id === "stat-block.spell-invocation.restricted",
+    );
+    if (selfOnly.occurrenceCount !== 1 || restricted.occurrenceCount !== 22)
+      fail(
+        "Restricted invocation partition must remain 1 self-only at-will condition and 22 typed unsupported.",
       );
     const limited = families.find(
       (family) => family.id === "stat-block.spellcasting.limited-group",
@@ -1057,6 +1086,23 @@ async function runSelfTest() {
 
   const realPressure = readJson(pressurePath);
   const realReconciliation = buildReconciliation(realPressure);
+  const oniBonusSpell = realPressure.occurrences.find(
+    ({ kind, witness }) =>
+      kind === "spellReference" &&
+      witness.statBlockId === "stat_block_oni" &&
+      witness.location.section === "bonusActions",
+  );
+  if (
+    oniBonusSpell === undefined ||
+    realReconciliation.assignments.find(
+      ({ rowId }) => rowId === oniBonusSpell.rowId,
+    )?.familyId !==
+      "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+  ) {
+    fail(
+      "The Oni Bonus Action must join the restricted self-only at-will condition family.",
+    );
+  }
   const reorderedProposals = structuredClone(realPressure);
   reorderedProposals.capabilityProposals.reverse();
   reorderedProposals.capabilityProposals.forEach((proposal, index) => {

@@ -2,7 +2,7 @@
 // Owns reaction roll/damage reduction offers and spending mechanics.
 
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.failed-ability-check-resource-boost unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 
 import {
   AbilityModifier,
@@ -13,10 +13,6 @@ import {
 } from "@dnd/shared/types";
 
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
-
-import type { DamageType } from "@dnd/surface/surface/types";
-
-import { Match } from "effect";
 
 import {
   resourceHasUsesRemaining,
@@ -124,7 +120,7 @@ export function spendReactionModifierResource(
   if (reactor?.origin.kind !== "character") return state;
   if (
     choice.kind === "attackDamageReduction" &&
-    choice.zeroDamageRedirect !== undefined
+    choice.reduction.kind === "rolled"
   ) {
     return state;
   }
@@ -363,6 +359,23 @@ function reactionRollOrDamageReductionBindings(state: BattleState): readonly {
   });
 }
 
+function attackHitDamageIsEligible(
+  frame: Extract<
+    BattleInterruptCheckpointInput,
+    { readonly trigger: "attackHit" }
+  >,
+  modifier: Extract<
+    ReactionRollOrDamageReductionModifier,
+    { readonly kind: "attackDamageReduction" }
+  >,
+): boolean {
+  return (
+    modifier.damageIncludes === undefined ||
+    modifier.damageIncludes.some((type) => frame.damageTypes.includes(type)) ||
+    (modifier.acceptsAnyDamageType === true && frame.damageTypes.length > 0)
+  );
+}
+
 /**
  * The reactors who could lower the successful check and their ranges.
  */
@@ -448,10 +461,7 @@ export function reactionRollOrDamageReductionChoiceForProfile(
         reactorId === frame.targetId &&
         (modifier.requiresVisibleAttacker !== true ||
           combatantCanSee(state, reactorId, frame.attackerId)) &&
-        (modifier.damageIncludes === undefined ||
-          modifier.damageIncludes.some((damageType) =>
-            frame.damageTypes.includes(damageType),
-          ))))
+        attackHitDamageIsEligible(frame, modifier)))
   ) {
     if (modifier.kind === "attackDamageReduction") {
       return attackDamageReductionChoice({
@@ -558,10 +568,6 @@ function attackDamageReductionChoice(input: {
                 ),
                 attackKind: frame.attackKind,
                 targetGate: zeroDamageRedirect.targetGate,
-                originalDamageType: attackDamageReductionOriginalDamageType(
-                  frame.damageTypes,
-                  zeroDamageRedirect.damage.damageType,
-                ),
               },
             }),
       },
@@ -688,25 +694,6 @@ export function abilityProficiencyDifficultyClass(
     dc.base +
       Number(characterAbilityModifier(combatant, dc.ability)) +
       combatantProficiencyBonus(combatant),
-  );
-}
-
-export function attackDamageReductionOriginalDamageType(
-  damageTypes: readonly DamageType[],
-  damageTypeProjection: "sameTypeDealtByAttack",
-): DamageType {
-  return Match.value(damageTypeProjection).pipe(
-    Match.when(
-      "sameTypeDealtByAttack",
-      () =>
-        damageTypes.find(
-          (damageType) =>
-            damageType === "bludgeoning" ||
-            damageType === "piercing" ||
-            damageType === "slashing",
-        ) ?? "bludgeoning",
-    ),
-    Match.exhaustive,
   );
 }
 

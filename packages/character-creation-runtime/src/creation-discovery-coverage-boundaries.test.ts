@@ -27,6 +27,7 @@ import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
   CLASS_CANTRIP_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
   ORIGIN_FEAT_MAGIC_INITIATE_CANTRIP_CHOICE_KEY,
   WIZARD_CANTRIP_CHOICE_KEY,
 } from "./phase1-manifest.ts";
@@ -123,6 +124,36 @@ function equipmentChoices(): FinalizedCharacterSelections["choices"] {
 }
 
 describe("creation discovery public boundary branches", () => {
+  test.each([
+    ["class_ranger", "hunters_mark", false],
+    ["class_ranger", "speak_with_animals", true],
+    ["class_druid", "speak_with_animals", false],
+    ["class_paladin", "divine_smite", true],
+  ] as const)(
+    "%s counted level-one preparation of %s is %s",
+    (classId, spellId, isOffered) => {
+      const unit = unitLibrary.requireUnit(classId);
+      const facts = readClassCreationFacts(unit);
+      if (facts.tag !== "readable")
+        throw new Error("Expected readable class facts.");
+      const hole = classSpellcastingChoiceHoles(
+        unit.id,
+        facts.value,
+        1,
+        unitLibrary,
+      ).find(
+        ({ source }) =>
+          source.tag === "unitChoice" &&
+          source.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY,
+      );
+      if (hole === undefined)
+        throw new Error("Expected a prepared spell choice.");
+      expect(hole.options.some((option) => option.optionId === spellId)).toBe(
+        isOffered,
+      );
+    },
+  );
+
   test("every Message cantrip choice path resolves to the installed spell", () => {
     const classCantripHoles = ["class_wizard", "class_sorcerer"].flatMap(
       (classId) => {
@@ -139,6 +170,7 @@ describe("creation discovery public boundary branches", () => {
           classUnit.id,
           facts.value,
           1,
+          unitLibrary,
         ).filter(
           (hole) =>
             hole.source.tag === "unitChoice" &&

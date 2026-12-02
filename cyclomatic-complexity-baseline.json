@@ -47,18 +47,18 @@
       "module/binding:weaponAttackWithActiveSacredWeapon": 13
     },
     "packages/battle-runtime/src/battle-reducer/attack-damage-redirect.ts": {
-      "module/binding:attackDamageReductionZeroDamageRedirectSelection": 15,
+      "module/binding:attackDamageReductionZeroDamageRedirectSelection": 11,
       "module/binding:resolveAttackDamageReductionZeroDamageRedirectAfterReduction": 18
     },
     "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-procedures.ts": {
       "module/binding:resolveCastAttackHitBonusActionSpellCommand": 33
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
-      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 13,
+      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 11,
       "module/binding:brutalStrikeSelection": 10,
       "module/binding:resolveAdditionalWeaponAttackDamage": 9,
       "module/binding:resolveHuntersPreyHordeBreakerAfterPrimaryDamage": 21,
-      "module/binding:resolveSelectedAttackProcedure": 182,
+      "module/binding:resolveSelectedAttackBeforeDamage": 188,
       "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
@@ -146,7 +146,6 @@
       "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 66
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
-      "module/binding:repeatSaveConditionEffectRouteForResolution": 10,
       "module/binding:rollModifierRouteForResolution": 16,
       "module/binding:spellDamageReductionRouteForResolution": 10,
       "module/binding:turnBoundaryEffectLifecycleRouteForResolution": 13
@@ -218,7 +217,7 @@
       "module/binding:resolveMonkFocusOption": 11
     },
     "packages/battle-runtime/src/battle-reducer/movement-procedures.ts": {
-      "module/binding:parseBattleMovement": 25,
+      "module/binding:parseBattleMovement": 21,
       "module/binding:resolveFixedCostMovementReplacementCommand": 12,
       "module/binding:resolveMoveCommand": 9,
       "module/binding:resolveMovementEffectsAfterMovement": 16
@@ -255,7 +254,7 @@
     "packages/battle-runtime/src/battle-reducer/reaction-modifiers.ts": {
       "module/binding:reactionModifierReductionRoll": 10,
       "module/binding:reactionModifierResourceAvailable": 10,
-      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 18
+      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 17
     },
     "packages/battle-runtime/src/battle-reducer/reaction-spell-routes.ts": {
       "module/binding:reactionInterruptPayloadRouteForInterrupt": 9,
@@ -462,14 +461,13 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
-      "module/binding:resolveBonusActionSpellAct": 27,
-      "module/binding:resolveSpellActInternal": 192,
-      "module/binding:resolveSpellActInternal/call:iife:argument--1": 50
+      "module/binding:resolveBonusActionSpellAct": 26,
+      "module/binding:resolveSpellActInternal": 167,
+      "module/binding:resolveSpellActInternal/call:iife:argument--1": 42
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
       "module/binding:spatialMeleeSpellAttackProxyPositionInvalidReason": 10,
       "module/binding:spellTargetRequiresAttackRollRelationshipFact": 9,
-      "module/binding:spellTargetSpatialFactMatches": 9,
       "module/binding:validateSpellTargetAllocation": 10,
       "module/binding:validateSpellTargetList": 9
     },
@@ -479,15 +477,12 @@
       "module/binding:passiveRangedAttackRollBonus": 12,
       "module/binding:selectedAttackDamageTypeForProfile": 9
     },
-    "packages/battle-runtime/src/battle-reducer/stunning-strike.ts": {
-      "module/binding:stunningStrikeHit": 9
-    },
     "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts": {
       "module/binding:resolveCastTriggeredReactionSpellCommand": 26,
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:resolveEndTurnCommandForParent": 38
+      "module/binding:resolveEndTurnCommandForParent": 36
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,
@@ -496,10 +491,10 @@
     "packages/battle-runtime/src/battle-reducer/unit-features.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementFills": 9,
       "module/binding:magicActionAreaSaveDamageHealingFills": 14,
-      "module/binding:resolveAttackActionAreaSaveDamageReplacementUnitFeature": 12,
+      "module/binding:resolveAttackActionAreaSaveDamageReplacementUnitFeature": 14,
       "module/binding:resolveBardicInspirationGrantUnitFeature": 17,
       "module/binding:resolveDruidWildShapeUnitFeature": 15,
-      "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 12,
+      "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 13,
       "module/binding:resolveMagicActionHealingPoolUnitFeature": 9,
       "module/binding:resolveMagicActionSaveGatedConditionUnitFeature": 10,
       "module/binding:resolveUnitFeature": 15,
@@ -539,10 +534,13 @@
     },
     "packages/battle-runtime/src/companion-lifecycle.ts": {
       "module/binding:admitCompanionToBattle": 9,
-      "module/binding:castResolvedSpawnedCompanion": 12,
-      "module/binding:castWildCompanion": 13,
+      "module/binding:applyFamiliarForm": 10,
+      "module/binding:embodyFamiliarForm": 13,
       "module/binding:selectedStoredFormStatBlockId": 9,
       "module/binding:spendWildCompanionCost": 10
+    },
+    "packages/battle-runtime/src/companion-presentation.ts": {
+      "module/binding:castRetainedSpawnedCompanionRuntime": 12
     },
     "packages/battle-runtime/src/domain-value-equality.ts": {
       "module/binding:sameDomainValue": 19
@@ -604,7 +602,7 @@
       "module/binding:passiveSpeedBonusConditionForEquipmentPredicate": 9,
       "module/binding:passiveSpeedKindGrantsForPassiveMechanics": 12,
       "module/binding:passiveSpeedKindGrantsProfileForUnit": 12,
-      "module/binding:reactionRollOrDamageReductionMechanicsProjection/call:unit.mechanics.modifiers.flatMap:argument-0": 37,
+      "module/binding:reactionRollOrDamageReductionMechanicsProjection/call:unit.mechanics.modifiers.flatMap:argument-0": 36,
       "module/binding:remarkableAthleteProfileForUnit": 13,
       "module/binding:saveDamageReplacementMechanicsProjection": 12,
       "module/binding:weaponDamageDiceRollChoiceAdmissionForUnit": 11
@@ -618,8 +616,7 @@
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
       "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 30,
-      "module/binding:characterBattlePersistedUsesRemaining": 18,
-      "module/binding:characterBattleResourceInit": 10
+      "module/binding:characterBattlePersistedUsesRemaining": 15
     },
     "packages/character-battle-runtime/src/battle-support-profiles.ts": {
       "module/binding:characterBattleWeaponMasterySelections": 9
@@ -690,11 +687,11 @@
       "module/binding:awakenInvocationFromSpell": 18
     },
     "packages/character-sheet-runtime/src/companions.ts": {
-      "module/binding:createRetainedFamiliarLikeCompanion": 9,
+      "module/binding:createRetainedFamiliarLikeCompanionFromSource": 9,
       "module/binding:parseStoredCharacterSheetCompanion": 9,
       "module/binding:parseStoredRetainedCompanionFormSelection": 10,
       "module/binding:parseStoredRetainedCompanionManifestation": 10,
-      "module/binding:retainedCompanionCreationSource": 16
+      "module/binding:retainedCompanionCreationSource": 18
     },
     "packages/character-sheet-runtime/src/contact-patron.ts": {
       "module/binding:castContactPatron": 10
@@ -712,6 +709,12 @@
     },
     "packages/character-sheet-runtime/src/dream.ts": {
       "module/binding:dreamInvocationFromSpell": 15
+    },
+    "packages/character-sheet-runtime/src/find-familiar-ritual.ts": {
+      "module/binding:advanceFindFamiliarRitual": 14,
+      "module/binding:restoreFindFamiliarRitual": 12,
+      "module/binding:ritualCastingContract": 13,
+      "module/binding:startFindFamiliarRitual": 13
     },
     "packages/character-sheet-runtime/src/fresh-character-sheet-construction-core.ts": {
       "module/binding:createFreshCharacterSheetWithStatBlockCatalog": 45
@@ -755,7 +758,6 @@
       "module/binding:layOnHandsHealingPoolResourceForUnit": 16,
       "module/binding:recoverSorceryPointsWithSorcerousRestoration": 9,
       "module/binding:resourceExpendituresFromInput": 13,
-      "module/binding:tirelessTemporaryHitPointsProfile": 28,
       "module/binding:useRangerTirelessTemporaryHitPoints": 9
     },
     "packages/character-sheet-runtime/src/restoration-death-spells.ts": {
@@ -815,11 +817,27 @@
     "packages/mcp/src/admin-mirror-server.ts": {
       "module/binding:handleAdminMirrorRequest": 20
     },
+    "packages/mcp/src/character-session-operation-tool.ts": {
+      "module/binding:applyCharacterSessionOperation": 15
+    },
+    "packages/mcp/src/character-session-registry.ts": {
+      "module/binding:createCharacterSessionRegistry/owner:object:anonymous/binding:setAll": 10
+    },
+    "packages/mcp/src/character-session-ritual-operation.ts": {
+      "module/binding:applyFindFamiliarRitualOperation": 11
+    },
     "packages/mcp/src/character-session-sheet-rebuild.ts": {
       "module/binding:rebuildCharacterSheetForOperation": 9
     },
+    "packages/mcp/src/play-session-continuation-restore.ts": {
+      "module/binding:restoreContinuationCharacters/call:characters.map:argument-0": 9,
+      "module/binding:restoreContinuationOwnership": 9
+    },
     "packages/mcp/src/play-session-next-operations.ts": {
       "module/binding:nextOperationsFrom": 10
+    },
+    "packages/mcp/src/workflow-guide.ts": {
+      "module/binding:workflowGuide": 9
     },
     "packages/shared-algebras/src/ability-score-algebra.ts": {
       "module/binding:pointBuyCost": 9

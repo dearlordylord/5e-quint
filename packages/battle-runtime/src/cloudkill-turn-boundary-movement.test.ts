@@ -1281,6 +1281,7 @@ describe("Cloudkill source-turn movement", () => {
           ),
           lightEmitters: state.lightEmitters.map((emitter) =>
             emitter.kind === "spellLightEmitter" &&
+            emitter.revealEffectRef === undefined &&
             emitter.sourceProcedureRef === sourceProcedureRef &&
             emitter.expiresAt.kind === "duration"
               ? {

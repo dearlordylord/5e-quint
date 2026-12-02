@@ -27,7 +27,7 @@ export type D20TestRerollSource = (typeof D20_TEST_REROLL_SOURCES)[number];
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for D20TestAddedDieSource.
 const D20_TEST_ADDED_DIE_SOURCES = [
   "bardicInspiration",
-  "failedAbilityCheckResourceBoost",
+  "d20TestFeatureDie",
 ] as const;
 /** One of {@link D20_TEST_ADDED_DIE_SOURCES}. */
 export type D20TestAddedDieSource = (typeof D20_TEST_ADDED_DIE_SOURCES)[number];

@@ -1,7 +1,6 @@
 import type {
   ActivatedAbilityMechanics,
   ClassFeatureRecord,
-  CompositeMagicItemMechanics,
   CreatureSpaceMovementPermissionMechanics,
   D20TestNaturalOneRerollMechanics,
   FeatRecord,
@@ -13,17 +12,14 @@ import type {
   MagicItemAttunementRestriction,
   MagicItemMechanics,
   MagicItemRecord,
-  MagicItemSpawnedCreatureMechanics,
   MagicItemVariant,
   MagicInitiateMechanics,
-  OnHitTriggerMechanics,
   PassiveMechanics,
   RestTriggeredHeroicInspirationMechanics,
   SleeplessTranceMechanics,
   SpeciesLineageAbilitySpellAccessMechanics,
   SpeciesLineageChoiceMechanics,
   SpeciesTraitRecord,
-  TriggeredReactionAbilityMechanics,
   TriggeredReplacementMechanics,
   WeaponAttackDamageDieFloorFeatMechanics,
 } from "../surface/types.ts";
@@ -46,6 +42,7 @@ import {
 import {
   traceActivatedAbility,
   traceMagicItemSpawnedCreature,
+  traceSharedChargePoolMagicItem,
   traceTriggeredReactionAbility,
 } from "./tracer-activated-abilities.ts";
 
@@ -142,13 +139,7 @@ export function traceTriggeredReplacementMechanics(
 }
 
 export function traceMagicItemMechanics(
-  m:
-    | PassiveMechanics
-    | ActivatedAbilityMechanics
-    | TriggeredReactionAbilityMechanics
-    | OnHitTriggerMechanics
-    | MagicItemSpawnedCreatureMechanics
-    | CompositeMagicItemMechanics,
+  m: MagicItemMechanics,
   nodes: TraceNode[],
   edges: TraceEdge[],
   ids: IdGen,
@@ -163,6 +154,8 @@ export function traceMagicItemMechanics(
       return [traceMagicItemSpawnedCreature(m, nodes, edges, ids)];
     case "triggered_reaction":
       return [traceTriggeredReactionAbility(m, nodes, edges, ids)];
+    case "shared_charge_pool":
+      return traceSharedChargePoolMagicItem(m, nodes, edges, ids);
     case "composite":
       return m.parts.map((part) => {
         switch (part.family) {

@@ -3,7 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.LIFECYCLE.LAYER_PROJECTION BATTLE.COMPOSITION.REDUCER_SPINE_CONTRACT BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.failed-ability-check-resource-boost unit-feature.first-attack-roll-reckless-advantage unit-feature.initiative-proficiency-and-swap unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.remarkable-athlete unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.initiative-proficiency-and-swap unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.remarkable-athlete unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 
 import { combatantConditions } from "../active-effect/condition-ledger.ts";
 import { optionalProperty } from "../optional-property.ts";
@@ -53,10 +53,8 @@ import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import { battleStatBlockProjectionFailureMessage } from "../stat-block-projection-failure.ts";
 
 import {
-  characterExecutionWithSpellInvocations,
-  bindAuthoredSelectedSpellInvocation,
-  characterSpellProcedureExecution,
-  spellInvocationMatchesExecution,
+  admitCharacterSpellInvocationBindings,
+  bindMarkedSecondaryDamageFeature,
 } from "../character-execution-admission.ts";
 import {
   battleCreatureStateAdmissionFromInit,
@@ -128,7 +126,10 @@ function battleInitializationIssue(
   facts: BattleStateInitIssueFacts,
   message: string,
   ownerPath?: readonly (string | number)[],
-): BattleInitializationLeafIssue {
+): Extract<
+  BattleInitializationLeafIssue,
+  { readonly tag: "battleStateInitIssue" }
+> {
   return {
     tag: "battleStateInitIssue",
     message,
@@ -139,13 +140,25 @@ function battleInitializationIssue(
 
 function characterSpellProcedureInitializationIssue(
   combatantId: CombatantId,
-  issue: RegisteredSpellProcedureAdmissionIssue,
+  issue: RegisteredSpellProcedureAdmissionIssue | BattleUnitSupportProfileIssue,
   issueIndex: number,
   ownerPath?: readonly (string | number)[],
 ): Extract<
   BattleInitializationLeafIssue,
-  { readonly kind: "characterSpellProcedureInvalid" }
+  | { readonly tag: "battleStateInitIssue" }
+  | { readonly kind: "characterSpellProcedureInvalid" }
 > {
+  if (issue.tag === "battleUnitSupportProfileIssue")
+    return battleInitializationIssue(
+      {
+        kind: "characterAdmissionInvalid",
+        combatantId,
+        phase: "executionBindings",
+        issueIndex,
+      },
+      issue.message,
+      ownerPath,
+    );
   return {
     tag: "battleAdmissionInitIssue",
     kind: "characterSpellProcedureInvalid",
@@ -1525,8 +1538,11 @@ function admitCharacterSpellExecution(input: {
   | {
       readonly tag: "rejected";
       readonly issues: readonly [
-        RegisteredSpellProcedureAdmissionIssue,
-        ...RegisteredSpellProcedureAdmissionIssue[],
+        RegisteredSpellProcedureAdmissionIssue | BattleUnitSupportProfileIssue,
+        ...(
+          | RegisteredSpellProcedureAdmissionIssue
+          | BattleUnitSupportProfileIssue
+        )[],
       ];
     } {
   const admitted = admittedSpellActs(
@@ -1535,10 +1551,19 @@ function admitCharacterSpellExecution(input: {
     input.runtimeContext.spellcastingPresentationSource,
   );
   if (admitted.tag === "rejected") return admitted;
-  const execution = characterExecutionWithSpellInvocations(
+  const spellBindings = admitCharacterSpellInvocationBindings(
     input.combatant.origin.execution,
     admitted.invocations,
   );
+  const bound = bindMarkedSecondaryDamageFeature({
+    execution: spellBindings.execution,
+    unitRefs: input.runtimeContext.unitPresentationSources,
+    classLevels: input.combatant.origin.classLevels,
+    spells: spellBindings.spellPresentationSources,
+  });
+  if (Result.isFailure(bound))
+    return { tag: "rejected", issues: [bound.failure] };
+  const { execution, unitProcedureOwnership } = bound.success;
   const spawnedCompanionLifecycle = admitted.staticMechanics.find(
     (
       mechanics,
@@ -1569,44 +1594,11 @@ function admitCharacterSpellExecution(input: {
     },
     runtimeContext: {
       ...input.runtimeContext,
-      spellPresentationSources: execution.procedureBindings.flatMap(
-        ({ procedureRef, procedure }) =>
-          Match.value(procedure).pipe(
-            Match.discriminatorsExhaustive("kind")({
-              spellInvocation: () => {
-                const storedExecution = characterSpellProcedureExecution(
-                  execution,
-                  procedureRef,
-                );
-                const invocation =
-                  storedExecution === undefined
-                    ? undefined
-                    : admitted.invocations.find((candidate) =>
-                        spellInvocationMatchesExecution(
-                          candidate,
-                          storedExecution,
-                        ),
-                      );
-                return invocation === undefined
-                  ? []
-                  : [
-                      {
-                        procedureRef,
-                        invocation: bindAuthoredSelectedSpellInvocation(
-                          invocation,
-                          procedureRef,
-                        ),
-                      },
-                    ];
-              },
-              /* v8 ignore next -- @preserve -- Fresh lifecycle admission allocates a new execution, then adds only currently admitted spells, so it cannot contain a retained unavailable spell binding. */
-              unavailableSpellInvocation: () => [],
-              effectOccurrenceSource: () => [],
-              unitFeature: () => [],
-              unitSupportProfile: () => [],
-            }),
-          ),
-      ),
+      spellPresentationSources: spellBindings.spellPresentationSources,
+      unitProcedureOwnership: [
+        ...input.runtimeContext.unitProcedureOwnership,
+        ...unitProcedureOwnership,
+      ],
     },
   };
 }

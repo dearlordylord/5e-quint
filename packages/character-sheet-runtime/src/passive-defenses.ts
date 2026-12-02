@@ -51,11 +51,6 @@ const EMPOWERED_EVOCATION_UNIT_ID = authoredUnitId(
 );
 const NATURES_WARD_CONDITION_IMMUNITIES = ["poisoned"] as const;
 const AURA_OF_COURAGE_CONDITION_IMMUNITIES = ["frightened"] as const;
-const SELF_RESTORATION_CONDITION_CHOICES = [
-  "charmed",
-  "frightened",
-  "poisoned",
-] as const;
 const FIENDISH_RESILIENCE_DAMAGE_TYPES = DAMAGE_TYPES.filter(
   (damageType): damageType is Exclude<DamageType, "force"> =>
     damageType !== "force",
@@ -211,7 +206,11 @@ export function removeSelfRestorationConditionAtTurnEnd<
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- The condition parameter is derived from the three supported Self-Restoration choices. */
-  if (!SELF_RESTORATION_CONDITION_CHOICES.includes(input.condition)) {
+  if (
+    !selfRestoration.success.turnEndRemovableConditions.includes(
+      input.condition,
+    )
+  ) {
     return characterSheetIssue(
       "Self-Restoration can remove only Charmed, Frightened, or Poisoned.",
     );
@@ -405,10 +404,16 @@ function selfRestorationForSheet(input: {
   /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: retained Self-Restoration must resolve from its admitted feature Unit. */
   if (Result.isFailure(featureOwned)) return Result.fail(featureOwned.failure);
   if (featureOwned.success === undefined) return Result.succeed(undefined);
+  const { mechanics } = featureOwned.success;
+  if (mechanics.family !== "self_restoration") {
+    return characterSheetIssue(
+      "Self-Restoration requires its typed feature mechanics.",
+    );
+  }
   return Result.succeed({
     sourceUnitId: SELF_RESTORATION_UNIT_ID,
-    turnEndRemovableConditions: SELF_RESTORATION_CONDITION_CHOICES,
-    foodAndDrinkExhaustionPrevented: true,
+    turnEndRemovableConditions: mechanics.removableConditions,
+    foodAndDrinkExhaustionPrevented: mechanics.foodAndDrinkExhaustionPrevented,
   });
 }
 

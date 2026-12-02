@@ -108,7 +108,9 @@ describe("Level 10 character support", () => {
       expect(bardSource?.preparedSpells).toHaveLength(15);
       expect(bardSource?.preparedSpells).not.toContain(removedSpellId);
       const restored = restoreCharacterBuild({
-        retained: retainCharacterBuild({ build: result.success, unitLibrary }),
+        retained: Result.getOrThrow(
+          retainCharacterBuild({ build: result.success, unitLibrary }),
+        ),
         unitLibrary,
       });
       expect(restored).toEqual(result);
@@ -278,7 +280,9 @@ function bardLevelNineBuild() {
   ).toEqual([...proficiencies.expertise, ...newExpertise]);
   const restored = expectRight(
     restoreCharacterBuild({
-      retained: retainCharacterBuild({ build: next, unitLibrary }),
+      retained: Result.getOrThrow(
+        retainCharacterBuild({ build: next, unitLibrary }),
+      ),
       unitLibrary,
     }),
   );

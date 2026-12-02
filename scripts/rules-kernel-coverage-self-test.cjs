@@ -1407,7 +1407,7 @@ function runSelfTest() {
     [
       "import { Schema } from 'effect';",
       "const battleInterruptAttackExecutionSelectionWithFields = (fields) => Schema.Struct(fields);",
-      "const companionLifecycle = Schema.Struct({ tag: Schema.Literal('companionLifecycle'), action: Schema.Literals(['temporarilyDismiss', 'reappear']) });",
+      "const companionLifecycle = Schema.Struct({ tag: Schema.Literal('companionLifecycle'), action: Schema.Literals(['temporarilyDismiss', 'reappear']) }).check(Schema.makeFilter(() => true));",
       "export const BattleSubjectSchema = Schema.Union([",
       "  companionLifecycle,",
       "  Schema.Struct({ tag: Schema.Literal('spawnedCompanionTouchSpellProxy'), spellAction: Schema.Literals(['action', 'bonusAction']) }),",
@@ -1422,7 +1422,7 @@ function runSelfTest() {
       "companionLifecycle",
       "runtimeCommandRetaliationAttack",
     ],
-    "BattleSubject extraction must follow Effect 4 Schema.Union arrays, identifier bindings, Schema.Literals, and interrupt-selection field wrappers.",
+    "BattleSubject extraction must follow Effect 4 Schema.Union arrays, identifier bindings, Schema.Literals, checked structs, and interrupt-selection field wrappers.",
   );
   writeFile(sampleBattleSubjectsPath, sampleBattleSubjectsText);
 

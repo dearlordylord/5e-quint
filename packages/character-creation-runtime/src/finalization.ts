@@ -12,6 +12,7 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
 // KERNEL-COVERAGE: runtime-owner CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.feat-grant-occurrences
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
 import {
   selectedPreparedSpellAccess,
   CHOSEN_PREPARED_SPELL_ACCESS_CHOICE_KEY,
@@ -47,6 +48,7 @@ import {
   type SurfaceReadIssue,
   type UnitReaderResult,
 } from "@dnd/surface/surface/character-creation-readers";
+import { shortRestExhaustionActivation } from "@dnd/surface/surface/mechanics-admission";
 import { SKILLS } from "@dnd/surface/surface/types";
 import type {
   Ability,
@@ -114,6 +116,7 @@ import {
   type CharacterDefinitionSpeciesFacts,
 } from "./character-definition-projection.ts";
 import {
+  projectCharacterCreationClassFeatureSources,
   projectCharacterCreationFeature,
   type CharacterCreationSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
@@ -3098,6 +3101,7 @@ function deterministicFlatDiceDelta(amount: DiceExprDelta): number | undefined {
   /* v8 ignore stop -- @preserve */
 }
 
+// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.saving-throw-proficiency-grant
 export function characterBuildProficiencies(
   build: Pick<
     CharacterBuild,
@@ -3171,7 +3175,22 @@ export function characterBuildProficiencies(
   /* v8 ignore stop -- @preserve */
 
   return Result.succeed({
-    savingThrows: startingClassFacts.savingThrowProficiencies,
+    savingThrows: uniqueValues([
+      ...startingClassFacts.savingThrowProficiencies,
+      ...projectCharacterCreationClassFeatureSources(
+        [...classFactsByUnitId.success].flatMap(([classUnitId, facts]) =>
+          earnedClassFeatureUnitIds(
+            facts,
+            classLevelForUnit(build.progression, classUnitId),
+          ),
+        ),
+        unitLibrary,
+      ).flatMap(({ facts: { mechanics } }) =>
+        mechanics.family === "saving_throw_proficiency_grant"
+          ? mechanics.abilities
+          : [],
+      ),
+    ]),
     skills: uniqueValues([
       ...backgroundProjection.success.facts.skillProficiencies,
       ...build.proficiencyChoices.flatMap((subject) =>
@@ -3259,6 +3278,15 @@ export function characterBuildArmorTraining(
   );
 }
 
+function earnedClassFeatureUnitIds(
+  facts: Pick<CharacterDefinitionClassFacts, "featureGrants">,
+  classLevel: number,
+): readonly UnitRecord["id"][] {
+  return facts.featureGrants
+    .filter((grant) => grant.level <= classLevel)
+    .map((grant) => grant.unitId);
+}
+
 export function characterBuildFeatureUnitIds(
   build: Pick<CharacterBuild, "features"> & {
     readonly progression: CharacterProgression;
@@ -3276,12 +3304,10 @@ export function characterBuildFeatureUnitIds(
       if (projection.tag !== "readable" || projection.value.kind !== "class") {
         return [];
       }
-      return projection.value.facts.featureGrants
-        .filter(
-          (grant) =>
-            grant.level <= classLevelForUnit(build.progression, classUnitId),
-        )
-        .map((grant) => grant.unitId);
+      return earnedClassFeatureUnitIds(
+        projection.value.facts,
+        classLevelForUnit(build.progression, classUnitId),
+      );
     }),
     ...selectedClassChoiceUnitIds,
     ...selectedSubclassFeatureGrantUnitIds({
@@ -4032,6 +4058,7 @@ function supportedFinalizationChoiceHoles(
       input.selections.progression,
       startingClassUnitId(input.selections.progression),
     ),
+    input.unitLibrary,
   ).flatMap((hole) => compact([requireUnitChoiceCreationHole(hole)]));
   const selectedClassFeatureAcquisitionGrantHoles = [
     ...input.classFactsByUnitId,
@@ -4685,12 +4712,10 @@ function characterBuildDerivedFeatureUnitIds(
       if (projection.tag !== "readable" || projection.value.kind !== "class") {
         return [];
       }
-      return projection.value.facts.featureGrants
-        .filter(
-          (grant) =>
-            grant.level <= classLevelForUnit(build.progression, classUnitId),
-        )
-        .map((grant) => grant.unitId);
+      return earnedClassFeatureUnitIds(
+        projection.value.facts,
+        classLevelForUnit(build.progression, classUnitId),
+      );
     }),
     ...backgroundOriginFeatUnitIds(build, unitLibrary),
     ...speciesTraitUnitIds(build, unitLibrary),
@@ -6534,18 +6559,25 @@ function supportedCharacterBuildResourceForUnit(
     projection.value.kind !== "class_feature"
   )
     return undefined;
+  const mechanics = projection.value.facts.mechanics;
+  if (mechanics.family === "martial_arts_self_healing") {
+    return { unitId: unit.id, resource: mechanics.resource };
+  }
+  const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
+  if (restExhaustionActivation !== undefined) {
+    return { unitId: unit.id, resource: restExhaustionActivation.resource };
+  }
   if (!supportsCharacterBuildResourceUnitId(unit.id, supportProfile))
     return undefined;
-  const mechanics = projection.value.facts.mechanics;
-  if (
-    mechanics.family !== "activation" &&
-    mechanics.family !== "resource_container" &&
-    mechanics.family !== "resource_pool"
-  )
-    return undefined;
-  return mechanics.resource === undefined
-    ? undefined
-    : { unitId: unit.id, resource: mechanics.resource };
+  const resource = Match.value(mechanics).pipe(
+    Match.when(
+      { family: Match.is("activation", "resource_container", "resource_pool") },
+      (mechanics) => mechanics.resource,
+    ),
+    Match.option,
+    Option.getOrUndefined,
+  );
+  return resource === undefined ? undefined : { unitId: unit.id, resource };
 }
 
 export function unitRefs(

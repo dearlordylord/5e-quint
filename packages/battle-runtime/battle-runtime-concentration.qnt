@@ -9,6 +9,7 @@
 module battleRuntimeConcentration {
   import battleRuntimeSavingThrowRollMode.* from "./battle-runtime-saving-throw-roll-mode"
   import reactionsContinuationsConcentration as RC from "../shared-algebras/proofs/rule-core/reactions-continuations-concentration"
+  import battleRuntimeActorCombatants.* from "./battle-runtime-actor-combatants"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeMarkedRiders.* from "./battle-runtime-marked-riders"
 
@@ -251,38 +252,13 @@ module battleRuntimeConcentration {
       { ...broken, activeEffects: activeEffects, incapacitated: if (stillHeld) true else broken.incapacitated }
     }
 
-  pure def stateWithFighterDamage(state: BattleState, damagedFighter: Combatant): BattleState =
-    if (state.fighter.concentrating and not(damagedFighter.concentrating))
-      {
-        ...state,
-        fighter: damagedFighter,
-        goblin: { ...state.goblin, activeEffects: activeEffectsWithoutSpellEffectConcentration(state.goblin.activeEffects) },
-      }
-    else
-      { ...state, fighter: damagedFighter }
-
-  pure def stateWithActorDamage(
-    state: BattleState,
-    actor: Actor,
-    damagedActor: Combatant,
-  ): BattleState =
-    match actor {
-      | Fighter => stateWithFighterDamage(state, damagedActor)
-      | Goblin =>
-          if (state.goblin.concentrating and not(damagedActor.concentrating))
-            {
-              ...state,
-              goblin: damagedActor,
-              fighter: {
-                ...state.fighter,
-                activeEffects: activeEffectsWithoutSpellEffectConcentration(
-                  state.fighter.activeEffects,
-                ),
-              },
-            }
-          else
-            { ...state, goblin: damagedActor }
-    }
+  pure def stateWithActorDamage(state: BattleState, actor: Actor, damagedActor: Combatant): BattleState = {
+    val damaged = stateWithActorCombatant(state, actor, damagedActor)
+    val other = opposingActor(actor)
+    if (combatantForActor(state, actor).concentrating and not(damagedActor.concentrating))
+      stateWithActorCombatant(damaged, other, combatantAfterCasterConcentrationEnds(combatantForActor(state, other), actor, false))
+    else damaged
+  }
 
   pure def activeEffectsAfterTargetDamagedByCasterOrAlly(
     effects: Set[ActiveEffect],
@@ -298,25 +274,51 @@ module battleRuntimeConcentration {
   pure def combatantWithoutSleepEffects(target: Combatant): Combatant =
     combatantWithSleepEffectsRemoved(target, activeEffectsWithoutSleepEffects(target.activeEffects))
 
-  pure def breakConcentrationSpellEffects(state: BattleState, caster: Actor): BattleState =
-    match caster {
-      | Fighter =>
-        {
-          ...state,
-          fighter: breakConcentration(state.fighter),
-          goblin: combatantWithoutSpellEffectConcentrationEffects(state.goblin),
-          objectOutlines: state.objectOutlines.filter(outline => match outline {
-            | FaerieFireObjectOutline(data) => data.source != Fighter
-          }),
-        }
-      | Goblin =>
-        {
-          ...state,
-          goblin: breakConcentration(state.goblin),
-          fighter: combatantWithoutSpellEffectConcentrationEffects(state.fighter),
-          objectOutlines: state.objectOutlines.filter(outline => match outline {
-            | FaerieFireObjectOutline(data) => data.source != Goblin
-          }),
-        }
+  pure def hypnoticPatternControls(effects: Set[ActiveEffect]): bool =
+    not(effects.contains(CalmEmotionsCharmedImmunity)) and effects.exists(effect => match effect {
+      | HypnoticPatternEffect(_) => true
+      | _ => false
+    })
+
+  pure def incapacitatedApartFromHypnoticPattern(target: Combatant): bool =
+    target.unconscious or target.activeEffects.exists(effect => match effect {
+      | HypnoticPatternEffect(data) => data.hadIncapacitated
+      | HoldPersonParalyzed(_) => true
+      | HideousLaughterEffect(_) => true
+      | SleepPendingRepeatSave(_) => true
+      | SleepUnconscious(_) => true
+      | _ => false
+    })
+
+  pure def combatantAfterCasterConcentrationEnds(target: Combatant, caster: Actor, isCaster: bool): Combatant = {
+    val retainedPatterns = target.activeEffects.filter(effect => match effect {
+      | HypnoticPatternEffect(data) => data.source != caster
+      | _ => false
+    })
+    val withoutConcentration = if (isCaster) breakConcentration(target)
+      else combatantWithoutSpellEffectConcentrationEffects(target)
+    val remaining = withoutConcentration.activeEffects.union(retainedPatterns)
+    val lostControl = hypnoticPatternControls(target.activeEffects) and not(hypnoticPatternControls(remaining))
+    val hadIndependentIncapacity = target.activeEffects.exists(effect => match effect {
+      | HypnoticPatternEffect(data) => data.source == caster and data.hadIncapacitated
+      | _ => false
+    })
+    {
+      ...withoutConcentration,
+      activeEffects: remaining,
+      incapacitated: hypnoticPatternControls(remaining) or
+        (if (lostControl) hadIndependentIncapacity or
+          incapacitatedApartFromHypnoticPattern({ ...withoutConcentration, activeEffects: remaining })
+         else withoutConcentration.incapacitated),
     }
+  }
+
+  pure def breakConcentrationSpellEffects(state: BattleState, caster: Actor): BattleState = {
+    ...state,
+    fighter: combatantAfterCasterConcentrationEnds(state.fighter, caster, caster == Fighter),
+    goblin: combatantAfterCasterConcentrationEnds(state.goblin, caster, caster == Goblin),
+    objectOutlines: state.objectOutlines.filter(outline => match outline {
+      | FaerieFireObjectOutline(data) => data.source != caster
+    }),
+  }
 }

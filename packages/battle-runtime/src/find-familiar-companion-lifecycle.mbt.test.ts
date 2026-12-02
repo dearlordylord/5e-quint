@@ -21,7 +21,11 @@ import { battleActSpellPresentation } from "./battle-act-composition.ts";
 //   Reaction.
 // - UBIQUITOUS_LANGUAGE.md: Companion, Magic Action, Bonus Action, Reaction,
 //   Spell Invocation, Spell Effect, Attack Roll, and Hit Points.
-import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
+import {
+  canSpendAction,
+  canSpendBonusAction,
+  spendAction,
+} from "@dnd/shared-algebras/action-economy-algebra";
 import {
   abilityModifier,
   DieRollResult,
@@ -35,6 +39,7 @@ import {
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { statBlockAttackActionOptions } from "./stat-block-execution.ts";
 
 import {
@@ -63,6 +68,7 @@ import {
   combatantId,
   deliverTouchSpellThroughSpawnedCompanion,
   discoverBattleActs,
+  endTurn,
   spawnedCompanionEntryForOwner,
   spawnedCompanionTelepathicConnection,
   initiativeScore,
@@ -91,7 +97,7 @@ import { statBlockProcedurePresentations } from "./stat-block-presentation.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
-const FAMILIAR_STATUSES = ["none", "present"] as const;
+const FAMILIAR_STATUSES = ["none", "present", "temporarilyDismissed"] as const;
 type FamiliarStatus = (typeof FAMILIAR_STATUSES)[number];
 const FAMILIAR_IDS = ["none", "primary"] as const;
 type FamiliarIdentity = (typeof FAMILIAR_IDS)[number];
@@ -103,6 +109,10 @@ const FIND_FAMILIAR_COMPANION_LIFECYCLE_QNT_EVENT_TAGS = [
   "Init",
   "CreatedCat",
   "ReplacedRat",
+  "DismissedCat",
+  "OwnerTurnReady",
+  "ChangedDismissedForm",
+  "RecalledRat",
   "SharedSenses",
   "TouchDelivered",
   "PactAttack",
@@ -113,6 +123,10 @@ const FIND_FAMILIAR_COMPANION_LIFECYCLE_EVENT_BY_TAG = {
   Init: "init",
   CreatedCat: "createdCat",
   ReplacedRat: "replacedRat",
+  DismissedCat: "dismissedCat",
+  OwnerTurnReady: "ownerTurnReady",
+  ChangedDismissedForm: "changedDismissedForm",
+  RecalledRat: "recalledRat",
   SharedSenses: "sharedSenses",
   TouchDelivered: "touchDelivered",
   PactAttack: "pactAttack",
@@ -161,6 +175,11 @@ const driverSchema = {
   init: {},
   doCreateCatFamiliar: {},
   doReplaceWithRatFamiliar: {},
+  doDismissCatFamiliar: {},
+  doBeginNextOwnerTurn: {},
+  doChangeDismissedFamiliarForm: {},
+  doRecallRatFamiliar: {},
+  dismissedRecastStep: {},
   doShareSenses: {},
   doDeliverTouchSpell: {},
   doPactFamiliarAttack: {},
@@ -192,6 +211,88 @@ function createSpawnedCompanionLifecycleDriver() {
       doReplaceWithRatFamiliar: () => {
         state = replaceWithRatFamiliar(state);
       },
+      doDismissCatFamiliar: () => {
+        state = dismissCatFamiliar(state);
+      },
+      doBeginNextOwnerTurn: () => {
+        state = {
+          battle: battleRuntimeSessionForTest({
+            state: nextOwnerTurn(state.battle.state),
+            context: state.battle.context,
+          }),
+          event: { tag: "ownerTurnReady" },
+        };
+      },
+      doChangeDismissedFamiliarForm: () => {
+        const before = state.battle.state;
+        expect(currentActorId(before)).toBe(casterId);
+        expect(canSpendAction(before.currentTurnResources, "magic")).toBe(true);
+        const balances = structuredClone(casterSpellSlotBalances(before));
+        expect(balances.some(({ count, expended }) => count > expended)).toBe(
+          true,
+        );
+        const availableActions = structuredClone(
+          before.currentTurnResources.actionResources,
+        );
+        const result = castSpawnedCompanion({
+          state: before,
+          casterId,
+          catalog: statBlockCatalog,
+          eligibility: familiarEligibility,
+          selection: { tag: "normalNamedForm", formId: "rat" },
+          creatureTypeOverrideChoiceId: "fey",
+        });
+        const changed = requireResolved(result);
+        expect(casterSpellSlotBalances(changed)).toEqual(balances);
+        expect(changed.currentTurnResources.actionResources).toEqual(
+          availableActions,
+        );
+        expect(canSpendAction(changed.currentTurnResources, "magic")).toBe(
+          true,
+        );
+        expect(changed.combatants.has(familiarId)).toBe(false);
+        expect(result.snapshot.turnOrder).not.toContain(familiarId);
+        expect(
+          spawnedCompanionEntryForOwner(changed, casterId)?.companion,
+        ).toMatchObject({
+          status: "temporarilyDismissed",
+          reappearanceCombatantId: familiarId,
+          resolvedStatBlockId: "stat_block_rat",
+        });
+        state = {
+          battle: battleRuntimeSessionForTest({
+            state: changed,
+            context: state.battle.context,
+          }),
+          event: { tag: "changedDismissedForm" },
+        };
+      },
+      doRecallRatFamiliar: () => {
+        const result = recallWithMagicAction(state.battle.state);
+        const recalled = requireResolved(result);
+        expect(recalled.combatants.get(familiarId)?.origin).toMatchObject({
+          kind: "statBlock",
+          statBlockId: "stat_block_rat",
+        });
+        expect(
+          result.snapshot.turnOrder.filter((id) => id === familiarId),
+        ).toHaveLength(1);
+        expect(
+          spawnedCompanionEntryForOwner(recalled, casterId)?.companion,
+        ).toMatchObject({
+          status: "present",
+          combatantId: familiarId,
+          placement: { kind: "unoccupiedSpaceWithin30Feet" },
+        });
+        state = {
+          battle: battleRuntimeSessionForTest({
+            state: recalled,
+            context: state.battle.context,
+          }),
+          event: { tag: "recalledRat" },
+        };
+      },
+      dismissedRecastStep: () => {},
       doShareSenses: () => {
         state = shareSenses(state);
       },
@@ -364,6 +465,41 @@ describe("Find Familiar companion lifecycle MBT parity", () => {
   );
 
   it(
+    "replays dismissal, change of form in the pocket, and later recall",
+    async () => {
+      const events: SpawnedCompanionLifecycleEventTag[] = [];
+      await run({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-find-familiar-companion-lifecycle.mbt.qnt",
+        ),
+        init: "init",
+        step: "dismissedRecastStep",
+        driver: createSpawnedCompanionLifecycleDriver(),
+        backend: "typescript",
+        nTraces: 1,
+        maxSteps: 5,
+        stateCheck: stateCheck(
+          normalizeSpawnedCompanionQuintState,
+          (spec, impl: SpawnedCompanionProjection) => {
+            compareSpawnedCompanionStates(spec, impl);
+            if (impl.event.tag !== "init") events.push(impl.event.tag);
+            return true;
+          },
+        ),
+      });
+      expect(events).toEqual([
+        "createdCat",
+        "dismissedCat",
+        "ownerTurnReady",
+        "changedDismissedForm",
+        "recalledRat",
+      ]);
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
     "routes companion lifecycle and familiar actions through battle owners",
     async () => {
       await run({
@@ -401,20 +537,71 @@ function observeFamiliarReplacementRoute(): readonly ReducerRouteEvent[] {
   ];
 }
 
-function observeFamiliarDismissalReappearanceRoute(): readonly ReducerRouteEvent[] {
-  const created = createCatFamiliar(initialRuntimeState());
+function dismissCatFamiliar(
+  state: SpawnedCompanionRuntimeState,
+): SpawnedCompanionRuntimeState {
   const dismissed = temporarilyDismissSpawnedCompanion({
-    state: created.battle.state,
+    state: state.battle.state,
     casterId,
     heldObjectIds: [],
   });
-  const reappeared = reappearTemporarilyDismissedSpawnedCompanion({
-    state: requireResolved(dismissed),
+  return {
+    battle: battleRuntimeSessionForTest({
+      state: requireResolved(dismissed),
+      context: state.battle.context,
+    }),
+    event: { tag: "dismissedCat" },
+  };
+}
+
+function casterSpellSlotBalances(state: BattleState) {
+  const caster = requireCombatant(state, casterId);
+  if (
+    caster.origin.kind !== "character" ||
+    caster.origin.spellcasting === undefined
+  )
+    throw new Error("Expected the familiar caster's Spell Slots.");
+  return caster.origin.spellcasting.spellSlots;
+}
+
+function nextOwnerTurn(dismissed: BattleState): BattleState {
+  const targetTurn = requireResolved(
+    endTurn({ state: dismissed, actorId: casterId }),
+  );
+  return requireResolved(endTurn({ state: targetTurn, actorId: targetId }));
+}
+
+function recallWithMagicAction(
+  casterTurn: BattleState,
+): BattleResolutionResult {
+  expect(currentActorId(casterTurn)).toBe(casterId);
+  expect(canSpendAction(casterTurn.currentTurnResources, "magic")).toBe(true);
+  const balances = structuredClone(casterSpellSlotBalances(casterTurn));
+  const expectedTurnResources = Result.getOrThrow(
+    spendAction(structuredClone(casterTurn.currentTurnResources), "magic"),
+  );
+  const result = reappearTemporarilyDismissedSpawnedCompanion({
+    state: casterTurn,
     casterId,
     catalog: runtimeStatBlockCatalog,
     initiative: initiativeScore(18),
     placement: { kind: "unoccupiedSpaceWithin30Feet" },
   });
+  const recalled = requireResolved(result);
+  expect(currentActorId(recalled)).toBe(casterId);
+  expect(casterSpellSlotBalances(recalled)).toEqual(balances);
+  expect(recalled.currentTurnResources).toEqual(expectedTurnResources);
+  expect(canSpendAction(recalled.currentTurnResources, "magic")).toBe(false);
+  return result;
+}
+
+function observeFamiliarDismissalReappearanceRoute(): readonly ReducerRouteEvent[] {
+  const dismissed = dismissCatFamiliar(
+    createCatFamiliar(initialRuntimeState()),
+  );
+  const reappeared = recallWithMagicAction(
+    nextOwnerTurn(dismissed.battle.state),
+  );
   return [
     battleReducerStartRouteEvent(),
     ...routeEventsOf(reappeared, "Companion reappearance"),
@@ -746,7 +933,9 @@ function spawnedCompanionLifecycleCompanionProjection(
       ? state.battle.state.combatants.get(familiarEntry.companion.combatantId)
       : undefined;
   const familiarReactionAvailable =
-    familiarCombatant?.reactionAvailable === true;
+    familiar?.status === "temporarilyDismissed"
+      ? familiar.reactionAvailable
+      : familiarCombatant?.reactionAvailable === true;
   const spellSlotCommitted =
     state.battle.state.currentTurnResources.spellSlotUsesThisTurn.some(
       (use) => use.kind === "committed",
@@ -758,8 +947,17 @@ function spawnedCompanionLifecycleCompanionProjection(
   );
   const caster = requireCombatant(state.battle.state, casterId);
   const projection = {
-    familiarStatus: familiar?.status === "present" ? "present" : "none",
-    familiarId: familiar?.status === "present" ? "primary" : "none",
+    familiarStatus:
+      familiar?.status === "temporarilyDismissed" ||
+      familiar?.status === "present"
+        ? familiar.status
+        : "none",
+    familiarId:
+      (familiar?.status === "present" && familiar.combatantId === familiarId) ||
+      (familiar?.status === "temporarilyDismissed" &&
+        familiar.reappearanceCombatantId === familiarId)
+        ? "primary"
+        : "none",
     familiarForm:
       familiar !== null && familiar.status !== "dismissedForever"
         ? familiarFormForWitness(state.battle.state, familiar)
@@ -785,7 +983,7 @@ function spawnedCompanionLifecycleCompanionProjection(
     event: state.event,
   } satisfies SpawnedCompanionProjection;
   expect(projection.companionCount).toBe(
-    projection.familiarStatus === "present" ? 1 : 0,
+    projection.familiarStatus === "none" ? 0 : 1,
   );
   return projection;
 }

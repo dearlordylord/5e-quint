@@ -9,19 +9,11 @@ module spellLongCasting {
   import statBlockSpellcastingGroup as group from "./stat-block-spellcasting-group"
   import statBlockResourceLifecycle as resource from "./stat-block-resource-lifecycle"
 
-  type LongCastingTime = CastingMinutes(int) | CastingHours(int)
+  import spellCastingTime.* from "./spell-casting-time"
   type LongCastingProgress =
     | NotCasting
     | Casting({ remainingTurns: int, lastMagicActionRound: int })
     | ReadyToComplete({ lastMagicActionRound: int })
-
-  pure val roundsPerMinute = 10
-  pure val roundsPerHour = 60 * roundsPerMinute
-
-  pure def longCastingTurns(time: LongCastingTime): int = match time {
-    | CastingMinutes(amount) => amount * roundsPerMinute
-    | CastingHours(amount) => amount * roundsPerHour
-  }
 
   pure def canStartLongCasting(
     progress: LongCastingProgress,

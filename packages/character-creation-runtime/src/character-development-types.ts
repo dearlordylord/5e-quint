@@ -1,4 +1,4 @@
-import type { CharacterBuildEquipmentLoadoutIssue } from "./character-build-equipment.ts";
+import type { CharacterBuildEquipmentIssue } from "./character-build-equipment.ts";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type {
   CharacterBuildAdvancementIssue,
@@ -96,7 +96,7 @@ export type CharacterDevelopmentIssue =
     }
   | {
       readonly tag: "invalidRetainedEquipment";
-      readonly causes: NonEmptyReadonlyArray<CharacterBuildEquipmentLoadoutIssue>;
+      readonly causes: NonEmptyReadonlyArray<CharacterBuildEquipmentIssue>;
     }
   | {
       readonly tag: "invalidRetainedFeatureSelection";

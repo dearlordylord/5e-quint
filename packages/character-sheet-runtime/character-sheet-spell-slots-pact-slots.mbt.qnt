@@ -20,6 +20,8 @@ module characterSheetSpellSlotsPactSlotsMbt {
     | CharacterSheetSpellSlotsPactSlotsMagicalCunningRecoversPactSlots
     | CharacterSheetSpellSlotsPactSlotsMagicalCunningNoExpendedPactSlotsRejected
     | CharacterSheetSpellSlotsPactSlotsArcaneRecoveryPactSlotRefundRejected
+    | CharacterSheetSpellSlotsPactSlotsMagicalCunningWarlockNineteen
+    | CharacterSheetSpellSlotsPactSlotsMagicalCunningWarlockTwenty
 
   type CharacterSheetSpellSlotsPactSlotsState = {
     outcome: CharacterSheetSpellSlotsPactSlotsOutcome,
@@ -224,7 +226,7 @@ module characterSheetSpellSlotsPactSlotsMbt {
       CharacterSheetSpellSlotsPactSlotsMagicalCunningRecoversPactSlots,
       true,
       "none",
-      applyMagicalCunning(magicalCunningSpentPactSlots),
+      applyMagicalCunning(magicalCunningSpentPactSlots, false),
       9,
     ),
     canApplyMagicalCunning(magicalCunningSpentPactSlots),
@@ -254,6 +256,39 @@ module characterSheetSpellSlotsPactSlotsMbt {
     not(canRecoverOrdinarySpellSlots(arcaneRecoveryNoExpendedOrdinarySlots, 1, 0)),
   }
 
+  action doMagicalCunningWarlockNineteen = {
+    val spent = emptySlotFacts
+      .with("pact", pactSlotsFromTable({ slotLevel: 5, capacity: 4 }, 4))
+      .with("ordinary", ordinarySlotsFromTable(fullCasterSpellSlotTable(FullCasterLevelOne), 1, 0, 0, 0))
+    all {
+      qState.replayIndex == 11,
+      canApplyMagicalCunning(spent),
+      recordProjection(
+        CharacterSheetSpellSlotsPactSlotsMagicalCunningWarlockNineteen,
+        true,
+        "none",
+        applyMagicalCunning(spent, false),
+        12,
+      ),
+    }
+  }
+
+  action doMagicalCunningWarlockTwenty = {
+    val spent = emptySlotFacts
+      .with("pact", pactSlotsFromTable({ slotLevel: 5, capacity: 4 }, 4))
+    all {
+      qState.replayIndex == 12,
+      canApplyMagicalCunning(spent),
+      recordProjection(
+        CharacterSheetSpellSlotsPactSlotsMagicalCunningWarlockTwenty,
+        true,
+        "none",
+        applyMagicalCunning(spent, true),
+        13,
+      ),
+    }
+  }
+
   action step = any {
     doRejectMismatchedOrdinarySpellSlotCapacity,
     doRejectPactSlotExpenditureOverCapacity,
@@ -266,5 +301,7 @@ module characterSheetSpellSlotsPactSlotsMbt {
     doMagicalCunningRecoversPactSlots,
     doRejectMagicalCunningWithoutExpendedPactSlots,
     doRejectArcaneRecoveryPactSlotRefund,
+    doMagicalCunningWarlockNineteen,
+    doMagicalCunningWarlockTwenty,
   }
 }

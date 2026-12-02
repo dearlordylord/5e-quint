@@ -34,6 +34,7 @@ import {
   DamageTypeSchema,
   DiceAmountSchema,
   DiceDeltaSchema,
+  DiceExprDeltaSchema,
   DiceExprSchema,
   DurationValueSchema,
   GrantedSpellDurationOverrideSchema,
@@ -3409,6 +3410,12 @@ export const CreatureTypeProtectionSchema = Schema.Struct({
   ...CreatureTypeProtectionPolicySchema.fields,
 });
 
+export const HealHitPointsEffectSchema = Schema.Struct({
+  kind: Schema.Literal("heal_hp"),
+  amount: DiceAmountSchema,
+  target: Schema.Literals(["self", "target_creature"]),
+});
+
 export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
   Schema.suspend(
     (): Schema.Codec<EffectAtom, unknown, never, never> =>
@@ -3503,11 +3510,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           condition: ConditionSchema,
           untilEndedBy: surfaceProse(Schema.String),
         }),
-        Schema.Struct({
-          kind: Schema.Literal("heal_hp"),
-          amount: DiceAmountSchema,
-          target: Schema.Literals(["self", "target_creature"]),
-        }),
+        HealHitPointsEffectSchema,
         Schema.Struct({
           kind: Schema.Literal("grant_rest_benefit"),
           benefit: Schema.Literal("short_rest"),
@@ -5179,15 +5182,124 @@ export const SpellDeathAftermathSchema = Schema.Struct({
   control: Schema.Literal("caster_verbal_orders"),
 });
 
-export const ActivationMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
+const SiphoningMeleeSpellAttackPhaseSchema = Schema.Struct({
+  kind: Schema.Literal("attack_roll"),
+  attachment: makeHoleSchema(
+    Schema.Struct({
+      kind: Schema.Literal("target"),
+      rangeOrigin: optionalExact(ForbiddenValueSchema),
+      selection: Schema.Struct({
+        mode: Schema.Literal("one"),
+        targetKinds: Schema.Tuple([Schema.Literal("creature")]),
+        typeFilter: optionalExact(ForbiddenValueSchema),
+        creatureSizeFilter: optionalExact(ForbiddenValueSchema),
+        visibility: optionalExact(ForbiddenValueSchema),
+        relativePosition: optionalExact(ForbiddenValueSchema),
+        disposition: optionalExact(ForbiddenValueSchema),
+        stateFilter: optionalExact(ForbiddenValueSchema),
+      }),
+    }),
+  ),
+  attackKind: Schema.Literal("melee_spell_attack"),
+  onHit: Schema.Tuple([
+    Schema.Struct({
+      kind: Schema.Literal("composite"),
+      effects: Schema.Tuple([
+        Schema.Struct({
+          kind: Schema.Literal("damage"),
+          damageType: DamageTypeSchema,
+          timing: optionalExact(ForbiddenValueSchema),
+          amount: Schema.Struct({
+            kind: Schema.Literal("linear_per_level"),
+            axis: Schema.Literal("slot"),
+            base: DiceExprSchema,
+            perLevel: DiceExprDeltaSchema,
+            startingAtLevel: PositiveIntegerSchema,
+          }),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("heal_hp"),
+          target: Schema.Literal("self"),
+          amount: Schema.Struct({
+            kind: Schema.Literal("linked"),
+            link: Schema.Struct({
+              kind: Schema.Literal("damage_dealt"),
+              scale: Schema.Literal("half"),
+            }),
+          }),
+        }),
+      ]),
+    }),
+  ]),
+  onMiss: Schema.Tuple([Schema.Struct({ kind: Schema.Literal("none") })]),
+  continue: optionalExact(ForbiddenValueSchema),
+});
+
+const RepeatAttackSchema = Schema.Struct({
+  kind: Schema.Literal("on_caster_spends_action"),
+  laterTurnsOnly: optionalExact(ForbiddenValueSchema),
+  cost: Schema.Struct({
+    kind: Schema.Literal("standard_action"),
+    action: Schema.Literal("magic"),
+  }),
+});
+
+const RepeatableSiphoningMeleeSpellAttackMechanicsSchema =
+  SpellMechanicsHeaderSchema.pipe(
+    Schema.fieldsAssign(
+      Schema.Struct({
+        family: Schema.Literal("activation"),
+        castingTime: Schema.Struct({
+          kind: Schema.Literal("action"),
+          ritual: optionalExact(ForbiddenValueSchema),
+        }),
+        range: Schema.Struct({ kind: Schema.Literal("self") }),
+        duration: Schema.Struct({
+          kind: Schema.Literal("concentration"),
+          upTo: DurationValueSchema,
+          earlyEnd: optionalExact(ForbiddenValueSchema),
+          permanentIfMaintainedFull: optionalExact(ForbiddenValueSchema),
+        }),
+        phases: Schema.Tuple([SiphoningMeleeSpellAttackPhaseSchema]),
+        repeatAttack: RepeatAttackSchema,
+        deathAftermath: optionalExact(ForbiddenValueSchema),
+      }).fields,
+    ),
+  );
+
+export const isRepeatableSiphoningMeleeSpellAttackMechanics = Schema.is(
+  RepeatableSiphoningMeleeSpellAttackMechanicsSchema,
+);
+
+const OrdinaryActivationMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
   Schema.fieldsAssign(
     Schema.Struct({
       family: Schema.Literal("activation"),
       phases: nonEmpty(ActivationPhaseSchema),
       deathAftermath: optionalExact(nonEmpty(SpellDeathAftermathSchema)),
+      repeatAttack: optionalExact(ForbiddenValueSchema),
     }).fields,
   ),
 );
+
+const EncodedActivationMechanicsSchema = Schema.Union([
+  OrdinaryActivationMechanicsSchema,
+  RepeatableSiphoningMeleeSpellAttackMechanicsSchema,
+]);
+
+type ActivationMechanics = Omit<
+  Schema.Schema.Type<typeof OrdinaryActivationMechanicsSchema>,
+  "repeatAttack"
+> & {
+  readonly repeatAttack?: Schema.Schema.Type<typeof RepeatAttackSchema>;
+};
+
+// Phase planners can replace their activation phases without restating the
+// encoded correlations. Repeat procedures narrow the decoded facts explicitly.
+export const ActivationMechanicsSchema: Schema.Codec<
+  ActivationMechanics,
+  Schema.Codec.Encoded<typeof EncodedActivationMechanicsSchema>
+> = EncodedActivationMechanicsSchema;
 
 /* v8 ignore start -- @preserve -- these exported declarative schemas initialize during full-suite collection before V8 attributes their statements; schema-spell-readers.test.ts decodes their shapes directly */
 export const ModalActivationMechanicsSchema =
@@ -5314,6 +5426,41 @@ export const AnchoredTriggerMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
         Schema.withDecodingDefaultTypeKey(Effect.sync(() => [])),
       ),
       signals: Schema.Array(AnchoredSignalSchema),
+    }).fields,
+  ),
+);
+
+export const WrittenIllusionMechanicsSchema = SpellMechanicsHeaderSchema.pipe(
+  Schema.fieldsAssign(
+    Schema.Struct({
+      family: Schema.Literal("written_illusion"),
+      range: Schema.Struct({ kind: Schema.Literal("touch") }),
+      duration: Schema.Struct({
+        kind: Schema.Literal("timed"),
+        value: DurationValueSchema,
+        earlyEnd: optionalExact(ForbiddenValueSchema),
+        permanentAfter: optionalExact(ForbiddenValueSchema),
+      }),
+      substrate: Schema.Literal("suitable_writing_material"),
+      normalWriting: Schema.Struct({
+        readers: Schema.Struct({
+          caster: Schema.Literal(true),
+          designatedCreatures: Schema.Literal("chosen_at_cast"),
+        }),
+        appearance: Schema.Literal("normal"),
+        handwriting: Schema.Literal("caster_handwriting"),
+        meaning: Schema.Literal("intended_by_caster"),
+      }),
+      truesight: Schema.Literal("read_hidden_message"),
+      otherReaders: Schema.Struct({
+        unintelligibleScript: Schema.Literal("unknown_or_magical"),
+        substituteWriting: Schema.Struct({
+          meaning: Schema.Literal("altered"),
+          handwriting: Schema.Literal("altered"),
+          language: Schema.Literal("known_to_caster"),
+        }),
+      }),
+      onDispel: Schema.Literal("erase_original_and_illusion"),
     }).fields,
   ),
 );
@@ -7817,6 +7964,8 @@ class SpellMechanicsSchemaMembers {
     PassiveHitInterceptMechanicsSchema;
   readonly anchoredTrigger: typeof AnchoredTriggerMechanicsSchema =
     AnchoredTriggerMechanicsSchema;
+  readonly writtenIllusion: typeof WrittenIllusionMechanicsSchema =
+    WrittenIllusionMechanicsSchema;
   readonly magicCircleWard: typeof MagicCircleWardMechanicsSchema =
     MagicCircleWardMechanicsSchema;
   readonly stoneMerge: typeof StoneMergeMechanicsSchema =

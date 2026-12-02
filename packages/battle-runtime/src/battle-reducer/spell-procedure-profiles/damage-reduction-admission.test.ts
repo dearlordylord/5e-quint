@@ -18,6 +18,7 @@ import type {
 } from "@dnd/surface/surface/types";
 
 import {
+  admissionFixtureMechanics,
   mechanicsSource,
   sourceWith,
   contextFor,
@@ -108,7 +109,7 @@ describe("Damage-reduction spell procedure admission", () => {
   test("damage-reduction ownership excludes a two-minute Resistance fallback", () => {
     expectDamageReductionFallbackNotRepresented(
       (mechanics) => ({
-        ...mechanics,
+        ...admissionFixtureMechanics(mechanics),
         duration: {
           kind: "concentration" as const,
           upTo: { amount: 2, unit: "minute" as const },
@@ -238,7 +239,7 @@ describe("Damage-reduction spell procedure admission", () => {
     [
       "range kind",
       (mechanics: SpellMechanics): SpellMechanics => ({
-        ...mechanics,
+        ...admissionFixtureMechanics(mechanics),
         range: { kind: "unlimited" },
       }),
     ],
@@ -295,7 +296,7 @@ describe("Damage-reduction spell procedure admission", () => {
     [
       "duration unit",
       (mechanics: SpellMechanics): SpellMechanics => ({
-        ...mechanics,
+        ...admissionFixtureMechanics(mechanics),
         duration: {
           kind: "concentration",
           upTo: { amount: 1, unit: "hour" },

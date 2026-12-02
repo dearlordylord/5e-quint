@@ -24,7 +24,7 @@ import {
   characterSeed,
   damageRollFill,
   battleFrontierInterruptDecisionForState,
-  damageRollFillWithGroups,
+  unitFeatureDecisionFill,
   findHole,
   fighterAttackSubject,
   fighterId,
@@ -52,6 +52,7 @@ import {
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import type {
+  BattleFill,
   BattleState,
   BattleSubject,
   CombatantId,
@@ -299,57 +300,33 @@ describe("GitHub #227 attack and damage coverage", () => {
       throw new Error("Expected the attack damage roll.");
     }
     const damage = requireHole(afterReaction, "rolledDice");
-    const awaitingRedirect = resolveBattleSubject({
-      state: afterReaction.state,
-      subject: setup.subject,
-      fills: [...setup.prefixFills, damageRollFill(damage, 6)],
-    });
-    if (awaitingRedirect.tag !== "needsHoles") {
-      throw new Error("Expected the redirect target and save holes.");
-    }
-
-    const resolved = resolveBattleSubject({
-      state: awaitingRedirect.state,
-      subject: setup.subject,
-      fills: [
-        ...setup.prefixFills,
-        damageRollFill(damage, 6),
-        targetFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "targetChoice",
-          ),
-          redirectTargetId,
-          [
-            {
-              kind: "meleeRedirectTargetWithin5Feet",
-              sourceId: deflectMonkId,
-              targetId: redirectTargetId,
-            },
-          ],
-        ),
-        savingThrowOutcomeFill(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "savingThrowOutcome",
-          ),
-          [
-            {
-              targetId: redirectTargetId,
-              succeeded: true,
-              withoutRoll: true as const,
-            },
-          ],
-        ),
-        damageRollFillWithGroups(
-          findHole(
-            battleResolutionHolesForTest(awaitingRedirect),
-            "rolledDice",
-          ),
-          [[4, 4]],
-        ),
+    const prefix = [...setup.prefixFills, damageRollFill(damage, 6)];
+    const replay = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: afterReaction.state,
+        subject: setup.subject,
+        fills: [...prefix, ...fills],
+      });
+    const use = unitFeatureDecisionFill(
+      requireHole(replay([]), "unitFeatureDecision"),
+      "use",
+    );
+    const target = targetFill(
+      requireHole(replay([use]), "targetChoice"),
+      redirectTargetId,
+      [
+        {
+          kind: "meleeRedirectTargetWithin5Feet",
+          sourceId: deflectMonkId,
+          targetId: redirectTargetId,
+        },
       ],
-    });
+    );
+    const save = savingThrowOutcomeFill(
+      requireHole(replay([use, target]), "savingThrowOutcome"),
+      [{ targetId: redirectTargetId, succeeded: true, withoutRoll: true }],
+    );
+    const resolved = replay([use, target, save]);
 
     expect(resolved).toMatchObject({ tag: "resolved" });
     if (resolved.tag !== "resolved") return;

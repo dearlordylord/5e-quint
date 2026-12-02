@@ -13,6 +13,7 @@
   },
   "scripts": {
     "test": "vitest run --exclude \"**/*.mbt.test.ts\"",
+    "test:mbt:favored-enemy-free-cast": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/character-battle-favored-enemy-free-cast.mbt.test.ts --maxWorkers=1",
     "test:mbt:reducer-route-connectors": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/reducer-route-connectors.mbt.test.ts",
     "typecheck": "tsc --noEmit --singleThreaded"
   },

@@ -18852,6 +18852,8 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Battle runtime MBT does not model damage type holes.",
           );
         }),
+      )
+      .pipe(
         Match.when({ kind: "interruptDecision" }, () => {
           throw new Error("Battle runtime MBT does not model reaction holes.");
         }),
@@ -18863,6 +18865,15 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves Cloudkill movement to its focused witness.",
           );
         }),
+        Match.whenOr(
+          { kind: "endTurnOccurrenceOrder" },
+          { kind: "selfRestorationChoice" },
+          () => {
+            throw new Error(
+              "Generic battle runtime MBT leaves Self-Restoration to focused turn-boundary witnesses.",
+            );
+          },
+        ),
         Match.when({ kind: "startTurnOccurrenceOrder" }, () => {
           throw new Error(
             "Generic battle runtime MBT leaves simultaneous Cloudkill start-turn ordering to its focused witness.",
@@ -18878,6 +18889,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
         Match.when({ kind: "turnStartHeroicInspirationChoice" }, () => {
           throw new Error(
             "Generic battle runtime MBT leaves start-turn Heroic Inspiration choices to focused turn-boundary witnesses.",
+          );
+        }),
+        Match.when({ kind: "compelledDropPosition" }, () => {
+          throw new Error(
+            "Battle runtime MBT leaves compelled drop positions to the focused Command witness.",
           );
         }),
         Match.when({ kind: "weaponDropPosition" }, () => {

@@ -4374,7 +4374,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       "attackRoll",
     );
 
-    expect(roll).not.toHaveProperty("rollMode");
+    expect(roll).toHaveProperty("rollMode", "advantage");
   });
 
   test("Grappled spell attack rolls have disadvantage against targets other than the grappler", () => {

@@ -1,3 +1,4 @@
+import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import {
   cantripSpellInvocationScalingFacts,
@@ -254,6 +255,7 @@ export const SpellAttackDamageInvocationSchema = Schema.Union([
       ...SpellAttackDamageInvocationCommonFields,
       access: LeveledSpellAccessSchema,
       resource: LeveledSpellInvocationResourceSchema,
+      repeatSiphonDurationTicks: Schema.optionalKey(ElapsedTimeTicksSchema),
     }),
   ),
 ]);

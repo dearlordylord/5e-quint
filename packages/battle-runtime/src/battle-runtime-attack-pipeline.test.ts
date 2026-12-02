@@ -19,6 +19,7 @@ import {
   characterSeed,
   characterBattleFeatureInitForTest,
   attackDamageHoleAfterHit,
+  attackExecutionSelectionForSubjectForTest,
   attackInitialTargetHole,
   attackRollFill,
   attackRollHoleAfterTarget,
@@ -39,6 +40,8 @@ import {
   testDaggerAttack,
   testLongswordAttack,
   testShortswordAttack,
+  testSlingAttack,
+  testSlingUnitRef,
   testCharacterD20Statistics,
   testUnarmedStrikeDieAttack,
   unitLibrary,
@@ -47,6 +50,7 @@ import {
   wizardId,
 } from "./battle-runtime.test-support.ts";
 import { combatantId } from "./identity.ts";
+import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import type { BattleTargetSpatialFact } from "./battle-state-execution.ts";
 import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
@@ -589,9 +593,6 @@ describe("battle runtime: attack pipeline boundaries", () => {
       throw new Error("Expected the fighter weapon attack fixture.");
     }
     const attack = fighter.origin.attack;
-    const activationRef = battleProcedureExecutionRefForTest(
-      "synthetic-attack-roll-activation",
-    );
 
     const poisonedFighter = battleCreatureStateWithKnockOutPreservedConditions(
       fighter,
@@ -611,8 +612,15 @@ describe("battle runtime: attack pipeline boundaries", () => {
       ),
     ).toBe("disadvantage");
     expect(
-      attackRollModeWithOptionalOngoingFeature("disadvantage", activationRef),
+      attackRollModeWithOptionalOngoingFeature("disadvantage", {
+        rollMode: "advantage",
+      }),
     ).toBe("normal");
+    expect(
+      attackRollModeWithOptionalOngoingFeature("disadvantage", {
+        rollMode: "normal",
+      }),
+    ).toBe("disadvantage");
 
     const helperId = combatantId("synthetic-helper");
     const helpBattle = startBattleRight({
@@ -661,10 +669,14 @@ describe("battle runtime: attack pipeline boundaries", () => {
       ),
     ).toBe("normal");
     expect(
-      attackRollModeWithOptionalOngoingFeature("normal", activationRef),
+      attackRollModeWithOptionalOngoingFeature("normal", {
+        rollMode: "advantage",
+      }),
     ).toBe("normal");
     expect(
-      attackRollModeWithOptionalOngoingFeature(undefined, activationRef),
+      attackRollModeWithOptionalOngoingFeature(undefined, {
+        rollMode: "advantage",
+      }),
     ).toBe("advantage");
     expect(attackRollHole(undefined, attack)).not.toHaveProperty(
       "missToHitReplacement",
@@ -1054,6 +1066,146 @@ describe("battle runtime: attack pipeline boundaries", () => {
       message: "Attack roll mode does not match the current attack-roll rule.",
     });
   });
+
+  test.each([
+    {
+      description: "unfiltered Disadvantage on a Strength roll",
+      modifier: { mode: "disadvantage" },
+      attackName: "Longsword",
+      offersActivation: false,
+    },
+    {
+      description: "unfiltered Advantage on a Strength roll",
+      modifier: { mode: "advantage" },
+      attackName: "Longsword",
+      offersActivation: true,
+    },
+    {
+      description: "Strength-only Advantage on a Strength roll",
+      modifier: { mode: "advantage", abilityFilter: ["str"] },
+      attackName: "Longsword",
+      offersActivation: true,
+    },
+    {
+      description: "Strength-only Advantage on a Dexterity roll",
+      modifier: { mode: "advantage", abilityFilter: ["str"] },
+      attackName: "Sling",
+      offersActivation: false,
+    },
+  ] as const)(
+    "a generic first-attack ongoing feature with $description retains its roll eligibility without offering Brutal Strike",
+    ({ modifier, attackName, offersActivation }) => {
+      const dexterityOpening = attackName === "Sling";
+      const initial = startBattleRight({
+        battleId: battleId("battle-synthetic-first-attack-feature"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [{ className: "barbarian", level: 9 }],
+            unitFeatures: [recklessAttackFeature()],
+            characterUnitRefs: [
+              supportedBattleUnitRef(
+                unitLibrary.requireUnit("barbarian_brutal_strike"),
+              ),
+              ...(dexterityOpening ? [testSlingUnitRef()] : []),
+            ],
+            ...(dexterityOpening
+              ? {
+                  attack: testSlingAttack(),
+                  ammunitionStocks: [battleAmmunitionStock("sling_bullet", 1)],
+                }
+              : {}),
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const fighter = initial.combatants.get(fighterId);
+      if (fighter?.origin.kind !== "character") {
+        throw new Error("Expected a character fixture.");
+      }
+      const origin = fighter.origin;
+      const procedureRef = battleProcedureExecutionRefForTest(
+        "synthetic-first-attack-feature",
+      );
+      const state = {
+        ...initial,
+        combatants: new Map(initial.combatants).set(fighterId, {
+          ...fighter,
+          origin: {
+            ...origin,
+            execution: {
+              ...origin.execution,
+              procedureBindings: origin.execution.procedureBindings.map(
+                (binding) => {
+                  const { procedure } = binding;
+                  if (
+                    procedure.kind !== "unitFeature" ||
+                    procedure.execution.kind !== "ongoingFeature" ||
+                    procedure.execution.activationTrigger !== "firstAttackRoll"
+                  ) {
+                    return binding;
+                  }
+                  return {
+                    procedureRef,
+                    procedure: {
+                      ...procedure,
+                      execution: {
+                        ...procedure.execution,
+                        rollModifiers: [
+                          {
+                            affects: "selfRoll",
+                            on: "attackRoll",
+                            ...modifier,
+                          },
+                        ],
+                      },
+                    },
+                  } satisfies typeof binding;
+                },
+              ),
+            },
+          },
+        }),
+      };
+
+      const subject = fighterAttackSubject(state, attackName);
+      expect(subject.attackAbility).toBe(dexterityOpening ? "dex" : "str");
+      const target = attackInitialTargetHole(state, subject);
+      const selectedTarget = attackTargetFill(
+        target,
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(subject),
+      );
+      const discovery = resolveBattleSubject({
+        state,
+        subject,
+        fills: [selectedTarget],
+      });
+      const roll = requireHole(discovery, "attackRoll");
+      if (offersActivation) {
+        expect(roll).toHaveProperty("ongoingFeatureActivations", [
+          { procedureRef, rollMode: "advantage" },
+        ]);
+      } else {
+        expect(roll).not.toHaveProperty("ongoingFeatureActivations");
+      }
+      expect(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [
+            selectedTarget,
+            attackRollFill(roll, {
+              total: 15,
+              naturalD20: 10,
+              activatedOngoingFeatureProcedureRef: procedureRef,
+            }),
+          ],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    },
+  );
 
   test("a real first-attack ongoing feature projects and replays its activation profile", () => {
     const state = startBattleRight({

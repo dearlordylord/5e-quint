@@ -85,6 +85,16 @@ export function resolveMonkFocusOption(
       "Flurry of Blows requires an available Unarmed Strike target.",
     );
   }
+  const spent = spendActivationResource(input.state.currentTurnResources, {
+    kind: "bonusAction",
+  });
+  if (Result.isFailure(spent)) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Monk Focus Bonus Action is no longer available.",
+    );
+  }
   const heightenedPatientDefenseRollRequest =
     heightenedPatientDefenseTemporaryHitPointsRollRequest(input, focus);
   const heightenedStepOfTheWindCarryRequest =
@@ -125,16 +135,6 @@ export function resolveMonkFocusOption(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spent = spendActivationResource(input.state.currentTurnResources, {
-    kind: "bonusAction",
-  });
-  if (Result.isFailure(spent)) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Monk Focus Bonus Action is no longer available.",
-    );
-  }
 
   return Match.value(input.subject).pipe(
     Match.discriminatorsExhaustive("option")({

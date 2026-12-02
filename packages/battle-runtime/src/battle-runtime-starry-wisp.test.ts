@@ -283,14 +283,17 @@ describe("battle runtime: Starry Wisp", () => {
       "attackRoll",
     );
     expect(combatantCanSee(invisibleState, allyId, skeletonId)).toBe(false);
+    expect(attackRoll).toMatchObject({ rollMode: "disadvantage" });
+    const disadvantagedHit = attackRollFill(attackRoll, {
+      total: 18,
+      naturalD20: 12,
+      rollMode: "disadvantage",
+    });
     const damage = requireHole(
       resolveBattleSubject({
         state: invisibleState,
         subject,
-        fills: [
-          targetFill(target, skeletonId),
-          attackRollFill(attackRoll, { total: 18, naturalD20: 12 }),
-        ],
+        fills: [targetFill(target, skeletonId), disadvantagedHit],
       }),
       "rolledDice",
     );
@@ -300,7 +303,7 @@ describe("battle runtime: Starry Wisp", () => {
         subject,
         fills: [
           targetFill(target, skeletonId),
-          attackRollFill(attackRoll, { total: 18, naturalD20: 12 }),
+          disadvantagedHit,
           damageRollFillWithGroups(damage, [[1, 1]]),
         ],
       }),

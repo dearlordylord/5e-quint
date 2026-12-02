@@ -403,6 +403,25 @@ Trace files are intentionally regenerable and ignored by Git. They are still
 part of the local review loop: a new or changed authored content record should
 have a fresh trace inspected before the JSON is treated as catalog-ready.
 
+### Mushroom collection sources
+
+Use each authored ID as a key in [units.dhall](mushroom/units.dhall) or
+[stat-blocks.dhall](mushroom/stat-blocks.dhall). Keep only these two regular
+files in the source directory. Use literal records keyed by authored ID, with
+each field label appearing once per record. Use unquoted labels matching
+`[A-Za-z_][A-Za-z_0-9]*(?:-[A-Za-z_0-9]+)*` and exclude the reserved word
+`missing`. Group sibling fields in a single nested record.
+Use single-line, double-quoted text. Dhall fixed-width Unicode escapes use
+`\u` followed by four hexadecimal digits. Leave out imports, interpolation,
+comments, and absent optional fields.
+The collection supplies provenance. See the
+[Mushroom authoring policy](../../docs/mushroom-playbook/AUTHORING.md).
+
+```sh
+pnpm --filter @dnd/surface generate:mushroom-publication
+pnpm --filter @dnd/surface check:mushroom-publication
+```
+
 ## Runtime Integration
 
 Surface records are consumed by runtime packages through catalog/readers and

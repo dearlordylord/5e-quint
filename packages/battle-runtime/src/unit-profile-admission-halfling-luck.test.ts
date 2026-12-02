@@ -29,6 +29,14 @@ import {
   type BattleStoredLightEmitterTemplate,
 } from "./battle-state-execution.ts";
 import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
+import { BRUTAL_STRIKE_DECISION_HOLE_ID } from "./battle-reducer/domain-constants.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import { resolveBattleRuntimeSubjectWithTableD20TestCircumstances } from "./battle-session-execution.ts";
+import {
+  admitTableD20TestCircumstanceDecisions,
+  battleHolesWithTableD20TestCircumstances,
+  d20TestResolutionId,
+} from "./d20-test-circumstance.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import {
   D20_TEST_NATURAL_ONE_REROLL_DIE_FACE_REQUIRED_MESSAGE,
@@ -571,7 +579,7 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
 
   test("Light-property bonus Attack Rolls use the new d20 result after a selected natural-1 reroll", () => {
     const { unit, unitRef } = halflingLuckSelection();
-    const state = startBattleRight({
+    const session = startBattleSessionRight({
       battleId: battleId("halfling-luck-off-hand-attack"),
       combatants: [
         characterSeed({
@@ -595,6 +603,7 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
         statBlockCreatureInit({ initiative: 10 }),
       ],
     });
+    const { state } = session;
     const qualifyingAttack: BattleSubject = fighterAttackSubject(
       state,
       "Shortsword",
@@ -642,6 +651,65 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
       }),
       "attackRoll",
     );
+
+    const staleBrutalStrike = {
+      kind: "unitFeatureDecision",
+      holeId: BRUTAL_STRIKE_DECISION_HOLE_ID,
+      value: "use",
+    } satisfies BattleFill;
+    // The Bonus Action attack runs the attack procedure, so a Brutal Strike
+    // decision it never offered is rejected rather than forfeiting Advantage.
+    expect(
+      resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+        session: battleRuntimeSessionWithState(session, afterQualifyingAttack),
+        subject: offHandAttack,
+        fills: [targetFill(target, goblinId), staleBrutalStrike],
+        d20TestResolutionId: d20TestResolutionId("off-hand-stale-brutal-strike"),
+        tableD20TestCircumstanceDecisions: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "Brutal Strike is only valid for an eligible Reckless Strength attack.",
+    });
+    const tableRoll = resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+      session: battleRuntimeSessionWithState(session, afterQualifyingAttack),
+      subject: offHandAttack,
+      fills: [targetFill(target, goblinId)],
+      d20TestResolutionId: d20TestResolutionId("off-hand-table-advantage"),
+      tableD20TestCircumstanceDecisions: [],
+    });
+    if (
+      tableRoll.tag !== "needsHoles" ||
+      tableRoll.envelope.frontier.kind !== "holes"
+    ) {
+      throw new Error("Expected an off-hand Attack Roll frontier.");
+    }
+    const tableRequest = tableRoll.d20TestCircumstanceRequests.find(
+      ({ testKind }) => testKind === "attackRoll",
+    );
+    if (tableRequest === undefined) {
+      throw new Error("Expected an off-hand Attack Roll Table request.");
+    }
+    expect(tableRequest).not.toHaveProperty("forfeitsAdvantage");
+    const admitted = Result.getOrThrow(
+      admitTableD20TestCircumstanceDecisions({
+        requests: tableRoll.d20TestCircumstanceRequests,
+        decisions: [
+          {
+            requestRef: tableRequest.requestRef,
+            testKind: tableRequest.testKind,
+            source: "advantage",
+          },
+        ],
+      }),
+    );
+    expect(
+      battleHolesWithTableD20TestCircumstances({
+        holes: tableRoll.envelope.frontier.holes,
+        requests: tableRoll.d20TestCircumstanceRequests,
+        admitted,
+      }),
+    ).toContainEqual(expect.objectContaining({ rollMode: "advantage" }));
 
     const rerollRequested = resolveBattleSubject({
       state: afterQualifyingAttack,

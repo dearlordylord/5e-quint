@@ -757,10 +757,12 @@ describe("Character Sheet runtime / resources", () => {
         level === 3
           ? requireSuccess(
               parseCharacterSheet(
-                retainCharacterSheet({
-                  sheet: spentSheet(buildFor("fighter", 3)),
-                  unitLibrary,
-                }),
+                requireSuccess(
+                  retainCharacterSheet({
+                    sheet: spentSheet(buildFor("fighter", 3)),
+                    unitLibrary,
+                  }),
+                ),
                 unitLibrary,
               ),
             )
@@ -930,7 +932,9 @@ describe("Character Sheet runtime / resources", () => {
     expect(
       requireSuccess(
         parseCharacterSheet(
-          retainCharacterSheet({ sheet: shortRested, unitLibrary }),
+          requireSuccess(
+            retainCharacterSheet({ sheet: shortRested, unitLibrary }),
+          ),
           unitLibrary,
         ),
       ).restFeatureUses,

@@ -1,6 +1,7 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, it, test } from "vitest";
 import { Result } from "effect";
+import { characterBuildSpeciesTraitSpellGrants } from "./species-lineage.ts";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -12,10 +13,13 @@ import {
   characterBuildUnitRefs,
   creationChoiceOptionId,
   finalizeCharacterDraft,
+  retainCharacterBuild,
+  restoreCharacterBuild,
   type CharacterDraft,
   type CreationChoiceOptionId,
 } from "./index.ts";
 import {
+  GNOMISH_LINEAGE_CHOICE_KEY,
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
@@ -151,7 +155,7 @@ describe("Ranger level 9 Expertise", () => {
           creationChoiceOptionId("cure_wounds"),
           creationChoiceOptionId("ensnaring_strike"),
           creationChoiceOptionId("goodberry"),
-          creationChoiceOptionId("hunters_mark"),
+          creationChoiceOptionId("longstrider"),
           creationChoiceOptionId("aid"),
           creationChoiceOptionId("barkskin"),
           creationChoiceOptionId("lesser_restoration"),
@@ -245,7 +249,7 @@ describe("Ranger level 9 Expertise", () => {
       "cure_wounds",
       "ensnaring_strike",
       "goodberry",
-      "hunters_mark",
+      "longstrider",
       "aid",
       "barkskin",
       "lesser_restoration",
@@ -281,6 +285,135 @@ describe("Ranger level 9 Expertise", () => {
         "revivify",
       ]),
     );
+  });
+
+  test("a Ranger may count a spell also granted by their Gnomish Lineage", () => {
+    const rangerId = authoredUnitId("class_ranger");
+    const spell = authoredUnitId("speak_with_animals");
+    const draft = completeSupportedProgressionDraft({
+      draftId: "draft:forest-gnome-ranger-preparation",
+      unitLibrary,
+      progression: testProgression(unitLibrary, rangerId, 1),
+      speciesUnitId: authoredUnitId("species_gnome"),
+      fixtureOptionIds: (source) =>
+        source.choiceKey === GNOMISH_LINEAGE_CHOICE_KEY
+          ? [creationChoiceOptionId("forest_gnome")]
+          : undefined,
+      preferredOptionIdsBySource: {
+        [testUnitChoiceSourceKey(rangerId, CLASS_PREPARED_SPELL_CHOICE_KEY)]: [
+          creationChoiceOptionId(spell),
+          creationChoiceOptionId("cure_wounds"),
+        ],
+      },
+    });
+    const ranger = finalizeCharacterDraft({ draft, unitLibrary });
+    if (ranger.tag !== "ready")
+      throw new Error("Expected a ready Forest Gnome Ranger.");
+    expect(
+      ranger.build.spellcasting?.sources.find(
+        (source) => source.sourceUnitId === rangerId,
+      )?.preparedSpells,
+    ).toEqual([spell, "cure_wounds"]);
+    expect(
+      expectRight(
+        characterBuildSpeciesTraitSpellGrants({
+          build: ranger.build,
+          unitLibrary,
+        }),
+      ),
+    ).toContainEqual(
+      expect.objectContaining({
+        sourceUnitId: "species_gnome_gnomish_lineage",
+        spellId: spell,
+        preparation: "alwaysPrepared",
+      }),
+    );
+  });
+
+  test("direct Ranger 10 creation retains level-9 Expertise and requires no new choice", () => {
+    const preparedSpellIds = [
+      "cure_wounds",
+      "ensnaring_strike",
+      "goodberry",
+      "longstrider",
+      "aid",
+      "barkskin",
+      "lesser_restoration",
+      "conjure_animals",
+      "revivify",
+    ];
+    const rangerDraftAtLevel = (level: 9 | 10) =>
+      completeSupportedProgressionDraft({
+        draftId: `draft:srd-level-${level}-ranger-tireless`,
+        unitLibrary,
+        progression: testProgression(
+          unitLibrary,
+          authoredUnitId("class_ranger"),
+          level,
+        ),
+        standardArrayAssignment: {
+          str: 13,
+          dex: 15,
+          con: 14,
+          int: 8,
+          wis: 12,
+          cha: 10,
+        },
+        preferredOptionIdsBySource: {
+          [testUnitChoiceSourceKey(
+            authoredUnitId("class_ranger"),
+            CLASS_PREPARED_SPELL_CHOICE_KEY,
+          )]: preparedSpellIds.map(creationChoiceOptionId),
+        },
+      });
+    const rangerNineDraft = rangerDraftAtLevel(9);
+    const draft = rangerDraftAtLevel(10);
+    const rangerNine = finalizeCharacterDraft({
+      draft: rangerNineDraft,
+      unitLibrary,
+    });
+    if (rangerNine.tag !== "ready") throw new Error(JSON.stringify(rangerNine));
+    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+    if (finalized.tag !== "ready") {
+      throw new Error("Expected a finalized Ranger 10 draft.");
+    }
+
+    const retained = expectRight(
+      retainCharacterBuild({ build: finalized.build, unitLibrary }),
+    );
+    expect(
+      expectRight(restoreCharacterBuild({ retained, unitLibrary })),
+    ).toEqual(finalized.build);
+    expect(draft.selections.choices).toEqual(
+      rangerNineDraft.selections.choices,
+    );
+    const expertise = selectedChoiceOptionIds(
+      draft,
+      authoredUnitId("ranger_expertise"),
+      CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+    );
+    expect(new Set(expertise).size).toBe(2);
+    expect(
+      expectRight(characterBuildProficiencies(finalized.build, unitLibrary))
+        .expertise,
+    ).toEqual(expect.arrayContaining([...expertise]));
+    expect(
+      finalized.build.spellcasting?.sources.find(
+        (source) => source.sourceUnitId === "class_ranger",
+      )?.preparedSpells,
+    ).toEqual(preparedSpellIds);
+    expect(finalized.build.spellcasting?.slotPools.spellcasting?.slots).toEqual(
+      [
+        { spellLevel: 1, count: 4 },
+        { spellLevel: 2, count: 3 },
+        { spellLevel: 3, count: 2 },
+      ],
+    );
+    expect(
+      characterBuildUnitRefs(finalized.build, unitLibrary).filter(
+        (ref) => ref.unitId === "ranger_tireless",
+      ),
+    ).toHaveLength(1);
   });
 
   it("replays selected Unit identities deterministically", () => {

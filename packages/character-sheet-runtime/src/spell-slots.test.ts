@@ -442,7 +442,9 @@ describe("Character Sheet runtime / spell slots", () => {
         "Expected Font of Magic sheet to carry Spell Slot state.",
       );
     }
-    const saved = retainCharacterSheet({ sheet: created, unitLibrary });
+    const saved = requireSuccess(
+      retainCharacterSheet({ sheet: created, unitLibrary }),
+    );
     const parsedWithExpendedCreatedSlot = requireSuccess(
       parseCharacterSheet(
         {

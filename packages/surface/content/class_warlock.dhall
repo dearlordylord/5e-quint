@@ -219,6 +219,7 @@
       , { spellId = "tongues", spellLevel = 3 }
       , { spellId = "vampiric_touch", spellLevel = 3 }
       , { spellId = "contact_other_plane", spellLevel = 5 }
+      , { spellId = "hold_monster", spellLevel = 5 }
       ]
     }
   , spellcastingAbility = "cha"
