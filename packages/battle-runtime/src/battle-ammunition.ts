@@ -1,7 +1,7 @@
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
 import { subjectContinuationPhaseFor } from "./battle-reducer/subject-continuation-phase.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE
-import { type HandUse, resourceCount } from "@dnd/shared/types";
+import { resourceCount } from "@dnd/shared/types";
 import { Match } from "effect";
 
 import {
@@ -110,7 +110,7 @@ function ammunitionWeaponHandsAreAvailable(
     combatant.origin,
   );
   const hands = combatantHandUses(state, combatant, state.grapples);
-  const handUses: readonly [HandUse, HandUse] = [hands.left, hands.right];
+  const handUses = [hands.left, hands.right];
   if (
     attack.weapon.properties.some((property) => property.kind === "two_handed")
   ) {

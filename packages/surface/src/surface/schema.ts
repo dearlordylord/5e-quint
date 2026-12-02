@@ -28,6 +28,7 @@ export {
   ActionRestrictionSchema,
   ActionRestrictionAllowedActionSchema,
   ActivationMechanicsSchema,
+  isRepeatableSiphoningMeleeSpellAttackMechanics,
   ActivationPhaseSchema,
   AnchorTargetSchema,
   AnchoredEventSchema,
@@ -382,6 +383,8 @@ export {
   MagicItemAttunementSchema,
   MagicItemComponentMechanicsSchema,
   MagicItemMechanicsSchema,
+  ItemChargeActivationIdSchema,
+  SharedChargePoolMagicItemMechanicsSchema,
   MagicItemRecordSchema,
   MagicEquipmentTraitSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
@@ -393,6 +396,7 @@ export {
   CunningStrikeMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
+  MarkedDamageSecondaryTargetMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
   MagicEquipmentVariantSchema,
   MagicItemVariantSchema,
@@ -504,6 +508,7 @@ export {
   TimeResetCadenceSchema,
   EnemyZeroHitPointTemporaryHitPointsMechanicsSchema,
   FailedAbilityCheckResourceBoostMechanicsSchema,
+  D20TestFeatureDieMechanicsSchema,
   SpellSlotHealingModifierMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,
@@ -527,6 +532,7 @@ export {
   UnitRecordSchema,
   UNIT_RECORD_MEMBER_SCHEMAS,
   WeaponMasteryChoiceMechanicsSchema,
+  HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   ItemDestructionPolicySchema,
   MagicItemSpawnedCreatureMechanicsSchema,
   WeaponTemplateRecordSchema,
@@ -653,20 +659,52 @@ interface AssignFieldsPreservingChecks<NewFields extends Schema.Struct.Fields>
 const assignFieldsPreservingChecks = <NewFields extends Schema.Struct.Fields>(
   fields: NewFields,
 ) =>
-  Struct.lambda<AssignFieldsPreservingChecks<NewFields>>((struct) =>
-    struct.mapFields(
+  Struct.lambda<AssignFieldsPreservingChecks<NewFields>>((struct) => {
+    const specialized = struct.mapFields(
       (existing) => {
         const { provenance: _provenance, ...withoutProvenance } = existing;
         return { ...withoutProvenance, ...fields };
       },
       { unsafePreserveChecks: true },
-    ),
-  );
+    );
+    const { encodingChecks } = struct.ast;
+    if (encodingChecks === undefined) return specialized;
+
+    // Effect's mapFields preserves decoded checks only. These specializations
+    // replace publication metadata, leaving the fields checked on the wire intact.
+    const ast = specialized.ast;
+    return specialized.rebuild(
+      new SchemaAST.Objects(
+        ast.propertySignatures,
+        ast.indexSignatures,
+        ast.annotations,
+        ast.checks,
+        ast.encoding,
+        ast.context,
+        encodingChecks,
+      ),
+    );
+  });
+
+type SpecializedRecordMembers<
+  Members extends readonly Schema.Constraint[],
+  Fields extends Schema.Struct.Fields,
+> = {
+  readonly [Index in keyof Members]: Struct.Apply<
+    AssignFieldsPreservingChecks<Fields>,
+    Members[Index]
+  >;
+};
+
+type SpecializedUnitRecordSchema<Fields extends Schema.Struct.Fields> =
+  Schema.Union<
+    SpecializedRecordMembers<typeof UnitRecordSchema.members, Fields>
+  >;
 
 const specializeUnitRecordSchema = <Fields extends Schema.Struct.Fields>(
   fields: Schema.Struct<Fields>,
   identifier: string,
-) =>
+): SpecializedUnitRecordSchema<Fields> =>
   UnitRecordSchema.mapMembers(
     Tuple.map(assignFieldsPreservingChecks(fields.fields)),
     {
@@ -824,6 +862,21 @@ export const SrdStatBlockRecordSchema = specializeStatBlockRecordSchema(
   SrdRecordFieldsSchema,
   "SrdStatBlockRecord",
 );
+
+const CollectionOwnedRecordFieldsSchema = Schema.Struct({});
+
+export const CollectionOwnedUnitRecordSchema: SpecializedUnitRecordSchema<
+  typeof CollectionOwnedRecordFieldsSchema.fields
+> = specializeUnitRecordSchema(
+  CollectionOwnedRecordFieldsSchema,
+  "CollectionOwnedUnitRecord",
+);
+
+export const CollectionOwnedStatBlockRecordSchema =
+  specializeStatBlockRecordSchema(
+    CollectionOwnedRecordFieldsSchema,
+    "CollectionOwnedStatBlockRecord",
+  );
 
 const publishedSrdUnitRecordSchema = specializeUnitRecordSchema(
   PublishedSrdRecordFieldsSchema,

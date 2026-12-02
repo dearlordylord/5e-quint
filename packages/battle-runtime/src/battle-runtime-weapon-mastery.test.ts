@@ -1272,7 +1272,7 @@ describe("battle runtime: Weapon Mastery", () => {
         ],
         outsideTheAttack,
       ],
-      // A Horde Breaker attack offers no hit use.
+      // No Horde Breaker attack is made, so its hit never comes.
       [
         [
           ...hitFills,
@@ -1281,7 +1281,7 @@ describe("battle runtime: Weapon Mastery", () => {
             outcome: "attackHit",
           }),
         ],
-        outsideTheAttack,
+        "A triggered use fill names the Horde Breaker attack, which was not made.",
       ],
       // The damage-dealt point asked for no save.
       [

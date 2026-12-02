@@ -138,6 +138,23 @@ export function traceSpellMechanics(
     byFamily("anchored_trigger", (mechanics) =>
       traceAnchoredTrigger(mechanics, ctx, nodes, edges, ids),
     ),
+    byFamily("written_illusion", (mechanics) => {
+      const effectId = ids("eff");
+      nodes.push({
+        id: effectId,
+        category: "effect",
+        atomKind: mechanics.family,
+        label: [
+          "Written illusion on suitable touched writing material",
+          "Normal writing for the caster and creatures designated at casting",
+          "Normal writing shows the caster's handwriting and intended meaning",
+          "Creatures with Truesight can read the hidden message",
+          "Other readers: unintelligible script or altered meaning and handwriting in a language the caster knows",
+          "Dispel erases the original writing and the illusion",
+        ].join("\n"),
+      });
+      edges.push({ from: procId, to: effectId, relation: "applies" });
+    }),
     byFamily("magic_circle_ward", (mechanics) =>
       traceMagicCircleWard(mechanics, ctx, nodes, edges, ids),
     ),

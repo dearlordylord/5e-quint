@@ -44,6 +44,16 @@ describe("ChatGPT operation routing plan", () => {
       }),
     ).toBe(true);
   });
+  it("routes a repeat melee spell attack through its retained-effect tool", () => {
+    const selection = {
+      family: "battleSubjects",
+      operation: "actionSpell.repeatSiphon",
+    } as const satisfies ChatGptToolSelection<"repeat_melee_spell_attack">;
+    expect(
+      chatGptToolAcceptsSelection("repeat_melee_spell_attack", selection),
+    ).toBe(true);
+    expect(chatGptToolAcceptsSelection("cast_spell", selection)).toBe(false);
+  });
   it("exposes long casting progress through the spell casting tool", () => {
     for (const operation of [
       "runtimeCommand.startSpellCasting",

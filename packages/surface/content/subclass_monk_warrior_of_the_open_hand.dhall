@@ -2,7 +2,9 @@ let warriorOfTheOpenHand =
       { className = "monk"
 
       , featureGrants =
-          [ { level = 3, unitId = "monk_open_hand_technique" } ]
+          [ { level = 3, unitId = "monk_open_hand_technique" }
+          , { level = 6, unitId = "monk_wholeness_of_body" }
+          ]
       , id = "subclass_monk_warrior_of_the_open_hand"
       , kind = "subclass"
       , name = "Warrior of the Open Hand"

@@ -150,17 +150,14 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
     expect(
       advanced.proficiencyChoices.filter((choice) => choice.kind === "skill"),
     ).toHaveLength(6);
+    const retained = success(
+      retainCharacterBuild({ build: advanced, unitLibrary }),
+    );
     expect(
       success(
         restoreCharacterBuild({
           retained: success(
-            decodeStoredCharacterBuild(
-              JSON.parse(
-                JSON.stringify(
-                  retainCharacterBuild({ build: advanced, unitLibrary }),
-                ),
-              ),
-            ),
+            decodeStoredCharacterBuild(JSON.parse(JSON.stringify(retained))),
           ),
           unitLibrary,
         }),
@@ -308,23 +305,19 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
       sourceUnitId: unitId("bard_magical_discoveries"),
       spellIds: [unitId("fire_bolt"), unitId("aid")],
     });
+    const retained = success(
+      retainCharacterBuild({ build: seven, unitLibrary }),
+    );
     expect(
       success(
         restoreCharacterBuild({
           retained: success(
-            decodeStoredCharacterBuild(
-              JSON.parse(
-                JSON.stringify(
-                  retainCharacterBuild({ build: seven, unitLibrary }),
-                ),
-              ),
-            ),
+            decodeStoredCharacterBuild(JSON.parse(JSON.stringify(retained))),
           ),
           unitLibrary,
         }),
       ).features,
     ).toEqual(seven.features);
-    const retained = retainCharacterBuild({ build: seven, unitLibrary });
     for (const invalidChoice of [
       { ...choice, featureUnitId: unitId("bard_bardic_inspiration") },
       {

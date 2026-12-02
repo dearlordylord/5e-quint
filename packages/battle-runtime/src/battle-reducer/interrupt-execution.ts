@@ -1,7 +1,18 @@
+import {
+  settleDeferredMarkedSecondaryDamage,
+  type BattleDeferredMarkedSecondaryDamage,
+} from "./marked-secondary-damage.ts";
+import { needsHolesResult } from "./needs-holes-result.ts";
+import {
+  DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+  type BattleAfterDamageSequence,
+  type BattleMarkedSecondaryAfterPrimaryFrame,
+} from "../battle-state-execution.ts";
 import { isReadiedWeaponChangeActionSubject } from "../battle-subjects.ts";
 import {
   checkpointWithAcceptedSubjectReplayEvidence,
   interruptedProcedureSubject,
+  stateForSubjectContinuation,
 } from "./subject-continuation-phase.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME
@@ -223,6 +234,7 @@ type AfterDamageSequenceContinuation =
 type AfterDamageSequenceWindowInput = {
   readonly state: BattleState;
   readonly events: readonly BattleAfterDamageEvent[];
+  readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
@@ -236,6 +248,7 @@ export function openAfterDamageSequenceInterruptWindow(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly events: readonly BattleAfterDamageEvent[];
+  readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
@@ -244,6 +257,10 @@ export function openAfterDamageSequenceInterruptWindow(input: {
   return openAfterDamageSequenceInterruptWindowInternal({
     state: input.state,
     events: input.events,
+    ...optionalProperty(
+      "deferredMarkedSecondary",
+      input.deferredMarkedSecondary,
+    ),
     objectDamages: input.objectDamages,
     objectIgnitions: input.objectIgnitions,
     droppedObjects: input.droppedObjects,
@@ -259,6 +276,7 @@ export function openPrimaryAttackAfterDamageSequenceInterruptWindow(input: {
   readonly attack: BoundSupportedAttackActionOption;
   readonly fills: readonly BattleFill[];
   readonly events: readonly BattleAfterDamageEvent[];
+  readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
@@ -276,6 +294,10 @@ export function openPrimaryAttackAfterDamageSequenceInterruptWindow(input: {
   return openAfterDamageSequenceInterruptWindowInternal({
     state: input.state,
     events: input.events,
+    ...optionalProperty(
+      "deferredMarkedSecondary",
+      input.deferredMarkedSecondary,
+    ),
     objectDamages: input.objectDamages,
     objectIgnitions: input.objectIgnitions,
     droppedObjects: input.droppedObjects,
@@ -289,6 +311,17 @@ function openAfterDamageSequenceInterruptWindowInternal(
 ): BattleResolutionResult {
   const [event, ...remainingEvents] = input.events;
   if (event === undefined) {
+    const deferred = input.deferredMarkedSecondary;
+    if (deferred !== undefined) {
+      return resolveMarkedSecondaryAfterPrimary(
+        input,
+        {
+          ...retainedAfterDamageSequence(input, []),
+          deferredMarkedSecondary: deferred,
+        },
+        deferred.lifecycleFills,
+      );
+    }
     return Match.value(input.continuation).pipe(
       byAfterDamageSequenceContinuationKind("ordinary", () => ({
         tag: "resolved" as const,
@@ -324,31 +357,7 @@ function openAfterDamageSequenceInterruptWindowInternal(
       damagedId: event.damagedId,
       damageAmount: event.damageAmount,
       reactionSpellTargetFacts: event.reactionSpellTargetFacts,
-      continuation: Match.value(input.continuation).pipe(
-        byAfterDamageSequenceContinuationKind("ordinary", (continuation) => ({
-          kind: "afterDamageSequence" as const,
-          subject: continuation.subject,
-          events: remainingEvents,
-          objectDamages: input.objectDamages,
-          objectIgnitions: input.objectIgnitions,
-          droppedObjects: input.droppedObjects,
-        })),
-        byAfterDamageSequenceContinuationKind(
-          "primaryAttackFollowUp",
-          (continuation) => ({
-            kind: "afterDamageSequenceWithPrimaryAttackFollowUp" as const,
-            subject: continuation.subject,
-            firstTargetId: continuation.firstTargetId,
-            attack: continuation.attack,
-            fills: continuation.fills,
-            events: remainingEvents,
-            objectDamages: input.objectDamages,
-            objectIgnitions: input.objectIgnitions,
-            droppedObjects: input.droppedObjects,
-          }),
-        ),
-        Match.exhaustive,
-      ),
+      continuation: retainedAfterDamageSequence(input, remainingEvents),
     },
     input.handledInterruptTrigger,
   );
@@ -358,6 +367,116 @@ function openAfterDamageSequenceInterruptWindowInternal(
       ...input,
       events: remainingEvents,
     })
+  );
+}
+
+function retainedAfterDamageSequence(
+  input: AfterDamageSequenceWindowInput,
+  events: readonly BattleAfterDamageEvent[],
+): BattleAfterDamageSequence {
+  return Match.value(input.continuation).pipe(
+    byAfterDamageSequenceContinuationKind("ordinary", (continuation) => ({
+      kind: "afterDamageSequence" as const,
+      subject: continuation.subject,
+      events,
+      ...optionalProperty(
+        "deferredMarkedSecondary",
+        input.deferredMarkedSecondary,
+      ),
+      objectDamages: input.objectDamages,
+      objectIgnitions: input.objectIgnitions,
+      droppedObjects: input.droppedObjects,
+    })),
+    byAfterDamageSequenceContinuationKind(
+      "primaryAttackFollowUp",
+      (continuation) => ({
+        kind: "afterDamageSequenceWithPrimaryAttackFollowUp" as const,
+        subject: continuation.subject,
+        firstTargetId: continuation.firstTargetId,
+        attack: continuation.attack,
+        fills: continuation.fills,
+        events,
+        ...optionalProperty(
+          "deferredMarkedSecondary",
+          input.deferredMarkedSecondary,
+        ),
+        objectDamages: input.objectDamages,
+        objectIgnitions: input.objectIgnitions,
+        droppedObjects: input.droppedObjects,
+      }),
+    ),
+    Match.exhaustive,
+  );
+}
+
+function resolveMarkedSecondaryAfterPrimary(
+  input: AfterDamageSequenceWindowInput,
+  continuation: BattleMarkedSecondaryAfterPrimaryFrame["continuation"],
+  fills: readonly BattleFill[],
+): BattleResolutionResult {
+  const result = settleDeferredMarkedSecondaryDamage(
+    input.state,
+    continuation.deferredMarkedSecondary,
+    fills,
+  );
+  if (result.tag === "invalid")
+    return invalidResult(input.state, "invalidFill", result.message);
+  if (result.tag === "needsHoles") {
+    const frame: BattleMarkedSecondaryAfterPrimaryFrame = {
+      kind: "markedSecondaryAfterPrimary",
+      continuation: {
+        ...continuation,
+        deferredMarkedSecondary: {
+          ...continuation.deferredMarkedSecondary,
+          lifecycleFills: fills,
+        },
+      },
+    };
+    const state = stateForSubjectContinuation(input.state, continuation);
+    return needsHolesResult(
+      { ...state, interruptStack: [...state.interruptStack, frame] },
+      continuation.subject,
+      result.holes,
+      DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
+    );
+  }
+  const { deferredMarkedSecondary: _deferred, ...following } = input;
+  const next = openAfterDamageSequenceInterruptWindowInternal({
+    ...following,
+    state: result.tag === "settled" ? result.state : input.state,
+    events: result.tag === "settled" ? [result.secondaryDamageEvent] : [],
+    handledInterruptTrigger: undefined,
+  });
+  if (next.tag === "invalid") return next;
+  const work = continuation.deferredMarkedSecondary;
+  return {
+    ...next,
+    markedSecondaryOutcome:
+      result.tag === "settled"
+        ? { work, kind: "settled", event: result.secondaryDamageEvent }
+        : { work, kind: "skipped" },
+  };
+}
+
+export function resumeMarkedSecondaryAfterPrimary(
+  state: BattleState,
+  continuation: BattleMarkedSecondaryAfterPrimaryFrame["continuation"],
+  fills: readonly BattleFill[],
+  attackResolvers: BattleAttackResolvers,
+): BattleResolutionResult {
+  const completion: AfterDamageSequenceContinuation =
+    continuation.kind === "afterDamageSequence"
+      ? { kind: "ordinary", subject: continuation.subject }
+      : { ...continuation, kind: "primaryAttackFollowUp", attackResolvers };
+  return resolveMarkedSecondaryAfterPrimary(
+    {
+      ...continuation,
+      continuation: completion,
+      state,
+      handledInterruptTrigger: undefined,
+    },
+    continuation,
+    fills,
   );
 }
 

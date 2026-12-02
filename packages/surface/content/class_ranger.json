@@ -451,6 +451,25 @@
             "spellLevel": 3
           }
         ]
+      },
+      {
+        "atLevel": 10,
+        "cantripCount": 0,
+        "preparedSpellCount": 9,
+        "spellSlots": [
+          {
+            "count": 4,
+            "spellLevel": 1
+          },
+          {
+            "count": 3,
+            "spellLevel": 2
+          },
+          {
+            "count": 2,
+            "spellLevel": 3
+          }
+        ]
       }
     ]
   },

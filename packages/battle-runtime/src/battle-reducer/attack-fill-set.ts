@@ -16,13 +16,12 @@ import {
   type BattleRolledDiceFill,
   type BattleState,
   type BattleTargetSpatialFact,
-  type BattleTriggeredUseDecisionFill,
-  type BattleTriggeredUseOrderFill,
-  type TriggeredUseFollowUpFill,
 } from "../battle-state-execution.ts";
 import {
   admitTriggeredUseFill,
-  triggeredUseFollowUpFillOf,
+  receivedTriggeredUseFills,
+  type ReceivedTriggeredUseFills,
+  type TriggeredUseFillAdmission,
 } from "./triggered-use-stage.ts";
 import {
   ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
@@ -42,6 +41,8 @@ import {
   isSpellDamageReductionRollFill,
 } from "./damage-helpers.ts";
 import {
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
@@ -66,6 +67,15 @@ import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-con
 import { isDuplicateHitInterceptionDuplicateRollFill } from "./duplicate-hit-interception.ts";
 import { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
+
+export function attackDamageReductionRedirectDamageTypeValue(
+  fillSet: Pick<
+    Extract<AttackFillSet, { readonly tag: "ok" }>,
+    "attackDamageReductionRedirectDamageType"
+  >,
+) {
+  return fillSet.attackDamageReductionRedirectDamageType?.value;
+}
 
 export function selectedAttackFillSet(
   fills: readonly BattleFill[],
@@ -108,6 +118,8 @@ export function selectedAttackFillSet(
     duplicateHitInterceptionRoll,
     spellDamageReductionRoll,
     sourceDamageRollPenaltyRolls,
+    attackDamageReductionRedirectDamageType,
+    attackDamageReductionRedirectDecision,
     attackDamageReductionRedirectTarget,
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
@@ -126,9 +138,7 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerTarget,
     huntersPreyHordeBreakerAttackRoll,
     huntersPreyHordeBreakerDamageRoll,
-    triggeredUseOrders,
-    triggeredUseDecisions,
-    triggeredUseFollowUps,
+    triggeredUseFills,
   } = context;
 
   if (objectTarget !== undefined) {
@@ -200,6 +210,8 @@ export function selectedAttackFillSet(
     duplicateHitInterceptionRoll,
     spellDamageReductionRoll,
     sourceDamageRollPenaltyRolls,
+    attackDamageReductionRedirectDamageType,
+    attackDamageReductionRedirectDecision,
     attackDamageReductionRedirectTarget,
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
@@ -221,11 +233,7 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerDamageRoll,
     huntersPreyHordeBreakerDamageDisposition,
     huntersPreyHordeBreakerDamageDispositionFilled,
-    triggeredUseFills: {
-      orders: triggeredUseOrders,
-      decisions: triggeredUseDecisions,
-      followUps: triggeredUseFollowUps,
-    },
+    triggeredUseFills,
   };
 }
 
@@ -266,9 +274,7 @@ type SelectedAttackFillContext = SelectedAttackCreatureFillContext & {
     { readonly kind: "savingThrowOutcome" }
   >[];
   sourceDamageRollPenaltyRolls: BattleRolledDiceFill[];
-  triggeredUseOrders: BattleTriggeredUseOrderFill[];
-  triggeredUseDecisions: BattleTriggeredUseDecisionFill[];
-  triggeredUseFollowUps: TriggeredUseFollowUpFill[];
+  triggeredUseFills: ReceivedTriggeredUseFills;
   weaponMasteryCleaveTarget: BattleAttackTargetChoiceFill | undefined;
   huntersPreyHordeBreakerTarget: BattleAttackTargetChoiceFill | undefined;
   concentrationSavingThrowHoleIdsBeforeCleave: Set<string>;
@@ -307,6 +313,8 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     duplicateHitInterceptionRoll: undefined,
     spellDamageReductionRoll: undefined,
     sourceDamageRollPenaltyRolls: [],
+    attackDamageReductionRedirectDamageType: undefined,
+    attackDamageReductionRedirectDecision: undefined,
     attackDamageReductionRedirectTarget: undefined,
     attackDamageReductionRedirectSave: undefined,
     attackDamageReductionRedirectDamage: undefined,
@@ -325,9 +333,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     huntersPreyHordeBreakerTarget: undefined,
     huntersPreyHordeBreakerAttackRoll: undefined,
     huntersPreyHordeBreakerDamageRoll: undefined,
-    triggeredUseOrders: [],
-    triggeredUseDecisions: [],
-    triggeredUseFollowUps: [],
+    triggeredUseFills: receivedTriggeredUseFills(),
   };
 }
 
@@ -349,8 +355,8 @@ function rememberSelectedAttackFill<T>(
 /**
  * The Outcome Points an attack offers triggered uses at: each Outcome
  * Point of its attack roll, the miss of a Horde Breaker attack (Graze), and
- * the hit of Cleave's attack (Remarkable Athlete). A Horde Breaker attack
- * offers no hit or damage-dealt use.
+ * the hit of a Horde Breaker attack or of Cleave's attack (Remarkable
+ * Athlete). Those two attacks offer no damage-dealt use.
  */
 const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
   ...ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({
@@ -362,32 +368,44 @@ const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
     outcome: "attackMissed",
   },
   {
+    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+    outcome: "attackHit",
+  },
+  {
     attackRollHoleId: WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
     outcome: "attackHit",
   },
 ];
 
 /**
- * Keeps a triggered use fill, once per hole: an attack can ask several. A fill
- * whose hole names no Outcome Point of the attack is invalid, since no
- * point can ask for it.
+ * The error for a triggered use fill the attack refused: one whose hole names
+ * no Outcome Point of the attack (no point can ask for it), or a second fill
+ * for one hole.
  */
-function rememberTriggeredUseFill<T extends { readonly holeId: BattleHoleId }>(
-  existing: T[],
-  value: T,
-  message: string,
+function triggeredUseAdmissionError(
+  admission: Exclude<
+    TriggeredUseFillAdmission,
+    { readonly tag: "notTriggeredUse" }
+  >,
 ): SelectedAttackFillError | null {
-  const issue = admitTriggeredUseFill(
-    existing,
-    value,
-    ATTACK_OUTCOME_POINTS_WITH_USES,
+  return Match.value(admission).pipe(
+    Match.when({ tag: "admitted" }, () => null),
+    Match.when({ tag: "unknownPoint" }, () =>
+      selectedAttackFillError(
+        "A triggered use fill names an Outcome Point the attack does not have.",
+      ),
+    ),
+    Match.when({ tag: "duplicate", fill: "order" }, () =>
+      selectedAttackFillError("A triggered use order was filled twice."),
+    ),
+    Match.when({ tag: "duplicate", fill: "decision" }, () =>
+      selectedAttackFillError("A triggered use decision was filled twice."),
+    ),
+    Match.when({ tag: "duplicate", fill: "followUp" }, () =>
+      selectedAttackFillError("A triggered use's follow-up was filled twice."),
+    ),
+    Match.exhaustive,
   );
-  if (issue === "unknownPoint") {
-    return selectedAttackFillError(
-      "A triggered use fill names an Outcome Point the attack does not have.",
-    );
-  }
-  return issue === "duplicate" ? selectedAttackFillError(message) : null;
 }
 
 function collectSelectedAttackFills(input: {
@@ -483,13 +501,13 @@ function processSelectedAttackSupportedFill(input: {
   readonly attackRollRelationshipFactsAllowed: boolean;
 }): SelectedAttackFillProcessingResult {
   const { fill, context } = input;
-  const followUp = triggeredUseFollowUpFillOf(fill);
-  if (followUp !== null) {
-    return rememberTriggeredUseFill(
-      context.triggeredUseFollowUps,
-      followUp,
-      "A triggered use's follow-up was filled twice.",
-    );
+  const triggeredUse = admitTriggeredUseFill(
+    context.triggeredUseFills,
+    fill,
+    ATTACK_OUTCOME_POINTS_WITH_USES,
+  );
+  if (triggeredUse.tag !== "notTriggeredUse") {
+    return triggeredUseAdmissionError(triggeredUse);
   }
   return Match.value(fill).pipe(
     Match.when({ kind: "damageRelationshipDecisions" }, () => null),
@@ -497,20 +515,10 @@ function processSelectedAttackSupportedFill(input: {
     Match.when({ kind: "unitFeatureDecision" }, (value) =>
       processUnitFeatureDecisionFill(value, context),
     ),
-    Match.when({ kind: "triggeredUseDecision" }, (value) =>
-      rememberTriggeredUseFill(
-        context.triggeredUseDecisions,
-        value,
-        "A triggered use decision was filled twice.",
-      ),
-    ),
-    Match.when({ kind: "triggeredUseOrder" }, (value) =>
-      rememberTriggeredUseFill(
-        context.triggeredUseOrders,
-        value,
-        "A triggered use order was filled twice.",
-      ),
-    ),
+    /* v8 ignore start -- @preserve -- Internal invariant: triggered use decisions and orders are admitted above. */
+    Match.when({ kind: "triggeredUseDecision" }, () => null),
+    Match.when({ kind: "triggeredUseOrder" }, () => null),
+    /* v8 ignore stop -- @preserve */
     Match.when({ kind: "movement" }, (value) =>
       processMovementFill(value, context),
     ),
@@ -595,6 +603,19 @@ function processUnitFeatureDecisionFill(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  if (
+    fill.holeId ===
+    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID
+  ) {
+    return rememberSelectedAttackFill(
+      context.attackDamageReductionRedirectDecision,
+      fill,
+      "Attack damage reduction redirect decision was filled twice.",
+      (value) => {
+        context.attackDamageReductionRedirectDecision = value;
+      },
+    );
+  }
   const first = processUnitFeatureDecisionGroupA(fill, context);
   return first === undefined
     ? processUnitFeatureDecisionGroupB(fill, context)
@@ -1118,6 +1139,19 @@ function processDamageTypeChoiceFill(
   fill: Extract<BattleFill, { readonly kind: "damageTypeChoice" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  if (
+    fill.holeId ===
+    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID
+  ) {
+    return rememberSelectedAttackFill(
+      context.attackDamageReductionRedirectDamageType,
+      fill,
+      "Attack damage reduction redirect damage type was filled twice.",
+      (value) => {
+        context.attackDamageReductionRedirectDamageType = value;
+      },
+    );
+  }
   if (fill.holeId !== FRENZY_DAMAGE_TYPE_HOLE_ID) {
     return selectedAttackFillError(
       "Damage type choice fill uses an unexpected Attack hole.",

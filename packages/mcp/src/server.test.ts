@@ -1,3 +1,8 @@
+import { finalizedFixtureBuild } from "../test-support/character-builds.ts";
+import {
+  wizardFamiliarStart,
+  wizardFamiliarInterval,
+} from "../test-support/find-familiar-ritual.ts";
 import { CHATGPT_APP_VERSION_STORAGE_LIMIT_BYTES } from "../test-support/tool-catalog-budget.ts";
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
@@ -38,6 +43,11 @@ import {
   battleRuntimeContextForTest,
   battleRuntimeSessionForTest,
 } from "@dnd/battle-runtime/test-support";
+import {
+  completeSupportedProgressionDraft,
+  manifestFixtureOptionIds,
+  testProgression,
+} from "@dnd/character-creation-runtime/test-support";
 import {
   characterDraftId,
   characterBuildHitPoints,
@@ -4618,6 +4628,144 @@ describe("MCP server route", () => {
     expect(root.sessionStore.battleSession).toBeNull();
   });
 
+  test.each([
+    {
+      spend: { tag: "useCountResource", resourceUnitId: "druid_wild_shape" },
+      resourceExpenditures: [
+        { tag: "useCountResource", unitId: "druid_wild_shape", expended: 1 },
+      ],
+      spellSlotExpenditures: [],
+    },
+    {
+      spend: { tag: "spellSlot", spellLevel: 1 },
+      resourceExpenditures: [],
+      spellSlotExpenditures: [{ spellLevel: 1, expended: 1 }],
+    },
+  ])(
+    "hands off funded Wild Companion ($spend.tag) through the owner's Long Rest",
+    ({ spend, resourceExpenditures, spellSlotExpenditures }) => {
+      const root = createMcpPlaySessionRoot();
+      const draftId = "draft:mcp-funded-wild-companion";
+      const draft = completeSupportedProgressionDraft({
+        unitLibrary: root.unitLibrary,
+        fixtureOptionIds: manifestFixtureOptionIds,
+        draftId,
+        progression: testProgression(
+          root.unitLibrary,
+          unitId("class_druid"),
+          2,
+        ),
+      });
+      root.sessionStore.drafts.set(draft.draftId, draft);
+      const finalized = readPayload(
+        handleToolCall(root, "finalize_character", {
+          draftId,
+          druidWildShapeKnownFormStatBlockIds: [
+            "stat_block_rat",
+            "stat_block_riding_horse",
+            "stat_block_spider",
+            "stat_block_wolf",
+          ],
+        }),
+      );
+      expect(finalized.finalization.tag).toBe("ready");
+      const characterId = testCharacterId(draftId);
+      const companion = {
+        tag: "retainedOneAtATime",
+        companion: {
+          companionId: "durable-wild-companion",
+          protocol: { tag: "ownerLongRestFamiliarLikeOneAtATime" },
+          manifestation: {
+            tag: "embodiedOutsideBattle",
+            resolvedStatBlockId: "stat_block_cat",
+            creatureTypeOverride: "fey",
+          },
+        },
+      };
+      const funded = readPayload(
+        handleToolCall(root, "apply_character_session_operation", {
+          characterId,
+          operation: {
+            kind: "retainOneAtATimeCompanion",
+            companionId: "durable-wild-companion",
+            source: {
+              tag: "classFeatureSpellCast",
+              featureUnitId: "druid_wild_companion",
+              spend,
+            },
+            selectedForm: { tag: "normalNamedForm", formId: "cat" },
+          },
+        }),
+      );
+      expect(funded.character).toMatchObject({ companion });
+      expect(root.sessionStore.characters.get(characterId)).toMatchObject({
+        resourceExpenditures,
+        spellSlotExpenditures,
+      });
+
+      const started = readPayload(
+        handleToolCall(root, "start_battle", {
+          battleId: "battle:mcp-funded-wild-companion",
+          initiativeMode: "direct",
+          initialCombatants: [
+            {
+              kind: "characterSession",
+              characterId,
+              combatantId: "druid",
+              initiative: 12,
+              ammunitionStocks: [],
+            },
+          ],
+          companionAdmissions: [
+            {
+              ownerCharacterId: characterId,
+              companionCombatantId: "wild-companion",
+              initiative: 18,
+              ammunitionStocks: [],
+            },
+          ],
+        }),
+      );
+      expect(started.envelope.checkpoint).toMatchObject({
+        currentActorId: "wild-companion",
+        companions: [
+          {
+            ownerId: "druid",
+            companionId: "wild-companion",
+            resolvedStatBlockId: "stat_block_cat",
+            creatureTypeOverride: "fey",
+          },
+        ],
+      });
+
+      const ended = readPayload(handleToolCall(root, "end_battle", {}));
+      expect(ended.characters).toMatchObject([
+        { characterId, session: { companion } },
+      ]);
+      expect(root.sessionStore.characters.get(characterId)).toMatchObject({
+        resourceExpenditures,
+        spellSlotExpenditures,
+      });
+
+      const rested = readPayload(
+        handleToolCall(root, "apply_character_session_operation", {
+          characterId,
+          operation: {
+            kind: "completeLongRest",
+            timing: { tag: "noPriorLongRest" },
+            restedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 8,
+          },
+        }),
+      );
+      expect(rested.result).toMatchObject({ tag: "longRestCompleted" });
+      expect(root.sessionStore.characters.get(characterId)).toMatchObject({
+        companion: { tag: "none" },
+        resourceExpenditures: [],
+        spellSlotExpenditures: [],
+      });
+    },
+  );
+
   test("start_battle admits a retained companion from Character Sheet state", () => {
     const root = createMcpPlaySessionRoot();
     const draftId = "draft:mcp-companion-admission";
@@ -6188,6 +6336,105 @@ describe("MCP server route", () => {
     expect(stored.hitPoints).toMatchObject({ tag: "positive" });
   });
 
+  test.each(["casting", "interrupted"] as const)(
+    "advancing a Wizard returns the same %s Ritual state as character inspection",
+    (stage) => {
+      const root = createMcpPlaySessionRoot();
+      const characterId = testCharacterId("draft:advance-casting-wizard");
+      const build = finalizedFixtureBuild("wizard", 4, {
+        fixtureOptionIds: (source) =>
+          source.unitId === "class_wizard" &&
+          source.choiceKey === "wizard_spellbook_choices"
+            ? [
+                "find_familiar",
+                "detect_magic",
+                "mage_armor",
+                "magic_missile",
+                "shield",
+                "sleep",
+                "thunderwave",
+                "chromatic_orb",
+                "scorching_ray",
+                "mirror_image",
+                "misty_step",
+                "shatter",
+              ].map(creationChoiceOptionId)
+            : undefined,
+      });
+      root.sessionStore.characters.set(
+        availableCharacterSessionRight({
+          characterId,
+          build,
+          currentHp: Hp(10),
+          tempHp: Hp(0),
+          hitPointMaximumReduction: Hp(0),
+          unitLibrary: root.unitLibrary,
+        }),
+      );
+      const inspect = () =>
+        readPayload(
+          handleToolCall(root, "inspect_character_session", { characterId }),
+        ).detail;
+      const apply = (operation: unknown) =>
+        readPayload(
+          handleToolCall(root, "apply_character_session_operation", {
+            characterId,
+            operation,
+          }),
+        );
+      const started = apply(
+        wizardFamiliarStart(
+          inspect().findFamiliarRitual.expectedGeneration,
+          "level-gain-familiar",
+        ),
+      );
+      const casting = apply(
+        wizardFamiliarInterval(started.result.progress, 1, "continuousCasting"),
+      ).result;
+      if (stage === "interrupted") {
+        expect(
+          apply({
+            kind: "findFamiliarRitual",
+            step: {
+              kind: "interrupt",
+              expected: casting.progress,
+              cause: "stoppedCasting",
+            },
+          }).result.tag,
+        ).toBe("interrupted");
+      }
+      const before = inspect().findFamiliarRitual;
+      expect(before).toMatchObject(
+        stage === "casting"
+          ? {
+              tag: "casting",
+              progress: { casterId: characterId, ordinal: 1, elapsed: 1 },
+            }
+          : { tag: "idle", expectedGeneration: 2 },
+      );
+      const advanced = apply({
+        kind: "advanceClassLevel",
+        levelGain: {
+          tag: "classLevelGain",
+          classUnitId: "class_wizard",
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+          gainedChoices: [
+            "wizard_spellbook_choices",
+            "wizard_prepared_spell_choices",
+          ].map((choiceKey) => ({
+            kind: "unitChoice",
+            featureUnitId: "class_wizard",
+            choiceKey,
+            optionIds: ["counterspell", "fireball"],
+          })),
+        },
+      });
+      expect(advanced.detail.build.progression.advancements).toHaveLength(4);
+      expect(advanced.detail.findFamiliarRitual).toEqual(before);
+      expect(advanced.detail).toEqual(inspect());
+    },
+  );
+
   test("apply_character_session_operation equips owned loadout items atomically", () => {
     const root = createMcpPlaySessionRoot();
     const draftId = "draft:mcp-equipment-loadout";
@@ -7285,6 +7532,83 @@ describe("MCP server route", () => {
     expect(stored.restFeatureUses).toEqual([]);
   });
 
+  test.each(["ritual", "spell slot"] as const)(
+    "a Wizard’s active casting reserves the familiar identity until interruption (%s retry)",
+    (retry) => {
+      const root = createMcpPlaySessionRoot();
+      const wizard = (draft: string) => {
+        createFinalizedWizardWithSpawnedCompanion(root, draft);
+        return testCharacterId(draft);
+      };
+      const first = wizard("draft:ritual-owner-a");
+      const second = wizard("draft:ritual-owner-b");
+      const cast = (characterId: string, operation: unknown) =>
+        readPayload(
+          handleToolCall(root, "apply_character_session_operation", {
+            characterId,
+            operation,
+          }),
+        );
+      const start = wizardFamiliarStart(1, "reserved-companion");
+      const casting = cast(first, start);
+      expect(casting.result).toMatchObject({
+        tag: "casting",
+        progress: { casterId: first, elapsed: 0 },
+      });
+      expect(cast(second, start)).toMatchObject({
+        details: {
+          code: "CHARACTER_SESSION_OPERATION_INVALID",
+          issue: "companionIdInUse",
+        },
+      });
+      const slotted = {
+        kind: "retainOneAtATimeCompanion",
+        companionId: "reserved-companion",
+        source: {
+          tag: "spellSlotSpellCast",
+          spellId: "find_familiar",
+          spellLevel: 1,
+        },
+        selectedForm: { tag: "normalNamedForm", formId: "cat" },
+        creatureTypeOverrideChoiceId: "fey",
+      };
+      expect(cast(second, slotted)).toMatchObject({
+        details: {
+          code: "CHARACTER_SESSION_OPERATION_INVALID",
+          message:
+            "Retained companion id is already used by another character session.",
+        },
+      });
+      expect(
+        cast(first, {
+          kind: "findFamiliarRitual",
+          step: {
+            kind: "interrupt",
+            expected: casting.result.progress,
+            cause: "stoppedCasting",
+          },
+        }),
+      ).toMatchObject({ result: { tag: "interrupted" } });
+      if (retry === "ritual") {
+        expect(cast(second, start)).toMatchObject({
+          result: {
+            tag: "casting",
+            progress: { casterId: second, ordinal: 1, elapsed: 0 },
+          },
+        });
+      } else {
+        expect(cast(second, slotted)).toMatchObject({
+          character: {
+            companion: {
+              tag: "retainedOneAtATime",
+              companion: { companionId: "reserved-companion" },
+            },
+          },
+        });
+      }
+    },
+  );
+
   test("apply_character_session_operation rejects a durable companion id used by another character", () => {
     const root = createMcpPlaySessionRoot();
     const firstDraftId = "draft:mcp-duplicate-durable-familiar-first";
@@ -7298,7 +7622,11 @@ describe("MCP server route", () => {
         operation: {
           kind: "retainOneAtATimeCompanion",
           companionId: "shared-durable-familiar",
-          source: { tag: "ritualSpell", spellId: "find_familiar" },
+          source: {
+            tag: "spellSlotSpellCast",
+            spellId: "find_familiar",
+            spellLevel: 1,
+          },
           selectedForm: { tag: "normalNamedForm", formId: "cat" },
           creatureTypeOverrideChoiceId: "fey",
         },
@@ -7321,7 +7649,11 @@ describe("MCP server route", () => {
         operation: {
           kind: "retainOneAtATimeCompanion",
           companionId: "shared-durable-familiar",
-          source: { tag: "ritualSpell", spellId: "find_familiar" },
+          source: {
+            tag: "spellSlotSpellCast",
+            spellId: "find_familiar",
+            spellLevel: 1,
+          },
           selectedForm: { tag: "normalNamedForm", formId: "owl" },
           creatureTypeOverrideChoiceId: "fey",
         },
@@ -7351,7 +7683,11 @@ describe("MCP server route", () => {
         operation: {
           kind: "retainOneAtATimeCompanion",
           companionId: "durable-hp-forged-familiar",
-          source: { tag: "ritualSpell", spellId: "find_familiar" },
+          source: {
+            tag: "spellSlotSpellCast",
+            spellId: "find_familiar",
+            spellLevel: 1,
+          },
           selectedForm: { tag: "normalNamedForm", formId: "cat" },
           creatureTypeOverrideChoiceId: "fey",
           currentHp: 999999,
@@ -7373,7 +7709,11 @@ describe("MCP server route", () => {
     const operation = {
       kind: "retainOneAtATimeCompanion",
       companionId: "unavailable-familiar",
-      source: { tag: "ritualSpell", spellId: "find_familiar" },
+      source: {
+        tag: "spellSlotSpellCast",
+        spellId: "find_familiar",
+        spellLevel: 1,
+      },
       selectedForm: { tag: "normalNamedForm", formId: "cat" },
     };
 
@@ -7421,7 +7761,11 @@ describe("MCP server route", () => {
           operation: {
             kind: "retainOneAtATimeCompanion",
             companionId: "unknown-special-form-familiar",
-            source: { tag: "ritualSpell", spellId: "find_familiar" },
+            source: {
+              tag: "spellSlotSpellCast",
+              spellId: "find_familiar",
+              spellLevel: 1,
+            },
             selectedForm: {
               tag: "pactOfTheChainSpecialForm",
               formId: "synthetic-unknown-special-form",
@@ -7453,7 +7797,11 @@ describe("MCP server route", () => {
           operation: {
             kind: "retainOneAtATimeCompanion",
             companionId: "catalogued-special-form-familiar",
-            source: { tag: "ritualSpell", spellId: "find_familiar" },
+            source: {
+              tag: "spellSlotSpellCast",
+              spellId: "find_familiar",
+              spellLevel: 1,
+            },
             selectedForm: {
               tag: "pactOfTheChainSpecialForm",
               formId: specialForm.formId,
@@ -7753,10 +8101,13 @@ describe("MCP server route", () => {
       throw new Error("Expected test character session.");
     }
 
-    const save = retainCharacterSheet({
-      sheet: session,
-      unitLibrary: root.unitLibrary,
-    });
+    const save = expectRight(
+      retainCharacterSheet({
+        sheet: session,
+        unitLibrary: root.unitLibrary,
+        supportProfile: root.characterCreationSupportProfile,
+      }),
+    );
     const rejected = parseCharacterSheet(
       {
         ...save,
@@ -11703,26 +12054,40 @@ function setRetainedFamiliarCompanion(
   } = {},
 ) {
   const formId = input.formId ?? "cat";
-  const retained = readPayload(
+  const characterId = testCharacterId(draftId);
+  const detail = readPayload(
+    handleToolCall(root, "inspect_character_session", { characterId }),
+  ).detail;
+  const started = readPayload(
     handleToolCall(root, "apply_character_session_operation", {
-      characterId: testCharacterId(draftId),
-      operation: {
-        kind: "retainOneAtATimeCompanion",
-        companionId: "durable-wizard-familiar",
-        source: { tag: "ritualSpell", spellId: "find_familiar" },
-        selectedForm: { tag: "normalNamedForm", formId },
-        creatureTypeOverrideChoiceId: "fey",
-      },
+      characterId,
+      operation: wizardFamiliarStart(
+        detail.findFamiliarRitual.expectedGeneration,
+        "durable-wizard-familiar",
+        formId,
+      ),
     }),
   );
-  expect(retained.character).toMatchObject({
+  const retained = readPayload(
+    handleToolCall(root, "apply_character_session_operation", {
+      characterId,
+      operation: wizardFamiliarInterval(
+        started.result.progress,
+        detail.findFamiliarRitual.requiredElapsedTicks,
+        "completion",
+      ),
+    }),
+  );
+  expect(retained.result).toMatchObject({
+    tag: "settled",
+    companionId: "durable-wizard-familiar",
+  });
+  expect(root.sessionStore.characters.get(characterId)).toMatchObject({
     companion: {
       tag: "retainedOneAtATime",
       companion: {
         companionId: "durable-wizard-familiar",
-        manifestation: {
-          selectedForm: { tag: "normalNamedForm", formId },
-        },
+        manifestation: { selectedForm: { tag: "normalNamedForm", formId } },
       },
     },
   });

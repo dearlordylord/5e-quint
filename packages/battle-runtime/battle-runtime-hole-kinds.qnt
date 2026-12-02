@@ -21,6 +21,7 @@ module battleRuntimeHoleKinds {
     | ConditionChoiceHoleKind
     | DamageTypeChoiceHoleKind
     | DeathSavingThrowHoleKind
+    | EndTurnOccurrenceOrderHoleKind
     | GrappleOutcomeHoleKind
     | DirectionalPersistentAreaDirectionChoiceHoleKind
     | HitPointHealingDistributionHoleKind
@@ -34,6 +35,7 @@ module battleRuntimeHoleKinds {
     | RolledDiceHoleKind
     | TargetingSaveInterdictionOutcomeHoleKind
     | SavingThrowOutcomeHoleKind
+    | SelfRestorationChoiceHoleKind
     | SelfTransformationModeChoiceHoleKind
     | ShoveOutcomeHoleKind
     | SkillChoiceHoleKind

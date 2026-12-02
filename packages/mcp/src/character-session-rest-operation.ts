@@ -264,6 +264,11 @@ function completeStartedLongRestOperation(
   const completed = completeLongRest({
     completion: completion.success,
     unitLibrary: root.unitLibrary,
+    ...(input.completion.preparedSpellReplacements === undefined
+      ? {}
+      : {
+          preparedSpellReplacements: input.completion.preparedSpellReplacements,
+        }),
     ...(input.completion.weaponMasteryReselections === undefined
       ? {}
       : {

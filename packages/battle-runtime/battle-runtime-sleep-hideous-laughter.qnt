@@ -332,7 +332,8 @@ module battleRuntimeSleepHideousLaughter {
         | HypnoticPatternEffect(_) => true
         | _ => false
       }),
-      hadIncapacitated: target.incapacitated,
+      hadIncapacitated: if (hypnoticPatternControls(target.activeEffects))
+        incapacitatedApartFromHypnoticPattern(target) else target.incapacitated,
       durationTicks: hypnoticPatternDurationTicks,
     })
 
@@ -349,13 +350,13 @@ module battleRuntimeSleepHideousLaughter {
     })
 
   pure def combatantHasHypnoticPatternCharmedProjection(target: Combatant): bool =
-    combatantHasHypnoticPattern(target)
+    hypnoticPatternControls(target.activeEffects)
 
   pure def combatantHasCharmedImmunity(target: Combatant): bool =
     target.activeEffects.contains(CalmEmotionsCharmedImmunity)
 
   pure def hypnoticPatternEffectiveSpeed(target: Combatant): int =
-    if (combatantHasHypnoticPattern(target)) 0 else target.speed
+    if (combatantHasHypnoticPatternCharmedProjection(target)) 0 else target.speed
 
   pure def combatantWithoutHypnoticPattern(target: Combatant, source: Actor, targetActor: Actor): Combatant = {
     val expiring = target.activeEffects.filter(effect => match effect {
@@ -367,10 +368,16 @@ module battleRuntimeSleepHideousLaughter {
       | HypnoticPatternEffect(data) => data.hadIncapacitated
       | _ => false
     })
-    {
+    val retained = {
       ...target,
-      incapacitated: if (hadHypnoticPattern) hadIncapacitated else target.incapacitated,
       activeEffects: activeEffectsWithoutHypnoticPattern(target.activeEffects, source, targetActor),
+    }
+    {
+      ...retained,
+      incapacitated: if (hadHypnoticPattern)
+        hadIncapacitated or hypnoticPatternControls(retained.activeEffects) or
+          incapacitatedApartFromHypnoticPattern(retained)
+      else target.incapacitated,
     }
   }
 
@@ -396,12 +403,12 @@ module battleRuntimeSleepHideousLaughter {
       target
     else {
       val withoutPrior = combatantWithoutHypnoticPattern(target, source, targetActor)
-      val controlled = {
-        ...withoutPrior,
+      val settled = breakConcentrationFromSleepAppliedIncapacitated(withoutPrior, targetActor)
+      {
+        ...settled,
         incapacitated: true,
-        activeEffects: withoutPrior.activeEffects.union(Set(hypnoticPatternEffect(source, targetActor, withoutPrior))),
+        activeEffects: settled.activeEffects.union(Set(hypnoticPatternEffect(source, targetActor, settled))),
       }
-      breakConcentrationFromSleepAppliedIncapacitated(controlled, targetActor)
     }
 
   pure def resolveHypnoticPattern(

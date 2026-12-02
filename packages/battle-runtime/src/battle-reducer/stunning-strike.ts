@@ -332,32 +332,24 @@ function stunningStrikeHit(input: {
   }
   const focus = monkFocusResourceForActor(input.state, input.actorId);
   if (focus === null) return null;
-  const selected = actor.origin.execution.procedureBindings.flatMap(
-    (binding) => {
+  if (!resourceHasUsesRemaining(focus.resource)) return null;
+  const attackContext = {
+    state: input.state,
+    actorId: input.actorId,
+    attack: input.attack,
+    grantedBy: input.grantedBy,
+  };
+  const selected = actor.origin.execution.procedureBindings
+    .flatMap((binding) => {
       const execution = stunningStrikeExecution(binding);
       return execution !== undefined &&
         execution.stunningStrike.spends.resourcePoolRef ===
           focus.resource.resourcePoolRef
         ? [{ binding, execution }]
         : [];
-    },
-  )[0];
-  if (selected === undefined || !resourceHasUsesRemaining(focus.resource)) {
-    return null;
-  }
-  if (
-    !stunningStrikeRiderOffered(
-      {
-        state: input.state,
-        actorId: input.actorId,
-        attack: input.attack,
-        grantedBy: input.grantedBy,
-      },
-      selected,
-    )
-  ) {
-    return null;
-  }
+    })
+    .find((candidate) => stunningStrikeRiderOffered(attackContext, candidate));
+  if (selected === undefined) return null;
   return {
     actorId: input.actorId,
     targetId: input.targetId,

@@ -1882,7 +1882,7 @@ const seededSdkScenarioRows = [
     className: "Ranger",
     levelBand: "spell-level-1",
     label:
-      "level1-sdk-raw-integration: Ranger Hunter's Mark resolves from a level-1 prepared spell-list choice through a Spell Slot",
+      "level1-sdk-raw-integration: Ranger Favored Enemy keeps Hunter's Mark available through a Spell Slot at level 1",
     path: paths.seedScenarioFiles.level1BattleFeatures,
     rawSources: [
       ".references/srd-5.2.1/classes.md:6396-6419",
@@ -4813,11 +4813,12 @@ function rangerFavoredEnemyHuntersMarkSdkTracerNeedles() {
 
 function rangerSpellListHuntersMarkSdkTracerNeedles() {
   return [
-    "const rangerBuild = finalizedLevelOneRangerSpellListHuntersMarkBuild();",
+    "const rangerBuild = finalizedLevelOneRangerHuntersMarkBuild();",
     'sourceUnitId: "class_ranger"',
     'spellcastingAbility: "wis"',
+    'preparedSpells: expect.arrayContaining(["cure_wounds", "ensnaring_strike"])',
+    "expect(rangerSpellcasting?.preparedSpells).not.toContain(",
     "huntersMarkSpellId",
-    '"cure_wounds"',
     "slots: [{ spellLevel: 1, count: 2 }]",
     "assertLevelOneHuntersMarkSpellSlot({",
     "casterId: huntersMarkSpellSlotRangerId",
@@ -4879,12 +4880,12 @@ function rangerSpellListHuntersMarkSdkHelperNeedles() {
   return [
     {
       anchor:
-        "function finalizedLevelOneRangerSpellListHuntersMarkBuild(): CharacterBuild",
+        "function finalizedLevelOneRangerHuntersMarkBuild(): CharacterBuild",
       needles: [
         "finalizedLevelOneRangerBuild({",
-        'draftIdText: "draft:l1-sdk-ranger-hunters-mark-spell-slot"',
-        'expectedBuildLabel: "Ranger Hunter\'s Mark Spell Slot"',
-        'preparedSpells: [huntersMarkSpellId, "cure_wounds"]',
+        'draftIdText: "draft:l1-sdk-ranger-hunters-mark"',
+        'expectedBuildLabel: "Ranger Hunter\'s Mark"',
+        'preparedSpells: ["cure_wounds", "ensnaring_strike"]',
       ],
     },
     levelOneRangerBuildHelperNeedle(),
@@ -5312,13 +5313,13 @@ function ownerBoundaryForMiningRow(row, ownerEvidence) {
     return "future-runtime-owner-before-sdk";
   }
   if (row.rowKind === "class-feature-grant") {
-    if (hasSupportedRuntimeProfile(row)) {
-      if (battleReadinessStatusIs(row, "accepted")) {
-        return classFeatureOwnerResult(row, ownerEvidence);
-      }
-      if (battleReadinessStateIs(row, "not-applicable")) {
-        return classFeatureOwnerResult(row, ownerEvidence);
-      }
+    if (
+      hasSupportedRuntimeProfile(row) &&
+      (battleReadinessStatusIs(row, "accepted") ||
+        battleReadinessStatusIs(row, "partial-battle-runtime") ||
+        battleReadinessStateIs(row, "not-applicable"))
+    ) {
+      return classFeatureOwnerResult(row, ownerEvidence);
     }
     return unsupportedClassFeatureOwnerResult(row, ownerEvidence);
   }

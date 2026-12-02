@@ -2,6 +2,9 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.light-extra-attack-damage-ability-modifier
 
 module battleRuntimeReactionDamageReductionTests {
+  import actionTurnProcedures as TurnRules from "../shared-algebras/proofs/rule-core/action-turn-procedures"
+  import damageComponentAdjustments as DamageRules from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
+  import unitFeatureReactionReductionCore as ReactionReduction from "../shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core"
   import attackDamageComposition.* from "../shared-algebras/proofs/rule-core/attack-damage-composition"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeAttackFacts.* from "./battle-runtime-attack-facts"
@@ -20,16 +23,54 @@ module battleRuntimeReactionDamageReductionTests {
   }
 
   run test_deflect_attacks_zero_damage_redirect = {
-    val reduced = deflectAttacksDamage(8, 5, 0, 3)
+    val damageType = DamageRules::SlashingDamage
+    val facts = {
+      incomingDamage: 8,
+      hitDamageTypes: Set(damageType),
+      realizedDamageTypes: Set(damageType),
+      deflectRoll: 5,
+      dexterityModifier: 0,
+      monkLevel: 3,
+    }
+    val reduction = ReactionReduction::resolveDeflectAttacksReductionReaction(TurnRules::initialTurnProcedureState, facts)
+    val partial = ReactionReduction::resolveDeflectAttacksReductionReaction(
+      TurnRules::initialTurnProcedureState, { ...facts, incomingDamage: 9 }
+    )
+    val mixed = ReactionReduction::resolveDeflectAttacksReductionReaction(
+      TurnRules::initialTurnProcedureState, { ...facts, realizedDamageTypes: Set(damageType, DamageRules::FireDamage) }
+    )
     val meleeTarget = deflectAttacksRedirectTargetEligible(true, true, true, false, true)
     val rangedBehindTotalCover = deflectAttacksRedirectTargetEligible(true, false, false, true, true)
+    val rolls = ReactionReduction::RolledRedirectDice({ first: 5, second: 5 })
+    val failed = ReactionReduction::RedirectSaveFailed({
+      typeDecision: ReactionReduction::NoRedirectTypeDecision, dice: rolls,
+    })
+    val mixedFailed = ReactionReduction::RedirectSaveFailed({
+      typeDecision: ReactionReduction::NoRedirectTypeDecision, dice: ReactionReduction::AwaitingRedirectDice,
+    })
+    val fire = ReactionReduction::RedirectSaveFailed({
+      typeDecision: ReactionReduction::ChosenRedirectType(DamageRules::FireDamage), dice: rolls,
+    })
+    val redirect = deflectAttacksRedirectProjection(reduction, 3, meleeTarget, failed, 0)
+    val blocked = deflectAttacksRedirectProjection(partial, 3, meleeTarget, failed, 0)
     all {
-      assert(reduced == 0),
+      assert(reduction.reducedAmount == 0),
       assert(meleeTarget),
       assert(not(rangedBehindTotalCover)),
-      assert(deflectAttacksRedirectDamage(reduced, 3, meleeTarget, false, 5, 5, 0) == 10),
-      assert(deflectAttacksRedirectFocusRemaining(reduced, 3, meleeTarget) == 2),
-      assert(deflectAttacksRedirectDamage(1, 3, meleeTarget, false, 5, 5, 0) == 0),
+      assert(redirect == ReactionReduction::DeflectRedirectDamage({
+        pool: { usesRemaining: 2, maximumUses: 3 },
+        damageType: damageType,
+        amount: 10,
+      })),
+      assert(blocked == ReactionReduction::DeflectRedirectRejected),
+      assert(deflectAttacksRedirectProjection(mixed, 3, meleeTarget, mixedFailed, 0) ==
+        ReactionReduction::DeflectRedirectNeedsType(Set(damageType, DamageRules::FireDamage))),
+      assert(deflectAttacksRedirectProjection(mixed, 3, meleeTarget, fire, 0) ==
+        ReactionReduction::DeflectRedirectDamage({
+          pool: { usesRemaining: 2, maximumUses: 3 }, damageType: DamageRules::FireDamage, amount: 10,
+        })),
+      assert(deflectAttacksRedirectProjection(mixed, 3, meleeTarget, ReactionReduction::RedirectSaveSucceeded, 0) ==
+        ReactionReduction::DeflectRedirectSaved({ usesRemaining: 2, maximumUses: 3 })),
     }
   }
 

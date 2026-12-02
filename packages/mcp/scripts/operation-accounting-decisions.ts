@@ -419,6 +419,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.procedureGateway,
     ),
+    "actionSpell.repeatSiphon": account(
+      "operation",
+      "actionSpell.repeatSiphon",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "resolveSpellAct",
+      ),
+      REASONS.admittedSubject,
+    ),
     "bonusAction.martialArtsUnarmedStrike": account(
       "operation",
       "bonusAction.martialArtsUnarmedStrike",
@@ -1090,6 +1099,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.activateHeldItemCharge": account(
+      "operation",
+      "runtimeCommand.activateHeldItemCharge",
+      at(
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+        "resolveHeldItemChargeActivation",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.changeWeaponGrip": account(
       "operation",
       "runtimeCommand.changeWeaponGrip",
@@ -1674,6 +1692,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    compelledDropPosition: account(
+      "continuation",
+      "compelledDropPosition",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     weaponDropPosition: account(
       "continuation",
       "weaponDropPosition",
@@ -1803,6 +1830,24 @@ export const OPERATION_ACCOUNTING = {
     spellTargetList: account(
       "continuation",
       "spellTargetList",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    endTurnOccurrenceOrder: account(
+      "continuation",
+      "endTurnOccurrenceOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    selfRestorationChoice: account(
+      "continuation",
+      "selfRestorationChoice",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -3836,12 +3881,12 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
-    failedAbilityCheckResourceBoost: account(
+    d20TestFeatureDie: account(
       "continuation",
-      "failedAbilityCheckResourceBoost",
+      "d20TestFeatureDie",
       at(
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
-        "failedAbilityCheckResourceBoostDecisionIssue",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
+        "d20TestFeatureDieDecisionIssue",
       ),
       REASONS.unitContinuation,
     ),
@@ -3970,8 +4015,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),
@@ -4355,12 +4400,12 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
-    failedAbilityCheckResourceBoost: account(
+    d20TestFeatureDie: account(
       "continuation",
-      "failedAbilityCheckResourceBoost",
+      "d20TestFeatureDie",
       at(
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
-        "failedAbilityCheckResourceBoostDecisionIssue",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
+        "d20TestFeatureDieDecisionIssue",
       ),
       REASONS.unitContinuation,
     ),
@@ -4390,6 +4435,15 @@ export const OPERATION_ACCOUNTING = {
         "canHideInCurrentCircumstances",
       ),
       REASONS.unitFact,
+    ),
+    selfRestorationAtTurnEnd: account(
+      "continuation",
+      "selfRestorationAtTurnEnd",
+      at(
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "resolveSeededSelfRestorationEndTurn",
+      ),
+      REASONS.unitContinuation,
     ),
     huntersPrey: account(
       "continuation",
@@ -4458,6 +4512,19 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    markedDamageSecondaryTarget: account(
+      "continuation",
+      "markedDamageSecondaryTarget",
+      at(
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "selectMarkedSecondaryDamage",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts",
+        "settleDeferredMarkedSecondaryDamage",
+      ),
+    ),
     monkFocusBattleOptions: account(
       "operation",
       "monkFocusBattleOptions",
@@ -4493,8 +4560,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveAbilityCheckRollMode",
       at(
-        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-        "passiveConditionEndAbilityCheckRollModeMatches",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "conditionEndFeatureContributions",
       ),
       REASONS.unitFact,
     ),
@@ -4921,6 +4988,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/mcp/src/character-session-operation-tool.ts",
         "applyReplaceDruidWildShapeKnownFormOperation",
+      ),
+      REASONS.characterMutation,
+    ),
+    findFamiliarRitual: account(
+      "operation",
+      "findFamiliarRitual",
+      at(
+        "packages/mcp/src/character-session-ritual-operation.ts",
+        "applyFindFamiliarRitualOperation",
       ),
       REASONS.characterMutation,
     ),

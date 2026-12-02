@@ -71,6 +71,7 @@ import {
 } from "./damage-helpers.ts";
 import {
   applyBattleHitPointDamage,
+  applyHpHealing,
   type SaveGatedConditionDamageRepeatSaveContext,
 } from "./damage-apply.ts";
 import {
@@ -2059,16 +2060,29 @@ type SpellDamageContext = ResolvedSpellDamageContext & {
     | undefined;
 };
 
+type ResolvedSpellDamage = {
+  readonly targetId: BattleCreatureState["combatantId"];
+  readonly damageAmount: number;
+  readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
+};
+
 export function applyResolvedSpellDamage(
   state: BattleState,
-  resolved: {
-    readonly targetId: BattleCreatureState["combatantId"];
-    readonly damageAmount: number;
-    readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
-  },
+  resolved: ResolvedSpellDamage,
   critical: boolean,
   context: ResolvedSpellDamageContext,
 ): BattleState {
+  return applyBattleHitPointDamage(
+    resolvedSpellDamageApplication(state, resolved, critical, context),
+  );
+}
+
+export function resolvedSpellDamageApplication(
+  state: BattleState,
+  resolved: ResolvedSpellDamage,
+  critical: boolean,
+  context: ResolvedSpellDamageContext,
+): Parameters<typeof applyBattleHitPointDamage>[0] {
   const {
     concentrationSavingThrow,
     linkedDefenseResistanceDamageShareConcentrationSavingThrows,
@@ -2088,7 +2102,7 @@ export function applyResolvedSpellDamage(
     liveTarget,
     resolved.spellDamageReductionConsumption,
   );
-  return applyBattleHitPointDamage({
+  return {
     state,
     target,
     damageAmount: resolved.damageAmount,
@@ -2103,7 +2117,22 @@ export function applyResolvedSpellDamage(
       linkedDefenseResistanceDamageShareConcentrationSavingThrows,
     ),
     saveGatedConditionDamageRepeatSave,
-  });
+  };
+}
+
+export function applyLinkedSpellSelfHealing(
+  state: BattleState,
+  healing: { readonly casterId: CombatantId; readonly dealtDamage: number },
+): BattleState {
+  const caster = state.combatants.get(healing.casterId);
+  if (caster === undefined) return state;
+  const healed = applyHpHealing(caster, Math.floor(healing.dealtDamage / 2));
+  return healed === caster
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(healing.casterId, healed),
+      };
 }
 
 export function applySpellDamage(
@@ -2114,9 +2143,30 @@ export function applySpellDamage(
   critical: boolean,
   context: SpellDamageContext,
 ): BattleState {
+  const application = spellDamageApplication(
+    state,
+    targetId,
+    invocation,
+    damageRoll,
+    critical,
+    context,
+  );
+  return application === undefined
+    ? state
+    : applyBattleHitPointDamage(application);
+}
+
+export function spellDamageApplication(
+  state: BattleState,
+  targetId: CombatantId,
+  invocation: RuntimeDamageSpellProcedure,
+  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  critical: boolean,
+  context: SpellDamageContext,
+): Parameters<typeof applyBattleHitPointDamage>[0] | undefined {
   const target = state.combatants.get(targetId);
   if (target == null) {
-    return state;
+    return undefined;
   }
   const {
     saveDamageResult = "full",
@@ -2152,7 +2202,7 @@ export function applySpellDamage(
             saveDamageResult,
           ),
         };
-  if (sourcePenalty.tag !== "ok") return state;
+  if (sourcePenalty.tag !== "ok") return undefined;
   const reduction = applyAvailableSpellDamageReduction(
     target,
     sourcePenalty.damageByType,
@@ -2160,14 +2210,14 @@ export function applySpellDamage(
     spellDamageReductionRollHoleForReduction,
   );
   if (reduction.tag !== "ok") {
-    return state;
+    return undefined;
   }
   const effectiveDamage = damageAmountByTypeAfterTargetAdjustments(
     state,
     reduction.target,
     reduction.damageByType,
   );
-  return applyResolvedSpellDamage(
+  return resolvedSpellDamageApplication(
     state,
     {
       targetId,

@@ -9,10 +9,14 @@ import {
   isIncapacitated,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
-import { deathSaveStateIsDead } from "@dnd/shared-algebras/death-saves-algebra";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { ArmorCategory, HandUse } from "@dnd/shared/types";
 import { Match } from "effect";
-import { characterEffectiveLoadoutFromOrigin } from "./character-effective-loadout.ts";
+import {
+  characterEffectiveLoadoutFromOrigin,
+  effectiveHeldOwnedItem,
+} from "./character-effective-loadout.ts";
 import type {
   BattleEquipmentQuery,
   BattleObjectCustodyQuery,
@@ -34,7 +38,11 @@ import {
 } from "../battle-state-execution.ts";
 import type { CharacterBattleLoadoutRef } from "../character-creature-execution-facts.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
-import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
+import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
+export {
+  combatantActiveDruidWildShape,
+  combatantHasUnendedDruidWildShapeEffect,
+} from "./druid-wild-shape-form-state.ts";
 
 export function combatantCanSee(
   state: BattleState,
@@ -192,11 +200,13 @@ export function grappledBy(
   return state.grapples.find((grapple) => grapple.targetId === targetId);
 }
 
+type BattleHandOccupancy = HandUse | "ownedItem";
+
 export function combatantHandUses(
   state: BattleObjectCustodyQuery,
   combatant: BattleCreatureState,
   grapples: readonly BattleGrappleLink[],
-): { readonly left: HandUse; readonly right: HandUse } {
+): Readonly<Record<BattleHand, BattleHandOccupancy>> {
   const leftHandUse = combatantWildShapeEffectiveHandUse(
     combatant,
     combatant.armorClass.leftHandUse,
@@ -216,9 +226,12 @@ export function combatantHandUses(
           ),
         )
       : NO_UNHELD_LOADOUT_OBJECTS;
+  const heldHand = effectiveHeldOwnedItem(state, combatant)?.hand;
   return {
     left: handUseForOccupancy(
-      handUseWithUnheldLoadout(leftHandUse, unheld),
+      heldHand === "left"
+        ? "ownedItem"
+        : handUseWithUnheldLoadout(leftHandUse, unheld),
       grapples.some(
         (grapple) =>
           grapple.grapplerId === combatant.combatantId &&
@@ -226,7 +239,9 @@ export function combatantHandUses(
       ),
     ),
     right: handUseForOccupancy(
-      handUseWithUnheldLoadout(rightHandUse, unheld),
+      heldHand === "right"
+        ? "ownedItem"
+        : handUseWithUnheldLoadout(rightHandUse, unheld),
       grapples.some(
         (grapple) =>
           grapple.grapplerId === combatant.combatantId &&
@@ -331,28 +346,6 @@ function combatantWildShapeEffectiveHandUse(
   );
 }
 
-export function combatantActiveDruidWildShape(
-  combatant: BattleCreatureState | undefined,
-): ActiveDruidWildShape | null {
-  if (
-    combatant === undefined ||
-    combatant.origin.kind !== "character" ||
-    !combatantHasUnendedDruidWildShapeEffect(combatant)
-  ) {
-    return null;
-  }
-  for (const effect of combatant.activeEffects) {
-    if (effect.kind !== "druidWildShapeForm") continue;
-    const admission = combatant.origin.druidWildShapeAvailableForms?.find(
-      (candidate) => candidate.execution.scopeRef === effect.formScopeRef,
-    );
-    if (admission !== undefined) {
-      return { effect, admission };
-    }
-  }
-  return null;
-}
-
 function combatantDruidWildShapeEquipmentWearsKind(
   combatant: BattleCreatureState,
   kind: WildShapeArmorClassWornKind,
@@ -367,24 +360,10 @@ function combatantDruidWildShapeEquipmentWearsKind(
   );
 }
 
-export function combatantHasUnendedDruidWildShapeEffect(
-  combatant: BattleCreatureState,
-): boolean {
-  return (
-    combatant.activeEffects?.some(
-      (effect) => effect.kind === "druidWildShapeForm",
-    ) === true &&
-    Number(combatant.hp) > 0 &&
-    !isIncapacitated(combatantConditions(combatant)) &&
-    (combatant.zeroHpLifecycle === undefined ||
-      !zeroHpLifecycleIsTerminal(combatant))
-  );
-}
-
 function handUseForOccupancy(
-  occupancy: HandUse,
+  occupancy: BattleHandOccupancy,
   occupiedByGrapple: boolean,
-): HandUse {
+): BattleHandOccupancy {
   if (occupiedByGrapple) return "grapple";
   return occupancy;
 }
@@ -423,18 +402,6 @@ export function grappleEndingCause(
     return "combatantDead";
   }
   return null;
-}
-
-export function zeroHpLifecycleIsTerminal(
-  combatant: BattleCreatureState,
-): boolean {
-  return Match.value(combatant.zeroHpLifecycle).pipe(
-    Match.when({ policy: "diesAtZeroHp" }, () => combatant.hp === 0),
-    Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) =>
-      deathSaveStateIsDead(lifecycle.deathSaves),
-    ),
-    Match.exhaustive,
-  );
 }
 
 export function combatantCanTakeActions(

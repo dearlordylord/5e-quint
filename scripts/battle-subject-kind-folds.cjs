@@ -115,6 +115,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeAttackWeaponChange";
     case "changeWeaponGrip":
       return "runtimeWeaponGrip";
+    case "activateHeldItemCharge":
+      return "runtimeHeldItemChargeActivation";
     case "protectionRelevantEffectSave":
       return "runtimeProtectionSave";
     case "creatureTypeProtectionConditionAttempt":
@@ -359,6 +361,13 @@ function extractBattleSubjectKindCases(rootPath) {
       return;
     }
     if (!ts.isCallExpression(node)) return;
+    if (
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === "check"
+    ) {
+      visitSchema(node.expression.expression, resolvingBindings);
+      return;
+    }
     if (
       isSchemaCall(node, "Struct") ||
       (ts.isIdentifier(node.expression) &&

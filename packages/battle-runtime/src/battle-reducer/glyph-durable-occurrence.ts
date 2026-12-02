@@ -104,7 +104,10 @@ import type {
   GlyphStoredSpellInvocationCandidate,
   BattleResolutionResult,
 } from "../battle-state-execution.ts";
-import type { BattleEffectOccurrenceIdentity } from "../active-effect/types.ts";
+import type {
+  BattleEffectOccurrenceIdentity,
+  BattleSpellSpeedModifierEffect,
+} from "../active-effect/types.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "../effect-execution-ref.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
 import {
@@ -2279,7 +2282,7 @@ type GlyphStoredSpellFullDurationEffect = Exclude<
         | "selfTransformation";
     }
   >,
-  FeatureSpeedModifier
+  FeatureSpeedModifier | BattleSpellSpeedModifierEffect<"zero">
 >;
 
 function stateWithGlyphStoredConcentrationFullDuration(input: {
@@ -2374,7 +2377,7 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "areaMovementDistanceDamage" ||
     effect.kind === "persistentAreaSaveConditionEscape" ||
     effect.kind === "directionalPersistentArea" ||
-    isSpellSpeedModifierEffect(effect) ||
+    isGlyphStoredSpellSpeedModifierEffect(effect) ||
     effect.kind === "specialSpeedGrant" ||
     effect.kind === "spellArmorClassBonus" ||
     effect.kind === "spellArmorClassFloor" ||
@@ -2393,8 +2396,14 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
   );
 }
 
-function isSpellSpeedModifierEffect(effect: BattleActiveEffect): boolean {
-  return effect.kind === "speedModifier" && effect.overlap.kind === "sameSpell";
+function isGlyphStoredSpellSpeedModifierEffect(
+  effect: BattleActiveEffect,
+): effect is BattleSpellSpeedModifierEffect<"delta" | "ratio"> {
+  return (
+    effect.kind === "speedModifier" &&
+    effect.overlap.kind === "sameSpell" &&
+    effect.change.kind !== "zero"
+  );
 }
 
 function glyphStoredSpellFullDurationTicks(

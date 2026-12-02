@@ -591,9 +591,20 @@ describe("battle fill protocol boundary owners", () => {
       }),
       "attackRoll",
     );
+    if (
+      !("forfeitsAdvantage" in attackRoll) ||
+      attackRoll.forfeitsAdvantage !== true ||
+      attackRoll.ongoingFeatureActivations?.length !== 1
+    ) {
+      throw new Error(
+        "Expected a Brutal Strike roll offering Reckless Attack.",
+      );
+    }
+    const [recklessActivation] = attackRoll.ongoingFeatureActivations;
     const attackRollValue = attackRollFill(attackRoll, {
       total: 15,
       naturalD20: 10,
+      activatedOngoingFeatureProcedureRef: recklessActivation.procedureRef,
     });
     const effect = requireHole(
       resolveBattleSubject({
@@ -898,6 +909,30 @@ describe("battle fill protocol boundary owners", () => {
         fills: [...complete, cleaveTargetFill],
       }),
       "Weapon Mastery Cleave target was filled twice.",
+    );
+    // A triggered use fill at Cleave's hit names an attack that is not made
+    // once Cleave is declined.
+    const cleaveHitUse = {
+      kind: "triggeredUseDecision" as const,
+      holeId: triggeredUseDecisionHoleId(
+        { attackRollHoleId: cleaveRoll.holeId, outcome: "attackHit" },
+        subject.procedureRef,
+      ),
+      value: "use" as const,
+    };
+    expectInvalid(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          primaryTarget,
+          primaryRoll,
+          primaryDamage,
+          unitFeatureDecisionFill(decision, "decline"),
+          cleaveHitUse,
+        ],
+      }),
+      "A triggered use fill names the Cleave attack, which was not made.",
     );
   });
 

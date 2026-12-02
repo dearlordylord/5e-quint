@@ -12,6 +12,7 @@ export const SEMANTIC_REFINEMENT_REASONS = [
   "corpusBatchTraceLengthCorrelation",
   "statBlockDamageComponentRoleCorrelation",
   "weaponAttackEvidenceOwnershipCorrelation",
+  "siphoningRepeatSubjectOwnershipCorrelation",
   "constraintFreeBrand",
 ] as const;
 

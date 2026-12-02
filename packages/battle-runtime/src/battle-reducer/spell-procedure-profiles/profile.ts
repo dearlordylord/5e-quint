@@ -117,6 +117,7 @@ export type CharacterSpellAdmissionContext = SpellAdmissionBattleContext & {
 export type StatBlockSpellAdmissionContext = SpellAdmissionBattleContext & {
   readonly kind: "statBlock";
   readonly actor: StatBlockSpellAdmissionActor;
+  readonly targetLimit?: "self";
   readonly castingSource: import("../../procedure-execution/spell-rule-facts.ts").StatBlockSpellCastingSource;
   readonly payment:
     | { readonly kind: "atWill"; readonly castLevel: SpellLevel }

@@ -171,8 +171,10 @@ owner's rest, so the retained companion remains unchanged.
 ## A47: Recasting a retained companion preserves its identity and carries Hit Points
 
 **Assumption:** Recasting Find Familiar while a familiar exists changes that
-familiar's form rather than creating another identity. A living or dismissed
-familiar carries its Hit Points clamped to the new form's maximum and keeps
+familiar's form rather than creating another identity. A temporarily dismissed
+familiar adopts the new form in its pocket dimension. Its owner can then use
+the separate Magic action to recall it. A living or dismissed familiar carries
+its Hit Points clamped to the new form's maximum and keeps
 Temporary Hit Points; a familiar that disappeared at 0 Hit Points reappears
 with the new form's full Hit Points and no Temporary Hit Points. The casting
 route supplies the companion's protocol. Recasting or reappearing the same
@@ -184,7 +186,9 @@ or manifestation does not start the familiar's next turn.
 it to adopt a new eligible form, and that a familiar at 0 Hit Points reappears
 after the spell is cast again. `.references/srd-5.2.1/classes.md`,
 "Level 2: Wild Companion" defines a distinct route that casts Find Familiar
-without Material components and makes the familiar Fey. Neither source
+without Material components and makes the familiar Fey. Neither source explicitly
+says where a temporarily dismissed familiar is after a form change. We apply the
+spell's separate recall and form-change clauses to that case. Neither source
 specifies Hit Point carry-over, reappearance Hit Points, Temporary Hit Points,
 Reaction carry-over, or persistence of a casting route's companion protocol.
 Those details are explicit model choices.
@@ -724,6 +728,28 @@ effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
 in `creature-state-queries.ts`, read through the ongoing feature profile's
 `wildShapeRetention`.
 
+## A78: A feature die on any ability check or saving throw is asked with the other added dice
+
+**Assumption:** A feature that adds its die to an ability check or a saving
+throw after the roll is seen (Dark One's Own Luck) is offered on any such
+roll, one that succeeds too, while the roller has a use left. It is asked
+once the roll's rerolls are decided, alongside the dice added to a failed
+D20 Test (A68), in the order the roller chooses, and it is asked again on the
+roll another die leaves until the roller adds it or declines that roll. A
+Death Saving Throw is a saving throw, so the die is offered on a rolled one
+and counts toward 10 as A69 sets. The use is spent when the die is added,
+whether or not the test then succeeds.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Dark One's Own
+Luck": "When you make an ability check or a saving throw, you can use this
+feature to add 1d10 to your roll. You can do so after seeing the roll but
+before any of the roll's effects occur." and "you can use it no more than
+once per roll". The feature isn't limited to a failed roll. The SRD doesn't
+say whether the roller may wait to see rerolls or other added dice before
+using it; the model asks once the rerolls are decided, with the other added
+dice. Unlike Tactical Mind, the feature says nothing about a use that fails,
+so the use is spent either way.
+
 ## A79: One casting of a spell applies at a time, and potency is the average
 
 **Assumption:** A roll modifier effect carries the spell it comes from. Of
@@ -839,6 +865,30 @@ damage, Incapacitated or Dead) and says the creator "can end Concentration at
 any time", but doesn't say what happens to Concentration on a spell that no
 longer affects anything. The model ends it, since nothing is left for the
 caster to concentrate on.
+
+## A86: Mixed damage after a failed Deflect Attacks redirect save is a Table Decision
+
+**Assumption:** When the original hit dealt multiple damage types and the
+redirect target fails its saving throw, the table chooses the redirected
+damage type from the original hit's distinct, positive damage components.
+A hit that dealt a single type uses that type automatically.
+
+**Rules basis / gap:** SRD 5.2.1, `classes.md`, Level 3 Deflect Attacks
+requires the redirected damage to be the same type dealt by the attack
+and gives one damage amount. It does not select a type when the hit
+dealt several. The table supplies the choice from types actually dealt;
+the hit's component order supplies no tie-breaker.
+
+## A87: Superior Hunter's Prey checks sight and distance when the first damage triggers it
+
+The feature allows the Hunter to choose a different creature they can see
+within 30 feet of the creature just damaged (SRD 5.2.1, `classes.md:6833–6835`).
+A Reaction immediately follows its trigger (SRD 5.2.1,
+`playing-the-game.md:693–697`). The rules leave open whether the secondary
+choice must be requalified after a Reaction to the first damage. Resolve sight
+and distance together at the first damage. The accepted choice survives the
+first damage's Reaction, provided the chosen creature is still in play when
+the secondary damage can be applied.
 
 ## A88: The turn's creature orders the uses at an attack's Outcome Point, and each is decided when its turn comes
 

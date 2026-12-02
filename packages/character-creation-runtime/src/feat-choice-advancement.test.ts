@@ -72,7 +72,7 @@ test("Fighter repeated grant learns another independent style and rejects duplic
   expect(
     success(
       restoreCharacterBuild({
-        retained: retainCharacterBuild({ build: seven, unitLibrary }),
+        retained: success(retainCharacterBuild({ build: seven, unitLibrary })),
         unitLibrary,
       }),
     ),
@@ -553,7 +553,7 @@ test("derives the historical minimum when two legal ASI histories reach equal sc
   const [restoredLater, restoredEarlier] = [laterCon, earlierCon].map((build) =>
     success(
       restoreCharacterBuild({
-        retained: retainCharacterBuild({ build, unitLibrary }),
+        retained: success(retainCharacterBuild({ build, unitLibrary })),
         unitLibrary,
       }),
     ),

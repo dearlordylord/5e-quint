@@ -1,18 +1,29 @@
 import { characterClassLevel } from "@dnd/shared/game-facts";
-import { Match } from "effect";
+import { Match, Result } from "effect";
 import {
   applyAttackRollDefenseSelection,
   applyWeaponMasterySelection,
   selectedWeaponMasteryUnitIds,
 } from "./mutable-class-choices.ts";
 import { weaponMasteryChoiceProfileForFeature } from "./weapon-mastery.ts";
-import { validateCharacterBuildEquipmentLoadout } from "./character-build-equipment.ts";
+import {
+  ownedItemInstanceIssues,
+  validateCharacterBuildEquipmentLoadout,
+} from "./character-build-equipment.ts";
 import { characterProgressionNextLevel } from "./character-progression-types.ts";
-import { Result } from "effect";
 import {
   applyCharacterBuildClassLevel,
-  preparedSpellIdsForLevelGain,
+  preparationSourceForLevelGain,
   type CharacterBuildClassLevelGain,
+  type CharacterBuildAdvancementIssue,
+  type CharacterBuildFighterFightingStyleReplacementLevelGain,
+  type CharacterBuildFightingStyleReplacementRoute,
+  type CharacterBuildFightingStyleReplacementRouteEvent,
+  type CharacterBuildWarlockInvocationRouteRejectionIssue,
+  type CharacterBuildWarlockLevelGain,
+  type CharacterBuildWarlockLevelGainAcceptedRouteEvent,
+  type CharacterBuildWarlockLevelGainRejectedRouteEvent,
+  type CharacterBuildWarlockLevelGainRoute,
 } from "./character-build-advancement.ts";
 import type {
   AcceptedCharacterLevelGain,
@@ -27,6 +38,7 @@ import { finalizeCharacterDecisions } from "./finalization.ts";
 import {
   preparationReplacementSource,
   restoreCharacterPreparedSpellSelection,
+  samePreparedSpellOrder,
 } from "./prepared-spell-selection.ts";
 import { resolveCharacterClassLevelGain } from "./resolve-character-class-level-gain.ts";
 import type { CharacterCreationSupportProfile } from "./support-gates.ts";
@@ -37,21 +49,288 @@ import {
   type UnitCatalog,
 } from "./types.ts";
 
+type CharacterBuildAdvanceInput = {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly levelGain: CharacterBuildClassLevelGain;
+  readonly supportProfile?: CharacterCreationSupportProfile;
+};
+
+function preparedSpellIdsForLevelGain(input: CharacterBuildAdvanceInput) {
+  return Result.gen(function* () {
+    const { levelGain, unitLibrary } = input;
+    const preparationSource = preparationSourceForLevelGain(input);
+    if (preparationSource === undefined) return undefined;
+    const selected = preparationSource.source.preparedSpells;
+    if (preparationSource.kind !== "longRest") return selected;
+    if (
+      "preparedSpellcasting" in levelGain &&
+      levelGain.preparedSpellcasting.preparedSpellReplacement !== undefined
+    ) {
+      return yield* Result.fail({
+        code: "listPreparedSpellReplacementRequiresLongRest",
+        message:
+          "This prepared spell list allows replacement after a Long Rest.",
+      } satisfies CharacterBuildAdvancementIssue);
+    }
+    const replayFailure = (
+      cause: CharacterDevelopmentIssue,
+    ): CharacterBuildAdvancementIssue => ({
+      code: "invalidPreparationReplay",
+      cause,
+      message:
+        "Cannot establish the retained preparation before the class level gain.",
+    });
+    const derived = yield* Result.mapError(
+      restoreCharacterDevelopment({
+        ...input,
+        development: input.build.development,
+      }),
+      replayFailure,
+    );
+    const sourceUnitId = levelGain.classUnitId;
+    const baseline = derived.spellcasting?.sources.find(
+      (entry) => entry.sourceUnitId === sourceUnitId,
+    );
+    if (
+      baseline !== undefined &&
+      samePreparedSpellOrder(baseline.preparedSpells, selected)
+    ) {
+      return undefined;
+    }
+    yield* Result.mapError(
+      restoreCharacterPreparedSpellSelection({
+        build: derived,
+        unitLibrary,
+        sourceUnitId,
+        preparedSpellIds: selected,
+      }),
+      (cause) => replayFailure({ tag: "invalidRetainedPreparation", cause }),
+    );
+    return selected;
+  });
+}
+
+export function advanceCharacterBuildClassLevel(
+  input: CharacterBuildAdvanceInput,
+): Result.Result<CharacterBuild, CharacterBuildAdvancementIssue> {
+  return Result.gen(function* () {
+    const build = yield* applyCharacterBuildClassLevel(input);
+    const { levelGain } = input;
+    const preparedSpellIdsBeforeGain =
+      yield* preparedSpellIdsForLevelGain(input);
+    const preparation =
+      preparedSpellIdsBeforeGain === undefined
+        ? {}
+        : { preparedSpellIdsBeforeGain };
+    const accepted: AcceptedCharacterLevelGain =
+      "weaponMastery" in levelGain
+        ? {
+            gain: levelGain,
+            masteredWeaponIdsBeforeGain: selectedWeaponMasteryUnitIds(
+              input.build,
+              levelGain.weaponMastery.featureUnitId,
+            ),
+            ...preparation,
+          }
+        : { gain: levelGain, ...preparation };
+    return {
+      ...build,
+      development: {
+        ...input.build.development,
+        levelGains: [...input.build.development.levelGains, accepted],
+      },
+    };
+  });
+}
+
+export function advanceCharacterBuildFightingStyleReplacementWithRoute<
+  RouteEvent,
+>(input: {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly levelGain: CharacterBuildFighterFightingStyleReplacementLevelGain;
+  readonly route: readonly RouteEvent[];
+}): Result.Result<
+  CharacterBuildFightingStyleReplacementRoute<RouteEvent>,
+  CharacterBuildAdvancementIssue
+> {
+  const advanced = advanceCharacterBuildClassLevel({
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+    levelGain: input.levelGain,
+  });
+  /* v8 ignore start -- @preserve -- The route constructor already admitted every class-level gain invariant consumed by the reducer. */
+  if (Result.isFailure(advanced)) return Result.fail(advanced.failure);
+  /* v8 ignore stop -- @preserve */
+
+  return Result.succeed({
+    build: advanced.success,
+    route: [...input.route, routeApplyFightingStyleReplacementFill()],
+  });
+}
+
+export function applyCharacterBuildWarlockLevelGainWithRoute<
+  RouteEvent,
+>(input: {
+  readonly build: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly levelGain: CharacterBuildWarlockLevelGain;
+  readonly route: readonly RouteEvent[];
+}): Result.Result<
+  CharacterBuildWarlockLevelGainRoute<RouteEvent>,
+  CharacterBuildAdvancementIssue
+> {
+  const advanced = advanceCharacterBuildClassLevel({
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+    levelGain: input.levelGain,
+  });
+  if (Result.isSuccess(advanced)) {
+    return Result.succeed({
+      tag: "accepted",
+      build: advanced.success,
+      route: [...input.route, routeApplyWarlockLevelGainFill()],
+    });
+  }
+
+  if (isWarlockInvocationRouteRejectionIssue(advanced.failure)) {
+    return Result.succeed({
+      tag: "rejected",
+      build: input.build,
+      issue: advanced.failure,
+      route: [...input.route, routeRejectWarlockInvocationSelectionFill()],
+    });
+  }
+
+  return Result.fail(advanced.failure);
+}
+
+function routeApplyFightingStyleReplacementFill(): CharacterBuildFightingStyleReplacementRouteEvent {
+  return {
+    kind: "applyCreationFillBatch",
+    subject: "selectedReference",
+    fills: ["choiceSet"],
+    holes: [],
+    owner: "characterBuild",
+  };
+}
+
+function routeApplyWarlockLevelGainFill(): CharacterBuildWarlockLevelGainAcceptedRouteEvent {
+  return {
+    kind: "applyCreationFillBatch",
+    subject: "selectedReference",
+    fills: ["choiceSet"],
+    holes: [],
+    owner: "characterBuild",
+  };
+}
+
+function routeRejectWarlockInvocationSelectionFill(): CharacterBuildWarlockLevelGainRejectedRouteEvent {
+  return {
+    kind: "applyCreationFillBatch",
+    subject: "selectedReference",
+    fills: ["choiceSet"],
+    holes: ["unitChoice"],
+    owner: "creationSupportProfileAdmission",
+  };
+}
+
+function isWarlockInvocationRouteRejectionIssue(
+  issue: CharacterBuildAdvancementIssue,
+): issue is CharacterBuildWarlockInvocationRouteRejectionIssue {
+  return (
+    issue.code === "lockedEldritchInvocationReplacement" ||
+    issue.code === "duplicateEldritchInvocationSelection" ||
+    issue.code === "unmetEldritchInvocationPrerequisite"
+  );
+}
+
 export function retainCharacterBuild(input: {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
-}): StoredCharacterBuild {
+  readonly supportProfile?: CharacterCreationSupportProfile;
+}): Result.Result<StoredCharacterBuild, CharacterDevelopmentIssue> {
   const { build, unitLibrary } = input;
   const { owned, loadout } = build.equipment;
-  return {
-    development: build.development,
-    preparedSpells: retainedPreparationSources(build, unitLibrary),
-    equipment: { owned, loadout },
-    mutableFeatureSelections: retainMutableFeatureSelections(
-      build,
+  return Result.gen(function* () {
+    const derived = yield* restoreCharacterDevelopment({
+      ...input,
+      development: build.development,
+    });
+    const preparedSpells: CharacterPreparedSpellSelection[] = [];
+    for (const { sourceUnitId } of derived.spellcasting?.sources ?? []) {
+      const selection = yield* retainedPreparationForSource({
+        build,
+        derived,
+        unitLibrary,
+        sourceUnitId,
+      });
+      if (selection !== undefined) preparedSpells.push(selection);
+    }
+    return {
+      development: build.development,
+      preparedSpells,
+      equipment: { owned, loadout },
+      mutableFeatureSelections: retainMutableFeatureSelections(
+        build,
+        unitLibrary,
+      ),
+    };
+  });
+}
+
+function retainedPreparationForSource(input: {
+  readonly build: CharacterBuild;
+  readonly derived: CharacterBuild;
+  readonly unitLibrary: UnitCatalog;
+  readonly sourceUnitId: CharacterPreparedSpellSelection["sourceUnitId"];
+}): Result.Result<
+  CharacterPreparedSpellSelection | undefined,
+  RetainedPreparationIssue
+> {
+  const { build, derived, unitLibrary, sourceUnitId } = input;
+  const preparation = preparationReplacementSource({
+    build: derived,
+    unitLibrary,
+    sourceUnitId,
+  });
+  if (Result.isFailure(preparation)) return Result.succeed(undefined);
+  const live = build.spellcasting?.sources.find(
+    (source) => source.sourceUnitId === sourceUnitId,
+  );
+  if (live === undefined)
+    return Result.fail({
+      tag: "invalidRetainedPreparation",
+      cause: {
+        sourceUnitId,
+        message: "The build is missing an owned mutable preparation source.",
+      },
+    });
+  const preparedSpellIds = live.preparedSpells;
+  if (
+    preparation.success.kind === "longRest" &&
+    samePreparedSpellOrder(
+      preparation.success.source.preparedSpells,
+      preparedSpellIds,
+    )
+  )
+    return Result.succeed(undefined);
+  return Result.mapBoth(
+    restoreCharacterPreparedSpellSelection({
+      build: derived,
       unitLibrary,
-    ),
-  };
+      sourceUnitId,
+      preparedSpellIds,
+    }),
+    {
+      onFailure: (cause): RetainedPreparationIssue => ({
+        tag: "invalidRetainedPreparation",
+        cause,
+      }),
+      onSuccess: () => ({ sourceUnitId, preparedSpellIds }),
+    },
+  );
 }
 
 export function restoreCharacterDevelopment(input: {
@@ -130,7 +409,7 @@ export function restoreCharacterBuildPlayState(input: {
       preparedSpells,
       unitLibrary,
     );
-    yield* validateRetainedEquipment({
+    yield* validateRetainedCharacterEquipment({
       build: prepared,
       equipment,
       unitLibrary,
@@ -152,17 +431,20 @@ export function restoreCharacterBuildPlayState(input: {
   });
 }
 
-function validateRetainedEquipment(input: {
-  readonly build: CharacterBuild;
+export function validateRetainedCharacterEquipment(input: {
+  readonly build: Pick<
+    CharacterBuildProjection,
+    "progression" | "proficiencyChoices" | "equipment"
+  >;
   readonly equipment: RetainedCharacterEquipment;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<void, RetainedEquipmentIssue> {
   const validation = validateCharacterBuildEquipmentLoadout(input);
-  if (Result.isSuccess(validation)) return Result.succeed(undefined);
-
+  const loadoutIssues = Result.isSuccess(validation) ? [] : validation.failure;
   const starting = input.build.equipment.loadout;
-  const causes = nonEmptyReadonlyArray(
-    validation.failure.filter(
+  const causes = nonEmptyReadonlyArray([
+    ...ownedItemInstanceIssues(input.equipment.owned, input.unitLibrary),
+    ...loadoutIssues.filter(
       (issue) =>
         !(
           issue.tag === "armorTrainingRequired" &&
@@ -173,7 +455,7 @@ function validateRetainedEquipment(input: {
           issue.itemId === starting.shield
         ),
     ),
-  );
+  ]);
   return causes === undefined
     ? Result.succeed(undefined)
     : Result.fail({ tag: "invalidRetainedEquipment", causes });
@@ -309,22 +591,22 @@ function restorePreparationBeforeGain(input: {
     characterLevel,
     preparedSpellIdsBeforeGain,
   } = input;
-  const expected = preparedSpellIdsForLevelGain({
+  const source = preparationSourceForLevelGain({
     build,
     unitLibrary,
     levelGain,
   });
   const sourceUnitId = levelGain.classUnitId;
-  if (preparedSpellIdsBeforeGain === undefined && expected === undefined)
+  if (preparedSpellIdsBeforeGain === undefined && source?.kind !== "shortRest")
     return Result.succeed(build);
-  if (preparedSpellIdsBeforeGain === undefined || expected === undefined) {
+  if (preparedSpellIdsBeforeGain === undefined || source === undefined) {
     return Result.fail({
       tag: "invalidLevelGainPreparation",
       characterLevel,
       cause: {
         sourceUnitId,
         message:
-          expected === undefined
+          source === undefined
             ? "This level gain does not consume play-modifiable preparation."
             : "This level gain requires the prepared spells before the gain.",
       },
@@ -345,31 +627,23 @@ function restorePreparationBeforeGain(input: {
   );
 }
 
-function retainedPreparationSources(
-  build: CharacterBuild,
-  unitLibrary: UnitCatalog,
-): readonly CharacterPreparedSpellSelection[] {
-  return (
-    build.spellcasting?.sources.flatMap((source) => {
-      const { sourceUnitId, preparedSpells } = source;
-      return Result.isSuccess(
-        preparationReplacementSource({ build, unitLibrary, sourceUnitId }),
-      )
-        ? [{ sourceUnitId, preparedSpellIds: preparedSpells }]
-        : [];
-    }) ?? []
-  );
-}
-
 function restoreRetainedPreparation(
   build: CharacterBuild,
   selections: readonly CharacterPreparedSpellSelection[],
   unitLibrary: UnitCatalog,
 ): Result.Result<CharacterBuild, RetainedPreparationIssue> {
-  const missing = retainedPreparationSources(build, unitLibrary).find(
-    ({ sourceUnitId }) =>
-      !selections.some((selection) => selection.sourceUnitId === sourceUnitId),
-  );
+  const missing = build.spellcasting?.sources.find(({ sourceUnitId }) => {
+    if (selections.some((selection) => selection.sourceUnitId === sourceUnitId))
+      return false;
+    const preparation = preparationReplacementSource({
+      build,
+      unitLibrary,
+      sourceUnitId,
+    });
+    return (
+      Result.isSuccess(preparation) && preparation.success.kind === "shortRest"
+    );
+  });
   if (missing !== undefined) {
     return Result.fail({
       tag: "invalidRetainedPreparation",

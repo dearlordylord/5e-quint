@@ -1,0 +1,56 @@
+{
+  "id": "illusory_script",
+  "kind": "spell",
+  "mechanics": {
+    "castingTime": {
+      "amount": 1,
+      "kind": "minutes",
+      "ritual": true
+    },
+    "components": {
+      "m": "ink worth 10+ GP, which the spell consumes",
+      "materialConsumed": true,
+      "materialCostGp": 10,
+      "s": true,
+      "v": false
+    },
+    "duration": {
+      "kind": "timed",
+      "value": {
+        "amount": 10,
+        "unit": "day"
+      }
+    },
+    "family": "written_illusion",
+    "level": 1,
+    "normalWriting": {
+      "appearance": "normal",
+      "handwriting": "caster_handwriting",
+      "meaning": "intended_by_caster",
+      "readers": {
+        "caster": true,
+        "designatedCreatures": "chosen_at_cast"
+      }
+    },
+    "onDispel": "erase_original_and_illusion",
+    "otherReaders": {
+      "substituteWriting": {
+        "handwriting": "altered",
+        "language": "known_to_caster",
+        "meaning": "altered"
+      },
+      "unintelligibleScript": "unknown_or_magical"
+    },
+    "range": {
+      "kind": "touch"
+    },
+    "school": "illusion",
+    "substrate": "suitable_writing_material",
+    "truesight": "read_hidden_message"
+  },
+  "name": "Illusory Script",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md:3299-3312"
+  }
+}

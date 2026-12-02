@@ -71,14 +71,12 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("alarm"),
   unitId("comprehend_languages"),
   unitId("floating_disk"),
-  unitId("illusory_script"),
   unitId("silent_image"),
   unitId("unseen_servant"),
   unitId("arcane_lock"),
   unitId("gentle_repose"),
   unitId("phantom_steed"),
   unitId("stinking_cloud"),
-  unitId("vampiric_touch"),
 ] as const;
 const CATALOG_REPLAY_FRONTIER_LIMIT = PositiveInteger(20);
 const WIZARD_SPELL_SLOTS = [
@@ -444,6 +442,19 @@ describe("spell cast hole frontier catalog", () => {
     );
   });
 
+  test("keeps the published Illusory Script definition outside Battle procedure admission", () => {
+    const spell = unitLibrary.requireUnit("illusory_script");
+    expect(spell).toMatchObject({
+      kind: "spell",
+      mechanics: { family: "written_illusion" },
+    });
+    if (spell.kind !== "spell") throw new Error("Expected a Spell Definition.");
+    expect(inspectRegisteredSpellMechanicsForTest(spell)).toEqual({
+      tag: "notBattleOwned",
+      reason: { kind: "noMatchingBattleProcedure" },
+    });
+  });
+
   test("catalogs exact first frontiers and canonical replay outcomes across runtime-attached level 0-5 Wizard SRD loadouts", () => {
     const wizardSpellList = classSpellListForClassName({
       unitLibrary,
@@ -758,7 +769,7 @@ describe("spell cast hole frontier catalog", () => {
         "selfTeleport: [teleportDestination] => [teleportDestination] -> resolved",
         "selfTransformationMode: [selfTransformationModeChoice] => [selfTransformationModeChoice] -> resolved",
         "spellAttackDamage: [targetChoice, objectTargetChoice] => [targetChoice, objectTargetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
-        "spellAttackDamage: [targetChoice] => [targetChoice] -> [attackRoll] -> [interruptDecision] -> unsupported",
+        "spellAttackDamage: [targetChoice] => [targetChoice] -> [attackRoll] -> [interruptDecision] -> unsupported | [targetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
         "spellAttackSequence: [targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice] => [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
         "spellAttackSequence: [targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice] => [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",
         "spellAttackSequence: [targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice, targetChoice, objectTargetChoice] => [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [targetChoice, objectTargetChoice] -> [attackRoll] -> [rolledDice] -> unsupported",

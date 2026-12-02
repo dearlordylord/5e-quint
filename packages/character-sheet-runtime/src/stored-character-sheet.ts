@@ -1,4 +1,8 @@
+import { Match, Result } from "effect";
+import type { CharacterCreationSupportProfile } from "@dnd/character-creation-runtime";
 import {
+  characterBuildEquipmentIssueMessage,
+  characterCreationIssueMessage,
   retainCharacterBuild,
   type CharacterDevelopmentIssue,
   type StoredCharacterBuild,
@@ -67,21 +71,105 @@ export type CharacterSheetSaveIssue =
 type RetainCharacterSheetInput = {
   readonly sheet: CharacterSheet;
   readonly unitLibrary: UnitCatalog;
+  readonly supportProfile?: CharacterCreationSupportProfile;
 };
+
+type RetainIssue = Extract<
+  CharacterSheetRestoreIssue,
+  { readonly tag: "invalidCharacterSheetDevelopment" }
+>;
+
+export function characterSheetDevelopmentIssue(
+  cause: CharacterDevelopmentIssue,
+): RetainIssue {
+  return {
+    tag: "invalidCharacterSheetDevelopment",
+    cause,
+    message: characterDevelopmentIssueMessage(cause),
+  };
+}
 
 export function retainCharacterSheetState({
   sheet,
-  unitLibrary,
-}: RetainCharacterSheetInput): StoredCharacterSheet {
+  ...rules
+}: RetainCharacterSheetInput): Result.Result<
+  StoredCharacterSheet,
+  RetainIssue
+> {
   const { build, ...state } = sheet;
-  return { ...state, build: retainCharacterBuild({ build, unitLibrary }) };
+  return Result.map(
+    Result.mapError(
+      retainCharacterBuild({ build, ...rules }),
+      characterSheetDevelopmentIssue,
+    ),
+    (retained) => ({ ...state, build: retained }),
+  );
 }
 
 export function retainCharacterSheet(
   input: RetainCharacterSheetInput,
-): CharacterSheetSave {
-  return {
+): Result.Result<CharacterSheetSave, RetainIssue> {
+  return Result.map(retainCharacterSheetState(input), (sheet) => ({
     formatVersion: CHARACTER_SHEET_SAVE_FORMAT_VERSION,
-    sheet: retainCharacterSheetState(input),
-  };
+    sheet,
+  }));
+}
+
+export function characterDevelopmentIssueMessage(
+  cause: CharacterDevelopmentIssue,
+): string {
+  return Match.value(cause).pipe(
+    Match.when({ tag: "invalidCreation" }, ({ issues }) =>
+      issues.map(characterCreationIssueMessage).join(" "),
+    ),
+    Match.when(
+      { tag: "invalidCreationChoices" },
+      ({ choices }) =>
+        `Character creation has ${choices.length} invalid retained choice selections.`,
+    ),
+    Match.when(
+      { tag: "missingCreationChoices" },
+      ({ sources }) =>
+        `Character creation is missing decisions for ${sources.length} choice sources.`,
+    ),
+    Match.when(
+      { tag: "invalidLevelGain" },
+      ({ characterLevel, cause }) =>
+        `Character level ${characterLevel} gain is invalid (${cause.code}).`,
+    ),
+    Match.when(
+      { tag: "invalidLevelGainPreparation" },
+      ({ characterLevel, cause }) =>
+        `Character level ${characterLevel} preparation for ${cause.sourceUnitId} is invalid. ${cause.message}`,
+    ),
+    Match.when(
+      { tag: "invalidRetainedPreparation" },
+      ({ cause }) =>
+        `Retained preparation for ${cause.sourceUnitId} is invalid. ${cause.message}`,
+    ),
+    Match.when({ tag: "invalidRetainedEquipment" }, ({ causes }) =>
+      causes.map(characterBuildEquipmentIssueMessage).join(" "),
+    ),
+    Match.when(
+      { tag: "invalidLevelGainMastery" },
+      ({ characterLevel, cause }) =>
+        `Character level ${characterLevel} Weapon Mastery for ${cause.featureUnitId} is invalid. ${cause.message}`,
+    ),
+    Match.when(
+      { tag: "unexpectedLevelGainMasteryCheckpoint" },
+      ({ characterLevel }) =>
+        `Character level ${characterLevel} has an unexpected Weapon Mastery checkpoint.`,
+    ),
+    Match.when(
+      { tag: "invalidRetainedFeatureSelection" },
+      ({ cause }) =>
+        `Retained selection for ${cause.featureUnitId} is invalid. ${cause.message}`,
+    ),
+    Match.when(
+      { tag: "levelGainBeyondMaximum" },
+      ({ gainIndex }) =>
+        `Character level gain at index ${gainIndex} exceeds the maximum character level.`,
+    ),
+    Match.exhaustive,
+  );
 }

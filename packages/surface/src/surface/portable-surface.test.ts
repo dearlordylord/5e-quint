@@ -643,10 +643,29 @@ describe("portable SRD Surface boundary", () => {
   test.each(caseDocument.cases)(
     "$name — production boundary",
     (portableCase) => {
-      expectProductionOutcome(
-        productionResultForCase(portableCase),
-        portableCase.expected.production,
-      );
+      const decoded = productionResultForCase(portableCase);
+      expectProductionOutcome(decoded, portableCase.expected.production);
+      if (
+        portableCase.name === "valid published aggregate" &&
+        decoded.tag === "accepted"
+      ) {
+        const tireless = decoded.surface.units.find(
+          (unit) => unit.id === "ranger_tireless",
+        );
+        expect(tireless).toMatchObject({
+          kind: "class_feature",
+          mechanics: {
+            family: "composite",
+            parts: expect.arrayContaining([
+              {
+                family: "rest_triggered_exhaustion_reduction",
+                trigger: { kind: "finish_rest", rest: "short" },
+                effect: { kind: "decrease_exhaustion", levels: 1 },
+              },
+            ]),
+          },
+        });
+      }
     },
   );
 

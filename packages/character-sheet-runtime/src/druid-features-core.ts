@@ -316,7 +316,7 @@ export function druidCircleLandAfterLongRest(input: {
   return Result.succeed(circleLand);
 }
 
-function druidCircleLandPreparedSpellAccessForBuild(input: {
+export function druidCircleLandPreparedSpellAccessForBuild(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly circleLand: CharacterSheetDruidCircleLand | undefined;

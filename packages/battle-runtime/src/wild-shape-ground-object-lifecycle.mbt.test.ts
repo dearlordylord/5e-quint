@@ -5,6 +5,11 @@ import {
   statBlockId,
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
+import {
+  OwnedItemInstanceIdSchema,
+  type HeldOwnedItem,
+} from "@dnd/shared/types";
+import { Match } from "effect";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -24,6 +29,14 @@ import {
   run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  characterEffectiveLoadout,
+  heldItemBattleObjectId,
+} from "./battle-reducer/character-effective-loadout.ts";
+import { canonicalHeldObjectIdsForActor } from "./battle-reducer/compelled-behavior-discovery.ts";
+import { combatantHandUses } from "./battle-reducer/creature-state-leaves.ts";
+import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
+import type { WildShapeEquipmentDispositionChoice } from "./procedure-execution/wild-shape-equipment.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   battleId,
@@ -44,6 +57,7 @@ import {
 import {
   activeDruidWildShapeEffect,
   discoverBattleActs,
+  snapshotBattle,
   type BattleFill,
   type BattleRuntimeSession,
 } from "./index.ts";
@@ -86,7 +100,13 @@ const quarterstaffObjectId = battleObjectId("main:weapon_quarterstaff");
 const groundPositionId = battleTablePositionId(
   "wild-shape-ground-object-mbt-position",
 );
+const physicalCopy = {
+  instanceId: OwnedItemInstanceIdSchema.make("copy:one"),
+  hand: "left",
+} as const;
+const siblingInstanceId = OwnedItemInstanceIdSchema.make("copy:two");
 const ridingHorseId = statBlockId("stat_block_riding_horse");
+const catId = statBlockId("stat_block_cat");
 
 const driverSchema = {
   init: {},
@@ -205,7 +225,9 @@ const groundObjectLifecycleStateCheck = stateCheck(
   },
 );
 
-function initialRuntimeState(): RuntimeState {
+function initialRuntimeState(
+  equipment: "quarterstaff" | "ownedCopy" = "quarterstaff",
+): RuntimeState {
   return {
     battle: startBattleSessionRight({
       battleId: battleId("wild-shape-ground-object-lifecycle-mbt"),
@@ -218,27 +240,34 @@ function initialRuntimeState(): RuntimeState {
           resources: [{ unit: unitLibrary.requireUnit("druid_wild_shape") }],
           druidWildShapeAvailableForms: [
             assertStatBlockForTest(statBlockCatalog, ridingHorseId),
+            ...(equipment === "ownedCopy"
+              ? [assertStatBlockForTest(statBlockCatalog, catId)]
+              : []),
           ],
-          selectedLoadout: {
-            weapon: {
-              itemId: quarterstaffObjectId,
-              unitId: parseSharedUnitId("weapon_quarterstaff"),
-              grip: "one_handed",
-            },
-          },
-          attack: testCharacterWeaponAttackForUnit(
-            parseSharedUnitId("weapon_quarterstaff"),
-          ),
-          spellcasting: {
-            ...wizardSpellcasting({
-              cantrips: [spellRecord("shillelagh")],
-            }),
-            spellcastingSource: {
-              tag: "classSpellcasting",
-              className: "druid",
-              abilityModifier: 3,
-            },
-          },
+          ...(equipment === "quarterstaff"
+            ? {
+                selectedLoadout: {
+                  weapon: {
+                    itemId: quarterstaffObjectId,
+                    unitId: parseSharedUnitId("weapon_quarterstaff"),
+                    grip: "one_handed",
+                  },
+                },
+                attack: testCharacterWeaponAttackForUnit(
+                  parseSharedUnitId("weapon_quarterstaff"),
+                ),
+                spellcasting: {
+                  ...wizardSpellcasting({
+                    cantrips: [spellRecord("shillelagh")],
+                  }),
+                  spellcastingSource: {
+                    tag: "classSpellcasting",
+                    className: "druid",
+                    abilityModifier: 3,
+                  },
+                },
+              }
+            : { selectedLoadout: { heldItem: physicalCopy }, attack: null }),
         }),
         characterSeed({
           combatantId: opponentId,
@@ -330,6 +359,10 @@ function revertForm(state: RuntimeState): RuntimeState {
       },
     },
   });
+  return dismissForm({ battle });
+}
+
+function dismissForm({ battle }: RuntimeState): RuntimeState {
   const act = discoverBattleActs(battle).find(
     (candidate) =>
       candidate.subject.tag === "druidWildShape" &&
@@ -564,4 +597,471 @@ function druidWildShapeUsesRemaining(session: BattleRuntimeSession): number {
     throw new Error("Expected Druid Wild Shape resource.");
   }
   return Number(resource.usesRemaining);
+}
+
+const OWNED_COPY_DISPOSITIONS = ["merges", "worn", "falls"] as const;
+type OwnedCopyDisposition = (typeof OWNED_COPY_DISPOSITIONS)[number];
+
+type OwnedCopyLifecycleProjection = {
+  readonly custody: Custody | "worn";
+  readonly formActive: boolean;
+  readonly groundPositionId: typeof groundPositionId | null;
+  readonly groundSource: "druidWildShape" | null;
+  readonly occupiedHand: HeldOwnedItem["hand"] | null;
+  readonly wildShapeUsesRemaining: number;
+};
+
+const ownedCopyDriverSchema = {
+  initOwnedCopy: {},
+  doMergeOwnedCopy: {},
+  doWearOwnedCopy: {},
+  doRevertRetainedCopy: {},
+  doFallOwnedCopy: {},
+  doRevertFallenCopy: {},
+  doAssumeAgainWithGroundedCopy: {},
+  doRevertFallenCopyAgain: {},
+  doStutter: {},
+  stepOwnedCopy: {},
+} as const;
+
+describe("Wild Shape physical copy lifecycle MBT parity", () => {
+  it("rejects omitted and out-of-scope equipment choices before assuming form", () => {
+    const initial = initialRuntimeState("ownedCopy");
+    const { battle } = initial;
+    const druid = ownedCopyDruid(initial);
+    const opponent = battle.state.combatants.get(opponentId);
+    if (!isCharacterBattleCreatureState(opponent)) {
+      throw new Error("Expected character combatant for the foreign scope.");
+    }
+    const scope = druid.origin.execution.scopeRef;
+    const objectId = heldItemBattleObjectId(scope, physicalCopy.instanceId);
+    const sibling = heldItemBattleObjectId(scope, siblingInstanceId);
+    const foreign = heldItemBattleObjectId(
+      opponent.origin.execution.scopeRef,
+      physicalCopy.instanceId,
+    );
+    const baseline = snapshotBattle(battle.state);
+    const custody = structuredClone(battle.state.objectCustody);
+    const { subject, requested, hole } = requestOwnedCopyDisposition(
+      initial,
+      ridingHorseId,
+    );
+    const { hole: otherFormHole } = requestOwnedCopyDisposition(initial, catId);
+    expect(otherFormHole.holeId).not.toBe(hole.holeId);
+    expect(hole.candidates).toEqual([{ kind: "ownedItem", objectId }]);
+    expect(requested.snapshot).toEqual(baseline);
+    expect(requested.state.objectCustody).toEqual(custody);
+    expect(
+      projectOwnedCopy({
+        battle: battleRuntimeSessionForTest({
+          ...battle,
+          state: requested.state,
+        }),
+      }),
+    ).toEqual(expectedOwnedCopy("held", 4));
+
+    const rejectedChoices = [
+      { holeId: hole.holeId, objectIds: [] },
+      { holeId: hole.holeId, objectIds: [sibling] },
+      { holeId: hole.holeId, objectIds: [foreign] },
+      { holeId: otherFormHole.holeId, objectIds: [objectId] },
+    ];
+    for (const { holeId, objectIds } of rejectedChoices) {
+      const choices = objectIds.map<WildShapeEquipmentDispositionChoice>(
+        (objectId) => ({
+          item: { kind: "ownedItem", objectId },
+          disposition: "merges",
+        }),
+      );
+      const result = resolveBattleSubject({
+        state: battle.state,
+        subject,
+        fills: [
+          {
+            kind: "wildShapeEquipmentDisposition",
+            holeId,
+            value: { formLimbs: { kind: "cannotHandleObjects" }, choices },
+          },
+        ],
+      });
+      expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(result.snapshot).toEqual(baseline);
+      expect(projectOwnedCopy(initial)).toEqual(expectedOwnedCopy("held", 4));
+      expect(battle.state.objectCustody).toEqual(custody);
+    }
+  });
+
+  it.each(OWNED_COPY_DISPOSITIONS)(
+    "preserves the selected copy through %s and reversion",
+    (disposition) => {
+      const initial = initialRuntimeState("ownedCopy");
+      expect(projectOwnedCopy(initial)).toEqual(expectedOwnedCopy("held", 4));
+      const shifted = assumeWithOwnedCopy(initial, disposition);
+      const custody = Match.value(disposition).pipe(
+        Match.when("merges", () => "merged" as const),
+        Match.when("worn", () => "worn" as const),
+        Match.when("falls", () => "ground" as const),
+        Match.exhaustive,
+      );
+      expect(projectOwnedCopy(shifted)).toEqual(
+        expectedOwnedCopy(custody, 3, true),
+      );
+
+      const reverted = revertOwnedCopy(shifted);
+      expect(projectOwnedCopy(reverted)).toEqual(
+        expectedOwnedCopy(disposition === "falls" ? "ground" : "held", 3),
+      );
+      if (disposition === "falls") {
+        const shiftedAgain = assumeWithOwnedCopy(
+          nextDruidTurn(reverted),
+          "grounded",
+        );
+        expect(projectOwnedCopy(shiftedAgain)).toEqual(
+          expectedOwnedCopy("ground", 2, true),
+        );
+        expect(projectOwnedCopy(revertOwnedCopy(shiftedAgain))).toEqual(
+          expectedOwnedCopy("ground", 2),
+        );
+      }
+    },
+  );
+
+  it(
+    "matches the modeled physical-copy custody and effective hand",
+    async () => {
+      await run({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt",
+        ),
+        init: "initOwnedCopy",
+        step: "stepOwnedCopy",
+        driver: createOwnedCopyDriver(),
+        backend: "typescript",
+        seed: process.env["QUINT_SEED"],
+        nTraces: mbtTraceCount(),
+        maxSteps: focusedMbtMaxSteps(6),
+        stateCheck: stateCheck(normalizeOwnedCopyState, (actual, expected) => {
+          expect(actual).toEqual(expected);
+          return true;
+        }),
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+});
+
+function createOwnedCopyDriver() {
+  return defineDriver(ownedCopyDriverSchema, () => {
+    let state = initialRuntimeState("ownedCopy");
+    const revert = () => {
+      state = revertOwnedCopy(state);
+    };
+    return {
+      initOwnedCopy: () => {
+        state = initialRuntimeState("ownedCopy");
+      },
+      doMergeOwnedCopy: () => {
+        state = assumeWithOwnedCopy(state, "merges");
+      },
+      doWearOwnedCopy: () => {
+        state = assumeWithOwnedCopy(state, "worn");
+      },
+      doFallOwnedCopy: () => {
+        state = assumeWithOwnedCopy(state, "falls");
+      },
+      doRevertRetainedCopy: revert,
+      doRevertFallenCopy: revert,
+      doAssumeAgainWithGroundedCopy: () => {
+        state = assumeWithOwnedCopy(nextDruidTurn(state), "grounded");
+      },
+      doRevertFallenCopyAgain: revert,
+      doStutter: () => {},
+      stepOwnedCopy: () => {},
+      getState: () => projectOwnedCopy(state),
+    };
+  });
+}
+
+function nextDruidTurn({ battle }: RuntimeState): RuntimeState {
+  const opponentTurn = requireResolved(
+    resolveBattleSubject({
+      state: battle.state,
+      subject: { tag: "runtimeCommand", command: "endTurn", actorId: druidId },
+      fills: [],
+    }),
+  );
+  const druidTurn = requireResolved(
+    resolveBattleSubject({
+      state: opponentTurn.state,
+      subject: {
+        tag: "runtimeCommand",
+        command: "endTurn",
+        actorId: opponentId,
+      },
+      fills: [],
+    }),
+  );
+  return {
+    battle: battleRuntimeSessionForTest({ ...battle, state: druidTurn.state }),
+  };
+}
+
+function ownedCopyDruid({ battle }: RuntimeState) {
+  const druid = battle.state.combatants.get(druidId);
+  if (!isCharacterBattleCreatureState(druid)) {
+    throw new Error("Expected Druid character combatant.");
+  }
+  return druid;
+}
+
+function requestOwnedCopyDisposition(
+  { battle }: RuntimeState,
+  formId: typeof ridingHorseId,
+) {
+  const act = discoverBattleActs(battle).find(
+    (candidate) =>
+      battleActDruidWildShapePresentation(candidate)?.formStatBlockId ===
+      formId,
+  );
+  if (
+    act?.subject.tag !== "druidWildShape" ||
+    act.subject.action !== "assumeForm"
+  ) {
+    throw new Error("Expected Druid Wild Shape assume-form act.");
+  }
+  const subject = act.subject;
+  const requested = requireNeedsHoles(
+    resolveBattleSubject({ state: battle.state, subject, fills: [] }),
+  );
+  const hole = battleResolutionHolesForTest(requested).find(
+    (candidate) => candidate.kind === "wildShapeEquipmentDisposition",
+  );
+  if (hole === undefined) {
+    throw new Error("Expected Wild Shape equipment disposition hole.");
+  }
+  expect(hole.actorId).toBe(druidId);
+  expect(hole.formExecutionRef).toBe(subject.formExecutionRef);
+  return { subject, requested, hole };
+}
+
+function assumeWithOwnedCopy(
+  state: RuntimeState,
+  disposition: OwnedCopyDisposition | "grounded",
+): RuntimeState {
+  const { battle } = state;
+  const druid = ownedCopyDruid(state);
+  const objectId = heldItemBattleObjectId(
+    druid.origin.execution.scopeRef,
+    physicalCopy.instanceId,
+  );
+  const { subject, hole } = requestOwnedCopyDisposition(state, ridingHorseId);
+  expect(hole.candidates).toEqual(
+    disposition === "grounded" ? [] : [{ kind: "ownedItem", objectId }],
+  );
+  const choices = hole.candidates.flatMap<WildShapeEquipmentDispositionChoice>(
+    (item) =>
+      Match.value(disposition).pipe(
+        Match.when("merges", (disposition) => [{ item, disposition } as const]),
+        Match.when("worn", (disposition) => [
+          {
+            item,
+            disposition,
+            practicality: { kind: "practicalToWear" },
+          } as const,
+        ]),
+        Match.when("falls", (disposition) => [
+          {
+            item,
+            disposition,
+            fallInActorSpace: {
+              kind: "actorSpace",
+              positionId: groundPositionId,
+            },
+          } as const,
+        ]),
+        Match.when("grounded", () => []),
+        Match.exhaustive,
+      ),
+  );
+  const resolved = requireResolved(
+    resolveBattleSubject({
+      state: battle.state,
+      subject,
+      fills: [
+        {
+          kind: "wildShapeEquipmentDisposition",
+          holeId: hole.holeId,
+          value: { formLimbs: { kind: "cannotHandleObjects" }, choices },
+        },
+      ],
+    }),
+  );
+  const source = {
+    kind: "druidWildShape",
+    procedureRef: subject.procedureRef,
+    formExecutionRef: subject.formExecutionRef,
+  };
+  expect(resolved.droppedObjects ?? []).toEqual(
+    disposition === "falls"
+      ? [{ kind: "objectDropped", actorId: druidId, objectId, source }]
+      : [],
+  );
+  expect(battleGroundObjectState(resolved.state, druidId, objectId)).toEqual(
+    disposition === "falls"
+      ? { positionId: groundPositionId, source }
+      : battleGroundObjectState(battle.state, druidId, objectId),
+  );
+  return {
+    battle: battleRuntimeSessionForTest({ ...battle, state: resolved.state }),
+  };
+}
+
+function revertOwnedCopy(state: RuntimeState): RuntimeState {
+  const druid = ownedCopyDruid(state);
+  const objectId = heldItemBattleObjectId(
+    druid.origin.execution.scopeRef,
+    physicalCopy.instanceId,
+  );
+  const reverted = dismissForm(nextDruidTurn(state));
+  expect(
+    reverted.battle.state.objectCustody.get(druidId)?.get(objectId),
+  ).toEqual(state.battle.state.objectCustody.get(druidId)?.get(objectId));
+  return reverted;
+}
+
+function projectOwnedCopy(state: RuntimeState): OwnedCopyLifecycleProjection {
+  const { battle } = state;
+  const druid = ownedCopyDruid(state);
+  expect(druid.origin.selectedLoadout.heldItem).toEqual(physicalCopy);
+  const scope = druid.origin.execution.scopeRef;
+  const objectId = heldItemBattleObjectId(scope, physicalCopy.instanceId);
+  const ground = battleGroundObjectState(battle.state, druidId, objectId);
+  if (ground === undefined) {
+    expect(
+      battle.state.objectCustody.get(druidId)?.has(objectId) ?? false,
+    ).toBe(false);
+  }
+  const form = activeDruidWildShapeEffect(druid);
+  const effectiveItem = characterEffectiveLoadout(battle.state, druid).heldItem;
+  const handUses = combatantHandUses(
+    battle.state,
+    druid,
+    battle.state.grapples,
+  );
+  const retained = form?.equipmentDisposition;
+  expect(
+    battleGroundObjectState(
+      battle.state,
+      druidId,
+      heldItemBattleObjectId(scope, siblingInstanceId),
+    ),
+  ).toBeUndefined();
+  expect(
+    battleGroundObjectState(battle.state, opponentId, objectId),
+  ).toBeUndefined();
+  expect(effectiveItem).toEqual(
+    ground === undefined && form === null ? physicalCopy : undefined,
+  );
+  expect(handUses[physicalCopy.hand]).toBe(
+    effectiveItem === undefined ? "free" : "ownedItem",
+  );
+  expect(handUses.right).toBe("free");
+  expect(canonicalHeldObjectIdsForActor(battle.state, druidId)).toEqual(
+    effectiveItem === undefined ? [] : [objectId],
+  );
+
+  let custody: OwnedCopyLifecycleProjection["custody"];
+  if (ground !== undefined) {
+    expect(retained ?? []).toEqual([]);
+    const acts = discoverBattleActs(battle);
+    if (form === null) {
+      expect(
+        acts.some(
+          ({ subject }) =>
+            subject.tag === "runtimeCommand" &&
+            subject.actorId === druidId &&
+            subject.command === "interactWithObject",
+        ),
+      ).toBe(true);
+    }
+    expect(
+      acts.some(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "pickUpHeldWeapon" &&
+          subject.actorId === druidId,
+      ),
+    ).toBe(false);
+    custody = "ground";
+  } else if (effectiveItem !== undefined) {
+    custody = "held";
+  } else {
+    const [disposition] = retained ?? [];
+    if (disposition === undefined) {
+      throw new Error("Expected explicit carried-copy disposition.");
+    }
+    expect(retained).toEqual([
+      {
+        item: { kind: "ownedItem", objectId },
+        disposition: disposition.disposition,
+      },
+    ]);
+    custody = Match.value(disposition.disposition).pipe(
+      Match.when("merges", () => "merged" as const),
+      Match.when("worn", () => "worn" as const),
+      Match.exhaustive,
+    );
+  }
+  return {
+    custody,
+    formActive: form !== null,
+    groundPositionId: ground?.positionId ?? null,
+    groundSource:
+      ground?.source.kind === "druidWildShape" ? "druidWildShape" : null,
+    occupiedHand: effectiveItem?.hand ?? null,
+    wildShapeUsesRemaining: druidWildShapeUsesRemaining(battle),
+  };
+}
+
+function expectedOwnedCopy(
+  custody: OwnedCopyLifecycleProjection["custody"],
+  uses: number,
+  formActive = false,
+): OwnedCopyLifecycleProjection {
+  return {
+    custody,
+    formActive,
+    groundPositionId: custody === "ground" ? groundPositionId : null,
+    groundSource: custody === "ground" ? "druidWildShape" : null,
+    occupiedHand: custody === "held" ? physicalCopy.hand : null,
+    wildShapeUsesRemaining: uses,
+  };
+}
+
+function normalizeOwnedCopyState(raw: unknown): OwnedCopyLifecycleProjection {
+  const qState = quintField(quintStateRecord(raw), "qState");
+  const tag = quintVariantTag(qState, "qState");
+  const payload = quintStateRecord(quintVariantValue(qState, tag, "qState"));
+  const uses = decodeWildShapeUses(quintField(payload, "uses"));
+  if (tag === "OwnedCopyHeld") return expectedOwnedCopy("held", uses);
+  if (tag === "OwnedCopyRetained") {
+    const retained = quintVariantTag(
+      quintField(payload, "disposition"),
+      "disposition",
+    );
+    if (retained === "OwnedCopyMerged") {
+      return expectedOwnedCopy("merged", uses, true);
+    }
+    if (retained === "OwnedCopyWorn") {
+      return expectedOwnedCopy("worn", uses, true);
+    }
+  }
+  if (tag === "OwnedCopyGrounded") {
+    const formActive = quintField(payload, "formActive");
+    if (typeof formActive === "boolean") {
+      return expectedOwnedCopy("ground", uses, formActive);
+    }
+  }
+  throw new Error(`Unexpected Quint physical-copy lifecycle ${tag}.`);
 }

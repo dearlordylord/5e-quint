@@ -71,7 +71,10 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "DiceExprSchema",
       "DiceWeaponDamageSchema",
       "DurationSchema",
+      "HELD_ITEM_LAST_CHARGE_DESTRUCTION",
+      "ItemChargeActivationIdSchema",
       "RangeSchema",
+      "SharedChargePoolMagicItemMechanicsSchema",
       "SORCERER_METAMAGIC_EFFECT_KINDS",
       "SizeSchema",
       "SpellLevelSchema",
@@ -1118,6 +1121,14 @@ function runSelfTests() {
     assertSurfaceImportRequiresAdmission(
       'import { DiceExprSchema } from "@dnd/surface/surface/schema";\nvoid DiceExprSchema;\n',
       false,
+    );
+    assertSurfaceImportRequiresAdmission(
+      'import { HELD_ITEM_LAST_CHARGE_DESTRUCTION, ItemChargeActivationIdSchema, SharedChargePoolMagicItemMechanicsSchema } from "@dnd/surface/surface/schema";\n',
+      false,
+    );
+    assertSurfaceImportRequiresAdmission(
+      'import { MagicItemMechanicsSchema } from "@dnd/surface/surface/schema";\n',
+      true,
     );
     assertSurfaceImportRequiresAdmission(
       'import { StandaloneStatBlockSchema } from "@dnd/surface/surface/schema";\nvoid StandaloneStatBlockSchema;\n',

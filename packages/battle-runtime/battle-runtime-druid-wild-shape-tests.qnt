@@ -94,6 +94,70 @@ module battleRuntimeDruidWildShapeTests {
     }
   }
 
+  pure val heldCopy: WildShapeOwnedCopy = {
+    id: { characterScope: "druid-scope", instanceId: "copy:one" },
+    owner: "druid",
+    hand: CopyLeftHand,
+  }
+  pure val copyPlacement: WildShapeCopyPlacement = {
+    positionId: "druid-space",
+    source: { procedureRef: "wild-shape", formExecutionRef: "horse-form" },
+  }
+  pure val withHeldCopy = { ...initialProjection, ownedCopyCustody: CopyHeld(heldCopy) }
+
+  pure def resolveCopy(id: WildShapeOwnedCopyId, disposition: WildShapeOwnedCopyDisposition): DruidWildShapeEquipmentResolution = {
+    ...allMergedEquipmentResolution,
+    ownedCopy: ResolveOwnedCopy({ id: id, disposition: disposition }),
+  }
+
+  run test_druid_wild_shape_owned_copy_merge_and_wear_restore_the_exact_hand = {
+    val merged = assumeFormWithEquipmentResult(withHeldCopy, largeFastFormFacts, resolveCopy(heldCopy.id, CopyMerges))
+    val worn = assumeFormWithEquipmentResult(withHeldCopy, largeFastFormFacts, resolveCopy(heldCopy.id, CopyWorn))
+    val dismissed = dismissForm({ ...merged.projection, bonusActionAvailable: true })
+    all {
+      assert(merged.droppedEquipmentCount == 0),
+      assert(worn.droppedEquipmentCount == 0),
+      assert(merged.projection.ownedCopyCustody == CopyMergedIntoForm(heldCopy)),
+      assert(worn.projection.ownedCopyCustody == CopyWornByForm(heldCopy)),
+      assert(effectiveWildShapeOwnedCopy(merged.projection.ownedCopyCustody) == Set()),
+      assert(effectiveWildShapeOwnedCopy(worn.projection.ownedCopyCustody) == Set()),
+      assert(wildShapeOwnedCopyCandidates(worn.projection.ownedCopyCustody) == Set(heldCopy.id)),
+      assert(effectiveWildShapeOwnedCopy(dismissed.ownedCopyCustody) == Set(heldCopy)),
+      assert(effectiveWildShapeOwnedCopy(revertForm(worn.projection).ownedCopyCustody) == Set(heldCopy)),
+    }
+  }
+
+  run test_druid_wild_shape_owned_copy_fall_preserves_ground_custody_across_forms = {
+    val fall = resolveCopy(heldCopy.id, CopyFalls(copyPlacement))
+    val result = assumeFormWithEquipmentResult(withHeldCopy, largeFastFormFacts, fall)
+    val grounded = CopyOnGround({ copy: heldCopy, placement: copyPlacement })
+    val reverted = revertForm(result.projection)
+    val ready = { ...reverted, bonusActionAvailable: true }
+    val again = assumeFormWithEquipmentResult(ready, largeFastFormFacts, allMergedEquipmentResolution)
+    all {
+      assert(result.droppedEquipmentCount == 1),
+      assert(result.projection.ownedCopyCustody == grounded),
+      assert(reverted.ownedCopyCustody == grounded),
+      assert(wildShapeOwnedCopyCandidates(reverted.ownedCopyCustody) == Set()),
+      assert(again.droppedEquipmentCount == 0),
+      assert(again.projection.usesRemaining == 0),
+      assert(again.projection.ownedCopyCustody == grounded),
+      assert(effectiveWildShapeOwnedCopy(again.projection.ownedCopyCustody) == Set()),
+      assert(assumeFormWithEquipmentResult(ready, largeFastFormFacts, fall).projection == ready),
+    }
+  }
+
+  run test_druid_wild_shape_owned_copy_choice_rejects_other_identity = {
+    val sibling = { ...heldCopy.id, instanceId: "copy:two" }
+    val otherScope = { ...heldCopy.id, characterScope: "other-scope" }
+    all {
+      assert(assumeFormWithEquipmentResult(withHeldCopy, largeFastFormFacts, resolveCopy(sibling, CopyFalls(copyPlacement))) ==
+        { projection: withHeldCopy, droppedEquipmentCount: 0 }),
+      assert(assumeFormWithEquipment(withHeldCopy, largeFastFormFacts, resolveCopy(otherScope, CopyMerges)) == withHeldCopy),
+      assert(assumeFormWithEquipment(withHeldCopy, largeFastFormFacts, allMergedEquipmentResolution) == withHeldCopy),
+    }
+  }
+
   run test_druid_wild_shape_fallen_equipment_projects_object_boundary = {
     val result = assumeFormWithEquipmentResult(initialProjection, largeFastFormFacts, fallenShieldEquipmentDisposition)
     all {

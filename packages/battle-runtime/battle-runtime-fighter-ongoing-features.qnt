@@ -174,7 +174,6 @@ module battleRuntimeFighterOngoingFeatures {
         fighterHasRecklessAttack(state),
         state.attackRollMadeThisTurn,
         true,
-        true,
       )
     )
       {

@@ -61,13 +61,12 @@ export function proneAttackRollModeSources(
 
 /**
  * Conditions that give the creature Disadvantage on its own attack rolls at
- * any distance and against any target (rules-glossary.md): Poisoned ("You have
- * Disadvantage on attack rolls and ability checks"), Prone ("You have
- * Disadvantage on attack rolls") and Restrained ("your attack rolls have
- * Disadvantage"). Blinded is not listed: its attack-roll effects come through
- * the table-supplied sight facts (`attackAttackerCannotSeeTarget`).
+ * any distance and against any target (rules-glossary.md): Blinded, Poisoned,
+ * Prone and Restrained. Blinded's "Attacks Affected" rule is independent of
+ * whether a special sense lets the attacker see the target.
  */
 export const ATTACKER_DISADVANTAGE_CONDITIONS = [
+  "blinded",
   "poisoned",
   "prone",
   "restrained",
@@ -92,13 +91,11 @@ export function attackerConditionAttackRollModeSources(
 /**
  * Conditions that give attack rolls against the creature Advantage at any
  * distance (rules-glossary.md, each "Attacks Affected." entry: "Attack rolls
- * against you have Advantage"): Paralyzed, Petrified, Restrained and Stunned.
- * Two conditions with the same benefit are not listed: Unconscious's
- * Advantage is its own source in attack-roll-mode-collector.ts, and Blinded's
- * comes through the table-supplied sight facts
- * (`attackTargetCannotSeeAttacker`).
+ * against you have Advantage"): Blinded, Paralyzed, Petrified, Restrained and
+ * Stunned. Unconscious supplies a separate source in the attack collector.
  */
 export const TARGET_ADVANTAGE_CONDITIONS = [
+  "blinded",
   "paralyzed",
   "petrified",
   "restrained",
@@ -152,6 +149,7 @@ export type BattleSingleD20TestCircumstanceRequest =
   BattleD20TestCircumstanceRequestIdentity &
     Readonly<{
       readonly mechanicalSources: D20TestRollModeSources;
+      readonly forfeitsAdvantage?: true;
       readonly savingThrowChoiceSources?: never;
     }>;
 
@@ -396,6 +394,8 @@ function attackRollRequests(
   const testKind = "attackRoll" as const;
   const testOrdinal = testOrdinalForHole(input.hole, input.resolvedFills);
   const targetId = attackRollTargetId(input.hole, input.resolvedFills);
+  const forfeitsAdvantage =
+    "attack" in input.hole ? input.hole.forfeitsAdvantage : undefined;
   return [
     {
       requestRef: requestRef({
@@ -410,6 +410,7 @@ function attackRollRequests(
       holeInstanceKey: input.hole.holeInstanceKey,
       ...(targetId === undefined ? {} : { targetId }),
       mechanicalSources: mechanicalD20TestRollModeSources(input.hole.rollMode),
+      ...(forfeitsAdvantage === true ? { forfeitsAdvantage } : {}),
     },
   ];
 }
@@ -681,6 +682,7 @@ export function effectiveD20TestRollMode(input: {
     TableD20TestCircumstanceDecision
   >;
 }): D20TestRollMode {
+  if (input.request.forfeitsAdvantage === true) return "normal";
   return combineD20TestRollMode(
     input.request.mechanicalSources,
     input.admitted.get(input.request.requestRef)?.source,
