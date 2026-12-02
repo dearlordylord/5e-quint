@@ -7,21 +7,20 @@ module battleRuntimeSaveGatedDamageTarget {
   import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
   import battleRuntimeDamageTypeAdjustment.* from "./battle-runtime-damage-type-adjustment"
 
-  pure def saveGatedDamageTarget(
+  pure def saveGatedTargetAfterDamageAmount(
     invocation: SaveGatedDamageInvocation,
     target: Combatant,
-    savingThrowSucceeded: bool,
-    damageRoll: int,
+    damageAmount: int,
     concentrationSaveSucceeded: bool,
     damageSource: Actor,
   ): Combatant =
-    if (saveGatedDamageAmount(invocation, damageRoll, savingThrowSucceeded) == 0)
+    if (damageAmount == 0)
       target
     else
       applyDamageFromSource(
         target,
         damageAfterAdjustments(
-          saveGatedDamageAmount(invocation, damageRoll, savingThrowSucceeded),
+          damageAmount,
           saveGatedDamageType(invocation),
           Set(),
           Set(),
@@ -32,4 +31,20 @@ module battleRuntimeSaveGatedDamageTarget {
         OrdinaryDamage,
         damageSource,
       )
+
+  pure def saveGatedDamageTarget(
+    invocation: SaveGatedDamageInvocation,
+    target: Combatant,
+    savingThrowSucceeded: bool,
+    damageRoll: int,
+    concentrationSaveSucceeded: bool,
+    damageSource: Actor,
+  ): Combatant =
+    saveGatedTargetAfterDamageAmount(
+      invocation,
+      target,
+      saveGatedDamageAmount(invocation, damageRoll, savingThrowSucceeded),
+      concentrationSaveSucceeded,
+      damageSource,
+    )
 }

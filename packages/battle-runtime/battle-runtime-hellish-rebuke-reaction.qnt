@@ -9,7 +9,11 @@ module battleRuntimeHellishRebukeReaction {
   import battleRuntimeReactionKinds.* from "./battle-runtime-reaction-kinds"
   import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
+  import battleRuntimeActorCombatants.* from "./battle-runtime-actor-combatants"
+  import battleRuntimeSaveGatedFacts.* from "./battle-runtime-save-gated-facts"
   import battleRuntimeSaveGatedDamageTarget.* from "./battle-runtime-save-gated-damage-target"
+  import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
+  import unitFeatureSaveDamageCore as SaveFeatures from "../shared-algebras/proofs/rule-core/unit-feature-save-damage-core"
 
   pure def hellishRebukeAfterDamageReactionEligible(
     triggerFacts: HellishRebukeAfterDamageTrigger,
@@ -54,47 +58,114 @@ module battleRuntimeHellishRebukeReaction {
   pure def hellishRebukeDamageDice(slotLevel: int): int =
     afterDamageSaveReactionDamageDice(slotLevel, 2)
 
+  // The upstream saving throw procedure qualifies automatic failures before this
+  // occurrence, including conditions beyond the local Unconscious state.
+  type HellishRebukeSaveOutcome =
+    | AutomaticHellishRebukeSaveFailure
+    | RolledHellishRebukeSave({
+        otherSources: D20TestRollModeSources,
+        mode: D20TestRollMode,
+        succeeded: bool,
+      })
+
+  type HellishRebukeSavingThrow = {
+    hasDangerSense: bool,
+    hasEvasion: bool,
+    outcome: HellishRebukeSaveOutcome,
+  }
+
+  pure def hellishRebukeSaveUsesDangerSense(
+    target: Combatant,
+    hasDangerSense: bool,
+  ): bool =
+    hasDangerSense and
+    SaveFeatures::passiveSavingThrowRollMode({
+      profile: SaveFeatures::DexterityNotIncapacitatedSavingThrowAdvantageProfile,
+      savingThrowAbility: SaveFeatures::DexteritySavingThrowFact,
+      savingThrowCondition: SaveFeatures::NoSavingThrowConditionFact,
+      incapacitated: target.incapacitated or target.unconscious,
+    }) == SaveFeatures::AdvantageSavingThrowMode
+
+  pure def hellishRebukeSaveOutcomeMatchesTarget(
+    target: Combatant,
+    savingThrow: HellishRebukeSavingThrow,
+  ): bool =
+    match savingThrow.outcome {
+      | AutomaticHellishRebukeSaveFailure => true
+      | RolledHellishRebukeSave(roll) =>
+          not(target.unconscious) and
+          roll.mode == d20TestRollModeFromSources({
+            ...roll.otherSources,
+            advantage: roll.otherSources.advantage or
+              hellishRebukeSaveUsesDangerSense(target, savingThrow.hasDangerSense),
+          })
+    }
+
+  pure def hellishRebukeTargetAfterSavingThrow(
+    target: Combatant,
+    savingThrow: HellishRebukeSavingThrow,
+    damageRoll: int,
+    concentrationSaveSucceeded: bool,
+    damageSource: Actor,
+  ): Combatant = {
+    val savingThrowSucceeded = match savingThrow.outcome {
+      | AutomaticHellishRebukeSaveFailure => false
+      | RolledHellishRebukeSave(roll) => roll.succeeded
+    }
+    val damageAfterSave =
+      if (savingThrow.hasEvasion)
+        SaveFeatures::saveDamageAfterSuccessToZeroFailureToHalfReplacement({
+          savingThrowAbility: SaveFeatures::DexteritySavingThrowFact,
+          normalSuccessfulSavingThrowDamage: SaveFeatures::HalfDamageOnSuccessfulSavingThrow,
+          savingThrowSucceeded: savingThrowSucceeded,
+          incapacitated: target.incapacitated or target.unconscious,
+        }, damageRoll)
+      else
+        saveGatedDamageAmount(HellishRebukeSaveGate, damageRoll, savingThrowSucceeded)
+    saveGatedTargetAfterDamageAmount(
+      HellishRebukeSaveGate,
+      target,
+      damageAfterSave,
+      concentrationSaveSucceeded,
+      damageSource,
+    )
+  }
+
+  type HellishRebukeAfterDamageResolution =
+    | HellishRebukeRejected
+    | HellishRebukeResolved(BattleState)
+
   pure def resolveHellishRebukeAfterDamage(
     state: BattleState,
     continuation: HellishRebukeAfterDamageContinuation,
-    savingThrowSucceeded: bool,
+    savingThrow: HellishRebukeSavingThrow,
     damageRoll: int,
     concentrationSaveSucceeded: bool,
-  ): BattleState =
+  ): HellishRebukeAfterDamageResolution = {
+    val target = opposingActor(continuation.damaged)
+    val targetCombatant = combatantForActor(state, target)
     if (
       continuation.slotLevel < 1 or
+      not(hellishRebukeSaveOutcomeMatchesTarget(targetCombatant, savingThrow)) or
       not(reactorCanReact(state, continuation.damaged)) or
       not(canActorExpendSpellSlotThisTurn(state, continuation.damaged))
     )
-      state
+      HellishRebukeRejected
     else {
       val afterReactionSpend = spendReaction(state, continuation.damaged)
-      val damagedTarget = match opposingActor(continuation.damaged) {
-        | Fighter => {
-            ...afterReactionSpend,
-            fighter: saveGatedDamageTarget(
-              HellishRebukeSaveGate,
-              afterReactionSpend.fighter,
-              savingThrowSucceeded,
-              damageRoll,
-              concentrationSaveSucceeded,
-              continuation.damaged,
-            ),
-          }
-        | Goblin => {
-            ...afterReactionSpend,
-            goblin: saveGatedDamageTarget(
-              HellishRebukeSaveGate,
-              afterReactionSpend.goblin,
-              savingThrowSucceeded,
-              damageRoll,
-              concentrationSaveSucceeded,
-              continuation.damaged,
-            ),
-          }
-      }
-      commitActorSpellSlotUse(damagedTarget, continuation.damaged)
+      val damagedTarget = hellishRebukeTargetAfterSavingThrow(
+        targetCombatant,
+        savingThrow,
+        damageRoll,
+        concentrationSaveSucceeded,
+        continuation.damaged,
+      )
+      HellishRebukeResolved(commitActorSpellSlotUse(
+        stateWithActorCombatant(afterReactionSpend, target, damagedTarget),
+        continuation.damaged,
+      ))
     }
+  }
 
   type PendingHellishRebukeReactionOption =
     | NoPendingHellishRebukeReaction
@@ -114,7 +185,7 @@ module battleRuntimeHellishRebukeReaction {
     frame: PendingReactionFrame,
     continuation: HellishRebukeAfterDamageContinuation,
     reactor: Actor,
-    savingThrowSucceeded: bool,
+    savingThrow: HellishRebukeSavingThrow,
     damageRoll: int,
     concentrationSaveSucceeded: bool,
   ): BattleState = {
@@ -126,17 +197,18 @@ module battleRuntimeHellishRebukeReaction {
       canActorExpendSpellSlotThisTurn(state, reactor),
     )
     match decision {
-      | BattleRuntimeTookReaction(_) =>
-          stateAfterDecliningReactionOffer(
-            resolveHellishRebukeAfterDamage(
-              state,
-              continuation,
-              savingThrowSucceeded,
-              damageRoll,
-              concentrationSaveSucceeded,
-            ),
-            reactor,
-          )
+      | BattleRuntimeTookReaction(_) => {
+          match resolveHellishRebukeAfterDamage(
+            state,
+            continuation,
+            savingThrow,
+            damageRoll,
+            concentrationSaveSucceeded,
+          ) {
+            | HellishRebukeRejected => state
+            | HellishRebukeResolved(resolved) => stateAfterDecliningReactionOffer(resolved, reactor)
+          }
+        }
       | _ => state
     }
   }
@@ -144,7 +216,7 @@ module battleRuntimeHellishRebukeReaction {
   pure def resolveHellishRebukeReactionOffer(
     state: BattleState,
     reactor: Actor,
-    savingThrowSucceeded: bool,
+    savingThrow: HellishRebukeSavingThrow,
     damageRoll: int,
     concentrationSaveSucceeded: bool,
   ): BattleState =
@@ -161,7 +233,7 @@ module battleRuntimeHellishRebukeReaction {
                     frame,
                     continuation,
                     reactor,
-                    savingThrowSucceeded,
+                    savingThrow,
                     damageRoll,
                     concentrationSaveSucceeded,
                   )
