@@ -18097,6 +18097,7 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "forall",
         "import",
         "variant",
         "record",
@@ -20138,6 +20139,7 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "forall",
         "import",
         "variant",
         "record",

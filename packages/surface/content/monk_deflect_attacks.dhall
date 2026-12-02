@@ -10,6 +10,10 @@
 --   behind Total Cover. The target makes a Dexterity saving throw against the
 --   Monk Focus save DC and, on failure, takes two Martial Arts dice plus
 --   Dexterity modifier damage of the same type dealt by the attack.
+--
+-- RAW (Classes / Monk / Level 13: Deflect Energy):
+--   At Monk level 13, a hit from an attack roll can qualify with any
+--   damage type.
 
 let deflectAttacks =
       { id = "monk_deflect_attacks"
@@ -27,6 +31,7 @@ let deflectAttacks =
                 , trigger =
                     { kind = "hit_by_attack_roll"
                     , damageIncludes = [ "bludgeoning", "piercing", "slashing" ]
+                    , anyDamageTypeAtClassLevel = 13
                     }
                 , reduction =
                     { kind = "dice_plus_ability_modifier_plus_class_level"

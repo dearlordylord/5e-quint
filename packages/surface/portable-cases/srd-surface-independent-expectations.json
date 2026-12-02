@@ -2399,7 +2399,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.modifiers[].zeroDamageRedirect.spends.resourceUnitId",
-      "inputSha256": "fb07bc39671e8b13c1a0aab6e7d7d4459f899adcdfcc216e4e3e4d4066ee03f6",
+      "inputSha256": "acab5e86029522a181740aef079e70956382e8ae9ef80833263dae630ce7c216",
       "expected": {
         "tag": "rejected",
         "issues": [

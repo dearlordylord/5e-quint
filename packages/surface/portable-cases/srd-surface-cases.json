@@ -2468,6 +2468,10 @@
                 "level": 11
               },
               {
+                "unitId": "fighter_ability_score_improvement_l4",
+                "level": 12
+              },
+              {
                 "unitId": "fighter_three_extra_attacks",
                 "level": 20
               }
@@ -9427,7 +9431,8 @@
                       "bludgeoning",
                       "piercing",
                       "slashing"
-                    ]
+                    ],
+                    "anyDamageTypeAtClassLevel": 13
                   },
                   "reduction": {
                     "kind": "dice_plus_ability_modifier_plus_class_level",
@@ -106534,6 +106539,10 @@
                 "level": 11
               },
               {
+                "unitId": "fighter_ability_score_improvement_l4",
+                "level": 12
+              },
+              {
                 "unitId": "fighter_three_extra_attacks",
                 "level": 20
               }
@@ -110906,7 +110915,8 @@
                       "bludgeoning",
                       "piercing",
                       "slashing"
-                    ]
+                    ],
+                    "anyDamageTypeAtClassLevel": 13
                   },
                   "reduction": {
                     "kind": "dice_plus_ability_modifier_plus_class_level",
@@ -112934,6 +112944,13 @@
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[4].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "fighter_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].featureGrants[14].unitId",
               "targetKind": "unit",
               "targetId": "fighter_three_extra_attacks",
               "relation": "unit-reference"
@@ -302620,7 +302637,8 @@
                       "bludgeoning",
                       "piercing",
                       "slashing"
-                    ]
+                    ],
+                    "anyDamageTypeAtClassLevel": 13
                   },
                   "reduction": {
                     "kind": "dice_plus_ability_modifier_plus_class_level",

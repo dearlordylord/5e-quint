@@ -1,10 +1,50 @@
 import { describe, expect, test } from "vitest";
-import { Effect, Result } from "effect";
+import assert from "node:assert/strict";
+import { Effect, Option, Result, Schema } from "effect";
+import {
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SUPPORT_PROFILE,
+  attackRollFill,
+  battleId,
+  battleSubjectUsesOnlyStatBlockDamageComponentNotationForTest,
+  characterBattleFeatureInitForTest,
+  characterSeed,
+  damageRollFillWithGroups,
+  findHole,
+  fighterId,
+  goblinId,
+  interruptDecisionFill,
+  monkDeflectAttacksFocusResource,
+  reactionModifierChoice,
+  reactionModifierReductionRollFill,
+  reactionModifierUnitRefWithProfile,
+  savingThrowOutcomeFill,
+  skeletonId,
+  startBattleSessionRight,
+  statBlockCreatureInit,
+  targetFill,
+  unitFeatureDecisionFill,
+} from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+} from "@dnd/character-creation-runtime/test-support";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { classLevel } from "@dnd/shared/types";
 import {
   discoverBattleActs,
   settleBattleRuntimeTransaction,
+  type BattleFill,
 } from "@dnd/battle-runtime";
-import { createMcpPlaySessionRoot } from "./composition-root.ts";
+import {
+  createMcpPlaySessionRoot,
+  type McpPlaySessionRoot,
+} from "./composition-root.ts";
+import {
+  BattleResolutionOutputSchema,
+  BattleSessionOutputSchema,
+} from "./battle-tool-output.ts";
+import { characterIdFromDraftId } from "./session-store.ts";
+import { jsonContentPayload } from "./tool-content.ts";
 import { decodeDiceSeed } from "./dice-sampling-service.ts";
 import { handleToolCall } from "./server.ts";
 import {
@@ -127,4 +167,338 @@ describe("canonical Play Session continuation codec", () => {
       ),
     ).toBe(true);
   });
+
+  test.each([
+    {
+      attackName: "Wind Swipe",
+      attackerId: "stat_block_invisible_stalker",
+      targetId: "stat_block_goblin_warrior",
+      attackBonus: 7,
+      damageRolls: [[2, 2]],
+    },
+    {
+      attackName: "Burning Hammer",
+      attackerId: "stat_block_azer_sentinel",
+      targetId: "stat_block_skeleton",
+      attackBonus: 5,
+      damageRolls: [[2], [2]],
+    },
+  ] as const)(
+    "resumes a rolled $attackName and its pending Deflect redirect",
+    (attackCase) => {
+      const readBattle = (root: McpPlaySessionRoot) => {
+        const result = Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+          jsonContentPayload(handleToolCall(root, "read_battle_state", {})),
+        );
+        assert(result.envelope !== null);
+        return result.envelope;
+      };
+      const holes = (root: McpPlaySessionRoot) => {
+        const { frontier } = readBattle(root);
+        assert(frontier.kind === "holes");
+        return frontier.holes;
+      };
+      const resume = (root: McpPlaySessionRoot) => {
+        const selection = root.sessionStore.getPendingBattleSelection();
+        assert(selection !== null);
+        const before = readBattle(root);
+        const graph = value(encodePlaySessionContinuation(root));
+        const restored = value(
+          decodePlaySessionContinuation(
+            root,
+            seed,
+            value(parseContinuationGraph(JSON.parse(JSON.stringify(graph)))),
+          ),
+        );
+        expect(
+          restored.sessionStore.getPendingBattleSelection()?.selectionId,
+        ).toBe(selection.selectionId);
+        expect(readBattle(restored)).toEqual(before);
+        return restored;
+      };
+
+      function run(restore: boolean) {
+        let root = createMcpPlaySessionRoot(undefined, undefined, seed);
+        const draft = completeSupportedProgressionDraft({
+          draftId: "draft:deflect-continuation",
+          unitLibrary: root.unitLibrary,
+          progression: testProgression(
+            root.unitLibrary,
+            unitId("class_monk"),
+            3,
+          ),
+        });
+        root.sessionStore.drafts.set(draft.draftId, draft);
+        expect(
+          handleToolCall(root, "finalize_character", {
+            draftId: draft.draftId,
+          }),
+        ).not.toHaveProperty("isError", true);
+        const sheet = root.sessionStore.characters.get(
+          characterIdFromDraftId(draft.draftId),
+        );
+        assert(sheet?.tag === "available");
+        const attacker = Option.getOrThrow(
+          root.statBlockCatalog.getStatBlock(
+            statBlockId(attackCase.attackerId),
+          ),
+        );
+        const target = Option.getOrThrow(
+          root.statBlockCatalog.getStatBlock(statBlockId(attackCase.targetId)),
+        );
+        const source = root.unitLibrary.requireUnit("monk_deflect_attacks");
+        const classLevels = [
+          { className: "monk", level: classLevel(13) },
+        ] as const;
+        // Guided creation supplies the session owner. The Battle fixture supplies Monk 13.
+        const monk = characterSeed({
+          combatantId: fighterId,
+          displayName: "Monk",
+          initiative: 10,
+          classLevels,
+          attack: null,
+          resources: [monkDeflectAttacksFocusResource({ usesRemaining: 3 })],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(source, classLevels),
+          ],
+          characterUnitRefs: [
+            {
+              ...reactionModifierUnitRefWithProfile(
+                source.id,
+                ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SUPPORT_PROFILE,
+              ),
+              unit: source,
+            },
+          ],
+        });
+        const session = startBattleSessionRight({
+          battleId: battleId("battle:deflect-continuation"),
+          combatants: [
+            statBlockCreatureInit({ statBlock: attacker, initiative: 20 }),
+            statBlockCreatureInit({
+              statBlock: target,
+              combatantId: skeletonId,
+              initiative: 15,
+            }),
+            {
+              ...monk,
+              creatureInit: {
+                ...monk.creatureInit,
+                characterId: sheet.characterId,
+              },
+            },
+          ],
+        });
+        value(
+          root.sessionStore.commitBattleStart({
+            nextBattleState: { tag: "activeBattle", session },
+            characterSessions: [sheet],
+          }),
+        );
+        const discovery = readBattle(root).frontier;
+        assert(discovery.kind === "acts");
+        const attack = discovery.acts.find(
+          (act) =>
+            act.subject.tag === "action" &&
+            act.subject.actorId === goblinId &&
+            act.subject.action === "attack" &&
+            act.presentation.kind === "attack" &&
+            act.presentation.name === attackCase.attackName &&
+            battleSubjectUsesOnlyStatBlockDamageComponentNotationForTest(
+              act.subject,
+              "rolled",
+            ),
+        );
+        assert(attack !== undefined);
+        const fill = (
+          entry: BattleFill,
+          expected: "needsHoles" | "resolved" | "invalid" = "needsHoles",
+        ) => {
+          const result = handleToolCall(root, "fill_battle_hole", {
+            subject: attack.subject,
+            fill: entry,
+          });
+          const payload = jsonContentPayload(result);
+          expect(result, JSON.stringify(payload)).not.toHaveProperty(
+            "isError",
+            true,
+          );
+          const { result: resolution } = Schema.decodeUnknownSync(
+            BattleResolutionOutputSchema,
+          )(payload);
+          expect(resolution.tag, JSON.stringify(resolution)).toBe(expected);
+          return resolution;
+        };
+
+        fill(
+          targetFill(findHole(attack.initialHoles, "targetChoice"), fighterId),
+        );
+        const roll = findHole(holes(root), "attackRoll");
+        const rollMode = roll.rollMode;
+        fill(
+          attackRollFill(roll, {
+            total: 15 + attackCase.attackBonus,
+            naturalD20: 15,
+            ...(rollMode === undefined ? {} : { rollMode }),
+          }),
+        );
+        if (restore) root = resume(root);
+        const { checkpoint, frontier: reaction } = readBattle(root);
+        assert(reaction.kind === "interruptDecision");
+        const choice = reactionModifierChoice(
+          reaction.choices.map(({ choice }) => choice),
+          source.id,
+          "attackDamageReduction",
+        );
+        assert(choice.modifier.kind === "attackDamageReduction");
+        expect(choice.responderId).toBe(fighterId);
+        const { procedureRef } = choice.modifier;
+        const responder = checkpoint.combatants.find(
+          ({ combatantId }) => combatantId === choice.responderId,
+        );
+        assert(responder?.origin.kind === "character");
+        const binding = responder.origin.execution.procedureBindings.find(
+          (candidate) => candidate.procedureRef === procedureRef,
+        );
+        assert(binding?.procedure.kind === "unitFeature");
+        expect(binding.procedure.execution.kind).toBe(
+          "reactionRollOrDamageReduction",
+        );
+        expect(
+          root.sessionStore.battleSession?.context.characters
+            .get(choice.responderId)
+            ?.unitProcedureOwnership.find(
+              (ownership) => ownership.procedureRef === binding.procedureRef,
+            )?.unitId,
+        ).toBe(source.id);
+        const redirect = choice.modifier.zeroDamageRedirect;
+        assert(redirect !== undefined);
+        const monkState = () => {
+          const actor =
+            root.sessionStore.battleSession?.state.combatants.get(fighterId);
+          assert(actor?.origin.kind === "character");
+          const focus = actor.origin.resources.find(
+            (resource) =>
+              resource.resourcePoolRef === redirect.spends.resourcePoolRef,
+          )?.usesRemaining;
+          return {
+            hp: actor.hp,
+            reactionAvailable: actor.reactionAvailable,
+            focus,
+          };
+        };
+        expect(monkState()).toEqual({
+          hp: 12,
+          reactionAvailable: true,
+          focus: 3,
+        });
+        fill(
+          interruptDecisionFill(reaction.decisionHole, {
+            kind: "resolve",
+            responderId: fighterId,
+            choice: {
+              kind: "reactionRollOrDamageReduction",
+              procedureRef,
+              modifierKind: "attackDamageReduction",
+              fills: [reactionModifierReductionRollFill(choice, 10)],
+            },
+          }),
+        );
+        expect(monkState()).toEqual({
+          hp: 12,
+          reactionAvailable: false,
+          focus: 3,
+        });
+        fill(
+          damageRollFillWithGroups(
+            findHole(holes(root), "rolledDice"),
+            attackCase.damageRolls,
+          ),
+        );
+        if (restore) root = resume(root);
+        const decisionHoles = holes(root);
+        expect(decisionHoles.map(({ kind }) => kind)).toEqual([
+          "unitFeatureDecision",
+        ]);
+        const decision = findHole(decisionHoles, "unitFeatureDecision");
+        expect(decision.choices).toEqual(["use", "decline"]);
+        fill(unitFeatureDecisionFill(decision, "use"));
+        expect(holes(root).map(({ kind }) => kind)).toEqual(["targetChoice"]);
+        expect(monkState()).toEqual({
+          hp: 12,
+          reactionAvailable: false,
+          focus: 3,
+        });
+        const targetHp =
+          root.sessionStore.battleSession?.state.combatants.get(skeletonId)?.hp;
+        assert(targetHp !== undefined && targetHp > 8);
+        fill(
+          targetFill(findHole(holes(root), "targetChoice"), skeletonId, [
+            {
+              kind: "meleeRedirectTargetWithin5Feet",
+              sourceId: fighterId,
+              targetId: skeletonId,
+            },
+          ]),
+        );
+        fill(
+          savingThrowOutcomeFill(findHole(holes(root), "savingThrowOutcome"), [
+            { targetId: skeletonId, succeeded: false, withoutRoll: true },
+          ]),
+        );
+        if (attackCase.attackName === "Burning Hammer") {
+          if (restore) root = resume(root);
+          const pending = readBattle(root);
+          const type = findHole(holes(root), "damageTypeChoice");
+          expect(holes(root)).toEqual([type]);
+          expect(type.sourceProcedureRef).toBe(procedureRef);
+          expect(new Set(type.choices)).toEqual(
+            new Set(["bludgeoning", "fire"]),
+          );
+          const rejected = fill(
+            { kind: "damageTypeChoice", holeId: type.holeId, value: "cold" },
+            "invalid",
+          );
+          expect(rejected).toMatchObject({
+            tag: "invalid",
+            reason: "invalidFill",
+          });
+          expect(readBattle(root)).toEqual(pending);
+          fill({
+            kind: "damageTypeChoice",
+            holeId: type.holeId,
+            value: "fire",
+          });
+          expect(holes(root).map(({ kind }) => kind)).toEqual(["rolledDice"]);
+          expect(monkState()).toEqual({
+            hp: 12,
+            reactionAvailable: false,
+            focus: 3,
+          });
+          expect(
+            root.sessionStore.battleSession?.state.combatants.get(skeletonId)
+              ?.hp,
+          ).toBe(targetHp);
+        }
+        fill(
+          damageRollFillWithGroups(findHole(holes(root), "rolledDice"), [
+            [4, 4],
+          ]),
+          "resolved",
+        );
+        expect(root.sessionStore.getPendingBattleSelection()).toBeNull();
+        const settled =
+          root.sessionStore.battleSession?.state.combatants.get(skeletonId)?.hp;
+        expect(settled).toBe(targetHp - 8);
+        expect(monkState()).toEqual({
+          hp: 12,
+          reactionAvailable: false,
+          focus: 2,
+        });
+        return readBattle(root);
+      }
+
+      expect(run(true)).toEqual(run(false));
+    },
+  );
 });

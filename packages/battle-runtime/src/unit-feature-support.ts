@@ -2218,41 +2218,25 @@ export type ReactionRollOrDamageReductionProfile =
       readonly requiresVisibleCreature: true;
       readonly reduction: ReactionReductionResourceDie;
     }
-  | {
+  | ({
       readonly kind: "attackDamageReduction";
       readonly requiresVisibleAttacker?: true;
-      readonly damageIncludes?: readonly DamageType[];
-      readonly reduction:
-        | { readonly kind: "halfDamage" }
-        | {
-            readonly kind: "dicePlusAbilityModifierPlusClassLevel";
-            readonly dieSize: 10;
-            readonly ability: "dex";
-          };
-      readonly zeroDamageRedirect?: {
-        readonly spends: ReactionReductionResourceSpend;
-        readonly save: {
-          readonly ability: "dex";
-          readonly dc: {
-            readonly kind: "abilityPlusProficiency";
-            readonly base: 8;
-            readonly ability: "wis";
-          };
-        };
-        readonly damage: {
-          readonly dice: {
-            readonly dice: 2;
-            readonly dieSize: DamageDieSize;
-          };
-          readonly ability: "dex";
-          readonly damageType: "sameTypeDealtByAttack";
-        };
-        readonly targetGate: {
-          readonly melee: "visibleWithin5Feet";
-          readonly ranged: "visibleWithin60FeetWithoutTotalCover";
-        };
-      };
-    }
+    } & (
+      | {
+          readonly damageIncludes?: readonly DamageType[];
+          readonly acceptsAnyDamageType?: never;
+          readonly reduction:
+            | { readonly kind: "halfDamage" }
+            | AttackDamageReductionRollProfile;
+          readonly zeroDamageRedirect?: AttackDamageReductionRedirectProfile;
+        }
+      | {
+          readonly damageIncludes: ReadonlyNonEmptyArray<DamageType>;
+          readonly acceptsAnyDamageType: true;
+          readonly reduction: AttackDamageReductionRollProfile;
+          readonly zeroDamageRedirect: AttackDamageReductionRedirectProfile;
+        }
+    ))
   | {
       readonly kind: "fallDamageReduction";
       readonly reduction: {
@@ -2260,6 +2244,35 @@ export type ReactionRollOrDamageReductionProfile =
         readonly multiplier: 5;
       };
     };
+
+type AttackDamageReductionRollProfile = {
+  readonly kind: "dicePlusAbilityModifierPlusClassLevel";
+  readonly dieSize: 10;
+  readonly ability: "dex";
+};
+type AttackDamageReductionRedirectProfile = {
+  readonly spends: ReactionReductionResourceSpend;
+  readonly save: {
+    readonly ability: "dex";
+    readonly dc: {
+      readonly kind: "abilityPlusProficiency";
+      readonly base: 8;
+      readonly ability: "wis";
+    };
+  };
+  readonly damage: {
+    readonly dice: {
+      readonly dice: 2;
+      readonly dieSize: DamageDieSize;
+    };
+    readonly ability: "dex";
+    readonly damageType: "sameTypeDealtByAttack";
+  };
+  readonly targetGate: {
+    readonly melee: "visibleWithin5Feet";
+    readonly ranged: "visibleWithin60FeetWithoutTotalCover";
+  };
+};
 
 type AuthoredAttackDamageReductionZeroDamageRedirect = {
   readonly spends: {
@@ -5657,6 +5670,24 @@ function fixedDiceDeltaValue(delta: DiceDelta): number | null {
   return delta.sign === "-" ? -value : value;
 }
 
+function attackDamageReductionEligibility(
+  trigger: {
+    readonly damageIncludes?: ReadonlyNonEmptyArray<DamageType>;
+    readonly anyDamageTypeAtClassLevel?: number;
+  },
+  classLevel: ClassLevel,
+) {
+  const { damageIncludes, anyDamageTypeAtClassLevel } = trigger;
+  if (damageIncludes === undefined) return {};
+  if (
+    anyDamageTypeAtClassLevel !== undefined &&
+    classLevel >= anyDamageTypeAtClassLevel
+  ) {
+    return { damageIncludes, acceptsAnyDamageType: true as const };
+  }
+  return { damageIncludes };
+}
+
 function reactionRollOrDamageReductionMechanicsProjection(
   unit: AuthoredUnitSource,
   classLevel: ClassLevel,
@@ -5760,9 +5791,7 @@ function reactionRollOrDamageReductionMechanicsProjection(
         return [
           {
             kind: "attackDamageReduction",
-            ...("damageIncludes" in modifier.trigger
-              ? { damageIncludes: modifier.trigger.damageIncludes }
-              : {}),
+            ...attackDamageReductionEligibility(modifier.trigger, classLevel),
             reduction: {
               kind: "dicePlusAbilityModifierPlusClassLevel",
               dieSize: 10,

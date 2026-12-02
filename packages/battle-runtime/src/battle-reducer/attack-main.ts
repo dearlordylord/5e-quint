@@ -142,7 +142,10 @@ import {
   battleAttackHostParticipantId,
   attackFillsForAttackHitReplay,
 } from "./attack-damage-events.ts";
-import { resolveAttackDamageReductionZeroDamageRedirectAfterReduction } from "./attack-damage-redirect.ts";
+import {
+  redirectRejectionReasons,
+  resolveAttackDamageReductionZeroDamageRedirectAfterReduction,
+} from "./attack-damage-redirect.ts";
 import { resumeInterruptedProcedure } from "./interrupt-continuation.ts";
 import {
   resolveAttackFollowUpContinuations,
@@ -179,7 +182,11 @@ import {
 import { applyBattleMovement } from "./battle-movement.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 
-import { attackFillSet, selectedAttackFillSet } from "./attack-fill-set.ts";
+import {
+  attackDamageReductionRedirectDamageTypeValue,
+  attackFillSet,
+  selectedAttackFillSet,
+} from "./attack-fill-set.ts";
 import {
   WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
   WEAPON_MASTERY_GRAZE_DECISION_HOLE_INSTANCE,
@@ -2935,8 +2942,12 @@ export function resolveSelectedAttackProcedure<
       resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
         state: spellReducedState,
         reductions: pendingAttackDamageReductions,
+        originalDamageEvent: damageEvent,
         reducedDamageBeforeTargetAdjustments:
           reducedFixedDamageBeforeTargetAdjustments,
+        redirectDamageType:
+          attackDamageReductionRedirectDamageTypeValue(fillSet),
+        redirectDecision: fillSet.attackDamageReductionRedirectDecision,
         redirectTarget: fillSet.attackDamageReductionRedirectTarget,
         redirectSave: fillSet.attackDamageReductionRedirectSave,
         redirectDamage: fillSet.attackDamageReductionRedirectDamage,
@@ -2944,12 +2955,13 @@ export function resolveSelectedAttackProcedure<
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
       });
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (redirectState.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(input.state, "invalidFill", redirectState.message);
+    if ("message" in redirectState) {
+      return invalidResult(
+        input.state,
+        redirectRejectionReasons[redirectState.tag],
+        redirectState.message,
+      );
     }
-    /* v8 ignore stop -- @preserve */
     if (redirectState.tag === "needsHoles") {
       return needsHolesResult(attackRolledState, input.subject, [
         ...redirectState.holes,
@@ -3440,7 +3452,11 @@ export function resolveSelectedAttackProcedure<
       resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
         state: spellReducedState,
         reductions: pendingAttackDamageReductions,
+        originalDamageEvent: damageEvent,
         reducedDamageBeforeTargetAdjustments,
+        redirectDamageType:
+          attackDamageReductionRedirectDamageTypeValue(fillSet),
+        redirectDecision: fillSet.attackDamageReductionRedirectDecision,
         redirectTarget: fillSet.attackDamageReductionRedirectTarget,
         redirectSave: fillSet.attackDamageReductionRedirectSave,
         redirectDamage: fillSet.attackDamageReductionRedirectDamage,
@@ -3448,12 +3464,13 @@ export function resolveSelectedAttackProcedure<
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
       });
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (redirectState.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(input.state, "invalidFill", redirectState.message);
+    if ("message" in redirectState) {
+      return invalidResult(
+        input.state,
+        redirectRejectionReasons[redirectState.tag],
+        redirectState.message,
+      );
     }
-    /* v8 ignore stop -- @preserve */
     if (redirectState.tag === "needsHoles") {
       return needsHolesResult(attackRolledState, input.subject, [
         ...redirectState.holes,
@@ -3965,9 +3982,13 @@ function attackPostDuplicateHitInterceptionFillsArePresent(
     fillSet.brutalStrikeEffectDecision !== undefined ||
     fillSet.spellDamageReductionRoll !== undefined ||
     fillSet.sourceDamageRollPenaltyRolls.length > 0 ||
-    fillSet.attackDamageReductionRedirectTarget !== undefined ||
-    fillSet.attackDamageReductionRedirectSave !== undefined ||
-    fillSet.attackDamageReductionRedirectDamage !== undefined ||
+    [
+      fillSet.attackDamageReductionRedirectDamageType,
+      fillSet.attackDamageReductionRedirectDecision,
+      fillSet.attackDamageReductionRedirectTarget,
+      fillSet.attackDamageReductionRedirectSave,
+      fillSet.attackDamageReductionRedirectDamage,
+    ].some((fill) => fill !== undefined) ||
     fillSet.brutalStrikeForcefulBlowMovementDecision !== undefined ||
     fillSet.brutalStrikeForcefulBlowMovement !== undefined ||
     fillSet.openHandTechniqueDecision !== undefined ||

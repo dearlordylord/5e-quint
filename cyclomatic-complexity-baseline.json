@@ -47,14 +47,14 @@
       "module/binding:weaponAttackWithActiveSacredWeapon": 13
     },
     "packages/battle-runtime/src/battle-reducer/attack-damage-redirect.ts": {
-      "module/binding:attackDamageReductionZeroDamageRedirectSelection": 15,
+      "module/binding:attackDamageReductionZeroDamageRedirectSelection": 11,
       "module/binding:resolveAttackDamageReductionZeroDamageRedirectAfterReduction": 18
     },
     "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-procedures.ts": {
       "module/binding:resolveCastAttackHitBonusActionSpellCommand": 33
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
-      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 22,
+      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 20,
       "module/binding:brutalStrikeSelection": 10,
       "module/binding:resolveAdditionalWeaponAttackDamage": 9,
       "module/binding:resolveBrutalStrikeForcefulBlowMovement": 16,
@@ -263,7 +263,7 @@
     "packages/battle-runtime/src/battle-reducer/reaction-modifiers.ts": {
       "module/binding:reactionModifierReductionRoll": 10,
       "module/binding:reactionModifierResourceAvailable": 10,
-      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 18
+      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 17
     },
     "packages/battle-runtime/src/battle-reducer/reaction-spell-routes.ts": {
       "module/binding:reactionInterruptPayloadRouteForInterrupt": 9,
@@ -612,7 +612,7 @@
       "module/binding:passiveSpeedBonusConditionForEquipmentPredicate": 9,
       "module/binding:passiveSpeedKindGrantsForPassiveMechanics": 12,
       "module/binding:passiveSpeedKindGrantsProfileForUnit": 12,
-      "module/binding:reactionRollOrDamageReductionMechanicsProjection/call:unit.mechanics.modifiers.flatMap:argument-0": 37,
+      "module/binding:reactionRollOrDamageReductionMechanicsProjection/call:unit.mechanics.modifiers.flatMap:argument-0": 36,
       "module/binding:remarkableAthleteProfileForUnit": 13,
       "module/binding:saveDamageReplacementMechanicsProjection": 12,
       "module/binding:weaponDamageDiceRollChoiceProfileForUnit": 11

@@ -497,7 +497,8 @@
       "non-runtime": 12
     },
     "levelTwelveClassRowsByDisposition": {
-      "class-progression-follow-up-required": 12,
+      "class-progression-follow-up-required": 11,
+      "catalog-installed-owner-evidence-present": 1,
       "non-runtime": 12
     },
     "levelFiveClassRowsByCategory": {
@@ -13919,7 +13920,7 @@
       "category": "class feature",
       "concept": "Fighter Ability Score Improvement",
       "detail": "Level 12 table-derived repeated class feature; the feature's dedicated rule text appears at an earlier level.",
-      "candidateUnitId": "fighter_ability_score_improvement_l12",
+      "candidateUnitId": "fighter_ability_score_improvement_l4",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -13934,16 +13935,36 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "fighter_ability_score_improvement_l4",
+        "sourceRecordPath": "packages/surface/content/fighter_ability_score_improvement_l4.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
-        "unitId": "fighter_ability_score_improvement_l12"
+        "state": "installed",
+        "unitId": "fighter_ability_score_improvement_l4"
       },
-      "finalDisposition": "class-progression-follow-up-required",
-      "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
-      "battleReadinessStatus": "owner-evidence-required"
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "battleReadinessClosure": {
+        "source": "unit-claim",
+        "kind": "selection-grant-container",
+        "owner": "Character Creation feat grant occurrences plus selected feat Unit profiles",
+        "reason": "The canonical feature owns selection at each authored class grant level. Each selected feat owns execution."
+      },
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit fighter_ability_score_improvement_l4 is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "character-creation-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; FEATURE-563 at packages/character-creation-runtime/src/repeated-feat-grants.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "nextAction": "Owner-specific operational evidence is classified and present.",
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-12:class-feature-grant:monk_ability_score_improvement",

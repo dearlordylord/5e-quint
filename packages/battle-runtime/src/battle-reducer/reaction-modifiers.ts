@@ -14,10 +14,6 @@ import {
 
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 
-import type { DamageType } from "@dnd/surface/surface/types";
-
-import { Match } from "effect";
-
 import {
   resourceHasUsesRemaining,
   spendCharacterResourceUse,
@@ -124,7 +120,7 @@ export function spendReactionModifierResource(
   if (reactor?.origin.kind !== "character") return state;
   if (
     choice.kind === "attackDamageReduction" &&
-    choice.zeroDamageRedirect !== undefined
+    choice.reduction.kind === "rolled"
   ) {
     return state;
   }
@@ -363,6 +359,23 @@ function reactionRollOrDamageReductionBindings(state: BattleState): readonly {
   });
 }
 
+function attackHitDamageIsEligible(
+  frame: Extract<
+    BattleInterruptCheckpointInput,
+    { readonly trigger: "attackHit" }
+  >,
+  modifier: Extract<
+    ReactionRollOrDamageReductionModifier,
+    { readonly kind: "attackDamageReduction" }
+  >,
+): boolean {
+  return (
+    modifier.damageIncludes === undefined ||
+    modifier.damageIncludes.some((type) => frame.damageTypes.includes(type)) ||
+    (modifier.acceptsAnyDamageType === true && frame.damageTypes.length > 0)
+  );
+}
+
 /**
  * The reactors who could lower the successful check and their ranges.
  */
@@ -448,10 +461,7 @@ export function reactionRollOrDamageReductionChoiceForProfile(
         reactorId === frame.targetId &&
         (modifier.requiresVisibleAttacker !== true ||
           combatantCanSee(state, reactorId, frame.attackerId)) &&
-        (modifier.damageIncludes === undefined ||
-          modifier.damageIncludes.some((damageType) =>
-            frame.damageTypes.includes(damageType),
-          ))))
+        attackHitDamageIsEligible(frame, modifier)))
   ) {
     if (modifier.kind === "attackDamageReduction") {
       return attackDamageReductionChoice({
@@ -558,10 +568,6 @@ function attackDamageReductionChoice(input: {
                 ),
                 attackKind: frame.attackKind,
                 targetGate: zeroDamageRedirect.targetGate,
-                originalDamageType: attackDamageReductionOriginalDamageType(
-                  frame.damageTypes,
-                  zeroDamageRedirect.damage.damageType,
-                ),
               },
             }),
       },
@@ -688,25 +694,6 @@ export function abilityProficiencyDifficultyClass(
     dc.base +
       Number(characterAbilityModifier(combatant, dc.ability)) +
       combatantProficiencyBonus(combatant),
-  );
-}
-
-export function attackDamageReductionOriginalDamageType(
-  damageTypes: readonly DamageType[],
-  damageTypeProjection: "sameTypeDealtByAttack",
-): DamageType {
-  return Match.value(damageTypeProjection).pipe(
-    Match.when(
-      "sameTypeDealtByAttack",
-      () =>
-        damageTypes.find(
-          (damageType) =>
-            damageType === "bludgeoning" ||
-            damageType === "piercing" ||
-            damageType === "slashing",
-        ) ?? "bludgeoning",
-    ),
-    Match.exhaustive,
   );
 }
 

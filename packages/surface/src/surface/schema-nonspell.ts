@@ -2775,15 +2775,18 @@ const BardicInspirationDieReductionSchema = Schema.Struct({
   kind: Schema.Literal("bardic_inspiration_die"),
 });
 
-const ReactionAttackDamageReductionTriggerSchema = Schema.Struct({
+const ReactionAttackDamageReductionFilteredTriggerSchema = Schema.Struct({
   kind: Schema.Literal("hit_by_attack_roll"),
   requiresVisibleAttacker: exactOptional(Schema.Boolean),
-  damageIncludes: exactOptional(Schema.NonEmptyArray(DamageTypeSchema)),
+  damageIncludes: Schema.NonEmptyArray(DamageTypeSchema),
+  anyDamageTypeAtClassLevel: exactOptional(PositiveIntegerSchema),
 });
 
 const ReactionAttackDamageReductionUnconditionalTriggerSchema = Schema.Struct({
   kind: Schema.Literal("hit_by_attack_roll"),
   requiresVisibleAttacker: exactOptional(Schema.Boolean),
+  damageIncludes: exactOptional(ForbiddenValueSchema),
+  anyDamageTypeAtClassLevel: exactOptional(ForbiddenValueSchema),
 });
 
 const ReactionFallDamageReductionTriggerSchema = Schema.Struct({
@@ -2869,7 +2872,10 @@ const ReactionRollOrDamageReductionModifierSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("attack_damage_reduction"),
-    trigger: ReactionAttackDamageReductionTriggerSchema,
+    trigger: Schema.Union([
+      ReactionAttackDamageReductionFilteredTriggerSchema,
+      ReactionAttackDamageReductionUnconditionalTriggerSchema,
+    ]),
     reduction: Schema.Struct({
       kind: Schema.Literal("dice_plus_ability_modifier_plus_class_level"),
       dice: Schema.Struct({

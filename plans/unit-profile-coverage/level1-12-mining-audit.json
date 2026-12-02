@@ -42,10 +42,10 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 648,
+      "accepted": 649,
       "accepted-no-battle-effect": 471,
       "battle-runtime-required": 27,
-      "owner-evidence-required": 39
+      "owner-evidence-required": 38
     },
     "rowsByCatalogAdmission": {
       "installed": 1007,
@@ -64,10 +64,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 652,
+      "catalog-installed-owner-evidence-present": 653,
       "catalog-installed-owner-evidence-required": 1,
       "catalog-only/dead-for-now": 302,
-      "class-progression-follow-up-required": 18,
+      "class-progression-follow-up-required": 17,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 21,
       "non-runtime": 144
@@ -10173,7 +10173,7 @@
     },
     {
       "axis": "character-level",
-      "candidateUnitId": "fighter_ability_score_improvement_l12",
+      "candidateUnitId": "fighter_ability_score_improvement_l4",
       "category": "class feature",
       "className": "Fighter",
       "concept": "Fighter Ability Score Improvement",
@@ -10183,7 +10183,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:fighter_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10203,22 +10203,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/fighter_ability_score_improvement_l4.json",
+          "state": "authored-record-present",
+          "unitId": "fighter_ability_score_improvement_l4"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "selection-grant-container",
+          "owner": "Character Creation feat grant occurrences plus selected feat Unit profiles",
+          "reason": "The canonical feature owns selection at each authored class grant level. Each selected feat owns execution.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
-          "unitId": "fighter_ability_score_improvement_l12"
+          "state": "installed",
+          "unitId": "fighter_ability_score_improvement_l4"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },

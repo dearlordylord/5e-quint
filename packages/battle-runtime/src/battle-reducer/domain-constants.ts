@@ -506,6 +506,12 @@ export function multiRaySpellAttackRayCount(
     null
   );
 }
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID =
+  holeId("battle:attack-damage-reduction-zero-damage-redirect:decision");
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_INSTANCE =
+  holeInstanceKey(
+    "battle:attack-damage-reduction-zero-damage-redirect:decision",
+  );
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID =
   holeId("battle:attack-damage-reduction-zero-damage-redirect:target");
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_INSTANCE =
@@ -515,6 +521,12 @@ export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID = holeId(
 );
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_INSTANCE =
   holeInstanceKey("battle:attack-damage-reduction-zero-damage-redirect:save");
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID =
+  holeId("battle:attack-damage-reduction-zero-damage-redirect:damage-type");
+export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_INSTANCE =
+  holeInstanceKey(
+    "battle:attack-damage-reduction-zero-damage-redirect:damage-type",
+  );
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID =
   holeId("battle:attack-damage-reduction-zero-damage-redirect:damage");
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_INSTANCE =
