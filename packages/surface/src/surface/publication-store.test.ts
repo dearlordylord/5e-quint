@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import {
   SRD_SURFACE_PUBLICATION_FILE_NAMES,
   type SurfacePublicationArtifacts,
-} from "./publication-artifacts.ts";
+} from "./publication-members.ts";
 import { makeSurfacePublicationStore } from "./publication-store.ts";
 import { PUBLICATION_LEAF, LEASE_FAILURE_PHASES } from "./publication-lease.ts";
 

@@ -21,7 +21,7 @@ import {
   SRD_SURFACE_PUBLICATION_FILE_NAMES,
   SURFACE_PUBLICATION_MEMBERS,
   type SurfacePublicationArtifacts,
-} from "./publication-artifacts.ts";
+} from "./publication-members.ts";
 
 import {
   PUBLICATION_LEAF,
