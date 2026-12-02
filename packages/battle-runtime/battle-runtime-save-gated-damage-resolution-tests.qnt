@@ -6,6 +6,17 @@ module battleRuntimeSaveGatedDamageResolutionTests {
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeSaveGatedDamageResolution.* from "./battle-runtime-save-gated-damage-resolution"
   import battleRuntimeTimedEffects.* from "./battle-runtime-timed-effects"
+  import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
+
+  pure val acidSplashFailedSave: AcidSplashTargetResolution = {
+    savingThrowSucceeded: false,
+    adjustments: Damage::noDamageAdjustmentFacts,
+    concentrationSaveSucceeded: true,
+  }
+  pure val acidSplashSuccessfulSave: AcidSplashTargetResolution = {
+    ...acidSplashFailedSave,
+    savingThrowSucceeded: true,
+  }
 
   run test_mind_spike_failed_save_starts_duration_bearing_concentration = {
     val spiked = resolveMindSpike(initialState, false, 8, true)
@@ -58,11 +69,54 @@ module battleRuntimeSaveGatedDamageResolutionTests {
   }
 
   run test_acid_splash_damage_applies_only_to_failed_saving_throw_targets = {
-    val result = resolveAcidSplash(initialState, false, true, 4, true, true)
+    val result = resolveAcidSplash(initialState, acidSplashSuccessfulSave, acidSplashFailedSave, 4)
     all {
       assert(result.actionAvailable == false),
       assert(result.fighter.hp == 12),
       assert(result.goblin.hp == 6),
+    }
+  }
+
+  run test_acid_splash_shares_one_roll_after_automatic_failure_and_applies_typed_target_adjustments = {
+    val sleepingTarget = {
+      ...initialState,
+      goblin: { ...initialState.goblin, unconscious: true },
+    }
+    val resistantCaster = {
+      ...acidSplashFailedSave,
+      adjustments: Damage::noDamageAdjustmentFacts.with("resistances", Set(Damage::AcidDamage)),
+    }
+    val vulnerableSleepingTarget = {
+      ...acidSplashSuccessfulSave,
+      adjustments: {
+        ...Damage::noDamageAdjustmentFacts,
+        vulnerabilities: Set(Damage::AcidDamage),
+        immunities: Set(Damage::FireDamage),
+      },
+    }
+    val result = resolveAcidSplash(sleepingTarget, resistantCaster, vulnerableSleepingTarget, 3)
+    all {
+      assert(result.fighter.hp == 11),
+      assert(result.goblin.hp == 4),
+      assert(not(result.actionAvailable)),
+      assert(not(battleActorHasCommittedSpellSlotUse(result, Fighter))),
+    }
+  }
+
+  run test_acid_splash_immunity_preserves_target_and_concentration = {
+    val concentratingTarget = {
+      ...initialState,
+      goblin: { ...initialState.goblin, concentrating: true },
+    }
+    val immuneTarget = {
+      ...acidSplashFailedSave,
+      adjustments: Damage::noDamageAdjustmentFacts.with("immunities", Set(Damage::AcidDamage)),
+      concentrationSaveSucceeded: false,
+    }
+    val result = resolveAcidSplash(concentratingTarget, acidSplashSuccessfulSave, immuneTarget, 3)
+    all {
+      assert(result.goblin == concentratingTarget.goblin),
+      assert(not(result.actionAvailable)),
     }
   }
 
@@ -182,7 +236,12 @@ module battleRuntimeSaveGatedDamageResolutionTests {
 
   run test_acid_splash_damage_can_break_target_concentration = {
     val concentratingGoblin = { ...initialState, goblin: { ...initialState.goblin, concentrating: true, activeEffects: Set(GuidanceAbilityCheckBonus({ skill: StealthSkill })) } }
-    val result = resolveAcidSplash(concentratingGoblin, false, true, 4, true, false)
+    val result = resolveAcidSplash(
+      concentratingGoblin,
+      acidSplashSuccessfulSave,
+      { ...acidSplashFailedSave, concentrationSaveSucceeded: false },
+      4,
+    )
     all {
       assert(result.goblin.hp == 6),
       assert(not(result.goblin.concentrating)),

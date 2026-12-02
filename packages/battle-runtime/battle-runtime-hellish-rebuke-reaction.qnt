@@ -12,6 +12,7 @@ module battleRuntimeHellishRebukeReaction {
   import battleRuntimeActorCombatants.* from "./battle-runtime-actor-combatants"
   import battleRuntimeSaveGatedFacts.* from "./battle-runtime-save-gated-facts"
   import battleRuntimeSaveGatedDamageTarget.* from "./battle-runtime-save-gated-damage-target"
+  import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
   import unitFeatureSaveDamageCore as SaveFeatures from "../shared-algebras/proofs/rule-core/unit-feature-save-damage-core"
 
@@ -126,6 +127,7 @@ module battleRuntimeHellishRebukeReaction {
       HellishRebukeSaveGate,
       target,
       damageAfterSave,
+      Damage::noDamageAdjustmentFacts,
       concentrationSaveSucceeded,
       damageSource,
     )
