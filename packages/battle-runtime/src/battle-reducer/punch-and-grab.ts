@@ -123,7 +123,8 @@ function punchAndGrabUse(
     useRef: hit.useRef,
     attackerId: input.attackerId,
     targetId: input.targetId,
-    label: "Punch and Grab target, within reach after the move?",
+    label:
+      "Punch and Grab: confirm the target is within reach or give its distance after the move.",
   });
   return Match.value(facts).pipe(
     Match.discriminator("tag")("atHit", () => grappleUse([steps.grapple])),
@@ -143,28 +144,67 @@ function punchAndGrabUse(
     ),
     Match.discriminator("tag")(
       "fresh",
-      ({ facts: freshFacts }): ChosenTriggeredUse =>
-        hasGrappleReachFact(
-          grappleFactsForUnarmedStrikeHit({
-            ...input,
-            targetSpatialFacts: freshFacts,
-          }),
-          input.attackerId,
-          input.targetId,
-        )
-          ? grappleUse([steps.reach, steps.grapple])
-          : {
-              followUps: [steps.reach],
-              run: (state) => ({
-                tag: "ok",
-                state: punchAndGrabSpent(state, hit.attackerId),
-                shovePushes: [],
-                movedCreatureIds: [],
-              }),
-            },
+      ({ facts: freshFacts }): ChosenTriggeredUse => {
+        const reach = freshGrappleReach(input, hit.link, freshFacts);
+        if (reach === "withinReach")
+          return grappleUse([steps.reach, steps.grapple]);
+        return {
+          followUps: [steps.reach],
+          run: (state) =>
+            reach === "outOfReach"
+              ? {
+                  tag: "ok",
+                  state: punchAndGrabSpent(state, hit.attackerId),
+                  shovePushes: [],
+                  movedCreatureIds: [],
+                }
+              : {
+                  tag: "invalid",
+                  message:
+                    "Punch and Grab requires consistent fresh reach facts for the attacker and target.",
+                },
+        };
+      },
     ),
     Match.exhaustive,
   );
+}
+
+function freshGrappleReach(
+  input: PunchAndGrabHitInput,
+  link: BattleGrappleLink,
+  facts: readonly BattleTargetSpatialFact[],
+): "withinReach" | "outOfReach" | "invalid" {
+  const distances = facts.filter(
+    (fact) => fact.kind === "attackTargetDistance",
+  );
+  const reachFacts = facts.filter((fact) =>
+    hasGrappleReachFact([fact], input.attackerId, input.targetId),
+  );
+  if (distances.length + reachFacts.length !== facts.length) return "invalid";
+  if (distances.length === 0)
+    return reachFacts.length > 0 ? "withinReach" : "invalid";
+  if (
+    distances.some(
+      (fact) =>
+        attackTargetDistanceFeet(
+          [fact],
+          input.attackerId,
+          input.targetId,
+          input.attack,
+        ) === null,
+    )
+  )
+    return "invalid";
+  const distance = attackTargetDistanceFeet(
+    distances,
+    input.attackerId,
+    input.targetId,
+    input.attack,
+  );
+  if (distance === null) return "invalid";
+  if (distance <= link.reachFeet) return "withinReach";
+  return reachFacts.length === 0 ? "outOfReach" : "invalid";
 }
 
 function resolvePunchAndGrab(
