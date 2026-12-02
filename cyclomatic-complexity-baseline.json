@@ -57,9 +57,7 @@
       "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 9,
       "module/binding:brutalStrikeSelection": 10,
       "module/binding:resolveAdditionalWeaponAttackDamage": 9,
-      "module/binding:resolveHuntersPreyHordeBreakerAfterPrimaryDamage": 21,
-      "module/binding:resolveSelectedAttackBeforeDamage": 181,
-      "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
+      "module/binding:resolveSelectedAttackBeforeDamage": 181
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
       "module/binding:classFeatureExtraAttackForActor": 10,

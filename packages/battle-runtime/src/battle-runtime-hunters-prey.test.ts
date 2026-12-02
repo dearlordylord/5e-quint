@@ -80,9 +80,11 @@ import {
   type BattleTargetSpatialFact,
 } from "./index.ts";
 import {
+  boonOfCombatProwessUnitId,
   fighterRemarkableAthleteUnitId,
   huntersPreyUnsupportedDamageDieUnit,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import { combatProwessBattleUnitRef } from "./unit-profile-admission-feature-fixture.test-support.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
 import {
@@ -1086,6 +1088,136 @@ describe("battle runtime: Hunter's Prey", () => {
     expect(
       resolved.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,
     ).toHaveLength(1);
+  });
+
+  test("Horde Breaker's attack can take a miss-to-hit replacement after a miss", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-hunters-prey-horde-breaker-peerless-aim"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            combatProwessBattleUnitRef(),
+          ],
+          attack: testLongswordAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        statBlockCreatureInit({
+          combatantId: skeletonId,
+          statBlockName: "Second Target",
+          initiative: 9,
+        }),
+      ],
+    });
+    const { state } = session;
+    const peerlessAim = requireCharacterUnitProcedureRefForTest(
+      session,
+      fighterId,
+      boonOfCombatProwessUnitId,
+    );
+    const subject = fighterAttackSubject(state, "Longsword");
+    const primaryTarget = attackInitialTargetHole(state, subject);
+    const primaryRoll = attackRollHoleAfterTarget(
+      state,
+      primaryTarget,
+      subject,
+      goblinId,
+    );
+    const missed = [
+      attackTargetFill(
+        primaryTarget,
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(subject),
+      ),
+      attackRollFill(primaryRoll, { total: 5, naturalD20: 2 }),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({ state, subject, fills: missed }),
+      "unitFeatureDecision",
+    );
+    const used = [...missed, unitFeatureDecisionFill(decision, "use")];
+    const target = requireHole(
+      resolveBattleSubject({ state, subject, fills: used }),
+      "targetChoice",
+    );
+    const targeted = [
+      ...used,
+      targetFill(target, skeletonId, [
+        attackTargetSpatialFact(
+          fighterId,
+          skeletonId,
+          attackExecutionSelectionForSubjectForTest(subject),
+        ),
+        {
+          kind: "hordeBreakerSecondTargetEligible",
+          attackerId: fighterId,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForSpellHoleForTest(target),
+          originalTargetId: goblinId,
+          secondTargetId: skeletonId,
+        },
+      ]),
+    ];
+    const hordeRoll = requireHole(
+      resolveBattleSubject({ state, subject, fills: targeted }),
+      "attackRoll",
+    );
+    expect(hordeRoll).toMatchObject({
+      missToHitReplacements: [{ procedureRef: peerlessAim }],
+    });
+    const hitRoll = attackRollFill(hordeRoll, { total: 15, naturalD20: 10 });
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...targeted,
+          {
+            ...hitRoll,
+            value: {
+              ...hitRoll.value,
+              missToHitReplacementProcedureRef: peerlessAim,
+            },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Attack-roll miss-to-hit replacement can only be selected after a miss.",
+    });
+    const missedRoll = attackRollFill(hordeRoll, { total: 5, naturalD20: 2 });
+    const replaced = [
+      ...targeted,
+      {
+        ...missedRoll,
+        value: {
+          ...missedRoll.value,
+          missToHitReplacementProcedureRef: peerlessAim,
+        },
+      },
+    ];
+    const damage = requireHole(
+      resolveBattleSubject({ state, subject, fills: replaced }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...replaced, damageRollFillWithGroups(damage, [[1]])],
+      }),
+    );
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(6));
+    expect(
+      resolved.state.combatants
+        .get(fighterId)
+        ?.attackRollMissToHitReplacementsUsedSinceTurnStart.map(
+          (usage) => usage.procedureRef,
+        ),
+    ).toEqual([peerlessAim]);
   });
 
   test("Horde Breaker resets on the Ranger's next turn", () => {

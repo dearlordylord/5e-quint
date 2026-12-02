@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { Match } from "effect";
+import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { qualifyAttackEnemyProximity } from "./attack-spatial.ts";
@@ -1021,32 +1022,6 @@ export function weaponMasteryCleaveAttackRollHole(
   };
 }
 
-export function weaponMasteryCleaveDamageHole(
-  attack: CharacterWeaponAttackActionOption,
-  critical: boolean,
-  attackRoll: BattleAttackRollResult,
-  eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
-): BattleDamageRollHole {
-  const expression = weaponAttackDamageExpression(attack, critical, attackRoll);
-  const damageDieFloorProcedureRefs = attackDamageDieFloorChoiceProcedureRefs(
-    eligibleAttackDamageDieFloorChoiceProcedureRefs,
-  );
-  return {
-    kind: "rolledDice",
-    holeId: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
-    holeInstanceKey: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_INSTANCE,
-    label: `Cleave damage (${expression})`,
-    attack,
-    critical,
-    damageDice: attackDamageDiceRequest({ attack, critical, attackRoll }),
-    ...(damageDieFloorProcedureRefs === null
-      ? {}
-      : {
-          attackDamageDieFloorChoiceProcedureRefs: damageDieFloorProcedureRefs,
-        }),
-  };
-}
-
 /**
  * The attack a follow-up attack makes with the same weapon. Its damage takes
  * the attack's ability modifier as the follow-up attack says.
@@ -1157,51 +1132,59 @@ export function huntersPreyHordeBreakerAttackRollHole(
   };
 }
 
-export function huntersPreyHordeBreakerDamageHole(
-  attack: CharacterWeaponAttackActionOption,
-  critical: boolean,
-  attackRoll: BattleAttackRollResult,
-  attackDamageRiders: readonly AttackDamageRider[] = [],
-  spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
-  ongoingDamageModifier = 0,
-  eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
+/** What a follow-up attack's damage roll asks for once the attack hits. */
+export type FollowUpAttackDamageRequest = {
+  readonly attack: CharacterWeaponAttackActionOption;
+  readonly critical: boolean;
+  readonly attackRoll: BattleAttackRollResult;
+  readonly attackDamageRiders: readonly AttackDamageRider[];
+  readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
+  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  /** The ongoing features' bonus to the damage, such as Rage Damage. */
+  readonly ongoingDamageModifier: number;
+  readonly damageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[];
+};
+
+/** The damage roll hole of Cleave's or Horde Breaker's attack. */
+export function followUpAttackDamageHole(
+  procedure: FollowUpAttackProcedure,
+  request: FollowUpAttackDamageRequest,
 ): BattleDamageRollHole {
+  const { attack, critical, attackRoll } = request;
   const expression = weaponAttackDamageExpression(
     attack,
     critical,
     attackRoll,
-    attackDamageRiders,
-    spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
-    ongoingDamageModifier,
+    request.attackDamageRiders,
+    request.spellWeaponDamageRiders,
+    request.spellMarkedDamageRiders,
+    request.ongoingDamageModifier,
   );
   const damageDieFloorProcedureRefs = attackDamageDieFloorChoiceProcedureRefs(
-    eligibleAttackDamageDieFloorChoiceProcedureRefs,
+    request.damageDieFloorChoiceProcedureRefs,
   );
   return {
     kind: "rolledDice",
-    holeId: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-    holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_INSTANCE,
-    label: `Horde Breaker damage (${expression})`,
+    ...followUpAttackDamageHoleIdentity(procedure),
+    label: `${followUpAttackName(procedure)} damage (${expression})`,
     attack,
     critical,
     damageDice: attackDamageDiceRequest({
       attack,
       critical,
       attackRoll,
-      attackDamageRiders,
-      spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      attackDamageRiders: request.attackDamageRiders,
+      spellWeaponDamageRiders: request.spellWeaponDamageRiders,
+      spellMarkedDamageRiders: request.spellMarkedDamageRiders,
     }),
-    ...nonEmptyArrayProperty("attackDamageRiders", attackDamageRiders),
+    ...nonEmptyArrayProperty("attackDamageRiders", request.attackDamageRiders),
     ...nonEmptyArrayProperty(
       "spellWeaponDamageRiders",
-      spellWeaponDamageRiders,
+      request.spellWeaponDamageRiders,
     ),
     ...nonEmptyArrayProperty(
       "spellMarkedDamageRiders",
-      spellMarkedDamageRiders,
+      request.spellMarkedDamageRiders,
     ),
     ...(damageDieFloorProcedureRefs === null
       ? {}
@@ -1209,6 +1192,32 @@ export function huntersPreyHordeBreakerDamageHole(
           attackDamageDieFloorChoiceProcedureRefs: damageDieFloorProcedureRefs,
         }),
   };
+}
+
+/** The name a follow-up attack's holes are labelled with. */
+export function followUpAttackName(procedure: FollowUpAttackProcedure): string {
+  return Match.value(procedure).pipe(
+    Match.when("weaponMasteryCleave", () => "Cleave"),
+    Match.when("huntersPreyHordeBreaker", () => "Horde Breaker"),
+    Match.exhaustive,
+  );
+}
+
+/** The ids of a follow-up attack's damage roll hole. */
+export function followUpAttackDamageHoleIdentity(
+  procedure: FollowUpAttackProcedure,
+): Pick<BattleDamageRollHole, "holeId" | "holeInstanceKey"> {
+  return Match.value(procedure).pipe(
+    Match.when("weaponMasteryCleave", () => ({
+      holeId: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
+      holeInstanceKey: WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_INSTANCE,
+    })),
+    Match.when("huntersPreyHordeBreaker", () => ({
+      holeId: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
+      holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_INSTANCE,
+    })),
+    Match.exhaustive,
+  );
 }
 
 type AdditionalWeaponAttackTargetAdmission = NonNullable<
