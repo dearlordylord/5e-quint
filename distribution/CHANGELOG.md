@@ -13,8 +13,8 @@
   ordered before Punch and Grab or Push moved or pushed the attacker or the
   target, that use first asks a `targetChoice` follow-up naming the target
   again for fresh table facts. Punch and Grab reads them as the hit's facts
-  are read; out of reach, the grapple can't happen and Punch and Grab is not
-  used (A89). Push needs a fresh `weaponMasteryPushDisposition` fact. A point
+  are read; out of reach, the grapple can't happen but Punch and Grab is spent
+  for the turn (A89). Push needs a fresh `weaponMasteryPushDisposition` fact. A point
   with one use asks for no order, and an order there, or one naming another
   hole of the point, is invalid (ASSUMPTIONS.md A88).
 

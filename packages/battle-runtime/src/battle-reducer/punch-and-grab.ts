@@ -54,8 +54,8 @@ type PunchAndGrabHit = {
  * before it at the point moved or pushed the attacker or the target: then the
  * use first names its target again for fresh table facts, read as the hit's
  * facts are (a `grappleTargetWithinReach` fact, or a distance within the
- * Unarmed Strike's reach). Out of reach, the grapple can't happen and the
- * benefit is not used (ASSUMPTIONS.md A89). The grapple's hold (hand, escape
+ * Unarmed Strike's reach). Out of reach, the grapple can't happen, but the
+ * once-per-turn benefit is spent (ASSUMPTIONS.md A89). The grapple's hold (hand, escape
  * DC, reach) doesn't depend on where the creatures stand, so the hit's link
  * stands.
  */
@@ -157,7 +157,7 @@ function punchAndGrabUse(
               followUps: [steps.reach],
               run: (state) => ({
                 tag: "ok",
-                state,
+                state: punchAndGrabSpent(state, hit.attackerId),
                 shovePushes: [],
                 movedCreatureIds: [],
               }),
@@ -185,16 +185,7 @@ function resolvePunchAndGrab(
   if (Result.isFailure(admission)) {
     return { tag: "invalid", message: admission.failure };
   }
-  const usedState = {
-    ...state,
-    currentTurnResources: {
-      ...state.currentTurnResources,
-      grapplerPunchAndGrabUsedThisTurn: [
-        ...state.currentTurnResources.grapplerPunchAndGrabUsedThisTurn,
-        hit.attackerId,
-      ],
-    },
-  };
+  const usedState = punchAndGrabSpent(state, hit.attackerId);
   return {
     tag: "ok",
     state: applyGrappleSavingThrowOutcome({
@@ -205,6 +196,23 @@ function resolvePunchAndGrab(
     }),
     shovePushes: [],
     movedCreatureIds: [],
+  };
+}
+
+/** Punch and Grab's once-per-turn benefit, spent by the attacker. */
+function punchAndGrabSpent(
+  state: BattleState,
+  attackerId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    currentTurnResources: {
+      ...state.currentTurnResources,
+      grapplerPunchAndGrabUsedThisTurn: [
+        ...state.currentTurnResources.grapplerPunchAndGrabUsedThisTurn,
+        attackerId,
+      ],
+    },
   };
 }
 

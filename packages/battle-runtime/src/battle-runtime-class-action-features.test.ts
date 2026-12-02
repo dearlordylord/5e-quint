@@ -4698,7 +4698,7 @@ describe("battle runtime: class action features", () => {
       choices: [goblinId],
       requiresTableSpatialFact: true,
     });
-    // Pushed out of reach: no grapple, and Punch and Grab is not used.
+    // Pushed out of reach: no grapple, but Punch and Grab is spent.
     const outOfReach = [
       ...brutalStrikeFirst,
       {
@@ -4731,7 +4731,7 @@ describe("battle runtime: class action features", () => {
     ).toEqual([]);
     expect(
       notGrappled.state.currentTurnResources.grapplerPunchAndGrabUsedThisTurn,
-    ).toEqual([]);
+    ).toEqual([fighterId]);
     // Still within reach: the grapple's save is asked, and the grapple holds.
     const withinReach = [
       ...brutalStrikeFirst,

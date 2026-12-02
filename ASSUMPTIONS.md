@@ -909,13 +909,13 @@ of optional uses commit to them before the order is played out or as each
 comes up. The model asks each when its turn comes, so a player chooses with
 what they know at that moment.
 
-## A89: Punch and Grab out of reach after an earlier use's move is not used
+## A89: Punch and Grab out of reach after an earlier use's move is spent without a grapple
 
 **Assumption:** When a use ordered before Punch and Grab at a hit (A88) moves
 or pushes the attacker or the target, and the table's fresh facts no longer
-put the target within the grappler's reach, the Grapple option can't be used:
-no saving throw is made, the target isn't Grappled, and the once-per-turn
-benefit is not spent.
+put the target within the grappler's reach, the Grapple option can't grapple:
+no saving throw is made and the target isn't Grappled, but the once-per-turn
+benefit is spent, since the attacker chose to use it.
 
 **Rules basis / gap:** `.references/srd-5.2.1/feats.md`, Punch and Grab: "you
 can use both the Damage and the Grapple option. You can use this benefit only
@@ -924,5 +924,5 @@ melee attack that grapples "a target within 5 feet of you"; Grappling: the
 condition "also ends if the distance between the Grappled target and the
 grappler exceeds the grapple's range". The rules don't say whether a Grapple
 option whose target is already out of reach is used up, or grapples and ends
-at once. The model treats it as an option that can't be used, since its target
-is no longer within reach when it would happen.
+at once. The model spends the benefit when its owner chooses it, so a choice
+that turns out to have no target within reach is still the turn's one use.
