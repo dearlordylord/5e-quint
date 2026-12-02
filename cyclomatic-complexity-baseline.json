@@ -61,9 +61,6 @@
       "module/binding:resolveSelectedAttackProcedure": 182,
       "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
     },
-    "packages/battle-runtime/src/battle-reducer/attack-offhand.ts": {
-      "module/binding:resolveBonusActionAttack": 76
-    },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
       "module/binding:classFeatureExtraAttackForActor": 10,
       "module/binding:resolveEscapeSpellRestraint": 14,
