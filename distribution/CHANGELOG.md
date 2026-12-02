@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Weapon Mastery properties are now Triggered Uses, asked at the point of the
+  attack where they fire. Push, Topple and Slow, whose text says "you can", are
+  each offered with a new `triggeredUseDecision` hole (choices `use` and
+  `decline`, the use's `useRef` and `actorId`, and its `point`: the attack
+  roll hole and the outcome `attackHit`, `attackMissed` or
+  `attackDamageDealt`); Sap just happens. Graze's decision moves from a
+  `unitFeatureDecision` hole to this hole. A chosen Topple then asks for its
+  Constitution saving throw, which must have the target's outcome: a Topple is
+  declined with the decision, no longer with an empty save. Push and Slow,
+  which applied whenever they could, are now asked. Opportunity Attacks,
+  readied attacks and other Reaction attacks now apply Push, Topple, Sap and
+  Slow as well as Graze. Push is offered only against a creature that is
+  Large or smaller. A decision or save that no Outcome Point of the attack
+  asked for is an invalid fill. Saved battles and continuations that hold a
+  Graze decision or a Topple save must be migrated by hand.
+
 - Open Hand Technique now says when it fires with an Attack Outcome Trigger:
   `attack_hit` on a creature with an attack granted by Flurry of Blows. This
   replaces the trigger kind `hit_with_attack_granted_by` and its

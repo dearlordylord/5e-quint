@@ -131,6 +131,7 @@ import type {
   BattlePendingAttackDamageReduction,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
+  BattleShovePushOutcome,
   BattleState,
   BattleTargetSpatialFact,
   WeaponDamageDiceRollChoiceFill,
@@ -147,9 +148,16 @@ import {
 } from "./readied-attack-weapon-change.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 import {
-  WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
-  WEAPON_MASTERY_GRAZE_DECISION_HOLE_INSTANCE,
-} from "./domain-constants.ts";
+  participantAfterHitUses,
+  resolveWeaponMasteryDamageDealtUses,
+  resolveWeaponMasteryHitUses,
+  weaponMasteryDamageDealtUsesWithoutDamageIssue,
+} from "./weapon-mastery-uses.ts";
+import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./domain-constants.ts";
+import {
+  triggeredUseFillsArePresent,
+  triggeredUseFillsNameAttack,
+} from "./triggered-use-stage.ts";
 
 const byReactionAttackDamagePathKind = Match.discriminator("kind");
 
@@ -286,7 +294,7 @@ function reactionAttackMissingRollResult(
   if (
     input.fillSet.damageRoll != null ||
     input.fillSet.damageDispositionFilled ||
-    input.fillSet.weaponMasteryGrazeDecision !== undefined
+    triggeredUseFillsArePresent(input.fillSet.triggeredUseFills)
   ) {
     return invalidResult(
       input.input.state,
@@ -1104,39 +1112,112 @@ function resolveReactionAttackDamagePath(
       `${input.context.commandLabel} damage can only be filled after a hit.`,
     );
   }
-  return Match.value(
-    resolveWeaponMasteryGraze({
-      state: input.context.input.state,
-      attacker: input.context.reactor,
-      attack: input.attack,
-      grantedBy: attackGrantForHostSubject(input.context.input.subject),
-      hit: input.hit,
-      decision: input.fillSet.weaponMasteryGrazeDecision,
-      decisionHole: {
-        holeId: WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
-        holeInstanceKey: WEAPON_MASTERY_GRAZE_DECISION_HOLE_INSTANCE,
-      },
-    }),
-  ).pipe(
-    Match.when({ tag: "needsDecision" }, ({ hole }) =>
-      needsHolesResult(input.attackRolledState, input.context.input.subject, [
-        hole,
-      ]),
+  const hitUses = reactionAttackHitUses(input);
+  if (hitUses.tag === "result") return hitUses.result;
+  const { afterHitUses } = hitUses;
+  return withReactionAttackShovePushes(
+    Match.value(
+      resolveWeaponMasteryGraze({
+        state: afterHitUses.attackRolledState,
+        attacker: input.context.reactor,
+        attack: input.attack,
+        grantedBy: attackGrantForHostSubject(input.context.input.subject),
+        hit: input.hit,
+        attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+        fills: input.fillSet.triggeredUseFills,
+      }),
+    ).pipe(
+      Match.when({ tag: "needsDecision" }, ({ hole }) =>
+        needsHolesResult(
+          afterHitUses.attackRolledState,
+          input.context.input.subject,
+          [hole],
+        ),
+      ),
+      Match.when({ tag: "invalid" }, ({ message }) =>
+        invalidResult(input.context.input.state, "invalidFill", message),
+      ),
+      Match.when({ tag: "damage" }, ({ damageByType }) =>
+        resolveReactionAttackGrazeDamage(afterHitUses, damageByType),
+      ),
+      Match.when({ tag: "declined" }, () =>
+        resolveReactionAttackMiss(afterHitUses),
+      ),
+      Match.when({ tag: "notApplicable" }, () =>
+        input.hit
+          ? resolveReactionAttackHitDamagePath(afterHitUses)
+          : resolveReactionAttackMiss(afterHitUses),
+      ),
+      Match.exhaustive,
     ),
-    Match.when({ tag: "invalid" }, ({ message }) =>
-      invalidResult(input.context.input.state, "invalidFill", message),
-    ),
-    Match.when({ tag: "damage" }, ({ damageByType }) =>
-      resolveReactionAttackGrazeDamage(input, damageByType),
-    ),
-    Match.when({ tag: "declined" }, () => resolveReactionAttackMiss(input)),
-    Match.when({ tag: "notApplicable" }, () =>
-      input.hit
-        ? resolveReactionAttackHitDamagePath(input)
-        : resolveReactionAttackMiss(input),
-    ),
-    Match.exhaustive,
+    hitUses.shovePushes,
   );
+}
+
+/**
+ * The reaction attack's uses at its hit point (Push, Topple, Sap), or the
+ * result that stops it first: their decision or save hole, or a fill they
+ * can't take.
+ */
+function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | {
+      readonly tag: "ok";
+      readonly afterHitUses: ReactionAttackDamagePathInput;
+      readonly shovePushes: readonly BattleShovePushOutcome[];
+    } {
+  const hitUses = resolveWeaponMasteryHitUses({
+    state: input.attackRolledState,
+    attacker: input.context.reactor,
+    target: input.target,
+    attack: input.attack,
+    grantedBy: attackGrantForHostSubject(input.context.input.subject),
+    hit: input.hit,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    targetSpatialFacts: input.context.targetSpatialFacts,
+    fills: input.fillSet.triggeredUseFills,
+  });
+  if (hitUses.tag === "invalid") {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.context.input.state,
+        "invalidFill",
+        hitUses.message,
+      ),
+    };
+  }
+  if (hitUses.tag === "needsHoles") {
+    return {
+      tag: "result",
+      result: needsHolesResult(
+        input.attackRolledState,
+        input.context.input.subject,
+        hitUses.holes,
+      ),
+    };
+  }
+  return {
+    tag: "ok",
+    afterHitUses: {
+      ...input,
+      attackRolledState: hitUses.state,
+      target: participantAfterHitUses(hitUses.state, input.target),
+    },
+    shovePushes: hitUses.shovePushes,
+  };
+}
+
+function withReactionAttackShovePushes(
+  result: BattleResolutionResult,
+  shovePushes: readonly BattleShovePushOutcome[],
+): BattleResolutionResult {
+  return result.tag === "resolved" && shovePushes.length > 0
+    ? {
+        ...result,
+        shovePushes: [...(result.shovePushes ?? []), ...shovePushes],
+      }
+    : result;
 }
 
 function resolveReactionAttackGrazeDamage(
@@ -1151,6 +1232,7 @@ function resolveReactionAttackGrazeDamage(
     fillSet: input.fillSet,
     targetSpatialFacts: input.context.targetSpatialFacts,
     preConsumptionState: input.attackRolledState,
+    attacker: input.context.reactor,
     target: input.target,
     attack: input.attack,
     effectiveAttackRoll: input.effectiveAttackRoll,
@@ -1200,6 +1282,10 @@ function resolveReactionAttackMiss(
   const relationshipIssue =
     fillSet.damageRelationshipDecisions.unexpectedFillForAbsentEvent(
       ATTACK_ROLL_HOLE_ID,
+    ) ??
+    weaponMasteryDamageDealtUsesWithoutDamageIssue(
+      fillSet.triggeredUseFills,
+      ATTACK_ROLL_HOLE_ID,
     );
   if (relationshipIssue !== null) {
     return invalidResult(
@@ -1247,6 +1333,7 @@ function resolveReactionAttackFixedDamage(
     fillSet,
     targetSpatialFacts: context.targetSpatialFacts,
     preConsumptionState: attackRolledState,
+    attacker: input.context.reactor,
     target: input.target,
     attack: input.attack,
     effectiveAttackRoll: input.effectiveAttackRoll,
@@ -1389,6 +1476,7 @@ function resolveReactionAttackRolledDamage(
     fillSet,
     targetSpatialFacts: context.targetSpatialFacts,
     preConsumptionState: attackRolledState,
+    attacker: input.context.reactor,
     target: input.target,
     attack: input.attack,
     effectiveAttackRoll: input.effectiveAttackRoll,
@@ -1413,6 +1501,7 @@ function resolveReactionAttackDamageTransaction(input: {
   readonly fillSet: ResolvedAttackFillSet;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly preConsumptionState: BattleState;
+  readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
   readonly attack: BoundSupportedAttackActionOption;
   readonly effectiveAttackRoll: BattleAttackRollResult;
@@ -1736,27 +1825,15 @@ function resolveReactionAttackDamageTransaction(input: {
     Match.exhaustive,
   );
 
-  if (afterDamagePath.tag === "needsHoles") {
-    return needsHolesResult(
-      preConsumptionState,
-      resolutionInput.subject,
-      afterDamagePath.holes,
-    );
-  }
-
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (afterDamagePath.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      resolutionInput.state,
-      "invalidFill",
-      afterDamagePath.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  const damageDealtUses = reactionAttackDamageDealtUses({
+    ...input,
+    afterDamagePath,
+    damageAmount: Number(reducedDamageAmount),
+  });
+  if (damageDealtUses.tag === "result") return damageDealtUses.result;
 
   const afterDamageReactionWindow = maybeOpenInterruptWindow(
-    afterDamagePath.state,
+    damageDealtUses.state,
     {
       trigger: "afterDamage",
       damageSourceId: subject.reactorId,
@@ -1780,9 +1857,79 @@ function resolveReactionAttackDamageTransaction(input: {
 
   return {
     tag: "resolved",
-    state: afterDamagePath.state,
-    snapshot: snapshotBattle(afterDamagePath.state),
+    state: damageDealtUses.state,
+    snapshot: snapshotBattle(damageDealtUses.state),
   };
+}
+
+/**
+ * The reaction attack's uses at its damage-dealt point (Slow), or the result
+ * that stops it first: their decision hole, or a fill they can't take.
+ */
+function reactionAttackDamageDealtUses(
+  input: Parameters<typeof resolveReactionAttackDamageTransaction>[0] & {
+    readonly afterDamagePath:
+      | { readonly tag: "ok"; readonly state: BattleState }
+      | ReturnType<typeof resolveCunningStrikeAfterAttackDamage>;
+    readonly damageAmount: number;
+  },
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | { readonly tag: "ok"; readonly state: BattleState } {
+  const { afterDamagePath } = input;
+  if (afterDamagePath.tag === "needsHoles") {
+    return {
+      tag: "result",
+      result: needsHolesResult(
+        input.preConsumptionState,
+        input.resolutionInput.subject,
+        afterDamagePath.holes,
+      ),
+    };
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (afterDamagePath.tag === "invalid") {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.resolutionInput.state,
+        "invalidFill",
+        afterDamagePath.message,
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const uses = resolveWeaponMasteryDamageDealtUses({
+    state: afterDamagePath.state,
+    attacker: input.attacker,
+    target: input.target,
+    attack: input.attack,
+    grantedBy: attackGrantForHostSubject(input.resolutionInput.subject),
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    fills: input.fillSet.triggeredUseFills,
+    damageAmount: input.damageAmount,
+  });
+  if (uses.tag === "needsHoles") {
+    return {
+      tag: "result",
+      result: needsHolesResult(
+        input.preConsumptionState,
+        input.resolutionInput.subject,
+        uses.holes,
+      ),
+    };
+  }
+  if (uses.tag === "invalid") {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.resolutionInput.state,
+        "invalidFill",
+        uses.message,
+      ),
+    };
+  }
+  return uses;
 }
 
 function reactionAttackDistanceFacts(
@@ -1814,7 +1961,12 @@ function reactionAttackFillIssue(
     return `${attackLabel} target is fixed by the reaction trigger.`;
   }
   /* v8 ignore stop -- @preserve */
-  if (fillSet.huntersPreyHordeBreakerGrazeDecision !== undefined) {
+  if (
+    triggeredUseFillsNameAttack(
+      fillSet.triggeredUseFills,
+      HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+    )
+  ) {
     return `${attackLabel} does not include a Horde Breaker attack.`;
   }
   return null;

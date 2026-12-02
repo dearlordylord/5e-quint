@@ -11605,13 +11605,26 @@ describe("Character Build battle projection", () => {
       }),
       "attackRoll",
     );
+    const hitFills = [
+      targetFill(target, targetId, [meleeReachFact]),
+      attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+    ];
+    const toppleDecision = requireHole(
+      resolveBattleSubject({ state: state.state, subject, fills: hitFills }),
+      "triggeredUseDecision",
+    );
+    expect(toppleDecision).toMatchObject({ label: "Use Topple" });
     const toppleSave = requireHole(
       resolveBattleSubject({
         state: state.state,
         subject,
         fills: [
-          targetFill(target, targetId, [meleeReachFact]),
-          attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+          ...hitFills,
+          {
+            kind: "triggeredUseDecision",
+            holeId: toppleDecision.holeId,
+            value: "use",
+          },
         ],
       }),
       "savingThrowOutcome",

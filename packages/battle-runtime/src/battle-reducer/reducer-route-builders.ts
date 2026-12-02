@@ -118,6 +118,18 @@ export function battleReducerRouteHolesForResolution(
   );
 }
 
+/** The use-or-decline decision kinds, each routed as itself. */
+const USE_DECISION_ROUTE_KINDS = [
+  "triggeredUseDecision",
+  "unitFeatureDecision",
+] as const;
+
+function isUseDecisionRouteKind(
+  kind: string,
+): kind is (typeof USE_DECISION_ROUTE_KINDS)[number] {
+  return (USE_DECISION_ROUTE_KINDS as readonly string[]).includes(kind);
+}
+
 export function battleReducerRouteHole(
   hole: BattleHole,
 ): readonly BattleReducerRouteHole[] {
@@ -149,7 +161,7 @@ export function battleReducerRouteHole(
   if (family === "spellTargetAllocation") return ["spellTargetAllocation"];
   if (family === "spellTargetList") return ["spellTargetList"];
   if (family === "targetChoice") return ["targetChoice"];
-  if (family === "unitFeatureDecision") return ["unitFeatureDecision"];
+  if (isUseDecisionRouteKind(family)) return [family];
   if (family === "wildShapeEquipmentDisposition") {
     return ["wildShapeEquipmentDisposition"];
   }
@@ -185,7 +197,7 @@ export function battleReducerRouteFill(
   if (kind === "spellTargetAllocation") return "spellTargetAllocation";
   if (kind === "spellTargetList") return "spellTargetList";
   if (kind === "targetChoice") return "targetChoice";
-  if (kind === "unitFeatureDecision") return "unitFeatureDecision";
+  if (isUseDecisionRouteKind(kind)) return kind;
   if (kind === "wildShapeEquipmentDisposition") {
     return "wildShapeEquipmentDisposition";
   }

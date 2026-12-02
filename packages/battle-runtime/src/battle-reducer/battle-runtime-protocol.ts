@@ -30,6 +30,7 @@ import type {
   BattleFill,
   BattleRolledDiceFill,
   BattleTargetSpatialFact,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
 import type { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
@@ -254,9 +255,8 @@ export type AttackFillSet =
       readonly attackDamageReductionRedirectDamage:
         | BattleRolledDiceFill
         | undefined;
-      readonly weaponMasteryToppleSavingThrow:
-        | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-        | undefined;
+      /** Fills for the uses the attack's Outcome Points offered. */
+      readonly triggeredUseFills: TriggeredUseFills;
       readonly tacticalMasterReplacementDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
@@ -342,12 +342,6 @@ export type AttackFillSet =
         | undefined;
       readonly grapplerPunchAndGrabOutcome:
         | Extract<BattleFill, { readonly kind: "grappleOutcome" }>
-        | undefined;
-      readonly weaponMasteryGrazeDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly huntersPreyHordeBreakerGrazeDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
     }
   | { readonly tag: "invalid"; readonly message: string };

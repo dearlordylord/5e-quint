@@ -396,7 +396,23 @@ describe("manual MCP battle surface coverage", () => {
       18,
       12,
     );
-    expect(afterToppleRoll).toMatchObject({
+    const toppleDecision = requireHole(
+      requireBattleHoles(afterToppleRoll).holes,
+      "triggeredUseDecision",
+    );
+    expect(toppleDecision).toMatchObject({
+      label: "Use Topple",
+      choices: ["use", "decline"],
+    });
+    const afterToppleDecision = call(toppleRoot, "fill_battle_hole", {
+      subject: requireBattleHoles(afterToppleRoll).replaySubject,
+      fill: {
+        kind: "triggeredUseDecision",
+        holeId: toppleDecision.holeId,
+        value: "use",
+      },
+    });
+    expect(afterToppleDecision).toMatchObject({
       result: { tag: "needsHoles" },
       envelope: {
         frontier: {
@@ -513,7 +529,7 @@ describe("manual MCP battle surface coverage", () => {
     );
     const grazeDecision = requireHole(
       requireBattleHoles(afterMiss).holes,
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(grazeDecision).toMatchObject({
       label: "Use Graze",
@@ -522,7 +538,7 @@ describe("manual MCP battle surface coverage", () => {
     const afterGrazeDecision = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(afterMiss).replaySubject,
       fill: {
-        kind: "unitFeatureDecision",
+        kind: "triggeredUseDecision",
         holeId: grazeDecision.holeId,
         value: "use",
       },
@@ -660,7 +676,7 @@ describe("manual MCP battle surface coverage", () => {
     });
     const graze = requireHole(
       requireBattleHoles(missed).holes,
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(graze).toMatchObject({
       label: "Use Graze",
@@ -668,7 +684,11 @@ describe("manual MCP battle surface coverage", () => {
     });
     const resolved = call(root, "fill_battle_hole", {
       subject: requireBattleHoles(missed).replaySubject,
-      fill: { kind: "unitFeatureDecision", holeId: graze.holeId, value: "use" },
+      fill: {
+        kind: "triggeredUseDecision",
+        holeId: graze.holeId,
+        value: "use",
+      },
     });
     expect(resolved.result.tag).toBe("resolved");
     expect(resolved.envelope.checkpoint.combatants).toEqual(
@@ -730,12 +750,12 @@ describe("manual MCP battle surface coverage", () => {
       );
       const primary = requireHole(
         requireBattleHoles(missed).holes,
-        "unitFeatureDecision",
+        "triggeredUseDecision",
       );
       const afterPrimary = call(root, "fill_battle_hole", {
         subject: requireBattleHoles(missed).replaySubject,
         fill: {
-          kind: "unitFeatureDecision",
+          kind: "triggeredUseDecision",
           holeId: primary.holeId,
           value: primaryChoice,
         },
@@ -794,7 +814,7 @@ describe("manual MCP battle surface coverage", () => {
       });
       const followup = requireHole(
         requireBattleHoles(secondMiss).holes,
-        "unitFeatureDecision",
+        "triggeredUseDecision",
       );
       expect(followup).toMatchObject({
         label: "Use Graze",
@@ -804,7 +824,7 @@ describe("manual MCP battle surface coverage", () => {
       const resolved = call(root, "fill_battle_hole", {
         subject: requireBattleHoles(secondMiss).replaySubject,
         fill: {
-          kind: "unitFeatureDecision",
+          kind: "triggeredUseDecision",
           holeId: followup.holeId,
           value: followupChoice,
         },

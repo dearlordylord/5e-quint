@@ -18631,6 +18631,7 @@ function reducerRouteHolesFromRuntimeHole(
   if (hole.kind === "targetAbilityChoices") return ["targetAbilityChoices"];
   if (hole.kind === "targetChoice") return ["targetChoice"];
   if (hole.kind === "unitFeatureDecision") return ["unitFeatureDecision"];
+  if (hole.kind === "triggeredUseDecision") return ["triggeredUseDecision"];
   if (hole.kind === "wildShapeEquipmentDisposition") {
     return ["wildShapeEquipmentDisposition"];
   }
@@ -18945,6 +18946,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
         Match.when({ kind: "readyDeclaration" }, () => {
           throw new Error(
             "Generic battle runtime MBT leaves Ready declarations to the focused Ready witness.",
+          );
+        }),
+        Match.when({ kind: "triggeredUseDecision" }, () => {
+          throw new Error(
+            "Generic battle runtime MBT leaves triggered use decisions to the focused Weapon Mastery witnesses.",
           );
         }),
         Match.exhaustive,

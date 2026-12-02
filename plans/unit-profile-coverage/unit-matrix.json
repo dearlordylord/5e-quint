@@ -1262,6 +1262,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
         }
       ]
     },
@@ -1292,6 +1296,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
         }
       ]
     },
@@ -9092,6 +9100,12 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+          },
+          {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
             "status": "covered",
@@ -9108,6 +9122,12 @@
       {
         "joinStatus": "covered",
         "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+          },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
@@ -9141,6 +9161,12 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+          },
+          {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
             "status": "covered",
@@ -9156,6 +9182,12 @@
       {
         "joinStatus": "covered",
         "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+          },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
@@ -12258,6 +12290,12 @@
       {
         "joinStatus": "covered",
         "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+          },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
@@ -15842,6 +15880,12 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                },
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -15870,6 +15914,12 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                },
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -15893,6 +15943,12 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                },
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -15914,6 +15970,12 @@
             {
               "joinStatus": "covered",
               "obligations": [
+                {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
@@ -36506,6 +36568,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
             }
           ]
         }
@@ -36644,6 +36710,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
             }
           ]
         }

@@ -152,16 +152,8 @@ export function weaponAttackRouteForResolution(
       ...protectionCharmAttackRollModeRouteForResolution(input, result),
     ];
   }
-  if (routeFill === "attackRoll") {
-    return holes.includes("savingThrowOutcome")
-      ? [event("weaponMasteryProperty", "battleConditionLifecycle")]
-      : [event(routeSubject, "battleAttackRoll")];
-  }
-  if (routeFill === "savingThrowOutcome") {
-    return [event("weaponMasteryProperty", "battleConditionLifecycle")];
-  }
   if (routeFill !== "rolledDice") {
-    return undefined;
+    return weaponAttackOutcomeRoute(routeFill, holes, routeSubject, event);
   }
 
   const weaponDamageRoute = event(routeSubject, "battleHitPoint");
@@ -398,6 +390,33 @@ function weaponAttackOrderingInvalidHoles(
     routeFill === "rolledDice"
   ) {
     return ["attackRoll"] as const;
+  }
+  return undefined;
+}
+
+/**
+ * The route of an attack's roll and of the Triggered Uses it offers: a use's
+ * decision is the feature's, and Topple's saving throw changes conditions.
+ */
+function weaponAttackOutcomeRoute(
+  routeFill: BattleReducerRouteFill,
+  holes: readonly BattleReducerRouteHole[],
+  routeSubject: BattleReducerRouteSubjectFamily,
+  event: (
+    subject: BattleReducerRouteSubjectFamily,
+    owner: BattleReducerRouteOwnerGroup,
+  ) => BattleReducerRouteEvent,
+): BattleReducerRouteEvents | undefined {
+  if (routeFill === "attackRoll") {
+    return holes.includes("triggeredUseDecision")
+      ? [event("weaponMasteryProperty", "battleFeatureResource")]
+      : [event(routeSubject, "battleAttackRoll")];
+  }
+  if (routeFill === "triggeredUseDecision") {
+    return [event("weaponMasteryProperty", "battleFeatureResource")];
+  }
+  if (routeFill === "savingThrowOutcome") {
+    return [event("weaponMasteryProperty", "battleConditionLifecycle")];
   }
   return undefined;
 }

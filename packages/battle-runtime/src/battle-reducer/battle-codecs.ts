@@ -262,6 +262,8 @@ import {
   BATTLE_START_TURN_OCCURRENCE_KINDS,
   BATTLE_TEMPORARY_HIT_POINT_CHOICES,
   BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES,
+  ATTACK_OUTCOME_POINT_EVENTS,
+  TRIGGERED_USE_DECISION_CHOICES,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_PRESENTATION_SIMPLE_JOIN_ISSUE_REASONS,
@@ -2571,6 +2573,11 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
 
+const BattleAttackOutcomePointSchema = Schema.Struct({
+  attackRollHoleId: BattleHoleIdSchema,
+  outcome: Schema.Literals(ATTACK_OUTCOME_POINT_EVENTS),
+});
+
 const AdditionalStructuralHolePayloadMembers = [
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2613,6 +2620,17 @@ const AdditionalStructuralHolePayloadMembers = [
     sourceTurn: BattleStartTurnSourceTurnSchema,
     occurrenceId: BattleStartTurnOccurrenceId,
   }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("triggeredUseDecision"),
+    useRef: BattleProcedureExecutionRef,
+    actorId: CombatantId,
+    point: BattleAttackOutcomePointSchema,
+    choices: Schema.Tuple([
+      Schema.Literal(TRIGGERED_USE_DECISION_CHOICES[0]),
+      Schema.Literal(TRIGGERED_USE_DECISION_CHOICES[1]),
+    ]),
+  }),
 ] as const;
 
 const AdditionalStructuralMechanicalHolePayloadMembers = [
@@ -2636,6 +2654,9 @@ const AdditionalStructuralMechanicalHolePayloadMembers = [
   ),
   mechanicalBattleHoleSchemaFromLabeled(
     AdditionalStructuralHolePayloadMembers[3],
+  ),
+  mechanicalBattleHoleSchemaFromLabeled(
+    AdditionalStructuralHolePayloadMembers[4],
   ),
 ] as const;
 
@@ -5060,6 +5081,11 @@ type BattleFillEncoded =
       readonly value: (typeof BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES)[number];
     }
   | {
+      readonly kind: "triggeredUseDecision";
+      readonly holeId: string;
+      readonly value: (typeof TRIGGERED_USE_DECISION_CHOICES)[number];
+    }
+  | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly holeId: string;
       readonly value: {
@@ -6362,6 +6388,11 @@ export const BattleFillSchema: Schema.Codec<
       kind: Schema.Literal("turnStartHeroicInspirationChoice"),
       holeId: BattleHoleIdSchema,
       value: Schema.Literals(BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("triggeredUseDecision"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Literals(TRIGGERED_USE_DECISION_CHOICES),
     }),
     Schema.Struct({
       kind: Schema.Literal("persistentAreaSourceTurnTranslation"),
@@ -9434,6 +9465,7 @@ function serializedBattleHoleExecutionReferences(
       turnStartHeroicInspirationChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
+      triggeredUseDecision: (value) => [source(value.useRef, value.actorId)],
       statBlockRechargeRoll: (value) =>
         value.rechargeTargets.map((ref) => owned(ref, value.combatantId)),
       spellcastingAbilityCheck: (value) => {

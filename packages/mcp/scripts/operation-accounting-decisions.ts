@@ -1897,6 +1897,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    triggeredUseDecision: account(
+      "continuation",
+      "triggeredUseDecision",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     toolPossessionFacts: account(
       "continuation",
       "toolPossessionFacts",

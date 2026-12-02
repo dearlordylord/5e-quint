@@ -2,9 +2,15 @@ import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-t
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import type {
   BattleActiveEffect,
+  BattleAttackOutcomePoint,
+  BattleHoleId,
   BattleInputFrontier,
   BattleOrdinaryHoleFrontier,
+  BattleTriggeredUseDecisionFill,
+  TriggeredUseDecisionChoice,
 } from "./battle-state-execution.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
+import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
 import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -1354,6 +1360,8 @@ export function fighterVsGoblinBattle(input?: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["attack"];
+  /** The Goblin's stat block, when a test needs another one (a Huge one). */
+  readonly targetStatBlock?: StatBlockRecord;
 }): BattleState {
   return startBattleRight({
     battleId: battleId("battle-attack"),
@@ -1368,7 +1376,12 @@ export function fighterVsGoblinBattle(input?: {
           : { weaponMasteries: input.weaponMasteries }),
         ...(input?.attack === undefined ? {} : { attack: input.attack }),
       }),
-      statBlockCreatureInit({ initiative: 10 }),
+      statBlockCreatureInit({
+        initiative: 10,
+        ...(input?.targetStatBlock === undefined
+          ? {}
+          : { statBlock: input.targetStatBlock }),
+      }),
     ],
     ...(input?.hidePrerequisites === undefined
       ? {}
@@ -3476,6 +3489,39 @@ export function unitFeatureDecisionFill(
   };
 }
 
+export function triggeredUseDecisionFill(
+  hole: BattleHole,
+  value: TriggeredUseDecisionChoice,
+): BattleTriggeredUseDecisionFill {
+  if (hole.kind !== "triggeredUseDecision") {
+    throw new Error("Expected triggeredUseDecision hole.");
+  }
+  return { kind: "triggeredUseDecision", holeId: hole.holeId, value };
+}
+
+/** The decision hole of a combatant's Weapon Mastery use at one attack outcome. */
+export function weaponMasteryUseDecisionHoleIdForTest(
+  state: BattleState,
+  combatantId: CombatantId,
+  supportProfile: WeaponMasteryPropertySupportProfile,
+  point: BattleAttackOutcomePoint,
+): BattleHoleId {
+  const combatant = state.combatants.get(combatantId);
+  if (!isCharacterBattleCreatureState(combatant)) {
+    throw new Error(`Expected character combatant ${combatantId}.`);
+  }
+  const binding = combatant.origin.execution.procedureBindings.find(
+    (candidate) =>
+      candidate.procedure.kind === "unitSupportProfile" &&
+      typeof candidate.procedure.execution === "object" &&
+      candidate.procedure.execution.kind === supportProfile,
+  );
+  if (binding === undefined) {
+    throw new Error(`Expected ${supportProfile} for ${combatantId}.`);
+  }
+  return triggeredUseDecisionHoleId(point, binding.procedureRef);
+}
+
 export function deathSavingThrowFill(
   hole: BattleHole,
   roll:
@@ -4577,6 +4623,27 @@ export function testQuarterstaffAttack(): TestCharacterWeaponAttack {
     ),
     ability: "str",
     abilityModifier: battleAbilityModifier(3),
+  };
+}
+
+/** A Strength attack with a weapon from the SRD unit library (a Club). */
+export function testLibraryWeaponAttack(
+  weaponUnitId: string,
+  ability = battleAbilityModifier(3),
+): TestCharacterWeaponAttack {
+  const weapon = unitLibrary.requireUnit(weaponUnitId);
+  if (weapon.kind !== "weapon") {
+    throw new Error(`Expected ${weaponUnitId} to be a weapon Unit.`);
+  }
+
+  return {
+    kind: "weapon",
+    ...admitCharacterWeaponAttackExecutionWeapon(
+      weapon,
+      battleObjectId(`main:${weapon.id}`),
+    ),
+    ability: "str",
+    abilityModifier: ability,
   };
 }
 

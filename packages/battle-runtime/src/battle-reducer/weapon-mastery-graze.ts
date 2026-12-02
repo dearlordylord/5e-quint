@@ -2,12 +2,20 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import { Match } from "effect";
 import type {
-  BattleFill,
+  BattleAttackOutcomePoint,
   BattleCreatureState,
+  BattleHoleId,
   BattleState,
-  BattleUnitFeatureDecisionHole,
+  BattleTriggeredUseDecisionHole,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
+import {
+  triggeredUseDecision,
+  triggeredUseFillsAtPointIssue,
+  type OfferedTriggeredUse,
+} from "./triggered-use-stage.ts";
 import { selectedWeaponMasteryProperty } from "./attack-roll.ts";
 import { WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE } from "../unit-feature-execution-constants.ts";
 import type { DamageAmountByTypeEntry } from "./damage-helpers.ts";
@@ -30,7 +38,7 @@ export type WeaponMasteryGrazeOutcome =
   | { readonly tag: "notApplicable" }
   | {
       readonly tag: "needsDecision";
-      readonly hole: BattleUnitFeatureDecisionHole;
+      readonly hole: BattleTriggeredUseDecisionHole;
     }
   | { readonly tag: "declined" }
   | {
@@ -40,11 +48,12 @@ export type WeaponMasteryGrazeOutcome =
   | { readonly tag: "invalid"; readonly message: string };
 
 /**
- * Resolves Graze for one attack roll. SRD 5.2.1 equipment.md, Graze: "If your
- * attack roll with this weapon misses a creature, you can deal damage to that
- * creature equal to the ability modifier you used to make the attack roll.
- * This damage is the same type dealt by the weapon, and the damage can be
- * increased only by increasing the ability modifier."
+ * Resolves Graze for one attack roll, a use at the roll's miss point. SRD
+ * 5.2.1 equipment.md, Graze: "If your attack roll with this weapon misses a
+ * creature, you can deal damage to that creature equal to the ability modifier
+ * you used to make the attack roll. This damage is the same type dealt by the
+ * weapon, and the damage can be increased only by increasing the ability
+ * modifier."
  *
  * The amount is the attack option's `abilityModifier`, the modifier of the
  * ability the attack roll used, not its damage modifier: an attack whose damage
@@ -56,62 +65,60 @@ export type WeaponMasteryGrazeOutcome =
 export function resolveWeaponMasteryGraze(input: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
-  readonly decisionHole: Pick<
-    BattleUnitFeatureDecisionHole,
-    "holeId" | "holeInstanceKey"
-  >;
+  readonly attackRollHoleId: BattleHoleId;
   readonly attack: SupportedAttackActionOption;
   readonly grantedBy: AttackGrant;
   readonly hit: boolean;
-  readonly decision:
-    | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-    | undefined;
+  readonly fills: TriggeredUseFills;
 }): WeaponMasteryGrazeOutcome {
-  const damageByType = input.hit
+  const point = {
+    attackRollHoleId: input.attackRollHoleId,
+    outcome: "attackMissed",
+  } as const satisfies BattleAttackOutcomePoint;
+  const graze = input.hit
     ? null
-    : weaponMasteryGrazeDamageByType(
+    : weaponMasteryGrazeUse(
         input.state,
         input.attacker,
         input.attack,
         input.grantedBy,
       );
-  if (damageByType === null) {
-    return input.decision === undefined
-      ? { tag: "notApplicable" }
-      : {
-          tag: "invalid",
-          message:
-            "Weapon Mastery Graze decision is only valid after an eligible Graze weapon miss.",
-        };
-  }
-  if (input.decision === undefined) {
-    return {
-      tag: "needsDecision",
-      hole: {
-        ...input.decisionHole,
-        kind: "unitFeatureDecision",
-        label: "Use Graze",
-        choices: ["use", "decline"],
-      },
-    };
-  }
-  if (input.decision.value === "decline") {
-    return { tag: "declined" };
-  }
-  return input.decision.value === "use"
-    ? { tag: "damage", damageByType }
-    : {
-        tag: "invalid",
-        message: "Weapon Mastery Graze decision must be use or decline.",
-      };
+  const issue = triggeredUseFillsAtPointIssue(
+    input.fills,
+    point,
+    graze === null ? [] : [graze.use],
+    [],
+  );
+  if (issue !== null) return { tag: "invalid", message: issue };
+  if (graze === null) return { tag: "notApplicable" };
+  const decision = triggeredUseDecision(
+    input.fills.decisions,
+    point,
+    graze.use,
+  );
+  return Match.value(decision).pipe(
+    Match.when({ tag: "needsDecision" }, ({ hole }) => ({
+      tag: "needsDecision" as const,
+      hole,
+    })),
+    Match.when({ tag: "declined" }, () => ({ tag: "declined" as const })),
+    Match.when({ tag: "use" }, () => ({
+      tag: "damage" as const,
+      damageByType: graze.damageByType,
+    })),
+    Match.exhaustive,
+  );
 }
 
-function weaponMasteryGrazeDamageByType(
+function weaponMasteryGrazeUse(
   state: BattleState,
   attacker: BattleCreatureState,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
-): readonly [DamageAmountByTypeEntry] | null {
+): {
+  readonly use: OfferedTriggeredUse;
+  readonly damageByType: readonly [DamageAmountByTypeEntry];
+} | null {
   const selection = selectedWeaponMasteryProperty({
     state,
     attacker,
@@ -124,10 +131,17 @@ function weaponMasteryGrazeDamageByType(
   if (selection === null) {
     return null;
   }
-  return [
-    {
-      damageType: selectedWeaponDamage(selection.attack.weapon).damageType,
-      amount: Math.max(0, Number(selection.attack.abilityModifier)),
+  return {
+    use: {
+      useRef: selection.procedureRef,
+      actorId: attacker.combatantId,
+      label: "Use Graze",
     },
-  ];
+    damageByType: [
+      {
+        damageType: selectedWeaponDamage(selection.attack.weapon).damageType,
+        amount: Math.max(0, Number(selection.attack.abilityModifier)),
+      },
+    ],
+  };
 }

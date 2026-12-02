@@ -129,14 +129,23 @@ module battleRuntimeWeaponMasterySelectedIdentityRouteMbt {
     qStage == Init,
     recordStage(
       TopplePropertySaveGate,
-      weaponAttackRollRoute.append(
-        resolveRoute(
-          WeaponMasteryPropertyRouteSubject,
-          AttackRollFillKind,
-          Set(SavingThrowOutcomeHoleKind),
-          BattleConditionLifecycleOwner,
+      weaponAttackRollRoute
+        .append(
+          resolveRoute(
+            WeaponMasteryPropertyRouteSubject,
+            AttackRollFillKind,
+            Set(TriggeredUseDecisionHoleKind),
+            BattleFeatureResourceOwner,
+          )
         )
-      ),
+        .append(
+          resolveRoute(
+            WeaponMasteryPropertyRouteSubject,
+            TriggeredUseDecisionFillKind,
+            Set(SavingThrowOutcomeHoleKind),
+            BattleFeatureResourceOwner,
+          )
+        ),
     ),
   }
 
@@ -164,8 +173,16 @@ module battleRuntimeWeaponMasterySelectedIdentityRouteMbt {
           resolveRoute(
             WeaponMasteryPropertyRouteSubject,
             AttackRollFillKind,
+            Set(TriggeredUseDecisionHoleKind),
+            BattleFeatureResourceOwner,
+          )
+        )
+        .append(
+          resolveRoute(
+            WeaponMasteryPropertyRouteSubject,
+            TriggeredUseDecisionFillKind,
             Set(SavingThrowOutcomeHoleKind),
-            BattleConditionLifecycleOwner,
+            BattleFeatureResourceOwner,
           )
         )
         .append(

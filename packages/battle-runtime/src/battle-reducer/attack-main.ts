@@ -79,10 +79,6 @@ import {
   huntersPreyHordeBreakerTargetHole,
   huntersPreyHordeBreakerTargetAdmission,
   recordHuntersPreyHordeBreakerUsed,
-  applyWeaponMasteryPushOnHit,
-  applyWeaponMasterySlowAfterDamage,
-  applyWeaponMasteryToppleSavingThrow,
-  applyWeaponMasterySapOnHit,
   consumeHelpAttackForAttackRoll,
   recordWeaponMasteryCleaveUsed,
   recordAttackRollOngoingFeatures,
@@ -91,7 +87,15 @@ import {
   tacticalMasterAttackWithReplacement,
   tacticalMasterReplacementDecisionHole,
 } from "./attack-roll.ts";
-import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
+import {
+  resolveWeaponMasteryDamageDealtUses,
+  resolveWeaponMasteryHitUses,
+  weaponMasteryDamageDealtUsesWithoutDamageIssue,
+} from "./weapon-mastery-uses.ts";
+import {
+  triggeredUseFillsArePresent,
+  triggeredUseFillsNameAttack,
+} from "./triggered-use-stage.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 
 import {
@@ -177,16 +181,13 @@ import { parseBattleMovement } from "./movement-procedures.ts";
 
 import { attackFillSet, selectedAttackFillSet } from "./attack-fill-set.ts";
 import {
-  WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
-  WEAPON_MASTERY_GRAZE_DECISION_HOLE_INSTANCE,
-  HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
-  HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_INSTANCE,
   GRAPPLER_PUNCH_AND_GRAB_DECISION_HOLE_ID,
   GRAPPLER_PUNCH_AND_GRAB_DECISION_HOLE_INSTANCE,
   WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_INSTANCE,
+  HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_ID,
@@ -282,6 +283,7 @@ import type {
   BattleState,
   BattleTargetSpatialFact,
   BattleUnitFeatureDecisionHole,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import {
   sameBattleSubject,
@@ -2535,13 +2537,10 @@ export function resolveSelectedAttackProcedure<
     state: attackRolledState,
     subject: input.subject,
     attacker,
-    decisionHole: {
-      holeId: WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
-      holeInstanceKey: WEAPON_MASTERY_GRAZE_DECISION_HOLE_INSTANCE,
-    },
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attack,
     hit,
-    decision: fillSet.weaponMasteryGrazeDecision,
+    fills: fillSet.triggeredUseFills,
     grantedBy,
   });
   if (grazeMissDamage.tag === "result") return grazeMissDamage.result;
@@ -2740,94 +2739,45 @@ export function resolveSelectedAttackProcedure<
       ...openHandTechniqueApplied.holes,
     ]);
   }
-  const weaponMasteryPushApplied = hit
-    ? applyWeaponMasteryPushOnHit({
-        state: openHandTechniqueApplied.state,
-        attacker: requireCurrentAttackParticipant(
-          openHandTechniqueApplied.state,
-          attacker,
-        ),
-        target: requireCurrentAttackParticipant(
-          openHandTechniqueApplied.state,
-          target,
-        ),
-        attack,
-        grantedBy,
-        targetSpatialFacts: fillSet.targetSpatialFacts,
-      })
-    : ({
-        tag: "ok",
-        state: openHandTechniqueApplied.state,
-        shovePushes: [],
-      } as const);
+  const weaponMasteryHitUses = resolveWeaponMasteryHitUses({
+    state: openHandTechniqueApplied.state,
+    attacker: requireCurrentAttackParticipant(
+      openHandTechniqueApplied.state,
+      attacker,
+    ),
+    target: requireCurrentAttackParticipant(
+      openHandTechniqueApplied.state,
+      target,
+    ),
+    attack,
+    grantedBy,
+    hit,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    targetSpatialFacts: fillSet.targetSpatialFacts,
+    fills: fillSet.triggeredUseFills,
+  });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (weaponMasteryPushApplied.tag === "invalid") {
+  if (weaponMasteryHitUses.tag === "invalid") {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.state,
       "invalidFill",
-      weaponMasteryPushApplied.message,
+      weaponMasteryHitUses.message,
     );
   }
   /* v8 ignore stop -- @preserve */
+  if (weaponMasteryHitUses.tag === "needsHoles") {
+    return needsHolesResult(
+      openHandTechniqueApplied.state,
+      input.subject,
+      weaponMasteryHitUses.holes,
+    );
+  }
   const shovePushes = [
     ...openHandTechniqueApplied.shovePushes,
-    ...weaponMasteryPushApplied.shovePushes,
+    ...weaponMasteryHitUses.shovePushes,
   ];
-  const toppleSaveHole = hit
-    ? weaponMasteryToppleSavingThrowHole({
-        state: weaponMasteryPushApplied.state,
-        attacker,
-        target: requireCurrentAttackParticipant(
-          weaponMasteryPushApplied.state,
-          target,
-        ),
-        attack,
-        grantedBy,
-      })
-    : null;
-  if (toppleSaveHole === null) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (fillSet.weaponMasteryToppleSavingThrow !== undefined) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Weapon Mastery Topple Saving Throw is only valid for an eligible Topple weapon hit.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-  } else if (fillSet.weaponMasteryToppleSavingThrow === undefined) {
-    return needsHolesResult(weaponMasteryPushApplied.state, input.subject, [
-      toppleSaveHole,
-    ]);
-  }
-  const toppleApplied = fillSet.weaponMasteryToppleSavingThrow
-    ? applyWeaponMasteryToppleSavingThrow(
-        weaponMasteryPushApplied.state,
-        attackerId,
-        target.combatantId,
-        fillSet.weaponMasteryToppleSavingThrow,
-      )
-    : ({ tag: "ok", state: weaponMasteryPushApplied.state } as const);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (toppleApplied.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", toppleApplied.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  const weaponHitAppliedState = hit
-    ? applyWeaponMasterySapOnHit({
-        state: toppleApplied.state,
-        attacker: requireCurrentAttackParticipant(
-          toppleApplied.state,
-          attacker,
-        ),
-        target: requireCurrentAttackParticipant(toppleApplied.state, target),
-        attack,
-        grantedBy,
-      })
-    : toppleApplied.state;
+  const weaponHitAppliedState = weaponMasteryHitUses.state;
   const hitAppliedState =
     hit && attack.kind === "statBlockAttack"
       ? applyStatBlockAttackHitConditionRiders({
@@ -3127,15 +3077,21 @@ export function resolveSelectedAttackProcedure<
     });
     // A weapon has one mastery property per attack, so Slow never applies to
     // Graze miss damage.
+    const fixedDamageUses = weaponMasteryUsesAfterDamage({
+      invalidFillState: input.state,
+      subject: input.subject,
+      state: fixedDamageAppliedState,
+      preDamageState: grapplerPunchAndGrab.state,
+      attacker,
+      target,
+      attack,
+      grantedBy,
+      damageAmount: Number(reducedFixedDamageAmount),
+      fills: fillSet.triggeredUseFills,
+    });
+    if (fixedDamageUses.tag === "result") return fixedDamageUses.result;
     const fixedDamageWithWeaponMasterySpeedReductionState =
-      applyWeaponMasterySlowToPresentParticipants({
-        state: fixedDamageAppliedState,
-        attacker,
-        target,
-        attack,
-        grantedBy,
-        damageAmount: Number(reducedFixedDamageAmount),
-      });
+      fixedDamageUses.state;
     const spent = spendAttackProcedure(
       battleStateAfterBrutalStrikeAttackCompletion(
         fixedDamageWithWeaponMasterySpeedReductionState,
@@ -3251,6 +3207,13 @@ export function resolveSelectedAttackProcedure<
   }
   /* v8 ignore stop -- @preserve */
   if (!hit) {
+    const damageDealtUseIssue = weaponMasteryDamageDealtUsesWithoutDamageIssue(
+      fillSet.triggeredUseFills,
+      ATTACK_ROLL_HOLE_ID,
+    );
+    if (damageDealtUseIssue !== null) {
+      return invalidResult(input.state, "invalidFill", damageDealtUseIssue);
+    }
     const relationshipIssue =
       fillSet.damageRelationshipDecisions.unexpectedFillForAbsentEvent(
         ATTACK_ROLL_HOLE_ID,
@@ -3711,15 +3674,20 @@ export function resolveSelectedAttackProcedure<
       return invalidResult(input.state, "invalidFill", cunningStrike.message);
     }
     /* v8 ignore stop -- @preserve */
-    const damageWithWeaponMasterySpeedReductionState =
-      applyWeaponMasterySlowToPresentParticipants({
-        state: cunningStrike.state,
-        attacker,
-        target,
-        attack,
-        grantedBy,
-        damageAmount: Number(reducedDamageAmount),
-      });
+    const damageUses = weaponMasteryUsesAfterDamage({
+      invalidFillState: input.state,
+      subject: input.subject,
+      state: cunningStrike.state,
+      preDamageState: grapplerPunchAndGrab.state,
+      attacker,
+      target,
+      attack,
+      grantedBy,
+      damageAmount: Number(reducedDamageAmount),
+      fills: fillSet.triggeredUseFills,
+    });
+    if (damageUses.tag === "result") return damageUses.result;
+    const damageWithWeaponMasterySpeedReductionState = damageUses.state;
     const brutalStrikeApplied =
       brutalStrikeSupportSelection === null
         ? ({
@@ -3843,17 +3811,11 @@ function weaponMasteryGrazeMissDamage(input: {
   readonly state: BattleState;
   readonly subject: BattleAttackHostSubject;
   readonly attacker: BattleCreatureState;
-  readonly decisionHole: Pick<
-    BattleUnitFeatureDecisionHole,
-    "holeId" | "holeInstanceKey"
-  >;
+  readonly attackRollHoleId: BattleHoleId;
   readonly attack: SupportedAttackActionOption;
   readonly grantedBy: AttackGrant;
   readonly hit: boolean;
-  readonly decision: Extract<
-    AttackFillSet,
-    { readonly tag: "ok" }
-  >["weaponMasteryGrazeDecision"];
+  readonly fills: TriggeredUseFills;
 }):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
@@ -3879,31 +3841,50 @@ function weaponMasteryGrazeMissDamage(input: {
   );
 }
 
-function applyWeaponMasterySlowToPresentParticipants(
-  input: Parameters<typeof applyWeaponMasterySlowAfterDamage>[0],
-): BattleState {
-  const attacker = attackParticipantAfterDamage(input.state, input.attacker);
-  const target = attackParticipantAfterDamage(input.state, input.target);
-  return attacker === null || target === null
-    ? input.state
-    : applyWeaponMasterySlowAfterDamage({ ...input, attacker, target });
-}
-
-/** Damage can retire a participant; other missing resolved participants violate roster ownership. */
-function attackParticipantAfterDamage(
-  state: BattleState,
-  resolvedParticipant: BattleCreatureState,
-): BattleCreatureState | null {
-  const current = state.combatants.get(resolvedParticipant.combatantId);
-  if (current !== undefined) return current;
-  if (
-    state.executionScopeCursors.get(resolvedParticipant.combatantId)?.kind ===
-    "retired"
-  )
-    return null;
-  /* v8 ignore start -- @preserve -- Internal invariant: a previously resolved participant's absence after damage requires the canonical roster-removal operation to have retired its execution scope. */
-  throw new Error("Attack damage must retain or retire resolved participants.");
-  /* v8 ignore stop -- @preserve */
+/**
+ * The uses at the primary attack's damage-dealt point (Slow), or the result
+ * that stops the attack first: their decision hole, or a fill they can't take.
+ */
+function weaponMasteryUsesAfterDamage(input: {
+  readonly invalidFillState: BattleState;
+  readonly subject: BattleAttackHostSubject;
+  readonly state: BattleState;
+  /**
+   * The state before the attack's damage. A decision hole returns it, so the
+   * replay after the decision applies the damage once.
+   */
+  readonly preDamageState: BattleState;
+  readonly attacker: BattleCreatureState;
+  readonly target: BattleCreatureState;
+  readonly attack: SupportedAttackActionOption;
+  readonly grantedBy: AttackGrant;
+  readonly damageAmount: number;
+  readonly fills: TriggeredUseFills;
+}):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | { readonly tag: "ok"; readonly state: BattleState } {
+  const uses = resolveWeaponMasteryDamageDealtUses({
+    state: input.state,
+    attacker: input.attacker,
+    target: input.target,
+    attack: input.attack,
+    grantedBy: input.grantedBy,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    fills: input.fills,
+    damageAmount: input.damageAmount,
+  });
+  return Match.value(uses).pipe(
+    byTag("ok", ({ state }) => ({ tag: "ok" as const, state })),
+    byTag("needsHoles", ({ holes }) => ({
+      tag: "result" as const,
+      result: needsHolesResult(input.preDamageState, input.subject, holes),
+    })),
+    byTag("invalid", ({ message }) => ({
+      tag: "result" as const,
+      result: invalidResult(input.invalidFillState, "invalidFill", message),
+    })),
+    Match.exhaustive,
+  );
 }
 
 function requireCurrentAttackParticipant(
@@ -3972,9 +3953,7 @@ function weaponMasteryFillsArePresent(
   fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
 ): boolean {
   return (
-    fillSet.weaponMasteryToppleSavingThrow !== undefined ||
-    fillSet.weaponMasteryGrazeDecision !== undefined ||
-    fillSet.huntersPreyHordeBreakerGrazeDecision !== undefined ||
+    triggeredUseFillsArePresent(fillSet.triggeredUseFills) ||
     weaponMasteryCleaveFillsArePresent(fillSet)
   );
 }
@@ -5486,11 +5465,8 @@ function resolveHuntersPreyHordeBreakerMiss(input: {
     attack,
     hit,
     grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,
-    decision: input.fillSet.huntersPreyHordeBreakerGrazeDecision,
-    decisionHole: {
-      holeId: HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
-      holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_INSTANCE,
-    },
+    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+    fills: input.fillSet.triggeredUseFills,
   });
   if (grazeMissDamage.tag === "result") return grazeMissDamage;
   if (grazeMissDamage.damageByType !== null) {
@@ -5527,7 +5503,7 @@ function resolveHuntersPreyHordeBreakerMiss(input: {
         attackRoll,
         damageSource: {
           kind: "fixed",
-          holeId: HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
+          holeId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
           event: damageEvent,
         },
         family,
@@ -5971,7 +5947,7 @@ function resolveHuntersPreyHordeBreakerDecision(
     ),
   });
   if (decision.tag !== "use") {
-    if (input.fillSet.huntersPreyHordeBreakerGrazeDecision !== undefined) {
+    if (hordeBreakerTriggeredUseFillsArePresent(input.fillSet)) {
       return {
         tag: "result",
         result: invalidResult(
@@ -6116,11 +6092,20 @@ function hordeBreakerFillsThroughAttackRoll(
   );
 }
 
+function hordeBreakerTriggeredUseFillsArePresent(
+  fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
+): boolean {
+  return triggeredUseFillsNameAttack(
+    fillSet.triggeredUseFills,
+    HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+  );
+}
+
 function hordeBreakerFillIsAbsent(
   fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
 ): boolean {
   return (
-    fillSet.huntersPreyHordeBreakerGrazeDecision === undefined &&
+    !hordeBreakerTriggeredUseFillsArePresent(fillSet) &&
     additionalWeaponAttackFillsAreAbsent(
       huntersPreyHordeBreakerAdditionalWeaponAttackFills(fillSet),
     )

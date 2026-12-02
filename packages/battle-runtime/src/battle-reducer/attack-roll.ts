@@ -649,6 +649,18 @@ export function tacticalMasterAttackWithReplacement<
 }
 
 /**
+ * Whether Push can move the creature: "you can push the creature up to 10 feet
+ * straight away from yourself if it is Large or smaller" (SRD 5.2.1
+ * equipment.md, Push).
+ */
+export function weaponMasteryPushCanMoveTarget(
+  state: BattleState,
+  target: BattleCreatureState,
+): boolean {
+  return creatureSizeIsAtMost(combatantEffectiveSize(state, target), "large");
+}
+
+/**
  * The caller passes the attacker and target as they are in `state`. The
  * result is `ok` with no shove pushes only when the attack lacks the Push
  * mastery; malformed fills return `invalid`.
@@ -681,9 +693,7 @@ export function applyWeaponMasteryPushOnHit(input: {
     return { tag: "ok", state: input.state, shovePushes: [] };
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !creatureSizeIsAtMost(combatantEffectiveSize(input.state, target), "large")
-  ) {
+  if (!weaponMasteryPushCanMoveTarget(input.state, target)) {
     return {
       tag: "invalid",
       message: "Weapon Mastery Push target must be Large or smaller.",
@@ -825,17 +835,15 @@ export function applyWeaponMasteryToppleSavingThrow(
   | { readonly tag: "ok"; readonly state: BattleState }
   | { readonly tag: "invalid"; readonly message: string } {
   const outcomes = savingThrowOutcomesThatStand(fill.value).outcomes;
-  if (outcomes.length === 0) {
-    return { tag: "ok", state };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  // A chosen Topple forces the save: the use's owner declines with the use
+  // decision, so the save has exactly the attacked creature's outcome.
   if (outcomes.length !== 1 || outcomes[0]?.targetId !== targetId) {
     return {
       tag: "invalid",
-      message: "Weapon Mastery Topple save must target the attacked creature.",
+      message:
+        "Weapon Mastery Topple save must have one outcome, for the attacked creature.",
     };
   }
-  /* v8 ignore stop -- @preserve */
   const relationshipFacts = parseSavingThrowRelationshipFacts(
     fill.relationshipFacts ?? [],
     attackerId,

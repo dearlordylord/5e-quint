@@ -1,52 +1,36 @@
 import { difficultyClass } from "@dnd/shared/types";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
-import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
-import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import type { CharacterWeaponAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleUnitFeatureSavingThrowOutcomeHole,
   BattleState,
   BattleCreatureState,
 } from "../battle-state-execution.ts";
-import {
-  WEAPON_MASTERY_TOPPLE_SAVE_HOLE_ID,
-  WEAPON_MASTERY_TOPPLE_SAVE_HOLE_INSTANCE,
-} from "./domain-constants.ts";
 import { combatantProficiencyBonus } from "./movement-speed.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
-import { selectedWeaponMasteryProperty } from "./attack-roll.ts";
-import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
-import { WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE } from "../unit-feature-execution-constants.ts";
 
 export function weaponMasteryToppleSavingThrowHole({
   state,
   attacker,
   target,
   attack,
-  grantedBy,
+  hole,
 }: {
+  /** The save's hole, which a chosen Topple use owns. */
+  readonly hole: Pick<
+    BattleUnitFeatureSavingThrowOutcomeHole,
+    "holeId" | "holeInstanceKey"
+  >;
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
-  readonly attack: SupportedAttackActionOption;
-  readonly grantedBy: AttackGrant;
-}): BattleUnitFeatureSavingThrowOutcomeHole | null {
+  /** The attack the Topple use's mastery was selected for. */
+  readonly attack: CharacterWeaponAttackActionOption;
+}): BattleUnitFeatureSavingThrowOutcomeHole {
   const attackerId = attacker.combatantId;
-  const selection = selectedWeaponMasteryProperty({
-    state,
-    attacker,
-    attack,
-    target: CREATURE_ATTACK_TARGET,
-    grantedBy,
-    supportProfile: WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
-    event: "attackHit",
-  });
-  if (selection === null) {
-    return null;
-  }
   return {
     kind: "savingThrowOutcome",
-    holeId: WEAPON_MASTERY_TOPPLE_SAVE_HOLE_ID,
-    holeInstanceKey: WEAPON_MASTERY_TOPPLE_SAVE_HOLE_INSTANCE,
+    ...hole,
     label: "Topple Constitution saving throw",
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
@@ -65,7 +49,7 @@ export function weaponMasteryToppleSavingThrowHole({
       kind: "fixed",
       dc: difficultyClass(
         8 +
-          Number(selection.attack.abilityModifier) +
+          Number(attack.abilityModifier) +
           combatantProficiencyBonus(attacker),
       ),
     },

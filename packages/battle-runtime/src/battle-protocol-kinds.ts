@@ -206,6 +206,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "turnStartHeroicInspirationChoice" as const,
       ),
       byBattleFillKind(
+        "triggeredUseDecision",
+        () => "triggeredUseDecision" as const,
+      ),
+      byBattleFillKind(
         "unitFeatureDecision",
         () => "unitFeatureDecision" as const,
       ),

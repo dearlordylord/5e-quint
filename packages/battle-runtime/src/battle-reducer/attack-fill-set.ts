@@ -9,12 +9,20 @@
 
 import { Match } from "effect";
 import {
+  ATTACK_OUTCOME_POINT_EVENTS,
+  type BattleAttackOutcomePoint,
   type BattleFill,
+  type BattleHoleId,
   type BattleRolledDiceFill,
   type BattleBrutalStrikeForcefulBlowMovementFill,
   type BattleState,
   type BattleTargetSpatialFact,
+  type BattleTriggeredUseDecisionFill,
 } from "../battle-state-execution.ts";
+import {
+  isTriggeredUseHoleId,
+  triggeredUseHoleNamesPoint,
+} from "./triggered-use-stage.ts";
 import {
   ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
   ATTACK_ROLL_HOLE_ID,
@@ -37,7 +45,6 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
-  WEAPON_MASTERY_TOPPLE_SAVE_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   BRUTAL_STRIKE_EFFECT_DECISION_HOLE_ID,
   BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_DECISION_HOLE_ID,
@@ -49,8 +56,6 @@ import {
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
-  WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID,
-  HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_ID,
@@ -122,7 +127,6 @@ export function selectedAttackFillSet(
     attackDamageReductionRedirectTarget,
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
-    weaponMasteryToppleSavingThrow,
     tacticalMasterReplacementDecision,
     brutalStrikeDecision,
     brutalStrikeEffectDecision,
@@ -151,8 +155,8 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerDamageRoll,
     grapplerPunchAndGrabDecision,
     grapplerPunchAndGrabOutcome,
-    weaponMasteryGrazeDecision,
-    huntersPreyHordeBreakerGrazeDecision,
+    triggeredUseDecisions,
+    triggeredUseSavingThrows,
   } = context;
 
   if (objectTarget !== undefined) {
@@ -227,7 +231,6 @@ export function selectedAttackFillSet(
     attackDamageReductionRedirectTarget,
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
-    weaponMasteryToppleSavingThrow,
     tacticalMasterReplacementDecision,
     brutalStrikeDecision,
     brutalStrikeEffectDecision,
@@ -259,8 +262,10 @@ export function selectedAttackFillSet(
     huntersPreyHordeBreakerDamageDispositionFilled,
     grapplerPunchAndGrabDecision,
     grapplerPunchAndGrabOutcome,
-    weaponMasteryGrazeDecision,
-    huntersPreyHordeBreakerGrazeDecision,
+    triggeredUseFills: {
+      decisions: triggeredUseDecisions,
+      savingThrows: triggeredUseSavingThrows,
+    },
   };
 }
 
@@ -282,6 +287,7 @@ type SelectedAttackCreatureFillContext = Omit<
   | "concentrationSavingThrows"
   | "saveGatedConditionWithRepeatDamageRepeatSaves"
   | "sourceDamageRollPenaltyRolls"
+  | "triggeredUseFills"
   | "weaponMasteryCleaveTarget"
   | "huntersPreyHordeBreakerTarget"
 >;
@@ -300,6 +306,11 @@ type SelectedAttackFillContext = SelectedAttackCreatureFillContext & {
     { readonly kind: "savingThrowOutcome" }
   >[];
   sourceDamageRollPenaltyRolls: BattleRolledDiceFill[];
+  triggeredUseDecisions: BattleTriggeredUseDecisionFill[];
+  triggeredUseSavingThrows: Extract<
+    BattleFill,
+    { readonly kind: "savingThrowOutcome" }
+  >[];
   weaponMasteryCleaveTarget: BattleAttackTargetChoiceFill | undefined;
   huntersPreyHordeBreakerTarget: BattleAttackTargetChoiceFill | undefined;
   concentrationSavingThrowHoleIdsBeforeCleave: Set<string>;
@@ -341,7 +352,6 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     attackDamageReductionRedirectTarget: undefined,
     attackDamageReductionRedirectSave: undefined,
     attackDamageReductionRedirectDamage: undefined,
-    weaponMasteryToppleSavingThrow: undefined,
     tacticalMasterReplacementDecision: undefined,
     brutalStrikeDecision: undefined,
     brutalStrikeEffectDecision: undefined,
@@ -369,9 +379,9 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     huntersPreyHordeBreakerAttackRoll: undefined,
     huntersPreyHordeBreakerDamageRoll: undefined,
     grapplerPunchAndGrabDecision: undefined,
-    weaponMasteryGrazeDecision: undefined,
-    huntersPreyHordeBreakerGrazeDecision: undefined,
     grapplerPunchAndGrabOutcome: undefined,
+    triggeredUseDecisions: [],
+    triggeredUseSavingThrows: [],
   };
 }
 
@@ -387,6 +397,46 @@ function rememberSelectedAttackFill<T>(
 ): SelectedAttackFillError | null {
   if (existing !== undefined) return selectedAttackFillError(message);
   assign(value);
+  return null;
+}
+
+/**
+ * The Outcome Points an attack offers triggered uses at: each Outcome
+ * Point of its attack roll, and the miss of a Horde Breaker attack (Graze). A
+ * Horde Breaker attack offers no hit or damage-dealt use.
+ */
+const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
+  ...ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    outcome,
+  })),
+  {
+    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+    outcome: "attackMissed",
+  },
+];
+
+/**
+ * Keeps a triggered use fill, once per hole: an attack can ask several. A fill
+ * whose hole names no Outcome Point of the attack is invalid, since no
+ * point can ask for it.
+ */
+function rememberTriggeredUseFill<T extends { readonly holeId: BattleHoleId }>(
+  existing: T[],
+  value: T,
+  message: string,
+): SelectedAttackFillError | null {
+  if (
+    !triggeredUseHoleNamesPoint(value.holeId, ATTACK_OUTCOME_POINTS_WITH_USES)
+  ) {
+    return selectedAttackFillError(
+      "A triggered use fill names an Outcome Point the attack does not have.",
+    );
+  }
+  if (existing.some((fill) => fill.holeId === value.holeId)) {
+    return selectedAttackFillError(message);
+  }
+  existing.push(value);
   return null;
 }
 
@@ -437,6 +487,7 @@ const SELECTED_ATTACK_SUPPORTED_FILL_KINDS = [
   "damageRelationshipDecisions",
   "targetingSaveInterdictionOutcome",
   "unitFeatureDecision",
+  "triggeredUseDecision",
   "movement",
   "targetChoice",
   "objectTargetChoice",
@@ -486,6 +537,13 @@ function processSelectedAttackSupportedFill(input: {
     Match.when({ kind: "targetingSaveInterdictionOutcome" }, () => null),
     Match.when({ kind: "unitFeatureDecision" }, (value) =>
       processUnitFeatureDecisionFill(value, context),
+    ),
+    Match.when({ kind: "triggeredUseDecision" }, (value) =>
+      rememberTriggeredUseFill(
+        context.triggeredUseDecisions,
+        value,
+        "A triggered use decision was filled twice.",
+      ),
     ),
     Match.when({ kind: "movement" }, (value) =>
       processMovementFill(value, context),
@@ -569,26 +627,6 @@ function processUnitFeatureDecisionFill(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
-  if (fill.holeId === HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.huntersPreyHordeBreakerGrazeDecision,
-      fill,
-      "Horde Breaker Graze decision was filled twice.",
-      (value) => {
-        context.huntersPreyHordeBreakerGrazeDecision = value;
-      },
-    );
-  }
-  if (fill.holeId === WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.weaponMasteryGrazeDecision,
-      fill,
-      "Weapon Mastery Graze decision was filled twice.",
-      (value) => {
-        context.weaponMasteryGrazeDecision = value;
-      },
-    );
-  }
   const first = processUnitFeatureDecisionGroupA(fill, context);
   return first === undefined
     ? processUnitFeatureDecisionGroupB(fill, context)
@@ -1061,14 +1099,11 @@ function processSavingThrowOutcomeFill(
       },
     );
   }
-  if (fill.holeId === WEAPON_MASTERY_TOPPLE_SAVE_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.weaponMasteryToppleSavingThrow,
+  if (isTriggeredUseHoleId(fill.holeId)) {
+    return rememberTriggeredUseFill(
+      context.triggeredUseSavingThrows,
       fill,
-      "Weapon Mastery Topple Saving Throw was filled twice.",
-      (value) => {
-        context.weaponMasteryToppleSavingThrow = value;
-      },
+      "A triggered use's saving throw was filled twice.",
     );
   }
   if (fill.holeId === OPEN_HAND_TECHNIQUE_SAVE_HOLE_ID) {

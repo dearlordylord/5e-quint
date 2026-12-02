@@ -61,7 +61,7 @@ export const grazeSelectedIdentityReplay = {
               attackRollFill(rollHole, { total: 10, naturalD20: 8 }),
             ];
             const missed = resolveBattleSubject({ state, subject, fills });
-            const decision = requireHole(missed, "unitFeatureDecision");
+            const decision = requireHole(missed, "triggeredUseDecision");
             expect(decision).toMatchObject({
               label: "Use Graze",
               choices: ["use", "decline"],
@@ -73,7 +73,7 @@ export const grazeSelectedIdentityReplay = {
                 fills: [
                   ...fills,
                   {
-                    kind: "unitFeatureDecision",
+                    kind: "triggeredUseDecision",
                     holeId: decision.holeId,
                     value: "use",
                   },
