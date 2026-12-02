@@ -1,5 +1,7 @@
 // -*- mode: Bluespec; -*-
 
+// KERNEL-COVERAGE: qnt-owner SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE
+
 module armorClassBaseExamples {
   import armorClassBase.* from "./armor-class-base"
 
