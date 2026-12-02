@@ -384,6 +384,33 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       message:
         "Grappler Punch and Grab relationship facts must answer the saving-throw hole request.",
     });
+    // The grapple step asks for a grapple outcome; a fill of another kind at
+    // its hole is a step the hit did not ask for.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          unarmedTargetFill,
+          attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          triggeredUseDecisionFill(decision, "use"),
+          {
+            kind: "savingThrowOutcome",
+            holeId: outcome.holeId,
+            value: {
+              outcomes: [
+                { targetId: goblinId, succeeded: false, withoutRoll: true },
+              ],
+            },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A fill names a triggered use step the attackHit outcome did not ask for.",
+    });
 
     const result = requireResolved(
       resolveBattleSubject({

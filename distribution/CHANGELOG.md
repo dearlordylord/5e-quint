@@ -20,7 +20,7 @@
   movement and Punch and Grab's grapple outcome are follow-ups keyed by the
   use, so their fill slots and fixed hole ids go. Both now run before the
   attack's damage, in the hit's order: Stunning Strike, Open Hand Technique,
-  Push, Topple, Brutal Strike's effect, Punch and Grab, then Sap. Brutal
+  Push, Topple, Punch and Grab, Brutal Strike's effect, then Sap. Brutal
   Strike's extra damage is still rolled with the attack's damage.
   `unitFeatureDecision` no longer carries `forceful_blow` or
   `hamstring_blow`. Saved battles and continuations that hold a Brutal Strike
