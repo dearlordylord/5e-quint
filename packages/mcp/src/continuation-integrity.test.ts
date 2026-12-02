@@ -54,7 +54,9 @@ describe("continuation storage integrity", () => {
     const services = { ...srdServices, unitLibrary: unitCatalog };
     const root = createMcpPlaySessionRoot(services, undefined, seed);
     const build = buildFor("fighter", 1);
-    const retained = retainCharacterBuild({ build, unitLibrary: unitCatalog });
+    const retained = value(
+      retainCharacterBuild({ build, unitLibrary: unitCatalog }),
+    );
     const { equipment } = value(
       decodeStoredCharacterBuild({
         ...retained,
