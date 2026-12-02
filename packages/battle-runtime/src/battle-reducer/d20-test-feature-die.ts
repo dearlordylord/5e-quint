@@ -21,7 +21,6 @@
 // A roller with both features may decide on each separately. Each procedure
 // contributes at most one die to the roll.
 
-import type { DamageDieSize } from "@dnd/shared/types";
 import { Brand } from "effect";
 
 import {
@@ -34,7 +33,6 @@ import type { UnitFeatureProcedureExecution } from "../character-execution-vocab
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import {
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
-  type BattleCreatureState,
   type CharacterBattleCreatureState,
   type BattleD20TestRollKey,
   type BattleD20TestFeatureDieOption,
@@ -45,10 +43,7 @@ import type {
   BattleProcedureExecutionRef,
   BattleResourcePoolExecutionRef,
 } from "../identity.ts";
-import type {
-  D20TestAddedDieOfferWindow,
-  D20TestFeatureDieTest,
-} from "../unit-feature-execution-constants.ts";
+import type { D20TestFeatureDieTest } from "../unit-feature-execution-constants.ts";
 import {
   d20TestAddedDieDecisionIssue,
   type D20TestAddedDieMessages,

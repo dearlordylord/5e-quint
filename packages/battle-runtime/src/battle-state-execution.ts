@@ -297,7 +297,6 @@ import type {
   BattleExhaustionLevel,
   ExhaustionD20TestPenalty,
 } from "./battle-reducer/exhaustion.ts";
-import type { D20TestAddedDieOfferWindow } from "./unit-feature-execution-constants.ts";
 import type { BattleCompanionDurableId } from "./companion-state.ts";
 
 export type BattleStatBlockExecutionCatalog = {

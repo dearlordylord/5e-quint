@@ -1,13 +1,14 @@
 import type {
+  BattleAbilityCheckAddedDieDecision,
   BattleAttackRollResult,
   BattleD20RollModifierDiceRoll,
-  BattleD20TestAddedDieDecision,
   BattleD20TestDieRerollDecision,
   BattleD20TestOutcomeRerollDecision,
   BattleD20TestRollRerollDecision,
   BattleFill,
   BattleOpportunityAttackThreat,
   BattleRolledDiceFill,
+  BattleRolledOutcomeAddedDieDecision,
   BattleSavingThrowOutcome,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef } from "../identity.ts";
@@ -536,9 +537,13 @@ function d20TestOutcomeRerollDecisionsEqual<EffectKind extends string>(
   );
 }
 
-function d20TestAddedDieDecisionsEqual<EffectKind extends string>(
-  a: BattleD20TestAddedDieDecision<EffectKind>,
-  b: BattleD20TestAddedDieDecision<EffectKind>,
+type ComparableAddedDieDecision =
+  | BattleAbilityCheckAddedDieDecision
+  | BattleRolledOutcomeAddedDieDecision;
+
+function d20TestAddedDieDecisionsEqual(
+  a: ComparableAddedDieDecision,
+  b: ComparableAddedDieDecision,
 ): boolean {
   return canonicalStructuralKey(a) === canonicalStructuralKey(b);
 }
