@@ -2,6 +2,7 @@ import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import armorChainMailInput from "../../surface/content/armor_chain_mail.json";
+import disguiseSelfInput from "../../surface/content/disguise_self.json";
 import magicMissileInput from "../../surface/content/magic_missile.json";
 import goblinWarriorInput from "../../surface/content/stat_block_goblin_warrior.json";
 import { statBlockId } from "@dnd/shared/game-facts";
@@ -95,6 +96,94 @@ describe("complete Stat Block mechanics admission", () => {
         surface: surfaceWithStatBlock(renamed),
       }),
     ).toEqual({ tag: "admitted" });
+  });
+
+  test("retains the Green Hag appearance duration at its unsupported invocation extension", () => {
+    const statBlock = srdSurface.statBlocks.find(
+      (record) => record.id === "stat_block_green_hag",
+    );
+    if (statBlock === undefined) {
+      throw new Error("Expected the installed Green Hag Stat Block.");
+    }
+
+    const spellIds = new Set([
+      "dancing_lights",
+      "disguise_self",
+      "invisibility",
+      "minor_illusion",
+      "ray_of_sickness",
+    ]);
+    expectUnsupportedDurationOverride(
+      {
+        kind: srdSurface.kind,
+        units: srdSurface.units
+          .filter(({ id }) => spellIds.has(id))
+          .map((unit) => ({ ...unit, rulesExcerpt: "Spell test excerpt." })),
+        statBlocks: [
+          { ...statBlock, rulesExcerpt: "Stat Block test excerpt." },
+        ],
+      },
+      { statBlockId: statBlock.id, action: 3, reference: 2, hours: 24 },
+    );
+  });
+
+  test("carries an equivalent synthetic restriction through catalog installation", () => {
+    const spell = {
+      ...disguiseSelfInput,
+      id: "synthetic_mirrored_mask",
+      name: "Synthetic Mirrored Mask",
+      rulesExcerpt: "Synthetic test Spell excerpt.",
+    };
+    const statBlock = {
+      ...goblinWarriorInput,
+      id: "stat_block_synthetic_mirror_tender",
+      name: "Synthetic Mirror Tender",
+      rulesExcerpt: "Synthetic test Stat Block excerpt.",
+      statBlock: {
+        ...goblinWarriorInput.statBlock,
+        actions: [
+          {
+            kind: "executable",
+            procedureOrdinal: 1,
+            procedure: {
+              kind: "spellcasting",
+              name: "Synthetic Spellcasting",
+              ability: "wis",
+              groups: [
+                {
+                  kind: "at_will",
+                  resourceRefs: { kind: "none" },
+                  spells: [
+                    {
+                      spellId: spell.id,
+                      restriction: {
+                        authoredExpression: "Synthetic duration restriction.",
+                        deltas: [
+                          {
+                            kind: "duration_override",
+                            duration: { unit: "hour", amount: 7 },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+            resourceRefs: { kind: "none" },
+          },
+        ],
+      },
+    };
+
+    expectUnsupportedDurationOverride(
+      {
+        kind: "srd-5.2.1-surface-catalog",
+        units: [spell],
+        statBlocks: [statBlock],
+      },
+      { statBlockId: statBlock.id, action: 1, reference: 1, hours: 7 },
+    );
   });
 
   test.each([
@@ -634,6 +723,53 @@ describe("complete Stat Block mechanics admission", () => {
     );
   });
 });
+
+function expectUnsupportedDurationOverride(
+  raw: unknown,
+  expected: {
+    readonly statBlockId: string;
+    readonly action: number;
+    readonly reference: number;
+    readonly hours: number;
+  },
+) {
+  expect(
+    installSrdSurface({
+      raw,
+      mechanicsAdmission: {
+        ...permissiveAdmission,
+        admitStatBlock: admitCompleteStatBlockMechanics,
+      },
+    }),
+  ).toMatchObject({
+    tag: "rejected",
+    issues: expect.arrayContaining([
+      expect.objectContaining({
+        phase: "admission",
+        root: { kind: "statBlock", id: expected.statBlockId },
+        reason: "unsupported_mechanics",
+        mechanicsPath: {
+          family: "statBlock",
+          nodes: [
+            { kind: "occurrence", role: "action", ordinal: expected.action },
+            { kind: "singleton", role: "procedure" },
+            { kind: "occurrence", role: "extension", ordinal: 1 },
+            {
+              kind: "occurrence",
+              role: "reference",
+              ordinal: expected.reference,
+            },
+            { kind: "occurrence", role: "extension", ordinal: 1 },
+          ],
+        },
+        unsupportedSpellInvocationDelta: {
+          kind: "duration_override",
+          duration: { unit: "hour", amount: expected.hours },
+        },
+      }),
+    ]),
+  });
+}
 
 function normalizeAdmissionIssues(
   issues: readonly {
