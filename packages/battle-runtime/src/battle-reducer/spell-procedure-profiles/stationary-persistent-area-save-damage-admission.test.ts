@@ -1,3 +1,4 @@
+import { DistanceFeet } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
 import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
@@ -260,7 +261,7 @@ describe("stationary persistent-area static admission", () => {
     const unsupportedMechanics = {
       ...source.mechanics,
       castingTime: { kind: "bonus_action" as const },
-      range: { kind: "point" as const, feet: 120 },
+      range: { kind: "point" as const, feet: DistanceFeet.make(120) },
       duration: {
         kind: "concentration" as const,
         upTo: { amount: 1, unit: "minute" as const },
@@ -333,7 +334,7 @@ describe("stationary persistent-area static admission", () => {
     const unsupportedMechanics = {
       ...source.mechanics,
       castingTime: { kind: "bonus_action" as const },
-      range: { kind: "point" as const, feet: 120 },
+      range: { kind: "point" as const, feet: DistanceFeet.make(120) },
       duration: {
         kind: "timed" as const,
         value: { amount: 1, unit: "minute" as const },
@@ -376,7 +377,7 @@ describe("stationary persistent-area static admission", () => {
       "range",
       (mechanics: OngoingSpellMechanics) => ({
         ...mechanics,
-        range: { kind: "point" as const, feet: 120 },
+        range: { kind: "point" as const, feet: DistanceFeet.make(120) },
       }),
       spellMechanicsHeaderPath("range"),
     ],

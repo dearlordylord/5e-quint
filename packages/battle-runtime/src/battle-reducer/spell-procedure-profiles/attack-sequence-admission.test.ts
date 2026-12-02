@@ -1,3 +1,4 @@
+import { DistanceFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { PositiveInteger } from "@dnd/shared/types";
 import {
@@ -116,7 +117,7 @@ describe("Spell attack-sequence procedure admission", () => {
     const result = spellAttackSequenceProfile.admitMechanics(
       mechanicsSourceWithBaseDefinitionFacts(base, {
         ...base.mechanics,
-        range: { kind: "point", feet: 90 },
+        range: { kind: "point", feet: DistanceFeet.make(90) },
         phases: [withoutHitEffects, { ...phase, attachment: { kind: "self" } }],
       }),
     );

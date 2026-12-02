@@ -9,10 +9,10 @@ import {
 
 describe("Surface range narrowing", () => {
   test("distinguishes fixed-distance and threshold-tier point ranges", () => {
-    const fixed = {
+    const fixed = Schema.decodeUnknownSync(RangeSchema)({
       kind: "point",
       feet: 60,
-    } as const satisfies Range;
+    });
     const tiered = Schema.decodeUnknownSync(RangeSchema)({
       kind: "point",
       feet: {
@@ -28,6 +28,25 @@ describe("Surface range narrowing", () => {
     expect(isFixedDistancePointRange(tiered)).toBe(false);
     expect(isThresholdTierPointRange(tiered)).toBe(true);
   });
+
+  test.each([-1, 2.5, Number.MAX_SAFE_INTEGER + 1])(
+    "rejects an invalid distance of %s in fixed and scaled ranges",
+    (feet) => {
+      const decode = Schema.decodeUnknownSync(RangeSchema);
+      expect(() => decode({ kind: "point", feet })).toThrow();
+      expect(() =>
+        decode({
+          kind: "point",
+          feet: {
+            kind: "threshold_tiers",
+            axis: "character",
+            base: 15,
+            tiers: [{ atLevel: 5, value: feet }],
+          },
+        }),
+      ).toThrow();
+    },
+  );
 
   test.each([
     ["character", 0],

@@ -402,6 +402,16 @@ export function proficiencyBonus(n: number): ProficiencyBonus {
   return ProficiencyBonus.make(PROFICIENCY_BONUSES[value - MIN]!);
 }
 
+export const DistanceFeet = Schema.Number.pipe(
+  Schema.check(
+    Schema.isInt(),
+    Schema.isGreaterThanOrEqualTo(0),
+    Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+  ),
+  Schema.brand("DistanceFeet"),
+);
+export type DistanceFeet = typeof DistanceFeet.Type;
+
 export const MovementFeet = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
   Schema.brand("MovementFeet"),

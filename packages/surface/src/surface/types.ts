@@ -418,7 +418,7 @@ export type CastingTime = Schema.Schema.Type<
 export type Range = Schema.Schema.Type<typeof SurfaceSchema.RangeSchema>;
 export type PointRange = Extract<Range, { readonly kind: "point" }>;
 export type FixedDistancePointRange = Omit<PointRange, "feet"> & {
-  readonly feet: number;
+  readonly feet: Extract<PointRange["feet"], number>;
 };
 export type ThresholdTierPointRange = Omit<PointRange, "feet"> & {
   readonly feet: Exclude<PointRange["feet"], number>;

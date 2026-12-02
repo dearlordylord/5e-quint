@@ -1,3 +1,4 @@
+import { DistanceFeet, characterLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   movementFeet,
@@ -144,7 +145,7 @@ describe("SR-04 save-gate helper contracts", () => {
   });
 
   test("keeps range projection coupled to point and self origins", () => {
-    const pointRange = { kind: "point", feet: 60 } as const;
+    const pointRange = { kind: "point", feet: DistanceFeet.make(60) } as const;
     const selfRange = { kind: "self" } as const;
     const pointGroundSquare = {
       kind: "pointOriginGroundSquare",
@@ -193,7 +194,7 @@ describe("SR-04 save-gate helper contracts", () => {
             kind: "threshold_tiers",
             axis: "character",
             base: 1,
-            tiers: [{ atLevel: 5, value: 2 }],
+            tiers: [{ atLevel: characterLevel(5), value: 2 }],
           },
         },
         2,

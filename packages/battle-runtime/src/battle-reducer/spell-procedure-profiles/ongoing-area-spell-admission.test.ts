@@ -1,3 +1,4 @@
+import { DistanceFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { unitId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
@@ -633,7 +634,7 @@ describe("ongoing area spell static admission", () => {
       const result = profile.admitMechanics(
         sourceWith(spellId, (mechanics) => ({
           ...mechanics,
-          range: { kind: "point" as const, feet: 1 },
+          range: { kind: "point" as const, feet: DistanceFeet.make(1) },
         })),
       );
       expectUnsupportedFailure(

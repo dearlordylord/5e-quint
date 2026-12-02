@@ -310,7 +310,7 @@ function compositeTargetBuffCastingEnvelopeWitness(
   return (
     activation.castingTime.kind === "action" &&
     activation.range.kind === "point" &&
-    activation.range.feet === COMPOSITE_TARGET_BUFF_RANGE_FEET &&
+    activation.range.feet === Number(COMPOSITE_TARGET_BUFF_RANGE_FEET) &&
     activation.duration.kind === "concentration"
   );
 }
@@ -546,7 +546,7 @@ function compositeTargetBuffRangeIssues(
 ): void {
   if (
     mechanics.range.kind !== "point" ||
-    mechanics.range.feet !== COMPOSITE_TARGET_BUFF_RANGE_FEET ||
+    mechanics.range.feet !== Number(COMPOSITE_TARGET_BUFF_RANGE_FEET) ||
     !spellMechanicsObjectHasOnlyKeys(mechanics.range, RANGE_FIELDS)
   )
     push("range", spellMechanicsHeaderPath("range"));

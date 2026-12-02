@@ -1,3 +1,4 @@
+import { DistanceFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import type { TraceNode } from "./tracer-model.ts";
@@ -9,7 +10,7 @@ describe("Surface attachment tracing", () => {
   test("traces mark, object, and spatial-manifestation attachments", () => {
     const nodes: TraceNode[] = [];
     const ids = idGen();
-    const range = { kind: "point", feet: 60 } as const;
+    const range = { kind: "point", feet: DistanceFeet.make(60) } as const;
 
     traceAttachment(
       {

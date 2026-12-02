@@ -6,6 +6,9 @@
  * callers own movement costs and battle legality.
  */
 
+import type { DistanceFeet } from "@dnd/shared/types";
+export type { DistanceFeet } from "@dnd/shared/types";
+
 const TERRAIN_KINDS = [
   "ordinary",
   "difficult",
@@ -66,7 +69,6 @@ export type GeometricSight = "clear" | "blocked";
 
 declare const tokenIdBrand: unique symbol;
 declare const coordinateBrand: unique symbol;
-declare const distanceFeetBrand: unique symbol;
 declare const opaqueWeightBrand: unique symbol;
 declare const spatialRevisionBrand: unique symbol;
 declare const arenaFingerprintBrand: unique symbol;
@@ -83,7 +85,6 @@ export type CoordinateInput = Readonly<{
 export type CellCoordinate = CoordinateInput & {
   readonly [coordinateBrand]: true;
 };
-export type DistanceFeet = number & { readonly [distanceFeetBrand]: true };
 export type CellStepFeet = 5 & DistanceFeet;
 export type OpaqueWeight = number & { readonly [opaqueWeightBrand]: true };
 export type SpatialRevision = number & {

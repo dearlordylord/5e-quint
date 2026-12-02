@@ -1,3 +1,4 @@
+import { DistanceFeet } from "@dnd/shared/types";
 // RAW traceability: spell-slot admission and higher-level scaling follow
 // .references/srd-5.2.1/spells.md:83-110; component and
 // range projections follow .references/srd-5.2.1/spells.md:193-213.
@@ -158,7 +159,7 @@ describe("GitHub #227 admission and projection boundaries", () => {
         kind: "threshold_tiers",
         axis: "slot",
         base: 2,
-        tiers: [{ atLevel: 3, value: 4 }],
+        tiers: [{ atLevel: spellSlotLevel(3), value: 4 }],
       },
       targetKinds: ["creature"],
     };
@@ -191,9 +192,12 @@ describe("GitHub #227 admission and projection boundaries", () => {
     expect(targetSelectionFromAttachment(self)).toBeNull();
     expect(sameStringSet(["a", "b"], ["b", "a"])).toBe(true);
     expect(sameStringSet(["a"], ["a", "b"])).toBe(false);
-    expect(singleTargetSpellRangeFeet({ kind: "point", feet: 30 })).toEqual(
-      movementFeet(30),
-    );
+    expect(
+      singleTargetSpellRangeFeet({
+        kind: "point",
+        feet: DistanceFeet.make(30),
+      }),
+    ).toEqual(movementFeet(30));
     expect(singleTargetSpellRangeFeet({ kind: "touch" })).toEqual(
       movementFeet(5),
     );
@@ -233,17 +237,17 @@ describe("GitHub #227 admission and projection boundaries", () => {
     expect(scalarBuffSpellRangeFeet({ kind: "touch" })).toEqual(
       movementFeet(5),
     );
-    expect(scalarBuffSpellRangeFeet({ kind: "point", feet: 60 })).toEqual(
-      movementFeet(60),
-    );
+    expect(
+      scalarBuffSpellRangeFeet({ kind: "point", feet: DistanceFeet.make(60) }),
+    ).toEqual(movementFeet(60));
     expect(
       scalarBuffSpellRangeFeet({
         kind: "point",
         feet: {
           kind: "threshold_tiers",
           axis: "slot",
-          base: 30,
-          tiers: [{ atLevel: 3, value: 60 }],
+          base: DistanceFeet.make(30),
+          tiers: [{ atLevel: spellSlotLevel(3), value: DistanceFeet.make(60) }],
         },
       }),
     ).toBeNull();

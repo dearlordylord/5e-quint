@@ -670,6 +670,10 @@ importers:
         version: link:../tactical-space-prototype
 
   packages/tactical-space:
+    dependencies:
+      '@dnd/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       '@types/node':
         specifier: 22.19.15

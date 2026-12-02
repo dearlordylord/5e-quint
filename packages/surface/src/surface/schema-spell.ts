@@ -4,6 +4,7 @@ import {
   CharacterLevel,
   ClassLevel,
   DamageDieSizeSchema,
+  DistanceFeet,
   ProficiencyBonus,
   SPELL_SCHOOLS,
   SpellSlotLevel as CheckedSpellSlotLevel,
@@ -487,7 +488,6 @@ export const LinearPerLevelNumberSchema = Schema.Union([
   slotScaling.linear,
   subclassScaling.linear,
 ]);
-export const ThresholdTiersNumberSchema = thresholdTiers(Schema.Finite);
 export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
 export const TargetCountThresholdTierSchema = Schema.Struct({
   atLevel: PositiveIntegerSchema,
@@ -2335,7 +2335,7 @@ export const RangeSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("unlimited") }),
   Schema.Struct({
     kind: Schema.Literal("point"),
-    feet: Schema.Union([Schema.Finite, ThresholdTiersNumberSchema]),
+    feet: Schema.Union([DistanceFeet, thresholdTiers(DistanceFeet)]),
   }),
 ]);
 
