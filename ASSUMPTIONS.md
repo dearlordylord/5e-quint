@@ -741,7 +741,7 @@ and gives one damage amount. It does not select a type when the hit
 dealt several. The table supplies the choice from types actually dealt;
 the hit's component order supplies no tie-breaker.
 
-## A81: Superior Hunter's Prey checks sight and distance when the first damage triggers it
+## A85: Superior Hunter's Prey checks sight and distance when the first damage triggers it
 
 The feature allows the Hunter to choose a different creature they can see
 within 30 feet of the creature just damaged (SRD 5.2.1, `classes.md:6833–6835`).

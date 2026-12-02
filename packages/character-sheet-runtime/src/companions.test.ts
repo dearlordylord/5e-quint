@@ -211,37 +211,33 @@ describe("Character Sheet runtime / companions", () => {
     });
   });
 
-  test("creates retained companion Hit Points from literal Stat Block HP with zero Temporary Hit Points", () => {
+  test("rejects instant Wizard Find Familiar even when the Ritual is in the spellbook", () => {
     const sheet = spellbookRitualSheet({
-      characterIdText: "character:companion-creation-hp",
+      characterIdText: "character:companion-ritual-retirement",
       spellbook: ["find_familiar"],
     });
-
-    const retained = requireSuccess(
+    expect(
       createRetainedFamiliarLikeCompanion({
         sheet,
         unitLibrary,
         statBlockCatalog,
         companionId: retainedCompanionId("companion:cat"),
         source: {
+          // @ts-expect-error Exercise stale JavaScript input at the public helper.
           tag: "ritualSpell",
           spellId: authoredUnitId("find_familiar"),
         },
         selectedForm: { tag: "normalNamedForm", formId: "cat" },
         creatureTypeOverrideChoiceId: "fey",
       }),
-    );
-
-    expect(characterSheetCompanion(retained)).toMatchObject({
-      tag: "retainedOneAtATime",
-      companion: {
-        manifestation: {
-          tag: "embodiedOutsideBattle",
-          resolvedStatBlockId: authoredStatBlockId("stat_block_cat"),
-          hitPoints: { currentHp: Hp(2), tempHp: Hp(0) },
-        },
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message:
+          "Unrecognized companion source. Wizard Ritual casting requires a retained attempt.",
       },
     });
+    expect(characterSheetCompanion(sheet).tag).not.toBe("retainedOneAtATime");
   });
 
   test("creates an ordinary retained companion by spending a prepared-spell slot", () => {
@@ -321,14 +317,17 @@ describe("Character Sheet runtime / companions", () => {
         },
       },
     };
+    const bookSheetInput = {
+      characterId: characterSheetId("character:book-familiar-slot-cast"),
+      build: bookBuild,
+      currentHp: Hp(1),
+      tempHp: Hp(0),
+      unitLibrary,
+    };
     const bookSheet = requireSuccess(
       rebuildCharacterSheetFixture({
-        characterId: characterSheetId("character:book-familiar-slot-cast"),
-        build: bookBuild,
-        currentHp: Hp(1),
-        tempHp: Hp(0),
+        ...bookSheetInput,
         bookOfShadowsPresence: { tag: "onPerson" },
-        unitLibrary,
       }),
     );
 
@@ -347,6 +346,83 @@ describe("Character Sheet runtime / companions", () => {
         creatureTypeOverrideChoiceId: "fey",
       }),
     ).toMatchObject({ _tag: "Success" });
+
+    const ritualInput = {
+      sheet: bookSheet,
+      unitLibrary,
+      statBlockCatalog,
+      companionId: retainedCompanionId("companion:book-ritual-cat"),
+      source: {
+        tag: "bookOfShadowsRitualSpell",
+        spellId: authoredUnitId("find_familiar"),
+        spellcastingSourceUnitId: authoredUnitId("class_warlock"),
+      },
+      selectedForm: { tag: "normalNamedForm", formId: "cat" },
+      creatureTypeOverrideChoiceId: "fey",
+    } as const;
+    const ritual = requireSuccess(
+      createRetainedFamiliarLikeCompanion(ritualInput),
+    );
+    expect(characterSheetCompanion(ritual).tag).toBe("retainedOneAtATime");
+    expect(characterSheetSpellSlots(ritual)).toEqual(
+      characterSheetSpellSlots(bookSheet),
+    );
+    expect(
+      createRetainedFamiliarLikeCompanion({
+        ...ritualInput,
+        sheet: requireSuccess(
+          rebuildCharacterSheetFixture({
+            ...bookSheetInput,
+            bookOfShadowsPresence: { tag: "notOnPerson" },
+          }),
+        ),
+      }),
+    ).toMatchObject({
+      failure: {
+        message: "Book of Shadows Ritual requires the book on your person.",
+      },
+    });
+    expect(
+      createRetainedFamiliarLikeCompanion({
+        ...ritualInput,
+        source: {
+          ...ritualInput.source,
+          spellcastingSourceUnitId: authoredUnitId("class_wizard"),
+        },
+      }),
+    ).toMatchObject({
+      failure: {
+        message: "Selected Book of Shadows does not contain this Ritual.",
+      },
+    });
+    expect(
+      createRetainedFamiliarLikeCompanion({
+        ...ritualInput,
+        source: {
+          ...ritualInput.source,
+          spellId: authoredUnitId("detect_magic"),
+        },
+      }),
+    ).toMatchObject({
+      failure: {
+        message:
+          "Retained companion ritual source must provide familiar form eligibility.",
+      },
+    });
+    const wizard = spellbookRitualSheet({
+      characterIdText: "character:book-ritual-no-fallback",
+      spellbook: ["find_familiar"],
+    });
+    expect(
+      createRetainedFamiliarLikeCompanion({
+        ...ritualInput,
+        sheet: wizard,
+      }),
+    ).toMatchObject({
+      failure: {
+        message: "Selected Book of Shadows does not contain this Ritual.",
+      },
+    });
   });
 
   test("creates a Pact of the Chain special-form companion from invocation access", () => {
@@ -512,6 +588,7 @@ describe("Character Sheet runtime / companions", () => {
     const sheet = spellbookRitualSheet({
       characterIdText: "character:companion-recast",
       spellbook: ["find_familiar"],
+      preparedSpells: ["find_familiar"],
     });
     const first = requireSuccess(
       createRetainedFamiliarLikeCompanion({
@@ -520,8 +597,9 @@ describe("Character Sheet runtime / companions", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:durable"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "cat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -534,8 +612,9 @@ describe("Character Sheet runtime / companions", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:durable"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "bat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -558,6 +637,7 @@ describe("Character Sheet runtime / companions", () => {
     const sheet = spellbookRitualSheet({
       characterIdText: "character:companion-identity-replacement",
       spellbook: ["find_familiar"],
+      preparedSpells: ["find_familiar"],
     });
     const occupied = requireSuccess(
       createRetainedFamiliarLikeCompanion({
@@ -566,8 +646,9 @@ describe("Character Sheet runtime / companions", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:occupied"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "cat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -581,8 +662,9 @@ describe("Character Sheet runtime / companions", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:replacement"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "bat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -600,6 +682,7 @@ describe("Character Sheet runtime / companions", () => {
     const sheet = spellbookRitualSheet({
       characterIdText: "character:companion-disappeared-recast",
       spellbook: ["find_familiar"],
+      preparedSpells: ["find_familiar"],
     });
     const retained = requireSuccess(
       createRetainedFamiliarLikeCompanion({
@@ -608,8 +691,9 @@ describe("Character Sheet runtime / companions", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:disappeared"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "cat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -646,8 +730,9 @@ describe("Character Sheet runtime / companions", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:disappeared"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "cat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -737,6 +822,7 @@ describe("Character Sheet runtime / companions", () => {
         spellbookRitualSheet({
           characterIdText: "character:unprepared-companion",
           spellbook: ["find_familiar"],
+          preparedSpells: [],
         }),
       source: {
         tag: "spellSlotSpellCast",
@@ -765,22 +851,6 @@ describe("Character Sheet runtime / companions", () => {
       creatureTypeOverrideChoiceId: "fey" as const,
       message:
         "Retained companion spell-slot source must provide familiar form eligibility.",
-    },
-    {
-      name: "a ritual without familiar eligibility",
-      sheet: () =>
-        spellbookRitualSheet({
-          characterIdText: "character:non-familiar-ritual",
-          spellbook: ["detect_magic"],
-        }),
-      source: {
-        tag: "ritualSpell",
-        spellId: authoredUnitId("detect_magic"),
-      } as const,
-      selectedForm: { tag: "normalNamedForm", formId: "cat" } as const,
-      creatureTypeOverrideChoiceId: "fey" as const,
-      message:
-        "Retained companion ritual source must provide familiar form eligibility.",
     },
     {
       name: "invocation access without Pact of the Chain",
@@ -895,10 +965,12 @@ describe("Character Sheet runtime / companions", () => {
         spellbookRitualSheet({
           characterIdText: "character:missing-creature-type-mode",
           spellbook: ["find_familiar"],
+          preparedSpells: ["find_familiar"],
         }),
       source: {
-        tag: "ritualSpell",
+        tag: "spellSlotSpellCast",
         spellId: authoredUnitId("find_familiar"),
+        spellLevel: spellSlotLevel(1),
       } as const,
       selectedForm: { tag: "normalNamedForm", formId: "cat" } as const,
       creatureTypeOverrideChoiceId: undefined,
@@ -911,10 +983,12 @@ describe("Character Sheet runtime / companions", () => {
         spellbookRitualSheet({
           characterIdText: "character:ordinary-special-form",
           spellbook: ["find_familiar"],
+          preparedSpells: ["find_familiar"],
         }),
       source: {
-        tag: "ritualSpell",
+        tag: "spellSlotSpellCast",
         spellId: authoredUnitId("find_familiar"),
+        spellLevel: spellSlotLevel(1),
       } as const,
       selectedForm: {
         tag: "pactOfTheChainSpecialForm",

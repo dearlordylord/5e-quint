@@ -24366,7 +24366,7 @@
         "installedUnitDenominator": 228,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 209,
+        "profileFactDenominator": 210,
         "profileSubsetSupportedUnits": 53,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 148,
@@ -45682,7 +45682,8 @@
           }
         ],
         "profileIds": [
-          "spell.companion-lifecycle"
+          "spell.companion-lifecycle",
+          "character-sheet.find-familiar-ritual-progress"
         ],
         "supportedMechanics": [
           "present familiar combatant insertion with its own Initiative turn, action, Reaction, and Movement resources",
@@ -45695,7 +45696,8 @@
           "100-foot telepathic connection projection without shared-language requirement",
           "Bonus Action shared sight, hearing, and special-sense benefits until the start of the caster's next turn",
           "Touch-range spell delivery through a present familiar within 100 feet, atomically spending the familiar's Reaction with the spell invocation",
-          "Pact of the Chain selected-invocation exception that atomically forgoes one owner Attack-action attack, spends the present owned familiar's Reaction, and resolves a supported familiar Stat Block action attack"
+          "Pact of the Chain selected-invocation exception that atomically forgoes one owner Attack-action attack, spends the present owned familiar's Reaction, and resolves a supported familiar Stat Block action attack",
+          "Wizard spellbook Ritual casting outside battle with certified intervals, interruption and a single familiar effect at the full casting time"
         ],
         "tag": "profile-subset-supported"
       },
@@ -45744,6 +45746,35 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/find-familiar-lifecycle.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.find-familiar-ritual-progress",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/find-familiar-ritual.ts"
+          ],
+          "sourceBoundary": "The Wizard reads the selected spellbook and spends no Spell Slot. Only certified continuous casting advances the attempt. Interruption discards progress, and reaching the authored casting time plus the Ritual surcharge admits a single familiar effect.",
+          "taskRefs": [
+            "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"
+          ],
+          "title": "Character Sheet retains progress for Wizard spellbook casting of Find Familiar as a Ritual",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.mbt.test.ts"
             }
           ]
         }

@@ -109,6 +109,11 @@ export const CHATGPT_CHARACTER_TOOLS = {
     description:
       "Replace one retained known Beast form with an admitted form for an available Character Session.",
   },
+  cast_find_familiar_ritual: {
+    family: "characterMutations",
+    description:
+      "Start, continue, complete, or interrupt the available Wizard’s spellbook casting of Find Familiar. Copy the generation or progress from the character’s current Ritual.",
+  },
   retain_one_at_a_time_companion: {
     family: "characterMutations",
     description:

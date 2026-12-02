@@ -208,12 +208,12 @@
 
 - SRD span classification: 23966 / 23966 = 100.00%
 - Non-fluff span closure: 22730 / 22730 = 100.00%
-- Executable requirements: 26
-- QNT modeled: 21 / 26 = 80.77%
-- QNT proved: 21 / 26 = 80.77%
-- Runtime mapped: 21 / 26 = 80.77%
-- Runtime tested: 11 / 26 = 42.31%
-- Runtime parity covered: 17 / 26 = 65.38%
+- Executable requirements: 27
+- QNT modeled: 22 / 27 = 81.48%
+- QNT proved: 22 / 27 = 81.48%
+- Runtime mapped: 22 / 27 = 81.48%
+- Runtime tested: 12 / 27 = 44.44%
+- Runtime parity covered: 18 / 27 = 66.67%
 - Out of promoted scope spans: 1725
 - Ambiguous spans: 0
 - RAW-reviewed sections: 2920 / 2920 = 100.00%
@@ -3282,6 +3282,7 @@ GitHub owns tracker status. These rows only join checked coverage gaps to stable
 | RAW-STAT-BLOCK-STANDARD-ACTION-OPTION-001 | executable | no | no | no | no | no |  | GH-426 |
 | RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001 | executable | yes | yes | yes | yes | yes | SB-SPELLCASTING-LONG-CASTING-TIME-1, SB-SPELLCASTING-LONG-CASTING-TIME-2, SB-SPELLCASTING-LONG-CASTING-TIME-3, SB-SPELLCASTING-LONG-CASTING-TIME-4 |  |
 | RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001 | executable | yes | yes | yes | no | yes | SB-SPELLCASTING-CONCENTRATION-1, SB-SPELLCASTING-CONCENTRATION-2 |  |
+| RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001 | executable | yes | yes | yes | yes | yes |  |  |
 
 ## Out Of Promoted Scope
 

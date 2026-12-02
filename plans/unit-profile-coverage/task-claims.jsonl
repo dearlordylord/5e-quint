@@ -614,3 +614,5 @@
 {"taskId":"ROGUE-SLIPPERY-MIND","claimKind":"runtime-evidence","profileIds":["character-creation.saving-throw-proficiency-grant"]}
 {"taskId":"WAVE51-HELD-CHARGE-ACTIVATION","claimKind":"runtime-evidence","profileIds":["magic-item.held-charge-healing"],"note":"Focused Battle runtime tests cover restored activation settlement, rejection of invalid rolls and changed pre-payment charge Pool facts, retention of the exhausted held copy, and invalidation of an earlier roll after the turn changes."}
 {"taskId":"WAVE53-HELD-LAST-CHARGE-DESTRUCTION","claimKind":"runtime-evidence","profileIds":["magic-item.held-last-charge-destruction"],"note":"Battle source includes focused runtime checks and deterministic Quint replay targets for restored roll phases, stale terminal evidence, destruction on one and survival at zero. Qualification runs are tracked separately."}
+{"taskId":"SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS","claimKind":"qnt-proof","profileIds":["character-sheet.find-familiar-ritual-progress"]}
+{"taskId":"SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS","claimKind":"runtime-evidence","profileIds":["character-sheet.find-familiar-ritual-progress"]}

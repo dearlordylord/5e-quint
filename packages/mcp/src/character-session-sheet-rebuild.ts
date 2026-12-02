@@ -1,13 +1,13 @@
 import {
   characterSheetSpellSlotSourceState,
   rebuildCharacterSheet,
-  type CharacterSheet,
 } from "@dnd/character-sheet-runtime";
 import type { StatBlockId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
 import { Result, Match } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
+import { availableSessionWithRitual } from "./character-session-registry.ts";
 import type { AvailableCharacterSession } from "./session-store.ts";
 
 export function rebuildCharacterSheetForOperation(
@@ -17,7 +17,7 @@ export function rebuildCharacterSheetForOperation(
     readonly build: AvailableCharacterSession["build"];
     readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockId[];
   },
-): Result.Result<CharacterSheet, string> {
+): Result.Result<AvailableCharacterSession, string> {
   const hitPointState = Match.value(input.sheet.hitPoints).pipe(
     Match.when({ tag: "positive" }, (hitPoints) => ({
       currentHp: hitPoints.currentHp,
@@ -88,5 +88,8 @@ export function rebuildCharacterSheetForOperation(
     },
     characterSheetSpellSlotSourceState(input.sheet),
   );
-  return Result.mapError(rebuilt, (issue) => issue.message);
+  return rebuilt.pipe(
+    Result.mapError((issue) => issue.message),
+    Result.map((sheet) => availableSessionWithRitual(input.sheet, sheet)),
+  );
 }

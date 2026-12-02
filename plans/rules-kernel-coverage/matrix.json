@@ -8,7 +8,7 @@
       "shared-algebras": 1,
       "battle": 157,
       "character-creation": 20,
-      "character-sheet": 15,
+      "character-sheet": 16,
       "character-battle": 4
     },
     "byStatus": {
@@ -16387,6 +16387,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core-examples.qnt",
       "role": "proof-only"
     },
@@ -16428,6 +16438,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-attack-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt",
       "role": "semantic-core"
     },
     {
@@ -22979,6 +22994,7 @@
     "character-sheet.dream-session-invocation",
     "character-sheet.druid-circle-land-spell-access",
     "character-sheet.fighter-heroic-warrior",
+    "character-sheet.find-familiar-ritual-progress",
     "character-sheet.font-of-magic-slot-to-sorcery-points",
     "character-sheet.font-of-magic-sorcery-points-to-spell-slot",
     "character-sheet.geas-session-invocation",

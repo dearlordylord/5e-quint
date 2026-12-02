@@ -4924,6 +4924,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.characterMutation,
     ),
+    findFamiliarRitual: account(
+      "operation",
+      "findFamiliarRitual",
+      at(
+        "packages/mcp/src/character-session-ritual-operation.ts",
+        "applyFindFamiliarRitualOperation",
+      ),
+      REASONS.characterMutation,
+    ),
     retainOneAtATimeCompanion: account(
       "operation",
       "retainOneAtATimeCompanion",

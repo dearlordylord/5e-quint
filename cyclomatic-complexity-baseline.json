@@ -701,11 +701,11 @@
       "module/binding:awakenInvocationFromSpell": 18
     },
     "packages/character-sheet-runtime/src/companions.ts": {
-      "module/binding:createRetainedFamiliarLikeCompanion": 10,
+      "module/binding:createRetainedFamiliarLikeCompanionFromSource": 11,
       "module/binding:parseStoredCharacterSheetCompanion": 9,
       "module/binding:parseStoredRetainedCompanionFormSelection": 10,
       "module/binding:parseStoredRetainedCompanionManifestation": 10,
-      "module/binding:retainedCompanionCreationSource": 16
+      "module/binding:retainedCompanionCreationSource": 18
     },
     "packages/character-sheet-runtime/src/contact-patron.ts": {
       "module/binding:castContactPatron": 10
@@ -723,6 +723,12 @@
     },
     "packages/character-sheet-runtime/src/dream.ts": {
       "module/binding:dreamInvocationFromSpell": 15
+    },
+    "packages/character-sheet-runtime/src/find-familiar-ritual.ts": {
+      "module/binding:advanceFindFamiliarRitual": 14,
+      "module/binding:restoreFindFamiliarRitual": 12,
+      "module/binding:ritualCastingContract": 13,
+      "module/binding:startFindFamiliarRitual": 13
     },
     "packages/character-sheet-runtime/src/fresh-character-sheet-construction-core.ts": {
       "module/binding:createFreshCharacterSheetWithStatBlockCatalog": 45
@@ -825,11 +831,27 @@
     "packages/mcp/src/admin-mirror-server.ts": {
       "module/binding:handleAdminMirrorRequest": 20
     },
+    "packages/mcp/src/character-session-operation-tool.ts": {
+      "module/binding:applyCharacterSessionOperation": 15
+    },
+    "packages/mcp/src/character-session-registry.ts": {
+      "module/binding:createCharacterSessionRegistry/owner:object:anonymous/binding:setAll": 10
+    },
+    "packages/mcp/src/character-session-ritual-operation.ts": {
+      "module/binding:applyFindFamiliarRitualOperation": 11
+    },
     "packages/mcp/src/character-session-sheet-rebuild.ts": {
       "module/binding:rebuildCharacterSheetForOperation": 9
     },
+    "packages/mcp/src/play-session-continuation-restore.ts": {
+      "module/binding:restoreContinuationCharacters/call:characters.map:argument-0": 9,
+      "module/binding:restoreContinuationOwnership": 9
+    },
     "packages/mcp/src/play-session-next-operations.ts": {
       "module/binding:nextOperationsFrom": 10
+    },
+    "packages/mcp/src/workflow-guide.ts": {
+      "module/binding:workflowGuide": 9
     },
     "packages/shared-algebras/src/ability-score-algebra.ts": {
       "module/binding:pointBuyCost": 9

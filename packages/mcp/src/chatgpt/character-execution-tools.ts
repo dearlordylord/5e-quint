@@ -311,6 +311,19 @@ export const CHATGPT_CHARACTER_EXECUTION_TOOLS = {
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     handle: (root, args) => applyCharacterSessionOperation(root, args),
   }),
+  cast_find_familiar_ritual: defineChatGptStatefulTool({
+    name: "cast_find_familiar_ritual",
+    selection: {
+      family: "characterMutations",
+      operation: "findFamiliarRitual",
+    },
+    schema: Schema.Struct({
+      characterId: CharacterSheetIdSchema,
+      operation: CHARACTER_SESSION_OPERATION_SCHEMAS.findFamiliarRitual,
+    }),
+    annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
+    handle: (root, args) => applyCharacterSessionOperation(root, args),
+  }),
   retain_one_at_a_time_companion: defineChatGptStatefulTool({
     name: "retain_one_at_a_time_companion",
     selection: {

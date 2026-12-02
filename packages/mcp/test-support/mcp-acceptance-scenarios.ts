@@ -1,3 +1,7 @@
+import {
+  wizardFamiliarStart,
+  wizardFamiliarInterval,
+} from "./find-familiar-ritual.ts";
 import { movementFeet } from "@dnd/shared/types";
 import assert from "node:assert/strict";
 
@@ -1490,18 +1494,31 @@ export async function verifyWidthVertical(client: Client) {
   assert.deepEqual(get(wizard, "spellSlots"), [
     { count: 3, expended: 1, spellLevel: 1 },
   ]);
-  const retained = await callTool(client, "apply_character_session_operation", {
-    characterId: testCharacterId(wizardDraftId),
-    operation: {
-      kind: "retainOneAtATimeCompanion",
-      companionId: "protocol-retained-familiar",
-      source: { tag: "ritualSpell", spellId: "find_familiar" },
-      selectedForm: { tag: "normalNamedForm", formId: "cat" },
-      creatureTypeOverrideChoiceId: "fey",
+  const characterId = testCharacterId(wizardDraftId);
+  const inspected = await callTool(client, "inspect_character_session", {
+    characterId,
+  });
+  const startedRitual = await callTool(
+    client,
+    "apply_character_session_operation",
+    {
+      characterId,
+      operation: wizardFamiliarStart(
+        get(inspected, "detail.findFamiliarRitual.expectedGeneration"),
+        "protocol-retained-familiar",
+      ),
     },
+  );
+  const retained = await callTool(client, "apply_character_session_operation", {
+    characterId,
+    operation: wizardFamiliarInterval(
+      get(startedRitual, "result.progress"),
+      700,
+      "completion",
+    ),
   });
   assert.equal(
-    get(retained, "character.companion.companion.companionId"),
+    get(retained, "result.companionId"),
     "protocol-retained-familiar",
   );
   const retainedDetail = await callTool(client, "inspect_character_session", {
@@ -2738,7 +2755,10 @@ async function createAndFinalizeFighterTwo(client: Client, draftId: string) {
   return callTool(client, "finalize_character", { draftId });
 }
 
-async function createAndFinalizeElfWizardTwo(client: Client, draftId: string) {
+export async function createAndFinalizeElfWizardTwo(
+  client: Client,
+  draftId: string,
+) {
   return createAndFinalizeElfWizardTwoWithSpells(client, draftId);
 }
 

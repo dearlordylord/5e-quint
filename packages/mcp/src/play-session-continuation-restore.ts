@@ -1,4 +1,5 @@
 import { validateCharacterBattleHeldItemChargePool } from "@dnd/character-battle-runtime";
+import { claimedCompanionId } from "./character-session-registry.ts";
 import { characterSessionsOwnBattleState } from "./battle-session-store-commit.ts";
 import {
   restoreBattleRuntimeContinuation,
@@ -18,7 +19,10 @@ import {
   type DiceSeed,
 } from "./dice-sampling-service.ts";
 import { disabledAdminMirrorPublication } from "./admin-mirror.ts";
-import { restoreCharacterSheet } from "@dnd/character-sheet-runtime";
+import {
+  restoreCharacterSheet,
+  restoreFindFamiliarRitual,
+} from "@dnd/character-sheet-runtime";
 import { selectionOrdinalOwnsId } from "./battle-action-selection-store.ts";
 import type {
   CharacterSession,
@@ -232,6 +236,11 @@ function restoreContinuationOwnership(
       ? character.sheet.characterId
       : character.characterId,
   );
+  const claimed = restored.success
+    .map(claimedCompanionId)
+    .filter((id) => id !== undefined);
+  if (new Set(claimed).size !== claimed.length)
+    return Result.fail("Saved characters claim the same companion identity.");
   return new Set(characterIds).size === characterIds.length
     ? restored
     : Result.fail("Saved character ownership is duplicated.");
@@ -242,21 +251,47 @@ function restoreContinuationCharacters(
   characters: PlaySessionContinuation["characters"],
 ): Result.Result<readonly CharacterSession[], string> {
   return Result.all(
-    characters.map((character) =>
-      Result.map(
-        Result.mapError(
-          restoreCharacterSheet({
-            retained:
-              character.tag === "inBattle" ? character.sheet : character,
-            unitLibrary: services.unitLibrary,
-            statBlockCatalog: services.statBlockCatalog,
-            supportProfile: services.characterCreationSupportProfile,
-          }),
-          (issue) => `Saved Character Sheet is invalid: ${issue.message}`,
-        ),
-        (sheet) =>
+    characters.map((character): Result.Result<CharacterSession, string> => {
+      const { findFamiliarRitual, ...retained } =
+        character.tag === "inBattle" ? character.sheet : character;
+      const restored = restoreCharacterSheet({
+        retained,
+        unitLibrary: services.unitLibrary,
+        statBlockCatalog: services.statBlockCatalog,
+        supportProfile: services.characterCreationSupportProfile,
+      });
+      if (Result.isFailure(restored))
+        return Result.fail(
+          `Saved Character Sheet is invalid: ${restored.failure.message}`,
+        );
+      const sheet = restored.success;
+      if (findFamiliarRitual === undefined)
+        return Result.succeed(
           character.tag === "inBattle" ? { ...character, sheet } : sheet,
-      ),
-    ),
+        );
+      if (
+        character.tag === "inBattle" &&
+        findFamiliarRitual.active !== undefined
+      )
+        return Result.fail(
+          "An in-Battle character cannot retain an active Find Familiar Ritual.",
+        );
+      const casting = restoreFindFamiliarRitual(
+        {
+          sheet,
+          unitLibrary: services.unitLibrary,
+          statBlockCatalog: services.statBlockCatalog,
+        },
+        findFamiliarRitual,
+      );
+      if (Result.isFailure(casting))
+        return Result.fail(casting.failure.message);
+      const available = { ...sheet, findFamiliarRitual: casting.success };
+      return Result.succeed(
+        character.tag === "inBattle"
+          ? { ...character, sheet: available }
+          : available,
+      );
+    }),
   );
 }

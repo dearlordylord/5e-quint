@@ -301,6 +301,18 @@ const EXPECTED_EXPORTS = [
   "startShortRest",
   "timePassed",
   "useMonkUncannyMetabolismWhenRollingInitiative",
+  "FindFamiliarRitualIssue",
+  "FindFamiliarRitualProgressSchema",
+  "RetainedFindFamiliarRitual",
+  "RitualAttemptOrdinal",
+  "RitualAttemptOrdinalSchema",
+  "advanceFindFamiliarRitual",
+  "characterSheetFindFamiliarRitualContract",
+  "findFamiliarRitualGeneration",
+  "interruptFindFamiliarRitual",
+  "reconcileFindFamiliarRitualConcentration",
+  "restoreFindFamiliarRitual",
+  "startFindFamiliarRitual",
 ];
 const EXPECTED_MOVED_FUNCTIONS = [
   {
@@ -342,6 +354,65 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
     name: "CheckedDawnOccurrence",
     reason:
       "The table or time owner supplies the attested recharge occurrence through this typed input.",
+  },
+  {
+    name: "FindFamiliarRitualIssue",
+    reason:
+      "Sheet owns typed setup, advancement, and restoration failures for the retained Find Familiar attempt.",
+  },
+  {
+    name: "FindFamiliarRitualProgressSchema",
+    reason:
+      "Sheet owns the Ritual progress payload validated by public session tools.",
+  },
+  {
+    name: "RetainedFindFamiliarRitual",
+    reason:
+      "Sheet owns the retained attempt and outcome persisted by Character Session.",
+  },
+  {
+    name: "RitualAttemptOrdinal",
+    reason:
+      "Sheet owns the branded attempt ordinal used to reject stale session inputs.",
+  },
+  {
+    name: "RitualAttemptOrdinalSchema",
+    reason:
+      "Sheet owns validation of the ordinal accepted by public session tools.",
+  },
+  {
+    name: "advanceFindFamiliarRitual",
+    reason:
+      "Sheet owns the casting progress and settlement transition used by Character Session.",
+  },
+  {
+    name: "characterSheetFindFamiliarRitualContract",
+    reason:
+      "Sheet owns the requirements exposed when Character Session discovers the Ritual.",
+  },
+  {
+    name: "findFamiliarRitualGeneration",
+    reason:
+      "Sheet owns the expected ordinal projected into Character Session options.",
+  },
+  {
+    name: "interruptFindFamiliarRitual",
+    reason: "Sheet owns the retained result of explicit interruption.",
+  },
+  {
+    name: "reconcileFindFamiliarRitualConcentration",
+    reason:
+      "Sheet owns interruption when the caster loses eligibility to concentrate.",
+  },
+  {
+    name: "restoreFindFamiliarRitual",
+    reason:
+      "Sheet owns validation of the saved Ritual before Character Session admission.",
+  },
+  {
+    name: "startFindFamiliarRitual",
+    reason:
+      "Sheet owns admission of a new attempt and the initial retained progress.",
   },
   {
     name: "retainCharacterSheet",
