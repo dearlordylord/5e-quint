@@ -1,12 +1,12 @@
 {
   "summary": {
-    "total": 207,
+    "total": 208,
     "covered": 195,
-    "open": 5,
+    "open": 6,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
@@ -14,7 +14,7 @@
     "byStatus": {
       "covered": 195,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 0,
+      "needs-parity-witness": 1,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -7668,6 +7668,23 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "BATTLE.FEATURE.TURN_UNDEAD",
+      "kind": "state-transition",
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. The authored Turn Undead and Sear executions, exact Battle continuation and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
+      "runtime": "battle",
+      "runtimeOwners": [],
+      "status": "needs-parity-witness",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 2: Channel Divinity",
+        ".references/srd-5.2.1/classes.md#Level 5: Sear Undead"
+      ],
+      "title": "Turn Undead spends Channel Divinity and applies linked failed-save effects, with Sear Undead damage from that use exempt from ending them"
     }
   ],
   "battleHoleFrontier": [
@@ -15254,6 +15271,18 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models Turn Undead action and resource payment, the linked per-target effect, and Sear damage on the same admitted use.",
+      "obligationIds": ["BATTLE.FEATURE.TURN_UNDEAD"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for mixed Wisdom outcomes, target and use admission, shared Sear dice and effect ending.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -17457,6 +17486,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead.qnt",
       "role": "semantic-core"
     },
     {
@@ -23659,6 +23698,38 @@
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "set",
+        "pure-def",
+        "constant-val",
+        "all-block",
+        "bool",
+        "boolean-connective",
+        "int",
+        "comparison",
+        "pattern-match",
+        "if-expression",
+        "let-binding",
+        "import",
+        "list",
+        "fold",
+        "forall",
+        "size",
+        "arithmetic"
+      ],
+      "obligationId": "BATTLE.FEATURE.TURN_UNDEAD",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "status": "semantic-core-candidate"
     }
   ],
   "generatorReadinessBacklog": [],

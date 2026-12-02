@@ -6,16 +6,16 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 
 ## Summary
 
-- Total obligations: 207
+- Total obligations: 208
 - Covered obligations: 195
-- Open transitional obligations: 5
+- Open transitional obligations: 6
 - Boundary or unsupported obligations: 7
 
 | Status                   | Count |
 | ------------------------ | ----: |
 | covered                  |   195 |
 | needs-qnt-owner          |     5 |
-| needs-parity-witness     |     0 |
+| needs-parity-witness     |     1 |
 | needs-surface-evidence   |     0 |
 | boundary-only            |     5 |
 | unsupported-by-admission |     2 |
@@ -23,7 +23,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | Runtime            | Count |
 | ------------------ | ----: |
 | shared-algebras    |     1 |
-| battle             |   165 |
+| battle             |   166 |
 | character-creation |    20 |
 | character-sheet    |    17 |
 | character-battle   |     4 |
@@ -239,6 +239,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS`                          | character-sheet    | covered                  | `character-sheet.find-familiar-ritual-progress`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | battle             | covered                  | `unit-feature.self-restoration-end-turn`                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | battle             | covered                  | `spell.invocation-siphoning-attack-repeat`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `BATTLE.FEATURE.TURN_UNDEAD`                                                | battle             | needs-parity-witness     | _profile mapping pending_                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## Battle Hole Frontier
 
@@ -1071,6 +1072,8 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `packages/battle-runtime/battle-runtime-self-restoration-tests.qnt`                                                 | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt`                                                 | semantic-core           | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt`                                           | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/turn-undead.qnt`                                                         | semantic-core           | `BATTLE.FEATURE.TURN_UNDEAD`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt`                                                | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## QNT Registry
 
@@ -1512,6 +1515,8 @@ Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `
 | `packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt`                                            | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core-examples.qnt`                                  | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/turn-start-lifecycle-core.qnt`                                           | qnt-owner-role | semantic-core                                                                                                                                                                                            |
+| `packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt`                                                | qnt-owner-role | proof-only                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/turn-undead.qnt`                                                         | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/uncanny-metabolism-resource.qnt`                                         | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core-examples.qnt`                             | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt`                                      | qnt-owner-role | semantic-core                                                                                                                                                                                            |
@@ -1835,6 +1840,7 @@ Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for prof
 | `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION` | semantic-core-candidate | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `list`                                                                                                                                                                                         |          |           |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | generation-subset-clean | `variant`, `record`, `pure-def`, `bool`, `int`, `if-expression`, `comparison`, `boolean-connective`, `pattern-match`, `set`, `membership`, `set-operators`                                                                                                                                                                   |          |           |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | generation-subset-clean | `import`, `record`, `record-update`, `pure-def`, `constant-val`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`                                                                                                                                                                            |          |           |
+| `BATTLE.FEATURE.TURN_UNDEAD`                                                | semantic-core-candidate | `variant`, `record`, `set`, `pure-def`, `constant-val`, `all-block`, `bool`, `boolean-connective`, `int`, `comparison`, `pattern-match`, `if-expression`, `let-binding`, `import`, `list`, `fold`, `forall`, `size`, `arithmetic`                                                                                            |          |           |
 
 ### Generator Readiness Backlog
 
@@ -1868,6 +1874,7 @@ No semantic-core QNT owners contain run blocks.
 - `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED` (needs-qnt-owner; follow-up: `GH-424`): Restricted Stat Block spell invocation
 - `BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT` (needs-qnt-owner; follow-up: `GH-425`): Typed Stat Block attack additional-effect continuation
 - `BATTLE.STAT_BLOCK.STANDARD_ACTION_OPTION` (needs-qnt-owner; follow-up: `GH-426`): Stat Block standard action-option delegation
+- `BATTLE.FEATURE.TURN_UNDEAD` (needs-parity-witness; follow-up: _plan-update-required_): Turn Undead spends Channel Divinity and applies linked failed-save effects, with Sear Undead damage from that use exempt from ending them
 
 ## Checker Issues
 
