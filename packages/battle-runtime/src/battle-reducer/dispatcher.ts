@@ -1,4 +1,5 @@
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
+import type { BattleBlindsight } from "../battle-state-execution.ts";
 export { interruptedProcedureSubject } from "./subject-continuation-phase.ts";
 import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.retaliation-reaction-attack
@@ -345,29 +346,44 @@ export function resolveAdmittedReplayContinuationSubject(
   admitted: AdmittedReplayContinuationSubject,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): BattleResolutionResult {
-  return resolveBattleSubjectInternal(admitted.input, {
-    executionRegistry,
-    attackResolvers,
-    interruptRouteOptions: admitted.interruptRouteOptions,
-  });
+  return resolveBattleSubjectInternal(
+    {
+      ...admitted.input,
+      ...optionalProperty("battleBlindsight", battleBlindsight),
+    },
+    {
+      executionRegistry,
+      attackResolvers,
+      interruptRouteOptions: admitted.interruptRouteOptions,
+    },
+  );
 }
 
 function resolveAdmittedActiveInterruptSubject(
   admitted: AdmittedActiveInterruptProcedure,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): BattleResolutionResult {
-  return resolveBattleSubjectInternal(admitted.input, {
-    executionRegistry,
-    attackResolvers,
-    interruptRouteOptions: admitted.interruptRouteOptions,
-  });
+  return resolveBattleSubjectInternal(
+    {
+      ...admitted.input,
+      ...optionalProperty("battleBlindsight", battleBlindsight),
+    },
+    {
+      executionRegistry,
+      attackResolvers,
+      interruptRouteOptions: admitted.interruptRouteOptions,
+    },
+  );
 }
 
 function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): InterruptLifecycleExecution {
   return InterruptLifecycleExecution.fromResolvers(
     (admitted) =>
@@ -375,6 +391,7 @@ function interruptLifecycleExecution(
         admitted,
         executionRegistry,
         attackResolvers,
+        battleBlindsight,
       ),
     ({ state, continuation, handledInterruptOccurrence }) =>
       resolveInterruptContinuation({
@@ -384,6 +401,7 @@ function interruptLifecycleExecution(
         execution: interruptContinuationExecution(
           executionRegistry,
           attackResolvers,
+          battleBlindsight,
         ),
       }),
   );
@@ -392,9 +410,14 @@ function interruptLifecycleExecution(
 function interruptContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): InterruptContinuationExecution {
   return InterruptContinuationExecution.fromExecution(
-    replayContinuationExecution(executionRegistry, attackResolvers),
+    replayContinuationExecution(
+      executionRegistry,
+      attackResolvers,
+      battleBlindsight,
+    ),
     attackResolvers,
   );
 }
@@ -402,6 +425,7 @@ function interruptContinuationExecution(
 function replayContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): ReplayContinuationExecution {
   return ReplayContinuationExecution.fromExecutionRegistry(
     executionRegistry,
@@ -410,6 +434,7 @@ function replayContinuationExecution(
         admitted,
         boundExecutionRegistry,
         attackResolvers,
+        battleBlindsight,
       ),
   );
 }
@@ -569,6 +594,7 @@ function resolvePendingInterruptSubject(input: {
       execution: interruptContinuationExecution(
         input.options.executionRegistry,
         input.options.attackResolvers,
+        input.input.battleBlindsight,
       ),
     });
     if (activeContinuation.tag === "resolved") {
@@ -584,6 +610,7 @@ function resolvePendingInterruptSubject(input: {
         execution: interruptLifecycleExecution(
           input.options.executionRegistry,
           input.options.attackResolvers,
+          input.input.battleBlindsight,
         ),
       });
     }
@@ -1624,6 +1651,7 @@ function isReleaseGrappleSubject(
 export function resolveBattleInterrupt(
   input: {
     readonly state: BattleState;
+    readonly battleBlindsight?: BattleBlindsight;
     readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
   },
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -1631,7 +1659,11 @@ export function resolveBattleInterrupt(
 ): BattleResolutionResult {
   const outcome = resolveInterruptLifecycleDecision({
     ...input,
-    execution: interruptLifecycleExecution(executionRegistry, attackResolvers),
+    execution: interruptLifecycleExecution(
+      executionRegistry,
+      attackResolvers,
+      input.battleBlindsight,
+    ),
   });
   return outcome.tag === "withoutInterruptRoute"
     ? outcome.result

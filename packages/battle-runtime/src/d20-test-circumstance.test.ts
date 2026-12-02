@@ -222,8 +222,14 @@ describe("Table-authored per-test D20 circumstances", () => {
     const attackerConditions: readonly Condition[] =
       ATTACKER_DISADVANTAGE_CONDITIONS;
     const targetConditions: readonly Condition[] = TARGET_ADVANTAGE_CONDITIONS;
-    expect(attackerConditions).toEqual(["poisoned", "prone", "restrained"]);
+    expect(attackerConditions).toEqual([
+      "blinded",
+      "poisoned",
+      "prone",
+      "restrained",
+    ]);
     expect(targetConditions).toEqual([
+      "blinded",
       "paralyzed",
       "petrified",
       "restrained",

@@ -2081,6 +2081,19 @@ function resolveSelectedAttackBeforeDamage<
     attack,
     fillSet.targetSpatialFacts,
     targetAdmission.enemyProximity,
+    false,
+    {
+      attackerSeesWithBlindsight: attackObserverUsesBlindsight(
+        input,
+        attackerId,
+        targetAdmission,
+      ),
+      targetSeesWithBlindsight: attackTargetUsesBlindsight(
+        input,
+        target.combatantId,
+        targetAdmission,
+      ),
+    },
   );
   if (typeof initialRequiredRollMode === "object")
     return invalidResult(
@@ -6271,6 +6284,33 @@ function brutalStrikeAttackRollModeMatches(
     preForfeitMode === "advantage" &&
     d20TestRollMode(roll.d20TestRoll) === "normal"
   );
+}
+
+function attackTargetUsesBlindsight(
+  input: AttackProcedureResolutionInput,
+  targetId: CombatantId,
+  admission: Exclude<
+    ReturnType<typeof qualifyAttackTargetFacts>,
+    { readonly tag: "invalid" }
+  >,
+): boolean {
+  return (
+    admission.attackerCover !== undefined &&
+    attackObserverUsesBlindsight(input, targetId, {
+      cover: admission.attackerCover,
+      distanceFeet: admission.distanceFeet,
+    })
+  );
+}
+
+function attackObserverUsesBlindsight(
+  input: AttackProcedureResolutionInput,
+  observerId: CombatantId,
+  spatial: Parameters<
+    NonNullable<AttackProcedureResolutionInput["battleBlindsight"]>
+  >[2],
+): boolean {
+  return input.battleBlindsight?.(input.state, observerId, spatial) ?? false;
 }
 
 function attackRollModeAfterBrutalStrike(

@@ -195,6 +195,7 @@ module d20TestCircumstanceCore {
 
   // The attacker's conditions that give its own attack rolls Disadvantage.
   type AttackerAttackRollConditions = {
+    blinded: bool,
     poisoned: bool,
     prone: bool,
     restrained: bool,
@@ -203,6 +204,7 @@ module d20TestCircumstanceCore {
   // The target's conditions that bear on attack rolls against it: Prone's
   // distance source, and the distance-independent Advantage sources.
   type TargetAttackRollConditions = {
+    blinded: bool,
     paralyzed: bool,
     petrified: bool,
     prone: bool,
@@ -211,12 +213,14 @@ module d20TestCircumstanceCore {
   }
 
   pure val noAttackerAttackRollConditions: AttackerAttackRollConditions = {
+    blinded: false,
     poisoned: false,
     prone: false,
     restrained: false,
   }
 
   pure val noTargetAttackRollConditions: TargetAttackRollConditions = {
+    blinded: false,
     paralyzed: false,
     petrified: false,
     prone: false,
@@ -228,13 +232,14 @@ module d20TestCircumstanceCore {
     attacker: AttackerAttackRollConditions,
   ): D20TestRollModeSources = {
     advantage: false,
-    disadvantage: attacker.poisoned or attacker.prone or attacker.restrained,
+    disadvantage: attacker.blinded or attacker.poisoned or attacker.prone or attacker.restrained,
   }
 
   pure def targetConditionAttackRollSources(
     target: TargetAttackRollConditions,
   ): D20TestRollModeSources = {
-    advantage: target.paralyzed
+    advantage: target.blinded
+      or target.paralyzed
       or target.petrified
       or target.restrained
       or target.stunned,

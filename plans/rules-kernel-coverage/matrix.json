@@ -5544,7 +5544,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/d20-test-circumstance-core.qnt"
       ],
-      "reason": "The QNT owner models the attacker's Poisoned, Prone and Restrained conditions as Disadvantage sources and the target's Paralyzed, Petrified, Restrained and Stunned conditions as Advantage sources, at any distance, joined with the mechanical sources before cancellation, with a Prone target's distance source added only when the target is Prone: a Restrained attacker against a Restrained target is Normal. Separate attacker and target condition records keep side-meaningless flags unrepresentable. d20-test-circumstance owns both condition source derivations from ConditionState; attack-roll applies the attacker source on the creature-target and object-target paths and the target source on the creature-target path. The executable parity witnesses check each condition list against every Condition, and cover cancellation, the surfaced attack-roll hole mode for character, stat block, ranged Spell Attack and Opportunity Attack rolls, rejection of a normal fill, the object-target path, direct removal, and a Stunned condition imposed and then ended by Stunning Strike.",
+      "reason": "The QNT owner models the attacker's Blinded, Poisoned, Prone and Restrained conditions as Disadvantage sources and the target's Blinded, Paralyzed, Petrified, Restrained and Stunned conditions as Advantage sources, at any distance, joined with the mechanical sources before cancellation, with a Prone target's distance source added only when the target is Prone: a Restrained attacker against a Restrained target is Normal. Blinded's modifiers remain independent of the sight contributions. Separate attacker and target condition records keep side-meaningless flags unrepresentable. d20-test-circumstance owns both condition source derivations from ConditionState; attack-roll applies the attacker source on the creature-target and object-target paths and the target source on the creature-target path. The executable parity witnesses check each condition list against every Condition, and cover cancellation, the surfaced attack-roll hole mode for character, stat block, ranged Spell Attack and Opportunity Attack rolls, rejection of a normal fill, the object-target path, direct removal, and a Stunned condition imposed and then ended by Stunning Strike.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/d20-test-circumstance.ts",
@@ -5553,6 +5553,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Blinded [Condition]",
         ".references/srd-5.2.1/rules-glossary.md#Restrained",
         ".references/srd-5.2.1/rules-glossary.md#Paralyzed",
         ".references/srd-5.2.1/rules-glossary.md#Petrified",
@@ -5561,7 +5562,7 @@
         "UBIQUITOUS_LANGUAGE.md#Conditions",
         "UBIQUITOUS_LANGUAGE.md#Advantage-and-Disadvantage"
       ],
-      "title": "Restrained, Paralyzed, Petrified and Stunned supply their attack-roll sources from canonical condition state, composed with every other source before cancellation"
+      "title": "Blinded, Restrained, Paralyzed, Petrified and Stunned supply their attack-roll sources from canonical condition state, composed with every other source before cancellation"
     },
     {
       "id": "BATTLE.ATTACK.ROLL_MODE_COLLECTOR",
@@ -5576,7 +5577,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/attack-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models which general sources reach an attack roll by its target kind: the attacker's own conditions, Grappled, not seeing the target, the hidden or Invisible attacker's Advantage and the Ranged Attacks rules reach a creature or an object, while sources whose RAW names a creature on the other side (the target's conditions, Prone and Unconscious, its sight of the attacker, a hidden target, Dodge and Help) reach only a creature. The circumstances carry no means, so a weapon and a spell attack agree. The runtime collector writes each source once, names it in each contribution, and is called by the creature and object routes for weapon, Unarmed Strike, Stat Block, spell and Opportunity Attack rolls. The parity test checks a Grappled attacker's Disadvantage against an object by weapon and by spell, none against its grappler, named contributions cancelling, an unseen object's Disadvantage, an outlined object's Advantage and Disadvantage for a spell attack, the attacker's ongoing feature on a spell attack against an object, a hidden attacker's Advantage against an object, and Help reaching no object.",
+      "reason": "The QNT owner models which general sources reach an attack roll by its target kind: the attacker's own conditions, Grappled, not seeing the target, the hidden or Invisible attacker's Advantage and the Ranged Attacks rules reach a creature or an object, while sources whose RAW names a creature on the other side (the target's conditions, Prone and Unconscious, its sight of the attacker, a hidden target, Dodge and Help) reach only a creature. The circumstances carry no means, so a weapon and a spell attack agree. The runtime collector writes each source once, names it in each contribution, and is called by the creature and object routes for weapon, Unarmed Strike, Stat Block, spell and Opportunity Attack rolls. The parity test checks a Grappled attacker's Disadvantage against an object by weapon and by spell, none against its grappler, named contributions cancelling, an unseen object's Disadvantage, an outlined object's Advantage and Disadvantage for a spell attack, the attacker's ongoing feature on a spell attack against an object, a hidden attacker's Advantage against an object, Help reaching no object, and the Blinded attack modifiers surviving sight with no same-direction stacking.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts"
@@ -5587,6 +5588,8 @@
         ".references/srd-5.2.1/playing-the-game.md#Unseen Attackers and Targets",
         ".references/srd-5.2.1/playing-the-game.md#Ranged Attacks",
         ".references/srd-5.2.1/rules-glossary.md#Grappled",
+        ".references/srd-5.2.1/rules-glossary.md#Blinded [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Blindsight",
         ".references/srd-5.2.1/rules-glossary.md#Dodge [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Invisible",

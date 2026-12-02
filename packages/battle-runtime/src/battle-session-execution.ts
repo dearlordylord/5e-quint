@@ -1,4 +1,5 @@
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
+import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
@@ -16,7 +17,7 @@ import {
   openCreatureFallsInterruptWindow,
   resolveAdmittedBattleSubject,
   resolveAdmittedCompanionReappearanceSubject,
-  resolveBattleInterrupt,
+  resolveBattleInterruptForRuntimeSession,
   snapshotBattle,
 } from "./battle-execution-composition.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
@@ -163,7 +164,7 @@ export type BattleRuntimeResolutionResult =
 export function currentBattleCheckpointFrontierEnvelope(
   session: BattleRuntimeSession,
 ): BattleCheckpointFrontierEnvelope {
-  return battleCheckpointFrontierEnvelope(session.state);
+  return battleCurrentFrontierEnvelope(session.state, session);
 }
 
 /** Project the runtime-owned checkpoint and continuation frontier from state. */
@@ -241,6 +242,7 @@ function battleResolvedFrontierEnvelope(
 
 function battleCurrentFrontierEnvelope(
   state: BattleRuntimeSession["state"],
+  session?: BattleRuntimeSession,
 ): BattleCheckpointFrontierEnvelope {
   const interruptFrontier = interruptDecisionFrontier(state);
   if (interruptFrontier !== null) {
@@ -251,10 +253,14 @@ function battleCurrentFrontierEnvelope(
   }
   const continuation = battleCurrentContinuation(state);
   if (continuation !== null) {
-    const pending = resolveBattleSubject({
+    const pending = resolveBattleSubjectWithInterruptRoute({
       state,
       subject: continuation.subject,
       fills: continuation.fills,
+      ...optionalProperty(
+        "battleBlindsight",
+        session && battleBlindsightForContext(session.context),
+      ),
     });
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
       return battleHolesEnvelope(
@@ -353,7 +359,7 @@ function precedingBattleRetryFrontier(
   if (input.fills.length === 0) {
     return {
       session: input.session,
-      envelope: battleCurrentFrontierEnvelope(input.session.state),
+      envelope: currentBattleCheckpointFrontierEnvelope(input.session),
     };
   }
   const preceding = resolveBattleRuntimeSubject({
@@ -479,6 +485,7 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
         state: input.session.state,
         subject: input.subject,
         fills: input.fills,
+        battleBlindsight: battleBlindsightForContext(input.session.context),
       },
       input.handledInterruptOccurrence,
     ),
@@ -691,7 +698,7 @@ function battleRuntimeResolutionFromMechanical(
         ? precedingBattleRetryFrontier(retryInput)
         : {
             session,
-            envelope: battleCurrentFrontierEnvelope(session.state),
+            envelope: currentBattleCheckpointFrontierEnvelope(session),
           };
       return {
         ...outcome,
@@ -724,7 +731,7 @@ export function resolveBattleRuntimeInterrupt(input: {
 }): BattleRuntimeResolutionResult {
   return battleRuntimeResolutionFromMechanical(
     input.session,
-    resolveBattleInterrupt({ state: input.session.state, fill: input.fill }),
+    resolveBattleInterruptForRuntimeSession(input.session, input.fill),
     "interrupt",
   );
 }
@@ -840,7 +847,7 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
       session: input.session,
       reason: "staleSubject",
       message: "Resolve the current fall request before reporting a new fall.",
-      envelope: battleCurrentFrontierEnvelope(input.session.state),
+      envelope: currentBattleCheckpointFrontierEnvelope(input.session),
     };
   }
   return battleRuntimeResolutionFromMechanical(
@@ -855,17 +862,17 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
 }
 
 export function resolveBattleSubject(
-  input: BattleResolutionInput,
+  { state, subject, fills }: Omit<BattleResolutionInput, "battleBlindsight">,
 ): BattleResolutionResult {
-  const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
+  const issue = heldChargeActivationSubmissionIssue(subject, fills);
   if (issue !== null)
     return {
       tag: "invalid",
       reason: "invalidFill",
       message: issue,
-      snapshot: snapshotBattle(input.state),
+      snapshot: snapshotBattle(state),
     };
-  return resolveBattleSubjectWithInterruptRoute(input);
+  return resolveBattleSubjectWithInterruptRoute({ state, subject, fills });
 }
 
 function resolveBattleSubjectWithInterruptRoute(

@@ -938,6 +938,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       statBlockDamageSelection: Schema.optionalKey(Schema.Never),
       distanceFeet: MovementFeet,
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+      attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
     }),
     Schema.Struct({
       kind: Schema.Literal("attackTargetDistance"),
@@ -950,6 +951,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       statBlockDamageSelection: StatBlockAttackDamageSelection,
       distanceFeet: MovementFeet,
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+      attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
     }),
   ]),
   Schema.Struct({

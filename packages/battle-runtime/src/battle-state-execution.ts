@@ -1934,6 +1934,8 @@ export type BattleTargetSpatialFact =
        * Without it, no cover applies.
        */
       readonly cover?: RuledCoverType;
+      /** The attacker's cover from the target, when the table assessed it. */
+      readonly attackerCover?: CoverType;
     } & BattleAttackExecutionSelection)
   | {
       readonly kind: "attackAttackerCannotSeeTarget";
@@ -8473,7 +8475,14 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
+export type BattleBlindsight = (
+  state: BattleState,
+  observerId: CombatantId,
+  spatial: { readonly distanceFeet: MovementFeet; readonly cover: CoverType },
+) => boolean;
+
 export type BattleResolutionCandidateInput = {
+  readonly battleBlindsight?: BattleBlindsight;
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];

@@ -35,13 +35,19 @@ export function attackExecutionSelectionMatchesOption(
   return boundAttackExecutionSelectionMatchesOption(selection, attack);
 }
 
+type CreatureAttackTargetAdmission = {
+  readonly cover: DirectTargetCover;
+  readonly attackerCover: CoverType | undefined;
+  readonly distanceFeet: MovementFeet;
+};
+
 export function attackTargetAdmission(
   state: BattleState,
   actorId: CombatantId,
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
   facts: readonly BattleTargetSpatialFact[],
-): { readonly cover: DirectTargetCover } | null {
+): CreatureAttackTargetAdmission | null {
   const target = state.combatants.get(targetId);
   return target === undefined
     ? null
@@ -59,25 +65,19 @@ export function creatureAttackTargetAdmission(
   target: BattleCreatureState,
   attack: SupportedAttackActionOption,
   facts: readonly BattleTargetSpatialFact[],
-): { readonly cover: DirectTargetCover } | null {
+): CreatureAttackTargetAdmission | null {
   const targetId = target.combatantId;
   const constraint = attackTargetConstraint(attack);
-  const distanceFeet = attackTargetDistanceFeet(
-    facts,
-    actorId,
-    targetId,
-    attack,
-  );
-  const cover = directTargetCover(
-    attackTargetStatedCover(facts, actorId, targetId, attack),
-  );
+  const distance = attackTargetDistanceFact(facts, actorId, targetId, attack);
+  if (distance === null) return null;
+  const { distanceFeet, attackerCover } = distance;
+  const cover = directTargetCover(distance.cover);
   return actorId !== targetId &&
-    distanceFeet !== null &&
     cover !== null &&
     (constraint.kind === "meleeReach"
       ? Number(distanceFeet) <= Number(constraint.reachFeet)
       : attackTargetRangeBand(facts, actorId, targetId, attack) !== null)
-    ? { cover }
+    ? { cover, distanceFeet, attackerCover }
     : null;
 }
 
@@ -144,17 +144,33 @@ function attackTargetDistanceFact(
   targetId: CombatantId,
   attack: SupportedAttackActionOption,
 ): AttackTargetDistanceFact | null {
+  let matched: AttackTargetDistanceFact | null = null;
   for (const fact of facts) {
     if (
-      fact.kind === "attackTargetDistance" &&
-      fact.actorId === actorId &&
-      fact.targetId === targetId &&
-      attackExecutionSelectionMatchesOption(fact, attack)
+      fact.kind !== "attackTargetDistance" ||
+      fact.actorId !== actorId ||
+      fact.targetId !== targetId ||
+      !attackExecutionSelectionMatchesOption(fact, attack)
     ) {
-      return fact;
+      continue;
     }
+    if (matched !== null && !sameAttackTargetDistance(matched, fact)) {
+      return null;
+    }
+    matched = fact;
   }
-  return null;
+  return matched;
+}
+
+function sameAttackTargetDistance(
+  left: AttackTargetDistanceFact,
+  right: AttackTargetDistanceFact,
+): boolean {
+  return (
+    left.distanceFeet === right.distanceFeet &&
+    left.cover === right.cover &&
+    left.attackerCover === right.attackerCover
+  );
 }
 
 /**
@@ -172,6 +188,8 @@ export function qualifyAttackTargetFacts(
   | SpatialQualificationIssue
   | {
       readonly cover: DirectTargetCover;
+      readonly attackerCover: CoverType | undefined;
+      readonly distanceFeet: MovementFeet;
       readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
     } {
   const admission = attackTargetAdmission(
