@@ -7617,7 +7617,13 @@ describe("Character Sheet battle handoff", () => {
       spellSlotExpenditures: [
         { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
       ],
-      restFeatureUses: [{ tag: "arcaneRecovery", usedSinceLongRest: true }],
+      restFeatureUses: [
+        {
+          tag: "spellSlotRecovery",
+          featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+          usedSinceLongRest: true,
+        },
+      ],
     });
     expect(Result.isSuccess(sheet)).toBe(true);
     if (Result.isFailure(sheet)) return;
@@ -7643,7 +7649,11 @@ describe("Character Sheet battle handoff", () => {
       { classUnitId: "class_wizard", spent: 1 },
     ]);
     expect(settled.restFeatureUses).toEqual([
-      { tag: "arcaneRecovery", usedSinceLongRest: true },
+      {
+        tag: "spellSlotRecovery",
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(characterSheetSpellSlots(settled)).toEqual([
       { spellLevel: 1, count: 2, expended: 2 },
