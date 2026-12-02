@@ -135,10 +135,26 @@ describe("independent portable Surface expectations", () => {
       contract,
     );
 
-    expect(expectations.size).toBe(40);
+    expect(expectations.size).toBe(41);
     expect(expectations.get("valid published aggregate")).toMatchObject({
       name: "valid published aggregate",
       expected: { tag: "accepted" },
+    });
+    expect(
+      expectations.get(
+        "canonical dependency role: unit.mechanics.preparedSpellFreeCast.sourceUnitId",
+      )?.expected,
+    ).toEqual({
+      tag: "rejected",
+      issues: [
+        {
+          code: "dangling-authored-dependency",
+          path: "$.units[0].mechanics.preparedSpellFreeCast.sourceUnitId",
+          targetKind: "unit",
+          targetId: "druid_circle_of_the_land_spells",
+          relation: "unit-reference",
+        },
+      ],
     });
     expect(expectations.get("condition immunity overlap")).toMatchObject({
       name: "condition immunity overlap",

@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "a017d54fa5cd6b62a8f30a073bf82deed4b1bc0b0ac50a99e833486f5621e98e",
+      "inputSha256": "189eba96162db73641ff1d4bbc6ce914be42a2af6876fdaed8c0c02167640b0e",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "b0d502673673b9e6f131f231df433e3acac0b877ce711c399d4c6a77d08cf377",
+      "inputSha256": "43abd2afe61b5a554b6ae681aa4c0413a356103d723f858d4c1034c617f84e0e",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2727,7 +2727,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.preparedSpellFreeCast.sourceUnitId",
-      "inputSha256": "33929d434fa3ced39f3bafe5343222e2e8768f441e9cfcc5a5f92aa3655167a0",
+      "inputSha256": "4b769a13a6c233552b5a4c62ade8262c8fcc685f3c84d9872c9419ca8258a6ea",
       "expected": {
         "tag": "rejected",
         "issues": [

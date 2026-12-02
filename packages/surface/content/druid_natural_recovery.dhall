@@ -4,7 +4,7 @@
 , className = "druid"
 , acquiredAtLevel = 6
 , provenance =
-    { kind = "srd-5.2.1", section = "classes.md#Level 6: Natural Recovery" }
+    { kind = "srd-5.2.1", section = "classes.md#Level 6: Natural Recovery; classes.md:4410-4412" }
 , mechanics =
     { family = "circle_spell_recovery"
     , recoveryTrigger = "short_rest"
