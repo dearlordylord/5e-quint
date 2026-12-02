@@ -698,7 +698,8 @@
         "packages/battle-runtime/battle-runtime-magic-missile-arithmetic.qnt",
         "packages/battle-runtime/battle-runtime-saving-throw-roll-mode.qnt",
         "packages/battle-runtime/battle-runtime-spell-attack-burst-bridge.qnt",
-        "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt"
+        "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+        "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -13068,6 +13069,18 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt composes Poison Spray creature targeting, spell invocation resources, and tier-derived attack damage through Hit Point settlement.",
+      "obligationIds": ["BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt exercises the qualified Poison Spray creature cast transition.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/zero-hit-point-lifecycle.qnt carries executable zero-Hit-Point lifecycle support used by the Death Saving Throw lifecycle obligation.",
       "obligationIds": ["BATTLE.DAMAGE.DEATH_SAVING_THROW_LIFECYCLE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/zero-hit-point-lifecycle.qnt",
@@ -16997,6 +17010,16 @@
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ordinary-creature-space-route.qnt",
       "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt",
+      "role": "proof-only"
     },
     {
       "classification": "qnt-owner-role",
@@ -21024,11 +21047,14 @@
         "all-block",
         "pattern-match",
         "set",
-        "membership"
+        "membership",
+        "list",
+        "fold"
       ],
       "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
       "proofOnly": [
-        "packages/battle-runtime/battle-runtime-magic-missile-arithmetic.qnt"
+        "packages/battle-runtime/battle-runtime-magic-missile-arithmetic.qnt",
+        "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-examples.qnt"
       ],
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-simultaneous-multi-target-force-damage.qnt",
@@ -21041,7 +21067,8 @@
         "packages/shared-algebras/proofs/rule-core/spell-attack-burst-save-damage-core.qnt",
         "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt",
         "packages/battle-runtime/battle-runtime-saving-throw-roll-mode.qnt",
-        "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt"
+        "packages/battle-runtime/battle-runtime-spell-attack-direct-resolution.qnt",
+        "packages/shared-algebras/proofs/rule-core/poison-spray-creature-cast-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
