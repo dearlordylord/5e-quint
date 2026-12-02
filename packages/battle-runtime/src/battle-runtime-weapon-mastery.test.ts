@@ -85,6 +85,8 @@ import {
   Hp,
   movementFeet,
   movementFill,
+  opportunityAttackProcedureSelectionForTest,
+  attackTargetDistanceSpatialFact,
   resolveBattleInterrupt,
   resolveBattleSubject,
   supportedBattleUnitRef,
@@ -99,6 +101,7 @@ import {
 import { WEAPON_MASTERY_PUSH_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 import { battleAmmunitionStock } from "./index.ts";
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import type {
@@ -2946,7 +2949,10 @@ describe("battle runtime: Weapon Mastery", () => {
       name: string,
       fighter: Omit<Parameters<typeof characterSeed>[0], "initiative">,
       attackName: string,
-      options: { readonly concentratingGoblin?: boolean } = {},
+      options: {
+        readonly concentratingGoblin?: boolean;
+        readonly opportunityAttack?: boolean;
+      } = {},
     ) {
       let session = startBattleSessionRight({
         battleId: battleId(name),
@@ -3028,9 +3034,86 @@ describe("battle runtime: Weapon Mastery", () => {
         },
         fills: [],
       });
-      const subject = fighterAttackSubject(session.state, attackName);
+      const attack = fighterAttackSubject(session.state, attackName);
+      // With `opportunityAttack`, the Fighter ends the turn and attacks with
+      // the same weapon as an Opportunity Attack when the Goblin moves away.
+      const opportunity =
+        options.opportunityAttack === true
+          ? (() => {
+              settle({
+                kind: "ordinarySubject",
+                subject: {
+                  tag: "runtimeCommand",
+                  actorId: fighterId,
+                  command: "endTurn",
+                },
+                fills: [],
+              });
+              const selection =
+                attackExecutionSelectionForSubjectForTest(attack);
+              const move = {
+                tag: "runtimeCommand",
+                actorId: goblinId,
+                command: "move",
+              } as const;
+              const movement = pendingHole(
+                settle({ kind: "ordinarySubject", subject: move, fills: [] }),
+                "movement",
+              );
+              settle({
+                kind: "ordinarySubject",
+                subject: move,
+                fills: [
+                  movementFill(movement, {
+                    distanceFeet: 5,
+                    provokedOpportunityAttacks: [
+                      {
+                        reactorId: fighterId,
+                        distanceFeet: movementFeet(5),
+                        ...selection,
+                      },
+                    ],
+                  }),
+                ],
+              });
+              const pending = battleFrontierInterruptDecisionForState(
+                session.state,
+              );
+              const choice = pending?.choices.find(
+                (candidate) =>
+                  candidate.kind === "nestedProcedure" &&
+                  candidate.subject.command === "opportunityAttack",
+              );
+              if (pending == null || choice?.kind !== "nestedProcedure") {
+                throw new Error("Expected the Opportunity Attack choice.");
+              }
+              const started = settle({
+                kind: "interruptDecision",
+                fill: interruptDecisionFill(pending.decisionHole, {
+                  kind: "resolve",
+                  responderId: fighterId,
+                  choice: opportunityAttackProcedureSelectionForTest(choice, [
+                    {
+                      kind: "targetSpatialFacts",
+                      holeId: ATTACK_TARGET_HOLE_ID,
+                      spatialFacts: [
+                        attackTargetDistanceSpatialFact(
+                          fighterId,
+                          goblinId,
+                          selection,
+                          movementFeet(5),
+                        ),
+                      ],
+                    },
+                  ]),
+                }),
+              });
+              return { subject: choice.subject, started };
+            })()
+          : null;
+      const answered: BattleSubject = opportunity?.subject ?? attack;
       const answer = (...fills: readonly BattleFill[]) =>
-        settle({ kind: "ordinarySubject", subject, fills });
+        settle({ kind: "ordinarySubject", subject: answered, fills });
       const decline = (result: ReturnType<typeof settle>) => {
         const frontier = pendingFrontier(result);
         if (frontier.kind !== "interruptDecision") {
@@ -3045,7 +3128,13 @@ describe("battle runtime: Weapon Mastery", () => {
           }),
         });
       };
-      return { subject, answer, decline, state: () => session.state };
+      return {
+        subject: attack,
+        answer,
+        decline,
+        state: () => session.state,
+        opportunityAttackStarted: opportunity?.started ?? null,
+      };
     }
 
     function pendingFrontier(
@@ -3209,6 +3298,82 @@ describe("battle runtime: Weapon Mastery", () => {
       ).toBe("settled");
       expect(goblinIsProne(table.state())).toBe(true);
     });
+
+    test.each([{ concentratingGoblin: false }, { concentratingGoblin: true }])(
+      "comes before a Topple use an Opportunity Attack's order put after the damage (concentrating Goblin: $concentratingGoblin)",
+      ({ concentratingGoblin }) => {
+        const table = readiedWizardTable(
+          `battle-opportunity-topple-after-damage-${String(concentratingGoblin)}`,
+          topple,
+          "Quarterstaff",
+          { concentratingGoblin, opportunityAttack: true },
+        );
+        const started = table.opportunityAttackStarted;
+        if (started === null)
+          throw new Error("Expected the Opportunity Attack.");
+        const orderHole = pendingHole(
+          table.answer(
+            attackRollFill(pendingHole(started, "attackRoll"), {
+              total: 15,
+              naturalD20: 10,
+            }),
+          ),
+          "simultaneousEffectOrder",
+        );
+        // It is the Goblin's turn, so the Goblin orders the Fighter's Topple
+        // and the attack's damage.
+        expect(orderHole.actorId).toBe(goblinId);
+        const damageHole = pendingHole(
+          table.answer(
+            simultaneousEffectOrderFill(
+              orderHole,
+              orderHole.effects.map((effect) => effect.label).reverse(),
+            ),
+          ),
+          "rolledDice",
+        );
+        const dealt = table.answer(damageRollFill(damageHole, 1));
+        const damaged = concentratingGoblin
+          ? table.answer(
+              concentrationSavingThrowFill(
+                pendingHole(dealt, "concentrationSavingThrow"),
+                true,
+              ),
+            )
+          : dealt;
+        expect(pendingFrontier(damaged)).toMatchObject({
+          kind: "interruptDecision",
+          trigger: "afterDamage",
+        });
+        expect(goblinIsProne(table.state())).toBe(false);
+
+        const decision = pendingHole(
+          table.decline(damaged),
+          "triggeredUseDecision",
+        );
+        expect(decision).toMatchObject({
+          label: "Use Topple",
+          actorId: fighterId,
+        });
+        const saveHole = pendingHole(
+          table.answer(triggeredUseDecisionFill(decision, "use")),
+          "savingThrowOutcome",
+        );
+        // The Goblin keeps its feet, so its move goes on as it was given.
+        expect(
+          table.answer(
+            savingThrowOutcomeFill(saveHole, [
+              {
+                targetId: goblinId,
+                succeeded: true,
+                withoutRoll: true as const,
+              },
+            ]),
+          ).tag,
+        ).toBe("settled");
+        expect(goblinIsProne(table.state())).toBe(false);
+      },
+    );
 
     test("comes after a Topple use the hit's order put before the damage", () => {
       const table = readiedWizardTable(

@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- A Reaction attack (an Opportunity Attack, a Readied attack or a
+  Retaliation attack) now names the reacting creature as its attacker
+  throughout its damage. A Reaction that answers that damage and needs to see
+  the attacker checks the reacting creature, not the creature whose turn it
+  is, and the hit's uses and their order are rebuilt for the reacting
+  creature once the damage is dealt.
+
 - Two or more things that happen at the same time at one Outcome Point of an
   attack are now ordered by the creature whose turn it is (Simultaneous
   Effects), also on a turn another creature attacks, with one new
