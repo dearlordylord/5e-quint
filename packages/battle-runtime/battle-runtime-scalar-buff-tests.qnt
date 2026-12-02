@@ -12,8 +12,24 @@ module battleRuntimeScalarBuffTests {
   import battleRuntimeConcentration.* from "./battle-runtime-concentration"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
 
+  run test_false_life_uses_the_recipients_temporary_hit_point_choice = {
+    val higherPool = { ...initialState, fighter: { ...initialState.fighter, tempHp: 20 } }
+    val lowerPool = { ...initialState, fighter: { ...initialState.fighter, tempHp: 3 } }
+    val pending = resolveScalarBuffSpell(higherPool, FalseLifeScalarBuff, Set(Fighter), Set(Fighter), 1, 2, NoTemporaryHitPointChoice)
+    val replace = resolveScalarBuffSpell(higherPool, FalseLifeScalarBuff, Set(Fighter), Set(Fighter), 1, 2, ReplaceTemporaryHitPoints)
+    val keep = resolveScalarBuffSpell(lowerPool, FalseLifeScalarBuff, Set(Fighter), Set(Fighter), 2, 7, KeepTemporaryHitPoints)
+    val initial = resolveScalarBuffSpell(initialState, FalseLifeScalarBuff, Set(Fighter), Set(Fighter), 1, 2, NoTemporaryHitPointChoice)
+    all {
+      assert(pending == higherPool),
+      assert(replace.fighter.tempHp == 6),
+      assert(keep.fighter.tempHp == 3),
+      assert(initial.fighter.tempHp == 6),
+      assert(not(replace.actionAvailable) and not(keep.actionAvailable) and not(initial.actionAvailable)),
+    }
+  }
+
   run test_scalar_buff_longstrider_targets_selected_creature = {
-    val result = resolveScalarBuffSpell(initialState, LongstriderScalarBuff, Set(Goblin), Set(), 1, 0)
+    val result = resolveScalarBuffSpell(initialState, LongstriderScalarBuff, Set(Goblin), Set(), 1, 0, NoTemporaryHitPointChoice)
     all {
       assert(not(result.fighter.activeEffects.contains(LongstriderSpeedDelta))),
       assert(result.goblin.activeEffects.contains(LongstriderSpeedDelta)),
@@ -21,7 +37,7 @@ module battleRuntimeScalarBuffTests {
     }
   }
   run test_scalar_buff_shield_of_faith_targets_selected_creature_and_uses_concentration = {
-    val result = resolveScalarBuffSpell(initialState, ShieldOfFaithScalarBuff, Set(Goblin), Set(), 1, 0)
+    val result = resolveScalarBuffSpell(initialState, ShieldOfFaithScalarBuff, Set(Goblin), Set(), 1, 0, NoTemporaryHitPointChoice)
     all {
       assert(result.fighter.concentrating),
       assert(not(result.fighter.activeEffects.contains(ShieldOfFaithArmorClassBonus))),
@@ -30,7 +46,7 @@ module battleRuntimeScalarBuffTests {
     }
   }
   run test_scalar_buff_barkskin_targets_known_willing_creature_and_applies_armor_class_floor = {
-    val result = resolveScalarBuffSpell(initialState, BarkskinScalarBuff, Set(Goblin), Set(Goblin), 2, 0)
+    val result = resolveScalarBuffSpell(initialState, BarkskinScalarBuff, Set(Goblin), Set(Goblin), 2, 0, NoTemporaryHitPointChoice)
     all {
       assert(not(result.fighter.concentrating)),
       assert(not(result.fighter.activeEffects.exists(effect => match effect {
@@ -42,7 +58,7 @@ module battleRuntimeScalarBuffTests {
     }
   }
   run test_scalar_buff_barkskin_rejects_non_willing_target = {
-    val result = resolveScalarBuffSpell(initialState, BarkskinScalarBuff, Set(Goblin), Set(Fighter), 2, 0)
+    val result = resolveScalarBuffSpell(initialState, BarkskinScalarBuff, Set(Goblin), Set(Fighter), 2, 0, NoTemporaryHitPointChoice)
     all {
       assert(result == initialState),
       assert(not(result.goblin.activeEffects.exists(effect => match effect {
@@ -56,7 +72,7 @@ module battleRuntimeScalarBuffTests {
       ...initialState,
       goblin: { ...initialState.goblin, ac: 18 },
     }
-    val result = resolveScalarBuffSpell(highArmorClassState, BarkskinScalarBuff, Set(Goblin), Set(Goblin), 2, 0)
+    val result = resolveScalarBuffSpell(highArmorClassState, BarkskinScalarBuff, Set(Goblin), Set(Goblin), 2, 0, NoTemporaryHitPointChoice)
     all {
       assert(result.goblin.activeEffects.contains(BarkskinArmorClassFloor({ durationTicks: barkskinDurationTicks }))),
       assert(combatantArmorClass(result.goblin) == 18),
@@ -80,8 +96,8 @@ module battleRuntimeScalarBuffTests {
     }
   }
   run test_scalar_buff_spider_climb_targets_selected_creature_and_grants_climb_speed = {
-    val result = resolveScalarBuffSpell(initialState, SpiderClimbScalarBuff, Set(Fighter), Set(Fighter), 2, 0)
-    val rejected = resolveScalarBuffSpell(initialState, SpiderClimbScalarBuff, Set(Goblin), Set(Fighter), 2, 0)
+    val result = resolveScalarBuffSpell(initialState, SpiderClimbScalarBuff, Set(Fighter), Set(Fighter), 2, 0, NoTemporaryHitPointChoice)
+    val rejected = resolveScalarBuffSpell(initialState, SpiderClimbScalarBuff, Set(Goblin), Set(Fighter), 2, 0, NoTemporaryHitPointChoice)
     val broken = breakConcentration(result.fighter)
     val expired = { ...result.fighter, activeEffects: tickDurationActiveEffects(Set(SpiderClimbClimbSpeedGrant({ durationTicks: 1 }))) }
     all {
@@ -97,9 +113,9 @@ module battleRuntimeScalarBuffTests {
     }
   }
   run test_scalar_buff_fly_targets_selected_creature_and_grants_fixed_fly_speed = {
-    val result = resolveScalarBuffSpell(initialState, FlyScalarBuff, Set(Fighter), Set(Fighter), 3, 0)
-    val upcast = resolveScalarBuffSpell(initialState, FlyScalarBuff, Set(Fighter, Goblin), Set(Fighter, Goblin), 4, 0)
-    val rejected = resolveScalarBuffSpell(initialState, FlyScalarBuff, Set(Goblin), Set(Fighter), 3, 0)
+    val result = resolveScalarBuffSpell(initialState, FlyScalarBuff, Set(Fighter), Set(Fighter), 3, 0, NoTemporaryHitPointChoice)
+    val upcast = resolveScalarBuffSpell(initialState, FlyScalarBuff, Set(Fighter, Goblin), Set(Fighter, Goblin), 4, 0, NoTemporaryHitPointChoice)
+    val rejected = resolveScalarBuffSpell(initialState, FlyScalarBuff, Set(Goblin), Set(Fighter), 3, 0, NoTemporaryHitPointChoice)
     val laterCasterTurn = endTurn(endTurn(result))
     val expiringState = { ...result, fighter: { ...result.fighter, activeEffects: Set(FlySpeedHoverGrant({ durationTicks: 1 })) } }
     val cleanedLaterCasterTurn = stateWithoutEndedFlySpeedGrant(laterCasterTurn, Fighter, Fighter)
@@ -153,7 +169,7 @@ module battleRuntimeScalarBuffTests {
     }
   }
   run test_scalar_buff_aid_increases_hit_point_maximum_and_current_hit_points = {
-    val result = resolveScalarBuffSpell(initialState, AidScalarBuff, Set(Fighter, Goblin), Set(), 3, 0)
+    val result = resolveScalarBuffSpell(initialState, AidScalarBuff, Set(Fighter, Goblin), Set(), 3, 0, NoTemporaryHitPointChoice)
     all {
       assert(result.fighter.hp == 22),
       assert(result.fighter.maxHp == 22),
@@ -190,7 +206,7 @@ module battleRuntimeScalarBuffTests {
         activeEffects: Set(AidHitPointMaximumIncrease({ amount: 10, durationTicks: 1 })),
       },
     }
-    val result = resolveScalarBuffSpell(aided, AidScalarBuff, Set(Goblin), Set(), 2, 0)
+    val result = resolveScalarBuffSpell(aided, AidScalarBuff, Set(Goblin), Set(), 2, 0, NoTemporaryHitPointChoice)
     val nextRound = endTurn(endTurn(result))
     all {
       assert(result.goblin.hp == 20),

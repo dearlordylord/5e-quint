@@ -578,6 +578,15 @@ const projectionHoles = [
     existingTemporaryHitPoints: 2,
     grantedTemporaryHitPoints: 5,
   }),
+  projectionHole("temporaryHitPointChoice", {
+    holeInstanceKey: `${projectionBase.holeInstanceKey}-spell-temporary-hit-point-choice`,
+    holeId: `${projectionBase.holeId}-spell-temporary-hit-point-choice`,
+    sourceCombatantId: "projection-source",
+    sourceProcedureRef: projectionProcedureRef,
+    recipientId: "projection-recipient",
+    existingTemporaryHitPoints: 2,
+    grantedTemporaryHitPoints: 5,
+  }),
   projectionHole("turnStartHeroicInspirationChoice", {
     sourceProcedureRef: projectionProcedureRef,
     sourceTurn: { actorId: "projection-actor", round: 1 },
