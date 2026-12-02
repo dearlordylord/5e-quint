@@ -22,6 +22,7 @@ import {
   ModalActivationMechanicsSchema,
   PassiveHitInterceptMechanicsSchema,
   SixAbilityScoresSchema,
+  ShapeShiftKnownFormsRosterSourceSchema,
   StatBlockValueSchema,
   TriggeredReactionMechanicsSchema,
   WrittenIllusionMechanicsSchema,
@@ -31,6 +32,23 @@ const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface spell schema readers", () => {
+  test("keeps challenge rating tiers in the authored challenge rating domain", () => {
+    const decodeRatings = Schema.decodeUnknownSync(
+      ShapeShiftKnownFormsRosterSourceSchema.fields.maxChallengeRating,
+    );
+    const ratings = {
+      kind: "threshold_tiers",
+      axis: "class",
+      base: 0.25,
+      tiers: [{ atLevel: 4, value: 0.5 }],
+    };
+    expect(decodeRatings(ratings)).toEqual(ratings);
+    expect(() => decodeRatings({ ...ratings, base: -1 })).toThrow();
+    expect(() =>
+      decodeRatings({ ...ratings, tiers: [{ atLevel: 4, value: 0.3 }] }),
+    ).toThrow();
+  });
+
   test("checks the starting level against the linear scaling axis", () => {
     const scaling = {
       kind: "linear_per_level",

@@ -3,7 +3,6 @@ import { JsonSchema, Result, Schema, SchemaIssue, Struct, Tuple } from "effect";
 import { StatBlockId } from "@dnd/shared/game-facts";
 import * as SchemaAST from "effect/SchemaAST";
 import {
-  SRD_CHALLENGE_RATINGS,
   type StatBlockRecord,
   type StatBlockRecordEncoded,
 } from "./stat-block-types.ts";
@@ -559,6 +558,7 @@ import {
 } from "./schema-nonspell.ts";
 import { ProvenanceSchema, surfaceSchemaRole } from "./schema-base.ts";
 import {
+  ChallengeRatingSchema,
   CreatureImmunityListSchema,
   CreatureStatBlockSchema,
   SpellRecordSchema,
@@ -596,7 +596,7 @@ export type {
 
 export { SRD_CHALLENGE_RATINGS } from "./stat-block-types.ts";
 
-export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
+export { ChallengeRatingSchema };
 
 const statBlockRecordSchema = Schema.Struct({
   id: surfaceSchemaRole(StatBlockId, {

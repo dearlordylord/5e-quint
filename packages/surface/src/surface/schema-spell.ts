@@ -71,6 +71,7 @@ import {
   nonEmpty,
 } from "./schema-helpers.ts";
 import {
+  SRD_CHALLENGE_RATINGS,
   type AuthoredStatBlockReactionTrigger,
   type AuthoredStatBlockReactionTriggerEncoded,
   type StandaloneStatBlock,
@@ -487,6 +488,7 @@ export const LinearPerLevelNumberSchema = Schema.Union([
   subclassScaling.linear,
 ]);
 export const ThresholdTiersNumberSchema = thresholdTiers(Schema.Finite);
+export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
 export const TargetCountThresholdTierSchema = Schema.Struct({
   atLevel: PositiveIntegerSchema,
   value: PositiveIntegerSchema,
@@ -3248,7 +3250,7 @@ export const ShapeShiftKnownFormsRosterSourceSchema = Schema.Struct({
     kind: Schema.Literal("long_rest"),
     replacementCount: Schema.Literal(1),
   }),
-  maxChallengeRating: ThresholdTiersNumberSchema,
+  maxChallengeRating: thresholdTiers(ChallengeRatingSchema),
   flySpeed: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("forbidden") }),
     Schema.Struct({
