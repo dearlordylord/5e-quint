@@ -795,8 +795,11 @@ function reactionAttackDistanceFact(input: {
       distanceFeet: subject.distanceFeet,
       ...optionalProperty("cover", subject.cover),
     })),
-    Match.when({ command: "retaliationAttack" }, () => undefined),
-    Match.when({ command: "releaseReadiedAttack" }, () => undefined),
+    Match.whenOr(
+      { command: "retaliationAttack" },
+      { command: "releaseReadiedAttack" },
+      () => undefined,
+    ),
     Match.exhaustive,
   );
 }
