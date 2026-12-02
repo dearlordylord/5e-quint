@@ -23,7 +23,7 @@ export function dropProneAvailable(
   if (
     zeroHpLifecycleIsTerminal(actor) ||
     hasCondition(combatantConditions(actor), "prone") ||
-    conditionApplicationPreventedByConditionImmunity(actor, "prone")
+    conditionApplicationPreventedByConditionImmunity(state, actor, "prone")
   ) {
     return false;
   }

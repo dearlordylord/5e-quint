@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 import { MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
 import { spellProcedureExecution } from "./spell-procedure-execution-admission.ts";
@@ -540,6 +542,38 @@ function activationMovementProfileAdmissionIssue(
   };
 }
 
+function ongoingFeatureConditionImmunityAdmissionIssue(
+  unit: BattleUnitSupportSource,
+  profile: BattleUnitSupportProfile,
+  classLevels: CharacterBattleClassLevels,
+  resourceProcedures: ReturnType<typeof resourceUnitFeatureProcedures>,
+): BattleUnitSupportProfileIssue | undefined {
+  if (
+    typeof profile !== "object" ||
+    profile.kind !== "ongoingFeatureConditionImmunity"
+  ) {
+    return undefined;
+  }
+  const acquired =
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "ongoing_feature_condition_immunity" &&
+    isAcquiredClassFeature(unit, classLevels) &&
+    unit.mechanics.sourceUnitId === profile.sourceUnitId &&
+    resourceProcedures.some(
+      ({ sourceUnitId, facts }) =>
+        sourceUnitId === profile.sourceUnitId &&
+        facts.kind === "ongoingFeature" &&
+        facts.activationTrigger === "bonusAction",
+    );
+  return acquired
+    ? undefined
+    : {
+        tag: "battleUnitSupportProfileIssue",
+        message:
+          "Ongoing Feature condition immunity requires an acquired feature and its referenced Bonus Action Ongoing Feature.",
+      };
+}
+
 export function characterExecutionFromUnits(input: {
   readonly battleId: BattleId;
   readonly combatantId: CombatantId;
@@ -697,8 +731,16 @@ export function characterExecutionFromUnits(input: {
           input.classLevels,
           resourceProfileProcedures,
         );
-        if (activationIssue !== undefined) {
-          supportProfileIssues.push(activationIssue);
+        const issue =
+          activationIssue ??
+          ongoingFeatureConditionImmunityAdmissionIssue(
+            unitRef.unit,
+            profile,
+            input.classLevels,
+            resourceProfileProcedures,
+          );
+        if (issue !== undefined) {
+          supportProfileIssues.push(issue);
           return [];
         }
         return [{ unitId: unitRef.unit.id, profile }];
@@ -1946,6 +1988,18 @@ export function unitSupportProcedureExecution(
                 refundSpendOnStillFailed:
                   value.d20Test.refundSpendOnStillFailed,
               },
+            };
+      },
+      ongoingFeatureConditionImmunity: (value) => {
+        const ongoingFeatureRef = context.unitFeatureProcedureRefsByUnitId.get(
+          value.sourceUnitId,
+        );
+        return ongoingFeatureRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              ongoingFeatureRef,
+              conditions: value.conditions,
             };
       },
       ongoingFeatureActivationMovementRider: (value) => {

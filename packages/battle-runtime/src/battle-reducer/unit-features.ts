@@ -1,8 +1,12 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 import {
   battleCreatureWithActiveEffects,
   combatantConditions,
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
+import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-condition-immunity.ts";
+import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider
 import { resolveOngoingFeatureActivationMovement } from "./ongoing-feature-activation-movement.ts";
@@ -3437,13 +3441,21 @@ function activateOngoingFeatureUnitFeature(
     ),
     currentTurnResources,
   };
+  const nextStateAfterConditionEnd =
+    activeOngoingFeature === undefined
+      ? battleAfterEndingConditionContributions(
+          nextStateBeforeConcentration,
+          input.subject.actorId,
+          conditionsEndedOnOngoingFeatureEntry(actor, occurrenceKey),
+        )
+      : nextStateBeforeConcentration;
   const nextState =
     unitFeature.concentrationEffect === "breakAndPrevent"
       ? breakBattleConcentration(
-          nextStateBeforeConcentration,
+          nextStateAfterConditionEnd,
           input.subject.actorId,
         )
-      : nextStateBeforeConcentration;
+      : nextStateAfterConditionEnd;
   return resolveOngoingFeatureActivationMovement({
     input,
     activatedState: nextState,

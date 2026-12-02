@@ -25,6 +25,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   bonusActionDelegatedStandardActions: tools("dash", "disengage", "hide"),
   bonusActionHealingMovementRider: boundContinuation(),
   ongoingFeatureActivationMovementRider: boundContinuation(),
+  ongoingFeatureConditionImmunity: internal(),
   passiveInitiativeRollMode: internal(),
   brutalStrike: boundContinuation(),
   combatTurnStartHeroicInspiration: internal(),
@@ -180,6 +181,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   selfRestorationAtTurnEnd: UNIT_PROCEDURE_EXPOSURE["selfRestorationAtTurnEnd"],
   ongoingFeatureActivationMovementRider:
     UNIT_PROCEDURE_EXPOSURE["ongoingFeatureActivationMovementRider"],
+  ongoingFeatureConditionImmunity:
+    UNIT_PROCEDURE_EXPOSURE["ongoingFeatureConditionImmunity"],
   passiveInitiativeRollMode:
     UNIT_PROCEDURE_EXPOSURE["passiveInitiativeRollMode"],
   ...SHARED_UNIT_PROCEDURE_EXPOSURE,

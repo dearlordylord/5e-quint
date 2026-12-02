@@ -6,6 +6,10 @@
       "unitId": "barbarian_frenzy"
     },
     {
+      "level": 6,
+      "unitId": "barbarian_mindless_rage"
+    },
+    {
       "level": 10,
       "unitId": "barbarian_retaliation"
     }

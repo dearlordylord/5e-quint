@@ -9,6 +9,8 @@ module battleRuntimeRageLifecycleTests {
   import battleRuntimeMovement.* from "./battle-runtime-movement"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
   import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
+  import battleRuntimeFeatureBridge.* from "./battle-runtime-feature-bridge"
+  import mindlessRage.* from "../shared-algebras/proofs/rule-core/mindless-rage"
 
 
   run test_rage_ongoing_feature_spends_bonus_action_applies_damage_and_resistance = {
@@ -82,5 +84,22 @@ module battleRuntimeRageLifecycleTests {
     val raging = startRage(initialState, 2).state
     val dropped = { ...raging, fighter: applyDropToZeroHp(raging.fighter) }
     assert(not(fighterHasRage(endTurn(dropped))))
+  }
+
+  run test_mindless_rage_immunity_expires_at_end_of_unextended_rage = {
+    val entry = startRage(initialState, 2).state
+    val nextOwnTurn = endTurn(endTurn(entry))
+    val expired = endTurn(nextOwnTurn)
+    val outside = battleRuntimeRageState(fighterHasRage(initialState)).occurrence
+    val active = battleRuntimeRageState(fighterHasRage(entry)).occurrence
+    val beforeExpiry = battleRuntimeRageState(fighterHasRage(nextOwnTurn)).occurrence
+    val afterExpiry = battleRuntimeRageState(fighterHasRage(expired)).occurrence
+    val remaining = conditionsAfterRageTransition(true, outside, active, Set(Charmed, Frightened))
+    all {
+      assert(remaining == Set()),
+      assert(mindlessRageImmune(true, beforeExpiry, Charmed)),
+      assert(not(mindlessRageImmune(true, afterExpiry, Charmed))),
+      assert(conditionsAfterRageTransition(true, beforeExpiry, afterExpiry, remaining) == remaining),
+    }
   }
 }

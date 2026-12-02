@@ -1502,6 +1502,20 @@ type D20TestFeatureDieMechanicsCodec = Schema.Struct<
 export const D20TestFeatureDieMechanicsSchema: D20TestFeatureDieMechanicsCodec =
   Schema.Struct(d20TestFeatureDieMechanicsFields);
 
+const ongoingFeatureConditionImmunityMechanicsFields = codecFields({
+  family: Schema.Literal("ongoing_feature_condition_immunity"),
+  sourceUnitId: surfaceDependency(NonEmptyStringSchema, "unit-reference"),
+  conditions: Schema.Tuple([
+    Schema.Literal("charmed"),
+    Schema.Literal("frightened"),
+  ]),
+});
+type OngoingFeatureConditionImmunityMechanicsCodec = Schema.Struct<
+  typeof ongoingFeatureConditionImmunityMechanicsFields
+>;
+const OngoingFeatureConditionImmunityMechanicsSchema: OngoingFeatureConditionImmunityMechanicsCodec =
+  Schema.Struct(ongoingFeatureConditionImmunityMechanicsFields);
+
 const ongoingFeatureActivationMovementRiderMechanicsFields = codecFields({
   family: Schema.Literal("ongoing_feature_activation_movement_rider"),
   activatesWith: Schema.Struct({
@@ -2544,6 +2558,7 @@ const SavingThrowProficiencyGrantMechanicsSchema = Schema.Struct({
 const classFeatureMechanicsMembers = codecMembers(
   ClassFeatureComponentMechanicsSchema,
   CompositeClassFeatureMechanicsSchema,
+  OngoingFeatureConditionImmunityMechanicsSchema,
   OngoingFeatureActivationMovementRiderMechanicsSchema,
   FeatureChoiceMechanicsSchema,
   ClassFeatureAcquisitionChoiceMechanicsSchema,
@@ -2680,6 +2695,7 @@ export const WizardClassFeatureMechanicsSchema: WizardClassFeatureMechanicsCodec
 
 const barbarianClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
+  OngoingFeatureConditionImmunityMechanicsSchema,
   BrutalStrikeMechanicsSchema,
 );
 type BarbarianClassFeatureMechanicsCodec = Schema.Union<

@@ -36,12 +36,12 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 653,
-      "accepted-no-battle-effect": 426
+      "accepted": 654,
+      "accepted-no-battle-effect": 425
     },
     "rowsByCatalogAdmission": {
-      "installed": 971,
-      "not-installed": 108
+      "installed": 972,
+      "not-installed": 107
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 208,
@@ -55,8 +55,8 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 657,
-      "catalog-only/dead-for-now": 281,
+      "catalog-installed-owner-evidence-present": 658,
+      "catalog-only/dead-for-now": 280,
       "missing-authored-runtime-closed": 21,
       "non-runtime": 120
     },
@@ -95,8 +95,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
       "profile-subset-supported": 138,
-      "supported-profile": 385,
-      "unsupported-profile": 545
+      "supported-profile": 386,
+      "unsupported-profile": 544
     }
   },
   "rows": [
@@ -15691,7 +15691,7 @@
         "sourceInventoryRowId": "srd521:classes:level-6:subclass-feature-grant:barbarian_mindless_rage",
         "state": "present"
       },
-      "nextAction": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-6:subclass-feature-grant:barbarian_mindless_rage",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -15702,26 +15702,24 @@
       "subclassUnitId": "subclass_barbarian_path_of_the_berserker",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/barbarian_mindless_rage.json",
+          "state": "authored-record-present",
+          "unitId": "barbarian_mindless_rage"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future battle-runtime active Rage condition-immunity and enter-rage cleanup owner plus subclass feature admission owner",
-          "reason": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "barbarian_mindless_rage"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

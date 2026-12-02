@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 207,
-    "covered": 195,
+    "total": 208,
+    "covered": 196,
     "open": 5,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 195,
+      "covered": 196,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -7668,6 +7668,33 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.ongoing-feature-condition-immunity"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 6: Mindless Rage",
+        ".references/srd-5.2.1/playing-the-game.md#Immunity"
+      ],
+      "title": "Mindless Rage ends Charmed and Frightened on entering its linked Rage and grants immunity during that occurrence"
     }
   ],
   "battleHoleFrontier": [
@@ -11054,6 +11081,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
       "profileId": "spell.invocation-siphoning-attack-repeat"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"],
+      "profileId": "unit-feature.ongoing-feature-condition-immunity"
     }
   ],
   "qntOwnerRoles": [
@@ -15254,6 +15285,24 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "The earned Mindless Rage condition immunity and condition ending depend on the linked canonical Rage occurrence and its admitted entry.",
+      "obligationIds": ["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block examples cover immunity, unrelated conditions, rejected entry, extension, early ending, and permanent ending on entering Rage.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "The ordinary Battle Rage turn lifecycle witnesses immunity through the next turn and expiry without restoring ended conditions.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-rage-lifecycle-tests.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -16941,6 +16990,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/marked-creature-disclosure-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt",
       "role": "semantic-core"
     },
     {
@@ -23659,6 +23718,29 @@
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "pure-def",
+        "if-expression",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "set",
+        "filter"
+      ],
+      "obligationId": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/mindless-rage-examples.qnt",
+        "packages/battle-runtime/battle-runtime-rage-lifecycle-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -24075,6 +24157,7 @@
     "unit-feature.metamagic-missed-spell-attack-reroll",
     "unit-feature.monk-focus-battle-options",
     "unit-feature.ongoing-feature-activation-movement-rider",
+    "unit-feature.ongoing-feature-condition-immunity",
     "unit-feature.ongoing-feature-fly-speed-grant",
     "unit-feature.ongoing-feature-size-change",
     "unit-feature.open-hand-technique",

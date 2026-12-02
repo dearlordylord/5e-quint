@@ -42,14 +42,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 654,
-      "accepted-no-battle-effect": 466,
+      "accepted": 655,
+      "accepted-no-battle-effect": 465,
       "battle-runtime-required": 27,
       "owner-evidence-required": 38
     },
     "rowsByCatalogAdmission": {
-      "installed": 1013,
-      "not-installed": 172
+      "installed": 1014,
+      "not-installed": 171
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 232,
@@ -64,9 +64,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 658,
+      "catalog-installed-owner-evidence-present": 659,
       "catalog-installed-owner-evidence-required": 1,
-      "catalog-only/dead-for-now": 297,
+      "catalog-only/dead-for-now": 296,
       "class-progression-follow-up-required": 17,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 21,
@@ -110,8 +110,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 75,
       "profile-subset-supported": 138,
-      "supported-profile": 387,
-      "unsupported-profile": 585
+      "supported-profile": 388,
+      "unsupported-profile": 584
     }
   },
   "rows": [
@@ -18207,7 +18207,7 @@
         "sourceInventoryRowId": "srd521:classes:level-6:subclass-feature-grant:barbarian_mindless_rage",
         "state": "present"
       },
-      "nextAction": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-6:subclass-feature-grant:barbarian_mindless_rage",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -18218,26 +18218,24 @@
       "subclassUnitId": "subclass_barbarian_path_of_the_berserker",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/barbarian_mindless_rage.json",
+          "state": "authored-record-present",
+          "unitId": "barbarian_mindless_rage"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future battle-runtime active Rage condition-immunity and enter-rage cleanup owner plus subclass feature admission owner",
-          "reason": "The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "barbarian_mindless_rage"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "9274dcb7ca1c6d6b5e80d038ba7b937a59748a8755644ccf4f50a9c333aa264c",
+  "schemaSha256": "0c7dd459b50de2e1ab0befe048fa5eae4f02749ee23a9b19e28dedefe383f729",
   "dependencyContractSha256": "6ecb4623b66ef89ea994d4233be1f9cd6717ca2a7b6c1e21383cefa674b23155",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "ce120fc62641c2be83cf9683e886a8a6e84dfe9b1ec13f3378f40fedf89d1e20",
+      "inputSha256": "112485e3391988cdb0816d55edf1b88de4b2cceaf07b32c92bcc263fdc9aadf1",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "38cd39a3426f7c3c2070f8d58c83b5918fea0db91c7f097e7000e027328d4db5",
+      "inputSha256": "7d287897246128cfab17a0abbf509204e87addd7f2503a8a9b45eb49af3f667b",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -681,7 +681,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[16].featureGrants[1].unitId",
+            "path": "$.units[16].featureGrants[2].unitId",
             "targetKind": "unit",
             "targetId": "barbarian_retaliation",
             "relation": "unit-reference"
@@ -961,87 +961,80 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[30].mechanics.chosenAttackRoll.prerequisiteUnitId",
+            "path": "$.units[30].mechanics.sourceUnitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_rage",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[31].mechanics.chosenAttackRoll.prerequisiteUnitId",
             "targetKind": "unit",
             "targetId": "barbarian_reckless_attack",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[31].mechanics.resourceUnitId",
+            "path": "$.units[32].mechanics.resourceUnitId",
             "targetKind": "unit",
             "targetId": "bard_bardic_inspiration",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[32].mechanics.spends.resourceUnitId",
+            "path": "$.units[33].mechanics.spends.resourceUnitId",
             "targetKind": "unit",
             "targetId": "cleric_channel_divinity",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[33].mechanics.grants[1].spellId",
+            "path": "$.units[34].mechanics.grants[1].spellId",
             "targetKind": "unit",
             "targetId": "speak_with_animals",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[34].mechanics.spends.resourceUnitId",
+            "path": "$.units[35].mechanics.spends.resourceUnitId",
             "targetKind": "unit",
             "targetId": "druid_wild_shape",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[35].mechanics.spendOptions[1].resourceUnitId",
+            "path": "$.units[36].mechanics.spendOptions[1].resourceUnitId",
             "targetKind": "unit",
             "targetId": "druid_wild_shape",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[36].mechanics.healing.amount.martialArtsUnitId",
+            "path": "$.units[37].mechanics.healing.amount.martialArtsUnitId",
             "targetKind": "unit",
             "targetId": "monk_martial_arts",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[36].mechanics.recovery.resourceUnitId",
+            "path": "$.units[37].mechanics.recovery.resourceUnitId",
             "targetKind": "unit",
             "targetId": "monk_monks_focus",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[37].mechanics.modifiers[0].zeroDamageRedirect.spends.resourceUnitId",
+            "path": "$.units[38].mechanics.modifiers[0].zeroDamageRedirect.spends.resourceUnitId",
             "targetKind": "unit",
             "targetId": "monk_monks_focus",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[38].mechanics.spends.resourceUnitId",
+            "path": "$.units[39].mechanics.spends.resourceUnitId",
             "targetKind": "unit",
             "targetId": "monk_monks_focus",
             "relation": "resource-link"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[39].mechanics.grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "hunters_mark",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[39].mechanics.grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "hunters_mark",
-            "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -1150,59 +1143,66 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[40].mechanics.trigger.sourceUnitId",
+            "path": "$.units[40].mechanics.grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "hunters_mark",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[40].mechanics.grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "hunters_mark",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[41].mechanics.trigger.sourceUnitId",
             "targetKind": "unit",
             "targetId": "rogue_sneak_attack",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[42].mechanics.spends.resourceUnitId",
+            "path": "$.units[43].mechanics.spends.resourceUnitId",
             "targetKind": "unit",
             "targetId": "sorcerer_font_of_magic",
             "relation": "resource-link"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[43].mechanics.resource.resourceUnitId",
+            "path": "$.units[44].mechanics.resource.resourceUnitId",
             "targetKind": "unit",
             "targetId": "sorcerer_font_of_magic",
             "relation": "resource-link"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[44].mechanics.grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "contact_other_plane",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[44].mechanics.grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "contact_other_plane",
-            "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[45].mechanics.grants[0].spellId",
             "targetKind": "unit",
-            "targetId": "divine_smite",
+            "targetId": "contact_other_plane",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[45].mechanics.grants[1].spellId",
             "targetKind": "unit",
+            "targetId": "contact_other_plane",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[46].mechanics.grants[0].spellId",
+            "targetKind": "unit",
             "targetId": "divine_smite",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[46].mechanics.spends.resourceUnitId",
+            "path": "$.units[46].mechanics.grants[1].spellId",
             "targetKind": "unit",
-            "targetId": "paladin_channel_divinity",
-            "relation": "resource-link"
+            "targetId": "divine_smite",
+            "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -1213,114 +1213,16 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[48].mechanics.spellId",
+            "path": "$.units[48].mechanics.spends.resourceUnitId",
+            "targetKind": "unit",
+            "targetId": "paladin_channel_divinity",
+            "relation": "resource-link"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[49].mechanics.spellId",
             "targetKind": "unit",
             "targetId": "hunters_mark",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[0].characterLevelGrants[0].grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "faerie_fire",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[0].characterLevelGrants[0].grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "faerie_fire",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[0].characterLevelGrants[1].grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "darkness",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[0].characterLevelGrants[1].grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "darkness",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[0].mechanics.grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "dancing_lights",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[1].characterLevelGrants[0].grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "detect_magic",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[1].characterLevelGrants[0].grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "detect_magic",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[1].characterLevelGrants[1].grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "misty_step",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[1].characterLevelGrants[1].grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "misty_step",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[1].mechanics.grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "prestidigitation",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[2].characterLevelGrants[0].grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "longstrider",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[2].characterLevelGrants[0].grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "longstrider",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[2].characterLevelGrants[1].grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "pass_without_trace",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[2].characterLevelGrants[1].grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "pass_without_trace",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.options[2].mechanics.grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "druidcraft",
             "relation": "spell-reference"
           },
           {
@@ -1409,399 +1311,504 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[50].mechanics.options[0].mechanics.grants[0].spellId",
+            "path": "$.units[50].mechanics.options[0].characterLevelGrants[0].grants[0].spellId",
             "targetKind": "unit",
-            "targetId": "minor_illusion",
+            "targetId": "faerie_fire",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[50].mechanics.options[0].characterLevelGrants[0].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "faerie_fire",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[50].mechanics.options[0].characterLevelGrants[1].grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "darkness",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[50].mechanics.options[0].characterLevelGrants[1].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "darkness",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[50].mechanics.options[0].mechanics.grants[1].spellId",
             "targetKind": "unit",
-            "targetId": "speak_with_animals",
+            "targetId": "dancing_lights",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[50].mechanics.options[0].mechanics.grants[2].spellId",
+            "path": "$.units[50].mechanics.options[1].characterLevelGrants[0].grants[0].spellId",
             "targetKind": "unit",
-            "targetId": "speak_with_animals",
+            "targetId": "detect_magic",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[50].mechanics.options[1].characterLevelGrants[0].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "detect_magic",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[50].mechanics.options[1].characterLevelGrants[1].grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "misty_step",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[50].mechanics.options[1].characterLevelGrants[1].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "misty_step",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[50].mechanics.options[1].mechanics.grants[0].spellId",
             "targetKind": "unit",
-            "targetId": "mending",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[50].mechanics.options[1].mechanics.grants[1].spellId",
-            "targetKind": "unit",
             "targetId": "prestidigitation",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[0].characterLevelGrants[0].grants[0].spellId",
+            "path": "$.units[50].mechanics.options[2].characterLevelGrants[0].grants[0].spellId",
             "targetKind": "unit",
-            "targetId": "ray_of_sickness",
+            "targetId": "longstrider",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[0].characterLevelGrants[0].grants[1].spellId",
+            "path": "$.units[50].mechanics.options[2].characterLevelGrants[0].grants[1].spellId",
             "targetKind": "unit",
-            "targetId": "ray_of_sickness",
+            "targetId": "longstrider",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[0].characterLevelGrants[1].grants[0].spellId",
+            "path": "$.units[50].mechanics.options[2].characterLevelGrants[1].grants[0].spellId",
             "targetKind": "unit",
-            "targetId": "hold_person",
+            "targetId": "pass_without_trace",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[0].characterLevelGrants[1].grants[1].spellId",
+            "path": "$.units[50].mechanics.options[2].characterLevelGrants[1].grants[1].spellId",
             "targetKind": "unit",
-            "targetId": "hold_person",
+            "targetId": "pass_without_trace",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[50].mechanics.options[2].mechanics.grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "druidcraft",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[51].mechanics.options[0].mechanics.grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "minor_illusion",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[51].mechanics.options[0].mechanics.grants[1].spellId",
             "targetKind": "unit",
-            "targetId": "poison_spray",
+            "targetId": "speak_with_animals",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[1].characterLevelGrants[0].grants[0].spellId",
+            "path": "$.units[51].mechanics.options[0].mechanics.grants[2].spellId",
             "targetKind": "unit",
-            "targetId": "false_life",
+            "targetId": "speak_with_animals",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[1].characterLevelGrants[0].grants[1].spellId",
+            "path": "$.units[51].mechanics.options[1].mechanics.grants[0].spellId",
             "targetKind": "unit",
-            "targetId": "false_life",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[1].characterLevelGrants[1].grants[0].spellId",
-            "targetKind": "unit",
-            "targetId": "ray_of_enfeeblement",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[1].characterLevelGrants[1].grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "ray_of_enfeeblement",
+            "targetId": "mending",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[51].mechanics.options[1].mechanics.grants[1].spellId",
             "targetKind": "unit",
+            "targetId": "prestidigitation",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[0].characterLevelGrants[0].grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "ray_of_sickness",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[0].characterLevelGrants[0].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "ray_of_sickness",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[0].characterLevelGrants[1].grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "hold_person",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[0].characterLevelGrants[1].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "hold_person",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[0].mechanics.grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "poison_spray",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[1].characterLevelGrants[0].grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "false_life",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[1].characterLevelGrants[0].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "false_life",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[1].characterLevelGrants[1].grants[0].spellId",
+            "targetKind": "unit",
+            "targetId": "ray_of_enfeeblement",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[1].characterLevelGrants[1].grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "ray_of_enfeeblement",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[52].mechanics.options[1].mechanics.grants[1].spellId",
+            "targetKind": "unit",
             "targetId": "chill_touch",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[2].characterLevelGrants[0].grants[0].spellId",
+            "path": "$.units[52].mechanics.options[2].characterLevelGrants[0].grants[0].spellId",
             "targetKind": "unit",
             "targetId": "hellish_rebuke",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[2].characterLevelGrants[0].grants[1].spellId",
+            "path": "$.units[52].mechanics.options[2].characterLevelGrants[0].grants[1].spellId",
             "targetKind": "unit",
             "targetId": "hellish_rebuke",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[2].characterLevelGrants[1].grants[0].spellId",
+            "path": "$.units[52].mechanics.options[2].characterLevelGrants[1].grants[0].spellId",
             "targetKind": "unit",
             "targetId": "darkness",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[2].characterLevelGrants[1].grants[1].spellId",
+            "path": "$.units[52].mechanics.options[2].characterLevelGrants[1].grants[1].spellId",
             "targetKind": "unit",
             "targetId": "darkness",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[51].mechanics.options[2].mechanics.grants[1].spellId",
+            "path": "$.units[52].mechanics.options[2].mechanics.grants[1].spellId",
             "targetKind": "unit",
             "targetId": "fire_bolt",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[52].mechanics.grants[0].spellId",
+            "path": "$.units[53].mechanics.grants[0].spellId",
             "targetKind": "unit",
             "targetId": "thaumaturgy",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[0].options[0].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_skeleton",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[0].options[1].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_zombie",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[1].options[0].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_skeleton",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[1].options[1].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_zombie",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[2].options[0].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_skeleton",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[2].options[1].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_zombie",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[3].options[0].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_skeleton",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[3].options[1].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_zombie",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[4].options[0].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_skeleton",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[4].options[1].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_zombie",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[5].options[0].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_skeleton",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[5].options[1].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_zombie",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[6].options[0].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_skeleton",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[53].mechanics.menu[6].options[1].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_zombie",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
             "path": "$.units[54].mechanics.menu[0].options[0].monsterId",
             "targetKind": "statBlock",
-            "targetId": "stat_block_ghoul",
+            "targetId": "stat_block_skeleton",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[0].options[1].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_zombie",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[54].mechanics.menu[1].options[0].monsterId",
             "targetKind": "statBlock",
-            "targetId": "stat_block_ghoul",
+            "targetId": "stat_block_skeleton",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[1].options[1].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_zombie",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[54].mechanics.menu[2].options[0].monsterId",
             "targetKind": "statBlock",
-            "targetId": "stat_block_ghoul",
+            "targetId": "stat_block_skeleton",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[54].mechanics.menu[2].options[1].monsterId",
             "targetKind": "statBlock",
-            "targetId": "stat_block_ghast",
-            "relation": "monster-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[54].mechanics.menu[2].options[2].monsterId",
-            "targetKind": "statBlock",
-            "targetId": "stat_block_wight",
+            "targetId": "stat_block_zombie",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[54].mechanics.menu[3].options[0].monsterId",
             "targetKind": "statBlock",
-            "targetId": "stat_block_ghoul",
+            "targetId": "stat_block_skeleton",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[54].mechanics.menu[3].options[1].monsterId",
             "targetKind": "statBlock",
+            "targetId": "stat_block_zombie",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[4].options[0].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_skeleton",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[4].options[1].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_zombie",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[5].options[0].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_skeleton",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[5].options[1].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_zombie",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[6].options[0].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_skeleton",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[54].mechanics.menu[6].options[1].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_zombie",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[55].mechanics.menu[0].options[0].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_ghoul",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[55].mechanics.menu[1].options[0].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_ghoul",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[55].mechanics.menu[2].options[0].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_ghoul",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[55].mechanics.menu[2].options[1].monsterId",
+            "targetKind": "statBlock",
             "targetId": "stat_block_ghast",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[54].mechanics.menu[3].options[2].monsterId",
+            "path": "$.units[55].mechanics.menu[2].options[2].monsterId",
             "targetKind": "statBlock",
             "targetId": "stat_block_wight",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[54].mechanics.menu[3].options[3].monsterId",
+            "path": "$.units[55].mechanics.menu[3].options[0].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_ghoul",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[55].mechanics.menu[3].options[1].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_ghast",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[55].mechanics.menu[3].options[2].monsterId",
+            "targetKind": "statBlock",
+            "targetId": "stat_block_wight",
+            "relation": "monster-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[55].mechanics.menu[3].options[3].monsterId",
             "targetKind": "statBlock",
             "targetId": "stat_block_mummy",
             "relation": "monster-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[55].mechanics.deathAftermath[0].statBlockId",
+            "path": "$.units[56].mechanics.deathAftermath[0].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_zombie",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[0].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[0].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_bat",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[1].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[1].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_cat",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[10].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[10].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_weasel",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[2].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[2].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_frog",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[3].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[3].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_hawk",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[4].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[4].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_lizard",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[5].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[5].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_octopus",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[6].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[6].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_owl",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[7].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[7].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_rat",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[8].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[8].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_raven",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[56].mechanics.creature.normalForms[9].statBlockId",
+            "path": "$.units[57].mechanics.creature.normalForms[9].statBlockId",
             "targetKind": "statBlock",
             "targetId": "stat_block_spider",
             "relation": "stat-block-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[57].mechanics.activatesWith.resourceUnitId",
+            "path": "$.units[58].mechanics.activatesWith.resourceUnitId",
             "targetKind": "unit",
             "targetId": "barbarian_rage",
             "relation": "resource-link"
@@ -2775,7 +2782,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.sourceUnitId",
-      "inputSha256": "37c5a566d6008336f336e2f838174e7ec82507921c711cae0228ea2316dac492",
+      "inputSha256": "0e8eb76df594041507a8a2419d71997b4b61909464d5aa222046f7f2761777af",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2783,7 +2790,7 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[0].mechanics.sourceUnitId",
             "targetKind": "unit",
-            "targetId": "rogue_cunning_strike",
+            "targetId": "barbarian_rage",
             "relation": "unit-reference"
           }
         ]
