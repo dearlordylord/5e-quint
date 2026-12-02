@@ -167,7 +167,10 @@ function opening() {
       effect.end.damageSave !== null &&
       effect.sourceProcedureRef === laughter.subject.procedureRef,
   );
-  if (delayedAcid?.kind !== "spellTurnEndDamage" || repeat === undefined) {
+  if (
+    delayedAcid?.kind !== "spellTurnEndDamage" ||
+    repeat?.kind !== "condition"
+  ) {
     throw new Error("Expected one occurrence from each resolved cast.");
   }
   return { state, delayedAcid, repeat };

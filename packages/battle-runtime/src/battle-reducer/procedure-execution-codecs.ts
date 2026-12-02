@@ -4,7 +4,7 @@ import { ATTACK_ROLL_MODES } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   ATTACK_OUTCOME_EVENTS,
   ATTACK_RANGES,
-  ATTACK_SOURCES,
+  type AttackOutcomeTrigger,
   ATTACK_TARGET_KINDS,
   ATTACK_TURNS,
   ATTACK_WEAPON_CATEGORIES,
@@ -71,31 +71,43 @@ export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "zeroHitPointReplacement",
 ]);
 
+const commonAttackOutcomeFacetFields = {
+  attackRange: Schema.optionalKey(Schema.Literals(ATTACK_RANGES)),
+  target: Schema.optionalKey(Schema.Literals(ATTACK_TARGET_KINDS)),
+  attackAbility: Schema.optionalKey(Schema.Literals(ABILITIES)),
+  turn: Schema.optionalKey(Schema.Literals(ATTACK_TURNS)),
+  grantedBy: Schema.optionalKey(Schema.Literals(ATTACK_GRANTS)),
+};
+
+const AttackOutcomeFacetsExecutionSchema = Schema.Union([
+  Schema.Struct({
+    ...commonAttackOutcomeFacetFields,
+    attackSource: Schema.optionalKey(Schema.Literal("weapon")),
+    weaponMastery: Schema.optionalKey(Schema.Literals(ATTACK_WEAPON_MASTERIES)),
+    weaponCategory: Schema.optionalKey(
+      Schema.Literals(ATTACK_WEAPON_CATEGORIES),
+    ),
+    weaponUsage: Schema.optionalKey(Schema.Literals(ATTACK_WEAPON_USAGES)),
+    weaponProperties: Schema.optionalKey(
+      Schema.NonEmptyArray(Schema.Literals(ATTACK_WEAPON_PROPERTIES)),
+    ),
+  }),
+  Schema.Struct({
+    ...commonAttackOutcomeFacetFields,
+    attackSource: Schema.Literal("unarmedStrike"),
+    weaponMastery: Schema.optionalKey(Schema.Literal("none")),
+    weaponCategory: Schema.optionalKey(Schema.Never),
+    weaponUsage: Schema.optionalKey(Schema.Never),
+    weaponProperties: Schema.optionalKey(Schema.Never),
+  }),
+]);
+
 export const AttackOutcomeTriggerExecutionSchema = Schema.Struct({
   on: Schema.Literals(ATTACK_OUTCOME_EVENTS),
   filter: Schema.Struct({
-    anyOf: Schema.NonEmptyArray(
-      Schema.Struct({
-        attackSource: Schema.optionalKey(Schema.Literals(ATTACK_SOURCES)),
-        attackRange: Schema.optionalKey(Schema.Literals(ATTACK_RANGES)),
-        target: Schema.optionalKey(Schema.Literals(ATTACK_TARGET_KINDS)),
-        attackAbility: Schema.optionalKey(Schema.Literals(ABILITIES)),
-        turn: Schema.optionalKey(Schema.Literals(ATTACK_TURNS)),
-        weaponMastery: Schema.optionalKey(
-          Schema.Literals(ATTACK_WEAPON_MASTERIES),
-        ),
-        weaponCategory: Schema.optionalKey(
-          Schema.Literals(ATTACK_WEAPON_CATEGORIES),
-        ),
-        weaponUsage: Schema.optionalKey(Schema.Literals(ATTACK_WEAPON_USAGES)),
-        weaponProperties: Schema.optionalKey(
-          Schema.NonEmptyArray(Schema.Literals(ATTACK_WEAPON_PROPERTIES)),
-        ),
-        grantedBy: Schema.optionalKey(Schema.Literals(ATTACK_GRANTS)),
-      }),
-    ),
+    anyOf: Schema.NonEmptyArray(AttackOutcomeFacetsExecutionSchema),
   }),
-});
+}) satisfies Schema.Schema<AttackOutcomeTrigger>;
 
 export const WeaponMasteryProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literals(WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES),

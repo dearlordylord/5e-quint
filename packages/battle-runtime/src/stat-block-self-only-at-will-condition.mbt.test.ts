@@ -1,7 +1,10 @@
 // RAW-COVERAGE: verification-owner:focused-mbt RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.spell-invocation.restricted-self-only-at-will-condition
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  isConditionActiveEffectEndingBy,
+} from "./active-effect/condition-ledger.ts";
 import { isDeepStrictEqual } from "node:util";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { CastingTimeSchema } from "@dnd/surface/surface/schema";
@@ -287,7 +290,7 @@ function startReplay() {
       throw new Error("Expected the persisted Oni execution");
     expect(savedCaster.activeEffectOccurrences).toContainEqual(
       expect.objectContaining({
-        activeEffectKind: "targetActionEndedSpellCondition",
+        activeEffectKind: "condition",
       }),
     );
     const readmitted = Result.getOrThrow(
@@ -384,7 +387,7 @@ function startReplay() {
     expect(endedCaster.activeEffects).toEqual(
       caster.activeEffects.filter(
         (effect) =>
-          effect.kind !== "targetActionEndedSpellCondition" ||
+          !isConditionActiveEffectEndingBy(effect, "targetAction") ||
           effect.sourceProcedureRef !== procedureRef,
       ),
     );
@@ -401,14 +404,18 @@ function startReplay() {
     if (caster === undefined || other === undefined)
       throw new Error("Expected both replay combatants.");
     const effects = caster.activeEffects
-      .filter((effect) => effect.kind === "targetActionEndedSpellCondition")
-      .filter((effect) => effect.condition === "invisible");
+      .filter((effect) =>
+        isConditionActiveEffectEndingBy(effect, "targetAction"),
+      )
+      .filter((effect) =>
+        effect.conditions.some((condition) => condition === "invisible"),
+      );
     const active = stage === "Cast" || stage === "Resumed";
     expect(effects).toHaveLength(active ? 1 : 0);
     expect(
       other.activeEffects.some(
         (effect) =>
-          effect.kind === "targetActionEndedSpellCondition" &&
+          isConditionActiveEffectEndingBy(effect, "targetAction") &&
           effect.sourceProcedureRef === procedureRef,
       ),
     ).toBe(false);

@@ -16,13 +16,10 @@ import { characterBattleResourceIsPointPool } from "./index.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
-import { Result } from "effect";
 import {
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
-  retainBattleRuntimeContinuation,
-  restoreBattleRuntimeContinuation,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import {

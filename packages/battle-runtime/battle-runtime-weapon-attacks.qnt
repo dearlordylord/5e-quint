@@ -375,7 +375,7 @@ module battleRuntimeWeaponAttacks {
     else {
       val adjustedDamage = damageAfterAdjustments(damageRoll + 2, Slashing, fighterRageResistances(state), Set(), Set())
       {
-        ...stateWithFighterDamage(state, applyDamageFromSource(defender, adjustedDamage, if (goblinAttackHitIsCritical(state, attackTotal, naturalD20)) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Goblin)),
+        ...stateWithActorDamage(state, Fighter, applyDamageFromSource(defender, adjustedDamage, if (goblinAttackHitIsCritical(state, attackTotal, naturalD20)) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Goblin)),
         actionAvailable: false,
       }
     }
@@ -447,7 +447,7 @@ module battleRuntimeWeaponAttacks {
     else {
       val adjustedDamage = damageAfterAdjustments(damageRoll + 2, Slashing, fighterRageResistances(state), Set(), Set())
       stateWithActorCombatant(
-        stateWithFighterDamage(state, applyDamageFromSource(defender, adjustedDamage, if (goblinAttackHitIsCritical(state, attackTotal, naturalD20)) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Goblin)),
+        stateWithActorDamage(state, Fighter, applyDamageFromSource(defender, adjustedDamage, if (goblinAttackHitIsCritical(state, attackTotal, naturalD20)) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Goblin)),
         Goblin,
         attackerAfterDispatch,
       )
@@ -469,7 +469,7 @@ module battleRuntimeWeaponAttacks {
       state
     else {
       val adjustedDamage = damageAfterAdjustments(uncannyDodgeDamage(damageRoll + 2), Slashing, fighterRageResistances(state), Set(), Set())
-      stateWithFighterDamage(state, applyDamageFromSource(defender, adjustedDamage, if (goblinAttackHitIsCritical(state, attackTotal, naturalD20)) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Goblin))
+      stateWithActorDamage(state, Fighter, applyDamageFromSource(defender, adjustedDamage, if (goblinAttackHitIsCritical(state, attackTotal, naturalD20)) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Goblin))
     }
   }
 

@@ -657,26 +657,6 @@ function processUnitFeatureDecisionFill(
       },
     );
   }
-  if (fill.holeId === HUNTERS_PREY_HORDE_BREAKER_GRAZE_DECISION_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.huntersPreyHordeBreakerGrazeDecision,
-      fill,
-      "Horde Breaker Graze decision was filled twice.",
-      (value) => {
-        context.huntersPreyHordeBreakerGrazeDecision = value;
-      },
-    );
-  }
-  if (fill.holeId === WEAPON_MASTERY_GRAZE_DECISION_HOLE_ID) {
-    return rememberSelectedAttackFill(
-      context.weaponMasteryGrazeDecision,
-      fill,
-      "Weapon Mastery Graze decision was filled twice.",
-      (value) => {
-        context.weaponMasteryGrazeDecision = value;
-      },
-    );
-  }
   const first = processUnitFeatureDecisionGroupA(fill, context);
   return first === undefined
     ? processUnitFeatureDecisionGroupB(fill, context)

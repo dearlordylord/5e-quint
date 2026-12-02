@@ -1,7 +1,10 @@
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  isConditionActiveEffectEndingBy,
+} from "./active-effect/condition-ledger.ts";
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
 import { statBlockSpellcastingGroupOrdinal } from "./identity.ts";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
@@ -280,7 +283,7 @@ describe("Stat Block invocation production admission", () => {
       throw new Error("Expected the persisted Oni execution");
     expect(savedCaster.activeEffectOccurrences).toContainEqual(
       expect.objectContaining({
-        activeEffectKind: "targetActionEndedSpellCondition",
+        activeEffectKind: "condition",
       }),
     );
     const readmitted = Result.getOrThrow(
@@ -339,7 +342,7 @@ describe("Stat Block invocation production admission", () => {
     expect(endedCaster.concentration).toBeNull();
     expect(endedCaster.activeEffects).toEqual(
       caster.activeEffects.filter(
-        ({ kind }) => kind !== "targetActionEndedSpellCondition",
+        (effect) => !isConditionActiveEffectEndingBy(effect, "targetAction"),
       ),
     );
     expect(hasCondition(combatantConditions(endedCaster), "invisible")).toBe(

@@ -9,6 +9,7 @@
 module battleRuntimeConcentration {
   import battleRuntimeSavingThrowRollMode.* from "./battle-runtime-saving-throw-roll-mode"
   import reactionsContinuationsConcentration as RC from "../shared-algebras/proofs/rule-core/reactions-continuations-concentration"
+  import battleRuntimeActorCombatants.* from "./battle-runtime-actor-combatants"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeMarkedRiders.* from "./battle-runtime-marked-riders"
 
@@ -251,33 +252,13 @@ module battleRuntimeConcentration {
       { ...broken, activeEffects: activeEffects, incapacitated: if (stillHeld) true else broken.incapacitated }
     }
 
-  pure def stateWithFighterDamage(state: BattleState, damagedFighter: Combatant): BattleState =
-    if (state.fighter.concentrating and not(damagedFighter.concentrating))
-      {
-        ...state,
-        fighter: damagedFighter,
-        goblin: combatantAfterCasterConcentrationEnds(state.goblin, Fighter, false),
-      }
-    else
-      { ...state, fighter: damagedFighter }
-
-  pure def stateWithActorDamage(
-    state: BattleState,
-    actor: Actor,
-    damagedActor: Combatant,
-  ): BattleState =
-    match actor {
-      | Fighter => stateWithFighterDamage(state, damagedActor)
-      | Goblin =>
-          if (state.goblin.concentrating and not(damagedActor.concentrating))
-            {
-              ...state,
-              goblin: damagedActor,
-              fighter: combatantAfterCasterConcentrationEnds(state.fighter, Goblin, false),
-            }
-          else
-            { ...state, goblin: damagedActor }
-    }
+  pure def stateWithActorDamage(state: BattleState, actor: Actor, damagedActor: Combatant): BattleState = {
+    val damaged = stateWithActorCombatant(state, actor, damagedActor)
+    val other = opposingActor(actor)
+    if (combatantForActor(state, actor).concentrating and not(damagedActor.concentrating))
+      stateWithActorCombatant(damaged, other, combatantAfterCasterConcentrationEnds(combatantForActor(state, other), actor, false))
+    else damaged
+  }
 
   pure def activeEffectsAfterTargetDamagedByCasterOrAlly(
     effects: Set[ActiveEffect],
@@ -332,25 +313,12 @@ module battleRuntimeConcentration {
     }
   }
 
-  pure def breakConcentrationSpellEffects(state: BattleState, caster: Actor): BattleState =
-    match caster {
-      | Fighter =>
-        {
-          ...state,
-          fighter: combatantAfterCasterConcentrationEnds(state.fighter, Fighter, true),
-          goblin: combatantAfterCasterConcentrationEnds(state.goblin, Fighter, false),
-          objectOutlines: state.objectOutlines.filter(outline => match outline {
-            | FaerieFireObjectOutline(data) => data.source != Fighter
-          }),
-        }
-      | Goblin =>
-        {
-          ...state,
-          goblin: combatantAfterCasterConcentrationEnds(state.goblin, Goblin, true),
-          fighter: combatantAfterCasterConcentrationEnds(state.fighter, Goblin, false),
-          objectOutlines: state.objectOutlines.filter(outline => match outline {
-            | FaerieFireObjectOutline(data) => data.source != Goblin
-          }),
-        }
-    }
+  pure def breakConcentrationSpellEffects(state: BattleState, caster: Actor): BattleState = {
+    ...state,
+    fighter: combatantAfterCasterConcentrationEnds(state.fighter, caster, caster == Fighter),
+    goblin: combatantAfterCasterConcentrationEnds(state.goblin, caster, caster == Goblin),
+    objectOutlines: state.objectOutlines.filter(outline => match outline {
+      | FaerieFireObjectOutline(data) => data.source != caster
+    }),
+  }
 }
