@@ -1,3 +1,6 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection RANGER-13-RELENTLESS-HUNTER ranger_relentless_hunter
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-concentration-damage-protection
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection RANGER-12-ABILITY-SCORE-IMPROVEMENT ranger_ability_score_improvement_l12
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE ranger_superior_hunters_prey
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING ranger_favored_enemy
@@ -31,6 +34,8 @@ import {
   resolveBattleRuntimeSubject,
   resolveBattleSubject,
   endTurn,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
   type CharacterBattleResourceState,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
@@ -59,6 +64,9 @@ import {
   attackRollFill,
   requireHole,
   ordinaryAttackDamageFills,
+  knownWillingSpellTargetFill,
+  requireHoleFromList,
+  spellSlotActForProcedure,
   damageRollFillWithGroups,
   unitFeatureDecisionFill,
 } from "./sdk-integration.test-support.ts";
@@ -75,6 +83,31 @@ import {
   ranger,
   rangerId,
 } from "./ranger-hunter-sdk.test-support.ts";
+
+function castRangerProtectionFromEnergy(
+  session: ReturnType<typeof battleSessionFromSheets>,
+) {
+  const spellId = "protection_from_energy";
+  const act = spellSlotActForProcedure(
+    session,
+    spellId,
+    3,
+    "chosenDamageResistance",
+  );
+  const target = requireHoleFromList(act.initialHoles, "targetChoice");
+  const choice = requireHoleFromList(act.initialHoles, "damageTypeChoice");
+  const resolved = resolveBattleRuntimeSubject({
+    session,
+    subject: act.subject,
+    fills: [
+      knownWillingSpellTargetFill(target, spellId, rangerId, rangerId),
+      { kind: "damageTypeChoice", holeId: choice.holeId, value: "fire" },
+    ],
+  });
+  if (resolved.tag !== "resolved")
+    throw new Error("Expected Protection from Energy to resolve.");
+  return resolved.session;
+}
 
 describe("Hunter Ranger public SDK route", () => {
   test("Ranger6 earns exactly one Defensive Tactics choice at7 through public advancement", () => {
@@ -262,6 +295,146 @@ describe("Hunter Ranger public SDK route", () => {
       advanced.sheet.spellSlotExpenditures,
     );
   });
+
+  test.each([
+    { level: 12, currentHp: 10, spell: "mark", expected: "save" },
+    { level: 13, currentHp: 10, spell: "mark", expected: "maintained" },
+    { level: 13, currentHp: 1, spell: "mark", expected: "ended" },
+    { level: 13, currentHp: 10, spell: "protection", expected: "save" },
+  ] as const)(
+    "Ranger $level $spell Concentration at $currentHp HP: $expected",
+    ({ level, currentHp, spell, expected }) => {
+      const before = ranger("escape_the_horde", 12);
+      const classUnitId = Result.getOrThrow(
+        classUnitIdFromUnitId({
+          unitLibrary,
+          classUnitId: unitId("class_ranger"),
+        }),
+      );
+      const protectionSpell = unitId("protection_from_energy");
+      const alreadyPrepared = before.sheet.build.spellcasting?.sources.some(
+        (source) =>
+          source.sourceUnitId === classUnitId &&
+          source.preparedSpells.includes(protectionSpell),
+      );
+      const build =
+        level === 12
+          ? before.sheet.build
+          : Result.getOrThrow(
+              advanceCharacterBuildClassLevel({
+                build: before.sheet.build,
+                unitLibrary,
+                levelGain: {
+                  tag: "classLevelGainWithListPreparedSpellcasting",
+                  classUnitId,
+                  hitPointRule: { tag: "fixedHigherLevelGain" },
+                  preparedSpellcasting: {
+                    gainedPreparedSpells: [
+                      alreadyPrepared ? unitId("wind_wall") : protectionSpell,
+                    ],
+                  },
+                },
+              }),
+            );
+      const featureId = unitId("ranger_relentless_hunter");
+      const expectedFeature = characterBuildUnitRefs(build, unitLibrary).filter(
+        ({ unitId }) => unitId === featureId,
+      );
+      expect(expectedFeature).toHaveLength(level === 13 ? 1 : 0);
+      if (level === 13) {
+        expect(
+          build.spellcasting?.slotPools.spellcasting?.slots,
+        ).toContainEqual({ spellLevel: 4, count: 1 });
+      }
+      const character = characterSheet({
+        characterIdText: before.sheet.characterId,
+        combatantId: rangerId,
+        build,
+        initiative: before.initiative,
+        currentHp,
+      });
+      const session = battleSessionFromSheets({
+        battleIdText: "battle:relentless-hunter",
+        characters: [character],
+        monsters: [
+          monsterBattleInput(
+            preyId,
+            10,
+            srdStatBlock(statBlockId("stat_block_skeleton")),
+          ),
+        ],
+      });
+      const concentrating =
+        spell === "mark"
+          ? castFavoredEnemyMark(session)
+          : castRangerProtectionFromEnergy(session);
+      const restored = Result.getOrThrow(
+        restoreBattleRuntimeContinuation(
+          Result.getOrThrow(
+            retainBattleRuntimeContinuation(concentrating, null),
+          ),
+        ),
+      ).session;
+      expect(
+        restored.state.combatants.get(rangerId)?.concentration,
+      ).toMatchObject({ effectKind: "spellEffect" });
+      const ended = endTurn({ state: restored.state, actorId: rangerId });
+      if (ended.tag !== "resolved")
+        throw new Error("Expected Ranger's turn to end.");
+      const skeletonTurn = battleRuntimeSessionForTest({
+        state: ended.state,
+        context: restored.context,
+      });
+      const subject = attackSubject(skeletonTurn, preyId, "Shortsword");
+      const resolve = (
+        fills: Parameters<typeof resolveBattleSubject>[0]["fills"],
+      ) => resolveBattleSubject({ state: skeletonTurn.state, subject, fills });
+      const target = attackTargetFill(
+        requireHole(resolve([]), "targetChoice"),
+        preyId,
+        rangerId,
+        "Shortsword",
+      );
+      const hit = attackRollFill(requireHole(resolve([target]), "attackRoll"), {
+        total: 24,
+        naturalD20: 19,
+      });
+      const damage = ordinaryAttackDamageFills({
+        state: skeletonTurn.state,
+        subject,
+        prefixFills: [target, hit],
+        damage: requireHole(resolve([target, hit]), "rolledDice"),
+        damageDice: [[2]],
+      });
+      const outcome = resolve(damage);
+      if (expected === "save") {
+        expect(requireHole(outcome, "concentrationSavingThrow")).toMatchObject({
+          combatantId: rangerId,
+          damageAmount: 5,
+          dc: 10,
+        });
+        return;
+      }
+      if (outcome.tag !== "resolved")
+        throw new Error(
+          `Expected damage without a Concentration save: ${JSON.stringify(outcome)}`,
+        );
+      const rangerAfter = outcome.state.combatants.get(rangerId);
+      expect(rangerAfter?.hp).toBe(expected === "ended" ? 0 : 5);
+      expect(
+        rangerAfter?.activeEffects.some(
+          (effect) => effect.kind === "spellMarkedDamageRider",
+        ),
+      ).toBe(expected === "maintained");
+      if (expected === "ended") {
+        expect(rangerAfter?.concentration).toBeNull();
+      } else {
+        expect(rangerAfter?.concentration).toEqual(
+          restored.state.combatants.get(rangerId)?.concentration,
+        );
+      }
+    },
+  );
 
   test("earned Ranger 12 grants one qualifying feat choice and keeps spellcasting progression", () => {
     const before = ranger("escape_the_horde", 11).sheet.build;

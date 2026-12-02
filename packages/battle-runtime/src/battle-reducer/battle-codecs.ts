@@ -8142,7 +8142,7 @@ function characterProcedureBindingsAreValid(
     ) &&
     new Set(procedureBindings.map((binding) => binding.procedureRef)).size ===
       procedureBindings.length &&
-    markedSecondaryDamageSpellBindingsAreValid(procedureBindings) &&
+    spellScopedClassFeatureBindingsAreValid(procedureBindings) &&
     procedureBindings.every((binding) =>
       characterProcedureBindingSourceIsValid(
         binding,
@@ -8152,36 +8152,51 @@ function characterProcedureBindingsAreValid(
   );
 }
 
-function markedSecondaryDamageSpellBindingsAreValid(
+function spellScopedClassFeatureBindingsAreValid(
   bindings: EncodedCharacterBattleCreatureOrigin["execution"]["procedureBindings"],
 ): boolean {
-  const features = bindings.flatMap(({ procedure }) =>
-    procedure.kind === "unitSupportProfile" &&
-    typeof procedure.execution === "object" &&
-    procedure.execution.kind === "markedDamageSecondaryTarget"
-      ? [
-          {
-            source: procedure.source,
-            refs: procedure.execution.markSpellProcedureRefs,
-          },
-        ]
-      : [],
+  const spellRefs = new Set(
+    bindings.flatMap(({ procedure, procedureRef }) =>
+      procedure.kind === "spellInvocation" ||
+      procedure.kind === "unavailableSpellInvocation"
+        ? [procedureRef]
+        : [],
+    ),
   );
-  const [feature, duplicate] = features;
-  if (feature === undefined) return true;
-  return (
-    duplicate === undefined &&
-    feature.source.kind === "intrinsic" &&
-    new Set(feature.refs).size === feature.refs.length &&
-    feature.refs.every((ref) =>
-      bindings.some(
-        (binding) =>
-          binding.procedureRef === ref &&
-          (binding.procedure.kind === "spellInvocation" ||
-            binding.procedure.kind === "unavailableSpellInvocation"),
-      ),
+  const checkedKinds = new Set<
+    "markedDamageSecondaryTarget" | "spellConcentrationDamageProtection"
+  >();
+  return bindings.every(({ procedure }) => {
+    if (
+      procedure.kind !== "unitSupportProfile" ||
+      typeof procedure.execution !== "object"
     )
-  );
+      return true;
+    const { execution, source } = procedure;
+    if (
+      execution.kind !== "markedDamageSecondaryTarget" &&
+      execution.kind !== "spellConcentrationDamageProtection"
+    )
+      return true;
+    const refs = Match.value(execution).pipe(
+      Match.when(
+        { kind: "markedDamageSecondaryTarget" },
+        ({ markSpellProcedureRefs }) => markSpellProcedureRefs,
+      ),
+      Match.when(
+        { kind: "spellConcentrationDamageProtection" },
+        ({ spellProcedureRefs }) => spellProcedureRefs,
+      ),
+      Match.exhaustive,
+    );
+    if (checkedKinds.has(execution.kind)) return false;
+    checkedKinds.add(execution.kind);
+    return (
+      source.kind === "intrinsic" &&
+      new Set(refs).size === refs.length &&
+      refs.every((ref) => spellRefs.has(ref))
+    );
+  });
 }
 
 function characterProcedureBindingSourceIsValid(

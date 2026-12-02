@@ -575,6 +575,16 @@ export function traceClassFeatureMechanics(
         });
         return [damageId];
       },
+      spell_concentration_damage_protection: (mechanics) => {
+        const id = ids("spell-concentration-damage-protection");
+        nodes.push({
+          id,
+          category: "procedure",
+          atomKind: mechanics.family,
+          label: `${mechanics.family}\n${mechanics.spellId}`,
+        });
+        return [id];
+      },
       marked_creature_defenses_disclosure: (m) => {
         const disclosureId = ids("marked-creature-defenses-disclosure");
         nodes.push({

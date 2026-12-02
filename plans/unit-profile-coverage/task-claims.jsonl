@@ -624,3 +624,5 @@
 {"taskId":"SUR-009","claimKind":"completed-runtime-parity","profileIds":["spell.invocation-siphoning-attack-repeat"],"note":"Battle and MCP evidence cover the published character-to-battle route, Concentration-owned repeat funding and target selection, adjusted linked healing, and replay-safe teardown."}
 {"taskId":"SUR-009","claimKind":"qnt-proof","profileIds":["spell.invocation-siphoning-attack-repeat"],"note":"Focused Quint examples execute current-turn and reach gates, original-slot damage scaling, no-slot repeat payment, and capped half-damage healing."}
 {"taskId":"BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE","claimKind":"runtime-evidence","profileIds":["unit-feature.marked-secondary-damage"]}
+{"taskId":"BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION","claimKind":"runtime-evidence","profileIds":["unit-feature.spell-concentration-damage-protection"]}
+{"taskId":"BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION","claimKind":"qnt-proof","profileIds":["unit-feature.spell-concentration-damage-protection"]}

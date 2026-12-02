@@ -540,9 +540,9 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 674,
+      "catalog-installed-owner-evidence-present": 675,
       "non-runtime": 240,
-      "class-progression-follow-up-required": 81,
+      "class-progression-follow-up-required": 80,
       "catalog-installed-owner-evidence-required": 2,
       "catalog-only/dead-for-now": 345,
       "missing-authored-runtime-closed": 23,
@@ -15028,16 +15028,30 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "ranger_relentless_hunter",
+        "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "ranger_relentless_hunter"
       },
-      "finalDisposition": "class-progression-follow-up-required",
-      "ownerEvidence": [],
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
-      "battleReadinessStatus": "owner-evidence-required"
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit ranger_relentless_hunter is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; RANGER-13-RELENTLESS-HUNTER at packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "nextAction": "Owner-specific operational evidence is classified and present.",
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-13:class-feature-grant:warlock_mystic_arcanum",

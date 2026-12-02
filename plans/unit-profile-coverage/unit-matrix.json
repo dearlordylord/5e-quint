@@ -43,13 +43,13 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 560,
-      "numerator": 416,
+      "denominator": 561,
+      "numerator": 417,
       "percent": "74.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 648,
-      "numerator": 471,
+      "denominator": 649,
+      "numerator": 472,
       "percent": "72.7%"
     },
     "classicNonSrdExpressionGate": {
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 472
+      "value": 473
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 259,
-      "numerator": 247,
+      "denominator": 260,
+      "numerator": 248,
       "percent": "95.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 472,
-      "numerator": 472,
+      "denominator": 473,
+      "numerator": 473,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 181,
-      "numerator": 176,
-      "percent": "97.2%"
+      "denominator": 182,
+      "numerator": 177,
+      "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 181,
-      "numerator": 170,
-      "percent": "93.9%"
+      "denominator": 182,
+      "numerator": 171,
+      "percent": "94%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 227,
-      "numerator": 202,
+      "denominator": 228,
+      "numerator": 203,
       "percent": "89%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 227,
-      "numerator": 225,
+      "denominator": 228,
+      "numerator": 226,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 243,
-      "numerator": 199,
-      "percent": "81.9%"
+      "denominator": 244,
+      "numerator": 200,
+      "percent": "82%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 181,
-      "numerator": 176,
-      "percent": "97.2%"
+      "denominator": 182,
+      "numerator": 177,
+      "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 181,
-      "numerator": 176,
-      "percent": "97.2%"
+      "denominator": 182,
+      "numerator": 177,
+      "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 221,
+      "denominator": 222,
       "numerator": 206,
-      "percent": "93.2%"
+      "percent": "92.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 417,
-      "numerator": 259,
-      "percent": "62.1%"
+      "denominator": 418,
+      "numerator": 260,
+      "percent": "62.2%"
     }
   },
   "metricSemantics": [
@@ -8752,19 +8752,45 @@
           "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.spell-concentration-damage-protection",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+      ],
+      "sourceBoundary": "An acquired class feature references a named spell. Its admitted cast procedures skip the damage-triggered Concentration save while maintaining that spell effect.",
+      "taskRefs": [
+        "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
+      ],
+      "title": "Protect Concentration on an owned spell from damage",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
+        },
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 227,
-        "numerator": 202,
+        "denominator": 228,
+        "numerator": 203,
         "percent": "89%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 227,
-        "numerator": 225,
+        "denominator": 228,
+        "numerator": 226,
         "percent": "99.1%"
       }
     },
@@ -12710,6 +12736,22 @@
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned spell Concentration withstands damage with an acquired spell-scoped class feature"
+          }
+        ],
+        "profileId": "unit-feature.spell-concentration-damage-protection",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12720,9 +12762,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 243,
-          "numerator": 199,
-          "percent": "81.9%"
+          "denominator": 244,
+          "numerator": 200,
+          "percent": "82%"
         }
       },
       "units": [
@@ -17566,6 +17608,28 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned spell Concentration withstands damage with an acquired spell-scoped class feature"
+                }
+              ],
+              "profileId": "unit-feature.spell-concentration-damage-protection",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+              ]
+            }
+          ],
+          "unitId": "ranger_relentless_hunter"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -19519,7 +19583,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 18,
+    "rowCount": 19,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -19571,6 +19635,23 @@
           "tag": "supported-profile"
         },
         "unitId": "ranger_ability_score_improvement_l12"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.spell-concentration-damage-protection"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "ranger_relentless_hunter"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -24886,6 +24967,20 @@
         "unit-feature.marked-secondary-damage"
       ],
       "taskId": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "profileIds": [
+        "unit-feature.spell-concentration-damage-protection"
+      ],
+      "taskId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "unit-feature.spell-concentration-damage-protection"
+      ],
+      "taskId": "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -24954,17 +25049,17 @@
         "unsupportedOrOtherUnits": 76
       },
       {
-        "executableUnitDenominator": 136,
-        "installedUnitDenominator": 136,
+        "executableUnitDenominator": 137,
+        "installedUnitDenominator": 137,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 191,
+        "profileFactDenominator": 192,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 99,
-        "selectedIdentityReplayGapUnits": 5,
+        "selectedIdentityReplayDenominator": 100,
+        "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 94,
-        "supportedProfileUnits": 124,
+        "supportedProfileUnits": 125,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -37262,6 +37357,62 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_superior_hunters_prey.json",
       "unitId": "ranger_superior_hunters_prey"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.spell-concentration-damage-protection"
+        ],
+        "supportedMechanics": [
+          "Earned Ranger 13 protects Concentration on Hunter's Mark from damage, including damage received after restoring the Battle continuation."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "RANGER-13-RELENTLESS-HUNTER"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.spell-concentration-damage-protection",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+          ],
+          "sourceBoundary": "An acquired class feature references a named spell. Its admitted cast procedures skip the damage-triggered Concentration save while maintaining that spell effect.",
+          "taskRefs": [
+            "BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"
+          ],
+          "title": "Protect Concentration on an owned spell from damage",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json",
+      "unitId": "ranger_relentless_hunter"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

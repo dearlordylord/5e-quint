@@ -1,7 +1,8 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 // RAW-COVERAGE: qnt-owner RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001
 // UNIT-PROFILE-COVERAGE: qnt-owner stat-block.spell-invocation.unrestricted
-// KERNEL-COVERAGE: qnt-owner BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION
+// KERNEL-COVERAGE: qnt-owner BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.spell-concentration-damage-protection
 // SRD 5.2.1 rules-glossary.md:451-459; monsters.md:401-409.
 module spellConcentrationSourceLifecycle {
   import reactionsContinuationsConcentration as RC from "./reactions-continuations-concentration"
@@ -40,10 +41,37 @@ module spellConcentrationSourceLifecycle {
   pure def startSpellCastingConcentration(state: SourceConcentrationState, procedure: int): SourceConcentrationState =
     endSourceConcentration(state).with("concentration", CastingSpellSource(procedure))
 
-  pure def sourceConcentrationAfterDamage(state: SourceConcentrationState, damage: int, saveSucceeded: bool): SourceConcentrationState = {
+  type SourceConcentrationDamageResult = {
+    state: SourceConcentrationState,
+    saveRequired: bool,
+    saveDc: int,
+  }
+
+  // SRD 5.2.1 classes.md:6469-6471; rules-glossary.md:451-459.
+  pure def sourceConcentrationAfterDamage(
+    state: SourceConcentrationState,
+    protectedSpellProcedures: Set[int],
+    damage: int,
+    saveSucceeded: bool
+  ): SourceConcentrationDamageResult = {
+    val protected = match state.concentration {
+      | SpellEffectSource(procedure) => procedure.in(protectedSpellProcedures)
+      | CastingSpellSource(_) => false
+      | NoConcentrationSource => false
+    }
     val concentrating = state.concentration != NoConcentrationSource
-    val result = RC::resolveConcentrationAfterDamage(if (concentrating) RC::Concentrating else RC::NoConcentration, damage, saveSucceeded)
-    if (concentrating and result.concentration == RC::NoConcentration) endSourceConcentration(state) else state
+    val result = RC::resolveConcentrationAfterDamage(
+      if (concentrating and not(protected)) RC::Concentrating else RC::NoConcentration,
+      damage,
+      saveSucceeded
+    )
+    {
+      state: if (result.saveRequired and result.concentration == RC::NoConcentration)
+        endSourceConcentration(state)
+      else state,
+      saveRequired: result.saveRequired,
+      saveDc: result.saveDc,
+    }
   }
 
   pure def sourceConcentrationWhenPrevented(state: SourceConcentrationState, incapacitatedOrDead: bool): SourceConcentrationState = {

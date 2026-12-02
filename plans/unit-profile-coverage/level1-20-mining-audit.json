@@ -56,14 +56,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 670,
+      "accepted": 671,
       "accepted-no-battle-effect": 612,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 147
+      "owner-evidence-required": 146
     },
     "rowsByCatalogAdmission": {
-      "installed": 1157,
-      "not-installed": 354
+      "installed": 1158,
+      "not-installed": 353
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 328,
@@ -78,10 +78,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 674,
+      "catalog-installed-owner-evidence-present": 675,
       "catalog-installed-owner-evidence-required": 2,
       "catalog-only/dead-for-now": 345,
-      "class-progression-follow-up-required": 81,
+      "class-progression-follow-up-required": 80,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 240
@@ -133,9 +133,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 238,
+      "not-recorded": 237,
       "profile-subset-supported": 148,
-      "supported-profile": 394,
+      "supported-profile": 395,
       "unsupported-profile": 731
     }
   },
@@ -11466,7 +11466,7 @@
         "sourceInventoryRowId": "srd521:classes:level-13:class-feature-grant:ranger_relentless_hunter",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-13:class-feature-grant:ranger_relentless_hunter",
       "rowKind": "class-feature-grant",
       "source": {
@@ -11476,22 +11476,25 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json",
+          "state": "authored-record-present",
+          "unitId": "ranger_relentless_hunter"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "ranger_relentless_hunter"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },

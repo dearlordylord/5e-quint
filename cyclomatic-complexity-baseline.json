@@ -137,7 +137,7 @@
       "module/binding:resolveCunningStrikePostDamageMovement": 9
     },
     "packages/battle-runtime/src/battle-reducer/damage-apply.ts": {
-      "module/binding:applyBattleHitPointDamage": 21,
+      "module/binding:applyBattleHitPointDamage": 17,
       "module/binding:applyHpDamage": 16,
       "module/binding:concentrationBrokenEffectFrom": 10
     },

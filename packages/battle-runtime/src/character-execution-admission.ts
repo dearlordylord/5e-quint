@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 import { MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
 import { spellProcedureExecution } from "./spell-procedure-execution-admission.ts";
@@ -73,6 +75,7 @@ import type {
   CharacterUnitProcedureExecution,
   CharacterUnitProcedureSource,
   UnitFeatureProcedureExecution,
+  UnitSupportProcedureExecution,
 } from "./character-execution-vocabulary.ts";
 import { bindFailedSavingThrowRerollProcedure } from "./procedure-admission/failed-saving-throw-reroll.ts";
 import { bindDruidWildShapeProcedure } from "./procedure-admission/druid-wild-shape.ts";
@@ -1031,13 +1034,13 @@ export function admitCharacterSpellInvocationBindings(
   return { execution: next, spellPresentationSources };
 }
 
-type MarkedSecondaryDamageSources = {
+type SpellScopedClassFeatureSources = {
   readonly unitRefs: import("./battle-runtime-context.ts").CharacterBattleRuntimeContext["unitPresentationSources"];
   readonly classLevels: CharacterBattleClassLevels;
   readonly spells: readonly import("./battle-runtime-context.ts").SpellPresentationSource[];
 };
 
-function markedSecondaryDamageSource(input: MarkedSecondaryDamageSources) {
+function markedSecondaryDamageSource(input: SpellScopedClassFeatureSources) {
   const features = input.unitRefs.flatMap(({ unit }) =>
     unit.kind === "class_feature" &&
     unit.mechanics.family === "marked_damage_secondary_target"
@@ -1078,15 +1081,81 @@ function markedSecondaryDamageSource(input: MarkedSecondaryDamageSources) {
   } as const;
 }
 
-export function bindMarkedSecondaryDamageFeature(
-  input: MarkedSecondaryDamageSources & {
+function spellConcentrationDamageProtectionSource(
+  input: SpellScopedClassFeatureSources,
+) {
+  const [feature, duplicate] = input.unitRefs.flatMap(({ unit }) =>
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "spell_concentration_damage_protection"
+      ? [{ unit, mechanics: unit.mechanics }]
+      : [],
+  );
+  if (feature === undefined) return { tag: "absent" } as const;
+  if (
+    duplicate !== undefined ||
+    !isAcquiredClassFeature(feature.unit, input.classLevels)
+  )
+    return {
+      tag: "invalid",
+      message:
+        "Spell Concentration damage protection requires one acquired owning class feature.",
+    } as const;
+
+  const [first, ...others] = input.spells.filter(({ invocation }) => {
+    if (invocation.spell.id !== feature.mechanics.spellId) return false;
+
+    const execution = spellProcedureExecution(invocation);
+    return (
+      "spellRuleFacts" in execution &&
+      execution.spellRuleFacts.duration.kind === "concentration"
+    );
+  });
+  if (first === undefined) return { tag: "absent" } as const;
+  return {
+    tag: "found",
+    unitId: feature.unit.id,
+    spells: [first, ...others],
+    execution: {
+      kind: "spellConcentrationDamageProtection",
+      spellProcedureRefs: [
+        first.procedureRef,
+        ...others.map(({ procedureRef }) => procedureRef),
+      ],
+    },
+  } as const;
+}
+
+type SpellScopedClassFeatureSource =
+  | ReturnType<typeof markedSecondaryDamageSource>
+  | ReturnType<typeof spellConcentrationDamageProtectionSource>;
+
+export function bindSpellScopedClassFeatures(
+  input: SpellScopedClassFeatureSources & {
     readonly execution: CharacterExecutionState;
   },
 ): Result.Result<CharacterExecutionAdmission, BattleUnitSupportProfileIssue> {
-  const source = markedSecondaryDamageSource(input);
+  let execution = input.execution;
+  const unitProcedureOwnership: CharacterExecutionAdmission["unitProcedureOwnership"][number][] =
+    [];
+  for (const source of [
+    markedSecondaryDamageSource(input),
+    spellConcentrationDamageProtectionSource(input),
+  ]) {
+    const bound = bindSpellScopedClassFeature(execution, source);
+    if (Result.isFailure(bound)) return bound;
+    execution = bound.success.execution;
+    unitProcedureOwnership.push(...bound.success.unitProcedureOwnership);
+  }
+  return Result.succeed({ execution, unitProcedureOwnership });
+}
+
+function bindSpellScopedClassFeature(
+  execution: CharacterExecutionState,
+  source: SpellScopedClassFeatureSource,
+): Result.Result<CharacterExecutionAdmission, BattleUnitSupportProfileIssue> {
   if (source.tag === "absent")
     return Result.succeed({
-      execution: input.execution,
+      execution,
       unitProcedureOwnership: [],
     });
   if (source.tag === "invalid")
@@ -1095,8 +1164,8 @@ export function bindMarkedSecondaryDamageFeature(
       message: source.message,
     });
   const bound = allocateCharacterProcedureOccurrences(
-    input.execution.scopeRef,
-    input.execution.nextProcedureOrdinal,
+    execution.scopeRef,
+    execution.nextProcedureOrdinal,
     [source.unitId],
     () => ({
       procedure: {
@@ -1108,10 +1177,10 @@ export function bindMarkedSecondaryDamageFeature(
   );
   return Result.succeed({
     execution: CharacterExecutionState({
-      ...input.execution,
+      ...execution,
       nextProcedureOrdinal: bound.nextProcedureOrdinal,
       procedureBindings: [
-        ...input.execution.procedureBindings,
+        ...execution.procedureBindings,
         ...bound.procedureBindings,
       ],
     }),
@@ -1124,18 +1193,92 @@ export function bindMarkedSecondaryDamageFeature(
   });
 }
 
-export function retainedMarkedSecondaryDamageSourceIsValid(
+export function validateRetainedSpellScopedClassFeatures(
   execution: CharacterExecutionState,
   classLevels: CharacterBattleClassLevels,
   context:
     | import("./battle-runtime-context.ts").CharacterBattleRuntimeContext
     | undefined,
-): boolean {
-  const retained = execution.procedureBindings.flatMap(
+): Result.Result<void, string> {
+  const sources =
+    context === undefined
+      ? undefined
+      : {
+          unitRefs: context.unitPresentationSources,
+          classLevels,
+          spells: context.spellPresentationSources,
+        };
+  if (
+    !retainedSpellScopedClassFeatureIsValid({
+      execution,
+      context,
+      kind: "markedDamageSecondaryTarget",
+      expected:
+        sources === undefined
+          ? { tag: "absent" }
+          : markedSecondaryDamageSource(sources),
+    })
+  )
+    return Result.fail(
+      "Saved marked secondary damage does not match the owning feature and its admitted mark casts.",
+    );
+
+  if (
+    !retainedSpellScopedClassFeatureIsValid({
+      execution,
+      context,
+      kind: "spellConcentrationDamageProtection",
+      expected:
+        sources === undefined
+          ? { tag: "absent" }
+          : spellConcentrationDamageProtectionSource(sources),
+    })
+  )
+    return Result.fail(
+      "Saved spell Concentration damage protection does not match the owning feature and its admitted casts.",
+    );
+
+  return Result.succeed(undefined);
+}
+
+type SpellScopedClassFeatureKind = Extract<
+  SpellScopedClassFeatureSource,
+  { tag: "found" }
+>["execution"]["kind"];
+
+function spellScopedClassFeatureProcedureRefs(
+  execution: Extract<
+    UnitSupportProcedureExecution,
+    { kind: SpellScopedClassFeatureKind }
+  >,
+): readonly BattleProcedureExecutionRef[] {
+  return Match.value(execution).pipe(
+    Match.when(
+      { kind: "markedDamageSecondaryTarget" },
+      ({ markSpellProcedureRefs }) => markSpellProcedureRefs,
+    ),
+    Match.when(
+      { kind: "spellConcentrationDamageProtection" },
+      ({ spellProcedureRefs }) => spellProcedureRefs,
+    ),
+    Match.exhaustive,
+  );
+}
+
+function retainedSpellScopedClassFeatureIsValid(input: {
+  readonly execution: CharacterExecutionState;
+  readonly context: Parameters<
+    typeof validateRetainedSpellScopedClassFeatures
+  >[2];
+  readonly kind: SpellScopedClassFeatureKind;
+  readonly expected: SpellScopedClassFeatureSource;
+}): boolean {
+  const { execution, context, kind, expected } = input;
+  const [binding, duplicate] = execution.procedureBindings.flatMap(
     ({ procedureRef, procedure }) =>
       procedure.kind === "unitSupportProfile" &&
       typeof procedure.execution === "object" &&
-      procedure.execution.kind === "markedDamageSecondaryTarget"
+      procedure.execution.kind === kind
         ? [
             {
               procedureRef,
@@ -1145,46 +1288,35 @@ export function retainedMarkedSecondaryDamageSourceIsValid(
           ]
         : [],
   );
-  const [binding, duplicate] = retained;
-  if (context === undefined) return binding === undefined;
-  const expected = markedSecondaryDamageSource({
-    unitRefs: context.unitPresentationSources,
-    classLevels,
-    spells: context.spellPresentationSources,
-  });
   if (expected.tag === "absent") return binding === undefined;
   if (
     expected.tag === "invalid" ||
+    context === undefined ||
     binding === undefined ||
     duplicate !== undefined ||
     binding.source.kind !== "intrinsic"
   )
     return false;
   return (
-    retainedMarkedSecondaryOwnerMatches(
+    retainedSpellScopedClassFeatureOwnerMatches(
       context,
       expected.unitId,
       binding.procedureRef,
     ) &&
-    retainedMarkedSecondarySpellRefsMatch(
+    retainedSpellScopedClassFeatureRefsMatch(
       execution,
       expected,
-      binding.execution.markSpellProcedureRefs,
+      spellScopedClassFeatureProcedureRefs(binding.execution),
     )
   );
 }
 
-type FoundMarkedSecondaryDamageSource = Extract<
-  ReturnType<typeof markedSecondaryDamageSource>,
-  { readonly tag: "found" }
->;
-
-function retainedMarkedSecondaryOwnerMatches(
+function retainedSpellScopedClassFeatureOwnerMatches(
   context: NonNullable<
-    Parameters<typeof retainedMarkedSecondaryDamageSourceIsValid>[2]
+    Parameters<typeof validateRetainedSpellScopedClassFeatures>[2]
   >,
-  unitId: FoundMarkedSecondaryDamageSource["unitId"],
-  procedureRef: CharacterProcedureBinding["procedureRef"],
+  unitId: AuthoredUnitSource["id"],
+  procedureRef: BattleProcedureExecutionRef,
 ): boolean {
   const owners = context.unitProcedureOwnership.filter(
     (owner) => owner.unitId === unitId || owner.procedureRef === procedureRef,
@@ -1196,15 +1328,15 @@ function retainedMarkedSecondaryOwnerMatches(
   );
 }
 
-function retainedMarkedSecondarySpellRefsMatch(
+function retainedSpellScopedClassFeatureRefsMatch(
   execution: CharacterExecutionState,
-  expected: FoundMarkedSecondaryDamageSource,
-  storedRefs: readonly CharacterProcedureBinding["procedureRef"][],
+  expected: Extract<SpellScopedClassFeatureSource, { tag: "found" }>,
+  storedRefs: readonly BattleProcedureExecutionRef[],
 ): boolean {
   const refs = new Set(storedRefs);
   return (
     refs.size === storedRefs.length &&
-    new Set(expected.execution.markSpellProcedureRefs).size ===
+    new Set(spellScopedClassFeatureProcedureRefs(expected.execution)).size ===
       expected.spells.length &&
     refs.size === expected.spells.length &&
     expected.spells.every(({ procedureRef, invocation }) => {

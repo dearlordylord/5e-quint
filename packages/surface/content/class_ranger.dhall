@@ -14,6 +14,7 @@
   , { level = 9, unitId = "ranger_expertise" }
   , { level = 10, unitId = "ranger_tireless" }
   , { level = 12, unitId = "ranger_ability_score_improvement_l12" }
+  , { level = 13, unitId = "ranger_relentless_hunter" }
   ]
 , hitPointDie = 10
 , id = "class_ranger"
@@ -109,6 +110,10 @@
       , { spellId = "water_breathing", spellLevel = 3 }
       , { spellId = "water_walk", spellLevel = 3 }
       , { spellId = "wind_wall", spellLevel = 3 }
+      , { spellId = "conjure_woodland_beings", spellLevel = 4 }
+      , { spellId = "dominate_beast", spellLevel = 4 }
+      , { spellId = "freedom_of_movement", spellLevel = 4 }
+      , { spellId = "stoneskin", spellLevel = 4 }
       ]
     }
   , spellSlotProjection =
@@ -197,6 +202,16 @@
         [ { count = 4, spellLevel = 1 }
         , { count = 3, spellLevel = 2 }
         , { count = 3, spellLevel = 3 }
+        ]
+      }
+    , { atLevel = 13
+      , cantripCount = 0
+      , preparedSpellCount = 11
+      , spellSlots =
+        [ { count = 4, spellLevel = 1 }
+        , { count = 3, spellLevel = 2 }
+        , { count = 3, spellLevel = 3 }
+        , { count = 1, spellLevel = 4 }
         ]
       }
     ]
