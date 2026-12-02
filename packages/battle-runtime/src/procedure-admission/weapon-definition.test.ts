@@ -85,6 +85,11 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_slow",
     masteryProperty: "slow",
   },
+  {
+    weaponUnitId: "weapon_greatclub",
+    masteryUnitId: "mastery_push",
+    masteryProperty: "push",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
@@ -182,7 +187,7 @@ describe("weapon definition admission", () => {
     expect(supported.sort(byWeapon)).toEqual(
       [...canonicalWeaponMasteries]
         .filter(({ masteryProperty }) =>
-          ["cleave", "sap", "slow", "topple"].includes(masteryProperty),
+          ["cleave", "push", "sap", "slow", "topple"].includes(masteryProperty),
         )
         .map(({ weaponUnitId, masteryProperty }) => ({
           weaponUnitId,

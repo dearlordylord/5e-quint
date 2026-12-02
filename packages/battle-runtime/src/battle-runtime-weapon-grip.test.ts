@@ -1,29 +1,39 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.EQUIPMENT.WEAPON_GRIP_CHANGE BATTLE.DAMAGE.ATTACK_BRANCHES
 import { unitId } from "@dnd/shared/game-facts";
-import type { WeaponGrip } from "@dnd/shared/types";
+import { movementFeet, type WeaponGrip } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 import type { CharacterBattleLoadoutRef } from "./character-creature-execution-facts.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import type { BattleObjectId } from "./identity.ts";
 import {
+  admitCharacterWeaponAttackExecutionWeapon,
+  admittedWeaponMasteryUnitRef,
   attackDamageHoleAfterHit,
+  attackExecutionSelectionForSubjectForTest,
   attackInitialTargetHole,
+  attackRollFill,
   attackRollHoleAfterTarget,
+  attackTargetFill,
+  battleAbilityModifier,
   battleId,
   battleObjectId,
   battleProcedureExecutionRefForTest,
   battleTablePositionId,
   characterSeed,
+  damageRollFill,
   discoverBattleActCandidates,
   fighterAttackSubject,
   fighterGrapplesGoblin,
   fighterId,
   goblinId,
+  requireHole,
   requireResolved,
   startBattleRight,
   statBlockCreatureInit,
   testDaggerAttack,
   testGreataxeAttack,
+  triggeredUseDecisionFill,
+  unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { battleStateWithGroundObjects } from "./battle-reducer/battle-object-lifecycle.ts";
 import { pickUpLoadoutWeapon } from "./loadout-weapon-pickup.test-support.ts";
@@ -319,6 +329,105 @@ describe("changing a weapon grip during a battle", () => {
       left: "mainWeapon",
       right: "mainWeapon",
     });
+  });
+
+  it("requires two hands for the published Greatclub and offers its own Push on a hit", () => {
+    const weapon = unitLibrary.requireUnit("weapon_greatclub");
+    if (weapon.kind !== "weapon") {
+      throw new Error("Expected the Greatclub Unit.");
+    }
+    const itemId = battleObjectId("main:weapon_greatclub");
+    const state = startBattleRight({
+      battleId: battleId("battle-greatclub-grip"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          attack: {
+            kind: "weapon",
+            ...admitCharacterWeaponAttackExecutionWeapon(weapon, itemId),
+            ability: "str",
+            abilityModifier: battleAbilityModifier(3),
+          },
+          weaponMasteries: [{ weaponUnitId: weapon.id }],
+          characterUnitRefs: [
+            admittedWeaponMasteryUnitRef(weapon.masteryUnitId),
+          ],
+          selectedLoadout: {
+            weapon: { itemId, unitId: weapon.id, grip: "two_handed" },
+          },
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const subject = fighterAttackSubject(state, "Greatclub");
+    const oneHanded = requireResolved(changeGrip(state, "one_handed")).state;
+    expect(
+      discoverBattleActCandidates(oneHanded).map((act) => act.subject),
+    ).not.toContainEqual(subject);
+    expect(
+      resolveBattleSubject({ state: oneHanded, subject, fills: [] }),
+    ).toMatchObject({ tag: "invalid" });
+
+    const twoHanded = requireResolved(
+      changeGrip(oneHanded, "two_handed"),
+    ).state;
+    expect(
+      discoverBattleActCandidates(twoHanded).map((act) => act.subject),
+    ).toContainEqual(subject);
+    const targetHole = attackInitialTargetHole(twoHanded, subject);
+    const selection = attackExecutionSelectionForSubjectForTest(subject);
+    const disposition = {
+      kind: "pushed",
+      distanceFeet: movementFeet(10),
+      destinationId: battleTablePositionId("greatclub-push-destination"),
+      provokesOpportunityAttacks: false,
+    } as const;
+    const target = attackTargetFill(
+      targetHole,
+      fighterId,
+      goblinId,
+      selection,
+      [
+        {
+          kind: "weaponMasteryPushDisposition",
+          attackerId: fighterId,
+          targetId: goblinId,
+          ...selection,
+          disposition,
+        },
+      ],
+    );
+    const rollHole = requireHole(
+      resolveBattleSubject({ state: twoHanded, subject, fills: [target] }),
+      "attackRoll",
+    );
+    const roll = attackRollFill(rollHole, { total: 20, naturalD20: 10 });
+    const push = requireHole(
+      resolveBattleSubject({
+        state: twoHanded,
+        subject,
+        fills: [target, roll],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(push).toMatchObject({
+      label: "Use Push",
+      point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
+    });
+    const fills = [target, roll, triggeredUseDecisionFill(push, "use")];
+    const damage = requireHole(
+      resolveBattleSubject({ state: twoHanded, subject, fills }),
+      "rolledDice",
+    );
+    expect(damage.damageDice.groups).toEqual([{ dice: 1, dieSize: 8 }]);
+    const hit = requireResolved(
+      resolveBattleSubject({
+        state: twoHanded,
+        subject,
+        fills: [...fills, damageRollFill(damage, 1)],
+      }),
+    );
+    expect(hit.shovePushes).toEqual([{ targetId: goblinId, disposition }]);
   });
 
   it("refuses a grip the weapon already has, a dropped weapon, and another creature's turn", () => {

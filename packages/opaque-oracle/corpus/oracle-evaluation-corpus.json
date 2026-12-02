@@ -2890,6 +2890,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -3198,6 +3204,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -3734,6 +3746,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -4257,6 +4275,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -4736,6 +4760,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -5174,6 +5204,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -5571,6 +5607,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -5934,6 +5976,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -9016,6 +9064,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -9324,6 +9378,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -9860,6 +9920,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -10383,6 +10449,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -10862,6 +10934,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -11300,6 +11378,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -11697,6 +11781,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -12060,6 +12150,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -14781,6 +14877,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -15089,6 +15191,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -15625,6 +15733,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -16148,6 +16262,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -16627,6 +16747,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -17065,6 +17191,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -17462,6 +17594,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -17825,6 +17963,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -20647,6 +20791,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -20955,6 +21105,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -21491,6 +21647,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -22014,6 +22176,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -22493,6 +22661,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -22931,6 +23105,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -23328,6 +23508,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -23691,6 +23877,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -26277,6 +26469,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -26585,6 +26783,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -27121,6 +27325,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -27644,6 +27854,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -28123,6 +28339,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -28561,6 +28783,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -28958,6 +29186,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -29321,6 +29555,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -32138,6 +32378,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -32446,6 +32692,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -32982,6 +33234,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -33505,6 +33763,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -33984,6 +34248,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -34422,6 +34692,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -34819,6 +35095,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -35182,6 +35464,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -38001,6 +38289,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -38309,6 +38603,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -38845,6 +39145,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -39368,6 +39674,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -39847,6 +40159,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -40285,6 +40603,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -40682,6 +41006,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -41045,6 +41375,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -43936,6 +44272,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -44244,6 +44586,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -44780,6 +45128,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -45303,6 +45657,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -45782,6 +46142,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -46220,6 +46586,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -46617,6 +46989,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -46980,6 +47358,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -49951,6 +50335,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -50259,6 +50649,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -50795,6 +51191,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -51318,6 +51720,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -51797,6 +52205,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -52235,6 +52649,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -52632,6 +53052,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -52995,6 +53421,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]
@@ -55943,6 +56375,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -56251,6 +56689,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -56787,6 +57231,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -57310,6 +57760,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -57789,6 +58245,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -58227,6 +58689,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -58624,6 +59092,12 @@
                     "unitRef": {
                       "unitId": "weapon_javelin"
                     }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
+                    }
                   }
                 ]
               },
@@ -58987,6 +59461,12 @@
                     "optionId": "weapon_javelin",
                     "unitRef": {
                       "unitId": "weapon_javelin"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatclub",
+                    "unitRef": {
+                      "unitId": "weapon_greatclub"
                     }
                   }
                 ]

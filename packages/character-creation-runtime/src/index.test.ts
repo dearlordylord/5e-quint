@@ -1217,6 +1217,7 @@ describe("character creation hole discovery", () => {
         "weapon_greataxe",
         "weapon_quarterstaff",
         "weapon_javelin",
+        "weapon_greatclub",
       ]),
     );
     if (weaponMasteryHole === undefined) {
@@ -1227,6 +1228,9 @@ describe("character creation hole discovery", () => {
     );
     expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
       "weapon_javelin",
+    );
+    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
+      "weapon_greatclub",
     );
     expect(
       holeById(

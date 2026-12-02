@@ -49,8 +49,8 @@
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 646,
-      "numerator": 470,
-      "percent": "72.8%"
+      "numerator": 471,
+      "percent": "72.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,7 +59,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 471
+      "value": 472
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 257,
@@ -67,8 +67,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 471,
-      "numerator": 471,
+      "denominator": 472,
+      "numerator": 472,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -56548,6 +56548,24 @@
         "status": "installed"
       },
       "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_greatclub.json",
+      "unitId": "weapon_greatclub"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.prepared-spell-rest-replacement",
@@ -59961,24 +59979,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_glaive.json",
       "unitId": "weapon_glaive"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_greatclub.json",
-      "unitId": "weapon_greatclub"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
