@@ -130,9 +130,13 @@ test("restore requires the same pre-payment Pool in the displayed and replay sna
     pending: { ...archived.pending, baseSession },
     sessions: [...archived.sessions, structuredClone(displayed)],
   };
-  expect(
-    Result.isSuccess(restoreBattleRuntimeContinuation(splitSnapshots)),
-  ).toBe(true);
+  expect(Result.isSuccess(restoreBattleRuntimeContinuation(archived))).toBe(
+    true,
+  );
+  const splitResult = restoreBattleRuntimeContinuation(splitSnapshots);
+  expect(Result.isFailure(splitResult) ? splitResult.failure : undefined).toBe(
+    "Saved pending Battle transaction differs from its replayed predecessor.",
+  );
 
   const contradictory = {
     ...displayed,

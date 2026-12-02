@@ -1629,16 +1629,23 @@ describe("QMBT14 deterministic Command control option admission", () => {
             "Expected the pending Drop layer and pre-drop state.",
           );
         const archiveIndex = pending.success.sessions.length;
-        const withArchive = {
+        const withDuplicateBase = {
           ...pending.success,
           sessions: [...pending.success.sessions, beforeDropArchive],
           pending: { ...layer, baseSession: archiveIndex },
         };
         expect(
           Result.isSuccess(
-            restoreBattleRuntimeContinuation(structuredClone(withArchive)),
+            restoreBattleRuntimeContinuation(structuredClone(pending.success)),
           ),
         ).toBe(true);
+        const duplicateBase =
+          restoreBattleRuntimeContinuation(withDuplicateBase);
+        expect(
+          Result.isFailure(duplicateBase) ? duplicateBase.failure : null,
+        ).toBe(
+          "Saved pending Battle transaction differs from its replayed predecessor.",
+        );
         for (const { continuation, index, label } of [
           {
             continuation: standalone.success,
@@ -1646,8 +1653,8 @@ describe("QMBT14 deterministic Command control option admission", () => {
             label: "current session without a pending action",
           },
           {
-            continuation: withArchive,
-            index: archiveIndex,
+            continuation: pending.success,
+            index: layer.baseSession,
             label: "archived replay base",
           },
         ]) {
