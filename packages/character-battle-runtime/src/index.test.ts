@@ -634,10 +634,12 @@ describe("Character Sheet battle handoff", () => {
         parseCharacterSheet(
           JSON.parse(
             JSON.stringify(
-              retainCharacterSheet({
-                sheet: settled,
-                unitLibrary: unitCatalog,
-              }),
+              expectSuccess(
+                retainCharacterSheet({
+                  sheet: settled,
+                  unitLibrary: unitCatalog,
+                }),
+              ),
             ),
           ),
           unitCatalog,
@@ -1279,7 +1281,7 @@ describe("Character Sheet battle handoff", () => {
     ]);
     const restored = expectSuccess(
       parseCharacterSheet(
-        retainCharacterSheet({ sheet: settled, unitLibrary }),
+        expectSuccess(retainCharacterSheet({ sheet: settled, unitLibrary })),
         unitLibrary,
         statBlockCatalog,
       ),
@@ -5329,6 +5331,11 @@ describe("Character Sheet battle handoff", () => {
         },
       );
 
+      expect(characterSheetSpellSlots(dismissed)).toContainEqual({
+        spellLevel: 1,
+        count: 2,
+        expended: 1,
+      });
       const recast = expectSuccess(
         createRetainedFamiliarLikeCompanion({
           sheet: dismissed,
@@ -5360,7 +5367,7 @@ describe("Character Sheet battle handoff", () => {
       expect(characterSheetSpellSlots(recast)).toContainEqual({
         spellLevel: 1,
         count: 2,
-        expended: 1,
+        expended: 2,
       });
 
       const ownerId = combatantId("dismissed-owner");
