@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { UnitId } from "@dnd/shared/game-facts";
+import { spellSlotLevel } from "@dnd/shared/types";
 
 import huntersMarkInput from "../../content/hunters_mark.json";
 import wardingBondInput from "../../content/warding_bond.json";
@@ -274,7 +275,7 @@ describe("Surface trace rule labels", () => {
         axis: "slot",
         base: 5,
         perLevel: 5,
-        startingAtLevel: 2,
+        startingAtLevel: spellSlotLevel(2),
       }),
     ).toBe("5 + 5/level above L2");
     expect(

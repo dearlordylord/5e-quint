@@ -438,37 +438,54 @@ const SpellCreatedHeldObjectDisappearanceTriggerSchema = Schema.Literals(
   SPELL_CREATED_HELD_OBJECT_DISAPPEARANCE_TRIGGERS,
 );
 
-export const LinearPerLevelNumberSchema = Schema.Struct({
-  kind: Schema.Literal("linear_per_level"),
-  axis: LevelAxisSchema,
-  base: Schema.Finite,
-  perLevel: Schema.Finite,
-  startingAtLevel: Schema.Finite,
-});
-
-function thresholdTiersForAxis<
+function levelScalingAxis<
   Axis extends typeof LevelAxisSchema.Type,
   Level extends Schema.Constraint,
-  Value extends Schema.Constraint,
->(axis: Axis, level: Level, value: Value) {
-  return Schema.Struct({
-    kind: Schema.Literal("threshold_tiers"),
-    axis: Schema.Literal(axis),
-    base: value,
-    tiers: nonEmpty(Schema.Struct({ atLevel: level, value })),
-  });
+>(axis: Axis, level: Level) {
+  return {
+    thresholdTiers: <Value extends Schema.Constraint>(value: Value) =>
+      Schema.Struct({
+        kind: Schema.Literal("threshold_tiers"),
+        axis: Schema.Literal(axis),
+        base: value,
+        tiers: nonEmpty(Schema.Struct({ atLevel: level, value })),
+      }),
+    linear: Schema.Struct({
+      kind: Schema.Literal("linear_per_level"),
+      axis: Schema.Literal(axis),
+      base: Schema.Finite,
+      perLevel: Schema.Finite,
+      startingAtLevel: level,
+    }),
+  };
 }
+
+const proficiencyScaling = levelScalingAxis(
+  "proficiency_bonus",
+  ProficiencyBonus,
+);
+const characterScaling = levelScalingAxis("character", CharacterLevel);
+const classScaling = levelScalingAxis("class", ClassLevel);
+const slotScaling = levelScalingAxis("slot", CheckedSpellSlotLevel);
+const subclassScaling = levelScalingAxis("subclass", ClassLevel);
 
 function thresholdTiers<Value extends Schema.Constraint>(value: Value) {
   return Schema.Union([
-    thresholdTiersForAxis("proficiency_bonus", ProficiencyBonus, value),
-    thresholdTiersForAxis("character", CharacterLevel, value),
-    thresholdTiersForAxis("class", ClassLevel, value),
-    thresholdTiersForAxis("slot", CheckedSpellSlotLevel, value),
-    thresholdTiersForAxis("subclass", ClassLevel, value),
+    proficiencyScaling.thresholdTiers(value),
+    characterScaling.thresholdTiers(value),
+    classScaling.thresholdTiers(value),
+    slotScaling.thresholdTiers(value),
+    subclassScaling.thresholdTiers(value),
   ]);
 }
 
+export const LinearPerLevelNumberSchema = Schema.Union([
+  proficiencyScaling.linear,
+  characterScaling.linear,
+  classScaling.linear,
+  slotScaling.linear,
+  subclassScaling.linear,
+]);
 export const ThresholdTiersNumberSchema = thresholdTiers(Schema.Finite);
 export const TargetCountThresholdTierSchema = Schema.Struct({
   atLevel: PositiveIntegerSchema,

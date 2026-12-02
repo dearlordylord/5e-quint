@@ -31,6 +31,22 @@ const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface spell schema readers", () => {
+  test("checks the starting level against the linear scaling axis", () => {
+    const scaling = {
+      kind: "linear_per_level",
+      axis: "slot",
+      base: 20,
+      perLevel: 20,
+      startingAtLevel: 1,
+    };
+    expect(decode(StatBlockValueSchema, scaling)).toEqual(scaling);
+    for (const startingAtLevel of [0, 1.5, 10]) {
+      expect(() =>
+        decode(StatBlockValueSchema, { ...scaling, startingAtLevel }),
+      ).toThrow();
+    }
+  });
+
   test("reads the remaining spell-mechanics families directly", () => {
     expect(
       decode(ModalActivationMechanicsSchema, plantGrowthInput.mechanics),
