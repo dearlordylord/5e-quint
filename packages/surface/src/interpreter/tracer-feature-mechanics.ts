@@ -617,6 +617,7 @@ type ResourceLinkedClassMechanics = Extract<
   {
     readonly family:
       | "failed_ability_check_resource_boost"
+      | "d20_test_feature_die"
       | "bonus_action_healing_movement_rider";
   }
 >;
@@ -626,6 +627,7 @@ function isResourceLinkedClassMechanics(
 ): mechanics is ResourceLinkedClassMechanics {
   return (
     mechanics.family === "failed_ability_check_resource_boost" ||
+    mechanics.family === "d20_test_feature_die" ||
     mechanics.family === "bonus_action_healing_movement_rider"
   );
 }
@@ -648,6 +650,26 @@ function traceResourceLinkedClassMechanics(
           `+${m.bonus.expr.dice}d${m.bonus.expr.dieSize}`,
       });
       return [tacticalId];
+    }),
+    Match.when({ family: "d20_test_feature_die" }, (m) => {
+      const featureDieId = ids("feature-die");
+      const spends = Match.value(m.spends).pipe(
+        Match.discriminatorsExhaustive("kind")({
+          linked_resource_use: ({ resourceUnitId }) => resourceUnitId,
+          own_use: () => "own use",
+        }),
+      );
+      nodes.push({
+        id: featureDieId,
+        category: "resource",
+        atomKind: "d20_test_feature_die",
+        label:
+          `d20_test_feature_die\n` +
+          `${m.trigger.tests.join(", ")}\n` +
+          `spend ${spends}\n` +
+          `+${m.bonus.expr.dice}d${m.bonus.expr.dieSize}`,
+      });
+      return [featureDieId];
     }),
     Match.when({ family: "bonus_action_healing_movement_rider" }, (m) => {
       const movementId = ids("healing-movement");

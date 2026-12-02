@@ -51,6 +51,7 @@ import {
   battleBardicInspirationGrantSupportForUnit,
   battleReactionRollOrDamageReductionSupportForUnit,
   bonusActionDashTemporaryHitPointsProfileForUnit,
+  d20TestFeatureDieOwnUseResource,
   speciesTraitHasOngoingFeatureMechanics,
   requireCharacterClassLevel,
   parseSupportedUnitFeatureProfile,
@@ -1297,6 +1298,12 @@ function classFeatureBattleResourceForUnit(
       unit.mechanics.resource,
     )
       ? unit.mechanics.resource
+      : null;
+  }
+  const featureDieOwnUse = d20TestFeatureDieOwnUseResource(unit);
+  if (featureDieOwnUse !== null) {
+    return activationResourceIsSupportedByBattle(featureDieOwnUse)
+      ? featureDieOwnUse
       : null;
   }
   return classFeatureActivationResourceForUnit(unit);

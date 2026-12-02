@@ -504,6 +504,7 @@ export {
   TimeResetCadenceSchema,
   EnemyZeroHitPointTemporaryHitPointsMechanicsSchema,
   FailedAbilityCheckResourceBoostMechanicsSchema,
+  D20TestFeatureDieMechanicsSchema,
   SpellSlotHealingModifierMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,

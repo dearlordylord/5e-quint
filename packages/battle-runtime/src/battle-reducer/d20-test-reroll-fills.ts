@@ -10,7 +10,7 @@
 // roller who still has a source to decide on is asked the same hole again
 // with that option. What the admitted rolls' decisions cost (Heroic
 // Inspiration, a use of a failed saving throw reroll, a Bardic Inspiration
-// die, a use of a failed ability check resource boost) is spent once, before
+// die, a use of a D20 Test feature die) is spent once, before
 // the subject's owners read the rolls that stand. An ability check that then
 // stands successful opens its Reaction window first
 // (ability-check-success-window.ts).
@@ -134,8 +134,7 @@ type AbilityCheckSuccessReactionRangeAsk = {
 
 /**
  * The hole a roller is asked again, with what its roll kind offers next: a
- * saving throw also offers a failed saving throw reroll, and an ability check
- * a failed ability check resource boost.
+ * saving throw also offers a failed saving throw reroll.
  */
 type D20TestAfterRollReask =
   | {

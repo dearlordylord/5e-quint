@@ -1107,14 +1107,16 @@ function characterBattleResourceInit(
   if (Result.isFailure(persistedUsesRemaining)) {
     return Result.fail(persistedUsesRemaining.failure);
   }
-  const resource =
-    "resource" in unit.mechanics ? unit.mechanics.resource : undefined;
+  // The cap is read from the resource the battle projected for the Unit: a
+  // feature that spends its own uses keeps it beside its spend, not as the
+  // Unit's activation resource.
   const init =
-    resource?.kind === "use_count" && resource.cap.kind === "ability_modifier"
+    battleResource.kind === "use_count" &&
+    battleResource.cap.kind === "ability_modifier"
       ? {
           unit,
           capAbilityModifier: abilityModifier(
-            scoreModifier(build.abilityScores[resource.cap.ability]),
+            scoreModifier(build.abilityScores[battleResource.cap.ability]),
           ),
         }
       : { unit };

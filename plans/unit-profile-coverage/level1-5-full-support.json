@@ -11166,7 +11166,7 @@
                 "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
               },
               {
                 "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -12499,7 +12499,7 @@
                 "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
               },
               {
                 "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -12508,7 +12508,7 @@
                 "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
               }
             ],
-            "profileId": "unit-feature.failed-ability-check-resource-boost",
+            "profileId": "unit-feature.d20-test-feature-die",
             "profileKind": "resource",
             "qntOwners": [
               "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"

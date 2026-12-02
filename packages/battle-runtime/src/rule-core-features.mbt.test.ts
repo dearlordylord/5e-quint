@@ -106,7 +106,7 @@ import type {
 import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SUPPORT_PROFILE,
   ATTACK_DAMAGE_RIDER_SUPPORT_PROFILE,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+  D20_TEST_FEATURE_DIE_EFFECT_KIND,
   REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE,
   SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE,
   WEAPON_OR_UNARMED_CRITICAL_RANGE_19_SUPPORT_PROFILE,
@@ -1530,7 +1530,7 @@ function createRuleCoreFeatureDriver(
           d20TestAddedDice: [
             {
               kind: "addDie",
-              effectKind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+              effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
               dieRoll: DieRollResult(input.boostRoll),
             },
           ],
@@ -2631,7 +2631,7 @@ function requireUnitProcedureRef(
   executionKind:
     | "attackDamageRider"
     | "attackRollMissToHitReplacement"
-    | "failedAbilityCheckResourceBoost"
+    | "d20TestFeatureDie"
     | "weaponDamageDiceRollChoice"
     | "zeroHitPointReplacement",
 ): BattleProcedureExecutionRef {

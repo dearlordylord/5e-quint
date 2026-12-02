@@ -7157,36 +7157,42 @@
         },
         {
           "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
         }
       ],
       "profiles": [
         "unit-feature.bardic-inspiration-failed-d20-test",
-        "unit-feature.failed-ability-check-resource-boost"
+        "unit-feature.d20-test-feature-die"
       ],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
       ],
-      "reason": "The QNT owner offers each source only while the test as it stands fails and the roller has it, a Bardic Inspiration die on ability checks, saving throws and attack rolls and the failed ability check resource boost on ability checks only; each source decides once on each roll and adds its die at most once, an ability check adds the die to its total and compares it with the DC while a saving throw carries the table's ruling with the die, a rolled Death Saving Throw adds the Bardic Inspiration die to its d20 toward 10 with a 1 or a 20 on the d20 deciding first (A69), and an attack roll adds the die to its total against the Armor Class with a 1 or a 20 on the d20 deciding first, and on that roll a decision, a decline included, is refused where nothing was offered. The Bardic Inspiration die is expended when it is rolled; the boost's use is spent only when the check succeeds with every added die. d20-test-after-roll-decisions asks for the added dice only once d20-test-outcome-rerolls has decided every reroll, so the dice go on the roll the rerolls leave (A68), and refuses added dice sent before that; d20-test-added-dice folds the sources on that roll for every saving throw, Concentration save and ability check that d20-test-reroll-fills checks, the Glyph release and the start-turn Death Saving Throw that turn-boundary-lifecycle resolves in one step, where death-saves-algebra judges the roll with the die, and attack-roll-after-roll-decisions runs both stages for every attack roll site, judging the miss against the Armor Class as it stands, so a roll a Reaction turns into a miss is asked again for the die when the attack replays (A70), and replay-continuation retains raw accepted roll fills when accepting later added-die decisions; reaction reductions are accepted subject replay evidence keyed by the triggering attack roll hole, subject-continuation-phase carries that evidence through resume and clears it for a fresh subject, and reaction-lowered-rolls derives only that roll's effective input from its accepted reductions, including its reroll replacement totals; unrelated rolls and completed damage lifecycle fills retain their accepted values; each source owns its availability, option, decision checks and spend, recorded on the subject so a replay does not spend twice. A take of the boost is recorded with whether it spent the use, so a replay accepts the boost its first pass took on a check that still failed, and only a spent use makes the roller's other rolls spentOnAnotherRoll. The QNT core models one roll: on a roll of a multi-roll subject whose source was spent on another roll, the runtime lets a decline stand and refuses a die, which the core's single-roll offer does not reach. The executable parity witnesses cover the offer, a die that turns the test and one that falls short, decline, no die or use left, a face outside the die, both dice in either order, a die after the test succeeded, the order after a Heroic Inspiration reroll, a saving throw with the table's ruling and a replay across its damage, a Concentration save, boost replays with and without the use spent, a real-catalog Champion Fighter's Hide check, on a death save the offer, a die that turns it and one that falls short, a 1 on the d20, decline, no offer on a success, no die or a face outside it, and the die after a Heroic Inspiration reroll, and on an attack roll the offer on a weapon attack, a Spell Attack and an Opportunity Attack, a die that turns the miss and one that falls short, a 1 on the d20, decline, no offer on a hit, no die or a face outside it, the die after a Heroic Inspiration reroll, and the die after Shield and after Cutting Words, and on an ability check the die after Cutting Words turns a Hide into a failure.",
+      "reason": "The QNT owner offers each source while the roller has it and the test as it stands is in the source's offer window, a Bardic Inspiration die on ability checks, saving throws and attack rolls that fail and a D20 Test feature die on the tests its feature names, Tactical Mind's on ability checks that fail and Dark One's Own Luck's on any ability check or saving throw, one that succeeds too (A78); each source decides once on each roll and adds its die at most once, an ability check adds the die to its total and compares it with the DC while a saving throw carries the table's ruling with the die, a rolled Death Saving Throw adds the Bardic Inspiration die or a feature die that names saving throws to its d20 toward 10 with a 1 or a 20 on the d20 deciding first (A69), and an attack roll adds the die to its total against the Armor Class with a 1 or a 20 on the d20 deciding first, and on that roll a decision, a decline included, is refused where nothing was offered. The Bardic Inspiration die is expended when it is rolled; a feature die's use is spent when it is taken, except that a feature that refunds a still-failed test, as Tactical Mind does, spends it only when the test succeeds with every added die. d20-test-after-roll-decisions asks for the added dice only once d20-test-outcome-rerolls has decided every reroll, so the dice go on the roll the rerolls leave (A68), and refuses added dice sent before that; d20-test-added-dice folds the sources on that roll for every saving throw, Concentration save and ability check that d20-test-reroll-fills checks, the Glyph release and the start-turn Death Saving Throw that turn-boundary-lifecycle resolves in one step, where death-saves-algebra judges the roll with the die, and attack-roll-after-roll-decisions runs both stages for every attack roll site, judging the miss against the Armor Class as it stands, so a roll a Reaction turns into a miss is asked again for the die when the attack replays (A70), and replay-continuation retains raw accepted roll fills when accepting later added-die decisions; reaction reductions are accepted subject replay evidence keyed by the triggering attack roll hole, subject-continuation-phase carries that evidence through resume and clears it for a fresh subject, and reaction-lowered-attack-roll derives only that roll's effective input from its accepted reductions, including its reroll replacement totals; unrelated rolls and completed damage lifecycle fills retain their accepted values; each source owns its availability, option, decision checks and spend, recorded on the subject so a replay does not spend twice. A take of a feature die is recorded with whether it spent the use, so a replay accepts the die its first pass took on a test that still failed, and only a spent use makes the roller's other rolls spentOnAnotherRoll. The QNT core models one roll: on a roll of a multi-roll subject whose source was spent on another roll, the runtime lets a decline stand and refuses a die, which the core's single-roll offer does not reach. The executable parity witnesses cover the offer, a die that turns the test and one that falls short, decline, no die or use left, a face outside the die, both dice in either order, a die after the test succeeded, the order after a Heroic Inspiration reroll, a saving throw with the table's ruling and a replay across its damage, a Concentration save, feature die replays with and without the use spent, Dark One's Own Luck on a Hide check with its own uses, spent on a check that still fails, offered on a check and a save that succeed and added or declined there, Tactical Mind refused on a check that succeeds, a real-catalog Champion Fighter's Hide check, a real-catalog Fiend Warlock's Burning Hands save, on a death save the offer, a die that turns it and one that falls short, a 1 on the d20, decline, no offer on a success, no die or a face outside it, and the die after a Heroic Inspiration reroll, Dark One's Own Luck's die toward 10 on a death save, and on an attack roll the offer on a weapon attack, a Spell Attack and an Opportunity Attack, a die that turns the miss and one that falls short, a 1 on the d20, decline, no offer on a hit, no die or a face outside it, the die after a Heroic Inspiration reroll, and the die after Shield and after Cutting Words.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-after-roll-decisions.ts",
         "packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts",
-        "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts",
         "packages/battle-runtime/src/battle-reducer/replay-continuation.ts",
         "packages/battle-runtime/src/battle-reducer/bardic-inspiration-failed-d20-test.ts",
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-added-die.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/shared-algebras/src/death-saves-algebra.ts",
-        "packages/battle-runtime/src/battle-reducer/subject-continuation-phase.ts"
+        "packages/battle-runtime/src/battle-reducer/subject-continuation-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level-1-Bardic-Inspiration",
         ".references/srd-5.2.1/classes.md#Level-2-Tactical-Mind",
+        ".references/srd-5.2.1/classes.md#Level-6-Dark-Ones-Own-Luck",
+        "ASSUMPTIONS.md#A78-A-feature-die-on-any-ability-check-or-saving-throw-is-asked-with-the-other-added-dice",
         "UBIQUITOUS_LANGUAGE.md#D20-Rolls",
         "ASSUMPTIONS.md#A68-Dice-added-to-a-failed-D20-Test-come-after-its-rerolls",
         ".references/srd-5.2.1/playing-the-game.md#Death-Saving-Throws",
@@ -7196,7 +7202,7 @@
         ".references/srd-5.2.1/classes.md#Level-3-Cutting-Words",
         "ASSUMPTIONS.md#A70-A-die-added-to-a-missed-attack-roll-answers-the-Armor-Class-as-it-stands"
       ],
-      "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+      "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
     },
     {
       "id": "BATTLE.D20_TEST.ROLL_MODIFIER_TERMS",
@@ -8156,7 +8162,7 @@
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleUnitFeatureSavingThrowOutcomeHole",
-      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path.",
+      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path.",
       "subject": "battle-hole-family"
     },
     {
@@ -9747,7 +9753,7 @@
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"
       ],
-      "profileId": "unit-feature.failed-ability-check-resource-boost"
+      "profileId": "unit-feature.d20-test-feature-die"
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
@@ -14612,7 +14618,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns the dice added to a failed D20 Test once its rerolls are decided: each source's offer while the test still fails, one decision per source on each roll, the ability check total against the DC, the table's ruling on a saving throw, a rolled Death Saving Throw toward 10 or an attack roll against the Armor Class, the Bardic Inspiration die expended when rolled and the resource boost's use spent only on success, independently of battle or authored identity.",
+      "evidence": "Owns the dice added to a D20 Test once its rerolls are decided: each source's offer while the test still fails, or on any roll for a feature die whose feature says so, one decision per source on each roll, the ability check total against the DC, the table's ruling on a saving throw, a rolled Death Saving Throw toward 10 or an attack roll against the Armor Class, the Bardic Inspiration die expended when rolled and a feature die's use spent when taken, or only on success for a feature that refunds a still-failed test, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt",
       "profileScopes": [
@@ -14622,13 +14628,13 @@
         },
         {
           "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
-          "profileId": "unit-feature.failed-ability-check-resource-boost"
+          "profileId": "unit-feature.d20-test-feature-die"
         }
       ],
       "role": "semantic-core"
     },
     {
-      "evidence": "Executable closed examples cover the offer of both dice, a boost that turns the check and one that falls short, both dice in either order, a decline asked again after another die, no offer or decision on a success, no use left, a face outside the die, a source twice, a saving throw with the table's ruling and no boost, a rolled Death Saving Throw, and an attack roll: the offer, a die that turns the miss and one that falls short, a 1 on the d20, no Critical Hit from the die, a hit refusing the die, and no boost.",
+      "evidence": "Executable closed examples cover the offer of both dice, a boost that turns the check and one that falls short, both dice in either order, a decline asked again after another die, no offer or decision on a success for a source offered only on a failed test, a feature die offered on any roll offered on a check and a save that succeed, added or declined there and still offered after a Bardic Inspiration die turns the check, no use left, a face outside the die, a source twice, a saving throw with the table's ruling and no boost, a rolled Death Saving Throw, and an attack roll: the offer, a die that turns the miss and one that falls short, a 1 on the d20, no Critical Hit from the die, a hit refusing the die, and no boost.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core-examples.qnt",
       "role": "proof-only"
@@ -17413,6 +17419,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.d20-test-feature-die",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.d20-test-natural-one-reroll",
       "qntOwners": [
         {
@@ -17428,16 +17444,6 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-dark-ones-blessing-core.qnt",
-          "role": "semantic-core"
-        }
-      ]
-    },
-    {
-      "profileId": "unit-feature.failed-ability-check-resource-boost",
-      "qntOwners": [
-        {
-          "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -23211,10 +23217,10 @@
     "unit-feature.cunning-strike",
     "unit-feature.cunning-strike-option-grant",
     "unit-feature.d20-test-die-minimum",
+    "unit-feature.d20-test-feature-die",
     "unit-feature.d20-test-natural-one-reroll",
     "unit-feature.druid-wild-shape-known-form",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
-    "unit-feature.failed-ability-check-resource-boost",
     "unit-feature.failed-saving-throw-reroll",
     "unit-feature.fighter-tactical-master",
     "unit-feature.first-attack-roll-reckless-advantage",
