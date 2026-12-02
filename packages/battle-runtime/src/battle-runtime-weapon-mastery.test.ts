@@ -21,6 +21,8 @@ import {
 } from "@dnd/shared/types";
 import { Result } from "effect";
 import {
+  admittedWeaponMasteryUnitRef,
+  battleObjectId,
   characterBattleFeatureInitForTest,
   startBattleRight,
   startBattleSessionRight,
@@ -384,82 +386,110 @@ describe("battle runtime: Weapon Mastery", () => {
     });
   });
 
-  test("Weapon Mastery Sap applies next attack Disadvantage on a selected Sap weapon hit", () => {
-    const state = fighterVsGoblinBattle({
-      characterUnitRefs: masterySapUnitRefs(),
-      weaponMasteries: longswordWeaponMasterySelections(),
-    });
-    const subject = fighterAttackSubject(state);
-    const targetHole = attackInitialTargetHole(state, subject);
-    const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
-    const damageHole = attackDamageHoleAfterHit(
-      state,
-      targetHole,
-      rollHole,
-      { total: 15, naturalD20: 10 },
-      subject,
-    );
-
-    const hit = requireResolved(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [
-          targetFill(targetHole, goblinId),
-          attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
-          damageRollFill(damageHole, 1),
-        ],
-      }),
-    );
-
-    expect(hit.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
-      expect.objectContaining({
-        kind: "nextAttackRollBySelf",
-        sourceProcedureRef: expect.any(String),
-        sourceCombatantId: fighterId,
-        mode: "disadvantage",
-        expiresAt: { kind: "startOfTurn", combatantId: fighterId },
-      }),
-    );
-
-    const goblinTurn = requireResolved(
-      endTurn({ state: hit.state, actorId: fighterId }),
-    ).state;
-    const goblinSubject = goblinAttackSubject(goblinTurn, "Scimitar");
-    const goblinTarget = attackInitialTargetHole(goblinTurn, goblinSubject);
-    const goblinRoll = attackRollHoleAfterTarget(
-      goblinTurn,
-      goblinTarget,
-      goblinSubject,
-      fighterId,
-    );
-
-    expect(goblinRoll).toMatchObject({
-      kind: "attackRoll",
-      rollMode: "disadvantage",
-    });
-
-    const missed = requireResolved(
-      resolveBattleSubject({
-        state: goblinTurn,
-        subject: goblinSubject,
-        fills: [
-          targetFill(goblinTarget, fighterId),
-          attackRollFill(goblinRoll, {
-            total: 1,
-            naturalD20: 1,
-            rollMode: "disadvantage",
+  test.each([
+    { weaponId: "weapon_longsword", grip: "one_handed", dieSize: 8 },
+    { weaponId: "weapon_war_pick", grip: "one_handed", dieSize: 8 },
+    { weaponId: "weapon_war_pick", grip: "two_handed", dieSize: 10 },
+  ] as const)(
+    "Sap applies on a hit with $weaponId using the $grip grip (d$dieSize)",
+    ({ weaponId, grip, dieSize }) => {
+      const weapon = unitLibrary.requireUnit(weaponId);
+      if (weapon.kind !== "weapon") {
+        throw new Error(`Expected weapon Unit ${weaponId}.`);
+      }
+      const state = startBattleRight({
+        battleId: battleId("battle-selected-sap-weapon"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            characterUnitRefs: [
+              admittedWeaponMasteryUnitRef(weapon.masteryUnitId),
+            ],
+            weaponMasteries: [{ weaponUnitId: weapon.id }],
+            selectedLoadout: {
+              weapon: {
+                itemId: battleObjectId(`main:${weapon.id}`),
+                unitId: weapon.id,
+                grip,
+              },
+            },
           }),
+          statBlockCreatureInit({ initiative: 10 }),
         ],
-      }),
-    );
+      });
+      const subject = fighterAttackSubject(state, weapon.name);
+      const targetHole = attackInitialTargetHole(state, subject);
+      const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
+      const damageHole = attackDamageHoleAfterHit(
+        state,
+        targetHole,
+        rollHole,
+        { total: 15, naturalD20: 10 },
+        subject,
+      );
+      expect(damageHole.damageDice.groups).toEqual([{ dice: 1, dieSize }]);
 
-    expect(
-      missed.state.combatants.get(goblinId)?.activeEffects,
-    ).not.toContainEqual(
-      expect.objectContaining({ sourceProcedureRef: expect.any(String) }),
-    );
-  });
+      const hit = requireResolved(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [
+            targetFill(targetHole, goblinId),
+            attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+            damageRollFill(damageHole, 1),
+          ],
+        }),
+      );
+
+      expect(hit.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
+        expect.objectContaining({
+          kind: "nextAttackRollBySelf",
+          sourceProcedureRef: expect.any(String),
+          sourceCombatantId: fighterId,
+          mode: "disadvantage",
+          expiresAt: { kind: "startOfTurn", combatantId: fighterId },
+        }),
+      );
+
+      const goblinTurn = requireResolved(
+        endTurn({ state: hit.state, actorId: fighterId }),
+      ).state;
+      const goblinSubject = goblinAttackSubject(goblinTurn, "Scimitar");
+      const goblinTarget = attackInitialTargetHole(goblinTurn, goblinSubject);
+      const goblinRoll = attackRollHoleAfterTarget(
+        goblinTurn,
+        goblinTarget,
+        goblinSubject,
+        fighterId,
+      );
+
+      expect(goblinRoll).toMatchObject({
+        kind: "attackRoll",
+        rollMode: "disadvantage",
+      });
+
+      const missed = requireResolved(
+        resolveBattleSubject({
+          state: goblinTurn,
+          subject: goblinSubject,
+          fills: [
+            targetFill(goblinTarget, fighterId),
+            attackRollFill(goblinRoll, {
+              total: 1,
+              naturalD20: 1,
+              rollMode: "disadvantage",
+            }),
+          ],
+        }),
+      );
+
+      expect(
+        missed.state.combatants.get(goblinId)?.activeEffects,
+      ).not.toContainEqual(
+        expect.objectContaining({ sourceProcedureRef: expect.any(String) }),
+      );
+    },
+  );
 
   test("Weapon Mastery Sap dispatches by property support profile, not mastery unit identity", () => {
     const hit = resolveLongswordHit(

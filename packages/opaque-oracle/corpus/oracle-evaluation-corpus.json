@@ -2902,6 +2902,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -3222,6 +3228,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -3770,6 +3782,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -4305,6 +4323,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -4796,6 +4820,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -5246,6 +5276,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -5655,6 +5691,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -6030,6 +6072,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -9124,6 +9172,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -9444,6 +9498,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -9992,6 +10052,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -10527,6 +10593,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -11018,6 +11090,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -11468,6 +11546,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -11877,6 +11961,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -12252,6 +12342,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -14985,6 +15081,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -15305,6 +15407,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -15853,6 +15961,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -16388,6 +16502,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -16879,6 +16999,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -17329,6 +17455,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -17738,6 +17870,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -18113,6 +18251,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -20947,6 +21091,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -21267,6 +21417,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -21815,6 +21971,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -22350,6 +22512,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -22841,6 +23009,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -23291,6 +23465,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -23700,6 +23880,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -24075,6 +24261,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -26673,6 +26865,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -26993,6 +27191,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -27541,6 +27745,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -28076,6 +28286,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -28567,6 +28783,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -29017,6 +29239,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -29426,6 +29654,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -29801,6 +30035,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -32630,6 +32870,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -32950,6 +33196,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -33498,6 +33750,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -34033,6 +34291,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -34524,6 +34788,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -34974,6 +35244,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -35383,6 +35659,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -35758,6 +36040,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -38589,6 +38877,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -38909,6 +39203,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -39457,6 +39757,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -39992,6 +40298,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -40483,6 +40795,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -40933,6 +41251,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -41342,6 +41666,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -41717,6 +42047,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -44620,6 +44956,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -44940,6 +45282,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -45488,6 +45836,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -46023,6 +46377,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -46514,6 +46874,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -46964,6 +47330,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -47373,6 +47745,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -47748,6 +48126,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -50731,6 +51115,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -51051,6 +51441,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -51599,6 +51995,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -52134,6 +52536,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -52625,6 +53033,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -53075,6 +53489,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -53484,6 +53904,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -53859,6 +54285,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]
@@ -56819,6 +57251,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -57139,6 +57577,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -57687,6 +58131,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -58222,6 +58672,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -58713,6 +59169,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -59163,6 +59625,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -59572,6 +60040,12 @@
                     "unitRef": {
                       "unitId": "weapon_trident"
                     }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
+                    }
                   }
                 ]
               },
@@ -59947,6 +60421,12 @@
                     "optionId": "weapon_trident",
                     "unitRef": {
                       "unitId": "weapon_trident"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_war_pick",
+                    "unitRef": {
+                      "unitId": "weapon_war_pick"
                     }
                   }
                 ]

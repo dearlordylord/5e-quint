@@ -34796,6 +34796,38 @@
             "rulesExcerpt": "<td>Trident</td>\n      <td>1d8 Piercing</td>\n      <td>Thrown (Range 20/60), Versatile (1d10)</td>\n      <td>Topple</td>\n      <td>4 lb.</td>\n      <td>5 GP</td>"
           },
           {
+            "id": "weapon_war_pick",
+            "name": "War Pick",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 8,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "versatile",
+                "damage": {
+                  "kind": "dice",
+                  "dice": 1,
+                  "dieSize": 10,
+                  "damageType": "piercing"
+                }
+              }
+            ],
+            "masteryUnitId": "mastery_sap",
+            "weightPounds": 2,
+            "costGp": 5,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:378-383"
+            },
+            "rulesExcerpt": "<td>War Pick</td>\n      <td>1d8 Piercing</td>\n      <td>Versatile (1d10)</td>\n      <td>Sap</td>\n      <td>2 lb.</td>\n      <td>5 GP</td>"
+          },
+          {
             "id": "wizard_memorize_spell",
             "name": "Memorize Spell",
             "kind": "class_feature",

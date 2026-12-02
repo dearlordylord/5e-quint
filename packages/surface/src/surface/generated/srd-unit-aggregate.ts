@@ -457,19 +457,20 @@ import unitPeer455 from "../../../content/weapon_shortsword.json";
 import unitPeer456 from "../../../content/weapon_sling.json";
 import unitPeer457 from "../../../content/weapon_spear.json";
 import unitPeer458 from "../../../content/weapon_trident.json";
-import unitPeer459 from "../../../content/weapon_whip.json";
-import unitPeer460 from "../../../content/web.json";
-import unitPeer461 from "../../../content/wind_walk.json";
-import unitPeer462 from "../../../content/wizard_ability_score_improvement_l4.json";
-import unitPeer463 from "../../../content/wizard_arcane_recovery.json";
-import unitPeer464 from "../../../content/wizard_empowered_evocation.json";
-import unitPeer465 from "../../../content/wizard_evocation_savant.json";
-import unitPeer466 from "../../../content/wizard_memorize_spell.json";
-import unitPeer467 from "../../../content/wizard_potent_cantrip.json";
-import unitPeer468 from "../../../content/wizard_ritual_adept.json";
-import unitPeer469 from "../../../content/wizard_scholar.json";
-import unitPeer470 from "../../../content/word_of_recall.json";
-import unitPeer471 from "../../../content/zone_of_truth.json";
+import unitPeer459 from "../../../content/weapon_war_pick.json";
+import unitPeer460 from "../../../content/weapon_whip.json";
+import unitPeer461 from "../../../content/web.json";
+import unitPeer462 from "../../../content/wind_walk.json";
+import unitPeer463 from "../../../content/wizard_ability_score_improvement_l4.json";
+import unitPeer464 from "../../../content/wizard_arcane_recovery.json";
+import unitPeer465 from "../../../content/wizard_empowered_evocation.json";
+import unitPeer466 from "../../../content/wizard_evocation_savant.json";
+import unitPeer467 from "../../../content/wizard_memorize_spell.json";
+import unitPeer468 from "../../../content/wizard_potent_cantrip.json";
+import unitPeer469 from "../../../content/wizard_ritual_adept.json";
+import unitPeer470 from "../../../content/wizard_scholar.json";
+import unitPeer471 from "../../../content/word_of_recall.json";
+import unitPeer472 from "../../../content/zone_of_truth.json";
 
 // Generated from the ordered SRD Unit publication membership and canonical strict JSON peers.
 // Regenerate with pnpm generate:surface-unit-aggregate.
@@ -617,13 +618,13 @@ export const srdUnitAggregateInputs = [
   unitPeer433,
   unitPeer438,
   unitPeer434,
-  unitPeer468,
-  unitPeer463,
   unitPeer469,
-  unitPeer462,
   unitPeer464,
+  unitPeer470,
+  unitPeer463,
   unitPeer465,
-  unitPeer467,
+  unitPeer466,
+  unitPeer468,
   unitPeer139,
   unitPeer140,
   unitPeer141,
@@ -727,8 +728,8 @@ export const srdUnitAggregateInputs = [
   unitPeer428,
   unitPeer429,
   unitPeer442,
-  unitPeer461,
-  unitPeer470,
+  unitPeer462,
+  unitPeer471,
   unitPeer1,
   unitPeer0,
   unitPeer2,
@@ -909,7 +910,7 @@ export const srdUnitAggregateInputs = [
   unitPeer426,
   unitPeer413,
   unitPeer414,
-  unitPeer471,
+  unitPeer472,
   unitPeer420,
   unitPeer425,
   unitPeer126,
@@ -919,7 +920,7 @@ export const srdUnitAggregateInputs = [
   unitPeer195,
   unitPeer199,
   unitPeer432,
-  unitPeer460,
+  unitPeer461,
   unitPeer196,
   unitPeer197,
   unitPeer13,
@@ -938,12 +939,13 @@ export const srdUnitAggregateInputs = [
   unitPeer453,
   unitPeer451,
   unitPeer452,
-  unitPeer459,
+  unitPeer460,
   unitPeer456,
   unitPeer449,
   unitPeer448,
   unitPeer458,
-  unitPeer466,
+  unitPeer459,
+  unitPeer467,
   unitPeer29,
   unitPeer31,
 ] as const;

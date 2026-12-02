@@ -95,6 +95,11 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_topple",
     masteryProperty: "topple",
   },
+  {
+    weaponUnitId: "weapon_war_pick",
+    masteryUnitId: "mastery_sap",
+    masteryProperty: "sap",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {

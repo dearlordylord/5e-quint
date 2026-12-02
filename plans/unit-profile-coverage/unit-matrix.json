@@ -49,8 +49,8 @@
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 646,
-      "numerator": 472,
-      "percent": "73.1%"
+      "numerator": 473,
+      "percent": "73.2%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,7 +59,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 473
+      "value": 474
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 257,
@@ -67,8 +67,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 473,
-      "numerator": 473,
+      "denominator": 474,
+      "numerator": 474,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -56584,6 +56584,24 @@
         "status": "installed"
       },
       "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_war_pick.json",
+      "unitId": "weapon_war_pick"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.prepared-spell-rest-replacement",
@@ -60285,24 +60303,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weapon_sickle.json",
       "unitId": "weapon_sickle"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_war_pick.json",
-      "unitId": "weapon_war_pick"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
