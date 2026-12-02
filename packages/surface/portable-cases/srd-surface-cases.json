@@ -2361,8 +2361,8 @@
                     "itemName": "Flail"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Javelin",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_javelin",
                     "quantity": 8
                   },
                   {
@@ -2747,8 +2747,8 @@
                     "itemName": "Longsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Javelin",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_javelin",
                     "quantity": 6
                   },
                   {
@@ -106980,8 +106980,8 @@
                     "itemName": "Flail"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Javelin",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_javelin",
                     "quantity": 8
                   },
                   {
@@ -107366,8 +107366,8 @@
                     "itemName": "Longsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Javelin",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_javelin",
                     "quantity": 6
                   },
                   {
@@ -113573,6 +113573,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_javelin",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[4].startingEquipment[1].items[0].unitId",
               "targetKind": "unit",
               "targetId": "armor_studded_leather_armor",
@@ -113717,6 +113724,13 @@
               "targetKind": "unit",
               "targetId": "paladin_aura_of_courage",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[6].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_javelin",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -115671,6 +115685,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_javelin",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[4].startingEquipment[1].items[0].unitId",
               "targetKind": "unit",
               "targetId": "armor_studded_leather_armor",
@@ -116389,6 +116410,13 @@
               "targetKind": "unit",
               "targetId": "paladin_aura_of_courage",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[6].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_javelin",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",

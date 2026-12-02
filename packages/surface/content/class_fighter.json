@@ -143,9 +143,9 @@
           "kind": "draft_owned_item"
         },
         {
-          "itemName": "Javelin",
-          "kind": "draft_owned_item",
-          "quantity": 8
+          "kind": "unit_ref",
+          "quantity": 8,
+          "unitId": "weapon_javelin"
         },
         {
           "itemName": "Dungeoneer's Pack",
