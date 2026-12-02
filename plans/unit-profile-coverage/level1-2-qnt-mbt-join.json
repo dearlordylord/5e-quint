@@ -756,6 +756,10 @@
         {
           "ownerPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
           "role": "mbt-fixture"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
+          "role": "proof-only"
         }
       ],
       "runtime": "character-sheet",
@@ -6538,6 +6542,10 @@
         {
           "ownerPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
           "role": "mbt-fixture"
+        },
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
+          "role": "proof-only"
         }
       ],
       "runtime": "character-sheet",
