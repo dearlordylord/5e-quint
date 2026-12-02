@@ -52,9 +52,9 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | Disposition | Rows |
 | --- | ---: |
 | catalog-authored-review-required | 32 |
-| catalog-installed-owner-evidence-present | 659 |
+| catalog-installed-owner-evidence-present | 660 |
 | catalog-installed-owner-evidence-required | 1 |
-| catalog-only/dead-for-now | 324 |
+| catalog-only/dead-for-now | 323 |
 | class-progression-follow-up-required | 23 |
 | missing-authored-record | 47 |
 | missing-authored-runtime-closed | 23 |
@@ -64,8 +64,8 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Catalog state | Rows |
 | --- | ---: |
-| installed | 1046 |
-| not-installed | 219 |
+| installed | 1047 |
+| not-installed | 218 |
 
 ### Unit Profile Disposition
 
@@ -73,15 +73,15 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | --- | ---: |
 | not-recorded | 113 |
 | profile-subset-supported | 138 |
-| supported-profile | 388 |
-| unsupported-profile | 626 |
+| supported-profile | 389 |
+| unsupported-profile | 625 |
 
 ### Battle Readiness Snapshot
 
 | Battle readiness status | Rows |
 | --- | ---: |
-| accepted | 655 |
-| accepted-no-battle-effect | 507 |
+| accepted | 656 |
+| accepted-no-battle-effect | 506 |
 | battle-runtime-required | 47 |
 | owner-evidence-required | 56 |
 
@@ -851,7 +851,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Barbarian Mindless Rage | level-6 | character-level | subclass feature | `barbarian_mindless_rage` | `.references/srd-5.2.1/classes.md:359` |  | present |  |  | not-installed | unsupported-profile | catalog-only/dead-for-now | accepted-no-battle-effect | outside-battle-runtime: future battle-runtime active Rage condition-immunity and enter-rage cleanup owner plus subclass feature admission owner | The existing Barbarian Rage owner supports activation, use-count spend, duration/extension, Bludgeoning/Piercing/Slashing Resistance, Rage Damage, Concentration break/prevention, and spellcasting restriction, but it does not admit subclass-gated Charmed/Frightened condition immunity or remove existing Charmed/Frightened active effects on entering Rage. Keep this not-installed row closed until a promoted owner consumes typed Surface facts for the selected Berserker feature, derives immunity from the active Rage occurrence, and performs condition cleanup without duplicating Rage state, condition state, subclass selection state, or authored-identity dispatch. |
 | Bard Magical Discoveries | level-6 | character-level | subclass feature | `bard_magical_discoveries` | `.references/srd-5.2.1/classes.md:1737` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | character-fact-and-runtime-detached-split: character-creation.chosen-prepared-spell-access | Owner-specific operational evidence is classified and present. |
 | Cleric Blessed Healer | level-6 | character-level | subclass feature | `cleric_blessed_healer` | `.references/srd-5.2.1/classes.md:3005` |  | present |  |  | not-installed | unsupported-profile | catalog-only/dead-for-now | accepted-no-battle-effect | outside-battle-runtime: future-owner-before-SDK battle-runtime spell healing rider owner plus selected Life Domain feature admission owner and existing spell Hit Point restoration profiles | SRD Blessed Healer triggers immediately after the Cleric casts a spell with a Spell Slot that restores Hit Points to one or more creatures other than the caster, then restores Hit Points to the caster equal to 2 plus that Spell Slot level. Existing spell.hit-point-restoration profiles own Spell Slot spend, target healing facts, and Hit Point restoration for Cure Wounds, Healing Word, Mass Cure Wounds, and Mass Healing Word, and the Disciple of Life spell-slot healing modifier owner adds 2 plus Spell Slot level to each healed target. They do not admit a selected-feature, post-cast self-heal once per qualifying spell cast. A future owner must consume typed Surface facts for the selected Life Domain feature, the existing Spell Slot invocation level, and the resolved healed-target set with at least one non-caster target, then apply caster Hit Point restoration through the shared healing transition without duplicating Spell Slot state, prepared Spell Access, healing target state, caster Hit Point state, subclass selection state, or dispatching on Cleric, Life Domain, Blessed Healer, or healing spell authored identity. |
-| Druid Natural Recovery | level-6 | character-level | subclass feature | `druid_natural_recovery` | `.references/srd-5.2.1/classes.md:4536` |  | present |  |  | not-installed | unsupported-profile | catalog-only/dead-for-now | accepted-no-battle-effect | character-fact-and-runtime-detached-split: future-owner-before-SDK character-sheet-runtime Natural Recovery rest feature owner plus existing Spell Slot and Circle Spells owners | SRD Natural Recovery grants a once-per-Long-Rest no-slot cast of a prepared level 1+ spell from Circle Spells, and separately lets the Druid recover expended Spell Slots when finishing a Short Rest with a combined slot-level budget of half Druid level rounded up and no recovered slot at level 6 or higher. Existing character-sheet.short-rest-spell-slot-recovery and character-sheet.class-feature-long-rest-use-state owners cover shared Spell Slot refund and Long Rest use-state patterns, while character-sheet.druid-circle-land-spell-access owns selected-land prepared Spell Access. They do not admit a selected level-6 Circle of the Land feature that combines the no-slot Circle Spell cast resource, Druid-level recovery budget, Short Rest trigger, and Long Rest reset. A future owner must consume typed Surface facts for the selected Natural Recovery feature, existing Circle Spells prepared access, existing Druid class level, and existing Spell Slot expenditure state, then update the canonical Character Sheet Spell Slot owner and rest-feature use state without adding duplicate Spell Slot state, prepared Spell Access, subclass selection state, or dispatching on Druid, Circle of the Land, Natural Recovery, or spell authored identity. |
+| Druid Natural Recovery | level-6 | character-level | subclass feature | `druid_natural_recovery` | `.references/srd-5.2.1/classes.md:4536` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Monk Wholeness of Body | level-6 | character-level | subclass feature | `monk_wholeness_of_body` | `.references/srd-5.2.1/classes.md:5274` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Sorcerer Elemental Affinity | level-6 | character-level | subclass feature | `sorcerer_elemental_affinity` | `.references/srd-5.2.1/classes.md:8672` |  | present |  |  | not-installed | unsupported-profile | catalog-only/dead-for-now | accepted-no-battle-effect | character-fact-and-runtime-detached-split: future-owner-before-SDK character-sheet-runtime selected Elemental Affinity damage-type owner plus battle-runtime passive Resistance and spell damage-roll modifier owners | SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. Existing passive damage Resistance support is scoped to fixed or species Draconic Ancestry facts, and existing spell damage owners do not admit a selected class-feature damage-type filter, one-roll-per-spell accounting, or a shared build-time damage-type binding across Resistance and the spell damage rider. A future owner must consume typed Surface facts for the selected Elemental Affinity feature, retain the single chosen damage type as a character-owned source fact, project target-side Resistance through the shared damage adjustment boundary, and project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity. |
 | Warlock Dark One's Own Luck | level-6 | character-level | subclass feature | `warlock_dark_ones_own_luck` | `.references/srd-5.2.1/classes.md:9782` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |

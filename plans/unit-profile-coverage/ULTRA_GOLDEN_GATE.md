@@ -36,11 +36,11 @@ The metric distinguishes reducer parity witnesses from MCP scenario evidence by 
 | level-1-3 | pass | 4/4 | 77 |
 | level-1-4 | pass | 4/4 | 78 |
 | level-1-5 | pass | 4/4 | 85 |
-| level-1-6 | pass | 4/4 | 86 |
-| level-1-7 | pass | 4/4 | 87 |
-| level-1-8 | pass | 4/4 | 87 |
-| level-1-9 | pass | 4/4 | 87 |
-| level-1-10 | pass | 4/4 | 88 |
+| level-1-6 | pass | 4/4 | 87 |
+| level-1-7 | pass | 4/4 | 88 |
+| level-1-8 | pass | 4/4 | 88 |
+| level-1-9 | pass | 4/4 | 88 |
+| level-1-10 | pass | 4/4 | 89 |
 
 ## Layer Results
 
@@ -162,11 +162,11 @@ Selected-identity replay is Unit identity wiring evidence. This audit keeps it s
 | level-1-3 | 148 | 148/148 | 0 |
 | level-1-4 | 149 | 149/149 | 0 |
 | level-1-5 | 174 | 174/174 | 0 |
-| level-1-6 | 177 | 177/177 | 0 |
-| level-1-7 | 182 | 182/182 | 0 |
-| level-1-8 | 183 | 183/183 | 0 |
-| level-1-9 | 191 | 190/191 | 1 |
-| level-1-10 | 196 | 195/196 | 1 |
+| level-1-6 | 178 | 178/178 | 0 |
+| level-1-7 | 183 | 183/183 | 0 |
+| level-1-8 | 184 | 184/184 | 0 |
+| level-1-9 | 192 | 191/192 | 1 |
+| level-1-10 | 197 | 196/197 | 1 |
 
 | Scope | Unit | Kind | Evidence task | Evidence owner | Parity witness join | Parity witness owners for Unit | MCP join | Required MCP flows | Missing MCP flows | Profiles |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

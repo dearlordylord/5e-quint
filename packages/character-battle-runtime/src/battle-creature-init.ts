@@ -51,6 +51,7 @@ import {
   characterSheetSpeciesTraitSpellFreeCastResources,
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
+  type CharacterSheetDruidCircleLand,
   type CharacterSheetResourceExpenditure,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
 import {
@@ -128,6 +129,7 @@ export type CharacterBuildCreatureInput = {
   readonly zeroHpLifecycle?: CharacterZeroHpLifecycleInit;
   readonly spellSlots?: readonly CharacterBattleSpellSlotState[];
   readonly bookOfShadowsPresence?: CharacterBattleBookOfShadowsPresence;
+  readonly druidCircleLand?: CharacterSheetDruidCircleLand;
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
   readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
@@ -170,6 +172,7 @@ export type CharacterSheetBattleInitInput = Omit<
   | "zeroHpLifecycle"
   | "spellSlots"
   | "bookOfShadowsPresence"
+  | "druidCircleLand"
   | "resourceExpenditures"
   | "heroicInspiration"
   | "exhaustionLevel"
@@ -553,17 +556,7 @@ export function battleCreatureInitFromCharacterBuild(
     const castsSpells = yield* characterBattleBuildCastsSpells(input);
     const spellcasting = !castsSpells
       ? undefined
-      : yield* characterSpellcasting({
-          build: input.build,
-          unitLibrary: input.unitLibrary,
-          ...(input.bookOfShadowsPresence === undefined
-            ? {}
-            : { bookOfShadowsPresence: input.bookOfShadowsPresence }),
-          ...(input.spellSlots === undefined
-            ? {}
-            : { spellSlots: input.spellSlots }),
-          resourceExpenditures: input.resourceExpenditures,
-        });
+      : yield* characterSpellcasting(input);
     const unarmedStrike = yield* characterBaseUnarmedStrikeActionOption(
       input.build,
       input.unitLibrary,
@@ -1265,8 +1258,7 @@ function characterBattlePersistedUsesRemaining(
   if (useCountExpenditure === undefined) {
     return Result.succeed(undefined);
   }
-  const resource =
-    "resource" in unit.mechanics ? unit.mechanics.resource : undefined;
+  const resource = unitRestResource(unit);
   if (resource?.kind !== "use_count") {
     return Result.succeed(undefined);
   }
@@ -1293,6 +1285,20 @@ function characterBattlePersistedUsesRemaining(
     );
   }
   return Result.succeed(Number(maxUses) - Number(useCountExpenditure.expended));
+}
+
+function unitRestResource(
+  unit: Extract<
+    UnitRecord,
+    { readonly kind: "class_feature" | "species_trait" }
+  >,
+) {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "circle_spell_recovery"
+    ? unit.mechanics.preparedSpellFreeCast.resource
+    : "resource" in unit.mechanics
+      ? unit.mechanics.resource
+      : undefined;
 }
 
 function persistedSpellAccessFreeCastUsesRemaining(

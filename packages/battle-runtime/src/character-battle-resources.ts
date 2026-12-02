@@ -20,6 +20,7 @@ import type {
   ActivationResource,
   ClassFeatureRecord,
   ClassName,
+  DruidCircleLandChoice,
   EffectAtom,
   PointPoolResource,
   SpeciesTraitSpellGrantSelection,
@@ -33,6 +34,8 @@ import {
 } from "@dnd/surface/surface/find-familiar-forms";
 import {
   numericSpellFreeCastCap,
+  circleLandPreparedSpellIds,
+  unitOwnsCircleSpellRecovery,
   speciesLineageOptionSpellGrants,
   speciesTraitSpellGrants,
   spellHasTopLevelRitualTag,
@@ -55,6 +58,7 @@ import {
   d20TestFeatureDieOwnUseResource,
   speciesTraitHasOngoingFeatureMechanics,
   requireCharacterClassLevel,
+  findCharacterClassLevel,
   parseSupportedUnitFeatureProfile,
   unitHasAttackActionAreaSaveDamageReplacementResourceShape,
   type BattleUnitSupportProfile,
@@ -464,6 +468,12 @@ export type CharacterBattleFeaturePreparedSpellInit = {
   readonly spell: SpellRecord;
 };
 
+export type CharacterBattleDruidCircleLandSpellInit = {
+  readonly sourceUnitId: UnitRecord["id"];
+  readonly land: DruidCircleLandChoice;
+  readonly spells: readonly SpellRecord[];
+};
+
 export type CharacterBattleSpellListFact = {
   readonly className: ClassName;
   readonly cantrips: readonly UnitRecord["id"][];
@@ -646,6 +656,7 @@ type CharacterBattleSpellcastingInitBase = {
   readonly cantrips: readonly SpellRecord[];
   readonly preparedSpells: readonly SpellRecord[];
   readonly featurePreparedSpells: readonly CharacterBattleFeaturePreparedSpellInit[];
+  readonly druidCircleLandSpells?: CharacterBattleDruidCircleLandSpellInit;
   readonly spellAccesses: readonly CharacterBattleSpellAccessInit[];
   readonly spellbookRitualSpellAccesses: readonly CharacterBattleSpellbookRitualSpellAccessInit[];
   readonly bookOfShadowsSpellAccesses?: readonly CharacterBattleBookOfShadowsSpellAccessInit[];
@@ -671,6 +682,7 @@ export type CharacterBattleSpellcastingState = Omit<
   | "cantrips"
   | "preparedSpells"
   | "featurePreparedSpells"
+  | "druidCircleLandSpells"
   | "spellAccesses"
   | "spellbookRitualSpellAccesses"
   | "bookOfShadowsSpellAccesses"
@@ -1296,6 +1308,9 @@ function classFeatureBattleResourceForUnit(
   if (unit.mechanics.family === "martial_arts_self_healing") {
     return unit.mechanics.resource;
   }
+  if (unit.mechanics.family === "circle_spell_recovery") {
+    return unit.mechanics.preparedSpellFreeCast.resource;
+  }
   if (unit.mechanics.family === "resource_container") {
     return activationResourceIsSupportedByBattleForUnit(
       unit,
@@ -1436,6 +1451,7 @@ function admittedSpellWithFreeCastRefs(
   castingSource: CharacterBattleAdmittedSpell["castingSource"],
   resources: readonly CharacterBattleResourceState[],
   resourceOwnership: readonly CharacterBattleResourceOwnership[],
+  circleSpellSourceUnitId?: UnitRecord["id"],
 ): CharacterBattleAdmittedSpell {
   return {
     spell,
@@ -1447,11 +1463,30 @@ function admittedSpellWithFreeCastRefs(
       return resource !== undefined &&
         ((owner.purpose.tag === "spellAccessFreeCast" &&
           owner.purpose.spellId === spell.id) ||
-          characterResourceIsSpellAccessFreeCastForSpell(owner, spell.id))
+          characterResourceIsSpellAccessFreeCastForSpell(owner, spell.id) ||
+          circleSpellFreeCastApplies(
+            owner.unit,
+            spell,
+            circleSpellSourceUnitId,
+          ))
         ? [resource.resourcePoolRef]
         : [];
     }),
   };
+}
+
+function circleSpellFreeCastApplies(
+  unit: UnitRecord,
+  spell: SpellRecord,
+  preparationSource: UnitRecord["id"] | undefined,
+): boolean {
+  return (
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "circle_spell_recovery" &&
+    unit.mechanics.preparedSpellFreeCast.sourceUnitId === preparationSource &&
+    spell.mechanics.level >=
+      unit.mechanics.preparedSpellFreeCast.minimumSpellLevel
+  );
 }
 
 export function characterSpellcastingStateInitIssue(
@@ -1461,20 +1496,78 @@ export function characterSpellcastingStateInitIssue(
     | CharacterBattleFeatureInit
   )[],
   sourceUnits: readonly UnitRecord[],
-  characterLevel: number,
+  classLevels: CharacterBattleClassLevels,
 ): string | null {
   const issues = [
     ...spellcastingAccessInitIssues(
       input,
       spellAccessUnits,
       sourceUnits,
-      characterLevel,
+      Number(characterBattleLevel(classLevels)),
     ),
+    ...druidCircleLandSpellInitIssues(input, sourceUnits, classLevels),
     ...spellSlotInitIssues(input),
     ...spellSlotExpenditureInitIssues(input),
     ...featurePreparedSpellAccessInitIssues(input, spellAccessUnits),
   ];
   return issues.length === 0 ? null : [...new Set(issues)].join("; ");
+}
+
+function druidCircleLandSpellInitIssues(
+  input: CharacterBattleSpellcastingInit,
+  sourceUnits: readonly UnitRecord[],
+  classLevels: CharacterBattleClassLevels,
+): readonly string[] {
+  const access = input.druidCircleLandSpells;
+  if (access === undefined) {
+    return sourceUnits.some(unitOwnsCircleSpellRecovery)
+      ? ["Natural Recovery requires a retained Circle Spells land choice."]
+      : [];
+  }
+  const druidLevel = findCharacterClassLevel(classLevels, "druid");
+  const grant = druidCircleLandSpellGrant(
+    sourceUnits.find((unit) => unit.id === access.sourceUnitId),
+  );
+  if (
+    input.spellcastingSource.tag !== "classSpellcasting" ||
+    input.spellcastingSource.className !== "druid" ||
+    druidLevel === undefined ||
+    grant === undefined
+  ) {
+    return ["Circle Spells require their Druid Spellcasting and source Unit."];
+  }
+  return circleSpellRosterMatches(
+    circleLandPreparedSpellIds(grant, access.land, druidLevel),
+    access.spells,
+  )
+    ? []
+    : ["Circle Spells must match the selected land and Druid level."];
+}
+
+function druidCircleLandSpellGrant(unit: UnitRecord | undefined) {
+  if (
+    unit?.kind !== "class_feature" ||
+    unit.className !== "druid" ||
+    unit.mechanics.family !== "passive"
+  )
+    return undefined;
+  return unit.mechanics.grants.find(
+    (grant) => grant.kind === "grant_land_choice_prepared_spell_access",
+  );
+}
+
+function circleSpellRosterMatches(
+  eligibleSpellIds: readonly string[],
+  spells: readonly SpellRecord[],
+): boolean {
+  const eligibleIds = new Set(eligibleSpellIds);
+  const suppliedIds = new Set<string>(spells.map((spell) => spell.id));
+  return (
+    eligibleIds.size > 0 &&
+    suppliedIds.size === eligibleIds.size &&
+    suppliedIds.size === spells.length &&
+    [...eligibleIds].every((spellId) => suppliedIds.has(spellId))
+  );
 }
 
 function spellcastingAccessInitIssues(
@@ -2092,6 +2185,8 @@ export function characterSpellcastingState(
       access,
     })),
   );
+  const circleSpells = input.druidCircleLandSpells?.spells ?? [];
+  const circleSourceUnitId = input.druidCircleLandSpells?.sourceUnitId;
   return {
     spellcastingSource:
       spellcastingSource.tag === "spellAccessOnly"
@@ -2111,7 +2206,10 @@ export function characterSpellcastingState(
     cantrips:
       spellcastingSource.tag === "spellAccessOnly"
         ? []
-        : input.cantrips.map((spell) =>
+        : distinctSpellsById([
+            ...input.cantrips,
+            ...circleSpells.filter((spell) => spell.mechanics.level === 0),
+          ]).map((spell) =>
             admittedSpellWithFreeCastRefs(
               spell,
               {
@@ -2128,10 +2226,11 @@ export function characterSpellcastingState(
     preparedSpells:
       spellcastingSource.tag === "spellAccessOnly"
         ? []
-        : preparedSpellsWithFeatureAccess(
-            input.preparedSpells,
-            input.featurePreparedSpells,
-          ).map((spell) =>
+        : distinctSpellsById([
+            ...input.preparedSpells,
+            ...input.featurePreparedSpells.map(({ spell }) => spell),
+            ...circleSpells.filter((spell) => spell.mechanics.level > 0),
+          ]).map((spell) =>
             admittedSpellWithFreeCastRefs(
               spell,
               {
@@ -2143,6 +2242,9 @@ export function characterSpellcastingState(
               },
               resources,
               resourceOwnership,
+              circleSpells.some((candidate) => candidate.id === spell.id)
+                ? circleSourceUnitId
+                : undefined,
             ),
           ),
     spellAccesses: accessEntries.map(({ source, access }, ordinal) => {
@@ -2206,16 +2308,6 @@ function unitGrantsPreparedSpellAccess(
         grant.spellId === spellId,
     )
   );
-}
-
-function preparedSpellsWithFeatureAccess(
-  preparedSpells: readonly SpellRecord[],
-  featurePreparedSpells: readonly CharacterBattleFeaturePreparedSpellInit[],
-): readonly SpellRecord[] {
-  return distinctSpellsById([
-    ...preparedSpells,
-    ...featurePreparedSpells.map((featureSpell) => featureSpell.spell),
-  ]);
 }
 
 function distinctSpellsById(

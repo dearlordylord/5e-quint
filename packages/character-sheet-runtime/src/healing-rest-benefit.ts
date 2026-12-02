@@ -616,7 +616,7 @@ export function restSpellSlotRecoveryProfileForBuild(
 
 type RestSpellSlotRecoveryMechanics = Extract<
   CharacterSheetClassFeatureFacts["mechanics"],
-  { readonly family: "rest_spell_slot_recovery" }
+  { readonly family: "rest_spell_slot_recovery" | "circle_spell_recovery" }
 >;
 type CharacterSheetRestSpellSlotRecoveryFeature =
   CharacterSheetClassFeatureFacts & {
@@ -1167,7 +1167,8 @@ function isRestSpellSlotRecoveryFeature(
   facts: CharacterSheetClassFeatureFacts,
 ): facts is Omit<CharacterSheetRestSpellSlotRecoveryFeature, "unitId"> {
   return (
-    facts.mechanics.family === "rest_spell_slot_recovery" &&
+    (facts.mechanics.family === "rest_spell_slot_recovery" ||
+      facts.mechanics.family === "circle_spell_recovery") &&
     facts.mechanics.recoveryTrigger === "short_rest" &&
     facts.mechanics.resetCadence.kind === "long_rest" &&
     facts.mechanics.recoveredSlotLevelCap.kind === "half_class_level_rounded_up"

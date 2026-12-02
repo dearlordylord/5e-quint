@@ -14,6 +14,7 @@ import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import {
   DRUID_CIRCLE_LAND_CHOICES,
+  circleLandPreparedSpellIds,
   type DruidCircleLandChoice,
   type LandChoicePreparedSpellAccessGrant,
   type UnitRecord,
@@ -362,9 +363,11 @@ export function druidCircleLandPreparedSpellAccessForBuild(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spellIds = grant.grant.spellsByLand[input.circleLand.land]
-    .filter((tier) => tier.minimumClassLevel <= druidLevel)
-    .flatMap((tier) => tier.spellIds.map(authoredUnitId));
+  const spellIds = circleLandPreparedSpellIds(
+    grant.grant,
+    input.circleLand.land,
+    druidLevel,
+  ).map(authoredUnitId);
   return Result.succeed({
     sourceUnitId: grant.sourceUnitId,
     spellcastingSourceUnitId: druidSourceUnitId.success,

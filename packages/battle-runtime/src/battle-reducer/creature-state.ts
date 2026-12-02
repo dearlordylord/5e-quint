@@ -100,10 +100,7 @@ import type {
   BattleStatBlockPresentationSource,
   CharacterBattleRuntimeContext,
 } from "../battle-runtime-context.ts";
-import {
-  characterBattleLevel,
-  type CharacterBattleClassLevels,
-} from "../character-class-level.ts";
+import { type CharacterBattleClassLevels } from "../character-class-level.ts";
 import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-known-form-runtime.ts";
 import {
   boundUnitFeatureProcedureFactsFromProfile,
@@ -1516,7 +1513,7 @@ function characterSpellcastingInitAdmission(
     creatureInit.characterUnitRefs.flatMap(({ unit }) =>
       "name" in unit && "provenance" in unit ? [unit] : [],
     ),
-    Number(characterBattleLevel(classLevels)),
+    classLevels,
   );
   if (spellcastingStateIssue !== null) {
     return {

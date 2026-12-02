@@ -1821,14 +1821,15 @@ function characterSheetUseCountResourceUnitIdForBattleResource(
   )
     return null;
   const unit = resource.ownership.unit;
-  if (ownsMartialArtsHealingResource(unit)) return unit.id;
+  if (ownsTypedSheetUseCountResource(unit)) return unit.id;
   return isCharacterSheetUseCountResourceUnitId(unit.id) ? unit.id : null;
 }
 
-function ownsMartialArtsHealingResource(unit: UnitRecord): boolean {
+function ownsTypedSheetUseCountResource(unit: UnitRecord): boolean {
   return (
     unit.kind === "class_feature" &&
-    unit.mechanics.family === "martial_arts_self_healing"
+    (unit.mechanics.family === "martial_arts_self_healing" ||
+      unit.mechanics.family === "circle_spell_recovery")
   );
 }
 

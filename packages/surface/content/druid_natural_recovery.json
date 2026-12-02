@@ -1,0 +1,36 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "druid",
+  "id": "druid_natural_recovery",
+  "kind": "class_feature",
+  "mechanics": {
+    "family": "circle_spell_recovery",
+    "preparedSpellFreeCast": {
+      "minimumSpellLevel": 1,
+      "resetCadence": {
+        "kind": "long_rest"
+      },
+      "resource": {
+        "cap": {
+          "kind": "fixed",
+          "uses": 1
+        },
+        "kind": "use_count"
+      },
+      "sourceUnitId": "druid_circle_of_the_land_spells"
+    },
+    "recoveredSlotLevelCap": {
+      "kind": "half_class_level_rounded_up",
+      "maximumSlotLevelExclusive": 6
+    },
+    "recoveryTrigger": "short_rest",
+    "resetCadence": {
+      "kind": "long_rest"
+    }
+  },
+  "name": "Natural Recovery",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 6: Natural Recovery"
+  }
+}

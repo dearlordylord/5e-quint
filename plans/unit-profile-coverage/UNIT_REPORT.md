@@ -10,25 +10,25 @@ SRD 5.2.1 is conceptually part of Classic, but it is stored separately because t
 
 | Metric | Value |
 | --- | ---: |
-| Installed collection inventory count | 470 Units |
+| Installed collection inventory count | 471 Units |
 
 ## Coverage Metrics
 
 | Metric | Covered | Percent |
 | --- | ---: | ---: |
-| Authored Surface Unit catalog admission | 469/646 | 72.6% |
-| Authored Surface executable catalog admission | 414/558 | 74.2% |
-| Installed Unit profile classification coverage | 470/470 | 100% |
-| Supported executable Unit coverage | 257/415 | 61.9% |
+| Authored Surface Unit catalog admission | 470/647 | 72.6% |
+| Authored Surface executable catalog admission | 415/559 | 74.2% |
+| Installed Unit profile classification coverage | 471/471 | 100% |
+| Supported executable Unit coverage | 258/416 | 62% |
 | QNT profile modeling coverage | 175/180 | 97.2% |
 | QNT proof coverage | 170/180 | 94.4% |
 | Runtime mapping coverage | 175/180 | 97.2% |
 | Runtime parity coverage | 175/180 | 97.2% |
 | Rules-kernel profile join coverage | 224/226 | 99.1% |
 | Rules-kernel covered profile coverage | 201/226 | 88.9% |
-| Supported Unit rules-kernel chain coverage | 198/241 | 82.2% |
-| Deterministic admission/projection coverage | 245/257 | 95.3% |
-| Selected identity replay coverage | 206/219 | 94.1% |
+| Supported Unit rules-kernel chain coverage | 198/242 | 81.8% |
+| Deterministic admission/projection coverage | 246/258 | 95.3% |
+| Selected identity replay coverage | 207/220 | 94.1% |
 | Classic non-SRD expression gate | 1/1 | 100% |
 
 ## Metric Semantics
@@ -62,7 +62,7 @@ Background, feat, spell, and class-feature groups are counted from installed Uni
 | Background Units | 4 | 0 | 0 | 0 | 4 | 0 | 0/0 | 0 | 0 |
 | Feat Units | 13 | 13 | 12 | 0 | 1 | 14 | 8/11 | 3 | 0 |
 | Spell Units | 229 | 229 | 100 | 53 | 76 | 211 | 149/149 | 0 | 0 |
-| Class-feature Units | 134 | 134 | 122 | 10 | 2 | 189 | 94/97 | 3 | 0 |
+| Class-feature Units | 135 | 135 | 123 | 10 | 2 | 193 | 95/98 | 3 | 0 |
 
 | Denominator | Rule |
 | --- | --- |
@@ -86,7 +86,7 @@ The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/prof
 | Supported Unit join status | Unit count | Units |
 | --- | ---: | --- |
 | covered | 198 | `acid_arrow`, `acid_splash`, `aid`, `alert`, `alter_self`, `animal_friendship`, `bane`, `barbarian_brutal_strike`, `barbarian_danger_sense`, `barbarian_extra_attack`, `barbarian_fast_movement`, `barbarian_feral_instinct`, `barbarian_frenzy`, `barbarian_instinctive_pounce`, `barbarian_rage`, `barbarian_reckless_attack`, `barbarian_retaliation`, `barbarian_unarmored_defense`, `bard_bardic_inspiration`, `bard_bonus_proficiencies`, `bard_cutting_words`, `bard_font_of_inspiration`, `bard_jack_of_all_trades`, `bard_magical_discoveries`, `barkskin`, `bless`, `blindness_deafness`, `blur`, `burning_hands`, `chill_touch`, `chromatic_orb`, `cleric_disciple_of_life`, `cleric_preserve_life`, `color_spray`, `command`, `cone_of_cold`, `counterspell`, `cure_wounds`, `dancing_lights`, `defense`, `dissonant_whispers`, `divine_favor`, `divine_smite`, `dragons_breath`, `druid_lands_aid`, `dwarf_dwarven_resilience`, `dwarf_dwarven_toughness`, `eldritch_blast`, `enhance_ability`, `ensnaring_strike`, `entangle`, `expeditious_retreat`, `faerie_fire`, `false_life`, `feat_archery`, `feat_boon_of_combat_prowess`, `feat_grappler`, `feat_great_weapon_fighting`, `feat_magic_initiate_cleric`, `feat_magic_initiate_druid`, `feat_magic_initiate_wizard`, `feat_savage_attacker`, `feat_two_weapon_fighting`, `feather_fall`, `fighter_action_surge`, `fighter_additional_fighting_style`, `fighter_extra_attack`, `fighter_improved_critical`, `fighter_remarkable_athlete`, `fighter_second_wind`, `fighter_tactical_master`, `fighter_tactical_mind`, `fighter_tactical_shift`, `fighter_three_extra_attacks`, `fighter_two_extra_attacks`, `fire_bolt`, `fireball`, `flame_blade`, `flame_strike`, `flaming_sphere`, `fly`, `fog_cloud`, `grease`, `guidance`, `guiding_bolt`, `haste`, `healing_word`, `heat_metal`, `hellish_rebuke`, `heroism`, `hex`, `hideous_laughter`, `hold_monster`, `hold_person`, `hunters_mark`, `hypnotic_pattern`, `ice_knife`, `inflict_wounds`, `invisibility`, `jump`, `lesser_restoration`, `light`, `lightning_bolt`, `longstrider`, `mage_armor`, `magic_missile`, `magic_weapon`, `mass_cure_wounds`, `mass_healing_word`, `mastery_cleave`, `mastery_graze`, `mastery_sap`, `mastery_slow`, `mastery_topple`, `mirror_image`, `monk_deflect_attacks`, `monk_evasion`, `monk_extra_attack`, `monk_heightened_focus`, `monk_martial_arts`, `monk_open_hand_technique`, `monk_self_restoration`, `monk_slow_fall`, `monk_stunning_strike`, `monk_unarmored_defense`, `monk_unarmored_movement`, `mycelium_step`, `orc_adrenaline_rush`, `orc_relentless_endurance`, `paladin_abjure_foes`, `paladin_extra_attack`, `paladin_lay_on_hands`, `paladin_paladins_smite`, `paladin_sacred_weapon`, `poison_spray`, `produce_flame`, `protection_from_energy`, `protection_from_evil_and_good`, `protection_from_poison`, `ranger_defensive_tactics`, `ranger_extra_attack`, `ranger_hunters_lore`, `ranger_hunters_prey`, `ranger_roving`, `ray_of_enfeeblement`, `ray_of_frost`, `ray_of_sickness`, `resistance`, `rogue_cunning_action`, `rogue_cunning_strike`, `rogue_evasion`, `rogue_sneak_attack`, `rogue_steady_aim`, `rogue_supreme_sneak`, `rogue_uncanny_dodge`, `sacred_flame`, `sanctuary`, `scorching_ray`, `searing_smite`, `see_invisibility`, `shatter`, `shield`, `shield_of_faith`, `shillelagh`, `shining_smite`, `shocking_grasp`, `sleep`, `slow`, `sorcerer_draconic_resilience`, `sorcerer_innate_sorcery`, `sorcerous_burst`, `spare_the_dying`, `species_dragonborn_breath_weapon`, `species_dragonborn_damage_resistance`, `species_dragonborn_draconic_flight`, `species_elf_fey_ancestry`, `species_gnome_gnomish_cunning`, `species_goliath_large_form`, `species_goliath_powerful_build`, `species_halfling_brave`, `species_tiefling_fiendish_legacy`, `species_tiefling_otherworldly_presence`, `spider_climb`, `spiritual_weapon`, `starry_wisp`, `thunderwave`, `true_strike`, `vampiric_touch`, `vicious_mockery`, `warding_bond`, `warlock_dark_ones_blessing`, `warlock_dark_ones_own_luck`, `warlock_magical_cunning`, `web`, `wizard_arcane_recovery`, `wizard_memorize_spell`, `wizard_potent_cantrip`, `wizard_ritual_adept` |
-| mapped-open | 43 | `barbarian_ability_score_improvement_l4`, `barbarian_primal_knowledge`, `barbarian_weapon_mastery`, `bard_ability_score_improvement_l4`, `bard_expertise`, `cleric_ability_score_improvement_l4`, `cleric_channel_divinity`, `cleric_divine_order`, `cleric_life_domain_spells`, `druid_ability_score_improvement_l4`, `druid_circle_of_the_land_spells`, `druid_primal_order`, `fighter_ability_score_improvement_l4`, `fighter_fighting_style`, `fighter_weapon_mastery`, `misty_step`, `monk_ability_score_improvement_l4`, `monk_uncanny_metabolism`, `monk_wholeness_of_body`, `paladin_ability_score_improvement_l4`, `paladin_channel_divinity`, `paladin_fighting_style`, `paladin_oath_of_devotion_spells`, `paladin_weapon_mastery`, `ranger_ability_score_improvement_l4`, `ranger_ability_score_improvement_l8`, `ranger_deft_explorer`, `ranger_expertise`, `ranger_fighting_style`, `ranger_weapon_mastery`, `rogue_ability_score_improvement_l10`, `rogue_ability_score_improvement_l4`, `rogue_expertise`, `rogue_weapon_mastery`, `sorcerer_ability_score_improvement_l4`, `sorcerer_draconic_spells`, `warlock_ability_score_improvement_l4`, `warlock_contact_patron`, `warlock_eldritch_invocations`, `warlock_fiend_spells`, `warlock_pact_magic`, `wizard_ability_score_improvement_l4`, `wizard_scholar` |
+| mapped-open | 44 | `barbarian_ability_score_improvement_l4`, `barbarian_primal_knowledge`, `barbarian_weapon_mastery`, `bard_ability_score_improvement_l4`, `bard_expertise`, `cleric_ability_score_improvement_l4`, `cleric_channel_divinity`, `cleric_divine_order`, `cleric_life_domain_spells`, `druid_ability_score_improvement_l4`, `druid_circle_of_the_land_spells`, `druid_natural_recovery`, `druid_primal_order`, `fighter_ability_score_improvement_l4`, `fighter_fighting_style`, `fighter_weapon_mastery`, `misty_step`, `monk_ability_score_improvement_l4`, `monk_uncanny_metabolism`, `monk_wholeness_of_body`, `paladin_ability_score_improvement_l4`, `paladin_channel_divinity`, `paladin_fighting_style`, `paladin_oath_of_devotion_spells`, `paladin_weapon_mastery`, `ranger_ability_score_improvement_l4`, `ranger_ability_score_improvement_l8`, `ranger_deft_explorer`, `ranger_expertise`, `ranger_fighting_style`, `ranger_weapon_mastery`, `rogue_ability_score_improvement_l10`, `rogue_ability_score_improvement_l4`, `rogue_expertise`, `rogue_weapon_mastery`, `sorcerer_ability_score_improvement_l4`, `sorcerer_draconic_spells`, `warlock_ability_score_improvement_l4`, `warlock_contact_patron`, `warlock_eldritch_invocations`, `warlock_fiend_spells`, `warlock_pact_magic`, `wizard_ability_score_improvement_l4`, `wizard_scholar` |
 
 ### Rules-Kernel Profile Join Gaps
 
@@ -133,6 +133,7 @@ The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/prof
 | `cleric_life_domain_spells` | mapped-open | `character-sheet.class-feature-prepared-spell-access` (mapped-open) | _plan-update-required_ |
 | `druid_ability_score_improvement_l4` | mapped-open | `character-creation.class-feature-feat-choice` (mapped-open) | _plan-update-required_ |
 | `druid_circle_of_the_land_spells` | mapped-open | `character-sheet.druid-circle-land-spell-access` (mapped-open) | _plan-update-required_ |
+| `druid_natural_recovery` | mapped-open | `character-sheet.druid-circle-land-spell-access` (mapped-open) | _plan-update-required_ |
 | `druid_primal_order` | mapped-open | `character-creation.class-feature-option-projection` (mapped-open) | _plan-update-required_ |
 | `fighter_ability_score_improvement_l4` | mapped-open | `character-creation.class-feature-feat-choice` (mapped-open) | _plan-update-required_ |
 | `fighter_fighting_style` | mapped-open | `character-creation.class-feature-feat-choice` (mapped-open), `character-creation.fighter-fighting-style-advancement-replacement` (mapped-open) | _plan-update-required_ |
@@ -217,6 +218,7 @@ The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/prof
 | `druid_ability_score_improvement_l4` | srd-5.2.1 | `character-creation.class-feature-feat-choice`, `character-creation.feat-grant-occurrences` |
 | `druid_circle_of_the_land_spells` | srd-5.2.1 | `character-sheet.druid-circle-land-spell-access` |
 | `druid_lands_aid` | srd-5.2.1 | `unit-feature.magic-action-area-save-damage-healing` |
+| `druid_natural_recovery` | srd-5.2.1 | `character-sheet.druid-circle-land-spell-access`, `character-sheet.short-rest-spell-slot-recovery`, `character-sheet.class-feature-use-count-resource`, `battle.spell-access-source-scoped-casting` |
 | `druid_natures_ward` | srd-5.2.1 | `character-sheet.passive-defense-projection` |
 | `druid_primal_order` | srd-5.2.1 | `character-creation.class-feature-option-projection` |
 | `monk_martial_arts` | srd-5.2.1 | `unit-feature.martial-arts-attack-projection` |
@@ -945,6 +947,7 @@ This raw inventory lists authored Surface records that are absent from the insta
 | `druid_ability_score_improvement_l4` | `character-creation.class-feature-feat-choice`, `character-creation.feat-grant-occurrences` | FEATURE-563 | `packages/character-creation-runtime/src/repeated-feat-grants.test.ts` |
 | `druid_circle_of_the_land_spells` | `character-sheet.druid-circle-land-spell-access` | L12G-FOLLOWUP-DRUID-CIRCLE-LAND-SPELL-ACCESS | `packages/character-sheet-runtime/src/druid-features.test.ts` |
 | `druid_lands_aid` | `unit-feature.magic-action-area-save-damage-healing` | L13UG-A16 | `packages/battle-runtime/src/unit-profile-admission-level3-heal-damage-features.test.ts` |
+| `druid_natural_recovery` | `character-sheet.druid-circle-land-spell-access`, `character-sheet.short-rest-spell-slot-recovery`, `character-sheet.class-feature-use-count-resource`, `battle.spell-access-source-scoped-casting` | GH573-DRUID-NATURAL-RECOVERY | `packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts` |
 | `druid_natures_ward` | `character-sheet.passive-defense-projection` | L110D-08-LAND-AND-FIEND-RESISTANCES | `packages/character-sheet-runtime/src/passive-defenses.test.ts` |
 | `druid_primal_order` | `character-creation.class-feature-option-projection` | AT-L1-06 | `packages/character-creation-runtime/src/index.test.ts` |
 | `monk_martial_arts` | `unit-feature.martial-arts-attack-projection` | SRDINV73A | `packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts` |
@@ -1319,6 +1322,7 @@ This raw inventory lists authored Surface records that are absent from the insta
 | `cleric_preserve_life` | `unit-feature.magic-action-healing-pool` | L3PUTB-04 | `packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts` |
 | `druid_circle_of_the_land_spells` | `character-sheet.druid-circle-land-spell-access` | B4-CLASS-FEATURE-IDENTITY-BATCH-1 | `packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts` |
 | `druid_lands_aid` | `unit-feature.magic-action-area-save-damage-healing` | L3PUTB-08-DRUID-LANDS-AID-RUNTIME | `packages/battle-runtime/src/druid-lands-aid-selected-identity.mbt.test.ts` |
+| `druid_natural_recovery` | `character-sheet.druid-circle-land-spell-access`, `character-sheet.short-rest-spell-slot-recovery`, `character-sheet.class-feature-use-count-resource`, `battle.spell-access-source-scoped-casting` | GH573-DRUID-NATURAL-RECOVERY | `packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts` |
 | `druid_natures_ward` | `character-sheet.passive-defense-projection` | L110D-08-LAND-AND-FIEND-RESISTANCES | `packages/character-sheet-runtime/src/passive-defenses.test.ts` |
 | `druid_primal_order` | `character-creation.class-feature-option-projection` | L1D2-CLERIC-DRUID-ORDER | `packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts` |
 | `monk_martial_arts` | `unit-feature.martial-arts-attack-projection` | L1D2-MONK-MARTIAL-ARTS-SCALING | `packages/battle-runtime/src/monk-martial-arts-selected-identity.mbt.test.ts` |

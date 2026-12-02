@@ -8039,7 +8039,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 194,
+      "count": 195,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -8094,6 +8094,7 @@
         "druid_ability_score_improvement_l4",
         "druid_circle_of_the_land_spells",
         "druid_lands_aid",
+        "druid_natural_recovery",
         "druid_primal_order",
         "eldritch_blast",
         "enhance_ability",
@@ -8403,24 +8404,24 @@
       "numerator": 930,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 531,
-        "accepted-no-battle-effect": 399
+        "accepted": 532,
+        "accepted-no-battle-effect": 398
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 132,
-      "numerator": 120,
-      "percent": "90.9%"
+      "denominator": 133,
+      "numerator": 121,
+      "percent": "91%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 132,
-      "numerator": 132,
+      "denominator": 133,
+      "numerator": 133,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 192,
+      "denominator": 193,
       "numerator": 154,
-      "percent": "80.2%"
+      "percent": "79.8%"
     },
     "strictFinalSupport": {
       "denominator": 340,
@@ -8428,13 +8429,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 309,
-      "numerator": 194,
-      "percent": "62.8%"
+      "denominator": 310,
+      "numerator": 195,
+      "percent": "62.9%"
     },
     "strictTargetClosure": {
-      "denominator": 309,
-      "numerator": 309,
+      "denominator": 310,
+      "numerator": 310,
       "percent": "100%"
     }
   },
@@ -8948,49 +8949,6 @@
           }
         ],
         "unitId": "druid_elemental_fury"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future-owner-before-SDK character-sheet-runtime Natural Recovery rest feature owner plus existing Spell Slot and Circle Spells owners",
-              "reason": "SRD Natural Recovery grants a once-per-Long-Rest no-slot cast of a prepared level 1+ spell from Circle Spells, and separately lets the Druid recover expended Spell Slots when finishing a Short Rest with a combined slot-level budget of half Druid level rounded up and no recovered slot at level 6 or higher. Existing character-sheet.short-rest-spell-slot-recovery and character-sheet.class-feature-long-rest-use-state owners cover shared Spell Slot refund and Long Rest use-state patterns, while character-sheet.druid-circle-land-spell-access owns selected-land prepared Spell Access. They do not admit a selected level-6 Circle of the Land feature that combines the no-slot Circle Spell cast resource, Druid-level recovery budget, Short Rest trigger, and Long Rest reset. A future owner must consume typed Surface facts for the selected Natural Recovery feature, existing Circle Spells prepared access, existing Druid class level, and existing Spell Slot expenditure state, then update the canonical Character Sheet Spell Slot owner and rest-feature use state without adding duplicate Spell Slot state, prepared Spell Access, subclass selection state, or dispatching on Druid, Circle of the Land, Natural Recovery, or spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid Natural Recovery",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "nextAction": "SRD Natural Recovery grants a once-per-Long-Rest no-slot cast of a prepared level 1+ spell from Circle Spells, and separately lets the Druid recover expended Spell Slots when finishing a Short Rest with a combined slot-level budget of half Druid level rounded up and no recovered slot at level 6 or higher. Existing character-sheet.short-rest-spell-slot-recovery and character-sheet.class-feature-long-rest-use-state owners cover shared Spell Slot refund and Long Rest use-state patterns, while character-sheet.druid-circle-land-spell-access owns selected-land prepared Spell Access. They do not admit a selected level-6 Circle of the Land feature that combines the no-slot Circle Spell cast resource, Druid-level recovery budget, Short Rest trigger, and Long Rest reset. A future owner must consume typed Surface facts for the selected Natural Recovery feature, existing Circle Spells prepared access, existing Druid class level, and existing Spell Slot expenditure state, then update the canonical Character Sheet Spell Slot owner and rest-feature use state without adding duplicate Spell Slot state, prepared Spell Access, subclass selection state, or dispatching on Druid, Circle of the Land, Natural Recovery, or spell authored identity.",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:druid_natural_recovery",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Druid Natural Recovery",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:druid_natural_recovery",
-            "levelBand": "level-6",
-            "nextAction": "SRD Natural Recovery grants a once-per-Long-Rest no-slot cast of a prepared level 1+ spell from Circle Spells, and separately lets the Druid recover expended Spell Slots when finishing a Short Rest with a combined slot-level budget of half Druid level rounded up and no recovered slot at level 6 or higher. Existing character-sheet.short-rest-spell-slot-recovery and character-sheet.class-feature-long-rest-use-state owners cover shared Spell Slot refund and Long Rest use-state patterns, while character-sheet.druid-circle-land-spell-access owns selected-land prepared Spell Access. They do not admit a selected level-6 Circle of the Land feature that combines the no-slot Circle Spell cast resource, Druid-level recovery budget, Short Rest trigger, and Long Rest reset. A future owner must consume typed Surface facts for the selected Natural Recovery feature, existing Circle Spells prepared access, existing Druid class level, and existing Spell Slot expenditure state, then update the canonical Character Sheet Spell Slot owner and rest-feature use state without adding duplicate Spell Slot state, prepared Spell Access, subclass selection state, or dispatching on Druid, Circle of the Land, Natural Recovery, or spell authored identity.",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 4541,
-              "lineStart": 4536,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "druid_natural_recovery"
       },
       {
         "inventoryAccounting": [
@@ -14155,9 +14113,9 @@
     "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 192,
+        "denominator": 193,
         "numerator": 154,
-        "percent": "80.2%"
+        "percent": "79.8%"
       }
     },
     "units": [
@@ -15656,6 +15614,73 @@
           }
         ],
         "unitId": "druid_lands_aid"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
+                "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet projects retained class-feature always-prepared Spell Access without duplicating class prepared-spell state"
+              }
+            ],
+            "profileId": "character-sheet.druid-circle-land-spell-access",
+            "profileKind": "character-sheet",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet Spell Slot, created Spell Slot, Pact Slot, Arcane Recovery, and Magical Cunning transitions"
+              }
+            ],
+            "profileId": "character-sheet.short-rest-spell-slot-recovery",
+            "profileKind": "character-sheet",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle source-scoped Magic Initiate and species trait cantrip and prepared casting with independent free-cast and slot cast options"
+              }
+            ],
+            "profileId": "battle.spell-access-source-scoped-casting",
+            "profileKind": "spell-invocation",
+            "qntOwners": [
+              "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
+            ]
+          }
+        ],
+        "unitId": "druid_natural_recovery"
       },
       {
         "joinStatus": "mapped-open",
@@ -19775,18 +19800,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 220,
-      "numerator": 220,
+      "denominator": 221,
+      "numerator": 221,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 23,
-      "witness-present": 197
+      "witness-present": 198
     },
     "rowsByStatus": {
       "not-applicable": 23,
       "not-required": 89,
-      "witness-present": 197
+      "witness-present": 198
     }
   },
   "sourceArtifacts": {
@@ -21335,7 +21360,7 @@
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
       "profile-subset-supported": 26,
-      "supported-profile": 194,
+      "supported-profile": 195,
       "unsupported-profile": 89
     },
     "groupsByStatus": {
@@ -21345,9 +21370,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 38,
       "closed-runtime-detached-table-adjudication": 59,
-      "supported-profile": 194
+      "supported-profile": 195
     },
     "nonSupportedFrontier": 115,
-    "strictDenominator": 309
+    "strictDenominator": 310
   }
 }

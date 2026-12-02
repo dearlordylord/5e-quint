@@ -6563,6 +6563,12 @@ function supportedCharacterBuildResourceForUnit(
   if (mechanics.family === "martial_arts_self_healing") {
     return { unitId: unit.id, resource: mechanics.resource };
   }
+  if (mechanics.family === "circle_spell_recovery") {
+    return {
+      unitId: unit.id,
+      resource: mechanics.preparedSpellFreeCast.resource,
+    };
+  }
   const restExhaustionActivation = shortRestExhaustionActivation(mechanics);
   if (restExhaustionActivation !== undefined) {
     return { unitId: unit.id, resource: restExhaustionActivation.resource };
