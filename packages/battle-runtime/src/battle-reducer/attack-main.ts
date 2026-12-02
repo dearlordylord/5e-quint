@@ -105,6 +105,7 @@ import {
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
 } from "./weapon-mastery-uses.ts";
 import {
+  FOLLOW_UP_ATTACK_PROCEDURES,
   resolveTriggeredUsesAfterAttackDamage,
   triggeredUseFillsArePresent,
   triggeredUseFillsNameAttack,
@@ -3393,32 +3394,35 @@ function resolveFollowUpAttackTurn(
 ): FollowUpAttackOutcome {
   const { procedure, then, ...attack } = input;
   const made = { ...attack, hitUsesAfterDamage: then };
-  return Match.value(procedure).pipe(
-    Match.when("weaponMasteryCleave", () =>
-      makeFollowUpAttack(
-        {
-          ...made,
-          fills: fillsWithoutDamageRollPenaltyRollsOf(
-            input.fills,
-            HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
-          ),
-        },
+  return makeFollowUpAttack(
+    {
+      ...made,
+      fills: fillsWithoutOtherFollowUpAttackPenaltyRolls(
+        input.fills,
         procedure,
       ),
-    ),
-    Match.when("huntersPreyHordeBreaker", () =>
-      makeFollowUpAttack(
-        {
-          ...made,
-          fills: fillsWithoutDamageRollPenaltyRollsOf(
-            input.fills,
-            WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
-          ),
-        },
-        procedure,
+    },
+    procedure,
+  );
+}
+
+/**
+ * The fills without the source damage roll penalty rolls of every other
+ * follow-up attack's damage roll: each follow-up attack takes only its own.
+ */
+function fillsWithoutOtherFollowUpAttackPenaltyRolls(
+  fills: readonly BattleFill[],
+  procedure: FollowUpAttackProcedure,
+): readonly BattleFill[] {
+  return FOLLOW_UP_ATTACK_PROCEDURES.filter(
+    (other) => other !== procedure,
+  ).reduce(
+    (kept, other) =>
+      fillsWithoutDamageRollPenaltyRollsOf(
+        kept,
+        followUpAttackDamageHoleIdentity(other).holeId,
       ),
-    ),
-    Match.exhaustive,
+    fills,
   );
 }
 

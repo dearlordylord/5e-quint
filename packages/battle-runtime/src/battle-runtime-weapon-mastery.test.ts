@@ -126,7 +126,10 @@ import {
 } from "./battle-reducer/attack-roll.ts";
 import { CLEAVE_SECOND_TARGET_FACT_QUESTION } from "./procedure-admission/follow-up-attack.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
-import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
+import {
+  resolveHuntersPreyHordeBreakerContinuation,
+  resolveWeaponMasteryCleaveContinuation,
+} from "./battle-reducer/attack-main.ts";
 import {
   battleUnitRefWithSupportProfiles,
   speciesHalflingLuckUnitId,
@@ -2559,6 +2562,149 @@ describe("battle runtime: Weapon Mastery", () => {
     expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(36));
   });
 
+  test("Weapon Mastery Cleave's attack offers an attack damage rider on the second target", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-weapon-mastery-cleave-colossus-slayer"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "ranger", level: 3 }],
+          characterUnitRefs: [
+            ...masteryCleaveUnitRefs(),
+            huntersPreyUnitRef("colossusSlayer"),
+          ],
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        characterSeed({
+          combatantId: skeletonId,
+          displayName: "Wounded Second Target",
+          initiative: 9,
+          currentHp: 30,
+          maxHp: 40,
+          attack: null,
+        }),
+      ],
+    });
+    const { state } = session;
+    const subject = fighterAttackSubject(state, "Greataxe");
+    const cleaveDamage = cleaveDamageHoleAfterPrimaryHit(state, subject);
+    // Colossus Slayer is offered on Cleave's hit, since the second target is
+    // missing Hit Points.
+    expect(cleaveDamage.hole).toMatchObject({
+      attackDamageRiders: [
+        {
+          attackerId: fighterId,
+          optional: true,
+          damage: { dice: 1, dieSize: 8, damageType: "slashing" },
+        },
+      ],
+    });
+    const rider =
+      "attackDamageRiders" in cleaveDamage.hole
+        ? cleaveDamage.hole.attackDamageRiders?.[0]
+        : undefined;
+    if (rider === undefined) throw new Error("Expected Colossus Slayer.");
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...cleaveDamage.fills,
+          damageRollFillWithGroups(
+            cleaveDamage.hole,
+            [[1], [2]],
+            [rider.procedureRef],
+          ),
+        ],
+      }),
+    );
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(27));
+    expect(
+      resolved.state.currentTurnResources.attackDamageRidersUsedThisTurn,
+    ).toEqual([expect.objectContaining({ procedureRef: rider.procedureRef })]);
+  });
+
+  test("Weapon Mastery Cleave's attack opens the second target's attack-hit Reaction window", () => {
+    const state = startBattleRight({
+      battleId: battleId("battle-weapon-mastery-cleave-attack-hit-reaction"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: masteryCleaveUnitRefs(),
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        characterSeed({
+          combatantId: skeletonId,
+          displayName: "Cleave Reaction Target",
+          initiative: 9,
+          classLevels: [{ className: "rogue", level: 5 }],
+          attack: null,
+          unitFeatures: [
+            characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
+              { className: "rogue", level: classLevel(5) },
+            ]),
+          ],
+          characterUnitRefs: [reactionModifierUnitRef("rogue_uncanny_dodge")],
+        }),
+      ],
+    });
+    const subject = fighterAttackSubject(state, "Greataxe");
+    const awaitingAttackHit = cleaveDamageHoleAfterPrimaryHitOrWindow(
+      state,
+      subject,
+    );
+    expect(awaitingAttackHit.result).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { kind: "interruptDecision", trigger: "attackHit" },
+      },
+    });
+    if (awaitingAttackHit.result.tag !== "needsHoles") {
+      throw new Error("Expected Cleave's attack-hit Reaction window.");
+    }
+    const attackHitInterrupt = requireHole(
+      awaitingAttackHit.result,
+      "interruptDecision",
+    );
+    const afterAttackHit = resolveBattleInterrupt({
+      state: awaitingAttackHit.result.state,
+      fill: interruptDecisionFill(attackHitInterrupt, {
+        kind: "decline",
+        responderId: skeletonId,
+      }),
+    });
+    if (afterAttackHit.tag !== "needsHoles") {
+      throw new Error("Expected Cleave's damage after the Reaction window.");
+    }
+    const cleaveDamage = requireHole(afterAttackHit, "rolledDice");
+    expect(cleaveDamage).toMatchObject({
+      label: "Cleave damage (1d12-slashing)",
+    });
+    const attack = attackActionOptionForSubject(state, subject);
+    if (attack === undefined) throw new Error("Expected the Greataxe attack.");
+    const resolved = requireResolved(
+      resolveWeaponMasteryCleaveContinuation({
+        state: afterAttackHit.state,
+        subject,
+        firstTargetId: goblinId,
+        attack,
+        fills: [
+          ...awaitingAttackHit.fills,
+          damageRollFillWithGroups(cleaveDamage, [[1]]),
+        ],
+        handledInterruptTrigger: "attackHit",
+      }),
+    );
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBeLessThan(
+      state.combatants.get(skeletonId)?.hp ?? 0,
+    );
+  });
+
   test("Weapon Mastery Cleave second-hit damage requests Concentration before applying damage", () => {
     const baseState = startBattleRight({
       battleId: battleId("battle-weapon-mastery-cleave-concentration"),
@@ -4771,6 +4917,21 @@ function cleaveDamageHoleAfterPrimaryHit(
   readonly hole: Extract<BattleHole, { readonly kind: "rolledDice" }>;
   readonly fills: readonly BattleFill[];
 } {
+  const { result, fills } = cleaveDamageHoleAfterPrimaryHitOrWindow(
+    state,
+    subject,
+  );
+  return { hole: requireHole(result, "rolledDice"), fills };
+}
+
+/** What Cleave's hit asks for next: its damage, or a Reaction to the hit. */
+function cleaveDamageHoleAfterPrimaryHitOrWindow(
+  state: BattleState,
+  subject: ReturnType<typeof fighterAttackSubject>,
+): {
+  readonly result: ReturnType<typeof resolveBattleSubject>;
+  readonly fills: readonly BattleFill[];
+} {
   const primaryTarget = attackInitialTargetHole(state, subject);
   const primaryRoll = attackRollHoleAfterTarget(
     state,
@@ -4830,10 +4991,7 @@ function cleaveDamageHoleAfterPrimaryHit(
   );
   const rolled = [...targeted, attackRollFill(cleaveRoll, hit)];
   return {
-    hole: requireHole(
-      resolveBattleSubject({ state, subject, fills: rolled }),
-      "rolledDice",
-    ),
+    result: resolveBattleSubject({ state, subject, fills: rolled }),
     fills: rolled,
   };
 }

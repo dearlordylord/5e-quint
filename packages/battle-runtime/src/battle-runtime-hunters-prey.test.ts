@@ -1100,6 +1100,8 @@ describe("battle runtime: Hunter's Prey", () => {
             huntersPreyUnitRef("hordeBreaker"),
             combatProwessBattleUnitRef(),
           ],
+          // Boon of Combat Prowess is an Epic Boon (Level 19+).
+          classLevels: [{ className: "ranger", level: 19 }],
           attack: testLongswordAttack(),
         }),
         statBlockCreatureInit({ initiative: 10 }),
