@@ -1,4 +1,4 @@
-import { Effect, Option, Result } from "effect";
+import { Effect, Option, Result, Semaphore } from "effect";
 import {
   mkdirSync,
   mkdtempSync,
@@ -16,10 +16,8 @@ import {
   SRD_SURFACE_PUBLICATION_FILE_NAMES,
   type SurfacePublicationArtifacts,
 } from "./publication-artifacts.ts";
-import {
-  LEASE_FAILURE_PHASES,
-  makeSurfacePublicationStore,
-} from "./publication-store.ts";
+import { makeSurfacePublicationStore } from "./publication-store.ts";
+import { PUBLICATION_LEAF, LEASE_FAILURE_PHASES } from "./publication-lease.ts";
 
 type StoreInput = Parameters<typeof makeSurfacePublicationStore>[0];
 type FileSystem = NonNullable<StoreInput["fileSystem"]>;
@@ -86,14 +84,11 @@ function memoryFileSystem() {
         throw new Error(`cannot unlink ${path}`);
       entries.delete(path);
     },
-    removeDirectory: (path) => {
-      if (list(path).length > 0)
-        throw new Error(`cannot remove populated directory ${path}`);
-      entries.delete(path);
-    },
   };
   return { fileSystem, entries };
 }
+
+const memoryLease = Semaphore.makeUnsafe(1);
 
 const memoryStore = (
   fileSystem: FileSystem,
@@ -102,45 +97,51 @@ const memoryStore = (
   makeSurfacePublicationStore({
     parent: ROOT,
     fileSystem,
+    lease: {
+      hold: (_identity, operation) => memoryLease.withPermits(1)(operation),
+    },
     acquireArtifacts: Effect.succeed(artifacts),
   });
 
 describe("Surface publication store", () => {
-  it("writes alternating owned directories and resolves the public pair", async () => {
-    const parent = mkdtempSync(join(tmpdir(), "surface-publication-"));
-    try {
-      const first = makeSurfacePublicationStore({
-        parent,
-        acquireArtifacts: Effect.succeed(OLD_ARTIFACTS),
-      });
-      const next = makeSurfacePublicationStore({
-        parent,
-        acquireArtifacts: Effect.succeed(NEW_ARTIFACTS),
-      });
-      await expect(Effect.runPromise(first("read"))).resolves.toEqual({
-        kind: "read",
-        artifacts: Option.none(),
-      });
-      await Effect.runPromise(first("publish"));
-      const publicPath = join(parent, "publication");
-      const firstTarget = readlinkSync(publicPath);
-      await Effect.runPromise(next("publish"));
-      expect(readlinkSync(publicPath)).not.toBe(firstTarget);
-      expect(
-        readFileSync(
-          join(publicPath, SRD_SURFACE_PUBLICATION_FILE_NAMES.schema),
-        ),
-      ).toEqual(NEW_ARTIFACTS.schema);
-      await expect(Effect.runPromise(next("read"))).resolves.toEqual({
-        kind: "read",
-        artifacts: Option.some(NEW_ARTIFACTS),
-      });
-      await Effect.runPromise(first("publish"));
-      expect(readlinkSync(publicPath)).toBe(firstTarget);
-    } finally {
-      rmSync(parent, { recursive: true, force: true });
-    }
-  });
+  it.skipIf(process.platform !== "linux")(
+    "writes alternating owned directories and resolves the public pair",
+    async () => {
+      const parent = mkdtempSync(join(tmpdir(), "surface-publication-"));
+      try {
+        const first = makeSurfacePublicationStore({
+          parent,
+          acquireArtifacts: Effect.succeed(OLD_ARTIFACTS),
+        });
+        const next = makeSurfacePublicationStore({
+          parent,
+          acquireArtifacts: Effect.succeed(NEW_ARTIFACTS),
+        });
+        await expect(Effect.runPromise(first("read"))).resolves.toEqual({
+          kind: "read",
+          artifacts: Option.none(),
+        });
+        await Effect.runPromise(first("publish"));
+        const publicPath = join(parent, "publication");
+        const firstTarget = readlinkSync(publicPath);
+        await Effect.runPromise(next("publish"));
+        expect(readlinkSync(publicPath)).not.toBe(firstTarget);
+        expect(
+          readFileSync(
+            join(publicPath, SRD_SURFACE_PUBLICATION_FILE_NAMES.schema),
+          ),
+        ).toEqual(NEW_ARTIFACTS.schema);
+        await expect(Effect.runPromise(next("read"))).resolves.toEqual({
+          kind: "read",
+          artifacts: Option.some(NEW_ARTIFACTS),
+        });
+        await Effect.runPromise(first("publish"));
+        expect(readlinkSync(publicPath)).toBe(firstTarget);
+      } finally {
+        rmSync(parent, { recursive: true, force: true });
+      }
+    },
+  );
 
   it.each([
     ["before slot completion", "write", OLD_ARTIFACTS],
@@ -179,13 +180,18 @@ describe("Surface publication store", () => {
         operation,
       });
 
-      await expect(Effect.runPromise(original("read"))).resolves.toEqual({
+      await expect(Effect.runPromise(original("inspect"))).resolves.toEqual({
         kind: "read",
         artifacts: Option.some(visible),
       });
       expect(entries.has(STAGING_PATH)).toBe(
         point === "before swapping the public link",
       );
+      await expect(Effect.runPromise(original("read"))).resolves.toEqual({
+        kind: "read",
+        artifacts: Option.some(visible),
+      });
+      expect(entries.has(STAGING_PATH)).toBe(false);
       await Effect.runPromise(
         memoryStore(fileSystem, NEW_ARTIFACTS)("publish"),
       );
@@ -225,7 +231,7 @@ describe("Surface publication store", () => {
       NEW_ARTIFACTS,
     );
     const recovery = await Effect.runPromise(
-      Effect.result(failingRecovery("publish")),
+      Effect.result(failingRecovery("recover")),
     );
     expect(Result.isFailure(recovery) && recovery.failure).toMatchObject({
       kind: "fileSystem",
@@ -239,29 +245,29 @@ describe("Surface publication store", () => {
     });
   });
 
-  it("cleans up a partial ownership marker from its own failed creation", async () => {
+  it("resumes a reserved slot after interruption before directory creation", async () => {
     const { fileSystem, entries } = memoryFileSystem();
     const original = memoryStore(fileSystem, OLD_ARTIFACTS);
     await Effect.runPromise(original("publish"));
     const alternate = join(ROOT, ".surface-publication-b");
-    const truncatedMarker = memoryStore(
+    const interruptedSetup = memoryStore(
       {
         ...fileSystem,
-        write: (path, bytes) => {
-          fileSystem.write(path, bytes.subarray(0, 3));
-          throw new Error("interrupted marker write");
+        createDirectory: () => {
+          throw new Error("interrupted before directory creation");
         },
       },
       NEW_ARTIFACTS,
     );
     const result = await Effect.runPromise(
-      Effect.result(truncatedMarker("publish")),
+      Effect.result(interruptedSetup("publish")),
     );
     expect(Result.isFailure(result) && result.failure).toMatchObject({
       kind: "fileSystem",
-      operation: "write",
+      operation: "createDirectory",
     });
     expect(entries.has(alternate)).toBe(false);
+    expect(entries.has(alternate + ".owner")).toBe(true);
     await expect(Effect.runPromise(original("read"))).resolves.toEqual({
       kind: "read",
       artifacts: Option.some(OLD_ARTIFACTS),
@@ -284,14 +290,45 @@ describe("Surface publication store", () => {
     const result = await Effect.runPromise(Effect.result(original("publish")));
     expect(Result.isFailure(result) && result.failure).toEqual({
       kind: "invalidEntry",
-      path: join(ROOT, inactive, ".surface-publication-owner"),
+      path: join(ROOT, inactive),
     });
     expect(entries).toEqual(savedEntries);
-    await expect(Effect.runPromise(original("read"))).resolves.toEqual({
+    await expect(Effect.runPromise(original("inspect"))).resolves.toEqual({
       kind: "read",
       artifacts: Option.some(OLD_ARTIFACTS),
     });
     expect(entries).toEqual(savedEntries);
+  });
+
+  it("preserves an inactive slot whose ownership metadata names another slot", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+    await Effect.runPromise(store("publish"));
+    const inactive = ".surface-publication-b";
+    const marker = join(ROOT, inactive + ".owner");
+    const activeMarker = fileSystem.readLink(
+      join(ROOT, ".surface-publication-a.owner"),
+    );
+    fileSystem.link(activeMarker, marker);
+    fileSystem.createDirectory(join(ROOT, inactive));
+    fileSystem.write(
+      join(ROOT, inactive, SRD_SURFACE_PUBLICATION_FILE_NAMES.aggregate),
+      NEW_ARTIFACTS.aggregate,
+    );
+    fileSystem.link(inactive, STAGING_PATH);
+    const malformed = new Map(entries);
+
+    const result = await Effect.runPromise(Effect.result(store("recover")));
+    expect(Result.isFailure(result) && result.failure).toEqual({
+      kind: "invalidEntry",
+      path: marker,
+    });
+    expect(entries).toEqual(malformed);
+    await expect(Effect.runPromise(store("inspect"))).resolves.toEqual({
+      kind: "read",
+      artifacts: Option.some(OLD_ARTIFACTS),
+    });
+    expect(entries).toEqual(malformed);
   });
 
   it("propagates a typed lease failure before file access or artifact acquisition", async () => {
@@ -299,7 +336,7 @@ describe("Surface publication store", () => {
     const denied = {
       kind: "lease",
       phase: LEASE_FAILURE_PHASES[0],
-      cause: "denied",
+      cause: { kind: "contended", milliseconds: 10 },
     } as const;
     const store = makeSurfacePublicationStore({
       parent: ROOT,
@@ -311,8 +348,11 @@ describe("Surface publication store", () => {
         },
       },
       lease: {
-        hold: (canonicalParent) => {
-          expect(canonicalParent).toBe(ROOT);
+        hold: (identity) => {
+          expect(identity).toEqual({
+            canonicalParent: ROOT,
+            logicalLeaf: PUBLICATION_LEAF,
+          });
           return Effect.fail(denied);
         },
       },
@@ -323,32 +363,35 @@ describe("Surface publication store", () => {
     expect(entries.size).toBe(1);
   });
 
-  it("leaves unknown and linked entries untouched", async () => {
-    const parent = mkdtempSync(join(tmpdir(), "surface-publication-"));
-    try {
-      const store = makeSurfacePublicationStore({
-        parent,
-        acquireArtifacts: Effect.succeed(OLD_ARTIFACTS),
-      });
-      const slot = join(parent, ".surface-publication-a");
-      mkdirSync(slot);
-      const unrelated = join(slot, "unrelated");
-      writeFileSync(unrelated, "untouched");
-      const state = await Effect.runPromise(Effect.result(store("publish")));
-      expect(Result.isFailure(state) && state.failure).toEqual({
-        kind: "invalidEntry",
-        path: unrelated,
-      });
-      expect(readFileSync(unrelated, "utf8")).toBe("untouched");
-      symlinkSync(slot, join(parent, "publication"), "dir");
-      const linked = await Effect.runPromise(Effect.result(store("read")));
-      expect(Result.isFailure(linked) && linked.failure).toEqual({
-        kind: "invalidEntry",
-        path: join(parent, "publication"),
-      });
-      expect(readlinkSync(join(parent, "publication"))).toBe(slot);
-    } finally {
-      rmSync(parent, { recursive: true, force: true });
-    }
-  });
+  it.skipIf(process.platform !== "linux")(
+    "leaves unknown and linked entries untouched",
+    async () => {
+      const parent = mkdtempSync(join(tmpdir(), "surface-publication-"));
+      try {
+        const store = makeSurfacePublicationStore({
+          parent,
+          acquireArtifacts: Effect.succeed(OLD_ARTIFACTS),
+        });
+        const slot = join(parent, ".surface-publication-a");
+        mkdirSync(slot);
+        const unrelated = join(slot, "unrelated");
+        writeFileSync(unrelated, "untouched");
+        const state = await Effect.runPromise(Effect.result(store("publish")));
+        expect(Result.isFailure(state) && state.failure).toEqual({
+          kind: "invalidEntry",
+          path: slot,
+        });
+        expect(readFileSync(unrelated, "utf8")).toBe("untouched");
+        symlinkSync(slot, join(parent, "publication"), "dir");
+        const linked = await Effect.runPromise(Effect.result(store("read")));
+        expect(Result.isFailure(linked) && linked.failure).toEqual({
+          kind: "invalidEntry",
+          path: join(parent, "publication"),
+        });
+        expect(readlinkSync(join(parent, "publication"))).toBe(slot);
+      } finally {
+        rmSync(parent, { recursive: true, force: true });
+      }
+    },
+  );
 });
