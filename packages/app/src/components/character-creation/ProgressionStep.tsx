@@ -4,6 +4,32 @@ import { DieRollResult } from "@dnd/shared/types"
 
 const SELECT_STYLES = "w-full rounded-lg border border-gray-800 bg-gray-950 px-3 py-2 text-gray-100"
 
+function progressionTargets(
+  classes: ProgressionCreationHole["classes"],
+  selectedClass: ProgressionCreationHole["classes"][number] | undefined,
+  throughClassLevel: number,
+  multiclassTargets: ProgressionCreationHole["capabilities"]["firstMulticlassLevelGains"]
+) {
+  return selectedClass
+    ? [
+        ...Array.from({ length: throughClassLevel }, (_, index) => ({
+          id: `level:${index + 1}`,
+          label: `${selectedClass.label} level ${index + 1}`,
+          gainedClasses: Array.from({ length: index }, () => selectedClass)
+        })),
+        ...classes
+          .filter(({ classUnitId }) =>
+            multiclassTargets.some(({ gainedClassUnitId }) => gainedClassUnitId === classUnitId)
+          )
+          .map((gainedClass) => ({
+            id: `multiclass:${gainedClass.classUnitId}`,
+            label: `Add 1 level of ${gainedClass.label}`,
+            gainedClasses: [gainedClass]
+          }))
+      ]
+    : []
+}
+
 export function ProgressionStep({
   hole,
   onFill
@@ -25,26 +51,10 @@ export function ProgressionStep({
   const multiclassTargets = firstMulticlassLevelGains.filter(
     ({ startingClassUnitId }) => startingClassUnitId === startingClass
   )
-  const targets = selectedClass
-    ? [
-        ...Array.from({ length: frontier?.throughClassLevel ?? 0 }, (_, index) => ({
-          id: `level:${index + 1}`,
-          label: `${selectedClass.label} level ${index + 1}`,
-          gainedClasses: Array.from({ length: index }, () => selectedClass)
-        })),
-        ...hole.classes
-          .filter(({ classUnitId }) =>
-            multiclassTargets.some(({ gainedClassUnitId }) => gainedClassUnitId === classUnitId)
-          )
-          .map((gainedClass) => ({
-            id: `multiclass:${gainedClass.classUnitId}`,
-            label: `Add 1 level of ${gainedClass.label}`,
-            gainedClasses: [gainedClass]
-          }))
-      ]
-    : []
+  const targets = progressionTargets(hole.classes, selectedClass, frontier?.throughClassLevel ?? 0, multiclassTargets)
   const target = targets.find(({ id }) => id === targetId) ?? targets.at(0)
-  const hasInvalidRoll = target?.gainedClasses.some(({ hitPointDie }, index) => {
+  const gainedClasses = target === undefined ? [] : target.gainedClasses
+  const hasInvalidRoll = gainedClasses.some(({ hitPointDie }, index) => {
     const rawRoll = hitDieResults[index]
     if (!rawRoll) return false
     const roll = Number(rawRoll)
@@ -91,30 +101,11 @@ export function ProgressionStep({
           </select>
         </label>
       )}
-      {target && target.gainedClasses.length > 0 && (
-        <p className="text-sm text-gray-300">
-          Enter a Hit Die result for rolled HP, or leave the field blank for fixed HP.
-        </p>
-      )}
-      {target?.gainedClasses.map(({ hitPointDie, label }, index) => (
-        <label className="block space-y-2" key={index}>
-          <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
-            Level {index + 2} {label} Hit Die result (d{hitPointDie})
-          </span>
-          <input
-            className={SELECT_STYLES}
-            type="number"
-            min={1}
-            max={hitPointDie}
-            step={1}
-            value={hitDieResults[index] ?? ""}
-            onChange={(event) => {
-              const value = event.target.value
-              setHitDieResults((results) => ({ ...results, [index]: value }))
-            }}
-          />
-        </label>
-      ))}
+      <ProgressionHitDieInputs
+        gainedClasses={gainedClasses}
+        hitDieResults={hitDieResults}
+        onChange={(index, value) => setHitDieResults((results) => ({ ...results, [index]: value }))}
+      />
       {hasInvalidRoll && (
         <p role="alert" className="text-sm text-amber-200">
           Enter a whole number between 1 and the size of the Hit Die.
@@ -150,5 +141,41 @@ export function ProgressionStep({
         Submit Class Progression
       </button>
     </fieldset>
+  )
+}
+
+function ProgressionHitDieInputs({
+  gainedClasses,
+  hitDieResults,
+  onChange
+}: {
+  gainedClasses: ProgressionCreationHole["classes"]
+  hitDieResults: Readonly<Record<number, string>>
+  onChange: (index: number, value: string) => void
+}) {
+  return (
+    <>
+      {gainedClasses.length > 0 && (
+        <p className="text-sm text-gray-300">
+          Enter a Hit Die result for rolled HP, or leave the field blank for fixed HP.
+        </p>
+      )}
+      {gainedClasses.map(({ hitPointDie, label }, index) => (
+        <label className="block space-y-2" key={index}>
+          <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
+            Level {index + 2} {label} Hit Die result (d{hitPointDie})
+          </span>
+          <input
+            className={SELECT_STYLES}
+            type="number"
+            min={1}
+            max={hitPointDie}
+            step={1}
+            value={hitDieResults[index] ?? ""}
+            onChange={(event) => onChange(index, event.target.value)}
+          />
+        </label>
+      ))}
+    </>
   )
 }
