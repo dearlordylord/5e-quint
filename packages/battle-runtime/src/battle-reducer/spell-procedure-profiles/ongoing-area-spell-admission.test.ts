@@ -8,6 +8,7 @@ import {
 } from "../../battle-state-execution.ts";
 import { projectSpellDefinitionRuleFacts } from "../../procedure-admission/spell-definition-rule-facts.ts";
 import {
+  decodeSpellAreaShapeForTest,
   spellAdmissionSource,
   spellRecord,
 } from "../../unit-profile-admission-spell-record.test-support.ts";
@@ -171,7 +172,7 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, sideFeet: shape.sideFeet + 1 },
+          shape: { ...shape, sideFeet: DistanceFeet.make(shape.sideFeet + 1) },
         },
       },
     };
@@ -183,7 +184,7 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, radiusFeet: 1 },
+          shape: { ...shape, radiusFeet: DistanceFeet.make(1) },
         },
       },
     };
@@ -195,7 +196,7 @@ function malformedAreaAttachment(
         ...attachment,
         value: {
           ...area,
-          shape: { ...shape, radiusFeet: 1 },
+          shape: decodeSpellAreaShapeForTest({ ...shape, radiusFeet: 1 }),
         },
       },
     };

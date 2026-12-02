@@ -448,13 +448,17 @@ function levelScalingAxis<
         base: value,
         tiers: nonEmpty(Schema.Struct({ atLevel: level, value })),
       }),
-    linear: Schema.Struct({
-      kind: Schema.Literal("linear_per_level"),
-      axis: Schema.Literal(axis),
-      base: Schema.Finite,
-      perLevel: Schema.Finite,
-      startingAtLevel: level,
-    }),
+    linear: <Base extends Schema.Constraint, Delta extends Schema.Constraint>(
+      base: Base,
+      perLevel: Delta,
+    ) =>
+      Schema.Struct({
+        kind: Schema.Literal("linear_per_level"),
+        axis: Schema.Literal(axis),
+        base,
+        perLevel,
+        startingAtLevel: level,
+      }),
   };
 }
 
@@ -477,13 +481,20 @@ function thresholdTiers<Value extends Schema.Constraint>(value: Value) {
   ]);
 }
 
-export const LinearPerLevelNumberSchema = Schema.Union([
-  proficiencyScaling.linear,
-  characterScaling.linear,
-  classScaling.linear,
-  slotScaling.linear,
-  subclassScaling.linear,
-]);
+function linearPerLevel<
+  Base extends Schema.Constraint,
+  Delta extends Schema.Constraint,
+>(base: Base, perLevel: Delta) {
+  return Schema.Union([
+    proficiencyScaling.linear(base, perLevel),
+    characterScaling.linear(base, perLevel),
+    classScaling.linear(base, perLevel),
+    slotScaling.linear(base, perLevel),
+    subclassScaling.linear(base, perLevel),
+  ]);
+}
+
+const LinearPerLevelNumberSchema = linearPerLevel(Schema.Finite, Schema.Finite);
 export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
 export const TargetCountThresholdTiersSchema = thresholdTiers(
   PositiveIntegerSchema,
@@ -2678,58 +2689,76 @@ export const AreaOriginSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("self") }),
 ]);
 
+const AreaDistanceFeet = DistanceFeet.check(Schema.isGreaterThan(0));
+const MeasuredAreaFeet = Schema.Finite.pipe(
+  Schema.check(
+    Schema.isGreaterThan(0),
+    Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+  ),
+  Schema.brand("MeasuredAreaFeet"),
+);
+const AreaCountSchema = PositiveIntegerSchema.pipe(
+  Schema.check(Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER)),
+  Schema.brand("AreaShapeCount"),
+);
+const ScaledAreaRadiusSchema = linearPerLevel(AreaDistanceFeet, DistanceFeet);
+const AreaRadiusSchema = Schema.Union([
+  AreaDistanceFeet,
+  ScaledAreaRadiusSchema,
+]);
+
 export const AreaShapeDescriptorSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("sphere"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    radiusFeet: Schema.Union([MeasuredAreaFeet, ScaledAreaRadiusSchema]),
   }),
   Schema.Struct({
     kind: Schema.Literal("circle"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    radiusFeet: AreaRadiusSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("sphere_cluster"),
-    count: Schema.Finite,
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    count: AreaCountSchema,
+    radiusFeet: AreaRadiusSchema,
     overlapResolution: Schema.Literal("affect_once"),
   }),
   Schema.Struct({
     kind: Schema.Literal("cone"),
-    lengthFeet: Schema.Finite,
+    lengthFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("cube"),
-    sideFeet: Schema.Finite,
+    sideFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("ground_square"),
-    sideFeet: Schema.Finite,
+    sideFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("cube_cluster"),
-    maxCubes: Schema.Finite,
-    sideFeet: Schema.Finite,
+    maxCubes: AreaCountSchema,
+    sideFeet: AreaDistanceFeet,
     contiguous: optionalExact(Schema.Literal(true)),
   }),
   Schema.Struct({
     kind: Schema.Literal("cylinder"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
-    heightFeet: Schema.Finite,
+    radiusFeet: AreaRadiusSchema,
+    heightFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("emanation"),
-    radiusFeet: Schema.Union([Schema.Finite, LinearPerLevelNumberSchema]),
+    radiusFeet: AreaRadiusSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("line"),
-    lengthFeet: Schema.Finite,
-    widthFeet: Schema.Finite,
+    lengthFeet: AreaDistanceFeet,
+    widthFeet: AreaDistanceFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("wall_volume"),
-    maxLengthFeet: Schema.Finite,
-    maxHeightFeet: Schema.Finite,
-    thicknessFeet: Schema.Finite,
+    maxLengthFeet: AreaDistanceFeet,
+    maxHeightFeet: AreaDistanceFeet,
+    thicknessFeet: MeasuredAreaFeet,
   }),
 ]);
 

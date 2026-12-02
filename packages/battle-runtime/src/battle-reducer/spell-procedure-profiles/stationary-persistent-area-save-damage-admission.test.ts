@@ -20,6 +20,7 @@ import { ongoingAreaSpellDurationTicks } from "../ongoing-concentration-area-spe
 import { spellAdmissionContextFor } from "./admission-context.ts";
 import { projectSpellDefinitionRuleFacts } from "../../procedure-admission/spell-definition-rule-facts.ts";
 import {
+  decodeSpellAreaShapeForTest,
   spellAdmissionSource,
   spellRecord,
 } from "../../unit-profile-admission-spell-record.test-support.ts";
@@ -270,7 +271,10 @@ describe("stationary persistent-area static admission", () => {
         ...attachment,
         value: {
           ...attachment.value,
-          shape: { kind: "sphere" as const, radiusFeet: 10 },
+          shape: decodeSpellAreaShapeForTest({
+            kind: "sphere",
+            radiusFeet: 10,
+          }),
         },
       },
       operations: [
@@ -343,7 +347,10 @@ describe("stationary persistent-area static admission", () => {
         ...attachment,
         value: {
           ...attachment.value,
-          shape: { kind: "sphere" as const, radiusFeet: 10 },
+          shape: decodeSpellAreaShapeForTest({
+            kind: "sphere",
+            radiusFeet: 10,
+          }),
         },
       },
       operations: [
@@ -391,7 +398,10 @@ describe("stationary persistent-area static admission", () => {
             ...attachment,
             value: {
               ...attachment.value,
-              shape: { kind: "sphere" as const, radiusFeet: 10 },
+              shape: decodeSpellAreaShapeForTest({
+                kind: "sphere",
+                radiusFeet: 10,
+              }),
             },
           },
         };

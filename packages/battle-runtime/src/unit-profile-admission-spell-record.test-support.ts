@@ -1,15 +1,19 @@
+import { Schema } from "effect";
 import type {
   ActivationPhase,
   ClassName,
   SpellRecord,
 } from "@dnd/surface/surface/types";
 import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import {
+  AreaShapeDescriptorSchema,
+  decodeUnitRecordSync,
+} from "@dnd/surface/surface/schema";
 import { expect } from "vitest";
 import { type CharacterBattleCombatantInit } from "./index.ts";
 import { unitLibrary } from "./unit-profile-admission-catalog.test-support.ts";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
-import { abilityModifier } from "@dnd/shared/types";
+import { DistanceFeet, abilityModifier } from "@dnd/shared/types";
 import type { BattleSpellAdmissionSource } from "./battle-state-execution.ts";
 import type { BattleResourcePoolExecutionRef } from "./identity.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
@@ -19,6 +23,10 @@ export function spellRecord(unitId: string): SpellRecord {
   expect(unit.kind).toBe("spell");
   return unit as SpellRecord;
 }
+
+export const decodeSpellAreaShapeForTest = Schema.decodeUnknownSync(
+  AreaShapeDescriptorSchema,
+);
 
 export function decodeSpellRecordForTest(raw: unknown): SpellRecord {
   const unit = decodeUnitRecordSync(raw);
@@ -201,7 +209,7 @@ export function thunderwaveWithSaveGateCone(
           ...phase,
           attachment: {
             ...phase.attachment,
-            shape: { kind: "cone", lengthFeet: 15 },
+            shape: { kind: "cone", lengthFeet: DistanceFeet.make(15) },
           },
         },
         directPhase,

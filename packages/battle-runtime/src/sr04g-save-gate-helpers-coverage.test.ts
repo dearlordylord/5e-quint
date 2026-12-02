@@ -24,6 +24,7 @@ import {
   supportedSaveGateFailedSaveEffects,
 } from "./battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts";
 import {
+  decodeSpellAreaShapeForTest,
   decodeSpellRecordForTest,
   spellAdmissionSource,
   spellRecord,
@@ -118,7 +119,7 @@ describe("SR-04 save-gate helper contracts", () => {
       saveGateTargeting({
         kind: "area",
         origin: { kind: "self" },
-        shape: { kind: "cone", lengthFeet: 15 },
+        shape: { kind: "cone", lengthFeet: DistanceFeet.make(15) },
       }),
     ).toEqual({
       kind: "selfOriginCone",
@@ -139,7 +140,7 @@ describe("SR-04 save-gate helper contracts", () => {
       saveGateTargeting({
         kind: "area",
         origin: { kind: "self" },
-        shape: { kind: "sphere", radiusFeet: 5 },
+        shape: decodeSpellAreaShapeForTest({ kind: "sphere", radiusFeet: 5 }),
       }),
     ).toBeNull();
   });

@@ -1915,7 +1915,9 @@ function saveGatedConditionSelfConeAttachmentParse(
   if (value.origin.kind !== "self")
     return invalidSaveGatedConditionAttachment();
   if (value.shape.kind !== "cone") return invalidSaveGatedConditionAttachment();
-  if (value.shape.lengthFeet !== SUPPORTED_SELF_CONE_SAVE_GATE_LENGTH_FEET) {
+  if (
+    value.shape.lengthFeet !== Number(SUPPORTED_SELF_CONE_SAVE_GATE_LENGTH_FEET)
+  ) {
     return invalidSaveGatedConditionAttachment();
   }
   return {
@@ -1941,7 +1943,9 @@ function saveGatedConditionPointCubeAttachmentParse(
     return invalidSaveGatedConditionAttachment();
   }
   if (value.shape.kind !== "cube") return invalidSaveGatedConditionAttachment();
-  if (value.shape.sideFeet !== SUPPORTED_POINT_CUBE_SAVE_GATE_SIDE_FEET) {
+  if (
+    value.shape.sideFeet !== Number(SUPPORTED_POINT_CUBE_SAVE_GATE_SIDE_FEET)
+  ) {
     return invalidSaveGatedConditionAttachment();
   }
   return {
@@ -5430,7 +5434,8 @@ function pointOriginSphereSaveGateTargeting(
   if (value.kind !== "area") return null;
   if (value.origin.kind !== "point_within_range") return null;
   if (value.shape.kind !== "sphere") return null;
-  return value.shape.radiusFeet === SUPPORTED_POINT_SPHERE_SAVE_GATE_RADIUS_FEET
+  return value.shape.radiusFeet ===
+    Number(SUPPORTED_POINT_SPHERE_SAVE_GATE_RADIUS_FEET)
     ? {
         kind: "pointOriginSphere",
         radiusFeet: movementFeet(value.shape.radiusFeet),
@@ -5448,7 +5453,8 @@ function pointOriginCubeSaveGateTargeting(
   if (value.kind !== "area") return null;
   if (value.origin.kind !== "point_within_range") return null;
   if (value.shape.kind !== "cube") return null;
-  return value.shape.sideFeet === SUPPORTED_POINT_CUBE_SAVE_GATE_SIDE_FEET
+  return value.shape.sideFeet ===
+    Number(SUPPORTED_POINT_CUBE_SAVE_GATE_SIDE_FEET)
     ? {
         kind: "pointOriginCubeExcludingCaster",
         sideFeet: movementFeet(value.shape.sideFeet),
@@ -5494,7 +5500,8 @@ function selfOriginConeSaveGateTargeting(
   if (value.kind !== "area") return null;
   if (value.origin.kind !== "self") return null;
   if (value.shape.kind !== "cone") return null;
-  return value.shape.lengthFeet === SUPPORTED_SELF_CONE_SAVE_GATE_LENGTH_FEET
+  return value.shape.lengthFeet ===
+    Number(SUPPORTED_SELF_CONE_SAVE_GATE_LENGTH_FEET)
     ? {
         kind: "selfOriginCone",
         lengthFeet: movementFeet(value.shape.lengthFeet),

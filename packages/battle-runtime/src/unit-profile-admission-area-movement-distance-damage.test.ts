@@ -27,6 +27,7 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  decodeSpellAreaShapeForTest,
   decodeSpellRecordForTest,
   spellAdmissionSource,
   spellRecord,
@@ -374,7 +375,10 @@ describe("areaMovementDistanceDamage static admission", () => {
             ...mechanics.attachment,
             value: {
               ...mechanics.attachment.value,
-              shape: { ...mechanics.attachment.value.shape, radiusFeet: 25 },
+              shape: decodeSpellAreaShapeForTest({
+                ...mechanics.attachment.value.shape,
+                radiusFeet: 25,
+              }),
             },
           },
         };
