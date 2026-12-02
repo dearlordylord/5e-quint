@@ -25515,13 +25515,13 @@
     "fluffSpans": 1236,
     "nonFluffSpans": 22730,
     "closedNonFluffSpans": 22730,
-    "requirements": 77,
-    "executableRequirements": 27,
-    "qntModeled": 22,
-    "qntProved": 22,
-    "runtimeMapped": 22,
+    "requirements": 78,
+    "executableRequirements": 28,
+    "qntModeled": 23,
+    "qntProved": 23,
+    "runtimeMapped": 23,
     "runtimeTested": 12,
-    "runtimeParityCovered": 18,
+    "runtimeParityCovered": 19,
     "outOfScopeSpans": 1725,
     "ambiguousSpans": 0,
     "rawReviewedSections": 2920
@@ -81680,6 +81680,25 @@
       "runtimeTested": true,
       "runtimeParityCovered": true,
       "evidenceClaims": [],
+      "trackerClaims": []
+    },
+    {
+      "id": "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001",
+      "title": "Oni self-only at-will Invisibility Bonus Action",
+      "coverageKind": "executable",
+      "sourceSpanIds": [
+        "SRD521-MONSTERS-MONSTERS-M-O-0856-002",
+        "SRD521-MONSTERS-MONSTERS-M-O-0856-003"
+      ],
+      "qntModeled": true,
+      "qntProved": true,
+      "runtimeMapped": true,
+      "runtimeTested": false,
+      "runtimeParityCovered": true,
+      "evidenceClaims": [
+        "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF",
+        "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
+      ],
       "trackerClaims": []
     }
   ],

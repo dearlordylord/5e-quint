@@ -36,6 +36,7 @@ module unitFeatureProcedureProfilesInductive {
   import unitFeatureActionCountCore.* from "./unit-feature-action-count-core"
   import unitFeatureRageRecklessCore.* from "./unit-feature-rage-reckless-core"
   import unitFeatureAttackRiderCore.* from "./unit-feature-attack-rider-core"
+  import unitFeatureWeaponDamageDiceRollChoiceCore.* from "./unit-feature-weapon-damage-dice-roll-choice-core"
   import unitFeatureSaveDamageCore.* from "./unit-feature-save-damage-core"
   import unitFeatureReactionReductionCore.* from "./unit-feature-reaction-reduction-core"
   import unitFeaturePassiveMovementDefenseCore.* from "./unit-feature-passive-movement-defense-core"
@@ -577,22 +578,39 @@ module unitFeatureProcedureProfilesInductive {
   action doWeaponDamageDiceRollChoice = {
     nondet criticalHit = Set(true, false).oneOf()
     nondet chooseSecond = Set(true, false).oneOf()
+    val firstDie = { original: { dieSize: 8, face: 2 }, choice: KeepOriginalDamageDie }
+    val secondDie = { original: { dieSize: 8, face: 8 }, choice: KeepOriginalDamageDie }
+    val ordinaryDie = { original: { dieSize: 8, face: 4 }, choice: KeepOriginalDamageDie }
+    val ordinaryExtraDie = { ...ordinaryDie, original: { ...ordinaryDie.original, face: 2 } }
+    val secondExtraDie = { ...secondDie, original: { ...secondDie.original, face: 4 } }
+    val roll = if (qWeaponDamageDiceRollChoiceUsedThisTurn)
+      OrdinaryWeaponDamageDice(if (criticalHit) [ordinaryDie, ordinaryExtraDie] else [ordinaryDie])
+      else ChosenWeaponDamageDice({
+        first: if (criticalHit) [firstDie, firstDie] else [firstDie],
+        second: if (criticalHit) [secondDie, secondExtraDie] else [secondDie],
+        choice: if (chooseSecond) SecondWeaponDamageRound else FirstWeaponDamageRound,
+      })
     val result = resolveWeaponDamageDiceRollChoice({
-      hitWithWeapon: true,
+      eligibleWeaponHit: true,
       criticalHit: criticalHit,
       usedThisTurn: qWeaponDamageDiceRollChoiceUsedThisTurn,
-      choosesFeature: true,
-      weaponDamageDice: 1,
-      weaponDamageDieSize: 8,
-      firstCandidateTotal: if (criticalHit) 4 else 2,
-      secondCandidateTotal: if (criticalHit) 12 else 8,
-      chooseSecondCandidate: chooseSecond,
-      damageModifier: 3,
-    }, if (criticalHit) 6 else 4)
+      greatWeaponFightingEligible: false,
+      weaponDamageDieSizes: [8],
+      weaponDamageDiceRoll: roll,
+      weaponDamageType: SlashingDamage,
+      weaponDamageModifier: 3,
+      retainedDamage: [],
+      targetAdjustments: noDamageAdjustmentFacts,
+    })
     all {
-      qWeaponDamageDiceRollChoiceUsedThisTurn' = result.usedThisTurn,
-      qLastDamageAmount' = result.effectiveDamage,
-      qLastArmorClass' = result.weaponDamageDiceRolledPerCandidate,
+      match result {
+        | InvalidWeaponDamageDiceRoll => false
+        | ResolvedWeaponDamageDiceRoll(resolved) => all {
+            qWeaponDamageDiceRollChoiceUsedThisTurn' = resolved.usedThisTurn,
+            qLastDamageAmount' = resolved.effectiveDamage,
+            qLastArmorClass' = resolved.weaponDamageDiceRolledPerCandidate,
+          }
+      },
       qFeatureUsesRemaining' = qFeatureUsesRemaining,
       qFeatureMaximumUses' = qFeatureMaximumUses,
       qActionSurgeGrant' = qActionSurgeGrant,

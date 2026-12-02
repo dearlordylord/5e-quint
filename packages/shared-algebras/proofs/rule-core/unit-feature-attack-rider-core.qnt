@@ -1,6 +1,6 @@
 // -*- mode: Bluespec; -*-
 // RAW-COVERAGE: qnt-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.attack-damage-die-floor unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.passive-ranged-attack-roll-bonus unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.attack-damage-die-floor unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.passive-ranged-attack-roll-bonus unit-feature.weapon-critical-range-19
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.DAMAGE.ATTACK_BRANCHES
 
 module unitFeatureAttackRiderCore {
@@ -12,7 +12,7 @@ module unitFeatureAttackRiderCore {
   // RAW anchors:
   // - classes.md: Sneak Attack.
   // - classes.md: Champion Improved Critical.
-  // - feats.md: Archery, Great Weapon Fighting, Savage Attacker, and Boon of Combat Prowess.
+  // - feats.md: Archery, Great Weapon Fighting, and Boon of Combat Prowess.
   // - playing-the-game.md: Attack Rolls, Damage Rolls, and Critical Hits.
   // - UBIQUITOUS_LANGUAGE.md: Attack Roll, Critical Hit, Advantage, and
   //   Disadvantage.
@@ -62,27 +62,6 @@ module unitFeatureAttackRiderCore {
     bonus: int,
     effectiveAttackRollTotal: int,
     hits: bool,
-  }
-
-  type WeaponDamageDiceRollChoiceFacts = {
-    hitWithWeapon: bool,
-    criticalHit: bool,
-    usedThisTurn: bool,
-    choosesFeature: bool,
-    weaponDamageDice: int,
-    weaponDamageDieSize: int,
-    firstCandidateTotal: int,
-    secondCandidateTotal: int,
-    chooseSecondCandidate: bool,
-    damageModifier: int,
-  }
-
-  type WeaponDamageDiceRollChoiceResult = {
-    admitted: bool,
-    usedThisTurn: bool,
-    weaponDamageDiceRolledPerCandidate: int,
-    selectedWeaponDamageDiceTotal: int,
-    effectiveDamage: int,
   }
 
   type OriginalAttackDamageDie = {
@@ -145,46 +124,6 @@ module unitFeatureAttackRiderCore {
       bonus: bonus,
       effectiveAttackRollTotal: total,
       hits: attackRollOutcomeHits(outcome),
-    }
-  }
-
-  pure def savageAttackerCandidateDiceCount(facts: WeaponDamageDiceRollChoiceFacts): int =
-    if (facts.criticalHit) facts.weaponDamageDice * 2 else facts.weaponDamageDice
-
-  pure def legalWeaponDamageDiceRollChoiceFacts(
-    facts: WeaponDamageDiceRollChoiceFacts
-  ): bool = all {
-    facts.weaponDamageDice >= 1,
-    facts.weaponDamageDice <= 4,
-    facts.weaponDamageDieSize >= 4,
-    facts.weaponDamageDieSize <= 12,
-    facts.firstCandidateTotal >= savageAttackerCandidateDiceCount(facts),
-    facts.secondCandidateTotal >= savageAttackerCandidateDiceCount(facts),
-    facts.firstCandidateTotal <= savageAttackerCandidateDiceCount(facts) * facts.weaponDamageDieSize,
-    facts.secondCandidateTotal <= savageAttackerCandidateDiceCount(facts) * facts.weaponDamageDieSize,
-  }
-
-  pure def resolveWeaponDamageDiceRollChoice(
-    facts: WeaponDamageDiceRollChoiceFacts,
-    ordinaryWeaponDamageDiceTotal: int
-  ): WeaponDamageDiceRollChoiceResult = {
-    val admitted = all {
-      legalWeaponDamageDiceRollChoiceFacts(facts),
-      facts.hitWithWeapon,
-      not(facts.usedThisTurn),
-      facts.choosesFeature,
-    }
-    val selectedTotal =
-      if (admitted) {
-        if (facts.chooseSecondCandidate) facts.secondCandidateTotal
-        else facts.firstCandidateTotal
-      } else ordinaryWeaponDamageDiceTotal
-    {
-      admitted: admitted,
-      usedThisTurn: facts.usedThisTurn or admitted,
-      weaponDamageDiceRolledPerCandidate: savageAttackerCandidateDiceCount(facts),
-      selectedWeaponDamageDiceTotal: selectedTotal,
-      effectiveDamage: nonnegative(selectedTotal + facts.damageModifier),
     }
   }
 
