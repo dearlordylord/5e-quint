@@ -614,8 +614,6 @@ describe("reaction attack Graze", () => {
   );
 });
 
-// SRD 5.2.1 equipment.md, Mastery Properties: a mastery property applies to
-// any attack with the weapon, so a Reaction attack carries Topple and Sap too.
 function stunningStrikeUnitRefs(): NonNullable<
   Parameters<typeof characterSeed>[0]["characterUnitRefs"]
 > {
@@ -653,6 +651,8 @@ function resourceUsesRemaining(
     : [];
 }
 
+// SRD 5.2.1 equipment.md, Mastery Properties: a mastery property applies to
+// any attack with the weapon, so a Reaction attack carries Topple and Sap too.
 describe("reaction attack Weapon Mastery uses", () => {
   const toppleState = () =>
     fighterVsGoblinBattle({
