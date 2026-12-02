@@ -12,7 +12,6 @@ import {
   ATTACK_OUTCOME_POINT_EVENTS,
   type BattleAttackOutcomePoint,
   type BattleFill,
-  type BattleHoleId,
   type BattleRolledDiceFill,
   type BattleState,
   type BattleTargetSpatialFact,
