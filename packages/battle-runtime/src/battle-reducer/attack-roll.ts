@@ -638,6 +638,13 @@ export function tacticalMasterReplacementDecisionHole(
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
+  decisionKeys: Pick<
+    BattleUnitFeatureDecisionHole,
+    "holeId" | "holeInstanceKey"
+  > = {
+    holeId: TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
+    holeInstanceKey: TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_INSTANCE,
+  },
 ): BattleUnitFeatureDecisionHole | null {
   const selection = tacticalMasterReplacementSelection(
     state,
@@ -649,8 +656,7 @@ export function tacticalMasterReplacementDecisionHole(
     ? null
     : {
         kind: "unitFeatureDecision",
-        holeId: TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
-        holeInstanceKey: TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_INSTANCE,
+        ...decisionKeys,
         label: "Tactical Master mastery replacement",
         choices: TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
       };
@@ -1192,7 +1198,7 @@ export function huntersPreyHordeBreakerDamageHole(
     holeId: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
     holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_INSTANCE,
     label: `Horde Breaker damage (${expression})`,
-    attack,
+    attack: unboundAttackActionOption(attack),
     critical,
     damageDice: attackDamageDiceRequest({
       attack,

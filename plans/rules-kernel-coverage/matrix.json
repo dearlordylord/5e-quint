@@ -6710,6 +6710,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-horde-breaker-weapon-mastery.test.ts"
         }
       ],
       "profiles": [
@@ -6722,12 +6726,13 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
       ],
-      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, the uses that run are the automatic ones and the chosen ones, a decision must name an optional use its trigger offered at that point, and a follow-up step (Topple's save) belongs to a use that runs. The runtime offers Push and Topple at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary and Reaction attacks alike, rejects decisions and saves the point did not ask for, and applies Sap without asking. The Light Bonus Action weapon attack uses the same hit and damage-dealt stages for supported authored weapon masteries and Tactical Master replacements. Its witnesses include Club Slow after positive damage, rejected stale fills, replacement Sap and Push, and accepted Push surviving both before-damage and after-damage reactions.",
+      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, the uses that run are the automatic ones and the chosen ones, a decision must name an optional use its trigger offered at that point, and a follow-up step (Topple's save) belongs to a use that runs. The runtime offers Push and Topple at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary and Reaction attacks alike, rejects decisions and saves the point did not ask for, and applies Sap without asking. The Light Bonus Action weapon attack uses the same hit and damage-dealt stages for supported authored weapon masteries and Tactical Master replacements. Its witnesses include Club Slow after positive damage, rejected stale fills, replacement Sap and Push, and accepted Push surviving both before-damage and after-damage reactions. The Horde Breaker attack has its own Outcome Points, uses the same hit and damage stages, and records its own Tactical Master choice. Its witnesses cover separate primary and follow-up mastery, accepted Push through a damage Reaction, and restored Slow after the second target takes damage once.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
         "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts"
+        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-main.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

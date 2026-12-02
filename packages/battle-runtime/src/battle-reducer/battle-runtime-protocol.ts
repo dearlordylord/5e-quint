@@ -266,6 +266,9 @@ export type AttackFillSet =
       readonly tacticalMasterReplacementDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
+      readonly hordeBreakerTacticalMasterReplacementDecision:
+        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
+        | undefined;
       readonly brutalStrikeDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;

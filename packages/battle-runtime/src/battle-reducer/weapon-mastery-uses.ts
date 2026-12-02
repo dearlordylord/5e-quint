@@ -12,6 +12,7 @@ import type {
   BattleState,
   BattleTargetSpatialFact,
   BattleWeaponMasteryDamageOutcome,
+  BattleWeaponMasteryDamageOutcomePointSource,
   BattleOrdinaryHole,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
@@ -337,21 +338,29 @@ export function resolveWeaponMasteryDamageDealtUses(
 }
 
 export function weaponMasteryDamageOutcome(
-  input: Omit<WeaponMasteryUseInput, "attack"> & {
+  input: Omit<
+    WeaponMasteryUseInput,
+    "attack" | "grantedBy" | "attackRollHoleId"
+  > & {
     readonly attack: BoundSupportedAttackActionOption;
   },
+  source: BattleWeaponMasteryDamageOutcomePointSource,
 ): BattleWeaponMasteryDamageOutcome | undefined {
-  const { attack, grantedBy, attackRollHoleId } = input;
+  const { attack } = input;
   if (
     attack.kind !== "weapon" ||
-    offeredWeaponMasteryUse(input, WEAPON_MASTERY_SLOW_SUPPORT_PROFILE, {
-      attackRollHoleId,
-      outcome: "attackDamageDealt",
-    }) === null
+    offeredWeaponMasteryUse(
+      { ...input, ...source },
+      WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
+      {
+        attackRollHoleId: source.attackRollHoleId,
+        outcome: "attackDamageDealt",
+      },
+    ) === null
   ) {
     return undefined;
   }
-  return { attack, grantedBy, attackRollHoleId };
+  return { ...source, attack };
 }
 
 /** The use offered at the damage-dealt point, with the participants it acts on. */

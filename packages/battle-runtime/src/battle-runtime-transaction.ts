@@ -1,6 +1,8 @@
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import { boundAttackExecutionSelectionMatchesOption } from "./battle-action-options.ts";
 import { ATTACK_ROLL_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID } from "./battle-reducer/domain-constants.ts";
+import { battleAttackHostParticipantId } from "./battle-reducer/attack-damage-events.ts";
 
 import {
   heldChargeActivationSubmissionIssue,
@@ -9,7 +11,9 @@ import {
   isHeldChargeActivationSubject,
 } from "./battle-reducer/held-item-charge-activation.ts";
 import type {
+  BattleAttackHostSubject,
   BattleHoleId,
+  BattleWeaponMasteryDamageOutcome,
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
 import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
@@ -1431,21 +1435,17 @@ function validateRetainedWeaponMasteryDamageCheckpoints(
     if (source === undefined) continue;
     const { participant, target } = continuation;
     if (
-      participant.tag !== "bonusAction" ||
-      participant.action !== "offHandAttack" ||
-      source.grantedBy !== "lightWeaponExtraAttack" ||
-      source.attackRollHoleId !== ATTACK_ROLL_HOLE_ID ||
       continuation.damageInput.kind !== "rolledDamage" ||
-      !boundAttackExecutionSelectionMatchesOption(participant, source.attack)
+      !savedWeaponMasteryDamageOutcomeMatchesOwner(state, participant, source)
     ) {
       return Result.fail(
-        "Saved attack damage mastery requires its owning rolled Light attack.",
+        "Saved attack damage mastery requires its owning rolled weapon attack.",
       );
     }
     if (frame.kind !== "attackDamageContinuationWeaponMastery") continue;
     const event = frame.afterDamageEvent;
     if (
-      event.damageSourceId !== participant.actorId ||
+      event.damageSourceId !== battleAttackHostParticipantId(participant) ||
       event.damagedId !== target.combatantId
     ) {
       return Result.fail(
@@ -1475,6 +1475,37 @@ function validateRetainedWeaponMasteryDamageCheckpoints(
     }
   }
   return Result.succeed(undefined);
+}
+
+function savedWeaponMasteryDamageOutcomeMatchesOwner(
+  state: RetainedBattleState,
+  participant: BattleAttackHostSubject,
+  source: BattleWeaponMasteryDamageOutcome,
+): boolean {
+  return Match.value(source).pipe(
+    Match.when(
+      { grantedBy: "lightWeaponExtraAttack" },
+      (light) =>
+        participant.tag === "bonusAction" &&
+        participant.action === "offHandAttack" &&
+        light.attackRollHoleId === ATTACK_ROLL_HOLE_ID &&
+        boundAttackExecutionSelectionMatchesOption(participant, light.attack),
+    ),
+    Match.when(
+      { grantedBy: "additionalWeaponAttack" },
+      (horde) =>
+        participant.tag === "action" &&
+        horde.attackRollHoleId ===
+          HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID &&
+        boundAttackExecutionSelectionMatchesOption(participant, horde.attack) &&
+        state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn.some(
+          (usage) =>
+            usage.attackerId === participant.actorId &&
+            usage.procedureRef === horde.hordeBreakerProcedureRef,
+        ),
+    ),
+    Match.exhaustive,
+  );
 }
 
 function validateRetainedMarkedCheckpoints(

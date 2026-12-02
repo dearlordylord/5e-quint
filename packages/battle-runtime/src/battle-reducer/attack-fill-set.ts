@@ -52,6 +52,7 @@ import {
   BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_DECISION_HOLE_ID,
   BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_ID,
   TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
+  HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
   REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
   REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
@@ -99,6 +100,7 @@ export function selectedAttackFillSet(
   attackerId: CombatantId,
   state: BattleState,
   attackRollRelationshipFactsAllowed = false,
+  options?: { readonly hordeBreakerTacticalMasterAllowed: true },
 ): SelectedAttackFillSet {
   const attackRelationshipDecisionRequired =
     ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -115,6 +117,15 @@ export function selectedAttackFillSet(
     attackRollRelationshipFactsAllowed,
   });
   if (collectionIssue !== null) return collectionIssue;
+  if (
+    context.hordeBreakerTacticalMasterReplacementDecision !== undefined &&
+    (options?.hordeBreakerTacticalMasterAllowed !== true ||
+      context.objectTarget !== undefined)
+  ) {
+    return selectedAttackFillError(
+      "Horde Breaker Tactical Master requires a creature attack that can host Horde Breaker.",
+    );
+  }
 
   const {
     targetId,
@@ -141,6 +152,7 @@ export function selectedAttackFillSet(
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
     tacticalMasterReplacementDecision,
+    hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
     brutalStrikeEffectDecision,
     brutalStrikeForcefulBlowMovementDecision,
@@ -247,6 +259,7 @@ export function selectedAttackFillSet(
     attackDamageReductionRedirectSave,
     attackDamageReductionRedirectDamage,
     tacticalMasterReplacementDecision,
+    hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
     brutalStrikeEffectDecision,
     brutalStrikeForcefulBlowMovementDecision,
@@ -370,6 +383,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     attackDamageReductionRedirectSave: undefined,
     attackDamageReductionRedirectDamage: undefined,
     tacticalMasterReplacementDecision: undefined,
+    hordeBreakerTacticalMasterReplacementDecision: undefined,
     brutalStrikeDecision: undefined,
     brutalStrikeEffectDecision: undefined,
     brutalStrikeForcefulBlowMovementDecision: undefined,
@@ -417,21 +431,12 @@ function rememberSelectedAttackFill<T>(
   return null;
 }
 
-/**
- * The Outcome Points an attack offers triggered uses at: each Outcome
- * Point of its attack roll, and the miss of a Horde Breaker attack (Graze). A
- * Horde Breaker attack offers no hit or damage-dealt use.
- */
 const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
-  ...ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({
-    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    outcome,
-  })),
-  {
-    attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
-    outcome: "attackMissed",
-  },
-];
+  ATTACK_ROLL_HOLE_ID,
+  HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+].flatMap((attackRollHoleId) =>
+  ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({ attackRollHoleId, outcome })),
+);
 
 /**
  * Keeps a triggered use fill, once per hole: an attack can ask several. A fill
@@ -754,6 +759,16 @@ function processUnitFeatureDecisionGroupB(
       "Tactical Master replacement decision was filled twice.",
       (value) => {
         context.tacticalMasterReplacementDecision = value;
+      },
+    );
+  }
+  if (fill.holeId === HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID) {
+    return rememberSelectedAttackFill(
+      context.hordeBreakerTacticalMasterReplacementDecision,
+      fill,
+      "Horde Breaker Tactical Master replacement decision was filled twice.",
+      (value) => {
+        context.hordeBreakerTacticalMasterReplacementDecision = value;
       },
     );
   }
@@ -1426,6 +1441,7 @@ export function attackFillSet(
   attackerId: CombatantId,
   state: BattleState,
   attackRollRelationshipFactsAllowed = false,
+  options?: { readonly hordeBreakerTacticalMasterAllowed: true },
 ): AttackFillSet {
   return Match.value(
     selectedAttackFillSet(
@@ -1433,6 +1449,7 @@ export function attackFillSet(
       attackerId,
       state,
       attackRollRelationshipFactsAllowed,
+      options,
     ),
   ).pipe(
     Match.when({ tag: "ok" }, (fillSet) => fillSet),

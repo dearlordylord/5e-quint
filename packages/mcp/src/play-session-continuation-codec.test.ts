@@ -26,7 +26,12 @@ import {
   targetFill,
   triggeredUseDecisionFill,
   unitFeatureDecisionFill,
+  wizardId,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import {
+  HORDE_HIT,
+  hordeBreakerWeaponAttack,
+} from "../../battle-runtime/src/horde-breaker-weapon-mastery.test-support.ts";
 import { masteredLightAttack } from "../../battle-runtime/src/light-weapon-mastery.test-support.ts";
 import {
   completeSupportedProgressionDraft,
@@ -301,6 +306,118 @@ describe("canonical Play Session continuation codec", () => {
       );
     },
   );
+
+  test("retains a Horde Breaker attack's Slow outcome across a damage Reaction", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const sheetFor = (className: "ranger" | "bard") => {
+      const draft = completeSupportedProgressionDraft({
+        draftId: `draft:horde-slow-${className}`,
+        unitLibrary: root.unitLibrary,
+        progression: testProgression(
+          root.unitLibrary,
+          unitId(`class_${className}`),
+          1,
+        ),
+      });
+      root.sessionStore.drafts.set(draft.draftId, draft);
+      expect(
+        handleToolCall(root, "finalize_character", { draftId: draft.draftId }),
+      ).not.toHaveProperty("isError", true);
+      const sheet = root.sessionStore.characters.get(
+        characterIdFromDraftId(draft.draftId),
+      );
+      assert(sheet?.tag === "available");
+      return sheet;
+    };
+    const ranger = sheetFor("ranger");
+    const bard = sheetFor("bard");
+    const { session, subject, resolve, targetedHorde } =
+      hordeBreakerWeaponAttack({
+        weaponId: "weapon_club",
+        masteryId: "mastery_slow",
+        reaction: true,
+        characterIds: { ranger: ranger.characterId, bard: bard.characterId },
+      });
+    value(
+      root.sessionStore.commitBattleStart({
+        nextBattleState: { tag: "activeBattle", session },
+        characterSessions: [ranger, bard],
+      }),
+    );
+    const roll = requireHole(resolve(targetedHorde), "attackRoll");
+    const hit = [...targetedHorde, attackRollFill(roll, HORDE_HIT)];
+    const damage = damageRollFillWithGroups(
+      requireHole(resolve(hit), "rolledDice"),
+      [[1]],
+    );
+
+    const submit = (sessionRoot: McpPlaySessionRoot, fill: BattleFill) => {
+      const result = handleToolCall(sessionRoot, "fill_battle_hole", {
+        subject,
+        fill,
+      });
+      expect(
+        result,
+        JSON.stringify(jsonContentPayload(result)),
+      ).not.toHaveProperty("isError", true);
+      return jsonContentPayload(result);
+    };
+    for (const fill of [...hit, damage]) submit(root, fill);
+    const reopen = (sessionRoot: McpPlaySessionRoot) => {
+      const graph = value(encodePlaySessionContinuation(sessionRoot));
+      return value(
+        decodePlaySessionContinuation(
+          sessionRoot,
+          seed,
+          value(parseContinuationGraph(JSON.parse(JSON.stringify(graph)))),
+        ),
+      );
+    };
+    const frontier = (sessionRoot: McpPlaySessionRoot) =>
+      Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+        jsonContentPayload(
+          handleToolCall(sessionRoot, "read_battle_state", {}),
+        ),
+      ).envelope?.frontier;
+
+    const beforeDamage = reopen(root);
+    const interrupt = frontier(beforeDamage);
+    assert(interrupt?.kind === "interruptDecision");
+    expect(interrupt.trigger).toBe("attackDamage");
+    submit(
+      beforeDamage,
+      interruptDecisionFill(interrupt.decisionHole, {
+        kind: "decline",
+        responderId: wizardId,
+      }),
+    );
+
+    const withPendingSlow = reopen(beforeDamage);
+    const pending = frontier(withPendingSlow);
+    assert(pending?.kind === "holes");
+    expect(pending.continuation.kind).toBe("runtimeOwnedInterrupt");
+    const slow = pending.holes.find(
+      (hole) => hole.kind === "triggeredUseDecision",
+    );
+    assert(slow);
+    expect(slow).toMatchObject({
+      label: "Use Slow",
+      point: { attackRollHoleId: roll.holeId, outcome: "attackDamageDealt" },
+    });
+    const hp = () =>
+      withPendingSlow.sessionStore.battleSession?.state.combatants.get(
+        skeletonId,
+      )?.hp;
+    expect(hp()).toBe(6);
+    expect(
+      submit(withPendingSlow, triggeredUseDecisionFill(slow, "use")),
+    ).toMatchObject({ result: { tag: "resolved" } });
+    expect(hp()).toBe(6);
+    expect(
+      withPendingSlow.sessionStore.battleSession?.state.currentTurnResources
+        .huntersPreyHordeBreakerUsedThisTurn,
+    ).toHaveLength(1);
+  });
 
   test("retains the Oni's self-only Invisibility before and after the cast", () => {
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);

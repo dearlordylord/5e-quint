@@ -1399,6 +1399,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-horde-breaker-weapon-mastery.test.ts"
         }
       ]
     },
@@ -37659,6 +37663,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-horde-breaker-weapon-mastery.test.ts"
             }
           ]
         }

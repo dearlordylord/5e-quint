@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import {
   withMarkedAttackDamage,
   type SettleAttackDamage,
@@ -57,6 +57,7 @@ import {
 
 import {
   attackActionOptionForSubject,
+  attackActionOptionsForActor,
   attackDamageDispositionHole,
   attackDamageHole,
   damageDispositionFillValidation,
@@ -104,10 +105,12 @@ import {
   resolveWeaponMasteryDamageDealtUses,
   resolveWeaponMasteryHitUses,
   weaponMasteryDamageDealtUsesWithoutDamageIssue,
+  weaponMasteryDamageOutcome,
 } from "./weapon-mastery-uses.ts";
 import {
   triggeredUseFillsArePresent,
   triggeredUseFillsNameAttack,
+  triggeredUseFillsAtPointIssue,
 } from "./triggered-use-stage.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 
@@ -212,6 +215,8 @@ import {
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_INSTANCE,
   HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID,
+  HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
+  HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_INSTANCE,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_INSTANCE,
@@ -302,6 +307,7 @@ import type {
   BattleInterruptedProcedure,
   BattleResolutionResult,
   BattleShovePushOutcome,
+  BattleWeaponMasteryDamageOutcome,
   SpellAttackDamageComponent,
   BattleState,
   BattleTargetSpatialFact,
@@ -316,9 +322,11 @@ import type {
   AttackFillSet,
   OrdinaryObjectAttackFillSet,
 } from "./battle-runtime-protocol.ts";
-import type {
-  BoundSupportedAttackActionOption,
-  SupportedAttackActionOption,
+import {
+  attackExecutionSelectionForOption,
+  boundAttackExecutionSelectionMatchesOption,
+  type BoundSupportedAttackActionOption,
+  type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import { battleTablePositionId, type CombatantId } from "../identity.ts";
 import type { BattleProcedureExecutionRef } from "../identity.ts";
@@ -1850,6 +1858,8 @@ function resolveSelectedAttackBeforeDamage<
     input.fills,
     attackerId,
     input.state,
+    false,
+    { hordeBreakerTacticalMasterAllowed: true },
   );
   const targetBranch = Match.value(parsedFillSet).pipe(
     Match.when({ tag: "invalid" }, (invalid) => ({
@@ -1876,6 +1886,16 @@ function resolveSelectedAttackBeforeDamage<
     return targetBranch.result;
   }
   const { fillSet } = targetBranch;
+  if (
+    fillSet.attackRoll === undefined &&
+    hordeBreakerMasteryFillsArePresent(fillSet)
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Horde Breaker mastery requires the original weapon attack first.",
+    );
+  }
   if (fillSet.targetId == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
@@ -4175,6 +4195,8 @@ export function resolveWeaponMasteryCleaveContinuation(input: {
     input.fills,
     battleAttackHostParticipantId(input.subject),
     input.state,
+    false,
+    { hordeBreakerTacticalMasterAllowed: true },
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fillSet.tag === "invalid") {
@@ -4836,6 +4858,8 @@ type AdditionalWeaponAttackDamageInput = {
   readonly saveGatedConditionWithRepeatDamageRepeatSaves: ParsedAttackFillSet["saveGatedConditionWithRepeatDamageRepeatSaves"];
   readonly relationshipDecisions: ParsedAttackFillSet["damageRelationshipDecisions"];
   readonly attackDamageRiders: readonly AttackDamageRider[];
+  readonly weaponMasteryDamageOutcome?: BattleWeaponMasteryDamageOutcome;
+  readonly shovePushes?: readonly BattleShovePushOutcome[];
   readonly critical: boolean;
   readonly handledInterruptTrigger: AttackProcedureResolutionInput["handledInterruptTrigger"];
 };
@@ -4916,6 +4940,11 @@ function resolveAdditionalWeaponAttackDamage(
     critical: input.critical,
     continuation: {
       kind: "damageOnly",
+      ...optionalProperty(
+        "weaponMasteryDamageOutcome",
+        input.weaponMasteryDamageOutcome,
+      ),
+      ...nonEmptyArrayProperty("shovePushes", input.shovePushes ?? []),
       concentrationSavingThrows: input.concentrationSavingThrows,
       saveGatedConditionWithRepeatDamageRepeatSaves:
         input.saveGatedConditionWithRepeatDamageRepeatSaves,
@@ -5537,6 +5566,8 @@ export function resolveHuntersPreyHordeBreakerContinuation(input: {
     input.fills,
     battleAttackHostParticipantId(input.subject),
     input.state,
+    false,
+    { hordeBreakerTacticalMasterAllowed: true },
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fillSet.tag === "invalid") {
@@ -5730,11 +5761,12 @@ function resolveHuntersPreyHordeBreakerAfterPrimaryDamage(input: {
     targetFacts,
     targetRelationshipFacts,
     hordeBreakerAttackRoll,
-    secondTarget,
+    secondTarget: admittedSecondTarget,
   } = preparation;
+  let secondTarget = admittedSecondTarget;
   const effectiveHordeBreakerAttackRoll = hordeBreakerAttackRoll.attackRoll;
   const hit = hordeBreakerAttackRoll.hits;
-  const rolledState = consumeHelpAttackForAttackRoll(
+  let rolledState = consumeHelpAttackForAttackRoll(
     recordAttackRollOngoingFeatures(
       revealHidden(
         battleStateAfterAttackRollAfterRollUses(
@@ -5843,15 +5875,47 @@ function resolveHuntersPreyHordeBreakerAfterPrimaryDamage(input: {
           kind: "huntersPreyHordeBreaker",
           subject: input.subject,
           firstTargetId: input.firstTargetId,
-          attack: hordeBreakerAttack,
+          attack: input.attack,
           fills: hordeBreakerFillsThroughAttackRoll(input.fills, input.fillSet),
         },
       },
       input.handledInterruptTrigger,
     );
     if (attackHitReactionWindow !== null) {
-      return { tag: "result", result: attackHitReactionWindow };
+      return {
+        tag: "result",
+        result: hordeBreakerTriggeredUseFillsArePresent(input.fillSet)
+          ? invalidResult(
+              input.state,
+              "invalidFill",
+              "Horde Breaker triggered uses must wait for the attack-hit Reaction.",
+            )
+          : attackHitReactionWindow,
+      };
     }
+  }
+  const fills = input.fillSet.triggeredUseFills;
+  const attackRollHoleId = HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID;
+  const prematureIssue =
+    triggeredUseFillsAtPointIssue(
+      fills,
+      { attackRollHoleId, outcome: "attackDamageDealt" },
+      [],
+      [],
+    ) ??
+    (hit
+      ? null
+      : triggeredUseFillsAtPointIssue(
+          fills,
+          { attackRollHoleId, outcome: "attackHit" },
+          [],
+          [],
+        ));
+  if (prematureIssue !== null) {
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", prematureIssue),
+    };
   }
   const hordeBreakerMiss = resolveHuntersPreyHordeBreakerMiss({
     ...input,
@@ -5864,6 +5928,43 @@ function resolveHuntersPreyHordeBreakerAfterPrimaryDamage(input: {
     hit,
   });
   if (hordeBreakerMiss.tag !== "hit") return hordeBreakerMiss;
+  const attacker = rolledState.combatants.get(input.subject.actorId);
+  if (attacker === undefined) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.state,
+        "staleSubject",
+        "Horde Breaker attack actor is no longer in the battle.",
+      ),
+    };
+  }
+  const masteryInput = {
+    attack: hordeBreakerAttack,
+    grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,
+    attackRollHoleId,
+    fills,
+  };
+  const hitUses = resolveWeaponMasteryHitUses({
+    ...masteryInput,
+    state: rolledState,
+    attacker,
+    target: secondTarget,
+    hit,
+    targetSpatialFacts: targetFacts,
+  });
+  if (hitUses.tag !== "ok") {
+    return {
+      tag: "result",
+      result:
+        hitUses.tag === "invalid"
+          ? invalidResult(input.state, "invalidFill", hitUses.message)
+          : needsHolesResult(rolledState, input.subject, hitUses.holes),
+    };
+  }
+  rolledState = hitUses.state;
+  secondTarget = requireCurrentAttackParticipant(rolledState, secondTarget);
+
   const hordeBreakerDamageDieFloorChoiceUnitIds =
     eligibleAttackDamageDieFloorProcedureRefs(
       rolledState,
@@ -6066,6 +6167,23 @@ function resolveHuntersPreyHordeBreakerAfterPrimaryDamage(input: {
         input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
       relationshipDecisions: input.fillSet.damageRelationshipDecisions,
       attackDamageRiders: hordeBreakerSelectedDamageRiders,
+      ...optionalProperty(
+        "weaponMasteryDamageOutcome",
+        weaponMasteryDamageOutcome(
+          {
+            ...masteryInput,
+            state: rolledState,
+            attacker,
+            target: secondTarget,
+          },
+          {
+            grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,
+            attackRollHoleId,
+            hordeBreakerProcedureRef: decision.family.procedureRef,
+          },
+        ),
+      ),
+      shovePushes: hitUses.shovePushes,
       critical,
       handledInterruptTrigger: input.handledInterruptTrigger,
     }),
@@ -6121,13 +6239,16 @@ function resolveHuntersPreyHordeBreakerDecision(
     ),
   });
   if (decision.tag !== "use") {
-    if (hordeBreakerTriggeredUseFillsArePresent(input.fillSet)) {
+    if (hordeBreakerMasteryFillsArePresent(input.fillSet)) {
       return {
         tag: "result",
         result: invalidResult(
           input.state,
           "invalidFill",
-          "Horde Breaker Graze requires an eligible Horde Breaker attack.",
+          input.fillSet.hordeBreakerTacticalMasterReplacementDecision ===
+            undefined
+            ? "A triggered use fill names an Outcome Point the attack does not have."
+            : "Horde Breaker mastery requires an eligible Horde Breaker attack.",
         ),
       };
     }
@@ -6145,10 +6266,20 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
 }): HuntersPreyHordeBreakerPreparation {
   const decision = resolveHuntersPreyHordeBreakerDecision(input);
   if (decision.tag !== "use") return decision;
-  const hordeBreakerAttack = decision.attack;
+  const sameWeapon = decision.attack;
   const { procedureRef } = decision.family;
   const targetFill = input.fillSet.huntersPreyHordeBreakerTarget;
   if (targetFill === undefined) {
+    if (hordeBreakerMasteryFillsArePresent(input.fillSet)) {
+      return {
+        tag: "result",
+        result: invalidResult(
+          input.state,
+          "invalidFill",
+          "Horde Breaker mastery requires its second target first.",
+        ),
+      };
+    }
     return {
       tag: "result",
       result: needsHolesResult(input.state, input.subject, [
@@ -6157,7 +6288,7 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
           input.subject.actorId,
           input.firstTargetId,
           procedureRef,
-          hordeBreakerAttack,
+          sameWeapon,
         ),
       ]),
     };
@@ -6170,7 +6301,7 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
     sourceProcedureRef: procedureRef,
     firstTargetId: input.firstTargetId,
     secondTarget: input.state.combatants.get(secondTargetId),
-    attack: hordeBreakerAttack,
+    attack: sameWeapon,
     targetSpatialFacts: targetFacts,
   });
   /* v8 ignore start -- @preserve -- Malformed fill: the second target must satisfy the spatial constraints encoded by the emitted Horde Breaker target hole. */
@@ -6186,6 +6317,23 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
   }
   /* v8 ignore stop -- @preserve */
   const secondTarget = targetAdmission.target;
+  const hordeBreakerMastery = hordeBreakerAttackMastery(input, sameWeapon);
+  if (hordeBreakerMastery.tag === "result") return hordeBreakerMastery;
+  const hordeBreakerAttack = hordeBreakerMastery.attack;
+  if (
+    decision.family.fills.attackRoll === undefined &&
+    hordeBreakerTriggeredUseFillsArePresent(input.fillSet)
+  ) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.state,
+        "invalidFill",
+        "Horde Breaker triggered uses require its attack roll.",
+      ),
+    };
+  }
+
   const hordeBreakerRollMode = qualifiedAttackRollMode(
     input.state,
     input.subject.actorId,
@@ -6235,6 +6383,75 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
   };
 }
 
+function hordeBreakerAttackMastery(
+  input: Parameters<typeof prepareHuntersPreyHordeBreakerAttack>[0],
+  primaryAttack: HuntersPreyHordeBreakerDecisionUse["attack"],
+):
+  | { readonly tag: "ok"; readonly attack: typeof primaryAttack }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const primaryReplacement = input.fillSet.tacticalMasterReplacementDecision;
+  const attack =
+    primaryReplacement === undefined || primaryReplacement.value === "decline"
+      ? primaryAttack
+      : attackActionOptionsForActor(input.state, input.subject.actorId).find(
+          (candidate): candidate is typeof primaryAttack =>
+            candidate.kind === "weapon" &&
+            candidate.weaponObjectId === primaryAttack.weaponObjectId &&
+            boundAttackExecutionSelectionMatchesOption(
+              attackExecutionSelectionForOption(primaryAttack),
+              candidate,
+            ),
+        );
+  if (attack === undefined) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.state,
+        "staleSubject",
+        "Horde Breaker's original weapon attack is unavailable.",
+      ),
+    };
+  }
+  const decision = input.fillSet.hordeBreakerTacticalMasterReplacementDecision;
+  const hole = tacticalMasterReplacementDecisionHole(
+    input.state,
+    input.subject.actorId,
+    attack,
+    ADDITIONAL_WEAPON_ATTACK_GRANT,
+    {
+      holeId: HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
+      holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_INSTANCE,
+    },
+  );
+  if (hole !== null && decision === undefined) {
+    return {
+      tag: "result",
+      result:
+        input.fillSet.huntersPreyHordeBreakerAttackRoll !== undefined ||
+        hordeBreakerTriggeredUseFillsArePresent(input.fillSet)
+          ? invalidResult(
+              input.state,
+              "invalidFill",
+              "Horde Breaker Tactical Master must be filled before its attack roll.",
+            )
+          : needsHolesResult(input.state, input.subject, [hole]),
+    };
+  }
+  const selection = tacticalMasterAttackWithReplacement({
+    state: input.state,
+    attackerId: input.subject.actorId,
+    attack,
+    grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,
+    decision,
+  });
+  return selection.tag === "ok"
+    ? selection
+    : {
+        tag: "result",
+        result: invalidResult(input.state, "invalidFill", selection.message),
+      };
+}
+
 export const ATTACK_RESOLVERS = {
   resolveAttack,
   resolveWeaponMasteryCleaveContinuation,
@@ -6275,11 +6492,20 @@ function hordeBreakerTriggeredUseFillsArePresent(
   );
 }
 
+function hordeBreakerMasteryFillsArePresent(
+  fillSet: ParsedAttackFillSet,
+): boolean {
+  return (
+    fillSet.hordeBreakerTacticalMasterReplacementDecision !== undefined ||
+    hordeBreakerTriggeredUseFillsArePresent(fillSet)
+  );
+}
+
 function hordeBreakerFillIsAbsent(
   fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
 ): boolean {
   return (
-    !hordeBreakerTriggeredUseFillsArePresent(fillSet) &&
+    !hordeBreakerMasteryFillsArePresent(fillSet) &&
     additionalWeaponAttackFillsAreAbsent(
       huntersPreyHordeBreakerAdditionalWeaponAttackFills(fillSet),
     )

@@ -4,7 +4,6 @@ import type {
   BoundSupportedAttackActionOption,
   BoundCharacterWeaponAttackActionOption,
 } from "./battle-action-options.ts";
-import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 import type { AttackPresentationJoinIssue } from "./attack-presentation-contract.ts";
@@ -884,11 +883,19 @@ export type BattleAttackDamageInterruptionContinuationFacts = {
   readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill;
   readonly cunningStrike?: BattleCunningStrikeDamageContinuation;
 };
-export type BattleWeaponMasteryDamageOutcome = {
-  readonly attack: BoundCharacterWeaponAttackActionOption;
-  readonly grantedBy: AttackGrant;
+export type BattleWeaponMasteryDamageOutcomePointSource = {
   readonly attackRollHoleId: BattleHoleId;
-};
+} & (
+  | { readonly grantedBy: "lightWeaponExtraAttack" }
+  | {
+      readonly grantedBy: "additionalWeaponAttack";
+      readonly hordeBreakerProcedureRef: BattleProcedureExecutionRef;
+    }
+);
+export type BattleWeaponMasteryDamageOutcome =
+  BattleWeaponMasteryDamageOutcomePointSource & {
+    readonly attack: BoundCharacterWeaponAttackActionOption;
+  };
 type BattleDamageOnlyContinuation =
   BattleAttackDamageInterruptionContinuationFacts & {
     readonly kind: "damageOnly";

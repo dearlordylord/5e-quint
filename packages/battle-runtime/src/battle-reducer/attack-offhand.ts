@@ -1002,12 +1002,18 @@ function resolveBonusActionAttackDamage(
             ...optionalProperty(
               "weaponMasteryDamageOutcome",
               input.subject.action === "offHandAttack"
-                ? weaponMasteryDamageOutcome({
-                    ...masteryInput,
-                    state: spellReducedState,
-                    attacker: masteryAttacker,
-                    target: spellReduction.target,
-                  })
+                ? weaponMasteryDamageOutcome(
+                    {
+                      ...masteryInput,
+                      state: spellReducedState,
+                      attacker: masteryAttacker,
+                      target: spellReduction.target,
+                    },
+                    {
+                      grantedBy: "lightWeaponExtraAttack",
+                      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+                    },
+                  )
                 : undefined,
             ),
             concentrationSavingThrows: fillSet.concentrationSavingThrows,
