@@ -51,6 +51,7 @@ import {
   cuttingWordsDamageOnlyUnit,
   cuttingWordsResource,
   rolledDiceGroup,
+  savingThrowOutcomeFill,
   reactionModifierChoice,
   reactionModifierUnitRef,
   requireCharacterSpellProcedureRefForTest,
@@ -699,6 +700,111 @@ describe("battle runtime: thrown weapon attacks", () => {
       }),
     );
   });
+
+  test.each([
+    { grip: "one_handed", delivery: undefined, dieSize: 8 },
+    { grip: "two_handed", delivery: undefined, dieSize: 10 },
+    { grip: "two_handed", delivery: "thrown", dieSize: 8 },
+  ] as const)(
+    "admits the published Trident with $grip grip and $delivery delivery (d$dieSize) and applies its Topple",
+    ({ grip, delivery, dieSize }) => {
+      const weapon = unitLibrary.requireUnit("weapon_trident");
+      if (weapon.kind !== "weapon") {
+        throw new Error("Expected the Trident Unit.");
+      }
+      const itemId = battleObjectId("main:weapon_trident");
+      const { state } = startBattleSessionRight({
+        battleId: battleId("battle-trident-attack"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            attack: {
+              kind: "weapon",
+              ...admitCharacterWeaponAttackExecutionWeapon(weapon, itemId),
+              ability: "str",
+              abilityModifier: battleAbilityModifier(3),
+            },
+            weaponMasteries: [{ weaponUnitId: weapon.id }],
+            characterUnitRefs: [
+              admittedWeaponMasteryUnitRef(weapon.masteryUnitId),
+            ],
+            selectedLoadout: { weapon: { itemId, unitId: weapon.id, grip } },
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const subject = attackSubjectFor(state, delivery);
+      const targetHole = requireHole(
+        resolveBattleSubject({ state, subject, fills: [] }),
+        "targetChoice",
+      );
+      if (delivery === "thrown") {
+        expect(targetHole.attack).toMatchObject({
+          targetConstraint: {
+            kind: "rangedRange",
+            normalFeet: movementFeet(20),
+            longFeet: movementFeet(60),
+          },
+          requiresThrownWeaponLanding: true,
+        });
+      }
+      const target =
+        delivery === "thrown"
+          ? thrownTargetFill(state, subject, [
+              noEnemyNear(subject),
+              landingFact(subject),
+            ])
+          : targetFill(targetHole, goblinId);
+      const rollHole = requireHole(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+        "attackRoll",
+      );
+      const roll = attackRollFill(rollHole, { total: 20, naturalD20: 10 });
+      const topple = requireHole(
+        resolveBattleSubject({ state, subject, fills: [target, roll] }),
+        "triggeredUseDecision",
+      );
+      expect(topple).toMatchObject({
+        label: "Use Topple",
+        point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
+      });
+      const use = triggeredUseDecisionFill(topple, "use");
+      const save = requireHole(
+        resolveBattleSubject({ state, subject, fills: [target, roll, use] }),
+        "savingThrowOutcome",
+      );
+      expect(save).toMatchObject({
+        ability: "con",
+        dc: { kind: "fixed", dc: difficultyClass(13) },
+        targetIds: [goblinId],
+      });
+      const failed = savingThrowOutcomeFill(save, [
+        { targetId: goblinId, succeeded: false, naturalD20: 5 },
+      ]);
+      const fills = [target, roll, use, failed];
+      const damage = requireHole(
+        resolveBattleSubject({ state, subject, fills }),
+        "rolledDice",
+      );
+      expect(damage.damageDice.groups).toEqual([{ dice: 1, dieSize }]);
+      const hit = requireResolved(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [...fills, damageRollFill(damage, 1)],
+        }),
+      );
+      expect(hit.snapshot.combatants).toContainEqual(
+        expect.objectContaining({
+          combatantId: goblinId,
+          conditions: expect.arrayContaining(["prone"]),
+        }),
+      );
+      expect(battleObjectIsOnGround(hit.state, fighterId, itemId)).toBe(
+        delivery === "thrown",
+      );
+    },
+  );
 
   test("a thrown Dagger also leaves the hand on a miss", () => {
     const state = battleWithDaggers({ mainHand: "dagger" });

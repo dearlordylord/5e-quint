@@ -2896,6 +2896,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -3210,6 +3216,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -3752,6 +3764,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -4281,6 +4299,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -4766,6 +4790,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -5210,6 +5240,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -5613,6 +5649,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -5982,6 +6024,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -9070,6 +9118,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -9384,6 +9438,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -9926,6 +9986,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -10455,6 +10521,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -10940,6 +11012,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -11384,6 +11462,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -11787,6 +11871,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -12156,6 +12246,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -14883,6 +14979,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -15197,6 +15299,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -15739,6 +15847,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -16268,6 +16382,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -16753,6 +16873,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -17197,6 +17323,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -17600,6 +17732,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -17969,6 +18107,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -20797,6 +20941,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -21111,6 +21261,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -21653,6 +21809,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -22182,6 +22344,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -22667,6 +22835,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -23111,6 +23285,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -23514,6 +23694,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -23883,6 +24069,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -26475,6 +26667,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -26789,6 +26987,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -27331,6 +27535,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -27860,6 +28070,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -28345,6 +28561,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -28789,6 +29011,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -29192,6 +29420,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -29561,6 +29795,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -32384,6 +32624,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -32698,6 +32944,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -33240,6 +33492,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -33769,6 +34027,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -34254,6 +34518,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -34698,6 +34968,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -35101,6 +35377,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -35470,6 +35752,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -38295,6 +38583,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -38609,6 +38903,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -39151,6 +39451,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -39680,6 +39986,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -40165,6 +40477,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -40609,6 +40927,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -41012,6 +41336,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -41381,6 +41711,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -44278,6 +44614,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -44592,6 +44934,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -45134,6 +45482,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -45663,6 +46017,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -46148,6 +46508,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -46592,6 +46958,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -46995,6 +47367,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -47364,6 +47742,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -50341,6 +50725,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -50655,6 +51045,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -51197,6 +51593,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -51726,6 +52128,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -52211,6 +52619,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -52655,6 +53069,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -53058,6 +53478,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -53427,6 +53853,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]
@@ -56381,6 +56813,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -56695,6 +57133,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -57237,6 +57681,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -57766,6 +58216,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -58251,6 +58707,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -58695,6 +59157,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -59098,6 +59566,12 @@
                     "unitRef": {
                       "unitId": "weapon_greatclub"
                     }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
+                    }
                   }
                 ]
               },
@@ -59467,6 +59941,12 @@
                     "optionId": "weapon_greatclub",
                     "unitRef": {
                       "unitId": "weapon_greatclub"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_trident",
+                    "unitRef": {
+                      "unitId": "weapon_trident"
                     }
                   }
                 ]

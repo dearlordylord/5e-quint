@@ -90,6 +90,11 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_push",
     masteryProperty: "push",
   },
+  {
+    weaponUnitId: "weapon_trident",
+    masteryUnitId: "mastery_topple",
+    masteryProperty: "topple",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
