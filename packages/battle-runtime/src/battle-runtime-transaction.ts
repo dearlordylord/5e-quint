@@ -970,7 +970,8 @@ function sameReplaySession(
       transactionReplayValueKey(left.context.characters) ===
         transactionReplayValueKey(right.context.characters) &&
       transactionReplayValueKey(left.context.statBlocks) ===
-        transactionReplayValueKey(right.context.statBlocks))
+        transactionReplayValueKey(right.context.statBlocks) &&
+      sameNominalInterruptCheckpoints(left, right))
   );
 }
 
@@ -2935,10 +2936,7 @@ function unchangedOrdinaryFrontier(
     )
   )
     return false;
-  return (
-    sameDerivedTransactionFrontier(pending.frontier, resolution) &&
-    sameNominalInterruptCheckpoints(pending.currentSession, resolution.session)
-  );
+  return sameDerivedTransactionFrontier(pending.frontier, resolution);
 }
 
 function sameDerivedTransactionFrontier(

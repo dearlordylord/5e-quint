@@ -1304,18 +1304,18 @@ function classFeatureBattleResourceForUnit(
       ? unit.mechanics.resource
       : null;
   }
-  const featureDieOwnUse = d20TestFeatureDieOwnUseResource(unit);
-  if (featureDieOwnUse !== null) {
-    return activationResourceIsSupportedByBattle(featureDieOwnUse)
-      ? featureDieOwnUse
-      : null;
-  }
   return classFeatureActivationResourceForUnit(unit);
 }
 
 function classFeatureActivationResourceForUnit(
   unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
 ): CharacterBattleResourceExecutionFacts | null {
+  const featureDieOwnUse = d20TestFeatureDieOwnUseResource(unit);
+  if (featureDieOwnUse !== null) {
+    return activationResourceIsSupportedByBattle(featureDieOwnUse)
+      ? featureDieOwnUse
+      : null;
+  }
   if (
     unit.mechanics.family !== "activation" &&
     unit.mechanics.family !== "reaction_roll_or_damage_reduction"

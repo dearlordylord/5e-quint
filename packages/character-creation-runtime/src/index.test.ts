@@ -6590,7 +6590,9 @@ describe("character creation finalization", () => {
     expect(
       expectRight(
         restoreCharacterBuild({
-          retained: retainCharacterBuild({ build: advanced, unitLibrary }),
+          retained: expectRight(
+            retainCharacterBuild({ build: advanced, unitLibrary }),
+          ),
           unitLibrary,
         }),
       ),

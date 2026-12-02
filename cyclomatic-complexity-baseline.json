@@ -60,7 +60,7 @@
       "module/binding:resolveBrutalStrikeForcefulBlowMovement": 16,
       "module/binding:resolveGrapplerPunchAndGrabAfterHit": 11,
       "module/binding:resolveHuntersPreyHordeBreakerAfterPrimaryDamage": 21,
-      "module/binding:resolveSelectedAttackBeforeDamage": 219,
+      "module/binding:resolveSelectedAttackBeforeDamage": 215,
       "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
     },
     "packages/battle-runtime/src/battle-reducer/attack-offhand.ts": {
@@ -466,9 +466,9 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
-      "module/binding:resolveBonusActionSpellAct": 27,
-      "module/binding:resolveSpellActInternal": 199,
-      "module/binding:resolveSpellActInternal/call:iife:argument--1": 50
+      "module/binding:resolveBonusActionSpellAct": 26,
+      "module/binding:resolveSpellActInternal": 167,
+      "module/binding:resolveSpellActInternal/call:iife:argument--1": 42
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
       "module/binding:spatialMeleeSpellAttackProxyPositionInvalidReason": 10,
@@ -482,15 +482,12 @@
       "module/binding:passiveRangedAttackRollBonus": 12,
       "module/binding:selectedAttackDamageTypeForProfile": 9
     },
-    "packages/battle-runtime/src/battle-reducer/stunning-strike.ts": {
-      "module/binding:stunningStrikeHit": 9
-    },
     "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts": {
       "module/binding:resolveCastTriggeredReactionSpellCommand": 26,
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:resolveEndTurnCommandForParent": 40
+      "module/binding:resolveEndTurnCommandForParent": 36
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,
@@ -624,8 +621,7 @@
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
       "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 30,
-      "module/binding:characterBattlePersistedUsesRemaining": 18,
-      "module/binding:characterBattleResourceInit": 10
+      "module/binding:characterBattlePersistedUsesRemaining": 15
     },
     "packages/character-battle-runtime/src/battle-support-profiles.ts": {
       "module/binding:characterBattleWeaponMasterySelections": 9
@@ -696,7 +692,7 @@
       "module/binding:awakenInvocationFromSpell": 18
     },
     "packages/character-sheet-runtime/src/companions.ts": {
-      "module/binding:createRetainedFamiliarLikeCompanionFromSource": 11,
+      "module/binding:createRetainedFamiliarLikeCompanionFromSource": 9,
       "module/binding:parseStoredCharacterSheetCompanion": 9,
       "module/binding:parseStoredRetainedCompanionFormSelection": 10,
       "module/binding:parseStoredRetainedCompanionManifestation": 10,

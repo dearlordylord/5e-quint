@@ -142,7 +142,9 @@ test("earned Sacred Weapon spends Paladin Channel Divinity across battles and re
   });
   const reopened = requireResultSuccess(
     restoreCharacterSheet({
-      retained: retainCharacterSheetState({ sheet: settled, unitLibrary }),
+      retained: requireResultSuccess(
+        retainCharacterSheetState({ sheet: settled, unitLibrary }),
+      ),
       unitLibrary,
     }),
   );

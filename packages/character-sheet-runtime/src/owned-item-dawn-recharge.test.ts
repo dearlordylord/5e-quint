@@ -42,7 +42,9 @@ function fixture(characterClass: "fighter" | "wizard") {
     dawnRecharge: true,
   });
   const build = buildFor(characterClass, 1);
-  const stored = retainCharacterBuild({ build, unitLibrary: unitCatalog });
+  const stored = success(
+    retainCharacterBuild({ build, unitLibrary: unitCatalog }),
+  );
   const { equipment } = success(
     decodeStoredCharacterBuild({
       ...stored,

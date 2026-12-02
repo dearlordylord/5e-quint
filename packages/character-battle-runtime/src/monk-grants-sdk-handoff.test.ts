@@ -168,7 +168,9 @@ function advanceMonkToNine() {
 }
 
 function reopenMonk(build: ReturnType<typeof advanceMonkToNine>["nine"]) {
-  const retained = retainCharacterBuild({ build, unitLibrary });
+  const retained = requireResultSuccess(
+    retainCharacterBuild({ build, unitLibrary }),
+  );
   return requireResultSuccess(
     restoreCharacterBuild({
       retained: requireResultSuccess(

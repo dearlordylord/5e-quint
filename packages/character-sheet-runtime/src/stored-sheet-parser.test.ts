@@ -696,7 +696,9 @@ test("restoration keeps equipment changes and rejects an unowned loadout", () =>
 test("public Sheet saves preserve separate charge balances for two owned copies", () => {
   const { unitCatalog, first, second } = ownedChargedItemFixture(unitLibrary);
   const build = buildFor("fighter", 1);
-  const retained = retainCharacterBuild({ build, unitLibrary });
+  const retained = success(
+    retainCharacterBuild({ build, unitLibrary }),
+  );
   const { equipment } = success(
     decodeStoredCharacterBuild({
       ...retained,

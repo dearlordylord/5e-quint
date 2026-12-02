@@ -301,7 +301,9 @@ function retainedRogueBuild(level: number) {
     );
     build = requireSuccess(
       restoreCharacterBuild({
-        retained: retainCharacterBuild({ build: advanced, unitLibrary }),
+        retained: requireSuccess(
+          retainCharacterBuild({ build: advanced, unitLibrary }),
+        ),
         unitLibrary,
       }),
     );

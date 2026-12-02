@@ -500,7 +500,9 @@ describe("Character Sheet battle handoff", () => {
       const first = { ...unheld, remaining: 2 };
       const second = { ...selected, remaining: opening };
       const build = buildFor("fighter", 1);
-      const retained = retainCharacterBuild({ build, unitLibrary });
+      const retained = expectSuccess(
+        retainCharacterBuild({ build, unitLibrary }),
+      );
       const { equipment } = expectSuccess(
         decodeStoredCharacterBuild({
           ...retained,
@@ -832,7 +834,9 @@ describe("Character Sheet battle handoff", () => {
   function heldCopySettlementFixture(characterClass: "fighter" | "wizard") {
     const { first, second, unitCatalog } = ownedChargedItemFixture(unitLibrary);
     const build = buildFor(characterClass, 1);
-    const stored = retainCharacterBuild({ build, unitLibrary: unitCatalog });
+    const stored = expectSuccess(
+      retainCharacterBuild({ build, unitLibrary: unitCatalog }),
+    );
     const { equipment } = expectSuccess(
       decodeStoredCharacterBuild({
         ...stored,

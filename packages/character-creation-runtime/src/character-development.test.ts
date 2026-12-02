@@ -253,7 +253,7 @@ test("restores separate charged item copies and rejects invalid owned rows", () 
   expect(restored.equipment.owned).toEqual(withCopies(second).equipment.owned);
   expect(restored.equipment.loadout).toEqual(retained.equipment.loadout);
   expect(
-    retainCharacterBuild({ build: restored, unitLibrary: unitCatalog }),
+    success(retainCharacterBuild({ build: restored, unitLibrary: unitCatalog })),
   ).toEqual(withCopies(second));
 
   expect(restoreCopies({ ...second, instanceId: first.instanceId })).toEqual(
@@ -557,8 +557,9 @@ test("consumes dawn occurrences separately for each physical charge pool", () =>
     });
   const restored = success(restoreEquipment(afterLater));
   expect(
-    retainCharacterBuild({ build: restored, unitLibrary: fixture.unitCatalog })
-      .equipment,
+    success(
+      retainCharacterBuild({ build: restored, unitLibrary: fixture.unitCatalog }),
+    ).equipment,
   ).toEqual(afterLater);
   expect(characterBuildFact(restored).equipment.owned).toEqual(
     afterLater.owned,

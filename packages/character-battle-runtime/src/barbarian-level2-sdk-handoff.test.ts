@@ -185,7 +185,9 @@ test("earned and direct Barbarian level two admit Danger Sense and Reckless Atta
       },
     }),
   );
-  const stored = retainCharacterBuild({ build: advanced, unitLibrary });
+  const stored = success(
+    retainCharacterBuild({ build: advanced, unitLibrary }),
+  );
   const reopened = success(
     restoreCharacterBuild({
       retained: success(
