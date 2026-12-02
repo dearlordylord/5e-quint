@@ -3497,6 +3497,78 @@
       "unitId": "dispel_magic"
     },
     {
+      "catalogStatus": "installed",
+      "claimTag": "unsupported-profile",
+      "closureKinds": [
+        "outside-runtime-presentation-exploration"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
+      "reason": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
+      "selectedIdentity": {
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
+      },
+      "sourceRecordPath": "packages/surface/content/divination.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Cleric spell list Divination",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_divination",
+          "levelBand": "spell-level-4",
+          "nextAction": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 2648,
+            "lineStart": 2648,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Druid spell list Divination",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_divination",
+          "levelBand": "spell-level-4",
+          "nextAction": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 4056,
+            "lineStart": 4056,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        },
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Wizard spell list Divination",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_divination",
+          "levelBand": "spell-level-4",
+          "nextAction": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 10948,
+            "lineStart": 10948,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        }
+      ],
+      "status": "closed-runtime-detached-table-adjudication",
+      "strictTargetClosed": true,
+      "unitId": "divination"
+    },
+    {
       "catalogDisposition": {
         "category": "srd-candidate",
         "planningLane": "QMBT14-QMBT16",
@@ -10572,7 +10644,7 @@
       ]
     },
     {
-      "count": 86,
+      "count": 87,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10603,6 +10675,7 @@
         "detect_poison_and_disease",
         "detect_thoughts",
         "disguise_self",
+        "divination",
         "dominate_person",
         "dream",
         "druidcraft",
@@ -10796,13 +10869,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 357,
+      "denominator": 358,
       "numerator": 206,
-      "percent": "57.7%"
+      "percent": "57.5%"
     },
     "strictTargetClosure": {
-      "denominator": 357,
-      "numerator": 357,
+      "denominator": 358,
+      "numerator": 358,
       "percent": "100%"
     }
   },
@@ -11160,119 +11233,6 @@
           }
         ],
         "unitId": "create_or_destroy_water"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-runtime-presentation-exploration",
-              "owner": "runtime-detached divination question/answer and repeated-cast chance owner",
-              "reason": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric spell list Divination",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_divination",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-runtime-presentation-exploration",
-              "owner": "runtime-detached divination question/answer and repeated-cast chance owner",
-              "reason": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid spell list Divination",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_divination",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-runtime-presentation-exploration",
-              "owner": "runtime-detached divination question/answer and repeated-cast chance owner",
-              "reason": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard spell list Divination",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_divination",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has spell-level-4 spell-list Unit pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Cleric spell list Divination",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_divination",
-            "levelBand": "spell-level-4",
-            "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 2648,
-              "lineStart": 2648,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Druid spell list Divination",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_divination",
-            "levelBand": "spell-level-4",
-            "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 4056,
-              "lineStart": 4056,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          },
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Wizard spell list Divination",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_divination",
-            "levelBand": "spell-level-4",
-            "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 10948,
-              "lineStart": 10948,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "divination"
       },
       {
         "inventoryAccounting": [
@@ -22601,7 +22561,7 @@
     },
     "rowsByStatus": {
       "not-applicable": 32,
-      "not-required": 90,
+      "not-required": 91,
       "witness-present": 235
     }
   },
@@ -24332,7 +24292,7 @@
     "groupsByClaimTag": {
       "profile-subset-supported": 61,
       "supported-profile": 206,
-      "unsupported-profile": 90
+      "unsupported-profile": 91
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
@@ -24340,10 +24300,10 @@
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 44,
-      "closed-runtime-detached-table-adjudication": 86,
+      "closed-runtime-detached-table-adjudication": 87,
       "supported-profile": 206
     },
-    "nonSupportedFrontier": 151,
-    "strictDenominator": 357
+    "nonSupportedFrontier": 152,
+    "strictDenominator": 358
   }
 }

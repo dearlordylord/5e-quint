@@ -17,6 +17,7 @@ import { traceAttachmentAndAreaEffectAtom } from "./tracer-effect-attachments-ar
 
 import {
   traceCompositeAndCountermagicEffectAtom,
+  traceDivinationTableAnswerEffectAtom,
   traceLocationSenseEffectAtom,
 } from "./tracer-effect-composite-countermagic.ts";
 import { isIlluminationEffectAtom } from "./tracer-effect-illumination.ts";
@@ -314,6 +315,9 @@ export function traceEffectAtom(
       "creature_location_sense",
       (e) => traceLocationSenseEffectAtom(e, nodes, ids),
     ),
+    byKind("divination_omen", "divination_question_answer", (e) =>
+      traceDivinationTableAnswerEffectAtom(e, nodes, ids),
+    ),
     byKind(
       "composite",
       "choose_effect_mode",
@@ -327,7 +331,6 @@ export function traceEffectAtom(
       "detect",
       "magical_identity_mask",
       "block_divination_targeting_and_scrying_perception",
-      "divination_omen",
       "planar_entity_answers",
       "assign_courier_task",
       "negate_triggering_spell",

@@ -18,8 +18,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-installed-owner-evidence-present": 13,
-      "catalog-only/dead-for-now": 53,
-      "missing-authored-runtime-closed": 10
+      "catalog-only/dead-for-now": 54,
+      "missing-authored-runtime-closed": 9
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -36,8 +36,8 @@
       "accepted-no-battle-effect": 387
     },
     "rowsByCatalogAdmission": {
-      "installed": 824,
-      "not-installed": 103
+      "installed": 827,
+      "not-installed": 100
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 184,
@@ -52,8 +52,8 @@
     },
     "rowsByFinalDisposition": {
       "catalog-installed-owner-evidence-present": 544,
-      "catalog-only/dead-for-now": 270,
-      "missing-authored-runtime-closed": 17,
+      "catalog-only/dead-for-now": 273,
+      "missing-authored-runtime-closed": 14,
       "non-runtime": 96
     },
     "rowsByLevelBand": {
@@ -43784,7 +43784,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_divination",
         "state": "present"
       },
-      "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
+      "nextAction": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_divination",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -43794,7 +43794,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/divination.json",
+          "state": "authored-record-present",
+          "unitId": "divination"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -43808,10 +43810,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "divination"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -44394,7 +44396,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_divination",
         "state": "present"
       },
-      "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
+      "nextAction": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_divination",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -44404,7 +44406,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/divination.json",
+          "state": "authored-record-present",
+          "unitId": "divination"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -44418,10 +44422,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "divination"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -46566,7 +46570,7 @@
         "sourceInventoryRowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_divination",
         "state": "present"
       },
-      "nextAction": "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
+      "nextAction": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner.",
       "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_divination",
       "rowKind": "spell-unit-pressure",
       "source": {
@@ -46576,7 +46580,9 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/divination.json",
+          "state": "authored-record-present",
+          "unitId": "divination"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -46590,10 +46596,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "divination"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"
@@ -51414,12 +51420,14 @@
       ],
       "levelBand": "spell-level-4",
       "nextActions": [
-        "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts."
+        "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner."
       ],
       "spellName": "Divination",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/divination.json",
+          "state": "authored-record-present",
+          "unitId": "divination"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -51433,10 +51441,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "divination"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"

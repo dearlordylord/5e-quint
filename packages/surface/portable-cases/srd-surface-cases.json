@@ -20893,6 +20893,73 @@
             "rulesExcerpt": "## Spell Descriptions\n#### Dissonant Whispers\n\n_Level 1 Enchantment (Bard)_\n\n**Casting Time:** Action\n**Range:** 60 feet\n**Components:** V\n**Duration:** Instantaneous\n\nOne creature of your choice that you can see within range hears a discordant melody in its mind. The target makes a Wisdom saving throw. On a failed save, it takes 3d6 Psychic damage and must immediately use its Reaction, if available, to move as far away from you as it can, using the safest route. On a successful save, the target takes half as much damage only.\n\n_Using a Higher-Level Spell Slot._ The damage increases by 1d6 for each spell slot level above 1."
           },
           {
+            "id": "divination",
+            "name": "Divination",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "divination",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "incense worth 25+ GP",
+                "materialCostGp": 25,
+                "materialConsumed": true
+              },
+              "duration": {
+                "kind": "instantaneous"
+              },
+              "castingTime": {
+                "kind": "action",
+                "ritual": true
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "self"
+                  },
+                  "effects": [
+                    {
+                      "kind": "divination_question_answer",
+                      "source": "god_or_gods_servants",
+                      "questionCount": 1,
+                      "subject": {
+                        "kind": "specific_goal_event_or_activity",
+                        "occursWithinDays": 7
+                      },
+                      "answer": {
+                        "kind": "gm_truthful_reply",
+                        "exampleForms": [
+                          "short_phrase",
+                          "cryptic_rhyme"
+                        ]
+                      },
+                      "changedCircumstances": "not_accounted_for",
+                      "repeatCasting": {
+                        "resetBy": "long_rest",
+                        "noAnswerChance": {
+                          "kind": "cumulative_percent_per_cast_after_first",
+                          "percent": 25,
+                          "result": "no_answer"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Divination"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Divination\n\n_Level 4 Divination (Cleric, Druid, Wizard)_\n\n**Casting Time:** Action or Ritual\n**Range:** Self\n**Components:** V, S, M (incense worth 25+ GP, which the spell consumes)\n**Duration:** Instantaneous\n\nThis spell puts you in contact with a god or a god's servants. You ask one question about a specific goal, event, or activity to occur within 7 days. The GM offers a truthful reply, which might be a short phrase or cryptic rhyme. The spell doesn't account for circumstances that might change the answer, such as the casting of other spells.\n\nIf you cast the spell more than once before finishing a Long Rest, there is a cumulative 25 percent chance for each casting after the first that you get no answer."
+          },
+          {
             "id": "divine_favor",
             "name": "Divine Favor",
             "kind": "spell",

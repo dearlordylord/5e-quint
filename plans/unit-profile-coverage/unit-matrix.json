@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 559,
-      "numerator": 415,
-      "percent": "74.2%"
+      "denominator": 560,
+      "numerator": 416,
+      "percent": "74.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 647,
-      "numerator": 470,
-      "percent": "72.6%"
+      "denominator": 648,
+      "numerator": 471,
+      "percent": "72.7%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,7 +59,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 471
+      "value": 472
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 257,
@@ -67,8 +67,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 471,
-      "numerator": 471,
+      "denominator": 472,
+      "numerator": 472,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -112,9 +112,9 @@
       "percent": "94.1%"
     },
     "supportedProfileCoverage": {
-      "denominator": 416,
+      "denominator": 417,
       "numerator": 257,
-      "percent": "61.8%"
+      "percent": "61.6%"
     }
   },
   "metricSemantics": [
@@ -24816,8 +24816,8 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 230,
-        "installedUnitDenominator": 230,
+        "executableUnitDenominator": 231,
+        "installedUnitDenominator": 231,
         "kind": "spell",
         "label": "Spell Units",
         "profileFactDenominator": 211,
@@ -24827,7 +24827,7 @@
         "selectedIdentityReplayGapUnits": 0,
         "selectedIdentityReplayWitnessUnits": 149,
         "supportedProfileUnits": 100,
-        "unsupportedOrOtherUnits": 77
+        "unsupportedOrOtherUnits": 78
       },
       {
         "executableUnitDenominator": 134,
@@ -44714,6 +44714,29 @@
       ],
       "sourceRecordPath": "packages/surface/content/dissonant_whispers.json",
       "unitId": "dissonant_whispers"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "runtime-detached divination question/answer and repeated-cast chance owner",
+          "reason": "A future owner must model the spell's table-facing question, answer, time horizon, consumed component, Ritual option, and repeated-cast no-answer chance if the product ever executes divination procedures. It must not add battle state for GM knowledge, future events, or repeated casting outside a rest/session owner."
+        },
+        "reason": "Divination is authored and installed as an SRD Surface Spell Definition. The caster asks one question about a specific goal, event, or activity within seven days, and the GM replies truthfully without accounting for changed circumstances. Each casting after the first before a Long Rest adds a cumulative 25 percent chance of getting no answer.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/divination.json",
+      "unitId": "divination"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

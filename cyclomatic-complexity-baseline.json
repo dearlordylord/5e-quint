@@ -870,7 +870,7 @@
       "module/binding:traceAttachmentAndAreaEffectAtom": 82
     },
     "packages/surface/src/interpreter/tracer-effect-composite-countermagic.ts": {
-      "module/binding:traceCompositeAndCountermagicEffectAtom": 35,
+      "module/binding:traceCompositeAndCountermagicEffectAtom": 34,
       "module/binding:traceCompositeAndCountermagicEffectAtom/binding:traceDetachedOngoingChoiceEffect": 24
     },
     "packages/surface/src/interpreter/tracer-effect-objects-barriers.ts": {

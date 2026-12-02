@@ -36,7 +36,6 @@ export type CompositeAndCountermagicEffectAtom = Extract<
       | "detect"
       | "magical_identity_mask"
       | "block_divination_targeting_and_scrying_perception"
-      | "divination_omen"
       | "planar_entity_answers"
       | "assign_courier_task"
       | "negate_triggering_spell"
@@ -233,6 +232,49 @@ export function traceLocationSenseEffectAtom(
     category: "effect",
     atomKind: effect.kind,
     label: [effect.kind, ...details].join("\n"),
+  });
+  return id;
+}
+
+export function traceDivinationTableAnswerEffectAtom(
+  effect: Extract<
+    AreaDirectEffectAtom,
+    { readonly kind: "divination_omen" | "divination_question_answer" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const details = Match.value(effect).pipe(
+    Match.when({ kind: "divination_omen" }, (omen) => {
+      const table = omen.adjudication.table;
+      return [
+        `subject: ${omen.subject.kind} within ${omen.subject.plannedWithinMinutes} minutes`,
+        `adjudication: ${omen.adjudication.kind}`,
+        `omens: ${table.good}=good, ${table.bad}=bad, ${table.goodAndBad}=good_and_bad, ${table.neitherGoodNorBad}=neither_good_nor_bad`,
+      ];
+    }),
+    Match.when({ kind: "divination_question_answer" }, (divination) => [
+      `questions: ${divination.questionCount}`,
+      `subject: ${divination.subject.kind} within ${divination.subject.occursWithinDays} days`,
+      `answer: ${divination.answer.kind}`,
+      `example forms: ${divination.answer.exampleForms.join(", ")}`,
+    ]),
+    Match.exhaustive,
+  );
+  const { noAnswerChance, resetBy } = effect.repeatCasting;
+  const id = ids("eff");
+  nodes.push({
+    id,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [
+      effect.kind,
+      `source: ${effect.source}`,
+      ...details,
+      `changed circumstances: ${effect.changedCircumstances}`,
+      `repeat casting: ${noAnswerChance.percent}% ${noAnswerChance.kind} until ${resetBy}`,
+      `repeat result: ${noAnswerChance.result}`,
+    ].join("\n"),
   });
   return id;
 }
@@ -620,26 +662,6 @@ export function traceCompositeAndCountermagicEffectAtom(
           "block_divination_targeting_and_scrying_perception",
           "targeting: Divination spells",
           "perception: magical scrying sensors",
-        ].join("\n"),
-      });
-      return id;
-    }
-    case "divination_omen": {
-      const id = ids("eff");
-      const table = e.adjudication.table;
-      nodes.push({
-        id,
-        category: "effect",
-        atomKind: "divination_omen",
-        label: [
-          "divination_omen",
-          `source: ${e.source}`,
-          `subject: ${e.subject.kind} within ${e.subject.plannedWithinMinutes} minutes`,
-          `adjudication: ${e.adjudication.kind}`,
-          `omens: ${table.good}=good, ${table.bad}=bad, ${table.goodAndBad}=good_and_bad, ${table.neitherGoodNorBad}=neither_good_nor_bad`,
-          `changed circumstances: ${e.changedCircumstances}`,
-          `repeat casting: ${e.repeatCasting.noAnswerChance.percent}% ${e.repeatCasting.noAnswerChance.kind} until ${e.repeatCasting.resetBy}`,
-          `repeat result: ${e.repeatCasting.noAnswerChance.result}`,
         ].join("\n"),
       });
       return id;

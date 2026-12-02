@@ -283,6 +283,7 @@ const requiredFirstVerticalUnitIds = [
   "charm_person",
   "command",
   "dissonant_whispers",
+  "divination",
   "darkness",
   "darkvision",
   "enhance_ability",
@@ -5100,6 +5101,38 @@ describe("SRD Unit catalog boundary", () => {
     ]);
     expect(publishedRulesExcerpt(nondetection.id)).toContain(
       "can't be targeted by any Divination spell",
+    );
+  });
+
+  test("publishes Divination as an Action or Ritual that consumes incense", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+    const divination = result.catalog.requireUnit("divination");
+
+    expect(divination).toMatchObject({
+      kind: "spell",
+      name: "Divination",
+      provenance: { kind: "srd-5.2.1", section: "spells.md#Divination" },
+      mechanics: {
+        family: "activation",
+        level: 4,
+        school: "divination",
+        castingTime: { kind: "action", ritual: true },
+        range: { kind: "self" },
+        components: {
+          v: true,
+          s: true,
+          m: "incense worth 25+ GP",
+          materialCostGp: 25,
+          materialConsumed: true,
+        },
+        duration: { kind: "instantaneous" },
+      },
+    });
+    expect(publishedRulesExcerpt(divination.id)).toContain(
+      "cumulative 25 percent chance for each casting after the first",
     );
   });
 

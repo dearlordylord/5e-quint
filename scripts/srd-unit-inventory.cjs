@@ -740,14 +740,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "divination",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Question content, GM truthful reply, future-event uncertainty, consumed incense, Ritual casting, and repeated-cast no-answer chance are runtime-detached divination/session adjudication facts.",
-    },
-  ],
-  [
     "faithful_hound",
     {
       kind: missingAuthoredRuntimeClosureKind,

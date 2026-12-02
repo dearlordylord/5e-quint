@@ -15,6 +15,7 @@ import conjureAnimalsInput from "../../content/conjure_animals.json";
 import dispelMagicInput from "../../content/dispel_magic.json";
 import dispelEvilAndGoodInput from "../../content/dispel_evil_and_good.json";
 import dragonsBreathInput from "../../content/dragons_breath.json";
+import divinationInput from "../../content/divination.json";
 import enlargeReduceInput from "../../content/enlarge_reduce.json";
 import flameBladeInput from "../../content/flame_blade.json";
 import fighterWeaponMasteryInput from "../../content/fighter_weapon_mastery.json";
@@ -1906,6 +1907,29 @@ describe("Surface trace interpreter", () => {
           label: expect.stringContaining(
             "permanent after 30 daily casts on same_target",
           ),
+        }),
+      ]),
+    );
+  });
+
+  test("renders Divination as a truthful reply to one question about the next seven days", () => {
+    const trace = traceUnit(decodeUnitRecordSync(divinationInput));
+
+    expect(trace.nodes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          atomKind: "divination_question_answer",
+          label: [
+            "divination_question_answer",
+            "source: god_or_gods_servants",
+            "questions: 1",
+            "subject: specific_goal_event_or_activity within 7 days",
+            "answer: gm_truthful_reply",
+            "example forms: short_phrase, cryptic_rhyme",
+            "changed circumstances: not_accounted_for",
+            "repeat casting: 25% cumulative_percent_per_cast_after_first until long_rest",
+            "repeat result: no_answer",
+          ].join("\n"),
         }),
       ]),
     );

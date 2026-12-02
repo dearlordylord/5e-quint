@@ -1,0 +1,66 @@
+{
+  "id": "divination",
+  "kind": "spell",
+  "mechanics": {
+    "castingTime": {
+      "kind": "action",
+      "ritual": true
+    },
+    "components": {
+      "m": "incense worth 25+ GP",
+      "materialConsumed": true,
+      "materialCostGp": 25,
+      "s": true,
+      "v": true
+    },
+    "duration": {
+      "kind": "instantaneous"
+    },
+    "family": "activation",
+    "level": 4,
+    "phases": [
+      {
+        "attachment": {
+          "kind": "self"
+        },
+        "effects": [
+          {
+            "answer": {
+              "exampleForms": [
+                "short_phrase",
+                "cryptic_rhyme"
+              ],
+              "kind": "gm_truthful_reply"
+            },
+            "changedCircumstances": "not_accounted_for",
+            "kind": "divination_question_answer",
+            "questionCount": 1,
+            "repeatCasting": {
+              "noAnswerChance": {
+                "kind": "cumulative_percent_per_cast_after_first",
+                "percent": 25,
+                "result": "no_answer"
+              },
+              "resetBy": "long_rest"
+            },
+            "source": "god_or_gods_servants",
+            "subject": {
+              "kind": "specific_goal_event_or_activity",
+              "occursWithinDays": 7
+            }
+          }
+        ],
+        "kind": "direct"
+      }
+    ],
+    "range": {
+      "kind": "self"
+    },
+    "school": "divination"
+  },
+  "name": "Divination",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Divination"
+  }
+}

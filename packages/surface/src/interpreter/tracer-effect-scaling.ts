@@ -229,6 +229,7 @@ export function traceEffectAtomScaling(
         "creature_location_sense",
         "block_divination_targeting_and_scrying_perception",
         "divination_omen",
+        "divination_question_answer",
         "assign_courier_task",
         "magical_identity_mask",
         "set_speed",

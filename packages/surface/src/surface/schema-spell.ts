@@ -313,6 +313,15 @@ const CreatureLocationSenseEffectSchema = Schema.Struct({
   excludes: Schema.Literal("named_or_described_creature_in_different_form"),
 });
 
+const DivinationRepeatCastingSchema = Schema.Struct({
+  resetBy: Schema.Literal("long_rest"),
+  noAnswerChance: Schema.Struct({
+    kind: Schema.Literal("cumulative_percent_per_cast_after_first"),
+    percent: Schema.Literal(25),
+    result: Schema.Literal("no_answer"),
+  }),
+});
+
 export const DivinationOmenEffectSchema = Schema.Struct({
   kind: Schema.Literal("divination_omen"),
   source: Schema.Literal("otherworldly_entity"),
@@ -330,14 +339,26 @@ export const DivinationOmenEffectSchema = Schema.Struct({
     }),
   }),
   changedCircumstances: Schema.Literal("not_accounted_for"),
-  repeatCasting: Schema.Struct({
-    resetBy: Schema.Literal("long_rest"),
-    noAnswerChance: Schema.Struct({
-      kind: Schema.Literal("cumulative_percent_per_cast_after_first"),
-      percent: Schema.Literal(25),
-      result: Schema.Literal("no_answer"),
-    }),
+  repeatCasting: DivinationRepeatCastingSchema,
+});
+
+const DivinationQuestionAnswerEffectSchema = Schema.Struct({
+  kind: Schema.Literal("divination_question_answer"),
+  source: Schema.Literal("god_or_gods_servants"),
+  questionCount: Schema.Literal(1),
+  subject: Schema.Struct({
+    kind: Schema.Literal("specific_goal_event_or_activity"),
+    occursWithinDays: Schema.Literal(7),
   }),
+  answer: Schema.Struct({
+    kind: Schema.Literal("gm_truthful_reply"),
+    exampleForms: Schema.Tuple([
+      Schema.Literal("short_phrase"),
+      Schema.Literal("cryptic_rhyme"),
+    ]),
+  }),
+  changedCircumstances: Schema.Literal("not_accounted_for"),
+  repeatCasting: DivinationRepeatCastingSchema,
 });
 
 export const PlanarEntityAnswersEffectSchema = Schema.Struct({
@@ -1583,6 +1604,7 @@ type EffectAtom =
   | Schema.Schema.Type<typeof CreatureLocationSenseEffectSchema>
   | { readonly kind: "block_divination_targeting_and_scrying_perception" }
   | Schema.Schema.Type<typeof DivinationOmenEffectSchema>
+  | Schema.Schema.Type<typeof DivinationQuestionAnswerEffectSchema>
   | Schema.Schema.Type<typeof PlanarEntityAnswersEffectSchema>
   | CourierTaskEffect
   | Schema.Schema.Type<typeof EtherealPhaseEffectSchema>
@@ -4343,6 +4365,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           ),
         }),
         DivinationOmenEffectSchema,
+        DivinationQuestionAnswerEffectSchema,
         PlanarEntityAnswersEffectSchema,
         CourierTaskEffectSchema,
         EtherealPhaseEffectSchema,
