@@ -1881,15 +1881,16 @@ describe("battle runtime: Weapon Mastery", () => {
         subject,
         fills: [...throughSecondTarget, criticalCleaveRoll],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(remarkableAthleteDecision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
+      point: { outcome: "attackHit" },
     });
     const throughMovementDecision = [
       ...throughSecondTarget,
       criticalCleaveRoll,
-      unitFeatureDecisionFill(remarkableAthleteDecision, "use"),
+      triggeredUseDecisionFill(remarkableAthleteDecision, "use"),
     ];
     const movement = requireHole(
       resolveBattleSubject({

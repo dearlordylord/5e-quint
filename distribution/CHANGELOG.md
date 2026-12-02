@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Remarkable Athlete's move after a Critical Hit is now a Triggered Use at
+  the hit of the attack roll that scored it, offered with the
+  `triggeredUseDecision` hole (`use` or `decline`, label "Remarkable
+  Athlete"); a chosen use asks for its movement as a follow-up keyed by the
+  use. Spell attack rolls (single, sequence parts, chained steps, released
+  and object-target spells) and Cleave's attack now have an Outcome Point at
+  their hit, where Remarkable Athlete is offered and where a triggered use
+  fill naming another point is invalid. On a weapon attack it comes first in
+  the hit's order. The fixed Remarkable Athlete decision and movement hole
+  ids, and their attack and spell fill slots, go: Remarkable Athlete's
+  decision is no longer a `unitFeatureDecision`. Saved battles and
+  continuations that hold a Remarkable Athlete decision or movement must be
+  migrated by hand.
+
 - Bonus Action attacks (the Light property attack and the Martial Arts Bonus
   Unarmed Strike) now run the attack procedure every other attack runs, so
   they reach the same Outcome Points and offer the same Triggered Uses:

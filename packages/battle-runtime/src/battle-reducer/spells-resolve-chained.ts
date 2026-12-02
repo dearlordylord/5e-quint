@@ -21,6 +21,7 @@ import type { DamageType } from "@dnd/surface/surface/types";
 import {
   type ActionSpellBattleResolutionInput,
   type BattleAfterDamageEvent,
+  type BattleAttackOutcomePoint,
   type BattleAttackDamageDisposition,
   type BattleAttackDamageDispositionHole,
   type BattleConcentrationSavingThrowHole,
@@ -33,6 +34,9 @@ import {
   type BattleTargetSpatialFact,
   type BonusActionSpellBattleResolutionInput,
   type BattleExecutableSpellInvocation,
+  type BattleTriggeredUseDecisionFill,
+  type TriggeredUseFills,
+  type TriggeredUseFollowUpFill,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
@@ -86,10 +90,6 @@ import {
   battleStateAfterAttackRollAfterRollUses,
 } from "./attack-roll-after-roll-decisions.ts";
 import {
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
-} from "./domain-constants.ts";
-import {
   isSaveGatedConditionWithRepeatDamageRepeatSaveFill,
   saveGatedConditionDamageOccurrenceKeyForChainedSpellStep,
 } from "./staged-condition-repeat-save.ts";
@@ -101,7 +101,11 @@ import {
   type BattleAttackTargetChoiceFill,
 } from "./roll-trigger-relationship-facts.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  triggeredUseFillsNameAttack,
+  triggeredUseFollowUpFillOf,
+} from "./triggered-use-stage.ts";
 import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
@@ -133,6 +137,7 @@ import {
 
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import {
+  admitSpellTriggeredUseFill,
   parseSpellCastReactionFactsFill,
   type SpellCastReactionFact,
 } from "./spells-resolve-fill-set.ts";
@@ -150,12 +155,6 @@ export type ChainedSpellStepFills = {
   readonly attackRoll:
     | Extract<BattleFill, { readonly kind: "attackRoll" }>
     | undefined;
-  readonly remarkableAthleteCriticalHitMovementDecision:
-    | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-    | undefined;
-  readonly remarkableAthleteCriticalHitMovement:
-    | Extract<BattleFill, { readonly kind: "movement" }>
-    | undefined;
   readonly damageRoll:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
@@ -168,6 +167,8 @@ export type ChainedSpellFillSet =
         | Extract<BattleFill, { readonly kind: "damageTypeChoice" }>
         | undefined;
       readonly steps: readonly ChainedSpellStepFills[];
+      /** The fills for the Triggered Uses at the hit of each step's attack roll. */
+      readonly triggeredUseFills: TriggeredUseFills;
       readonly concentrationSavingThrows: readonly Extract<
         BattleFill,
         { readonly kind: "concentrationSavingThrow" }
@@ -645,20 +646,24 @@ export function resolveChainedSpellAttackDamageAct(input: {
     );
     const critical = attackRollIsCriticalHit(effectiveAttackRoll);
     if (!hit) {
-      const remarkableAthleteMovement =
-        resolveRemarkableAthleteCriticalHitMovement({
-          state: replayState,
-          subject: input.input.subject,
-          attackerId: input.actorId,
-          scoredCriticalHit: false,
-          fills: step,
-        });
-      if (remarkableAthleteMovement.tag === "result") {
-        return remarkableAthleteMovement.result;
-      }
-      replayState = remarkableAthleteMovement.state;
+      const missUses = resolveAnyAttackHitUsesForSubject({
+        state: replayState,
+        subject: input.input.subject,
+        invalidFillState: replayState,
+        actorId: input.actorId,
+        attackRollHoleId: chainedSpellAttackRollHoleId(
+          input.invocation,
+          stepIndex,
+        ),
+        hit: false,
+        criticalHit: false,
+        fills: fillSet.triggeredUseFills,
+      });
+      if (missUses.tag === "result") return missUses.result;
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (!chainedSpellLaterStepsAreEmpty(fillSet.steps, stepIndex)) {
+      if (
+        !chainedSpellLaterStepsAreEmpty(fillSet, input.invocation, stepIndex)
+      ) {
         /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
         return invalidResult(
           input.input.state,
@@ -738,18 +743,21 @@ export function resolveChainedSpellAttackDamageAct(input: {
       return attackHitReactionWindow;
     }
 
-    const remarkableAthleteMovement =
-      resolveRemarkableAthleteCriticalHitMovement({
-        state: replayState,
-        subject: input.input.subject,
-        attackerId: input.actorId,
-        scoredCriticalHit: critical,
-        fills: step,
-      });
-    if (remarkableAthleteMovement.tag === "result") {
-      return remarkableAthleteMovement.result;
-    }
-    replayState = remarkableAthleteMovement.state;
+    const hitUses = resolveAnyAttackHitUsesForSubject({
+      state: replayState,
+      subject: input.input.subject,
+      invalidFillState: replayState,
+      actorId: input.actorId,
+      attackRollHoleId: chainedSpellAttackRollHoleId(
+        input.invocation,
+        stepIndex,
+      ),
+      hit,
+      criticalHit: critical,
+      fills: fillSet.triggeredUseFills,
+    });
+    if (hitUses.tag === "result") return hitUses.result;
+    replayState = hitUses.state;
 
     if (step.damageRoll === undefined) {
       return needsHolesResult(replayState, input.input.subject, [
@@ -991,7 +999,9 @@ export function resolveChainedSpellAttackDamageAct(input: {
       stepIndex >= maxLeaps
     ) {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (!chainedSpellLaterStepsAreEmpty(fillSet.steps, stepIndex)) {
+      if (
+        !chainedSpellLaterStepsAreEmpty(fillSet, input.invocation, stepIndex)
+      ) {
         /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
         return invalidResult(
           input.input.state,
@@ -1093,8 +1103,6 @@ export function emptyChainedSpellStepFills(): ChainedSpellStepFills {
   return {
     target: undefined,
     attackRoll: undefined,
-    remarkableAthleteCriticalHitMovementDecision: undefined,
-    remarkableAthleteCriticalHitMovement: undefined,
     damageRoll: undefined,
   };
 }
@@ -1115,6 +1123,9 @@ export function chainedSpellFillSet(
     { length: Number(spellInvocationCastLevel(invocation)) + 1 },
     () => emptyChainedSpellStepFills(),
   );
+  const triggeredUseDecisions: BattleTriggeredUseDecisionFill[] = [];
+  const triggeredUseFollowUps: TriggeredUseFollowUpFill[] = [];
+  const triggeredUsePoints = chainedSpellOutcomePointsWithUses(invocation);
   const concentrationSavingThrows: Extract<
     BattleFill,
     { readonly kind: "concentrationSavingThrow" }
@@ -1201,66 +1212,25 @@ export function chainedSpellFillSet(
       damageType = fill;
       continue;
     }
-    if (
-      fill.kind === "unitFeatureDecision" &&
-      fill.holeId === REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID
-    ) {
-      const stepIndex =
-        latestChainedSpellStepIndexForRemarkableAthleteDecision(steps);
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (stepIndex === null) {
-        return {
-          tag: "invalid",
-          message:
-            "Remarkable Athlete movement decision must follow a chained spell attack roll.",
-        };
+    const triggeredUseFollowUp = triggeredUseFollowUpFillOf(fill);
+    const triggeredUseIssue =
+      fill.kind === "triggeredUseDecision"
+        ? admitSpellTriggeredUseFill(
+            triggeredUseDecisions,
+            fill,
+            triggeredUsePoints,
+          )
+        : triggeredUseFollowUp === null
+          ? undefined
+          : admitSpellTriggeredUseFill(
+              triggeredUseFollowUps,
+              triggeredUseFollowUp,
+              triggeredUsePoints,
+            );
+    if (triggeredUseIssue !== undefined) {
+      if (triggeredUseIssue !== null) {
+        return { tag: "invalid", message: triggeredUseIssue };
       }
-      /* v8 ignore stop -- @preserve */
-      const step = steps[stepIndex];
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (step === undefined) {
-        return {
-          tag: "invalid",
-          message:
-            "Remarkable Athlete movement decision is outside this chained spell act.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      steps[stepIndex] = {
-        ...step,
-        remarkableAthleteCriticalHitMovementDecision: fill,
-      };
-      continue;
-    }
-    if (
-      fill.kind === "movement" &&
-      fill.holeId === REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID
-    ) {
-      const stepIndex =
-        latestChainedSpellStepIndexForRemarkableAthleteMovement(steps);
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (stepIndex === null) {
-        return {
-          tag: "invalid",
-          message:
-            "Remarkable Athlete movement must follow a chained spell use decision.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      const step = steps[stepIndex];
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (step === undefined) {
-        return {
-          tag: "invalid",
-          message:
-            "Remarkable Athlete movement is outside this chained spell act.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      steps[stepIndex] = {
-        ...step,
-        remarkableAthleteCriticalHitMovement: fill,
-      };
       continue;
     }
     if (
@@ -1424,6 +1394,10 @@ export function chainedSpellFillSet(
     tag: "ok",
     damageType,
     steps,
+    triggeredUseFills: {
+      decisions: triggeredUseDecisions,
+      followUps: triggeredUseFollowUps,
+    },
     concentrationSavingThrows,
     saveGatedConditionWithRepeatDamageRepeatSaves,
     damageDispositions,
@@ -1486,54 +1460,45 @@ export function chainedSpellStepIndexForFill(
   return null;
 }
 
+/**
+ * Whether the chain received no fill for a step after the completed one:
+ * neither a step fill nor a triggered use fill at a later step's hit.
+ */
 export function chainedSpellLaterStepsAreEmpty(
-  steps: readonly ChainedSpellStepFills[],
+  fillSet: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>,
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "chainedSpellAttackDamage" }
+  >,
   completedStepIndex: number,
 ): boolean {
-  return steps
-    .slice(completedStepIndex + 1)
-    .every(
-      (step) =>
-        step.target === undefined &&
+  return fillSet.steps.every(
+    (step, stepIndex) =>
+      stepIndex <= completedStepIndex ||
+      (step.target === undefined &&
         step.attackRoll === undefined &&
-        step.remarkableAthleteCriticalHitMovementDecision === undefined &&
-        step.remarkableAthleteCriticalHitMovement === undefined &&
-        step.damageRoll === undefined,
-    );
+        step.damageRoll === undefined &&
+        !triggeredUseFillsNameAttack(
+          fillSet.triggeredUseFills,
+          chainedSpellAttackRollHoleId(invocation, stepIndex),
+        )),
+  );
 }
 
-function latestChainedSpellStepIndexForRemarkableAthleteDecision(
-  steps: readonly ChainedSpellStepFills[],
-): number | null {
-  for (let index = steps.length - 1; index >= 0; index -= 1) {
-    const step = steps[index];
-    if (
-      step !== undefined &&
-      step.attackRoll !== undefined &&
-      step.remarkableAthleteCriticalHitMovementDecision === undefined
-    ) {
-      return index;
-    }
-  }
-  /* v8 ignore next -- @preserve -- Malformed resolution input: this helper is called only after a decoded Remarkable Athlete decision fill, which requires a preceding chained attack roll. */
-  return null;
-}
-
-function latestChainedSpellStepIndexForRemarkableAthleteMovement(
-  steps: readonly ChainedSpellStepFills[],
-): number | null {
-  for (let index = steps.length - 1; index >= 0; index -= 1) {
-    const step = steps[index];
-    if (
-      step !== undefined &&
-      step.remarkableAthleteCriticalHitMovementDecision !== undefined &&
-      step.remarkableAthleteCriticalHitMovement === undefined
-    ) {
-      return index;
-    }
-  }
-  /* v8 ignore next -- @preserve -- Malformed resolution input: this helper is called only after a decoded Remarkable Athlete movement fill, which requires a preceding use decision. */
-  return null;
+/** The Outcome Points a chain offers triggered uses at: each step's hit. */
+function chainedSpellOutcomePointsWithUses(
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "chainedSpellAttackDamage" }
+  >,
+): readonly BattleAttackOutcomePoint[] {
+  return Array.from(
+    { length: Number(spellInvocationCastLevel(invocation)) + 1 },
+    (_, stepIndex) => ({
+      attackRollHoleId: chainedSpellAttackRollHoleId(invocation, stepIndex),
+      outcome: "attackHit",
+    }),
+  );
 }
 
 export function validateChainedSpellFollowUpFills(input: {

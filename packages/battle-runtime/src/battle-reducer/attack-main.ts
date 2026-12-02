@@ -12,7 +12,7 @@ import * as Result from "effect/Result";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.failed-ability-check-resource-boost unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hunters-prey unit-feature.open-hand-technique unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.remarkable-athlete unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.stunning-strike unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.failed-ability-check-resource-boost unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hunters-prey unit-feature.open-hand-technique unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.stunning-strike unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
@@ -168,6 +168,7 @@ import {
 
 import { attackFillSet, selectedAttackFillSet } from "./attack-fill-set.ts";
 import {
+  WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
@@ -188,8 +189,10 @@ import {
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
-import { resolveAttackHitUses } from "./attack-hit-uses.ts";
+import {
+  resolveAnyAttackHitUsesForSubject,
+  resolveAttackHitUses,
+} from "./attack-hit-uses.ts";
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
@@ -1871,32 +1874,14 @@ export function resolveSelectedAttackProcedure<
       return reactionWindow;
     }
   }
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: attackRolledState,
-      subject: input.subject,
-      attackerId,
-      scoredCriticalHit: critical,
-      fills: fillSet,
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return remarkableAthleteMovement.result;
-  }
-  const postRemarkableAthleteMovementState = remarkableAthleteMovement.state;
   const hitUses = resolveAttackHitUses({
-    state: postRemarkableAthleteMovementState,
-    attacker: requireCurrentAttackParticipant(
-      postRemarkableAthleteMovementState,
-      attacker,
-    ),
-    target: requireCurrentAttackParticipant(
-      postRemarkableAthleteMovementState,
-      target,
-    ),
+    state: attackRolledState,
+    attacker: requireCurrentAttackParticipant(attackRolledState, attacker),
+    target: requireCurrentAttackParticipant(attackRolledState, target),
     attack,
     grantedBy,
     hit,
+    criticalHit: critical,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     targetSpatialFacts: fillSet.targetSpatialFacts,
     fills: fillSet.triggeredUseFills,
@@ -1908,11 +1893,7 @@ export function resolveSelectedAttackProcedure<
     return invalidResult(input.state, "invalidFill", hitUses.message);
   }
   if (hitUses.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.subject,
-      hitUses.holes,
-    );
+    return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
   const shovePushes = hitUses.shovePushes;
   const weaponHitAppliedState = hitUses.state;
@@ -3025,8 +3006,6 @@ function attackPostDuplicateHitInterceptionFillsArePresent(
     fillSet.attackDamageReductionRedirectDamage !== undefined ||
     fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0 ||
     fillSet.concentrationSavingThrows.length > 0 ||
-    fillSet.remarkableAthleteCriticalHitMovementDecision !== undefined ||
-    fillSet.remarkableAthleteCriticalHitMovement !== undefined ||
     !hordeBreakerFillIsAbsent(fillSet)
   );
 }
@@ -3054,10 +3033,10 @@ function weaponMasteryCleaveFillsArePresent(
     fillSet.weaponMasteryCleaveAttackRoll !== undefined ||
     fillSet.weaponMasteryCleaveDamageRoll !== undefined ||
     fillSet.weaponMasteryCleaveDamageDispositionFilled ||
-    fillSet.weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision !==
-      undefined ||
-    fillSet.weaponMasteryCleaveRemarkableAthleteCriticalHitMovement !==
-      undefined
+    triggeredUseFillsNameAttack(
+      fillSet.triggeredUseFills,
+      WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
+    )
   );
 }
 
@@ -3977,25 +3956,18 @@ function resolveWeaponMasteryCleaveAfterPrimaryDamage(input: {
       return { tag: "result", result: attackHitReactionWindow };
     }
   }
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: cleaveAttackRolledState,
-      subject: input.subject,
-      attackerId: input.subject.actorId,
-      scoredCriticalHit: cleaveCritical,
-      fills: {
-        remarkableAthleteCriticalHitMovementDecision:
-          input.fillSet
-            .weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision,
-        remarkableAthleteCriticalHitMovement:
-          input.fillSet.weaponMasteryCleaveRemarkableAthleteCriticalHitMovement,
-      },
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return { tag: "result", result: remarkableAthleteMovement.result };
-  }
-  cleaveAttackRolledState = remarkableAthleteMovement.state;
+  const cleaveHitUses = resolveAnyAttackHitUsesForSubject({
+    state: cleaveAttackRolledState,
+    subject: input.subject,
+    invalidFillState: input.state,
+    actorId: input.subject.actorId,
+    attackRollHoleId: cleaveAttackRoll.fill.holeId,
+    hit: cleaveHit,
+    criticalHit: cleaveCritical,
+    fills: input.fillSet.triggeredUseFills,
+  });
+  if (cleaveHitUses.tag === "result") return cleaveHitUses;
+  cleaveAttackRolledState = cleaveHitUses.state;
   const cleaveDamageDieFloorChoiceUnitIds =
     eligibleAttackDamageDieFloorProcedureRefs(
       cleaveAttackRolledState,

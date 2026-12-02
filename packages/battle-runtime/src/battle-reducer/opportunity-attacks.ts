@@ -110,7 +110,6 @@ import {
   attackTargetStatedCover,
 } from "./attack-spatial.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
@@ -923,19 +922,6 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
       return reactionWindow;
     }
   }
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: attackRolledState,
-      subject: input.subject,
-      attackerId: subject.reactorId,
-      scoredCriticalHit: critical,
-      fills: fillSet,
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return remarkableAthleteMovement.result;
-  }
-  attackRolledState = remarkableAthleteMovement.state;
   return resolveReactionAttackDamagePath({
     context: afterRollInput.context,
     pendingAttackDamageReductions,
@@ -1173,6 +1159,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     attack: input.attack,
     grantedBy: attackGrantForHostSubject(input.context.input.subject),
     hit: input.hit,
+    criticalHit: input.critical,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     targetSpatialFacts: input.context.targetSpatialFacts,
     fills: input.fillSet.triggeredUseFills,

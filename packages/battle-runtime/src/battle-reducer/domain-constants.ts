@@ -502,16 +502,6 @@ export const WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID = holeId(
 );
 export const WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_INSTANCE =
   holeInstanceKey("battle:weapon-mastery-cleave:damage-disposition");
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID = holeId(
-  "battle:remarkable-athlete:critical-hit-movement:decision",
-);
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_INSTANCE =
-  holeInstanceKey("battle:remarkable-athlete:critical-hit-movement:decision");
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID = holeId(
-  "battle:remarkable-athlete:critical-hit-movement",
-);
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_INSTANCE =
-  holeInstanceKey("battle:remarkable-athlete:critical-hit-movement");
 export const HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID = holeId(
   "battle:hunters-prey:horde-breaker:decision",
 );

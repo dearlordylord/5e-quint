@@ -14,7 +14,6 @@ import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.potent-cantrip
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spiritual-weapon-attack-proxy spell.invocation-glyph-stored-summon-object-placement
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-acid-arrow-attack-timing
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR
@@ -80,7 +79,8 @@ import {
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
 import { isCantripSpellAccess } from "../procedure-execution/spell-invocation-vocabulary.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import { triggeredUseFillsArePresent } from "./triggered-use-stage.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -1635,8 +1635,7 @@ function spellAttackPostDuplicateHitInterceptionFillsArePresent(
     fillSet.concentrationSavingThrows.length > 0 ||
     fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0 ||
     fillSet.attackBurstDamageRoll !== undefined ||
-    fillSet.remarkableAthleteCriticalHitMovementDecision !== undefined ||
-    fillSet.remarkableAthleteCriticalHitMovement !== undefined
+    triggeredUseFillsArePresent(fillSet.triggeredUseFills)
   );
 }
 
@@ -2828,18 +2827,18 @@ function resolveSpellActInternal(
         return reactionWindow;
       }
     }
-    const remarkableAthleteMovement =
-      resolveRemarkableAthleteCriticalHitMovement({
-        state: attackRolledStateBeforeHitContinuations,
-        subject: input.subject,
-        attackerId: subject.actorId,
-        scoredCriticalHit: critical,
-        fills: fillSet,
-      });
-    if (remarkableAthleteMovement.tag === "result") {
-      return remarkableAthleteMovement.result;
-    }
-    const spellResolutionState = remarkableAthleteMovement.state;
+    const hitUses = resolveAnyAttackHitUsesForSubject({
+      state: attackRolledStateBeforeHitContinuations,
+      subject: input.subject,
+      invalidFillState: attackRolledStateBeforeHitContinuations,
+      actorId: subject.actorId,
+      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+      hit,
+      criticalHit: critical,
+      fills: fillSet.triggeredUseFills,
+    });
+    if (hitUses.tag === "result") return hitUses.result;
+    const spellResolutionState = hitUses.state;
     const spellAttackHalfInitialMiss =
       !hit &&
       invocationForResolution.procedure === "spellAttackDamage" &&

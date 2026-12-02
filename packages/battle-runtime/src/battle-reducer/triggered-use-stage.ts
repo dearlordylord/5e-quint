@@ -7,6 +7,7 @@ import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   BattleAttackOutcomePoint,
   BattleCreatureState,
+  BattleFill,
   BattleHoleId,
   BattleOrdinaryHole,
   BattleShovePushOutcome,
@@ -20,7 +21,10 @@ import type {
   TriggeredUseFollowUpFillKind,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
-import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
+import {
+  TRIGGERED_USE_FOLLOW_UP_FILL_KINDS,
+  USE_OR_DECLINE_CHOICES,
+} from "../battle-state-execution.ts";
 
 /**
  * Triggered uses: a record whose Attack Outcome Trigger fires at a point of an
@@ -110,6 +114,24 @@ export function triggeredUseFollowUpFill<
 
 export function isTriggeredUseHoleId(candidate: BattleHoleId): boolean {
   return String(candidate).startsWith(TRIGGERED_USE_HOLE_ID_PREFIX);
+}
+
+const TRIGGERED_USE_FOLLOW_UP_FILL_KIND_SET: ReadonlySet<BattleFill["kind"]> =
+  new Set(TRIGGERED_USE_FOLLOW_UP_FILL_KINDS);
+
+function hasTriggeredUseFollowUpKind(
+  fill: BattleFill,
+): fill is TriggeredUseFollowUpFill {
+  return TRIGGERED_USE_FOLLOW_UP_FILL_KIND_SET.has(fill.kind);
+}
+
+/** The fill, if it is a follow-up a chosen use asked for: its hole is keyed by the use. */
+export function triggeredUseFollowUpFillOf(
+  fill: BattleFill,
+): TriggeredUseFollowUpFill | null {
+  return hasTriggeredUseFollowUpKind(fill) && isTriggeredUseHoleId(fill.holeId)
+    ? fill
+    : null;
 }
 
 function triggeredUseDecisionHole(
@@ -298,6 +320,26 @@ function runTriggeredUseBodies(
     shovePushes.push(...result.shovePushes);
   }
   return { tag: "ok", state: current, shovePushes };
+}
+
+/**
+ * Keeps a triggered use fill among the received fills of its kind, once per
+ * hole. A fill whose hole names no Outcome Point the act has is refused, since
+ * no point can ask for it, and so is a second fill for one hole.
+ */
+export function admitTriggeredUseFill<
+  Fill extends { readonly holeId: BattleHoleId },
+>(
+  received: Fill[],
+  fill: Fill,
+  points: readonly BattleAttackOutcomePoint[],
+): "unknownPoint" | "duplicate" | null {
+  if (!triggeredUseHoleNamesPoint(fill.holeId, points)) return "unknownPoint";
+  if (received.some((candidate) => candidate.holeId === fill.holeId)) {
+    return "duplicate";
+  }
+  received.push(fill);
+  return null;
 }
 
 /** Whether a triggered use hole belongs to one of these Outcome Points. */

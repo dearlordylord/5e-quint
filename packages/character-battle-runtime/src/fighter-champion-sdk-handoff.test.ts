@@ -21,7 +21,6 @@ import {
   requireCharacterCombatant,
   requireHole,
   srdStatBlock,
-  unitFeatureDecisionFill,
 } from "./sdk-integration.test-support.ts";
 
 describe("Fighter Champion real-catalog SDK handoff", () => {
@@ -205,10 +204,11 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
           attackRollFill(roll, { total: 1, naturalD20: 19 }),
         ],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(criticalMovementDecision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
+      point: { outcome: "attackHit" },
       choices: ["use", "decline"],
     });
     const damageOnNineteen = requireHole(
@@ -218,7 +218,11 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
         fills: [
           selectedTarget,
           attackRollFill(roll, { total: 1, naturalD20: 19 }),
-          unitFeatureDecisionFill(criticalMovementDecision, "decline"),
+          {
+            kind: "triggeredUseDecision",
+            holeId: criticalMovementDecision.holeId,
+            value: "decline",
+          },
         ],
       }),
       "rolledDice",

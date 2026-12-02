@@ -17,12 +17,11 @@ import {
   type BattleState,
   type BattleTargetSpatialFact,
   type BattleTriggeredUseDecisionFill,
-  TRIGGERED_USE_FOLLOW_UP_FILL_KINDS,
   type TriggeredUseFollowUpFill,
 } from "../battle-state-execution.ts";
 import {
-  isTriggeredUseHoleId,
-  triggeredUseHoleNamesPoint,
+  admitTriggeredUseFill,
+  triggeredUseFollowUpFillOf,
 } from "./triggered-use-stage.ts";
 import {
   ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
@@ -47,8 +46,6 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
@@ -124,10 +121,6 @@ export function selectedAttackFillSet(
     weaponMasteryCleaveTarget,
     weaponMasteryCleaveAttackRoll,
     weaponMasteryCleaveDamageRoll,
-    remarkableAthleteCriticalHitMovementDecision,
-    remarkableAthleteCriticalHitMovement,
-    weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision,
-    weaponMasteryCleaveRemarkableAthleteCriticalHitMovement,
     huntersPreyHordeBreakerDecision,
     huntersPreyHordeBreakerTarget,
     huntersPreyHordeBreakerAttackRoll,
@@ -220,10 +213,6 @@ export function selectedAttackFillSet(
     weaponMasteryCleaveDamageRoll,
     weaponMasteryCleaveDamageDisposition,
     weaponMasteryCleaveDamageDispositionFilled,
-    remarkableAthleteCriticalHitMovementDecision,
-    remarkableAthleteCriticalHitMovement,
-    weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision,
-    weaponMasteryCleaveRemarkableAthleteCriticalHitMovement,
     huntersPreyHordeBreakerDecision,
     huntersPreyHordeBreakerTarget,
     huntersPreyHordeBreakerAttackRoll,
@@ -328,10 +317,6 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     weaponMasteryCleaveTarget: undefined,
     weaponMasteryCleaveAttackRoll: undefined,
     weaponMasteryCleaveDamageRoll: undefined,
-    remarkableAthleteCriticalHitMovementDecision: undefined,
-    remarkableAthleteCriticalHitMovement: undefined,
-    weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision: undefined,
-    weaponMasteryCleaveRemarkableAthleteCriticalHitMovement: undefined,
     huntersPreyHordeBreakerDecision: undefined,
     huntersPreyHordeBreakerTarget: undefined,
     huntersPreyHordeBreakerAttackRoll: undefined,
@@ -358,8 +343,9 @@ function rememberSelectedAttackFill<T>(
 
 /**
  * The Outcome Points an attack offers triggered uses at: each Outcome
- * Point of its attack roll, and the miss of a Horde Breaker attack (Graze). A
- * Horde Breaker attack offers no hit or damage-dealt use.
+ * Point of its attack roll, the miss of a Horde Breaker attack (Graze), and
+ * the hit of Cleave's attack (Remarkable Athlete). A Horde Breaker attack
+ * offers no hit or damage-dealt use.
  */
 const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
   ...ATTACK_OUTCOME_POINT_EVENTS.map((outcome) => ({
@@ -369,6 +355,10 @@ const ATTACK_OUTCOME_POINTS_WITH_USES: readonly BattleAttackOutcomePoint[] = [
   {
     attackRollHoleId: HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
     outcome: "attackMissed",
+  },
+  {
+    attackRollHoleId: WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
+    outcome: "attackHit",
   },
 ];
 
@@ -382,18 +372,17 @@ function rememberTriggeredUseFill<T extends { readonly holeId: BattleHoleId }>(
   value: T,
   message: string,
 ): SelectedAttackFillError | null {
-  if (
-    !triggeredUseHoleNamesPoint(value.holeId, ATTACK_OUTCOME_POINTS_WITH_USES)
-  ) {
+  const issue = admitTriggeredUseFill(
+    existing,
+    value,
+    ATTACK_OUTCOME_POINTS_WITH_USES,
+  );
+  if (issue === "unknownPoint") {
     return selectedAttackFillError(
       "A triggered use fill names an Outcome Point the attack does not have.",
     );
   }
-  if (existing.some((fill) => fill.holeId === value.holeId)) {
-    return selectedAttackFillError(message);
-  }
-  existing.push(value);
-  return null;
+  return issue === "duplicate" ? selectedAttackFillError(message) : null;
 }
 
 function collectSelectedAttackFills(input: {
@@ -478,24 +467,6 @@ function isSelectedAttackUnsupportedFill(
   fill: BattleFill,
 ): fill is Exclude<BattleFill, SelectedAttackSupportedFill> {
   return !isSelectedAttackSupportedFill(fill);
-}
-
-const TRIGGERED_USE_FOLLOW_UP_FILL_KIND_SET: ReadonlySet<BattleFill["kind"]> =
-  new Set(TRIGGERED_USE_FOLLOW_UP_FILL_KINDS);
-
-function hasTriggeredUseFollowUpKind(
-  fill: BattleFill,
-): fill is TriggeredUseFollowUpFill {
-  return TRIGGERED_USE_FOLLOW_UP_FILL_KIND_SET.has(fill.kind);
-}
-
-/** The fill, if it is a follow-up a chosen use asked for: its hole is keyed by the use. */
-function triggeredUseFollowUpFillOf(
-  fill: BattleFill,
-): TriggeredUseFollowUpFill | null {
-  return hasTriggeredUseFollowUpKind(fill) && isTriggeredUseHoleId(fill.holeId)
-    ? fill
-    : null;
 }
 
 function processSelectedAttackSupportedFill(input: {
@@ -621,29 +592,6 @@ function processUnitFeatureDecisionGroupA(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
-  if (
-    fill.holeId === REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID
-  ) {
-    if (context.weaponMasteryCleaveAttackRoll !== undefined) {
-      return rememberSelectedAttackFill(
-        context.weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision,
-        fill,
-        "Weapon Mastery Cleave Remarkable Athlete movement decision was filled twice.",
-        (value) => {
-          context.weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision =
-            value;
-        },
-      );
-    }
-    return rememberSelectedAttackFill(
-      context.remarkableAthleteCriticalHitMovementDecision,
-      fill,
-      "Remarkable Athlete movement decision was filled twice.",
-      (value) => {
-        context.remarkableAthleteCriticalHitMovementDecision = value;
-      },
-    );
-  }
   if (fill.holeId === HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID) {
     return rememberSelectedAttackFill(
       context.huntersPreyHordeBreakerDecision,
@@ -700,9 +648,6 @@ function processMovementFill(
   fill: Extract<BattleFill, { readonly kind: "movement" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
-  if (fill.holeId === REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID) {
-    return processRemarkableAthleteCriticalHitMovementFill(fill, context);
-  }
   if (fill.holeId === CUNNING_STRIKE_MOVEMENT_HOLE_ID) {
     return rememberSelectedAttackFill(
       context.cunningStrikeMovement,
@@ -715,33 +660,6 @@ function processMovementFill(
   }
   return selectedAttackFillError(
     "Movement fill uses an unexpected Attack hole.",
-  );
-}
-
-function processRemarkableAthleteCriticalHitMovementFill(
-  fill: Extract<BattleFill, { readonly kind: "movement" }>,
-  context: SelectedAttackFillContext,
-): SelectedAttackFillProcessingResult {
-  if (
-    context.weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision !==
-    undefined
-  ) {
-    return rememberSelectedAttackFill(
-      context.weaponMasteryCleaveRemarkableAthleteCriticalHitMovement,
-      fill,
-      "Weapon Mastery Cleave Remarkable Athlete movement was filled twice.",
-      (value) => {
-        context.weaponMasteryCleaveRemarkableAthleteCriticalHitMovement = value;
-      },
-    );
-  }
-  return rememberSelectedAttackFill(
-    context.remarkableAthleteCriticalHitMovement,
-    fill,
-    "Remarkable Athlete movement was filled twice.",
-    (value) => {
-      context.remarkableAthleteCriticalHitMovement = value;
-    },
   );
 }
 

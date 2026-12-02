@@ -54,11 +54,11 @@
       "module/binding:resolveCastAttackHitBonusActionSpellCommand": 33
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
-      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 13,
+      "module/binding:attackPostDuplicateHitInterceptionFillsArePresent": 11,
       "module/binding:brutalStrikeSelection": 10,
       "module/binding:resolveAdditionalWeaponAttackDamage": 9,
       "module/binding:resolveHuntersPreyHordeBreakerAfterPrimaryDamage": 21,
-      "module/binding:resolveSelectedAttackProcedure": 182,
+      "module/binding:resolveSelectedAttackProcedure": 181,
       "module/binding:resolveWeaponMasteryCleaveAfterPrimaryDamage": 20
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
@@ -279,10 +279,6 @@
     "packages/battle-runtime/src/battle-reducer/reducer-route.ts": {
       "module/binding:battleReducerRouteEventsForDiscoveredAct/call:terminalRouteCandidate:argument-0": 9
     },
-    "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts": {
-      "module/binding:remarkableAthleteCriticalHitMovementProfileForActor": 9,
-      "module/binding:resolveRemarkableAthleteCriticalHitMovement": 15
-    },
     "packages/battle-runtime/src/battle-reducer/replay-continuation.ts": {
       "module/binding:resolveReplayContinuationFromState": 10
     },
@@ -406,21 +402,21 @@
       "module/binding:resolveDirectionalPersistentAreaSpellAct": 31
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": {
-      "module/binding:resolveAttackBurstSaveDamageSpellAct": 120
+      "module/binding:resolveAttackBurstSaveDamageSpellAct": 119
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
       "module/binding:resolveSpellAttackSequenceCreaturePart": 62,
-      "module/binding:resolveSpellAttackSequenceObjectPart": 21
+      "module/binding:resolveSpellAttackSequenceObjectPart": 20
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
-      "module/binding:chainedSpellFillSet": 43,
+      "module/binding:chainedSpellFillSet": 39,
       "module/binding:chainedSpellStepIndexForFill": 9,
       "module/binding:resolveChainedSpellAttackDamageAct": 62
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": {
       "module/binding:spellAttackSequencePartIndexForHole": 12,
-      "module/binding:spellFillSet": 244,
+      "module/binding:spellFillSet": 234,
       "module/binding:spellFillSetSavingThrowTargeting": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": {
@@ -431,7 +427,7 @@
       "module/binding:validateObjectContactTargets": 15
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts": {
-      "module/binding:resolveObjectTargetSpellAttackCore": 35
+      "module/binding:resolveObjectTargetSpellAttackCore": 34
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts": {
       "module/binding:resolvePreparedSlotSpellAct": 45

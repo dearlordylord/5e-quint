@@ -17,6 +17,7 @@ import {
   applyPreparedSlotSpellDamage,
   applySpellDamage,
   carefulSpellProtectedTargetsHole,
+  spellAttackSequencePartAttackRollHoleId,
   spellConditionChoiceHole,
   spellDamageByTypeForTarget,
   spellDamageTypes,
@@ -33,10 +34,8 @@ import {
   parseSpellCastReactionFactsFill,
   spellFillSet,
 } from "./battle-reducer/spells-resolve-fill-set.ts";
-import {
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
-} from "./battle-reducer/domain-constants.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   armorClass,
   attackExecutionSelectionForSubjectForTest,
@@ -99,7 +98,10 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type { BattleUnitRef } from "./index.ts";
-import { validateRolledDiceFillForDiceExpr } from "./battle-state-execution.ts";
+import {
+  type BattleHoleId,
+  validateRolledDiceFillForDiceExpr,
+} from "./battle-state-execution.ts";
 import type { RuntimeDamageSpellProcedure } from "./battle-reducer/spells-damage-fills.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 
@@ -1151,34 +1153,19 @@ describe("battle fill protocol boundary owners", () => {
     if (sequenceInvocation?.procedure !== "spellAttackSequence") {
       throw new Error("Expected the canonical multi-part spell invocation.");
     }
-    const movementDecision = {
-      kind: "unitFeatureDecision" as const,
-      holeId: REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
-      value: "use" as const,
-    };
-    const movement = movementFill(
-      {
-        kind: "movement",
-        holeId: REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
-      } as BattleHole,
-      { distanceFeet: 5, provokedOpportunityAttacks: [] },
-    );
-    expect(
-      spellFillSet(
-        [movementDecision],
-        sequenceInvocation,
+    // A spell attack sequence offers triggered uses at the hit of each of
+    // its parts' attack rolls, and at no other point.
+    const triggeredUseAt = (attackRollHoleId: BattleHoleId) => ({
+      kind: "triggeredUseDecision" as const,
+      holeId: triggeredUseDecisionHoleId(
+        { attackRollHoleId, outcome: "attackHit" },
         sequenceInvocation.sourceProcedureRef,
-        wizardId,
-        sequenceSession.state,
       ),
-    ).toMatchObject({
-      tag: "invalid",
-      message:
-        "Remarkable Athlete movement decision must follow a spell attack sequence attack roll.",
+      value: "use" as const,
     });
     expect(
       spellFillSet(
-        [movement],
+        [triggeredUseAt(ATTACK_ROLL_HOLE_ID)],
         sequenceInvocation,
         sequenceInvocation.sourceProcedureRef,
         wizardId,
@@ -1187,7 +1174,22 @@ describe("battle fill protocol boundary owners", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Remarkable Athlete movement must follow a spell attack sequence use decision.",
+        "A triggered use fill names an Outcome Point this spell act does not have.",
+    });
+    const firstPartUse = triggeredUseAt(
+      spellAttackSequencePartAttackRollHoleId(sequenceInvocation, 0),
+    );
+    expect(
+      spellFillSet(
+        [firstPartUse, firstPartUse],
+        sequenceInvocation,
+        sequenceInvocation.sourceProcedureRef,
+        wizardId,
+        sequenceSession.state,
+      ),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "A triggered use fill was filled twice.",
     });
     expect(
       parseSpellCastReactionFactsFill({

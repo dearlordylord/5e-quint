@@ -5,7 +5,6 @@ import type { BattleCreatureState } from "../battle-state-execution.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-damage-type-substitution
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION
@@ -58,7 +57,7 @@ import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
@@ -703,19 +702,21 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       return reactionWindow;
     }
   }
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: attackRolledState,
-      subject: input.input.subject,
-      attackerId: input.actorId,
-      scoredCriticalHit: critical,
-      fills: input.partFill,
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return remarkableAthleteMovement.result;
-  }
-  const postRemarkableAthleteMovementState = remarkableAthleteMovement.state;
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: attackRolledState,
+    subject: input.input.subject,
+    invalidFillState: attackRolledState,
+    actorId: input.actorId,
+    attackRollHoleId: spellAttackSequencePartAttackRollHoleId(
+      input.invocation,
+      input.partIndex,
+    ),
+    hit: hit,
+    criticalHit: critical,
+    fills: input.fillSet.triggeredUseFills,
+  });
+  if (hitUses.tag === "result") return hitUses.result;
+  const postAttackHitUsesState = hitUses.state;
   /* v8 ignore start -- @preserve -- Malformed resolution input: a missed sequence attack emits no damage-roll hole. */
   if (!hit && input.partFill.damageRoll !== undefined) {
     const partName = spellAttackSequencePartName();
@@ -729,25 +730,21 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (!hit) {
     return {
       tag: "resolved",
-      state: postRemarkableAthleteMovementState,
+      state: postAttackHitUsesState,
       objectDamages: [],
       afterDamageEvents: [],
       usedExtraFillHoleIds: [],
     };
   }
   if (input.partFill.damageRoll === undefined) {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [
-        spellAttackSequencePartDamageHole(
-          input.invocation,
-          input.partIndex,
-          critical,
-          spellMarkedDamageRiders,
-        ),
-      ],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      spellAttackSequencePartDamageHole(
+        input.invocation,
+        input.partIndex,
+        critical,
+        spellMarkedDamageRiders,
+      ),
+    ]);
   }
   const damageValidation = validateSpellAttackSequencePartDamageFill(
     input.partFill.damageRoll,
@@ -777,12 +774,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       reduction,
     );
   const sourcePenalty = applyAvailableSourceDamageRollPenalty(
-    postRemarkableAthleteMovementState.combatants.get(input.actorId),
+    postAttackHitUsesState.combatants.get(input.actorId),
     spellDamageByType,
     input.partFill.damageRoll.holeId,
     sourceDamageRollPenaltyRollForDamageRoll(
       input.fillSet.sourceDamageRollPenaltyRolls,
-      postRemarkableAthleteMovementState.combatants.get(input.actorId),
+      postAttackHitUsesState.combatants.get(input.actorId),
       spellDamageByType,
       input.partFill.damageRoll.holeId,
     ),
@@ -798,11 +795,9 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [...sourcePenalty.holes],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      ...sourcePenalty.holes,
+    ]);
   }
   const spellReductionCandidate = applyAvailableSpellDamageReduction(
     target,
@@ -833,14 +828,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (spellReduction.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [...spellReduction.holes],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      ...spellReduction.holes,
+    ]);
   }
   const spellDamageAmount = damageAmountByTypeAfterTargetAdjustments(
-    postRemarkableAthleteMovementState,
+    postAttackHitUsesState,
     spellReduction.target,
     spellReduction.damageByType,
   );
@@ -864,11 +857,9 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           concentrationSave,
         );
   if (concentrationSave !== null && concentrationFill === undefined) {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [concentrationSave],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      concentrationSave,
+    ]);
   }
   const damageOccurrenceKey = saveGatedConditionDamageOccurrenceKeyForHole(
     spellAttackSequencePartDamageDispositionHoleKey(
@@ -915,33 +906,29 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       damageDispositionHole,
     ) === undefined
   ) {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [damageDispositionHole],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      damageDispositionHole,
+    ]);
   }
   const relevantStagedConditionDamageRepeatSaves =
     saveGatedConditionWithRepeatDamageRepeatSaveFillsForTarget(
-      postRemarkableAthleteMovementState,
+      postAttackHitUsesState,
       spellReduction.target,
       input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
       damageOccurrenceKey,
     );
   const stagedConditionSaveCheck =
     saveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
-      state: postRemarkableAthleteMovementState,
+      state: postAttackHitUsesState,
       target: spellReduction.target,
       damageAmount: spellDamageAmount,
       fills: relevantStagedConditionDamageRepeatSaves,
       occurrenceKey: damageOccurrenceKey,
     });
   if (stagedConditionSaveCheck.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [...stagedConditionSaveCheck.holes],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      ...stagedConditionSaveCheck.holes,
+    ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (stagedConditionSaveCheck.tag === "invalid") {
@@ -955,7 +942,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   /* v8 ignore stop -- @preserve */
   const sourceDamageRollPenaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
     input.fillSet.sourceDamageRollPenaltyRolls,
-    postRemarkableAthleteMovementState.combatants.get(input.actorId),
+    postAttackHitUsesState.combatants.get(input.actorId),
     spellDamageByType,
     input.partFill.damageRoll.holeId,
   );
@@ -965,7 +952,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     target.combatantId,
   );
   const relationshipCheck = damageRelationshipDecisionFillCheck({
-    state: postRemarkableAthleteMovementState,
+    state: postAttackHitUsesState,
     damageEventHoleId: input.partFill.damageRoll.holeId,
     damageSourceId: input.actorId,
     targets:
@@ -983,7 +970,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   });
   if (relationshipCheck.tag === "needsHoles") {
     return needsHolesResult(
-      postRemarkableAthleteMovementState,
+      postAttackHitUsesState,
       input.input.subject,
       relationshipCheck.holes,
     );
@@ -999,7 +986,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   const damaged = applySpellDamage(
-    postRemarkableAthleteMovementState,
+    postAttackHitUsesState,
     target.combatantId,
     input.invocation,
     input.partFill.damageRoll,
@@ -1235,19 +1222,21 @@ function resolveSpellAttackSequenceObjectPart(input: {
     },
     input.actorId,
   );
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: attackRolledState,
-      subject: input.input.subject,
-      attackerId: input.actorId,
-      scoredCriticalHit: hit && critical,
-      fills: input.partFill,
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return remarkableAthleteMovement.result;
-  }
-  const postRemarkableAthleteMovementState = remarkableAthleteMovement.state;
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: attackRolledState,
+    subject: input.input.subject,
+    invalidFillState: attackRolledState,
+    actorId: input.actorId,
+    attackRollHoleId: spellAttackSequencePartAttackRollHoleId(
+      input.invocation,
+      input.partIndex,
+    ),
+    hit: hit,
+    criticalHit: critical,
+    fills: input.fillSet.triggeredUseFills,
+  });
+  if (hitUses.tag === "result") return hitUses.result;
+  const postAttackHitUsesState = hitUses.state;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!hit && input.partFill.damageRoll !== undefined) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -1261,24 +1250,20 @@ function resolveSpellAttackSequenceObjectPart(input: {
   if (!hit) {
     return {
       tag: "resolved",
-      state: postRemarkableAthleteMovementState,
+      state: postAttackHitUsesState,
       objectDamages: [],
       afterDamageEvents: [],
       usedExtraFillHoleIds: [],
     };
   }
   if (input.partFill.damageRoll === undefined) {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [
-        spellAttackSequencePartDamageHole(
-          input.invocation,
-          input.partIndex,
-          critical,
-        ),
-      ],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      spellAttackSequencePartDamageHole(
+        input.invocation,
+        input.partIndex,
+        critical,
+      ),
+    ]);
   }
   const damageValidation = validateSpellAttackSequencePartDamageFill(
     input.partFill.damageRoll,
@@ -1298,12 +1283,12 @@ function resolveSpellAttackSequenceObjectPart(input: {
   );
   const sourceDamageRollPenaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
     input.fillSet.sourceDamageRollPenaltyRolls,
-    postRemarkableAthleteMovementState.combatants.get(input.actorId),
+    postAttackHitUsesState.combatants.get(input.actorId),
     objectDamageByType,
     input.partFill.damageRoll.holeId,
   );
   const sourcePenalty = applyAvailableSourceDamageRollPenalty(
-    postRemarkableAthleteMovementState.combatants.get(input.actorId),
+    postAttackHitUsesState.combatants.get(input.actorId),
     objectDamageByType,
     input.partFill.damageRoll.holeId,
     sourceDamageRollPenaltyRoll,
@@ -1319,11 +1304,9 @@ function resolveSpellAttackSequenceObjectPart(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [...sourcePenalty.holes],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      ...sourcePenalty.holes,
+    ]);
   }
   const objectDamageComponents = objectDamageComponentsFromMap(
     sourcePenalty.damageByType,
@@ -1337,7 +1320,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
   }
   return {
     tag: "resolved",
-    state: postRemarkableAthleteMovementState,
+    state: postAttackHitUsesState,
     objectDamages: [
       objectDamageOutcomeFromComponents({
         objectId: input.target.objectId,

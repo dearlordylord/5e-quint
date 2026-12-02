@@ -6629,12 +6629,17 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-bonus-action-attack-uses.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
         }
       ],
       "profiles": [
         "unit-feature.brutal-strike",
         "unit-feature.grappler",
         "unit-feature.open-hand-technique",
+        "unit-feature.remarkable-athlete",
         "unit-feature.stunning-strike",
         "unit-feature.weapon-mastery-graze",
         "unit-feature.weapon-mastery-push",
@@ -6645,7 +6650,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
       ],
-      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, and a follow-up step (a save) belongs to the effect the owner chose. The runtime offers Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks every decision at a point before any chosen use runs, rejects decisions, choices and saves the point did not ask for, and applies Sap without asking.",
+      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, and a follow-up step (a save) belongs to the effect the owner chose. The runtime offers Remarkable Athlete's move at the hit of any attack roll that scores a Critical Hit, spell attacks and Cleave's attack included, and Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks every decision at a point before any chosen use runs, rejects decisions, choices and saves the point did not ask for, and applies Sap without asking.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
@@ -6654,7 +6659,8 @@
         "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
         "packages/battle-runtime/src/battle-reducer/brutal-strike-effect.ts",
-        "packages/battle-runtime/src/battle-reducer/punch-and-grab.ts"
+        "packages/battle-runtime/src/battle-reducer/punch-and-grab.ts",
+        "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -6662,7 +6668,8 @@
         ".references/srd-5.2.1/classes.md#Level 5: Stunning Strike",
         ".references/srd-5.2.1/classes.md#Level 3: Open Hand Technique",
         ".references/srd-5.2.1/classes.md#Level 9: Brutal Strike",
-        ".references/srd-5.2.1/feats.md#Grappler"
+        ".references/srd-5.2.1/feats.md#Grappler",
+        ".references/srd-5.2.1/classes.md#Level 3: Remarkable Athlete"
       ],
       "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
     },
@@ -9845,7 +9852,10 @@
       "profileId": "unit-feature.creature-space-movement-permission"
     },
     {
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"
+      ],
       "profileId": "unit-feature.remarkable-athlete"
     },
     {
