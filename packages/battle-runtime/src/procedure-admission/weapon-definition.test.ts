@@ -80,6 +80,11 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_slow",
     masteryProperty: "slow",
   },
+  {
+    weaponUnitId: "weapon_javelin",
+    masteryUnitId: "mastery_slow",
+    masteryProperty: "slow",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {

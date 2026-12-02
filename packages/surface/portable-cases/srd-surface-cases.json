@@ -34701,6 +34701,36 @@
             "rulesExcerpt": "<tr>\n      <td>Sling</td>\n      <td>1d4 Bludgeoning</td>\n      <td>Ammunition (Range 30/120; Bullet)</td>\n      <td>Slow</td>\n      <td>—</td>\n      <td>1 SP</td>\n    </tr>"
           },
           {
+            "id": "weapon_javelin",
+            "name": "Javelin",
+            "kind": "weapon",
+            "category": "simple",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 6,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "thrown",
+                "range": {
+                  "normal": 30,
+                  "long": 120
+                }
+              }
+            ],
+            "masteryUnitId": "mastery_slow",
+            "weightPounds": 2,
+            "costGp": 0.5,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:164-169"
+            },
+            "rulesExcerpt": "<td>Javelin</td>\n      <td>1d6 Piercing</td>\n      <td>Thrown (Range 30/120)</td>\n      <td>Slow</td>\n      <td>2 lb.</td>\n      <td>5 SP</td>"
+          },
+          {
             "id": "wizard_memorize_spell",
             "name": "Memorize Spell",
             "kind": "class_feature",
