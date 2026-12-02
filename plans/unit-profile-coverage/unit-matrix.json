@@ -72,23 +72,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 177,
+      "numerator": 172,
+      "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 175,
+      "denominator": 177,
       "numerator": 167,
-      "percent": "95.4%"
+      "percent": "94.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 220,
-      "numerator": 195,
-      "percent": "88.6%"
+      "denominator": 222,
+      "numerator": 197,
+      "percent": "88.7%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 220,
-      "numerator": 218,
+      "denominator": 222,
+      "numerator": 220,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -97,14 +97,14 @@
       "percent": "82.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 177,
+      "numerator": 172,
+      "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 177,
+      "numerator": 172,
+      "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
       "denominator": 216,
@@ -8551,13 +8551,13 @@
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 220,
-        "numerator": 195,
-        "percent": "88.6%"
+        "denominator": 222,
+        "numerator": 197,
+        "percent": "88.7%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 220,
-        "numerator": 218,
+        "denominator": 222,
+        "numerator": 220,
         "percent": "99.1%"
       }
     },
@@ -12360,6 +12360,38 @@
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.HELD_CHARGE_HEALING",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Ordinary held item charge expenditure and capped self-healing"
+          }
+        ],
+        "profileId": "magic-item.held-charge-healing",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Last held charge asks for a destruction roll before atomic settlement"
+          }
+        ],
+        "profileId": "magic-item.held-last-charge-destruction",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
         ]
       }
     ],

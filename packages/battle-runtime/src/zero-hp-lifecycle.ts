@@ -1,4 +1,9 @@
-import type { DeathSaveRuntimeState } from "@dnd/shared-algebras/death-saves-algebra";
+import { Match } from "effect";
+import type { Hp } from "@dnd/shared/types";
+import {
+  deathSaveStateIsDead,
+  type DeathSaveRuntimeState,
+} from "@dnd/shared-algebras/death-saves-algebra";
 
 export type ZeroHpLifecycle =
   | {
@@ -19,3 +24,16 @@ export type CharacterZeroHpLifecycleInit = Extract<
   ZeroHpLifecycle,
   { readonly policy: "usesDeathSavingThrows" }
 >;
+
+export function zeroHpLifecycleIsTerminal(combatant: {
+  readonly hp: Hp;
+  readonly zeroHpLifecycle: ZeroHpLifecycle;
+}): boolean {
+  return Match.value(combatant.zeroHpLifecycle).pipe(
+    Match.when({ policy: "diesAtZeroHp" }, () => combatant.hp === 0),
+    Match.when({ policy: "usesDeathSavingThrows" }, (lifecycle) =>
+      deathSaveStateIsDead(lifecycle.deathSaves),
+    ),
+    Match.exhaustive,
+  );
+}

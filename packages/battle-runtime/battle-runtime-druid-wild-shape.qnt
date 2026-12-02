@@ -33,6 +33,29 @@ module battleRuntimeDruidWildShape {
     EquipmentMerged | EquipmentWorn | EquipmentFell
   type DruidWildShapeHeldEquipmentResolution =
     HeldEquipmentMerged | HeldEquipmentWorn | HeldEquipmentFell
+  type WildShapeOwnedCopyId = { characterScope: str, instanceId: str }
+  type WildShapeOwnedCopyHand = CopyLeftHand | CopyRightHand
+  type WildShapeOwnedCopy = {
+    id: WildShapeOwnedCopyId,
+    owner: str,
+    hand: WildShapeOwnedCopyHand,
+  }
+  // Position is the table's actor-space ruling. Source comes from the
+  // executing Wild Shape procedure and its admitted form.
+  type WildShapeDropSource = { procedureRef: str, formExecutionRef: str }
+  type WildShapeCopyPlacement = { positionId: str, source: WildShapeDropSource }
+  type WildShapeOwnedCopyDisposition =
+    CopyMerges | CopyWorn | CopyFalls(WildShapeCopyPlacement)
+  type WildShapeOwnedCopyChoice =
+    NoOwnedCopyChoice
+    | ResolveOwnedCopy({ id: WildShapeOwnedCopyId, disposition: WildShapeOwnedCopyDisposition })
+  type WildShapeOwnedCopyCustody =
+    NoSelectedCopy
+    | CopyHeld(WildShapeOwnedCopy)
+    | CopyMergedIntoForm(WildShapeOwnedCopy)
+    | CopyWornByForm(WildShapeOwnedCopy)
+    | CopyOnGround({ copy: WildShapeOwnedCopy, placement: WildShapeCopyPlacement })
+
   type DruidWildShapeEquipmentDisposition = {
     wornArmor: bool,
     wornShield: bool,
@@ -45,6 +68,7 @@ module battleRuntimeDruidWildShape {
     mainWeapon: DruidWildShapeHeldEquipmentResolution,
     offHandWeapon: DruidWildShapeHeldEquipmentResolution,
     carriedWeapons: List[DruidWildShapeWearableEquipmentResolution],
+    ownedCopy: WildShapeOwnedCopyChoice,
   }
   type DruidWildShapeProjection = {
     bonusActionAvailable: bool,
@@ -53,6 +77,7 @@ module battleRuntimeDruidWildShape {
     formCanHandleObjects: bool,
     tempHp: int,
     equipmentDisposition: DruidWildShapeEquipmentDisposition,
+    ownedCopyCustody: WildShapeOwnedCopyCustody,
   }
   type DruidWildShapeAssumeFormResult = {
     projection: DruidWildShapeProjection,
@@ -78,6 +103,7 @@ module battleRuntimeDruidWildShape {
     mainWeapon: HeldEquipmentMerged,
     offHandWeapon: HeldEquipmentMerged,
     carriedWeapons: List(),
+    ownedCopy: NoOwnedCopyChoice,
   }
 
   pure def wornShieldEquipmentDisposition: DruidWildShapeEquipmentResolution = {
@@ -86,6 +112,7 @@ module battleRuntimeDruidWildShape {
     mainWeapon: HeldEquipmentMerged,
     offHandWeapon: HeldEquipmentMerged,
     carriedWeapons: List(),
+    ownedCopy: NoOwnedCopyChoice,
   }
 
   pure def wornArmorEquipmentDisposition: DruidWildShapeEquipmentResolution = {
@@ -94,6 +121,7 @@ module battleRuntimeDruidWildShape {
     mainWeapon: HeldEquipmentMerged,
     offHandWeapon: HeldEquipmentMerged,
     carriedWeapons: List(),
+    ownedCopy: NoOwnedCopyChoice,
   }
 
   pure def fallenShieldEquipmentDisposition: DruidWildShapeEquipmentResolution = {
@@ -102,6 +130,7 @@ module battleRuntimeDruidWildShape {
     mainWeapon: HeldEquipmentMerged,
     offHandWeapon: HeldEquipmentMerged,
     carriedWeapons: List(),
+    ownedCopy: NoOwnedCopyChoice,
   }
 
   pure def wornMainWeaponEquipmentDisposition: DruidWildShapeEquipmentResolution = {
@@ -110,6 +139,7 @@ module battleRuntimeDruidWildShape {
     mainWeapon: HeldEquipmentWorn,
     offHandWeapon: HeldEquipmentMerged,
     carriedWeapons: List(),
+    ownedCopy: NoOwnedCopyChoice,
   }
 
   pure def initialProjection: DruidWildShapeProjection = {
@@ -119,6 +149,7 @@ module battleRuntimeDruidWildShape {
     formCanHandleObjects: true,
     tempHp: 0,
     equipmentDisposition: allMergedEquipmentDisposition,
+    ownedCopyCustody: NoSelectedCopy,
   }
 
   pure def proficiencyBonus: int = 2
@@ -220,6 +251,81 @@ module battleRuntimeDruidWildShape {
       | HeldEquipmentFell => false
     }
 
+  pure def wildShapeOwnedCopyCandidates(custody: WildShapeOwnedCopyCustody): Set[WildShapeOwnedCopyId] =
+    match custody {
+      | CopyHeld(copy) => Set(copy.id)
+      | CopyMergedIntoForm(copy) => Set(copy.id)
+      | CopyWornByForm(copy) => Set(copy.id)
+      | CopyOnGround(_) => Set()
+      | NoSelectedCopy => Set()
+    }
+
+  pure def wildShapeOwnedCopyChoiceMatches(
+    custody: WildShapeOwnedCopyCustody,
+    choice: WildShapeOwnedCopyChoice,
+  ): bool = {
+    val candidates = wildShapeOwnedCopyCandidates(custody)
+    match choice {
+      | NoOwnedCopyChoice => candidates == Set()
+      | ResolveOwnedCopy(resolution) => candidates == Set(resolution.id)
+    }
+  }
+
+  pure def resolveWildShapeOwnedCopy(
+    custody: WildShapeOwnedCopyCustody,
+    choice: WildShapeOwnedCopyChoice,
+  ): WildShapeOwnedCopyCustody =
+    match choice {
+      | NoOwnedCopyChoice => custody
+      | ResolveOwnedCopy(resolution) =>
+        match custody {
+          | CopyHeld(copy) => disposeWildShapeOwnedCopy(copy, resolution.disposition)
+          | CopyMergedIntoForm(copy) => disposeWildShapeOwnedCopy(copy, resolution.disposition)
+          | CopyWornByForm(copy) => disposeWildShapeOwnedCopy(copy, resolution.disposition)
+          | CopyOnGround(_) => custody
+          | NoSelectedCopy => custody
+        }
+    }
+
+  pure def disposeWildShapeOwnedCopy(
+    copy: WildShapeOwnedCopy,
+    disposition: WildShapeOwnedCopyDisposition,
+  ): WildShapeOwnedCopyCustody =
+    match disposition {
+      | CopyMerges => CopyMergedIntoForm(copy)
+      | CopyWorn => CopyWornByForm(copy)
+      | CopyFalls(placement) => CopyOnGround({ copy: copy, placement: placement })
+    }
+
+  pure def wildShapeOwnedCopyFallCount(choice: WildShapeOwnedCopyChoice): int =
+    match choice {
+      | NoOwnedCopyChoice => 0
+      | ResolveOwnedCopy(resolution) =>
+        match resolution.disposition {
+          | CopyMerges => 0
+          | CopyWorn => 0
+          | CopyFalls(_) => 1
+        }
+    }
+
+  pure def effectiveWildShapeOwnedCopy(custody: WildShapeOwnedCopyCustody): Set[WildShapeOwnedCopy] =
+    match custody {
+      | CopyHeld(copy) => Set(copy)
+      | CopyMergedIntoForm(_) => Set()
+      | CopyWornByForm(_) => Set()
+      | CopyOnGround(_) => Set()
+      | NoSelectedCopy => Set()
+    }
+
+  pure def wildShapeOwnedCopyAfterReversion(custody: WildShapeOwnedCopyCustody): WildShapeOwnedCopyCustody =
+    match custody {
+      | CopyMergedIntoForm(copy) => CopyHeld(copy)
+      | CopyWornByForm(copy) => CopyHeld(copy)
+      | CopyHeld(_) => custody
+      | CopyOnGround(_) => custody
+      | NoSelectedCopy => custody
+    }
+
   pure def droppedEquipmentOutcomeCount(
     disposition: DruidWildShapeEquipmentResolution,
   ): int =
@@ -227,6 +333,7 @@ module battleRuntimeDruidWildShape {
       + wearableEquipmentFell(disposition.shield)
       + heldEquipmentFell(disposition.mainWeapon)
       + heldEquipmentFell(disposition.offHandWeapon)
+      + wildShapeOwnedCopyFallCount(disposition.ownedCopy)
       + disposition.carriedWeapons.foldl(0, (count, choice) => count + wearableEquipmentFell(choice))
 
   pure def activeEquipmentDisposition(
@@ -381,13 +488,19 @@ module battleRuntimeDruidWildShape {
   ): DruidWildShapeProjection =
     assumeFormWithEquipmentAndObjectHandling(state, form, equipmentDisposition, true)
 
+  pure def canAssumeFormWithEquipment(
+    state: DruidWildShapeProjection,
+    resolution: DruidWildShapeEquipmentResolution,
+  ): bool =
+    canAssumeForm(state) and wildShapeOwnedCopyChoiceMatches(state.ownedCopyCustody, resolution.ownedCopy)
+
   pure def assumeFormWithEquipmentAndObjectHandling(
     state: DruidWildShapeProjection,
     form: DruidWildShapeFormFacts,
     equipmentDisposition: DruidWildShapeEquipmentResolution,
     formCanHandleObjects: bool,
   ): DruidWildShapeProjection =
-    if (canAssumeForm(state)) {
+    if (canAssumeFormWithEquipment(state, equipmentDisposition)) {
       bonusActionAvailable: false,
       usesRemaining: state.usesRemaining - 1,
       activeForm: DruidWildShapeShifted({
@@ -397,6 +510,7 @@ module battleRuntimeDruidWildShape {
       formCanHandleObjects: formCanHandleObjects,
       tempHp: if (state.tempHp > 2) state.tempHp else 2,
       equipmentDisposition: activeEquipmentDisposition(equipmentDisposition),
+      ownedCopyCustody: resolveWildShapeOwnedCopy(state.ownedCopyCustody, equipmentDisposition.ownedCopy),
     } else state
 
   pure def assumeFormWithEquipmentResult(
@@ -404,7 +518,7 @@ module battleRuntimeDruidWildShape {
     form: DruidWildShapeFormFacts,
     equipmentDisposition: DruidWildShapeEquipmentResolution,
   ): DruidWildShapeAssumeFormResult =
-    if (canAssumeForm(state)) {
+    if (canAssumeFormWithEquipment(state, equipmentDisposition)) {
       projection: assumeFormWithEquipment(state, form, equipmentDisposition),
       droppedEquipmentCount: droppedEquipmentOutcomeCount(equipmentDisposition),
     } else {
@@ -420,6 +534,7 @@ module battleRuntimeDruidWildShape {
       formCanHandleObjects: true,
       tempHp: state.tempHp,
       equipmentDisposition: allMergedEquipmentDisposition,
+      ownedCopyCustody: wildShapeOwnedCopyAfterReversion(state.ownedCopyCustody),
     } else state
 
   pure def revertForm(state: DruidWildShapeProjection): DruidWildShapeProjection = {
@@ -429,6 +544,7 @@ module battleRuntimeDruidWildShape {
     formCanHandleObjects: true,
     tempHp: state.tempHp,
     equipmentDisposition: allMergedEquipmentDisposition,
+    ownedCopyCustody: wildShapeOwnedCopyAfterReversion(state.ownedCopyCustody),
   }
 
 }

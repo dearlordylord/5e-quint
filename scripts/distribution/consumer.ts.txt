@@ -196,6 +196,45 @@ assert.deepEqual(
   fighterSheet,
 );
 
+const {
+  owned: [absentCopy],
+} = Schema.decodeUnknownSync(
+  creation.RetainedCharacterEquipmentSchema,
+)({
+  owned: [
+    {
+      kind: "itemInstance",
+      instanceId: "packed-sdk:absent-dawn-item",
+      definitionId: "synthetic_absent_charge_pool",
+      remaining: 0,
+    },
+  ],
+  loadout: {},
+});
+assert(absentCopy?.kind === "itemInstance");
+const dawn: sheet.CheckedDawnOccurrence = {
+  origin: "localDawn",
+  occurrenceId: Schema.decodeUnknownSync(creation.DawnOccurrenceIdSchema)(
+    "packed-sdk:local-dawn",
+  ),
+};
+const dawnRequest = {
+  sheet: fighterSheet,
+  unitLibrary: unitCatalog,
+  instanceId: absentCopy.instanceId,
+  occurrence: dawn,
+};
+for (const result of [
+  sheet.discoverCharacterSheetOwnedItemDawnRecharge(dawnRequest),
+  sheet.applyCharacterSheetOwnedItemDawnRecharge(dawnRequest),
+]) {
+  assert(result._tag === "Failure");
+  assert.deepEqual(result.failure, {
+    tag: "ownedItemInstanceMissing",
+    instanceId: absentCopy.instanceId,
+  });
+}
+
 const fighter = requireSuccess(
   characterBattle.characterSheetBattleInit({
     sheet: fighterSheet,
@@ -276,6 +315,21 @@ const fill10 = Schema.decodeUnknownSync(battle.BattleFillSchema)({
   holeId: deathSavingThrowHole.holeId,
   value: 10,
 });
+// Last-charge d20 answers use the public rolled-dice wire format.
+const decodeBattleFill = Schema.decodeUnknownSync(battle.BattleFillSchema);
+const encodeBattleFill = Schema.encodeSync(battle.BattleFillSchema);
+for (const face of [1, 20]) {
+  const lastChargeAnswer = {
+    kind: "rolledDice",
+    holeId: "packed-smoke:last-charge",
+    value: [{ results: [face] }],
+  };
+  assert.deepEqual(
+    encodeBattleFill(decodeBattleFill(lastChargeAnswer)),
+    lastChargeAnswer,
+  );
+}
+
 const completed = battle.resolveBattleRuntimeSubject({
   session: discovered.session,
   subject: endTurn.subject,

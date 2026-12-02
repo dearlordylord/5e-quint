@@ -1,7 +1,11 @@
+import { validateCharacterBattleHeldItemChargePool } from "@dnd/character-battle-runtime";
 import { characterSessionsOwnBattleState } from "./battle-session-store-commit.ts";
 import {
   restoreBattleRuntimeContinuation,
   restoreInitialInitiativeSetup,
+  type BattleRuntimeContinuation,
+  type BattleRuntimeSessionContinuation,
+  type CharacterBattleCreatureState,
 } from "@dnd/battle-runtime";
 import { Match, Option, Result } from "effect";
 import type {
@@ -16,7 +20,10 @@ import {
 import { disabledAdminMirrorPublication } from "./admin-mirror.ts";
 import { restoreCharacterSheet } from "@dnd/character-sheet-runtime";
 import { selectionOrdinalOwnsId } from "./battle-action-selection-store.ts";
-import type { CharacterSession } from "./session-store-types.ts";
+import type {
+  CharacterSession,
+  InBattleCharacterSession,
+} from "./session-store-types.ts";
 import type { PlaySessionContinuation } from "./play-session-continuation.ts";
 
 export function restorePlaySessionContinuation(
@@ -27,6 +34,15 @@ export function restorePlaySessionContinuation(
   return Result.flatMap(
     restoreContinuationOwnership(services, continuation),
     (characters) => {
+      if (continuation.battle.tag !== "none") {
+        const heldItemOwnership = validateContinuationHeldItemOwnership(
+          continuation.battle.battle,
+          characters,
+          services.unitLibrary,
+        );
+        if (Result.isFailure(heldItemOwnership))
+          return Result.fail(heldItemOwnership.failure);
+      }
       const battle = Match.value(continuation.battle).pipe(
         Match.when({ tag: "none" }, () =>
           Result.succeed({
@@ -111,6 +127,80 @@ export function restorePlaySessionContinuation(
           diceSampling: createDiceSamplingService(seed, continuation.dice),
         });
       });
+    },
+  );
+}
+
+function validateContinuationHeldItemOwnership(
+  battle: BattleRuntimeContinuation,
+  characters: readonly CharacterSession[],
+  unitLibrary: McpApplicationServices["unitLibrary"],
+): Result.Result<void, string> {
+  const current = battle.sessions[battle.currentSession];
+  if (current === undefined)
+    return Result.fail("The saved Battle session reference is absent.");
+  const openingCharacters = new Map(
+    characters.flatMap((character) =>
+      character.tag === "inBattle"
+        ? [[character.sheet.characterId, character] as const]
+        : [],
+    ),
+  );
+  for (const { state } of battle.sessions) {
+    let characterCount = 0;
+    for (const [combatantId, { origin }] of state.combatants) {
+      if (origin.kind !== "character") continue;
+      characterCount += 1;
+      const ownership = validateArchivedCharacterHeldItem({
+        origin,
+        combatantId,
+        battleId: state.battleId,
+        opening: openingCharacters.get(origin.characterId),
+        current,
+        unitLibrary,
+      });
+      if (Result.isFailure(ownership)) return ownership;
+    }
+    if (characterCount !== openingCharacters.size)
+      return Result.fail(
+        "Saved Character Session Battle ownership is contradictory: the archived character roster differs from the opening Sheets.",
+      );
+  }
+  return Result.succeed(undefined);
+}
+
+function validateArchivedCharacterHeldItem(input: {
+  readonly origin: CharacterBattleCreatureState["origin"];
+  readonly combatantId: CharacterBattleCreatureState["combatantId"];
+  readonly battleId: InBattleCharacterSession["battleId"];
+  readonly opening: InBattleCharacterSession | undefined;
+  readonly current: BattleRuntimeSessionContinuation;
+  readonly unitLibrary: McpApplicationServices["unitLibrary"];
+}): Result.Result<void, string> {
+  const { origin, combatantId, opening } = input;
+  if (opening === undefined || opening.battleId !== input.battleId)
+    return Result.fail(
+      `Saved Character Session Battle ownership is contradictory: no attached opening Sheet for ${origin.characterId}.`,
+    );
+  const currentOrigin = input.current.state.combatants.get(combatantId)?.origin;
+  if (
+    currentOrigin?.kind !== "character" ||
+    currentOrigin.characterId !== origin.characterId ||
+    currentOrigin.execution.scopeRef !== origin.execution.scopeRef
+  )
+    return Result.fail(
+      `Saved Battle replay admission is contradictory for ${combatantId}.`,
+    );
+  return Result.mapBoth(
+    validateCharacterBattleHeldItemChargePool({
+      origin,
+      equipment: opening.sheet.build.equipment,
+      unitLibrary: input.unitLibrary,
+    }),
+    {
+      onFailure: (issue) =>
+        `Saved Battle held-item ownership is contradictory for ${origin.characterId}: ${issue.message}`,
+      onSuccess: () => undefined,
     },
   );
 }

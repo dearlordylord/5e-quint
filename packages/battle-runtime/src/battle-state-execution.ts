@@ -1,3 +1,4 @@
+import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
@@ -196,6 +197,7 @@ import {
   type RuledCoverType,
   type D6RollResult,
   type DamageDieSize,
+  type EquipmentHand,
   type ReadonlyNonEmptyArray,
   type ResourceCount,
   type Round as RoundType,
@@ -1619,7 +1621,7 @@ export type AttackTargetConstraint =
       readonly longFeet: MovementFeet;
     };
 export type BattleAttackRangeBand = (typeof BATTLE_ATTACK_RANGE_BANDS)[number];
-export type BattleHand = "left" | "right";
+export type BattleHand = EquipmentHand;
 export type BattleGrappleLink = {
   readonly grapplerId: CombatantId;
   readonly targetId: CombatantId;
@@ -4637,6 +4639,7 @@ type BattleCreatureStateCommon = {
         readonly druidWildShapeAvailableForms?: readonly StatBlockExecutionAdmission<BattleDruidWildShapeKnownFormRuntime>[];
         readonly weaponProficiencies: readonly WeaponProficiency[];
         readonly selectedLoadout: CharacterBattleLoadoutRef;
+        readonly heldItemChargePool?: HeldItemChargePool;
         readonly unarmoredArmorClassBases: CharacterBattleUnarmoredArmorClassBases;
         readonly invocationFeatures: readonly CharacterBattleInvocationFeature[];
         readonly speed: BattleWalkSpeed;
@@ -5504,6 +5507,16 @@ export type BattleWeaponDropPositionHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
   readonly kind: "weaponDropPosition";
+  readonly label: string;
+  readonly actorId: CombatantId;
+  readonly objectId: BattleObjectId;
+};
+
+/** Table position in the compelled actor's space for an admitted held item. */
+export type BattleCompelledDropPositionHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "compelledDropPosition";
   readonly label: string;
   readonly actorId: CombatantId;
   readonly objectId: BattleObjectId;
@@ -7802,6 +7815,7 @@ export type BattleHole =
   | BattleSpatialMeleeSpellAttackProxyPositionHole
   | BattleHeldObjectFactsHole
   | BattleObjectInteractionRulingHole
+  | BattleCompelledDropPositionHole
   | BattleWeaponDropPositionHole
   | BattleToolPossessionFactsHole
   | BattleCunningStrikeEndTurnCoverFactsHole
@@ -8163,6 +8177,11 @@ export type BattleFill =
       readonly kind: "objectInteractionRuling";
       readonly holeId: BattleHoleId;
       readonly value: ObjectInteractionRuling;
+    }
+  | {
+      readonly kind: "compelledDropPosition";
+      readonly holeId: BattleHoleId;
+      readonly value: { readonly positionId: BattleTablePositionId };
     }
   | {
       readonly kind: "weaponDropPosition";

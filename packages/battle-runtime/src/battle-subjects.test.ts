@@ -7,7 +7,12 @@ import { Schema } from "effect";
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 
-import { movementFeet, NonNegativeInteger } from "@dnd/shared/types";
+import {
+  movementFeet,
+  NonNegativeInteger,
+  OwnedItemInstanceIdSchema,
+} from "@dnd/shared/types";
+import { ItemChargeActivationIdSchema } from "@dnd/surface/surface/schema";
 import {
   battleObjectId,
   combatantId,
@@ -168,6 +173,14 @@ describe("BattleSubject identity", () => {
           kind: "stow",
           objectId: battleObjectId("subject-pickup-weapon"),
         },
+      },
+      activateHeldItemCharge: {
+        instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+          "runtime-command-held-item",
+        ),
+        activationId: Schema.decodeUnknownSync(ItemChargeActivationIdSchema)(
+          "restore_spark",
+        ),
       },
       changeWeaponGrip: { grip: "two_handed" },
       releaseReadiedSpell: {

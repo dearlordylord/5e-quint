@@ -1,11 +1,19 @@
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
-import { DieRollResult } from "@dnd/shared/types";
-import { Array, Option, Result } from "effect";
+import { DieRollResult, PositiveInteger } from "@dnd/shared/types";
+import {
+  HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  SharedChargePoolMagicItemMechanicsSchema,
+} from "@dnd/surface/surface/schema";
+import { Array, Option, Result, Schema } from "effect";
 import { expect, test } from "vitest";
 import {
   advanceCharacterBuildClassLevel,
   CHARACTER_CREATION_SUPPORT_PROFILE,
   applyAttackRollDefenseSelection,
+  applyOwnedItemDawnRecharge,
+  characterBuildFact,
+  DawnOccurrenceIdSchema,
+  discoverOwnedItemDawnRecharge,
   applyWeaponMasterySelection,
   weaponMasteryLevelGain,
   characterBuildHitPoints,
@@ -19,6 +27,11 @@ import {
   type CharacterBuildClassLevelGain,
   type StoredCharacterBuild,
 } from "./index.ts";
+import { characterBuildEquipmentIssueMessage } from "./consumer-protocol.ts";
+import {
+  characterEquipmentItemId,
+  characterEquipmentItemUnitId,
+} from "./types.ts";
 import { characterBuildFeaturesWithWeaponMasterySelections } from "./mutable-class-choices.ts";
 import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
@@ -26,6 +39,7 @@ import {
   CLASS_SUBCLASS_CHOICE_KEY,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
 } from "./phase1-manifest.ts";
+import { ownedChargedItemFixture } from "./owned-charged-item.test-support.ts";
 import {
   completeSupportedProgressionDraft,
   testProgression,
@@ -209,6 +223,408 @@ test("one selected weapon satisfies the initial loadout with two owned alternati
           nextAction: "useOwnedCatalogItemReference",
         },
       ]),
+    },
+  });
+});
+
+test("restores separate charged item copies and rejects invalid owned rows", () => {
+  const { unitCatalog, first, second } = ownedChargedItemFixture(unitLibrary);
+  const retained = retain(buildFor("fighter", 1));
+  function withCopies(copy: typeof second) {
+    return {
+      ...retained,
+      equipment: {
+        ...retained.equipment,
+        owned: [...retained.equipment.owned, first, copy],
+      },
+    };
+  }
+  function restoreCopies(copy: typeof second) {
+    return restoreCharacterBuild({
+      retained: success(decodeStoredCharacterBuild(withCopies(copy))),
+      unitLibrary: unitCatalog,
+    });
+  }
+
+  const restored = success(restoreCopies(second));
+  expect(restored.equipment.owned).toEqual(withCopies(second).equipment.owned);
+  expect(restored.equipment.loadout).toEqual(retained.equipment.loadout);
+  expect(
+    retainCharacterBuild({ build: restored, unitLibrary: unitCatalog }),
+  ).toEqual(withCopies(second));
+
+  expect(restoreCopies({ ...second, instanceId: first.instanceId })).toEqual(
+    Result.fail({
+      tag: "invalidRetainedEquipment",
+      causes: [
+        { tag: "duplicateOwnedItemInstance", instanceId: first.instanceId },
+      ],
+    }),
+  );
+  expect(restoreCopies({ ...second, remaining: 5 })).toEqual(
+    Result.fail({
+      tag: "invalidRetainedEquipment",
+      causes: [
+        {
+          tag: "ownedItemBalanceAboveCap",
+          instanceId: second.instanceId,
+          remaining: 5,
+          cap: 4,
+        },
+      ],
+    }),
+  );
+  for (const [definitionId, tag] of [
+    [unitId("synthetic_missing_item"), "ownedItemDefinitionMissing"],
+    [unitId("class_fighter"), "ownedItemDefinitionUnsupported"],
+  ] as const) {
+    expect(restoreCopies({ ...second, definitionId })).toEqual(
+      Result.fail({
+        tag: "invalidRetainedEquipment",
+        causes: [{ tag, instanceId: second.instanceId, definitionId }],
+      }),
+    );
+  }
+  for (const remaining of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(
+      Result.isFailure(
+        decodeStoredCharacterBuild(withCopies({ ...second, remaining })),
+      ),
+    ).toBe(true);
+  }
+});
+
+test("retained shared charge copies require an admitted authored destruction policy", () => {
+  const build = retain(buildFor("fighter", 1));
+  for (const destruction of [
+    { kind: "permanent_on_empty" },
+    { kind: "becomes_nonmagical_on_hit" },
+    { kind: "last_charge_roll", die: 12, destroyOn: 1 },
+    { kind: "last_charge_roll", die: 20, destroyOn: 2 },
+  ] as const) {
+    const { unitCatalog, first } = ownedChargedItemFixture(unitLibrary, {
+      destruction,
+    });
+    const retained = success(
+      decodeStoredCharacterBuild({
+        ...build,
+        equipment: {
+          ...build.equipment,
+          owned: [...build.equipment.owned, first],
+        },
+      }),
+    );
+    expect(
+      restoreCharacterBuild({ retained, unitLibrary: unitCatalog }),
+    ).toEqual(
+      Result.fail({
+        tag: "invalidRetainedEquipment",
+        causes: [
+          {
+            tag: "ownedItemDefinitionUnsupported",
+            instanceId: first.instanceId,
+            definitionId: first.definitionId,
+          },
+        ],
+      }),
+    );
+  }
+});
+
+test("restores one held last-charge copy only while its selected hand is free", () => {
+  const { unitCatalog, first } = ownedChargedItemFixture(unitLibrary, {
+    destruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  });
+  const retained = retain(buildFor("fighter", 1));
+  const shield = characterEquipmentItemId({
+    slot: "shield",
+    unitId: success(characterEquipmentItemUnitId(unitId("equipment_shield"))),
+  });
+  const heldItem = { instanceId: first.instanceId, hand: "left" } as const;
+  const ownedShield = {
+    kind: "catalogItem",
+    itemId: shield,
+    quantity: PositiveInteger(1),
+  } as const;
+  const restoreEquipment = (equipment: {
+    readonly owned: readonly (typeof first | typeof ownedShield)[];
+    readonly loadout: {
+      readonly heldItem: typeof heldItem;
+      readonly shield?: typeof shield;
+    };
+  }) =>
+    restoreCharacterBuild({
+      retained: success(decodeStoredCharacterBuild({ ...retained, equipment })),
+      unitLibrary: unitCatalog,
+    });
+
+  expect(
+    success(restoreEquipment({ owned: [first], loadout: { heldItem } }))
+      .equipment.loadout.heldItem,
+  ).toEqual(heldItem);
+
+  for (const [equipment, cause, message] of [
+    [
+      { owned: [], loadout: { heldItem } },
+      { tag: "heldItemNotOwned", ...heldItem },
+      "Held item instance copy:one is not owned.",
+    ],
+    [
+      { owned: [first, ownedShield], loadout: { shield, heldItem } },
+      { tag: "heldItemHandOccupied", ...heldItem },
+      "Held item instance copy:one requires the left hand to be free.",
+    ],
+  ] as const) {
+    const result = restoreEquipment(equipment);
+    expect(result).toEqual(
+      Result.fail({ tag: "invalidRetainedEquipment", causes: [cause] }),
+    );
+    if (
+      Result.isSuccess(result) ||
+      result.failure.tag !== "invalidRetainedEquipment"
+    )
+      throw new Error("Expected retained equipment rejection.");
+    expect(
+      result.failure.causes.map(characterBuildEquipmentIssueMessage),
+    ).toEqual([message]);
+  }
+});
+
+test("rejects a last-charge copy when its Magic action has compound healing", () => {
+  const { unitCatalog, first } = ownedChargedItemFixture(unitLibrary, {
+    destruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+    additionalHealingEffect: true,
+  });
+  const build = retain(buildFor("fighter", 1));
+  const retained = success(
+    decodeStoredCharacterBuild({
+      ...build,
+      equipment: {
+        ...build.equipment,
+        owned: [...build.equipment.owned, first],
+      },
+    }),
+  );
+  expect(restoreCharacterBuild({ retained, unitLibrary: unitCatalog })).toEqual(
+    Result.fail({
+      tag: "invalidRetainedEquipment",
+      causes: [
+        {
+          tag: "ownedItemDefinitionUnsupported",
+          instanceId: first.instanceId,
+          definitionId: first.definitionId,
+        },
+      ],
+    }),
+  );
+});
+
+test("consumes dawn occurrences separately for each physical charge pool", () => {
+  const fixture = ownedChargedItemFixture(unitLibrary, { dawnRecharge: true });
+  const retained = retain(buildFor("fighter", 1));
+  const stored = success(
+    decodeStoredCharacterBuild({
+      ...retained,
+      equipment: {
+        ...retained.equipment,
+        owned: [...retained.equipment.owned, fixture.first, fixture.second],
+      },
+    }),
+  );
+  const [first, second] = stored.equipment.owned.slice(-2);
+  if (first?.kind !== "itemInstance" || second?.kind !== "itemInstance") {
+    throw new Error("Expected two physical charged items.");
+  }
+
+  const occurrenceId = Schema.decodeUnknownSync(DawnOccurrenceIdSchema)(
+    "dawn:one",
+  );
+  const later = Schema.decodeUnknownSync(DawnOccurrenceIdSchema)("dawn:two");
+  const input = {
+    equipment: stored.equipment,
+    unitLibrary: fixture.unitCatalog,
+    instanceId: first.instanceId,
+    occurrence: { origin: "localDawn", occurrenceId } as const,
+  };
+  const { poolId, expr } = success(discoverOwnedItemDawnRecharge(input));
+  expect(expr).toEqual({ dice: 1, dieSize: 3 });
+  const apply = { ...input, poolId, rolls: [{ results: [DieRollResult(3)] }] };
+  expect(
+    discoverOwnedItemDawnRecharge({
+      ...input,
+      equipment: { ...input.equipment, owned: [second] },
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "ownedItemInstanceMissing",
+      instanceId: first.instanceId,
+    }),
+  );
+  expect(
+    discoverOwnedItemDawnRecharge({
+      ...input,
+      equipment: { ...input.equipment, owned: [first, first] },
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "duplicateOwnedItemInstance",
+      instanceId: first.instanceId,
+    }),
+  );
+  expect(
+    discoverOwnedItemDawnRecharge({
+      ...input,
+      unitLibrary: ownedChargedItemFixture(unitLibrary).unitCatalog,
+    }),
+  ).toEqual(
+    Result.fail({
+      tag: "ownedItemDawnRechargeUnsupported",
+      instanceId: first.instanceId,
+    }),
+  );
+  const anotherPoolId = Schema.decodeUnknownSync(
+    SharedChargePoolMagicItemMechanicsSchema.fields.pool.fields.poolId,
+  )("another-pool");
+  expect(
+    applyOwnedItemDawnRecharge({ ...apply, poolId: anotherPoolId }),
+  ).toEqual(
+    Result.fail({
+      tag: "ownedItemDawnPoolMismatch",
+      instanceId: first.instanceId,
+      poolId: "another-pool",
+    }),
+  );
+  const { occurrence, ...withoutAttestation } = apply;
+  const idOnly = {
+    ...withoutAttestation,
+    occurrenceId: occurrence.occurrenceId,
+  };
+  expect(
+    // @ts-expect-error An identifier alone cannot attest a Dawn occurrence.
+    applyOwnedItemDawnRecharge(idOnly),
+  ).toEqual(Result.fail({ tag: "invalidOwnedItemDawnOccurrence" }));
+
+  expect(
+    applyOwnedItemDawnRecharge({
+      ...apply,
+      rolls: [{ results: [DieRollResult(4)] }],
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { tag: "invalidOwnedItemDawnRechargeRoll" },
+  });
+  expect(stored.equipment.owned.slice(-2)).toEqual([
+    fixture.first,
+    fixture.second,
+  ]);
+
+  const recharged = success(applyOwnedItemDawnRecharge(apply));
+  expect(recharged.owned.slice(-2)).toEqual([
+    {
+      ...first,
+      remaining: 3,
+      dawnRecharge: { poolId, consumedOccurrenceIds: [occurrenceId] },
+    },
+    second,
+  ]);
+  const withBothCopies = success(
+    applyOwnedItemDawnRecharge({
+      ...apply,
+      equipment: recharged,
+      instanceId: second.instanceId,
+    }),
+  );
+  expect(withBothCopies.owned.at(-1)).toEqual({
+    ...second,
+    dawnRecharge: { poolId, consumedOccurrenceIds: [occurrenceId] },
+  });
+  const afterLater = success(
+    applyOwnedItemDawnRecharge({
+      ...apply,
+      equipment: withBothCopies,
+      occurrence: { origin: "gmSubstitute", occurrenceId: later },
+    }),
+  );
+  expect(afterLater.owned.at(-2)).toMatchObject({ remaining: 4 });
+
+  const restoreEquipment = (equipment: StoredCharacterBuild["equipment"]) =>
+    restoreCharacterBuild({
+      retained: success(decodeStoredCharacterBuild({ ...stored, equipment })),
+      unitLibrary: fixture.unitCatalog,
+    });
+  const restored = success(restoreEquipment(afterLater));
+  expect(
+    retainCharacterBuild({ build: restored, unitLibrary: fixture.unitCatalog })
+      .equipment,
+  ).toEqual(afterLater);
+  expect(characterBuildFact(restored).equipment.owned).toEqual(
+    afterLater.owned,
+  );
+  for (const { instanceId } of [first, second]) {
+    expect(
+      discoverOwnedItemDawnRecharge({
+        ...input,
+        instanceId,
+        equipment: restored.equipment,
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "ownedItemDawnOccurrenceConsumed",
+        instanceId,
+        occurrenceId,
+      }),
+    );
+  }
+
+  const incompatible = restoreCharacterBuild({
+    retained: { ...stored, equipment: afterLater },
+    unitLibrary: ownedChargedItemFixture(unitLibrary).unitCatalog,
+  });
+  expect(incompatible).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidRetainedEquipment",
+      causes: [
+        { tag: "ownedItemDawnHistoryIncompatible" },
+        { tag: "ownedItemDawnHistoryIncompatible" },
+      ],
+    },
+  });
+
+  const decodeWithDawnHistory = (history: unknown) =>
+    decodeStoredCharacterBuild({
+      ...stored,
+      equipment: {
+        ...stored.equipment,
+        owned: [
+          ...retained.equipment.owned,
+          { ...first, dawnRecharge: history },
+          second,
+        ],
+      },
+    });
+  for (const consumedOccurrenceIds of [
+    [],
+    [occurrenceId, occurrenceId],
+    [" "],
+  ]) {
+    expect(decodeWithDawnHistory({ poolId, consumedOccurrenceIds })._tag).toBe(
+      "Failure",
+    );
+  }
+  const wrongPool = success(
+    decodeWithDawnHistory({
+      poolId: "other-pool",
+      consumedOccurrenceIds: [occurrenceId],
+    }),
+  );
+  expect(restoreEquipment(wrongPool.equipment)).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidRetainedEquipment",
+      causes: [
+        { tag: "ownedItemDawnHistoryIncompatible", poolId: "other-pool" },
+      ],
     },
   });
 });

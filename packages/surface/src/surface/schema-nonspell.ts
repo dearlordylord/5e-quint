@@ -1,7 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.fighter-heroic-warrior character-sheet.cleric-divine-intervention-session-invocation
 import { Effect, Schema, SchemaTransformation } from "effect";
 import { UnitId, type UnitId as UnitIdType } from "@dnd/shared/game-facts";
-import { AbilityScore } from "@dnd/shared/types";
+import { AbilityScore, DamageDieSizeSchema } from "@dnd/shared/types";
 
 import {
   AbilitySchema,
@@ -57,6 +57,7 @@ import {
   DurationEndTriggerSchema,
   DurationSchema,
   EffectAtomSchema,
+  HealHitPointsEffectSchema,
   OngoingPredicateSchema,
   RangeSchema,
   ReactionTriggerSchema,
@@ -5361,9 +5362,109 @@ export type CompositeMagicItemMechanics =
 export const CompositeMagicItemMechanicsSchema: CompositeMagicItemMechanicsCodec =
   Schema.Struct(compositeMagicItemMechanicsFields);
 
+const ItemChargeCountSchema = PositiveIntegerSchema.check(
+  Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+);
+const ItemChargeHealingAmountSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  expr: Schema.Struct({
+    dice: ItemChargeCountSchema,
+    dieSize: DamageDieSizeSchema,
+    flat: exactOptional(
+      Schema.Int.check(
+        Schema.isGreaterThanOrEqualTo(Number.MIN_SAFE_INTEGER),
+        Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+      ),
+    ),
+  }),
+});
+const ItemChargePoolIdSchema = surfaceProtocol(
+  NonEmptyStringSchema.pipe(Schema.brand("ItemChargePoolId")),
+  "itemChargePoolId",
+);
+export const ItemChargeActivationIdSchema = surfaceProtocol(
+  NonEmptyStringSchema.pipe(Schema.brand("ItemChargeActivationId")),
+  "itemChargeActivationId",
+);
+const SharedItemChargePoolSchema = Schema.Struct({
+  kind: ChargePoolResourceSchema.fields.kind,
+  poolId: ItemChargePoolIdSchema,
+  cap: Schema.Struct({
+    ...FixedCountCapSchema.fields,
+    uses: ItemChargeCountSchema,
+  }),
+  recharge: exactOptional(
+    Schema.Struct({
+      kind: Schema.Literal("dawn"),
+      regain: Schema.Struct({
+        kind: Schema.Literal("fixed"),
+        expr: Schema.Struct({
+          dice: ItemChargeCountSchema,
+          dieSize: ItemChargeCountSchema,
+        }),
+      }),
+    }),
+  ),
+});
+const ItemChargeActivationSchema = Schema.Struct({
+  activationId: ItemChargeActivationIdSchema,
+  poolId: ItemChargePoolIdSchema,
+  chargeCost: ItemChargeCountSchema,
+  activationCost: Schema.Struct({
+    kind: Schema.Literal("standard_action"),
+    action: Schema.Literal("magic"),
+  }),
+  condition: Schema.Struct({ kind: Schema.Literal("holding_item") }),
+  phase: Schema.Struct({
+    kind: Schema.Literal("direct"),
+    attachment: Schema.Struct({ kind: Schema.Literal("self") }),
+    effects: Schema.NonEmptyArray(
+      Schema.Struct({
+        ...HealHitPointsEffectSchema.fields,
+        amount: ItemChargeHealingAmountSchema,
+        target: Schema.Literal("self"),
+      }),
+    ),
+  }),
+});
+
+export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("shared_charge_pool"),
+  pool: SharedItemChargePoolSchema,
+  activations: Schema.NonEmptyArray(ItemChargeActivationSchema),
+}).check(
+  Schema.makeFilter(({ pool, activations }) => {
+    const activationIds = new Set<typeof ItemChargeActivationIdSchema.Type>();
+    const issues: Schema.FilterIssue[] = [];
+    for (const [index, activation] of activations.entries()) {
+      if (activationIds.has(activation.activationId)) {
+        issues.push({
+          path: ["activations", index, "activationId"],
+          issue: "Duplicate activation ID",
+        });
+      }
+      activationIds.add(activation.activationId);
+      if (activation.poolId !== pool.poolId) {
+        issues.push({
+          path: ["activations", index, "poolId"],
+          issue: "Activation must reference the declared charge Pool",
+        });
+      }
+      if (activation.chargeCost > pool.cap.uses) {
+        issues.push({
+          path: ["activations", index, "chargeCost"],
+          issue: "Charge cost exceeds the Pool cap",
+        });
+      }
+    }
+    return issues;
+  }),
+);
+
 const magicItemMechanicsMembers = codecMembers(
   MagicItemComponentMechanicsSchema,
   CompositeMagicItemMechanicsSchema,
+  SharedChargePoolMagicItemMechanicsSchema,
 );
 type MagicItemMechanicsCodec = Schema.Union<typeof magicItemMechanicsMembers>;
 export type MagicItemMechanics = Schema.Schema.Type<MagicItemMechanicsCodec>;
@@ -5399,6 +5500,12 @@ type ItemDestructionPolicyCodec = Schema.Union<
 >;
 export const ItemDestructionPolicySchema: ItemDestructionPolicyCodec =
   Schema.Union(itemDestructionPolicyMembers);
+
+export const HELD_ITEM_LAST_CHARGE_DESTRUCTION = {
+  kind: "last_charge_roll",
+  die: 20,
+  destroyOn: 1,
+} as const satisfies Schema.Schema.Type<ItemDestructionPolicyCodec>;
 
 const magicItemAttunementMembers = codecMembers(
   Schema.Struct({ requiresAttunement: Schema.Literal(false) }),

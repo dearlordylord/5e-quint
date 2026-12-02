@@ -2,6 +2,7 @@ import {
   BATTLE_EXHAUSTION_LEVELS,
   EXHAUSTION_D20_TEST_PENALTIES,
 } from "./exhaustion.ts";
+import { BattleHoleIdSchema } from "../identity.ts";
 import { StatBlockSpellInvocationDeltasSchema } from "@dnd/surface/surface/schema";
 import { statBlockSpellDispatchBindingsAreValid } from "../stat-block-spell-invocation-selection.ts";
 import { statBlockSpellInvocationProcedureRef } from "../identity.ts";
@@ -406,9 +407,7 @@ export const ActiveOngoingFeatureOccurrenceSnapshotSchema = Schema.Union([
   }),
 ]);
 
-export const BattleHoleIdSchema = NonEmptyTrimmedStringSchema.pipe(
-  Schema.brand("HoleId"),
-);
+export { BattleHoleIdSchema } from "../identity.ts";
 const BattleHoleInstanceKeySchema = NonEmptyTrimmedStringSchema.pipe(
   Schema.brand("HoleInstanceKey"),
 );
@@ -513,6 +512,10 @@ const WildShapeEquipmentObjectRefSchemaByKind = {
   shield: WildShapeShieldLoadoutObjectRefSchema,
   mainWeapon: WildShapeMainWeaponLoadoutObjectRefSchema,
   offHandWeapon: WildShapeOffHandWeaponLoadoutObjectRefSchema,
+  ownedItem: Schema.Struct({
+    kind: Schema.Literal("ownedItem"),
+    objectId: BattleObjectId,
+  }),
   carriedWeapon: Schema.Struct({
     kind: Schema.Literal("carriedWeapon"),
     objectId: BattleObjectId,
@@ -2972,6 +2975,12 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("compelledDropPosition"),
+    actorId: CombatantId,
+    objectId: BattleObjectId,
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("weaponDropPosition"),
     actorId: CombatantId,
     objectId: BattleObjectId,
@@ -5368,6 +5377,13 @@ type BattleFillEncoded =
       };
     }
   | {
+      readonly kind: "compelledDropPosition";
+      readonly holeId: string;
+      readonly value: {
+        readonly positionId: string;
+      };
+    }
+  | {
       readonly kind: "weaponDropPosition";
       readonly holeId: string;
       readonly value: {
@@ -6550,6 +6566,13 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
         requiresUtilize: Schema.Boolean,
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("compelledDropPosition"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        positionId: BattleTablePositionId,
       }),
     }),
     Schema.Struct({
@@ -9393,6 +9416,7 @@ function serializedBattleHoleExecutionReferences(
       ],
       heldObjectFacts: noSerializedExecutionReferences,
       objectInteractionRuling: noSerializedExecutionReferences,
+      compelledDropPosition: noSerializedExecutionReferences,
       weaponDropPosition: noSerializedExecutionReferences,
       weaponAttackDamageEnhancementTargetItem: (value) => [
         source(value.sourceProcedureRef),
@@ -9734,6 +9758,7 @@ function serializedRuntimeCommandReferencePolicy(
       interactWithObject: actorOwned,
       pickUpHeldWeapon: actorOwned,
       changeWeaponAfterAttack: actorOwned,
+      activateHeldItemCharge: actorOwned,
       changeWeaponGrip: actorOwned,
       linkedDefenseResistanceDamageShareSeparation: actorOwned,
       endPersistentAreaSaveConditionEscapeForAreaRemoval: actorOwned,

@@ -1,3 +1,4 @@
+import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
@@ -401,19 +402,18 @@ function rolledD20TestRequests(
 export function resolveBattleRuntimeSubject(
   input: BattleRuntimeResolutionInput,
 ): BattleRuntimeResolutionResult {
-  return resolveBattleRuntimeSubjectWithInterruptRoute(input);
+  const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
+  return issue === null
+    ? resolveBattleRuntimeSubjectWithInterruptRoute(input)
+    : invalidBattleRuntimeResult(input, "invalidFill", issue);
 }
 
-/**
- * Replay a transaction layer after an interrupt decision. The reducer needs
- * the exact occurrence that was handled in order to advance the checkpoint
- * rather than reject the replay as a new subject selection.
- */
+/** Resolve the accepted prefix and new fills owned by a transaction layer. */
 export function resolveBattleRuntimeSubjectForReplay(input: {
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
   readonly fills: BattleResolutionInput["fills"];
-  readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
+  readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): BattleRuntimeResolutionResult {
   return resolveBattleRuntimeSubjectWithInterruptRoute(input);
@@ -555,6 +555,9 @@ export function resolveBattleRuntimeSubjectWithTableD20TestCircumstances(
     readonly tableD20TestCircumstanceDecisions: readonly TableD20TestCircumstanceDecision[];
   },
 ): BattleRuntimeTableD20TestResolutionResult {
+  const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
+  if (issue !== null)
+    return invalidBattleRuntimeResult(input, "invalidFill", issue);
   const fills = input.fills.map((fill) =>
     fill.kind === "attackRoll"
       ? {
@@ -836,6 +839,14 @@ export function openCreatureFallsRuntimeInterruptWindow(input: {
 export function resolveBattleSubject(
   input: BattleResolutionInput,
 ): BattleResolutionResult {
+  const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
+  if (issue !== null)
+    return {
+      tag: "invalid",
+      reason: "invalidFill",
+      message: issue,
+      snapshot: snapshotBattle(input.state),
+    };
   return resolveBattleSubjectWithInterruptRoute(input);
 }
 

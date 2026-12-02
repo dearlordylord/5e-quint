@@ -1,3 +1,4 @@
+import { heldItemChargeActivationActs } from "./held-item-charge-activation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 // KERNEL-COVERAGE: runtime-owner BATTLE.ACTION.ATTACK_WEAPON_CHANGE BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-warding-bond-linked-effect
@@ -165,6 +166,7 @@ import {
 import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
 import {
   canonicalHeldObjectIdsForActor,
+  compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   compelledNextTurnBehaviorEffectsForActor,
   type CompelledNextTurnBehaviorEffect,
@@ -353,12 +355,15 @@ function compelledBehaviorPendingActs(input: {
           input.state,
           input.actorId,
         );
+        const position = compelledDropPositionHole(input.state, subject);
         return {
           subject,
           initialHoles:
             canonicalObjectIds === null
               ? [executeCompelledDropHeldObjectFactsHole(subject)]
-              : [],
+              : position === undefined
+                ? []
+                : [position],
         };
       }),
     ];
@@ -894,6 +899,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...monkFocusActs(state, actorId));
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
   acts.push(...supportedUnitFeatureActs(state, actorId));
+  acts.push(...heldItemChargeActivationActs(state, actorId));
   const spellActs =
     executionRegistry !== null &&
     combatantCanTakeActions(state.combatants.get(actorId))

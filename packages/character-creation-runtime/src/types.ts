@@ -1,3 +1,4 @@
+import type { OwnedItemInstanceSchema } from "./character-build-value-schemas.ts";
 import {
   AttackRollDefenseSelectionSchema,
   CharacterClassLevelSchema,
@@ -37,6 +38,7 @@ import {
   isCopperPieceAmount,
   type AbilityScore as AbilityScoreValue,
   type CopperPieceAmount,
+  type HeldOwnedItem,
   type HP,
   type Index as IndexType,
   type NonNegativeInteger as NonNegativeIntegerType,
@@ -1599,6 +1601,7 @@ export type CharacterBuildSpellSlotCapacity = {
 };
 
 export type CharacterBuildLoadout = {
+  readonly heldItem?: HeldOwnedItem;
   readonly armor?: CharacterEquipmentItemId<"armor">;
   readonly shield?: CharacterEquipmentItemId<"shield">;
   readonly weapon?: CharacterBuildHeldWeapon;
@@ -1653,7 +1656,11 @@ export type CharacterBuildSelectedToolEquipmentItem = {
   readonly quantity: PositiveIntegerType;
 };
 
+export type CharacterBuildOwnedItemInstance =
+  typeof OwnedItemInstanceSchema.Type;
+
 export type CharacterBuildOwnedEquipmentItem =
+  | CharacterBuildOwnedItemInstance
   | CharacterBuildCatalogEquipmentItem
   | CharacterBuildAuthoredCatalogEquipmentItem
   | CharacterBuildAuthoredStartingEquipmentItem

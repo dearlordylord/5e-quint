@@ -1,8 +1,13 @@
 import {
+  decodeStoredCharacterBuild,
+  retainCharacterBuild,
+} from "@dnd/character-creation-runtime/consumer-protocol";
+import {
   characterSheetId,
   retainCharacterSheetState,
 } from "@dnd/character-sheet-runtime";
 import { Hp } from "@dnd/shared/types";
+import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { generatedDiceSeed } from "./dice-sampling-service.ts";
 import { availableCharacterSession } from "./session-store.ts";
@@ -10,6 +15,7 @@ import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
 import {
   encodePlaySessionContinuation,
   decodePlaySessionContinuation,
+  parseContinuationGraph,
 } from "./play-session-continuation-codec.ts";
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
@@ -22,7 +28,10 @@ import {
   battleExecutionScopeCursor,
   battleExecutionScopeOrdinal,
 } from "../../battle-runtime/src/identity.ts";
-import { createMcpPlaySessionRoot } from "./composition-root.ts";
+import {
+  createMcpApplicationServices,
+  createMcpPlaySessionRoot,
+} from "./composition-root.ts";
 import {
   decodeContinuationGraph,
   encodeContinuationGraph,
@@ -36,6 +45,68 @@ function value<A, E>(result: Result.Result<A, E>): A {
 }
 
 describe("continuation storage integrity", () => {
+  test("saves and reopens both seeded charge balances in the MCP continuation", () => {
+    const seed = generatedDiceSeed();
+    const srdServices = createMcpApplicationServices();
+    const { unitCatalog, first, second } = ownedChargedItemFixture(
+      srdServices.unitLibrary,
+    );
+    const services = { ...srdServices, unitLibrary: unitCatalog };
+    const root = createMcpPlaySessionRoot(services, undefined, seed);
+    const build = buildFor("fighter", 1);
+    const retained = retainCharacterBuild({ build, unitLibrary: unitCatalog });
+    const { equipment } = value(
+      decodeStoredCharacterBuild({
+        ...retained,
+        equipment: {
+          ...retained.equipment,
+          owned: [...retained.equipment.owned, first, second],
+        },
+      }),
+    );
+    const sheet = value(
+      availableCharacterSession({
+        characterId: characterSheetId("character:seeded-charge-continuation"),
+        build: { ...build, equipment: { ...build.equipment, ...equipment } },
+        currentHp: Hp(1),
+        tempHp: Hp(0),
+        hitPointMaximumReduction: Hp(0),
+        conditions: [],
+        companion: { tag: "none" },
+        unitLibrary: root.unitLibrary,
+        statBlockCatalog: root.statBlockCatalog,
+      }),
+    );
+    root.sessionStore.characters.set(sheet);
+
+    const saved = value(encodePlaySessionContinuation(root));
+    const graph = value(
+      parseContinuationGraph(JSON.parse(JSON.stringify(saved))),
+    );
+    const reopened = value(
+      decodePlaySessionContinuation(services, seed, graph),
+    );
+    const reopenedSheet = reopened.sessionStore.characters.get(
+      sheet.characterId,
+    );
+    if (reopenedSheet?.tag !== "available")
+      throw new Error("Expected the reopened Character Sheet.");
+    expect(reopenedSheet.build.equipment.owned).toEqual([
+      ...retained.equipment.owned,
+      first,
+      second,
+    ]);
+
+    expect(
+      decodePlaySessionContinuation(srdServices, seed, graph),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: expect.stringContaining(
+        `Owned item instance ${first.instanceId} references unknown Unit ${first.definitionId}.`,
+      ),
+    });
+  });
+
   test("keeps contextual Character Sheet HP validation when the primitive codec admits zero", () => {
     const seed = generatedDiceSeed();
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);

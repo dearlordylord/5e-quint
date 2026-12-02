@@ -10,6 +10,7 @@ import {
 import { Result } from "effect";
 
 export type CharacterSheetEquipmentLoadoutPatch = {
+  readonly heldItem?: NonNullable<CharacterBuildLoadout["heldItem"]> | null;
   readonly armor?: CharacterEquipmentItemId<"armor"> | null;
   readonly shield?: CharacterEquipmentItemId<"shield"> | null;
   readonly weapon?: NonNullable<CharacterBuildLoadout["weapon"]> | null;
@@ -73,6 +74,11 @@ function mergeEquipmentLoadout(
   patch: CharacterSheetEquipmentLoadoutPatch,
 ): CharacterBuildLoadout {
   const next = {
+    heldItem: mergeEquipmentLoadoutField(
+      current.heldItem,
+      patch.heldItem,
+      Object.prototype.hasOwnProperty.call(patch, "heldItem"),
+    ),
     armor: mergeEquipmentLoadoutField(
       current.armor,
       patch.armor,
@@ -95,6 +101,7 @@ function mergeEquipmentLoadout(
     ),
   };
   return {
+    ...(next.heldItem === undefined ? {} : { heldItem: next.heldItem }),
     ...(next.armor === undefined ? {} : { armor: next.armor }),
     ...(next.shield === undefined ? {} : { shield: next.shield }),
     ...(next.weapon === undefined ? {} : { weapon: next.weapon }),

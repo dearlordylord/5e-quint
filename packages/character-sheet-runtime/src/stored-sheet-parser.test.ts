@@ -7,14 +7,17 @@ import {
 import {
   advanceCharacterBuildClassLevel,
   CHARACTER_CREATION_SUPPORT_PROFILE,
+  decodeStoredCharacterBuild,
   finalizeCharacterDraft,
   classUnitIdFromUnitId,
+  retainCharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 
+import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import {
   buildFor,
   draftFor,
@@ -26,7 +29,9 @@ import {
   parseCharacterSheet,
   parseFreshCharacterSheet,
   rebuildCharacterSheet,
-} from "./sheet-lifecycle.ts";
+  retainCharacterSheet,
+  type CharacterSheetSaveIssue,
+} from "./index.ts";
 import { characterSheetId, type CharacterSheet } from "./sheet-types.ts";
 import {
   fixture,
@@ -37,10 +42,6 @@ import {
 } from "./prepared-spell-rest-replacement.test-support.ts";
 
 import { reselectFighterMastery } from "./mastery-retention.test-support.ts";
-import {
-  retainCharacterSheet,
-  type CharacterSheetSaveIssue,
-} from "./stored-character-sheet.ts";
 import { spendCharacterSheetSpellSlot } from "./spell-slots.ts";
 import { completeLongRest, unitLibrary } from "./test-support.test-support.ts";
 import {
@@ -679,6 +680,54 @@ test("restoration keeps equipment changes and rejects an unowned loadout", () =>
     failure: {
       tag: "invalidCharacterSheetDevelopment",
       cause: { tag: "invalidRetainedEquipment" },
+    },
+  });
+});
+
+test("public Sheet saves preserve separate charge balances for two owned copies", () => {
+  const { unitCatalog, first, second } = ownedChargedItemFixture(unitLibrary);
+  const build = buildFor("fighter", 1);
+  const retained = retainCharacterBuild({ build, unitLibrary });
+  const { equipment } = success(
+    decodeStoredCharacterBuild({
+      ...retained,
+      equipment: {
+        ...retained.equipment,
+        owned: [...retained.equipment.owned, first, second],
+      },
+    }),
+  );
+  const sheet = success(
+    createFreshCharacterSheet({
+      characterId: characterSheetId("character:retained-charged-items"),
+      build: { ...build, equipment: { ...build.equipment, ...equipment } },
+      hitPointMaximumReduction: Hp(0),
+      tempHp: Hp(0),
+      conditions: [],
+      unitLibrary: unitCatalog,
+    }),
+  );
+  const save: unknown = JSON.parse(
+    JSON.stringify(retainCharacterSheet({ sheet, unitLibrary: unitCatalog })),
+  );
+  const reopened = success(parseCharacterSheet(save, unitCatalog));
+  expect(reopened.build.equipment.owned).toEqual([
+    ...retained.equipment.owned,
+    first,
+    second,
+  ]);
+  expect(parseCharacterSheet(save, unitLibrary)).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      tag: "invalidCharacterSheetDevelopment",
+      cause: {
+        tag: "invalidRetainedEquipment",
+        causes: [first, second].map(({ instanceId, definitionId }) => ({
+          tag: "ownedItemDefinitionMissing",
+          instanceId,
+          definitionId,
+        })),
+      },
     },
   });
 });

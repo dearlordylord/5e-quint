@@ -71,6 +71,7 @@ function classifyWeaponAttackOverrideFill(
       movableLightPlacement: ordinaryFillIsInvalid,
       unitFeatureDecision: ordinaryFillIsInvalid,
       hitPointHealingDistribution: ordinaryFillIsInvalid,
+      compelledDropPosition: ordinaryFillIsInvalid,
       heldObjectFacts: ordinaryFillIsInvalid,
       toolPossessionFacts: ordinaryFillIsInvalid,
       objectInteractionRuling: ordinaryFillIsInvalid,

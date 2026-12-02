@@ -30,6 +30,7 @@ export {
   type CharacterBuildEquipment,
   type CharacterBuildFeature,
   type CharacterBuildLoadout,
+  type CharacterBuildOwnedItemInstance,
   type CharacterBuildMagicInitiateSpellAccess,
   type CharacterBuildPactMagicSlotPool,
   type CharacterBuildHitDiePool,
@@ -152,6 +153,7 @@ export {
   retainCharacterBuild,
   restoreCharacterBuild,
   restoreCharacterBuildPlayState,
+  validateRetainedCharacterEquipment,
   restoreCharacterDevelopment,
 } from "./character-development.ts";
 export {
@@ -162,7 +164,11 @@ export {
   StoredCharacterDevelopmentSchema,
   decodeStoredCharacterBuild,
 } from "./character-development-schema.ts";
-export { RetainedCharacterEquipmentSchema } from "./character-build-value-schemas.ts";
+export {
+  DawnOccurrenceIdSchema,
+  RetainedCharacterEquipmentSchema,
+  type DawnOccurrenceId,
+} from "./character-build-value-schemas.ts";
 export { replaceCharacterBuildPreparedSpell } from "./prepared-spell-selection.ts";
 export type {
   AcceptedCharacterLevelGain,
@@ -179,7 +185,13 @@ export type {
 } from "./character-development-types.ts";
 
 export {
+  ownedItemChargePoolDefinition,
+  applyOwnedItemDawnRecharge,
+  discoverOwnedItemDawnRecharge,
+  type CheckedDawnOccurrence,
+  characterBuildEquipmentIssueMessage,
   characterBuildEquipmentLoadoutIssueMessage,
+  characterBuildHeldItemLoadoutIssue,
   type CharacterBuildEquipmentLoadoutIssue,
   validateCharacterBuildEquipmentLoadout,
 } from "./character-build-equipment.ts";

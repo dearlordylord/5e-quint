@@ -171,6 +171,7 @@ const PLAYER_HOLE_ADMISSION = {
   teleportDestination: true,
   spatialMeleeSpellAttackProxyPosition: true,
   heldObjectFacts: true,
+  compelledDropPosition: true,
   toolPossessionFacts: true,
   cunningStrikeEndTurnCoverFacts: true,
   spawnedCompanionConnection: true,

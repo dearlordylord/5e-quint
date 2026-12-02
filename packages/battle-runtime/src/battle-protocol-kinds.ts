@@ -59,6 +59,12 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "directionalPersistentAreaDirectionChoice",
         () => "directionalPersistentAreaDirectionChoice" as const,
       ),
+      byBattleFillKind(
+        "compelledDropPosition",
+        () => "compelledDropPosition" as const,
+      ),
+    )
+    .pipe(
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
         "helpAttackAllyDecision",
@@ -527,6 +533,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeAttackWeaponChange" as const,
       ),
       byCommand("changeWeaponGrip", () => "runtimeWeaponGrip" as const),
+      byCommand(
+        "activateHeldItemCharge",
+        () => "runtimeHeldItemChargeActivation" as const,
+      ),
       Match.exhaustive,
     );
 }
