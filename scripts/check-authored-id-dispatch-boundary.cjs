@@ -646,7 +646,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     ),
   ),
   ...[
-    "Light Property Bonus Action Attack",
     "movable-light manifestation placement does not match this spell act.",
     "movable-light manifestation placement must use the selected spell act placement hole.",
     "movable-light manifestation placement was filled twice.",
