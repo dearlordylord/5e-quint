@@ -37,6 +37,51 @@ module unitFeatureAttackRiderCoreExamples {
     }
   }
 
+  run test_champion_superior_critical_admits_weapon_and_unarmed_attack_rolls = {
+    Set(ChampionWeaponAttack, ChampionUnarmedStrikeAttack).forall(attackForm => {
+      val threshold = attackCriticalThreshold(ChampionSuperiorCriticalThresholdProfile({
+        attackForm: attackForm,
+      }))
+      val naturalEighteen = {
+        naturalD20: 18,
+        total: 18,
+        armorClass: 30,
+        criticalThreshold: threshold,
+      }
+      val outcome = resolveAttackRoll(naturalEighteen)
+      all {
+        assert(threshold == 18),
+        assert(legalAttackRollProcedureFacts(naturalEighteen)),
+        assert(outcome == CriticalHit),
+        assert(criticalDamageDiceCount(2, attackRollOutcomeIsCriticalHit(outcome)) == 4),
+        assert(resolveAttackRoll({ ...naturalEighteen, naturalD20: 17 }) == Miss),
+        assert(resolveAttackRoll({ ...naturalEighteen, naturalD20: 17, total: 30 }) == NormalHit),
+        assert(resolveAttackRoll({ ...naturalEighteen, naturalD20: 1, total: 30 }) == Miss),
+      }
+    })
+  }
+
+  run test_superior_critical_leaves_ordinary_attack_roll_admission_intact = {
+    val naturalEighteen = { naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 19 }
+    val improved = attackCriticalThreshold(ChampionImprovedCriticalThresholdProfile({
+      attackForm: ChampionWeaponAttack,
+    }))
+    val standard = attackCriticalThreshold(StandardAttackCriticalThresholdProfile)
+    val priorThresholds = Set(improved, standard).forall(threshold => {
+      val facts = { ...naturalEighteen, criticalThreshold: threshold }
+      all {
+        assert(legalAttackRollProcedureFacts(facts)),
+        assert(resolveAttackRoll(facts) == Miss),
+        assert(resolveAttackRoll({ ...facts, total: 30 }) == NormalHit),
+      }
+    })
+    all {
+      priorThresholds,
+      assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 17 }))),
+      assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 21 }))),
+    }
+  }
+
   run test_sneak_attack_uses_attack_roll_weapon_and_once_per_turn_facts = {
     val result = resolveSneakAttack({
       hitWithAttackRoll: true,

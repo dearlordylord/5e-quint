@@ -17,14 +17,17 @@ module unitFeatureAttackRiderCore {
   // - UBIQUITOUS_LANGUAGE.md: Attack Roll, Critical Hit, Advantage, and
   //   Disadvantage.
 
-  type ChampionImprovedCriticalAttackForm =
+  type ChampionCriticalAttackForm =
     | ChampionWeaponAttack
     | ChampionUnarmedStrikeAttack
 
   type AttackCriticalThresholdProfile =
     | StandardAttackCriticalThresholdProfile
     | ChampionImprovedCriticalThresholdProfile({
-      attackForm: ChampionImprovedCriticalAttackForm,
+      attackForm: ChampionCriticalAttackForm,
+    })
+    | ChampionSuperiorCriticalThresholdProfile({
+      attackForm: ChampionCriticalAttackForm,
     })
 
   type WeaponProcedureKind =
@@ -266,11 +269,8 @@ module unitFeatureAttackRiderCore {
   pure def attackCriticalThreshold(profile: AttackCriticalThresholdProfile): int =
     match profile {
       | StandardAttackCriticalThresholdProfile => 20
-      | ChampionImprovedCriticalThresholdProfile(v) =>
-        match v.attackForm {
-          | ChampionWeaponAttack => championImprovedCriticalThreshold
-          | ChampionUnarmedStrikeAttack => championImprovedCriticalThreshold
-        }
+      | ChampionImprovedCriticalThresholdProfile(_) => championImprovedCriticalThreshold
+      | ChampionSuperiorCriticalThresholdProfile(_) => 18
     }
 
   pure def sneakAttackDiceForRogueLevel(rogueLevel: int): int =
