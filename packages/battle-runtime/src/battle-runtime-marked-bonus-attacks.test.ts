@@ -21,6 +21,7 @@ import {
   spellSlotInvocationRef,
   requireCharacterSpellProcedureRefForTest,
   type BattleState,
+  attackDamageDispositionFill,
   attackRollFill,
   battleId,
   characterBattleFeatureInitForTest,
@@ -54,7 +55,12 @@ import {
 const originalId = combatantId("marked-bonus-primary");
 const secondId = combatantId("marked-bonus-secondary");
 
-type Scenario = "direct" | "declinedMitigation" | "fullyMitigated" | "ordered";
+type Scenario =
+  | "direct"
+  | "declinedMitigation"
+  | "fullyMitigated"
+  | "ordered"
+  | "lethalSecondary";
 type Pending = Extract<
   BattleRuntimeTransactionResult,
   { readonly tag: "needsHoles" }
@@ -209,6 +215,8 @@ function markedBonusBattle(
   const martialArts = unitLibrary.requireUnit("monk_martial_arts");
   const bard = cuttingWordsDamageOnlyUnit();
   const feature = syntheticMarkedDamageFeature();
+  const blessing = unitLibrary.requireUnit("warlock_dark_ones_blessing");
+  const endurance = unitLibrary.requireUnit("orc_relentless_endurance");
   const hasMartialArts =
     host === "martialArtsUnarmedStrike" || scenario === "declinedMitigation";
   const defenderCasting = (concentrating: boolean) =>
@@ -234,6 +242,9 @@ function markedBonusBattle(
         initiative: 20,
         classLevels: [
           { className: "ranger", level: 11 },
+          ...(scenario === "lethalSecondary"
+            ? [{ className: "warlock" as const, level: 3 as const }]
+            : []),
           ...(hasMartialArts
             ? [{ className: "monk" as const, level: 1 as const }]
             : []),
@@ -276,7 +287,16 @@ function markedBonusBattle(
               ],
               characterUnitRefs: [feature, supportedBattleUnitRef(martialArts)],
             }
-          : { characterUnitRefs: [feature] }),
+          : scenario === "lethalSecondary"
+            ? {
+                characterUnitRefs: [feature, supportedBattleUnitRef(blessing)],
+                unitFeatures: [
+                  characterBattleFeatureInitForTest(blessing, [
+                    { className: "warlock", level: classLevel(3) },
+                  ]),
+                ],
+              }
+            : { characterUnitRefs: [feature] }),
       }),
       characterSeed({
         ...defenderCasting(false),
@@ -290,7 +310,13 @@ function markedBonusBattle(
         ...defenderCasting(true),
         combatantId: secondId,
         initiative: 5,
-        currentHp: 32,
+        currentHp: scenario === "lethalSecondary" ? 3 : 32,
+        ...(scenario === "lethalSecondary"
+          ? {
+              resources: [{ unit: endurance }],
+              characterUnitRefs: [supportedBattleUnitRef(endurance)],
+            }
+          : {}),
         maxHp: 32,
         attack: null,
         ...(scenario === "declinedMitigation" || scenario === "fullyMitigated"
@@ -327,6 +353,7 @@ test.each([
   { host: "offHandAttack", scenario: "declinedMitigation" },
   { host: "offHandAttack", scenario: "fullyMitigated" },
   { host: "offHandAttack", scenario: "ordered" },
+  { host: "offHandAttack", scenario: "lethalSecondary" },
   { host: "martialArtsUnarmedStrike", scenario: "declinedMitigation" },
   { host: "martialArtsUnarmedStrike", scenario: "direct" },
   { host: "martialArtsUnarmedStrike", scenario: "ordered" },
@@ -678,6 +705,52 @@ test.each([
       current.apply([secondary, damageRollFillWithGroups(die, [[4, 4]])]).tag,
     ).toBe("invalid");
     const completed = [secondary, damageRollFillWithGroups(die, [[4]])];
+    if (scenario === "lethalSecondary") {
+      const disposition = requireHole(
+        current.apply(completed),
+        "attackDamageDisposition",
+      );
+      expect(disposition.targetId).toBe(secondId);
+      const ordinary = attackDamageDispositionFill(disposition, {
+        kind: "ordinaryDamage",
+      });
+      const relationship = requireHole(
+        current.apply([...completed, ordinary]),
+        "damageRelationshipDecisions",
+      );
+      expect(relationship.questions).toEqual([
+        expect.objectContaining({
+          kind: "enemyZeroHitPointTemporaryHitPoints",
+          beneficiaryId: fighterId,
+          targetId: secondId,
+        }),
+      ]);
+      const answer = {
+        kind: "damageRelationshipDecisions",
+        holeId: relationship.holeId,
+        answers: [
+          { questionId: relationship.questions[0].questionId, answer: true },
+        ],
+      } satisfies BattleFill;
+      expect(current.apply([...completed, answer])).toMatchObject({
+        tag: "invalid",
+        message:
+          "The answer does not settle the offered secondary damage lifecycle.",
+      });
+      const settled = requireResolved(
+        current.apply([...completed, ordinary, answer]),
+      );
+      expect(settled.state.combatants.get(originalId)?.hp).toBe(28);
+      expect(settled.state.combatants.get(secondId)?.hp).toBe(0);
+      expect(settled.state.combatants.get(fighterId)?.tempHp).toBeGreaterThan(
+        0,
+      );
+      expect(settled.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+      expect(
+        settled.state.currentTurnResources.markedDamageSecondaryTargetUses,
+      ).toEqual([featureRef]);
+      return;
+    }
     if (scenario === "ordered") {
       if (current.prefix === undefined)
         throw new Error("Expected an unpaid direct attack.");

@@ -24,6 +24,7 @@ import {
   acidArrowUnitId,
   blindnessDeafnessUnitId,
   expeditiousRetreatUnitId,
+  sleepUnitId,
   spellCasterId,
   spellTargetId,
   unitLibrary,
@@ -363,3 +364,88 @@ test.each(["damageFirst", "repeatFirst"] as const)(
     );
   },
 );
+
+test("orders Sleep's failed repeat save before Self-Restoration removes Poisoned", () => {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(sleepUnitId)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    targetClassLevels: [{ className: "monk", level: 10 }],
+    targetConditions: ["poisoned"],
+    targetUnitRefs: [
+      {
+        unit: unitLibrary.requireUnit("monk_self_restoration"),
+        supportProfiles: ["selfRestorationAtTurnEnd"],
+      },
+    ],
+  });
+  const cast = spellAct({ session, spellId: sleepUnitId, slotLevel: 1 });
+  const failedSave = [
+    { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+  ] as const;
+  const initialSave = requireResultHole(
+    resolveBattleSubject({
+      state: session.state,
+      subject: cast.subject,
+      fills: [],
+    }),
+    "savingThrowOutcome",
+  );
+  const slept = resolvedState(
+    resolveBattleSubject({
+      state: session.state,
+      subject: cast.subject,
+      fills: [savingThrowOutcomeFill(initialSave, failedSave)],
+    }),
+  );
+  const state = advanceCaster(slept);
+  const effects = requireCombatant(state, spellTargetId).activeEffects;
+  const sleepIndex = effects.findIndex(
+    (effect) =>
+      effect.kind === "condition" &&
+      effect.sourceProcedureRef === cast.subject.procedureRef,
+  );
+  const pending = effects[sleepIndex];
+  if (pending === undefined)
+    throw new Error("Expected a pending Sleep effect.");
+  const fills: BattleFill[] = [];
+  const resolve = () => endTurn({ state, actorId: spellTargetId, fills });
+  const order = requireResultHole(resolve(), "endTurnOccurrenceOrder");
+  const sleep = order.occurrences.find(
+    (option) => option.kind === "stagedConditionRepeatSave",
+  );
+  const restoration = order.occurrences.find(
+    (option) => option.kind === "selfRestoration",
+  );
+  if (sleep === undefined || restoration === undefined)
+    throw new Error("Expected Sleep and Self-Restoration.");
+  fills.push({
+    kind: "endTurnOccurrenceOrder",
+    holeId: order.holeId,
+    value: { occurrenceIds: [sleep.occurrenceId, restoration.occurrenceId] },
+  });
+  const repeat = requireResultHole(resolve(), "savingThrowOutcome");
+  expect(repeat.holeId).toBe(sleep.occurrenceId);
+  fills.push(savingThrowOutcomeFill(repeat, failedSave));
+  const choice = requireResultHole(resolve(), "selfRestorationChoice");
+  expect(choice.conditions).toEqual(["poisoned"]);
+  fills.push({
+    kind: "selfRestorationChoice",
+    holeId: choice.holeId,
+    value: { kind: "remove", condition: "poisoned" },
+  });
+  const finished = resolvedState(resolve());
+  const monk = requireCombatant(finished, spellTargetId);
+  expect(monk.activeEffects[sleepIndex]).toMatchObject({
+    effectRef: pending.effectRef,
+    conditions: ["unconscious"],
+    end: { kind: "shake", followUpSave: null },
+  });
+  const conditions = combatantConditions(monk);
+  expect(hasCondition(conditions, "unconscious")).toBe(true);
+  expect(hasCondition(conditions, "prone")).toBe(true);
+  expect(hasCondition(conditions, "poisoned")).toBe(false);
+  expect(currentActing(finished.initiative)).toBe(spellCasterId);
+  expect(finished.initiative.round).toBe(
+    Round(Number(state.initiative.round) + 1),
+  );
+});
