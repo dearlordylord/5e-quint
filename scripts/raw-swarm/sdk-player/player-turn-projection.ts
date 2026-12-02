@@ -213,6 +213,8 @@ const PLAYER_HOLE_ADMISSION = {
   wildShapeEquipmentDisposition: true,
   areaWindStrength: true,
   persistentAreaSourceTurnTranslation: true,
+  endTurnOccurrenceOrder: true,
+  selfRestorationChoice: true,
   startTurnOccurrenceOrder: true,
   temporaryHitPointChoice: true,
   turnStartHeroicInspirationChoice: true,

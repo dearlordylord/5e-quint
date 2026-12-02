@@ -2604,12 +2604,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 76,
+              "numerator": 76
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             }
           },
           "generatorBlockingRows": [],
@@ -2621,8 +2621,8 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "witnessKinds": {
               "contract-test": 18,
@@ -2720,6 +2720,7 @@
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",

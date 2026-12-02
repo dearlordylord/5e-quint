@@ -106,6 +106,14 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "persistentAreaSourceTurnTranslation" as const,
       ),
       byBattleFillKind(
+        "endTurnOccurrenceOrder",
+        () => "endTurnOccurrenceOrder" as const,
+      ),
+      byBattleFillKind(
+        "selfRestorationChoice",
+        () => "selfRestorationChoice" as const,
+      ),
+      byBattleFillKind(
         "startTurnOccurrenceOrder",
         () => "startTurnOccurrenceOrder" as const,
       ),
@@ -136,6 +144,8 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "savingThrowOutcome",
         () => "savingThrowOutcome" as const,
       ),
+    )
+    .pipe(
       byBattleFillKind(
         "selfTransformationModeChoice",
         () => "selfTransformationModeChoice" as const,

@@ -618,6 +618,7 @@ export type {
 } from "./battle-initialization-issue.ts";
 export {
   ActiveOngoingFeatureOccurrenceSnapshotSchema,
+  BattleCarriedCreaturePlacementOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
   BattleFillSchema,
   BattleHoleSchema,

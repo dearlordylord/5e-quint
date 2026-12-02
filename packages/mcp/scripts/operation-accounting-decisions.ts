@@ -1825,6 +1825,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    endTurnOccurrenceOrder: account(
+      "continuation",
+      "endTurnOccurrenceOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    selfRestorationChoice: account(
+      "continuation",
+      "selfRestorationChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     startTurnOccurrenceOrder: account(
       "continuation",
       "startTurnOccurrenceOrder",
@@ -4377,6 +4395,15 @@ export const OPERATION_ACCOUNTING = {
         "canHideInCurrentCircumstances",
       ),
       REASONS.unitFact,
+    ),
+    selfRestorationAtTurnEnd: account(
+      "continuation",
+      "selfRestorationAtTurnEnd",
+      at(
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "resolveSeededSelfRestorationEndTurn",
+      ),
+      REASONS.unitContinuation,
     ),
     huntersPrey: account(
       "continuation",

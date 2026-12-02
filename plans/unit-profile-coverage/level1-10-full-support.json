@@ -20553,6 +20553,28 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
+              }
+            ],
+            "profileId": "unit-feature.self-restoration-end-turn",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+            ]
+          }
+        ],
+        "unitId": "monk_self_restoration"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                 "runtime": "battle",
                 "status": "covered",

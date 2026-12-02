@@ -3189,6 +3189,8 @@
 | SB-SPELL-INVOCATION-UNRESTRICTED-9 | runtime-test | packages/battle-runtime/src/stat-block-spatial-melee-proxy.test.ts | RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001 |
 | SB-SPELLCASTING-LONG-CASTING-TIME-4 | runtime-test | packages/battle-runtime/src/long-casting-lifecycle-rejection.test.ts | RAW-STAT-BLOCK-SPELLCASTING-LONG-CASTING-TIME-001 |
 | SB-MULTIATTACK-PRONE-RUNTIME-TEST | runtime-test | packages/battle-runtime/src/battle-runtime-multiattack-drop-prone.test.ts | RAW-STAT-BLOCK-MULTIATTACK-001 |
+| SB-SELF-ONLY-AT-WILL-CONDITION-PROOF | qnt-proof | packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt | RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001 |
+| SB-SELF-ONLY-AT-WILL-CONDITION-MBT | runtime-parity | packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts | RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001 |
 
 ## Tracker Follow-up Claims
 

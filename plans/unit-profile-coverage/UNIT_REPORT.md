@@ -228,7 +228,7 @@ The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/prof
 | `monk_extra_attack` | srd-5.2.1 | `unit-feature.attack-action-attack-count-scaling` |
 | `monk_ability_score_improvement_l4` | srd-5.2.1 | `character-creation.class-feature-feat-choice`, `character-creation.feat-grant-occurrences` |
 | `monk_heightened_focus` | srd-5.2.1 | `unit-feature.monk-focus-battle-options` |
-| `monk_self_restoration` | srd-5.2.1 | `character-sheet.passive-defense-projection` |
+| `monk_self_restoration` | srd-5.2.1 | `character-sheet.passive-defense-projection`, `unit-feature.self-restoration-end-turn` |
 | `monk_slow_fall` | srd-5.2.1 | `unit-feature.reaction-roll-or-damage-reduction` |
 | `monk_stunning_strike` | srd-5.2.1 | `unit-feature.stunning-strike` |
 | `monk_open_hand_technique` | srd-5.2.1 | `unit-feature.open-hand-technique` |
@@ -959,7 +959,8 @@ This raw inventory lists authored Surface records that are absent from the insta
 | `monk_ability_score_improvement_l4` | `character-creation.class-feature-feat-choice`, `character-creation.feat-grant-occurrences` | FEATURE-563 | `packages/character-creation-runtime/src/repeated-feat-grants.test.ts` |
 | `monk_heightened_focus` | `unit-feature.monk-focus-battle-options` | L110D-03-MONK-HEIGHTENED-FOCUS-ATTACK-DEFENSE | `packages/battle-runtime/src/battle-runtime-monk-focus.test.ts` |
 | `monk_heightened_focus` | `unit-feature.monk-focus-battle-options` | L110D-04-MONK-STEP-OF-WIND-CARRY | `packages/battle-runtime/src/battle-runtime-monk-focus.test.ts` |
-| `monk_self_restoration` | `character-sheet.passive-defense-projection` | L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET | `packages/character-sheet-runtime/src/passive-defenses.test.ts` |
+| `monk_self_restoration` | `character-sheet.passive-defense-projection`, `unit-feature.self-restoration-end-turn` | L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET | `packages/character-sheet-runtime/src/passive-defenses.test.ts` |
+| `monk_self_restoration` | `character-sheet.passive-defense-projection`, `unit-feature.self-restoration-end-turn` | SRD-029 | `packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts` |
 | `monk_slow_fall` | `unit-feature.reaction-roll-or-damage-reduction` | L14G-03A-MONK-SLOW-FALL-RUNTIME | `packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts` |
 | `monk_stunning_strike` | `unit-feature.stunning-strike` | L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME | `packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts` |
 | `monk_open_hand_technique` | `unit-feature.open-hand-technique` | L13UG-A18 | `packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts` |

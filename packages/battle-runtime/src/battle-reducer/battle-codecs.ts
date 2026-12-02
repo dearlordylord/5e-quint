@@ -198,6 +198,7 @@ import {
   BATTLE_ATTACK_RANGE_BANDS,
   PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES,
   COMPELLED_BEHAVIOR_OPTIONS,
+  CreatureRevealEmissionFactsSchema,
   DUPLICATE_HIT_INTERCEPTION_DUPLICATE_COUNTS,
   DUPLICATE_HIT_INTERCEPTION_DIE_SIZE,
   DUPLICATE_HIT_INTERCEPTION_SUCCESS_AT_LEAST,
@@ -261,6 +262,8 @@ import type {
 import type { StatBlockExecutionSnapshot } from "../stat-block-execution-state.ts";
 import {
   BATTLE_START_TURN_OCCURRENCE_KINDS,
+  BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS,
+  SELF_RESTORATION_CONDITIONS,
   BATTLE_TEMPORARY_HIT_POINT_CHOICES,
   BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES,
 } from "../battle-state-execution.ts";
@@ -2620,6 +2623,43 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
 
+const SelfRestorationConditionSchema = Schema.Literals(
+  SELF_RESTORATION_CONDITIONS,
+);
+const SelfRestorationChoiceValueSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("decline") }),
+  Schema.Struct({
+    kind: Schema.Literal("remove"),
+    condition: SelfRestorationConditionSchema,
+  }),
+]);
+const EndTurnEffectOccurrenceOptionSchema = Schema.Struct({
+  kind: Schema.Literals(BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS),
+  occurrenceId: BattleHoleIdSchema,
+});
+const EndTurnOccurrenceOrderHoleSchema = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("endTurnOccurrenceOrder"),
+  sourceTurn: BattleStartTurnSourceTurnSchema,
+  occurrences: Schema.TupleWithRest(
+    Schema.Tuple([
+      Schema.Struct({
+        kind: Schema.Literal("selfRestoration"),
+        occurrenceId: BattleHoleIdSchema,
+      }),
+      EndTurnEffectOccurrenceOptionSchema,
+    ]),
+    [EndTurnEffectOccurrenceOptionSchema],
+  ),
+});
+const SelfRestorationChoiceHoleSchema = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("selfRestorationChoice"),
+  sourceTurn: BattleStartTurnSourceTurnSchema,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  conditions: Schema.NonEmptyArray(SelfRestorationConditionSchema),
+});
+
 const AdditionalStructuralHolePayloadMembers = [
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2662,6 +2702,8 @@ const AdditionalStructuralHolePayloadMembers = [
     sourceTurn: BattleStartTurnSourceTurnSchema,
     occurrenceId: BattleStartTurnOccurrenceId,
   }),
+  EndTurnOccurrenceOrderHoleSchema,
+  SelfRestorationChoiceHoleSchema,
 ] as const;
 
 const AdditionalStructuralMechanicalHolePayloadMembers = [
@@ -2686,6 +2728,8 @@ const AdditionalStructuralMechanicalHolePayloadMembers = [
   mechanicalBattleHoleSchemaFromLabeled(
     AdditionalStructuralHolePayloadMembers[3],
   ),
+  mechanicalBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
+  mechanicalBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
 ] as const;
 
 const BattleSpellSaveCoverSchema = Schema.Union([
@@ -3968,6 +4012,12 @@ const BattleHolePayloadMembers = [
   ),
   pairedBattleHoleMember({
     ...BattleMovementHoleCommonFieldsSchema,
+    carriedCreature: Schema.optionalKey(
+      Schema.Struct({
+        combatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
     brutalStrikeForcefulBlow: Schema.optionalKey(Schema.Never),
   }),
   pairedBattleHoleMember({
@@ -5122,6 +5172,18 @@ type BattleFillEncoded =
       };
     }
   | {
+      readonly kind: "endTurnOccurrenceOrder";
+      readonly holeId: string;
+      readonly value: {
+        readonly occurrenceIds: readonly [string, string, ...string[]];
+      };
+    }
+  | {
+      readonly kind: "selfRestorationChoice";
+      readonly holeId: string;
+      readonly value: (typeof SelfRestorationChoiceValueSchema)["Type"];
+    }
+  | {
       readonly kind: "startTurnOccurrenceOrder";
       readonly holeId: string;
       readonly value: {
@@ -5703,6 +5765,15 @@ const BattleMovementPathSegmentSchema = Schema.Struct({
   draggedGrappledTargetIds: Schema.Array(CombatantId),
 });
 
+const BattleMovementDistanceDamageSourceSchema = Schema.Struct({
+  kind: Schema.Literal("areaMovementDistanceDamage"),
+  effectRef: BattleEffectExecutionRef,
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  areaId: BattleAreaId,
+  damageDistanceFeet: MovementFeet,
+});
+
 const BattleMovementFillValueCommonSchemaFields = {
   speedKind: Schema.Literals(BATTLE_MOVEMENT_SPEED_KINDS),
   path: Schema.NonEmptyArray(BattleMovementPathSegmentSchema),
@@ -5755,14 +5826,7 @@ const BattleMovementFillValueCommonSchemaFields = {
             sourceProcedureRef: BattleProcedureExecutionRef,
             areaId: BattleAreaId,
           }),
-          Schema.Struct({
-            kind: Schema.Literal("areaMovementDistanceDamage"),
-            effectRef: BattleEffectExecutionRef,
-            sourceCombatantId: CombatantId,
-            sourceProcedureRef: BattleProcedureExecutionRef,
-            areaId: BattleAreaId,
-            damageDistanceFeet: MovementFeet,
-          }),
+          BattleMovementDistanceDamageSourceSchema,
         ]),
       ),
     }),
@@ -5804,7 +5868,28 @@ const BattleMovementFillValueCommonSchema = Schema.Struct(
   BattleMovementFillValueCommonSchemaFields,
 );
 
+const BattleCarriedCreaturePlacementFields = {
+  combatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  destinationId: BattleTablePositionId,
+  areaCrossing: Schema.Union([
+    Schema.Literal("none"),
+    Schema.Struct({
+      kind: Schema.Literal("movementDistanceDamage"),
+      sources: Schema.NonEmptyArray(BattleMovementDistanceDamageSourceSchema),
+    }),
+  ]),
+} as const;
+
+export const BattleCarriedCreaturePlacementOutcomeSchema = Schema.Struct({
+  ...BattleCarriedCreaturePlacementFields,
+  provokesOpportunityAttacks: Schema.Literal(false),
+});
+
 const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
+  carriedCreaturePlacement: Schema.optionalKey(
+    Schema.Struct(BattleCarriedCreaturePlacementFields),
+  ),
   ...BattleMovementFillValueCommonSchemaFields,
   compelledApproach: Schema.optionalKey(
     Schema.Struct({
@@ -5856,6 +5941,7 @@ const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
 });
 
 const BattleBrutalStrikeForcefulBlowMovementValueSchema = Schema.Struct({
+  carriedCreaturePlacement: Schema.optionalKey(Schema.Never),
   ...BattleMovementFillValueCommonSchemaFields,
   compelledApproach: Schema.optionalKey(Schema.Never),
   compelledFlee: Schema.optionalKey(Schema.Never),
@@ -6425,6 +6511,21 @@ export const BattleFillSchema: Schema.Codec<
       value: Schema.Struct({
         moveFeet: MovementFeet,
       }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("endTurnOccurrenceOrder"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        occurrenceIds: Schema.TupleWithRest(
+          Schema.Tuple([BattleHoleIdSchema, BattleHoleIdSchema]),
+          [BattleHoleIdSchema],
+        ),
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("selfRestorationChoice"),
+      holeId: BattleHoleIdSchema,
+      value: SelfRestorationChoiceValueSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("startTurnOccurrenceOrder"),
@@ -7241,7 +7342,7 @@ function statBlockSpellcastingInvocationOutcomeSchema<
       invocationOrdinal: StatBlockSpellcastingInvocationOrdinal,
       kind: Schema.Literal("restricted"),
       deltas: StatBlockSpellInvocationDeltasSchema,
-      dispatch: StatBlockSpellInvocationUnsupportedDispatchSchema,
+      dispatch: StatBlockSpellInvocationDispatchSchema,
     }),
   ]);
 }
@@ -8553,11 +8654,25 @@ const BattleStoredSpellLightEmitterSchema = Schema.Union([
     ...BattleStoredSpellLightEmitterFields,
     sourceEffectId: BattleSpellEffectOccurrenceId,
     sourceSpellLevel: BattleSpellEffectLevel,
+    revealEffectRef: Schema.optionalKey(Schema.Never),
   }),
   Schema.Struct({
     ...BattleStoredSpellLightEmitterFields,
     sourceEffectId: Schema.optionalKey(Schema.Never),
     sourceSpellLevel: Schema.optionalKey(Schema.Never),
+    revealEffectRef: Schema.optionalKey(Schema.Never),
+  }),
+  Schema.Struct({
+    ...BattleStoredSpellLightEmitterFields,
+    attachment: Schema.Struct({
+      kind: Schema.Literal("combatant"),
+      combatantId: CombatantId,
+    }),
+    ...CreatureRevealEmissionFactsSchema.fields,
+    expiresAt: BattleLightEmitterEndOfTurnExpirationSchema,
+    sourceEffectId: Schema.optionalKey(Schema.Never),
+    sourceSpellLevel: Schema.optionalKey(Schema.Never),
+    revealEffectRef: BattleEffectExecutionRef,
   }),
 ]);
 
@@ -9560,6 +9675,10 @@ function serializedBattleHoleExecutionReferences(
           }),
           value.sourceCombatantId,
         ),
+      ],
+      endTurnOccurrenceOrder: () => [],
+      selfRestorationChoice: (value) => [
+        source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       startTurnOccurrenceOrder: () => [],
       temporaryHitPointChoice: (value) => [
@@ -11088,6 +11207,23 @@ function serializedStoredLightEmitterIsValid(
     ),
   );
   const owner = owners[0];
+  if (
+    emitter.kind === "spellLightEmitter" &&
+    emitter.revealEffectRef !== undefined
+  ) {
+    const targetId = emitter.attachment.combatantId;
+    const target = combatants.find(
+      ({ combatantId }) => combatantId === targetId,
+    );
+    if (
+      !target?.activeEffectOccurrences.some(
+        (effect) =>
+          effect.effectRef === emitter.revealEffectRef &&
+          effect.activeEffectKind === "invisibleBenefitDenied",
+      )
+    )
+      return false;
+  }
   return (
     owners.length === 1 &&
     owner !== undefined &&

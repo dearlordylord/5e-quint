@@ -16,6 +16,31 @@ import type {
   Skill,
 } from "@dnd/surface/surface/types";
 
+export const CREATURE_REVEAL_EMISSION_RADIUS_FEET = 10;
+const CreatureRevealEmissionRadius = Schema.Literal(
+  CREATURE_REVEAL_EMISSION_RADIUS_FEET,
+).pipe(Schema.brand("MovementFeet"));
+export const CREATURE_REVEAL_EMISSION_FACTS = {
+  emission: {
+    kind: "dim",
+    radiusFeet: CreatureRevealEmissionRadius.make(
+      CREATURE_REVEAL_EMISSION_RADIUS_FEET,
+    ),
+  },
+  opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
+} as const;
+export const CreatureRevealEmissionFactsSchema = Schema.Struct({
+  emission: Schema.Struct({
+    kind: Schema.Literal(CREATURE_REVEAL_EMISSION_FACTS.emission.kind),
+    radiusFeet: CreatureRevealEmissionRadius,
+  }),
+  opaqueCoverInteraction: Schema.Struct({
+    kind: Schema.Literal(
+      CREATURE_REVEAL_EMISSION_FACTS.opaqueCoverInteraction.kind,
+    ),
+  }),
+});
+
 export const CRITICAL_HIT_THRESHOLDS = [19, 20] as const;
 export const BATTLE_ATTACK_RANGE_BANDS = ["normal", "long"] as const;
 /** Ordinary creature melee reach from the SRD default reach rule. */

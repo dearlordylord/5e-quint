@@ -101,6 +101,7 @@ export function projectReplayChildResult(
       );
       return {
         ...projected,
+        ...optionalProperty("routeEvents", result.routeEvents),
         frontier: {
           ...projected.frontier,
           pendingProcedure: result.frontier.pendingProcedure,

@@ -32,11 +32,14 @@ import type {
 import { spellInvocationForRouteSubject } from "./reducer-route-spell-query.ts";
 import {
   combatantConcentrationChanged,
-  combatantsActiveEffectsChanged,
-  combatantsConcentrationChanged,
   combatantsConditionsChanged,
   combatantsTemporaryHitPointsIncreased,
 } from "./reducer-route-state-query.ts";
+import {
+  hitPointBudgetConditionRepeatSaveEffectCount,
+  repeatSaveConditionEffectDiscoveredRoutes,
+  repeatSaveConditionEffectSettledRoutes,
+} from "./repeat-save-condition-route-events.ts";
 import { isEndTurnSubject } from "./reducer-route-subject-query.ts";
 import {
   spellBaseArmorClassEffectExpired,
@@ -572,58 +575,19 @@ export function repeatSaveConditionEffectRouteForResolution(
   }
   const includesStagedConditionRepeatSave =
     fillsIncludeStagedConditionRepeatSave(input);
-  const activeEffectsChanged = includesStagedConditionRepeatSave
-    ? hitPointBudgetConditionRepeatSaveEffectCount(input.state) !==
-      hitPointBudgetConditionRepeatSaveEffectCount(result.state)
-    : combatantsActiveEffectsChanged(input.state, result.state);
-  return nonEmptyRouteEvents([
-    ...(includesStagedConditionRepeatSave ||
-    combatantsConditionsChanged(input.state, result.state)
-      ? [
-          resolveBattleSubjectRoute(
-            "repeatSaveConditionEffect" as const,
-            "savingThrowOutcome" as const,
-            [],
-            "battleConditionLifecycle" as const,
-          ),
-        ]
-      : []),
-    ...(activeEffectsChanged
-      ? [
-          resolveBattleSubjectWithoutFillRoute(
-            "repeatSaveConditionEffect" as const,
-            [],
-            "battleActiveEffect" as const,
-          ),
-        ]
-      : []),
-    ...(combatantsConcentrationChanged(input.state, result.state)
-      ? [
-          resolveBattleSubjectWithoutFillRoute(
-            "repeatSaveConditionEffect" as const,
-            [],
-            "battleConcentration" as const,
-          ),
-        ]
-      : []),
-  ]);
+  return repeatSaveConditionEffectSettledRoutes(
+    input.state,
+    result.state,
+    includesStagedConditionRepeatSave,
+  );
 }
 
 function repeatSaveConditionEffectDiscoveryRoutes(
   result: BattleResolutionResult,
 ): BattleReducerRouteEvents | undefined {
-  if (result.tag !== "needsHoles") return undefined;
-  if (result.frontier.kind !== "holes") return undefined;
-  const holes = repeatSaveConditionEffectRouteHoles(result.frontier.holes);
-  return holes.length === 0
-    ? undefined
-    : [
-        discoverBattleActsRoute(
-          "repeatSaveConditionEffect",
-          holes,
-          "battleTurnBoundary",
-        ),
-      ];
+  return result.tag === "needsHoles" && result.frontier.kind === "holes"
+    ? repeatSaveConditionEffectDiscoveredRoutes(result.frontier.holes)
+    : undefined;
 }
 
 function fillsIncludeSavingThrowOutcome(fills: readonly BattleFill[]): boolean {
@@ -665,20 +629,6 @@ function fillsIncludeStagedConditionRepeatSave(
   return input.fills.some(
     (fill) =>
       fill.kind === "savingThrowOutcome" && repeatSaveHoleIds.has(fill.holeId),
-  );
-}
-
-function repeatSaveConditionEffectRouteHoles(
-  holes: readonly BattleHole[],
-): readonly BattleReducerRouteHole[] {
-  return battleReducerRouteHoles(holes.filter(isRepeatSaveConditionEffectHole));
-}
-
-function isRepeatSaveConditionEffectHole(hole: BattleHole): boolean {
-  return (
-    "stagedConditionRepeatSave" in hole ||
-    "spellConditionEndTurnSave" in hole ||
-    "saveGatedConditionRepeatSave" in hole
   );
 }
 
@@ -1049,21 +999,6 @@ function combatantOwnsPendingHitPointBudgetConditionRepeatSaveEffect(
         effect.kind === "stagedSaveConditionPendingRepeat" &&
         effect.expiresAt.combatantId === combatantId,
     ),
-  );
-}
-
-function hitPointBudgetConditionRepeatSaveEffectCount(
-  state: BattleState,
-): number {
-  return [...state.combatants.values()].reduce(
-    (count, combatant) =>
-      count +
-      combatant.activeEffects.filter(
-        (effect) =>
-          effect.kind === "stagedSaveConditionPendingRepeat" ||
-          effect.kind === "stagedSaveConditionApplied",
-      ).length,
-    0,
   );
 }
 

@@ -1,7 +1,15 @@
+// RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
+// UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.restricted-self-only-at-will-condition
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
-import { actionSpellCastCandidatesForTargetHole } from "../spell-cast-candidate.ts";
+import {
+  actionSpellCastCandidate,
+  actionSpellCastCandidatesForTargetHole,
+} from "../spell-cast-candidate.ts";
+import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
+import { invalidResult } from "../result-helpers.ts";
 import type {
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -433,17 +441,24 @@ function admitDirectCondition(
   return leveledSpellInvocationOptions(spell, ctx).flatMap(
     (slot): readonly DirectConditionInvocation[] => {
       if (Number(slot.spellLevel) < facts.level) return [];
-      const maxTargets = directConditionTargetCount(
-        facts.selection,
-        slot.spellLevel,
-      );
+      const targeting: DirectConditionInvocation["targeting"] =
+        ctx.kind === "statBlock" && ctx.targetLimit === "self"
+          ? { kind: "self" }
+          : {
+              kind: "targetList",
+              minTargets: 1,
+              maxTargets: directConditionTargetCount(
+                facts.selection,
+                slot.spellLevel,
+              ),
+            };
       return [
         {
           ...slot.facts,
           procedure: "directCondition",
 
           actionCost: spellAdmissionActionCost(ctx, "magicAction"),
-          targeting: { kind: "targetList", minTargets: 1, maxTargets },
+          targeting,
           activeEffect: {
             kind: "targetActionEndedSpellCondition",
             sourceCombatantId: ctx.actor.combatantId,
@@ -990,7 +1005,15 @@ function discoverDirectConditionCastAct(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation<DirectConditionInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
-  const targetHole = spellTargetListHole(state, actorId, invocation);
+  const { targeting } = invocation;
+  if (targeting.kind === "self")
+    return [
+      actionSpellCastCandidate(actorId, invocation.sourceProcedureRef, []),
+    ];
+  const targetHole = spellTargetListHole(state, actorId, {
+    ...invocation,
+    targeting,
+  });
   return actionSpellCastCandidatesForTargetHole(
     actorId,
     invocation.sourceProcedureRef,
@@ -1001,18 +1024,31 @@ function discoverDirectConditionCastAct(
 function resolveDirectCondition(
   input: DirectConditionResolveInput,
 ): BattleResolutionResult {
-  const targetSelection = selectSpellTargetList({
-    state: input.input.state,
-    subject: input.input.subject,
-    fills: input.input.fills,
-    fillSet: input.fillSet,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    invalidFillMessage: "Direct condition spells use a target-list fill only.",
-  });
-  if (targetSelection.tag !== "selected") {
-    return targetSelection;
+  const { targeting } = input.invocation;
+  if (
+    targeting.kind === "self" &&
+    !fillsBelongToSpellCastHoles(input.input.fills)
+  ) {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      "This spell targets the caster.",
+    );
   }
+  const targetSelection =
+    targeting.kind === "self"
+      ? { tag: "selected" as const, targetIds: [input.actorId] }
+      : selectSpellTargetList({
+          state: input.input.state,
+          subject: input.input.subject,
+          fills: input.input.fills,
+          fillSet: input.fillSet,
+          actorId: input.actorId,
+          invocation: { ...input.invocation, targeting },
+          invalidFillMessage:
+            "Direct condition spells use a target-list fill only.",
+        });
+  if (targetSelection.tag !== "selected") return targetSelection;
   const { targetIds } = targetSelection;
 
   const spellCastReactionWindow = maybeOpenConfiguredSpellCastReactionWindow({
@@ -1039,9 +1075,6 @@ function resolveDirectCondition(
   const resourced = spendConfiguredSpellCastResources({
     resolution: input,
     state: input.input.state,
-    ...(input.storedGlyphRelease === undefined
-      ? {}
-      : { startConcentration: false }),
   });
   if (resourced.tag === "invalid") {
     return resourced;
@@ -1066,11 +1099,14 @@ const DirectConditionInvocationSchema = spellProcedureExecutionSchema(
     procedure: Schema.Literal("directCondition"),
     spellRuleFacts: SpellRuleExecutionFactsSchema,
     actionCost: Schema.Literal("magicAction"),
-    targeting: Schema.Struct({
-      kind: Schema.Literal("targetList"),
-      minTargets: Schema.Literal(1),
-      maxTargets: Schema.Finite,
-    }),
+    targeting: Schema.Union([
+      Schema.Struct({ kind: Schema.Literal("self") }),
+      Schema.Struct({
+        kind: Schema.Literal("targetList"),
+        minTargets: Schema.Literal(1),
+        maxTargets: Schema.Finite,
+      }),
+    ]),
     activeEffect: Schema.Struct({
       ...BattleEffectOccurrenceTemplateSchemaFields,
       kind: Schema.Literal("targetActionEndedSpellCondition"),
@@ -1084,6 +1120,14 @@ const DirectConditionInvocationSchema = spellProcedureExecutionSchema(
     }),
     rangeFeet: MovementFeet,
   }),
+).pipe(
+  Schema.check(
+    Schema.makeFilter(
+      (invocation) =>
+        invocation.targeting.kind !== "self" ||
+        invocation.spellRuleFacts.castingSource.tag === "statBlock",
+    ),
+  ),
 );
 export const directConditionProfile: SpellProcedureDeclaration<
   "directCondition",

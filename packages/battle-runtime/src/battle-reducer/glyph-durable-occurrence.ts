@@ -2283,7 +2283,8 @@ type GlyphStoredSpellFullDurationEffect = Exclude<
         | "selfTransformation";
     }
   >,
-  FeatureSpeedModifier
+  | FeatureSpeedModifier
+  | { readonly lethargyConditionEffectRef: BattleEffectExecutionRef }
 >;
 
 function stateWithGlyphStoredConcentrationFullDuration(input: {
@@ -2402,7 +2403,11 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
 }
 
 function isSpellSpeedModifierEffect(effect: BattleActiveEffect): boolean {
-  return effect.kind === "speedModifier" && effect.overlap.kind === "sameSpell";
+  return (
+    effect.kind === "speedModifier" &&
+    effect.overlap.kind === "sameSpell" &&
+    effect.change.kind !== "zero"
+  );
 }
 
 function glyphStoredSpellFullDurationTicks(

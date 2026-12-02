@@ -123,6 +123,7 @@
 {"profileId":"stat-block.spellcasting.at-will-group","obligationIds":["BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP"]}
 {"profileId":"stat-block.reaction-lifecycle","obligationIds":["BATTLE.STAT_BLOCK.REACTION_LIFECYCLE"]}
 {"profileId":"stat-block.spell-invocation.restricted","obligationIds":["BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED"]}
+{"profileId":"stat-block.spell-invocation.restricted-self-only-at-will-condition","obligationIds":["BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION"]}
 {"profileId":"stat-block.attack-additional-effect","obligationIds":["BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT"]}
 {"profileId":"stat-block.standard-action-option","obligationIds":["BATTLE.STAT_BLOCK.STANDARD_ACTION_OPTION"]}
 {"profileId":"character-sheet.armor-class-base-formula","obligationIds":["SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE"]}
@@ -219,3 +220,4 @@
 {"profileId":"magic-item.held-charge-healing","obligationIds":["BATTLE.ITEM.HELD_CHARGE_HEALING"]}
 {"profileId":"magic-item.held-last-charge-destruction","obligationIds":["BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"]}
 {"profileId":"character-sheet.find-familiar-ritual-progress","obligationIds":["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"]}
+{"profileId":"unit-feature.self-restoration-end-turn","obligationIds":["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"]}

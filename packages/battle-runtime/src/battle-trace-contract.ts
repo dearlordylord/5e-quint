@@ -52,6 +52,8 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "spatialMeleeSpellAttackProxyPosition",
   "movableZoneRamMovement",
   "movableZoneRepositionMovement",
+  "endTurnOccurrenceOrder",
+  "selfRestorationChoice",
   "startTurnOccurrenceOrder",
   "temporaryHitPointChoice",
   "turnStartHeroicInspirationChoice",

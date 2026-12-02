@@ -485,7 +485,8 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
     const expiringTarget = {
       ...target,
       activeEffects: target.activeEffects.map((effect) =>
-        isSpellSpeedModifierFrom(effect, spellCasterId)
+        isSpellSpeedModifierFrom(effect, spellCasterId) &&
+        !("lethargyConditionEffectRef" in effect)
           ? {
               ...effect,
               expiresAt: {

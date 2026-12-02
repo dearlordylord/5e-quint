@@ -53,7 +53,7 @@ const DEFAULT_CLASS_FRONTIERS = [
   ["class_cleric", 8],
   ["class_druid", 8],
   ["class_fighter", 8],
-  ["class_monk", 8],
+  ["class_monk", 10],
   ["class_paladin", 8],
   ["class_ranger", 10],
   ["class_rogue", 10],

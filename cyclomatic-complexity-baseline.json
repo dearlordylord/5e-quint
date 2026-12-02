@@ -153,7 +153,6 @@
       "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 66
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
-      "module/binding:repeatSaveConditionEffectRouteForResolution": 10,
       "module/binding:rollModifierRouteForResolution": 16,
       "module/binding:spellDamageReductionRouteForResolution": 10,
       "module/binding:turnBoundaryEffectLifecycleRouteForResolution": 13
@@ -225,7 +224,7 @@
       "module/binding:resolveMonkFocusOption": 11
     },
     "packages/battle-runtime/src/battle-reducer/movement-procedures.ts": {
-      "module/binding:parseBattleMovement": 25,
+      "module/binding:parseBattleMovement": 21,
       "module/binding:resolveFixedCostMovementReplacementCommand": 12,
       "module/binding:resolveMoveCommand": 9,
       "module/binding:resolveMovementEffectsAfterMovement": 16
@@ -495,7 +494,7 @@
       "module/binding:resolveTriggeredReactionSaveGatedDamage": 31
     },
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts": {
-      "module/binding:resolveEndTurnCommandForParent": 42
+      "module/binding:resolveEndTurnCommandForParent": 40
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,

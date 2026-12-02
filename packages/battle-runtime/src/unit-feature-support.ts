@@ -1126,6 +1126,7 @@ export type BattleTacticalMasterReplacementSupportProfile = {
   readonly replacementProperties: typeof TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES;
 };
 export type BattleUnitSupportProfile =
+  | "selfRestorationAtTurnEnd"
   | BattleAlternateActionCostSupportProfile
   | BattleBonusActionDelegatedStandardActionsSupportProfile
   | BattleMonkFocusBattleOptionsSupportProfile
@@ -1398,6 +1399,15 @@ function initiativeAndActivationProfilesForUnit(
       );
 }
 
+function selfRestorationSupportProfiles(
+  unit: BattleUnitSupportProfilesInput["unit"],
+): readonly ["selfRestorationAtTurnEnd"] | readonly [] {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "self_restoration"
+    ? ["selfRestorationAtTurnEnd"]
+    : [];
+}
+
 function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   inputWithHuntersPreyAdmission: BattleUnitSupportProfilesInputWithHuntersPreyAdmission,
 ): Result.Result<
@@ -1413,6 +1423,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   const supportProfiles = [
     ...markedCreatureDisclosureSupportProfiles(input.unit),
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
+    ...selfRestorationSupportProfiles(input.unit),
   ];
 
   const bonusActionStandardActionSupport =

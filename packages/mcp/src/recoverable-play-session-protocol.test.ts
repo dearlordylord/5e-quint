@@ -1,3 +1,4 @@
+import { characterClassLevel } from "@dnd/shared/game-facts";
 import {
   wizardFamiliarStart,
   wizardFamiliarInterval,
@@ -1042,6 +1043,171 @@ describe("recoverable Play Session protocol", () => {
         );
         expect(wholenessBattleFacts(after)).toEqual(expected);
         await expectWholenessSheetSpend(client, replay.playSessionId);
+      } finally {
+        try {
+          await client?.close();
+        } finally {
+          try {
+            await close(http);
+          } finally {
+            recovered.close();
+          }
+        }
+      }
+    },
+    TEST_TIMEOUT,
+  );
+
+  test.each([
+    { order: "save first", saveFirst: true },
+    { order: "restoration first", saveFirst: false },
+  ])(
+    "recovers earned Monk 10 Self-Restoration with $order",
+    async ({ saveFirst }) => {
+      const directory = await mkdtemp(
+        join(tmpdir(), "dnd-earned-self-restoration-"),
+      );
+      temporaryDirectories.push(directory);
+      const path = join(directory, "play-sessions.sqlite");
+      const repository = openRepository(path);
+      const writer = await connectClient(repository);
+      const saved = await (async () => {
+        try {
+          const playSessionId = await acceptancePlaySessionId(writer.client);
+          const invoke = restorationTool(writer.client, playSessionId);
+          const opening = await prepareEarnedRestorationBattle(invoke);
+          const end = {
+            tag: "runtimeCommand",
+            actorId: restorationMonk,
+            command: "endTurn",
+          };
+          const order = restorationHole(
+            opening.ordering,
+            "endTurnOccurrenceOrder",
+          );
+          const sourceTurn = objectField(order, "sourceTurn");
+          const round = sourceTurn.round;
+          expect(sourceTurn.actorId).toBe(restorationMonk);
+          if (typeof round !== "number")
+            throw new Error("Expected the outgoing round.");
+          const occurrences = arrayField(order, "occurrences").filter(
+            isJsonObject,
+          );
+          expect(occurrences.map((occurrence) => occurrence.kind)).toEqual([
+            "selfRestoration",
+            "spellConditionRepeatSave",
+          ]);
+          const ids = occurrences.map((occurrence) =>
+            stringField(occurrence, "occurrenceId"),
+          );
+          const next = await invoke("fill_battle_hole", {
+            subject: end,
+            fill: restorationFill(order, {
+              occurrenceIds: saveFirst ? [...ids].reverse() : ids,
+            }),
+          });
+          const atSave = saveFirst
+            ? next
+            : await removeEarnedCharm(
+                invoke,
+                end,
+                next,
+                opening.sourceRef,
+                sourceTurn,
+              );
+          expectRestorationRepeatSave(atSave, opening.holdProcedureRef);
+          return { playSessionId, end, atSave, sourceTurn, round, ...opening };
+        } finally {
+          try {
+            await writer.close();
+          } finally {
+            repository.close();
+          }
+        }
+      })();
+
+      const recovered = openRepository(path);
+      const http = createDndMcpHttpServer({
+        playSessionRepository: recovered,
+        toolSurface: "regular",
+      });
+      let client: Client | undefined;
+      try {
+        client = await connectHttpClient(await listen(http));
+        const restored = await callStructuredTool(client, {
+          name: "read_play_session",
+          arguments: { playSessionId: saved.playSessionId },
+        });
+        expect(restored).toMatchObject({
+          restoration: { tag: "retained" },
+          projection: { battleState: { tag: "activeBattle" } },
+        });
+        const invoke = restorationTool(client, saved.playSessionId);
+        const read = await invoke("read_battle_state");
+        const savedEnvelope = objectField(saved.atSave, "envelope");
+        expect(objectField(read, "envelope")).toEqual(savedEnvelope);
+        const repeat = expectRestorationRepeatSave(
+          read,
+          saved.holdProcedureRef,
+        );
+        expect(restorationFrontier(read).replaySubject).toEqual(saved.end);
+
+        const refused = await callToolWithAccess(client, {
+          name: "fill_battle_hole",
+          arguments: {
+            playSessionId: saved.playSessionId,
+            subject: saved.end,
+            fill: restorationFill(
+              restorationHole(saved.ordering, "endTurnOccurrenceOrder"),
+              {
+                occurrenceIds: arrayField(
+                  restorationHole(saved.ordering, "endTurnOccurrenceOrder"),
+                  "occurrences",
+                )
+                  .filter(isJsonObject)
+                  .map((occurrence) => stringField(occurrence, "occurrenceId")),
+              },
+            ),
+          },
+        });
+        expect(refused.isError).toBe(true);
+        expect(refused.structuredContent).toMatchObject({
+          operation: {
+            result: { details: { code: "BATTLE_FILL_HOLE_MISMATCH" } },
+          },
+        });
+        expect(
+          objectField(await invoke("read_battle_state"), "envelope"),
+        ).toEqual(savedEnvelope);
+
+        const answered = await invoke("fill_battle_hole", {
+          subject: saved.end,
+          fill: restorationSave(repeat, saveFirst),
+        });
+        const final = saveFirst
+          ? await removeEarnedCharm(
+              invoke,
+              saved.end,
+              answered,
+              saved.sourceRef,
+              saved.sourceTurn,
+            )
+          : answered;
+        expect(final.result).toMatchObject({ tag: "resolved" });
+        expect(restorationCheckpoint(final)).toMatchObject({
+          currentActorId: restorationWizard,
+          round: saved.round + 1,
+        });
+        const monk = restorationCreature(final, restorationMonk);
+        expect(new Set(arrayField(monk, "conditions"))).toEqual(
+          new Set(saveFirst ? [] : ["incapacitated", "paralyzed"]),
+        );
+        expect(restorationEffectRefs(monk)).toEqual(
+          saveFirst ? [] : [saved.holdEffectRef],
+        );
+        expect(
+          restorationCreature(final, restorationWizard).concentrating,
+        ).toBe(!saveFirst);
       } finally {
         try {
           await client?.close();
@@ -2801,6 +2967,469 @@ function expectWholenessFrontier(
     label: "Self-healing (1d8)",
   });
   expect(wholenessBattleFacts(result)).toEqual(replay.before);
+}
+
+const restorationMonk = "earned-restoration-monk";
+const restorationWizard = "earned-restoration-wizard";
+
+function restorationTool(client: Client, playSessionId: string) {
+  return async (name: string, args: Record<string, unknown> = {}) =>
+    operationResult(
+      await callStructuredTool(client, {
+        name,
+        arguments: { playSessionId, ...args },
+      }),
+    );
+}
+
+type RestorationTool = ReturnType<typeof restorationTool>;
+type RestorationPayload = Readonly<Record<string, unknown>>;
+
+function restorationFrontier(payload: RestorationPayload) {
+  return objectField(objectField(payload, "envelope"), "frontier");
+}
+
+function restorationCheckpoint(payload: RestorationPayload) {
+  return objectField(objectField(payload, "envelope"), "checkpoint");
+}
+
+function restorationCreature(payload: RestorationPayload, id: string) {
+  const creature = arrayField(restorationCheckpoint(payload), "combatants")
+    .filter(isJsonObject)
+    .find((row) => row.combatantId === id);
+  if (creature === undefined) throw new Error(`Expected combatant ${id}.`);
+  return creature;
+}
+
+function restorationEffectRefs(creature: RestorationPayload) {
+  return arrayField(creature, "activeEffectOccurrences")
+    .filter(isJsonObject)
+    .map((occurrence) => stringField(occurrence, "effectRef"));
+}
+
+function restorationHole(payload: RestorationPayload, kind: string) {
+  const frontier = requireOrdinaryHoleFrontier(restorationFrontier(payload));
+  const matching = arrayField(frontier, "holes")
+    .filter(isJsonObject)
+    .filter((hole) => hole.kind === kind);
+  const [hole] = matching;
+  if (matching.length !== 1 || hole === undefined)
+    throw new Error(`Expected one ${kind} hole.`);
+  return hole;
+}
+
+function restorationFill(hole: RestorationPayload, value: unknown) {
+  return {
+    kind: stringField(hole, "kind"),
+    holeId: stringField(hole, "holeId"),
+    value,
+  };
+}
+
+function restorationSave(hole: RestorationPayload, succeeded: boolean) {
+  return restorationFill(hole, {
+    outcomes: [
+      succeeded
+        ? {
+            targetId: restorationMonk,
+            succeeded: true,
+            d20TestRoll: { tag: "single", naturalD20: 18 },
+          }
+        : { targetId: restorationMonk, succeeded: false, withoutRoll: true },
+    ],
+  });
+}
+
+function expectRestorationRepeatSave(
+  payload: RestorationPayload,
+  sourceProcedureRef: string,
+) {
+  const repeat = restorationHole(payload, "savingThrowOutcome");
+  expect(repeat).toMatchObject({
+    spellConditionEndTurnSave: {
+      condition: "paralyzed",
+      sourceCombatantId: restorationWizard,
+      sourceProcedureRef,
+    },
+  });
+  return repeat;
+}
+
+async function removeEarnedCharm(
+  invoke: RestorationTool,
+  subject: RestorationPayload,
+  payload: RestorationPayload,
+  sourceProcedureRef: string,
+  sourceTurn: RestorationPayload,
+) {
+  const choice = restorationHole(payload, "selfRestorationChoice");
+  expect(choice).toMatchObject({
+    sourceProcedureRef,
+    sourceTurn,
+    conditions: ["charmed"],
+  });
+  return invoke("fill_battle_hole", {
+    subject,
+    fill: restorationFill(choice, { kind: "remove", condition: "charmed" }),
+  });
+}
+
+async function prepareEarnedRestorationBattle(invoke: RestorationTool) {
+  const monkCharacter = await finalizeRestorationCharacter(invoke, "monk");
+  const wizardCharacter = await finalizeRestorationCharacter(invoke, "wizard");
+  const inspectMonk = async () => {
+    const view = await invoke("inspect_character_session", {
+      characterId: monkCharacter,
+    });
+    const build = objectField(objectField(view, "detail"), "build");
+    return objectField(build, "progression");
+  };
+  const before = await inspectMonk();
+  expect(before).toMatchObject({ startingClass: "class_monk" });
+  expect(arrayField(before, "advancements")).toHaveLength(8);
+  await invoke("apply_character_session_operation", {
+    characterId: monkCharacter,
+    operation: {
+      kind: "advanceClassLevel",
+      levelGain: {
+        tag: "classLevelGain",
+        classUnitId: "class_monk",
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+      },
+    },
+  });
+  const earned = await inspectMonk();
+  expect(arrayField(earned, "advancements")).toHaveLength(9);
+  expect(arrayField(earned, "advancements").at(-1)).toMatchObject({
+    classUnitId: "class_monk",
+  });
+
+  await invoke("start_battle", {
+    battleId: "battle:earned-self-restoration",
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      {
+        kind: "characterSession",
+        characterId: wizardCharacter,
+        combatantId: restorationWizard,
+        initiative: 20,
+        ammunitionStocks: [],
+      },
+      {
+        kind: "characterSession",
+        characterId: monkCharacter,
+        combatantId: restorationMonk,
+        initiative: 10,
+        ammunitionStocks: [],
+      },
+    ],
+  });
+  const charm = await castRestorationSpell(invoke, "charm_person", 1);
+  const charmed = restorationCreature(charm.result, restorationMonk);
+  expect(charmed.conditions).toEqual(["charmed"]);
+  expect(
+    restorationCreature(charm.result, restorationWizard).concentrating,
+  ).toBe(false);
+  const charmRefs = restorationEffectRefs(charmed);
+  expect(charmRefs).toHaveLength(1);
+
+  const end = {
+    tag: "runtimeCommand",
+    actorId: restorationMonk,
+    command: "endTurn",
+  };
+  await invoke("end_turn", { actorId: restorationWizard });
+  const first = restorationHole(
+    await invoke("end_turn", { actorId: restorationMonk }),
+    "selfRestorationChoice",
+  );
+  expect(first.conditions).toEqual(["charmed"]);
+  const sourceRef = stringField(first, "sourceProcedureRef");
+  await invoke("fill_battle_hole", {
+    subject: end,
+    fill: restorationFill(first, { kind: "decline" }),
+  });
+
+  const hold = await castRestorationSpell(invoke, "hold_person", 2);
+  const held = restorationCreature(hold.result, restorationMonk);
+  expect(arrayField(held, "conditions")).toEqual(
+    expect.arrayContaining(["charmed", "paralyzed"]),
+  );
+  expect(
+    restorationCreature(hold.result, restorationWizard).concentrating,
+  ).toBe(true);
+  const distinct = restorationEffectRefs(held).filter(
+    (ref) => !charmRefs.includes(ref),
+  );
+  const [holdEffectRef] = distinct;
+  if (distinct.length !== 1 || holdEffectRef === undefined)
+    throw new Error("Expected the new Hold Person occurrence.");
+  await invoke("end_turn", { actorId: restorationWizard });
+  const ordering = await invoke("end_turn", { actorId: restorationMonk });
+  return {
+    ordering,
+    sourceRef,
+    holdEffectRef,
+    holdProcedureRef: hold.procedureRef,
+  };
+}
+
+async function castRestorationSpell(
+  invoke: RestorationTool,
+  spellId: "charm_person" | "hold_person",
+  level: number,
+) {
+  const initial = await invoke("discover_battle_acts");
+  const available = restorationFrontier(initial);
+  const slotRemaining = (payload: RestorationPayload) => {
+    const origin = objectField(
+      restorationCreature(payload, restorationWizard),
+      "origin",
+    );
+    const spellcasting = objectField(origin, "spellcasting");
+    const slot = arrayField(spellcasting, "spellSlots")
+      .filter(isJsonObject)
+      .find((entry) => entry.spellLevel === level);
+    if (slot === undefined)
+      throw new Error("Expected the Wizard's issued spell slot.");
+    return slot.expended;
+  };
+  expect(slotRemaining(initial)).toBe(0);
+  const acts = arrayField(available, "acts")
+    .filter(isJsonObject)
+    .filter((act) => {
+      const subject = objectField(act, "subject");
+      if (
+        subject.tag !== "actionSpell" ||
+        subject.actorId !== restorationWizard ||
+        objectField(subject, "mode").tag !== "cast"
+      )
+        return false;
+      const presentation = objectField(act, "presentation");
+      const invocation = objectField(presentation, "invocation");
+      return (
+        invocation.tag === "spellSlot" &&
+        invocation.spellId === spellId &&
+        invocation.slotLevel === level &&
+        objectField(invocation, "source").tag === "classSpellcasting"
+      );
+    });
+  const [act] = acts;
+  if (acts.length !== 1 || act === undefined)
+    throw new Error(`Expected a single paid ${spellId} Cast.`);
+  const target = arrayField(act, "initialHoles")
+    .filter(isJsonObject)
+    .find((hole) => hole.kind === "spellTargetList");
+  if (target === undefined) throw new Error("Expected spell target list.");
+  const subject = objectField(act, "subject");
+  const procedureRef = stringField(subject, "procedureRef");
+  const request = objectField(target, "spellTargetSpatialFactRequest");
+  expect(request.sourceProcedureRef).toBe(procedureRef);
+  const casterId = restorationWizard;
+  const targetId = restorationMonk;
+  const targeting = await invoke("fill_battle_hole", {
+    subject,
+    fill: {
+      ...restorationFill(target, { targetIds: [targetId] }),
+      spatialFacts: [
+        {
+          kind: "spellTarget",
+          casterId,
+          targetId,
+          sourceProcedureRef: procedureRef,
+          ...(request.requiresExactDistance === true
+            ? { distanceFeet: 15 }
+            : {}),
+        },
+      ],
+      ...(isJsonObject(target.relationshipFactRequest) &&
+      target.relationshipFactRequest.kind === "spellTargetIsHostileToCaster"
+        ? {
+            relationshipFacts: [
+              {
+                kind: "spellTargetIsHostileToCaster",
+                casterId,
+                targetId,
+                sourceProcedureRef: procedureRef,
+                targetIsHostileToCaster: true,
+              },
+            ],
+          }
+        : {}),
+    },
+  });
+  const result = await invoke("fill_battle_hole", {
+    subject,
+    fill: restorationSave(
+      restorationHole(targeting, "savingThrowOutcome"),
+      false,
+    ),
+  });
+  expect(result.result).toMatchObject({ tag: "resolved" });
+  expect(slotRemaining(result)).toBe(1);
+  return { result, procedureRef };
+}
+
+async function finalizeRestorationCharacter(
+  invoke: RestorationTool,
+  character: "monk" | "wizard",
+) {
+  const monk = character === "monk";
+  const classId = `class_${character}`;
+  const draftId = `draft:earned-restoration-${character}`;
+  const created = await invoke("create_character_draft", { draftId });
+  const progression = arrayField(created, "holes")
+    .filter(isJsonObject)
+    .find((hole) => hole.kind === "progression");
+  if (progression === undefined)
+    throw new Error("Expected initial progression choice.");
+  const choice = (holeId: string, ...optionIds: string[]) => ({
+    kind: "choice",
+    holeId,
+    optionIds,
+  });
+  const apply = async (expectedRevision: number, fills: readonly unknown[]) => {
+    const result = await invoke("apply_character_creation_choices", {
+      draftId,
+      expectedRevision,
+      fills,
+    });
+    expect(result.result).toMatchObject({ tag: "accepted" });
+  };
+  await apply(0, [
+    {
+      kind: "progression",
+      holeId: stringField(progression, "holeId"),
+      classPath: Array.from({ length: monk ? 9 : 3 }, () => classId),
+    },
+    choice("cc:draft:draft.background", "background_soldier"),
+    choice("cc:draft:draft.species", "species_orc"),
+    {
+      kind: "abilityScores",
+      holeId: "cc:draft:draft.abilityScoreGeneration",
+      method: "standardArray",
+      value: monk
+        ? { str: 10, dex: 15, con: 13, int: 12, wis: 14, cha: 8 }
+        : { str: 8, dex: 14, con: 13, int: 15, wis: 10, cha: 12 },
+    },
+    choice("cc:draft:draft.languages", "Dwarvish", "Goblin"),
+    choice("cc:draft:draft.alignment", "lawful_good"),
+  ]);
+  const improvements = [
+    { grantLevel: undefined, ability: "dex" },
+    { grantLevel: characterClassLevel(8), ability: "wis" },
+  ] as const;
+  const improvement = "monk_ability_score_improvement_l4";
+  await apply(1, [
+    choice(
+      unitHoleId(classId, "class_skill_proficiency_choice"),
+      ...(monk ? ["acrobatics", "stealth"] : ["arcana", "history"]),
+    ),
+    choice(
+      unitHoleId(classId, "class_subclass_choice"),
+      monk
+        ? "subclass_monk_warrior_of_the_open_hand"
+        : "subclass_wizard_evoker",
+    ),
+    choice(
+      unitHoleId("background_soldier", "background_ability_score_increase"),
+      "two_and_one:str:con",
+    ),
+    choice(
+      unitHoleId("background_soldier", "background_tool_choice"),
+      "tool_dice_set",
+    ),
+    choice(
+      unitHoleId(classId, "class_equipment_choice"),
+      monk ? "option_b" : "option_a",
+    ),
+    choice(
+      unitHoleId("background_soldier", "background_equipment_choice"),
+      "option_b",
+    ),
+    ...(monk
+      ? [
+          choice(
+            unitHoleId(classId, "class_tool_proficiency_choice"),
+            "tool:tool_lute",
+          ),
+          ...improvements.map(({ grantLevel }) =>
+            choice(
+              unitHoleId(improvement, "class_feature_feat_choice", grantLevel),
+              "feat_ability_score_improvement",
+            ),
+          ),
+        ]
+      : [
+          choice(
+            unitHoleId(classId, "wizard_cantrip_choices"),
+            "light",
+            "fire_bolt",
+            "ray_of_frost",
+          ),
+          choice(
+            unitHoleId(classId, "wizard_spellbook_choices"),
+            "charm_person",
+            "detect_magic",
+            "mage_armor",
+            "magic_missile",
+            "shield",
+            "sleep",
+            "thunderwave",
+            "chromatic_orb",
+            "hold_person",
+            "misty_step",
+          ),
+          choice(
+            unitHoleId(classId, "wizard_prepared_spell_choices"),
+            "charm_person",
+            "mage_armor",
+            "magic_missile",
+            "shield",
+            "hold_person",
+            "misty_step",
+          ),
+        ]),
+  ]);
+  await apply(2, [
+    choice(
+      unitHoleId(classId, "equipment_purchase"),
+      monk ? "weapon_quarterstaff" : "weapon_dagger",
+    ),
+    ...(monk
+      ? improvements.map(({ grantLevel, ability }) =>
+          choice(
+            unitHoleId(
+              improvement,
+              "class_feature_ability_score_increase_choice",
+              grantLevel,
+            ),
+            `ability_score:${ability}:+2:max20`,
+          ),
+        )
+      : [
+          choice(
+            unitHoleId("wizard_scholar", "class_feature_proficiency_choice"),
+            "arcana",
+          ),
+          choice(
+            unitHoleId("wizard_evocation_savant", "wizard_spellbook_choices"),
+            "continual_flame",
+            "shatter",
+          ),
+        ]),
+  ]);
+  await apply(3, [
+    choice(
+      loadoutHoleId("weapon_quarterstaff", "weapon"),
+      "wielded_one_handed",
+    ),
+  ]);
+  expect(
+    (await invoke("finalize_character", { draftId })).finalization,
+  ).toMatchObject({ tag: "ready" });
+  return characterIdFromDraftId(characterDraftId(draftId));
 }
 
 async function currentPublicActArguments(

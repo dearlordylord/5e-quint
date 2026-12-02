@@ -171,8 +171,7 @@ import {
   spellInvocationCasterPrerequisiteIsMet,
 } from "./spells-discovery.ts";
 import {
-  applySpellActiveEffects,
-  applySpellLightEmitterEffects,
+  applyCreatureSpellAttackHitEffects,
   spellObjectTargetHole,
   spellAttackRollHole,
   spellDamageByTypeForTarget,
@@ -3380,26 +3379,15 @@ function resolveSpellActInternal(
     return needsHolesResult(input.state, subject, applied.holes);
   const damaged = applied.state;
   const effected = spellAttackHit
-    ? applySpellActiveEffects(
+    ? applyCreatureSpellAttackHitEffects(
         damaged,
         subject.actorId,
         target.combatantId,
         invocationForResolution,
       )
     : damaged;
-  const lit =
-    invocationForResolution.procedure === "heldLightHurl" ||
-    (invocationForResolution.procedure === "spellAttackDamage" &&
-      spellAttackHit)
-      ? applySpellLightEmitterEffects(
-          effected,
-          subject.actorId,
-          { kind: "combatant", combatantId: target.combatantId },
-          invocationForResolution,
-        )
-      : effected;
   const stateAfterDamageAndHurl = stateAfterResolvedHeldLightHurl(
-    lit,
+    effected,
     subject.actorId,
     invocationForResolution,
   );

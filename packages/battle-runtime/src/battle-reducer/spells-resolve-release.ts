@@ -93,8 +93,7 @@ import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-i
 import { expendSpellSlot } from "./spell-effects.ts";
 import {
   releaseSpellCreatedHeldObjectState,
-  applySpellActiveEffects,
-  applySpellLightEmitterEffects,
+  applyCreatureSpellAttackHitEffects,
   applySpellDamage,
   spellAttackRollHole,
   spellObjectTargetHole,
@@ -2077,28 +2076,16 @@ function applyTargetedSpellDamageLifecycle(
       ...optionalProperty("relationshipDecisions", input.relationshipDecisions),
     },
   );
-  const effected = applySpellActiveEffects(
+  const effected = applyCreatureSpellAttackHitEffects(
     damaged,
     input.input.subject.actorId,
     input.target.combatantId,
     input.invocation,
   );
-  const lit =
-    input.invocation.procedure === "spellAttackDamage"
-      ? applySpellLightEmitterEffects(
-          effected,
-          input.input.subject.actorId,
-          {
-            kind: "combatant",
-            combatantId: input.target.combatantId,
-          },
-          input.invocation,
-        )
-      : effected;
   const resolvedState = {
-    ...lit,
+    ...effected,
     currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
-      lit.currentTurnResources,
+      effected.currentTurnResources,
       input.input.subject.actorId,
     ),
   };

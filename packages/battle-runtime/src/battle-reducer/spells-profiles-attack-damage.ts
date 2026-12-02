@@ -47,7 +47,10 @@ import {
   type SpellTargeting,
   type SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
-import { CHAINED_SPELL_ATTACK_CONTINUATION_LIMIT_KINDS } from "./domain-constants.ts";
+import {
+  CREATURE_REVEAL_EMISSION_RADIUS_FEET,
+  CHAINED_SPELL_ATTACK_CONTINUATION_LIMIT_KINDS,
+} from "./domain-constants.ts";
 import {
   sameStringSet,
   singleTargetSpellRangeFeet,
@@ -1184,7 +1187,10 @@ function dimLightPostDamageRider(
     }
   >,
 ): SpellPostDamageRider | null {
-  if (effect.radiusFeet !== 10 || !isDimLightEmissionRiderShape(spell, phase))
+  if (
+    effect.radiusFeet !== CREATURE_REVEAL_EMISSION_RADIUS_FEET ||
+    !isDimLightEmissionRiderShape(spell, phase)
+  )
     return null;
   return {
     kind: "lightEmission",

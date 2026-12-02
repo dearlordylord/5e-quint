@@ -4,7 +4,14 @@
   "id": "monk_self_restoration",
   "kind": "class_feature",
   "mechanics": {
-    "family": "passive"
+    "family": "self_restoration",
+    "foodAndDrinkExhaustionPrevented": true,
+    "removableConditions": [
+      "charmed",
+      "frightened",
+      "poisoned"
+    ],
+    "timing": "end_of_your_turn"
   },
   "name": "Self-Restoration",
   "provenance": {

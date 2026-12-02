@@ -8024,6 +8024,36 @@
       "verificationOwners": []
     },
     {
+      "id": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+      "profileKind": "stat-block-control",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+      ],
+      "qntOwnershipStatus": "covered",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-spell-invocation-admission.ts",
+        "packages/battle-runtime/src/stat-block-spell-invocation-selection.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts"
+      ],
+      "sourceBoundary": "Published Oni Stat Block self-only at-will Invisibility Bonus Action",
+      "taskRefs": [
+        "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF",
+        "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
+      ],
+      "title": "Self-only at-will Stat Block condition invocation",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "stat-block.attack-additional-effect",
       "profileKind": "stat-block-control",
       "qntOwners": [],
@@ -12085,6 +12115,22 @@
         "profileId": "stat-block.spell-invocation.restricted",
         "profileKind": "stat-block-control",
         "qntOwners": []
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Self-only at-will Stat Block condition invocation"
+          }
+        ],
+        "profileId": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+        "profileKind": "stat-block-control",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+        ]
       },
       {
         "joinStatus": "mapped-open",
@@ -16255,6 +16301,28 @@
             }
           ],
           "unitId": "monk_open_hand_technique"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
+                }
+              ],
+              "profileId": "unit-feature.self-restoration-end-turn",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+              ]
+            }
+          ],
+          "unitId": "monk_self_restoration"
         },
         {
           "joinStatus": "covered",
@@ -30050,10 +30118,11 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet passive defense projection owner",
-          "reason": "Self-Restoration's promoted support is a Character Sheet/session transition over existing condition state plus a survival-rule projection. It does not add duplicate battle-local condition state or table survival state."
+          "reason": "The Battle End Turn reducer removes the elected condition from its existing ledger. Character Sheet retains the separate survival-rule projection."
         },
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.self-restoration-end-turn"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-MONK-SELF-RESTORATION-LEVEL-10"
@@ -30067,7 +30136,8 @@
           "level-10 Monk Self-Restoration ownership is read from retained CharacterBuild feature facts",
           "Character Sheet passive projection exposes the exact Charmed, Frightened, and Poisoned turn-end removable condition set",
           "the turn-end transition removes exactly one selected present condition from the sheet and rejects absent-condition use",
-          "food-and-drink Exhaustion prevention is projected as a sheet/session fact instead of an inert passive label"
+          "food-and-drink Exhaustion prevention is projected as a sheet/session fact instead of an inert passive label",
+          "own-turn Battle Self-Restoration elects at most one currently present Charmed, Frightened, or Poisoned condition, without an Action or Focus cost"
         ],
         "tag": "supported-profile"
       },
@@ -30077,6 +30147,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SRD-029"
         }
       ],
       "executableMechanics": true,
@@ -30102,6 +30177,35 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.self-restoration-end-turn",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "The Battle reducer consumes the retained Self-Restoration procedure binding and current condition ledger. Its one optional choice is scoped to the outgoing combatant and turn, with no Focus or action cost. Food and drink belong to the Character Sheet survival-rule projection.",
+          "taskRefs": [
+            "SRD-029"
+          ],
+          "title": "Earned Battle Self-Restoration condition removal at End Turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/self-restoration-end-turn.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
             }
           ]
         }
