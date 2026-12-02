@@ -256,6 +256,11 @@ export const SpellSlotHealingModifierProcedureExecutionSchema = Schema.Struct({
   }),
 });
 
+const SpellSlotHealingCasterRecoveryProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("spellSlotHealingCasterRecovery"),
+  flatHealing: Schema.Literal(2),
+});
+
 export const EnemyZeroHitPointTemporaryHitPointsProcedureExecutionSchema =
   Schema.Struct({
     kind: Schema.Literal("enemyZeroHitPointTemporaryHitPoints"),
@@ -1471,6 +1476,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   AttackActionAreaSaveDamageReplacementProcedureExecutionSchema,
   BonusActionDashTemporaryHitPointsProcedureExecutionSchema,
   SpellSlotHealingModifierProcedureExecutionSchema,
+  SpellSlotHealingCasterRecoveryProcedureExecutionSchema,
   EnemyZeroHitPointTemporaryHitPointsProcedureExecutionSchema,
   CreatureSpaceMovementPermissionProcedureExecutionSchema,
   HideActionObscurementPermissionProcedureExecutionSchema,
@@ -1548,6 +1554,7 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   D20TestFeatureDieProcedureExecutionSchema,
   FailedSavingThrowRerollProcedureExecutionSchema,
   SpellSlotHealingModifierProcedureExecutionSchema,
+  SpellSlotHealingCasterRecoveryProcedureExecutionSchema,
   MagicActionHealingPoolProcedureExecutionSchema,
   MagicActionAreaSaveDamageHealingProcedureExecutionSchema,
   MagicActionSaveGatedConditionProcedureExecutionSchema,

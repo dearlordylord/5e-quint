@@ -689,3 +689,5 @@
 {"unitId":"vampiric_touch","evidence":{"tag":"selected-identity-replay","taskId":"SUR-009","ownerPath":"packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"}}
 {"unitId":"druid_natural_recovery","evidence":{"tag":"deterministic-admission-projection","taskId":"GH573-DRUID-NATURAL-RECOVERY","ownerPath":"packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"}}
 {"unitId":"druid_natural_recovery","evidence":{"tag":"selected-identity-replay","taskId":"GH573-DRUID-NATURAL-RECOVERY","ownerPath":"packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"}}
+{"unitId":"cleric_blessed_healer","evidence":{"tag":"deterministic-admission-projection","taskId":"GH572-CLERIC-BLESSED-HEALER","ownerPath":"packages/character-battle-runtime/src/blessed-healer-sdk-handoff.test.ts"}}
+{"unitId":"cleric_blessed_healer","evidence":{"tag":"selected-identity-replay","taskId":"GH572-CLERIC-BLESSED-HEALER","ownerPath":"packages/character-battle-runtime/src/blessed-healer-sdk-handoff.test.ts"}}

@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-slot-healing-caster-recovery
+// KERNEL-COVERAGE: runtime-owner SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_REST_BENEFIT.APPLICATION
 // KERNEL-COVERAGE: runtime-owner SHEET.HP_REST_HIT_DICE.TRANSITIONS
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS
@@ -17,6 +19,7 @@ import {
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
+import { spellSlotHealingCasterRecoveryAmount } from "@dnd/shared-algebras/spell-slot-healing-caster-recovery-algebra";
 import {
   Hp,
   resourceCount,
@@ -274,6 +277,7 @@ export function applyCharacterSheetSpellRestBenefit<
   if (Result.isFailure(caster)) return Result.fail(caster.failure);
 
   let casterSheet = caster.success;
+  let restoredOther = false;
   const recipients: CharacterSheet<History>[] = [];
   for (const recipient of input.recipients) {
     const affected = applySpellRestBenefitToRecipient({
@@ -287,12 +291,52 @@ export function applyCharacterSheetSpellRestBenefit<
     });
     /* v8 ignore next -- @preserve -- Recipient application rejection is malformed per-recipient rest-benefit input. */
     if (Result.isFailure(affected)) return Result.fail(affected.failure);
-    if (affected.success.characterId === casterSheet.characterId) {
-      casterSheet = affected.success;
+    const healed = affected.success;
+    if (healed.sheet.characterId === casterSheet.characterId) {
+      casterSheet = healed.sheet;
+    } else {
+      restoredOther ||= healed.restoredHitPoints;
     }
-    recipients.push(affected.success);
+    recipients.push(healed.sheet);
   }
-  return Result.succeed({ caster: casterSheet, recipients });
+  const recovery = restoredOther
+    ? casterRecoveryFromSlottedHealing(casterSheet, input.unitLibrary)
+    : undefined;
+  if (recovery === undefined)
+    return Result.succeed({ caster: casterSheet, recipients });
+
+  const restoredCaster = recoverCharacterSheetHitPoints({
+    sheet: casterSheet,
+    unitLibrary: input.unitLibrary,
+    healing: spellSlotHealingCasterRecoveryAmount(recovery, input.castLevel),
+    overflow: { tag: "capAtMaximum" },
+    deadCharacterMessage:
+      "Spell-cast healing cannot restore HP to a dead caster.",
+  });
+  return Result.map(restoredCaster, (caster) => ({
+    caster,
+    recipients: recipients.map((recipient) =>
+      recipient.characterId === caster.characterId ? caster : recipient,
+    ),
+  }));
+}
+
+function casterRecoveryFromSlottedHealing(
+  sheet: CharacterSheet<SheetBuildHistory>,
+  unitLibrary: UnitCatalog,
+): 2 | undefined {
+  for (const unitId of characterBuildFeatureUnitIds(sheet.build, unitLibrary)) {
+    const unit = unitLibrary.getUnit(unitId);
+    if (Option.isNone(unit)) continue;
+    const source = projectCharacterSheetClassFeature(unit.value);
+    if (
+      Option.isSome(source) &&
+      source.value.mechanics.family === "spell_slot_healing_caster_recovery"
+    ) {
+      return source.value.mechanics.amount.flat;
+    }
+  }
+  return undefined;
 }
 
 export function characterSheetSpellRestBenefitProfile(input: {
@@ -635,7 +679,13 @@ function applySpellRestBenefitToRecipient<
   readonly recipient: CharacterSheetSpellRestBenefitRecipient<History>;
   readonly unitLibrary: UnitCatalog;
   readonly castLevel: SpellSlotLevel;
-}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
+}): Result.Result<
+  {
+    readonly sheet: CharacterSheet<History>;
+    readonly restoredHitPoints: boolean;
+  },
+  CharacterSheetIssue
+> {
   const shortRested = completeShortRestBenefits({
     sheet: input.recipient.sheet,
     unitLibrary: input.unitLibrary,
@@ -664,15 +714,20 @@ function applySpellRestBenefitToRecipient<
   /* v8 ignore next -- @preserve -- HP recovery rejection is malformed admitted recipient HP state. */
   if (Result.isFailure(healed)) return Result.fail(healed.failure);
   return Result.succeed({
-    ...healed.success,
-    restFeatureUses: [
-      ...healed.success.restFeatureUses,
-      {
-        tag: SPELL_RECIPIENT_REST_LOCKOUT_TAG,
-        spellId: input.profile.spellId,
-        usedSinceLongRest: true,
-      },
-    ],
+    sheet: {
+      ...healed.success,
+      restFeatureUses: [
+        ...healed.success.restFeatureUses,
+        {
+          tag: SPELL_RECIPIENT_REST_LOCKOUT_TAG,
+          spellId: input.profile.spellId,
+          usedSinceLongRest: true,
+        },
+      ],
+    },
+    restoredHitPoints:
+      characterSheetCurrentHp(healed.success) >
+      characterSheetCurrentHp(shortRested.success),
   });
 }
 

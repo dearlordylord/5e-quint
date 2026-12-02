@@ -1642,6 +1642,19 @@ type SpellSlotHealingModifierMechanicsCodec = Schema.Struct<
 export const SpellSlotHealingModifierMechanicsSchema: SpellSlotHealingModifierMechanicsCodec =
   Schema.Struct(spellSlotHealingModifierMechanicsFields);
 
+const spellSlotHealingCasterRecoveryMechanicsFields = codecFields({
+  family: Schema.Literal("spell_slot_healing_caster_recovery"),
+  amount: Schema.Struct({
+    kind: Schema.Literal("flat_plus_spell_slot_level"),
+    flat: Schema.Literal(2),
+  }),
+});
+type SpellSlotHealingCasterRecoveryMechanicsCodec = Schema.Struct<
+  typeof spellSlotHealingCasterRecoveryMechanicsFields
+>;
+const SpellSlotHealingCasterRecoveryMechanicsSchema: SpellSlotHealingCasterRecoveryMechanicsCodec =
+  Schema.Struct(spellSlotHealingCasterRecoveryMechanicsFields);
+
 const magicActionHealingPoolMechanicsFields = codecFields({
   family: Schema.Literal("magic_action_healing_pool"),
   activationCost: Schema.Struct({
@@ -2593,6 +2606,7 @@ const classFeatureMechanicsMembers = codecMembers(
   MonkInitiativeFocusRecoveryMechanicsSchema,
   MartialArtsSelfHealingMechanicsSchema,
   SpellSlotHealingModifierMechanicsSchema,
+  SpellSlotHealingCasterRecoveryMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
   EnemyZeroHitPointTemporaryHitPointsMechanicsSchema,
@@ -2667,6 +2681,7 @@ export const BardClassFeatureMechanicsSchema: BardClassFeatureMechanicsCodec =
 const clericClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   SpellSlotHealingModifierMechanicsSchema,
+  SpellSlotHealingCasterRecoveryMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
 );
 type ClericClassFeatureMechanicsCodec = Schema.Union<

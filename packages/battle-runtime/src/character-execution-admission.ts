@@ -1576,6 +1576,10 @@ export function unitFeatureProcedureExecution(
         kind: value.kind,
         healingModifier: value.healingModifier,
       }),
+      spellSlotHealingCasterRecovery: (value) => ({
+        kind: value.kind,
+        flatHealing: value.flatHealing,
+      }),
       magicActionHealingPool: (value) => {
         const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
           value.healingPool.spends.resourceUnitId,
@@ -1831,6 +1835,10 @@ export function unitSupportProcedureExecution(
       spellSlotHealingModifier: (value) => ({
         kind: value.kind,
         healingModifier: value.healingModifier,
+      }),
+      spellSlotHealingCasterRecovery: (value) => ({
+        kind: value.kind,
+        flatHealing: value.flatHealing,
       }),
       enemyZeroHitPointTemporaryHitPoints: (value) => ({
         kind: value.kind,

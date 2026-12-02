@@ -20,6 +20,7 @@
     "./runtime-hole-algebra": "./src/runtime-hole-algebra.ts",
     "./spell-save-gate-algebra": "./src/spell-save-gate-algebra.ts",
     "./spell-slot-expenditure-algebra": "./src/spell-slot-expenditure-algebra.ts",
+    "./spell-slot-healing-caster-recovery-algebra": "./src/spell-slot-healing-caster-recovery-algebra.ts",
     "./zero-hit-point-replacement-algebra": "./src/zero-hit-point-replacement-algebra.ts",
     "./character-advancement-algebra": "./src/character-advancement-algebra.ts",
     "./speed-algebra": "./src/speed-algebra.ts",

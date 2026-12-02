@@ -6,14 +6,14 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 
 ## Summary
 
-- Total obligations: 207
-- Covered obligations: 195
+- Total obligations: 209
+- Covered obligations: 197
 - Open transitional obligations: 5
 - Boundary or unsupported obligations: 7
 
 | Status                   | Count |
 | ------------------------ | ----: |
-| covered                  |   195 |
+| covered                  |   197 |
 | needs-qnt-owner          |     5 |
 | needs-parity-witness     |     0 |
 | needs-surface-evidence   |     0 |
@@ -23,9 +23,9 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | Runtime            | Count |
 | ------------------ | ----: |
 | shared-algebras    |     1 |
-| battle             |   165 |
+| battle             |   166 |
 | character-creation |    20 |
-| character-sheet    |    17 |
+| character-sheet    |    18 |
 | character-battle   |     4 |
 
 ## Obligations
@@ -239,6 +239,8 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS`                          | character-sheet    | covered                  | `character-sheet.find-familiar-ritual-progress`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | battle             | covered                  | `unit-feature.self-restoration-end-turn`                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | battle             | covered                  | `spell.invocation-siphoning-attack-repeat`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY`                              | battle             | covered                  | `unit-feature.spell-slot-healing-caster-recovery`                                                                                                                                                                                                                                                                                                                                                                                                |
+| `SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY`                                  | character-sheet    | covered                  | `unit-feature.spell-slot-healing-caster-recovery`                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ## Battle Hole Frontier
 
@@ -1072,6 +1074,8 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `packages/battle-runtime/battle-runtime-self-restoration-tests.qnt`                                                 | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt`                                                 | semantic-core           | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt`                                           | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt`                                  | semantic-core           | `BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY`, `SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt`                         | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## QNT Registry
 
@@ -1468,6 +1472,8 @@ Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `
 | `packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt`                                   | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt`                              | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/spell-slot-expenditure.qnt`                                              | qnt-owner-role | semantic-core                                                                                                                                                                                            |
+| `packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery-examples.qnt`                         | qnt-owner-role | proof-only                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/spell-slot-healing-caster-recovery.qnt`                                  | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/spell-slot-table.qnt`                                                    | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/spell-slot-transitions-examples.qnt`                                     | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/spell-slot-transitions.qnt`                                              | qnt-owner-role | semantic-core                                                                                                                                                                                            |
@@ -1837,6 +1843,8 @@ Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for prof
 | `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION` | semantic-core-candidate | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `list`                                                                                                                                                                                         |          |           |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | generation-subset-clean | `variant`, `record`, `pure-def`, `bool`, `int`, `if-expression`, `comparison`, `boolean-connective`, `pattern-match`, `set`, `membership`, `set-operators`                                                                                                                                                                   |          |           |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | generation-subset-clean | `import`, `record`, `record-update`, `pure-def`, `constant-val`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`                                                                                                                                                                            |          |           |
+| `BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY`                              | generation-subset-clean | `variant`, `pure-def`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`, `pattern-match`                                                                                                                                                                                                     |          |           |
+| `SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY`                                  | generation-subset-clean | `variant`, `pure-def`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`, `pattern-match`                                                                                                                                                                                                     |          |           |
 
 ### Generator Readiness Backlog
 
