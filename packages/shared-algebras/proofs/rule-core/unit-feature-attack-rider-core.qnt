@@ -11,7 +11,7 @@ module unitFeatureAttackRiderCore {
 
   // RAW anchors:
   // - classes.md: Sneak Attack.
-  // - classes.md: Champion Improved Critical and Superior Critical.
+  // - classes.md: Champion Improved Critical.
   // - feats.md: Archery, Great Weapon Fighting, Savage Attacker, and Boon of Combat Prowess.
   // - playing-the-game.md: Attack Rolls, Damage Rolls, and Critical Hits.
   // - UBIQUITOUS_LANGUAGE.md: Attack Roll, Critical Hit, Advantage, and
@@ -21,14 +21,11 @@ module unitFeatureAttackRiderCore {
     | ChampionWeaponAttack
     | ChampionUnarmedStrikeAttack
 
+  // classes.md: Champion Superior Critical.
   type AttackCriticalThresholdProfile =
     | StandardAttackCriticalThresholdProfile
-    | ChampionImprovedCriticalThresholdProfile({
-      attackForm: ChampionCriticalAttackForm,
-    })
-    | ChampionSuperiorCriticalThresholdProfile({
-      attackForm: ChampionCriticalAttackForm,
-    })
+    | ChampionImprovedCriticalThresholdProfile({ attackForm: ChampionCriticalAttackForm })
+    | ChampionSuperiorCriticalThresholdProfile({ attackForm: ChampionCriticalAttackForm })
 
   type WeaponProcedureKind =
     | FinesseWeapon
@@ -278,13 +275,15 @@ module unitFeatureAttackRiderCore {
     | ProfiledAttackRollResolved(AttackRollOutcome)
 
   pure def resolveProfiledAttackRoll(
-    facts: AttackRollProcedureFacts,
+    roll: { naturalD20: int, total: int, armorClass: int },
     profile: AttackCriticalThresholdProfile,
-  ): ProfiledAttackRollResolution =
-    if (legalAttackRollProcedureShape(facts) and facts.criticalThreshold == attackCriticalThreshold(profile))
+  ): ProfiledAttackRollResolution = {
+    val facts = { ...roll, criticalThreshold: attackCriticalThreshold(profile) }
+    if (legalAttackRollProcedureShape(facts))
       ProfiledAttackRollResolved(resolveAttackRoll(facts))
     else
       InvalidProfiledAttackRoll
+  }
 
   pure def sneakAttackDiceForRogueLevel(rogueLevel: int): int =
     if (rogueLevel >= 19) 10

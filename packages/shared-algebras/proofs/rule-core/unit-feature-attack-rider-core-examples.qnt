@@ -45,7 +45,6 @@ module unitFeatureAttackRiderCoreExamples {
         naturalD20: 18,
         total: 18,
         armorClass: 30,
-        criticalThreshold: threshold,
       }
       val resolution = resolveProfiledAttackRoll(naturalEighteen, profile)
       all {
@@ -64,25 +63,24 @@ module unitFeatureAttackRiderCoreExamples {
   }
 
   run test_superior_critical_leaves_ordinary_attack_roll_admission_intact = {
-    val naturalEighteen = { naturalD20: 18, total: 18, armorClass: 30, criticalThreshold: 19 }
-    val improved = attackCriticalThreshold(ChampionImprovedCriticalThresholdProfile({
-      attackForm: ChampionWeaponAttack,
-    }))
-    val standard = attackCriticalThreshold(StandardAttackCriticalThresholdProfile)
-    val priorThresholds = Set(improved, standard).forall(threshold => {
-      val facts = { ...naturalEighteen, criticalThreshold: threshold }
+    val naturalEighteen = { naturalD20: 18, total: 18, armorClass: 30 }
+    val improved = ChampionImprovedCriticalThresholdProfile({ attackForm: ChampionWeaponAttack })
+    val standard = StandardAttackCriticalThresholdProfile
+    val priorProfiles = Set(improved, standard).forall(profile => {
+      val facts = { ...naturalEighteen, criticalThreshold: attackCriticalThreshold(profile) }
       all {
         assert(legalAttackRollProcedureFacts(facts)),
         assert(resolveAttackRoll(facts) == Miss),
+        assert(resolveProfiledAttackRoll(naturalEighteen, profile) == ProfiledAttackRollResolved(Miss)),
         assert(resolveAttackRoll({ ...facts, total: 30 }) == NormalHit),
       }
     })
     all {
-      priorThresholds,
+      priorProfiles,
       assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 18 }))),
       assert(resolveProfiledAttackRoll(
-        { ...naturalEighteen, criticalThreshold: 18 },
-        StandardAttackCriticalThresholdProfile,
+        { ...naturalEighteen, naturalD20: 0 },
+        standard,
       ) == InvalidProfiledAttackRoll),
       assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 17 }))),
       assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 21 }))),
