@@ -1,12 +1,12 @@
 {
   "summary": {
-    "total": 207,
+    "total": 208,
     "covered": 195,
     "open": 5,
-    "nonSemantic": 7,
+    "nonSemantic": 8,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
@@ -17,7 +17,7 @@
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
-      "unsupported-by-admission": 2
+      "unsupported-by-admission": 3
     }
   },
   "derivedFields": {
@@ -7668,6 +7668,26 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+      "kind": "state-transition",
+      "parityWitnesses": [],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+      ],
+      "reason": "Quint models the owned Common Potion of Healing activation with focused witnesses. The item is outside executable runtime Unit admission.",
+      "runtime": "battle",
+      "runtimeOwners": [],
+      "status": "unsupported-by-admission",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/equipment.md#Potion-of-Healing-(50-GP)",
+        ".references/srd-5.2.1/magic-items.md#Consumable-Items",
+        ".references/srd-5.2.1/rules-glossary.md#Dead"
+      ],
+      "title": "Owned common healing potion consumption and Hit Point recovery"
     }
   ],
   "battleHoleFrontier": [
@@ -15254,6 +15274,18 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the bounded common healing potion transition from a supplied active offer through one owned-vial removal, Bonus Action spending, and healing.",
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises owned vial consumption, healing, eligibility and stale or replayed healing fills.",
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -16996,6 +17028,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ordinary-creature-space-route.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
       "role": "semantic-core"
     },
     {
