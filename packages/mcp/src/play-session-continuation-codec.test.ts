@@ -8,6 +8,7 @@ import {
   battleSubjectUsesOnlyStatBlockDamageComponentNotationForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
+  damageRollFill,
   damageRollFillWithGroups,
   findHole,
   fighterId,
@@ -17,13 +18,16 @@ import {
   reactionModifierChoice,
   reactionModifierReductionRollFill,
   reactionModifierUnitRefWithProfile,
+  requireHole,
   savingThrowOutcomeFill,
   skeletonId,
   startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
+  triggeredUseDecisionFill,
   unitFeatureDecisionFill,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { masteredLightAttack } from "../../battle-runtime/src/light-weapon-mastery.test-support.ts";
 import {
   completeSupportedProgressionDraft,
   testProgression,
@@ -141,6 +145,102 @@ describe("canonical Play Session continuation codec", () => {
       expectedSelectionId: selection.selectionId,
     });
     expect("isError" in cancelled && cancelled.isError).not.toBe(true);
+  });
+
+  test("retains a Light attack's accepted Push across a damage Reaction", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const sheetFor = (className: "fighter" | "bard") => {
+      const draft = completeSupportedProgressionDraft({
+        draftId: `draft:light-push-${className}`,
+        unitLibrary: root.unitLibrary,
+        progression: testProgression(
+          root.unitLibrary,
+          unitId(`class_${className}`),
+          1,
+        ),
+      });
+      root.sessionStore.drafts.set(draft.draftId, draft);
+      expect(
+        handleToolCall(root, "finalize_character", { draftId: draft.draftId }),
+      ).not.toHaveProperty("isError", true);
+      const sheet = root.sessionStore.characters.get(
+        characterIdFromDraftId(draft.draftId),
+      );
+      assert(sheet?.tag === "available");
+      return sheet;
+    };
+    // The opening Sheets own the MCP sessions. The Battle fixture owns the higher-level features.
+    const fighter = sheetFor("fighter");
+    const bard = sheetFor("bard");
+    const {
+      resolve,
+      session,
+      subject,
+      beforeRoll,
+      roll,
+      bardId,
+      pushDisposition,
+    } = masteredLightAttack("tactical", "push", "attackDamage", {
+      fighter: fighter.characterId,
+      bard: bard.characterId,
+    });
+    value(
+      root.sessionStore.commitBattleStart({
+        nextBattleState: { tag: "activeBattle", session },
+        characterSessions: [fighter, bard],
+      }),
+    );
+    const hit = [...beforeRoll, roll];
+    const push = triggeredUseDecisionFill(
+      requireHole(resolve(hit), "triggeredUseDecision"),
+      "use",
+    );
+    const damage = damageRollFill(
+      requireHole(resolve([...hit, push]), "rolledDice"),
+      2,
+    );
+    for (const fill of [...hit, push, damage]) {
+      const submitted = handleToolCall(root, "fill_battle_hole", {
+        subject,
+        fill,
+      });
+      expect(
+        submitted,
+        JSON.stringify(jsonContentPayload(submitted)),
+      ).not.toHaveProperty("isError", true);
+    }
+    const wire = value(encodePlaySessionContinuation(root));
+    const reopened = value(
+      decodePlaySessionContinuation(
+        root,
+        seed,
+        value(parseContinuationGraph(JSON.parse(JSON.stringify(wire)))),
+      ),
+    );
+    const current = Schema.decodeUnknownSync(BattleSessionOutputSchema)(
+      jsonContentPayload(handleToolCall(reopened, "read_battle_state", {})),
+    );
+    const frontier = current.envelope?.frontier;
+    assert(frontier?.kind === "interruptDecision");
+    expect(frontier.trigger).toBe("attackDamage");
+    const result = Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
+      jsonContentPayload(
+        handleToolCall(reopened, "fill_battle_hole", {
+          subject,
+          fill: interruptDecisionFill(frontier.decisionHole, {
+            kind: "decline",
+            responderId: bardId,
+          }),
+        }),
+      ),
+    );
+    expect(result.result).toMatchObject({
+      tag: "resolved",
+      shovePushes: [{ targetId: goblinId, disposition: pushDisposition }],
+    });
+    expect(
+      reopened.sessionStore.battleSession?.state.combatants.get(goblinId)?.hp,
+    ).toBe(8);
   });
 
   test("retains the Oni's self-only Invisibility before and after the cast", () => {

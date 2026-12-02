@@ -751,7 +751,7 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
       },
     });
 
-    // The Bonus Action attack offers no triggered use.
+    // A Dagger attack does not offer Graze on its miss.
     expect(
       resolveBattleSubject({
         state: afterQualifyingAttack,
@@ -772,7 +772,8 @@ describe("battle runtime: Light property and Opportunity Attacks", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: "Light Property Bonus Action Attack offers no triggered use.",
+      message:
+        "A triggered use decision names a use the attackMissed outcome did not offer.",
     });
   });
 

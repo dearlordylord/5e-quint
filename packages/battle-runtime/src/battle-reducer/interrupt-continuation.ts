@@ -100,6 +100,7 @@ export function resumeInterruptedProcedure(
     return openAfterDamageSequenceInterruptWindow({
       state,
       subject: continuation.subject,
+      ...optionalProperty("shovePushes", continuation.shovePushes),
       events: continuation.events,
       ...optionalProperty(
         "deferredMarkedSecondary",
@@ -895,8 +896,11 @@ function openAttackDamageAfterDamageSequence(input: {
         attackResolvers: input.attackResolvers,
       }),
     ),
-    byAttackDamageContinuationKind("damageOnly", () =>
-      openAfterDamageSequenceInterruptWindow(common),
+    byAttackDamageContinuationKind("damageOnly", (settled) =>
+      openAfterDamageSequenceInterruptWindow({
+        ...common,
+        ...optionalProperty("shovePushes", settled.shovePushes),
+      }),
     ),
     Match.exhaustive,
   );

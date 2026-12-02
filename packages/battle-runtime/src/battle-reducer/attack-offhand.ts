@@ -4,13 +4,17 @@ import { qualifiedAttackRollMode } from "./attack-roll.ts";
 
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.THROWN_WEAPON_ATTACK
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.martial-arts-attack-projection unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import type { CharacterAttackExecutionSelection } from "../battle-action-options.ts";
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 
@@ -36,6 +40,8 @@ import {
   attackRollOngoingFeatureActivations,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
+  tacticalMasterAttackWithReplacement,
+  tacticalMasterReplacementDecisionHole,
 } from "./attack-roll.ts";
 
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
@@ -107,7 +113,16 @@ import {
 } from "./movement-speed.ts";
 
 import { attackFillSet } from "./attack-fill-set.ts";
-import { triggeredUseFillsArePresent } from "./triggered-use-stage.ts";
+import {
+  triggeredUseFillsArePresent,
+  triggeredUseFillsAtPointIssue,
+  triggeredUseHoleNamesPoint,
+} from "./triggered-use-stage.ts";
+import {
+  participantAfterHitUses,
+  resolveWeaponMasteryDamageDealtUses,
+  resolveWeaponMasteryHitUses,
+} from "./weapon-mastery-uses.ts";
 import { invalidResult } from "./result-helpers.ts";
 
 import {
@@ -128,6 +143,7 @@ import type {
   MartialArtsBonusUnarmedStrikeBattleResolutionInput,
   OffHandAttackBattleResolutionInput,
 } from "../battle-state-execution.ts";
+import { ATTACK_OUTCOME_POINT_EVENTS } from "../battle-state-execution.ts";
 import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
@@ -226,10 +242,10 @@ function bonusActionAttackRollMode(
     : { tag: "invalid", message: landingIssue };
 }
 
-/**
- * The Bonus Action attack's fills. The attack offers no triggered use at any
- * Outcome Point, so a fill for one is invalid.
- */
+const BONUS_ACTION_ATTACK_OUTCOME_POINTS = ATTACK_OUTCOME_POINT_EVENTS.map(
+  (outcome) => ({ attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome }),
+);
+
 function bonusActionAttackFillSet(
   input: BonusActionAttackBattleResolutionInput,
   label: string,
@@ -239,10 +255,26 @@ function bonusActionAttackFillSet(
     input.subject.actorId,
     input.state,
   );
-  return fillSet.tag === "ok" &&
-    triggeredUseFillsArePresent(fillSet.triggeredUseFills)
-    ? { tag: "invalid", message: `${label} offers no triggered use.` }
-    : fillSet;
+  if (fillSet.tag === "invalid") return fillSet;
+  const { triggeredUseFills } = fillSet;
+  if (!triggeredUseFillsArePresent(triggeredUseFills)) return fillSet;
+  if (input.subject.action !== "offHandAttack") {
+    return { tag: "invalid", message: `${label} offers no triggered use.` };
+  }
+  if (
+    fillSet.targetId == null ||
+    fillSet.attackRoll == null ||
+    [...triggeredUseFills.decisions, ...triggeredUseFills.savingThrows].some(
+      ({ holeId }) =>
+        !triggeredUseHoleNamesPoint(holeId, BONUS_ACTION_ATTACK_OUTCOME_POINTS),
+    )
+  ) {
+    return {
+      tag: "invalid",
+      message: "A triggered use fill must follow the roll of this attack.",
+    };
+  }
+  return fillSet;
 }
 
 function resolveBonusActionAttack(
@@ -259,7 +291,7 @@ function resolveBonusActionAttackDamage(
   config: BonusActionAttackConfig,
   settle: SettleAttackDamage,
 ): BattleResolutionResult {
-  const attack = config.attackForInput(
+  const admittedAttack = config.attackForInput(
     input.state,
     input.subject.actorId,
     input.subject,
@@ -269,8 +301,8 @@ function resolveBonusActionAttackDamage(
     input.pendingAttackDamageReductions ?? [];
   const pendingAttackDamageAdditions = input.pendingAttackDamageAdditions ?? [];
   if (
-    attack == null ||
-    !config.prerequisiteMet(input.state, input.subject.actorId, attack)
+    admittedAttack == null ||
+    !config.prerequisiteMet(input.state, input.subject.actorId, admittedAttack)
   ) {
     return invalidResult(
       input.state,
@@ -292,7 +324,7 @@ function resolveBonusActionAttackDamage(
   /* v8 ignore stop -- @preserve */
   if (fillSet.targetId == null) {
     return needsHolesResult(input.state, input.subject, [
-      attackTargetHole(input.state, input.subject.actorId, attack),
+      attackTargetHole(input.state, input.subject.actorId, admittedAttack),
     ]);
   }
   const target = input.state.combatants.get(fillSet.targetId);
@@ -300,7 +332,7 @@ function resolveBonusActionAttackDamage(
     input.state,
     input.subject.actorId,
     fillSet.targetId,
-    attack,
+    admittedAttack,
     fillSet.targetSpatialFacts,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -312,6 +344,35 @@ function resolveBonusActionAttackDamage(
     );
   }
   /* v8 ignore stop -- @preserve */
+  const grantedBy = attackGrantForHostSubject(input.subject);
+  const replacementHole = tacticalMasterReplacementDecisionHole(
+    input.state,
+    input.subject.actorId,
+    admittedAttack,
+    grantedBy,
+  );
+  if (
+    replacementHole !== null &&
+    fillSet.tacticalMasterReplacementDecision === undefined
+  ) {
+    return fillSet.attackRoll == null
+      ? needsHolesResult(input.state, input.subject, [replacementHole])
+      : invalidResult(
+          input.state,
+          "invalidFill",
+          "Tactical Master replacement must be filled before the attack roll.",
+        );
+  }
+  const selection = tacticalMasterAttackWithReplacement({
+    state: input.state,
+    attackerId: input.subject.actorId,
+    attack: admittedAttack,
+    grantedBy,
+    decision: fillSet.tacticalMasterReplacementDecision,
+  });
+  if (selection.tag === "invalid")
+    return invalidResult(input.state, "invalidFill", selection.message);
+  const attack = selection.attack;
   const initialRequiredRollMode = bonusActionAttackRollMode(
     input.state,
     input.subject.actorId,
@@ -412,6 +473,12 @@ function resolveBonusActionAttackDamage(
   }
   /* v8 ignore stop -- @preserve */
   const attacker = input.state.combatants.get(input.subject.actorId);
+  if (attacker === undefined)
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      `${label} attacker is no longer available.`,
+    );
   const criticalThreshold = criticalThresholdForAttack(attacker, attack);
   const targetArmorClass = armorClassAgainstAttack(
     input.state,
@@ -594,7 +661,10 @@ function resolveBonusActionAttackDamage(
         continuation: {
           kind: "replay",
           subject: input.subject,
-          fills: attackFillsForAttackHitReplay(input.fills),
+          fills: attackFillsForAttackHitReplay(
+            input.fills,
+            fillSet.tacticalMasterReplacementDecision,
+          ),
         },
       },
       input.handledInterruptTrigger,
@@ -616,6 +686,45 @@ function resolveBonusActionAttackDamage(
     return remarkableAthleteMovement.result;
   }
   attackRolledState = remarkableAthleteMovement.state;
+  const rollPointIssue = triggeredUseFillsAtPointIssue(
+    fillSet.triggeredUseFills,
+    { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackMissed" },
+    [],
+    [],
+  );
+  if (rollPointIssue !== null)
+    return invalidResult(input.state, "invalidFill", rollPointIssue);
+  const prematureDamageUseIssue = triggeredUseFillsAtPointIssue(
+    fillSet.triggeredUseFills,
+    { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackDamageDealt" },
+    [],
+    [],
+  );
+  if ((!hit || fillSet.damageRoll == null) && prematureDamageUseIssue !== null)
+    return invalidResult(input.state, "invalidFill", prematureDamageUseIssue);
+  const masteryAttacker = participantAfterHitUses(attackRolledState, attacker);
+  const masteryInput = {
+    attack,
+    grantedBy,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    fills: fillSet.triggeredUseFills,
+  };
+  const hitUses =
+    input.subject.action !== "offHandAttack"
+      ? { tag: "ok" as const, state: attackRolledState, shovePushes: [] }
+      : resolveWeaponMasteryHitUses({
+          ...masteryInput,
+          state: attackRolledState,
+          attacker: masteryAttacker,
+          target: participantAfterHitUses(attackRolledState, target),
+          hit,
+          targetSpatialFacts: fillSet.targetSpatialFacts,
+        });
+  if (hitUses.tag === "invalid")
+    return invalidResult(input.state, "invalidFill", hitUses.message);
+  if (hitUses.tag === "needsHoles")
+    return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
+  attackRolledState = hitUses.state;
   if (hit && fillSet.damageRoll == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (fillSet.sourceDamageRollPenaltyRolls.length > 0) {
@@ -779,7 +888,7 @@ function resolveBonusActionAttackDamage(
       pendingAttackDamageReductions,
     );
     const spellReduction = applyAvailableSpellDamageReduction(
-      target,
+      participantAfterHitUses(attackRolledState, target),
       damageAmountByTypeEntriesToMap(
         attackDamageEventEntries(reducedDamageEvent),
       ),
@@ -888,6 +997,7 @@ function resolveBonusActionAttackDamage(
           critical,
           continuation: {
             kind: "damageOnly",
+            ...nonEmptyArrayProperty("shovePushes", hitUses.shovePushes),
             concentrationSavingThrows: fillSet.concentrationSavingThrows,
             saveGatedConditionWithRepeatDamageRepeatSaves:
               fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
@@ -910,6 +1020,12 @@ function resolveBonusActionAttackDamage(
       input.handledInterruptTrigger,
     );
     if (attackDamageReactionWindow !== null) {
+      if (prematureDamageUseIssue !== null)
+        return invalidResult(
+          input.state,
+          "invalidFill",
+          prematureDamageUseIssue,
+        );
       const spent = spendOffHandBonusAction(attackDamageReactionWindow.state);
       return spent.tag === "invalid"
         ? spent
@@ -1004,8 +1120,26 @@ function resolveBonusActionAttackDamage(
       return invalidResult(input.state, "invalidFill", damaged.message);
     if (damaged.tag === "needsHoles")
       return needsHolesResult(input.state, input.subject, damaged.holes);
+    const damageUses =
+      input.subject.action !== "offHandAttack"
+        ? { tag: "ok" as const, state: damaged.state }
+        : resolveWeaponMasteryDamageDealtUses({
+            ...masteryInput,
+            state: damaged.state,
+            attacker: masteryAttacker,
+            target,
+            damageAmount,
+          });
+    if (damageUses.tag === "invalid")
+      return invalidResult(input.state, "invalidFill", damageUses.message);
+    if (damageUses.tag === "needsHoles")
+      return needsHolesResult(
+        spellReducedState,
+        input.subject,
+        damageUses.holes,
+      );
     const cunningStrike = resolveCunningStrikeAfterAttackDamage({
-      state: damaged.state,
+      state: damageUses.state,
       selected: selectedCunningStrike,
       savingThrow: fillSet.cunningStrikeSavingThrow,
       movement: fillSet.cunningStrikeMovement,
@@ -1036,17 +1170,25 @@ function resolveBonusActionAttackDamage(
         damageSourceId: input.subject.actorId,
       }),
     };
-    if (damaged.deferredMarkedSecondary !== undefined)
+    if (
+      damaged.deferredMarkedSecondary !== undefined ||
+      hitUses.shovePushes.length > 0
+    ) {
       return openAfterDamageSequenceInterruptWindow({
         state: spent.state,
         subject: input.subject,
         events: [event],
-        deferredMarkedSecondary: damaged.deferredMarkedSecondary,
+        ...optionalProperty(
+          "deferredMarkedSecondary",
+          damaged.deferredMarkedSecondary,
+        ),
+        ...nonEmptyArrayProperty("shovePushes", hitUses.shovePushes),
         objectDamages: [],
         objectIgnitions: [],
         droppedObjects: [],
         handledInterruptTrigger: input.handledInterruptTrigger,
       });
+    }
     return (
       maybeOpenInterruptWindow(
         spent.state,

@@ -883,6 +883,7 @@ export type BattleAttackDamageInterruptionContinuationFacts = {
 export type BattleAttackDamageInterruptionContinuation =
   | (BattleAttackDamageInterruptionContinuationFacts & {
       readonly kind: "damageOnly";
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     })
   | (BattleAttackDamageInterruptionContinuationFacts & {
       readonly kind: "primaryAttackDamage";
@@ -1057,6 +1058,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
     | {
         readonly kind: "afterDamageSequence";
         readonly subject: BattleSubject;
+        readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
         readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
         readonly objectDamages: readonly BattleObjectDamageOutcome[];

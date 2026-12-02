@@ -144,6 +144,10 @@ export function damageAmountByTypeEntriesAfterScalarReduction(
 
 export function attackFillsForAttackHitReplay(
   fills: readonly BattleFill[],
+  acceptedMasteryReplacement?: Extract<
+    BattleFill,
+    { readonly kind: "unitFeatureDecision" }
+  >,
 ): readonly BattleFill[] {
   return fills.filter(
     (fill) =>
@@ -151,6 +155,7 @@ export function attackFillsForAttackHitReplay(
       fill.kind === "targetSpatialFacts" ||
       fill.kind === "attackRoll" ||
       fill.kind === "weaponDropPosition" ||
+      fill === acceptedMasteryReplacement ||
       (fill.kind === "damageTypeChoice" &&
         fill.holeId === FRENZY_DAMAGE_TYPE_HOLE_ID),
   );

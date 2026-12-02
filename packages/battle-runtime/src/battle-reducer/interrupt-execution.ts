@@ -7,6 +7,7 @@ import {
   DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
   type BattleAfterDamageSequence,
   type BattleMarkedSecondaryAfterPrimaryFrame,
+  type BattleShovePushOutcome,
 } from "../battle-state-execution.ts";
 import { isReadiedWeaponChangeActionSubject } from "../battle-subjects.ts";
 import {
@@ -23,6 +24,7 @@ import {
   optionalProperty,
 } from "../optional-property.ts";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { Match, Option } from "effect";
 import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
@@ -221,6 +223,7 @@ type AfterDamageSequenceContinuation =
   | {
       readonly kind: "ordinary";
       readonly subject: BattleSubject;
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     }
   | {
       readonly kind: "primaryAttackFollowUp";
@@ -247,6 +250,7 @@ const byAfterDamageSequenceContinuationKind = Match.discriminator("kind");
 export function openAfterDamageSequenceInterruptWindow(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
+  readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
   readonly events: readonly BattleAfterDamageEvent[];
   readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
@@ -265,7 +269,11 @@ export function openAfterDamageSequenceInterruptWindow(input: {
     objectIgnitions: input.objectIgnitions,
     droppedObjects: input.droppedObjects,
     handledInterruptTrigger: input.handledInterruptTrigger,
-    continuation: { kind: "ordinary", subject: input.subject },
+    continuation: {
+      kind: "ordinary",
+      subject: input.subject,
+      ...optionalProperty("shovePushes", input.shovePushes),
+    },
   });
 }
 
@@ -323,13 +331,14 @@ function openAfterDamageSequenceInterruptWindowInternal(
       );
     }
     return Match.value(input.continuation).pipe(
-      byAfterDamageSequenceContinuationKind("ordinary", () => ({
+      byAfterDamageSequenceContinuationKind("ordinary", (continuation) => ({
         tag: "resolved" as const,
         state: input.state,
         snapshot: snapshotBattle(input.state),
         ...nonEmptyArrayProperty("objectDamages", input.objectDamages),
         ...nonEmptyArrayProperty("objectIgnitions", input.objectIgnitions),
         ...nonEmptyArrayProperty("droppedObjects", input.droppedObjects),
+        ...optionalProperty("shovePushes", continuation.shovePushes),
       })),
       byAfterDamageSequenceContinuationKind(
         "primaryAttackFollowUp",
@@ -386,6 +395,7 @@ function retainedAfterDamageSequence(
       objectDamages: input.objectDamages,
       objectIgnitions: input.objectIgnitions,
       droppedObjects: input.droppedObjects,
+      ...optionalProperty("shovePushes", continuation.shovePushes),
     })),
     byAfterDamageSequenceContinuationKind(
       "primaryAttackFollowUp",
@@ -466,7 +476,11 @@ export function resumeMarkedSecondaryAfterPrimary(
 ): BattleResolutionResult {
   const completion: AfterDamageSequenceContinuation =
     continuation.kind === "afterDamageSequence"
-      ? { kind: "ordinary", subject: continuation.subject }
+      ? {
+          kind: "ordinary",
+          subject: continuation.subject,
+          ...optionalProperty("shovePushes", continuation.shovePushes),
+        }
       : { ...continuation, kind: "primaryAttackFollowUp", attackResolvers };
   return resolveMarkedSecondaryAfterPrimary(
     {

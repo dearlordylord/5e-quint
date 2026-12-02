@@ -1,5 +1,10 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
+import { masteredLightAttack } from "./light-weapon-mastery.test-support.ts";
+import {
+  requireSpellDamageReductionHole,
+  withResistanceEffect,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { HEROIC_INSPIRATION_AVAILABLE } from "@dnd/shared/game-facts";
 import {
@@ -22,6 +27,7 @@ import {
 import { Result } from "effect";
 import {
   characterBattleFeatureInitForTest,
+  battleResolutionHolesForTest,
   startBattleRight,
   startBattleSessionRight,
   requireResolved,
@@ -3560,3 +3566,163 @@ describe("battle runtime: Weapon Mastery", () => {
     });
   });
 });
+
+test("a mastered Light Club offers Slow only after a hit deals damage", () => {
+  const { resolve, beforeRoll, roll } = masteredLightAttack("selected");
+  const hit = [...beforeRoll, roll];
+  const damageRoll = damageRollFill(requireHole(resolve(hit), "rolledDice"), 2);
+  const damage = [...hit, damageRoll];
+  const asked = resolve(damage);
+  const slow = requireHole(asked, "triggeredUseDecision");
+  expect(slow).toMatchObject({
+    label: "Use Slow",
+    point: { attackRollHoleId: roll.holeId, outcome: "attackDamageDealt" },
+  });
+  expect(asked.snapshot.combatants).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ combatantId: goblinId, hp: 10 }),
+    ]),
+  );
+  const use = triggeredUseDecisionFill(slow, "use");
+  expect(resolve([...beforeRoll, use])).toMatchObject({ tag: "invalid" });
+  expect(resolve([...hit, use])).toMatchObject({ tag: "invalid" });
+  const applied = requireResolved(resolve([...damage, use]));
+  const declined = requireResolved(
+    resolve([...damage, triggeredUseDecisionFill(slow, "decline")]),
+  );
+  for (const settled of [applied, declined]) {
+    expect(settled.state.combatants.get(goblinId)?.hp).toBe(8);
+    expect(settled.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+  }
+  expect(applied.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
+    expect.objectContaining({
+      kind: "speedModifier",
+      overlap: { kind: "reductionCap", feature: "weaponMasterySlow" },
+    }),
+  );
+  expect(declined.state.combatants.get(goblinId)?.activeEffects).toEqual([]);
+
+  const unselected = masteredLightAttack("unselected");
+  const unselectedHit = [...unselected.beforeRoll, unselected.roll];
+  const unselectedDamage = [
+    ...unselectedHit,
+    damageRollFill(
+      requireHole(unselected.resolve(unselectedHit), "rolledDice"),
+      2,
+    ),
+  ];
+  expect(unselected.resolve(unselectedDamage)).toMatchObject({
+    tag: "resolved",
+  });
+  expect(unselected.resolve([...unselectedDamage, use])).toMatchObject({
+    tag: "invalid",
+  });
+});
+
+test("a mastered Light Club offers no Slow when its hit deals zero damage", () => {
+  const { session, subject, beforeRoll, roll } =
+    masteredLightAttack("selected");
+  const state = withResistanceEffect(
+    session.state,
+    goblinId,
+    "bludgeoning",
+    false,
+  );
+  const resolve = (
+    fills: Parameters<typeof resolveBattleSubject>[0]["fills"],
+  ) => resolveBattleSubject({ state, subject, fills });
+  const hit = [...beforeRoll, roll];
+  const damage = [
+    ...hit,
+    damageRollFill(requireHole(resolve(hit), "rolledDice"), 2),
+  ];
+  const reduction = requireSpellDamageReductionHole(
+    battleResolutionHolesForTest(resolve(damage)),
+  );
+  const settled = requireResolved(
+    resolve([...damage, damageRollFillWithGroups(reduction, [[2]])]),
+  );
+  expect(settled.state.combatants.get(goblinId)?.hp).toBe(10);
+  expect(settled.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+});
+
+test("a Light attack can use Tactical Master to replace Club Slow with Push", () => {
+  const { resolve, beforeRoll, roll, pushDisposition } = masteredLightAttack(
+    "tactical",
+    "push",
+  );
+  const hit = [...beforeRoll, roll];
+  const push = requireHole(resolve(hit), "triggeredUseDecision");
+  expect(push).toMatchObject({
+    label: "Use Push",
+    point: { attackRollHoleId: roll.holeId, outcome: "attackHit" },
+  });
+  for (const choice of ["use", "decline"] as const) {
+    const prefix = [...hit, triggeredUseDecisionFill(push, choice)];
+    const damage = damageRollFill(
+      requireHole(resolve(prefix), "rolledDice"),
+      2,
+    );
+    const settled = requireResolved(resolve([...prefix, damage]));
+    expect(settled.shovePushes).toEqual(
+      choice === "use"
+        ? [{ targetId: goblinId, disposition: pushDisposition }]
+        : undefined,
+    );
+  }
+});
+
+test("a Light attack can use Tactical Master to replace Club Slow with automatic Sap", () => {
+  const { resolve, beforeRoll, roll } = masteredLightAttack("tactical", "sap");
+  const hit = [...beforeRoll, roll];
+  const settled = requireResolved(
+    resolve([
+      ...hit,
+      damageRollFill(requireHole(resolve(hit), "rolledDice"), 2),
+    ]),
+  );
+  expect(settled.state.combatants.get(goblinId)?.activeEffects).toContainEqual(
+    expect.objectContaining({
+      kind: "nextAttackRollBySelf",
+      mode: "disadvantage",
+    }),
+  );
+});
+
+test.each(["attackDamage", "afterDamage"] as const)(
+  "a Light Club Push survives a %s Reaction and damage settles once",
+  (reaction) => {
+    const { resolve, beforeRoll, roll, pushDisposition, bardId } =
+      masteredLightAttack("tactical", "push", reaction);
+    const hit = [...beforeRoll, roll];
+    const push = requireHole(resolve(hit), "triggeredUseDecision");
+    const prefix = [...hit, triggeredUseDecisionFill(push, "use")];
+    const pending = resolve([
+      ...prefix,
+      damageRollFill(requireHole(resolve(prefix), "rolledDice"), 2),
+    ]);
+    if (pending.tag !== "needsHoles")
+      throw new Error("Expected an interrupt after accepting the Push.");
+    const checkpoint = pending.frontier;
+    if (checkpoint.kind !== "interruptDecision")
+      throw new Error("Expected a Reaction decision frontier.");
+    expect(checkpoint.trigger).toBe(reaction);
+    expect(pending.state.combatants.get(goblinId)?.hp).toBe(
+      reaction === "attackDamage" ? 10 : 8,
+    );
+    const settled = requireResolved(
+      resolveBattleInterrupt({
+        state: pending.state,
+        fill: interruptDecisionFill(checkpoint.decisionHole, {
+          kind: "decline",
+          responderId: reaction === "attackDamage" ? bardId : wizardId,
+        }),
+      }),
+    );
+    expect(settled.shovePushes).toEqual([
+      { targetId: goblinId, disposition: pushDisposition },
+    ]);
+    expect(settled.state.combatants.get(goblinId)?.hp).toBe(8);
+    expect(settled.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+  },
+);
