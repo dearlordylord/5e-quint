@@ -205,8 +205,8 @@ This metric is a separate seed for spell-level-6 pressure only. It belongs to th
 
 ### Level-12 Class/Subclass Mining Rows by Disposition
 
-- catalog-installed-owner-evidence-present: 1
-- class-progression-follow-up-required: 11
+- catalog-installed-owner-evidence-present: 2
+- class-progression-follow-up-required: 10
 - non-runtime: 12
 
 ### Level-3 Class/Subclass Rows by Category

@@ -45,14 +45,14 @@
       "spell-level": 791
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 656,
+      "accepted": 657,
       "accepted-no-battle-effect": 507,
       "battle-runtime-required": 47,
-      "owner-evidence-required": 55
+      "owner-evidence-required": 54
     },
     "rowsByCatalogAdmission": {
-      "installed": 1047,
-      "not-installed": 218
+      "installed": 1048,
+      "not-installed": 217
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 244,
@@ -67,10 +67,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
-      "catalog-installed-owner-evidence-present": 660,
+      "catalog-installed-owner-evidence-present": 661,
       "catalog-installed-owner-evidence-required": 1,
       "catalog-only/dead-for-now": 324,
-      "class-progression-follow-up-required": 22,
+      "class-progression-follow-up-required": 21,
       "missing-authored-record": 47,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 156
@@ -113,9 +113,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 112,
+      "not-recorded": 111,
       "profile-subset-supported": 138,
-      "supported-profile": 389,
+      "supported-profile": 390,
       "unsupported-profile": 626
     }
   },
@@ -10351,7 +10351,7 @@
         "sourceInventoryRowId": "srd521:classes:level-12:class-feature-grant:ranger_ability_score_improvement",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "relatedSources": [
         {
           "kind": "dedicated-rule-text",
@@ -10371,22 +10371,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l12.json",
+          "state": "authored-record-present",
+          "unitId": "ranger_ability_score_improvement_l12"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "selection-grant-container",
+          "owner": "character-creation-runtime class-feature feat choice plus selected feat Unit profiles",
+          "reason": "This class feature grants a feat choice. The selected feat Unit owns its effects.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "ranger_ability_score_improvement_l12"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },

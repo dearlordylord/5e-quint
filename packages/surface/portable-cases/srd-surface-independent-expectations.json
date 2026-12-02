@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "56ee9bafa4cd63267c389c404970c80e72acd33e4c78757f1c2210160b5fec06",
+      "inputSha256": "8dbd8c6e014b97bbfaa0573b2a6689eb6b3c2ed2be33d79bb0e7db484ea2db6d",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "5846e558a82500a1f33ee405eaa46b810ceaf47f07d0f64df83f8aacd14e5a22",
+      "inputSha256": "55f4e217f633bd9efd87bf5b4598461b4d4de456d4d069168044581f08bc1e34",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1923,6 +1923,13 @@
             "path": "$.units[7].featureGrants[9].unitId",
             "targetKind": "unit",
             "targetId": "ranger_tireless",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[7].featureGrants[10].unitId",
+            "targetKind": "unit",
+            "targetId": "ranger_ability_score_improvement_l12",
             "relation": "unit-reference"
           },
           {

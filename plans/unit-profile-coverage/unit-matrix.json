@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 559,
-      "numerator": 415,
-      "percent": "74.2%"
+      "denominator": 560,
+      "numerator": 416,
+      "percent": "74.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 647,
-      "numerator": 470,
-      "percent": "72.6%"
+      "denominator": 648,
+      "numerator": 471,
+      "percent": "72.7%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,16 +59,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 471
+      "value": 472
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 258,
-      "numerator": 246,
-      "percent": "95.3%"
+      "denominator": 259,
+      "numerator": 247,
+      "percent": "95.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 471,
-      "numerator": 471,
+      "denominator": 472,
+      "numerator": 472,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -92,9 +92,9 @@
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 242,
+      "denominator": 243,
       "numerator": 199,
-      "percent": "82.2%"
+      "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
       "denominator": 181,
@@ -107,14 +107,14 @@
       "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 220,
+      "denominator": 221,
       "numerator": 206,
-      "percent": "93.6%"
+      "percent": "93.2%"
     },
     "supportedProfileCoverage": {
-      "denominator": 416,
-      "numerator": 258,
-      "percent": "62%"
+      "denominator": 417,
+      "numerator": 259,
+      "percent": "62.1%"
     }
   },
   "metricSemantics": [
@@ -12720,9 +12720,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 242,
+          "denominator": 243,
           "numerator": 199,
-          "percent": "82.2%"
+          "percent": "81.9%"
         }
       },
       "units": [
@@ -17337,6 +17337,26 @@
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
               "qntOwners": []
+            }
+          ],
+          "unitId": "ranger_ability_score_improvement_l12"
+        },
+        {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
+                  "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
+                  "runtime": "character-creation",
+                  "status": "covered",
+                  "title": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior"
+                }
+              ],
+              "profileId": "character-creation.class-feature-feat-choice",
+              "profileKind": "character-creation",
+              "qntOwners": []
             },
             {
               "joinStatus": "covered",
@@ -19499,7 +19519,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 17,
+    "rowCount": 18,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -19534,6 +19554,23 @@
           "tag": "supported-profile"
         },
         "unitId": "fighter_two_extra_attacks"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l12.json",
+        "support": {
+          "profileIds": [
+            "character-creation.class-feature-feat-choice"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "ranger_ability_score_improvement_l12"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -24917,17 +24954,17 @@
         "unsupportedOrOtherUnits": 76
       },
       {
-        "executableUnitDenominator": 135,
-        "installedUnitDenominator": 135,
+        "executableUnitDenominator": 136,
+        "installedUnitDenominator": 136,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 190,
+        "profileFactDenominator": 191,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 98,
-        "selectedIdentityReplayGapUnits": 4,
+        "selectedIdentityReplayDenominator": 99,
+        "selectedIdentityReplayGapUnits": 5,
         "selectedIdentityReplayWitnessUnits": 94,
-        "supportedProfileUnits": 123,
+        "supportedProfileUnits": 124,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -31079,6 +31116,61 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_wholeness_of_body.json",
       "unitId": "monk_wholeness_of_body"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "selection-grant-container",
+          "owner": "character-creation-runtime class-feature feat choice plus selected feat Unit profiles",
+          "reason": "This class feature grants a feat choice. The selected feat Unit owns its effects."
+        },
+        "profileIds": [
+          "character-creation.class-feature-feat-choice"
+        ],
+        "supportedMechanics": [
+          "Earned Ranger level 12 requires a qualifying feat choice from the authored Ability Score Improvement grant.",
+          "The public typed advancement route records the selected repeatable Ability Score Improvement feat and applies the chosen score increase."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "RANGER-12-ABILITY-SCORE-IMPROVEMENT"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-feat-choice",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature grant_feat records plus Character Draft Unit-backed selections; selected feat execution remains owned by the selected feat Unit profile.",
+          "taskRefs": [
+            "AT-L1-03S"
+          ],
+          "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l12.json",
+      "unitId": "ranger_ability_score_improvement_l12"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

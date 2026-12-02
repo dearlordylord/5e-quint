@@ -56,10 +56,10 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | Disposition | Rows |
 | --- | ---: |
 | catalog-authored-review-required | 52 |
-| catalog-installed-owner-evidence-present | 663 |
+| catalog-installed-owner-evidence-present | 664 |
 | catalog-installed-owner-evidence-required | 1 |
 | catalog-only/dead-for-now | 331 |
-| class-progression-follow-up-required | 53 |
+| class-progression-follow-up-required | 52 |
 | missing-authored-record | 60 |
 | missing-authored-runtime-closed | 23 |
 | non-runtime | 192 |
@@ -68,26 +68,26 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Catalog state | Rows |
 | --- | ---: |
-| installed | 1093 |
-| not-installed | 282 |
+| installed | 1094 |
+| not-installed | 281 |
 
 ### Unit Profile Disposition
 
 | Unit profile disposition | Rows |
 | --- | ---: |
-| not-recorded | 176 |
+| not-recorded | 175 |
 | profile-subset-supported | 140 |
-| supported-profile | 390 |
+| supported-profile | 391 |
 | unsupported-profile | 669 |
 
 ### Battle Readiness Snapshot
 
 | Battle readiness status | Rows |
 | --- | ---: |
-| accepted | 659 |
+| accepted | 660 |
 | accepted-no-battle-effect | 550 |
 | battle-runtime-required | 60 |
-| owner-evidence-required | 106 |
+| owner-evidence-required | 105 |
 
 ## Later-Frontier Spell Pressure Summary
 
@@ -697,7 +697,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Fighter Ability Score Improvement | level-12 | character-level | class feature | `fighter_ability_score_improvement_l4` | `.references/srd-5.2.1/classes.md:4722` | dedicated-rule-text: .references/srd-5.2.1/classes.md:4822 | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | selection-grant-container: Character Creation feat grant occurrences plus selected feat Unit profiles | Owner-specific operational evidence is classified and present. |
 | Monk Ability Score Improvement | level-12 | character-level | class feature | `monk_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:5055` | dedicated-rule-text: .references/srd-5.2.1/classes.md:5186 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Paladin Ability Score Improvement | level-12 | character-level | class feature | `paladin_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:5508` | dedicated-rule-text: .references/srd-5.2.1/classes.md:5682 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
-| Ranger Ability Score Improvement | level-12 | character-level | class feature | `ranger_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:6285` | dedicated-rule-text: .references/srd-5.2.1/classes.md:6445 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
+| Ranger Ability Score Improvement | level-12 | character-level | class feature | `ranger_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:6285` | dedicated-rule-text: .references/srd-5.2.1/classes.md:6445 | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | selection-grant-container: character-creation-runtime class-feature feat choice plus selected feat Unit profiles | Owner-specific operational evidence is classified and present. |
 | Rogue Ability Score Improvement | level-12 | character-level | class feature | `rogue_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:6976` | dedicated-rule-text: .references/srd-5.2.1/classes.md:7067 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Sorcerer Ability Score Improvement | level-12 | character-level | class feature | `sorcerer_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:7449` | dedicated-rule-text: .references/srd-5.2.1/classes.md:7700 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Warlock Ability Score Improvement | level-12 | character-level | class feature | `warlock_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:8869` | dedicated-rule-text: .references/srd-5.2.1/classes.md:9006 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |

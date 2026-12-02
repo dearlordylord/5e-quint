@@ -1,3 +1,4 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection RANGER-12-ABILITY-SCORE-IMPROVEMENT ranger_ability_score_improvement_l12
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE ranger_superior_hunters_prey
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING ranger_favored_enemy
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-585 ranger_defensive_tactics
@@ -9,7 +10,11 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test table-caller.marked-creature-defenses
 // RAW: .references/srd-5.2.1/classes.md:6813-6816,6825-6832.
 import { describe, expect, test } from "vitest";
-import { unitId, statBlockId } from "@dnd/shared/game-facts";
+import {
+  characterClassLevel,
+  unitId,
+  statBlockId,
+} from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { movementFeet } from "@dnd/shared/types";
 import {
@@ -256,6 +261,70 @@ describe("Hunter Ranger public SDK route", () => {
     expect(settled.spellSlotExpenditures).toEqual(
       advanced.sheet.spellSlotExpenditures,
     );
+  });
+
+  test("earned Ranger 12 grants one qualifying feat choice and keeps spellcasting progression", () => {
+    const before = ranger("escape_the_horde", 11).sheet.build;
+    const classUnitId = Result.getOrThrow(
+      classUnitIdFromUnitId({
+        unitLibrary,
+        classUnitId: unitId("class_ranger"),
+      }),
+    );
+    const featureUnitId = unitId("ranger_ability_score_improvement_l12");
+    const selectedFeatUnitId = unitId("feat_ability_score_improvement");
+    const levelGain = {
+      tag: "classLevelGainWithListPreparedSpellcasting",
+      classUnitId,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+      preparedSpellcasting: { gainedPreparedSpells: [] },
+    } as const;
+    expect(
+      advanceCharacterBuildClassLevel({
+        build: before,
+        unitLibrary,
+        levelGain,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { code: "invalidFeatChoiceGains" },
+    });
+
+    const advanced = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build: before,
+        unitLibrary,
+        levelGain: {
+          ...levelGain,
+          gainedChoices: [
+            {
+              kind: "feat",
+              featureUnitId,
+              grantLevel: characterClassLevel(12),
+              selectedFeatUnitId,
+              abilityScoreIncreaseOptionId: creationChoiceOptionId(
+                "ability_score:wis:+2:max20",
+              ),
+            },
+          ],
+        },
+      }),
+    );
+    expect(advanced.abilityScores.wis).toBe(before.abilityScores.wis + 2);
+    expect(
+      advanced.features.filter(
+        (feature) =>
+          feature.kind === "selectedClassChoice" &&
+          feature.selectedFromUnitId === featureUnitId,
+      ),
+    ).toEqual([
+      {
+        kind: "selectedClassChoice",
+        unitId: selectedFeatUnitId,
+        selectedFromUnitId: featureUnitId,
+      },
+    ]);
+    expect(advanced.spellcasting).toEqual(before.spellcasting);
   });
 
   test("earned Ranger 11 applies Superior Hunter's Prey to damage from its Hunter's Mark", () => {

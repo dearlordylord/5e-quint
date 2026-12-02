@@ -13,6 +13,7 @@
   , { level = 8, unitId = "ranger_ability_score_improvement_l8" }
   , { level = 9, unitId = "ranger_expertise" }
   , { level = 10, unitId = "ranger_tireless" }
+  , { level = 12, unitId = "ranger_ability_score_improvement_l12" }
   ]
 , hitPointDie = 10
 , id = "class_ranger"
@@ -181,6 +182,15 @@
         ]
       }
     , { atLevel = 11
+      , cantripCount = 0
+      , preparedSpellCount = 10
+      , spellSlots =
+        [ { count = 4, spellLevel = 1 }
+        , { count = 3, spellLevel = 2 }
+        , { count = 3, spellLevel = 3 }
+        ]
+      }
+    , { atLevel = 12
       , cantripCount = 0
       , preparedSpellCount = 10
       , spellSlots =

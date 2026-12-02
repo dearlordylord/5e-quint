@@ -3275,6 +3275,10 @@
               {
                 "unitId": "ranger_tireless",
                 "level": 10
+              },
+              {
+                "unitId": "ranger_ability_score_improvement_l12",
+                "level": 12
               }
             ],
             "multiclassProficiencies": {
@@ -3676,6 +3680,25 @@
                 },
                 {
                   "atLevel": 11,
+                  "cantripCount": 0,
+                  "preparedSpellCount": 10,
+                  "spellSlots": [
+                    {
+                      "spellLevel": 1,
+                      "count": 4
+                    },
+                    {
+                      "spellLevel": 2,
+                      "count": 3
+                    },
+                    {
+                      "spellLevel": 3,
+                      "count": 3
+                    }
+                  ]
+                },
+                {
+                  "atLevel": 12,
                   "cantripCount": 0,
                   "preparedSpellCount": 10,
                   "spellSlots": [
@@ -9858,6 +9881,28 @@
               "section": "classes.md:5274-5278"
             },
             "rulesExcerpt": "#### Level 6: Wholeness of Body\n\nYou gain the ability to heal yourself. As a Bonus Action, you can roll your Martial Arts die. You regain a number of Hit Points equal to the number rolled plus your Wisdom modifier (minimum of 1 Hit Point regained).\n\nYou can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest."
+          },
+          {
+            "id": "ranger_ability_score_improvement_l12",
+            "name": "Ability Score Improvement",
+            "kind": "class_feature",
+            "acquiredAtLevel": 12,
+            "className": "ranger",
+            "mechanics": {
+              "family": "passive",
+              "grants": [
+                {
+                  "kind": "grant_feat",
+                  "category": "general",
+                  "openFallback": "any_qualifying_feat"
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md:6445-6447"
+            },
+            "rulesExcerpt": "#### Level 4: Ability Score Improvement\n\nYou gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Ranger levels 8, 12, and 16."
           },
           {
             "id": "ranger_ability_score_improvement_l4",
@@ -107756,6 +107801,10 @@
               {
                 "unitId": "ranger_tireless",
                 "level": 10
+              },
+              {
+                "unitId": "ranger_ability_score_improvement_l12",
+                "level": 12
               }
             ],
             "multiclassProficiencies": {
@@ -108157,6 +108206,25 @@
                 },
                 {
                   "atLevel": 11,
+                  "cantripCount": 0,
+                  "preparedSpellCount": 10,
+                  "spellSlots": [
+                    {
+                      "spellLevel": 1,
+                      "count": 4
+                    },
+                    {
+                      "spellLevel": 2,
+                      "count": 3
+                    },
+                    {
+                      "spellLevel": 3,
+                      "count": 3
+                    }
+                  ]
+                },
+                {
+                  "atLevel": 12,
                   "cantripCount": 0,
                   "preparedSpellCount": 10,
                   "spellSlots": [
@@ -113698,6 +113766,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[7].featureGrants[10].unitId",
+              "targetKind": "unit",
+              "targetId": "ranger_ability_score_improvement_l12",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "rogue_expertise",
@@ -116373,6 +116448,13 @@
               "path": "$.units[7].featureGrants[9].unitId",
               "targetKind": "unit",
               "targetId": "ranger_tireless",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[7].featureGrants[10].unitId",
+              "targetKind": "unit",
+              "targetId": "ranger_ability_score_improvement_l12",
               "relation": "unit-reference"
             },
             {
