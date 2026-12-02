@@ -174,7 +174,12 @@ describe("Character Sheet runtime / healing and rest benefit spells", () => {
         sheet: fighter,
         unitLibrary,
         hpGate: "requiresShortRestStartHp",
-        arcaneRecovery: { refundSpellSlots: [] },
+        spellSlotRecoveries: [
+          {
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            refundSpellSlots: [],
+          },
+        ],
       }),
     ).toMatchObject({ _tag: "Failure" });
   });
@@ -199,11 +204,14 @@ describe("Character Sheet runtime / healing and rest benefit spells", () => {
         sheet: wizard,
         unitLibrary,
         hpGate: "requiresShortRestStartHp",
-        arcaneRecovery: {
-          refundSpellSlots: [
-            { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
-          ],
-        },
+        spellSlotRecoveries: [
+          {
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            refundSpellSlots: [
+              { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+            ],
+          },
+        ],
       }),
     );
 

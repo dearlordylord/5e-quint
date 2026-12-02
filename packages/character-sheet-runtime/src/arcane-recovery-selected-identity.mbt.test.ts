@@ -40,7 +40,7 @@ type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const WIZARD_ARCANE_RECOVERY_UNIT_ID = "wizard_arcane_recovery";
 const ARCANE_RECOVERY_PACT_SLOT_REJECTION =
-  "Arcane Recovery cannot refund more Spell Slots than are expended.";
+  "Recovery cannot refund more Spell Slots than are expended.";
 
 const arcaneRecoverySelectedIdentityDriverSchema = {
   init: {},
@@ -270,11 +270,14 @@ function recoverSecondLevelSpellSlotProjection(): Extract<
     completeShortRest({
       sheet,
       unitLibrary,
-      arcaneRecovery: {
-        refundSpellSlots: [
-          { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
-        ],
-      },
+      spellSlotRecoveries: [
+        {
+          featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+          refundSpellSlots: [
+            { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+          ],
+        },
+      ],
     }),
   );
   return {
@@ -333,11 +336,14 @@ function rejectPactSlotArcaneRecoveryProjection(): Extract<
   const result = completeShortRest({
     sheet,
     unitLibrary,
-    arcaneRecovery: {
-      refundSpellSlots: [
-        { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
-      ],
-    },
+    spellSlotRecoveries: [
+      {
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+        refundSpellSlots: [
+          { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+        ],
+      },
+    ],
   });
   if (Result.isSuccess(result)) {
     throw new Error("Expected Arcane Recovery to reject Pact Slot recovery.");
@@ -391,7 +397,13 @@ function arcaneRecoverySheet(input: {
       ],
       pactSlots: { expended: resourceCount(input.pactSlotsExpended) },
       restFeatureUses: input.arcaneRecoveryUsedSinceLongRest
-        ? [{ tag: "arcaneRecovery", usedSinceLongRest: true }]
+        ? [
+            {
+              tag: "spellSlotRecovery",
+              featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+              usedSinceLongRest: true,
+            },
+          ]
         : [],
     }),
   );
@@ -524,7 +536,10 @@ function expectArcaneRecoveryUsedSinceLongRest<const TExpected extends boolean>(
   expected: TExpected,
 ): TExpected {
   const usedSinceLongRest = sheet.restFeatureUses.some(
-    (use) => use.tag === "arcaneRecovery" && use.usedSinceLongRest,
+    (use) =>
+      use.tag === "spellSlotRecovery" &&
+      use.featureUnitId === "wizard_arcane_recovery" &&
+      use.usedSinceLongRest,
   );
   if (usedSinceLongRest !== expected) {
     throw new Error(

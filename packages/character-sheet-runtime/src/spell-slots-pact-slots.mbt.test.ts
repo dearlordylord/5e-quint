@@ -45,7 +45,7 @@ import {
   interruptShortRest,
   startLongRest,
   startShortRest,
-  type CharacterSheetArcaneRecoverySlotRefund,
+  type CharacterSheetShortRestInput,
 } from "./index.ts";
 
 type FixtureSheet = CharacterSheet<undefined>;
@@ -359,11 +359,14 @@ function shortRestArcaneRecoveryRefundsOrdinarySpellSlotProjection(): SlotProjec
   const rested = requireSuccess(
     completeShortRestForSheet({
       sheet,
-      arcaneRecovery: {
-        refundSpellSlots: [
-          { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
-        ],
-      },
+      spellSlotRecoveries: [
+        {
+          featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+          refundSpellSlots: [
+            { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+          ],
+        },
+      ],
     }),
   );
   return projectAccepted({
@@ -492,11 +495,14 @@ function rejectArcaneRecoveryPactSlotRefundProjection(): SlotProjection {
   });
   const result = completeShortRestForSheet({
     sheet,
-    arcaneRecovery: {
-      refundSpellSlots: [
-        { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
-      ],
-    },
+    spellSlotRecoveries: [
+      {
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+        refundSpellSlots: [
+          { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+        ],
+      },
+    ],
   });
   if (Result.isSuccess(result)) {
     throw new Error("Expected Arcane Recovery to reject Pact Slot recovery.");
@@ -511,10 +517,8 @@ function rejectArcaneRecoveryPactSlotRefundProjection(): SlotProjection {
 
 function completeShortRestForSheet(input: {
   readonly sheet: FixtureSheet;
-  readonly arcaneRecovery?:
-    | {
-        readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
-      }
+  readonly spellSlotRecoveries?:
+    | CharacterSheetShortRestInput<undefined>["spellSlotRecoveries"]
     | undefined;
 }) {
   const rest = requireSuccess(startShortRest({ sheet: input.sheet }));
@@ -524,9 +528,9 @@ function completeShortRestForSheet(input: {
   return completeShortRest({
     completion,
     unitLibrary,
-    ...(input.arcaneRecovery === undefined
+    ...(input.spellSlotRecoveries === undefined
       ? {}
-      : { arcaneRecovery: input.arcaneRecovery }),
+      : { spellSlotRecoveries: input.spellSlotRecoveries }),
   });
 }
 
@@ -988,7 +992,9 @@ function projectFromSheet(input: {
     pactSlotCapacity: pactSlots?.count ?? 0,
     pactSlotExpended: pactSlots?.expended ?? 0,
     arcaneRecoveryUsedSinceLongRest: input.sheet.restFeatureUses.some(
-      (use) => use.tag === "arcaneRecovery",
+      (use) =>
+        use.tag === "spellSlotRecovery" &&
+        use.featureUnitId === "wizard_arcane_recovery",
     ),
     magicalCunningUsedSinceLongRest: input.sheet.restFeatureUses.some(
       (use) => use.tag === "magicalCunning",

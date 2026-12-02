@@ -6289,6 +6289,32 @@ describe("MCP server route", () => {
       },
       spellSlotExpenditures: [{ spellLevel: 1, expended: 1 }],
     });
+
+    const recovered = readPayload(
+      handleToolCall(root, "apply_character_session_operation", {
+        characterId: testCharacterId(draftId),
+        operation: {
+          kind: "completeShortRest",
+          restedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
+          spellSlotRecoveries: [
+            {
+              featureUnitId: "wizard_arcane_recovery",
+              refundSpellSlots: [{ spellLevel: 1, count: 1 }],
+            },
+          ],
+        },
+      }),
+    );
+    expect(recovered.character).toMatchObject({
+      restFeatureUses: [
+        {
+          tag: "spellSlotRecovery",
+          featureUnitId: "wizard_arcane_recovery",
+          usedSinceLongRest: true,
+        },
+      ],
+      spellSlotExpenditures: [{ spellLevel: 1, expended: 0 }],
+    });
   });
 
   test("apply_character_session_operation advances a finalized class level", () => {
@@ -7014,14 +7040,27 @@ describe("MCP server route", () => {
       {
         kind: "completeShortRest",
         restedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
-        arcaneRecovery: { refundSpellSlots: [] },
+        spellSlotRecoveries: [],
       },
       {
         kind: "completeShortRest",
         restedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
-        arcaneRecovery: {
-          refundSpellSlots: [{ spellLevel: 1, count: 0 }],
-        },
+        spellSlotRecoveries: [
+          {
+            featureUnitId: "wizard_arcane_recovery",
+            refundSpellSlots: [],
+          },
+        ],
+      },
+      {
+        kind: "completeShortRest",
+        restedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
+        spellSlotRecoveries: [
+          {
+            featureUnitId: "wizard_arcane_recovery",
+            refundSpellSlots: [{ spellLevel: 1, count: 0 }],
+          },
+        ],
       },
       {
         kind: "completeShortRest",

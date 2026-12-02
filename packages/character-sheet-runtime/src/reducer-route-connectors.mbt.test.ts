@@ -40,9 +40,9 @@ import {
   characterSheetResources,
   characterSheetSpellbookRitualInvocationProjection,
   characterSheetWeaponMasterySelectedReferenceProjection,
-  completeLongRestArcaneRecoveryResetWithRoute,
+  completeLongRestSpellSlotRecoveryResetWithRoute,
   completeLongRestWeaponMasteryReselectionWithRoute,
-  completeShortRestArcaneRecoveryWithRoute,
+  completeShortRestSpellSlotRecoveryWithRoute,
   finishLongRest,
   finishShortRest,
   startLongRest,
@@ -1369,14 +1369,17 @@ function recoverSecondLevelSpellSlotRoute(
   const completion = requireSuccess(
     finishShortRest({ rest, restedTicks: CHARACTER_SHEET_SHORT_REST_TICKS }),
   );
-  const projected = completeShortRestArcaneRecoveryWithRoute({
+  const projected = completeShortRestSpellSlotRecoveryWithRoute({
     completion,
     unitLibrary,
-    arcaneRecovery: {
-      refundSpellSlots: [
-        { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
-      ],
-    },
+    spellSlotRecoveries: [
+      {
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+        refundSpellSlots: [
+          { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+        ],
+      },
+    ],
   });
   expect(projected.tag).toBe("accepted");
   if (projected.tag !== "accepted") {
@@ -1384,7 +1387,10 @@ function recoverSecondLevelSpellSlotRoute(
   }
   expect(
     projected.sheet.restFeatureUses.some(
-      (use) => use.tag === "arcaneRecovery" && use.usedSinceLongRest,
+      (use) =>
+        use.tag === "spellSlotRecovery" &&
+        use.featureUnitId === "wizard_arcane_recovery" &&
+        use.usedSinceLongRest,
     ),
   ).toBe(true);
   return [...route, ...projected.qRoute];
@@ -1405,7 +1411,7 @@ function resetArcaneRecoveryOnLongRestRoute(
   const completion = requireSuccess(
     finishLongRest({ rest, restedTicks: rest.requiredRestTicks }),
   );
-  const projected = completeLongRestArcaneRecoveryResetWithRoute({
+  const projected = completeLongRestSpellSlotRecoveryResetWithRoute({
     completion,
     unitLibrary,
   });
@@ -1415,7 +1421,10 @@ function resetArcaneRecoveryOnLongRestRoute(
   }
   expect(
     projected.sheet.restFeatureUses.some(
-      (use) => use.tag === "arcaneRecovery" && use.usedSinceLongRest,
+      (use) =>
+        use.tag === "spellSlotRecovery" &&
+        use.featureUnitId === "wizard_arcane_recovery" &&
+        use.usedSinceLongRest,
     ),
   ).toBe(false);
   return [...route, ...projected.qRoute];
@@ -1449,7 +1458,13 @@ function arcaneRecoverySheet(input: {
       ],
       pactSlots: { expended: resourceCount(input.pactSlotsExpended) },
       restFeatureUses: input.arcaneRecoveryUsedSinceLongRest
-        ? [{ tag: "arcaneRecovery", usedSinceLongRest: true }]
+        ? [
+            {
+              tag: "spellSlotRecovery",
+              featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+              usedSinceLongRest: true,
+            },
+          ]
         : [],
     }),
   );
@@ -1535,14 +1550,17 @@ function rejectPactSlotArcaneRecoveryRoute(
   const completion = requireSuccess(
     finishShortRest({ rest, restedTicks: CHARACTER_SHEET_SHORT_REST_TICKS }),
   );
-  const projected = completeShortRestArcaneRecoveryWithRoute({
+  const projected = completeShortRestSpellSlotRecoveryWithRoute({
     completion,
     unitLibrary,
-    arcaneRecovery: {
-      refundSpellSlots: [
-        { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
-      ],
-    },
+    spellSlotRecoveries: [
+      {
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+        refundSpellSlots: [
+          { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+        ],
+      },
+    ],
   });
   expect(projected.tag).toBe("rejected");
   if (projected.tag !== "rejected") {

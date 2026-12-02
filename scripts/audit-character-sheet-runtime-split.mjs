@@ -71,8 +71,6 @@ const EXPECTED_EXPORTS = [
   "CharacterSheetAbilityCheckOtherProficiencyBonusState",
   "CharacterSheetAbilityCheckProficiencyBonus",
   "CharacterSheetAbilityCheckProficiencyBonusInput",
-  "CharacterSheetArcaneRecoveryRestRouteResult",
-  "CharacterSheetArcaneRecoverySlotRefund",
   "CharacterSheetArmorDefinitionFacts",
   "CharacterSheetArmorClassBaseChoice",
   "CharacterSheetArmorClassProjection",
@@ -188,6 +186,9 @@ const EXPECTED_EXPORTS = [
   "CharacterSheetSpellInvocationInput",
   "CharacterSheetSpellInvocationKind",
   "CharacterSheetSpellRestBenefitInput",
+  "CharacterSheetSpellSlotRecoveryChoice",
+  "CharacterSheetSpellSlotRecoveryRefund",
+  "CharacterSheetSpellSlotRecoveryRestRouteResult",
   "CharacterSheetSpellRestBenefitRecipient",
   "CharacterSheetSpellRestBenefitRecipientEligibility",
   "CharacterSheetSpellRestBenefitResult",
@@ -267,11 +268,11 @@ const EXPECTED_EXPORTS = [
   "characterSheetWeaponMasterySelectedReferenceProjection",
   "characterSheetTempHp",
   "completeLongRest",
-  "completeLongRestArcaneRecoveryResetWithRoute",
+  "completeLongRestSpellSlotRecoveryResetWithRoute",
   "completeLongRestWeaponMasteryReselectionWithRoute",
   "completeMagicalCunningRite",
   "completeShortRest",
-  "completeShortRestArcaneRecoveryWithRoute",
+  "completeShortRestSpellSlotRecoveryWithRoute",
   "convertFontOfMagicSorceryPointsToSpellSlot",
   "convertFontOfMagicSpellSlotToSorceryPoints",
   "createFreshCharacterSheet",
@@ -795,19 +796,19 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
       "Character Sheet owns admission of fresh runtime values. This operation checks the complete fresh invariant and derives Build values from decisions.",
   },
   {
-    name: "completeShortRestArcaneRecoveryWithRoute",
+    name: "completeShortRestSpellSlotRecoveryWithRoute",
     reason:
-      "Character Sheet owns Arcane Recovery Short Rest ordinary Spell Slot refund and Pact Slot rejection routing; exposing the rest-with-route entrypoint lets route replay observe qRoute without duplicating rest reducer state.",
+      "Character Sheet owns source-scoped Short Rest ordinary Spell Slot refund and Pact Slot rejection routing; exposing the rest-with-route entrypoint lets route replay observe qRoute without duplicating rest reducer state.",
   },
   {
-    name: "completeLongRestArcaneRecoveryResetWithRoute",
+    name: "completeLongRestSpellSlotRecoveryResetWithRoute",
     reason:
-      "Character Sheet owns Long Rest reset for ordinary Spell Slots, Pact Slots, and Arcane Recovery use lockout; exposing the reset-with-route entrypoint lets route replay observe qRoute from the public rest reducer path.",
+      "Character Sheet owns Long Rest reset for ordinary Spell Slots, Pact Slots, and per-feature Spell Slot recovery lockouts; exposing the reset-with-route entrypoint lets route replay observe qRoute from the public rest reducer path.",
   },
   {
-    name: "CharacterSheetArcaneRecoveryRestRouteResult",
+    name: "CharacterSheetSpellSlotRecoveryRestRouteResult",
     reason:
-      "Character Sheet owns the typed result returned by Arcane Recovery rest-with-route entrypoints so accepted and rejected route projections remain explicit rather than adapter-local.",
+      "Character Sheet owns the typed result returned by Spell Slot recovery rest-with-route entrypoints so accepted and rejected route projections remain explicit rather than adapter-local.",
   },
   {
     name: "characterSheetSpellbookRitualInvocationProjection",

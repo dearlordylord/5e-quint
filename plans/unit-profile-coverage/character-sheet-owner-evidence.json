@@ -247,9 +247,9 @@
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts:characterSheetHitDice",
         "packages/character-sheet-runtime/src/rests.ts:completeShortRest",
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts:spendHitDice",
-        "packages/character-sheet-runtime/src/healing-rest-benefit.ts:applyArcaneRecovery",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts:applySpellSlotRecovery",
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts:restSpellSlotRecoveryProfileForFeature",
-        "packages/character-sheet-runtime/src/healing-rest-benefit.ts:arcaneRecoverySpellSlotRefund",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts:spellSlotRecoveryRefund",
         "packages/character-sheet-runtime/src/rests.ts:completeLongRest"
       ],
       "tests": [

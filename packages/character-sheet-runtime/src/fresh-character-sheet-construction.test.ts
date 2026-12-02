@@ -1,3 +1,4 @@
+import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   HEROIC_INSPIRATION_AVAILABLE,
@@ -279,7 +280,13 @@ describe("fresh Character Sheet construction", () => {
         spentHitDice: [
           { classUnitId: unitId("class_fighter"), spent: resourceCount(1) },
         ],
-        restFeatureUses: [{ tag: "arcaneRecovery", usedSinceLongRest: true }],
+        restFeatureUses: [
+          {
+            tag: "spellSlotRecovery",
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            usedSinceLongRest: true,
+          },
+        ],
         resourceExpenditures: [
           { tag: "layOnHandsHealingPool", expended: resourceCount(1) },
         ],

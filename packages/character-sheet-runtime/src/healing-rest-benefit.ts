@@ -24,6 +24,7 @@ import {
   type DieRollResult,
   type Hp as HpType,
   type ResourceCount,
+  type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
 import type { UnitRecord } from "@dnd/surface/surface/types";
@@ -54,7 +55,7 @@ import {
   replaceOrdinarySpellSlotExpenditure,
 } from "./spell-slots.ts";
 import {
-  ARCANE_RECOVERY_REST_FEATURE_TAG,
+  SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
   LAY_ON_HANDS_POISONED_REMOVAL_COST,
   SPELL_RECIPIENT_REST_LOCKOUT_TAG,
   characterSheetIssue,
@@ -63,7 +64,8 @@ import {
   type CharacterSheet,
   type SheetBuildHistory,
   type CharacterSheetId,
-  type CharacterSheetArcaneRecoverySlotRefund,
+  type CharacterSheetSpellSlotRecoveryChoice,
+  type CharacterSheetSpellSlotRecoveryRefund,
   type CharacterSheetCreatedSpellSlotState,
   type CharacterSheetFontOfMagicSpellSlotSource,
   type CharacterSheetHitDieSpend,
@@ -93,10 +95,8 @@ type CharacterSheetShortRestBenefitsInput<
   readonly unitLibrary: UnitCatalog;
   readonly hpGate: CharacterSheetShortRestBenefitHpGate;
   readonly spendHitDice?: readonly CharacterSheetHitDieSpend[] | undefined;
-  readonly arcaneRecovery?:
-    | {
-        readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
-      }
+  readonly spellSlotRecoveries?:
+    | ReadonlyNonEmptyArray<CharacterSheetSpellSlotRecoveryChoice>
     | undefined;
   readonly sorcerousRestoration?:
     | {
@@ -105,7 +105,7 @@ type CharacterSheetShortRestBenefitsInput<
     | undefined;
 };
 
-type CharacterSheetArcaneRecoveryRouteOwner = Extract<
+type CharacterSheetSpellSlotRecoveryRouteOwner = Extract<
   CharacterSheetRouteOwner,
   "featureResource" | "pactSlot" | "spellSlot"
 >;
@@ -131,7 +131,7 @@ const LAY_ON_HANDS_ROUTE = [
   },
 ] as const satisfies CharacterSheetLayOnHandsRoute;
 
-export type CharacterSheetShortRestArcaneRecoveryBenefitsResult<
+export type CharacterSheetShortRestSpellSlotRecoveryBenefitsResult<
   History extends SheetBuildHistory = CharacterSheet["build"]["development"],
 > =
   | {
@@ -142,7 +142,7 @@ export type CharacterSheetShortRestArcaneRecoveryBenefitsResult<
   | {
       readonly tag: "rejected";
       readonly issue: CharacterSheetIssue;
-      readonly owner: CharacterSheetArcaneRecoveryRouteOwner | undefined;
+      readonly owner: CharacterSheetSpellSlotRecoveryRouteOwner | undefined;
     };
 
 export type CharacterSheetSpellRestBenefitProfile = {
@@ -427,32 +427,32 @@ export function spellRestBenefitHealingAmount(input: {
 export function completeShortRestBenefits<History extends SheetBuildHistory>(
   input: CharacterSheetShortRestBenefitsInput<History>,
 ): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
-  const prepared = completeShortRestBenefitsBeforeArcaneRecovery(input);
+  const prepared = completeShortRestBenefitsBeforeSpellSlotRecovery(input);
   if (Result.isFailure(prepared)) return Result.fail(prepared.failure);
-  if (input.arcaneRecovery === undefined)
+  if (input.spellSlotRecoveries === undefined)
     return Result.succeed(prepared.success);
-  const arcaneRecovery = applyArcaneRecovery({
+  const recovery = applySpellSlotRecoveries({
     sheet: prepared.success,
     pactSlotsAtRestStart: characterSheetPactSlots(input.sheet),
     unitLibrary: input.unitLibrary,
-    refundSpellSlots: input.arcaneRecovery.refundSpellSlots,
+    choices: input.spellSlotRecoveries,
   });
-  return arcaneRecovery.tag === "accepted"
-    ? Result.succeed(arcaneRecovery.sheet)
-    : Result.fail(arcaneRecovery.issue);
+  return recovery.tag === "accepted"
+    ? Result.succeed(recovery.sheet)
+    : Result.fail(recovery.issue);
 }
 
-export function completeShortRestArcaneRecoveryBenefitsWithOwner<
+export function completeShortRestSpellSlotRecoveryBenefitsWithOwner<
   History extends SheetBuildHistory,
 >(
   input: CharacterSheetShortRestBenefitsInput<History> & {
-    readonly arcaneRecovery: NonNullable<
-      CharacterSheetShortRestBenefitsInput<History>["arcaneRecovery"]
+    readonly spellSlotRecoveries: NonNullable<
+      CharacterSheetShortRestBenefitsInput<History>["spellSlotRecoveries"]
     >;
   },
-): CharacterSheetShortRestArcaneRecoveryBenefitsResult<History> {
-  const prepared = completeShortRestBenefitsBeforeArcaneRecovery(input);
-  /* v8 ignore start -- @preserve -- Malformed Arcane Recovery route input: an earlier Short Rest benefit failed before ownership could be assigned. */
+): CharacterSheetShortRestSpellSlotRecoveryBenefitsResult<History> {
+  const prepared = completeShortRestBenefitsBeforeSpellSlotRecovery(input);
+  /* v8 ignore start -- @preserve -- Malformed Spell Slot recovery route input: an earlier Short Rest benefit failed before ownership could be assigned. */
   if (Result.isFailure(prepared)) {
     return {
       tag: "rejected",
@@ -461,15 +461,15 @@ export function completeShortRestArcaneRecoveryBenefitsWithOwner<
     };
   }
   /* v8 ignore stop -- @preserve */
-  return applyArcaneRecovery({
+  return applySpellSlotRecoveries({
     sheet: prepared.success,
     pactSlotsAtRestStart: characterSheetPactSlots(input.sheet),
     unitLibrary: input.unitLibrary,
-    refundSpellSlots: input.arcaneRecovery.refundSpellSlots,
+    choices: input.spellSlotRecoveries,
   });
 }
 
-function completeShortRestBenefitsBeforeArcaneRecovery<
+function completeShortRestBenefitsBeforeSpellSlotRecovery<
   History extends SheetBuildHistory,
 >(
   input: CharacterSheetShortRestBenefitsInput<History>,
@@ -583,48 +583,34 @@ export function characterBuildHitDice(
 export function restSpellSlotRecoveryProfileForBuild(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
+  featureUnitId: UnitRecord["id"],
 ): Result.Result<
   CharacterSheetRestSpellSlotRecoveryProfile,
   CharacterSheetIssue
 > {
-  const features: CharacterSheetRestSpellSlotRecoveryFeature[] = [];
-  for (const unitId of characterBuildFeatureUnitIds(build, unitLibrary)) {
-    const unit = getRequiredUnit(unitLibrary, unitId);
-    /* v8 ignore next -- @preserve -- A build-owned recovery feature id must resolve in the same Unit catalog. */
-    if (Result.isFailure(unit)) return Result.fail(unit.failure);
-    const projection = projectCharacterSheetClassFeature(unit.success);
-    if (
-      Option.isNone(projection) ||
-      !isRestSpellSlotRecoveryFeature(projection.value)
-    ) {
-      continue;
-    }
-    features.push({ unitId: unit.success.id, ...projection.value });
-  }
-  if (features.length === 0) {
+  if (
+    !characterBuildFeatureUnitIds(build, unitLibrary).includes(featureUnitId)
+  ) {
     return characterSheetIssue(
-      "Arcane Recovery requires a Short Rest Spell Slot recovery feature.",
+      "Short Rest Spell Slot recovery requires an earned feature.",
     );
   }
-  /* v8 ignore start -- @preserve -- Malformed admitted build: more than one Short-Rest Spell Slot recovery feature survived support admission. */
-  if (features.length > 1) {
+  const unit = getRequiredUnit(unitLibrary, featureUnitId);
+  /* v8 ignore next -- @preserve -- An earned feature id must resolve in the same Unit catalog. */
+  if (Result.isFailure(unit)) return Result.fail(unit.failure);
+  const projection = projectCharacterSheetClassFeature(unit.success);
+  if (
+    Option.isNone(projection) ||
+    !isRestSpellSlotRecoveryFeature(projection.value)
+  ) {
     return characterSheetIssue(
-      "Character Sheet supports only one Short Rest Spell Slot recovery feature.",
+      "The selected feature does not recover Spell Slots on a Short Rest.",
     );
   }
-  const feature = features[0];
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- The nonempty feature check above makes an absent first recovery feature impossible. */
-  if (feature === undefined) {
-    return characterSheetIssue(
-      "Arcane Recovery requires a Short Rest Spell Slot recovery feature.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
   return restSpellSlotRecoveryProfileForFeature({
     build,
     unitLibrary,
-    feature,
+    feature: { unitId: featureUnitId, ...projection.value },
   });
 }
 
@@ -655,7 +641,7 @@ function applySpellRestBenefitToRecipient<
     unitLibrary: input.unitLibrary,
     hpGate: "spellGrantedRestBenefit",
     spendHitDice: input.recipient.spendHitDice,
-    arcaneRecovery: input.recipient.arcaneRecovery,
+    spellSlotRecoveries: input.recipient.spellSlotRecoveries,
     sorcerousRestoration: input.recipient.sorcerousRestoration,
   });
   /* v8 ignore next -- @preserve -- Short Rest benefit rejection is malformed admitted recipient input. */
@@ -919,18 +905,39 @@ function spendHitDice<History extends SheetBuildHistory>(input: {
   });
 }
 
-function applyArcaneRecovery<History extends SheetBuildHistory>(input: {
+function applySpellSlotRecoveries<History extends SheetBuildHistory>(input: {
   readonly sheet: CharacterSheet<History>;
   readonly pactSlotsAtRestStart: CharacterSheetPactSlotState | undefined;
   readonly unitLibrary: UnitCatalog;
-  readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
-}): CharacterSheetShortRestArcaneRecoveryBenefitsResult<History> {
-  /* v8 ignore start -- @preserve -- Malformed Arcane Recovery input: the sheet has no ordinary slots or its build lacks the admitted recovery feature. */
+  readonly choices: ReadonlyNonEmptyArray<CharacterSheetSpellSlotRecoveryChoice>;
+}): CharacterSheetShortRestSpellSlotRecoveryBenefitsResult<History> {
+  let sheet = input.sheet;
+  for (const choice of input.choices) {
+    const recovery = applySpellSlotRecovery({
+      sheet,
+      pactSlotsAtRestStart: input.pactSlotsAtRestStart,
+      unitLibrary: input.unitLibrary,
+      ...choice,
+    });
+    if (recovery.tag === "rejected") return recovery;
+    sheet = recovery.sheet;
+  }
+  return { tag: "accepted", sheet, owner: "spellSlot" };
+}
+
+function applySpellSlotRecovery<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
+  readonly pactSlotsAtRestStart: CharacterSheetPactSlotState | undefined;
+  readonly unitLibrary: UnitCatalog;
+  readonly featureUnitId: UnitRecord["id"];
+  readonly refundSpellSlots: readonly CharacterSheetSpellSlotRecoveryRefund[];
+}): CharacterSheetShortRestSpellSlotRecoveryBenefitsResult<History> {
+  /* v8 ignore start -- @preserve -- Malformed Spell Slot recovery input: the sheet has no ordinary slots or its build lacks the admitted recovery feature. */
   if (!isCharacterSheetWithSpellSlots(input.sheet)) {
     return {
       tag: "rejected",
-      issue: arcaneRecoveryIssue(
-        "Arcane Recovery requires ordinary Spell Slot state.",
+      issue: spellSlotRecoveryIssue(
+        "Short Rest Spell Slot recovery requires ordinary Spell Slot state.",
       ),
       owner: "spellSlot",
     };
@@ -938,6 +945,7 @@ function applyArcaneRecovery<History extends SheetBuildHistory>(input: {
   const profile = restSpellSlotRecoveryProfileForBuild(
     input.sheet.build,
     input.unitLibrary,
+    input.featureUnitId,
   );
   if (Result.isFailure(profile)) {
     return {
@@ -949,19 +957,21 @@ function applyArcaneRecovery<History extends SheetBuildHistory>(input: {
   /* v8 ignore stop -- @preserve */
   if (
     input.sheet.restFeatureUses.some(
-      (use) => use.tag === ARCANE_RECOVERY_REST_FEATURE_TAG,
+      (use) =>
+        use.tag === SPELL_SLOT_RECOVERY_REST_FEATURE_TAG &&
+        use.featureUnitId === input.featureUnitId,
     )
   ) {
     return {
       tag: "rejected",
-      issue: arcaneRecoveryIssue(
-        "Arcane Recovery cannot be used again until a Long Rest.",
+      issue: spellSlotRecoveryIssue(
+        "This Spell Slot recovery feature cannot be used again until a Long Rest.",
       ),
       owner: "featureResource",
     };
   }
   const sheet = input.sheet;
-  const refund = arcaneRecoverySpellSlotRefund({
+  const refund = spellSlotRecoveryRefund({
     sheet,
     profile: profile.success,
     refundSpellSlots: input.refundSpellSlots,
@@ -970,7 +980,7 @@ function applyArcaneRecovery<History extends SheetBuildHistory>(input: {
     return {
       tag: "rejected",
       issue: refund.failure,
-      owner: arcaneRecoveryPactSlotRejectionBoundary({
+      owner: spellSlotRecoveryPactSlotRejectionBoundary({
         sheet,
         pactSlotsAtRestStart: input.pactSlotsAtRestStart,
         refundSpellSlots: input.refundSpellSlots,
@@ -988,7 +998,8 @@ function applyArcaneRecovery<History extends SheetBuildHistory>(input: {
       restFeatureUses: [
         ...sheet.restFeatureUses,
         {
-          tag: ARCANE_RECOVERY_REST_FEATURE_TAG,
+          tag: SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
+          featureUnitId: input.featureUnitId,
           usedSinceLongRest: true,
         },
       ],
@@ -996,43 +1007,88 @@ function applyArcaneRecovery<History extends SheetBuildHistory>(input: {
   };
 }
 
-function arcaneRecoveryIssue(message: string): CharacterSheetIssue {
+function spellSlotRecoveryIssue(message: string): CharacterSheetIssue {
   return { tag: "characterSheetIssue", message };
 }
 
-function arcaneRecoverySpellSlotRefund(input: {
+function spellSlotRecoveryRefund(input: {
   readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly profile: CharacterSheetRestSpellSlotRecoveryProfile;
-  readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
+  readonly refundSpellSlots: readonly CharacterSheetSpellSlotRecoveryRefund[];
 }): Result.Result<
   readonly CharacterSpellSlotExpenditure[],
   CharacterSheetIssue
 > {
-  /* v8 ignore start -- @preserve -- Malformed Arcane Recovery input: an explicit refund list cannot be empty. */
+  const refunds = spellSlotRecoveryRefundCounts({
+    refundSpellSlots: input.refundSpellSlots,
+    classLevel: classLevelForUnit(
+      input.sheet.build.progression,
+      input.profile.classUnitId,
+    ),
+    maximumSlotLevelExclusive:
+      input.profile.feature.mechanics.recoveredSlotLevelCap
+        .maximumSlotLevelExclusive,
+  });
+  if (Result.isFailure(refunds)) return Result.fail(refunds.failure);
+  const refundByLevel = refunds.success;
+  const ordinarySlotsByLevel = new Map(
+    ordinarySpellSlotStates(input.sheet).map((slot) => [slot.spellLevel, slot]),
+  );
+  for (const [spellLevel, refundCount] of refundByLevel.entries()) {
+    const ordinarySlot = ordinarySlotsByLevel.get(spellLevel);
+    /* v8 ignore start -- @preserve -- Malformed Spell Slot recovery input: a refund names no ordinary slot capacity or exceeds its current expenditure. */
+    if (ordinarySlot === undefined) {
+      return characterSheetIssue(
+        "Recovery refund must match existing Spell Slot levels.",
+      );
+    }
+    if (refundCount > ordinarySlot.expended) {
+      return characterSheetIssue(
+        "Recovery cannot refund more Spell Slots than are expended.",
+      );
+    }
+    /* v8 ignore stop -- @preserve */
+  }
+  const updated = input.sheet.spellSlotExpenditures.map((expenditure) => {
+    const refundCount = refundByLevel.get(expenditure.spellLevel) ?? 0;
+    return {
+      ...expenditure,
+      expended: resourceCount(expenditure.expended - refundCount),
+    };
+  });
+  return Result.succeed(updated);
+}
+
+function spellSlotRecoveryRefundCounts(input: {
+  readonly refundSpellSlots: readonly CharacterSheetSpellSlotRecoveryRefund[];
+  readonly classLevel: number;
+  readonly maximumSlotLevelExclusive: number;
+}): Result.Result<
+  ReadonlyMap<SpellSlotLevel, ResourceCount>,
+  CharacterSheetIssue
+> {
+  /* v8 ignore start -- @preserve -- Malformed Spell Slot recovery input: an explicit refund list cannot be empty. */
   if (input.refundSpellSlots.length === 0) {
-    return characterSheetIssue("Arcane Recovery must recover expended slots.");
+    return characterSheetIssue(
+      "Short Rest Spell Slot recovery must recover expended slots.",
+    );
   }
   /* v8 ignore stop -- @preserve */
-  const classLevel = classLevelForUnit(
-    input.sheet.build.progression,
-    input.profile.classUnitId,
-  );
+  const classLevel = input.classLevel;
   const maximumCombinedSlotLevels = Math.ceil(classLevel / 2);
-  const maximumSlotLevelExclusive =
-    input.profile.feature.mechanics.recoveredSlotLevelCap
-      .maximumSlotLevelExclusive;
+  const maximumSlotLevelExclusive = input.maximumSlotLevelExclusive;
   let combinedSlotLevels = 0;
   const refundByLevel = new Map<SpellSlotLevel, ResourceCount>();
   for (const refund of input.refundSpellSlots) {
-    /* v8 ignore start -- @preserve -- Malformed Arcane Recovery input: a refund is above the authored level cap or has a nonpositive count. */
-    if (refund.spellLevel >= spellSlotLevel(maximumSlotLevelExclusive)) {
+    /* v8 ignore start -- @preserve -- Malformed Spell Slot recovery input: a refund is above the authored level cap or has a nonpositive count. */
+    if (refund.spellLevel >= maximumSlotLevelExclusive) {
       return characterSheetIssue(
-        "Arcane Recovery cannot recover level 6 or higher Spell Slots.",
+        `This feature cannot recover Spell Slots of level ${maximumSlotLevelExclusive} or higher.`,
       );
     }
     if (!Number.isInteger(refund.count) || refund.count < 1) {
       return characterSheetIssue(
-        "Arcane Recovery refund counts must be positive.",
+        "Spell Slot recovery refund counts must be positive.",
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -1044,41 +1100,16 @@ function arcaneRecoverySpellSlotRefund(input: {
   }
   if (combinedSlotLevels > maximumCombinedSlotLevels) {
     return characterSheetIssue(
-      "Arcane Recovery refund exceeds half Wizard level rounded up.",
+      "Spell Slot recovery refund exceeds half the owning class level rounded up.",
     );
   }
-  const updated = input.sheet.spellSlotExpenditures.map((expenditure) => {
-    const refundCount = refundByLevel.get(expenditure.spellLevel) ?? 0;
-    return {
-      ...expenditure,
-      expended: resourceCount(expenditure.expended - refundCount),
-    };
-  });
-  const ordinarySlotsByLevel = new Map(
-    ordinarySpellSlotStates(input.sheet).map((slot) => [slot.spellLevel, slot]),
-  );
-  for (const [spellLevel, refundCount] of refundByLevel.entries()) {
-    const ordinarySlot = ordinarySlotsByLevel.get(spellLevel);
-    /* v8 ignore start -- @preserve -- Malformed Arcane Recovery input: a refund names no ordinary slot capacity or exceeds its current expenditure. */
-    if (ordinarySlot === undefined) {
-      return characterSheetIssue(
-        "Arcane Recovery refund must match existing Spell Slot levels.",
-      );
-    }
-    if (refundCount > ordinarySlot.expended) {
-      return characterSheetIssue(
-        "Arcane Recovery cannot refund more Spell Slots than are expended.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-  }
-  return Result.succeed(updated);
+  return Result.succeed(refundByLevel);
 }
 
-function arcaneRecoveryPactSlotRejectionBoundary(input: {
+function spellSlotRecoveryPactSlotRejectionBoundary(input: {
   readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly pactSlotsAtRestStart: CharacterSheetPactSlotState | undefined;
-  readonly refundSpellSlots: readonly CharacterSheetArcaneRecoverySlotRefund[];
+  readonly refundSpellSlots: readonly CharacterSheetSpellSlotRecoveryRefund[];
 }): boolean {
   const pactSlots = input.pactSlotsAtRestStart;
   if (pactSlots === undefined || pactSlots.expended < resourceCount(1)) {

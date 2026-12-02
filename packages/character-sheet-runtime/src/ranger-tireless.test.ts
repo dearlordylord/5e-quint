@@ -33,7 +33,7 @@ import {
   characterSheetSpellSlots,
   completeLongRest,
   completeShortRest,
-  completeShortRestArcaneRecoveryWithRoute,
+  completeShortRestSpellSlotRecoveryWithRoute,
   elapsedTimeTicks,
   interruptLongRest,
   rebuildCharacterSheetFixture,
@@ -501,19 +501,22 @@ describe("Character Sheet runtime / Ranger Tireless", () => {
         ],
       }),
     );
-    const result = completeShortRestArcaneRecoveryWithRoute({
+    const result = completeShortRestSpellSlotRecoveryWithRoute({
       sheet: rangerWizard,
       unitLibrary,
-      arcaneRecovery: {
-        refundSpellSlots: [
-          { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
-        ],
-      },
+      spellSlotRecoveries: [
+        {
+          featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+          refundSpellSlots: [
+            { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+          ],
+        },
+      ],
     });
 
     expect(result).toMatchObject({
       tag: "accepted",
-      route: "arcaneRecovery",
+      route: "spellSlotRecovery",
       sheet: { exhaustionLevel: 1 },
     });
     if (result.tag === "accepted") {

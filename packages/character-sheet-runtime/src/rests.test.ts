@@ -9,7 +9,8 @@ import { retainCharacterSheet } from "./stored-character-sheet.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection AT-L1-04 fighter_weapon_mastery barbarian_weapon_mastery paladin_weapon_mastery ranger_weapon_mastery rogue_weapon_mastery
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-AUTHOR-WARLOCK-MAGICAL-CUNNING warlock_magical_cunning
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import { Option } from "effect";
+import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
+import { Array as Arr, Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
@@ -31,11 +32,11 @@ import {
   characterSheetPactSlots,
   characterSheetSpellSlots,
   completeLongRest,
-  completeLongRestArcaneRecoveryResetWithRoute,
+  completeLongRestSpellSlotRecoveryResetWithRoute,
   completeLongRestWeaponMasteryReselectionWithRoute,
   completeMagicalCunningRite,
   completeShortRest,
-  completeShortRestArcaneRecoveryWithRoute,
+  completeShortRestSpellSlotRecoveryWithRoute,
   rebuildCharacterSheetFixture,
   elapsedTimeTicks,
   expectSuccess,
@@ -231,7 +232,8 @@ describe("Character Sheet runtime / rests", () => {
         pactSlots: { expended: resourceCount(1) },
         restFeatureUses: [
           {
-            tag: "arcaneRecovery",
+            tag: "spellSlotRecovery",
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
             usedSinceLongRest: true,
           },
         ],
@@ -940,14 +942,17 @@ describe("Character Sheet runtime / rests", () => {
     );
 
     expect(
-      completeShortRestArcaneRecoveryWithRoute({
+      completeShortRestSpellSlotRecoveryWithRoute({
         sheet,
         unitLibrary,
-        arcaneRecovery: {
-          refundSpellSlots: [
-            { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
-          ],
-        },
+        spellSlotRecoveries: [
+          {
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            refundSpellSlots: [
+              { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+            ],
+          },
+        ],
         preparedSpellReplacement: {
           spellcastingSourceUnitId: authoredUnitId("class_wizard"),
           removedSpellUnitId: authoredUnitId("magic_missile"),
@@ -986,18 +991,21 @@ describe("Character Sheet runtime / rests", () => {
       }),
     );
 
-    const routed = completeShortRestArcaneRecoveryWithRoute({
+    const routed = completeShortRestSpellSlotRecoveryWithRoute({
       sheet,
       unitLibrary,
-      arcaneRecovery: {
-        refundSpellSlots: [
-          { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
-        ],
-      },
+      spellSlotRecoveries: [
+        {
+          featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+          refundSpellSlots: [
+            { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+          ],
+        },
+      ],
     });
     expect(routed).toMatchObject({
       tag: "accepted",
-      route: "arcaneRecovery",
+      route: "spellSlotRecovery",
       qRoute: [
         {
           kind: "completeCharacterSheetRest",
@@ -1018,22 +1026,30 @@ describe("Character Sheet runtime / rests", () => {
       { spellLevel: 2, count: 3, expended: 0 },
     ]);
     expect(rested.restFeatureUses).toEqual([
-      { tag: "arcaneRecovery", usedSinceLongRest: true },
+      {
+        tag: "spellSlotRecovery",
+        featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(
       completeShortRest({
         sheet: rested,
         unitLibrary,
-        arcaneRecovery: {
-          refundSpellSlots: [
-            { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
-          ],
-        },
+        spellSlotRecoveries: [
+          {
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            refundSpellSlots: [
+              { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+            ],
+          },
+        ],
       }),
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Arcane Recovery cannot be used again until a Long Rest.",
+        message:
+          "This Spell Slot recovery feature cannot be used again until a Long Rest.",
       },
     });
   });
@@ -1050,25 +1066,35 @@ describe("Character Sheet runtime / rests", () => {
         spellSlotExpenditures: [
           { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
         ],
-        restFeatureUses: [{ tag: "arcaneRecovery", usedSinceLongRest: true }],
+        restFeatureUses: [
+          {
+            tag: "spellSlotRecovery",
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            usedSinceLongRest: true,
+          },
+        ],
       }),
     );
 
-    const routed = completeShortRestArcaneRecoveryWithRoute({
+    const routed = completeShortRestSpellSlotRecoveryWithRoute({
       sheet,
       unitLibrary,
-      arcaneRecovery: {
-        refundSpellSlots: [
-          { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
-        ],
-      },
+      spellSlotRecoveries: [
+        {
+          featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+          refundSpellSlots: [
+            { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+          ],
+        },
+      ],
     });
 
     expect(routed).toMatchObject({
       tag: "rejected",
-      route: "arcaneRecovery",
+      route: "spellSlotRecovery",
       issue: {
-        message: "Arcane Recovery cannot be used again until a Long Rest.",
+        message:
+          "This Spell Slot recovery feature cannot be used again until a Long Rest.",
       },
       qRoute: [
         {
@@ -1092,7 +1118,7 @@ describe("Character Sheet runtime / rests", () => {
       }),
     );
 
-    const routed = completeLongRestArcaneRecoveryResetWithRoute({
+    const routed = completeLongRestSpellSlotRecoveryResetWithRoute({
       sheet,
       unitLibrary,
     });
@@ -1115,20 +1141,21 @@ describe("Character Sheet runtime / rests", () => {
         unitLibrary,
         restFeatureUses: [
           {
-            tag: "arcaneRecovery",
+            tag: "spellSlotRecovery",
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
             usedSinceLongRest: true,
           },
         ],
       }),
     );
     expect(
-      completeLongRestArcaneRecoveryResetWithRoute({
+      completeLongRestSpellSlotRecoveryResetWithRoute({
         sheet: wizard,
         unitLibrary,
       }),
     ).toMatchObject({
       tag: "accepted",
-      route: "arcaneRecovery",
+      route: "spellSlotRecovery",
       qRoute: [
         {
           kind: "completeCharacterSheetRest",
@@ -1141,7 +1168,7 @@ describe("Character Sheet runtime / rests", () => {
     });
 
     expect(
-      completeLongRestArcaneRecoveryResetWithRoute({
+      completeLongRestSpellSlotRecoveryResetWithRoute({
         sheet: wizard,
         unitLibrary,
         druidCircleLandChoice: "arid",
@@ -1151,6 +1178,151 @@ describe("Character Sheet runtime / rests", () => {
       route: "none",
       qRoute: [],
     });
+  });
+
+  test("spends and restores each earned Spell Slot recovery feature independently", () => {
+    const arcaneRecovery = authoredUnitId("wizard_arcane_recovery");
+    const secondRecovery = authoredUnitId("synthetic_second_recovery");
+    const wizardId = authoredUnitId("class_wizard");
+    const wizard = unitLibrary.requireUnit(wizardId);
+    const recovery = unitLibrary.requireUnit(arcaneRecovery);
+    if (wizard.kind !== "class" || recovery.kind !== "class_feature") {
+      throw new Error(
+        "Recovery test requires the Wizard and Arcane Recovery Units.",
+      );
+    }
+    const secondFeature = {
+      ...recovery,
+      id: secondRecovery,
+      name: "Synthetic Second Recovery",
+      acquiredAtLevel: 4,
+      provenance: {
+        kind: "synthetic-test",
+        section: "independent Spell Slot recovery fixture",
+      },
+    } as const;
+    const wizardWithSecondFeature = {
+      ...wizard,
+      featureGrants: [
+        ...wizard.featureGrants,
+        { level: 4, unitId: secondRecovery },
+      ],
+    };
+    const fixtureUnits = [wizardWithSecondFeature, secondFeature];
+    const recoveryUnitLibrary: UnitCatalog = {
+      getUnit: (id) => {
+        const fixture = fixtureUnits.find((unit) => unit.id === id);
+        return fixture === undefined
+          ? unitLibrary.getUnit(id)
+          : Option.some(fixture);
+      },
+      listUnits: () => [
+        ...unitLibrary
+          .listUnits()
+          .map((unit) =>
+            unit.id === wizardId ? wizardWithSecondFeature : unit,
+          ),
+        secondFeature,
+      ],
+      requireUnit: (id) =>
+        fixtureUnits.find((unit) => unit.id === id) ??
+        unitLibrary.requireUnit(id),
+    };
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId(
+          "character:independent-spell-slot-recovery",
+        ),
+        build: buildFor("wizard", 4),
+        unitLibrary: recoveryUnitLibrary,
+        tempHp: Hp(0),
+        spellSlotExpenditures: [
+          { spellLevel: spellSlotLevel(1), expended: resourceCount(3) },
+        ],
+      }),
+    );
+
+    const recover = (
+      currentSheet: typeof sheet,
+      ...features: [typeof arcaneRecovery, ...Array<typeof arcaneRecovery>]
+    ) =>
+      completeShortRest({
+        sheet: currentSheet,
+        unitLibrary: recoveryUnitLibrary,
+        spellSlotRecoveries: Arr.map(features, (featureUnitId) => ({
+          featureUnitId,
+          refundSpellSlots: [
+            { spellLevel: spellSlotLevel(1), count: resourceCount(1) },
+          ],
+        })),
+      });
+    expect(
+      recover(sheet, authoredUnitId("synthetic_unearned_recovery")),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: "Short Rest Spell Slot recovery requires an earned feature.",
+      },
+    });
+    expect(recover(sheet, authoredUnitId("wizard_ritual_adept"))).toMatchObject(
+      {
+        _tag: "Failure",
+        failure: {
+          message:
+            "The selected feature does not recover Spell Slots on a Short Rest.",
+        },
+      },
+    );
+    expect(recover(sheet, arcaneRecovery, arcaneRecovery)).toMatchObject({
+      _tag: "Failure",
+    });
+    expect(sheet.restFeatureUses).toEqual([]);
+    const afterSecond = requireSuccess(
+      recover(sheet, arcaneRecovery, secondRecovery),
+    );
+    expect(recover(afterSecond, secondRecovery)).toMatchObject({
+      _tag: "Failure",
+    });
+    expect(afterSecond.restFeatureUses).toEqual([
+      {
+        tag: "spellSlotRecovery",
+        featureUnitId: arcaneRecovery,
+        usedSinceLongRest: true,
+      },
+      {
+        tag: "spellSlotRecovery",
+        featureUnitId: secondRecovery,
+        usedSinceLongRest: true,
+      },
+    ]);
+    const reopened = requireSuccess(
+      parseCharacterSheet(
+        requireSuccess(
+          retainCharacterSheet({
+            sheet: afterSecond,
+            unitLibrary: recoveryUnitLibrary,
+          }),
+        ),
+        recoveryUnitLibrary,
+      ),
+    );
+    expect(reopened.restFeatureUses).toEqual(afterSecond.restFeatureUses);
+    expect(recover(reopened, arcaneRecovery)).toMatchObject({
+      _tag: "Failure",
+    });
+    expect(characterSheetSpellSlots(afterSecond)).toContainEqual({
+      spellLevel: 1,
+      count: 4,
+      expended: 1,
+    });
+    expect(
+      requireSuccess(
+        completeLongRest({
+          sheet: afterSecond,
+          unitLibrary: recoveryUnitLibrary,
+        }),
+      ).restFeatureUses,
+    ).toEqual([]);
   });
 
   test("Arcane Recovery rejects refunds above its level budget", () => {
@@ -1170,16 +1342,20 @@ describe("Character Sheet runtime / rests", () => {
       completeShortRest({
         sheet,
         unitLibrary,
-        arcaneRecovery: {
-          refundSpellSlots: [
-            { spellLevel: spellSlotLevel(1), count: resourceCount(2) },
-          ],
-        },
+        spellSlotRecoveries: [
+          {
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            refundSpellSlots: [
+              { spellLevel: spellSlotLevel(1), count: resourceCount(2) },
+            ],
+          },
+        ],
       }),
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Arcane Recovery refund exceeds half Wizard level rounded up.",
+        message:
+          "Spell Slot recovery refund exceeds half the owning class level rounded up.",
       },
     });
   });
@@ -1231,21 +1407,23 @@ describe("Character Sheet runtime / rests", () => {
     );
 
     expect(
-      completeShortRestArcaneRecoveryWithRoute({
+      completeShortRestSpellSlotRecoveryWithRoute({
         sheet,
         unitLibrary,
-        arcaneRecovery: {
-          refundSpellSlots: [
-            { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
-          ],
-        },
+        spellSlotRecoveries: [
+          {
+            featureUnitId: authoredUnitId("wizard_arcane_recovery"),
+            refundSpellSlots: [
+              { spellLevel: spellSlotLevel(2), count: resourceCount(1) },
+            ],
+          },
+        ],
       }),
     ).toMatchObject({
       tag: "rejected",
-      route: "arcaneRecovery",
+      route: "spellSlotRecovery",
       issue: {
-        message:
-          "Arcane Recovery refund must match existing Spell Slot levels.",
+        message: "Recovery refund must match existing Spell Slot levels.",
       },
       qRoute: [{ owner: "pactSlot" }],
     });
@@ -1259,7 +1437,8 @@ describe("Character Sheet runtime / rests", () => {
       unitLibrary,
       restFeatureUses: [
         {
-          tag: "arcaneRecovery",
+          tag: "spellSlotRecovery",
+          featureUnitId: authoredUnitId("wizard_arcane_recovery"),
           usedSinceLongRest: true,
         },
       ],
@@ -1268,8 +1447,7 @@ describe("Character Sheet runtime / rests", () => {
     expect(sheet).toMatchObject({
       _tag: "Failure",
       failure: {
-        message:
-          "Arcane Recovery rest feature use requires the Wizard Arcane Recovery feature.",
+        message: "Spell Slot recovery use requires an earned recovery feature.",
       },
     });
   });
