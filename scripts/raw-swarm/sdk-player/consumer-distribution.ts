@@ -626,6 +626,15 @@ export function prepareDeclarationBundle(
   const result = emitCachedDeclarations(input);
   if (result.kind === "failure") throw new Error(result.message);
   const actual = publicDeclarationBundleManifest(input.destination);
+  console.log("OVERNIGHT_MANIFEST", JSON.stringify(actual));
+  const root = realpathSync(input.destination);
+  for (const path of declarationFiles(root)) {
+    console.log("OVERNIGHT_DECL", JSON.stringify({
+      path: relative(root, path),
+      bytes: lstatSync(path).size,
+      sha256: createHash("sha256").update(readFileSync(path)).digest("hex"),
+    }));
+  }
   return {
     actual,
     cache: result.cache,
