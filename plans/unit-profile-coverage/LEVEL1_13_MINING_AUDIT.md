@@ -52,10 +52,10 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 | Disposition | Rows |
 | --- | ---: |
 | catalog-authored-review-required | 32 |
-| catalog-installed-owner-evidence-present | 659 |
+| catalog-installed-owner-evidence-present | 660 |
 | catalog-installed-owner-evidence-required | 1 |
 | catalog-only/dead-for-now | 324 |
-| class-progression-follow-up-required | 23 |
+| class-progression-follow-up-required | 22 |
 | missing-authored-record | 47 |
 | missing-authored-runtime-closed | 23 |
 | non-runtime | 156 |
@@ -64,26 +64,26 @@ These counts describe the current runtime/catalog state of mined rows. They are 
 
 | Catalog state | Rows |
 | --- | ---: |
-| installed | 1046 |
-| not-installed | 219 |
+| installed | 1047 |
+| not-installed | 218 |
 
 ### Unit Profile Disposition
 
 | Unit profile disposition | Rows |
 | --- | ---: |
-| not-recorded | 113 |
+| not-recorded | 112 |
 | profile-subset-supported | 138 |
-| supported-profile | 388 |
+| supported-profile | 389 |
 | unsupported-profile | 626 |
 
 ### Battle Readiness Snapshot
 
 | Battle readiness status | Rows |
 | --- | ---: |
-| accepted | 655 |
+| accepted | 656 |
 | accepted-no-battle-effect | 507 |
 | battle-runtime-required | 47 |
-| owner-evidence-required | 56 |
+| owner-evidence-required | 55 |
 
 ## Later-Frontier Spell Pressure Summary
 
@@ -650,7 +650,7 @@ These counts separate class-list rows from unique Spell Definition identities. A
 | Warlock level 11 feature table row | level-11 | character-level | character-creation or progression mechanic | `class_warlock` | `.references/srd-5.2.1/classes.md:8859` |  | present | Prepared Spells: 10 -> 11 (.references/srd-5.2.1/classes.md:8849 -> .references/srd-5.2.1/classes.md:8859); Spell Slots: 2 -> 3 (.references/srd-5.2.1/classes.md:8849 -> .references/srd-5.2.1/classes.md:8859) |  | installed | unsupported-profile | non-runtime | accepted-no-battle-effect | outside-battle-runtime: class-progression-accounting | No runtime work; keep classification as explicit closure. |
 | Wizard level 11 feature table row | level-11 | character-level | character-creation or progression mechanic | `class_wizard` | `.references/srd-5.2.1/classes.md:10046` |  | present | Prepared Spells: 15 -> 16 (.references/srd-5.2.1/classes.md:10030 -> .references/srd-5.2.1/classes.md:10046); Spell slot level 6: — -> 1 (.references/srd-5.2.1/classes.md:10030 -> .references/srd-5.2.1/classes.md:10046) |  | installed | unsupported-profile | non-runtime | accepted-no-battle-effect | outside-battle-runtime: class-progression-accounting | No runtime work; keep classification as explicit closure. |
 | Monk Fleet Step | level-11 | character-level | subclass feature | `monk_fleet_step` | `.references/srd-5.2.1/classes.md:5280` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
-| Ranger Superior Hunter's Prey | level-11 | character-level | subclass feature | `ranger_superior_hunters_prey` | `.references/srd-5.2.1/classes.md:6833` |  | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
+| Ranger Superior Hunter's Prey | level-11 | character-level | subclass feature | `ranger_superior_hunters_prey` | `.references/srd-5.2.1/classes.md:6833` |  | present |  |  | installed | supported-profile | catalog-installed-owner-evidence-present | accepted | not-recorded | Owner-specific operational evidence is classified and present. |
 | Barbarian Ability Score Improvement | level-12 | character-level | class feature | `barbarian_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:159` | dedicated-rule-text: .references/srd-5.2.1/classes.md:286 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Bard Ability Score Improvement | level-12 | character-level | class feature | `bard_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:678` | dedicated-rule-text: .references/srd-5.2.1/classes.md:904 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |
 | Cleric Ability Score Improvement | level-12 | character-level | class feature | `cleric_ability_score_improvement_l12` | `.references/srd-5.2.1/classes.md:2025` | dedicated-rule-text: .references/srd-5.2.1/classes.md:2231 | present |  |  | not-installed | not-recorded | class-progression-follow-up-required | owner-evidence-required | not-recorded | Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported. |

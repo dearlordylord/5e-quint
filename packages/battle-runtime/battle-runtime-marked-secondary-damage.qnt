@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.marked-secondary-damage
 // RAW: classes.md:6833-6835; spells.md:3231-3244; playing-the-game.md:693-697.
 module battleRuntimeMarkedSecondaryDamage {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"

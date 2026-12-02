@@ -1,7 +1,9 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE ranger_superior_hunters_prey
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING ranger_favored_enemy
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-585 ranger_defensive_tactics
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-568 ranger_hunters_lore
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.ATTACK_ROLL_DEFENSE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.marked-secondary-damage
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-roll-defense
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test table-caller.marked-creature-defenses
@@ -9,6 +11,7 @@
 import { describe, expect, test } from "vitest";
 import { unitId, statBlockId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
+import { movementFeet } from "@dnd/shared/types";
 import {
   creationChoiceOptionId,
   characterBuildUnitRefs,
@@ -51,6 +54,8 @@ import {
   attackRollFill,
   requireHole,
   ordinaryAttackDamageFills,
+  damageRollFillWithGroups,
+  unitFeatureDecisionFill,
 } from "./sdk-integration.test-support.ts";
 
 import { settleCharacterSheetFromBattle } from "./index.ts";
@@ -251,6 +256,160 @@ describe("Hunter Ranger public SDK route", () => {
     expect(settled.spellSlotExpenditures).toEqual(
       advanced.sheet.spellSlotExpenditures,
     );
+  });
+
+  test("earned Ranger 11 applies Superior Hunter's Prey to damage from its Hunter's Mark", () => {
+    const before = ranger("escape_the_horde", 10);
+    const nextBuild = ranger("escape_the_horde", 11).sheet.build;
+    const classUnitId = Result.getOrThrow(
+      classUnitIdFromUnitId({
+        unitLibrary,
+        classUnitId: unitId("class_ranger"),
+      }),
+    );
+    const levelTenSpells = before.sheet.build.spellcasting?.sources.find(
+      (source) => source.sourceUnitId === classUnitId,
+    )?.preparedSpells;
+    const levelElevenSpells = nextBuild.spellcasting?.sources.find(
+      (source) => source.sourceUnitId === classUnitId,
+    )?.preparedSpells;
+    if (levelTenSpells === undefined || levelElevenSpells === undefined)
+      throw new Error("Expected Ranger spell preparation at levels 10 and 11.");
+    const levelGain = {
+      tag: "classLevelGainWithListPreparedSpellcasting",
+      classUnitId,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+      preparedSpellcasting: {
+        gainedPreparedSpells: levelElevenSpells.filter(
+          (id) => !levelTenSpells.includes(id),
+        ),
+      },
+    } as const;
+    expect(levelGain.preparedSpellcasting.gainedPreparedSpells).toHaveLength(1);
+    const build = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build: before.sheet.build,
+        unitLibrary,
+        levelGain,
+      }),
+    );
+    expect(build.spellcasting?.slotPools.spellcasting?.slots).toEqual([
+      { spellLevel: 1, count: 4 },
+      { spellLevel: 2, count: 3 },
+      { spellLevel: 3, count: 3 },
+    ]);
+    const featureUnitId = unitId("ranger_superior_hunters_prey");
+    expect(
+      characterBuildUnitRefs(before.sheet.build, unitLibrary),
+    ).not.toContainEqual({ unitId: featureUnitId });
+    expect(characterBuildUnitRefs(build, unitLibrary)).toContainEqual({
+      unitId: featureUnitId,
+    });
+
+    const advanced = characterSheet({
+      characterIdText: before.sheet.characterId,
+      combatantId: rangerId,
+      build,
+      initiative: before.initiative,
+    });
+    const secondaryId = combatantId("secondary:superior-hunters-prey");
+    const skeleton = srdStatBlock(statBlockId("stat_block_skeleton"));
+    const session = battleSessionFromSheets({
+      battleIdText: "battle:superior-hunters-prey",
+      characters: [advanced],
+      monsters: [
+        monsterBattleInput(preyId, 10, skeleton),
+        monsterBattleInput(secondaryId, 5, skeleton),
+      ],
+    });
+    const ownership = session.context.characters
+      .get(rangerId)
+      ?.unitProcedureOwnership.find(({ unitId }) => unitId === featureUnitId);
+    if (ownership === undefined)
+      throw new Error("Expected the earned feature to own a battle procedure.");
+
+    const marked = castFavoredEnemyMark(session);
+    const action = discoverBattleActs(marked).find(
+      ({ subject, presentation }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        subject.actorId === rangerId &&
+        !("weaponDelivery" in subject) &&
+        presentation.kind === "attack" &&
+        presentation.name === "Longsword",
+    );
+    if (action === undefined)
+      throw new Error("Expected a legal Longsword Attack action.");
+    const { subject } = action;
+    const resolve = (
+      fills: Parameters<typeof resolveBattleSubject>[0]["fills"],
+    ) => resolveBattleSubject({ state: marked.state, subject, fills });
+    const target = attackTargetFill(
+      requireHole(resolve([]), "targetChoice"),
+      rangerId,
+      preyId,
+      "Longsword",
+    );
+    const hit = attackRollFill(requireHole(resolve([target]), "attackRoll"), {
+      total: 25,
+      naturalD20: 15,
+    });
+    const primary = ordinaryAttackDamageFills({
+      state: marked.state,
+      subject,
+      prefixFills: [target, hit],
+      damage: requireHole(resolve([target, hit]), "rolledDice"),
+      damageDice: [[1], [1]],
+    });
+    const decision = unitFeatureDecisionFill(
+      requireHole(resolve(primary), "unitFeatureDecision"),
+      "use",
+    );
+    const targetHole = requireHole(
+      resolve([...primary, decision]),
+      "targetChoice",
+    );
+    const secondary = {
+      kind: "targetChoice",
+      holeId: targetHole.holeId,
+      value: secondaryId,
+      spatialFacts: [
+        {
+          kind: "visibleSecondaryDamageTarget",
+          observerId: rangerId,
+          originalTargetId: preyId,
+          targetId: secondaryId,
+          sourceProcedureRef: ownership.procedureRef,
+          distanceFromOriginalTargetFeet: movementFeet(30),
+        },
+      ],
+    } as const;
+    const secondaryDamage = requireHole(
+      resolve([...primary, decision, secondary]),
+      "rolledDice",
+    );
+    const settled = resolveBattleRuntimeSubject({
+      session: marked,
+      subject,
+      fills: [
+        ...primary,
+        decision,
+        secondary,
+        damageRollFillWithGroups(secondaryDamage, [[4]]),
+      ],
+    });
+    if (settled.tag !== "resolved")
+      throw new Error(`Expected resolved secondary damage: ${settled.tag}`);
+    const secondaryBefore = marked.state.combatants.get(secondaryId)?.hp;
+    if (secondaryBefore === undefined)
+      throw new Error("Expected the secondary skeleton in battle.");
+    expect(settled.session.state.combatants.get(secondaryId)?.hp).toBe(
+      secondaryBefore - 4,
+    );
+    expect(
+      settled.session.state.currentTurnResources
+        .markedDamageSecondaryTargetUses,
+    ).toEqual([ownership.procedureRef]);
   });
 
   test("settlement rejects a Favored Enemy pool without a finite remaining use count", () => {

@@ -180,6 +180,15 @@
         , { count = 2, spellLevel = 3 }
         ]
       }
+    , { atLevel = 11
+      , cantripCount = 0
+      , preparedSpellCount = 10
+      , spellSlots =
+        [ { count = 4, spellLevel = 1 }
+        , { count = 3, spellLevel = 2 }
+        , { count = 3, spellLevel = 3 }
+        ]
+      }
     ]
   }
 , startingEquipment =

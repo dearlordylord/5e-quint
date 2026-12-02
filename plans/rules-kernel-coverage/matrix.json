@@ -7563,7 +7563,7 @@
           "stepAction": "step"
         }
       ],
-      "profiles": [],
+      "profiles": ["unit-feature.marked-secondary-damage"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
       ],
@@ -11054,6 +11054,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
       "profileId": "spell.invocation-siphoning-attack-repeat"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"],
+      "profileId": "unit-feature.marked-secondary-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -24062,6 +24066,7 @@
     "unit-feature.magic-action-area-save-damage-healing",
     "unit-feature.magic-action-healing-pool",
     "unit-feature.magic-action-save-gated-condition",
+    "unit-feature.marked-secondary-damage",
     "unit-feature.martial-arts-attack-projection",
     "unit-feature.metamagic-careful-save-protection",
     "unit-feature.metamagic-cast-component-suppression",

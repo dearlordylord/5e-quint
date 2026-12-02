@@ -33,6 +33,7 @@ import {
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { requireCharacterUnitProcedureRefForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE
+// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.marked-secondary-damage
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-area-save-damage-replacement
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.attack-action-area-save-damage-replacement
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3MSPEC-03-DRAGONBORN-BREATH-WEAPON-RUNTIME species_dragonborn_breath_weapon

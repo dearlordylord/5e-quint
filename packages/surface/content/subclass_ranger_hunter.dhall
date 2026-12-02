@@ -5,6 +5,7 @@ let hunter =
           [ { level = 3, unitId = "ranger_hunters_prey" }
           , { level = 3, unitId = "ranger_hunters_lore" }
           , { level = 7, unitId = "ranger_defensive_tactics" }
+          , { level = 11, unitId = "ranger_superior_hunters_prey" }
           ]
       , id = "subclass_ranger_hunter"
       , kind = "subclass"

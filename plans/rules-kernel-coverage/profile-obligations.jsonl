@@ -222,3 +222,4 @@
 {"profileId":"character-sheet.find-familiar-ritual-progress","obligationIds":["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"]}
 {"profileId":"unit-feature.self-restoration-end-turn","obligationIds":["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"]}
 {"profileId":"spell.invocation-siphoning-attack-repeat","obligationIds":["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"]}
+{"profileId":"unit-feature.marked-secondary-damage","obligationIds":["BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"]}

@@ -49,14 +49,14 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 658,
+      "accepted": 659,
       "accepted-no-battle-effect": 538,
       "battle-runtime-required": 60,
-      "owner-evidence-required": 95
+      "owner-evidence-required": 94
     },
     "rowsByCatalogAdmission": {
-      "installed": 1080,
-      "not-installed": 271
+      "installed": 1081,
+      "not-installed": 270
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 268,
@@ -71,10 +71,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 52,
-      "catalog-installed-owner-evidence-present": 662,
+      "catalog-installed-owner-evidence-present": 663,
       "catalog-installed-owner-evidence-required": 1,
       "catalog-only/dead-for-now": 331,
-      "class-progression-follow-up-required": 42,
+      "class-progression-follow-up-required": 41,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 23,
       "non-runtime": 180
@@ -120,9 +120,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 165,
+      "not-recorded": 164,
       "profile-subset-supported": 140,
-      "supported-profile": 389,
+      "supported-profile": 390,
       "unsupported-profile": 657
     }
   },
@@ -9949,7 +9949,7 @@
         "sourceInventoryRowId": "srd521:classes:level-11:subclass-feature-grant:ranger_superior_hunters_prey",
         "state": "present"
       },
-      "nextAction": "Promote or explicitly close this class progression feature by authoring the SRD feature record when missing, identifying the Character Sheet, character-creation, or battle-runtime owner, and adding checker-readable owner evidence before treating this mined row as supported.",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "rowId": "srd521:classes:level-11:subclass-feature-grant:ranger_superior_hunters_prey",
       "rowKind": "subclass-feature-grant",
       "source": {
@@ -9960,22 +9960,25 @@
       "subclassUnitId": "subclass_ranger_hunter",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/ranger_superior_hunters_prey.json",
+          "state": "authored-record-present",
+          "unitId": "ranger_superior_hunters_prey"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "ranger_superior_hunters_prey"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
