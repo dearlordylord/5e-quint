@@ -1,8 +1,9 @@
 import type { ProgressionCreationFill, ProgressionCreationHole } from "@dnd/character-creation-runtime"
-import { useState } from "react"
 import { DieRollResult } from "@dnd/shared/types"
+import { useState } from "react"
 
 const SELECT_STYLES = "w-full rounded-lg border border-gray-800 bg-gray-950 px-3 py-2 text-gray-100"
+const FIRST_ADVANCEMENT_LEVEL = 2
 
 function progressionTargets(
   classes: ProgressionCreationHole["classes"],
@@ -163,7 +164,7 @@ function ProgressionHitDieInputs({
       {gainedClasses.map(({ hitPointDie, label }, index) => (
         <label className="block space-y-2" key={index}>
           <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
-            Level {index + 2} {label} Hit Die result (d{hitPointDie})
+            Level {index + FIRST_ADVANCEMENT_LEVEL} {label} Hit Die result (d{hitPointDie})
           </span>
           <input
             className={SELECT_STYLES}
