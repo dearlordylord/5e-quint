@@ -350,6 +350,120 @@ describe("Stat Block invocation production admission", () => {
     );
   });
 
+  it("discovers and casts a synthetic self-only spell on the caster", () => {
+    const spell = {
+      ...spellRecord("invisibility"),
+      id: unitId("synthetic_veil_spell"),
+      name: "Synthetic Veil Spell",
+      provenance: {
+        kind: "synthetic-test" as const,
+        section: "synthetic self-target restriction witness",
+      },
+    };
+    const unitCatalog: UnitCatalog = {
+      getUnit: (id) =>
+        id === spell.id ? Option.some(spell) : unitLibrary.getUnit(id),
+      listUnits: () => [...unitLibrary.listUnits(), spell],
+      requireUnit: (id) =>
+        id === spell.id ? spell : unitLibrary.requireUnit(id),
+    };
+    const template = statBlockRecord();
+    const entry = syntheticSpellcastingProcedureEntry({
+      name: "Synthetic Veil",
+    });
+    const selfCastEntry: typeof entry = {
+      ...entry,
+      procedure: {
+        ...entry.procedure,
+        components: { v: false, s: false, m: false },
+        groups: [
+          {
+            kind: "at_will",
+            resourceRefs: { kind: "none" },
+            spells: [
+              {
+                spellId: spell.id,
+                restriction: {
+                  authoredExpression: "Synthetic target constraint.",
+                  deltas: [{ kind: "target_limit", target: "self" }],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    };
+    const actorId = combatantId("synthetic-veil-warden");
+    const otherId = combatantId("synthetic-bystander");
+    const session = Result.getOrThrow(
+      startBattle({
+        battleId: battleId("synthetic-self-restriction"),
+        combatants: [
+          statBlockCreatureInit({
+            combatantId: actorId,
+            unitCatalog,
+            initiative: 20,
+            statBlock: {
+              ...template,
+              id: statBlockId("stat_block_synthetic_veil_warden"),
+              name: "Synthetic Veil Warden",
+              provenance: spell.provenance,
+              statBlock: {
+                ...template.statBlock,
+                bonusActions: [selfCastEntry],
+              },
+            },
+          }),
+          statBlockCreatureInit({ combatantId: otherId, initiative: 10 }),
+        ],
+      }),
+    );
+    const { acts } = discoverBattleActsWithStatBlockProjectionIssues(session);
+    const cast = acts.find(
+      ({ subject }) =>
+        subject.tag === "bonusActionSpell" && subject.actorId === actorId,
+    );
+    if (cast?.subject.tag !== "bonusActionSpell")
+      throw new Error("Expected the synthetic Bonus Action cast");
+    expect(cast.presentation).toMatchObject({
+      kind: "spell",
+      invocation: {
+        tag: "statBlock",
+        spellId: spell.id,
+        procedure: "directCondition",
+      },
+    });
+    expect(cast.initialHoles).toEqual([]);
+    expect(
+      resolveBattleSubject({
+        state: session.state,
+        subject: cast.subject,
+        fills: [
+          {
+            kind: "spellTargetList",
+            holeId: spellTargetListHoleId({ procedure: "directCondition" }),
+            value: { targetIds: [otherId] },
+            spatialFacts: [],
+          },
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    const resolved = resolveBattleSubject({
+      state: session.state,
+      subject: cast.subject,
+      fills: [],
+    });
+    if (resolved.tag !== "resolved")
+      throw new Error("Expected the synthetic self-only cast to resolve");
+    const caster = resolved.state.combatants.get(actorId);
+    const other = resolved.state.combatants.get(otherId);
+    if (caster === undefined || other === undefined)
+      throw new Error("Expected both synthetic combatants after the cast");
+    expect(hasCondition(combatantConditions(caster), "invisible")).toBe(true);
+    expect(hasCondition(combatantConditions(other), "invisible")).toBe(false);
+    expect(resolved.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
+  });
+
   it("consumes the caller catalog once and retains only executable mechanical facts", () => {
     const casterId = combatantId("synthetic-spellcaster");
     const started = startBattle({
