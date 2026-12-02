@@ -196,10 +196,6 @@ const surfaceProjection = <A extends string, I, RD, RE>(
 // Handwritten spell / mechanics surface schema slice built on the shared base
 // vocabulary in schema-base.ts.
 
-export const SPELL_SLOT_LEVELS = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9,
-] as const satisfies ReadonlyArray<number>;
-
 export const SpellLevelSchema = Schema.Literals(
   STAT_BLOCK_REACTION_SPELL_LEVELS,
 );
@@ -489,11 +485,6 @@ export const LinearPerLevelNumberSchema = Schema.Union([
   subclassScaling.linear,
 ]);
 export const ChallengeRatingSchema = Schema.Literals(SRD_CHALLENGE_RATINGS);
-export const TargetCountThresholdTierSchema = Schema.Struct({
-  atLevel: PositiveIntegerSchema,
-  value: PositiveIntegerSchema,
-});
-
 export const TargetCountThresholdTiersSchema = thresholdTiers(
   PositiveIntegerSchema,
 );

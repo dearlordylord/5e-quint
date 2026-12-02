@@ -241,7 +241,6 @@ export {
   TemplatedMultiSpawnMechanicsSchema,
   TemplatedSizeTierSchema,
   TargetCountSlotScalingSchema,
-  TargetCountThresholdTierSchema,
   TargetCountThresholdTiersSchema,
   TargetCastingRequirementSchema,
   TargetDispositionSchema,
