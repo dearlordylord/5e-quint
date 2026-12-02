@@ -3,6 +3,7 @@
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.reaction-shield
 
 module battleRuntimeWeaponShieldReactionResolution {
+  import damageComponentAdjustments as DamageComponents from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeShieldReactionDecision.* from "./battle-runtime-shield-reaction-decision"
   import battleRuntimeWeaponAttacks.* from "./battle-runtime-weapon-attacks"
@@ -37,26 +38,31 @@ module battleRuntimeWeaponShieldReactionResolution {
   pure def resumeWeaponShieldReactionAfterTake(
     state: BattleState,
     continuation: WeaponShieldReactionContinuation,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
   ): BattleState =
     resumeWeaponShieldReactionAtShieldOfferBoundary(
       state,
       continuation,
+      targetAdjustments,
       TrueStrikeShieldOfferConsidered,
     )
 
   pure def resumeWeaponShieldReactionAfterDecline(
     state: BattleState,
     continuation: WeaponShieldReactionContinuation,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
   ): BattleState =
     resumeWeaponShieldReactionAtShieldOfferBoundary(
       state,
       continuation,
+      targetAdjustments,
       TrueStrikeShieldOfferConsidered,
     )
 
   pure def resumeWeaponShieldReactionAtShieldOfferBoundary(
     state: BattleState,
     continuation: WeaponShieldReactionContinuation,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
     shieldOfferBoundary: TrueStrikeShieldOfferBoundary,
   ): BattleState =
     match continuation {
@@ -71,6 +77,7 @@ module battleRuntimeWeaponShieldReactionResolution {
             5,
             Radiant,
             Slashing,
+            targetAdjustments,
             true,
             shieldOfferBoundary,
           )
@@ -80,11 +87,12 @@ module battleRuntimeWeaponShieldReactionResolution {
     state: BattleState,
     reactor: Actor,
     frame: WeaponShieldReactionFrame,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
   ): BattleState = {
     val decision = takeShieldReactionDecision(state, reactor)
     match decision {
       | ShieldReactionDecisionTakenClosed(data) =>
-          resumeWeaponShieldReactionAfterTake(data.state, frame.continuation)
+          resumeWeaponShieldReactionAfterTake(data.state, frame.continuation, targetAdjustments)
       | _ => state
     }
   }
@@ -93,6 +101,7 @@ module battleRuntimeWeaponShieldReactionResolution {
     state: BattleState,
     reactor: Actor,
     frame: WeaponShieldReactionFrame,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
   ): BattleState = {
     val decision = declineShieldReactionDecision(
       state,
@@ -100,7 +109,7 @@ module battleRuntimeWeaponShieldReactionResolution {
     )
     match decision {
       | ShieldReactionDecisionDeclinedClosed(data) =>
-          resumeWeaponShieldReactionAfterDecline(data.state, frame.continuation)
+          resumeWeaponShieldReactionAfterDecline(data.state, frame.continuation, targetAdjustments)
       | _ => state
     }
   }
@@ -108,6 +117,7 @@ module battleRuntimeWeaponShieldReactionResolution {
   pure def resolveWeaponShieldReactionOffer(
     state: BattleState,
     reactor: Actor,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
   ): BattleState =
     if (state.interruptStack.length() == 0)
       state
@@ -117,7 +127,7 @@ module battleRuntimeWeaponShieldReactionResolution {
             match weaponShieldReactionCandidate(frame) {
               | NoWeaponShieldReactionCandidate => state
               | HasWeaponShieldReactionCandidate(shieldFrame) =>
-                  resolveWeaponShieldReactionFrame(state, reactor, shieldFrame)
+                  resolveWeaponShieldReactionFrame(state, reactor, shieldFrame, targetAdjustments)
             }
         | _ => state
       }
@@ -126,6 +136,7 @@ module battleRuntimeWeaponShieldReactionResolution {
   pure def declineWeaponShieldReactionOfferAndResume(
     state: BattleState,
     reactor: Actor,
+    targetAdjustments: DamageComponents::DamageAdjustmentFacts,
   ): BattleState =
     if (state.interruptStack.length() == 0)
       state
@@ -135,7 +146,7 @@ module battleRuntimeWeaponShieldReactionResolution {
             match weaponShieldReactionCandidate(frame) {
               | NoWeaponShieldReactionCandidate => state
               | HasWeaponShieldReactionCandidate(shieldFrame) =>
-                  declineWeaponShieldReactionFrame(state, reactor, shieldFrame)
+                  declineWeaponShieldReactionFrame(state, reactor, shieldFrame, targetAdjustments)
             }
         | _ => state
       }
