@@ -16,8 +16,15 @@ import type {
 const RESTRICTED_INVOCATION_FAMILY_ID =
   "stat-block.spell-invocation.restricted";
 
+const EXECUTABLE_RESTRICTED_INVOCATION_FAMILY_ID =
+  "stat-block.spell-invocation.restricted-self-only-at-will-condition";
+const EXECUTABLE_ONI_ROW_ID =
+  'stat-block-248:{"kind":"spellReference","section":"bonusActions","procedureOrdinal":1,"groupOrdinal":1,"spellOrdinal":1}';
+
 const EXPECTED_RECONCILIATION_OCCURRENCE_COUNT = 2601;
-const EXPECTED_RECONCILIATION_FAMILY_COUNT = 20;
+const EXPECTED_RECONCILIATION_FAMILY_COUNT = 21;
+const EXPECTED_RESIDUAL_ROW_COUNT = 22;
+const EXPECTED_RESIDUAL_RECORD_COUNT = 20;
 const EXPECTED_RESTRICTED_INVOCATION_ROW_COUNT = 23;
 const EXPECTED_RESTRICTED_INVOCATION_RECORD_COUNT = 21;
 const EXPECTED_DELTA_OCCURRENCE_COUNT = 49;
@@ -39,8 +46,6 @@ const EXPECTED_DELTA_OCCURRENCES_BY_KIND = {
 >;
 
 type ReconciliationRestrictedFamilyEvidence = {
-  readonly reconciliationOccurrenceCount: number;
-  readonly reconciliationFamilyCount: number;
   readonly state: string;
   readonly occurrenceCount: number;
   readonly statBlockCount: number;
@@ -57,7 +62,10 @@ export type RestrictedInvocationDeltaEvidence = {
   readonly kind: "statBlockRestrictedInvocationDeltaEvidence";
   readonly reconciliation: {
     readonly occurrenceCount: 2601;
-    readonly familyCount: 20;
+    readonly familyCount: typeof EXPECTED_RECONCILIATION_FAMILY_COUNT;
+    readonly residualRowCount: typeof EXPECTED_RESIDUAL_ROW_COUNT;
+    readonly residualRecordCount: typeof EXPECTED_RESIDUAL_RECORD_COUNT;
+    readonly executableRestrictedRowCount: 1;
     readonly restrictedInvocationDisposition: "missingOwner";
   };
   readonly classification: {
@@ -93,6 +101,11 @@ export type RestrictedInvocationDeltaEvidenceIssue =
     }
   | {
       readonly kind: "restrictedFamilyRecordCountMismatch";
+      readonly actual: number;
+    }
+  | { readonly kind: "executableRestrictedFamilyMismatch" }
+  | {
+      readonly kind: "residualClassificationRecordCountMismatch";
       readonly actual: number;
     }
   | { readonly kind: "duplicateReconciliationRow"; readonly rowId: string }
@@ -203,56 +216,72 @@ function duplicateValues<Value extends string>(
 }
 
 export function validateRestrictedInvocationDeltaEvidence(input: {
-  readonly family: ReconciliationRestrictedFamilyEvidence;
+  readonly reconciliationOccurrenceCount: number;
+  readonly reconciliationFamilyCount: number;
+  readonly residualFamily: ReconciliationRestrictedFamilyEvidence;
+  readonly executableFamily: ReconciliationRestrictedFamilyEvidence;
   readonly rows: readonly RestrictedInvocationClassificationRow[];
 }): RestrictedInvocationDeltaEvidenceResult {
   const issues: RestrictedInvocationDeltaEvidenceIssue[] = [];
-  const { family, rows } = input;
+  const { residualFamily, executableFamily, rows } = input;
 
   if (
-    family.reconciliationOccurrenceCount !==
+    input.reconciliationOccurrenceCount !==
     EXPECTED_RECONCILIATION_OCCURRENCE_COUNT
   ) {
     issues.push({
       kind: "reconciliationOccurrenceCountMismatch",
-      actual: family.reconciliationOccurrenceCount,
+      actual: input.reconciliationOccurrenceCount,
     });
   }
   if (
-    family.reconciliationFamilyCount !== EXPECTED_RECONCILIATION_FAMILY_COUNT
+    input.reconciliationFamilyCount !== EXPECTED_RECONCILIATION_FAMILY_COUNT
   ) {
     issues.push({
       kind: "reconciliationFamilyCountMismatch",
-      actual: family.reconciliationFamilyCount,
+      actual: input.reconciliationFamilyCount,
     });
   }
-  if (family.state !== "missingOwner") {
+  if (residualFamily.state !== "missingOwner") {
     issues.push({
       kind: "restrictedFamilyDispositionMismatch",
-      actual: family.state,
+      actual: residualFamily.state,
     });
   }
-  if (family.occurrenceCount !== EXPECTED_RESTRICTED_INVOCATION_ROW_COUNT) {
+  if (residualFamily.occurrenceCount !== EXPECTED_RESIDUAL_ROW_COUNT) {
     issues.push({
       kind: "restrictedFamilyRowCountMismatch",
-      actual: family.occurrenceCount,
+      actual: residualFamily.occurrenceCount,
     });
   }
-  if (family.statBlockCount !== EXPECTED_RESTRICTED_INVOCATION_RECORD_COUNT) {
+  if (residualFamily.statBlockCount !== EXPECTED_RESIDUAL_RECORD_COUNT) {
     issues.push({
       kind: "restrictedFamilyRecordCountMismatch",
-      actual: family.statBlockCount,
+      actual: residualFamily.statBlockCount,
     });
   }
+  if (
+    executableFamily.state !== "executable" ||
+    executableFamily.occurrenceCount !== 1 ||
+    executableFamily.statBlockCount !== 1 ||
+    executableFamily.memberRowIds.length !== 1 ||
+    executableFamily.memberRowIds[0] !== EXECUTABLE_ONI_ROW_ID
+  ) {
+    issues.push({ kind: "executableRestrictedFamilyMismatch" });
+  }
 
-  for (const rowId of duplicateValues(family.memberRowIds)) {
+  const memberRowIds = [
+    ...residualFamily.memberRowIds,
+    ...executableFamily.memberRowIds,
+  ];
+  for (const rowId of duplicateValues(memberRowIds)) {
     issues.push({ kind: "duplicateReconciliationRow", rowId });
   }
   const rowIds = rows.map(({ rowId }) => rowId);
   for (const rowId of duplicateValues(rowIds)) {
     issues.push({ kind: "duplicateClassificationRow", rowId });
   }
-  const expectedRows = new Set(family.memberRowIds);
+  const expectedRows = new Set(memberRowIds);
   const classifiedRows = new Set(rowIds);
   for (const rowId of expectedRows) {
     if (!classifiedRows.has(rowId)) {
@@ -276,6 +305,18 @@ export function validateRestrictedInvocationDeltaEvidence(input: {
     issues.push({
       kind: "classificationRecordCountMismatch",
       actual: recordCount,
+    });
+  }
+
+  const residualRecordCount = new Set(
+    rows
+      .filter(({ rowId }) => rowId !== EXECUTABLE_ONI_ROW_ID)
+      .map(({ recordOrdinal }) => recordOrdinal),
+  ).size;
+  if (residualRecordCount !== EXPECTED_RESIDUAL_RECORD_COUNT) {
+    issues.push({
+      kind: "residualClassificationRecordCountMismatch",
+      actual: residualRecordCount,
     });
   }
 
@@ -320,6 +361,9 @@ export function validateRestrictedInvocationDeltaEvidence(input: {
       reconciliation: {
         occurrenceCount: EXPECTED_RECONCILIATION_OCCURRENCE_COUNT,
         familyCount: EXPECTED_RECONCILIATION_FAMILY_COUNT,
+        residualRowCount: EXPECTED_RESIDUAL_ROW_COUNT,
+        residualRecordCount: EXPECTED_RESIDUAL_RECORD_COUNT,
+        executableRestrictedRowCount: 1,
         restrictedInvocationDisposition: "missingOwner",
       },
       classification: {
@@ -339,10 +383,40 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function loadReconciliationRestrictedFamily(path: string):
+type ReconciliationRestrictedEvidence = Omit<
+  Parameters<typeof validateRestrictedInvocationDeltaEvidence>[0],
+  "rows"
+>;
+
+function parseRestrictedFamily(
+  candidates: readonly unknown[],
+  id: string,
+): ReconciliationRestrictedFamilyEvidence | undefined {
+  const family = candidates.find(
+    (candidate) => isObject(candidate) && candidate.id === id,
+  );
+  if (
+    !isObject(family) ||
+    typeof family.state !== "string" ||
+    typeof family.occurrenceCount !== "number" ||
+    typeof family.statBlockCount !== "number" ||
+    !Array.isArray(family.memberRowIds) ||
+    !family.memberRowIds.every((rowId) => typeof rowId === "string")
+  ) {
+    return undefined;
+  }
+  return {
+    state: family.state,
+    occurrenceCount: family.occurrenceCount,
+    statBlockCount: family.statBlockCount,
+    memberRowIds: family.memberRowIds,
+  };
+}
+
+function loadReconciliationRestrictedEvidence(path: string):
   | {
       readonly tag: "loaded";
-      readonly family: ReconciliationRestrictedFamilyEvidence;
+      readonly reconciliation: ReconciliationRestrictedEvidence;
     }
   | {
       readonly tag: "invalid";
@@ -365,29 +439,24 @@ function loadReconciliationRestrictedFamily(path: string):
   ) {
     return { tag: "invalid", issue: { kind: "malformedReconciliation" } };
   }
-  const family = document.families.find(
-    (candidate) =>
-      isObject(candidate) && candidate.id === RESTRICTED_INVOCATION_FAMILY_ID,
+  const residualFamily = parseRestrictedFamily(
+    document.families,
+    RESTRICTED_INVOCATION_FAMILY_ID,
   );
-  if (
-    !isObject(family) ||
-    typeof family.state !== "string" ||
-    typeof family.occurrenceCount !== "number" ||
-    typeof family.statBlockCount !== "number" ||
-    !Array.isArray(family.memberRowIds) ||
-    !family.memberRowIds.every((rowId) => typeof rowId === "string")
-  ) {
+  const executableFamily = parseRestrictedFamily(
+    document.families,
+    EXECUTABLE_RESTRICTED_INVOCATION_FAMILY_ID,
+  );
+  if (residualFamily === undefined || executableFamily === undefined) {
     return { tag: "invalid", issue: { kind: "malformedReconciliation" } };
   }
   return {
     tag: "loaded",
-    family: {
+    reconciliation: {
       reconciliationOccurrenceCount: document.source.occurrenceCount,
       reconciliationFamilyCount: document.families.length,
-      state: family.state,
-      occurrenceCount: family.occurrenceCount,
-      statBlockCount: family.statBlockCount,
-      memberRowIds: family.memberRowIds,
+      residualFamily,
+      executableFamily,
     },
   };
 }
@@ -395,7 +464,7 @@ function loadReconciliationRestrictedFamily(path: string):
 export function currentRestrictedInvocationDeltaEvidence(
   repositoryRoot: string,
 ): RestrictedInvocationDeltaEvidenceResult {
-  const loaded = loadReconciliationRestrictedFamily(
+  const loaded = loadReconciliationRestrictedEvidence(
     join(
       repositoryRoot,
       "plans/stat-block-execution-reconciliation/inventory.json",
@@ -405,7 +474,7 @@ export function currentRestrictedInvocationDeltaEvidence(
     return { tag: "invalid", issues: [loaded.issue] };
   }
   return validateRestrictedInvocationDeltaEvidence({
-    family: loaded.family,
+    ...loaded.reconciliation,
     rows: collectRestrictedInvocationClassificationRows(
       srdStatBlockCollection.statBlocks,
     ),
@@ -413,7 +482,7 @@ export function currentRestrictedInvocationDeltaEvidence(
 }
 
 function runSelfTest(repositoryRoot: string): boolean {
-  const loaded = loadReconciliationRestrictedFamily(
+  const loaded = loadReconciliationRestrictedEvidence(
     join(
       repositoryRoot,
       "plans/stat-block-execution-reconciliation/inventory.json",
@@ -423,25 +492,45 @@ function runSelfTest(repositoryRoot: string): boolean {
   const rows = collectRestrictedInvocationClassificationRows(
     srdStatBlockCollection.statBlocks,
   );
+  const { residualFamily, executableFamily } = loaded.reconciliation;
   const missingBijection = validateRestrictedInvocationDeltaEvidence({
-    family: {
-      ...loaded.family,
-      memberRowIds: loaded.family.memberRowIds.slice(1),
+    ...loaded.reconciliation,
+    residualFamily: {
+      ...residualFamily,
+      memberRowIds: residualFamily.memberRowIds.slice(1),
     },
     rows,
   });
   const duplicateBijection = validateRestrictedInvocationDeltaEvidence({
-    family: {
-      ...loaded.family,
+    ...loaded.reconciliation,
+    residualFamily: {
+      ...residualFamily,
       memberRowIds: [
-        ...loaded.family.memberRowIds,
-        loaded.family.memberRowIds[0] ?? "synthetic-missing-row",
+        ...residualFamily.memberRowIds,
+        residualFamily.memberRowIds[0] ?? "synthetic-missing-row",
       ],
     },
     rows,
   });
   const supersededDenominator = validateRestrictedInvocationDeltaEvidence({
-    family: { ...loaded.family, reconciliationOccurrenceCount: 2602 },
+    ...loaded.reconciliation,
+    reconciliationOccurrenceCount: 2602,
+    rows,
+  });
+  const [firstResidualRowId, ...otherResidualRowIds] =
+    residualFamily.memberRowIds;
+  if (firstResidualRowId === undefined) return false;
+
+  const swappedExecutableRow = validateRestrictedInvocationDeltaEvidence({
+    ...loaded.reconciliation,
+    residualFamily: {
+      ...residualFamily,
+      memberRowIds: [EXECUTABLE_ONI_ROW_ID, ...otherResidualRowIds],
+    },
+    executableFamily: {
+      ...executableFamily,
+      memberRowIds: [firstResidualRowId],
+    },
     rows,
   });
   const duplicateDelta = Schema.decodeUnknownResult(
@@ -462,6 +551,10 @@ function runSelfTest(repositoryRoot: string): boolean {
     supersededDenominator.tag === "invalid" &&
     supersededDenominator.issues.some(
       ({ kind }) => kind === "reconciliationOccurrenceCountMismatch",
+    ) &&
+    swappedExecutableRow.tag === "invalid" &&
+    swappedExecutableRow.issues.some(
+      ({ kind }) => kind === "executableRestrictedFamilyMismatch",
     ) &&
     Result.isFailure(duplicateDelta)
   );

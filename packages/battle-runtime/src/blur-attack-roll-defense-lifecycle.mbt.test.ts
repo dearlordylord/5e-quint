@@ -13,6 +13,12 @@ import { battleActSpellPresentation } from "./battle-act-composition.ts";
 //   Advantage and Disadvantage cancel to a normal d20 roll.
 // - UBIQUITOUS_LANGUAGE.md: Attack Roll, Advantage and Disadvantage,
 //   Concentration, Blindsight, and Truesight.
+import {
+  movementFeet,
+  PositiveInteger,
+  type MovementFeet,
+} from "@dnd/shared/types";
+import { Result } from "effect";
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, it } from "vitest";
 
@@ -41,7 +47,12 @@ import type {
   BattleTargetSpatialFact,
   CombatantId,
 } from "./index.ts";
-import {} from "./index.ts";
+import {
+  battlePendingTransactionEnvelopeForSession,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./index.ts";
 import {
   attackTargetFill,
   requireCombatant,
@@ -91,11 +102,6 @@ const BLUR_ATTACK_ROLL_DEFENSE_LIFECYCLE_SCENARIO_OUTCOME_BY_TAG: Readonly<
   ConcentrationBroken: "concentrationBroken",
 } as const;
 
-type BlurBypassSense = Extract<
-  BattleTargetSpatialFact,
-  { readonly kind: "attackerPerceivesObscuredTargetWithSense" }
->["sense"];
-
 type BlurAttackRollDefenseProjection = {
   readonly actionAvailable: boolean;
   readonly spellAvailable: boolean;
@@ -103,7 +109,7 @@ type BlurAttackRollDefenseProjection = {
   readonly slotSpellCastThisTurn: boolean;
   readonly blurredEffectActive: boolean;
   readonly casterConcentrating: boolean;
-  readonly attackerPerceivesWithBlindsight: boolean;
+  readonly attackDistanceFeet: number;
   readonly attackerPerceivesWithTruesight: boolean;
   readonly otherAttackAdvantage: boolean;
   readonly attackRollMode: AttackRollMode;
@@ -113,7 +119,8 @@ type BlurAttackRollDefenseProjection = {
 type BlurAttackRollDefenseRuntimeState = {
   readonly battle: BattleRuntimeSession;
   readonly attackerId: CombatantId;
-  readonly bypassSense: BlurBypassSense | undefined;
+  readonly attackDistanceFeet: MovementFeet;
+  readonly tablePerceptionSense: "blindsight" | "truesight" | null;
   readonly otherAttackAdvantage: boolean;
   readonly lastResult: LastResult;
 };
@@ -146,19 +153,26 @@ function createBlurAttackRollDefenseLifecycleDriver() {
       doSetBlindsightBypass: () => {
         state = {
           ...state,
-          bypassSense: "blindsight",
+          attackDistanceFeet: movementFeet(30),
+          tablePerceptionSense: null,
           lastResult: "blindsightBypass",
         };
       },
       doSetTruesightBypass: () => {
         state = {
           ...state,
-          bypassSense: "truesight",
+          attackDistanceFeet: movementFeet(35),
+          tablePerceptionSense: "truesight",
           lastResult: "truesightBypass",
         };
       },
       doClearBypass: () => {
-        state = { ...state, bypassSense: undefined, lastResult: "noBypass" };
+        state = {
+          ...state,
+          attackDistanceFeet: movementFeet(35),
+          tablePerceptionSense: null,
+          lastResult: "noBypass",
+        };
       },
       doSetOtherAttackAdvantage: () => {
         state = {
@@ -227,22 +241,42 @@ describe("Blur attack-roll defense lifecycle MBT parity", () => {
   });
 
   it.each(["blindsight", "truesight"] as const)(
-    "bypasses Blur Disadvantage when the attacker perceives the caster with %s",
+    "bypasses Blur Disadvantage when the table confirms the caster is perceived with %s",
     (sense) => {
       const cast = castBlur(initialRuntimeState());
-      const bypassed = { ...cast, bypassSense: sense };
+      const bypassed = {
+        ...cast,
+        attackDistanceFeet: movementFeet(35),
+        tablePerceptionSense: sense,
+      };
 
       expect(
         perceptionGatedAttackRollDefenseProjection(bypassed),
       ).toMatchObject({
         blurredEffectActive: true,
         casterConcentrating: true,
-        attackerPerceivesWithBlindsight: sense === "blindsight",
+        attackDistanceFeet: 35,
         attackerPerceivesWithTruesight: sense === "truesight",
         attackRollMode: "normal",
       });
     },
   );
+
+  it("restores the observed attack roll on both sides of the Blindsight range", () => {
+    const cast = castBlur(initialRuntimeState());
+    expect(
+      attackerAttackRollMode(
+        { ...cast, attackDistanceFeet: movementFeet(30) },
+        true,
+      ),
+    ).toBe("normal");
+    expect(
+      attackerAttackRollMode(
+        { ...cast, attackDistanceFeet: movementFeet(31) },
+        true,
+      ),
+    ).toBe("disadvantage");
+  });
 
   it("cancels Blur Disadvantage with another Attack Roll Advantage source", () => {
     const cast = castBlur(initialRuntimeState());
@@ -301,6 +335,7 @@ describe("Blur attack-roll defense lifecycle MBT parity", () => {
 });
 
 function initialRuntimeState(): BlurAttackRollDefenseRuntimeState {
+  const attacker = statBlockWithCreatureType("humanoid");
   return {
     battle: spellBattle({
       preparedSpells: [spellRecord(blurUnitId)],
@@ -308,13 +343,20 @@ function initialRuntimeState(): BlurAttackRollDefenseRuntimeState {
       statBlockTargets: [
         {
           combatantId: BLUR_ATTACKER_ID,
-          statBlock: statBlockWithCreatureType("humanoid"),
+          statBlock: {
+            ...attacker,
+            statBlock: {
+              ...attacker.statBlock,
+              senses: [{ kind: "blindsight", rangeFeet: PositiveInteger(30) }],
+            },
+          },
           initiative: 19,
         },
       ],
     }),
     attackerId: BLUR_ATTACKER_ID,
-    bypassSense: undefined,
+    attackDistanceFeet: movementFeet(35),
+    tablePerceptionSense: null,
     otherAttackAdvantage: false,
     lastResult: "init",
   };
@@ -399,8 +441,8 @@ function perceptionGatedAttackRollDefenseProjection(
       blurredEffect !== undefined &&
       caster.concentration?.sourceProcedureRef ===
         blurredEffect.sourceProcedureRef,
-    attackerPerceivesWithBlindsight: state.bypassSense === "blindsight",
-    attackerPerceivesWithTruesight: state.bypassSense === "truesight",
+    attackDistanceFeet: state.attackDistanceFeet,
+    attackerPerceivesWithTruesight: state.tablePerceptionSense === "truesight",
     otherAttackAdvantage: state.otherAttackAdvantage,
     attackRollMode,
     lastResult: state.lastResult,
@@ -409,6 +451,7 @@ function perceptionGatedAttackRollDefenseProjection(
 
 function attackerAttackRollMode(
   state: BlurAttackRollDefenseRuntimeState,
+  restore = false,
 ): AttackRollMode {
   const attackerTurn = endTurn({
     state: state.battle.state,
@@ -426,7 +469,7 @@ function attackerAttackRollMode(
   const attack = statBlockAttackAct(
     attackerSession,
     state.attackerId,
-    "Scimitar",
+    "Shortbow",
   );
   const target = requireResultHole(
     resolveBattleSubject({
@@ -436,21 +479,59 @@ function attackerAttackRollMode(
     }),
     "targetChoice",
   );
-  const attackRoll = requireResultHole(
-    resolveBattleSubject({
-      state: attackerTurn.state,
+  const result = settleBattleRuntimeTransaction({
+    session: attackerSession,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
       subject: attack.subject,
       fills: [
         attackTargetFillWithFacts({
           hole: target,
           attackerId: state.attackerId,
           targetId: spellCasterId,
+          distanceFeet: state.attackDistanceFeet,
           extraFacts: attackTargetFacts(state),
         }),
       ],
-    }),
-    "attackRoll",
-  );
+    },
+  });
+  if (result.tag !== "needsHoles")
+    throw new Error("Expected the attack transaction to request a roll.");
+  function restoredFrontier() {
+    if (result.tag !== "needsHoles")
+      throw new Error("Expected a pending attack.");
+    const { session, transaction } = Result.getOrThrow(
+      restoreBattleRuntimeContinuation(
+        structuredClone(
+          Result.getOrThrow(
+            retainBattleRuntimeContinuation(
+              result.resolution.session,
+              result.transaction,
+            ),
+          ),
+        ),
+      ),
+    );
+    if (transaction === null)
+      throw new Error("Expected a restored attack transaction.");
+    const saved = battlePendingTransactionEnvelopeForSession(
+      transaction,
+      session,
+    );
+    if (saved.tag !== "valid")
+      throw new Error("Expected an owned restored attack.");
+    return saved.envelope.frontier;
+  }
+  const frontier = restore
+    ? restoredFrontier()
+    : result.resolution.envelope.frontier;
+  const attackRoll =
+    frontier.kind === "holes"
+      ? frontier.holes.find((hole) => hole.kind === "attackRoll")
+      : undefined;
+  if (attackRoll?.kind !== "attackRoll")
+    throw new Error("Expected attack roll.");
   return attackRoll.rollMode ?? "normal";
 }
 
@@ -458,12 +539,12 @@ function attackTargetFacts(
   state: BlurAttackRollDefenseRuntimeState,
 ): readonly BattleTargetSpatialFact[] {
   const facts: BattleTargetSpatialFact[] = [];
-  if (state.bypassSense !== undefined) {
+  if (state.tablePerceptionSense !== null) {
     facts.push({
       kind: "attackerPerceivesObscuredTargetWithSense",
       attackerId: state.attackerId,
       targetId: spellCasterId,
-      sense: state.bypassSense,
+      sense: state.tablePerceptionSense,
     });
   }
   if (state.otherAttackAdvantage) {
@@ -481,11 +562,19 @@ function attackTargetFillWithFacts(input: {
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
   readonly extraFacts: readonly BattleTargetSpatialFact[];
+  readonly distanceFeet: MovementFeet;
 }): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   const base = attackTargetFill(input.hole, input.attackerId, input.targetId);
   return {
     ...base,
-    spatialFacts: [...(base.spatialFacts ?? []), ...input.extraFacts],
+    spatialFacts: [
+      ...(base.spatialFacts ?? []).map((fact) =>
+        fact.kind === "attackTargetDistance"
+          ? { ...fact, distanceFeet: input.distanceFeet }
+          : fact,
+      ),
+      ...input.extraFacts,
+    ],
   };
 }
 
@@ -542,9 +631,9 @@ function normalizeBlurAttackRollDefenseQuintState(
     slotSpellCastThisTurn: booleanField(state, "qSlotSpellCastThisTurn"),
     blurredEffectActive: booleanField(state, "qBlurredEffectActive"),
     casterConcentrating: booleanField(state, "qCasterConcentrating"),
-    attackerPerceivesWithBlindsight: booleanField(
-      state,
-      "qAttackerPerceivesWithBlindsight",
+    attackDistanceFeet: numberFromQuintInt(
+      state["qAttackDistanceFeet"],
+      "qAttackDistanceFeet",
     ),
     attackerPerceivesWithTruesight: booleanField(
       state,

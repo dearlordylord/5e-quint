@@ -517,9 +517,12 @@ export function spellTargetFill(
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   const sourceProcedureRef =
     battleProcedureExecutionRefForSpellHoleForTest(hole);
+  const request = hole.spellTargetSpatialFactRequest;
   const distanceFeet =
-    hole.spellTargetSpatialFactRequest?.requiresExactDistance === true
-      ? TEST_SPELL_TARGET_DISTANCE_FEET
+    request?.requiresExactDistance === true
+      ? movementFeet(
+          Math.min(TEST_SPELL_TARGET_DISTANCE_FEET, request.rangeFeet),
+        )
       : undefined;
   return {
     kind: "targetChoice",

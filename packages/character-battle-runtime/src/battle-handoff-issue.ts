@@ -28,6 +28,8 @@ export type CharacterSheetBattleHandoffValidationCheck =
   | "companionCombatantMissing"
   | "companionHpNonPositive"
   | "characterIdentityMismatch"
+  | "heldItemOwnershipMismatch"
+  | "heldItemLoadoutInvalid"
   | "maximumHitPointMismatch"
   | "currentHitPointsExceedMaximum"
   | "mixedSpellAndPactSlotState"

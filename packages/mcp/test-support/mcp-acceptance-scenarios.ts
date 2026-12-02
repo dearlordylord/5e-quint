@@ -1,3 +1,7 @@
+import {
+  wizardFamiliarStart,
+  wizardFamiliarInterval,
+} from "./find-familiar-ritual.ts";
 import { movementFeet } from "@dnd/shared/types";
 import assert from "node:assert/strict";
 
@@ -104,7 +108,7 @@ const levelFiveWizardSlotCapacities = [
 const levelFiveWizardUnexpendedSpellSlots = levelFiveWizardSlotCapacities.map(
   (slot) => ({ ...slot, expended: 0 }),
 );
-const levelFiveWizardAfterFireballSpellSlots =
+const levelFiveWizardOneThirdLevelSlotExpended =
   levelFiveWizardSlotCapacities.map((slot) => ({
     ...slot,
     expended: slot.spellLevel === 3 ? 1 : 0,
@@ -152,7 +156,7 @@ const levelNineRangerExpertiseSkills = [
 const levelNineRangerPreparedSpells = [
   "cure_wounds",
   "ensnaring_strike",
-  "hunters_mark",
+  "fog_cloud",
   "aid",
   "barkskin",
   "lesser_restoration",
@@ -1490,18 +1494,31 @@ export async function verifyWidthVertical(client: Client) {
   assert.deepEqual(get(wizard, "spellSlots"), [
     { count: 3, expended: 1, spellLevel: 1 },
   ]);
-  const retained = await callTool(client, "apply_character_session_operation", {
-    characterId: testCharacterId(wizardDraftId),
-    operation: {
-      kind: "retainOneAtATimeCompanion",
-      companionId: "protocol-retained-familiar",
-      source: { tag: "ritualSpell", spellId: "find_familiar" },
-      selectedForm: { tag: "normalNamedForm", formId: "cat" },
-      creatureTypeOverrideChoiceId: "fey",
+  const characterId = testCharacterId(wizardDraftId);
+  const inspected = await callTool(client, "inspect_character_session", {
+    characterId,
+  });
+  const startedRitual = await callTool(
+    client,
+    "apply_character_session_operation",
+    {
+      characterId,
+      operation: wizardFamiliarStart(
+        get(inspected, "detail.findFamiliarRitual.expectedGeneration"),
+        "protocol-retained-familiar",
+      ),
     },
+  );
+  const retained = await callTool(client, "apply_character_session_operation", {
+    characterId,
+    operation: wizardFamiliarInterval(
+      get(startedRitual, "result.progress"),
+      700,
+      "completion",
+    ),
   });
   assert.equal(
-    get(retained, "character.companion.companion.companionId"),
+    get(retained, "result.companionId"),
     "protocol-retained-familiar",
   );
   const retainedDetail = await callTool(client, "inspect_character_session", {
@@ -1961,8 +1978,280 @@ export async function verifyLevelFiveWizardFireballBattleHandoff(
   assert.equal(get(afterDamage, "result.tag"), "resolved");
   assert.deepEqual(
     wizardSpellSlotsFor(afterDamage, levelFiveWizardFireballCombatantId),
-    levelFiveWizardAfterFireballSpellSlots,
+    levelFiveWizardOneThirdLevelSlotExpended,
   );
+}
+
+async function startVampiricTouchEncounter(client: Client) {
+  const draftId = "draft:vampiric-touch-wizard";
+  const finalized = await createAndFinalizeElfWizardFive(
+    client,
+    draftId,
+    "vampiric_touch",
+    "sleep",
+  );
+  assert.equal(get(finalized, "finalization.tag"), "ready");
+  for (const field of ["spellbook", "preparedSpells"]) {
+    assert.ok(
+      stringArrayAt(
+        finalized,
+        `finalization.build.spellcasting.sources.0.${field}`,
+      ).includes("vampiric_touch"),
+    );
+  }
+  const listed = await callTool(client, "list_characters", {});
+  const wizard = characterRow(listed, testCharacterId(draftId));
+  const characterId = parseString(
+    wizard.characterId,
+    "created Wizard characterId",
+  );
+  assert.deepEqual(wizard.spellSlots, levelFiveWizardUnexpendedSpellSlots);
+  const started = await callTool(client, "start_battle", {
+    battleId: "battle:vampiric-touch",
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      statBlockCombatant("ogre", "stat_block_ogre", 18, []),
+      {
+        kind: "characterSession",
+        characterId,
+        combatantId: "wizard",
+        initiative: 16,
+        ammunitionStocks: [],
+      },
+      statBlockCombatant("wight", "stat_block_wight", 8, []),
+    ],
+  });
+  assert.deepEqual(get(started, "envelope.checkpoint.turnOrder"), [
+    "ogre",
+    "wizard",
+    "wight",
+  ]);
+  const maximumHp = combatantHp(started, "wizard");
+  assert.equal(maximumHp, get(wizard, "hitPoints.maximum"));
+  assert.deepEqual(
+    [combatantHp(started, "ogre"), combatantHp(started, "wight")],
+    [68, 82],
+  );
+  const ogreActs = await callTool(client, "discover_battle_acts", {});
+  const club = attackActFromActs(ogreActs, "ogre", "Greatclub");
+  const hole = singleInitialHoleOfKind(
+    { initialHoles: jsonObjectArrayAt(club.act, "initialHoles") },
+    "targetChoice",
+  );
+  const pending = await callTool(client, "fill_battle_hole", {
+    subject: club.subject,
+    fill: { ...attackTargetFill(club.subject, "wizard"), holeId: hole.holeId },
+  });
+  assert.equal(get(pending, "result.tag"), "needsHoles");
+  const wounded = await fillAttackSequencePart(client, {
+    subject: club.subject,
+    pending,
+    attackTotal: 21,
+    naturalD20: 15,
+    damageRolls: [1, 1],
+  });
+  assert.equal(get(wounded, "result.tag"), "resolved");
+  assertTouchEncounterHp(wounded, maximumHp - 6, 68, 82);
+  await callTool(client, "end_turn", { actorId: "ogre" });
+  return { maximumHp, characterId };
+}
+
+function assertTouchEncounterHp(
+  state: JsonObject,
+  wizard: number,
+  ogre: number,
+  wight: number,
+) {
+  assert.deepEqual(
+    ["wizard", "ogre", "wight"].map((id) => combatantHp(state, id)),
+    [wizard, ogre, wight],
+  );
+}
+
+async function nextWizardTurn(client: Client) {
+  for (const actorId of ["wizard", "wight", "ogre"]) {
+    await callTool(client, "end_turn", { actorId });
+  }
+  const acts = await callTool(client, "discover_battle_acts", {});
+  assert.equal(get(acts, "envelope.checkpoint.currentActorId"), "wizard");
+  assert.ok(battleActByLabel(acts, "Dodge"));
+  return acts;
+}
+
+async function submitTouchTarget(
+  client: Client,
+  act: {
+    readonly subject: JsonObject;
+    readonly initialHoles: readonly JsonObject[];
+  },
+  targetId: string,
+  distanceFeet: number,
+) {
+  const target = singleInitialHoleOfKind(act, "targetChoice");
+  const request = target.spellTargetSpatialFactRequest;
+  assert.ok(isJsonObject(request));
+  assert.equal(request.casterId, "wizard");
+  assert.equal(request.rangeFeet, 5);
+  assert.equal(request.requiresExactDistance, true);
+  assert.equal(request.visibility, "notSpecifiedByProcedure");
+  assert.equal(request.requiresEnemyProximityQualification, undefined);
+  assert.ok(stringArrayAt(target, "choices").includes(targetId));
+  const subject = act.subject;
+  return callTool(client, "fill_battle_hole", {
+    subject,
+    fill: {
+      kind: "targetChoice",
+      holeId: target.holeId,
+      value: targetId,
+      spatialFacts: [
+        {
+          kind: "spellTarget",
+          casterId: request.casterId,
+          targetId,
+          sourceProcedureRef: request.sourceProcedureRef,
+          distanceFeet,
+        },
+      ],
+    },
+  });
+}
+
+async function resolveTouchAgainst(
+  client: Client,
+  act: Parameters<typeof submitTouchTarget>[1],
+  targetId: string,
+) {
+  const pending = await submitTouchTarget(client, act, targetId, 5);
+  const subject = act.subject;
+  assert.equal(get(pending, "result.tag"), "needsHoles");
+  const settled = await fillAttackSequencePart(client, {
+    subject,
+    pending,
+    attackTotal: 21,
+    naturalD20: 15,
+    damageRolls: [3, 4, 4],
+    expectedDamageLabel: "Spell damage (3d6-necrotic)",
+  });
+  assert.equal(get(settled, "result.tag"), "resolved");
+  return settled;
+}
+
+function vampiricTouchRepeat(payload: JsonObject) {
+  const matches = jsonObjectArrayAt(payload, "envelope.frontier.acts").filter(
+    (act) =>
+      get(act, "subject.tag") === "actionSpell" &&
+      get(act, "subject.actorId") === "wizard" &&
+      get(act, "subject.mode.tag") === "repeatSiphon",
+  );
+  assert.ok(matches.length <= 1);
+  const act = matches[0];
+  if (!act) return undefined;
+  assert.ok(isJsonObject(act.subject));
+  return {
+    subject: act.subject,
+    initialHoles: jsonObjectArrayAt(act, "initialHoles"),
+  };
+}
+
+function wizardEndConcentration(payload: JsonObject) {
+  const matches = jsonObjectArrayAt(payload, "envelope.frontier.acts").filter(
+    (act) =>
+      get(act, "subject.tag") === "runtimeCommand" &&
+      get(act, "subject.command") === "endConcentration" &&
+      get(act, "subject.actorId") === "wizard",
+  );
+  assert.ok(matches.length <= 1);
+  return matches[0];
+}
+
+export async function verifyLevelFiveWizardVampiricTouchBattleHandoff(
+  client: Client,
+) {
+  const { maximumHp, characterId } = await startVampiricTouchEncounter(client);
+  const beforeCast = await callTool(client, "discover_battle_acts", {});
+  assert.equal(get(beforeCast, "envelope.checkpoint.currentActorId"), "wizard");
+  assert.ok(battleActByLabel(beforeCast, "Dodge"));
+  assert.equal(vampiricTouchRepeat(beforeCast), undefined);
+  assert.equal(wizardEndConcentration(beforeCast), undefined);
+  const cast = battleActByLabel(beforeCast, "Vampiric Touch");
+  assert.ok(cast);
+  assert.equal(cast.subject.tag, "actionSpell");
+  assert.equal(get(cast.subject, "mode.tag"), "cast");
+  const initial = await resolveTouchAgainst(client, cast, "wight");
+  assertTouchEncounterHp(initial, maximumHp - 4, 68, 77);
+  assert.deepEqual(
+    wizardSpellSlots(initial),
+    levelFiveWizardOneThirdLevelSlotExpended,
+  );
+  const afterCast = await callTool(client, "discover_battle_acts", {});
+  assert.equal(battleActByLabel(afterCast, "Dodge"), undefined);
+  assert.ok(wizardEndConcentration(afterCast));
+
+  const skipped = vampiricTouchRepeat(await nextWizardTurn(client));
+  assert.ok(skipped);
+  const fresh = await nextWizardTurn(client);
+  const repeat = vampiricTouchRepeat(fresh);
+  assert.ok(repeat);
+  assert.deepEqual(get(repeat.subject, "mode.turn"), {
+    actorId: "wizard",
+    round: get(fresh, "envelope.checkpoint.round"),
+  });
+  assert.notEqual(
+    sourceProcedureRefFromSubject(repeat.subject),
+    sourceProcedureRefFromSubject(cast.subject),
+  );
+  await assert.rejects(
+    submitTouchTarget(client, skipped, "ogre", 5),
+    /BATTLE_ACT_NOT_AVAILABLE/,
+  );
+  const beyondReach = await submitTouchTarget(client, repeat, "ogre", 10);
+  assert.equal(get(beyondReach, "result.tag"), "invalid");
+  assertTouchEncounterHp(beyondReach, maximumHp - 4, 68, 77);
+  assert.deepEqual(wizardSpellSlots(beyondReach), wizardSpellSlots(initial));
+
+  const repeated = await resolveTouchAgainst(client, repeat, "ogre");
+  assertTouchEncounterHp(repeated, maximumHp, 57, 77);
+  assert.deepEqual(wizardSpellSlots(repeated), wizardSpellSlots(initial));
+  const afterRepeat = await callTool(client, "discover_battle_acts", {});
+  assert.equal(battleActByLabel(afterRepeat, "Dodge"), undefined);
+  const missedTurn = vampiricTouchRepeat(await nextWizardTurn(client));
+  assert.ok(missedTurn);
+  const targetPending = await submitTouchTarget(client, missedTurn, "ogre", 5);
+  const attackRollHole = resultHole(targetPending, "attackRoll");
+  const miss = await callTool(client, "fill_battle_hole", {
+    subject: missedTurn.subject,
+    fill: battleAttackRollFill(attackRollHole.holeId, 3, 1),
+  });
+  assert.equal(get(miss, "result.tag"), "resolved");
+  assertTouchEncounterHp(miss, maximumHp, 57, 77);
+  assert.deepEqual(wizardSpellSlots(miss), wizardSpellSlots(initial));
+  const afterMiss = await callTool(client, "discover_battle_acts", {});
+  assert.equal(battleActByLabel(afterMiss, "Dodge"), undefined);
+  const end = wizardEndConcentration(afterMiss);
+  assert.ok(end && isJsonObject(end.subject));
+  const ended = await callTool(client, "resolve_battle_act", {
+    subject: end.subject,
+  });
+  assert.equal(get(ended, "result.tag"), "resolved");
+  assertTouchEncounterHp(ended, maximumHp, 57, 77);
+  assert.deepEqual(wizardSpellSlots(ended), wizardSpellSlots(initial));
+
+  const dismissed = await nextWizardTurn(client);
+  assert.equal(vampiricTouchRepeat(dismissed), undefined);
+  assert.equal(wizardEndConcentration(dismissed), undefined);
+  assert.equal(
+    get(battleActByLabel(dismissed, "Vampiric Touch"), "subject.mode.tag"),
+    "cast",
+  );
+  const closed = await callTool(client, "end_battle", {});
+  assert.equal(closed.endedBattleId, "battle:vampiric-touch");
+  const sheet = characterRow(
+    await callTool(client, "list_characters", {}),
+    characterId,
+  );
+  assert.equal(get(sheet, "hitPoints.current"), maximumHp);
+  assert.deepEqual(sheet.spellSlots, levelFiveWizardOneThirdLevelSlotExpended);
 }
 
 export async function verifyWizardIceKnifeBattleHandoff(client: Client) {
@@ -2738,7 +3027,10 @@ async function createAndFinalizeFighterTwo(client: Client, draftId: string) {
   return callTool(client, "finalize_character", { draftId });
 }
 
-async function createAndFinalizeElfWizardTwo(client: Client, draftId: string) {
+export async function createAndFinalizeElfWizardTwo(
+  client: Client,
+  draftId: string,
+) {
   return createAndFinalizeElfWizardTwoWithSpells(client, draftId);
 }
 
@@ -3076,42 +3368,14 @@ async function createAndFinalizeElfWizardFour(client: Client, draftId: string) {
   });
 }
 
-async function createAndFinalizeElfWizardFive(client: Client, draftId: string) {
-  return createAndFinalizeElfSoldierWizardWithAsi(client, draftId, {
-    classPath: levelFiveWizardClassPath,
-    wizardSpellbookOptionIds: [
-      "detect_magic",
-      "mage_armor",
-      "magic_missile",
-      "shield",
-      "sleep",
-      "thunderwave",
-      "chromatic_orb",
-      "scorching_ray",
-      "mirror_image",
-      "misty_step",
-      "acid_arrow",
-      "shatter",
-      "fireball",
-      "lightning_bolt",
-    ],
-    wizardPreparedSpellOptionIds: [
-      "mage_armor",
-      "magic_missile",
-      "shield",
-      "chromatic_orb",
-      "scorching_ray",
-      "misty_step",
-      "acid_arrow",
-      "fireball",
-      "lightning_bolt",
-    ],
-  });
-}
-
-export async function createAndFinalizeElfWizardFiveWithCounterspell(
+async function createAndFinalizeElfWizardFive(
   client: Client,
   draftId: string,
+  secondThirdLevelSpell:
+    | "lightning_bolt"
+    | "counterspell"
+    | "vampiric_touch" = "lightning_bolt",
+  firstLevelPreparation: "shield" | "sleep" = "shield",
 ) {
   return createAndFinalizeElfSoldierWizardWithAsi(client, draftId, {
     classPath: levelFiveWizardClassPath,
@@ -3129,20 +3393,27 @@ export async function createAndFinalizeElfWizardFiveWithCounterspell(
       "acid_arrow",
       "shatter",
       "fireball",
-      "counterspell",
+      secondThirdLevelSpell,
     ],
     wizardPreparedSpellOptionIds: [
       "mage_armor",
       "magic_missile",
-      "shield",
+      firstLevelPreparation,
       "chromatic_orb",
       "scorching_ray",
       "misty_step",
       "acid_arrow",
       "fireball",
-      "counterspell",
+      secondThirdLevelSpell,
     ],
   });
+}
+
+export async function createAndFinalizeElfWizardFiveWithCounterspell(
+  client: Client,
+  draftId: string,
+) {
+  return createAndFinalizeElfWizardFive(client, draftId, "counterspell");
 }
 
 async function createAndFinalizeOrcRogueSixWithExpertise(
@@ -3359,7 +3630,7 @@ async function createAndFinalizeOrcRogueSixWithExpertise(
   return callTool(client, "finalize_character", { draftId });
 }
 
-async function createAndFinalizeOrcRangerNineWithExpertise(
+export async function createAndFinalizeOrcRangerNineWithExpertise(
   client: Client,
   draftId: string,
 ) {
@@ -4253,11 +4524,11 @@ function returnedDraftRevision(payload: JsonObject) {
   return revision;
 }
 
-export function attackSubjectFromActs(
+function attackActFromActs(
   payload: JsonObject,
   actorId: string,
   attackName: string,
-): JsonObject {
+) {
   const acts = jsonObjectArrayAt(payload, "envelope.frontier.acts");
   const matchingActs = acts.filter((candidate) => {
     const subject = candidate.subject;
@@ -4287,7 +4558,15 @@ export function attackSubjectFromActs(
     isJsonObject(act.subject),
     "Attack action subject must be an object.",
   );
-  return act.subject;
+  return { act, subject: act.subject };
+}
+
+export function attackSubjectFromActs(
+  payload: JsonObject,
+  actorId: string,
+  attackName: string,
+): JsonObject {
+  return attackActFromActs(payload, actorId, attackName).subject;
 }
 
 function actionSubjectFromActs(
@@ -4510,6 +4789,7 @@ async function fillAttackSequencePart(
     readonly attackTotal: number;
     readonly naturalD20: number;
     readonly damageRolls: readonly number[];
+    readonly expectedDamageLabel?: string;
   },
 ) {
   const attackRollHole = resultHole(input.pending, "attackRoll");
@@ -4521,7 +4801,11 @@ async function fillAttackSequencePart(
       input.naturalD20,
     ),
   });
+  assert.equal(get(attackResult, "result.tag"), "needsHoles");
   const damageHole = resultHole(attackResult, "rolledDice");
+  if (input.expectedDamageLabel !== undefined) {
+    assert.equal(get(damageHole, "label"), input.expectedDamageLabel);
+  }
   return callTool(client, "fill_battle_hole", {
     subject: input.subject,
     fill: rolledDiceFill(damageHole.holeId, [input.damageRolls]),

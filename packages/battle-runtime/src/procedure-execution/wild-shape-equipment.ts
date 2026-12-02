@@ -29,7 +29,8 @@ export type WildShapeLoadoutObjectRef =
 /** Equipment keeps its identity even when it is carried outside the loadout. */
 export type WildShapeEquipmentObjectRef =
   | WildShapeLoadoutObjectRef
-  | { readonly kind: "carriedWeapon"; readonly objectId: BattleObjectId };
+  | { readonly kind: "carriedWeapon"; readonly objectId: BattleObjectId }
+  | { readonly kind: "ownedItem"; readonly objectId: BattleObjectId };
 
 export const WILD_SHAPE_FORM_LIMB_OBJECT_HANDLING_WITNESSES = [
   "canHandleObjects",

@@ -40,6 +40,8 @@ import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtim
 
 import {
   characterBuildArmorTraining,
+  characterBuildEquipmentLoadoutIssueMessage,
+  characterBuildHeldItemLoadoutIssue,
   characterBuildProficiencies,
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
@@ -883,24 +885,29 @@ export function characterBattleLoadoutFromBuild(input: {
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBattleLoadoutRef, BattleCreatureInitLeafIssue> {
   const { build } = input;
-  const armorUnitId = characterBuildEquipmentItemUnitId(
-    build.equipment.loadout.armor,
-  );
-  const shieldUnitId = characterBuildEquipmentItemUnitId(
-    build.equipment.loadout.shield,
-  );
+  const heldItemIssue = characterBuildHeldItemLoadoutIssue(build.equipment);
+  if (heldItemIssue !== undefined) {
+    return battleCreatureInitIssue(
+      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
+    );
+  }
+  const { loadout } = build.equipment;
+  const { heldItem } = loadout;
+  const heldItemLoadout = heldItem === undefined ? {} : { heldItem };
+  const armorUnitId = characterBuildEquipmentItemUnitId(loadout.armor);
+  const shieldUnitId = characterBuildEquipmentItemUnitId(loadout.shield);
   const weaponUnitId = characterBuildEquipmentItemUnitId(
-    build.equipment.loadout.weapon?.itemId,
+    loadout.weapon?.itemId,
   );
   const offHandWeaponUnitId = characterBuildEquipmentItemUnitId(
-    build.equipment.loadout.offHandWeapon?.itemId,
+    loadout.offHandWeapon?.itemId,
   );
-  const loadout = build.equipment.loadout;
 
   return Result.match(characterSheetSelectedArmorStrengthRequirement(input), {
     onFailure: ({ message }) => battleCreatureInitIssue(message),
     onSuccess: (armorStrengthRequirement) =>
       Result.succeed({
+        ...heldItemLoadout,
         ...(loadout.armor == null || armorUnitId == null
           ? {}
           : {

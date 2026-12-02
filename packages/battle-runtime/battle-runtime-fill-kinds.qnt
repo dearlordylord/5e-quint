@@ -21,6 +21,7 @@ module battleRuntimeFillKinds {
     | ConditionChoiceFillKind
     | DamageTypeChoiceFillKind
     | DeathSavingThrowFillKind
+    | EndTurnOccurrenceOrderFillKind
     | GrappleOutcomeFillKind
     | DirectionalPersistentAreaDirectionChoiceFillKind
     | HitPointHealingDistributionFillKind
@@ -34,6 +35,7 @@ module battleRuntimeFillKinds {
     | RolledDiceFillKind
     | TargetingSaveInterdictionOutcomeFillKind
     | SavingThrowOutcomeFillKind
+    | SelfRestorationChoiceFillKind
     | SelfTransformationModeChoiceFillKind
     | ShoveOutcomeFillKind
     | SkillChoiceFillKind

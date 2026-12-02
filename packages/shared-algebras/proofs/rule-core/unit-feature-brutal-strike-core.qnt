@@ -5,10 +5,12 @@
 
 module unitFeatureBrutalStrikeCore {
   import damageComponentAdjustments.* from "./damage-component-adjustments"
+  import d20TestRollMode.* from "./d20-test-roll-mode"
 
   // RAW anchors:
   // - classes.md:306-311: Level 9 Brutal Strike, Forceful Blow,
   //   and Hamstring Blow.
+  // - playing-the-game.md:409: Advantage and Disadvantage cancel.
   // - UBIQUITOUS_LANGUAGE.md: Attack Roll, Advantage, Disadvantage, Hit,
   //   Damage Type, Speed, Movement, Opportunity Attack, and Quota.
   // Scope: Level 9 Brutal Strike only. Improved Brutal Strike is a distinct
@@ -23,11 +25,14 @@ module unitFeatureBrutalStrikeCore {
     onOwnTurn: bool,
     strengthBasedAttack: bool,
     forgoesAdvantage: bool,
-    hasDisadvantage: bool,
+    preForfeitRollMode: D20TestRollMode,
   }
 
   type BrutalStrikeSelection =
-    | BrutalStrikeRollNotChosen({ turnState: BrutalStrikeTurnState })
+    | BrutalStrikeRollNotChosen({
+        turnState: BrutalStrikeTurnState,
+        rollMode: D20TestRollMode,
+      })
     | BrutalStrikeRollChosen
 
   type BrutalStrikeEffectChoice =
@@ -86,7 +91,7 @@ module unitFeatureBrutalStrikeCore {
     facts.onOwnTurn,
     facts.strengthBasedAttack,
     facts.forgoesAdvantage,
-    not(facts.hasDisadvantage),
+    facts.preForfeitRollMode == AdvantageD20TestRoll,
   }
 
   pure def chooseBrutalStrikeRoll(
@@ -94,7 +99,18 @@ module unitFeatureBrutalStrikeCore {
     facts: BrutalStrikeAttackSelectionFacts,
   ): BrutalStrikeSelection =
     if (brutalStrikeAttackEligible(turnState, facts)) BrutalStrikeRollChosen
-    else BrutalStrikeRollNotChosen({ turnState: turnState })
+    else BrutalStrikeRollNotChosen({
+      turnState: turnState,
+      rollMode: facts.preForfeitRollMode,
+    })
+
+  pure def brutalStrikeRollModeAfterSelection(
+    selection: BrutalStrikeSelection,
+  ): D20TestRollMode =
+    match selection {
+      | BrutalStrikeRollNotChosen(notChosen) => notChosen.rollMode
+      | BrutalStrikeRollChosen => NormalD20TestRoll
+    }
 
   pure def brutalStrikeTurnStateAfterSelection(
     selection: BrutalStrikeSelection,

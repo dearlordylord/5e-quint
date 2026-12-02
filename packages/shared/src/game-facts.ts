@@ -124,6 +124,12 @@ export const CONDITIONS = [
 ] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
+export const SELF_RESTORATION_CONDITIONS = [
+  "charmed",
+  "frightened",
+  "poisoned",
+] as const satisfies readonly Condition[];
+
 export const SURFACE_CONDITIONS = [
   "blinded",
   "charmed",

@@ -562,7 +562,6 @@ function assertLevelNineFinalSupportBlocksUnsupportedAndMissingRows() {
     "create_or_destroy_water",
     "floating_disk",
     "goodberry",
-    "illusory_script",
     "mending",
     "message",
     "prestidigitation",

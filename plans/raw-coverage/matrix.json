@@ -25515,13 +25515,13 @@
     "fluffSpans": 1236,
     "nonFluffSpans": 22730,
     "closedNonFluffSpans": 22730,
-    "requirements": 76,
-    "executableRequirements": 26,
-    "qntModeled": 21,
-    "qntProved": 21,
-    "runtimeMapped": 21,
-    "runtimeTested": 11,
-    "runtimeParityCovered": 17,
+    "requirements": 77,
+    "executableRequirements": 27,
+    "qntModeled": 22,
+    "qntProved": 22,
+    "runtimeMapped": 22,
+    "runtimeTested": 12,
+    "runtimeParityCovered": 18,
     "outOfScopeSpans": 1725,
     "ambiguousSpans": 0,
     "rawReviewedSections": 2920
@@ -52159,6 +52159,22 @@
       "ownerPath": "packages/battle-runtime/src/battle-runtime-multiattack-drop-prone.test.ts",
       "requirementIds": [
         "RAW-STAT-BLOCK-MULTIATTACK-001"
+      ]
+    },
+    {
+      "evidenceId": "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF",
+      "coverageMetric": "qnt-proof",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
+      "requirementIds": [
+        "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001"
+      ]
+    },
+    {
+      "evidenceId": "SB-SELF-ONLY-AT-WILL-CONDITION-MBT",
+      "coverageMetric": "runtime-parity",
+      "ownerPath": "packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts",
+      "requirementIds": [
+        "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001"
       ]
     }
   ],
@@ -81641,6 +81657,29 @@
         "SB-SPELLCASTING-CONCENTRATION-1",
         "SB-SPELLCASTING-CONCENTRATION-2"
       ],
+      "trackerClaims": []
+    },
+    {
+      "id": "RAW-WIZARD-FIND-FAMILIAR-RITUAL-PROGRESS-001",
+      "title": "Character Sheet retains progress for Wizard spellbook casting of Find Familiar as a Ritual",
+      "coverageKind": "executable",
+      "sourceSpanIds": [
+        "SRD521-CLASSES-WIZARD-0094-002",
+        "SRD521-CLASSES-WIZARD-0094-003",
+        "SRD521-SPELLS-GAINING-AND-CASTING-0052-006",
+        "SRD521-SPELLS-GAINING-AND-CASTING-0102-002",
+        "SRD521-SPELLS-GAINING-AND-CASTING-0102-003",
+        "SRD521-SPELLS-GAINING-AND-CASTING-0102-004",
+        "SRD521-SPELLS-GAINING-AND-CASTING-0102-005",
+        "SRD521-SPELLS-DESCRIPTIONS-E-L-0296-003",
+        "SRD521-SPELLS-DESCRIPTIONS-E-L-0296-005"
+      ],
+      "qntModeled": true,
+      "qntProved": true,
+      "runtimeMapped": true,
+      "runtimeTested": true,
+      "runtimeParityCovered": true,
+      "evidenceClaims": [],
       "trackerClaims": []
     }
   ],

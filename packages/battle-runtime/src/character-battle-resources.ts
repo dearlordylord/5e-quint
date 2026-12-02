@@ -32,6 +32,7 @@ import {
   type PactOfTheChainSpawnedCompanionFormEligibility,
 } from "@dnd/surface/surface/find-familiar-forms";
 import {
+  numericSpellFreeCastCap,
   speciesLineageOptionSpellGrants,
   speciesTraitSpellGrants,
   spellHasTopLevelRitualTag,
@@ -51,6 +52,7 @@ import {
   battleBardicInspirationGrantSupportForUnit,
   battleReactionRollOrDamageReductionSupportForUnit,
   bonusActionDashTemporaryHitPointsProfileForUnit,
+  d20TestFeatureDieOwnUseResource,
   speciesTraitHasOngoingFeatureMechanics,
   requireCharacterClassLevel,
   parseSupportedUnitFeatureProfile,
@@ -1291,6 +1293,9 @@ function classFeatureBattleResourceForUnit(
   ) {
     return unit.mechanics.resource;
   }
+  if (unit.mechanics.family === "martial_arts_self_healing") {
+    return unit.mechanics.resource;
+  }
   if (unit.mechanics.family === "resource_container") {
     return activationResourceIsSupportedByBattleForUnit(
       unit,
@@ -1305,6 +1310,12 @@ function classFeatureBattleResourceForUnit(
 function classFeatureActivationResourceForUnit(
   unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
 ): CharacterBattleResourceExecutionFacts | null {
+  const featureDieOwnUse = d20TestFeatureDieOwnUseResource(unit);
+  if (featureDieOwnUse !== null) {
+    return activationResourceIsSupportedByBattle(featureDieOwnUse)
+      ? featureDieOwnUse
+      : null;
+  }
   if (
     unit.mechanics.family !== "activation" &&
     unit.mechanics.family !== "reaction_roll_or_damage_reduction"
@@ -1331,7 +1342,7 @@ function classFeatureSpellFreeCastResource(
   }
   return {
     kind: "use_count",
-    cap: { kind: "fixed", uses: freeCastGrant.count },
+    cap: numericSpellFreeCastCap(freeCastGrant),
   };
 }
 

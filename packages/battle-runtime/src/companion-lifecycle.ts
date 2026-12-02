@@ -102,18 +102,15 @@ import {
 import {
   companionEntries,
   findCompanionByOwner,
-  findCompanionEntryByOwner,
   setCompanion,
   type BattleCompanionDurableId,
-  type BattleCompanionAbsentState,
-  type BattleCompanionDismissedForeverState,
   type BattleCompanionHitPoints,
   type BattleCompanionIdentity,
   type BattleCompanionPlacement,
   type BattleCompanionProtocol,
-  type BattleCompanionPresentState,
   type BattleCompanionState,
   type BattleCompanionStoredForm,
+  type BattleCompanionTemporarilyDismissedState,
 } from "./companion-state.ts";
 import type {
   SpawnedCompanionCreatureTypeOverride,
@@ -130,20 +127,29 @@ import { markSpellSlotExpendedThisTurn } from "./battle-reducer/spell-turn-resou
 import { DRUID_WILD_COMPANION_SPELL_CAST_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 import type { SpawnedCompanionLifecycleMechanicsFacts } from "./battle-reducer/spell-procedure-profiles/spawned-companion-lifecycle-admission.ts";
 
-export type SpawnedCompanionCastInput = {
-  readonly state: BattleState;
-  readonly casterId: CombatantId;
+type FamiliarCombatantAdmission = {
   readonly familiarId: CombatantId;
   readonly ammunitionStocks: readonly BattleAmmunitionStock[];
-  readonly catalog: StatBlockCatalog;
-  readonly eligibility: SpawnedCompanionFormEligibility;
-  readonly selection: SpawnedCompanionFormSelection;
-  readonly creatureTypeOverrideChoiceId: SpawnedCompanionCreatureTypeOverrideChoice["optionId"];
   readonly initiative: InitiativeScore;
   readonly placement: Extract<
     BattleCompanionPlacement,
     { readonly kind: "unoccupiedSpaceWithinSpellRange" }
   >;
+};
+
+type CompanionCastManifestation =
+  | FamiliarCombatantAdmission
+  | {
+      readonly [Field in keyof FamiliarCombatantAdmission]?: never;
+    };
+
+export type SpawnedCompanionCastInput = CompanionCastManifestation & {
+  readonly state: BattleState;
+  readonly casterId: CombatantId;
+  readonly catalog: StatBlockCatalog;
+  readonly eligibility: SpawnedCompanionFormEligibility;
+  readonly selection: SpawnedCompanionFormSelection;
+  readonly creatureTypeOverrideChoiceId: SpawnedCompanionCreatureTypeOverrideChoice["optionId"];
 };
 
 export type WildCompanionSpend =
@@ -153,36 +159,18 @@ export type WildCompanionSpend =
       readonly resourcePoolRef: BattleResourcePoolExecutionRef;
     };
 
-export type WildCompanionCastInput = {
+export type WildCompanionCastInput = CompanionCastManifestation & {
   readonly state: BattleState;
   readonly casterId: CombatantId;
-  readonly familiarId: CombatantId;
-  readonly ammunitionStocks: readonly BattleAmmunitionStock[];
   readonly catalog: StatBlockCatalog;
   readonly mechanics: SpawnedCompanionLifecycleMechanicsFacts;
   readonly selection: SpawnedCompanionFormSelection;
-  readonly initiative: InitiativeScore;
-  readonly placement: Extract<
-    BattleCompanionPlacement,
-    { readonly kind: "unoccupiedSpaceWithinSpellRange" }
-  >;
   readonly spend: WildCompanionSpend;
 };
 
-type SpawnedCompanionCastPrior =
-  | { readonly tag: "none" }
-  | {
-      readonly tag: "present";
-      readonly familiar: BattleCompanionPresentState;
-    }
-  | {
-      readonly tag: "absent";
-      readonly familiar: BattleCompanionAbsentState;
-    }
-  | {
-      readonly tag: "dismissedForever";
-      readonly familiar: BattleCompanionDismissedForeverState;
-    };
+type PriorEmbodiedCastState =
+  | Exclude<BattleCompanionState, { readonly status: "temporarilyDismissed" }>
+  | undefined;
 
 type SpawnedCompanionCastReactionIssue = {
   readonly tag: "missingLiveCombatant";
@@ -200,19 +188,6 @@ function spawnedCompanionPresentCombatant(input: {
         message: "Present companion combatant is missing.",
       })
     : Result.succeed(combatant);
-}
-
-function spawnedCompanionCastPrior(
-  familiar: BattleCompanionState | undefined,
-): SpawnedCompanionCastPrior {
-  if (familiar === undefined) return { tag: "none" };
-  if (familiar.status === "present") {
-    return { tag: "present", familiar };
-  }
-  if (familiar.status === "dismissedForever") {
-    return { tag: "dismissedForever", familiar };
-  }
-  return { tag: "absent", familiar };
 }
 
 type CompanionBattleAdmissionStoredForm =
@@ -314,28 +289,27 @@ export function castSpawnedCompanion(
   }
   /* v8 ignore stop -- @preserve */
   return castResolvedSpawnedCompanion({
-    state: input.state,
-    casterId: input.casterId,
-    familiarId: input.familiarId,
+    ...input,
     resolvedForm: resolvedForm.form,
-    initiative: input.initiative,
-    placement: input.placement,
-    ammunitionStocks: input.ammunitionStocks,
     retainedTransition: "reject",
   });
 }
 
-export type ResolvedSpawnedCompanionCastInput = Omit<
-  SpawnedCompanionCastInput,
-  "catalog" | "eligibility" | "selection" | "creatureTypeOverrideChoiceId"
-> & {
+type ResolvedSpawnedCompanionCastInput = CompanionCastManifestation & {
+  readonly state: BattleState;
+  readonly casterId: CombatantId;
   readonly resolvedForm: SpawnedCompanionResolvedForm;
   readonly retainedTransition: "reject" | "sessionOwned";
 };
 
+type CompanionCastOutcome = Extract<
+  BattleResolutionResult,
+  { readonly tag: "invalid" | "resolved" }
+>;
+
 export function castResolvedSpawnedCompanion(
   input: ResolvedSpawnedCompanionCastInput,
-): BattleResolutionResult {
+): CompanionCastOutcome {
   /* v8 ignore start -- @preserve -- Stale direct call: discovered Find Familiar acts retain a caster already present in the same battle state. */
   if (!input.state.combatants.has(input.casterId)) {
     return invalidSpawnedCompanionResult(
@@ -345,56 +319,143 @@ export function castResolvedSpawnedCompanion(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const prior = spawnedCompanionCastPrior(
-    findCompanionEntryByOwner(input.state.companions, input.casterId)
-      ?.companion,
-  );
-  if (!spawnedCompanionRetainedTransitionIsAllowed(prior, input)) {
+  const projected = projectCompanionRuntimeStatBlock(input.resolvedForm);
+  if (Result.isFailure(projected))
+    return invalidSpawnedCompanionResult(
+      input.state,
+      "invalidFill",
+      projected.failure,
+    );
+  return applyFamiliarForm({
+    ...input,
+    statBlock: projected.success,
+    protocol: ordinaryFamiliarLikeProtocol(),
+    creatureTypeOverride: input.resolvedForm.creatureTypeOverride,
+    routeEvents: spawnedCompanionLifecycleRouteEvents(),
+  });
+}
+
+type FamiliarCastEffect = {
+  readonly state: BattleState;
+  readonly casterId: CombatantId;
+  readonly statBlock: BattleStatBlockExecutionSource;
+  readonly protocol: BattleCompanionProtocol;
+  readonly creatureTypeOverride: SpawnedCompanionCreatureTypeOverride;
+  readonly retainedTransition: "reject" | "sessionOwned";
+  readonly routeEvents?: ReturnType<
+    typeof spawnedCompanionLifecycleRouteEvents
+  >;
+};
+
+function applyFamiliarForm(
+  input: CompanionCastManifestation & FamiliarCastEffect,
+): CompanionCastOutcome {
+  const prior = findCompanionByOwner(input.state.companions, input.casterId);
+  if (
+    prior?.identity.tag === "retainedBetweenBattles" &&
+    input.retainedTransition !== "sessionOwned"
+  )
     return invalidSpawnedCompanionResult(
       input.state,
       "invalidFill",
       "Retained companion recast requires the session-owned authored selection transition.",
     );
-  }
+  if (prior?.status === "temporarilyDismissed")
+    return adoptDismissedFamiliarForm(input, prior);
+  if (
+    input.placement === undefined ||
+    input.familiarId === undefined ||
+    input.ammunitionStocks === undefined ||
+    input.initiative === undefined
+  )
+    return invalidSpawnedCompanionResult(
+      input.state,
+      "invalidFill",
+      "An embodied familiar cast requires combatant admission and placement.",
+    );
+  return embodyFamiliarForm(input, prior);
+}
+
+function adoptDismissedFamiliarForm(
+  input: CompanionCastManifestation & FamiliarCastEffect,
+  previous: BattleCompanionTemporarilyDismissedState,
+): CompanionCastOutcome {
+  if (
+    input.placement !== undefined ||
+    input.familiarId !== undefined ||
+    input.initiative !== undefined ||
+    input.ammunitionStocks !== undefined
+  )
+    return invalidSpawnedCompanionResult(
+      input.state,
+      "invalidFill",
+      "A temporarily dismissed familiar changes form in its pocket dimension without a new combatant or placement.",
+    );
+  const hitPoints = hitPointsForAdoptedFamiliarForm({
+    hitPoints: previous.hitPoints,
+    statBlock: input.statBlock,
+  });
+  if (typeof hitPoints === "string")
+    return invalidSpawnedCompanionResult(input.state, "invalidFill", hitPoints);
+  const companion: BattleCompanionTemporarilyDismissedState = {
+    ...previous,
+    formAccess: "spawnedCompanion",
+    resolvedStatBlockId: input.statBlock.id,
+    protocol: input.protocol,
+    creatureTypeOverride: input.creatureTypeOverride,
+    hitPoints,
+  };
+  return resolvedSpawnedCompanionResult(
+    {
+      ...input.state,
+      companions: setCompanion(input.state.companions, companion),
+    },
+    [],
+    input.routeEvents,
+  );
+}
+
+function embodyFamiliarForm(
+  input: FamiliarCombatantAdmission & FamiliarCastEffect,
+  prior: PriorEmbodiedCastState,
+): CompanionCastOutcome {
   const familiarId =
-    prior.tag === "present" ? prior.familiar.combatantId : input.familiarId;
+    prior?.status === "present" ? prior.combatantId : input.familiarId;
+  if (
+    prior?.identity.tag === "retainedBetweenBattles" &&
+    input.familiarId !== familiarId
+  )
+    return invalidSpawnedCompanionResult(
+      input.state,
+      "invalidFill",
+      "A retained familiar recast must name its existing combatant.",
+    );
   const identityIssue = spawnedCompanionIdentityIssue(
     input.state,
     input.casterId,
     familiarId,
   );
-  if (identityIssue !== null) {
+  if (identityIssue !== null)
     return invalidSpawnedCompanionResult(
       input.state,
       "invalidFill",
       identityIssue,
     );
-  }
-  const resolvedForm = input.resolvedForm;
-  const projectedForm = projectCompanionRuntimeStatBlock(resolvedForm);
-  if (Result.isFailure(projectedForm)) {
-    return invalidSpawnedCompanionResult(
-      input.state,
-      "invalidFill",
-      projectedForm.failure,
-    );
-  }
   const nextFamiliar = spawnedCompanionPresentState({
     form: {
       formAccess: "spawnedCompanion",
     },
     combatantId: familiarId,
-    identity:
-      prior.tag === "none" ? { tag: "battleOnly" } : prior.familiar.identity,
-    protocol: ordinaryFamiliarLikeProtocol(),
-    creatureTypeOverride: resolvedForm.creatureTypeOverride,
+    identity: prior?.identity ?? { tag: "battleOnly" },
+    protocol: input.protocol,
+    creatureTypeOverride: input.creatureTypeOverride,
     placement: input.placement,
     ownerId: input.casterId,
   });
   const preservedHitPoints = hitPointsForSpawnedCompanionCast({
     state: input.state,
     prior,
-    statBlock: projectedForm.success,
+    statBlock: input.statBlock,
   });
   /* v8 ignore start -- @preserve -- Corrupt retained state: admitted present/dismissed companions carry positive HP and a resolvable literal familiar maximum. */
   if (typeof preservedHitPoints === "string") {
@@ -424,7 +485,7 @@ export function castResolvedSpawnedCompanion(
     familiarId,
     familiar: nextFamiliar,
     initiative: input.initiative,
-    statBlock: projectedForm.success,
+    statBlock: input.statBlock,
     ammunitionStocks: input.ammunitionStocks,
     reactionAvailable: reactionAvailable.success,
     ...(preservedHitPoints === null
@@ -439,22 +500,7 @@ export function castResolvedSpawnedCompanion(
     return nextState;
   }
   /* v8 ignore stop -- @preserve */
-  return resolvedSpawnedCompanionResult(
-    nextState.state,
-    [],
-    spawnedCompanionLifecycleRouteEvents(),
-  );
-}
-
-function spawnedCompanionRetainedTransitionIsAllowed(
-  prior: ReturnType<typeof spawnedCompanionCastPrior>,
-  input: Pick<ResolvedSpawnedCompanionCastInput, "retainedTransition">,
-): boolean {
-  return (
-    prior.tag === "none" ||
-    prior.familiar.identity.tag !== "retainedBetweenBattles" ||
-    input.retainedTransition === "sessionOwned"
-  );
+  return resolvedSpawnedCompanionResult(nextState.state, [], input.routeEvents);
 }
 
 export function castWildCompanion(
@@ -487,7 +533,7 @@ export function castWildCompanion(
   /* v8 ignore start -- @preserve -- Malformed authored selection: the Surface form resolver owns unknown Wild Companion form diagnostics. */
   if (Result.isFailure(admittedForm)) {
     return invalidSpawnedCompanionResult(
-      spent.state,
+      input.state,
       "invalidFill",
       admittedForm.failure,
     );
@@ -501,95 +547,22 @@ export function castWildCompanion(
   });
   if (Result.isFailure(lifecycleExecution)) {
     return invalidSpawnedCompanionResult(
-      spent.state,
+      input.state,
       "invalidFill",
       lifecycleExecution.failure,
     );
   }
-  const stateWithLifecycleExecution = lifecycleExecution.success;
-  const prior = spawnedCompanionCastPrior(
-    findCompanionEntryByOwner(
-      stateWithLifecycleExecution.companions,
-      input.casterId,
-    )?.companion,
-  );
-  const familiarId =
-    prior.tag === "present" ? prior.familiar.combatantId : input.familiarId;
-  const identityIssue = spawnedCompanionIdentityIssue(
-    stateWithLifecycleExecution,
-    input.casterId,
-    familiarId,
-  );
-  /* v8 ignore start -- @preserve -- Stale direct call: discovery and retained-companion ownership prevent choosing an ordinary combatant identity for the familiar. */
-  if (identityIssue !== null) {
-    return invalidSpawnedCompanionResult(
-      spent.state,
-      "invalidFill",
-      identityIssue,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const nextFamiliar = spawnedCompanionPresentState({
-    form: {
-      formAccess: "spawnedCompanion",
-    },
-    combatantId: familiarId,
-    identity:
-      prior.tag === "none" ? { tag: "battleOnly" } : prior.familiar.identity,
+  const result = applyFamiliarForm({
+    ...input,
+    state: lifecycleExecution.success,
+    statBlock: projectedForm,
+    retainedTransition: "reject",
     protocol: ownerLongRestExpiringFamiliarLikeProtocol(),
     creatureTypeOverride: "fey",
-    placement: input.placement,
-    ownerId: input.casterId,
   });
-  const preservedHitPoints = hitPointsForSpawnedCompanionCast({
-    state: stateWithLifecycleExecution,
-    prior,
-    statBlock: projectedForm,
-  });
-  /* v8 ignore start -- @preserve -- Corrupt retained state: admitted Wild Companions carry positive HP and a resolvable literal familiar maximum. */
-  if (typeof preservedHitPoints === "string") {
-    return invalidSpawnedCompanionResult(
-      spent.state,
-      "invalidFill",
-      preservedHitPoints,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const reactionAvailable = reactionAvailableForSpawnedCompanionCast({
-    state: stateWithLifecycleExecution,
-    prior,
-  });
-  /* v8 ignore start -- @preserve -- A stale present companion can retain identity after its live combatant is missing. */
-  if (Result.isFailure(reactionAvailable)) {
-    return invalidSpawnedCompanionResult(
-      spent.state,
-      "missingCombatant",
-      reactionAvailable.failure.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const nextState = withAdmittedSpawnedCompanionCombatant({
-    state: stateWithLifecycleExecution,
-    casterId: input.casterId,
-    familiarId,
-    familiar: nextFamiliar,
-    initiative: input.initiative,
-    statBlock: projectedForm,
-    ammunitionStocks: input.ammunitionStocks,
-    reactionAvailable: reactionAvailable.success,
-    ...(preservedHitPoints === null
-      ? {}
-      : {
-          currentHp: preservedHitPoints.currentHp,
-          tempHp: preservedHitPoints.tempHp,
-        }),
-  });
-  /* v8 ignore start -- @preserve -- The resolved catalog form and collision-checked combatant identity satisfy Stat Block admission; failures remain a defensive typed propagation. */
-  if (nextState.tag === "invalid") {
-    return nextState;
-  }
-  /* v8 ignore stop -- @preserve */
-  return resolvedSpawnedCompanionResult(nextState.state, []);
+  return result.tag === "invalid"
+    ? invalidSpawnedCompanionResult(input.state, result.reason, result.message)
+    : result;
 }
 
 type WildCompanionCasterIssue = {
@@ -1022,21 +995,14 @@ function executionStoredForm(
 
 function hitPointsForSpawnedCompanionCast(input: {
   readonly state: BattleState;
-  readonly prior: SpawnedCompanionCastPrior;
+  readonly prior: PriorEmbodiedCastState;
   readonly statBlock: BattleStatBlockExecutionSource;
 }): BattleCompanionHitPoints | null | string {
-  if (input.prior.tag === "none" || input.prior.tag === "dismissedForever") {
-    return null;
-  }
-  const hitPoints =
-    input.prior.tag === "present"
-      ? presentSpawnedCompanionHitPoints(
-          input.state,
-          input.prior.familiar.combatantId,
-        )
-      : input.prior.familiar.status === "temporarilyDismissed"
-        ? input.prior.familiar.hitPoints
-        : null;
+  if (input.prior?.status !== "present") return null;
+  const hitPoints = presentSpawnedCompanionHitPoints(
+    input.state,
+    input.prior.combatantId,
+  );
   if (hitPoints === null) return null;
   /* v8 ignore start -- @preserve -- Corrupt retained state: a present companion admitted by this lifecycle always has its referenced Stat Block combatant and positive HP state. */
   if (typeof hitPoints === "string") {
@@ -1068,17 +1034,17 @@ function projectCompanionRuntimeStatBlock(
 
 function reactionAvailableForSpawnedCompanionCast(input: {
   readonly state: BattleState;
-  readonly prior: SpawnedCompanionCastPrior;
+  readonly prior: PriorEmbodiedCastState;
 }): Result.Result<boolean, SpawnedCompanionCastReactionIssue> {
-  if (input.prior.tag === "none" || input.prior.tag === "dismissedForever") {
+  if (input.prior === undefined || input.prior.status === "dismissedForever") {
     return Result.succeed(true);
   }
-  if (input.prior.tag === "absent") {
-    return Result.succeed(input.prior.familiar.reactionAvailable);
+  if (input.prior.status === "disappearedAtZeroHitPoints") {
+    return Result.succeed(input.prior.reactionAvailable);
   }
   const combatant = spawnedCompanionPresentCombatant({
     state: input.state,
-    familiarId: input.prior.familiar.combatantId,
+    familiarId: input.prior.combatantId,
   });
   return Result.isFailure(combatant)
     ? Result.fail(combatant.failure)

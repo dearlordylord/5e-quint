@@ -5,7 +5,7 @@ module battleRuntimeFindFamiliarCompanionLifecycleMbt {
 
   type WitnessHole = | WitnessProtocolHole
 
-  type FindFamiliarCompanionLifecycleScenarioOutcome = | Init | CreatedCat | ReplacedRat | SharedSenses | TouchDelivered | PactAttack
+  type FindFamiliarCompanionLifecycleScenarioOutcome = | Init | CreatedCat | ReplacedRat | DismissedCat | OwnerTurnReady | ChangedDismissedForm | RecalledRat | SharedSenses | TouchDelivered | PactAttack
 
   type FindFamiliarCompanionLifecycleWitnessState = {
     qFamiliarStatus: str,
@@ -174,6 +174,28 @@ module battleRuntimeFindFamiliarCompanionLifecycleMbt {
     ),
   }
 
+  action doDismissCatFamiliar = all {
+    scenarioOutcome == CreatedCat,
+    qState' = { ...qState, qFamiliarStatus: "temporarilyDismissed",
+      qTelepathyAvailable: false, qOwnerAttackAvailable: false, qScenarioOutcome: DismissedCat },
+  }
+
+  action doBeginNextOwnerTurn = all {
+    scenarioOutcome == DismissedCat,
+    qState' = { ...qState, qOwnerAttackAvailable: true, qScenarioOutcome: OwnerTurnReady },
+  }
+
+  action doChangeDismissedFamiliarForm = all {
+    scenarioOutcome == OwnerTurnReady,
+    qState' = { ...qState, qFamiliarForm: ratFormFact, qScenarioOutcome: ChangedDismissedForm },
+  }
+
+  action doRecallRatFamiliar = all {
+    scenarioOutcome == ChangedDismissedForm,
+    qState' = { ...qState, qFamiliarStatus: presentFamiliarStatus,
+      qTelepathyAvailable: true, qOwnerAttackAvailable: false, qScenarioOutcome: RecalledRat },
+  }
+
   action doShareSenses = all {
     qFamiliarStatus == presentFamiliarStatus,
     qTelepathyAvailable,
@@ -246,9 +268,21 @@ module battleRuntimeFindFamiliarCompanionLifecycleMbt {
     ),
   }
 
+  action dismissedRecastStep = any {
+    doCreateCatFamiliar,
+    doDismissCatFamiliar,
+    doBeginNextOwnerTurn,
+    doChangeDismissedFamiliarForm,
+    doRecallRatFamiliar,
+  }
+
   action step = any {
     doCreateCatFamiliar,
     doReplaceWithRatFamiliar,
+    doDismissCatFamiliar,
+    doBeginNextOwnerTurn,
+    doChangeDismissedFamiliarForm,
+    doRecallRatFamiliar,
     doShareSenses,
     doDeliverTouchSpell,
     doPactFamiliarAttack,

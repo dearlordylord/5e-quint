@@ -163,6 +163,20 @@ export {
 } from "./rests.ts";
 export { characterSheetWeaponMasterySelectedReferenceProjection } from "./weapon-mastery.ts";
 export {
+  advanceFindFamiliarRitual,
+  characterSheetFindFamiliarRitualContract,
+  findFamiliarRitualGeneration,
+  FindFamiliarRitualProgressSchema,
+  interruptFindFamiliarRitual,
+  reconcileFindFamiliarRitualConcentration,
+  restoreFindFamiliarRitual,
+  RitualAttemptOrdinalSchema,
+  startFindFamiliarRitual,
+  type FindFamiliarRitualIssue,
+  type RetainedFindFamiliarRitual,
+  type RitualAttemptOrdinal,
+} from "./find-familiar-ritual.ts";
+export {
   characterBuildHasSpellbookSpell,
   characterSheetSpellInvocation,
   characterSheetSpellbookRitualAccess,
@@ -316,3 +330,12 @@ export type {
 } from "./fresh-character-sheet.ts";
 
 export { restoreUseCountResourceWithSpellSlot } from "./use-count-resource-recovery.ts";
+
+export {
+  applyCharacterSheetOwnedItemDawnRecharge,
+  discoverCharacterSheetOwnedItemDawnRecharge,
+  type CharacterSheetOwnedItemDawnRechargeHole,
+  type CharacterSheetOwnedItemDawnRechargeInput,
+  type CharacterSheetOwnedItemDawnRechargeIssue,
+  type CheckedDawnOccurrence,
+} from "./owned-item-dawn-recharge.ts";

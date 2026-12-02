@@ -2,6 +2,7 @@
 
 module battleRuntimeBrutalStrikeBridgeExamples {
   import damageComponentAdjustments.* from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
+  import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
   import unitFeatureBrutalStrikeCore.* from "../shared-algebras/proofs/rule-core/unit-feature-brutal-strike-core"
   import battleRuntimeBrutalStrikeBridge.* from "./battle-runtime-brutal-strike-bridge"
 
@@ -11,12 +12,13 @@ module battleRuntimeBrutalStrikeBridgeExamples {
       onOwnTurn: true,
       strengthBasedAttack: true,
       forgoesAdvantage: true,
-      hasDisadvantage: false,
+      preForfeitRollMode: AdvantageD20TestRoll,
     }
     val selection = battleRuntimeChooseBrutalStrikeRoll(
       BrutalStrikeAvailable,
       selectionFacts,
     )
+    val canceled = d20TestRollModeFromSources({ advantage: true, disadvantage: true })
     val damageOnly = battleRuntimeBrutalStrikeOutcome(
       NoHamstring,
       ChosenBrutalStrikeHit({
@@ -42,12 +44,25 @@ module battleRuntimeBrutalStrikeBridgeExamples {
     )
     all {
       assert(selection == BrutalStrikeRollChosen),
+      assert(brutalStrikeRollModeAfterSelection(selection) == NormalD20TestRoll),
+      assert(
+        battleRuntimeChooseBrutalStrikeRoll(
+          BrutalStrikeAvailable,
+          selectionFacts.with("preForfeitRollMode", canceled),
+        ) == BrutalStrikeRollNotChosen({
+          turnState: BrutalStrikeAvailable,
+          rollMode: NormalD20TestRoll,
+        })
+      ),
       assert(brutalStrikeTurnStateAfterSelection(selection) == BrutalStrikeChosenThisTurn),
       assert(
         battleRuntimeChooseBrutalStrikeRoll(
           brutalStrikeTurnStateAfterSelection(selection),
           selectionFacts,
-        ) == BrutalStrikeRollNotChosen({ turnState: BrutalStrikeChosenThisTurn })
+        ) == BrutalStrikeRollNotChosen({
+          turnState: BrutalStrikeChosenThisTurn,
+          rollMode: AdvantageD20TestRoll,
+        })
       ),
       assert(
         damageOnly == BrutalStrikeDamageResolved({

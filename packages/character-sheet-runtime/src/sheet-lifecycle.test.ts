@@ -64,7 +64,7 @@ function saveCharacter(id: string, retainedBuild = buildFor("fighter", 1)) {
       conditions: [],
     }),
   );
-  return retainCharacterSheet({ sheet, unitLibrary });
+  return requireSuccess(retainCharacterSheet({ sheet, unitLibrary }));
 }
 
 describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {

@@ -15,6 +15,7 @@ import type {
 import type {
   CharacterSheet,
   CharacterSheetId,
+  RetainedFindFamiliarRitual,
   CharacterSheetHitPoints,
   CharacterSheetPositiveHpUnconscious,
   CharacterSheetRebuildInput,
@@ -39,7 +40,9 @@ import type { BattleCharacterSessionSettlement } from "./battle-handoff.ts";
 
 type CharacterId = CharacterSheetId;
 
-export type AvailableCharacterSession = CharacterSheet;
+export type AvailableCharacterSession = CharacterSheet & {
+  readonly findFamiliarRitual?: RetainedFindFamiliarRitual;
+};
 export type AvailableCharacterSessionInput = CharacterSheetRebuildInput;
 export type CharacterSessionIssue = {
   readonly tag: "characterSessionIssue";
@@ -62,6 +65,10 @@ export type CharacterSession =
   | InBattleCharacterSession;
 
 export type CharacterSessionRegistryIssue =
+  | {
+      readonly tag: "characterSessionCastingRitual";
+      readonly characterId: CharacterId;
+    }
   | {
       readonly tag: "duplicateCharacterSession";
       readonly characterId: CharacterId;

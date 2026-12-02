@@ -10,6 +10,8 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
 
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeBlurAttackRollDefense.* from "./battle-runtime-blur-attack-roll-defense"
+  import attackRollModeCollectorCore.* from "../shared-algebras/proofs/rule-core/attack-roll-mode-collector-core"
+  import coverDefenseCore as Cover from "../shared-algebras/proofs/rule-core/cover-defense-core"
 
   // RAW trace:
   // - .references/srd-5.2.1/spells.md#Blur:
@@ -28,7 +30,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     qSlotSpellCastThisTurn: bool,
     qBlurredEffectActive: bool,
     qCasterConcentrating: bool,
-    qAttackerPerceivesWithBlindsight: bool,
+    qAttackDistanceFeet: int,
     qAttackerPerceivesWithTruesight: bool,
     qOtherAttackAdvantage: bool,
     qAttackRollMode: str,
@@ -44,7 +46,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
   pure def qSlotSpellCastThisTurn: bool = qState.qSlotSpellCastThisTurn
   pure def qBlurredEffectActive: bool = qState.qBlurredEffectActive
   pure def qCasterConcentrating: bool = qState.qCasterConcentrating
-  pure def qAttackerPerceivesWithBlindsight: bool = qState.qAttackerPerceivesWithBlindsight
+  pure def qAttackDistanceFeet: int = qState.qAttackDistanceFeet
   pure def qAttackerPerceivesWithTruesight: bool = qState.qAttackerPerceivesWithTruesight
   pure def qOtherAttackAdvantage: bool = qState.qOtherAttackAdvantage
   pure def qAttackRollMode: str = qState.qAttackRollMode
@@ -65,7 +67,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
 
   pure def projectedAttackRollMode(
     blurredEffectActive: bool,
-    attackerPerceivesWithBlindsight: bool,
+    attackDistanceFeet: int,
     attackerPerceivesWithTruesight: bool,
     otherAttackAdvantage: bool,
   ): str = {
@@ -73,18 +75,35 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
       if (blurredEffectActive) Set(blurAttackRollDefenseEffect) else Set()
     val otherAdvantageTargetEffects =
       if (otherAttackAdvantage) Set(GuidingBoltNextAttackAdvantage) else Set()
-    match blurAttackRollDefenseAttackRollMode(
-      Set(),
-      blurredTargetEffects.union(otherAdvantageTargetEffects),
-      true,
-      attackerPerceivesWithBlindsight or attackerPerceivesWithTruesight,
-    ) {
+    // The Shortbow target-distance witness leaves forward cover unstated.
+    val row = { distanceFeet: attackDistanceFeet, targetCover: CoverUnstated, attackerCover: CoverUnstated }
+    match admitAttackSight([row], Set(30), Set()) {
+      | SightNotAdmitted => "invalid"
+      | SightAdmitted(pair) => match blurAttackRollDefenseAttackRollMode(
+        Set(), blurredTargetEffects.union(otherAdvantageTargetEffects), true,
+        pair.attacker, pair.distanceFeet, attackerPerceivesWithTruesight,
+      ) {
       | NormalSpellAttackRoll => normalAttackRoll
       | AdvantageSpellAttackRoll => advantageAttackRoll
       | DisadvantageSpellAttackRoll => disadvantageAttackRoll
+      }
     }
   }
 
+
+  run earnedBlindsightBypassesBlurOnlyWhenItPerceivesTheTarget = all {
+    val blurred = Set(blurAttackRollDefenseEffect)
+    val ranger = BlindsightThroughCover({ rangesFeet: Set(30), cover: Cover::ThreeQuartersCover })
+    val blocked = BlindsightThroughCover({ rangesFeet: Set(30), cover: Cover::TotalCover })
+    all {
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, false, ranger, 30, false) == NormalSpellAttackRoll),
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred.union(Set(FaerieFireOutline)), false, ranger, 30, false) == AdvantageSpellAttackRoll),
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, false, ranger, 31, false) == DisadvantageSpellAttackRoll),
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, false, blocked, 5, false) == DisadvantageSpellAttackRoll),
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, true, NoBlindsightGeometry, 5, false) == DisadvantageSpellAttackRoll),
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, true, NoBlindsightGeometry, 5, true) == NormalSpellAttackRoll),
+    }
+  }
 
   action recordBlurState(
     actionAvailable: bool,
@@ -93,7 +112,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     slotSpellCastThisTurn: bool,
     blurredEffectActive: bool,
     casterConcentrating: bool,
-    attackerPerceivesWithBlindsight: bool,
+    attackDistanceFeet: int,
     attackerPerceivesWithTruesight: bool,
     otherAttackAdvantage: bool,
     scenarioOutcome: BlurAttackRollDefenseLifecycleScenarioOutcome,
@@ -106,12 +125,12 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
       qSlotSpellCastThisTurn: slotSpellCastThisTurn,
       qBlurredEffectActive: blurredEffectActive,
       qCasterConcentrating: casterConcentrating,
-      qAttackerPerceivesWithBlindsight: attackerPerceivesWithBlindsight,
+      qAttackDistanceFeet: attackDistanceFeet,
       qAttackerPerceivesWithTruesight: attackerPerceivesWithTruesight,
       qOtherAttackAdvantage: otherAttackAdvantage,
       qAttackRollMode: projectedAttackRollMode(
       blurredEffectActive,
-      attackerPerceivesWithBlindsight,
+      attackDistanceFeet,
       attackerPerceivesWithTruesight,
       otherAttackAdvantage,
     ),
@@ -127,7 +146,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     false,
     false,
     false,
-    false,
+    35,
     false,
     false,
     Init,
@@ -147,7 +166,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
       true,
       activeEffectsContainBlurAttackRollDefense(casterAfterBlurCast.activeEffects),
       casterAfterBlurCast.concentrating,
-      qAttackerPerceivesWithBlindsight,
+      qAttackDistanceFeet,
       qAttackerPerceivesWithTruesight,
       qOtherAttackAdvantage,
       BlurCast,
@@ -162,7 +181,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     qSlotSpellCastThisTurn,
     qBlurredEffectActive,
     qCasterConcentrating,
-    true,
+    30,
     false,
     qOtherAttackAdvantage,
     BlindsightBypass,
@@ -176,7 +195,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     qSlotSpellCastThisTurn,
     qBlurredEffectActive,
     qCasterConcentrating,
-    false,
+    35,
     true,
     qOtherAttackAdvantage,
     TruesightBypass,
@@ -190,7 +209,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     qSlotSpellCastThisTurn,
     qBlurredEffectActive,
     qCasterConcentrating,
-    false,
+    35,
     false,
     qOtherAttackAdvantage,
     NoBypass,
@@ -204,7 +223,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     qSlotSpellCastThisTurn,
     qBlurredEffectActive,
     qCasterConcentrating,
-    qAttackerPerceivesWithBlindsight,
+    qAttackDistanceFeet,
     qAttackerPerceivesWithTruesight,
     true,
     OtherAdvantage,
@@ -218,7 +237,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     qSlotSpellCastThisTurn,
     qBlurredEffectActive,
     qCasterConcentrating,
-    qAttackerPerceivesWithBlindsight,
+    qAttackDistanceFeet,
     qAttackerPerceivesWithTruesight,
     false,
     NoOtherAdvantage,
@@ -237,7 +256,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
       qSlotSpellCastThisTurn,
       activeEffectsContainBlurAttackRollDefense(casterAfterConcentrationBreak.activeEffects),
       casterAfterConcentrationBreak.concentrating,
-      qAttackerPerceivesWithBlindsight,
+      qAttackDistanceFeet,
       qAttackerPerceivesWithTruesight,
       qOtherAttackAdvantage,
       ConcentrationBroken,
@@ -252,7 +271,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     qSlotSpellCastThisTurn,
     qBlurredEffectActive,
     qCasterConcentrating,
-    qAttackerPerceivesWithBlindsight,
+    qAttackDistanceFeet,
     qAttackerPerceivesWithTruesight,
     qOtherAttackAdvantage,
     qScenarioOutcome,

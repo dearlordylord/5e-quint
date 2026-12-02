@@ -351,6 +351,7 @@ function spellCreatedHeldObjectRepresentation(
       { family: "triggered_reaction" },
       { family: "passive_hit_intercept" },
       { family: "anchored_trigger" },
+      { family: "written_illusion" },
       { family: "magic_circle_ward" },
       { family: "stone_merge" },
       { family: "glyph_warding" },
@@ -1374,18 +1375,20 @@ export const spellCreatedHeldObjectProfile: SpellProcedureDeclaration<
   resolve: resolveSpellCreatedHeldObject,
 };
 
-export const spellCreatedHeldObjectAttackProfile = {
-  admission: "synthesized",
-  procedure: "spellCreatedHeldObjectAttack",
-  executionSchema: SpellCreatedHeldObjectAttackInvocationSchema,
-  discoverCastAct: discoverSpellCreatedHeldObjectAttackCastAct,
-  resolve: resolveSpellCreatedHeldObjectAttack,
-} satisfies SynthesizedSpellProcedureDeclaration<"spellCreatedHeldObjectAttack">;
+export const spellCreatedHeldObjectAttackProfile: SynthesizedSpellProcedureDeclaration<"spellCreatedHeldObjectAttack"> =
+  {
+    admission: "synthesized",
+    procedure: "spellCreatedHeldObjectAttack",
+    executionSchema: SpellCreatedHeldObjectAttackInvocationSchema,
+    discoverCastAct: discoverSpellCreatedHeldObjectAttackCastAct,
+    resolve: resolveSpellCreatedHeldObjectAttack,
+  };
 
-export const spellCreatedHeldObjectReEvokeProfile = {
-  admission: "synthesized",
-  procedure: "spellCreatedHeldObjectReEvoke",
-  executionSchema: SpellCreatedHeldObjectReEvokeInvocationSchema,
-  discoverCastAct: discoverSpellCreatedHeldObjectReEvokeCastAct,
-  resolve: resolveSpellCreatedHeldObjectReEvoke,
-} satisfies SynthesizedSpellProcedureDeclaration<"spellCreatedHeldObjectReEvoke">;
+export const spellCreatedHeldObjectReEvokeProfile: SynthesizedSpellProcedureDeclaration<"spellCreatedHeldObjectReEvoke"> =
+  {
+    admission: "synthesized",
+    procedure: "spellCreatedHeldObjectReEvoke",
+    executionSchema: SpellCreatedHeldObjectReEvokeInvocationSchema,
+    discoverCastAct: discoverSpellCreatedHeldObjectReEvokeCastAct,
+    resolve: resolveSpellCreatedHeldObjectReEvoke,
+  };

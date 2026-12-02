@@ -1,23 +1,23 @@
 {
   "summary": {
-    "total": 198,
-    "covered": 187,
+    "total": 207,
+    "covered": 195,
     "open": 5,
-    "nonSemantic": 6,
+    "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 158,
+      "battle": 165,
       "character-creation": 20,
-      "character-sheet": 15,
+      "character-sheet": 17,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 187,
+      "covered": 195,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
-      "unsupported-by-admission": 1
+      "unsupported-by-admission": 2
     }
   },
   "derivedFields": {
@@ -27,16 +27,16 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 212,
+    "total": 219,
     "bySubject": {
-      "battle-hole-family": 105,
-      "battle-fill-kind": 64,
-      "battle-subject-kind": 43
+      "battle-hole-family": 108,
+      "battle-fill-kind": 67,
+      "battle-subject-kind": 44
     },
     "byClassification": {
-      "semantic-frontier": 157,
+      "semantic-frontier": 162,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 55,
+      "table-owned-fact": 57,
       "unsupported-dead-branch": 0
     }
   },
@@ -1104,6 +1104,12 @@
           "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-druid-wild-shape-form-lifecycle.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/wild-shape-ground-object-lifecycle.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt",
+          "stepAction": "stepOwnedCopy"
         }
       ],
       "profiles": ["unit-feature.druid-wild-shape-known-form"],
@@ -1111,7 +1117,7 @@
         "packages/battle-runtime/battle-runtime-druid-wild-shape.qnt",
         "packages/battle-runtime/battle-runtime-shape-shifting.qnt"
       ],
-      "reason": "The existing equipment resolution owner also counts fallen carried spare weapons using the same disposition input and leaves their presence out of held-loadout projections. The runtime contract authors fall/merge/wear choices for a carried spare, checks discovery/resolution candidate agreement, no implicit equip or attack, and persistent fallen custody after reversion. Existing focused MBT scopes remain unchanged; no execution is claimed by this mapping.",
+      "reason": "The existing equipment resolution owner also counts fallen carried spare weapons using the same disposition input and leaves their presence out of held-loadout projections. The runtime contract authors fall/merge/wear choices for a carried spare, checks discovery/resolution candidate agreement, no implicit equip or attack, and persistent fallen custody after reversion. The independent owned-copy MBT models held, retained, and grounded custody with reversion; no execution is claimed by this mapping.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
@@ -2997,6 +3003,12 @@
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -3985,11 +3997,19 @@
           "ownerPath": "packages/character-battle-runtime/src/character-battle-settlement.mbt.test.ts",
           "qntSpecPath": "packages/character-battle-runtime/character-battle-settlement.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "A fixed level-5 Ranger sequence compares the owned Favored Enemy battle pool with the keyed Character Sheet expenditure after three legal casts and settlements, then checks exhaustion, Spell Slot independence, and rest recovery. Each checkpoint has one expected successor.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-battle-runtime/src/character-battle-favored-enemy-free-cast.mbt.test.ts",
+          "qntSpecPath": "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
       "qntOwners": [
-        "packages/character-battle-runtime/character-battle-settlement.mbt.qnt"
+        "packages/character-battle-runtime/character-battle-settlement.mbt.qnt",
+        "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt"
       ],
       "runtime": "character-battle",
       "runtimeOwners": [
@@ -4004,7 +4024,8 @@
         ".references/srd-5.2.1/rules-glossary.md#Condition",
         ".references/srd-5.2.1/spells.md#Spell Slots",
         ".references/srd-5.2.1/classes.md#Level 1: Pact Magic",
-        ".references/srd-5.2.1/classes.md#Level 2: Font of Magic"
+        ".references/srd-5.2.1/classes.md#Level 2: Font of Magic",
+        ".references/srd-5.2.1/classes.md#Level 1: Favored Enemy"
       ],
       "title": "Character battle settlement back to Character Sheet for HP, Temporary Hit Points, conditions, ordinary Spell Slots, preserved Pact Slots, and feature resources"
     },
@@ -5232,12 +5253,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-sheet-runtime/src/spell-access-free-cast.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "A fixed level-5 Ranger sequence compares the owned Favored Enemy battle pool with the keyed Character Sheet expenditure after three legal casts and settlements, then checks exhaustion, Spell Slot independence, and rest recovery. Each checkpoint has one expected successor.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-battle-runtime/src/character-battle-favored-enemy-free-cast.mbt.test.ts",
+          "qntSpecPath": "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/spell-access-free-cast.qnt",
-        "packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt"
+        "packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt",
+        "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt"
       ],
       "reason": "The generic Spell Access projection derives class-feature always-prepared and Magic Initiate learned/always-prepared facts from canonical build sources. Free-cast expenditure is keyed by source Unit plus Spell Unit, spends exactly one matching key without changing Spell Slots, survives Short Rest, clears every keyed entry on Long Rest, and restoration rederives grant access before checking saved expenditure keys. The creation owner rejects duplicate background and species grants for a spell list and accepts distinct lists.",
       "runtime": "character-sheet",
@@ -5250,7 +5279,8 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/feats.md#Magic Initiate",
-        ".references/srd-5.2.1/spells.md#Casting without Slots"
+        ".references/srd-5.2.1/spells.md#Casting without Slots",
+        ".references/srd-5.2.1/classes.md#Level 1: Favored Enemy"
       ],
       "title": "Character Sheet source-and-spell keyed Spell Access projection, exact free-cast spend, Long Rest recovery, and stored grant reconstruction"
     },
@@ -5514,7 +5544,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/d20-test-circumstance-core.qnt"
       ],
-      "reason": "The QNT owner models the attacker's Poisoned, Prone and Restrained conditions as Disadvantage sources and the target's Paralyzed, Petrified, Restrained and Stunned conditions as Advantage sources, at any distance, joined with the mechanical sources before cancellation, with a Prone target's distance source added only when the target is Prone: a Restrained attacker against a Restrained target is Normal. Separate attacker and target condition records keep side-meaningless flags unrepresentable. d20-test-circumstance owns both condition source derivations from ConditionState; attack-roll applies the attacker source on the creature-target and object-target paths and the target source on the creature-target path. The executable parity witnesses check each condition list against every Condition, and cover cancellation, the surfaced attack-roll hole mode for character, stat block, ranged Spell Attack and Opportunity Attack rolls, rejection of a normal fill, the object-target path, direct removal, and a Stunned condition imposed and then ended by Stunning Strike.",
+      "reason": "The QNT owner models the attacker's Blinded, Poisoned, Prone and Restrained conditions as Disadvantage sources and the target's Blinded, Paralyzed, Petrified, Restrained and Stunned conditions as Advantage sources, at any distance, joined with the mechanical sources before cancellation, with a Prone target's distance source added only when the target is Prone: a Restrained attacker against a Restrained target is Normal. Blinded's modifiers remain independent of the sight contributions. Separate attacker and target condition records keep side-meaningless flags unrepresentable. d20-test-circumstance owns both condition source derivations from ConditionState; attack-roll applies the attacker source on the creature-target and object-target paths and the target source on the creature-target path. The executable parity witnesses check each condition list against every Condition, and cover cancellation, the surfaced attack-roll hole mode for character, stat block, ranged Spell Attack and Opportunity Attack rolls, rejection of a normal fill, the object-target path, direct removal, and a Stunned condition imposed and then ended by Stunning Strike.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/d20-test-circumstance.ts",
@@ -5523,6 +5553,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Blinded [Condition]",
         ".references/srd-5.2.1/rules-glossary.md#Restrained",
         ".references/srd-5.2.1/rules-glossary.md#Paralyzed",
         ".references/srd-5.2.1/rules-glossary.md#Petrified",
@@ -5531,7 +5562,7 @@
         "UBIQUITOUS_LANGUAGE.md#Conditions",
         "UBIQUITOUS_LANGUAGE.md#Advantage-and-Disadvantage"
       ],
-      "title": "Restrained, Paralyzed, Petrified and Stunned supply their attack-roll sources from canonical condition state, composed with every other source before cancellation"
+      "title": "Blinded, Restrained, Paralyzed, Petrified and Stunned supply their attack-roll sources from canonical condition state, composed with every other source before cancellation"
     },
     {
       "id": "BATTLE.ATTACK.ROLL_MODE_COLLECTOR",
@@ -5546,7 +5577,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/attack-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models which general sources reach an attack roll by its target kind: the attacker's own conditions, Grappled, not seeing the target, the hidden or Invisible attacker's Advantage and the Ranged Attacks rules reach a creature or an object, while sources whose RAW names a creature on the other side (the target's conditions, Prone and Unconscious, its sight of the attacker, a hidden target, Dodge and Help) reach only a creature. The circumstances carry no means, so a weapon and a spell attack agree. The runtime collector writes each source once, names it in each contribution, and is called by the creature and object routes for weapon, Unarmed Strike, Stat Block, spell and Opportunity Attack rolls. The parity test checks a Grappled attacker's Disadvantage against an object by weapon and by spell, none against its grappler, named contributions cancelling, an unseen object's Disadvantage, an outlined object's Advantage and Disadvantage for a spell attack, the attacker's ongoing feature on a spell attack against an object, a hidden attacker's Advantage against an object, and Help reaching no object.",
+      "reason": "The QNT owner models which general sources reach an attack roll by its target kind: the attacker's own conditions, Grappled, not seeing the target, the hidden or Invisible attacker's Advantage and the Ranged Attacks rules reach a creature or an object, while sources whose RAW names a creature on the other side (the target's conditions, Prone and Unconscious, its sight of the attacker, a hidden target, Dodge and Help) reach only a creature. The circumstances carry no means, so a weapon and a spell attack agree. The runtime collector writes each source once, names it in each contribution, and is called by the creature and object routes for weapon, Unarmed Strike, Stat Block, spell and Opportunity Attack rolls. The parity test checks a Grappled attacker's Disadvantage against an object by weapon and by spell, none against its grappler, named contributions cancelling, an unseen object's Disadvantage, an outlined object's Advantage and Disadvantage for a spell attack, the attacker's ongoing feature on a spell attack against an object, a hidden attacker's Advantage against an object, Help reaching no object, and the Blinded attack modifiers surviving sight with no same-direction stacking.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts"
@@ -5557,6 +5588,8 @@
         ".references/srd-5.2.1/playing-the-game.md#Unseen Attackers and Targets",
         ".references/srd-5.2.1/playing-the-game.md#Ranged Attacks",
         ".references/srd-5.2.1/rules-glossary.md#Grappled",
+        ".references/srd-5.2.1/rules-glossary.md#Blinded [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Blindsight",
         ".references/srd-5.2.1/rules-glossary.md#Dodge [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Invisible",
@@ -6090,6 +6123,39 @@
       "title": "Restricted Stat Block spell invocation"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+      "kind": "profile-procedure",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/stat-block-self-only-at-will-condition.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": [
+        "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+      ],
+      "reason": "Scoped to the published Oni self-only at-will Invisibility Bonus Action and its actual retained Battle replay. Remaining restricted invocations stay under the broader open obligation.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-spell-invocation-admission.ts",
+        "packages/battle-runtime/src/stat-block-spell-invocation-selection.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Oni",
+        ".references/srd-5.2.1/spells.md#Invisibility",
+        ".references/srd-5.2.1/monsters.md#Parts-of-a-Stat-Block"
+      ],
+      "title": "Self-only at-will Stat Block condition invocation"
+    },
+    {
       "followUpTaskIds": ["GH-425"],
       "id": "BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT",
       "kind": "profile-procedure",
@@ -6299,6 +6365,40 @@
         ".references/srd-5.2.1/classes.md#Level 5: Memorize Spell"
       ],
       "title": "Character Sheet replaces one prepared spell from the owned spellbook after a Short Rest"
+    },
+    {
+      "id": "SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "The literal driver replays finite source-allowance, class-slot eligibility and always-prepared cases. The pure rule core separately owns replacement legality and selection retention.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-sheet-runtime/src/long-rest-prepared-spells.mbt.test.ts",
+          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt",
+        "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt"
+      ],
+      "reason": "Ranger and Paladin each replace one selected spell. Cleric and Druid can replace multiple distinct selected spells. Additions must be eligible for the owning class sources and cannot consume automatic grants. Failed replacement leaves prepared positions and slot use intact.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/rests.ts",
+        "packages/character-sheet-runtime/src/prepared-spell-rest-replacement.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Cleric Class Features",
+        ".references/srd-5.2.1/classes.md#Druid Class Features",
+        ".references/srd-5.2.1/classes.md#Paladin Class Features",
+        ".references/srd-5.2.1/classes.md#Ranger Class Features",
+        ".references/srd-5.2.1/classes.md#Level 3: Circle of the Land Spells",
+        ".references/srd-5.2.1/spells.md#Always-Prepared Spells"
+      ],
+      "title": "A completed Long Rest replaces eligible selected spells within the class source allowance"
     },
     {
       "id": "CREATION.SPELL_ACCESS.CHOSEN_PREPARED_PAIR",
@@ -7186,36 +7286,42 @@
         },
         {
           "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
         }
       ],
       "profiles": [
         "unit-feature.bardic-inspiration-failed-d20-test",
-        "unit-feature.failed-ability-check-resource-boost"
+        "unit-feature.d20-test-feature-die"
       ],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
       ],
-      "reason": "The QNT owner offers each source only while the test as it stands fails and the roller has it, a Bardic Inspiration die on ability checks, saving throws and attack rolls and the failed ability check resource boost on ability checks only; each source decides once on each roll and adds its die at most once, an ability check adds the die to its total and compares it with the DC while a saving throw carries the table's ruling with the die, a rolled Death Saving Throw adds the Bardic Inspiration die to its d20 toward 10 with a 1 or a 20 on the d20 deciding first (A69), and an attack roll adds the die to its total against the Armor Class with a 1 or a 20 on the d20 deciding first, and on that roll a decision, a decline included, is refused where nothing was offered. The Bardic Inspiration die is expended when it is rolled; the boost's use is spent only when the check succeeds with every added die. d20-test-after-roll-decisions asks for the added dice only once d20-test-outcome-rerolls has decided every reroll, so the dice go on the roll the rerolls leave (A68), and refuses added dice sent before that; d20-test-added-dice folds the sources on that roll for every saving throw, Concentration save and ability check that d20-test-reroll-fills checks, the Glyph release and the start-turn Death Saving Throw that turn-boundary-lifecycle resolves in one step, where death-saves-algebra judges the roll with the die, and attack-roll-after-roll-decisions runs both stages for every attack roll site, judging the miss against the Armor Class as it stands, so a roll a Reaction turns into a miss is asked again for the die when the attack replays (A70), and replay-continuation retains raw accepted roll fills when accepting later added-die decisions; reaction reductions are accepted subject replay evidence keyed by the triggering attack roll hole, subject-continuation-phase carries that evidence through resume and clears it for a fresh subject, and reaction-lowered-rolls derives only that roll's effective input from its accepted reductions, including its reroll replacement totals; unrelated rolls and completed damage lifecycle fills retain their accepted values; each source owns its availability, option, decision checks and spend, recorded on the subject so a replay does not spend twice. A take of the boost is recorded with whether it spent the use, so a replay accepts the boost its first pass took on a check that still failed, and only a spent use makes the roller's other rolls spentOnAnotherRoll. The QNT core models one roll: on a roll of a multi-roll subject whose source was spent on another roll, the runtime lets a decline stand and refuses a die, which the core's single-roll offer does not reach. The executable parity witnesses cover the offer, a die that turns the test and one that falls short, decline, no die or use left, a face outside the die, both dice in either order, a die after the test succeeded, the order after a Heroic Inspiration reroll, a saving throw with the table's ruling and a replay across its damage, a Concentration save, boost replays with and without the use spent, a real-catalog Champion Fighter's Hide check, on a death save the offer, a die that turns it and one that falls short, a 1 on the d20, decline, no offer on a success, no die or a face outside it, and the die after a Heroic Inspiration reroll, and on an attack roll the offer on a weapon attack, a Spell Attack and an Opportunity Attack, a die that turns the miss and one that falls short, a 1 on the d20, decline, no offer on a hit, no die or a face outside it, the die after a Heroic Inspiration reroll, and the die after Shield and after Cutting Words, and on an ability check the die after Cutting Words turns a Hide into a failure.",
+      "reason": "The QNT owner offers each source while the roller has it and the test as it stands is in the source's offer window, a Bardic Inspiration die on ability checks, saving throws and attack rolls that fail and a D20 Test feature die on the tests its feature names, Tactical Mind's on ability checks that fail and Dark One's Own Luck's on any ability check or saving throw, one that succeeds too (A78); each source decides once on each roll and adds its die at most once, an ability check adds the die to its total and compares it with the DC while a saving throw carries the table's ruling with the die, a rolled Death Saving Throw adds the Bardic Inspiration die or a feature die that names saving throws to its d20 toward 10 with a 1 or a 20 on the d20 deciding first (A69), and an attack roll adds the die to its total against the Armor Class with a 1 or a 20 on the d20 deciding first, and on that roll a decision, a decline included, is refused where nothing was offered. The Bardic Inspiration die is expended when it is rolled; a feature die's use is spent when it is taken, except that a feature that refunds a still-failed test, as Tactical Mind does, spends it only when the test succeeds with every added die. d20-test-after-roll-decisions asks for the added dice only once d20-test-outcome-rerolls has decided every reroll, so the dice go on the roll the rerolls leave (A68), and refuses added dice sent before that; d20-test-added-dice folds the sources on that roll for every saving throw, Concentration save and ability check that d20-test-reroll-fills checks, the Glyph release and the start-turn Death Saving Throw that turn-boundary-lifecycle resolves in one step, where death-saves-algebra judges the roll with the die, and attack-roll-after-roll-decisions runs both stages for every attack roll site, judging the miss against the Armor Class as it stands, so a roll a Reaction turns into a miss is asked again for the die when the attack replays (A70), and replay-continuation retains raw accepted roll fills when accepting later added-die decisions; reaction reductions are accepted subject replay evidence keyed by the triggering attack roll hole, subject-continuation-phase carries that evidence through resume and clears it for a fresh subject, and reaction-lowered-attack-roll derives only that roll's effective input from its accepted reductions, including its reroll replacement totals; unrelated rolls and completed damage lifecycle fills retain their accepted values; each source owns its availability, option, decision checks and spend, recorded on the subject so a replay does not spend twice. A take of a feature die is recorded with whether it spent the use, so a replay accepts the die its first pass took on a test that still failed, and only a spent use makes the roller's other rolls spentOnAnotherRoll. The QNT core models one roll: on a roll of a multi-roll subject whose source was spent on another roll, the runtime lets a decline stand and refuses a die, which the core's single-roll offer does not reach. The executable parity witnesses cover the offer, a die that turns the test and one that falls short, decline, no die or use left, a face outside the die, both dice in either order, a die after the test succeeded, the order after a Heroic Inspiration reroll, a saving throw with the table's ruling and a replay across its damage, a Concentration save, feature die replays with and without the use spent, Dark One's Own Luck on a Hide check with its own uses, spent on a check that still fails, offered on a check and a save that succeed and added or declined there, Tactical Mind refused on a check that succeeds, a real-catalog Champion Fighter's Hide check, a real-catalog Fiend Warlock's Burning Hands save, on a death save the offer, a die that turns it and one that falls short, a 1 on the d20, decline, no offer on a success, no die or a face outside it, and the die after a Heroic Inspiration reroll, Dark One's Own Luck's die toward 10 on a death save, and on an attack roll the offer on a weapon attack, a Spell Attack and an Opportunity Attack, a die that turns the miss and one that falls short, a 1 on the d20, decline, no offer on a hit, no die or a face outside it, the die after a Heroic Inspiration reroll, and the die after Shield and after Cutting Words.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-after-roll-decisions.ts",
         "packages/battle-runtime/src/battle-reducer/attack-roll-after-roll-decisions.ts",
-        "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts",
         "packages/battle-runtime/src/battle-reducer/replay-continuation.ts",
         "packages/battle-runtime/src/battle-reducer/bardic-inspiration-failed-d20-test.ts",
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-added-die.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/shared-algebras/src/death-saves-algebra.ts",
-        "packages/battle-runtime/src/battle-reducer/subject-continuation-phase.ts"
+        "packages/battle-runtime/src/battle-reducer/subject-continuation-phase.ts",
+        "packages/battle-runtime/src/battle-reducer/reaction-lowered-rolls.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level-1-Bardic-Inspiration",
         ".references/srd-5.2.1/classes.md#Level-2-Tactical-Mind",
+        ".references/srd-5.2.1/classes.md#Level-6-Dark-Ones-Own-Luck",
+        "ASSUMPTIONS.md#A78-A-feature-die-on-any-ability-check-or-saving-throw-is-asked-with-the-other-added-dice",
         "UBIQUITOUS_LANGUAGE.md#D20-Rolls",
         "ASSUMPTIONS.md#A68-Dice-added-to-a-failed-D20-Test-come-after-its-rerolls",
         ".references/srd-5.2.1/playing-the-game.md#Death-Saving-Throws",
@@ -7225,7 +7331,7 @@
         ".references/srd-5.2.1/classes.md#Level-3-Cutting-Words",
         "ASSUMPTIONS.md#A70-A-die-added-to-a-missed-attack-roll-answers-the-Armor-Class-as-it-stands"
       ],
-      "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+      "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
     },
     {
       "id": "BATTLE.D20_TEST.ROLL_MODIFIER_TERMS",
@@ -7390,6 +7496,207 @@
         "UBIQUITOUS_LANGUAGE.md#Riders"
       ],
       "title": "A feature that fires during an attack fires at the event its trigger names, an attack being made, a hit, a Critical Hit, a miss or damage dealt, and only for an attack that matches one alternative of its filter: what the attack is made with, whether its attack roll is melee or ranged, whether it is made against a creature or an object, the ability its attack roll uses, whether it is made on the attacker's turn, whether its weapon has a mastery property the attacker can use, the category, usage and properties of the weapon it is made with, and the act that granted it"
+    },
+    {
+      "id": "BATTLE.FEATURE.STUDIED_ATTACKS",
+      "kind": "profile-procedure",
+      "parityWitnesses": [],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt"
+      ],
+      "reason": "The Quint core and its focused examples model the grant, consumption and expiration. No executable runtime Unit admission or runtime parity is claimed.",
+      "runtime": "battle",
+      "runtimeOwners": [],
+      "status": "unsupported-by-admission",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level-13-Studied-Attacks"
+      ],
+      "title": "Studied Attacks grants target-specific Advantage after a miss"
+    },
+    {
+      "id": "BATTLE.ITEM.HELD_CHARGE_HEALING",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "A four-transition replay resumes a pending roll, pays the first activation, rejects its earlier roll on an affordable later turn, and pays a fresh roll to zero. It compares current copy custody, balance, capped Hit Points and Magic action availability against the formal transition.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["magic-item.held-charge-healing"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "reason": "The admitted non-consumable charge Pool binds one held copy to an authored fixed-cost immediate self-healing Magic action. An unanswered roll preserves the Pool and its original occurrence. Valid settlement debits once and caps healing; reaching zero does not remove the physical copy. Recharge and destructive policies are outside this operation.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Activating-a-Magic-Item",
+        ".references/srd-5.2.1/rules-glossary.md#Magic-[Action]",
+        ".references/srd-5.2.1/playing-the-game.md#Healing"
+      ],
+      "title": "Ordinary held item charge expenditure and capped self-healing"
+    },
+    {
+      "id": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        },
+        {
+          "deterministicReplayRationale": "Two four-transition replays restore both issued rolls, reject an actual earlier occurrence, and settle the last charge with a destructive or surviving result. Each step compares Hit Points, Magic action availability, custody, usable balance and terminal-roll availability.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["magic-item.held-last-charge-destruction"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "reason": "An admitted held copy asks for a d20 after a valid healing roll for an exact-balance spend. The unanswered roll preserves pre-payment state. A matching terminal roll pays and heals once. A result of one destroys the copy and two through twenty leave it held at zero.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Wand-of-Magic-Missiles",
+        ".references/srd-5.2.1/rules-glossary.md#Magic-[Action]",
+        ".references/srd-5.2.1/playing-the-game.md#Healing"
+      ],
+      "title": "Last held charge asks for a destruction roll before atomic settlement"
+    },
+    {
+      "id": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "The actual ordinary attack opens two distinct after-damage Reactions. It observes an already-paid attack with unchanged secondary HP and unspent feature at its primary window, restores the live pending transaction, answers the actual secondary Concentration hole and observes the secondary application and feature use, rejects the stale primary answer and finishes through the second window.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-marked-secondary-damage.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
+      ],
+      "reason": "The feature uses the matching owned mark, positive primary damage and a distinct visible creature at the rule distance. The attack host pays the attack and opens the primary window on primary-only state. The secondary uses its own mark dice and applies once; shared Reaction rules retain responder and replay authority.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/marked-secondary-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level-11:-Superior-Hunter%27s-Prey",
+        ".references/srd-5.2.1/spells.md#Hunter%27s-Mark",
+        ".references/srd-5.2.1/playing-the-game.md#Reactions"
+      ],
+      "title": "Attributed marked secondary damage pays the feature between the two actual after-damage Reaction windows"
+    },
+    {
+      "id": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.mbt.test.ts",
+          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-find-familiar-ritual.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["character-sheet.find-familiar-ritual-progress"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt"
+      ],
+      "reason": "The Wizard reads the selected spellbook and spends no Spell Slot. Only certified continuous casting advances the attempt. Interruption discards progress, and reaching the authored casting time plus the Ritual surcharge admits a single familiar effect.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/find-familiar-ritual.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 1: Ritual Adept",
+        ".references/srd-5.2.1/spells.md#Casting without Slots",
+        ".references/srd-5.2.1/spells.md#Longer Casting Times",
+        ".references/srd-5.2.1/spells.md#Find Familiar",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration"
+      ],
+      "title": "Character Sheet retains progress for Wizard spellbook casting of Find Familiar as a Ritual"
+    },
+    {
+      "id": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+      "kind": "profile-procedure",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/self-restoration-end-turn.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.self-restoration-end-turn"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 10: Self-Restoration"
+      ],
+      "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
+    },
+    {
+      "id": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+      "kind": "profile-procedure",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-siphoning-attack-repeat"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/creature-spell-procedure.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-targeting.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
+      "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
     }
   ],
   "battleHoleFrontier": [
@@ -7493,10 +7800,46 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"],
       "followUpTaskIds": [],
+      "holeKind": "endTurnOccurrenceOrder",
+      "id": "BattleEndTurnOccurrenceOrderHole",
+      "reason": "The outgoing controller orders the seeded Self-Restoration occurrence and one source-qualified ordinary spell repeat save. The full permutation governs the next actual reducer frontier; timing outside that supported pair stays outside the focused witness.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"],
+      "followUpTaskIds": [],
+      "holeKind": "selfRestorationChoice",
+      "id": "BattleSelfRestorationChoiceHole",
+      "reason": "The outgoing Monk removes one currently offered eligible condition or declines. The reducer derives the options after earlier accepted work. This registration concerns the seeded Battle choice and its focused witness.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"],
+      "followUpTaskIds": [],
       "holeKind": "startTurnOccurrenceOrder",
       "id": "BattleStartTurnOccurrenceOrderHole",
       "reason": "When Cloudkill movement and another effect occur simultaneously at its source's turn start, this exact source-turn occurrence asks the turn owner which reducer consequence resolves first. The focused runtime witness covers both choices and their different Concentration consequences. The Cloudkill lifecycle owner separately covers reducer-owned movement timing and consequences; this protocol registration remains the table-selected ordering boundary.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"],
+      "fillKind": "endTurnOccurrenceOrder",
+      "followUpTaskIds": [],
+      "id": "endTurnOccurrenceOrder",
+      "reason": "The outgoing controller orders the seeded Self-Restoration occurrence and one source-qualified ordinary spell repeat save. The full permutation governs the next actual reducer frontier; timing outside that supported pair stays outside the focused witness.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"],
+      "fillKind": "selfRestorationChoice",
+      "followUpTaskIds": [],
+      "id": "selfRestorationChoice",
+      "reason": "The outgoing Monk removes one currently offered eligible condition or declines. The reducer derives the options after earlier accepted work. This registration concerns the seeded Battle choice and its focused witness.",
+      "subject": "battle-fill-kind"
     },
     {
       "classification": "semantic-frontier",
@@ -8185,16 +8528,20 @@
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleUnitFeatureSavingThrowOutcomeHole",
-      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path.",
+      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path. Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path.",
       "subject": "battle-hole-family"
     },
     {
       "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "coveredByObligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.ITEM.HELD_CHARGE_HEALING",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleUnitFeatureRollHole",
-      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation.",
+      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation. Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions.",
       "subject": "battle-hole-family"
     },
     {
@@ -9650,6 +9997,30 @@
       "subject": "battle-fill-kind"
     },
     {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.COMMAND.OPTION_AND_NEXT_TURN"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "compelledDropPosition",
+      "id": "BattleCompelledDropPositionHole",
+      "reason": "During Command’s Drop, Battle identifies the held item and asks the Table where it lands in the compelled creature’s space.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.COMMAND.OPTION_AND_NEXT_TURN"
+      ],
+      "fillKind": "compelledDropPosition",
+      "followUpTaskIds": [],
+      "id": "compelledDropPosition",
+      "reason": "The Table gives the position for the identified item. Battle accepts one answer for that Command effect and item, grounds the held copy, and continues the compelled turn ending.",
+      "subject": "battle-fill-kind"
+    },
+    {
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY"],
       "followUpTaskIds": [],
@@ -9675,6 +10046,19 @@
       "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeWeaponGrip"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.ITEM.HELD_CHARGE_HEALING",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeHeldItemChargeActivation",
+      "reason": "The admitted runtime command selects one owned held copy and an authored activation. The owning transition binds its rolled-dice frontier to that same occurrence and settles the charge, healing and Magic action together.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeHeldItemChargeActivation"
     }
   ],
   "profileObligations": [
@@ -9776,7 +10160,7 @@
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"
       ],
-      "profileId": "unit-feature.failed-ability-check-resource-boost"
+      "profileId": "unit-feature.d20-test-feature-die"
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
@@ -10267,6 +10651,12 @@
       "profileId": "stat-block.spell-invocation.restricted"
     },
     {
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION"
+      ],
+      "profileId": "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+    },
+    {
       "obligationIds": ["BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT"],
       "profileId": "stat-block.attack-additional-effect"
     },
@@ -10685,6 +11075,26 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ongoing-feature-size-change"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_HEALING"],
+      "profileId": "magic-item.held-charge-healing"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"],
+      "profileId": "magic-item.held-last-charge-destruction"
+    },
+    {
+      "obligationIds": ["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"],
+      "profileId": "character-sheet.find-familiar-ritual-progress"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"],
+      "profileId": "unit-feature.self-restoration-end-turn"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
+      "profileId": "spell.invocation-siphoning-attack-repeat"
     }
   ],
   "qntOwnerRoles": [
@@ -13860,13 +14270,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns source-and-spell keyed state, exact one-use per-key free-cast spend, Spell Slot independence, Short Rest preservation, and Long Rest recovery across every keyed entry.",
+      "evidence": "Owns finite source-and-spell keyed free-cast capacity, exact spend, settlement from battle remaining uses, Spell Slot independence, and rest recovery.",
       "obligationIds": ["SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-access-free-cast.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Focused executable proofs for compound identity, per-key isolation, exhaustion, slot independence, and rest lifecycle.",
+      "evidence": "Focused runs cover compound identity, per-key isolation, exhaustion, explicit three-use settlement observations, invalid and repeated settlement, Spell Slot independence, and rest lifecycle.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-access-free-cast-tests.qnt",
       "role": "proof-only"
@@ -13875,6 +14285,15 @@
       "evidence": "Bounded deterministic replay of the Character Sheet free-cast spend and rest lifecycle; reusable semantics live in the shared rule core.",
       "obligationIds": ["SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE"],
       "ownerPath": "packages/character-sheet-runtime/character-sheet-spell-access-free-cast.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Deterministic three-use Favored Enemy battle-to-sheet settlement, exhaustion, Spell Slot independence, and rest recovery.",
+      "obligationIds": [
+        "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+        "SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE"
+      ],
+      "ownerPath": "packages/character-battle-runtime/character-battle-favored-enemy-free-cast.mbt.qnt",
       "role": "mbt-fixture"
     },
     {
@@ -14292,6 +14711,24 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Adjudicates distinct ordered replacements for one completed class-owned list-preparation source.",
+      "obligationIds": ["SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Checks allowances, eligibility, ordered replacement and admission of existing overlap against the semantic core.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Literal deterministic trace of the selected positions and slot use at the Sheet Long Rest boundary.",
+      "obligationIds": ["SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT"],
+      "ownerPath": "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Canonical feature source retains exactly two distinct eligible spell identities. Cross-list eligibility is derived from canonical class spell lists and owned Spell Slots; one chosen spell may be replaced on a later class level gain independently of ordinary prepared spell replacement. Sheet and Battle derive always-prepared access from that selected source.",
       "obligationIds": ["CREATION.SPELL_ACCESS.CHOSEN_PREPARED_PAIR"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/chosen-prepared-spell-access.qnt",
@@ -14653,7 +15090,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns the dice added to a failed D20 Test once its rerolls are decided: each source's offer while the test still fails, one decision per source on each roll, the ability check total against the DC, the table's ruling on a saving throw, a rolled Death Saving Throw toward 10 or an attack roll against the Armor Class, the Bardic Inspiration die expended when rolled and the resource boost's use spent only on success, independently of battle or authored identity.",
+      "evidence": "Owns the dice added to a D20 Test once its rerolls are decided: each source's offer while the test still fails, or on any roll for a feature die whose feature says so, one decision per source on each roll, the ability check total against the DC, the table's ruling on a saving throw, a rolled Death Saving Throw toward 10 or an attack roll against the Armor Class, the Bardic Inspiration die expended when rolled and a feature die's use spent when taken, or only on success for a feature that refunds a still-failed test, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt",
       "profileScopes": [
@@ -14663,13 +15100,13 @@
         },
         {
           "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
-          "profileId": "unit-feature.failed-ability-check-resource-boost"
+          "profileId": "unit-feature.d20-test-feature-die"
         }
       ],
       "role": "semantic-core"
     },
     {
-      "evidence": "Executable closed examples cover the offer of both dice, a boost that turns the check and one that falls short, both dice in either order, a decline asked again after another die, no offer or decision on a success, no use left, a face outside the die, a source twice, a saving throw with the table's ruling and no boost, a rolled Death Saving Throw, and an attack roll: the offer, a die that turns the miss and one that falls short, a 1 on the d20, no Critical Hit from the die, a hit refusing the die, and no boost.",
+      "evidence": "Executable closed examples cover the offer of both dice, a boost that turns the check and one that falls short, both dice in either order, a decline asked again after another die, no offer or decision on a success for a source offered only on a failed test, a feature die offered on any roll offered on a check and a save that succeed, added or declined there and still offered after a Bardic Inspiration die turns the check, no use left, a face outside the die, a source twice, a saving throw with the table's ruling and no boost, a rolled Death Saving Throw, and an attack roll: the offer, a die that turns the miss and one that falls short, a 1 on the d20, no Critical Hit from the die, a hit refusing the die, and no boost.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core-examples.qnt",
       "role": "proof-only"
@@ -14744,6 +15181,119 @@
       "evidence": "Executable closed examples cover the Push, Sap and Topple, Cleave, Graze, Slow and Savage Attacker triggers at their own events and for the attacks their text names, a thrown weapon's ranged attack roll not firing Cleave, an object target firing only Savage Attacker, and a filter matching any one of its alternatives.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns target-specific Advantage after a miss, consumption on the next Attack Roll against that creature and expiration after the attacker’s next turn.",
+      "obligationIds": ["BATTLE.FEATURE.STUDIED_ATTACKS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Owns affordability, occurrence admission, and atomic selected-copy charge cost, capped healing and Magic action use.",
+      "obligationIds": [
+        "BATTLE.ITEM.HELD_CHARGE_HEALING",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run examples for repeated input, exhaustion, and insufficient balances.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Deterministic runtime replay for retained unanswered payment, stale input on a later turn and copy exhaustion.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Deterministic replay of both retained phases, earlier terminal roll rejection, survival and destruction.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Owns selected marked damage eligibility and paid-primary to secondary-damage ordering.",
+      "obligationIds": ["BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Runs explicit eligibility, ordering, occurrence and expenditure boundaries.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-marked-secondary-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Four-step runtime parity with actual retained primary and secondary Reaction transactions.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-marked-secondary-damage.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Admits and advances certified spellbook Ritual casting intervals, interrupts on loss of casting ability and admits the terminal effect only at the required duration.",
+      "obligationIds": ["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Converts a minute or hour casting time to the common six-second increment consumed by longer casting procedures.",
+      "obligationIds": ["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Closed Wizard Find Familiar examples exercise the Ritual duration, casting evidence, interruption, restart and terminal effect.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "The Sheet fixture exercises the order of retained casting commands, stale cursors, interruption and settlement against the Character Sheet owner.",
+      "obligationIds": [],
+      "ownerPath": "packages/character-sheet-runtime/character-sheet-find-familiar-ritual.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Owns the bounded invocation admission, Bonus Action spend and application of source-owned Concentration.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Checks focused settlement, rejection atomicity and Concentration cleanup of the bounded invocation.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models earned ownership, matching outgoing actor and turn, one election, decline, and exact eligible-condition removal.",
+      "obligationIds": ["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples cover eligible selection, decline, absent conditions, missing ownership, consumed choice and stale turn rejection.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models current caster-turn and Concentration admission, original-slot damage scaling, one Magic Action per repeat, and self-healing from committed Necrotic damage.",
+      "obligationIds": ["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples cover current-turn and reach admission, original-slot damage scaling, hit and miss payment, damage-linked healing, and the caster HP cap.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
     }
   ],
@@ -15072,6 +15622,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-hellish-rebuke-reaction.qnt",
       "role": "semantic-core"
     },
@@ -15195,6 +15755,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-marked-secondary-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -15691,6 +16261,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-self-teleport.qnt",
       "role": "semantic-core"
     },
@@ -15712,6 +16287,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-simultaneous-multi-target-force-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt",
       "role": "semantic-core"
     },
     {
@@ -16391,6 +16971,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/marked-creature-disclosure-core.qnt",
       "role": "semantic-core"
     },
@@ -16476,6 +17066,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core-examples.qnt",
       "role": "proof-only"
     },
@@ -16517,6 +17117,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-attack-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt",
       "role": "semantic-core"
     },
     {
@@ -16823,6 +17428,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-resource-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt",
       "role": "semantic-core"
     },
     {
@@ -17187,6 +17802,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core-examples.qnt",
       "role": "proof-only"
     },
@@ -17454,6 +18074,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.d20-test-feature-die",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.d20-test-natural-one-reroll",
       "qntOwners": [
         {
@@ -17469,16 +18099,6 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-dark-ones-blessing-core.qnt",
-          "role": "semantic-core"
-        }
-      ]
-    },
-    {
-      "profileId": "unit-feature.failed-ability-check-resource-boost",
-      "qntOwners": [
-        {
-          "obligationIds": ["BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE"],
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -18275,6 +18895,7 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "forall",
         "import",
         "variant",
         "record",
@@ -18702,10 +19323,12 @@
         "int",
         "bool",
         "if-expression",
+        "let-binding",
         "arithmetic",
         "comparison",
         "boolean-connective",
         "pattern-match",
+        "set",
         "fold",
         "list"
       ],
@@ -20316,6 +20939,7 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "forall",
         "import",
         "variant",
         "record",
@@ -21553,7 +22177,8 @@
         "boolean-connective",
         "all-block",
         "forall",
-        "membership"
+        "membership",
+        "let-binding"
       ],
       "obligationId": "SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE",
       "proofOnly": [
@@ -22135,6 +22760,35 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/prepared-spell-rest-replacement.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "fold",
+        "forall",
+        "if-expression",
+        "int",
+        "let-binding",
+        "list",
+        "membership",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators"
+      ],
+      "obligationId": "SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells-examples.qnt",
+        "packages/character-sheet-runtime/character-sheet-long-rest-prepared-spells.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/long-rest-prepared-spells.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -22871,6 +23525,181 @@
         "packages/shared-algebras/proofs/rule-core/attack-outcome-trigger-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.ITEM.HELD_CHARGE_HEALING",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
+        "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-marked-secondary-damage-examples.qnt",
+        "packages/battle-runtime/battle-runtime-marked-secondary-damage.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-marked-secondary-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "constant-val",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt",
+        "packages/character-sheet-runtime/character-sheet-find-familiar-ritual.mbt.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-casting-time.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "comparison",
+        "boolean-connective",
+        "list"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "bool",
+        "int",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "set",
+        "membership",
+        "set-operators"
+      ],
+      "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "constant-val",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -23038,6 +23867,7 @@
     "character-creation.grappler-general-feat",
     "character-creation.hit-point-maximum-projection",
     "character-creation.origin-feat-proficiency-choice",
+    "character-creation.saving-throw-proficiency-grant",
     "character-creation.skill-expertise-choice",
     "character-creation.species-lineage-choice",
     "character-creation.species-origin-feat-choice",
@@ -23068,6 +23898,7 @@
     "character-sheet.dream-session-invocation",
     "character-sheet.druid-circle-land-spell-access",
     "character-sheet.fighter-heroic-warrior",
+    "character-sheet.find-familiar-ritual-progress",
     "character-sheet.font-of-magic-slot-to-sorcery-points",
     "character-sheet.font-of-magic-sorcery-points-to-spell-slot",
     "character-sheet.geas-session-invocation",
@@ -23104,6 +23935,8 @@
     "character-sheet.wall-of-stone-session-invocation",
     "character-sheet.weapon-mastery-class-level-reselection",
     "character-sheet.weapon-mastery-reselection",
+    "magic-item.held-charge-healing",
+    "magic-item.held-last-charge-destruction",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",
@@ -23174,6 +24007,7 @@
     "spell.invocation-self-ability-check-advantage",
     "spell.invocation-self-teleport",
     "spell.invocation-self-transformation-mode",
+    "spell.invocation-siphoning-attack-repeat",
     "spell.invocation-sleep-repeat-save-lifecycle",
     "spell.invocation-sleep-target-admission",
     "spell.invocation-sleet-storm-area-hazard",
@@ -23201,6 +24035,7 @@
     "stat-block.resource-lifecycle",
     "stat-block.save-procedure",
     "stat-block.spell-invocation.restricted",
+    "stat-block.spell-invocation.restricted-self-only-at-will-condition",
     "stat-block.spell-invocation.unrestricted",
     "stat-block.spellcasting.at-will-group",
     "stat-block.spellcasting.limited-group",
@@ -23252,10 +24087,10 @@
     "unit-feature.cunning-strike",
     "unit-feature.cunning-strike-option-grant",
     "unit-feature.d20-test-die-minimum",
+    "unit-feature.d20-test-feature-die",
     "unit-feature.d20-test-natural-one-reroll",
     "unit-feature.druid-wild-shape-known-form",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
-    "unit-feature.failed-ability-check-resource-boost",
     "unit-feature.failed-saving-throw-reroll",
     "unit-feature.fighter-tactical-master",
     "unit-feature.first-attack-roll-reckless-advantage",
@@ -23300,6 +24135,7 @@
     "unit-feature.rogue-steady-aim",
     "unit-feature.save-damage-replacement",
     "unit-feature.self-bonus-action-healing",
+    "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",
     "unit-feature.weapon-critical-range-19",

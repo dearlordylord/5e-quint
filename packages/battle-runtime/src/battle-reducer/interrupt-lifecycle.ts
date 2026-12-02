@@ -328,6 +328,10 @@ export function resolveInterruptLifecycleDecision(input: {
         "spatialMeleeSpellAttackProxyCommitCheckpoint",
         spatialMeleeSpellAttackProxyCommitCheckpoint(frame),
       ),
+      ...optionalProperty(
+        "siphoningSpellCastCommitCheckpoint",
+        siphoningSpellCastCommitCheckpoint(frame),
+      ),
     },
     [admittedActiveInterruptProcedure]: true,
   });
@@ -348,6 +352,11 @@ function spatialMeleeSpellAttackProxyCommitCheckpoint(
 ) {
   return frame.continuation.kind === "replay"
     ? frame.continuation.spatialMeleeSpellAttackProxyCommitCheckpoint
+    : undefined;
+}
+function siphoningSpellCastCommitCheckpoint(frame: BattleInterruptCheckpoint) {
+  return frame.continuation.kind === "replay"
+    ? frame.continuation.siphoningSpellCastCommitCheckpoint
     : undefined;
 }
 
@@ -427,6 +436,7 @@ export function resolveActiveInterruptProcedure(input: {
   const frame = currentInterruptCheckpoint(input.resolution.state);
   const activeInterrupt = frame?.activeInterrupt;
   if (
+    frame === null ||
     activeInterrupt === undefined ||
     !sameBattleSubject(input.resolution.subject, activeInterrupt.subject)
   ) {
@@ -502,6 +512,10 @@ export function resolveActiveInterruptProcedure(input: {
       ...optionalProperty(
         "spatialMeleeSpellAttackProxyCommitCheckpoint",
         activeInterrupt.spatialMeleeSpellAttackProxyCommitCheckpoint,
+      ),
+      ...optionalProperty(
+        "siphoningSpellCastCommitCheckpoint",
+        siphoningSpellCastCommitCheckpoint(frame),
       ),
     },
     [admittedActiveInterruptProcedure]: true,
@@ -1385,6 +1399,12 @@ export function handledInterruptOccurrenceForCheckpoint(
         "spatialMeleeSpellAttackProxyCommitCheckpoint",
         attackHit.continuation.kind === "replay"
           ? attackHit.continuation.spatialMeleeSpellAttackProxyCommitCheckpoint
+          : undefined,
+      ),
+      ...optionalProperty(
+        "siphoningSpellCastCommitCheckpoint",
+        attackHit.continuation.kind === "replay"
+          ? attackHit.continuation.siphoningSpellCastCommitCheckpoint
           : undefined,
       ),
     })),

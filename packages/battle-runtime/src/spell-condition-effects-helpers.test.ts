@@ -1,3 +1,4 @@
+import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   applyCondition,
   hasCondition,
@@ -547,11 +548,11 @@ describe("spell condition effect source ownership", () => {
       sourceProcedureRef:
         battleProcedureExecutionRefForTest("synthetic-hypnotic"),
       sourceCombatantId: fighterId,
-      conditions: ["charmed", "incapacitated"],
+      conditions: ["charmed"],
       end: { kind: "shake", shakerReach: "physicalReach", followUpSave: null },
       turnStartDamage: null,
       turnRestriction: null,
-      speed: { kind: "zero" },
+      speed: { kind: "zeroWhileCharmed" },
       expiresAt: {
         kind: "duration" as const,
         durationTicks: elapsedTimeTicks(1),
@@ -565,6 +566,37 @@ describe("spell condition effect source ownership", () => {
       ...state,
       combatants: new Map(state.combatants).set(goblinId, hypnotized),
     };
+    const hypnotizedWithImmunity = allocateActiveEffectForTest(hypnotized, {
+      kind: "conditionImmunity",
+      condition: "charmed",
+      expiresAt: { kind: "untilDispelled" },
+      sourceCombatantId: fighterId,
+      sourceProcedureRef: battleProcedureExecutionRefForTest(
+        "synthetic-charm-immunity",
+      ),
+    } as const).owner;
+    const restored = battleCreatureWithActiveEffects(
+      hypnotizedWithImmunity,
+      hypnotized.activeEffects,
+    );
+    for (const [creature, affected] of [
+      [hypnotized, true],
+      [hypnotizedWithImmunity, false],
+      [restored, true],
+    ] as const) {
+      const conditions = combatantConditions(creature);
+      expect(hasCondition(conditions, "charmed")).toBe(affected);
+      expect(hasCondition(conditions, "incapacitated")).toBe(affected);
+      const speed = effectiveWalkSpeed(
+        {
+          ...state,
+          combatants: new Map(state.combatants).set(goblinId, creature),
+        },
+        creature,
+      );
+      expect(Number(speed) === 0).toBe(affected);
+    }
+
     expect(
       conditionShakeTargetChoices(hypnotizedState, fighterId, "physicalReach"),
     ).toEqual([goblinId]);

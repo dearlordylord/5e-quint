@@ -1,7 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
 import { Round } from "@dnd/shared/types";
-import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import type { ConditionActiveEffectEndingBy } from "../active-effect/types.ts";
 import type {
   BattleActDiscoveryCandidate,
@@ -34,11 +33,15 @@ import type {
 import { spellInvocationForRouteSubject } from "./reducer-route-spell-query.ts";
 import {
   combatantConcentrationChanged,
-  combatantsActiveEffectsChanged,
-  combatantsConcentrationChanged,
   combatantsConditionsChanged,
   combatantsTemporaryHitPointsIncreased,
 } from "./reducer-route-state-query.ts";
+import {
+  hitPointBudgetConditionRepeatSaveEffectCount,
+  isAdjacentShakeEndedConditionEffect,
+  repeatSaveConditionEffectDiscoveredRoutes,
+  repeatSaveConditionEffectSettledRoutes,
+} from "./repeat-save-condition-route-events.ts";
 import { isEndTurnSubject } from "./reducer-route-subject-query.ts";
 import {
   spellBaseArmorClassEffectExpired,
@@ -574,58 +577,19 @@ export function repeatSaveConditionEffectRouteForResolution(
   }
   const includesStagedConditionRepeatSave =
     fillsIncludeStagedConditionRepeatSave(input);
-  const activeEffectsChanged = includesStagedConditionRepeatSave
-    ? hitPointBudgetConditionRepeatSaveEffectCount(input.state) !==
-      hitPointBudgetConditionRepeatSaveEffectCount(result.state)
-    : combatantsActiveEffectsChanged(input.state, result.state);
-  return nonEmptyRouteEvents([
-    ...(includesStagedConditionRepeatSave ||
-    combatantsConditionsChanged(input.state, result.state)
-      ? [
-          resolveBattleSubjectRoute(
-            "repeatSaveConditionEffect" as const,
-            "savingThrowOutcome" as const,
-            [],
-            "battleConditionLifecycle" as const,
-          ),
-        ]
-      : []),
-    ...(activeEffectsChanged
-      ? [
-          resolveBattleSubjectWithoutFillRoute(
-            "repeatSaveConditionEffect" as const,
-            [],
-            "battleActiveEffect" as const,
-          ),
-        ]
-      : []),
-    ...(combatantsConcentrationChanged(input.state, result.state)
-      ? [
-          resolveBattleSubjectWithoutFillRoute(
-            "repeatSaveConditionEffect" as const,
-            [],
-            "battleConcentration" as const,
-          ),
-        ]
-      : []),
-  ]);
+  return repeatSaveConditionEffectSettledRoutes(
+    input.state,
+    result.state,
+    includesStagedConditionRepeatSave,
+  );
 }
 
 function repeatSaveConditionEffectDiscoveryRoutes(
   result: BattleResolutionResult,
 ): BattleReducerRouteEvents | undefined {
-  if (result.tag !== "needsHoles") return undefined;
-  if (result.frontier.kind !== "holes") return undefined;
-  const holes = repeatSaveConditionEffectRouteHoles(result.frontier.holes);
-  return holes.length === 0
-    ? undefined
-    : [
-        discoverBattleActsRoute(
-          "repeatSaveConditionEffect",
-          holes,
-          "battleTurnBoundary",
-        ),
-      ];
+  return result.tag === "needsHoles" && result.frontier.kind === "holes"
+    ? repeatSaveConditionEffectDiscoveredRoutes(result.frontier.holes)
+    : undefined;
 }
 
 function fillsIncludeSavingThrowOutcome(fills: readonly BattleFill[]): boolean {
@@ -664,20 +628,6 @@ function fillsIncludeStagedConditionRepeatSave(
   return input.fills.some(
     (fill) =>
       fill.kind === "savingThrowOutcome" && repeatSaveHoleIds.has(fill.holeId),
-  );
-}
-
-function repeatSaveConditionEffectRouteHoles(
-  holes: readonly BattleHole[],
-): readonly BattleReducerRouteHole[] {
-  return battleReducerRouteHoles(holes.filter(isRepeatSaveConditionEffectHole));
-}
-
-function isRepeatSaveConditionEffectHole(hole: BattleHole): boolean {
-  return (
-    "stagedConditionRepeatSave" in hole ||
-    "conditionEndTurnSave" in hole ||
-    "saveGatedConditionRepeatSave" in hole
   );
 }
 
@@ -1051,18 +1001,6 @@ function combatantOwnsPendingHitPointBudgetConditionRepeatSaveEffect(
   );
 }
 
-function hitPointBudgetConditionRepeatSaveEffectCount(
-  state: BattleState,
-): number {
-  return [...state.combatants.values()].reduce(
-    (count, combatant) =>
-      count +
-      combatant.activeEffects.filter(isAdjacentShakeEndedConditionEffect)
-        .length,
-    0,
-  );
-}
-
 function combatantOwnsHitPointBudgetConditionRepeatSaveEffect(
   state: BattleState,
   combatantId: CombatantId,
@@ -1071,16 +1009,6 @@ function combatantOwnsHitPointBudgetConditionRepeatSaveEffect(
     combatant.activeEffects.some((effect) =>
       isConcentrationAdjacentShakeEndedConditionEffect(effect, combatantId),
     ),
-  );
-}
-
-/** A condition effect a shake from within 5 feet ends (Sleep's shape). */
-function isAdjacentShakeEndedConditionEffect(
-  effect: BattleActiveEffect,
-): effect is BattleActiveEffect & ConditionActiveEffectEndingBy<"shake"> {
-  return (
-    isConditionActiveEffectEndingBy(effect, "shake") &&
-    effect.end.shakerReach === "within5Feet"
   );
 }
 

@@ -1,4 +1,8 @@
 import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  heldItemChargePoolInitIssue,
+  initializeHeldItemChargePool,
+} from "../held-item-charge-pool.ts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { admitVersatileMeleeDamage } from "../weapon-melee-grip-damage.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -32,6 +36,7 @@ import {
 import type { ConditionState } from "@dnd/shared-algebras/conditions-algebra";
 import {
   defaultUnarmoredArmorClassBase,
+  loadoutHandUse,
   loadoutHandUses,
   statBlockArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
@@ -45,8 +50,11 @@ import {
   type HeroicInspiration,
 } from "@dnd/shared/game-facts";
 import type { UnitRecord } from "@dnd/surface/surface/types";
+import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
 import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
 import {
+  battleCharacterExecutionScopeRef,
+  type BattleCharacterExecutionScopeRef,
   battleEffectExecutionOrdinal,
   battleExecutionScopeOrdinal,
   type BattleId,
@@ -300,6 +308,39 @@ function characterInitWeaponAttacks(
   });
 }
 
+function selectedGearObjectIds({
+  armor,
+  shield,
+  weapon,
+  offHandWeapon,
+}: CharacterBattleCreatureInit["selectedLoadout"]): readonly BattleObjectId[] {
+  return [armor, shield, weapon, offHandWeapon].flatMap((item) =>
+    item === undefined ? [] : [item.itemId],
+  );
+}
+
+function heldItemIdentityIssues(
+  init: CharacterBattleCreatureInit,
+  scopeRef: BattleCharacterExecutionScopeRef,
+): BattleStateInitLeafIssue[] {
+  const item = init.selectedLoadout.heldItem;
+  if (item === undefined) return [];
+  const objectId = heldItemBattleObjectId(scopeRef, item.instanceId);
+  const otherIds = [
+    ...selectedGearObjectIds(init.selectedLoadout),
+    ...(init.otherOwnedWeapons ?? []).map(({ itemId }) => itemId),
+  ];
+  return otherIds.includes(objectId)
+    ? [
+        {
+          tag: "battleStateInitIssue",
+          message:
+            "A held item instance must have a distinct Battle object identity.",
+        },
+      ]
+    : [];
+}
+
 /**
  * The bindings of the weapons the character owns outside its selected
  * loadout. Each is its own battle object, apart from every loadout object.
@@ -311,10 +352,7 @@ function characterInitOtherOwnedWeaponAttacks(
   ReadonlyNonEmptyArray<BattleStateInitLeafIssue>
 > {
   const others = creatureInit.otherOwnedWeapons ?? [];
-  const { armor, shield, weapon, offHandWeapon } = creatureInit.selectedLoadout;
-  const loadoutObjectIds = [armor, shield, weapon, offHandWeapon].flatMap(
-    (item) => (item === undefined ? [] : [item.itemId]),
-  );
+  const loadoutObjectIds = selectedGearObjectIds(creatureInit.selectedLoadout);
   const objectIds = others.map(({ itemId }) => itemId);
   if (
     new Set(objectIds).size !== objectIds.length ||
@@ -424,6 +462,12 @@ function wildShapePresentationsProjection(
     : {
         druidWildShapeFormPresentations: admission.wildShape.presentations,
       };
+}
+
+function initializeAdmittedHeldItemChargePool(
+  init: CharacterBattleCreatureInit["heldItemChargePool"],
+) {
+  return init === undefined ? undefined : initializeHeldItemChargePool(init);
 }
 
 export function battleCreatureStateAdmissionFromInit(
@@ -631,10 +675,17 @@ export function battleCreatureStateAdmissionFromInit(
     ].flatMap((issue) =>
       issue !== null && Result.isFailure(issue) ? [issue.failure] : [],
     );
-    const initInvariantIssues = characterBattleInitInvariantIssues(
-      input.combatantId,
-      creatureInit,
-    );
+    const initInvariantIssues = [
+      ...characterBattleInitInvariantIssues(input.combatantId, creatureInit),
+      ...heldItemIdentityIssues(
+        creatureInit,
+        battleCharacterExecutionScopeRef(
+          battleId,
+          input.combatantId,
+          characterScopeOrdinal,
+        ),
+      ),
+    ];
     const initIssuesWithSupportProfile = initIssues.map((issue) => ({
       tag: "battleUnitSupportProfileIssue" as const,
       message: battleStateInitIssueMessage(issue),
@@ -734,6 +785,10 @@ export function battleCreatureStateAdmissionFromInit(
         ...admittedWildShapeFormsProjection(wildShapeAdmission),
         weaponProficiencies: creatureInit.weaponProficiencies ?? [],
         selectedLoadout: creatureInit.selectedLoadout,
+        ...optionalProperty(
+          "heldItemChargePool",
+          initializeAdmittedHeldItemChargePool(creatureInit.heldItemChargePool),
+        ),
         unarmoredArmorClassBases:
           creatureInit.unarmoredArmorClassBases ??
           (() => {
@@ -1119,6 +1174,7 @@ function characterBattleLoadoutIssues(
     ...characterBattleLoadoutShieldOffhandIssues(creatureInit),
     ...characterBattleLoadoutTwoHandedGripIssues(creatureInit),
     ...characterBattleLoadoutHandStateIssues(creatureInit),
+    ...characterBattleHeldItemHandIssues(creatureInit),
   ];
 }
 
@@ -1156,6 +1212,27 @@ function characterBattleLoadoutTwoHandedGripIssues(
     ];
   }
   return [];
+}
+
+function characterBattleHeldItemHandIssues(
+  creatureInit: CharacterBattleCreatureInit,
+): BattleStateInitLeafIssue[] {
+  const { heldItem } = creatureInit.selectedLoadout;
+  const poolIssue = heldItemChargePoolInitIssue(
+    heldItem,
+    creatureInit.heldItemChargePool,
+  );
+  if (poolIssue !== null)
+    return [{ tag: "battleStateInitIssue", message: poolIssue }];
+  if (heldItem === undefined) return [];
+  return loadoutHandUse(creatureInit.armorClass, heldItem.hand) === "free"
+    ? []
+    : [
+        {
+          tag: "battleStateInitIssue",
+          message: `Held item instance ${heldItem.instanceId} requires the ${heldItem.hand} hand to be free.`,
+        },
+      ];
 }
 
 function characterBattleLoadoutHandStateIssues(

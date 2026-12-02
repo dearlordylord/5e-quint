@@ -1394,6 +1394,7 @@ function mechanicsDenySaveCoverBenefit(mechanics: SpellMechanics): boolean {
       "modal_activation",
       "passive_hit_intercept",
       "anchored_trigger",
+      "written_illusion",
       "magic_circle_ward",
       "stone_merge",
       "glyph_warding",

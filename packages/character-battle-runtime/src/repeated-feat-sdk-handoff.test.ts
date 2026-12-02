@@ -144,7 +144,9 @@ describe("repeated feat grant SDK handoff", () => {
         },
       }),
     );
-    const retained = retainCharacterBuild({ build: eight, unitLibrary });
+    const retained = success(
+      retainCharacterBuild({ build: eight, unitLibrary }),
+    );
     expect(
       success(
         restoreCharacterBuild({

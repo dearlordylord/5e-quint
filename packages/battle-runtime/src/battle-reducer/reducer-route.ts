@@ -290,6 +290,16 @@ export function battleReducerRouteForResolution(
   input: AdmittedBattleResolutionInput,
   result: BattleResolutionResult,
 ): BattleReducerRouteEvents | undefined {
+  const inferred = inferBattleReducerRouteForResolution(input, result);
+  return result.routeEvents === undefined
+    ? inferred
+    : nonEmptyRouteEvents([...result.routeEvents, ...(inferred ?? [])]);
+}
+
+function inferBattleReducerRouteForResolution(
+  input: AdmittedBattleResolutionInput,
+  result: BattleResolutionResult,
+): BattleReducerRouteEvents | undefined {
   const hitPointBudgetConditionRepeatSaveRoute =
     hitPointBudgetConditionRepeatSaveRouteForResolution(input, result);
   const firstExclusiveRoute = composeReducerRouteCandidates([

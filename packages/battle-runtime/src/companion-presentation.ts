@@ -1,3 +1,4 @@
+import { findCompanionByOwner } from "./companion-state.ts";
 import { Result } from "effect";
 import * as Option from "effect/Option";
 
@@ -116,7 +117,7 @@ export type RetainedCompanionRuntimeCastResult =
     };
 
 export function castRetainedSpawnedCompanionRuntime(
-  input: Omit<SpawnedCompanionCastInput, "state"> & {
+  input: WithoutBattleState<SpawnedCompanionCastInput> & {
     readonly session: BattleRuntimeSession;
   },
 ): RetainedCompanionRuntimeCastResult {
@@ -147,13 +148,9 @@ export function castRetainedSpawnedCompanionRuntime(
     };
   }
   const result = castResolvedSpawnedCompanion({
+    ...input,
     state: input.session.state,
-    casterId: input.casterId,
-    familiarId: input.familiarId,
     resolvedForm: resolvedForm.form,
-    initiative: input.initiative,
-    placement: input.placement,
-    ammunitionStocks: input.ammunitionStocks,
     retainedTransition: "sessionOwned",
   });
   /* v8 ignore start -- @preserve -- Cast lifecycle failures are exercised at the lifecycle boundary; this wrapper only preserves their typed reason, message, and snapshot. */
@@ -167,24 +164,33 @@ export function castRetainedSpawnedCompanionRuntime(
     };
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Resolved Find Familiar has no player-choice frontier: form, type override, initiative, and placement were all parsed before lifecycle execution. */
-  if (result.tag === "needsHoles") {
+  const ownerCompanion = findCompanionByOwner(
+    result.state.companions,
+    input.casterId,
+  );
+  /* v8 ignore start -- @preserve -- A resolved recast either embodies the familiar or changes its form during temporary dismissal. */
+  if (
+    ownerCompanion?.status !== "present" &&
+    ownerCompanion?.status !== "temporarilyDismissed"
+  ) {
     return {
       tag: "invalid",
       session: input.session,
       reason: "invalidFill",
       message:
-        "Resolved companion lifecycle execution unexpectedly requested additional fills.",
-      snapshot: result.snapshot,
+        "Resolved companion recast requires an embodied or temporarily dismissed familiar.",
+      snapshot: snapshotBattle(input.session.state),
     };
   }
   /* v8 ignore stop -- @preserve */
-  const presentation = companionPresentationFromSource({
-    state: result.state,
-    combatantId: input.familiarId,
+  const presentation = projectCompanionPresentation({
+    combatantId:
+      ownerCompanion.status === "present"
+        ? ownerCompanion.combatantId
+        : ownerCompanion.reappearanceCombatantId,
     resolvedForm: resolvedForm.form,
   });
-  /* v8 ignore start -- @preserve -- A resolved familiar cast just admitted this combatant from the same resolved Stat Block source, so presentation cannot observe a missing/non-Stat-Block combatant. */
+  /* v8 ignore start -- @preserve -- Recast admission already resolved this authored Stat Block and creature type. */
   if (Result.isFailure(presentation)) {
     return {
       tag: "invalid",
@@ -268,6 +274,32 @@ function companionPresentationFromSource(input: {
   },
   BattleStateInitIssue
 > {
+  const combatant = input.state.combatants.get(input.combatantId);
+  /* v8 ignore start -- @preserve -- Embodied admission supplies the live familiar it just admitted as a Stat Block combatant. */
+  if (combatant?.origin.kind !== "statBlock") {
+    return Result.fail({
+      tag: "battleStateInitIssue",
+      kind: "companionPresentationCombatantMissing",
+      companionCombatantId: input.combatantId,
+      statBlockId: input.resolvedForm.statBlock.id,
+      message:
+        "Committed companion presentation requires its Stat Block combatant.",
+    });
+  }
+  /* v8 ignore stop -- @preserve */
+  return projectCompanionPresentation(input);
+}
+
+function projectCompanionPresentation(input: {
+  readonly combatantId: CombatantId;
+  readonly resolvedForm: SpawnedCompanionResolvedForm;
+}): Result.Result<
+  {
+    readonly combatantId: CombatantId;
+    readonly source: BattleStatBlockPresentationSource;
+  },
+  BattleStateInitIssue
+> {
   const projection = projectAuthoredStatBlockWithCreatureType(
     input.resolvedForm.statBlock,
     input.resolvedForm.creatureTypeOverride,
@@ -281,19 +313,6 @@ function companionPresentationFromSource(input: {
       ),
     });
   }
-  const combatant = input.state.combatants.get(input.combatantId);
-  /* v8 ignore start -- @preserve -- Both admission and recast call this projection only after successfully admitting the familiar as a Stat Block combatant. */
-  if (combatant?.origin.kind !== "statBlock") {
-    return Result.fail({
-      tag: "battleStateInitIssue",
-      kind: "companionPresentationCombatantMissing",
-      companionCombatantId: input.combatantId,
-      statBlockId: input.resolvedForm.statBlock.id,
-      message:
-        "Committed companion presentation requires its Stat Block combatant.",
-    });
-  }
-  /* v8 ignore stop -- @preserve */
   return Result.succeed({
     combatantId: input.combatantId,
     source: projection.success.presentation,

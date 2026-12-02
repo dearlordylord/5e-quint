@@ -1,3 +1,5 @@
+import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
+import type { BattleBlindsight } from "../battle-state-execution.ts";
 export { interruptedProcedureSubject } from "./subject-continuation-phase.ts";
 import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.retaliation-reaction-attack
@@ -19,7 +21,7 @@ import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.failed-ability-check-resource-boost unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-after-hit-damage-illumination spell.invocation-after-hit-timed-damage-save spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-command-approach-route spell.invocation-command-drop-held-object spell.invocation-command-flee-route spell.invocation-command-halt-grovel spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.invocation-feather-fall-mitigation spell.invocation-mirror-image-hit-interception spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-counterspell spell.reaction-hellish-rebuke spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-after-hit-damage-illumination spell.invocation-after-hit-timed-damage-save spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-command-approach-route spell.invocation-command-drop-held-object spell.invocation-command-flee-route spell.invocation-command-halt-grovel spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.invocation-feather-fall-mitigation spell.invocation-mirror-image-hit-interception spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-counterspell spell.reaction-hellish-rebuke spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE BATTLE.SPELL.REACTION_CASTING_TIME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS
@@ -344,29 +346,44 @@ export function resolveAdmittedReplayContinuationSubject(
   admitted: AdmittedReplayContinuationSubject,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): BattleResolutionResult {
-  return resolveBattleSubjectInternal(admitted.input, {
-    executionRegistry,
-    attackResolvers,
-    interruptRouteOptions: admitted.interruptRouteOptions,
-  });
+  return resolveBattleSubjectInternal(
+    {
+      ...admitted.input,
+      ...optionalProperty("battleBlindsight", battleBlindsight),
+    },
+    {
+      executionRegistry,
+      attackResolvers,
+      interruptRouteOptions: admitted.interruptRouteOptions,
+    },
+  );
 }
 
 function resolveAdmittedActiveInterruptSubject(
   admitted: AdmittedActiveInterruptProcedure,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): BattleResolutionResult {
-  return resolveBattleSubjectInternal(admitted.input, {
-    executionRegistry,
-    attackResolvers,
-    interruptRouteOptions: admitted.interruptRouteOptions,
-  });
+  return resolveBattleSubjectInternal(
+    {
+      ...admitted.input,
+      ...optionalProperty("battleBlindsight", battleBlindsight),
+    },
+    {
+      executionRegistry,
+      attackResolvers,
+      interruptRouteOptions: admitted.interruptRouteOptions,
+    },
+  );
 }
 
 function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): InterruptLifecycleExecution {
   return InterruptLifecycleExecution.fromResolvers(
     (admitted) =>
@@ -374,6 +391,7 @@ function interruptLifecycleExecution(
         admitted,
         executionRegistry,
         attackResolvers,
+        battleBlindsight,
       ),
     ({ state, continuation, handledInterruptOccurrence }) =>
       resolveInterruptContinuation({
@@ -383,6 +401,7 @@ function interruptLifecycleExecution(
         execution: interruptContinuationExecution(
           executionRegistry,
           attackResolvers,
+          battleBlindsight,
         ),
       }),
   );
@@ -391,9 +410,14 @@ function interruptLifecycleExecution(
 function interruptContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): InterruptContinuationExecution {
   return InterruptContinuationExecution.fromExecution(
-    replayContinuationExecution(executionRegistry, attackResolvers),
+    replayContinuationExecution(
+      executionRegistry,
+      attackResolvers,
+      battleBlindsight,
+    ),
     attackResolvers,
   );
 }
@@ -401,6 +425,7 @@ function interruptContinuationExecution(
 function replayContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
+  battleBlindsight?: BattleBlindsight,
 ): ReplayContinuationExecution {
   return ReplayContinuationExecution.fromExecutionRegistry(
     executionRegistry,
@@ -409,6 +434,7 @@ function replayContinuationExecution(
         admitted,
         boundExecutionRegistry,
         attackResolvers,
+        battleBlindsight,
       ),
   );
 }
@@ -568,6 +594,7 @@ function resolvePendingInterruptSubject(input: {
       execution: interruptContinuationExecution(
         input.options.executionRegistry,
         input.options.attackResolvers,
+        input.input.battleBlindsight,
       ),
     });
     if (activeContinuation.tag === "resolved") {
@@ -583,6 +610,7 @@ function resolvePendingInterruptSubject(input: {
         execution: interruptLifecycleExecution(
           input.options.executionRegistry,
           input.options.attackResolvers,
+          input.input.battleBlindsight,
         ),
       });
     }
@@ -687,6 +715,13 @@ function interruptConsumerRouteOptions(
         options.spatialMeleeSpellAttackProxyCommitCheckpoint ??
           (occurrence.trigger === "attackHit"
             ? occurrence.spatialMeleeSpellAttackProxyCommitCheckpoint
+            : undefined),
+      ),
+      ...optionalProperty(
+        "siphoningSpellCastCommitCheckpoint",
+        options.siphoningSpellCastCommitCheckpoint ??
+          (occurrence.trigger === "attackHit"
+            ? occurrence.siphoningSpellCastCommitCheckpoint
             : undefined),
       ),
     };
@@ -850,9 +885,7 @@ function battleSubjectObligationAdmissionResult(
       "Pending Stat Block Multiattack dispatches must be resolved, Movement or Drop Prone may be taken between attacks, or the turn must end before other battle subjects.",
     );
   }
-  if (
-    spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(input, options)
-  ) {
+  if (paidSpellCastCheckpointMatchesSubject(input, options)) {
     return null;
   }
   if (
@@ -874,6 +907,18 @@ function battleSubjectObligationAdmissionResult(
   return actionEligibilityIssue === null
     ? null
     : invalidResult(input.state, "staleSubject", actionEligibilityIssue);
+}
+
+function paidSpellCastCheckpointMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  return (
+    spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
+      input,
+      options,
+    ) || siphoningSpellCastCommitCheckpointMatchesSubject(input, options)
+  );
 }
 
 function statBlockMultiattackObligationBlocksSubject(
@@ -899,7 +944,7 @@ function spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
     return false;
   }
   const subject = input.subject;
-  if (!isSpatialMeleeSpellAttackProxySubject(subject)) return false;
+  if (!isOrdinarySpellAttackSubject(subject)) return false;
   return (
     checkpoint.actorId === subject.actorId &&
     checkpoint.sourceProcedureRef === subject.procedureRef
@@ -921,13 +966,85 @@ function spatialMeleeSpellAttackProxyCommitCheckpoint(
     .spatialMeleeSpellAttackProxyCommitCheckpoint;
 }
 
-function isSpatialMeleeSpellAttackProxySubject(
+function siphoningSpellCastCommitCheckpointMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  const checkpoint = siphoningSpellCastCommitCheckpoint(options);
+  if (checkpoint?.kind !== "siphoningSpellCastCommitApplied") {
+    return false;
+  }
+  const subject = input.subject;
+  if (!isOrdinarySpellAttackSubject(subject) || subject.mode.tag !== "cast")
+    return false;
+  return (
+    checkpoint.actorId === subject.actorId &&
+    checkpoint.sourceProcedureRef === subject.procedureRef
+  );
+}
+
+function siphoningSpellCastCommitCheckpoint(
+  options: ResolveBattleSubjectInternalOptions,
+) {
+  const routeOptions = options.interruptRouteOptions;
+  if (routeOptions.siphoningSpellCastCommitCheckpoint !== undefined) {
+    return routeOptions.siphoningSpellCastCommitCheckpoint;
+  }
+  if (routeOptions.replayingInterruptedProcedure !== true) return undefined;
+  if (routeOptions.handledInterruptOccurrence?.trigger !== "attackHit") {
+    return undefined;
+  }
+  return routeOptions.handledInterruptOccurrence
+    .siphoningSpellCastCommitCheckpoint;
+}
+
+function isOrdinarySpellAttackSubject(
   subject: BattleSubject,
 ): subject is Extract<
   BattleSubject,
   { readonly tag: "actionSpell" | "bonusActionSpell" }
 > {
   return subject.tag === "actionSpell" || subject.tag === "bonusActionSpell";
+}
+
+function routeImmediateBattleSubject(
+  input: Extract<
+    AdmittedBattleResolutionInput,
+    { readonly admissionKind: "general" }
+  >,
+) {
+  const subject = input.subject;
+  if (subject.tag === "runtimeCommand") {
+    if (subject.command === "activateHeldItemCharge") {
+      return {
+        kind: "immediate",
+        result: consumeOrCloseLegendaryActionWindow(
+          subject,
+          resolveHeldItemChargeActivation({ ...input, subject }),
+        ),
+      } as const;
+    }
+    if (subject.command === "resolveFallDamageLanding") {
+      return {
+        kind: "immediate",
+        result: consumeOrCloseLegendaryActionWindow(
+          subject,
+          resolveFallDamageLandingSubject({ ...input, subject, frame: null }),
+        ),
+      } as const;
+    }
+    if (subject.command === "resolveGrantedFlightEnd") {
+      return {
+        kind: "immediate",
+        result: invalidResult(
+          input.state,
+          "staleSubject",
+          "There is no current granted flight end to resolve.",
+        ),
+      } as const;
+    }
+  }
+  return { kind: "deferred", subject } as const;
 }
 
 function resolveBattleSubjectAfterD20TestRerolls(
@@ -963,28 +1080,10 @@ function resolveBattleSubjectAfterD20TestRerolls(
       resolveSpecializedAdmission(input),
     );
   }
-  const admittedSubject = input.subject;
-  if (admittedSubject.tag === "runtimeCommand") {
-    if (admittedSubject.command === "resolveFallDamageLanding") {
-      return consumeOrCloseLegendaryActionWindow(
-        admittedSubject,
-        resolveFallDamageLandingSubject({
-          ...input,
-          subject: admittedSubject,
-          frame: null,
-        }),
-      );
-    }
-    if (admittedSubject.command === "resolveGrantedFlightEnd") {
-      return invalidResult(
-        input.state,
-        "staleSubject",
-        "There is no current granted flight end to resolve.",
-      );
-    }
-  }
+  const subjectRoute = routeImmediateBattleSubject(input);
+  if (subjectRoute.kind === "immediate") return subjectRoute.result;
   const result = (() => {
-    const subject = admittedSubject;
+    const subject = subjectRoute.subject;
     if (isLongCastingCommandSubject(subject)) {
       return resolveLongCastingCommand(
         { ...input, subject },
@@ -1601,6 +1700,7 @@ function isReleaseGrappleSubject(
 export function resolveBattleInterrupt(
   input: {
     readonly state: BattleState;
+    readonly battleBlindsight?: BattleBlindsight;
     readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
   },
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -1608,7 +1708,11 @@ export function resolveBattleInterrupt(
 ): BattleResolutionResult {
   const outcome = resolveInterruptLifecycleDecision({
     ...input,
-    execution: interruptLifecycleExecution(executionRegistry, attackResolvers),
+    execution: interruptLifecycleExecution(
+      executionRegistry,
+      attackResolvers,
+      input.battleBlindsight,
+    ),
   });
   return outcome.tag === "withoutInterruptRoute"
     ? outcome.result
