@@ -23,10 +23,15 @@ import {
 
 /**
  * The uses at an attack's hit point, as one stage: Stunning Strike, Open Hand
- * Technique, Push, Topple, Brutal Strike's effect and Punch and Grab are
+ * Technique, Push, Topple, Punch and Grab and Brutal Strike's effect are
  * offered with their decisions, the chosen ones run in that order, and Sap,
  * which just happens, comes last. On a miss nothing is offered, so a decision
  * or follow-up for this point is invalid.
+ *
+ * Punch and Grab comes before Brutal Strike's effect, as its grapple came
+ * before that effect when it ran after the damage: the grapple's reach is the
+ * one the attack's facts gave, from before Forceful Blow's push and move. The
+ * turn owner's choice of order (Simultaneous Effects) is a later step.
  */
 export function resolveAttackHitUses(
   input: WeaponMasteryUseInput & {
@@ -71,16 +76,6 @@ function attackHitUseEntries(
     stunningStrikeHitUseEntry(classFeatureInput, point),
     openHandTechniqueHitUseEntry(classFeatureInput, point),
     ...weaponMasteryHitUseEntries(input, point),
-    input.brutalStrike === null
-      ? null
-      : brutalStrikeHitUseEntry(
-          {
-            selection: input.brutalStrike,
-            targetId: input.target.combatantId,
-            fills: input.fills,
-          },
-          point,
-        ),
     punchAndGrabHitUseEntry(
       {
         state: input.state,
@@ -93,5 +88,15 @@ function attackHitUseEntries(
       },
       point,
     ),
+    input.brutalStrike === null
+      ? null
+      : brutalStrikeHitUseEntry(
+          {
+            selection: input.brutalStrike,
+            targetId: input.target.combatantId,
+            fills: input.fills,
+          },
+          point,
+        ),
   ].flatMap((entry) => (entry === null ? [] : [entry]));
 }
