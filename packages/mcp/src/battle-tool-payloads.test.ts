@@ -1,11 +1,16 @@
 import {
+  battleCharacterExecutionScopeRef,
+  battleExecutionScopeOrdinal,
   battlePendingTransactionView,
+  battleProcedureExecutionRef,
+  BattleCarriedCreaturePlacementOutcomeSchema,
   combatantId,
   discoverBattleActs,
   resolveBattleRuntimeSubject,
   sameBattleSubject,
   settleBattleRuntimeTransaction,
 } from "@dnd/battle-runtime";
+import { NonNegativeInteger, movementFeet } from "@dnd/shared/types";
 import { Result, Option, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -233,6 +238,97 @@ describe("battle tool payload boundaries", () => {
       "droppedObjects",
       [],
     );
+  });
+
+  test("publishes only the carried-creature placements in resolved Movement outcomes", () => {
+    const { root, session } = startedStatBlockBattle();
+    const carrierId = combatantId("goblin");
+    const dodge = discoverBattleActs(session).find(
+      ({ subject }) =>
+        subject.tag === "action" &&
+        subject.actorId === carrierId &&
+        subject.action === "dodge",
+    );
+    if (dodge === undefined) throw new Error("Expected an issued Dodge act.");
+    const settled = resolveBattleRuntimeSubject({
+      session,
+      subject: dodge.subject,
+      fills: [],
+    });
+    if (settled.tag !== "resolved")
+      throw new Error("Expected a resolved payload fixture.");
+
+    const movement = {
+      moverId: carrierId,
+      speedKind: "walk",
+      movementCostFeet: movementFeet(5),
+      provokedOpportunityAttacks: [],
+      spendsTurnMovement: true,
+    } as const;
+    const carriedCreature = Schema.decodeUnknownSync(
+      BattleCarriedCreaturePlacementOutcomeSchema,
+    )({
+      combatantId: combatantId("skeleton"),
+      sourceProcedureRef: battleProcedureExecutionRef(
+        battleCharacterExecutionScopeRef(
+          session.state.battleId,
+          carrierId,
+          battleExecutionScopeOrdinal(0),
+        ),
+        NonNegativeInteger(0),
+      ),
+      destinationId: "carried-destination",
+      areaCrossing: "none",
+      provokesOpportunityAttacks: false,
+    });
+    const ordinary = battleResolutionResultPayload({
+      ...settled,
+      movements: [movement],
+    });
+    expect(ordinary).toEqual({ tag: "resolved" });
+
+    // The Battle fixture owns movement intent and settlement. This test drives the MCP adapter.
+    const presentation = battleResolutionPayload(root, {
+      ...settled,
+      movements: [movement, { ...movement, carriedCreature }],
+    });
+    if (Result.isFailure(presentation))
+      throw new Error("Expected the settled movement presentation.");
+    const decode = Schema.decodeUnknownResult(BattleResolutionOutputSchema);
+    const decoded = decode(presentation.success);
+    expect(decoded).toMatchObject({
+      _tag: "Success",
+      success: {
+        result: {
+          tag: "resolved",
+          carriedCreaturePlacements: [{ carrierId, carriedCreature }],
+        },
+      },
+    });
+    expect(
+      Result.isFailure(
+        decode({
+          ...presentation.success,
+          result: { tag: "resolved", carriedCreaturePlacements: [] },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      Result.isFailure(
+        decode({
+          ...presentation.success,
+          result: {
+            tag: "resolved",
+            carriedCreaturePlacements: [
+              {
+                carrierId,
+                carriedCreature: { ...carriedCreature, areaCrossing: "some" },
+              },
+            ],
+          },
+        }),
+      ),
+    ).toBe(true);
   });
 
   test("atomically stores needs-holes transaction results", () => {

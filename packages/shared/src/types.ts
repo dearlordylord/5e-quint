@@ -39,6 +39,18 @@ export const INCAP_SOURCES = [
 ] as const;
 export type IncapSource = (typeof INCAP_SOURCES)[number];
 
+export const EQUIPMENT_HANDS = ["left", "right"] as const;
+export type EquipmentHand = (typeof EQUIPMENT_HANDS)[number];
+export const OwnedItemInstanceIdSchema = Schema.Trimmed.pipe(
+  Schema.check(Schema.isNonEmpty()),
+  Schema.brand("OwnedItemInstanceId"),
+);
+export const HeldOwnedItemSchema = Schema.Struct({
+  instanceId: OwnedItemInstanceIdSchema,
+  hand: Schema.Literals(EQUIPMENT_HANDS),
+});
+export type HeldOwnedItem = typeof HeldOwnedItemSchema.Type;
+
 export const HAND_USES = [
   "free",
   "mainWeapon",

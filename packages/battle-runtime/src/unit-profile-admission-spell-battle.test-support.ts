@@ -89,12 +89,22 @@ export function spellBattle(input: {
   readonly extraTargetHp?: number;
   readonly extraTargetMaxHp?: number;
   readonly targetHp?: number;
+  readonly casterConditions?: Parameters<
+    typeof characterCreature
+  >[0]["conditions"];
+  readonly targetConditions?: Parameters<
+    typeof characterCreature
+  >[0]["conditions"];
   readonly targetMaxHp?: number;
   readonly targetStatBlock?: StatBlockRecord;
   readonly targetAttack?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["attack"];
+  readonly targetSelectedLoadout?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["selectedLoadout"];
   readonly targetArmorClass?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -190,6 +200,7 @@ export function spellBattle(input: {
           invocationSpellAccesses: [],
           spellSlots: input.spellSlots ?? [{ spellLevel: 1, count: 2 }],
         },
+        ...optionalProperty("conditions", input.casterConditions),
         ...optionalProperty("attack", input.attack),
         ...optionalProperty("offHandAttack", input.offHandAttack),
         ...optionalProperty("selectedLoadout", input.selectedLoadout),
@@ -212,7 +223,12 @@ export function spellBattle(input: {
               displayName: "Target",
               initiative: 10,
               ...optionalProperty("attack", input.targetAttack),
+              ...optionalProperty(
+                "selectedLoadout",
+                input.targetSelectedLoadout,
+              ),
               ...optionalProperty("armorClass", input.targetArmorClass),
+              ...optionalProperty("conditions", input.targetConditions),
               ...optionalProperty("currentHp", input.targetHp),
               ...optionalProperty("maxHp", input.targetMaxHp),
               ...optionalProperty("resources", input.targetResources),

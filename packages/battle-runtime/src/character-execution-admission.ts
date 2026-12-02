@@ -873,6 +873,14 @@ export function characterExecutionWithSpellInvocations(
   execution: CharacterExecutionState,
   invocations: readonly RefreshableSpellInvocation[],
 ): CharacterExecutionState {
+  return admitCharacterSpellInvocationBindings(execution, invocations)
+    .execution;
+}
+
+export function admitCharacterSpellInvocationBindings(
+  execution: CharacterExecutionState,
+  invocations: readonly RefreshableSpellInvocation[],
+) {
   let refreshed = false;
   const remainingInvocations = [...invocations];
   const invocationByProcedureRef = new Map<
@@ -980,26 +988,238 @@ export function characterExecutionWithSpellInvocations(
       };
     },
   );
-  const newInvocations = remainingInvocations;
-  const allocated = allocateCharacterProcedureBindings(
+  const allocated = allocateCharacterProcedureOccurrences(
     execution.scopeRef,
     execution.nextProcedureOrdinal,
-    newInvocations.map(
-      (invocation): CharacterProcedureWithoutRef => ({
-        procedure: {
-          kind: "spellInvocation",
-          execution: spellProcedureExecution(invocation),
-        },
+    remainingInvocations,
+    (invocation) => ({
+      procedure: {
+        kind: "spellInvocation",
+        execution: spellProcedureExecution(invocation),
+      },
+    }),
+  );
+  for (const { input, binding } of allocated.occurrences)
+    invocationByProcedureRef.set(binding.procedureRef, input);
+  const next =
+    allocated.occurrences.length === 0 && !refreshed
+      ? execution
+      : CharacterExecutionState({
+          scopeRef: execution.scopeRef,
+          nextProcedureOrdinal: allocated.nextProcedureOrdinal,
+          procedureBindings: [
+            ...refreshedBindings,
+            ...allocated.procedureBindings,
+          ],
+        });
+  const spellPresentationSources = next.procedureBindings.flatMap(
+    ({ procedureRef }) => {
+      const invocation = invocationByProcedureRef.get(procedureRef);
+      return invocation === undefined
+        ? []
+        : [
+            {
+              procedureRef,
+              invocation: bindAuthoredSelectedSpellInvocation(
+                invocation,
+                procedureRef,
+              ),
+            },
+          ];
+    },
+  );
+  return { execution: next, spellPresentationSources };
+}
+
+type MarkedSecondaryDamageSources = {
+  readonly unitRefs: import("./battle-runtime-context.ts").CharacterBattleRuntimeContext["unitPresentationSources"];
+  readonly classLevels: CharacterBattleClassLevels;
+  readonly spells: readonly import("./battle-runtime-context.ts").SpellPresentationSource[];
+};
+
+function markedSecondaryDamageSource(input: MarkedSecondaryDamageSources) {
+  const features = input.unitRefs.flatMap(({ unit }) =>
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "marked_damage_secondary_target"
+      ? [{ unit, mechanics: unit.mechanics }]
+      : [],
+  );
+  const [feature, duplicate] = features;
+  if (feature === undefined) return { tag: "absent" } as const;
+  if (
+    duplicate !== undefined ||
+    !isAcquiredClassFeature(feature.unit, input.classLevels)
+  )
+    return {
+      tag: "invalid",
+      message:
+        "Marked secondary damage requires one acquired owning class feature.",
+    } as const;
+  const [first, ...others] = input.spells.filter(
+    ({ invocation }) =>
+      invocation.spell.id === feature.mechanics.spellId &&
+      invocation.procedure === "markedDamageRider" &&
+      invocation.action === "cast",
+  );
+  if (first === undefined) return { tag: "absent" } as const;
+  const refs = [
+    first.procedureRef,
+    ...others.map((source) => source.procedureRef),
+  ] as const;
+  return {
+    tag: "found",
+    unitId: feature.unit.id,
+    spells: [first, ...others],
+    execution: {
+      kind: "markedDamageSecondaryTarget",
+      markSpellProcedureRefs: refs,
+      secondaryRangeFeet: feature.mechanics.target.withinFeetOfOriginalTarget,
+    },
+  } as const;
+}
+
+export function bindMarkedSecondaryDamageFeature(
+  input: MarkedSecondaryDamageSources & {
+    readonly execution: CharacterExecutionState;
+  },
+): Result.Result<CharacterExecutionAdmission, BattleUnitSupportProfileIssue> {
+  const source = markedSecondaryDamageSource(input);
+  if (source.tag === "absent")
+    return Result.succeed({
+      execution: input.execution,
+      unitProcedureOwnership: [],
+    });
+  if (source.tag === "invalid")
+    return Result.fail({
+      tag: "battleUnitSupportProfileIssue",
+      message: source.message,
+    });
+  const bound = allocateCharacterProcedureOccurrences(
+    input.execution.scopeRef,
+    input.execution.nextProcedureOrdinal,
+    [source.unitId],
+    () => ({
+      procedure: {
+        kind: "unitSupportProfile",
+        source: { kind: "intrinsic" },
+        execution: source.execution,
+      },
+    }),
+  );
+  return Result.succeed({
+    execution: CharacterExecutionState({
+      ...input.execution,
+      nextProcedureOrdinal: bound.nextProcedureOrdinal,
+      procedureBindings: [
+        ...input.execution.procedureBindings,
+        ...bound.procedureBindings,
+      ],
+    }),
+    unitProcedureOwnership: bound.occurrences.map(
+      ({ input: unitId, binding }) => ({
+        unitId,
+        procedureRef: binding.procedureRef,
       }),
     ),
-  );
-  const spellBindings = allocated.procedureBindings;
-  if (spellBindings.length === 0 && !refreshed) return execution;
-  return CharacterExecutionState({
-    scopeRef: execution.scopeRef,
-    nextProcedureOrdinal: allocated.nextProcedureOrdinal,
-    procedureBindings: [...refreshedBindings, ...spellBindings],
   });
+}
+
+export function retainedMarkedSecondaryDamageSourceIsValid(
+  execution: CharacterExecutionState,
+  classLevels: CharacterBattleClassLevels,
+  context:
+    | import("./battle-runtime-context.ts").CharacterBattleRuntimeContext
+    | undefined,
+): boolean {
+  const retained = execution.procedureBindings.flatMap(
+    ({ procedureRef, procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "markedDamageSecondaryTarget"
+        ? [
+            {
+              procedureRef,
+              execution: procedure.execution,
+              source: procedure.source,
+            },
+          ]
+        : [],
+  );
+  const [binding, duplicate] = retained;
+  if (context === undefined) return binding === undefined;
+  const expected = markedSecondaryDamageSource({
+    unitRefs: context.unitPresentationSources,
+    classLevels,
+    spells: context.spellPresentationSources,
+  });
+  if (expected.tag === "absent") return binding === undefined;
+  if (
+    expected.tag === "invalid" ||
+    binding === undefined ||
+    duplicate !== undefined ||
+    binding.source.kind !== "intrinsic"
+  )
+    return false;
+  return (
+    retainedMarkedSecondaryOwnerMatches(
+      context,
+      expected.unitId,
+      binding.procedureRef,
+    ) &&
+    retainedMarkedSecondarySpellRefsMatch(
+      execution,
+      expected,
+      binding.execution.markSpellProcedureRefs,
+    )
+  );
+}
+
+type FoundMarkedSecondaryDamageSource = Extract<
+  ReturnType<typeof markedSecondaryDamageSource>,
+  { readonly tag: "found" }
+>;
+
+function retainedMarkedSecondaryOwnerMatches(
+  context: NonNullable<
+    Parameters<typeof retainedMarkedSecondaryDamageSourceIsValid>[2]
+  >,
+  unitId: FoundMarkedSecondaryDamageSource["unitId"],
+  procedureRef: CharacterProcedureBinding["procedureRef"],
+): boolean {
+  const owners = context.unitProcedureOwnership.filter(
+    (owner) => owner.unitId === unitId || owner.procedureRef === procedureRef,
+  );
+  return (
+    owners.length === 1 &&
+    owners[0].procedureRef === procedureRef &&
+    owners[0].unitId === unitId
+  );
+}
+
+function retainedMarkedSecondarySpellRefsMatch(
+  execution: CharacterExecutionState,
+  expected: FoundMarkedSecondaryDamageSource,
+  storedRefs: readonly CharacterProcedureBinding["procedureRef"][],
+): boolean {
+  const refs = new Set(storedRefs);
+  return (
+    refs.size === storedRefs.length &&
+    new Set(expected.execution.markSpellProcedureRefs).size ===
+      expected.spells.length &&
+    refs.size === expected.spells.length &&
+    expected.spells.every(({ procedureRef, invocation }) => {
+      const stored = execution.procedureBindings.find(
+        (entry) => entry.procedureRef === procedureRef,
+      );
+      return (
+        refs.has(procedureRef) &&
+        invocation.sourceProcedureRef === procedureRef &&
+        stored !== undefined &&
+        isStoredSpellProcedureBinding(stored) &&
+        spellInvocationMatchesExecution(invocation, stored.procedure.execution)
+      );
+    })
+  );
 }
 
 function isStoredSpellProcedureBinding(
@@ -1009,32 +1229,6 @@ function isStoredSpellProcedureBinding(
     binding.procedure.kind === "spellInvocation" ||
     binding.procedure.kind === "unavailableSpellInvocation"
   );
-}
-
-function allocateCharacterProcedureBindings(
-  scopeRef: BattleCharacterExecutionScopeRef,
-  nextProcedureOrdinal: BattleProcedureExecutionCursor,
-  procedures: readonly CharacterProcedureWithoutRef[],
-): {
-  readonly nextProcedureOrdinal: BattleProcedureExecutionCursor;
-  readonly procedureBindings: readonly CharacterProcedureBinding[];
-} {
-  const procedureBindings: CharacterProcedureBinding[] = [];
-  let cursor = Number(nextProcedureOrdinal);
-  for (const procedure of procedures) {
-    procedureBindings.push({
-      ...procedure,
-      procedureRef: battleProcedureExecutionRef(
-        scopeRef,
-        NonNegativeInteger(cursor),
-      ),
-    });
-    cursor += 1;
-  }
-  return {
-    nextProcedureOrdinal: battleProcedureExecutionCursor(cursor),
-    procedureBindings,
-  };
 }
 
 function characterUnitProcedureSourceForAdmission(
@@ -1064,16 +1258,25 @@ export function unitFeatureProcedureExecution(
         kind: value.kind,
         restriction: value.restriction,
       }),
-      selfBonusActionHealing: (value) => ({
-        kind: value.kind,
-        dice: value.dice,
-        dieSize: value.dieSize,
-        flatBase: value.flatBase,
-        flatPerLevel: value.flatPerLevel,
-        startingAtLevel: value.startingAtLevel,
-        className: value.className,
-        classLevel: value.classLevel,
-      }),
+      selfBonusActionHealing: (value) => {
+        return value.abilityHealing === undefined
+          ? {
+              kind: value.kind,
+              dice: value.dice,
+              dieSize: value.dieSize,
+              flatBase: value.flatBase,
+              flatPerLevel: value.flatPerLevel,
+              startingAtLevel: value.startingAtLevel,
+              className: value.className,
+              classLevel: value.classLevel,
+            }
+          : {
+              kind: value.kind,
+              dice: value.dice,
+              dieSize: value.dieSize,
+              abilityHealing: value.abilityHealing,
+            };
+      },
       ongoingFeature: (value) => ({
         kind: value.kind,
         activationTrigger: value.activationTrigger,
@@ -1191,41 +1394,22 @@ export function unitFeatureProcedureExecution(
                     };
               },
               attackDamageReduction: (variant) => {
-                const redirect = variant.zeroDamageRedirect;
-                if (redirect === undefined) {
-                  return {
-                    kind: variant.kind,
-                    ...(variant.requiresVisibleAttacker === undefined
-                      ? {}
-                      : {
-                          requiresVisibleAttacker:
-                            variant.requiresVisibleAttacker,
-                        }),
-                    ...optionalProperty(
-                      "damageIncludes",
-                      variant.damageIncludes,
-                    ),
-                    reduction: variant.reduction,
-                  };
+                if (variant.zeroDamageRedirect === undefined) {
+                  const {
+                    zeroDamageRedirect: _,
+                    acceptsAnyDamageType: __,
+                    ...modifier
+                  } = variant;
+                  return modifier;
                 }
+                const redirect = variant.zeroDamageRedirect;
                 const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
                   redirect.spends.resourceUnitId,
                 );
                 return resourcePoolRef === undefined
                   ? undefined
                   : {
-                      kind: variant.kind,
-                      ...(variant.requiresVisibleAttacker === undefined
-                        ? {}
-                        : {
-                            requiresVisibleAttacker:
-                              variant.requiresVisibleAttacker,
-                          }),
-                      ...optionalProperty(
-                        "damageIncludes",
-                        variant.damageIncludes,
-                      ),
-                      reduction: variant.reduction,
+                      ...variant,
                       zeroDamageRedirect: {
                         spends: {
                           resourcePoolRef,

@@ -209,6 +209,7 @@
 {"unitId":"hunters_mark","evidence":{"tag":"selected-identity-replay","taskId":"L1E-HUNTERS-MARK","ownerPath":"packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts"}}
 {"unitId":"ranger_favored_enemy","evidence":{"tag":"deterministic-admission-projection","taskId":"SRDINV87C","ownerPath":"packages/battle-runtime/src/battle-runtime.test-support.ts"}}
 {"unitId":"ranger_favored_enemy","evidence":{"tag":"selected-identity-replay","taskId":"B5-CLASS-FEATURE-IDENTITY-BATCH-2","ownerPath":"packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"}}
+{"unitId":"ranger_favored_enemy","evidence":{"tag":"deterministic-admission-projection","taskId":"L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING","ownerPath":"packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"}}
 {"unitId":"ranger_expertise","evidence":{"tag":"deterministic-admission-projection","taskId":"L19C-02-RANGER-EXPERTISE-GENERIC-OWNER","ownerPath":"packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"}}
 {"unitId":"ranger_expertise","evidence":{"tag":"selected-identity-replay","taskId":"L19C-02-RANGER-EXPERTISE-GENERIC-OWNER","ownerPath":"packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"}}
 {"unitId":"ranger_ability_score_improvement_l8","evidence":{"tag":"deterministic-admission-projection","taskId":"L19C-02-RANGER-EXPERTISE-GENERIC-OWNER","ownerPath":"packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"}}
@@ -680,3 +681,9 @@
 {"unitId":"species_elf_elven_lineage","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-LINEAGES","ownerPath":"packages/character-battle-runtime/src/species-lineage-battle.test.ts"}}
 {"unitId":"species_dragonborn_draconic_flight","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-DRAGONBORN-FLIGHT","ownerPath":"packages/character-battle-runtime/src/dragonborn-draconic-flight-sdk-handoff.test.ts"}}
 {"unitId":"species_goliath_large_form","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-LARGE-FORM","ownerPath":"packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"}}
+{"unitId":"rogue_slippery_mind","evidence":{"tag":"deterministic-admission-projection","taskId":"ROGUE-SLIPPERY-MIND","ownerPath":"packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"}}
+{"unitId":"monk_wholeness_of_body","evidence":{"tag":"deterministic-admission-projection","taskId":"GH797-MONK-WHOLENESS-OF-BODY","ownerPath":"packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"}}
+{"unitId":"monk_wholeness_of_body","evidence":{"tag":"selected-identity-replay","taskId":"GH797-MONK-WHOLENESS-OF-BODY","ownerPath":"packages/character-battle-runtime/src/index.test.ts"}}
+{"unitId":"monk_self_restoration","evidence":{"tag":"deterministic-admission-projection","taskId":"SRD-029","ownerPath":"packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"}}
+{"unitId":"vampiric_touch","evidence":{"tag":"deterministic-admission-projection","taskId":"SUR-009","ownerPath":"packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"}}
+{"unitId":"vampiric_touch","evidence":{"tag":"selected-identity-replay","taskId":"SUR-009","ownerPath":"packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"}}

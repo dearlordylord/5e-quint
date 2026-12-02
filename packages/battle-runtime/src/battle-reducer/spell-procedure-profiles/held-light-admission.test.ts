@@ -41,7 +41,10 @@ describe("Held-light spell procedure admission", () => {
   test("held-light keeps each exact ownership discriminant defect represented", () => {
     const durationDefect = heldLightProfile.admitMechanics(
       sourceWith("produce_flame", (mechanics) => {
-        if (mechanics.duration.kind !== "timed")
+        if (
+          mechanics.family !== "ongoing_effect" ||
+          mechanics.duration.kind !== "timed"
+        )
           throw new Error("Expected Produce Flame timed duration.");
         return {
           ...mechanics,

@@ -1,3 +1,5 @@
+import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
+import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
@@ -197,6 +199,7 @@ import {
   type RuledCoverType,
   type D6RollResult,
   type DamageDieSize,
+  type EquipmentHand,
   type ReadonlyNonEmptyArray,
   type ResourceCount,
   type Round as RoundType,
@@ -213,6 +216,7 @@ import type {
   SpellMechanics,
   WeaponProficiency,
 } from "@dnd/surface/surface/types";
+import { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import type {
   SpellCastingSource,
   SpellDefinitionRuleFacts,
@@ -342,6 +346,7 @@ import type {
 import type {
   SpawnedCompanionLifecycleExecutionFacts,
   CreateSpatialMeleeSpellAttackProxySpellProcedureExecution,
+  DirectConditionSpellProcedureExecution,
   GrantedAreaSaveDamageActionSpellProcedureExecution,
   SaveGatedConditionWithRepeatSpellProcedureExecution,
   SpellRuleExecutionFactsOwner,
@@ -446,6 +451,7 @@ import {
   BATTLE_INITIAL_GRAPPLE_REJECTIONS,
   type PerceptionGatedAttackRollDefenseBypassSense,
   CRITICAL_HIT_THRESHOLDS,
+  type CREATURE_REVEAL_EMISSION_FACTS,
   DIRECT_CONDITION_REMOVAL_CONDITIONS,
   type DuplicateHitInterceptionDuplicateCount as DuplicateHitInterceptionCount,
   type DuplicateHitInterceptionUnaffectedSense as DuplicateHitInterceptionUnaffectedSense,
@@ -614,8 +620,27 @@ export type BattleProjectedSpellLightEmitter = BattleSpellLightEmitterFacts &
 export type BattleTrackedOngoingSpellLightEmitter =
   BattleTrackedOngoingSpellLightEmitterMechanicalFacts &
     BattleEffectOccurrenceIdentity;
-export type BattleSpellLightEmitter = BattleSpellLightEmitterFacts &
-  BattleSpellLightEmitterVariantFacts &
+type BattleCreatureRevealEmitterFacts = BattleSpellLightEmitterFacts &
+  typeof CREATURE_REVEAL_EMISSION_FACTS & {
+    readonly attachment: Extract<
+      BattleLightEmitterAttachment,
+      { readonly kind: "combatant" }
+    >;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "endOfTurn" }
+    >;
+    readonly sourceEffectId?: never;
+    readonly sourceSpellLevel?: never;
+    readonly revealEffectRef: BattleEffectExecutionRef;
+  };
+export type BattleSpellLightEmitter = (
+  | (BattleSpellLightEmitterFacts &
+      BattleSpellLightEmitterVariantFacts & {
+        readonly revealEffectRef?: never;
+      })
+  | BattleCreatureRevealEmitterFacts
+) &
   BattleEffectOccurrenceIdentity;
 export type BattleUnitFeatureLightEmitter = BattleActiveEffectSource & {
   readonly effectRef?: never;
@@ -945,6 +970,12 @@ export type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly operation: "createAndAttack" | "repositionAndAttack";
 };
+export type BattleSiphoningSpellCastCommitCheckpoint = {
+  readonly kind: "siphoningSpellCastCommitApplied";
+  readonly actorId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly paidMetamagicApplications: readonly import("./battle-reducer/metamagic-support.ts").SpellMetamagicApplicationFact[];
+};
 /** A Reaction's reduction of an attack roll or an ability check, keyed to the roll's hole. */
 export type BattleReactionRollReduction = {
   readonly holeId: BattleHoleId;
@@ -989,6 +1020,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly attackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+        readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       }
     | {
         readonly kind: "replay";
@@ -1000,6 +1032,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+        readonly siphoningSpellCastCommitCheckpoint?: never;
       }
     | {
         readonly kind: "replay";
@@ -1014,6 +1047,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+        readonly siphoningSpellCastCommitCheckpoint?: never;
       }
     | {
         readonly kind: "resolved";
@@ -1023,6 +1057,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
     | {
         readonly kind: "afterDamageSequence";
         readonly subject: BattleSubject;
+        readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
         readonly objectDamages: readonly BattleObjectDamageOutcome[];
         readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
@@ -1034,6 +1069,7 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly firstTargetId: CombatantId;
         readonly attack: BoundSupportedAttackActionOption;
         readonly fills: readonly BattleFill[];
+        readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
         readonly events: readonly BattleAfterDamageEvent[];
         readonly objectDamages: readonly BattleObjectDamageOutcome[];
         readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
@@ -1160,6 +1196,7 @@ export type BattlePendingAttackDamageReduction = {
   readonly zeroDamageRedirect?: AttackDamageReductionZeroDamageRedirectOffer;
 };
 export type AttackDamageReductionZeroDamageRedirectAvailableOffer = {
+  readonly procedureRef: BattleProcedureExecutionRef;
   readonly reactorId: CombatantId;
   readonly source: CharacterUnitProcedureSource;
   readonly execution: Extract<
@@ -1197,13 +1234,15 @@ export type AttackDamageReductionZeroDamageRedirectOffer = {
   readonly attackKind: BattleAttackKindForRedirect;
   readonly targetGate: AttackDamageReductionRedirectTargetGate;
   readonly damageAbilityModifier: AbilityModifier;
-  readonly originalDamageType: DamageType;
 };
-export type AttackDamageReductionZeroDamageRedirectSelection = {
-  readonly targetId: CombatantId;
-  readonly savingThrowSucceeded: boolean;
-  readonly redirectedDamageRoll: number;
-};
+export type AttackDamageReductionZeroDamageRedirectSelection =
+  | { readonly tag: "saved"; readonly targetId: CombatantId }
+  | {
+      readonly tag: "damage";
+      readonly targetId: CombatantId;
+      readonly damageType: DamageType;
+      readonly redirectedDamageRoll: number;
+    };
 type BattleAttackDamageContinuation = Extract<
   BattleInterruptedProcedure,
   { readonly kind: "attackDamage" }
@@ -1229,19 +1268,7 @@ export type BattleReactionModifierChoice =
             readonly flatModifier: number;
             readonly dieSize: 10;
           };
-      readonly zeroDamageRedirect?: {
-        readonly spends: BattleReactionResourceSpend;
-        readonly saveAbility: "dex";
-        readonly saveDc: DifficultyClass;
-        readonly damageDice: {
-          readonly dice: 2;
-          readonly dieSize: DamageDieSize;
-        };
-        readonly damageAbilityModifier: AbilityModifier;
-        readonly attackKind: BattleAttackKindForRedirect;
-        readonly targetGate: AttackDamageReductionRedirectTargetGate;
-        readonly originalDamageType: DamageType;
-      };
+      readonly zeroDamageRedirect?: AttackDamageReductionZeroDamageRedirectOffer;
     }
   | {
       readonly kind: "fallDamageReduction";
@@ -1510,7 +1537,9 @@ export type BattleInterruptFrame =
   | BattleReplayContinuationFrame
   | BattleAttackDamageContinuationConcentrationFrame
   | BattleAttackDamageContinuationRepeatSaveFrame
-  | BattleAttackDamageContinuationCunningStrikeFrame;
+  | BattleAttackDamageContinuationMarkedSecondaryFrame
+  | BattleAttackDamageContinuationCunningStrikeFrame
+  | BattleMarkedSecondaryAfterPrimaryFrame;
 export type BattleInterruptCheckpointFrame = Extract<
   BattleInterruptFrame,
   { readonly kind: "interruptCheckpoint" }
@@ -1565,6 +1594,7 @@ export type BattleHandledInterruptOccurrence =
   | {
       readonly trigger: "attackHit";
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+      readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     }
   | {
       [T in Exclude<BattleInterruptTrigger, "saveFailed" | "attackHit">]: {
@@ -1598,11 +1628,32 @@ export type BattleAttackDamageContinuationRepeatSaveFrame = {
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
 };
+export type BattleAttackDamageContinuationMarkedSecondaryFrame = {
+  readonly kind: "attackDamageContinuationMarkedSecondary";
+  readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
+  readonly acceptedFills: readonly BattleFill[];
+  readonly handledInterruptTrigger: BattleInterruptTrigger;
+};
 export type BattleAttackDamageContinuationCunningStrikeFrame = {
   readonly kind: "attackDamageContinuationCunningStrike";
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly afterDamageEvent: BattleAfterDamageEvent;
+  readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
+};
+export type BattleAfterDamageSequence = Extract<
+  BattleInterruptedProcedure,
+  {
+    readonly kind:
+      | "afterDamageSequence"
+      | "afterDamageSequenceWithPrimaryAttackFollowUp";
+  }
+>;
+export type BattleMarkedSecondaryAfterPrimaryFrame = {
+  readonly kind: "markedSecondaryAfterPrimary";
+  readonly continuation: BattleAfterDamageSequence & {
+    readonly deferredMarkedSecondary: BattleDeferredMarkedSecondaryDamage;
+  };
 };
 export type BattleInterruptCheckpointInput =
   BattleInterruptCheckpoint extends infer T
@@ -1634,7 +1685,7 @@ export type AttackTargetConstraint =
       readonly longFeet: MovementFeet;
     };
 export type BattleAttackRangeBand = (typeof BATTLE_ATTACK_RANGE_BANDS)[number];
-export type BattleHand = "left" | "right";
+export type BattleHand = EquipmentHand;
 export type BattleGrappleLink = {
   readonly grapplerId: CombatantId;
   readonly targetId: CombatantId;
@@ -1703,7 +1754,28 @@ export type BattleMovementFillValueCommon = {
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
 };
+export type BattleCarriedCreaturePlacement = {
+  readonly combatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly destinationId: BattleTablePositionId;
+  readonly areaCrossing:
+    | "none"
+    | {
+        readonly kind: "movementDistanceDamage";
+        readonly sources: readonly [
+          Extract<
+            BattleAreaDifficultTerrainSource,
+            { readonly kind: "areaMovementDistanceDamage" }
+          >,
+          ...Extract<
+            BattleAreaDifficultTerrainSource,
+            { readonly kind: "areaMovementDistanceDamage" }
+          >[],
+        ];
+      };
+};
 export type BattleOrdinaryMovementFillValue = BattleMovementFillValueCommon & {
+  readonly carriedCreaturePlacement?: BattleCarriedCreaturePlacement;
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
   readonly compelledApproach?: BattleCompelledApproachMovementFact;
@@ -1713,6 +1785,7 @@ export type BattleOrdinaryMovementFillValue = BattleMovementFillValueCommon & {
 };
 export type BattleBrutalStrikeForcefulBlowMovementFillValue =
   BattleMovementFillValueCommon & {
+    readonly carriedCreaturePlacement?: never;
     readonly fixedCostMovementReplacement?: never;
     readonly controlledVerticalSuspensionMovement?: never;
     readonly compelledApproach?: never;
@@ -1921,6 +1994,8 @@ export type BattleTargetSpatialFact =
        * Without it, no cover applies.
        */
       readonly cover?: RuledCoverType;
+      /** The attacker's cover from the target, when the table assessed it. */
+      readonly attackerCover?: CoverType;
     } & BattleAttackExecutionSelection)
   | {
       readonly kind: "attackAttackerCannotSeeTarget";
@@ -1987,6 +2062,14 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "visibleSecondaryDamageTarget";
+      readonly observerId: CombatantId;
+      readonly originalTargetId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly distanceFromOriginalTargetFeet: MovementFeet;
     }
   | {
       readonly kind: "spawnedCompanionTouchSpellTarget";
@@ -2491,6 +2574,7 @@ export type BattleAbilityCheckSpatialFact = Extract<
   { readonly kind: "spellRestraintEscapeActorWithinTargetReach" }
 >;
 export type BattleResolvedMovement = {
+  readonly carriedCreaturePlacement?: BattleCarriedCreaturePlacement;
   readonly moverId: CombatantId;
   readonly speedKind: BattleMovementSpeedKind;
   readonly movementCostFeet: MovementFeet;
@@ -2501,6 +2585,14 @@ export type BattleResolvedMovement = {
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
+};
+export type BattleMovementOutcome = Omit<
+  BattleResolvedMovement,
+  "carriedCreaturePlacement"
+> & {
+  readonly carriedCreature?: BattleCarriedCreaturePlacement & {
+    readonly provokesOpportunityAttacks: false;
+  };
 };
 type ArmorOfShadowsSpellAccess = { readonly tag: "armorOfShadows" };
 type SpellEffectSpellAccess = {
@@ -3161,7 +3253,7 @@ type DirectConditionSpellInvocationShape = {
   readonly procedure: "directCondition";
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
-  readonly targeting: SpellTargetListTargeting;
+  readonly targeting: DirectConditionSpellProcedureExecution["targeting"];
   readonly activeEffect: BattleSpellActiveEffectTemplate<
     ConditionActiveEffectEndingBy<"targetAction">
   >;
@@ -3637,6 +3729,7 @@ type SupportedSpellInvocationShape =
       readonly laterDamage: SpellTurnEndDamage | null;
       readonly postDamageRiders: readonly SpellPostDamageRider[];
       readonly objectHitEffect: SpellObjectHitEffect;
+      readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
     })
   | (CantripDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -4426,6 +4519,7 @@ export type BattleTurnResources = ActionEconomyState & {
       }
     | { readonly kind: "spent" };
   readonly attackDamageRidersUsedThisTurn: readonly AttackDamageRiderUsage[];
+  readonly markedDamageSecondaryTargetUses?: ReadonlyNonEmptyArray<BattleProcedureExecutionRef>;
   readonly stunningStrikesUsedThisTurn: readonly StunningStrikeUsage[];
   readonly recklessAttackWhileRagingUsedThisTurn: readonly RecklessAttackWhileRagingUsage[];
   readonly weaponDamageDiceRollChoicesUsedThisTurn: readonly WeaponDamageDiceRollChoiceUsage[];
@@ -4649,6 +4743,7 @@ type BattleCreatureStateCommon = {
         readonly druidWildShapeAvailableForms?: readonly StatBlockExecutionAdmission<BattleDruidWildShapeKnownFormRuntime>[];
         readonly weaponProficiencies: readonly WeaponProficiency[];
         readonly selectedLoadout: CharacterBattleLoadoutRef;
+        readonly heldItemChargePool?: HeldItemChargePool;
         readonly unarmoredArmorClassBases: CharacterBattleUnarmoredArmorClassBases;
         readonly invocationFeatures: readonly CharacterBattleInvocationFeature[];
         readonly speed: BattleWalkSpeed;
@@ -5213,6 +5308,11 @@ export type BattleTargetChoiceHole = Extract<
   readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly visibleSecondaryDamageTargetRequest?: {
+    readonly observerId: CombatantId;
+    readonly originalTargetId: CombatantId;
+    readonly rangeFromOriginalTargetFeet: MovementFeet;
+  };
   readonly attack?: BattleAttackTargetRequest & {
     readonly acceptsObjectTarget?: true;
     /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
@@ -5525,6 +5625,16 @@ export type BattleWeaponDropPositionHole = {
   readonly actorId: CombatantId;
   readonly objectId: BattleObjectId;
 };
+
+/** Table position in the compelled actor's space for an admitted held item. */
+export type BattleCompelledDropPositionHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "compelledDropPosition";
+  readonly label: string;
+  readonly actorId: CombatantId;
+  readonly objectId: BattleObjectId;
+};
 export type BattleToolPossessionFactsHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -5780,6 +5890,7 @@ export type BattleAttackRollHole = Extract<
   readonly rollMode?: AttackRollMode;
   /** The roll modifier effects that reach this roll, when any does. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
+  readonly forfeitsAdvantage?: true;
   readonly ongoingFeatureActivations?: ReadonlyNonEmptyArray<AttackRollFeatureActivation>;
   readonly missToHitReplacements?: ReadonlyNonEmptyArray<AttackRollMissToHitReplacement>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
@@ -7423,6 +7534,53 @@ export type BattlePersistentAreaSourceTurnTranslationHole = {
   readonly directionRequirement: "awayFromSource";
   readonly requiresTableSpatialFact: true;
 };
+export { SELF_RESTORATION_CONDITIONS };
+export type SelfRestorationCondition =
+  (typeof SELF_RESTORATION_CONDITIONS)[number];
+export type BattleSelfRestorationChoiceHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "selfRestorationChoice";
+  readonly label: string;
+  readonly sourceTurn: {
+    readonly actorId: CombatantId;
+    readonly round: RoundType;
+  };
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly conditions: ReadonlyNonEmptyArray<SelfRestorationCondition>;
+};
+export const BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS = [
+  "conditionRepeatSave",
+  "stagedConditionRepeatSave",
+  "conditionCountedRepeatSave",
+  "turnConstraintRepeatSave",
+  "abilityD20RollModeRepeatSave",
+  "conditionTurnEndExpiry",
+  "ongoingFeatureTurnEndExpiry",
+  "emitterTurnEndExpiry",
+  "creatureRevealTurnEndExpiry",
+  "steadyAimTurnEndExpiry",
+  "compelledBehaviorTurnEndExpiry",
+  "attackRollPenaltyTurnEndExpiry",
+  "spellAttackRiderTurnEndExpiry",
+  "spellTurnEndDamage",
+] as const;
+type BattleEndTurnEffectOccurrenceOption = {
+  readonly kind: (typeof BATTLE_END_TURN_EFFECT_OCCURRENCE_KINDS)[number];
+  readonly occurrenceId: BattleHoleId;
+};
+export type BattleEndTurnOccurrenceOrderHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "endTurnOccurrenceOrder";
+  readonly label: string;
+  readonly sourceTurn: BattleSelfRestorationChoiceHole["sourceTurn"];
+  readonly occurrences: readonly [
+    { readonly kind: "selfRestoration"; readonly occurrenceId: BattleHoleId },
+    BattleEndTurnEffectOccurrenceOption,
+    ...BattleEndTurnEffectOccurrenceOption[],
+  ];
+};
 export type BattleStartTurnOccurrenceOrderHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7549,8 +7707,15 @@ type BattleMovementHoleCommon = {
 };
 export type BattleMovementHole = BattleMovementHoleCommon &
   (
-    | { readonly brutalStrikeForcefulBlow?: never }
     | {
+        readonly brutalStrikeForcefulBlow?: never;
+        readonly carriedCreature?: Pick<
+          BattleCarriedCreaturePlacement,
+          "combatantId" | "sourceProcedureRef"
+        >;
+      }
+    | {
+        readonly carriedCreature?: never;
         readonly brutalStrikeForcefulBlow: BattleBrutalStrikeForcefulBlowMovementFact;
       }
   );
@@ -7841,6 +8006,7 @@ export type BattleHole =
   | BattleSpatialMeleeSpellAttackProxyPositionHole
   | BattleHeldObjectFactsHole
   | BattleObjectInteractionRulingHole
+  | BattleCompelledDropPositionHole
   | BattleWeaponDropPositionHole
   | BattleToolPossessionFactsHole
   | BattleCunningStrikeEndTurnCoverFactsHole
@@ -7907,6 +8073,8 @@ export type BattleHole =
   | BattleStatBlockRechargeRollHole
   | BattleConcentrationSavingThrowHole
   | BattleInterruptDecisionHole
+  | BattleEndTurnOccurrenceOrderHole
+  | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
   | BattleTemporaryHitPointChoiceHole
   | BattleTurnStartHeroicInspirationChoiceHole
@@ -8034,6 +8202,24 @@ export type BattlePersistentAreaSourceTurnTranslationFill = {
   readonly holeId: BattleHoleId;
   readonly value: {
     readonly affectedCombatantIdsInResolutionOrder: readonly CombatantId[];
+  };
+};
+export type BattleSelfRestorationChoiceFill = {
+  readonly kind: "selfRestorationChoice";
+  readonly holeId: BattleHoleId;
+  readonly value:
+    | { readonly kind: "decline" }
+    | { readonly kind: "remove"; readonly condition: SelfRestorationCondition };
+};
+export type BattleEndTurnOccurrenceOrderFill = {
+  readonly kind: "endTurnOccurrenceOrder";
+  readonly holeId: BattleHoleId;
+  readonly value: {
+    readonly occurrenceIds: readonly [
+      BattleHoleId,
+      BattleHoleId,
+      ...BattleHoleId[],
+    ];
   };
 };
 export type BattleStartTurnOccurrenceOrderFill = {
@@ -8219,6 +8405,11 @@ export type BattleFill =
       readonly kind: "objectInteractionRuling";
       readonly holeId: BattleHoleId;
       readonly value: ObjectInteractionRuling;
+    }
+  | {
+      readonly kind: "compelledDropPosition";
+      readonly holeId: BattleHoleId;
+      readonly value: { readonly positionId: BattleTablePositionId };
     }
   | {
       readonly kind: "weaponDropPosition";
@@ -8417,6 +8608,8 @@ export type BattleFill =
       readonly value: BattleInterruptDecision;
     }
   | BattlePersistentAreaSourceTurnTranslationFill
+  | BattleEndTurnOccurrenceOrderFill
+  | BattleSelfRestorationChoiceFill
   | BattleStartTurnOccurrenceOrderFill
   | BattleMovementFill
   | {
@@ -8470,7 +8663,14 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
+export type BattleBlindsight = (
+  state: BattleState,
+  observerId: CombatantId,
+  spatial: { readonly distanceFeet: MovementFeet; readonly cover: CoverType },
+) => boolean;
+
 export type BattleResolutionCandidateInput = {
+  readonly battleBlindsight?: BattleBlindsight;
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
@@ -8666,6 +8866,7 @@ export type BattleInterruptRouteOptions =
       readonly pendingAttackDamageReductions?: never;
       readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+      readonly siphoningSpellCastCommitCheckpoint?: never;
     }
   | (BattleHandledInterruptRouteProjection & {
       readonly replayingInterruptedProcedure: true;
@@ -8674,6 +8875,7 @@ export type BattleInterruptRouteOptions =
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
       readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+      readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     });
 export type BattleInterruptConsumerOptions =
   | {
@@ -8683,6 +8885,7 @@ export type BattleInterruptConsumerOptions =
       readonly pendingAttackDamageReductions?: never;
       readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
+      readonly siphoningSpellCastCommitCheckpoint?: never;
     }
   | {
       readonly replayingInterruptedProcedure: true;
@@ -8691,6 +8894,7 @@ export type BattleInterruptConsumerOptions =
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
       readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
+      readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     };
 export type AttackBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<BattleSubject, { readonly tag: "action"; readonly action: "attack" }>
@@ -8874,11 +9078,19 @@ export type BattleInputFrontier =
   | BattleOrdinaryHoleFrontier
   | BattleInterruptDecisionFrontier;
 
+export type BattleMarkedSecondaryOutcome = {
+  readonly work: BattleDeferredMarkedSecondaryDamage;
+} & (
+  | { readonly kind: "settled"; readonly event: BattleAfterDamageEvent }
+  | { readonly kind: "skipped" }
+);
+
 export type BattleResolutionResult =
   | {
       readonly tag: "resolved";
       readonly state: BattleState;
       readonly snapshot: BattleSnapshot;
+      readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
       readonly fallLanding?: BattleFallDamageLandingOutcome;
       readonly objectDamages?: readonly BattleObjectDamageOutcome[];
@@ -8886,7 +9098,7 @@ export type BattleResolutionResult =
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
       readonly shovePushes?: readonly BattleShovePushOutcome[];
       readonly teleports?: readonly BattleTeleportOutcome[];
-      readonly movements?: readonly BattleResolvedMovement[];
+      readonly movements?: readonly BattleMovementOutcome[];
     }
   | {
       readonly tag: "needsHoles";
@@ -8895,6 +9107,7 @@ export type BattleResolutionResult =
       readonly snapshot: BattleSnapshot;
       /** Set when this result advances the runtime's durable checkpoint. */
       readonly checkpointBoundary?: BattleResolutionCheckpointBoundary;
+      readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
     }
   | {
@@ -9132,6 +9345,7 @@ export type BattleTurnSnapshot = {
   readonly weaponChangeAfterAttack: WeaponChangeAfterAttackState;
   readonly brutalStrikeChosenThisTurn: boolean;
   readonly attackDamageRidersUsedThisTurn: readonly AttackDamageRiderUsage[];
+  readonly markedDamageSecondaryTargetUses?: ReadonlyNonEmptyArray<BattleProcedureExecutionRef>;
   readonly stunningStrikesUsedThisTurn: readonly StunningStrikeUsage[];
   readonly recklessAttackWhileRagingUsedThisTurn: readonly RecklessAttackWhileRagingUsage[];
   readonly weaponDamageDiceRollChoicesUsedThisTurn: readonly WeaponDamageDiceRollChoiceUsage[];

@@ -284,10 +284,8 @@ module unitFeatureProcedureProfilesInductive {
 
   action doRecklessAttack = {
     nondet chooses = Set(true, false).oneOf()
-    nondet strengthAttack = Set(true, false).oneOf()
     val result = activateRecklessAttackOnFirstAttackRoll(qRecklessAttackState, {
       choosesRecklessAttack: chooses,
-      strengthAttackRoll: strengthAttack,
     })
     all {
       qRecklessOccurrence' = result.occurrence,

@@ -22,6 +22,8 @@ import {
   creationChoiceOptionId,
   finalizeCharacterDraft,
   fighterLevelGainWithFightingStyleReplacement,
+  selectedWeaponMasteryUnitIds,
+  weaponMasteryLevelGain,
 } from "./index.ts";
 
 import {
@@ -96,6 +98,101 @@ describe("catalog-backed feat grant occurrences", () => {
         },
       }),
     ).toMatchObject({ failure: { code: "invalidFeatChoiceGains" } });
+  });
+  test("Fighter 12 requires a feat selection for its new grant occurrence", () => {
+    const eight = buildFor("fighter", 8);
+    const plainGain = {
+      tag: "classLevelGain",
+      classUnitId: eight.progression.startingClass,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+    } as const;
+    const nine = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build: eight,
+        unitLibrary,
+        levelGain: plainGain,
+      }),
+    );
+    const featureUnitId = unitId("fighter_weapon_mastery");
+    const masteredWeapons = selectedWeaponMasteryUnitIds(nine, featureUnitId);
+    const addedWeapon = [
+      "weapon_longsword",
+      "weapon_spear",
+      "weapon_flail",
+      "weapon_shortsword",
+      "weapon_greatsword",
+    ]
+      .map(unitId)
+      .find((weapon) => !masteredWeapons.includes(weapon));
+    if (addedWeapon === undefined)
+      throw new Error("Expected an unmastered weapon.");
+
+    const ten = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build: nine,
+        unitLibrary,
+        levelGain: Result.getOrThrow(
+          weaponMasteryLevelGain({
+            classUnitId: plainGain.classUnitId,
+            hitPointRule: plainGain.hitPointRule,
+            unitLibrary,
+            featureUnitId,
+            selectedWeaponUnitIds: [...masteredWeapons, addedWeapon],
+          }),
+        ),
+      }),
+    );
+    const tenMasteries = selectedWeaponMasteryUnitIds(ten, featureUnitId);
+    expect(tenMasteries).toHaveLength(5);
+    expect(tenMasteries).toEqual(
+      expect.arrayContaining([...masteredWeapons, addedWeapon]),
+    );
+    const eleven = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build: ten,
+        unitLibrary,
+        levelGain: plainGain,
+      }),
+    );
+    const levelTwelve = { build: eleven, unitLibrary };
+    expect(
+      advanceCharacterBuildClassLevel({ ...levelTwelve, levelGain: plainGain }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { code: "invalidFeatChoiceGains" },
+    });
+
+    const twelve = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        ...levelTwelve,
+        levelGain: {
+          ...plainGain,
+          gainedChoices: [
+            {
+              kind: "feat",
+              featureUnitId: unitId("fighter_ability_score_improvement_l4"),
+              grantLevel: characterClassLevel(12),
+              selectedFeatUnitId: unitId("feat_ability_score_improvement"),
+              abilityScoreIncreaseOptionId: creationChoiceOptionId(
+                "ability_score:str:+2:max20",
+              ),
+            },
+          ],
+        },
+      }),
+    );
+    const asiGrantLevels = twelve.features.flatMap((feature) =>
+      feature.kind === "selectedClassChoice" &&
+      feature.unitId === "feat_ability_score_improvement" &&
+      feature.selectedFromUnitId === "fighter_ability_score_improvement_l4"
+        ? [feature.selectedFromGrantLevel]
+        : [],
+    );
+    expect(asiGrantLevels).toHaveLength(4);
+    expect(asiGrantLevels).toEqual(
+      expect.arrayContaining([undefined, 6, 8, 12]),
+    );
+    expect(twelve.abilityScores.str).toBe(eleven.abilityScores.str + 2);
   });
   test("Champion7 retains an added style while Fighter8 replaces only primary style", () => {
     const build = buildFor("fighter", 7);

@@ -2,6 +2,7 @@
 
 module unitFeatureBrutalStrikeCoreExamples {
   import damageComponentAdjustments.* from "./damage-component-adjustments"
+  import d20TestRollMode.* from "./d20-test-roll-mode"
   import unitFeatureBrutalStrikeCore.* from "./unit-feature-brutal-strike-core"
 
   pure def admittedBrutalStrikeSelectionFacts: BrutalStrikeAttackSelectionFacts = {
@@ -9,7 +10,7 @@ module unitFeatureBrutalStrikeCoreExamples {
     onOwnTurn: true,
     strengthBasedAttack: true,
     forgoesAdvantage: true,
-    hasDisadvantage: false,
+    preForfeitRollMode: AdvantageD20TestRoll,
   }
 
   pure def chosenBrutalStrikeRoll: BrutalStrikeSelection =
@@ -17,6 +18,11 @@ module unitFeatureBrutalStrikeCoreExamples {
 
   run test_brutal_strike_requires_every_raw_attack_gate = {
     val admitted = admittedBrutalStrikeSelectionFacts
+    val canceled = d20TestRollModeFromSources({ advantage: true, disadvantage: true })
+    val canceledSelection = chooseBrutalStrikeRoll(
+      BrutalStrikeAvailable,
+      admitted.with("preForfeitRollMode", canceled),
+    )
     all {
       assert(brutalStrikeAttackEligible(BrutalStrikeAvailable, admitted)),
       assert(not(brutalStrikeAttackEligible(BrutalStrikeChosenThisTurn, admitted))),
@@ -24,7 +30,15 @@ module unitFeatureBrutalStrikeCoreExamples {
       assert(not(brutalStrikeAttackEligible(BrutalStrikeAvailable, admitted.with("onOwnTurn", false)))),
       assert(not(brutalStrikeAttackEligible(BrutalStrikeAvailable, admitted.with("strengthBasedAttack", false)))),
       assert(not(brutalStrikeAttackEligible(BrutalStrikeAvailable, admitted.with("forgoesAdvantage", false)))),
-      assert(not(brutalStrikeAttackEligible(BrutalStrikeAvailable, admitted.with("hasDisadvantage", true)))),
+      assert(not(brutalStrikeAttackEligible(BrutalStrikeAvailable, admitted.with("preForfeitRollMode", NormalD20TestRoll)))),
+      assert(not(brutalStrikeAttackEligible(BrutalStrikeAvailable, admitted.with("preForfeitRollMode", DisadvantageD20TestRoll)))),
+      assert(canceled == NormalD20TestRoll),
+      assert(canceledSelection == BrutalStrikeRollNotChosen({
+        turnState: BrutalStrikeAvailable,
+        rollMode: NormalD20TestRoll,
+      })),
+      assert(brutalStrikeRollModeAfterSelection(canceledSelection) == NormalD20TestRoll),
+      assert(brutalStrikeTurnStateAfterSelection(canceledSelection) == BrutalStrikeAvailable),
     }
   }
 
@@ -38,9 +52,14 @@ module unitFeatureBrutalStrikeCoreExamples {
     )
     all {
       assert(firstSelection == BrutalStrikeRollChosen),
+      assert(brutalStrikeRollModeAfterSelection(firstSelection) == NormalD20TestRoll),
       assert(consumedState == BrutalStrikeChosenThisTurn),
       assert(miss == BrutalStrikeMissed),
-      assert(secondSelection == BrutalStrikeRollNotChosen({ turnState: BrutalStrikeChosenThisTurn })),
+      assert(secondSelection == BrutalStrikeRollNotChosen({
+        turnState: BrutalStrikeChosenThisTurn,
+        rollMode: AdvantageD20TestRoll,
+      })),
+      assert(brutalStrikeRollModeAfterSelection(secondSelection) == AdvantageD20TestRoll),
       assert(startTurnBrutalStrikeState == BrutalStrikeAvailable),
       assert(
         chooseBrutalStrikeRoll(startTurnBrutalStrikeState, admittedBrutalStrikeSelectionFacts)

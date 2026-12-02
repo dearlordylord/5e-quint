@@ -1,3 +1,16 @@
+import { battleStateWithObjectCustody } from "../../battle-runtime/src/battle-reducer/battle-object-lifecycle.ts";
+import { characterCreature } from "../../battle-runtime/src/unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  savingThrowOutcomeFill,
+  spellAct,
+  spellTargetListFill,
+} from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
+import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
+import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
+// UNIT-IDENTITY-EVIDENCE: selected-identity-replay GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body
+// UNIT-IDENTITY-REPLAY: GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body doUseWholenessOfBody
+import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
 import type { BattleSheetHistory as FixtureHistory } from "./battle-creature-init.ts";
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
@@ -5,6 +18,7 @@ import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.self-bonus-action-healing
 // KERNEL-COVERAGE: parity-witness BATTLE.COMPOSITION.SHARED_TURN_START
 import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.martial-arts-attack-projection unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master spell.invocation-marked-damage-rider
@@ -43,6 +57,7 @@ import type {
   BattleHole,
   BattleSubject,
   BattleRuntimeContext,
+  BattleRuntimeTransactionResult,
   BattleRuntimeSession,
   BattleState,
   BattleCompanionState,
@@ -56,6 +71,7 @@ import {
   battleRuntimeContextForTest,
   battleRuntimeSessionForTest,
 } from "@dnd/battle-runtime/test-support";
+import { testCharacterD20Statistics } from "../../battle-runtime/src/battle-runtime-test-d20-statistics.ts";
 import {
   ATTACK_ACTION_AREA_SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE,
   PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,
@@ -70,16 +86,27 @@ import {
   characterBattleResourceForUnit,
   characterId,
   combatantId,
+  combatantCanSeeWithBlindsight,
+  combatantPerceptionCommunicationProjection,
   castSpawnedCompanion,
   castRetainedSpawnedCompanionRuntime,
   discoverBattleActs,
+  heldItemBattleObjectId,
+  endTurn,
   initiativeScore,
   KNOCKED_OUT_UNCONSCIOUS,
   parseCharacterBattleClassLevels,
+  projectAuthoredStatBlock,
+  reappearTemporarilyDismissedSpawnedCompanion,
   resolveBattleSubject,
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
   spendCharacterPointPoolResource,
   startBattle,
+  settleBattleRuntimeTransaction,
   snapshotBattle,
+  statBlockProjectionIssuesForActor,
+  temporarilyDismissSpawnedCompanion,
   battleTablePositionId,
 } from "@dnd/battle-runtime";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
@@ -92,6 +119,7 @@ import {
 import { characterUnarmoredArmorClassBases } from "./battle-character-build-projection.ts";
 import {
   abilityScoreAssignment,
+  advanceCharacterBuildClassLevel,
   characterBuildCatalogEquipmentItem,
   characterDraconicAncestrySelection,
   characterEquipmentItemId,
@@ -99,14 +127,22 @@ import {
   classUnitId,
   copperPieceAmount,
   creationChoiceOptionId,
+  decodeStoredCharacterBuild,
   finalizeCharacterDraft,
   eldritchInvocationId,
+  retainCharacterBuild,
   MONK_MONKS_FOCUS_UNIT_ID,
   sorcererMetamagicOptionId,
 } from "@dnd/character-creation-runtime";
 
 import {
   characterSheetCurrentHp,
+  completeLongRest,
+  completeShortRest,
+  finishLongRest,
+  finishShortRest,
+  startLongRest,
+  startShortRest,
   characterSheetCompanion,
   characterSheetPactSlots,
   characterSheetDruidWildShapeKnownForms,
@@ -125,6 +161,7 @@ import {
   retainCharacterSheet,
   replaceCharacterSheetCompanion,
   replaceCharacterSheetSpellSlotSourceState,
+  setCharacterSheetEquipmentLoadout,
   useMonkUncannyMetabolismWhenRollingInitiative,
   type CharacterSheet,
   type CharacterSheetCompanionFormSelection,
@@ -150,6 +187,7 @@ import {
   spellSlotLevel,
   type ResourceCount,
   type WeaponGrip,
+  OwnedItemInstanceIdSchema,
 } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
@@ -167,7 +205,7 @@ import {
   decodeStatBlockRecordSync,
 } from "@dnd/surface/surface/schema";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import { Result, Option } from "effect";
+import { Result, Option, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -439,6 +477,892 @@ function rebuildCharacterSheetFixture<History extends FixtureHistory>(
 }
 
 describe("Character Sheet battle handoff", () => {
+  test.each([
+    { policy: "none", roll: undefined, opening: 4, cost: 1 },
+    { policy: "none", roll: undefined, opening: 1, cost: 1 },
+    { policy: "rolled", roll: undefined, opening: 4, cost: 3 },
+    { policy: "rolled", roll: 1, opening: 3, cost: 3 },
+    { policy: "rolled", roll: 2, opening: 3, cost: 3 },
+    { policy: "rolled", roll: 20, opening: 3, cost: 3 },
+  ] as const)(
+    "settles only the held copy ($policy policy, $opening charges, $cost spent, terminal roll $roll)",
+    ({ policy, roll, opening, cost }) => {
+      const {
+        unitCatalog,
+        first: unheld,
+        second: selected,
+      } = ownedChargedItemFixture(unitLibrary, {
+        destruction:
+          policy === "none"
+            ? { kind: "none" }
+            : { kind: "last_charge_roll", die: 20, destroyOn: 1 },
+      });
+      const first = { ...unheld, remaining: 2 };
+      const second = { ...selected, remaining: opening };
+      const build = buildFor("fighter", 1);
+      const retained = retainCharacterBuild({ build, unitLibrary });
+      const { equipment } = expectSuccess(
+        decodeStoredCharacterBuild({
+          ...retained,
+          equipment: {
+            ...retained.equipment,
+            owned: [...retained.equipment.owned, first, second],
+          },
+        }),
+      );
+      const stockedBuild = {
+        ...build,
+        equipment: { ...build.equipment, ...equipment },
+      };
+      const loadout = expectSuccess(
+        setCharacterSheetEquipmentLoadout({
+          build: stockedBuild,
+          patch: {
+            shield: null,
+            weapon: null,
+            offHandWeapon: null,
+            heldItem: {
+              instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+                second.instanceId,
+              ),
+              hand: "left",
+            },
+          },
+          unitLibrary: unitCatalog,
+        }),
+      );
+      function buildOpeningSheet(owned: typeof stockedBuild.equipment.owned) {
+        return expectSuccess(
+          rebuildCharacterSheetFixture({
+            characterId: characterSheetId("character:held-charge"),
+            build: {
+              ...stockedBuild,
+              equipment: { ...stockedBuild.equipment, loadout, owned },
+            },
+            currentHp: Hp(5),
+            tempHp: Hp(0),
+            unitLibrary: unitCatalog,
+          }),
+        );
+      }
+      const sheet = buildOpeningSheet(stockedBuild.equipment.owned);
+      const actorId = combatantId("held-charge");
+      const session = expectSuccess(
+        startBattle({
+          battleId: battleId("battle:held-charge"),
+          combatants: [
+            expectSuccess(
+              characterSheetBattleInit({
+                sheet,
+                unitLibrary: unitCatalog,
+                statBlockCatalog,
+                combatantId: actorId,
+                displayName: "Fighter",
+                initiative: initiativeScore(20),
+                ammunitionStocks: [],
+              }),
+            ),
+          ],
+        }),
+      );
+      const act = discoverBattleActs(session).find(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "activateHeldItemCharge" &&
+          subject.activationId ===
+            (cost === 1 ? "restore_spark" : "restore_flare"),
+      );
+      if (act === undefined) throw new Error("Expected held item activation.");
+      const subject = act.subject;
+      const pendingActivation = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: { kind: "ordinarySubject", subject, fills: [] },
+      });
+      function answerRoll(
+        pending: BattleRuntimeTransactionResult,
+        value: number,
+      ) {
+        if (
+          pending.tag !== "needsHoles" ||
+          pending.resolution.envelope.frontier.kind !== "holes"
+        )
+          throw new Error("Expected an issued held-item roll.");
+        const holes = pending.resolution.envelope.frontier.holes;
+        if (holes.length !== 1 || holes[0].kind !== "rolledDice")
+          throw new Error("Expected exactly one issued held-item die roll.");
+        return settleBattleRuntimeTransaction({
+          session: pending.resolution.session,
+          transaction: pending.transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject,
+            fills: [rolledDiceFill(holes[0], value)],
+          },
+        });
+      }
+      const afterHealing = answerRoll(pendingActivation, 2);
+      const activated =
+        roll === undefined ? afterHealing : answerRoll(afterHealing, roll);
+      if (activated.tag !== "settled")
+        throw new Error("Expected the held item activation to settle.");
+      const settled = expectSuccess(
+        settleCharacterSheetFromBattle({
+          sheet,
+          battleSession: activated.session,
+          combatantId: actorId,
+          unitLibrary: unitCatalog,
+          statBlockCatalog,
+        }),
+      );
+      expect(characterSheetCurrentHp(settled)).toBe(Hp(7));
+      const expected =
+        roll === 1
+          ? [...retained.equipment.owned, first]
+          : [
+              ...retained.equipment.owned,
+              first,
+              { ...second, remaining: opening - cost },
+            ];
+      expect(settled.build.equipment.owned).toEqual(expected);
+      expect(settled.build.equipment.loadout.heldItem).toEqual(
+        roll === 1 ? undefined : loadout.heldItem,
+      );
+      const restored = expectSuccess(
+        parseCharacterSheet(
+          JSON.parse(
+            JSON.stringify(
+              retainCharacterSheet({
+                sheet: settled,
+                unitLibrary: unitCatalog,
+              }),
+            ),
+          ),
+          unitCatalog,
+          statBlockCatalog,
+        ),
+      );
+      expect(restored.build.equipment).toEqual(settled.build.equipment);
+      if (roll === 1) {
+        const character = activated.session.state.combatants.get(actorId);
+        if (character?.origin.kind !== "character")
+          throw new Error("Expected the character to own the paid activation.");
+        const { heldItemChargePool, selectedLoadout } = character.origin;
+        if (heldItemChargePool?.disposition.kind !== "destroyed")
+          throw new Error("Expected the selected copy to be destroyed.");
+        const settle = (
+          opening: typeof sheet,
+          battleSession: BattleRuntimeSession = activated.session,
+        ) =>
+          settleCharacterSheetFromBattle({
+            sheet: opening,
+            battleSession,
+            combatantId: actorId,
+            unitLibrary: unitCatalog,
+            statBlockCatalog,
+          });
+        const replaceOrigin = (origin: typeof character.origin) =>
+          battleRuntimeSessionForTest({
+            state: {
+              ...activated.session.state,
+              combatants: new Map(activated.session.state.combatants).set(
+                actorId,
+                { ...character, origin },
+              ),
+            },
+            context: activated.session.context,
+          });
+        const { heldItemChargePool: _pool, ...withoutPool } = character.origin;
+        const { heldItem: _selected, ...unselectedLoadout } = selectedLoadout;
+        const withoutSelection = {
+          ...character.origin,
+          selectedLoadout: unselectedLoadout,
+        };
+        const initialize = (opening: typeof sheet, catalog: UnitCatalog) =>
+          characterSheetBattleInit({
+            sheet: opening,
+            unitLibrary: catalog,
+            statBlockCatalog,
+            combatantId: actorId,
+            displayName: "Fighter",
+            initiative: initiativeScore(20),
+            ammunitionStocks: [],
+          });
+        expect(initialize(sheet, unitLibrary)).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            message: "Unknown Unit: synthetic_glimmer_coil.",
+          },
+        });
+        const overCapOpening = buildOpeningSheet(
+          sheet.build.equipment.owned.map((item) =>
+            item.kind === "itemInstance" &&
+            item.instanceId === selectedLoadout.heldItem?.instanceId
+              ? { ...item, remaining: resourceCount(5) }
+              : item,
+          ),
+        );
+        expect(initialize(overCapOpening, unitCatalog)).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            message:
+              "Held item instance copy:two has no supported charge pool.",
+          },
+        });
+
+        const invalidOpening = buildOpeningSheet(
+          sheet.build.equipment.owned.map((item) =>
+            item.kind === "itemInstance" && item.instanceId === first.instanceId
+              ? { ...item, remaining: resourceCount(5) }
+              : item,
+          ),
+        );
+        expect(settle(invalidOpening)).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            check: "heldItemLoadoutInvalid",
+            message:
+              "Owned item instance copy:one has 5 charges and its cap is 4.",
+          },
+        });
+        const duplicateOpening = buildOpeningSheet([
+          ...sheet.build.equipment.owned,
+          ...sheet.build.equipment.owned.filter(
+            (item) =>
+              item.kind === "itemInstance" &&
+              item.instanceId === loadout.heldItem?.instanceId,
+          ),
+        ]);
+        const { heldItem: _held, ...emptyHand } = loadout;
+        const unselectedOpening = expectSuccess(
+          rebuildCharacterSheetFixture({
+            characterId: sheet.characterId,
+            build: {
+              ...sheet.build,
+              equipment: { ...sheet.build.equipment, loadout: emptyHand },
+            },
+            currentHp: Hp(5),
+            tempHp: Hp(0),
+            unitLibrary: unitCatalog,
+          }),
+        );
+        const mismatch = {
+          _tag: "Failure",
+          failure: {
+            check: "heldItemOwnershipMismatch",
+            message:
+              "Battle held item charge pool does not match the opening owned item instance.",
+          },
+        };
+        expect(settle(duplicateOpening)).toMatchObject(mismatch);
+        expect(settle(sheet, replaceOrigin(withoutPool))).toMatchObject(
+          mismatch,
+        );
+        expect(
+          settle(unselectedOpening, replaceOrigin(withoutSelection)),
+        ).toMatchObject(mismatch);
+
+        const staleStowedCustody = battleStateWithObjectCustody(
+          activated.session.state,
+          actorId,
+          heldItemBattleObjectId(
+            character.origin.execution.scopeRef,
+            Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+              second.instanceId,
+            ),
+          ),
+          { kind: "stowed" },
+        );
+        expect(
+          settle(
+            sheet,
+            battleRuntimeSessionWithState(
+              activated.session,
+              staleStowedCustody,
+            ),
+          ),
+        ).toMatchObject({
+          _tag: "Failure",
+          failure: {
+            check: "heldItemOwnershipMismatch",
+            message: "A destroyed held item also has Battle object custody.",
+          },
+        });
+        const poorOpening = buildOpeningSheet(
+          sheet.build.equipment.owned.map((item) =>
+            item.kind === "itemInstance" &&
+            item.instanceId === second.instanceId
+              ? { ...item, remaining: resourceCount(1) }
+              : item,
+          ),
+        );
+        expect(
+          Result.isFailure(
+            settleCharacterSheetFromBattle({
+              sheet: poorOpening,
+              battleSession: activated.session,
+              combatantId: actorId,
+              unitLibrary: unitCatalog,
+              statBlockCatalog,
+            }),
+          ),
+        ).toBe(true);
+        expect(sheet.build.equipment.loadout.heldItem).toEqual(
+          loadout.heldItem,
+        );
+      }
+      if (policy === "rolled") {
+        const differentPolicy =
+          ownedChargedItemFixture(unitLibrary).unitCatalog;
+        expect(
+          Result.isFailure(
+            settleCharacterSheetFromBattle({
+              sheet,
+              battleSession: activated.session,
+              combatantId: actorId,
+              unitLibrary: differentPolicy,
+              statBlockCatalog,
+            }),
+          ),
+        ).toBe(true);
+      }
+    },
+  );
+
+  function heldCopySettlementFixture(characterClass: "fighter" | "wizard") {
+    const { first, second, unitCatalog } = ownedChargedItemFixture(unitLibrary);
+    const build = buildFor(characterClass, 1);
+    const stored = retainCharacterBuild({ build, unitLibrary: unitCatalog });
+    const { equipment } = expectSuccess(
+      decodeStoredCharacterBuild({
+        ...stored,
+        equipment: {
+          ...stored.equipment,
+          owned: [...stored.equipment.owned, first, second],
+        },
+      }),
+    );
+    const equippedBuild = {
+      ...build,
+      equipment: { ...build.equipment, ...equipment },
+    };
+    const instanceId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema);
+    const makeSheet = (selectedCopyId: string) => {
+      const loadout = expectSuccess(
+        setCharacterSheetEquipmentLoadout({
+          build: equippedBuild,
+          patch: {
+            heldItem: { instanceId: instanceId(selectedCopyId), hand: "left" },
+            shield: null,
+            weapon: null,
+            offHandWeapon: null,
+          },
+          unitLibrary: unitCatalog,
+        }),
+      );
+      return expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:held-copy-settlement"),
+          build: {
+            ...equippedBuild,
+            equipment: { ...equippedBuild.equipment, loadout },
+          },
+          currentHp: Hp(1),
+          tempHp: Hp(0),
+          unitLibrary: unitCatalog,
+          ...(characterClass === "wizard"
+            ? {
+                spellSlotExpenditures: [
+                  { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
+                ],
+              }
+            : {}),
+        }),
+      );
+    };
+    const sheet = makeSheet(first.instanceId);
+    const actorId = combatantId("held-copy-settlement");
+    const casterId = combatantId("held-copy-command-caster");
+    const session = expectSuccess(
+      startBattle({
+        battleId: battleId("battle:held-copy-settlement"),
+        combatants: [
+          characterCreature({
+            combatantId: casterId,
+            displayName: "Cleric",
+            initiative: 20,
+            classLevels: [{ className: "cleric", level: 1 }],
+            spellcasting: {
+              spellcastingSource: {
+                tag: "classSpellcasting",
+                className: "cleric",
+                abilityModifier: abilityModifier(3),
+              },
+              proficiencyBonus: proficiencyBonus(2),
+              canCastSpells: true,
+              cantrips: [],
+              preparedSpells: [spellRecord("command")],
+              featurePreparedSpells: [],
+              spellAccesses: [],
+              spellbookRitualSpellAccesses: [],
+              invocationSpellAccesses: [],
+              spellSlots: [{ spellLevel: 1, count: 1 }],
+            },
+          }),
+          expectSuccess(
+            characterSheetBattleInit({
+              sheet,
+              unitLibrary: unitCatalog,
+              statBlockCatalog,
+              combatantId: actorId,
+              displayName: "Held copy owner",
+              initiative: initiativeScore(10),
+              ammunitionStocks: [],
+            }),
+          ),
+        ],
+      }),
+    );
+    return {
+      sheet,
+      first,
+      second,
+      session,
+      actorId,
+      casterId,
+      unitCatalog,
+      otherOpeningSheet: () => makeSheet(second.instanceId),
+    };
+  }
+
+  test("rejects settlement against another valid opening owned copy", () => {
+    const { sheet, otherOpeningSheet, session, actorId, unitCatalog } =
+      heldCopySettlementFixture("fighter");
+    const otherSheet = otherOpeningSheet();
+    expect(otherSheet.build.equipment.loadout.heldItem?.instanceId).not.toBe(
+      sheet.build.equipment.loadout.heldItem?.instanceId,
+    );
+    expect(otherSheet.build.equipment.owned).toEqual(
+      sheet.build.equipment.owned,
+    );
+    expect(
+      settleCharacterSheetFromBattle({
+        sheet: otherSheet,
+        battleSession: session,
+        combatantId: actorId,
+        unitLibrary: unitCatalog,
+        statBlockCatalog,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        handoffReason: "validation",
+        check: "heldItemOwnershipMismatch",
+        message: "Battle held item does not match the Character Sheet loadout.",
+      },
+    });
+  });
+
+  test.each(["fighter", "wizard"] as const)(
+    "clears the grounded held copy at public settlement for a %s",
+    (characterClass) => {
+      const { sheet, first, second, session, actorId, casterId, unitCatalog } =
+        heldCopySettlementFixture(characterClass);
+      const actor = session.state.combatants.get(actorId);
+      if (
+        actor?.origin.kind !== "character" ||
+        actor.origin.selectedLoadout.heldItem === undefined
+      )
+        throw new Error("Expected the admitted held copy.");
+      expect(actor.origin.selectedLoadout.heldItem.instanceId).toBe(
+        first.instanceId,
+      );
+      const objectId = heldItemBattleObjectId(
+        actor.origin.execution.scopeRef,
+        actor.origin.selectedLoadout.heldItem.instanceId,
+      );
+      const positionId = battleTablePositionId("held-copy-settlement-ground");
+      const command = spellAct({ session, spellId: "command", slotLevel: 1 });
+      const selectTargets = command.initialHoles.find(
+        (hole) => hole.kind === "spellTargetList",
+      );
+      const selectOption = command.initialHoles.find(
+        (hole) => hole.kind === "compelledBehaviorOptionChoice",
+      );
+      if (selectTargets === undefined || selectOption === undefined)
+        throw new Error("Expected Command target and option holes.");
+      const cast = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: session.state,
+          subject: command.subject,
+          fills,
+        });
+      const prefix: readonly BattleFill[] = [
+        spellTargetListFill(selectTargets, casterId, "command", [actorId]),
+        {
+          kind: "compelledBehaviorOptionChoice",
+          holeId: selectOption.holeId,
+          value: "drop",
+        },
+      ];
+      const save = requireHole(cast(prefix), "savingThrowOutcome");
+      const commanded = requireResolvedBattleSubject(
+        cast([
+          ...prefix,
+          savingThrowOutcomeFill(save, [
+            { targetId: actorId, succeeded: false, withoutRoll: true },
+          ]),
+        ]),
+      );
+      const targetTurn = requireResolvedBattleSubject(
+        endTurn({ state: commanded.state, actorId: casterId }),
+      );
+      const drop = discoverBattleActs(
+        battleRuntimeSessionWithState(session, targetTurn.state),
+      ).find(
+        (act) =>
+          act.subject.tag === "runtimeCommand" &&
+          act.subject.command === "executeCompelledDrop",
+      );
+      const placement = drop?.initialHoles.find(
+        (hole) => hole.kind === "compelledDropPosition",
+      );
+      if (drop === undefined || placement === undefined)
+        throw new Error(
+          "Expected the target's actual Compelled Drop position.",
+        );
+      expect(placement).toMatchObject({ actorId, objectId });
+      const ground = requireResolvedBattleSubject(
+        resolveBattleSubject({
+          state: targetTurn.state,
+          subject: drop.subject,
+          fills: [
+            {
+              kind: "compelledDropPosition",
+              holeId: placement.holeId,
+              value: { positionId },
+            },
+          ],
+        }),
+      );
+      expect(
+        ground.state.objectCustody.get(actorId)?.get(objectId),
+      ).toMatchObject({
+        kind: "onGround",
+        positionId,
+        source: { kind: "spell", sourceCombatantId: casterId },
+      });
+      const settled = expectSuccess(
+        settleCharacterSheetFromBattle({
+          sheet,
+          battleSession: battleRuntimeSessionWithState(session, ground.state),
+          combatantId: actorId,
+          unitLibrary: unitCatalog,
+          statBlockCatalog,
+        }),
+      );
+      expect(settled.build.equipment.loadout).not.toHaveProperty("heldItem");
+      expect(settled.build.equipment.owned).toEqual(
+        sheet.build.equipment.owned,
+      );
+      expect(settled.build.equipment.owned).toContainEqual(first);
+      expect(settled.build.equipment.owned).toContainEqual(second);
+      expect(settled.spellSlotExpenditures).toEqual(
+        characterClass === "wizard"
+          ? [{ spellLevel: spellSlotLevel(1), expended: resourceCount(1) }]
+          : undefined,
+      );
+    },
+  );
+
+  function useWholenessOfBody({
+    wisdom,
+    rolledFace,
+    healedHp,
+    capacity,
+  }: {
+    wisdom: number;
+    rolledFace: number;
+    healedHp: number;
+    capacity: number;
+  }) {
+    const monkClassId = classUnitId(authoredUnitId("class_monk"));
+    const draft = completeSupportedProgressionDraft({
+      draftId: "wholeness-of-body-monk",
+      unitLibrary,
+      progression: testProgression(unitLibrary, monkClassId, 5),
+      standardArrayAssignment: {
+        str: 10,
+        dex: 15,
+        con: 13,
+        int: 12,
+        wis: wisdom === 16 ? 14 : 8,
+        cha: wisdom === 16 ? 8 : 14,
+      },
+      fixtureOptionIds: (source) => {
+        if (source.choiceKey === "class_feature_feat_choice")
+          return [creationChoiceOptionId("feat_ability_score_improvement")];
+        if (source.choiceKey === "class_feature_ability_score_increase_choice")
+          return [
+            creationChoiceOptionId(
+              wisdom === 16
+                ? "ability_score:wis:+2:max20"
+                : "ability_score:con:+2:max20",
+            ),
+          ];
+        return undefined;
+      },
+    });
+    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+    if (finalized.tag !== "ready")
+      throw new Error("Expected a finalized Monk 5.");
+    const advanced = expectSuccess(
+      advanceCharacterBuildClassLevel({
+        build: finalized.build,
+        levelGain: {
+          tag: "classLevelGain",
+          classUnitId: monkClassId,
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+        },
+        unitLibrary,
+      }),
+    );
+
+    const actorId = combatantId("open-hand-monk");
+    const unitId = "monk_wholeness_of_body";
+    const sheetForBuild = (build: typeof finalized.build) =>
+      expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:open-hand-monk"),
+          build,
+          currentHp: Hp(5),
+          tempHp: Hp(0),
+          unitLibrary,
+        }),
+      );
+    const enter = (
+      sheet: ReturnType<typeof sheetForBuild>,
+      encounter: string,
+    ) =>
+      expectSuccess(
+        startBattle({
+          battleId: battleId(encounter),
+          combatants: [
+            expectSuccess(
+              characterSheetBattleInit({
+                sheet,
+                unitLibrary,
+                statBlockCatalog,
+                combatantId: actorId,
+                displayName: "Open Hand Monk",
+                initiative: initiativeScore(20),
+                ammunitionStocks: [],
+              }),
+            ),
+          ],
+        }),
+      );
+    const healingAct = (session: ReturnType<typeof enter>) =>
+      discoverBattleActs(session).find(
+        (act) => battleActUnitPresentation(act)?.unitId === unitId,
+      );
+    expect(
+      healingAct(enter(sheetForBuild(finalized.build), "battle:monk-five")),
+    ).toBeUndefined();
+    const sheet = sheetForBuild(advanced);
+    const opening = enter(sheet, "battle:monk-six");
+    const retained = expectSuccess(
+      retainBattleRuntimeContinuation(opening, null),
+    );
+    const battle = expectSuccess(
+      restoreBattleRuntimeContinuation(retained),
+    ).session;
+    const saved = retained.sessions[retained.currentSession];
+    const monk = saved?.state.combatants.get(actorId);
+    if (saved === undefined || monk?.origin.kind !== "character")
+      throw new Error("Expected the retained Monk.");
+    const { origin } = monk;
+    const procedureBindings = origin.execution.procedureBindings.map(
+      (binding) => {
+        const { procedure } = binding;
+        if (
+          procedure.kind !== "unitFeature" ||
+          procedure.execution.kind !== "selfBonusActionHealing" ||
+          procedure.execution.abilityHealing === undefined
+        )
+          return binding;
+        expect(procedure.execution.dieSize).toBe(8);
+        return {
+          ...binding,
+          procedure: {
+            ...procedure,
+            execution: { ...procedure.execution, dieSize: 12 as const },
+          },
+        };
+      },
+    );
+    const forgedCombatants = new Map(saved.state.combatants);
+    forgedCombatants.set(actorId, {
+      ...monk,
+      origin: {
+        ...origin,
+        execution: { ...origin.execution, procedureBindings },
+      },
+    });
+    expect(
+      restoreBattleRuntimeContinuation({
+        ...retained,
+        sessions: retained.sessions.map((session) =>
+          session === saved
+            ? {
+                ...saved,
+                state: { ...saved.state, combatants: forgedCombatants },
+              }
+            : session,
+        ),
+      }),
+    ).toEqual(
+      Result.fail(
+        "Saved Martial Arts healing die does not match the character's Monk level.",
+      ),
+    );
+    const act = healingAct(battle);
+    if (act?.subject.tag !== "unitFeature")
+      throw new Error("Expected Wholeness of Body.");
+    const hole = requireHole(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: act.subject,
+        fills: [],
+      }),
+      "rolledDice",
+    );
+    expect(hole.label).toBe("Self-healing (1d8)");
+    expect(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: act.subject,
+        fills: [rolledDiceFill(hole, 9)],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      snapshot: snapshotBattle(battle.state),
+    });
+    const healed = requireResolvedBattleSubject(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: act.subject,
+        fills: [rolledDiceFill(hole, rolledFace)],
+      }),
+    );
+    const settled = expectSuccess(
+      settleCharacterSheetFromBattle({
+        sheet,
+        battleSession: battleRuntimeSessionForTest({
+          state: healed.state,
+          context: battle.context,
+        }),
+        combatantId: actorId,
+        unitLibrary,
+        statBlockCatalog,
+      }),
+    );
+    expect(settled.build.abilityScores.wis).toBe(wisdom);
+    expect(characterSheetCurrentHp(settled)).toBe(Hp(5 + healedHp));
+    expect(settled.resourceExpenditures).toEqual([
+      { tag: "useCountResource", unitId, expended: 1 },
+    ]);
+    const restored = expectSuccess(
+      parseCharacterSheet(
+        retainCharacterSheet({ sheet: settled, unitLibrary }),
+        unitLibrary,
+        statBlockCatalog,
+      ),
+    );
+    const shortRest = expectSuccess(startShortRest({ sheet: restored }));
+    const shortRested = expectSuccess(
+      completeShortRest({
+        completion: expectSuccess(
+          finishShortRest({
+            rest: shortRest,
+            restedTicks: shortRest.requiredRestTicks,
+          }),
+        ),
+        unitLibrary,
+      }),
+    );
+    const remainingUses = (value: typeof sheet) => {
+      const resource = expectSuccess(
+        characterSheetResources(value, unitLibrary),
+      ).find((row) => row.tag === "useCountResource" && row.unitId === unitId);
+      if (resource?.tag !== "useCountResource") {
+        throw new Error("Expected the Wholeness of Body use-count resource.");
+      }
+      return resource.count - resource.expended;
+    };
+    expect(remainingUses(sheet)).toBe(capacity);
+    expect(remainingUses(shortRested)).toBe(capacity - 1);
+    expect(
+      healingAct(enter(shortRested, "battle:monk-after-short-rest")) !==
+        undefined,
+    ).toBe(capacity > 1);
+    const longRest = expectSuccess(
+      startLongRest({
+        sheet: shortRested,
+        timing: { tag: "noPriorLongRest" },
+      }),
+    );
+    const longRested = expectSuccess(
+      completeLongRest({
+        completion: expectSuccess(
+          finishLongRest({
+            rest: longRest,
+            restedTicks: longRest.requiredRestTicks,
+          }),
+        ),
+        unitLibrary,
+      }),
+    );
+    expect(remainingUses(longRested)).toBe(capacity);
+    expect(
+      healingAct(enter(longRested, "battle:monk-after-long-rest")),
+    ).toBeDefined();
+    return characterSheetCurrentHp(settled) - characterSheetCurrentHp(sheet);
+  }
+
+  defineSelectedIdentityReplayWitness({
+    describeLabel:
+      "Open Hand Monk gains, spends, settles and restores Wholeness of Body",
+    taskId: "GH797-MONK-WHOLENESS-OF-BODY",
+    initialProjection: { lowWisdomHealing: 0, highWisdomHealing: 0 },
+    units: [
+      {
+        unitId: "monk_wholeness_of_body",
+        procedures: [
+          {
+            actionName: "doUseWholenessOfBody",
+            discover: () => ({
+              lowWisdomHealing: useWholenessOfBody({
+                wisdom: 8,
+                rolledFace: 1,
+                healedHp: 1,
+                capacity: 1,
+              }),
+              highWisdomHealing: useWholenessOfBody({
+                wisdom: 16,
+                rolledFace: 4,
+                healedHp: 7,
+                capacity: 3,
+              }),
+            }),
+            projectionAfter: { lowWisdomHealing: 1, highWisdomHealing: 7 },
+          },
+        ],
+      },
+    ],
+  });
+
   test("retains spent Action Surge through settlement, restore and the next Battle", () => {
     const actorId = combatantId("action-surge-fighter");
     const sheet = expectSuccess(
@@ -510,7 +1434,11 @@ describe("Character Sheet battle handoff", () => {
     const restored = expectSuccess(
       parseCharacterSheet(
         JSON.parse(
-          JSON.stringify(retainCharacterSheet({ sheet: settled, unitLibrary })),
+          JSON.stringify(
+            expectSuccess(
+              retainCharacterSheet({ sheet: settled, unitLibrary }),
+            ),
+          ),
         ),
         unitLibrary,
         statBlockCatalog,
@@ -4238,8 +5166,9 @@ describe("Character Sheet battle handoff", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:recast-embodied"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "bat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -4373,55 +5302,224 @@ describe("Character Sheet battle handoff", () => {
     });
   });
 
-  test("recasting a temporarily dismissed retained companion carries clamped Hit Points (A47)", () => {
-    const sheet = retainedOrdinaryCompanionSheet({
-      characterIdValue: "character:retained-recast-dismissed",
-      companionIdValue: "companion:recast-dismissed",
-      selectedForm: { tag: "normalNamedForm", formId: "cat" },
-      currentHp: Hp(2),
-      tempHp: Hp(1),
-    });
-    const dismissed = retainedCompanionSheetWithManifestation(
-      sheet,
-      (manifestation) => {
-        if (manifestation.tag === "disappearedAtZeroHitPoints") {
-          throw new Error("Expected embodied retained companion fixture.");
-        }
-        return {
-          ...manifestation,
-          tag: "temporarilyDismissed",
-        };
-      },
-    );
-
-    const recast = expectSuccess(
-      createRetainedFamiliarLikeCompanion({
-        sheet: dismissed,
-        unitLibrary,
-        statBlockCatalog,
-        companionId: retainedCompanionId("companion:recast-dismissed"),
-        source: {
-          tag: "ritualSpell",
-          spellId: authoredUnitId("find_familiar"),
+  test.each(["dismissed on Sheet", "Bat dismissed in Battle"] as const)(
+    "recasting a temporarily dismissed familiar preserves its return identity (A47, %s)",
+    (entry) => {
+      const sheet = retainedOrdinaryCompanionSheet({
+        characterIdValue: "character:retained-recast-dismissed",
+        companionIdValue: "companion:recast-dismissed",
+        selectedForm: { tag: "normalNamedForm", formId: "cat" },
+        currentHp: Hp(2),
+        tempHp: Hp(1),
+      });
+      const dismissed = retainedCompanionSheetWithManifestation(
+        sheet,
+        (manifestation) => {
+          if (manifestation.tag === "disappearedAtZeroHitPoints") {
+            throw new Error("Expected embodied retained companion fixture.");
+          }
+          return {
+            ...manifestation,
+            tag: "temporarilyDismissed",
+          };
         },
-        selectedForm: { tag: "normalNamedForm", formId: "bat" },
-        creatureTypeOverrideChoiceId: "fey",
-      }),
-    );
+      );
 
-    expect(characterSheetCompanion(recast)).toMatchObject({
-      tag: "retainedOneAtATime",
-      companion: {
-        companionId: "companion:recast-dismissed",
-        manifestation: {
-          tag: "embodiedOutsideBattle",
+      const recast = expectSuccess(
+        createRetainedFamiliarLikeCompanion({
+          sheet: dismissed,
+          unitLibrary,
+          statBlockCatalog,
+          companionId: retainedCompanionId("companion:recast-dismissed"),
+          source: {
+            tag: "spellSlotSpellCast",
+            spellId: authoredUnitId("find_familiar"),
+            spellLevel: spellSlotLevel(1),
+          },
           selectedForm: { tag: "normalNamedForm", formId: "bat" },
-          resolvedStatBlockId: "stat_block_bat",
-          hitPoints: { currentHp: 1, tempHp: 1 },
+          creatureTypeOverrideChoiceId: "fey",
+        }),
+      );
+
+      expect(characterSheetCompanion(recast)).toMatchObject({
+        tag: "retainedOneAtATime",
+        companion: {
+          companionId: "companion:recast-dismissed",
+          manifestation: {
+            tag: "temporarilyDismissed",
+            selectedForm: { tag: "normalNamedForm", formId: "bat" },
+            resolvedStatBlockId: "stat_block_bat",
+            hitPoints: { currentHp: 1, tempHp: 1 },
+          },
         },
-      },
-    });
-  });
+      });
+      expect(characterSheetSpellSlots(recast)).toContainEqual({
+        spellLevel: 1,
+        count: 2,
+        expended: 1,
+      });
+
+      const ownerId = combatantId("dismissed-owner");
+      const reservedId = combatantId("dismissed-companion");
+      const owner = expectSuccess(
+        characterSheetBattleInit({
+          sheet: recast,
+          unitLibrary,
+          statBlockCatalog,
+          combatantId: ownerId,
+          displayName: "Owner",
+          initiative: initiativeScore(12),
+          ammunitionStocks: [],
+        }),
+      );
+      const started = expectSuccess(
+        startBattle({
+          battleId: battleId("dismissed-form-change"),
+          combatants: [owner],
+        }),
+      );
+      const battleSheet =
+        entry === "Bat dismissed in Battle"
+          ? retainedCompanionSheetWithManifestation(recast, (manifestation) => {
+              if (manifestation.tag !== "temporarilyDismissed")
+                throw new Error("Expected the pocket Bat before Battle setup.");
+              return { ...manifestation, tag: "embodiedOutsideBattle" };
+            })
+          : recast;
+      const admitted = expectSuccess(
+        admitCharacterSheetCompanionToBattle({
+          sheet: battleSheet,
+          session: started,
+          unitLibrary,
+          statBlockCatalog,
+          ownerCombatantId: ownerId,
+          companionCombatantId: reservedId,
+          ammunitionStocks: [],
+          ...(entry === "Bat dismissed in Battle"
+            ? {
+                initiative: initiativeScore(10),
+                placement: { kind: "unoccupiedSpaceWithinSpellRange" as const },
+              }
+            : {}),
+        }),
+      );
+      let pocket = admitted;
+      if (entry === "Bat dismissed in Battle") {
+        expect(
+          battleCreaturePresentationDisplayName(
+            admitted.state,
+            admitted.context,
+            reservedId,
+          ),
+        ).toBe("Bat");
+        const dismissal = temporarilyDismissSpawnedCompanion({
+          state: admitted.state,
+          casterId: ownerId,
+        });
+        expect(dismissal.tag).toBe("resolved");
+        if (dismissal.tag !== "resolved") return;
+        expect(dismissal.state.companions.get(ownerId)).toMatchObject({
+          status: "temporarilyDismissed",
+          resolvedStatBlockId: "stat_block_bat",
+          reappearanceCombatantId: reservedId,
+        });
+        const nextTurn = endTurn({ state: dismissal.state, actorId: ownerId });
+        expect(nextTurn.tag).toBe("resolved");
+        if (nextTurn.tag !== "resolved") return;
+        pocket = battleRuntimeSessionForTest({
+          state: nextTurn.state,
+          context: admitted.context,
+        });
+        expect(pocket.context.statBlocks.get(reservedId)?.displayName).toBe(
+          "Bat",
+        );
+      } else {
+        expect(pocket.context.statBlocks.has(reservedId)).toBe(false);
+      }
+      const spell = unitLibrary.requireUnit("find_familiar");
+      if (spell.kind !== "spell")
+        throw new Error("Expected a Find Familiar spell fixture.");
+      const eligibility = spawnedCompanionFormEligibilityForSpell(spell);
+      if (eligibility === null)
+        throw new Error("Expected familiar form eligibility.");
+      const changed = castRetainedSpawnedCompanionRuntime({
+        session: pocket,
+        casterId: ownerId,
+        catalog: statBlockCatalog,
+        eligibility,
+        selection: { tag: "normalNamedForm", formId: "rat" },
+        creatureTypeOverrideChoiceId: "celestial",
+      });
+      expect(changed.tag).toBe("resolved");
+      if (changed.tag !== "resolved") return;
+      expect(changed.session.state.combatants.has(reservedId)).toBe(false);
+      expect(changed.snapshot.turnOrder).toEqual([ownerId]);
+      expect(changed.session.state.companions.get(ownerId)).toMatchObject({
+        status: "temporarilyDismissed",
+        reappearanceCombatantId: reservedId,
+        resolvedStatBlockId: "stat_block_rat",
+        creatureTypeOverride: "celestial",
+        hitPoints: { currentHp: 1, tempHp: 1 },
+      });
+      const settled = expectSuccess(
+        settleCharacterSheetFromBattle({
+          sheet: battleSheet,
+          battleSession: changed.session,
+          combatantId: ownerId,
+          unitLibrary,
+          statBlockCatalog,
+        }),
+      );
+      expect(characterSheetCompanion(settled)).toMatchObject({
+        tag: "retainedOneAtATime",
+        companion: {
+          companionId: "companion:recast-dismissed",
+          manifestation: {
+            tag: "temporarilyDismissed",
+            selectedForm: { tag: "normalNamedForm", formId: "rat" },
+            resolvedStatBlockId: "stat_block_rat",
+            creatureTypeOverride: "celestial",
+            hitPoints: { currentHp: 1, tempHp: 1 },
+          },
+        },
+      });
+      const recalled = reappearTemporarilyDismissedSpawnedCompanion({
+        state: changed.session.state,
+        casterId: ownerId,
+        catalog: {
+          getStatBlock: (id) =>
+            Option.map(
+              statBlockCatalog.getStatBlock(id),
+              (record) =>
+                expectSuccess(projectAuthoredStatBlock(record)).runtime,
+            ),
+        },
+        initiative: initiativeScore(14),
+        placement: { kind: "unoccupiedSpaceWithin30Feet" },
+      });
+      expect(recalled.tag).toBe("resolved");
+      if (recalled.tag !== "resolved") return;
+      expect(recalled.state.companions.get(ownerId)).toMatchObject({
+        status: "present",
+        combatantId: reservedId,
+        creatureTypeOverride: "celestial",
+      });
+      expect(
+        battleCreaturePresentationDisplayName(
+          recalled.state,
+          changed.session.context,
+          reservedId,
+        ),
+      ).toBe("Rat");
+      expect(
+        statBlockProjectionIssuesForActor(
+          recalled.state,
+          changed.session.context,
+          reservedId,
+        ),
+      ).not.toBeNull();
+    },
+  );
 
   test("recasting a retained companion disappeared at 0 Hit Points mints fresh form Hit Points (A47)", () => {
     const sheet = retainedOrdinaryCompanionSheet({
@@ -4448,8 +5546,9 @@ describe("Character Sheet battle handoff", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:recast-disappeared"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "cat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -4484,7 +5583,11 @@ describe("Character Sheet battle handoff", () => {
       unitLibrary,
       statBlockCatalog,
       companionId: retainedCompanionId("companion:replacement"),
-      source: { tag: "ritualSpell", spellId: authoredUnitId("find_familiar") },
+      source: {
+        tag: "spellSlotSpellCast",
+        spellId: authoredUnitId("find_familiar"),
+        spellLevel: spellSlotLevel(1),
+      },
       selectedForm: { tag: "normalNamedForm", formId: "bat" },
       creatureTypeOverrideChoiceId: "fey",
     });
@@ -4511,7 +5614,7 @@ describe("Character Sheet battle handoff", () => {
                 spellcastingAbility: "int",
                 cantrips: [authoredUnitId("true_strike")],
                 spellbook: [authoredUnitId("find_familiar")],
-                preparedSpells: [],
+                preparedSpells: [authoredUnitId("find_familiar")],
                 spellcastingFocuses: ["spellbook"],
               },
             ],
@@ -4535,8 +5638,9 @@ describe("Character Sheet battle handoff", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:forged-form"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: { tag: "normalNamedForm", formId: "cat" },
         creatureTypeOverrideChoiceId: "fey",
@@ -4622,7 +5726,7 @@ describe("Character Sheet battle handoff", () => {
                 spellcastingAbility: "int",
                 cantrips: [authoredUnitId("true_strike")],
                 spellbook: [authoredUnitId("find_familiar")],
-                preparedSpells: [],
+                preparedSpells: [authoredUnitId("find_familiar")],
                 spellcastingFocuses: ["spellbook"],
               },
             ],
@@ -4646,8 +5750,9 @@ describe("Character Sheet battle handoff", () => {
         statBlockCatalog,
         companionId: retainedCompanionId("companion:forged-cr0-beast"),
         source: {
-          tag: "ritualSpell",
+          tag: "spellSlotSpellCast",
           spellId: authoredUnitId("find_familiar"),
+          spellLevel: spellSlotLevel(1),
         },
         selectedForm: {
           tag: "challengeRatingZeroBeast",
@@ -5519,7 +6624,7 @@ describe("Character Sheet battle handoff", () => {
     );
     const parsed = expectSuccess(
       parseCharacterSheet(
-        retainCharacterSheet({ sheet, unitLibrary }),
+        expectSuccess(retainCharacterSheet({ sheet, unitLibrary })),
         unitLibrary,
       ),
     );
@@ -6336,6 +7441,101 @@ describe("Character Sheet battle handoff", () => {
           },
         },
       });
+    },
+  );
+
+  test.each([{ admitted: false }, { admitted: true }])(
+    "projects a build-owned class sense only once earned (admitted: $admitted)",
+    ({ admitted }) => {
+      const { library, feature } = unitLibraryWithSyntheticClassBlindsight();
+      const progressed = {
+        ...build,
+        progression: {
+          ...build.progression,
+          advancements: admitted
+            ? [
+                {
+                  classUnitId: build.progression.startingClass,
+                  hitPointRule: { tag: "fixedHigherLevelGain" as const },
+                  constitutionModifierAtGain: 1,
+                },
+              ]
+            : [],
+        },
+      } satisfies FixtureBuild;
+      const observerId = combatantId("synthetic-class-sense-observer");
+      const sheet = expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("synthetic-class-sense-character"),
+          build: progressed,
+          currentHp: Hp(1),
+          tempHp: Hp(0),
+          conditions: ["blinded"],
+          unitLibrary: library,
+        }),
+      );
+      const init = expectSuccess(
+        characterSheetBattleInit({
+          sheet,
+          unitLibrary: library,
+          statBlockCatalog,
+          combatantId: observerId,
+          displayName: "Synthetic Class Sense Observer",
+          initiative: initiativeScore(10),
+          ammunitionStocks: [],
+        }),
+      );
+      if (init.creatureInit.kind !== "character")
+        throw new Error("Expected character-owned Battle admission.");
+      expect(
+        init.creatureInit.characterUnitRefs?.some(
+          ({ unit }) => unit.id === feature.id,
+        ) ?? false,
+      ).toBe(admitted);
+      const battle = expectSuccess(
+        startBattle({
+          battleId: battleId("synthetic-class-sense-battle"),
+          combatants: [init],
+        }),
+      );
+      const retained = expectSuccess(
+        retainBattleRuntimeContinuation(battle, null),
+      );
+      const restored = expectSuccess(
+        restoreBattleRuntimeContinuation(retained),
+      );
+      for (const session of [battle, restored.session]) {
+        const combatant = requireCombatant(session.state, observerId);
+        expect(combatant.standaloneConditions.blinded).toBe(true);
+        expect(
+          combatantPerceptionCommunicationProjection(combatant, session.context)
+            .specialSenses,
+        ).toEqual(admitted ? [{ kind: "blindsight", rangeFeet: 30 }] : []);
+        expect(
+          combatantCanSeeWithBlindsight({
+            session,
+            observerId,
+            distanceFeet: movementFeet(30),
+            cover: "threeQuarters",
+          }),
+        ).toBe(admitted);
+        expect(
+          combatantCanSeeWithBlindsight({
+            session,
+            observerId,
+            distanceFeet: movementFeet(31),
+            cover: "none",
+          }),
+        ).toBe(false);
+        expect(
+          combatantCanSeeWithBlindsight({
+            session,
+            observerId,
+            distanceFeet: movementFeet(5),
+            cover: "total",
+          }),
+        ).toBe(false);
+      }
     },
   );
 
@@ -7559,8 +8759,12 @@ describe("Character Sheet battle handoff", () => {
 
     const favoredEnemy = unitLibrary.requireUnit("ranger_favored_enemy");
     const favoredEnemyResource = characterBattleResourceForUnit(favoredEnemy);
-    expect(hasFixedCharacterBattleResourceCap(favoredEnemyResource)).toBe(true);
-    if (!hasFixedCharacterBattleResourceCap(favoredEnemyResource)) return;
+    if (
+      !hasLimitedCharacterBattleResourceCap(favoredEnemyResource) ||
+      favoredEnemyResource.cap.kind !== "threshold_tiers"
+    ) {
+      throw new Error("Expected Favored Enemy class-level cap.");
+    }
     const resourcePoolRef =
       battleResourcePoolExecutionRefForTest("favored-enemy");
     const handoff = settleHandoffBranchToCharacterSheet({
@@ -7633,8 +8837,12 @@ describe("Character Sheet battle handoff", () => {
 
     const favoredEnemy = unitLibrary.requireUnit("ranger_favored_enemy");
     const favoredEnemyResource = characterBattleResourceForUnit(favoredEnemy);
-    expect(hasFixedCharacterBattleResourceCap(favoredEnemyResource)).toBe(true);
-    if (!hasFixedCharacterBattleResourceCap(favoredEnemyResource)) return;
+    if (
+      !hasLimitedCharacterBattleResourceCap(favoredEnemyResource) ||
+      favoredEnemyResource.cap.kind !== "threshold_tiers"
+    ) {
+      throw new Error("Expected Favored Enemy class-level cap.");
+    }
     const resourcePoolRef = battleResourcePoolExecutionRefForTest(
       "drifted-favored-enemy",
     );
@@ -7660,7 +8868,7 @@ describe("Character Sheet battle handoff", () => {
                 ...favoredEnemyResource,
                 cap: {
                   ...favoredEnemyResource.cap,
-                  uses: resourceCount(favoredEnemyResource.cap.uses + 1),
+                  base: favoredEnemyResource.cap.base + 1,
                 },
               },
               usedThisTurn: false,
@@ -7703,7 +8911,7 @@ describe("Character Sheet battle handoff", () => {
                 resourcePoolRef,
                 resource: favoredEnemyResource,
                 usedThisTurn: false,
-                usesRemaining: resourceCount(favoredEnemyResource.cap.uses + 1),
+                usesRemaining: resourceCount(favoredEnemyResource.cap.base + 1),
               },
             ],
           },
@@ -8239,7 +9447,7 @@ describe("Character Sheet battle handoff", () => {
     );
   });
 
-  test("rejects Favored Enemy battle handoff when free-cast cap shape is unsupported", () => {
+  test("rejects Favored Enemy battle handoff when future free-cast tiers drift", () => {
     const sheet = rebuildCharacterSheetFixture({
       characterId: characterSheetId("character:ranger-handoff-scaling"),
       build: favoredEnemyRangerResourceBuild(),
@@ -8302,9 +9510,9 @@ describe("Character Sheet battle handoff", () => {
       Result.fail({
         tag: "characterSheetBattleHandoffIssue",
         message:
-          "Spell Access free casts must use a fixed battle resource cap during battle handoff.",
+          "Spell Access free-cast battle capacity must match Character Sheet resource capacity.",
         handoffReason: "validation",
-        check: "spellAccessFreeCastCapShapeInvalid",
+        check: "spellAccessFreeCastCapacityMismatch",
       }),
     );
   });
@@ -9743,6 +10951,37 @@ describe("Character Build battle projection", () => {
       });
     },
   );
+
+  test("rejects a held item instance missing from the Character Build inventory", () => {
+    const build = defenseBuild({ wearingArmor: false });
+    const heldItem = {
+      instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+        "copy:missing",
+      ),
+      hand: "left" as const,
+    };
+    const invalidBuild = {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        loadout: { ...build.equipment.loadout, heldItem },
+      },
+    };
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        combatantId: combatantId("fighter"),
+        characterId: characterId("character:fighter"),
+        displayName: "Fighter",
+        build: invalidBuild,
+        initiative: initiativeScore(10),
+        ammunitionStocks: [],
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: "Held item instance copy:missing is not owned." },
+    });
+  });
 
   test("threads selected Armor Class base choice through battle initialization", () => {
     const init = expectSuccess(
@@ -15186,7 +16425,11 @@ function retainedOrdinaryCompanionSheet(input: {
       unitLibrary,
       statBlockCatalog,
       companionId: retainedCompanionId(input.companionIdValue),
-      source: { tag: "ritualSpell", spellId: authoredUnitId("find_familiar") },
+      source: {
+        tag: "spellSlotSpellCast",
+        spellId: authoredUnitId("find_familiar"),
+        spellLevel: spellSlotLevel(1),
+      },
       selectedForm: input.selectedForm,
       creatureTypeOverrideChoiceId: "fey",
     }),
@@ -15232,6 +16475,49 @@ function retainedCompanionSheetWithManifestation(
       },
     }),
   );
+}
+
+function unitLibraryWithSyntheticClassBlindsight() {
+  const fighter = unitLibrary.requireUnit("class_fighter");
+  if (fighter.kind !== "class" || fighter.className !== "fighter") {
+    throw new Error("Expected Fighter class fixture.");
+  }
+  const feature = {
+    kind: "class_feature",
+    id: authoredUnitId("synthetic_class_blindsight"),
+    name: "Synthetic Class Blindsight",
+    provenance: { kind: "synthetic-test", section: "Synthetic test fixture" },
+    className: "fighter",
+    acquiredAtLevel: PositiveInteger(2),
+    mechanics: {
+      family: "passive",
+      grants: [{ kind: "grant_sense", sense: "blindsight", rangeFeet: 30 }],
+    },
+  } satisfies UnitRecord;
+  const fighterWithSense = {
+    ...fighter,
+    featureGrants: [
+      ...fighter.featureGrants,
+      { level: feature.acquiredAtLevel, unitId: feature.id },
+    ],
+  } satisfies UnitRecord;
+  const lookup: UnitCatalog["getUnit"] = (id) => {
+    if (id === feature.id) return Option.some(feature);
+    if (id === fighter.id) return Option.some(fighterWithSense);
+    return unitLibrary.getUnit(id);
+  };
+  const library: UnitCatalog = {
+    getUnit: lookup,
+    listUnits: () => [
+      ...unitLibrary
+        .listUnits()
+        .map((unit) => (unit.id === fighter.id ? fighterWithSense : unit)),
+      feature,
+    ],
+    requireUnit: (id) =>
+      Option.getOrElse(lookup(id), () => unitLibrary.requireUnit(id)),
+  };
+  return { library, feature };
 }
 
 function unitLibraryWithSyntheticFamiliarFormCatalog(): UnitCatalog {
@@ -15392,8 +16678,10 @@ function handoffBranchCombatant(
     ...combatant,
     origin: {
       classLevels: [{ className: "fighter", level: classLevel(1) }],
+      d20Statistics: testCharacterD20Statistics(),
       resources: [],
       heroicInspiration: NO_HEROIC_INSPIRATION,
+      selectedLoadout: {},
       ...combatant.origin,
     },
   } as BattleCreatureState;

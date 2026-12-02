@@ -7,10 +7,8 @@ import {
   subclassChoiceHolesAtLevel,
 } from "./discovery.ts";
 import { characterBuildProficiencies } from "./finalization.ts";
-import {
-  advanceCharacterBuildClassLevel,
-  type CharacterBuildChoiceGain,
-} from "./character-build-advancement.ts";
+import type { CharacterBuildChoiceGain } from "./character-build-advancement.ts";
+import { advanceCharacterBuildClassLevel } from "./character-development.ts";
 import { creationChoiceOptionId } from "./types.ts";
 
 /** Supply lawful unrelated earned selections while a test varies another gain contract. */

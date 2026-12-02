@@ -1,0 +1,10 @@
+{
+  "unitCollection": {
+    "provenance": "mushroom-playbook",
+    "units": []
+  },
+  "statBlockCollection": {
+    "provenance": "mushroom-playbook",
+    "statBlocks": []
+  }
+}

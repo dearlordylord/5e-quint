@@ -1,5 +1,11 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import {
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
+import { Result } from "effect";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV50D2 command
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-command-drop-held-object spell.invocation-command-halt-grovel
 import {
@@ -9,7 +15,18 @@ import {
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleStateWithSyntheticWeakeningEndTurnSave } from "./command-delegated-end-turn.test-support.ts";
 import { describe, expect, test } from "vitest";
-import { PositiveInteger, spellSlotLevel } from "@dnd/shared/types";
+import {
+  OwnedItemInstanceIdSchema,
+  PositiveInteger,
+  spellSlotLevel,
+} from "@dnd/shared/types";
+import { combatantHandUses } from "./battle-reducer/creature-state-leaves.ts";
+import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
+import {
+  battleGroundObjectPlacements,
+  battleStateWithObjectCustody,
+} from "./battle-reducer/battle-object-lifecycle.ts";
+import { battleTablePositionId } from "./identity.ts";
 import type { SpellMechanics, SpellRecord } from "@dnd/surface/surface/types";
 import {
   spellActivationAttachmentPath,
@@ -1381,194 +1398,361 @@ describe("QMBT14 deterministic Command control option admission", () => {
     );
     expect(ended.state.currentTurnResources.compelledHalt).toBeNull();
   });
-  test("command Drop consumes canonical character held-object facts, emits dropped-object outcomes, and ends turn", () => {
-    const spell = spellRecord(commandUnitId);
-    const session = spellBattle({
-      preparedSpells: [spell],
-      spellSlots: [{ spellLevel: 1, count: 1 }],
-      targetAttack: zeroAbilityWeaponAttack("weapon_longsword"),
-    });
-    const act = spellAct({
-      session,
-      spellId: commandUnitId,
-      slotLevel: 1,
-    });
-    const targetHole = requireHole(act.initialHoles, "spellTargetList");
-    const commandOption = requireHole(
-      act.initialHoles,
-      "compelledBehaviorOptionChoice",
-    );
-    const targetFill = spellTargetListFill(
-      targetHole,
-      spellCasterId,
-      commandUnitId,
-      [spellTargetId],
-    );
-    const optionFill: Extract<
-      BattleFill,
-      { readonly kind: "compelledBehaviorOptionChoice" }
-    > = {
-      kind: "compelledBehaviorOptionChoice",
-      holeId: commandOption.holeId,
-      value: "drop",
-    };
-    const needsSave = resolveBattleSubject({
-      state: session.state,
-      subject: act.subject,
-      fills: [targetFill, optionFill],
-    });
-    const savingThrow = requireResultHole(needsSave, "savingThrowOutcome");
-    const cast = resolveBattleSubject({
-      state: session.state,
-      subject: act.subject,
-      fills: [
-        targetFill,
-        optionFill,
-        savingThrowOutcomeFill(savingThrow, [
-          {
-            targetId: spellTargetId,
-            succeeded: false,
-            withoutRoll: true as const,
-          },
-        ]),
-      ],
-    });
-    if (cast.tag !== "resolved") {
-      throw new Error("Expected Command Drop cast to resolve.");
-    }
+  test.each(["weapon", "ownedItem"] as const)(
+    "command Drop uses canonical $0 facts, publishes the outcome, and ends the turn",
+    (heldKind) => {
+      const held = {
+        instanceId: OwnedItemInstanceIdSchema.make("copy:command"),
+        hand: "left",
+      } as const;
+      const spell = spellRecord(commandUnitId);
+      const session = spellBattle({
+        preparedSpells: [spell],
+        spellSlots: [{ spellLevel: 1, count: 1 }],
+        ...(heldKind === "weapon"
+          ? { targetAttack: zeroAbilityWeaponAttack("weapon_longsword") }
+          : { targetAttack: null, targetSelectedLoadout: { heldItem: held } }),
+      });
+      const act = spellAct({
+        session,
+        spellId: commandUnitId,
+        slotLevel: 1,
+      });
+      const targetHole = requireHole(act.initialHoles, "spellTargetList");
+      const commandOption = requireHole(
+        act.initialHoles,
+        "compelledBehaviorOptionChoice",
+      );
+      const targetFill = spellTargetListFill(
+        targetHole,
+        spellCasterId,
+        commandUnitId,
+        [spellTargetId],
+      );
+      const optionFill: Extract<
+        BattleFill,
+        { readonly kind: "compelledBehaviorOptionChoice" }
+      > = {
+        kind: "compelledBehaviorOptionChoice",
+        holeId: commandOption.holeId,
+        value: "drop",
+      };
+      const needsSave = resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [targetFill, optionFill],
+      });
+      const savingThrow = requireResultHole(needsSave, "savingThrowOutcome");
+      const cast = resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          targetFill,
+          optionFill,
+          savingThrowOutcomeFill(savingThrow, [
+            {
+              targetId: spellTargetId,
+              succeeded: false,
+              withoutRoll: true as const,
+            },
+          ]),
+        ],
+      });
+      if (cast.tag !== "resolved") {
+        throw new Error("Expected Command Drop cast to resolve.");
+      }
 
-    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
-    if (targetTurn.tag !== "resolved") {
-      throw new Error("Expected caster End Turn to resolve.");
-    }
-    const targetBeforeDrop = requireCombatant(targetTurn.state, spellTargetId);
-    const targetLoadoutBeforeDrop =
-      targetBeforeDrop.origin.kind === "character"
-        ? targetBeforeDrop.origin.selectedLoadout
-        : null;
-    const targetActs = discoverBattleActCandidates(targetTurn.state);
-    expect(targetActs).toEqual([
-      expect.objectContaining({
-        subject: expect.objectContaining({
-          tag: "runtimeCommand",
-          actorId: spellTargetId,
-          command: "executeCompelledDrop",
+      const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+      if (targetTurn.tag !== "resolved") {
+        throw new Error("Expected caster End Turn to resolve.");
+      }
+      const targetBeforeDrop = requireCombatant(
+        targetTurn.state,
+        spellTargetId,
+      );
+      if (targetBeforeDrop.origin.kind !== "character") {
+        throw new Error("Expected a Character Command target.");
+      }
+      const targetLoadoutBeforeDrop = targetBeforeDrop.origin.selectedLoadout;
+      const objectId =
+        heldKind === "weapon"
+          ? battleObjectId("main:weapon_longsword")
+          : heldItemBattleObjectId(
+              targetBeforeDrop.origin.execution.scopeRef,
+              held.instanceId,
+            );
+      if (heldKind === "ownedItem") {
+        expect(
+          combatantHandUses(
+            targetTurn.state,
+            targetBeforeDrop,
+            targetTurn.state.grapples,
+          ).left,
+        ).toBe("ownedItem");
+      }
+      const targetActs = discoverBattleActCandidates(targetTurn.state);
+      expect(targetActs).toEqual([
+        expect.objectContaining({
+          subject: expect.objectContaining({
+            tag: "runtimeCommand",
+            actorId: spellTargetId,
+            command: "executeCompelledDrop",
+          }),
+          initialHoles:
+            heldKind === "weapon"
+              ? []
+              : [
+                  expect.objectContaining({
+                    kind: "compelledDropPosition",
+                    objectId,
+                  }),
+                ],
         }),
-        initialHoles: [],
-      }),
-    ]);
-    const committedWithSave = battleStateWithSyntheticWeakeningEndTurnSave(
-      targetTurn.state,
-      spellCasterId,
-      spellTargetId,
-      act.subject.procedureRef,
-    );
-    const dropSubject = targetActs[0]!.subject;
-    if (
-      dropSubject.tag !== "runtimeCommand" ||
-      dropSubject.command !== "executeCompelledDrop"
-    ) {
-      throw new Error("Expected Command Drop subject.");
-    }
-    const awaitingEndTurnSave = resolveBattleSubject({
-      state: committedWithSave,
-      subject: dropSubject,
-      fills: [],
-    });
-    expect(awaitingEndTurnSave).toMatchObject({
-      tag: "needsHoles",
-      frontier: {
-        kind: "holes",
-        replaySubject: dropSubject,
-        holes: [expect.objectContaining({ kind: "savingThrowOutcome" })],
-      },
-    });
-    if (awaitingEndTurnSave.tag !== "needsHoles") {
-      throw new Error("Expected Command Drop save frontier.");
-    }
-    expect(awaitingEndTurnSave.state).toMatchObject({
-      subjectResolutionPhase: {
-        kind: "subjectContinuation",
+      ]);
+      const committedWithSave = battleStateWithSyntheticWeakeningEndTurnSave(
+        targetTurn.state,
+        spellCasterId,
+        spellTargetId,
+        act.subject.procedureRef,
+      );
+      const dropSubject = targetActs[0]!.subject;
+      if (
+        dropSubject.tag !== "runtimeCommand" ||
+        dropSubject.command !== "executeCompelledDrop"
+      ) {
+        throw new Error("Expected Command Drop subject.");
+      }
+      const positionId = battleTablePositionId("command-target-space");
+      const dropFills: readonly BattleFill[] =
+        heldKind === "weapon"
+          ? []
+          : [
+              {
+                kind: "compelledDropPosition",
+                holeId: requireHole(
+                  targetActs[0]!.initialHoles,
+                  "compelledDropPosition",
+                ).holeId,
+                value: { positionId },
+              },
+            ];
+      if (heldKind === "ownedItem") {
+        const awaitingPosition = resolveBattleSubject({
+          state: targetTurn.state,
+          subject: dropSubject,
+          fills: [],
+        });
+        if (awaitingPosition.tag !== "needsHoles") {
+          throw new Error("Expected Command Drop's position frontier.");
+        }
+        expect(awaitingPosition).toMatchObject({
+          tag: "needsHoles",
+          frontier: {
+            kind: "holes",
+            holes: [
+              expect.objectContaining({
+                kind: "compelledDropPosition",
+                objectId,
+              }),
+            ],
+          },
+        });
+        expect(battleGroundObjectPlacements(awaitingPosition.state)).toEqual(
+          [],
+        );
+      }
+      const awaitingEndTurnSave = resolveBattleSubject({
+        state: committedWithSave,
         subject: dropSubject,
-      },
-    });
-    expect(
-      requireCombatant(awaitingEndTurnSave.state, spellTargetId).activeEffects,
-    ).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          kind: "compelledNextTurnBehavior",
-          option: "drop",
-        }),
-      ]),
-    );
-    expect(awaitingEndTurnSave).not.toHaveProperty("droppedObjects");
-    expect(awaitingEndTurnSave.snapshot).toEqual(
-      snapshotBattle(awaitingEndTurnSave.state),
-    );
-    const endTurnSave = requireResultHole(
-      awaitingEndTurnSave,
-      "savingThrowOutcome",
-    );
-    const resolvedDelegation = resolveBattleSubject({
-      state: committedWithSave,
-      subject: dropSubject,
-      fills: [
-        savingThrowOutcomeFill(endTurnSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
-          },
-        ]),
-      ],
-    });
-    expect(resolvedDelegation).toMatchObject({
-      tag: "resolved",
-      droppedObjects: [
-        expect.objectContaining({
-          kind: "objectDropped",
-          actorId: spellTargetId,
-          objectId: battleObjectId("main:weapon_longsword"),
-        }),
-      ],
-    });
-
-    const dropped = resolveBattleSubject({
-      state: targetTurn.state,
-      subject: targetActs[0]!.subject,
-      fills: [],
-    });
-    expect(dropped).toMatchObject({
-      tag: "resolved",
-      droppedObjects: [
-        {
-          kind: "objectDropped",
-          actorId: spellTargetId,
-          objectId: battleObjectId("main:weapon_longsword"),
-          source: {
-            kind: "spell",
-            sourceCombatantId: spellCasterId,
-            sourceProcedureRef: expect.any(String),
-          },
+        fills: dropFills,
+      });
+      expect(awaitingEndTurnSave).toMatchObject({
+        tag: "needsHoles",
+        frontier: {
+          kind: "holes",
+          replaySubject: dropSubject,
+          holes: [expect.objectContaining({ kind: "savingThrowOutcome" })],
         },
-      ],
-      snapshot: { currentActorId: spellCasterId },
-    });
-    if (dropped.tag !== "resolved") {
-      throw new Error("Expected Command Drop to resolve.");
-    }
-    expect(dropped.droppedObjects).toHaveLength(1);
-    expect(
-      requireCombatant(dropped.state, spellTargetId).activeEffects,
-    ).toEqual([]);
-    const targetAfterDrop = requireCombatant(dropped.state, spellTargetId);
-    expect(
-      targetAfterDrop.origin.kind === "character"
-        ? targetAfterDrop.origin.selectedLoadout
-        : null,
-    ).toEqual(targetLoadoutBeforeDrop);
-  });
+      });
+      if (awaitingEndTurnSave.tag !== "needsHoles") {
+        throw new Error("Expected Command Drop save frontier.");
+      }
+      expect(awaitingEndTurnSave.state).toMatchObject({
+        subjectResolutionPhase: {
+          kind: "subjectContinuation",
+          subject: dropSubject,
+        },
+      });
+      expect(
+        requireCombatant(awaitingEndTurnSave.state, spellTargetId)
+          .activeEffects,
+      ).not.toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            kind: "compelledNextTurnBehavior",
+            option: "drop",
+          }),
+        ]),
+      );
+      expect(awaitingEndTurnSave).not.toHaveProperty("droppedObjects");
+      expect(awaitingEndTurnSave.snapshot).toEqual(
+        snapshotBattle(awaitingEndTurnSave.state),
+      );
+      if (heldKind === "ownedItem") {
+        const beforeDrop = battleRuntimeSessionForTest({
+          state: committedWithSave,
+          context: session.context,
+        });
+        const pendingDrop = settleBattleRuntimeTransaction({
+          session: beforeDrop,
+          transaction: null,
+          operation: {
+            kind: "ordinarySubject",
+            subject: dropSubject,
+            fills: dropFills,
+          },
+        });
+        if (pendingDrop.tag !== "needsHoles")
+          throw new Error("Expected the pending Command Drop transaction.");
+        const pending = retainBattleRuntimeContinuation(
+          pendingDrop.resolution.session,
+          pendingDrop.transaction,
+        );
+        const standalone = retainBattleRuntimeContinuation(beforeDrop, null);
+        if (Result.isFailure(pending)) throw new Error(pending.failure);
+        if (Result.isFailure(standalone)) throw new Error(standalone.failure);
+        const layer = pending.success.pending;
+        const beforeDropArchive =
+          standalone.success.sessions[standalone.success.currentSession];
+        if (layer === null || beforeDropArchive === undefined)
+          throw new Error(
+            "Expected the pending Drop layer and pre-drop state.",
+          );
+        const archiveIndex = pending.success.sessions.length;
+        const withArchive = {
+          ...pending.success,
+          sessions: [...pending.success.sessions, beforeDropArchive],
+          pending: { ...layer, baseSession: archiveIndex },
+        };
+        expect(
+          Result.isSuccess(
+            restoreBattleRuntimeContinuation(structuredClone(withArchive)),
+          ),
+        ).toBe(true);
+        for (const { continuation, index, label } of [
+          {
+            continuation: standalone.success,
+            index: standalone.success.currentSession,
+            label: "current session without a pending action",
+          },
+          {
+            continuation: withArchive,
+            index: archiveIndex,
+            label: "archived replay base",
+          },
+        ]) {
+          const restored = restoreBattleRuntimeContinuation({
+            ...continuation,
+            sessions: continuation.sessions.map((retained, sessionIndex) =>
+              sessionIndex === index
+                ? {
+                    ...retained,
+                    state: battleStateWithObjectCustody(
+                      retained.state,
+                      spellTargetId,
+                      objectId,
+                      { kind: "stowed" },
+                    ),
+                  }
+                : retained,
+            ),
+          });
+          expect
+            .soft(Result.isFailure(restored) ? restored.failure : null, label)
+            .toBe("Saved Battle held item cannot be stowed.");
+        }
+      }
+      const endTurnSave = requireResultHole(
+        awaitingEndTurnSave,
+        "savingThrowOutcome",
+      );
+      const resolvedDelegation = resolveBattleSubject({
+        state: committedWithSave,
+        subject: dropSubject,
+        fills: [
+          ...dropFills,
+          savingThrowOutcomeFill(endTurnSave, [
+            {
+              targetId: spellTargetId,
+              succeeded: true,
+              withoutRoll: true as const,
+            },
+          ]),
+        ],
+      });
+      expect(resolvedDelegation).toMatchObject({
+        tag: "resolved",
+        droppedObjects: [
+          expect.objectContaining({
+            kind: "objectDropped",
+            actorId: spellTargetId,
+            objectId,
+          }),
+        ],
+      });
+
+      const dropped = resolveBattleSubject({
+        state: targetTurn.state,
+        subject: targetActs[0]!.subject,
+        fills: dropFills,
+      });
+      expect(dropped).toMatchObject({
+        tag: "resolved",
+        droppedObjects: [
+          {
+            kind: "objectDropped",
+            actorId: spellTargetId,
+            objectId,
+            source: {
+              kind: "spell",
+              sourceCombatantId: spellCasterId,
+              sourceProcedureRef: expect.any(String),
+            },
+          },
+        ],
+        snapshot: { currentActorId: spellCasterId },
+      });
+      if (dropped.tag !== "resolved") {
+        throw new Error("Expected Command Drop to resolve.");
+      }
+      expect(dropped.droppedObjects).toHaveLength(1);
+      expect(
+        requireCombatant(dropped.state, spellTargetId).activeEffects,
+      ).toEqual([]);
+      const targetAfterDrop = requireCombatant(dropped.state, spellTargetId);
+      expect(
+        targetAfterDrop.origin.kind === "character"
+          ? targetAfterDrop.origin.selectedLoadout
+          : null,
+      ).toEqual(targetLoadoutBeforeDrop);
+      if (heldKind === "ownedItem") {
+        expect(battleGroundObjectPlacements(dropped.state)).toEqual([
+          expect.objectContaining({
+            actorId: spellTargetId,
+            objectId,
+            positionId,
+          }),
+        ]);
+        expect(
+          combatantHandUses(
+            dropped.state,
+            targetAfterDrop,
+            dropped.state.grapples,
+          ).left,
+        ).toBe("free");
+      }
+    },
+  );
   test("command Drop requires table held-object facts when no canonical loadout facts exist", () => {
     const spell = spellRecord(commandUnitId);
     const statBlockTargetId = combatantId(

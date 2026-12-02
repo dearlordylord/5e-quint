@@ -1144,6 +1144,7 @@ export type BattleTacticalMasterReplacementSupportProfile = {
   readonly replacementProperties: typeof TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES;
 };
 export type BattleUnitSupportProfile =
+  | "selfRestorationAtTurnEnd"
   | BattleAlternateActionCostSupportProfile
   | BattleBonusActionDelegatedStandardActionsSupportProfile
   | BattleMonkFocusBattleOptionsSupportProfile
@@ -1435,6 +1436,15 @@ function initiativeAndActivationProfilesForUnit(
       );
 }
 
+function selfRestorationSupportProfiles(
+  unit: BattleUnitSupportProfilesInput["unit"],
+): readonly ["selfRestorationAtTurnEnd"] | readonly [] {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "self_restoration"
+    ? ["selfRestorationAtTurnEnd"]
+    : [];
+}
+
 function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   inputWithHuntersPreyAdmission: BattleUnitSupportProfilesInputWithHuntersPreyAdmission,
 ): Result.Result<
@@ -1450,6 +1460,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   const supportProfiles = [
     ...markedCreatureDisclosureSupportProfiles(input.unit),
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
+    ...selfRestorationSupportProfiles(input.unit),
   ];
 
   const bonusActionStandardActionSupport =
@@ -2263,41 +2274,25 @@ export type ReactionRollOrDamageReductionProfile =
       readonly requiresVisibleCreature: true;
       readonly reduction: ReactionReductionResourceDie;
     }
-  | {
+  | ({
       readonly kind: "attackDamageReduction";
       readonly requiresVisibleAttacker?: true;
-      readonly damageIncludes?: readonly DamageType[];
-      readonly reduction:
-        | { readonly kind: "halfDamage" }
-        | {
-            readonly kind: "dicePlusAbilityModifierPlusClassLevel";
-            readonly dieSize: 10;
-            readonly ability: "dex";
-          };
-      readonly zeroDamageRedirect?: {
-        readonly spends: ReactionReductionResourceSpend;
-        readonly save: {
-          readonly ability: "dex";
-          readonly dc: {
-            readonly kind: "abilityPlusProficiency";
-            readonly base: 8;
-            readonly ability: "wis";
-          };
-        };
-        readonly damage: {
-          readonly dice: {
-            readonly dice: 2;
-            readonly dieSize: DamageDieSize;
-          };
-          readonly ability: "dex";
-          readonly damageType: "sameTypeDealtByAttack";
-        };
-        readonly targetGate: {
-          readonly melee: "visibleWithin5Feet";
-          readonly ranged: "visibleWithin60FeetWithoutTotalCover";
-        };
-      };
-    }
+    } & (
+      | {
+          readonly damageIncludes?: readonly DamageType[];
+          readonly acceptsAnyDamageType?: never;
+          readonly reduction:
+            | { readonly kind: "halfDamage" }
+            | AttackDamageReductionRollProfile;
+          readonly zeroDamageRedirect?: AttackDamageReductionRedirectProfile;
+        }
+      | {
+          readonly damageIncludes: ReadonlyNonEmptyArray<DamageType>;
+          readonly acceptsAnyDamageType: true;
+          readonly reduction: AttackDamageReductionRollProfile;
+          readonly zeroDamageRedirect: AttackDamageReductionRedirectProfile;
+        }
+    ))
   | {
       readonly kind: "fallDamageReduction";
       readonly reduction: {
@@ -2305,6 +2300,35 @@ export type ReactionRollOrDamageReductionProfile =
         readonly multiplier: 5;
       };
     };
+
+type AttackDamageReductionRollProfile = {
+  readonly kind: "dicePlusAbilityModifierPlusClassLevel";
+  readonly dieSize: 10;
+  readonly ability: "dex";
+};
+type AttackDamageReductionRedirectProfile = {
+  readonly spends: ReactionReductionResourceSpend;
+  readonly save: {
+    readonly ability: "dex";
+    readonly dc: {
+      readonly kind: "abilityPlusProficiency";
+      readonly base: 8;
+      readonly ability: "wis";
+    };
+  };
+  readonly damage: {
+    readonly dice: {
+      readonly dice: 2;
+      readonly dieSize: DamageDieSize;
+    };
+    readonly ability: "dex";
+    readonly damageType: "sameTypeDealtByAttack";
+  };
+  readonly targetGate: {
+    readonly melee: "visibleWithin5Feet";
+    readonly ranged: "visibleWithin60FeetWithoutTotalCover";
+  };
+};
 
 type AuthoredAttackDamageReductionZeroDamageRedirect = {
   readonly spends: {
@@ -2547,16 +2571,28 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "extraActionGrant";
       readonly restriction: ActionRestriction;
     }
-  | {
+  | ({
       readonly kind: "selfBonusActionHealing";
-      readonly dice: number;
-      readonly dieSize: number;
-      readonly flatBase: number;
-      readonly flatPerLevel: number;
-      readonly startingAtLevel: number;
-      readonly className: ClassName;
-      readonly classLevel: ClassLevel;
-    }
+    } & (
+      | {
+          readonly abilityHealing?: never;
+          readonly dice: number;
+          readonly dieSize: number;
+          readonly flatBase: number;
+          readonly flatPerLevel: number;
+          readonly startingAtLevel: number;
+          readonly className: ClassName;
+          readonly classLevel: ClassLevel;
+        }
+      | {
+          readonly dice: 1;
+          readonly dieSize: MartialArtsDieSize;
+          readonly abilityHealing: {
+            readonly ability: "wis";
+            readonly minimum: 1;
+          };
+        }
+    ))
   | {
       readonly kind: "ongoingFeature";
       readonly activationTrigger: "bonusAction" | "firstAttackRoll";
@@ -5845,6 +5881,24 @@ function fixedDiceDeltaValue(delta: DiceDelta): number | null {
   return delta.sign === "-" ? -value : value;
 }
 
+function attackDamageReductionEligibility(
+  trigger: {
+    readonly damageIncludes?: ReadonlyNonEmptyArray<DamageType>;
+    readonly anyDamageTypeAtClassLevel?: number;
+  },
+  classLevel: ClassLevel,
+) {
+  const { damageIncludes, anyDamageTypeAtClassLevel } = trigger;
+  if (damageIncludes === undefined) return {};
+  if (
+    anyDamageTypeAtClassLevel !== undefined &&
+    classLevel >= anyDamageTypeAtClassLevel
+  ) {
+    return { damageIncludes, acceptsAnyDamageType: true as const };
+  }
+  return { damageIncludes };
+}
+
 function reactionRollOrDamageReductionMechanicsProjection(
   unit: AuthoredUnitSource,
   classLevel: ClassLevel,
@@ -5948,9 +6002,7 @@ function reactionRollOrDamageReductionMechanicsProjection(
         return [
           {
             kind: "attackDamageReduction",
-            ...("damageIncludes" in modifier.trigger
-              ? { damageIncludes: modifier.trigger.damageIncludes }
-              : {}),
+            ...attackDamageReductionEligibility(modifier.trigger, classLevel),
             reduction: {
               kind: "dicePlusAbilityModifierPlusClassLevel",
               dieSize: 10,
@@ -7812,13 +7864,28 @@ function parseSelfBonusActionHealingUnitFeatureProfile(
     return null;
   }
   /* v8 ignore stop -- @preserve */
-  const classLevel = findCharacterClassLevel(classLevels, unit.className);
+  const classLevel = acquiredSelfBonusActionHealingClassLevel(
+    unit,
+    classLevels,
+  );
   /* v8 ignore start -- @preserve -- Unsupported character/profile pairing: admission requires the owning class level at or above the feature's acquisition level. */
-  if (classLevel === undefined || classLevel < unit.acquiredAtLevel) {
+  if (classLevel === undefined) {
     return null;
   }
   /* v8 ignore stop -- @preserve */
   const mechanics = unit.mechanics;
+  if (mechanics.family === "martial_arts_self_healing") {
+    return {
+      kind: "selfBonusActionHealing",
+      unit,
+      dice: 1,
+      dieSize: martialArtsSrdDieSizeAtClassLevel(classLevel),
+      abilityHealing: {
+        ability: mechanics.healing.amount.ability,
+        minimum: mechanics.healing.amount.minimum,
+      },
+    };
+  }
   /* v8 ignore start -- @preserve -- Unsupported structured input: self Bonus Action healing owns one activation, use-count, reset-cadence, and direct-phase shape. The admitted healing projection remains measured below. */
   if (
     mechanics.family !== "activation" ||
@@ -7866,6 +7933,25 @@ function parseSelfBonusActionHealingUnitFeatureProfile(
     className: unit.className,
     classLevel,
   };
+}
+
+function acquiredSelfBonusActionHealingClassLevel(
+  unit: Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>,
+  classLevels: readonly CharacterBattleClassLevel[],
+): ClassLevel | undefined {
+  if (
+    unit.mechanics.family === "martial_arts_self_healing" &&
+    unit.className !== "monk"
+  ) {
+    return undefined;
+  }
+  const classLevel = findCharacterClassLevel(classLevels, unit.className);
+  /* v8 ignore start -- @preserve -- Unsupported character/profile pairing: admission requires the owning class level at or above the feature's acquisition level. */
+  if (classLevel === undefined || classLevel < unit.acquiredAtLevel) {
+    return undefined;
+  }
+  /* v8 ignore stop -- @preserve */
+  return classLevel;
 }
 
 function parseOngoingFeatureUnitFeatureProfile(

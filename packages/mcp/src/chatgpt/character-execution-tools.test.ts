@@ -129,11 +129,26 @@ const foreignCharacterCalls = {
       },
     },
   },
+  cast_find_familiar_ritual: {
+    operation: {
+      kind: "findFamiliarRitual",
+      step: {
+        kind: "interrupt",
+        expected: {
+          casterId: "synthetic-character",
+          ordinal: 1,
+          elapsed: 0,
+          requiredElapsedTicks: 700,
+        },
+        cause: "stoppedCasting",
+      },
+    },
+  },
   retain_one_at_a_time_companion: {
     operation: {
       kind: "retainOneAtATimeCompanion",
       companionId: "synthetic-companion",
-      source: { tag: "ritualSpell", spellId: "synthetic-spell" },
+      source: { tag: "invocationSpellAccess", spellId: "synthetic-spell" },
       selectedForm: { tag: "normalNamedForm", formId: "synthetic-form" },
     },
   },

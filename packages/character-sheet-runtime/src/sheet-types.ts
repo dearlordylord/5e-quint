@@ -73,6 +73,7 @@ import type {
   SpawnedCompanionCreatureTypeOverrideChoice,
   PactOfTheChainSpawnedCompanionFormSelection,
 } from "@dnd/surface/surface/find-familiar-forms";
+import type { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import {
   type ChargePoolResource,
   type CreatureType,
@@ -114,6 +115,10 @@ export const CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS = [
   MONK_MONKS_FOCUS_UNIT_ID,
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("cleric_divine_intervention"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("cleric_channel_divinity"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("paladin_channel_divinity"),
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("ranger_tireless"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
@@ -605,8 +610,9 @@ export type CharacterSheetRetainedCompanionCreationSource =
       readonly spellLevel: SpellSlotLevel;
     }
   | {
-      readonly tag: "ritualSpell";
+      readonly tag: "bookOfShadowsRitualSpell";
       readonly spellId: UnitRecord["id"];
+      readonly spellcastingSourceUnitId: UnitRecord["id"];
     }
   | {
       readonly tag: "invocationSpellAccess";
@@ -684,11 +690,7 @@ export type CharacterSheetAuraOfCourage = {
 
 export type CharacterSheetSelfRestoration = {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly turnEndRemovableConditions: readonly [
-    "charmed",
-    "frightened",
-    "poisoned",
-  ];
+  readonly turnEndRemovableConditions: typeof SELF_RESTORATION_CONDITIONS;
   readonly foodAndDrinkExhaustionPrevented: true;
 };
 
@@ -713,6 +715,12 @@ export type CharacterSheetPassiveDefenseProjection = {
 export const CHARACTER_SHEET_EXHAUSTION_LEVELS = [0, 1, 2, 3, 4, 5, 6] as const;
 export type CharacterSheetExhaustionLevel =
   (typeof CHARACTER_SHEET_EXHAUSTION_LEVELS)[number];
+
+export function decreaseExhaustionLevel(
+  exhaustionLevel: CharacterSheetExhaustionLevel,
+): CharacterSheetExhaustionLevel {
+  return CHARACTER_SHEET_EXHAUSTION_LEVELS[exhaustionLevel - 1] ?? 0;
+}
 
 export type CharacterSheet<
   History extends SheetBuildHistory = CanonicalDevelopment,
@@ -1085,10 +1093,19 @@ export type CharacterSheetAttackRollDefenseReplacement = {
   >;
 };
 
-export type CharacterSheetPreparedSpellRestReplacement = {
-  readonly spellcastingSourceUnitId: UnitRecord["id"];
+type PreparedSpellReplacement = {
   readonly removedSpellUnitId: UnitRecord["id"];
   readonly addedSpellUnitId: UnitRecord["id"];
+};
+
+export type CharacterSheetPreparedSpellRestReplacement =
+  PreparedSpellReplacement & {
+    readonly spellcastingSourceUnitId: UnitRecord["id"];
+  };
+
+export type CharacterSheetLongRestPreparationSourceChoice = {
+  readonly spellcastingSourceUnitId: UnitRecord["id"];
+  readonly replacements: ReadonlyNonEmptyArray<PreparedSpellReplacement>;
 };
 
 export type CharacterSheetShortRestInput<
@@ -1214,6 +1231,7 @@ export type CharacterSheetLongRestInput<
   History extends SheetBuildHistory = CanonicalDevelopment,
 > = {
   readonly completion: CharacterSheetLongRestCompletion<History>;
+  readonly preparedSpellReplacements?: ReadonlyNonEmptyArray<CharacterSheetLongRestPreparationSourceChoice>;
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteryReselections?: ReadonlyNonEmptyArray<CharacterSheetWeaponMasteryReselection>;
   readonly druidWildShapeKnownFormReplacement?: CharacterSheetDruidWildShapeKnownFormReplacement;
@@ -1853,6 +1871,7 @@ export type CharacterSheetSpellbookRitualAccessInput = {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
+  readonly spellcastingSourceUnitId?: UnitRecord["id"];
 };
 
 export type CharacterSheetSpellbookRitualAccess = {

@@ -48,7 +48,6 @@ import {
 } from "./attack-roll-after-roll-decisions.ts";
 
 import {
-  applyAttackDamageAmount,
   concentrationSavingThrowHole,
   damageLifecycleConcentrationSavingThrowFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
@@ -79,7 +78,14 @@ import {
   attackDamageInterruptionFrame,
   attackFillsForAttackHitReplay,
 } from "./attack-damage-events.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import {
+  withMarkedAttackDamage,
+  type SettleAttackDamage,
+} from "./marked-secondary-damage.ts";
+import {
+  maybeOpenInterruptWindow,
+  openAfterDamageSequenceInterruptWindow,
+} from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapon-release.ts";
 import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
@@ -243,6 +249,16 @@ function resolveBonusActionAttack(
   input: BonusActionAttackBattleResolutionInput,
   config: BonusActionAttackConfig,
 ): BattleResolutionResult {
+  return withMarkedAttackDamage(input, (host, settle) =>
+    resolveBonusActionAttackDamage(host, config, settle),
+  );
+}
+
+function resolveBonusActionAttackDamage(
+  input: BonusActionAttackBattleResolutionInput,
+  config: BonusActionAttackConfig,
+  settle: SettleAttackDamage,
+): BattleResolutionResult {
   const attack = config.attackForInput(
     input.state,
     input.subject.actorId,
@@ -371,7 +387,7 @@ function resolveBonusActionAttack(
   /* v8 ignore stop -- @preserve */
   const requiredRollMode = attackRollModeWithOptionalOngoingFeature(
     initialRequiredRollMode,
-    fillSet.attackRoll.activatedOngoingFeatureProcedureRef,
+    activatedOngoingFeatureProfile,
   );
 
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -959,30 +975,37 @@ function resolveBonusActionAttack(
       );
     }
     /* v8 ignore stop -- @preserve */
-    const damaged = applyAttackDamageAmount({
-      state: spellReducedState,
-      attackerId: input.subject.actorId,
-      targetId: target.combatantId,
-      damageAmount,
-      deathFailuresAtZeroHp: critical ? 2 : 1,
-      damageDisposition: fillSet.damageDisposition,
-      attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
-      weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
-      concentrationSavingThrow: primaryConcentrationSavingThrow,
-      saveGatedConditionDamageRepeatSave: {
-        kind: "repeatSave",
-        fills: fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-        occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-          fillSet.damageRoll.holeId,
-        ),
+    const damaged = settle(
+      {
+        state: spellReducedState,
+        attackerId: input.subject.actorId,
+        targetId: target.combatantId,
+        damageAmount,
+        deathFailuresAtZeroHp: critical ? 2 : 1,
+        damageDisposition: fillSet.damageDisposition,
+        attackDamageRiders: selectedDamageRidersAfterCunningStrikeCost,
+        weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
+        concentrationSavingThrow: primaryConcentrationSavingThrow,
+        saveGatedConditionDamageRepeatSave: {
+          kind: "repeatSave",
+          fills: fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+          occurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
+            fillSet.damageRoll.holeId,
+          ),
+        },
+        linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+          fillSet.concentrationSavingThrows,
+        spatialFacts: fillSet.targetSpatialFacts,
+        relationshipDecisions: relationshipCheck.decisions,
       },
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        fillSet.concentrationSavingThrows,
-      spatialFacts: fillSet.targetSpatialFacts,
-      relationshipDecisions: relationshipCheck.decisions,
-    });
+      fillSet.damageRoll.holeId,
+    );
+    if (damaged.tag === "invalid")
+      return invalidResult(input.state, "invalidFill", damaged.message);
+    if (damaged.tag === "needsHoles")
+      return needsHolesResult(input.state, input.subject, damaged.holes);
     const cunningStrike = resolveCunningStrikeAfterAttackDamage({
-      state: damaged,
+      state: damaged.state,
       selected: selectedCunningStrike,
       savingThrow: fillSet.cunningStrikeSavingThrow,
       movement: fillSet.cunningStrikeMovement,
@@ -1003,29 +1026,38 @@ function resolveBonusActionAttack(
     if (spent.tag === "invalid") {
       return spent;
     }
-    const reactionWindow = maybeOpenInterruptWindow(
-      spent.state,
-      {
-        trigger: "afterDamage",
-        damageSourceId: input.subject.actorId,
+    const event = {
+      damageSourceId: input.subject.actorId,
+      damagedId: target.combatantId,
+      damageAmount,
+      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+        facts: fillSet.targetSpatialFacts,
         damagedId: target.combatantId,
-        damageAmount,
-        reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-          facts: fillSet.targetSpatialFacts,
-          damagedId: target.combatantId,
-          damageSourceId: input.subject.actorId,
-        }),
-        continuation: {
-          kind: "resolved",
-          subject: input.subject,
+        damageSourceId: input.subject.actorId,
+      }),
+    };
+    if (damaged.deferredMarkedSecondary !== undefined)
+      return openAfterDamageSequenceInterruptWindow({
+        state: spent.state,
+        subject: input.subject,
+        events: [event],
+        deferredMarkedSecondary: damaged.deferredMarkedSecondary,
+        objectDamages: [],
+        objectIgnitions: [],
+        droppedObjects: [],
+        handledInterruptTrigger: input.handledInterruptTrigger,
+      });
+    return (
+      maybeOpenInterruptWindow(
+        spent.state,
+        {
+          trigger: "afterDamage",
+          ...event,
+          continuation: { kind: "resolved", subject: input.subject },
         },
-      },
-      input.handledInterruptTrigger,
+        input.handledInterruptTrigger,
+      ) ?? spent
     );
-    if (reactionWindow !== null) {
-      return reactionWindow;
-    }
-    return spent;
   }
 
   return spendOffHandBonusAction(attackRolledState);

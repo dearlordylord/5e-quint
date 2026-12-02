@@ -1,3 +1,31 @@
+import type { BattleActiveEffect } from "./active-effect/types.ts";
+import {
+  heldChargeActivationSubmissionIssue,
+  heldChargeDestructionOccurrenceMatches,
+  heldChargePaymentUnchanged,
+  isHeldChargeActivationSubject,
+} from "./battle-reducer/held-item-charge-activation.ts";
+import type {
+  BattleHoleId,
+  CharacterBattleCreatureState,
+} from "./battle-state-execution.ts";
+import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
+import {
+  canonicalStructuralKey,
+  compareCodePoints,
+} from "@dnd/shared/structural-value";
+import {
+  markedBonusAttackPaymentMatches,
+  supportsMarkedAttackDamageContinuation,
+  isCunningStrikeAfterDamageAnswer,
+} from "./battle-reducer/interrupt-continuation.ts";
+import {
+  belongsToMarkedSecondaryDamage,
+  deferredMarkedDamageAnswerOffset,
+  type BattleDeferredMarkedSecondaryDamage,
+  markedSecondaryWorkMatchesOwner,
+} from "./battle-reducer/marked-secondary-damage.ts";
+import { retainedMarkedSecondaryDamageSourceIsValid } from "./character-execution-admission.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -7,8 +35,15 @@ import {
   BattleFillSchema,
   battleSnapshotExecutionScopeRefs,
 } from "./battle-reducer/battle-codecs.ts";
+import { SpellSiphoningAttackActiveEffectSchema } from "./active-effect/codecs.ts";
+import {
+  creatureRetainedSpellProcedureExecution,
+  creatureSiphoningSpellAttackSource,
+  spellAttackHasSiphoningRepeat,
+} from "./creature-spell-procedure.ts";
 import { BattleSubjectSchema } from "./battle-subjects.ts";
 import { parseCharacterBattleClassLevels } from "./character-class-level.ts";
+import { martialArtsSrdDieSizeAtClassLevel } from "./unit-feature-execution-constants.ts";
 
 import {
   battleMechanicalFrontier,
@@ -19,6 +54,7 @@ import { discoverBattleActs } from "./battle-act-composition.ts";
 import {
   resolveBattleRuntimeInterrupt,
   openCreatureFallsRuntimeInterruptWindow,
+  resolveBattleSubject,
   resolveBattleRuntimeSubject,
   resolveBattleRuntimeSubjectForReplay,
   battleCheckpointFrontierEnvelope,
@@ -44,8 +80,16 @@ import {
   battleAttackExecutionScopeRefBelongsToBattle,
   battleAttackExecutionScopeRefBelongsToCombatant,
   type CombatantId,
+  type BattleEffectExecutionRef,
   type BattleReplayStackDepth,
 } from "./identity.ts";
+import { CreatureRevealEmissionFactsSchema } from "./battle-reducer/domain-constants.ts";
+import {
+  spellAttackRidersIncludeCreatureRevealPair,
+  spellOccurrenceSourceIncludesCreatureRevealPair,
+  spellProcedureBoundToOccurrenceSource,
+} from "./battle-reducer/spell-active-effect-binding.ts";
+import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
   currentInterruptCheckpoint,
@@ -53,7 +97,9 @@ import {
   isTableFallResolutionFrame,
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import {
   interruptCheckpointIdentity,
   restoreInterruptCheckpointIdentity,
@@ -67,7 +113,10 @@ import {
   sameBattleSubject,
 } from "./battle-subjects.ts";
 import type {
+  BattleCreatureState,
   BattleFill,
+  BattleInterruptCheckpoint,
+  BattleSiphoningSpellCastCommitCheckpoint,
   BattleHole,
   BattleInterruptedProcedure,
   BattleFallingCreatureMitigationTriggerFact,
@@ -75,7 +124,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   retainedAttackRollTableSource,
   retainAdmittedAttackRollTableSource,
@@ -291,7 +340,30 @@ const battlePendingTransactionData = new WeakMap<
   BattlePendingTransactionData
 >();
 
+type CreatureFallsTransactionInput = {
+  readonly fallingCreatureId: CombatantId;
+  readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
+};
+
+type PendingTransactionOperation =
+  | BattleRuntimeTransactionOperation
+  | ({ readonly kind: "creatureFalls" } & CreatureFallsTransactionInput);
+
+type PendingTransactionReplay<Session> = {
+  readonly rootSession: Session;
+  readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
+};
+
+const pendingTransactionReplay = new WeakMap<
+  BattlePendingTransaction,
+  PendingTransactionReplay<BattleRuntimeSession>
+>();
+
 type RetainedTransactionFrontier =
+  | {
+      readonly kind: "heldChargeRoll";
+      readonly holeId: BattleHoleId;
+    }
   | Pick<
       Extract<
         BattlePendingTransactionFrontier,
@@ -340,11 +412,16 @@ export type BattleRuntimeContinuation = {
     readonly frame: number;
     readonly identity: number;
   }[];
-  readonly pending: RetainedTransactionLayer | null;
   readonly attackRollTableSources: readonly NonNullable<
     ReturnType<typeof retainedAttackRollTableSource>
   >[];
-};
+} & (
+  | { readonly pending: null; readonly pendingReplay: null }
+  | {
+      readonly pending: RetainedTransactionLayer;
+      readonly pendingReplay: PendingTransactionReplay<number>;
+    }
+);
 
 function continuationGraphChildren(value: object): Iterable<unknown> {
   if (value instanceof Map)
@@ -370,6 +447,9 @@ function retainContinuationAttackRollSources(
   values.forEach(collect);
   return attackRollTableSources;
 }
+
+const UNSETTLED_BATTLE_REQUIRES_TRANSACTION =
+  "An unsettled Battle continuation requires its pending transaction owner.";
 
 export function retainBattleRuntimeContinuation(
   session: BattleRuntimeSession,
@@ -413,10 +493,13 @@ export function retainBattleRuntimeContinuation(
       subject: data.subject,
       fills: data.fills,
       frontier: Match.value(data.frontier).pipe(
-        Match.when({ kind: "ordinaryHoles" }, ({ kind, continuation }) => ({
-          kind,
-          continuation,
-        })),
+        Match.when(
+          { kind: "ordinaryHoles" },
+          ({ kind, continuation, holes }) =>
+            isHeldChargeActivationSubject(data.subject)
+              ? { kind: "heldChargeRoll" as const, holeId: holes[0].holeId }
+              : { kind, continuation },
+        ),
         Match.when({ kind: "interruptDecision" }, ({ kind }) => ({ kind })),
         Match.exhaustive,
       ),
@@ -446,29 +529,63 @@ export function retainBattleRuntimeContinuation(
     };
   }
   const currentSession = sessionIndex(session);
-  const data =
-    transaction === null
-      ? undefined
-      : battlePendingTransactionData.get(transaction);
-  if (
-    transaction !== null &&
-    (data === undefined || data.currentSession !== session)
-  )
+  if (transaction === null) {
+    if (settledStateIssue(session) !== undefined)
+      return Result.fail(UNSETTLED_BATTLE_REQUIRES_TRANSACTION);
+    return Result.succeed({
+      sessions,
+      currentSession,
+      checkpointLinks,
+      pending: null,
+      pendingReplay: null,
+      attackRollTableSources: retainContinuationAttackRollSources(sessions),
+    });
+  }
+  const data = battlePendingTransactionData.get(transaction);
+  if (data === undefined || data.currentSession !== session)
     return Result.fail(
       "The pending transaction does not own this Battle session.",
     );
-  const pending = data === undefined ? null : layer(data);
-  const attackRollTableSources = retainContinuationAttackRollSources([
-    sessions,
-    pending,
-  ]);
+  const replay = pendingTransactionReplay.get(transaction);
+  if (replay === undefined)
+    return Result.fail("The pending Battle transaction has no owning inputs.");
+  const pending = layer(data);
+  const pendingReplay = {
+    rootSession: sessionIndex(replay.rootSession),
+    operations: replay.operations,
+  };
   return Result.succeed({
     sessions,
     currentSession,
     checkpointLinks,
     pending,
-    attackRollTableSources,
+    pendingReplay,
+    attackRollTableSources: retainContinuationAttackRollSources([
+      sessions,
+      pending,
+      pendingReplay,
+    ]),
   });
+}
+
+function validateRetainedHeldChargePayment(
+  { subject }: RetainedTransactionLayer,
+  baseSession: BattleRuntimeSession,
+  currentSession: BattleRuntimeSession,
+): Result.Result<void, string> {
+  if (
+    isHeldChargeActivationSubject(subject) &&
+    !heldChargePaymentUnchanged(
+      baseSession.state,
+      currentSession.state,
+      subject,
+    )
+  ) {
+    return Result.fail(
+      "Saved held item activation changes its pre-payment charge Pool or occurrence.",
+    );
+  }
+  return Result.succeed(undefined);
 }
 
 function validateRetainedCombatants(
@@ -477,15 +594,71 @@ function validateRetainedCombatants(
   for (const [id, combatant] of retained.state.combatants) {
     if (id !== combatant.combatantId)
       return Result.fail("Saved combatant ownership is contradictory.");
-    if (
-      combatant.origin.kind === "character" &&
-      Result.isFailure(
-        parseCharacterBattleClassLevels(combatant.origin.classLevels),
-      )
-    )
+    if (!spellEndTargetStateLethargyOwnershipIsValid(combatant))
+      return Result.fail(
+        "Saved spell lethargy occurrence ownership is contradictory.",
+      );
+    const { origin } = combatant;
+    if (origin.kind !== "character") continue;
+    if (Result.isFailure(parseCharacterBattleClassLevels(origin.classLevels)))
       return Result.fail("Saved character class-level facts are invalid.");
+    const itemIssue = retainedHeldItemIssue(retained.state, id, origin);
+    if (itemIssue !== null) return Result.fail(itemIssue);
   }
   return Result.succeed(undefined);
+}
+
+function retainedHeldItemIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  id: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+): string | null {
+  const held = origin.selectedLoadout.heldItem;
+  const pool = origin.heldItemChargePool;
+  const poolIssue = heldItemChargePoolIssue(held, pool);
+  if (poolIssue !== null || held === undefined) return poolIssue;
+  return retainedHeldItemCustodyIssue(state, id, origin, held);
+}
+
+function retainedHeldItemCustodyIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  id: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+  held: HeldOwnedItem,
+): string | null {
+  const pool = origin.heldItemChargePool;
+  const objectId = heldItemBattleObjectId(
+    origin.execution.scopeRef,
+    held.instanceId,
+  );
+  const custody = state.objectCustody.get(id)?.get(objectId);
+  if (pool?.disposition.kind === "destroyed") {
+    if (
+      !heldChargeDestructionOccurrenceMatches(
+        state.battleId,
+        origin,
+        held,
+        pool,
+      )
+    )
+      return "Saved Battle held item destruction has the wrong roll occurrence.";
+    return retainedDestructionCustodyIssue(
+      custody !== undefined,
+      pool.disposition.round > state.initiative.round,
+    );
+  }
+  return custody?.kind === "stowed"
+    ? "Saved Battle held item cannot be stowed."
+    : null;
+}
+
+function retainedDestructionCustodyIssue(
+  stillInCustody: boolean,
+  afterCurrentRound: boolean,
+): string | null {
+  return stillInCustody || afterCurrentRound
+    ? "Saved Battle held item destruction contradicts custody or initiative."
+    : null;
 }
 
 function validateRetainedLiveScopes(
@@ -600,12 +773,74 @@ function validateRetainedScopeCursors(
   return Result.succeed(undefined);
 }
 
+const decodeRetainedSiphoningSpellAttack = Schema.decodeUnknownResult(
+  Schema.toType(SpellSiphoningAttackActiveEffectSchema),
+  STRICT_OBJECT_PARSE_OPTIONS,
+);
+
+function concentrationRequiresSiphoningSpellAttack(
+  combatant: BattleCreatureState,
+): boolean {
+  const concentration = combatant.concentration;
+  if (concentration?.effectKind !== "spellEffect") return false;
+  const source = creatureRetainedSpellProcedureExecution(
+    combatant,
+    concentration.sourceProcedureRef,
+  );
+  return source !== undefined && spellAttackHasSiphoningRepeat(source);
+}
+
+function validateRetainedSiphoningSpellAttacks(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const combatant of retained.state.combatants.values()) {
+    const effects = combatant.activeEffects.filter(
+      (effect) => effect.kind === "spellSiphoningAttack",
+    );
+    if (effects.length > 1) {
+      return Result.fail(
+        "A saved caster has more than one siphoning spell attack.",
+      );
+    }
+    const [effect] = effects;
+    if (effect === undefined) {
+      if (concentrationRequiresSiphoningSpellAttack(combatant)) {
+        return Result.fail(
+          "A saved concentration is missing its siphoning spell attack.",
+        );
+      }
+      continue;
+    }
+    const decoded = decodeRetainedSiphoningSpellAttack(effect);
+    if (
+      Result.isFailure(decoded) ||
+      creatureSiphoningSpellAttackSource(combatant, decoded.success) ===
+        undefined
+    ) {
+      return Result.fail(
+        "A saved siphoning spell attack has an invalid casting source or duration.",
+      );
+    }
+  }
+  return Result.succeed(undefined);
+}
+
 function validateRetainedProcedureBindings(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
   for (const combatant of retained.state.combatants.values()) {
     if (combatant.origin.kind === "character") {
       const execution = combatant.origin.execution;
+      if (
+        !retainedMarkedSecondaryDamageSourceIsValid(
+          execution,
+          combatant.origin.classLevels,
+          retained.characters.get(combatant.combatantId),
+        )
+      )
+        return Result.fail(
+          "Saved marked secondary damage does not match the owning feature and its admitted mark casts.",
+        );
       if (
         !execution.procedureBindings.every((binding) =>
           battleProcedureExecutionRefOrdinalIsBefore(
@@ -621,6 +856,532 @@ function validateRetainedProcedureBindings(
   return Result.succeed(undefined);
 }
 
+type RetainedBattleState = BattleRuntimeSessionContinuation["state"];
+type RetainedInterruptFrame = RetainedBattleState["interruptStack"][number];
+
+function paidAttackHost(frame: RetainedInterruptFrame) {
+  if (frame.kind === "interruptCheckpoint") {
+    const checkpoint = frame.frame;
+    if (checkpoint.trigger === "attackDamage")
+      return checkpoint.continuation.participant;
+    if (checkpoint.trigger === "afterDamage")
+      return interruptedProcedureSubject(checkpoint.continuation);
+    return undefined;
+  }
+  if (frame.kind === "markedSecondaryAfterPrimary")
+    return frame.continuation.subject;
+  if ("continuation" in frame && frame.continuation.kind === "attackDamage")
+    return frame.continuation.participant;
+  return undefined;
+}
+
+function isPaidBonusAttackSubject(
+  subject: BattleSubject | undefined,
+): subject is Extract<
+  BattleSubject,
+  { tag: "bonusAction"; action: "offHandAttack" | "martialArtsUnarmedStrike" }
+> {
+  return (
+    subject?.tag === "bonusAction" &&
+    (subject.action === "offHandAttack" ||
+      subject.action === "martialArtsUnarmedStrike")
+  );
+}
+
+function retainedPaidBonusAttackMatchesTransaction(
+  state: RetainedBattleState,
+  transaction: RetainedTransactionLayer,
+): boolean {
+  const frame = state.interruptStack.at(-1);
+  if (
+    frame?.kind !== "interruptCheckpoint" ||
+    frame.frame.activeInterrupt !== undefined ||
+    transaction.frontier.kind !== "interruptDecision"
+  )
+    return true;
+  const subject = paidAttackHost(frame);
+  if (
+    subject === undefined ||
+    !(
+      isPaidBonusAttackSubject(subject) ||
+      isPaidBonusAttackSubject(transaction.subject)
+    )
+  )
+    return true;
+  return sameBattleSubject(subject, transaction.subject);
+}
+
+function deferredMarkedWorkForFrame(
+  frame: RetainedInterruptFrame,
+): BattleDeferredMarkedSecondaryDamage | undefined {
+  if (frame.kind === "attackDamageContinuationCunningStrike")
+    return frame.deferredMarkedSecondary;
+  if (frame.kind === "markedSecondaryAfterPrimary")
+    return frame.continuation.deferredMarkedSecondary;
+  if (frame.kind !== "interruptCheckpoint") return undefined;
+  const continuation = frame.frame.continuation;
+  return continuation.kind === "afterDamageSequence" ||
+    continuation.kind === "afterDamageSequenceWithPrimaryAttackFollowUp"
+    ? continuation.deferredMarkedSecondary
+    : undefined;
+}
+
+function transactionReplayValueKey(value: unknown): string {
+  function encode(entry: unknown): unknown {
+    if (entry instanceof Map)
+      return [
+        "map",
+        [...entry.entries()].map(([key, stored]) => [
+          encode(key),
+          encode(stored),
+        ]),
+      ];
+    if (entry instanceof Set) return ["set", [...entry].map(encode)];
+    if (Array.isArray(entry)) return ["array", entry.map(encode)];
+    if (typeof entry === "object" && entry !== null)
+      return [
+        "object",
+        Object.entries(entry)
+          .map(([key, stored]) => [key, encode(stored)] as const)
+          .sort(([left], [right]) => compareCodePoints(left, right)),
+      ];
+    return ["scalar", entry];
+  }
+  return canonicalStructuralKey(encode(value));
+}
+
+function sameReplayState(
+  left: RetainedBattleState,
+  right: RetainedBattleState,
+): boolean {
+  return (
+    left === right ||
+    transactionReplayValueKey(left) === transactionReplayValueKey(right)
+  );
+}
+
+function sameReplaySession(
+  left: BattleRuntimeSession,
+  right: BattleRuntimeSession,
+): boolean {
+  return (
+    left === right ||
+    (sameReplayState(left.state, right.state) &&
+      transactionReplayValueKey(left.context.characters) ===
+        transactionReplayValueKey(right.context.characters) &&
+      transactionReplayValueKey(left.context.statBlocks) ===
+        transactionReplayValueKey(right.context.statBlocks))
+  );
+}
+
+function retainedDeferredMarkedDamageIssue(
+  state: RetainedBattleState,
+): string | null {
+  for (const [index, frame] of state.interruptStack.entries()) {
+    const pending = deferredMarkedWorkForFrame(frame);
+    const admissionIssue = retainedMarkedFrameAdmissionIssue(
+      state,
+      frame,
+      pending,
+    );
+    if (admissionIssue !== null) return admissionIssue;
+    if (
+      pending !== undefined &&
+      !markedSecondaryWorkMatchesOwner(state, pending)
+    )
+      return "Saved marked damage work does not match its accepted occurrence and target.";
+    if (
+      frame.kind === "markedSecondaryAfterPrimary" &&
+      !retainedMarkedSecondaryHasOutstandingAnswer(state, frame, index)
+    )
+      return "Saved marked secondary lifecycle does not replay to an outstanding answer.";
+  }
+  return null;
+}
+
+function retainedMarkedFrameAdmissionIssue(
+  state: RetainedBattleState,
+  frame: RetainedInterruptFrame,
+  pending: ReturnType<typeof deferredMarkedWorkForFrame>,
+): string | null {
+  const paid = paidAttackHost(frame);
+  if (
+    isPaidBonusAttackSubject(paid) &&
+    !markedBonusAttackPaymentMatches(state, paid)
+  )
+    return "Saved damage checkpoint requires the owning paid Bonus Action attack.";
+  if (
+    frame.kind === "interruptCheckpoint" &&
+    !retainedMarkedPrimaryReactionMatches(state, frame.frame)
+  )
+    return "Saved marked damage work does not belong to its primary damage Reaction.";
+  if (
+    pending !== undefined &&
+    isPaidBonusAttackSubject(paid) &&
+    paid.actorId !== pending.ownerId
+  )
+    return "Saved marked damage work requires the owning paid Bonus Action attack.";
+  return null;
+}
+
+function retainedMarkedPrimaryReactionMatches(
+  state: RetainedBattleState,
+  checkpoint: Extract<
+    RetainedInterruptFrame,
+    { kind: "interruptCheckpoint" }
+  >["frame"],
+): boolean {
+  const { continuation } = checkpoint;
+  if (
+    continuation.kind !== "afterDamageSequence" &&
+    continuation.kind !== "afterDamageSequenceWithPrimaryAttackFollowUp"
+  )
+    return true;
+  const work = continuation.deferredMarkedSecondary;
+  return (
+    work === undefined ||
+    (checkpoint.trigger === "afterDamage" &&
+      checkpoint.damagedId === work.originalTargetId &&
+      checkpoint.damageSourceId === work.ownerId &&
+      markedSecondaryWorkMatchesOwner(state, work))
+  );
+}
+
+function retainedMarkedSecondaryHasOutstandingAnswer(
+  state: RetainedBattleState,
+  {
+    continuation,
+  }: Extract<RetainedInterruptFrame, { kind: "markedSecondaryAfterPrimary" }>,
+  index: number,
+): boolean {
+  if (continuation.events.length !== 0) return false;
+  const pending = resolveBattleSubject({
+    state: {
+      ...state,
+      interruptStack: state.interruptStack.slice(0, index + 1),
+    },
+    subject: continuation.subject,
+    fills: [],
+  });
+  return (
+    pending.tag === "needsHoles" &&
+    pending.frontier.kind === "holes" &&
+    pending.frontier.holes.every(belongsToMarkedSecondaryDamage)
+  );
+}
+
+function validateRetainedMartialArtsHealing(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const { origin } of retained.state.combatants.values()) {
+    if (origin.kind !== "character") continue;
+    const monk = origin.classLevels.find(
+      ({ className }) => className === "monk",
+    );
+    const dieSize =
+      monk === undefined
+        ? undefined
+        : martialArtsSrdDieSizeAtClassLevel(monk.level);
+    const mismatched = origin.execution.procedureBindings.some(
+      ({ procedure }) =>
+        procedure.kind === "unitFeature" &&
+        procedure.execution.kind === "selfBonusActionHealing" &&
+        procedure.execution.abilityHealing !== undefined &&
+        procedure.execution.dieSize !== dieSize,
+    );
+    if (mismatched)
+      return Result.fail(
+        "Saved Martial Arts healing die does not match the character's Monk level.",
+      );
+  }
+  return Result.succeed(undefined);
+}
+
+const isCreatureRevealEmission = Schema.is(CreatureRevealEmissionFactsSchema);
+
+type RevealPairState = BattleRuntimeSessionContinuation["state"];
+type StoredRevealEmitter = Extract<
+  RevealPairState["lightEmitters"][number],
+  { readonly revealEffectRef: BattleEffectExecutionRef }
+>;
+
+function validateRetainedCreatureRevealPairs(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  const { state } = retained;
+  const pairedRefs = new Set<BattleEffectExecutionRef>();
+  for (const emitter of state.lightEmitters) {
+    if (
+      emitter.kind !== "spellLightEmitter" ||
+      emitter.attachment.kind !== "combatant"
+    )
+      continue;
+    const sourceRequiresPair = spellOccurrenceSourceIncludesCreatureRevealPair(
+      state,
+      emitter,
+    );
+    if (emitter.revealEffectRef === undefined) {
+      if (sourceRequiresPair)
+        return Result.fail(
+          "Saved creature light is missing its paired reveal.",
+        );
+      continue;
+    }
+    if (
+      !sourceRequiresPair ||
+      !retainedRevealMatchesEmitter(state, emitter, pairedRefs)
+    )
+      return Result.fail(
+        "Saved creature light and reveal effects do not have a valid pairing.",
+      );
+    pairedRefs.add(emitter.revealEffectRef);
+  }
+  return validateRetainedUnpairedReveals(state, pairedRefs);
+}
+
+function retainedRevealMatchesEmitter(
+  state: RevealPairState,
+  emitter: StoredRevealEmitter,
+  pairedRefs: ReadonlySet<BattleEffectExecutionRef>,
+): boolean {
+  if (pairedRefs.has(emitter.revealEffectRef)) return false;
+  const holder = state.combatants.get(emitter.attachment.combatantId);
+  const reveal = holder?.activeEffects.find(
+    (effect) => effect.effectRef === emitter.revealEffectRef,
+  );
+  if (reveal?.kind !== "invisibleBenefitDenied") return false;
+  return (
+    creatureRevealEndsWithEmitter(reveal, emitter) &&
+    isCreatureRevealEmission({
+      emission: emitter.emission,
+      opaqueCoverInteraction: emitter.opaqueCoverInteraction,
+    })
+  );
+}
+
+function creatureRevealEndsWithEmitter(
+  reveal: Extract<
+    BattleActiveEffect,
+    { readonly kind: "invisibleBenefitDenied" }
+  >,
+  emitter: StoredRevealEmitter,
+): boolean {
+  return (
+    reveal.sourceProcedureRef === emitter.sourceProcedureRef &&
+    reveal.sourceCombatantId === emitter.sourceCombatantId &&
+    reveal.expiresAt.kind === "endOfTurn" &&
+    reveal.expiresAt.combatantId === emitter.sourceCombatantId &&
+    emitter.expiresAt.kind === "endOfTurn" &&
+    emitter.expiresAt.combatantId === reveal.expiresAt.combatantId &&
+    emitter.expiresAt.round === reveal.expiresAt.round
+  );
+}
+
+function validateRetainedUnpairedReveals(
+  state: RevealPairState,
+  pairedRefs: ReadonlySet<BattleEffectExecutionRef>,
+): Result.Result<void, string> {
+  for (const combatant of state.combatants.values()) {
+    for (const effect of combatant.activeEffects) {
+      if (
+        effect.kind !== "invisibleBenefitDenied" ||
+        pairedRefs.has(effect.effectRef)
+      ) {
+        continue;
+      }
+      const issue = unpairedRetainedRevealIssue(state, effect);
+      if (issue !== undefined) return Result.fail(issue);
+    }
+  }
+  return Result.succeed(undefined);
+}
+
+function unpairedRetainedRevealIssue(
+  state: RevealPairState,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "invisibleBenefitDenied" }
+  >,
+): string | undefined {
+  const source = spellProcedureBoundToOccurrenceSource(state, effect);
+  if (
+    source?.procedure !== "spellAttackDamage" ||
+    !source.postDamageRiders.some(
+      ({ kind }) => kind === "invisibleBenefitDenied",
+    )
+  )
+    return "Saved creature reveal effect has no admitted source.";
+  return spellAttackRidersIncludeCreatureRevealPair(source.postDamageRiders)
+    ? "Saved creature reveal effect is missing its paired light."
+    : undefined;
+}
+
+function validateRetainedSiphoningAttackHitCheckpoints(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const entry of retained.state.interruptStack) {
+    if (entry.kind !== "interruptCheckpoint") continue;
+    const issue = retainedSiphoningAttackHitCheckpointIssue(
+      retained.state,
+      entry.frame,
+    );
+    if (issue !== null) return Result.fail(issue);
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedSiphoningAttackHitCheckpointIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  frame: BattleInterruptCheckpoint,
+): string | null {
+  const continuation = frame.continuation;
+  if (continuation.kind !== "replay") return null;
+  const checkpoint = continuation.siphoningSpellCastCommitCheckpoint;
+  const cast = retainedSiphoningAttackHitCast(state, frame);
+  if (cast === undefined) {
+    return checkpoint === undefined
+      ? null
+      : "A saved paid siphoning checkpoint has no owning attack-hit cast.";
+  }
+  if (checkpoint === undefined) {
+    return "A saved attack-hit cast is missing its paid siphoning checkpoint.";
+  }
+  return retainedSiphoningAttackHitPaymentIssue(
+    state,
+    continuation,
+    cast,
+    checkpoint,
+  );
+}
+
+function retainedSiphoningAttackHitPaymentIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  continuation: Extract<
+    BattleInterruptCheckpoint["continuation"],
+    { readonly kind: "replay" }
+  >,
+  cast: NonNullable<ReturnType<typeof retainedSiphoningAttackHitCast>>,
+  checkpoint: BattleSiphoningSpellCastCommitCheckpoint,
+): string | null {
+  if (
+    !siphoningCheckpointMatchesCast(checkpoint, cast.subject) ||
+    continuation.spatialMeleeSpellAttackProxyCommitCheckpoint !== undefined
+  ) {
+    return "A saved paid siphoning checkpoint belongs to a different cast.";
+  }
+  if (
+    cast.source.resource.tag === "spellSlot" &&
+    !hasCommittedSiphoningSpellSlot(state, checkpoint.actorId)
+  ) {
+    return "A saved paid siphoning checkpoint lacks the committed spell slot.";
+  }
+  return retainedSiphoningMetamagicIssue(
+    cast.actor,
+    cast.subject.metamagic ?? [],
+    continuation.fills,
+    checkpoint,
+  );
+}
+
+function siphoningCheckpointMatchesCast(
+  checkpoint: BattleSiphoningSpellCastCommitCheckpoint,
+  subject: Extract<
+    BattleSubject,
+    { readonly tag: "actionSpell" | "bonusActionSpell" }
+  >,
+): boolean {
+  return (
+    checkpoint.kind === "siphoningSpellCastCommitApplied" &&
+    checkpoint.actorId === subject.actorId &&
+    checkpoint.sourceProcedureRef === subject.procedureRef
+  );
+}
+
+function hasCommittedSiphoningSpellSlot(
+  state: BattleRuntimeSessionContinuation["state"],
+  actorId: BattleSiphoningSpellCastCommitCheckpoint["actorId"],
+): boolean {
+  return state.currentTurnResources.spellSlotUsesThisTurn.some(
+    (use) => use.kind === "committed" && use.combatantId === actorId,
+  );
+}
+
+function retainedSiphoningAttackHitCast(
+  state: BattleRuntimeSessionContinuation["state"],
+  frame: BattleInterruptCheckpoint,
+) {
+  if (frame.trigger !== "attackHit" || frame.continuation.kind !== "replay")
+    return undefined;
+  const { subject } = frame.continuation;
+  if (
+    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
+    subject.mode.tag !== "cast" ||
+    subject.actorId !== frame.attackerId ||
+    frame.continuation.glyphStoredSpellReleaseReplay !== undefined
+  )
+    return undefined;
+  return retainedSiphoningCasterAndSource(state, subject);
+}
+
+function retainedSiphoningCasterAndSource<
+  Subject extends Extract<
+    BattleSubject,
+    { readonly tag: "actionSpell" | "bonusActionSpell" }
+  >,
+>(state: BattleRuntimeSessionContinuation["state"], subject: Subject) {
+  const actor = state.combatants.get(subject.actorId);
+  if (actor === undefined) return undefined;
+  const source = creatureRetainedSpellProcedureExecution(
+    actor,
+    subject.procedureRef,
+  );
+  return source !== undefined && spellAttackHasSiphoningRepeat(source)
+    ? { actor, subject, source }
+    : undefined;
+}
+
+function retainedSiphoningMetamagicIssue(
+  actor: BattleCreatureState,
+  castChoices: readonly Pick<
+    BattleSiphoningSpellCastCommitCheckpoint["paidMetamagicApplications"][number],
+    "effectKind"
+  >[],
+  fills: readonly BattleFill[],
+  checkpoint: BattleSiphoningSpellCastCommitCheckpoint,
+): string | null {
+  const selectedKinds = castChoices.map((choice) => choice.effectKind);
+  if (
+    fills.some(
+      (fill) =>
+        fill.kind === "attackRoll" &&
+        fill.value.d20TestRerolls?.some(
+          (decision) =>
+            decision.effectKind === SEEKING_METAMAGIC_EFFECT_KIND &&
+            decision.kind !== "decline",
+        ),
+    )
+  )
+    selectedKinds.push(SEEKING_METAMAGIC_EFFECT_KIND);
+
+  const knownOptions =
+    actor.origin.kind === "character"
+      ? (actor.origin.metamagic?.knownOptions ?? [])
+      : [];
+  return checkpoint.paidMetamagicApplications.length === selectedKinds.length &&
+    checkpoint.paidMetamagicApplications.every(
+      (application, index) =>
+        application.effectKind === selectedKinds[index] &&
+        knownOptions.some(
+          (option) =>
+            option.effectKind === application.effectKind &&
+            option.sorceryPointCost === application.sorceryPointCost &&
+            option.stackingMode === application.stackingMode,
+        ),
+    )
+    ? null
+    : "A saved paid siphoning checkpoint contradicts its accepted Metamagic choices.";
+}
+
 function validateRetainedSession(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
@@ -629,7 +1390,52 @@ function validateRetainedSession(
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
+    const deferredMarkedIssue = retainedDeferredMarkedDamageIssue(
+      retained.state,
+    );
+    if (deferredMarkedIssue !== null)
+      return yield* Result.fail(deferredMarkedIssue);
+    yield* validateRetainedMarkedCheckpoints(retained.state);
+    yield* validateRetainedMartialArtsHealing(retained);
+    yield* validateRetainedCreatureRevealPairs(retained);
+    yield* validateRetainedSiphoningSpellAttacks(retained);
+    yield* validateRetainedSiphoningAttackHitCheckpoints(retained);
   });
+}
+
+function validateRetainedMarkedCheckpoints(
+  state: RetainedBattleState,
+): Result.Result<void, string> {
+  for (const [index, frame] of state.interruptStack.entries()) {
+    if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
+    if (
+      !supportsMarkedAttackDamageContinuation(state, frame.continuation) ||
+      !frame.acceptedFills.every(belongsToMarkedSecondaryDamage)
+    )
+      return Result.fail(
+        "Saved marked damage checkpoint requires an eligible attack and its own answers.",
+      );
+    const checkpoint = {
+      ...state,
+      interruptStack: state.interruptStack.slice(0, index + 1),
+    };
+    const pending = resolveBattleSubject({
+      state: checkpoint,
+      subject: frame.continuation.participant,
+      fills: [],
+    });
+    if (
+      pending.tag !== "needsHoles" ||
+      pending.frontier.kind !== "holes" ||
+      !pending.frontier.holes.every((hole) =>
+        belongsToMarkedSecondaryDamage(hole),
+      )
+    )
+      return Result.fail(
+        "Saved marked damage answers do not replay to an outstanding secondary damage choice.",
+      );
+  }
+  return Result.succeed(undefined);
 }
 
 function restoreContinuationCheckpoints(
@@ -786,7 +1592,7 @@ export function restoreBattleRuntimeContinuation(
           : resolvePendingTransactionSubject({
               transaction: { baseSession, currentSession },
               subject: retained.subject,
-              fills: retained.fills,
+              acceptedFills: retained.fills,
               ...optionalProperty("statBlockCatalog", statBlockCatalog),
             });
       if (resolved === null || resolved.tag !== "needsHoles")
@@ -800,6 +1606,7 @@ export function restoreBattleRuntimeContinuation(
         restoreRetainedTransactionFrontier({
           retained: retained.frontier,
           derived: frontier.success,
+          subject: retained.subject,
         }),
         () =>
           `Saved ${retained.frontier.kind} transaction derived ${frontier.success.kind} for ${retained.subject.tag}; checkpoint stack ${currentSession.state.interruptStack.length}.`,
@@ -873,6 +1680,21 @@ export function restoreBattleRuntimeContinuation(
         const { baseSession, currentSession } =
           yield* restoreLayerSessions(retained);
         yield* validateLayerInputs(retained);
+        yield* validateRetainedHeldChargePayment(
+          retained,
+          baseSession,
+          currentSession,
+        );
+        if (
+          !retainedPaidBonusAttackMatchesTransaction(
+            currentSession.state,
+            retained,
+          )
+        )
+          return yield* Result.fail(
+            "Saved paid Bonus Action checkpoint differs from its owning attack transaction.",
+          );
+
         const completion = yield* restoreLayerCompletion(retained.completion);
         const frontier = yield* restoreLayerFrontier(
           retained,
@@ -888,19 +1710,109 @@ export function restoreBattleRuntimeContinuation(
         );
       });
     }
-    const pending =
-      continuation.pending === null
-        ? null
-        : yield* restoreLayer(continuation.pending);
-    if (pending !== null && pending.currentSession !== session)
-      return yield* Result.fail(
-        "The saved pending transaction belongs to a different session.",
+    if (continuation.pending !== null) {
+      const { rootSession, operations } = yield* restorePendingReplayRoot(
+        continuation.pendingReplay,
+        sessions,
+        session,
       );
-    return {
-      session,
-      transaction: pending === null ? null : pending.transaction,
-    };
+      const pending = yield* restoreLayer(continuation.pending);
+      if (pending.currentSession !== session)
+        return yield* Result.fail(
+          "The saved pending transaction belongs to a different session.",
+        );
+      return yield* replayPendingTransaction({
+        continuation,
+        rootSession,
+        operations,
+        ...optionalProperty("statBlockCatalog", statBlockCatalog),
+      });
+    }
+    if (continuation.pendingReplay !== null)
+      return yield* Result.fail(
+        "Saved Battle has orphaned transaction inputs.",
+      );
+    if (settledStateIssue(session) !== undefined)
+      return yield* Result.fail(UNSETTLED_BATTLE_REQUIRES_TRANSACTION);
+    return { session, transaction: null };
   });
+}
+
+function restorePendingReplayRoot(
+  replay: BattleRuntimeContinuation["pendingReplay"],
+  sessions: readonly BattleRuntimeSession[],
+  session: BattleRuntimeSession,
+): Result.Result<PendingTransactionReplay<BattleRuntimeSession>, string> {
+  if (replay == null || replay.operations.length === 0)
+    return Result.fail(
+      "Saved pending Battle transaction has no owning inputs.",
+    );
+  const rootSession = sessions[replay.rootSession];
+  if (
+    rootSession === undefined ||
+    rootSession.state.battleId !== session.state.battleId
+  )
+    return Result.fail(
+      "Saved pending Battle transaction predecessor is absent.",
+    );
+  if (settledStateIssue(rootSession) !== undefined)
+    return Result.fail(
+      "Saved pending Battle transaction did not start at a settled point.",
+    );
+  return Result.succeed({ rootSession, operations: replay.operations });
+}
+
+function replayPendingTransaction(input: {
+  readonly continuation: BattleRuntimeContinuation;
+  readonly rootSession: BattleRuntimeSession;
+  readonly operations: ReadonlyNonEmptyArray<PendingTransactionOperation>;
+  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
+}): Result.Result<
+  {
+    readonly session: BattleRuntimeSession;
+    readonly transaction: BattlePendingTransaction;
+  },
+  string
+> {
+  let session = input.rootSession;
+  let transaction: BattlePendingTransaction | null = null;
+  const catalog = optionalProperty("statBlockCatalog", input.statBlockCatalog);
+  for (const operation of input.operations) {
+    const step: BattleRuntimeTransactionResult =
+      operation.kind === "creatureFalls"
+        ? settleCreatureFallsRuntimeTransaction({
+            ...operation,
+            session,
+            transaction,
+            ...catalog,
+          })
+        : settleBattleRuntimeTransaction({
+            operation,
+            session,
+            transaction,
+            ...catalog,
+          });
+    if (step.tag !== "needsHoles")
+      return Result.fail(
+        "Saved pending Battle transaction does not replay to an input frontier.",
+      );
+    session = step.resolution.session;
+    transaction = step.transaction;
+  }
+  if (transaction === null)
+    return Result.fail(
+      "Saved pending Battle transaction has no owning inputs.",
+    );
+  const retained = retainBattleRuntimeContinuation(session, transaction);
+  if (
+    Result.isFailure(retained) ||
+    transactionReplayValueKey(retained.success) !==
+      transactionReplayValueKey(input.continuation)
+  )
+    return Result.fail(
+      "Saved pending Battle transaction differs from its replayed predecessor.",
+    );
+  return Result.succeed({ session, transaction });
 }
 
 export type BattleRuntimeTransactionOperation =
@@ -1209,8 +2121,34 @@ export type BattlePendingTransactionReplayContextCompatibility =
     }
   | {
       readonly tag: "incompatible";
-      readonly field: keyof BattlePendingTransactionPrivateReplayContext;
+      readonly field:
+        | keyof BattlePendingTransactionPrivateReplayContext
+        | "pendingReplay";
     };
+
+function sameReplayInputs(
+  left: readonly unknown[],
+  right: readonly unknown[],
+): boolean {
+  return (
+    transactionReplayValueKey(left) === transactionReplayValueKey(right) &&
+    transactionReplayValueKey(retainContinuationAttackRollSources(left)) ===
+      transactionReplayValueKey(retainContinuationAttackRollSources(right))
+  );
+}
+
+function sameOwnedPendingReplay(
+  left: PendingTransactionReplay<BattleRuntimeSession> | undefined,
+  right: PendingTransactionReplay<BattleRuntimeSession> | undefined,
+): boolean {
+  return (
+    left === right ||
+    (left !== undefined &&
+      right !== undefined &&
+      left.rootSession === right.rootSession &&
+      sameReplayInputs(left.operations, right.operations))
+  );
+}
 
 const privateReplayContextComparators = {
   baseSession: (left, right) =>
@@ -1295,6 +2233,13 @@ export function battlePendingTransactionReplayContextCompatibility(input: {
     const field = compare(left.value, right.value);
     if (field !== null) return { tag: "incompatible", field };
   }
+  if (
+    !sameOwnedPendingReplay(
+      pendingTransactionReplay.get(input.left.transaction),
+      pendingTransactionReplay.get(input.right.transaction),
+    )
+  )
+    return { tag: "incompatible", field: "pendingReplay" };
   return { tag: "compatible" };
 }
 
@@ -1364,7 +2309,7 @@ function createBattlePendingTransaction(input: {
       baseSession: input.baseSession,
       currentSession: input.currentSession,
       subject: ownedFrozenClone(input.subject),
-      fills: ownedFrozenClone(input.fills),
+      fills: cloneOwnedReplayInputs(input.fills),
       frontier: ownedFrozenClone(input.frontier),
       checkpointOwnership,
       completion: input.completion,
@@ -1415,6 +2360,16 @@ function ownedFrozenClone<T>(value: T): T {
   return deepFreeze(structuredClone(value));
 }
 
+function cloneOwnedReplayInputs<T>(inputs: T): T {
+  const owned = ownedFrozenClone({
+    inputs,
+    attackRollTableSources: retainContinuationAttackRollSources([inputs]),
+  });
+  for (const source of owned.attackRollTableSources)
+    retainAdmittedAttackRollTableSource(source.roll, source.source);
+  return owned.inputs;
+}
+
 function deepFreeze<T>(value: T, seen = new WeakSet<object>()): T {
   if (!isDeepFreezable(value)) return value;
   if (seen.has(value)) return value;
@@ -1450,6 +2405,50 @@ function completionForSubject(
     : { kind: "refreshParentFrontier", parent };
 }
 
+function rememberPendingTransactionStep(
+  input: {
+    readonly session: BattleRuntimeSession;
+    readonly transaction: BattlePendingTransaction | null;
+  },
+  operation: PendingTransactionOperation,
+  result: BattleRuntimeTransactionResult,
+): BattleRuntimeTransactionResult {
+  if (result.tag !== "needsHoles" && result.tag !== "invalid") return result;
+  const next = result.transaction;
+  if (
+    next === null ||
+    next === input.transaction ||
+    pendingTransactionReplay.has(next)
+  )
+    return result;
+  const replay = appendPendingReplayOperation(
+    input.session,
+    input.transaction,
+    operation,
+  );
+  if (replay !== undefined) pendingTransactionReplay.set(next, replay);
+  return result;
+}
+
+function appendPendingReplayOperation(
+  session: BattleRuntimeSession,
+  transaction: BattlePendingTransaction | null,
+  operation: PendingTransactionOperation,
+): PendingTransactionReplay<BattleRuntimeSession> | undefined {
+  const previous =
+    transaction === null
+      ? undefined
+      : pendingTransactionReplay.get(transaction);
+  if (transaction !== null && previous === undefined) return undefined;
+  const owned = cloneOwnedReplayInputs(operation);
+  const operations: ReadonlyNonEmptyArray<PendingTransactionOperation> =
+    previous === undefined ? [owned] : [...previous.operations, owned];
+  return {
+    rootSession: previous?.rootSession ?? session,
+    operations: Object.freeze(operations),
+  };
+}
+
 export function settleBattleRuntimeTransaction(input: {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
@@ -1476,6 +2475,22 @@ export function settleBattleRuntimeTransaction(input: {
       input.transaction,
     );
   }
+  const { operation } = operationAdmission;
+  if (operation.kind === "ordinarySubject") {
+    const issue = heldChargeActivationSubmissionIssue(
+      operation.subject,
+      operation.fills,
+    );
+    if (issue !== null) {
+      return transactionInvalidResult(
+        invalidTransactionRetryResolution(input.session, input.transaction, {
+          reason: "invalidFill",
+          message: issue,
+        }),
+        input.transaction,
+      );
+    }
+  }
   const resolution = rebaseResolutionToSession(
     resolveOperation({
       ...input,
@@ -1484,21 +2499,25 @@ export function settleBattleRuntimeTransaction(input: {
     }),
     input.session,
   );
-  return settleValidatedBattleRuntimeResolution({
-    ...input,
-    resolution,
-    pendingData: transactionValidation.success,
-  });
+  return rememberPendingTransactionStep(
+    input,
+    operationAdmission.operation,
+    settleValidatedBattleRuntimeResolution({
+      ...input,
+      resolution,
+      pendingData: transactionValidation.success,
+    }),
+  );
 }
 
 /** Settle the production Creature Falls resolution bound to its witnesses. */
-export function settleCreatureFallsRuntimeTransaction(input: {
-  readonly session: BattleRuntimeSession;
-  readonly transaction: BattlePendingTransaction | null;
-  readonly fallingCreatureId: CombatantId;
-  readonly reactionSpellTargetFacts: readonly BattleFallingCreatureMitigationTriggerFact[];
-  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-}): BattleRuntimeTransactionResult {
+export function settleCreatureFallsRuntimeTransaction(
+  input: {
+    readonly session: BattleRuntimeSession;
+    readonly transaction: BattlePendingTransaction | null;
+    readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
+  } & CreatureFallsTransactionInput,
+): BattleRuntimeTransactionResult {
   const subject: Extract<
     BattleSubject,
     { readonly tag: "runtimeCommand"; readonly command: "creatureFalls" }
@@ -1508,7 +2527,7 @@ export function settleCreatureFallsRuntimeTransaction(input: {
     command: "creatureFalls",
     fallingCreatureId: input.fallingCreatureId,
   };
-  return settleBoundBattleRuntimeResolution({
+  const result = settleBoundBattleRuntimeResolution({
     session: input.session,
     transaction: input.transaction,
     operation: { kind: "ordinarySubject", subject, fills: [] },
@@ -1519,6 +2538,15 @@ export function settleCreatureFallsRuntimeTransaction(input: {
     }),
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
   });
+  return rememberPendingTransactionStep(
+    input,
+    {
+      kind: "creatureFalls",
+      fallingCreatureId: input.fallingCreatureId,
+      reactionSpellTargetFacts: input.reactionSpellTargetFacts,
+    },
+    result,
+  );
 }
 
 function settleBoundBattleRuntimeResolution(input: {
@@ -1564,9 +2592,19 @@ function settleValidatedBattleRuntimeResolution(input: {
     Match.when({ tag: "invalid" }, (invalid) =>
       invalidTransactionWithRetryOwner(input, invalid),
     ),
-    Match.when({ tag: "needsHoles" }, (needsHoles) =>
-      transactionNeedsHolesResult(input, needsHoles),
-    ),
+    Match.when({ tag: "needsHoles" }, (needsHoles) => {
+      const pending = input.pendingData;
+      if (
+        pending !== null &&
+        unchangedOrdinaryFrontier(pending, input.operation, needsHoles)
+      )
+        return projectPendingTransactionFrontier(
+          { ...needsHoles, session: pending.currentSession },
+          pending.transaction,
+          pending.fills,
+        );
+      return transactionNeedsHolesResult(input, needsHoles);
+    }),
     Match.when({ tag: "resolved" }, (resolved) =>
       settleResolvedTransaction({
         resolution: resolved,
@@ -1624,7 +2662,11 @@ function invalidTransactionWithRetryOwner(
   );
   return Result.isFailure(transaction)
     ? transactionDefectResult(resolution, transaction.failure)
-    : transactionInvalidResult(resolution, transaction.success.transaction);
+    : rememberPendingTransactionStep(
+        input,
+        acceptedOperation,
+        transactionInvalidResult(resolution, transaction.success.transaction),
+      );
 }
 
 function acceptedOperationBeforeInvalid(input: {
@@ -1719,11 +2761,8 @@ function resolveOperation(input: {
             return resolvePendingTransactionSubject({
               transaction: pending,
               subject: pending.subject,
-              fills: fillsAnsweringPendingFrontier(
-                pending.fills,
-                fills,
-                pending.frontier,
-              ),
+              acceptedFills: pending.fills,
+              answer: { submitted: fills, frontier: pending.frontier },
               ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
             });
           }
@@ -1749,14 +2788,79 @@ function resolvePendingTransactionSubject(input: {
     "baseSession" | "currentSession"
   >;
   readonly subject: BattleSubject;
-  readonly fills: readonly BattleFill[];
+  readonly acceptedFills: readonly BattleFill[];
+  readonly answer?: {
+    readonly submitted: readonly BattleFill[];
+    readonly frontier: BattlePendingTransactionFrontier;
+  };
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }) {
-  return resolveBattleRuntimeSubject({
-    session: battleTransactionReplaySession(input.transaction),
+  const session = battleTransactionReplaySession(input.transaction);
+  const submitted = input.answer?.submitted ?? [];
+  const accepted =
+    input.answer === undefined
+      ? input.acceptedFills
+      : pendingFrontierRetainedPrefix(
+          input.acceptedFills,
+          submitted,
+          input.answer.frontier,
+        );
+  return resolveBattleRuntimeSubjectForReplay({
+    session,
     subject: input.subject,
-    fills: input.fills,
+    fills: preparePendingSubjectFills({
+      session,
+      subject: input.subject,
+      accepted,
+      submitted,
+    }),
     ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
+  });
+}
+
+function preparePendingSubjectFills(input: {
+  readonly session: BattleRuntimeSession;
+  readonly subject: BattleSubject;
+  readonly accepted: readonly BattleFill[];
+  readonly submitted: readonly BattleFill[];
+}): readonly BattleFill[] {
+  const frame = input.session.state.interruptStack.at(-1);
+  if (
+    frame?.kind === "attackDamageContinuationMarkedSecondary" &&
+    sameBattleSubject(frame.continuation.participant, input.subject)
+  ) {
+    return appendFills(
+      input.accepted.filter(belongsToMarkedSecondaryDamage),
+      input.submitted,
+    );
+  }
+  const accepted =
+    frame?.kind === "markedSecondaryAfterPrimary" &&
+    sameBattleSubject(frame.continuation.subject, input.subject)
+      ? withoutConsumedPrimaryCunningAnswers(
+          frame.continuation.deferredMarkedSecondary,
+          input.accepted,
+        )
+      : input.accepted;
+  return appendFills(accepted, input.submitted);
+}
+
+function withoutConsumedPrimaryCunningAnswers(
+  work: BattleDeferredMarkedSecondaryDamage,
+  accepted: readonly BattleFill[],
+): readonly BattleFill[] {
+  const offset = deferredMarkedDamageAnswerOffset(work, accepted);
+  if (offset === null) return accepted;
+  const consumed = new Set<BattleFill["holeId"]>();
+  return accepted.filter((fill, index) => {
+    if (
+      index < offset ||
+      !isCunningStrikeAfterDamageAnswer(fill) ||
+      consumed.has(fill.holeId)
+    )
+      return true;
+    consumed.add(fill.holeId);
+    return false;
   });
 }
 
@@ -1779,7 +2883,10 @@ function validateTransaction(input: {
   BattlePendingTransactionData | null,
   BattleRuntimeTransactionDefect
 > {
-  if (input.transaction === null) return Result.succeed(null);
+  if (input.transaction === null) {
+    const issue = settledStateIssue(input.session);
+    return issue === undefined ? Result.succeed(null) : Result.fail(issue);
+  }
   const data = lookupBattleRuntimeTransaction(input.transaction);
   if (Option.isNone(data)) return Result.fail({ tag: "foreignTransaction" });
   return data.value.currentSession === input.session
@@ -1800,6 +2907,83 @@ function rebaseResolutionToSession(
           resolution.session.state,
         ),
       };
+}
+
+function unchangedOrdinaryFrontier(
+  pending: BattlePendingTransactionData,
+  operation: BattleRuntimeTransactionOperation,
+  resolution: NeedsHolesResolution,
+): boolean {
+  if (
+    operation.kind !== "ordinarySubject" ||
+    resolution.markedSecondaryOutcome !== undefined ||
+    pending.frontier.kind !== "ordinaryHoles" ||
+    resolution.envelope.frontier.kind !== "holes" ||
+    !sameBattleSubject(
+      pending.subject,
+      resolution.envelope.frontier.replaySubject,
+    )
+  )
+    return false;
+  if (!sameReplaySession(pending.currentSession, resolution.session))
+    return false;
+  if (
+    !ordinaryFrontierFillsUnchanged(
+      pending.fills,
+      operation.fills,
+      pending.frontier,
+    )
+  )
+    return false;
+  return (
+    sameDerivedTransactionFrontier(pending.frontier, resolution) &&
+    sameNominalInterruptCheckpoints(pending.currentSession, resolution.session)
+  );
+}
+
+function sameDerivedTransactionFrontier(
+  pending: BattlePendingTransactionFrontier,
+  resolution: NeedsHolesResolution,
+): boolean {
+  const frontier = battlePendingTransactionFrontierForResolution(resolution);
+  return (
+    Result.isSuccess(frontier) &&
+    transactionReplayValueKey(frontier.success) ===
+      transactionReplayValueKey(pending)
+  );
+}
+
+function ordinaryFrontierFillsUnchanged(
+  previous: readonly BattleFill[],
+  submitted: readonly BattleFill[],
+  frontier: Extract<
+    BattlePendingTransactionFrontier,
+    { readonly kind: "ordinaryHoles" }
+  >,
+): boolean {
+  return (
+    submitted.length === 0 ||
+    sameReplayInputs(
+      previous,
+      fillsAnsweringPendingFrontier(previous, submitted, frontier),
+    )
+  );
+}
+
+function sameNominalInterruptCheckpoints(
+  currentSession: BattleRuntimeSession,
+  resolvedSession: BattleRuntimeSession,
+): boolean {
+  const current = currentSession.state.interruptStack;
+  return resolvedSession.state.interruptStack.every((frame, index) => {
+    if (frame.kind !== "interruptCheckpoint") return true;
+    const owner = current[index];
+    return (
+      owner?.kind === "interruptCheckpoint" &&
+      interruptCheckpointIdentity(owner.frame) ===
+        interruptCheckpointIdentity(frame.frame)
+    );
+  });
 }
 
 function transactionNeedsHolesResult(
@@ -2025,21 +3209,29 @@ function battlePendingTransactionFrontierForResolution(
 function restoreRetainedTransactionFrontier(input: {
   readonly retained: RetainedTransactionFrontier;
   readonly derived: BattlePendingTransactionFrontier;
+  readonly subject: BattleSubject;
 }): Result.Result<
   BattlePendingTransactionFrontier,
   { readonly tag: "frontierKindMismatch" }
 > {
-  return Match.value(input.derived).pipe(
+  const { retained, derived, subject } = input;
+  if (isHeldChargeActivationSubject(subject)) {
+    return retained.kind === "heldChargeRoll" &&
+      derived.kind === "ordinaryHoles" &&
+      derived.holes.length === 1 &&
+      derived.holes[0].kind === "rolledDice" &&
+      retained.holeId === derived.holes[0].holeId
+      ? Result.succeed(derived)
+      : Result.fail({ tag: "frontierKindMismatch" });
+  }
+  return Match.value(derived).pipe(
     Match.when({ kind: "ordinaryHoles" }, (derived) =>
-      input.retained.kind === "ordinaryHoles"
-        ? Result.succeed({
-            ...derived,
-            continuation: input.retained.continuation,
-          })
+      retained.kind === "ordinaryHoles"
+        ? Result.succeed({ ...derived, continuation: retained.continuation })
         : Result.fail({ tag: "frontierKindMismatch" as const }),
     ),
     Match.when({ kind: "interruptDecision" }, (derived) =>
-      input.retained.kind === "interruptDecision"
+      retained.kind === "interruptDecision"
         ? Result.succeed(derived)
         : Result.fail({ tag: "frontierKindMismatch" as const }),
     ),
@@ -2527,6 +3719,12 @@ function resumePendingLayer(input: {
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): ResumePendingLayerResult {
   const data = input.data;
+  const fills = preparePendingSubjectFills({
+    session: input.resolution.session,
+    subject: data.subject,
+    accepted: data.fills,
+    submitted: [],
+  });
   const currentCheckpoint = currentInterruptCheckpoint(
     input.resolution.session.state,
   );
@@ -2535,13 +3733,13 @@ function resumePendingLayer(input: {
       ? resolveBattleRuntimeSubject({
           session: input.resolution.session,
           subject: data.subject,
-          fills: data.fills,
+          fills,
           ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
         })
       : resolveBattleRuntimeSubjectForReplay({
           session: input.resolution.session,
           subject: data.subject,
-          fills: data.fills,
+          fills,
           handledInterruptOccurrence:
             handledInterruptOccurrenceForCheckpoint(currentCheckpoint),
           ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
@@ -2743,19 +3941,25 @@ function fillsAnsweringPendingFrontier(
   submitted: readonly BattleFill[],
   frontier: BattlePendingTransactionFrontier,
 ): readonly BattleFill[] {
-  if (frontier.kind !== "ordinaryHoles") {
-    return appendFills(accepted, submitted);
-  }
+  return appendFills(
+    pendingFrontierRetainedPrefix(accepted, submitted, frontier),
+    submitted,
+  );
+}
+
+function pendingFrontierRetainedPrefix(
+  accepted: readonly BattleFill[],
+  submitted: readonly BattleFill[],
+  frontier: BattlePendingTransactionFrontier,
+): readonly BattleFill[] {
+  if (frontier.kind !== "ordinaryHoles") return accepted;
   const askedHoleIds = new Set(frontier.holes.map((hole) => hole.holeId));
   const answeredHoleIds = new Set(
     submitted
       .map((fill) => fill.holeId)
       .filter((holeId) => askedHoleIds.has(holeId)),
   );
-  return appendFills(
-    accepted.filter((fill) => !answeredHoleIds.has(fill.holeId)),
-    submitted,
-  );
+  return accepted.filter((fill) => !answeredHoleIds.has(fill.holeId));
 }
 
 export const PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE =

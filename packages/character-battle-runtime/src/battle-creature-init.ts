@@ -37,6 +37,7 @@ import {
   characterBuildFeatureUnitIds,
   characterBuildHitPoints,
   characterBuildProficiencies,
+  ownedItemChargePoolDefinition,
   characterBuildSorcererFontOfMagicFacts,
   characterBuildSorcererMetamagicFacts,
   characterBuildSpeciesLineageTraitProjection,
@@ -335,6 +336,47 @@ function characterWeaponAndSupportAdmission(input: {
   });
 }
 
+function heldItemChargePoolInitFromBuild(
+  input: Pick<CharacterBuildCreatureInput, "build"> & {
+    readonly unitLibrary: UnitCatalog;
+  },
+  held: CharacterBattleCreatureInit["selectedLoadout"]["heldItem"],
+): Result.Result<
+  Pick<CharacterBattleCreatureInit, "heldItemChargePool">,
+  BattleCreatureInitIssue
+> {
+  if (held === undefined) return Result.succeed({});
+
+  const owned = input.build.equipment.owned.find(
+    (item) =>
+      item.kind === "itemInstance" && item.instanceId === held.instanceId,
+  );
+  if (owned?.kind !== "itemInstance") {
+    return battleCreatureInitIssue(
+      `Held item instance ${held.instanceId} is not owned.`,
+    );
+  }
+  const definition = input.unitLibrary.getUnit(owned.definitionId);
+  if (Option.isNone(definition)) {
+    return battleCreatureInitIssue(`Unknown Unit: ${owned.definitionId}.`);
+  }
+  const admitted = ownedItemChargePoolDefinition(definition.value);
+  if (
+    admitted === undefined ||
+    owned.remaining > admitted.mechanics.pool.cap.uses
+  ) {
+    return battleCreatureInitIssue(
+      `Held item instance ${held.instanceId} has no supported charge pool.`,
+    );
+  }
+  return Result.succeed({
+    heldItemChargePool: {
+      ...admitted,
+      remaining: resourceCount(owned.remaining),
+    },
+  });
+}
+
 export function battleCreatureInitFromCharacterBuild(
   input: CharacterBuildCreatureInput & {
     readonly unitLibrary: UnitCatalog;
@@ -475,6 +517,10 @@ export function battleCreatureInitFromCharacterBuild(
       build: input.build,
       unitLibrary: input.unitLibrary,
     });
+    const heldItemPoolInit = yield* heldItemChargePoolInitFromBuild(
+      input,
+      selectedLoadout.heldItem,
+    );
     const unitFeatures = yield* characterBattleFeatures(
       input.build,
       input.unitLibrary,
@@ -571,6 +617,7 @@ export function battleCreatureInitFromCharacterBuild(
           ? {}
           : { zeroHpLifecycle: input.zeroHpLifecycle }),
         selectedLoadout,
+        ...heldItemPoolInit,
         weaponMasteries: weaponMasteries.success,
         invocationFeatures: characterInvocationFeatures(input.build),
         attack: weaponAttackOptions.attack,
@@ -1203,19 +1250,13 @@ function characterBattlePersistedUsesRemaining(
 
   const freeCastGrants = supportedClassFeatureSpellFreeCastGrantsForUnit(unit);
   if (freeCastGrants !== null) {
-    const expended =
-      resourceExpenditures.find(
-        (expenditure) =>
-          expenditure.tag === "spellAccessFreeCast" &&
-          expenditure.sourceUnitId === unit.id &&
-          expenditure.spellId === freeCastGrants.profile.spellId,
-      )?.expended ?? 0;
-    if (expended > freeCastGrants.freeCastGrant.count) {
-      return battleCreatureInitIssue(
-        "Spell Access free-cast expenditure exceeds its battle resource cap.",
-      );
-    }
-    return Result.succeed(freeCastGrants.freeCastGrant.count - expended);
+    return persistedSpellAccessFreeCastUsesRemaining({
+      unit,
+      resource: battleResource,
+      classLevels,
+      resourceExpenditures,
+      spellId: freeCastGrants.profile.spellId,
+    });
   }
   const useCountExpenditure = resourceExpenditures.find(
     (expenditure) =>
@@ -1252,6 +1293,29 @@ function characterBattlePersistedUsesRemaining(
     );
   }
   return Result.succeed(Number(maxUses) - Number(useCountExpenditure.expended));
+}
+
+function persistedSpellAccessFreeCastUsesRemaining(
+  input: Parameters<
+    typeof characterBattleResourceMaxUsesForExecutionFacts
+  >[0] & {
+    readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
+    readonly spellId: UnitRecord["id"];
+  },
+): Result.Result<number, BattleCreatureInitIssue> {
+  const expended =
+    input.resourceExpenditures.find(
+      (expenditure) =>
+        expenditure.tag === "spellAccessFreeCast" &&
+        expenditure.sourceUnitId === input.unit.id &&
+        expenditure.spellId === input.spellId,
+    )?.expended ?? 0;
+  const maxUses = characterBattleResourceMaxUsesForExecutionFacts(input);
+  return maxUses === undefined || expended > maxUses
+    ? battleCreatureInitIssue(
+        "Spell Access free-cast expenditure exceeds its battle resource cap.",
+      )
+    : Result.succeed(maxUses - expended);
 }
 
 function characterBattleFeatures(

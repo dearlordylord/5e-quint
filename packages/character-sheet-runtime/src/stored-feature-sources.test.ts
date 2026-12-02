@@ -26,7 +26,7 @@ test("restoring a Bard derives source-scoped chosen spell access from creation",
     candidate.features.filter(
       ({ kind }) => kind === "selectedPreparedSpellAccess",
     );
-  const save = retainCharacterSheet({ sheet, unitLibrary });
+  const save = requireSuccess(retainCharacterSheet({ sheet, unitLibrary }));
   expect(save.sheet.build).not.toHaveProperty("features");
   const restored = requireSuccess(
     parseCharacterSheet(JSON.parse(JSON.stringify(save)), unitLibrary),

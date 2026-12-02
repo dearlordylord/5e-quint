@@ -1,6 +1,5 @@
 import { characterId, type CharacterId } from "@dnd/battle-runtime";
 import {
-  characterSheetCompanion,
   createRetainedFamiliarLikeCompanion,
   type CharacterSheetCompanionFormSelection,
   type CharacterSheetRetainedCompanionCreationSource,
@@ -11,6 +10,7 @@ import { PACT_OF_THE_CHAIN_SPECIAL_FORM_REFS } from "@dnd/surface/surface/find-f
 import { Result } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
+import { claimedCompanionId } from "./character-session-registry.ts";
 import type { AvailableCharacterSession } from "./session-store.ts";
 import { CharacterSessionOperationOutputSchema } from "./character-tool-output.ts";
 import type { ApplyCharacterSessionOperationToolInput } from "./character-session-operation-tool-input.ts";
@@ -81,7 +81,7 @@ export function applyRetainOneAtATimeCompanionOperation(
   });
 }
 
-function retainedCompanionIdUsedByAnotherCharacter(
+export function retainedCompanionIdUsedByAnotherCharacter(
   root: McpPlaySessionRoot,
   input: {
     readonly characterId: CharacterId;
@@ -93,14 +93,7 @@ function retainedCompanionIdUsedByAnotherCharacter(
     session,
   ] of root.sessionStore.characters.entries()) {
     if (sessionCharacterId === input.characterId) continue;
-    const sheet = session.tag === "inBattle" ? session.sheet : session;
-    const companion = characterSheetCompanion(sheet);
-    if (
-      companion.tag === "retainedOneAtATime" &&
-      companion.companion.companionId === input.companionId
-    ) {
-      return true;
-    }
+    if (claimedCompanionId(session) === input.companionId) return true;
   }
   return false;
 }
@@ -138,8 +131,12 @@ function retainedCompanionSourceFromTool(
       spellLevel: spellSlotLevel(source.spellLevel),
     };
   }
-  if (source.tag === "ritualSpell") {
-    return { tag: "ritualSpell", spellId: source.spellId };
+  if (source.tag === "bookOfShadowsRitualSpell") {
+    return {
+      tag: source.tag,
+      spellId: source.spellId,
+      spellcastingSourceUnitId: source.spellcastingSourceUnitId,
+    };
   }
   if (source.tag === "invocationSpellAccess") {
     return { tag: "invocationSpellAccess", spellId: source.spellId };

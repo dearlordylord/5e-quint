@@ -16,6 +16,7 @@ import {
   ATTACK_ROLL_REQUIRED_BEFORE_DAMAGE_MESSAGE,
   ATTACK_TARGET_REQUIRED_BEFORE_ROLL_OR_DAMAGE_MESSAGE,
 } from "./attack-ordering-messages.ts";
+import { WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID } from "./domain-constants.ts";
 import {
   markedDamageRiderTransferRouteForResolution,
   markedDamageRiderWeaponAttackRouteForDiscoveredAct,
@@ -424,7 +425,11 @@ function weaponAttackOutcomeRoute(
 function weaponMasteryCleaveRouteStarted(
   fills: readonly BattleFill[],
 ): boolean {
-  return fills.some((fill) => fill.kind === "unitFeatureDecision");
+  return fills.some(
+    (fill) =>
+      fill.kind === "unitFeatureDecision" &&
+      fill.holeId === WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID,
+  );
 }
 
 function weaponMasteryCleaveRouteForResolution(

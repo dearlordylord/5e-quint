@@ -1300,7 +1300,9 @@ describe("Character Sheet runtime / rests", () => {
     expect(
       requireSuccess(
         parseCharacterSheet(
-          retainCharacterSheet({ sheet: recovered, unitLibrary }),
+          requireSuccess(
+            retainCharacterSheet({ sheet: recovered, unitLibrary }),
+          ),
           unitLibrary,
         ),
       ).restFeatureUses,
@@ -1351,6 +1353,43 @@ describe("Character Sheet runtime / rests", () => {
       expended: 1,
     });
   });
+
+  test.each([
+    { level: 19, expendedAfterRite: 2 },
+    { level: 20, expendedAfterRite: 0 },
+  ])(
+    "uses the owning Warlock level $level for Eldritch Master recovery",
+    ({ level, expendedAfterRite }) => {
+      const sheet = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:eldritch-master"),
+          build: warlockMagicalCunningBuild({
+            warlockAdvancements: level - 1,
+            pactSlotCount: 4,
+            pactSlotLevel: 5,
+          }),
+          tempHp: Hp(0),
+          unitLibrary,
+          pactSlots: { expended: resourceCount(4) },
+        }),
+      );
+      const recovered = requireSuccess(
+        completeMagicalCunningRite({ sheet, unitLibrary }),
+      );
+
+      expect(characterSheetPactSlots(recovered)?.expended).toBe(
+        expendedAfterRite,
+      );
+      expect(
+        completeMagicalCunningRite({ sheet: recovered, unitLibrary }),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          message: "Magical Cunning cannot be used again until a Long Rest.",
+        },
+      });
+    },
+  );
 
   test("Magical Cunning omits Pact Slot expenditure after recovering the only slot", () => {
     const sheet = requireSuccess(

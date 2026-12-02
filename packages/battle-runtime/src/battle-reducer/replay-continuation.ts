@@ -101,6 +101,7 @@ export function projectReplayChildResult(
       );
       return {
         ...projected,
+        ...optionalProperty("routeEvents", result.routeEvents),
         frontier: {
           ...projected.frontier,
           pendingProcedure: result.frontier.pendingProcedure,
@@ -422,6 +423,13 @@ function replayInterruptRouteOptions(
       continuation.spatialMeleeSpellAttackProxyCommitCheckpoint ??
         (handledInterruptOccurrence.trigger === "attackHit"
           ? handledInterruptOccurrence.spatialMeleeSpellAttackProxyCommitCheckpoint
+          : undefined),
+    ),
+    ...optionalProperty(
+      "siphoningSpellCastCommitCheckpoint",
+      continuation.siphoningSpellCastCommitCheckpoint ??
+        (handledInterruptOccurrence.trigger === "attackHit"
+          ? handledInterruptOccurrence.siphoningSpellCastCommitCheckpoint
           : undefined),
     ),
   };

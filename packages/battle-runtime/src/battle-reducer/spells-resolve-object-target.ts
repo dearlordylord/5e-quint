@@ -34,6 +34,7 @@ import {
   consumeSelfAttackRollEffects,
   requiredSpellObjectTargetAttackRollMode,
 } from "./attack-roll.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -193,6 +194,21 @@ export function resolveReadiedSpellObjectTarget(
     return coreResult;
   }
   return resolvedObjectTargetSpellAttackResult(coreResult);
+}
+
+function stateWithObjectTargetAttackRollRecorded(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    currentTurnResources: {
+      ...state.currentTurnResources,
+      attackRollMadeThisTurn:
+        currentActorId(state) === actorId ||
+        state.currentTurnResources.attackRollMadeThisTurn,
+    },
+  };
 }
 
 function resolveObjectTargetSpellAttackCore(
@@ -374,13 +390,7 @@ function resolveObjectTargetSpellAttackCore(
     afterRoll.uses,
   );
   const attackRolledState = consumeSelfAttackRollEffects(
-    {
-      ...spentState,
-      currentTurnResources: {
-        ...spentState.currentTurnResources,
-        attackRollMadeThisTurn: true,
-      },
-    },
+    stateWithObjectTargetAttackRollRecorded(spentState, input.actorId),
     input.actorId,
   );
   const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(

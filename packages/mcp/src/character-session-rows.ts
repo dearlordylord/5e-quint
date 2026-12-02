@@ -5,6 +5,8 @@ import type { BattleCreatureInitIssue } from "@dnd/character-battle-runtime";
 import type { CharacterBuildDisplayNameIssues } from "@dnd/character-creation-runtime";
 import {
   characterSheetCompanion,
+  findFamiliarRitualGeneration,
+  characterSheetFindFamiliarRitualContract,
   characterSheetHitDice,
   characterSheetHitPointMaximum,
   characterSheetPactSlots,
@@ -18,6 +20,7 @@ import { characterBuildDisplayName } from "./character-display.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import {
   parseCharacterSessionSheetProjection,
+  type FindFamiliarRitualStateSchema,
   type CharacterSessionSheetProjection,
   type CharacterSessionRow,
 } from "./character-tool-output.ts";
@@ -116,6 +119,7 @@ export type CharacterSessionDetail =
       readonly characterId: CharacterId;
       readonly displayName: string;
       readonly sheet: AvailableCharacterSession;
+      readonly findFamiliarRitual?: typeof FindFamiliarRitualStateSchema.Type;
       readonly sheetProjection: CharacterSessionSheetProjection;
     }
   | {
@@ -180,6 +184,9 @@ export function characterSessionDetailOutput(detail: CharacterSessionDetail) {
       displayName: available.displayName,
       build: available.sheet.build,
       sheetProjection: available.sheetProjection,
+      ...(available.findFamiliarRitual === undefined
+        ? {}
+        : { findFamiliarRitual: available.findFamiliarRitual }),
     })),
     Match.when({ tag: "inBattle" }, (inBattle) => inBattle),
     Match.exhaustive,
@@ -279,10 +286,41 @@ function availableCharacterSessionDetail(
           displayName: displayName.success,
           sheet,
           sheetProjection: sheetProjection.success,
+          ...availableRitualState(root, sheet),
         });
       },
     ),
   );
+}
+
+function availableRitualState(
+  root: McpPlaySessionRoot,
+  sheet: AvailableCharacterSession,
+): { readonly findFamiliarRitual?: typeof FindFamiliarRitualStateSchema.Type } {
+  const contract = characterSheetFindFamiliarRitualContract({
+    sheet,
+    unitLibrary: root.unitLibrary,
+  });
+  if (Result.isFailure(contract)) return {};
+  const active = sheet.findFamiliarRitual?.active;
+  return {
+    findFamiliarRitual:
+      active === undefined
+        ? {
+            tag: "idle",
+            ...contract.success,
+            expectedGeneration: findFamiliarRitualGeneration(
+              sheet.findFamiliarRitual,
+            ),
+          }
+        : {
+            tag: "casting",
+            spellId: contract.success.spellId,
+            spellcastingSourceUnitId: active.sourceUnitId,
+            progress: active.progress,
+            companionId: active.effect.companionId,
+          },
+  };
 }
 
 function characterSheetCompanionProjection(

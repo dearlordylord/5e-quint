@@ -67,8 +67,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 101,
-              "numerator": 101,
+              "denominator": 102,
+              "numerator": 102,
               "percent": "100%"
             }
           },
@@ -102,7 +102,7 @@
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 5,
-              "focused-mbt": 57,
+              "focused-mbt": 58,
               "runtime-test": 19
             }
           },
@@ -438,8 +438,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 109,
-              "numerator": 109,
+              "denominator": 112,
+              "numerator": 112,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -448,8 +448,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 122,
-              "numerator": 122,
+              "denominator": 123,
+              "numerator": 123,
               "percent": "100%"
             }
           },
@@ -483,7 +483,7 @@
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 8,
-              "focused-mbt": 57,
+              "focused-mbt": 58,
               "runtime-test": 19
             }
           },
@@ -822,8 +822,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 112,
-              "numerator": 112,
+              "denominator": 116,
+              "numerator": 116,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -832,8 +832,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 206,
-              "numerator": 206,
+              "denominator": 207,
+              "numerator": 207,
               "percent": "100%"
             }
           },
@@ -867,7 +867,7 @@
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 14,
-              "focused-mbt": 79,
+              "focused-mbt": 80,
               "runtime-test": 34
             }
           },
@@ -1069,8 +1069,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 125,
-              "numerator": 125,
+              "denominator": 129,
+              "numerator": 129,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1079,8 +1079,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 219,
-              "numerator": 219,
+              "denominator": 220,
+              "numerator": 220,
               "percent": "100%"
             }
           },
@@ -1114,7 +1114,7 @@
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 79,
+              "focused-mbt": 80,
               "runtime-test": 36
             }
           },
@@ -1312,13 +1312,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 208,
-              "numerator": 208,
+              "denominator": 209,
+              "numerator": 209,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 138,
-              "numerator": 138,
+              "denominator": 142,
+              "numerator": 142,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1327,8 +1327,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 274,
-              "numerator": 274,
+              "denominator": 275,
+              "numerator": 275,
               "percent": "100%"
             }
           },
@@ -1339,12 +1339,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 73,
-              "numerator": 73
+              "denominator": 74,
+              "numerator": 74
             },
             "qntCoveredObligations": {
-              "denominator": 84,
-              "numerator": 84
+              "denominator": 85,
+              "numerator": 85
             }
           },
           "generatorBlockingRows": [],
@@ -1356,14 +1356,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 84,
-              "numerator": 84
+              "denominator": 85,
+              "numerator": 85
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 17,
-              "focused-mbt": 82,
-              "runtime-test": 42
+              "focused-mbt": 83,
+              "runtime-test": 44
             }
           },
           "id": "mbt-parity-evidence",
@@ -1512,6 +1512,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -1566,13 +1567,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 211,
-              "numerator": 211,
+              "denominator": 213,
+              "numerator": 213,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 140,
-              "numerator": 140,
+              "denominator": 144,
+              "numerator": 144,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1581,8 +1582,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 277,
-              "numerator": 277,
+              "denominator": 279,
+              "numerator": 279,
               "percent": "100%"
             }
           },
@@ -1593,12 +1594,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 74,
-              "numerator": 74
+              "denominator": 75,
+              "numerator": 75
             },
             "qntCoveredObligations": {
-              "denominator": 85,
-              "numerator": 85
+              "denominator": 86,
+              "numerator": 86
             }
           },
           "generatorBlockingRows": [],
@@ -1610,14 +1611,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 85,
-              "numerator": 85
+              "denominator": 86,
+              "numerator": 86
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 18,
-              "focused-mbt": 82,
-              "runtime-test": 44
+              "focused-mbt": 83,
+              "runtime-test": 46
             }
           },
           "id": "mbt-parity-evidence",
@@ -1766,6 +1767,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -1821,13 +1823,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 218,
-              "numerator": 218,
+              "denominator": 220,
+              "numerator": 220,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 143,
-              "numerator": 143,
+              "denominator": 149,
+              "numerator": 149,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1836,8 +1838,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 307,
-              "numerator": 307,
+              "denominator": 309,
+              "numerator": 309,
               "percent": "100%"
             }
           },
@@ -1848,12 +1850,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 76,
+              "numerator": 76
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             }
           },
           "generatorBlockingRows": [],
@@ -1865,14 +1867,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
-              "runtime-test": 46
+              "focused-mbt": 83,
+              "runtime-test": 48
             }
           },
           "id": "mbt-parity-evidence",
@@ -2022,6 +2024,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2077,13 +2080,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 219,
-              "numerator": 219,
+              "denominator": 221,
+              "numerator": 221,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 155,
-              "numerator": 155,
+              "denominator": 161,
+              "numerator": 161,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2092,8 +2095,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 308,
-              "numerator": 308,
+              "denominator": 310,
+              "numerator": 310,
               "percent": "100%"
             }
           },
@@ -2104,12 +2107,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 76,
+              "numerator": 76
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             }
           },
           "generatorBlockingRows": [],
@@ -2121,14 +2124,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
-              "runtime-test": 46
+              "focused-mbt": 83,
+              "runtime-test": 48
             }
           },
           "id": "mbt-parity-evidence",
@@ -2278,6 +2281,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2333,13 +2337,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 265,
-              "numerator": 265,
+              "denominator": 267,
+              "numerator": 267,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 164,
-              "numerator": 164,
+              "denominator": 169,
+              "numerator": 169,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2348,8 +2352,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 354,
-              "numerator": 354,
+              "denominator": 356,
+              "numerator": 356,
               "percent": "100%"
             }
           },
@@ -2360,12 +2364,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 76,
+              "numerator": 76
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             }
           },
           "generatorBlockingRows": [],
@@ -2377,14 +2381,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
-              "runtime-test": 46
+              "focused-mbt": 83,
+              "runtime-test": 48
             }
           },
           "id": "mbt-parity-evidence",
@@ -2522,6 +2526,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2577,13 +2582,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 277,
-              "numerator": 277,
+              "denominator": 279,
+              "numerator": 279,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 171,
-              "numerator": 171,
+              "denominator": 176,
+              "numerator": 176,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2592,8 +2597,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 366,
-              "numerator": 366,
+              "denominator": 368,
+              "numerator": 368,
               "percent": "100%"
             }
           },
@@ -2604,12 +2609,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 77,
+              "numerator": 77
             },
             "qntCoveredObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 88,
+              "numerator": 88
             }
           },
           "generatorBlockingRows": [],
@@ -2621,14 +2626,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 88,
+              "numerator": 88
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 19,
-              "focused-mbt": 82,
-              "runtime-test": 46
+              "focused-mbt": 83,
+              "runtime-test": 50
             }
           },
           "id": "mbt-parity-evidence",
@@ -2720,6 +2725,7 @@
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2766,6 +2772,7 @@
         "BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT",
         "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE",
         "BATTLE.SPELL.SELF_TRANSFORMATION_MODE",
+        "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
         "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE",
         "BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE",
         "BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP",
@@ -2891,15 +2898,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 173,
-            "numerator": 173
+            "denominator": 174,
+            "numerator": 174
           },
           "joinedEvidenceRows": {
-            "denominator": 173,
-            "numerator": 173
+            "denominator": 174,
+            "numerator": 174
           },
           "missingJoinRows": {
-            "denominator": 173,
+            "denominator": 174,
             "numerator": 0
           }
         },
@@ -2910,15 +2917,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 175,
-            "numerator": 175
+            "denominator": 177,
+            "numerator": 177
           },
           "joinedEvidenceRows": {
-            "denominator": 175,
-            "numerator": 175
+            "denominator": 177,
+            "numerator": 177
           },
           "missingJoinRows": {
-            "denominator": 175,
+            "denominator": 177,
             "numerator": 0
           }
         },
@@ -2929,15 +2936,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 180,
-            "numerator": 180
+            "denominator": 182,
+            "numerator": 182
           },
           "joinedEvidenceRows": {
-            "denominator": 180,
-            "numerator": 180
+            "denominator": 182,
+            "numerator": 182
           },
           "missingJoinRows": {
-            "denominator": 180,
+            "denominator": 182,
             "numerator": 0
           }
         },
@@ -2948,15 +2955,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 181,
-            "numerator": 181
+            "denominator": 183,
+            "numerator": 183
           },
           "joinedEvidenceRows": {
-            "denominator": 181,
-            "numerator": 181
+            "denominator": 183,
+            "numerator": 183
           },
           "missingJoinRows": {
-            "denominator": 181,
+            "denominator": 183,
             "numerator": 0
           }
         },
@@ -2967,15 +2974,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 189,
-            "numerator": 189
+            "denominator": 191,
+            "numerator": 191
           },
           "joinedEvidenceRows": {
-            "denominator": 189,
-            "numerator": 188
+            "denominator": 191,
+            "numerator": 190
           },
           "missingJoinRows": {
-            "denominator": 189,
+            "denominator": 191,
             "numerator": 1
           }
         },
@@ -3013,15 +3020,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 194,
-            "numerator": 194
+            "denominator": 196,
+            "numerator": 196
           },
           "joinedEvidenceRows": {
-            "denominator": 194,
-            "numerator": 193
+            "denominator": 196,
+            "numerator": 195
           },
           "missingJoinRows": {
-            "denominator": 194,
+            "denominator": 196,
             "numerator": 1
           }
         },

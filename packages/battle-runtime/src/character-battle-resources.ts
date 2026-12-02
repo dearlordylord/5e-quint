@@ -32,6 +32,7 @@ import {
   type PactOfTheChainSpawnedCompanionFormEligibility,
 } from "@dnd/surface/surface/find-familiar-forms";
 import {
+  numericSpellFreeCastCap,
   speciesLineageOptionSpellGrants,
   speciesTraitSpellGrants,
   spellHasTopLevelRitualTag,
@@ -1292,6 +1293,9 @@ function classFeatureBattleResourceForUnit(
   ) {
     return unit.mechanics.resource;
   }
+  if (unit.mechanics.family === "martial_arts_self_healing") {
+    return unit.mechanics.resource;
+  }
   if (unit.mechanics.family === "resource_container") {
     return activationResourceIsSupportedByBattleForUnit(
       unit,
@@ -1338,7 +1342,7 @@ function classFeatureSpellFreeCastResource(
   }
   return {
     kind: "use_count",
-    cap: { kind: "fixed", uses: freeCastGrant.count },
+    cap: numericSpellFreeCastCap(freeCastGrant),
   };
 }
 

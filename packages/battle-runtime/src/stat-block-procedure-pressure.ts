@@ -88,6 +88,7 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_EXECUTION_OWNERS = [
   "battle-runtime Stat Block at-will spellcasting group",
   "battle-runtime Stat Block limited spellcasting group",
   "battle-runtime Stat Block spell invocation",
+  "battle-runtime self-only at-will Stat Block condition invocation",
 ] as const;
 
 export type StatBlockProcedurePressureExecutionOwner =
@@ -1337,16 +1338,7 @@ function addSpellReferenceOccurrences(
         spellOrdinal: spellIndex + 1,
       },
       spell,
-      boundGroup?.invocations[spellIndex]?.dispatch.kind === "executable"
-        ? {
-            kind: "executable",
-            owner: "battle-runtime Stat Block spell invocation",
-            runtimeShape: "spellInvocation",
-          }
-        : spellReferenceDisposition(
-            spell,
-            boundGroup?.invocations[spellIndex]?.dispatch,
-          ),
+      spellReferenceDisposition(spell, boundGroup?.invocations[spellIndex]),
     );
   }
 }
@@ -1476,8 +1468,28 @@ function procedureReferenceDisposition(
 
 function spellReferenceDisposition(
   spell: StatBlockSpellReference,
-  dispatch?: import("./stat-block-spell-invocation-dispatch.ts").StatBlockSpellInvocationDispatch,
+  invocation:
+    | StatBlockSpellcastingProcedure["groups"][number]["invocations"][number]
+    | undefined,
 ): StatBlockProcedurePressureDisposition {
+  if (invocation?.dispatch.kind === "executable") {
+    return {
+      kind: "executable",
+      owner: Match.value(invocation.kind).pipe(
+        Match.when(
+          "unrestricted",
+          () => "battle-runtime Stat Block spell invocation" as const,
+        ),
+        Match.when(
+          "restricted",
+          () =>
+            "battle-runtime self-only at-will Stat Block condition invocation" as const,
+        ),
+        Match.exhaustive,
+      ),
+      runtimeShape: "spellInvocation",
+    };
+  }
   return {
     kind: "missingOwner",
     surfaceShape: {
@@ -1486,8 +1498,8 @@ function spellReferenceDisposition(
         spell.restriction === undefined ? "absent" : "present",
     },
     failedFacts: [
-      dispatch?.kind === "unsupported"
-        ? dispatch.reason
+      invocation?.dispatch.kind === "unsupported"
+        ? invocation.dispatch.reason
         : "missingStatBlockSpellInvocationOwner",
     ],
   };

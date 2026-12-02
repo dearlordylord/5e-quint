@@ -4,6 +4,7 @@ import {
   SRD_STAT_BLOCK_SOURCE_PATHS,
 } from "../../../scripts/srd521-stat-block-parity.ts";
 import type { StatBlockProcedurePressureSourceAuthority } from "./stat-block-procedure-pressure.ts";
+import { statBlockId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
 import { srdStatBlockCollection } from "@dnd/surface/surface/stat-block-catalog";
@@ -54,8 +55,10 @@ test("pressure dispositions consume canonical admission without changing structu
       return Result.mapError(result, (failure) => failure.kind);
     },
   });
-  expect(admitted.occurrences.map((row) => row.rowId)).toEqual(
-    structural.occurrences.map((row) => row.rowId),
+  expect(
+    admitted.occurrences.map(({ disposition: _disposition, ...row }) => row),
+  ).toEqual(
+    structural.occurrences.map(({ disposition: _disposition, ...row }) => row),
   );
   expect(admitted.occurrences).toHaveLength(2601);
   const groups = admitted.occurrences.filter(
@@ -63,9 +66,42 @@ test("pressure dispositions consume canonical admission without changing structu
       row.kind === "spellcastingGroup" && row.disposition.kind === "executable",
   );
   expect(groups).toHaveLength(107);
-  const children = admitted.occurrences.filter(
+  const structuralByRowId = new Map(
+    structural.occurrences.map((row) => [row.rowId, row]),
+  );
+  const executableReferences = admitted.occurrences.filter(
     (row) =>
       row.kind === "spellReference" && row.disposition.kind === "executable",
   );
-  expect(children).toHaveLength(101);
+  const restrictedReferences = executableReferences.filter(({ rowId }) => {
+    const disposition = structuralByRowId.get(rowId)?.disposition;
+    if (
+      disposition?.kind !== "missingOwner" ||
+      disposition.surfaceShape.kind !== "spellReference"
+    ) {
+      throw new Error(`Expected structural spell-reference facts for ${rowId}`);
+    }
+    return disposition.surfaceShape.restrictionPresence === "present";
+  });
+  expect(executableReferences.length - restrictedReferences.length).toBe(101);
+  expect(restrictedReferences).toMatchObject([
+    {
+      witness: {
+        statBlockId: statBlockId("stat_block_oni"),
+        location: {
+          kind: "spellReference",
+          section: "bonusActions",
+          procedureOrdinal: 1,
+          groupOrdinal: 1,
+          spellOrdinal: 1,
+        },
+      },
+      disposition: {
+        kind: "executable",
+        owner:
+          "battle-runtime self-only at-will Stat Block condition invocation",
+        runtimeShape: "spellInvocation",
+      },
+    },
+  ]);
 });

@@ -54,7 +54,7 @@ import {
 import { isSpellcastingBuild } from "./character-build-shape.ts";
 
 import { characterSheetResources } from "./resources.ts";
-import { characterSheetSpellInvocation } from "./spell-invocation.ts";
+import { characterSheetBookOfShadowsRitualInvocation } from "./spell-invocation.ts";
 import { spendCharacterSheetSpellSlot } from "./spell-slots.ts";
 import {
   characterSheetIssue,
@@ -146,8 +146,39 @@ export function createRetainedFamiliarLikeCompanion<
 ): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const source = retainedCompanionCreationSource(input);
   if (Result.isFailure(source)) return Result.fail(source.failure);
+  return createRetainedFamiliarLikeCompanionFromSource(input, source.success);
+}
+
+export function settleWizardSpellbookFamiliar<
+  History extends SheetBuildHistory,
+>(
+  input: Omit<CharacterSheetRetainedCompanionCreationInput<History>, "source">,
+  spell: Parameters<typeof spawnedCompanionFormEligibilityForSpell>[0],
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
+  const eligibility = spawnedCompanionFormEligibilityForSpell(spell);
+  return eligibility === null
+    ? characterSheetIssue(
+        "Find Familiar Ritual requires familiar form eligibility.",
+      )
+    : createRetainedFamiliarLikeCompanionFromSource(
+        input,
+        {
+          tag: "ordinaryFamiliarLike",
+          eligibility,
+          protocol: ordinaryFamiliarLikeProtocol(),
+          spend: { tag: "none" },
+        },
+      );
+}
+
+function createRetainedFamiliarLikeCompanionFromSource<
+  History extends SheetBuildHistory,
+>(
+  input: Omit<CharacterSheetRetainedCompanionCreationInput<History>, "source">,
+  source: RetainedCompanionCreationSourceFacts,
+): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const resolved = retainedCompanionResolvedForm({
-    source: source.success,
+    source,
     selectedForm: input.selectedForm,
     statBlockCatalog: input.statBlockCatalog,
     creatureTypeOverrideChoiceId: input.creatureTypeOverrideChoiceId,
@@ -163,10 +194,6 @@ export function createRetainedFamiliarLikeCompanion<
       "Retained companion recast cannot replace the durable identity of an occupied companion slot.",
     );
   }
-  const companionId =
-    existing.tag === "retainedOneAtATime"
-      ? existing.companion.companionId
-      : input.companionId;
   const hitPoints =
     existing.tag === "retainedOneAtATime"
       ? retainedCompanionRecastHitPoints({
@@ -180,7 +207,7 @@ export function createRetainedFamiliarLikeCompanion<
   const spentSheet = spendRetainedCompanionCreationSourceCost({
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,
-    source: source.success,
+    source,
   });
   if (Result.isFailure(spentSheet)) return Result.fail(spentSheet.failure);
 
@@ -189,10 +216,14 @@ export function createRetainedFamiliarLikeCompanion<
     companion: {
       tag: "retainedOneAtATime",
       companion: {
-        companionId,
-        protocol: source.success.protocol,
+        companionId: input.companionId,
+        protocol: source.protocol,
         manifestation: {
-          tag: "embodiedOutsideBattle",
+          tag:
+            existing.tag === "retainedOneAtATime" &&
+            existing.companion.manifestation.tag === "temporarilyDismissed"
+              ? "temporarilyDismissed"
+              : "embodiedOutsideBattle",
           selectedForm: input.selectedForm,
           creatureTypeOverride: resolved.success.creatureTypeOverride,
           resolvedStatBlockId: resolved.success.statBlock.id,
@@ -433,13 +464,21 @@ function retainedCompanionCreationSource(
           spend: { tag: "spellSlot", spellLevel: source.spellLevel },
         });
   }
-  if (source.tag === "ritualSpell") {
-    const invocation = characterSheetSpellInvocation({
-      sheet: input.sheet,
-      unitLibrary: input.unitLibrary,
-      spellId: source.spellId,
-      invocation: { kind: "ritual" },
-    });
+  if (source.tag === "bookOfShadowsRitualSpell") {
+    const invocation = characterSheetBookOfShadowsRitualInvocation(
+      {
+        sheet: input.sheet,
+        unitLibrary: input.unitLibrary,
+        spellId: source.spellId,
+        invocation: { kind: "ritual" },
+      },
+      source.spellcastingSourceUnitId,
+    );
+    if (invocation === null) {
+      return characterSheetIssue(
+        "Selected Book of Shadows does not contain this Ritual.",
+      );
+    }
     /* v8 ignore next -- @preserve -- Malformed retained companion request: a ritual source must pass the spell-access invocation boundary that admitted it. */
     if (Result.isFailure(invocation)) return Result.fail(invocation.failure);
     const spell = requiredSpellSource(
@@ -482,6 +521,11 @@ function retainedCompanionCreationSource(
         });
   }
 
+  if (source.tag !== "classFeatureSpellCast") {
+    return characterSheetIssue(
+      "Unrecognized companion source. Wizard Ritual casting requires a retained attempt.",
+    );
+  }
   const feature = retainedCompanionSpellCastFeature({ ...input, source });
   if (Result.isFailure(feature)) return Result.fail(feature.failure);
   const spendIssue = retainedCompanionFeatureSpendIssue({

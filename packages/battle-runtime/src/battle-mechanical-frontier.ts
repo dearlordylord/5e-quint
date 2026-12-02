@@ -220,6 +220,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
       heldObjectFacts: (value) => projectHoleWithoutPresentationLabel(value),
       objectInteractionRuling: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      compelledDropPosition: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       weaponDropPosition: (value) => projectHoleWithoutPresentationLabel(value),
       helpAttackAllyDecision: (value) =>
         projectHoleWithoutPresentationLabel(value),
@@ -262,6 +264,10 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       spellTargetList: (value) => projectHoleWithoutPresentationLabel(value),
       spellcastingAbilityCheck: (value) => projectMechanicalD20Hole(value),
+      endTurnOccurrenceOrder: (value) =>
+        projectHoleWithoutPresentationLabel(value),
+      selfRestorationChoice: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       startTurnOccurrenceOrder: (value) =>
         projectHoleWithoutPresentationLabel(value),
       statBlockRechargeRoll: (value) =>

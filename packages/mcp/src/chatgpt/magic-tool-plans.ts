@@ -139,6 +139,11 @@ export const CHATGPT_MAGIC_TOOLS = {
     description:
       "Use when a combatant lets go of an object held through an existing spell effect. Start the release option currently offered for that object.",
   },
+  repeat_melee_spell_attack: {
+    family: "spells",
+    description:
+      "Use when an active spell offers another melee spell attack. Start the offered attack and request its target and roll results.",
+  },
   repeat_spell_contact_damage: {
     family: "spells",
     description:
