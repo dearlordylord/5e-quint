@@ -351,4 +351,144 @@ describe("Surface publication store", () => {
       rmSync(parent, { recursive: true, force: true });
     }
   });
+  it.each([
+    ["directory", ROOT + "/publication"],
+    ["dangling", ROOT + "/.surface-publication-a"],
+    [
+      "missing schema",
+      ROOT + "/.surface-publication-a/srd-surface.schema.json",
+    ],
+  ] as const)(
+    "rejects a %s public entry without changing the store",
+    async (scenario, path) => {
+      const { fileSystem, entries } = memoryFileSystem();
+      const store = memoryStore(fileSystem, OLD_ARTIFACTS);
+      const slot = ".surface-publication-a";
+      if (scenario === "directory") {
+        fileSystem.createDirectory(PUBLIC_PATH);
+      } else if (scenario === "dangling") {
+        fileSystem.link(slot, PUBLIC_PATH);
+      } else {
+        await Effect.runPromise(store("publish"));
+        fileSystem.unlink(path);
+      }
+      const before = new Map(entries);
+
+      const result = await Effect.runPromise(Effect.result(store("read")));
+      expect(Result.isFailure(result) && result.failure).toEqual({
+        kind: "invalidEntry",
+        path,
+      });
+      expect(entries).toEqual(before);
+    },
+  );
+
+  it.each(["file", "wrong owner", "staging points at active"] as const)(
+    "preserves the active pair when the inactive publication state contains a %s",
+    async (scenario) => {
+      const { fileSystem, entries } = memoryFileSystem();
+      const original = memoryStore(fileSystem, OLD_ARTIFACTS);
+      const next = memoryStore(fileSystem, NEW_ARTIFACTS);
+      await Effect.runPromise(original("publish"));
+      const inactive = join(ROOT, ".surface-publication-b");
+      const marker = join(inactive, ".surface-publication-owner");
+      let rejectedPath: string;
+      if (scenario === "file") {
+        fileSystem.write(inactive, Buffer.from("unowned"));
+        rejectedPath = inactive;
+      } else if (scenario === "wrong owner") {
+        fileSystem.createDirectory(inactive);
+        fileSystem.write(
+          marker,
+          fileSystem.read(
+            join(ROOT, ".surface-publication-a", ".surface-publication-owner"),
+          ),
+        );
+        rejectedPath = marker;
+      } else {
+        entries.set(STAGING_PATH, {
+          kind: "link",
+          target: fileSystem.readLink(PUBLIC_PATH),
+        });
+        rejectedPath = STAGING_PATH;
+      }
+      const before = new Map(entries);
+
+      const result = await Effect.runPromise(Effect.result(next("publish")));
+      expect(Result.isFailure(result) && result.failure).toEqual({
+        kind: "invalidEntry",
+        path: rejectedPath,
+      });
+      expect(entries).toEqual(before);
+      await expect(Effect.runPromise(original("read"))).resolves.toEqual({
+        kind: "read",
+        artifacts: Option.some(OLD_ARTIFACTS),
+      });
+    },
+  );
+
+  it.each(["absent", "foreign link"] as const)(
+    "preserves the marker write failure when its cleanup observes %s",
+    async (scenario) => {
+      const { fileSystem, entries } = memoryFileSystem();
+      const cause = new Error("ownership write failed");
+      const slot = join(ROOT, ".surface-publication-a");
+      const marker = join(slot, ".surface-publication-owner");
+      const foreign = join(ROOT, "foreign");
+      fileSystem.write(foreign, Buffer.from("foreign"));
+      const store = memoryStore(
+        {
+          ...fileSystem,
+          write: () => {
+            if (scenario === "foreign link") {
+              entries.set(marker, { kind: "link", target: foreign });
+            }
+            throw cause;
+          },
+        },
+        OLD_ARTIFACTS,
+      );
+      const writeFailure = {
+        kind: "fileSystem",
+        operation: "write",
+        path: marker,
+        cause,
+      };
+
+      const result = await Effect.runPromise(Effect.result(store("publish")));
+      if (scenario === "absent") {
+        expect(Result.isFailure(result) && result.failure).toEqual(
+          writeFailure,
+        );
+        expect(entries.has(slot)).toBe(false);
+      } else {
+        expect(Result.isFailure(result) && result.failure).toEqual({
+          kind: "markerCleanup",
+          writeFailure,
+          cleanupFailure: { kind: "invalidEntry", path: marker },
+        });
+        expect(fileSystem.readLink(marker)).toBe(foreign);
+      }
+      expect(entries.has(PUBLIC_PATH)).toBe(false);
+      expect(fileSystem.read(foreign).toString()).toBe("foreign");
+    },
+  );
+
+  it("reports artifact acquisition failure without changing either slot", async () => {
+    const { fileSystem, entries } = memoryFileSystem();
+    const old = memoryStore(fileSystem, OLD_ARTIFACTS);
+    await Effect.runPromise(old("publish"));
+    const before = new Map(entries);
+    const error = { kind: "invalidSource" } as const;
+    const rejected = makeSurfacePublicationStore({
+      parent: ROOT,
+      fileSystem,
+      acquireArtifacts: Effect.fail(error),
+    });
+
+    await expect(
+      Effect.runPromise(Effect.result(rejected("publish"))),
+    ).resolves.toEqual(Result.fail({ kind: "artifactSource", cause: error }));
+    expect(entries).toEqual(before);
+  });
 });
