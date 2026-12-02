@@ -306,6 +306,9 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
           subject: act.subject,
           fills: firstAttackFills,
         });
+        if (pending.tag !== "needsHoles") {
+          throw new Error("Expected the critical hit to offer movement.");
+        }
         const decision = requireResultHole(pending, "triggeredUseDecision");
         expect(
           activeMirrorImage(
