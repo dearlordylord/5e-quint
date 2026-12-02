@@ -593,6 +593,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  let interceptedState: typeof attackRolledState | undefined;
   if (hit) {
     const duplicateInterceptionAttacker = attackRolledState.combatants.get(
       input.actorId,
@@ -643,13 +644,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
-      return {
-        tag: "resolved",
-        state: duplicateInterceptionCheck.state,
-        objectDamages: [],
-        afterDamageEvents: [],
-        usedExtraFillHoleIds: [],
-      };
+      interceptedState = duplicateInterceptionCheck.state;
     }
   }
   const spellMarkedDamageRiders = hit
@@ -658,7 +653,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         target.combatantId,
       )
     : [];
-  if (hit && input.input.handledInterruptTrigger !== "attackHit") {
+  if (
+    hit &&
+    interceptedState === undefined &&
+    input.input.handledInterruptTrigger !== "attackHit"
+  ) {
     const reactionWindow = maybeOpenInterruptWindow(
       attackRolledState,
       {
@@ -703,7 +702,8 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     }
   }
   const hitUses = resolveAnyAttackHitUsesForSubject({
-    state: attackRolledState,
+    state: interceptedState ?? attackRolledState,
+    beforeDuplicateDestroyed: attackRolledState,
     subject: input.input.subject,
     invalidFillState: attackRolledState,
     actorId: input.actorId,
@@ -716,6 +716,15 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     fills: input.fillSet.triggeredUseFills,
   });
   if (hitUses.tag === "result") return hitUses.result;
+  if (interceptedState !== undefined) {
+    return {
+      tag: "resolved",
+      state: hitUses.state,
+      objectDamages: [],
+      afterDamageEvents: [],
+      usedExtraFillHoleIds: [],
+    };
+  }
   const postAttackHitUsesState = hitUses.state;
   /* v8 ignore start -- @preserve -- Malformed resolution input: a missed sequence attack emits no damage-roll hole. */
   if (!hit && input.partFill.damageRoll !== undefined) {

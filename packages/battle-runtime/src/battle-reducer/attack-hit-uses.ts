@@ -175,6 +175,8 @@ export function resolveAnyAttackHitUsesForSubject(
   input: Parameters<typeof resolveAnyAttackHitUses>[0] & {
     readonly subject: BattleSubject;
     readonly invalidFillState: BattleState;
+    /** Replay the interception roll against the original duplicate count until all hit uses settle. */
+    readonly beforeDuplicateDestroyed?: BattleState;
   },
 ):
   | { readonly tag: "ok"; readonly state: BattleState }
@@ -199,7 +201,11 @@ export function resolveAnyAttackHitUsesForSubject(
   if (uses.tag === "needsHoles") {
     return {
       tag: "result",
-      result: needsHolesResult(input.state, input.subject, uses.holes),
+      result: needsHolesResult(
+        input.beforeDuplicateDestroyed ?? input.state,
+        input.subject,
+        uses.holes,
+      ),
     };
   }
   return { tag: "ok", state: uses.state };

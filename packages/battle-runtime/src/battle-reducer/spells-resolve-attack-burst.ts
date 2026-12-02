@@ -660,11 +660,12 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
 
   const hitUses = resolveAnyAttackHitUsesForSubject({
     state: attackResolvedState,
+    beforeDuplicateDestroyed: attackRolledState,
     subject: input.input.subject,
-    invalidFillState: attackResolvedState,
+    invalidFillState: attackRolledState,
     actorId: input.actorId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    hit: hitTarget,
+    hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
   });

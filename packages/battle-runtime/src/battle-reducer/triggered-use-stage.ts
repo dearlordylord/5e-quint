@@ -738,6 +738,17 @@ export function triggeredUseFillsArePresent(fills: TriggeredUseFills): boolean {
   );
 }
 
+/** A redirected single attack only resolves the hit point of its own roll. */
+export function triggeredUseFillsOutsidePoint(
+  fills: TriggeredUseFills,
+  point: BattleAttackOutcomePoint,
+): boolean {
+  const prefix = pointKey(point);
+  return [...fills.orders, ...fills.decisions, ...fills.followUps].some(
+    (fill) => !String(fill.holeId).startsWith(prefix),
+  );
+}
+
 /** Whether any triggered use fill names a point of this attack roll. */
 export function triggeredUseFillsNameAttack(
   fills: TriggeredUseFills,
