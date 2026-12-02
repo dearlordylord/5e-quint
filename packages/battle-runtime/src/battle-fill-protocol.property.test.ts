@@ -910,6 +910,30 @@ describe("battle fill protocol boundary owners", () => {
       }),
       "Weapon Mastery Cleave target was filled twice.",
     );
+    // A triggered use fill at Cleave's hit names an attack that is not made
+    // once Cleave is declined.
+    const cleaveHitUse = {
+      kind: "triggeredUseDecision" as const,
+      holeId: triggeredUseDecisionHoleId(
+        { attackRollHoleId: cleaveRoll.holeId, outcome: "attackHit" },
+        subject.procedureRef,
+      ),
+      value: "use" as const,
+    };
+    expectInvalid(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          primaryTarget,
+          primaryRoll,
+          primaryDamage,
+          unitFeatureDecisionFill(decision, "decline"),
+          cleaveHitUse,
+        ],
+      }),
+      "A triggered use fill names the Cleave attack, which was not made.",
+    );
   });
 
   test("canonical Horde Breaker prefixes preserve the extra-attack target sequence", () => {

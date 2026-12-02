@@ -166,8 +166,10 @@ export function resolveAnyAttackHitUses(
 
 /**
  * {@link resolveAnyAttackHitUses} for a subject: a question ends the command
- * with the subject's holes, and an invalid fill with the state from before
- * the command.
+ * with the subject's holes, and an invalid fill with `invalidFillState`, the
+ * state the calling route reports for its other invalid fills at that step
+ * (the state from before the command, or the state after the attack roll
+ * where the route reports the roll it has recorded).
  */
 export function resolveAnyAttackHitUsesForSubject(
   input: Parameters<typeof resolveAnyAttackHitUses>[0] & {

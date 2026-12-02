@@ -34,9 +34,7 @@ import {
   type BattleTargetSpatialFact,
   type BonusActionSpellBattleResolutionInput,
   type BattleExecutableSpellInvocation,
-  type BattleTriggeredUseDecisionFill,
   type TriggeredUseFills,
-  type TriggeredUseFollowUpFill,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
@@ -103,8 +101,8 @@ import {
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
+  receivedTriggeredUseFills,
   triggeredUseFillsNameAttack,
-  triggeredUseFollowUpFillOf,
 } from "./triggered-use-stage.ts";
 import {
   targetingSaveInterdictionCheck,
@@ -649,7 +647,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
       const missUses = resolveAnyAttackHitUsesForSubject({
         state: replayState,
         subject: input.input.subject,
-        invalidFillState: replayState,
+        invalidFillState: input.input.state,
         actorId: input.actorId,
         attackRollHoleId: chainedSpellAttackRollHoleId(
           input.invocation,
@@ -660,18 +658,15 @@ export function resolveChainedSpellAttackDamageAct(input: {
         fills: fillSet.triggeredUseFills,
       });
       if (missUses.tag === "result") return missUses.result;
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
       if (
         !chainedSpellLaterStepsAreEmpty(fillSet, input.invocation, stepIndex)
       ) {
-        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
         return invalidResult(
           input.input.state,
           "invalidFill",
           "chosen-damage bouncing attack chain cannot continue after a missed attack roll.",
         );
       }
-      /* v8 ignore stop -- @preserve */
       const extraFillValidation = validateChainedSpellFollowUpFills({
         concentrationHoles,
         concentrationFills: fillSet.concentrationSavingThrows,
@@ -746,7 +741,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
     const hitUses = resolveAnyAttackHitUsesForSubject({
       state: replayState,
       subject: input.input.subject,
-      invalidFillState: replayState,
+      invalidFillState: input.input.state,
       actorId: input.actorId,
       attackRollHoleId: chainedSpellAttackRollHoleId(
         input.invocation,
@@ -1123,8 +1118,7 @@ export function chainedSpellFillSet(
     { length: Number(spellInvocationCastLevel(invocation)) + 1 },
     () => emptyChainedSpellStepFills(),
   );
-  const triggeredUseDecisions: BattleTriggeredUseDecisionFill[] = [];
-  const triggeredUseFollowUps: TriggeredUseFollowUpFill[] = [];
+  const triggeredUseFills = receivedTriggeredUseFills();
   const triggeredUsePoints = chainedSpellOutcomePointsWithUses(invocation);
   const concentrationSavingThrows: Extract<
     BattleFill,
@@ -1212,27 +1206,13 @@ export function chainedSpellFillSet(
       damageType = fill;
       continue;
     }
-    const triggeredUseFollowUp = triggeredUseFollowUpFillOf(fill);
-    const triggeredUseIssue =
-      fill.kind === "triggeredUseDecision"
-        ? admitSpellTriggeredUseFill(
-            triggeredUseDecisions,
-            fill,
-            triggeredUsePoints,
-          )
-        : triggeredUseFollowUp === null
-          ? undefined
-          : admitSpellTriggeredUseFill(
-              triggeredUseFollowUps,
-              triggeredUseFollowUp,
-              triggeredUsePoints,
-            );
-    if (triggeredUseIssue !== undefined) {
-      if (triggeredUseIssue !== null) {
-        return { tag: "invalid", message: triggeredUseIssue };
-      }
-      continue;
-    }
+    const triggeredUse = admitSpellTriggeredUseFill(
+      triggeredUseFills,
+      fill,
+      triggeredUsePoints,
+    );
+    if (triggeredUse.tag === "invalid") return triggeredUse;
+    if (triggeredUse.tag === "admitted") continue;
     if (
       fill.kind === "targetChoice" ||
       fill.kind === "attackRoll" ||
@@ -1394,10 +1374,7 @@ export function chainedSpellFillSet(
     tag: "ok",
     damageType,
     steps,
-    triggeredUseFills: {
-      decisions: triggeredUseDecisions,
-      followUps: triggeredUseFollowUps,
-    },
+    triggeredUseFills,
     concentrationSavingThrows,
     saveGatedConditionWithRepeatDamageRepeatSaves,
     damageDispositions,

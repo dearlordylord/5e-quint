@@ -8,6 +8,7 @@ import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-light spell.invocation-dancing-lights-movable-dim-light
+import { Match } from "effect";
 // Spell replay fill parser extracted from spells-resolve.ts.
 // Owns classification and validation of supplied fills against spell replay holes.
 
@@ -37,9 +38,7 @@ import {
   type BattleOngoingSpellTargetWithinRangeFact,
   type BattleTargetSpatialFact,
   type BattleState,
-  type BattleTriggeredUseDecisionFill,
   type TriggeredUseFills,
-  type TriggeredUseFollowUpFill,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
@@ -116,7 +115,8 @@ import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID } from "./domain-constants.ts";
 import {
   admitTriggeredUseFill,
-  triggeredUseFollowUpFillOf,
+  receivedTriggeredUseFills,
+  type ReceivedTriggeredUseFills,
 } from "./triggered-use-stage.ts";
 
 type RuntimeSpellProcedure = RuntimeSpellProcedureExecution;
@@ -455,8 +455,7 @@ export function spellFillSet(
           damageRoll: undefined,
         }))
       : [];
-  const triggeredUseDecisions: BattleTriggeredUseDecisionFill[] = [];
-  const triggeredUseFollowUps: TriggeredUseFollowUpFill[] = [];
+  const triggeredUseFills = receivedTriggeredUseFills();
   const triggeredUsePoints = spellAttackOutcomePointsWithUses(invocation);
   let savingThrowOutcomes: BattleSpellSavingThrowOutcomeValue | undefined;
   let savingThrowRelationshipFacts: readonly BattleSavingThrowRelationshipFact[] =
@@ -543,27 +542,13 @@ export function spellFillSet(
       continue;
     }
 
-    const triggeredUseFollowUp = triggeredUseFollowUpFillOf(fill);
-    const triggeredUseIssue =
-      fill.kind === "triggeredUseDecision"
-        ? admitSpellTriggeredUseFill(
-            triggeredUseDecisions,
-            fill,
-            triggeredUsePoints,
-          )
-        : triggeredUseFollowUp === null
-          ? undefined
-          : admitSpellTriggeredUseFill(
-              triggeredUseFollowUps,
-              triggeredUseFollowUp,
-              triggeredUsePoints,
-            );
-    if (triggeredUseIssue !== undefined) {
-      if (triggeredUseIssue !== null) {
-        return { tag: "invalid", message: triggeredUseIssue };
-      }
-      continue;
-    }
+    const triggeredUse = admitSpellTriggeredUseFill(
+      triggeredUseFills,
+      fill,
+      triggeredUsePoints,
+    );
+    if (triggeredUse.tag === "invalid") return triggeredUse;
+    if (triggeredUse.tag === "admitted") continue;
 
     if (fill.kind === "targetChoice" && fill.holeId === ATTACK_TARGET_HOLE_ID) {
       const requiresAttackRelationship =
@@ -2163,10 +2148,7 @@ export function spellFillSet(
     targetList,
     attackSequencePartFills,
     attackRoll,
-    triggeredUseFills: {
-      decisions: triggeredUseDecisions,
-      followUps: triggeredUseFollowUps,
-    },
+    triggeredUseFills,
     savingThrowOutcomes,
     savingThrowRelationshipFacts,
     skillChoice,
@@ -2246,20 +2228,30 @@ function spellAttackOutcomePointsWithUses(
  * Keeps a triggered use fill, once per hole. A fill whose hole names no
  * Outcome Point of the spell act is invalid, since no point can ask for it.
  */
-export function admitSpellTriggeredUseFill<
-  Fill extends { readonly holeId: BattleHoleId },
->(
-  received: Fill[],
-  fill: Fill,
+export function admitSpellTriggeredUseFill(
+  received: ReceivedTriggeredUseFills,
+  fill: BattleFill,
   points: readonly BattleAttackOutcomePoint[],
-): string | null {
-  const issue = admitTriggeredUseFill(received, fill, points);
-  if (issue === "unknownPoint") {
-    return "A triggered use fill names an Outcome Point this spell act does not have.";
-  }
-  return issue === "duplicate"
-    ? "A triggered use fill was filled twice."
-    : null;
+):
+  | { readonly tag: "notTriggeredUse" }
+  | { readonly tag: "admitted" }
+  | { readonly tag: "invalid"; readonly message: string } {
+  return Match.value(admitTriggeredUseFill(received, fill, points)).pipe(
+    Match.when({ tag: "notTriggeredUse" }, () => ({
+      tag: "notTriggeredUse" as const,
+    })),
+    Match.when({ tag: "admitted" }, () => ({ tag: "admitted" as const })),
+    Match.when({ tag: "unknownPoint" }, () => ({
+      tag: "invalid" as const,
+      message:
+        "A triggered use fill names an Outcome Point this spell act does not have.",
+    })),
+    Match.when({ tag: "duplicate" }, () => ({
+      tag: "invalid" as const,
+      message: "A triggered use fill was filled twice.",
+    })),
+    Match.exhaustive,
+  );
 }
 
 function spellInvocationMakesOneAttackRoll(

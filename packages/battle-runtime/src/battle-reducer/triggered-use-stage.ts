@@ -322,24 +322,56 @@ function runTriggeredUseBodies(
   return { tag: "ok", state: current, shovePushes };
 }
 
+/** The triggered use fills a command has received so far, by kind. */
+export type ReceivedTriggeredUseFills = {
+  readonly decisions: BattleTriggeredUseDecisionFill[];
+  readonly followUps: TriggeredUseFollowUpFill[];
+};
+
+export function receivedTriggeredUseFills(): ReceivedTriggeredUseFills {
+  return { decisions: [], followUps: [] };
+}
+
 /**
- * Keeps a triggered use fill among the received fills of its kind, once per
- * hole. A fill whose hole names no Outcome Point the act has is refused, since
- * no point can ask for it, and so is a second fill for one hole.
+ * What became of a received fill: not a triggered use fill, kept, or refused
+ * because its hole names no Outcome Point the act has (no point can ask for
+ * it) or because its hole was already filled.
  */
-export function admitTriggeredUseFill<
-  Fill extends { readonly holeId: BattleHoleId },
->(
+export type TriggeredUseFillAdmission =
+  | { readonly tag: "notTriggeredUse" }
+  | { readonly tag: "admitted" }
+  | { readonly tag: "unknownPoint" }
+  | { readonly tag: "duplicate"; readonly fill: "decision" | "followUp" };
+
+/** Keeps a triggered use fill among the received fills of its kind, once per hole. */
+export function admitTriggeredUseFill(
+  received: ReceivedTriggeredUseFills,
+  fill: BattleFill,
+  points: readonly BattleAttackOutcomePoint[],
+): TriggeredUseFillAdmission {
+  if (fill.kind === "triggeredUseDecision") {
+    return admitOnce(received.decisions, fill, points, "decision");
+  }
+  const followUp = triggeredUseFollowUpFillOf(fill);
+  return followUp === null
+    ? { tag: "notTriggeredUse" }
+    : admitOnce(received.followUps, followUp, points, "followUp");
+}
+
+function admitOnce<Fill extends { readonly holeId: BattleHoleId }>(
   received: Fill[],
   fill: Fill,
   points: readonly BattleAttackOutcomePoint[],
-): "unknownPoint" | "duplicate" | null {
-  if (!triggeredUseHoleNamesPoint(fill.holeId, points)) return "unknownPoint";
+  kind: "decision" | "followUp",
+): Exclude<TriggeredUseFillAdmission, { readonly tag: "notTriggeredUse" }> {
+  if (!triggeredUseHoleNamesPoint(fill.holeId, points)) {
+    return { tag: "unknownPoint" };
+  }
   if (received.some((candidate) => candidate.holeId === fill.holeId)) {
-    return "duplicate";
+    return { tag: "duplicate", fill: kind };
   }
   received.push(fill);
-  return null;
+  return { tag: "admitted" };
 }
 
 /** Whether a triggered use hole belongs to one of these Outcome Points. */
