@@ -39,24 +39,26 @@ module unitFeatureAttackRiderCoreExamples {
 
   run test_champion_superior_critical_admits_weapon_and_unarmed_attack_rolls = {
     Set(ChampionWeaponAttack, ChampionUnarmedStrikeAttack).forall(attackForm => {
-      val threshold = attackCriticalThreshold(ChampionSuperiorCriticalThresholdProfile({
-        attackForm: attackForm,
-      }))
+      val profile = ChampionSuperiorCriticalThresholdProfile({ attackForm: attackForm })
+      val threshold = attackCriticalThreshold(profile)
       val naturalEighteen = {
         naturalD20: 18,
         total: 18,
         armorClass: 30,
         criticalThreshold: threshold,
       }
-      val outcome = resolveAttackRoll(naturalEighteen)
+      val resolution = resolveProfiledAttackRoll(naturalEighteen, profile)
       all {
         assert(threshold == 18),
-        assert(legalAttackRollProcedureFacts(naturalEighteen)),
-        assert(outcome == CriticalHit),
-        assert(criticalDamageDiceCount(2, attackRollOutcomeIsCriticalHit(outcome)) == 4),
-        assert(resolveAttackRoll({ ...naturalEighteen, naturalD20: 17 }) == Miss),
-        assert(resolveAttackRoll({ ...naturalEighteen, naturalD20: 17, total: 30 }) == NormalHit),
-        assert(resolveAttackRoll({ ...naturalEighteen, naturalD20: 1, total: 30 }) == Miss),
+        assert(resolution == ProfiledAttackRollResolved(CriticalHit)),
+        assert(match resolution {
+          | InvalidProfiledAttackRoll => false
+          | ProfiledAttackRollResolved(outcome) =>
+              criticalDamageDiceCount(2, attackRollOutcomeIsCriticalHit(outcome)) == 4
+        }),
+        assert(resolveProfiledAttackRoll({ ...naturalEighteen, naturalD20: 17 }, profile) == ProfiledAttackRollResolved(Miss)),
+        assert(resolveProfiledAttackRoll({ ...naturalEighteen, naturalD20: 17, total: 30 }, profile) == ProfiledAttackRollResolved(NormalHit)),
+        assert(resolveProfiledAttackRoll({ ...naturalEighteen, naturalD20: 1, total: 30 }, profile) == ProfiledAttackRollResolved(Miss)),
       }
     })
   }
@@ -77,6 +79,11 @@ module unitFeatureAttackRiderCoreExamples {
     })
     all {
       priorThresholds,
+      assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 18 }))),
+      assert(resolveProfiledAttackRoll(
+        { ...naturalEighteen, criticalThreshold: 18 },
+        StandardAttackCriticalThresholdProfile,
+      ) == InvalidProfiledAttackRoll),
       assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 17 }))),
       assert(not(legalAttackRollProcedureFacts({ ...naturalEighteen, criticalThreshold: 21 }))),
     }

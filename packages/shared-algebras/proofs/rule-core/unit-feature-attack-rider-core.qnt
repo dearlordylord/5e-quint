@@ -11,7 +11,7 @@ module unitFeatureAttackRiderCore {
 
   // RAW anchors:
   // - classes.md: Sneak Attack.
-  // - classes.md: Champion Improved Critical.
+  // - classes.md: Champion Improved Critical and Superior Critical.
   // - feats.md: Archery, Great Weapon Fighting, Savage Attacker, and Boon of Combat Prowess.
   // - playing-the-game.md: Attack Rolls, Damage Rolls, and Critical Hits.
   // - UBIQUITOUS_LANGUAGE.md: Attack Roll, Critical Hit, Advantage, and
@@ -272,6 +272,19 @@ module unitFeatureAttackRiderCore {
       | ChampionImprovedCriticalThresholdProfile(_) => championImprovedCriticalThreshold
       | ChampionSuperiorCriticalThresholdProfile(_) => 18
     }
+
+  type ProfiledAttackRollResolution =
+    | InvalidProfiledAttackRoll
+    | ProfiledAttackRollResolved(AttackRollOutcome)
+
+  pure def resolveProfiledAttackRoll(
+    facts: AttackRollProcedureFacts,
+    profile: AttackCriticalThresholdProfile,
+  ): ProfiledAttackRollResolution =
+    if (legalAttackRollProcedureShape(facts) and facts.criticalThreshold == attackCriticalThreshold(profile))
+      ProfiledAttackRollResolved(resolveAttackRoll(facts))
+    else
+      InvalidProfiledAttackRoll
 
   pure def sneakAttackDiceForRogueLevel(rogueLevel: int): int =
     if (rogueLevel >= 19) 10
