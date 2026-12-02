@@ -46,6 +46,7 @@ module battleRuntimeSubjectKinds {
     | RuntimeHeldObjectReleaseSubjectKind
     | RuntimeObjectInteractionSubjectKind
     | RuntimeAttackWeaponChangeSubjectKind
+    | RuntimeHeldItemChargeActivationSubjectKind
     | RuntimeWeaponGripSubjectKind
     | RuntimeProtectionSaveSubjectKind
     | RuntimeProtectionPreventionSubjectKind

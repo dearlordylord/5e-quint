@@ -7,8 +7,8 @@
     "occurrenceCount": 2601
   },
   "stateCounts": {
-    "executable": 1357,
-    "missingOwner": 287,
+    "executable": 1358,
+    "missingOwner": 286,
     "textOnly": 903,
     "tableOwned": 54,
     "malformed": 0
@@ -7376,7 +7376,7 @@
     },
     {
       "rowId": "stat-block-248:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":1,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-      "familyId": "stat-block.spell-invocation.restricted"
+      "familyId": "stat-block.spell-invocation.restricted-self-only-at-will-condition"
     },
     {
       "rowId": "stat-block-249:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -11357,6 +11357,28 @@
       ]
     },
     {
+      "id": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+      "title": "Self-only at-will Stat Block condition invocation",
+      "state": "executable",
+      "rawRequirementIds": [
+        "RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001"
+      ],
+      "profileId": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+      "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-248:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":1,\"groupOrdinal\":1,\"spellOrdinal\":1}"
+      ]
+    },
+    {
       "id": "stat-block.resource-lifecycle",
       "title": "Stat Block limited-use and recharge resource lifecycle",
       "state": "executable",
@@ -12288,15 +12310,15 @@
       "profileId": "stat-block.spell-invocation.restricted",
       "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED",
       "state": "missingOwner",
-      "occurrenceCount": 23,
+      "occurrenceCount": 22,
       "dispositionCounts": {
         "executable": 0,
-        "missingOwner": 23,
+        "missingOwner": 22,
         "textOnly": 0,
         "tableOwned": 0,
         "malformed": 0
       },
-      "statBlockCount": 21,
+      "statBlockCount": 20,
       "memberRowIds": [
         "stat-block-128:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}",
         "stat-block-129:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}",
@@ -12318,7 +12340,6 @@
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":6}",
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":2}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
-        "stat-block-248:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":1,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-281:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}",
         "stat-block-282:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}"
       ]

@@ -1,7 +1,12 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.fighter-heroic-warrior character-sheet.cleric-divine-intervention-session-invocation
 import { Effect, Schema, SchemaTransformation } from "effect";
-import { UnitId, type UnitId as UnitIdType } from "@dnd/shared/game-facts";
-import { AbilityScore } from "@dnd/shared/types";
+import {
+  CHARACTER_CLASS_LEVELS,
+  CharacterClassLevelSchema,
+  UnitId,
+  type UnitId as UnitIdType,
+} from "@dnd/shared/game-facts";
+import { AbilityScore, DamageDieSizeSchema } from "@dnd/shared/types";
 
 import {
   AbilitySchema,
@@ -47,6 +52,7 @@ import {
   WeaponUsageSchema,
 } from "./schema-base.ts";
 import { ForbiddenValueSchema, exactOptional } from "./schema-helpers.ts";
+import { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import { MAGIC_INITIATE_SPELL_LISTS } from "./nonspell-vocabulary.ts";
 import {
   SURFACE_ATTACK_DAMAGE_DEALT,
@@ -54,7 +60,6 @@ import {
   SURFACE_ATTACK_MADE,
   SURFACE_ATTACK_MISSED,
   SURFACE_ATTACK_RANGES,
-  SURFACE_ATTACK_SOURCES,
   SURFACE_ATTACK_TARGET_KINDS,
   SURFACE_ATTACK_TURNS,
   SURFACE_ATTACK_GRANTS,
@@ -71,6 +76,7 @@ import {
   DurationEndTriggerSchema,
   DurationSchema,
   EffectAtomSchema,
+  HealHitPointsEffectSchema,
   OngoingPredicateSchema,
   RangeSchema,
   ReactionTriggerSchema,
@@ -80,28 +86,35 @@ import {
   SpawnedCreatureStatBlockSchema,
 } from "./schema-spell.ts";
 
-/**
- * One alternative of an attack outcome filter. Every facet it names must hold;
- * a facet it leaves out doesn't constrain the attack. It names at least one
- * facet: a trigger that fires for every attack leaves out its filter.
- */
-export const AttackOutcomeFacetsSchema = Schema.Struct({
-  attackSource: exactOptional(Schema.Literals(SURFACE_ATTACK_SOURCES)),
+const commonAttackOutcomeFacets = {
   attackRange: exactOptional(Schema.Literals(SURFACE_ATTACK_RANGES)),
   target: exactOptional(Schema.Literals(SURFACE_ATTACK_TARGET_KINDS)),
   attackAbility: exactOptional(AbilitySchema),
   turn: exactOptional(Schema.Literals(SURFACE_ATTACK_TURNS)),
-  weaponMastery: exactOptional(
-    Schema.Literals(SURFACE_ATTACK_WEAPON_MASTERIES),
-  ),
-  weaponCategory: exactOptional(WeaponCategorySchema),
-  /** A thrown melee weapon is still a melee weapon, unlike `attackRange`. */
-  weaponUsage: exactOptional(WeaponUsageSchema),
-  /** The weapon has every property listed. */
-  weaponProperties: exactOptional(Schema.NonEmptyArray(WeaponPropertySchema)),
-  /** As in "an attack granted by your Flurry of Blows". */
   grantedBy: exactOptional(Schema.Literals(SURFACE_ATTACK_GRANTS)),
-}).check(Schema.isMinProperties(1));
+};
+
+/** Every named facet must hold. An omitted source can match any compatible attack. */
+export const AttackOutcomeFacetsSchema = Schema.Union([
+  Schema.Struct({
+    ...commonAttackOutcomeFacets,
+    attackSource: exactOptional(Schema.Literal("weapon")),
+    weaponMastery: exactOptional(
+      Schema.Literals(SURFACE_ATTACK_WEAPON_MASTERIES),
+    ),
+    weaponCategory: exactOptional(WeaponCategorySchema),
+    weaponUsage: exactOptional(WeaponUsageSchema),
+    weaponProperties: exactOptional(Schema.NonEmptyArray(WeaponPropertySchema)),
+  }).check(Schema.isMinProperties(1)),
+  Schema.Struct({
+    ...commonAttackOutcomeFacets,
+    attackSource: Schema.Literal("unarmed_strike"),
+    weaponMastery: exactOptional(Schema.Literal("none")),
+    weaponCategory: exactOptional(ForbiddenValueSchema),
+    weaponUsage: exactOptional(ForbiddenValueSchema),
+    weaponProperties: exactOptional(ForbiddenValueSchema),
+  }),
+]);
 
 /** Matches an attack when any one of its alternatives does. */
 const AttackOutcomeFilterSchema = Schema.Struct({
@@ -1263,6 +1276,7 @@ const warlockPactSlotRecoveryMechanicsFields = codecFields({
   requiresExpendedSlots: Schema.Literal(true),
   recoveryCap: Schema.Struct({
     kind: Schema.Literal("half_maximum_rounded_up"),
+    recoverAllAtClassLevel: Schema.optionalKey(CharacterClassLevelSchema),
   }),
   resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
 });
@@ -1272,7 +1286,20 @@ type WarlockPactSlotRecoveryMechanicsCodec = Schema.Struct<
 export const WarlockPactSlotRecoveryMechanicsSchema: WarlockPactSlotRecoveryMechanicsCodec =
   Schema.Struct(warlockPactSlotRecoveryMechanicsFields);
 
+const ShortRestExhaustionReductionMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("rest_triggered_exhaustion_reduction"),
+  trigger: Schema.Struct({
+    kind: Schema.Literal("finish_rest"),
+    rest: Schema.Literal("short"),
+  }),
+  effect: Schema.Struct({
+    kind: Schema.Literal("decrease_exhaustion"),
+    levels: Schema.Literal(1),
+  }),
+});
+
 const classFeatureComponentMechanicsMembers = codecMembers(
+  ShortRestExhaustionReductionMechanicsSchema,
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
     Schema.annotate({ identifier: "PassiveMechanics" }),
   ),
@@ -1400,6 +1427,12 @@ type WizardSpellbookLearningMechanicsCodec = Schema.Struct<
 export const WizardSpellbookLearningMechanicsSchema: WizardSpellbookLearningMechanicsCodec =
   Schema.Struct(wizardSpellbookLearningMechanicsFields);
 
+// A die added to a failed ability check, paid with a linked resource's use
+// and refunded when the check still fails. Its general form is the D20 Test
+// feature die below. This shape stays as published because the publication
+// delta verifier (publication-delta-verifier.test.ts) decodes a pinned
+// earlier publication, whose Tactical Mind record has this family, with the
+// current schema; moving the record waits for that snapshot to move.
 const failedAbilityCheckResourceBoostMechanicsFields = codecFields({
   family: Schema.Literal("failed_ability_check_resource_boost"),
   trigger: Schema.Struct({ kind: Schema.Literal("failed_ability_check") }),
@@ -1420,6 +1453,54 @@ type FailedAbilityCheckResourceBoostMechanicsCodec = Schema.Struct<
 >;
 export const FailedAbilityCheckResourceBoostMechanicsSchema: FailedAbilityCheckResourceBoostMechanicsCodec =
   Schema.Struct(failedAbilityCheckResourceBoostMechanicsFields);
+
+/** The D20 Tests a D20 Test feature die may add to. */
+export const D20_TEST_FEATURE_DIE_TESTS = [
+  "ability_check",
+  "saving_throw",
+] as const;
+
+/**
+ * Which rolls a D20 Test feature die is offered on: only a roll that fails
+ * (`failed_d20_test`), or any roll once it is seen (`d20_test`).
+ */
+export const D20_TEST_FEATURE_DIE_TRIGGER_KINDS = [
+  "failed_d20_test",
+  "d20_test",
+] as const;
+
+const d20TestFeatureDieMechanicsFields = codecFields({
+  family: Schema.Literal("d20_test_feature_die"),
+  trigger: Schema.Struct({
+    kind: Schema.Literals(D20_TEST_FEATURE_DIE_TRIGGER_KINDS),
+    tests: Schema.NonEmptyArray(Schema.Literals(D20_TEST_FEATURE_DIE_TESTS)),
+  }),
+  // A use of another feature's resource, or of the feature's own uses.
+  spends: Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("linked_resource_use"),
+      resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("own_use"),
+      resource: UseCountResourceSchema,
+      resetCadence: RestResetCadenceSchema,
+    }),
+  ]),
+  bonus: Schema.Struct({
+    kind: Schema.Literal("dice"),
+    expr: Schema.Struct({
+      dice: Schema.Literal(1),
+      dieSize: Schema.Literal(10),
+    }),
+  }),
+  refundSpendOnStillFailed: Schema.Boolean,
+});
+type D20TestFeatureDieMechanicsCodec = Schema.Struct<
+  typeof d20TestFeatureDieMechanicsFields
+>;
+export const D20TestFeatureDieMechanicsSchema: D20TestFeatureDieMechanicsCodec =
+  Schema.Struct(d20TestFeatureDieMechanicsFields);
 
 const ongoingFeatureActivationMovementRiderMechanicsFields = codecFields({
   family: Schema.Literal("ongoing_feature_activation_movement_rider"),
@@ -1481,6 +1562,34 @@ type MonkInitiativeFocusRecoveryMechanicsCodec = Schema.Struct<
 >;
 export const MonkInitiativeFocusRecoveryMechanicsSchema: MonkInitiativeFocusRecoveryMechanicsCodec =
   Schema.Struct(monkInitiativeFocusRecoveryMechanicsFields);
+
+const martialArtsSelfHealingMechanicsFields = codecFields({
+  family: Schema.Literal("martial_arts_self_healing"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
+  resource: Schema.Struct({
+    kind: Schema.Literal("use_count"),
+    cap: Schema.Struct({
+      kind: Schema.Literal("ability_modifier"),
+      ability: Schema.Literal("wis"),
+      minimum: Schema.Literal(1),
+    }),
+  }),
+  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
+  healing: Schema.Struct({
+    kind: Schema.Literal("heal_hp"),
+    target: Schema.Literal("self"),
+    amount: Schema.Struct({
+      kind: Schema.Literal("martial_arts_die_plus_ability_modifier"),
+      ability: Schema.Literal("wis"),
+      minimum: Schema.Literal(1),
+    }),
+  }),
+});
+type MartialArtsSelfHealingMechanicsCodec = Schema.Struct<
+  typeof martialArtsSelfHealingMechanicsFields
+>;
+const MartialArtsSelfHealingMechanicsSchema: MartialArtsSelfHealingMechanicsCodec =
+  Schema.Struct(martialArtsSelfHealingMechanicsFields);
 
 const ReferencedResourceSpendSchema = Schema.Struct({
   resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
@@ -2032,6 +2141,20 @@ export const AcrobaticMovementMechanicsSchema: AcrobaticMovementMechanicsCodec =
   Schema.Struct(acrobaticMovementMechanicsFields);
 /* v8 ignore stop -- @preserve */
 
+const selfRestorationMechanicsFields = codecFields({
+  family: Schema.Literal("self_restoration"),
+  timing: Schema.Literal("end_of_your_turn"),
+  removableConditions: Schema.Tuple([
+    Schema.Literal(SELF_RESTORATION_CONDITIONS[0]),
+    Schema.Literal(SELF_RESTORATION_CONDITIONS[1]),
+    Schema.Literal(SELF_RESTORATION_CONDITIONS[2]),
+  ]),
+  foodAndDrinkExhaustionPrevented: Schema.Literal(true),
+});
+const SelfRestorationMechanicsSchema: Schema.Struct<
+  typeof selfRestorationMechanicsFields
+> = Schema.Struct(selfRestorationMechanicsFields);
+
 const supremeSneakMechanicsFields = codecFields({
   family: Schema.Literal("cunning_strike_option_grant"),
   sourceUnitId: surfaceExactDependency(
@@ -2153,6 +2276,24 @@ type HuntersPreyMechanicsCodec = Schema.Struct<
 export const HuntersPreyMechanicsSchema: HuntersPreyMechanicsCodec =
   Schema.Struct(huntersPreyMechanicsFields);
 /* v8 ignore stop -- @preserve */
+
+const markedDamageSecondaryTargetMechanicsFields = codecFields({
+  family: Schema.Literal("marked_damage_secondary_target"),
+  spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+  trigger: Schema.Struct({
+    kind: Schema.Literal("deal_damage_to_creature_marked_by_your_spell"),
+  }),
+  optional: Schema.Literal(true),
+  usageLimit: Schema.Struct({ kind: Schema.Literal("once_per_turn") }),
+  target: Schema.Struct({
+    kind: Schema.Literal("different_creature_you_can_see"),
+    withinFeetOfOriginalTarget: Schema.Literal(30),
+  }),
+  damage: Schema.Struct({ kind: Schema.Literal("marked_spell_extra_damage") }),
+});
+export const MarkedDamageSecondaryTargetMechanicsSchema = Schema.Struct(
+  markedDamageSecondaryTargetMechanicsFields,
+);
 
 const markedCreatureDefensesDisclosureMechanicsFields = codecFields({
   family: Schema.Literal("marked_creature_defenses_disclosure"),
@@ -2394,6 +2535,11 @@ type CombatTurnStartHeroicInspirationMechanicsCodec = Schema.Struct<
 export const CombatTurnStartHeroicInspirationMechanicsSchema: CombatTurnStartHeroicInspirationMechanicsCodec =
   Schema.Struct(combatTurnStartHeroicInspirationMechanicsFields);
 
+const SavingThrowProficiencyGrantMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("saving_throw_proficiency_grant"),
+  abilities: Schema.NonEmptyArray(AbilitySchema),
+});
+
 /* v8 ignore start -- @preserve -- these union declarations only assemble already-tested mechanics schemas during collection */
 const classFeatureMechanicsMembers = codecMembers(
   ClassFeatureComponentMechanicsSchema,
@@ -2413,8 +2559,10 @@ const classFeatureMechanicsMembers = codecMembers(
   DruidWildCompanionSpellCastMechanicsSchema,
   WarlockPactSlotRecoveryMechanicsSchema,
   FailedAbilityCheckResourceBoostMechanicsSchema,
+  D20TestFeatureDieMechanicsSchema,
   BonusActionHealingMovementRiderMechanicsSchema,
   MonkInitiativeFocusRecoveryMechanicsSchema,
+  MartialArtsSelfHealingMechanicsSchema,
   SpellSlotHealingModifierMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
@@ -2429,13 +2577,16 @@ const classFeatureMechanicsMembers = codecMembers(
   TacticalMasterMechanicsSchema,
   AbjureFoesMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
+  SelfRestorationMechanicsSchema,
   SupremeSneakMechanicsSchema,
   SacredWeaponMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
+  MarkedDamageSecondaryTargetMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,
+  SavingThrowProficiencyGrantMechanicsSchema,
   PotentCantripMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   UseCountResourceRecoveryMechanicsSchema,
@@ -2559,7 +2710,9 @@ export const FighterClassFeatureMechanicsSchema: FighterClassFeatureMechanicsCod
 const monkClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   MonkInitiativeFocusRecoveryMechanicsSchema,
+  MartialArtsSelfHealingMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
+  SelfRestorationMechanicsSchema,
   OpenHandTechniqueMechanicsSchema,
   StunningStrikeMechanicsSchema,
 );
@@ -2588,6 +2741,7 @@ const rangerClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
+  MarkedDamageSecondaryTargetMechanicsSchema,
   AttackRollDefenseChoiceMechanicsSchema,
 );
 type RangerClassFeatureMechanicsCodec = Schema.Union<
@@ -2604,6 +2758,7 @@ const rogueClassFeatureMechanicsMembers = codecMembers(
   SupremeSneakMechanicsSchema,
   SteadyAimMechanicsSchema,
   D20TestDieMinimumMechanicsSchema,
+  SavingThrowProficiencyGrantMechanicsSchema,
 );
 type RogueClassFeatureMechanicsCodec = Schema.Union<
   typeof rogueClassFeatureMechanicsMembers
@@ -2632,6 +2787,7 @@ const warlockClassFeatureMechanicsMembers = codecMembers(
   ClassSpellcastingProjectionMechanicsSchema,
   WarlockPactSlotRecoveryMechanicsSchema,
   EnemyZeroHitPointTemporaryHitPointsMechanicsSchema,
+  D20TestFeatureDieMechanicsSchema,
 );
 type WarlockClassFeatureMechanicsCodec = Schema.Union<
   typeof warlockClassFeatureMechanicsMembers
@@ -2812,15 +2968,18 @@ const BardicInspirationDieReductionSchema = Schema.Struct({
   kind: Schema.Literal("bardic_inspiration_die"),
 });
 
-const ReactionAttackDamageReductionTriggerSchema = Schema.Struct({
+const ReactionAttackDamageReductionFilteredTriggerSchema = Schema.Struct({
   kind: Schema.Literal("hit_by_attack_roll"),
   requiresVisibleAttacker: exactOptional(Schema.Boolean),
-  damageIncludes: exactOptional(Schema.NonEmptyArray(DamageTypeSchema)),
+  damageIncludes: Schema.NonEmptyArray(DamageTypeSchema),
+  anyDamageTypeAtClassLevel: exactOptional(PositiveIntegerSchema),
 });
 
 const ReactionAttackDamageReductionUnconditionalTriggerSchema = Schema.Struct({
   kind: Schema.Literal("hit_by_attack_roll"),
   requiresVisibleAttacker: exactOptional(Schema.Boolean),
+  damageIncludes: exactOptional(ForbiddenValueSchema),
+  anyDamageTypeAtClassLevel: exactOptional(ForbiddenValueSchema),
 });
 
 const ReactionFallDamageReductionTriggerSchema = Schema.Struct({
@@ -2906,7 +3065,10 @@ const ReactionRollOrDamageReductionModifierSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("attack_damage_reduction"),
-    trigger: ReactionAttackDamageReductionTriggerSchema,
+    trigger: Schema.Union([
+      ReactionAttackDamageReductionFilteredTriggerSchema,
+      ReactionAttackDamageReductionUnconditionalTriggerSchema,
+    ]),
     reduction: Schema.Struct({
       kind: Schema.Literal("dice_plus_ability_modifier_plus_class_level"),
       dice: Schema.Struct({
@@ -4462,8 +4624,78 @@ type WarlockClassFeatureRecordCodec = Schema.Struct<
 >;
 export type WarlockClassFeatureRecord =
   Schema.Schema.Type<WarlockClassFeatureRecordCodec>;
+const maximumAcquisitionLevel = (upgradeLevel: number) => upgradeLevel - 1;
+
+type PactSlotRecoveryUpgradeSubject = {
+  readonly acquiredAtLevel: number;
+  readonly mechanics:
+    | Pick<
+        WarlockPactSlotRecoveryMechanicsCodec["Encoded"],
+        "family" | "recoveryCap"
+      >
+    | {
+        readonly family: Exclude<
+          WarlockClassFeatureMechanics["family"],
+          typeof warlockPactSlotRecoveryMechanicsFields.family.literal
+        >;
+      };
+};
+
+const pactSlotRecoveryUpgradeCheck =
+  Schema.makeFilter<PactSlotRecoveryUpgradeSubject>(
+    (feature) => {
+      if (
+        feature.mechanics.family !==
+        warlockPactSlotRecoveryMechanicsFields.family.literal
+      )
+        return true;
+      const { recoverAllAtClassLevel } = feature.mechanics.recoveryCap;
+      return (
+        recoverAllAtClassLevel === undefined ||
+        feature.acquiredAtLevel <=
+          maximumAcquisitionLevel(recoverAllAtClassLevel)
+      );
+    },
+    {
+      message: "Pact Slot recovery upgrade must follow feature acquisition.",
+      toJsonSchema: () => ({
+        allOf: CHARACTER_CLASS_LEVELS.map((level) => ({
+          if: {
+            required: ["mechanics"],
+            properties: {
+              mechanics: {
+                required: ["family", "recoveryCap"],
+                properties: {
+                  family: {
+                    const:
+                      warlockPactSlotRecoveryMechanicsFields.family.literal,
+                  },
+                  recoveryCap: {
+                    required: ["recoverAllAtClassLevel"],
+                    properties: {
+                      recoverAllAtClassLevel: { const: level },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          then: {
+            properties: {
+              acquiredAtLevel: { maximum: maximumAcquisitionLevel(level) },
+            },
+          },
+        })),
+      }),
+    },
+  );
+
 export const WarlockClassFeatureRecordSchema: WarlockClassFeatureRecordCodec =
-  Schema.Struct(warlockClassFeatureRecordFields);
+  Schema.flip(
+    Schema.flip(Schema.Struct(warlockClassFeatureRecordFields)).check(
+      pactSlotRecoveryUpgradeCheck,
+    ),
+  ).check(pactSlotRecoveryUpgradeCheck);
 
 const classFeatureRecordMembers = codecMembers(
   BardClassFeatureRecordSchema,
@@ -5386,9 +5618,109 @@ export type CompositeMagicItemMechanics =
 export const CompositeMagicItemMechanicsSchema: CompositeMagicItemMechanicsCodec =
   Schema.Struct(compositeMagicItemMechanicsFields);
 
+const ItemChargeCountSchema = PositiveIntegerSchema.check(
+  Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+);
+const ItemChargeHealingAmountSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  expr: Schema.Struct({
+    dice: ItemChargeCountSchema,
+    dieSize: DamageDieSizeSchema,
+    flat: exactOptional(
+      Schema.Int.check(
+        Schema.isGreaterThanOrEqualTo(Number.MIN_SAFE_INTEGER),
+        Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
+      ),
+    ),
+  }),
+});
+const ItemChargePoolIdSchema = surfaceProtocol(
+  NonEmptyStringSchema.pipe(Schema.brand("ItemChargePoolId")),
+  "itemChargePoolId",
+);
+export const ItemChargeActivationIdSchema = surfaceProtocol(
+  NonEmptyStringSchema.pipe(Schema.brand("ItemChargeActivationId")),
+  "itemChargeActivationId",
+);
+const SharedItemChargePoolSchema = Schema.Struct({
+  kind: ChargePoolResourceSchema.fields.kind,
+  poolId: ItemChargePoolIdSchema,
+  cap: Schema.Struct({
+    ...FixedCountCapSchema.fields,
+    uses: ItemChargeCountSchema,
+  }),
+  recharge: exactOptional(
+    Schema.Struct({
+      kind: Schema.Literal("dawn"),
+      regain: Schema.Struct({
+        kind: Schema.Literal("fixed"),
+        expr: Schema.Struct({
+          dice: ItemChargeCountSchema,
+          dieSize: ItemChargeCountSchema,
+        }),
+      }),
+    }),
+  ),
+});
+const ItemChargeActivationSchema = Schema.Struct({
+  activationId: ItemChargeActivationIdSchema,
+  poolId: ItemChargePoolIdSchema,
+  chargeCost: ItemChargeCountSchema,
+  activationCost: Schema.Struct({
+    kind: Schema.Literal("standard_action"),
+    action: Schema.Literal("magic"),
+  }),
+  condition: Schema.Struct({ kind: Schema.Literal("holding_item") }),
+  phase: Schema.Struct({
+    kind: Schema.Literal("direct"),
+    attachment: Schema.Struct({ kind: Schema.Literal("self") }),
+    effects: Schema.NonEmptyArray(
+      Schema.Struct({
+        ...HealHitPointsEffectSchema.fields,
+        amount: ItemChargeHealingAmountSchema,
+        target: Schema.Literal("self"),
+      }),
+    ),
+  }),
+});
+
+export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("shared_charge_pool"),
+  pool: SharedItemChargePoolSchema,
+  activations: Schema.NonEmptyArray(ItemChargeActivationSchema),
+}).check(
+  Schema.makeFilter(({ pool, activations }) => {
+    const activationIds = new Set<typeof ItemChargeActivationIdSchema.Type>();
+    const issues: Schema.FilterIssue[] = [];
+    for (const [index, activation] of activations.entries()) {
+      if (activationIds.has(activation.activationId)) {
+        issues.push({
+          path: ["activations", index, "activationId"],
+          issue: "Duplicate activation ID",
+        });
+      }
+      activationIds.add(activation.activationId);
+      if (activation.poolId !== pool.poolId) {
+        issues.push({
+          path: ["activations", index, "poolId"],
+          issue: "Activation must reference the declared charge Pool",
+        });
+      }
+      if (activation.chargeCost > pool.cap.uses) {
+        issues.push({
+          path: ["activations", index, "chargeCost"],
+          issue: "Charge cost exceeds the Pool cap",
+        });
+      }
+    }
+    return issues;
+  }),
+);
+
 const magicItemMechanicsMembers = codecMembers(
   MagicItemComponentMechanicsSchema,
   CompositeMagicItemMechanicsSchema,
+  SharedChargePoolMagicItemMechanicsSchema,
 );
 type MagicItemMechanicsCodec = Schema.Union<typeof magicItemMechanicsMembers>;
 export type MagicItemMechanics = Schema.Schema.Type<MagicItemMechanicsCodec>;
@@ -5424,6 +5756,12 @@ type ItemDestructionPolicyCodec = Schema.Union<
 >;
 export const ItemDestructionPolicySchema: ItemDestructionPolicyCodec =
   Schema.Union(itemDestructionPolicyMembers);
+
+export const HELD_ITEM_LAST_CHARGE_DESTRUCTION = {
+  kind: "last_charge_roll",
+  die: 20,
+  destroyOn: 1,
+} as const satisfies Schema.Schema.Type<ItemDestructionPolicyCodec>;
 
 const magicItemAttunementMembers = codecMembers(
   Schema.Struct({ requiresAttunement: Schema.Literal(false) }),

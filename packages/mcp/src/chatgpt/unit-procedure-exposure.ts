@@ -38,7 +38,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   druidWildShapeKnownForm: tools("assume_beast_form", "revert_beast_form"),
   enemyZeroHitPointTemporaryHitPoints: internal(),
   extraActionGrant: tool("gain_extra_action"),
-  failedAbilityCheckResourceBoost: boundContinuation(),
+  d20TestFeatureDie: boundContinuation(),
   failedSavingThrowReroll: boundContinuation(),
   grappler: internal(),
   hideActionObscurementPermission: internal(),
@@ -49,6 +49,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   magicActionHealingPool: tool("heal_from_resource_pool"),
   magicActionSaveGatedCondition: tool("apply_feature_condition"),
   markedCreatureDefensesDisclosure: internal(),
+  markedDamageSecondaryTarget: boundContinuation(),
   martialArtsAttackProjection: internal(),
   monkFocusBattleOptions: tools(
     "begin_flurry",
@@ -73,6 +74,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   retaliationReactionAttack: boundContinuation(),
   rogueSteadyAim: tool("steady_aim"),
   saveDamageReplacement: internal(),
+  selfRestorationAtTurnEnd: boundContinuation(),
   selfBonusActionHealing: tool("heal_self"),
   spellSlotHealingModifier: internal(),
   stunningStrike: boundContinuation(),
@@ -116,8 +118,7 @@ const SHARED_UNIT_PROCEDURE_EXPOSURE = {
   druidWildShapeKnownForm: UNIT_PROCEDURE_EXPOSURE["druidWildShapeKnownForm"],
   enemyZeroHitPointTemporaryHitPoints:
     UNIT_PROCEDURE_EXPOSURE["enemyZeroHitPointTemporaryHitPoints"],
-  failedAbilityCheckResourceBoost:
-    UNIT_PROCEDURE_EXPOSURE["failedAbilityCheckResourceBoost"],
+  d20TestFeatureDie: UNIT_PROCEDURE_EXPOSURE["d20TestFeatureDie"],
   failedSavingThrowReroll: UNIT_PROCEDURE_EXPOSURE["failedSavingThrowReroll"],
   grappler: UNIT_PROCEDURE_EXPOSURE["grappler"],
   hideActionObscurementPermission:
@@ -176,6 +177,7 @@ export const UNIT_FEATURE_EXPOSURE = {
 } as const satisfies ChatGptExposureAccounting["unitFeatureProcedures"];
 
 export const UNIT_SUPPORT_EXPOSURE = {
+  selfRestorationAtTurnEnd: UNIT_PROCEDURE_EXPOSURE["selfRestorationAtTurnEnd"],
   ongoingFeatureActivationMovementRider:
     UNIT_PROCEDURE_EXPOSURE["ongoingFeatureActivationMovementRider"],
   passiveInitiativeRollMode:
@@ -198,6 +200,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   sleepless: UNIT_PROCEDURE_EXPOSURE["sleepless"],
   markedCreatureDefensesDisclosure:
     UNIT_PROCEDURE_EXPOSURE["markedCreatureDefensesDisclosure"],
+  markedDamageSecondaryTarget:
+    UNIT_PROCEDURE_EXPOSURE["markedDamageSecondaryTarget"],
   passiveDamageResistance: UNIT_PROCEDURE_EXPOSURE["passiveDamageResistance"],
   tacticalMasterReplacement:
     UNIT_PROCEDURE_EXPOSURE["tacticalMasterReplacement"],

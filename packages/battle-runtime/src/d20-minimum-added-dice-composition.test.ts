@@ -9,7 +9,7 @@ import { describe, expect, test } from "vitest";
 import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   D20_TEST_DIE_MINIMUM_EFFECT_KIND,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+  D20_TEST_FEATURE_DIE_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleD20TestDieMinimumDecision,
   type BattleFill,
@@ -54,7 +54,7 @@ const declineMinimum = {
 const boost = (face: number) =>
   ({
     kind: "addDie",
-    effectKind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+    effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND,
     dieRoll: DieRollResult(face),
   }) as const;
 const bardic = (face: number) =>
@@ -178,9 +178,7 @@ describe("one minimum decision through rerolls and added dice", () => {
         bardicInspirationDice: [
           { effectKind: BARDIC_INSPIRATION_DIE_EFFECT_KIND },
         ],
-        failedAbilityCheckResourceBoosts: [
-          { effectKind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND },
-        ],
+        d20TestFeatureDice: [{ effectKind: D20_TEST_FEATURE_DIE_EFFECT_KIND }],
       });
       if (offered.tag !== "needsHoles")
         throw new Error("Expected an added-die continuation.");

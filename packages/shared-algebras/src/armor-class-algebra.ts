@@ -2,6 +2,7 @@
 import { Match } from "effect";
 import type {
   Ability,
+  EquipmentHand,
   HandUse,
   WeaponGrip,
   ReadonlyNonEmptyArray,
@@ -137,6 +138,13 @@ export function loadoutHandUses(loadout: {
             : "free",
     rightHandUse: loadout.mainWeaponGrip === undefined ? "free" : "mainWeapon",
   };
+}
+
+export function loadoutHandUse(
+  hands: ReturnType<typeof loadoutHandUses>,
+  hand: EquipmentHand,
+): HandUse {
+  return hand === "left" ? hands.leftHandUse : hands.rightHandUse;
 }
 
 export function defaultArmorClassState(): ArmorClassState {

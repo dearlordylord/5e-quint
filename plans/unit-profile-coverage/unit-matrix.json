@@ -43,14 +43,14 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 552,
-      "numerator": 407,
-      "percent": "73.7%"
+      "denominator": 558,
+      "numerator": 414,
+      "percent": "74.2%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 640,
-      "numerator": 462,
-      "percent": "72.2%"
+      "denominator": 646,
+      "numerator": 469,
+      "percent": "72.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,62 +59,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 463
+      "value": 470
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 251,
-      "numerator": 241,
-      "percent": "96%"
+      "denominator": 257,
+      "numerator": 245,
+      "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 463,
-      "numerator": 463,
+      "denominator": 470,
+      "numerator": 470,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 180,
+      "numerator": 175,
+      "percent": "97.2%"
     },
     "qntProofCoverage": {
-      "denominator": 175,
-      "numerator": 167,
-      "percent": "95.4%"
+      "denominator": 180,
+      "numerator": 170,
+      "percent": "94.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 220,
-      "numerator": 195,
-      "percent": "88.6%"
+      "denominator": 226,
+      "numerator": 201,
+      "percent": "88.9%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 220,
-      "numerator": 218,
+      "denominator": 226,
+      "numerator": 224,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 235,
-      "numerator": 193,
-      "percent": "82.1%"
+      "denominator": 241,
+      "numerator": 198,
+      "percent": "82.2%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 180,
+      "numerator": 175,
+      "percent": "97.2%"
     },
     "runtimeParityCoverage": {
-      "denominator": 175,
-      "numerator": 170,
-      "percent": "97.1%"
+      "denominator": 180,
+      "numerator": 175,
+      "percent": "97.2%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 213,
-      "numerator": 203,
-      "percent": "95.3%"
+      "denominator": 219,
+      "numerator": 206,
+      "percent": "94.1%"
     },
     "supportedProfileCoverage": {
-      "denominator": 408,
-      "numerator": 251,
-      "percent": "61.5%"
+      "denominator": 415,
+      "numerator": 257,
+      "percent": "61.9%"
     }
   },
   "metricSemantics": [
@@ -770,7 +770,7 @@
       ]
     },
     {
-      "id": "unit-feature.failed-ability-check-resource-boost",
+      "id": "unit-feature.d20-test-feature-die",
       "profileKind": "resource",
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -778,13 +778,14 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-state-execution.ts",
-        "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts"
       ],
       "taskRefs": [
-        "QMBT62"
+        "QMBT62",
+        "GH695-DARK-ONES-OWN-LUCK"
       ],
-      "title": "Unit feature adds its die to an already-failed ability check, spending a use of its resource only if the check then succeeds",
+      "title": "Unit feature adds its die to an ability check or saving throw it names, on one that fails or, when the feature says so, on any roll once it is seen, spending a use of its own or a linked resource when taken, or only if the test then succeeds for a feature that refunds a still-failed test",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -801,6 +802,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/failed-test-added-dice.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
         }
       ]
     },
@@ -1565,6 +1570,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
         }
       ]
     },
@@ -6951,10 +6960,12 @@
       "profileKind": "character-sheet",
       "qntOwners": [],
       "runtimeOwners": [
-        "packages/character-creation-runtime/src/support-gates.ts",
+        "packages/character-creation-runtime/src/finalization.ts",
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/resources.ts",
         "packages/character-sheet-runtime/src/rests.ts",
-        "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+        "packages/surface/src/surface/mechanics-admission.ts"
       ],
       "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
       "taskRefs": [
@@ -8019,6 +8030,36 @@
       "verificationOwners": []
     },
     {
+      "id": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+      "profileKind": "stat-block-control",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+      ],
+      "qntOwnershipStatus": "covered",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-spell-invocation-admission.ts",
+        "packages/battle-runtime/src/stat-block-spell-invocation-selection.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts"
+      ],
+      "sourceBoundary": "Published Oni Stat Block self-only at-will Invisibility Bonus Action",
+      "taskRefs": [
+        "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF",
+        "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
+      ],
+      "title": "Self-only at-will Stat Block condition invocation",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/stat-block-self-only-at-will-condition.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "stat-block.attack-additional-effect",
       "profileKind": "stat-block-control",
       "qntOwners": [],
@@ -8525,19 +8566,173 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-large-form-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "character-creation.saving-throw-proficiency-grant",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/finalization.ts"
+      ],
+      "sourceBoundary": "Class levels and authored saving throw proficiency grants determine the proficiency set projected from a retained Character Build.",
+      "taskRefs": [
+        "ROGUE-SLIPPERY-MIND"
+      ],
+      "title": "Earned class features grant saving throw proficiencies",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.held-charge-healing",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics, no attunement requirement and destruction kind none. The fixed-cap Pool funds a positive fixed charge cost for an activation bound to that Pool. Settlement spends an available Magic action and the authored charge cost after a valid roll for exactly one immediate self-targeted Hit Point healing effect. Settlement caps healing and preserves the held copy at zero charges.",
+      "taskRefs": [
+        "WAVE51-HELD-CHARGE-ACTIVATION"
+      ],
+      "title": "Held magic item spends charges and a Magic action for immediate self-healing",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.held-last-charge-destruction",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "sourceBoundary": "Battle owns the d20-on-1 policy for a held non-attuned physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty.",
+      "taskRefs": [
+        "WAVE53-HELD-LAST-CHARGE-DESTRUCTION"
+      ],
+      "title": "Held magic item makes a destruction roll when its last charge is spent",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "character-sheet.find-familiar-ritual-progress",
+      "profileKind": "character-sheet",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/find-familiar-ritual.ts"
+      ],
+      "sourceBoundary": "The Wizard reads the selected spellbook and spends no Spell Slot. Only certified continuous casting advances the attempt. Interruption discards progress, and reaching the authored casting time plus the Ritual surcharge admits a single familiar effect.",
+      "taskRefs": [
+        "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"
+      ],
+      "title": "Character Sheet retains progress for Wizard spellbook casting of Find Familiar as a Ritual",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.mbt.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.self-restoration-end-turn",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "The Battle reducer consumes the retained Self-Restoration procedure binding and current condition ledger. Its one optional choice is scoped to the outgoing combatant and turn, with no Focus or action cost. Food and drink belong to the Character Sheet survival-rule projection.",
+      "taskRefs": [
+        "SRD-029"
+      ],
+      "title": "Earned Battle Self-Restoration condition removal at End Turn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/self-restoration-end-turn.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-siphoning-attack-repeat",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/creature-spell-procedure.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-targeting.ts"
+      ],
+      "sourceBoundary": "Battle validates the caster's current turn, live Concentration and a caller-supplied creature in reach, spends one Magic Action per repeat without a new Spell Slot, and heals from the Necrotic damage dealt. The table supplies reach and target selection.",
+      "taskRefs": [
+        "SUR-009"
+      ],
+      "title": "Concentration-owned repeatable melee Spell Attack with damage-linked healing",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "denominatorRule": "profile records with rules-kernel profile kinds and either QNT owners or explicit profile-obligation mappings; profile-local-semantic-core mappings require every mapped obligation to have a semantic-core QNT owner also named by the profile",
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 220,
-        "numerator": 195,
-        "percent": "88.6%"
+        "denominator": 226,
+        "numerator": 201,
+        "percent": "88.9%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 220,
-        "numerator": 218,
+        "denominator": 226,
+        "numerator": 224,
         "percent": "99.1%"
       }
     },
@@ -8771,7 +8966,7 @@
             "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
             "runtime": "battle",
             "status": "covered",
-            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -8843,7 +9038,7 @@
             "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
             "runtime": "battle",
             "status": "covered",
-            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+            "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -8852,7 +9047,7 @@
             "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
           }
         ],
-        "profileId": "unit-feature.failed-ability-check-resource-boost",
+        "profileId": "unit-feature.d20-test-feature-die",
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -12117,6 +12312,22 @@
         "qntOwners": []
       },
       {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Self-only at-will Stat Block condition invocation"
+          }
+        ],
+        "profileId": "stat-block.spell-invocation.restricted-self-only-at-will-condition",
+        "profileKind": "stat-block-control",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
+        ]
+      },
+      {
         "joinStatus": "mapped-open",
         "obligations": [
           {
@@ -12401,6 +12612,86 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.HELD_CHARGE_HEALING",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Ordinary held item charge expenditure and capped self-healing"
+          }
+        ],
+        "profileId": "magic-item.held-charge-healing",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Last held charge asks for a destruction roll before atomic settlement"
+          }
+        ],
+        "profileId": "magic-item.held-last-charge-destruction",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS",
+            "runtime": "character-sheet",
+            "status": "covered",
+            "title": "Character Sheet retains progress for Wizard spellbook casting of Find Familiar as a Ritual"
+          }
+        ],
+        "profileId": "character-sheet.find-familiar-ritual-progress",
+        "profileKind": "character-sheet",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
+          }
+        ],
+        "profileId": "unit-feature.self-restoration-end-turn",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+          }
+        ],
+        "profileId": "spell.invocation-siphoning-attack-repeat",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -12411,9 +12702,9 @@
       "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 235,
-          "numerator": 193,
-          "percent": "82.1%"
+          "denominator": 241,
+          "numerator": 198,
+          "percent": "82.2%"
         }
       },
       "units": [
@@ -13033,7 +13324,7 @@
                   "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -14753,7 +15044,7 @@
                   "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails"
+                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -14762,7 +15053,7 @@
                   "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
                 }
               ],
-              "profileId": "unit-feature.failed-ability-check-resource-boost",
+              "profileId": "unit-feature.d20-test-feature-die",
               "profileKind": "resource",
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -14792,6 +15083,50 @@
             }
           ],
           "unitId": "fighter_tactical_shift"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-action-attack-count-scaling",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "fighter_three_extra_attacks"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-action-attack-count-scaling",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "fighter_two_extra_attacks"
         },
         {
           "joinStatus": "mapped-open",
@@ -16271,6 +16606,28 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Earned Self-Restoration removes one eligible current condition at the owner's End Turn, or declines"
+                }
+              ],
+              "profileId": "unit-feature.self-restoration-end-turn",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+              ]
+            }
+          ],
+          "unitId": "monk_self_restoration"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -16420,6 +16777,59 @@
             }
           ],
           "unitId": "monk_uncanny_metabolism"
+        },
+        {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
+                  "obligationId": "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+                  "runtime": "character-creation",
+                  "status": "covered",
+                  "title": "Character Creation projects retained class-feature resources from Surface class progression into CharacterBuild resource facts without duplicating resource capacity state"
+                }
+              ],
+              "profileId": "character-creation.class-feature-resource-projection",
+              "profileKind": "character-creation",
+              "qntOwners": []
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.self-bonus-action-healing",
+              "profileKind": "bonus-action",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "monk_wholeness_of_body"
         },
         {
           "joinStatus": "covered",
@@ -18604,6 +19014,28 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.SPELL.SIPHONING_ATTACK_REPEAT",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+                }
+              ],
+              "profileId": "spell.invocation-siphoning-attack-repeat",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+              ]
+            }
+          ],
+          "unitId": "vampiric_touch"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
                   "runtime": "battle",
                   "status": "covered",
@@ -18757,6 +19189,34 @@
             }
           ],
           "unitId": "warlock_dark_ones_blessing"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll"
+                },
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.d20-test-feature-die",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "warlock_dark_ones_own_luck"
         },
         {
           "joinStatus": "mapped-open",
@@ -19029,8 +19489,59 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 13,
+    "rowCount": 16,
     "rows": [
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/fighter_three_extra_attacks.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.attack-action-attack-count-scaling"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "fighter_three_extra_attacks"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.attack-action-attack-count-scaling"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "fighter_two_extra_attacks"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "class_feature",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/rogue_slippery_mind.json",
+        "support": {
+          "profileIds": [
+            "character-creation.saving-throw-proficiency-grant"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "rogue_slippery_mind"
+      },
       {
         "catalogAdmissionStatus": "installed",
         "collectionId": "srd-5.2.1",
@@ -19519,17 +20030,17 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "Tactical Mind failed ability-check resource boost profile proof.",
+      "note": "Tactical Mind D20 Test feature die profile proof.",
       "profileIds": [
-        "unit-feature.failed-ability-check-resource-boost"
+        "unit-feature.d20-test-feature-die"
       ],
       "taskId": "QMBT62"
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "Focused Tactical Mind failed ability-check resource boost runtime parity.",
+      "note": "Focused Tactical Mind D20 Test feature die runtime parity.",
       "profileIds": [
-        "unit-feature.failed-ability-check-resource-boost"
+        "unit-feature.d20-test-feature-die"
       ],
       "taskId": "QMBT62"
     },
@@ -24172,6 +24683,14 @@
     },
     {
       "claimKind": "completed-runtime-parity",
+      "note": "Focused battle-runtime tests cover shape-based Dark One's Own Luck profile admission with its own use-count resource capped by the Charisma modifier, minimum one. Battle tests cover the offer on a failed Hide check, the use spent on a check that still fails and one that turns, no offer without a use, and on a dying Warlock's Death Saving Throw the offer and the die counting toward 10. A real-catalog Fiend Warlock 6 under Burning Hands is offered the die on a failed save and spends the use; a Warlock 5 is not offered it.",
+      "profileIds": [
+        "unit-feature.d20-test-feature-die"
+      ],
+      "taskId": "GH695-DARK-ONES-OWN-LUCK"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
       "note": "Focused Character Creation runtime tests cover discovering and finalizing the Elven Lineage and Fiendish Legacy choices with their spellcasting abilities. Character Sheet tests cover deriving each lineage's cantrip, its character-level spell tiers with one free cast per Long Rest, and Otherworldly Presence's Thaumaturgy with the legacy's spellcasting ability. Real-catalog character battle tests cover each Fiendish Legacy's damage Resistance profile and the Wood Elf's 35-foot walk Speed.",
       "profileIds": [
         "character-creation.species-lineage-choice",
@@ -24211,6 +24730,91 @@
         "unit-feature.ongoing-feature-size-change"
       ],
       "taskId": "SPECIES-GOLIATH-LARGE-FORM"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "profileIds": [
+        "character-creation.saving-throw-proficiency-grant"
+      ],
+      "taskId": "ROGUE-SLIPPERY-MIND"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Focused Battle runtime tests cover restored activation settlement, rejection of invalid rolls and changed pre-payment charge Pool facts, retention of the exhausted held copy, and invalidation of an earlier roll after the turn changes.",
+      "profileIds": [
+        "magic-item.held-charge-healing"
+      ],
+      "taskId": "WAVE51-HELD-CHARGE-ACTIVATION"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle source includes focused runtime checks and deterministic Quint replay targets for restored roll phases, stale terminal evidence, destruction on one and survival at zero. Qualification runs are tracked separately.",
+      "profileIds": [
+        "magic-item.held-last-charge-destruction"
+      ],
+      "taskId": "WAVE53-HELD-LAST-CHARGE-DESTRUCTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-sheet.find-familiar-ritual-progress"
+      ],
+      "taskId": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "profileIds": [
+        "character-sheet.find-familiar-ritual-progress"
+      ],
+      "taskId": "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Quint examples check Bonus Action spending, rejection without resource or effect changes, and source-owned Concentration cleanup for the bounded Oni invocation. Remaining restricted invocations stay under the broader open obligation.",
+      "profileIds": [
+        "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+      ],
+      "taskId": "SB-SELF-ONLY-AT-WILL-CONDITION-PROOF"
+    },
+    {
+      "claimKind": "runtime-parity",
+      "note": "Scoped to the published Oni self-only at-will Invisibility Bonus Action and its actual retained Battle replay. Remaining restricted invocations stay under the broader open obligation.",
+      "profileIds": [
+        "stat-block.spell-invocation.restricted-self-only-at-will-condition"
+      ],
+      "taskId": "SB-SELF-ONLY-AT-WILL-CONDITION-MBT"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "The earned SDK and focused Battle witnesses exercise the End Turn election, condition removal, decline, and stale replay.",
+      "profileIds": [
+        "unit-feature.self-restoration-end-turn"
+      ],
+      "taskId": "SRD-029"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Focused Quint examples execute earned ownership, current outgoing turn, single election, decline, and chosen-condition removal.",
+      "profileIds": [
+        "unit-feature.self-restoration-end-turn"
+      ],
+      "taskId": "SRD-029"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Battle and MCP evidence cover the published character-to-battle route, Concentration-owned repeat funding and target selection, adjusted linked healing, and replay-safe teardown.",
+      "profileIds": [
+        "spell.invocation-siphoning-attack-repeat"
+      ],
+      "taskId": "SUR-009"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Focused Quint examples execute current-turn and reach gates, original-slot damage scaling, no-slot repeat payment, and capped half-damage healing.",
+      "profileIds": [
+        "spell.invocation-siphoning-attack-repeat"
+      ],
+      "taskId": "SUR-009"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -24265,31 +24869,31 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 227,
-        "installedUnitDenominator": 227,
+        "executableUnitDenominator": 229,
+        "installedUnitDenominator": 229,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 209,
+        "profileFactDenominator": 211,
         "profileSubsetSupportedUnits": 53,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 148,
+        "selectedIdentityReplayDenominator": 149,
         "selectedIdentityReplayGapUnits": 0,
-        "selectedIdentityReplayWitnessUnits": 148,
-        "supportedProfileUnits": 99,
-        "unsupportedOrOtherUnits": 75
+        "selectedIdentityReplayWitnessUnits": 149,
+        "supportedProfileUnits": 100,
+        "unsupportedOrOtherUnits": 76
       },
       {
-        "executableUnitDenominator": 129,
-        "installedUnitDenominator": 129,
+        "executableUnitDenominator": 134,
+        "installedUnitDenominator": 134,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 181,
+        "profileFactDenominator": 189,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 92,
-        "selectedIdentityReplayGapUnits": 0,
-        "selectedIdentityReplayWitnessUnits": 92,
-        "supportedProfileUnits": 117,
+        "selectedIdentityReplayDenominator": 97,
+        "selectedIdentityReplayGapUnits": 3,
+        "selectedIdentityReplayWitnessUnits": 94,
+        "supportedProfileUnits": 122,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -25176,6 +25780,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
             }
           ]
         }
@@ -25421,6 +26029,106 @@
       },
       "claim": {
         "profileIds": [
+          "unit-feature.attack-action-attack-count-scaling"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.attack-action-attack-count-scaling",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT37"
+          ],
+          "title": "Unit feature adds ordinary attack slots inside the Attack action",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
+      "unitId": "fighter_two_extra_attacks"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.attack-action-attack-count-scaling"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.attack-action-attack-count-scaling",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT37"
+          ],
+          "title": "Unit feature adds ordinary attack slots inside the Attack action",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/fighter_three_extra_attacks.json",
+      "unitId": "fighter_three_extra_attacks"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
           "unit-feature.bonus-action-healing-movement-rider"
         ],
         "rawRequirementIds": [
@@ -25492,7 +26200,7 @@
       },
       "claim": {
         "profileIds": [
-          "unit-feature.failed-ability-check-resource-boost"
+          "unit-feature.d20-test-feature-die"
         ],
         "rawRequirementIds": [
           "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
@@ -25516,7 +26224,7 @@
       "kind": "class_feature",
       "profiles": [
         {
-          "id": "unit-feature.failed-ability-check-resource-boost",
+          "id": "unit-feature.d20-test-feature-die",
           "profileKind": "resource",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
@@ -25524,13 +26232,14 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-state-execution.ts",
-            "packages/battle-runtime/src/battle-reducer/failed-ability-check-resource-boost.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
             "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts"
           ],
           "taskRefs": [
-            "QMBT62"
+            "QMBT62",
+            "GH695-DARK-ONES-OWN-LUCK"
           ],
-          "title": "Unit feature adds its die to an already-failed ability check, spending a use of its resource only if the check then succeeds",
+          "title": "Unit feature adds its die to an ability check or saving throw it names, on one that fails or, when the feature says so, on any roll once it is seen, spending a use of its own or a linked resource when taken, or only if the test then succeeds for a feature that refunds a still-failed test",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -25547,6 +26256,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/failed-test-added-dice.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
             }
           ]
         }
@@ -29842,10 +30555,11 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet passive defense projection owner",
-          "reason": "Self-Restoration's promoted support is a Character Sheet/session transition over existing condition state plus a survival-rule projection. It does not add duplicate battle-local condition state or table survival state."
+          "reason": "The Battle End Turn reducer removes the elected condition from its existing ledger. Character Sheet retains the separate survival-rule projection."
         },
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.self-restoration-end-turn"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-MONK-SELF-RESTORATION-LEVEL-10"
@@ -29859,7 +30573,8 @@
           "level-10 Monk Self-Restoration ownership is read from retained CharacterBuild feature facts",
           "Character Sheet passive projection exposes the exact Charmed, Frightened, and Poisoned turn-end removable condition set",
           "the turn-end transition removes exactly one selected present condition from the sheet and rejects absent-condition use",
-          "food-and-drink Exhaustion prevention is projected as a sheet/session fact instead of an inert passive label"
+          "food-and-drink Exhaustion prevention is projected as a sheet/session fact instead of an inert passive label",
+          "own-turn Battle Self-Restoration elects at most one currently present Charmed, Frightened, or Poisoned condition, without an Action or Focus cost"
         ],
         "tag": "supported-profile"
       },
@@ -29869,6 +30584,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SRD-029"
         }
       ],
       "executableMechanics": true,
@@ -29894,6 +30614,35 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.self-restoration-end-turn",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-self-restoration.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "The Battle reducer consumes the retained Self-Restoration procedure binding and current condition ledger. Its one optional choice is scoped to the outgoing combatant and turn, with no Focus or action cost. Food and drink belong to the Character Sheet survival-rule projection.",
+          "taskRefs": [
+            "SRD-029"
+          ],
+          "title": "Earned Battle Self-Restoration condition removal at End Turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/self-restoration-end-turn.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
             }
           ]
         }
@@ -30159,6 +30908,140 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_open_hand_technique.json",
       "unitId": "monk_open_hand_technique"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "character-creation.class-feature-resource-projection",
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.self-bonus-action-healing"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Level-6 Warrior of the Open Hand progression grants an independent Wisdom-based resource with at least one use and full Long Rest recovery.",
+          "The selected feature spends a Bonus Action and one use to heal its Monk by a Martial Arts die plus Wisdom modifier, with at least one Hit Point regained.",
+          "Character Battle settles the selected resource back into the Character Sheet, where Short Rest leaves it spent and Long Rest restores it."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH797-MONK-WHOLENESS-OF-BODY"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/index.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH797-MONK-WHOLENESS-OF-BODY"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-resource-projection",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature resource container and resource-pool records, option metadata, save DC source facts, and known-form roster records projected from class progression into CharacterBuild resource and character facts; selected option, shape-shifted form, Sorcery Point conversion, and Metamagic execution remain owned by selected option or narrower runtime profiles.",
+          "taskRefs": [
+            "L12G-AUTHOR-CLERIC-CHANNEL-DIVINITY",
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-SORCERER-FONT-RESOURCE-FACTS",
+            "L13UG-A17"
+          ],
+          "title": "Character Creation projects class-feature resources into CharacterBuild resource facts",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.self-bonus-action-healing",
+          "profileKind": "bonus-action",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT4"
+          ],
+          "title": "Unit feature spends a Bonus Action and resource to heal self",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/monk_wholeness_of_body.json",
+      "unitId": "monk_wholeness_of_body"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -30448,22 +31331,12 @@
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
-              "firstTriggerCharacterLevel": 5,
+              "firstTriggerCharacterLevel": 13,
               "kind": "later-level-only",
-              "owner": "SRDINV78 later-level scaling",
-              "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim."
+              "owner": "Character Creation Ranger progression",
+              "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9."
             },
-            "followUpTaskId": "SRDINV78",
-            "mechanic": "later-level Favored Enemy free-cast count scaling beyond two uses"
-          }
-        ],
-        "followUpTasks": [
-          {
-            "id": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING",
-            "mechanic": "Promote Favored Enemy's class-level free-cast count scaling by consuming the Surface grant_spell_free_casts scaling tiers instead of the current fixed base count, including the Ranger level 5 capacity increase to three Hunter's Mark free casts while preserving the existing marked-damage-rider invocation, Concentration, Bonus Action, Long Rest reset, and Spell Slot fallback behavior.",
-            "owner": "Character Sheet resource projection plus Character Battle handoff and battle-runtime class-feature free-cast resource owners",
-            "requiredOutput": "Supported-profile or profile-subset-supported ranger_favored_enemy claim update with deterministic admission/resource projection evidence, focused Character Sheet and Character Battle runtime tests, and promoted Quint/runtime parity if the battle resource model changes; no authored-identity dispatch or duplicate free-cast state.",
-            "title": "Ranger Favored Enemy Free-Cast Scaling"
+            "mechanic": "normal Character Creation progression and end-to-end SDK acquisition of the higher Favored Enemy free-cast tiers at Ranger levels 13 and 17"
           }
         ],
         "profileIds": [
@@ -30474,9 +31347,11 @@
         ],
         "supportedMechanics": [
           "always-prepared Hunter's Mark access through retained prepared Spell Access",
-          "two-use Favored Enemy Long Rest free-cast resource at Ranger level 1",
+          "Ranger-level Favored Enemy Long Rest free-cast capacity, including the increase from two uses to three at Ranger level 5 while preserving two prior expenditures through advancement",
           "free-cast Hunter's Mark uses the existing marked damage rider, target gate, Concentration ownership, and Bonus Action cost",
-          "normal Spell Slot Hunter's Mark casting remains available when the free-cast resource is exhausted"
+          "normal Spell Slot Hunter's Mark casting remains available when the free-cast resource is exhausted",
+          "finite caster-owned source and spell expenditure settles from battle remaining uses without expending a Spell Slot",
+          "deterministic level-5 Ranger replay uses all three free casts across fresh encounters initialized from each settled Character Sheet, preserves Spell Slots and idempotent settlement, retains depletion through Short Rest, and restores availability on Long Rest"
         ],
         "tag": "profile-subset-supported"
       },
@@ -30491,6 +31366,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "L12G-FOLLOWUP-RANGER-FAVORED-ENEMY-FREE-CAST-SCALING"
         }
       ],
       "executableMechanics": true,
@@ -30692,10 +31572,12 @@
           "profileKind": "character-sheet",
           "qntOwners": [],
           "runtimeOwners": [
-            "packages/character-creation-runtime/src/support-gates.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
             "packages/character-sheet-runtime/src/resources.ts",
             "packages/character-sheet-runtime/src/rests.ts",
-            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
+            "packages/surface/src/surface/mechanics-admission.ts"
           ],
           "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
           "taskRefs": [
@@ -31080,6 +31962,55 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_reliable_talent.json",
       "unitId": "rogue_reliable_talent"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "character-creation.saving-throw-proficiency-grant"
+        ],
+        "supportedMechanics": [
+          "Rogue level 15 grants proficiency in Wisdom and Charisma saving throws. Character Build projection combines these with existing saving throw proficiencies and Battle consumes the projected proficiencies."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "ROGUE-SLIPPERY-MIND"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.saving-throw-proficiency-grant",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/finalization.ts"
+          ],
+          "sourceBoundary": "Class levels and authored saving throw proficiency grants determine the proficiency set projected from a retained Character Build.",
+          "taskRefs": [
+            "ROGUE-SLIPPERY-MIND"
+          ],
+          "title": "Earned class features grant saving throw proficiencies",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/rogue-reliable-talent-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/rogue_slippery_mind.json",
+      "unitId": "rogue_slippery_mind"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -33077,6 +34008,89 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_dark_ones_blessing.json",
       "unitId": "warlock_dark_ones_blessing"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.d20-test-feature-die"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Battle Unit admission consumes the authored d20_test_feature_die Surface shape, naming ability checks and saving throws and spending the feature's own uses, without dispatching on Warlock, Fiend Patron or Dark One's Own Luck authored identity",
+          "battle resource projection admits the feature's own Long Rest use-count resource with a cap of the Charisma modifier, minimum one",
+          "every battle ability check, Saving Throw, Concentration save and rolled Death Saving Throw hole offers the 1d10 once the rerolls are decided while a use is left, on a roll that succeeds as well as one that fails, alongside the other added dice (A78)",
+          "an ability check adds the die to its total against the DC, a saving throw carries the table's ruling with the die, and a Death Saving Throw adds it to the d20 toward 10 after a 1 or a 20 decides",
+          "the use is spent when the die is taken, whether or not the test then succeeds, and once per roll across subject replays",
+          "the die is refused without a use left and on attack rolls, and at most one feature die is added to a roll"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-DARK-ONES-OWN-LUCK"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH695-DARK-ONES-OWN-LUCK"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.d20-test-feature-die",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-added-dice.ts"
+          ],
+          "taskRefs": [
+            "QMBT62",
+            "GH695-DARK-ONES-OWN-LUCK"
+          ],
+          "title": "Unit feature adds its die to an ability check or saving throw it names, on one that fails or, when the feature says so, on any roll once it is seen, spending a use of its own or a linked resource when taken, or only if the test then succeeds for a feature that refunds a still-failed test",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/d20-test-failed-test-added-dice-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/failed-test-added-dice.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/warlock_dark_ones_own_luck.json",
+      "unitId": "warlock_dark_ones_own_luck"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -39405,6 +40419,29 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners."
+        },
+        "reason": "The installed Spell Definition authors the written_illusion family. It defines how the caster, designated creatures, other readers, and creatures with Truesight perceive the writing, and how dispelling the spell erases the original script and the illusion.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/illusory_script.json",
+      "unitId": "illusory_script"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-runtime-presentation-exploration",
           "owner": "future table and exploration object-control owner",
           "reason": "A future owner must model the spectral hand, eligible object interactions, ten-pound limit, movement and command actions, no-attack and no-magic-item restrictions, and expiry without duplicating object or map state in battle runtime."
         },
@@ -45278,7 +46315,8 @@
           }
         ],
         "profileIds": [
-          "spell.companion-lifecycle"
+          "spell.companion-lifecycle",
+          "character-sheet.find-familiar-ritual-progress"
         ],
         "supportedMechanics": [
           "present familiar combatant insertion with its own Initiative turn, action, Reaction, and Movement resources",
@@ -45291,7 +46329,8 @@
           "100-foot telepathic connection projection without shared-language requirement",
           "Bonus Action shared sight, hearing, and special-sense benefits until the start of the caster's next turn",
           "Touch-range spell delivery through a present familiar within 100 feet, atomically spending the familiar's Reaction with the spell invocation",
-          "Pact of the Chain selected-invocation exception that atomically forgoes one owner Attack-action attack, spends the present owned familiar's Reaction, and resolves a supported familiar Stat Block action attack"
+          "Pact of the Chain selected-invocation exception that atomically forgoes one owner Attack-action attack, spends the present owned familiar's Reaction, and resolves a supported familiar Stat Block action attack",
+          "Wizard spellbook Ritual casting outside battle with certified intervals, interruption and a single familiar effect at the full casting time"
         ],
         "tag": "profile-subset-supported"
       },
@@ -45340,6 +46379,35 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/find-familiar-lifecycle.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.find-familiar-ritual-progress",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/ritual-casting-progress.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/find-familiar-ritual.ts"
+          ],
+          "sourceBoundary": "The Wizard reads the selected spellbook and spends no Spell Slot. Only certified continuous casting advances the attempt. Interruption discards progress, and reaching the authored casting time plus the Ritual surcharge admits a single familiar effect.",
+          "taskRefs": [
+            "SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"
+          ],
+          "title": "Character Sheet retains progress for Wizard spellbook casting of Find Familiar as a Ritual",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/ritual-casting-progress-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-sheet-runtime/src/find-familiar-ritual.mbt.test.ts"
             }
           ]
         }
@@ -53948,6 +55016,83 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack."
+        },
+        "profileIds": [
+          "spell.invocation-siphoning-attack-repeat"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Vampiric Touch as specified in .references/srd-5.2.1/spells.md:5744–5757",
+          "Initial action and level-3-or-higher Spell Slot",
+          "Concentration-owned later-turn Magic Action repeats using the original slot tier",
+          "Fresh creature in reach on each attack and healing equal to half the Necrotic damage dealt"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SUR-009"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "SUR-009"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-siphoning-attack-repeat",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/creature-spell-procedure.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-targeting.ts"
+          ],
+          "sourceBoundary": "Battle validates the caster's current turn, live Concentration and a caller-supplied creature in reach, spends one Magic Action per repeat without a new Spell Slot, and heals from the Necrotic damage dealt. The table supplies reach and target selection.",
+          "taskRefs": [
+            "SUR-009"
+          ],
+          "title": "Concentration-owned repeatable melee Spell Attack with damage-linked healing",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/mcp-level-five-sheet-scenario.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/vampiric_touch.json",
+      "unitId": "vampiric_touch"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "social-knowledge-effect",
           "owner": "runtime-detached table/social suggestion adjudication owner",
           "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity."
@@ -58736,34 +59881,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/tsunami.json",
       "unitId": "tsunami"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers."
-        },
-        "reason": "Vampiric Touch is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, Self range, V/S components, caster-owned Concentration up to 1 minute, an initial one-target melee spell attack, slot-scaled Necrotic damage, and caster self-healing linked to half the Necrotic damage dealt. No promoted battle-runtime profile is claimed because full support needs an active touch-attack Spell Effect that retains the cast occurrence, slot level, spell attack facts, and Concentration expiry; opens later caster-turn Magic Action repeats against the same creature or a different creature; resolves repeated Necrotic damage; and derives self-healing from actual damage dealt without authored-identity dispatch.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/vampiric_touch.json",
-      "unitId": "vampiric_touch"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

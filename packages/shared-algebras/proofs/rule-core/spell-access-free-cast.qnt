@@ -8,8 +8,11 @@ module spellAccessFreeCast {
     spellId: str,
   }
 
+  type FreeCastPool = { capacity: int, expended: int }
+
+  // One caster owns this ledger. Each source and spell pair owns its pool.
   type SpellAccessCastingState = {
-    freeCastExpended: SpellAccessKey -> int,
+    freeCastPools: SpellAccessKey -> FreeCastPool,
     spellSlotsExpended: int,
   }
 
@@ -19,9 +22,9 @@ module spellAccessFreeCast {
   }
 
   pure def legalSpellAccessCastingState(state: SpellAccessCastingState): bool = and {
-    state.freeCastExpended.keys().forall(accessKey => all {
-      state.freeCastExpended.get(accessKey) >= 0,
-      state.freeCastExpended.get(accessKey) <= 1,
+    state.freeCastPools.keys().forall(accessKey => {
+      val pool = state.freeCastPools.get(accessKey)
+      all { pool.capacity > 0, pool.expended >= 0, pool.expended <= pool.capacity }
     }),
     state.spellSlotsExpended >= 0,
   }
@@ -31,20 +34,53 @@ module spellAccessFreeCast {
     accessKey: SpellAccessKey
   ): bool = and {
     legalSpellAccessCastingState(state),
-    state.freeCastExpended.keys().contains(accessKey),
-    state.freeCastExpended.get(accessKey) == 0,
+    if (state.freeCastPools.keys().contains(accessKey)) {
+      val pool = state.freeCastPools.get(accessKey)
+      pool.expended < pool.capacity
+    } else false,
   }
 
   pure def spendSpellAccessFreeCast(
     state: SpellAccessCastingState,
     accessKey: SpellAccessKey
   ): SpellAccessCastingState =
-    if (canSpendSpellAccessFreeCast(state, accessKey))
+    if (canSpendSpellAccessFreeCast(state, accessKey)) {
+      val pool = state.freeCastPools.get(accessKey)
       {
         ...state,
-        freeCastExpended: state.freeCastExpended.put(
+        freeCastPools: state.freeCastPools.put(accessKey, { ...pool, expended: pool.expended + 1 }),
+      }
+    } else state
+
+  pure def canSettleSpellAccessFreeCast(
+    state: SpellAccessCastingState,
+    accessKey: SpellAccessKey,
+    battleCapacity: int,
+    remaining: int
+  ): bool = and {
+    legalSpellAccessCastingState(state),
+    if (state.freeCastPools.keys().contains(accessKey)) {
+      and {
+        state.freeCastPools.get(accessKey).capacity == battleCapacity,
+        remaining >= 0,
+        remaining <= battleCapacity,
+      }
+    } else false,
+  }
+
+  // The battle snapshot replaces the expenditure for its owned access.
+  pure def settleSpellAccessFreeCast(
+    state: SpellAccessCastingState,
+    accessKey: SpellAccessKey,
+    battleCapacity: int,
+    remaining: int
+  ): SpellAccessCastingState =
+    if (canSettleSpellAccessFreeCast(state, accessKey, battleCapacity, remaining))
+      {
+        ...state,
+        freeCastPools: state.freeCastPools.put(
           accessKey,
-          state.freeCastExpended.get(accessKey) + 1
+          { capacity: battleCapacity, expended: battleCapacity - remaining }
         ),
       }
     else state
@@ -55,6 +91,9 @@ module spellAccessFreeCast {
   pure def completeLongRestSpellAccessFreeCast(state: SpellAccessCastingState): SpellAccessCastingState =
     {
       ...state,
-      freeCastExpended: state.freeCastExpended.keys().mapBy(accessKey => 0),
+      freeCastPools: state.freeCastPools.keys().mapBy(accessKey => {
+        val pool = state.freeCastPools.get(accessKey)
+        { ...pool, expended: 0 }
+      }),
     }
 }

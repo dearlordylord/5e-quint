@@ -137,6 +137,8 @@ export const subclassDruidCircleOfTheLandUnitId =
 
 export const warlockDarkOnesBlessingUnitId = "warlock_dark_ones_blessing";
 
+export const warlockDarkOnesOwnLuckUnitId = "warlock_dark_ones_own_luck";
+
 export const subclassWarlockFiendPatronUnitId = "subclass_warlock_fiend_patron";
 
 export const sorcererInnateSorceryUnitId = "sorcerer_innate_sorcery";

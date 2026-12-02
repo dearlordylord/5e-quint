@@ -110,14 +110,16 @@ module spellSlotTransitions {
         .with("level2Expended", sheet.ordinary.level2Expended - level2Count))
       .with("arcaneRecoveryUsedSinceLongRest", true)
 
-  pure def magicalCunningRecoveryCount(sheet: SheetSlotFacts): int =
-    (sheet.pact.capacity + 1) / 2
-
   pure def canApplyMagicalCunning(sheet: SheetSlotFacts): bool =
-    sheet.pact.expended > 0
+    sheet.pact.expended > 0 and not(sheet.magicalCunningUsedSinceLongRest)
 
-  pure def applyMagicalCunning(sheet: SheetSlotFacts): SheetSlotFacts = {
-    val recovered = magicalCunningRecoveryCount(sheet)
+  pure def applyMagicalCunning(
+    sheet: SheetSlotFacts,
+    recoversAllExpendedPactSlots: bool,
+  ): SheetSlotFacts = {
+    val recovered =
+      if (recoversAllExpendedPactSlots) sheet.pact.expended
+      else (sheet.pact.capacity + 1) / 2
     sheet
       .with("pact", sheet.pact.with("expended", if (sheet.pact.expended - recovered < 0) 0 else sheet.pact.expended - recovered))
       .with("magicalCunningUsedSinceLongRest", true)

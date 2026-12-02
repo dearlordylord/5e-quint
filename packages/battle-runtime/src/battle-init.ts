@@ -1,3 +1,4 @@
+import type { HeldItemChargePoolInit } from "./held-item-charge-pool.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hunters-prey
 import { optionalProperty } from "./optional-property.ts";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -600,6 +601,7 @@ export type CharacterBattleCreatureInit = {
   readonly positiveHpUnconscious?: BattlePositiveHpUnconscious;
   readonly zeroHpLifecycle?: CharacterZeroHpLifecycleInit;
   readonly selectedLoadout: CharacterBattleLoadoutRef;
+  readonly heldItemChargePool?: HeldItemChargePoolInit;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly attack: CharacterBattleCreatureInitWeaponAttack | null;
   readonly unarmedStrike: CharacterUnarmedStrikeActionOption;

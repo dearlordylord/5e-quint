@@ -848,7 +848,7 @@
       "joinStatus": "covered",
       "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
       "obligationStatus": "covered",
-      "obligationTitle": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails",
+      "obligationTitle": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll",
       "parityWitnesses": [
         {
           "kind": "contract-test",
@@ -869,6 +869,10 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/fighter-champion-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
         },
         {
           "kind": "contract-test",
@@ -2242,6 +2246,12 @@
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2280,6 +2290,12 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -2320,6 +2336,12 @@
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2358,6 +2380,12 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-command-option-next-turn.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-command-physical-drop.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -3688,7 +3716,7 @@
       "joinStatus": "covered",
       "obligationId": "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
       "obligationStatus": "covered",
-      "obligationTitle": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check its failed ability check resource boost, once its rerolls are decided, while the test still fails",
+      "obligationTitle": "A creature that fails a D20 Test can add a Bardic Inspiration die, or on an ability check or saving throw a D20 Test feature die, once its rerolls are decided, while the test still fails or, for a feature die offered on any roll, whatever the roll",
       "parityWitnesses": [
         {
           "kind": "contract-test",
@@ -3712,11 +3740,15 @@
         },
         {
           "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/warlock-dark-ones-own-luck-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/ability-check-cutting-words.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
-      "profileId": "unit-feature.failed-ability-check-resource-boost",
+      "profileId": "unit-feature.d20-test-feature-die",
       "profileKind": "resource",
       "qntOwners": [
         {
@@ -3817,7 +3849,7 @@
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
-      "profileId": "unit-feature.failed-ability-check-resource-boost",
+      "profileId": "unit-feature.d20-test-feature-die",
       "profileKind": "resource",
       "qntOwners": [
         {

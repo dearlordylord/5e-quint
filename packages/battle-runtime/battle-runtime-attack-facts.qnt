@@ -5,6 +5,7 @@ module battleRuntimeAttackFacts {
   import attackRollDamageDiceCore.* from "../shared-algebras/proofs/rule-core/attack-roll-damage-dice-core"
   import attackDamageComposition.* from "../shared-algebras/proofs/rule-core/attack-damage-composition"
   import attackActionAdditionalAttacks.* from "../shared-algebras/proofs/rule-core/attack-action-additional-attacks"
+  import unitFeatureReactionReductionCore as ReactionReduction from "../shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core"
   import battleRuntimeFeatureBridge.* from "./battle-runtime-feature-bridge"
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeDamageTypeAdjustment.* from "./battle-runtime-damage-type-adjustment"
@@ -181,29 +182,18 @@ module battleRuntimeAttackFacts {
       targetBehindTotalCover,
     )
 
-  pure def deflectAttacksRedirectDamage(
-    reducedDamage: int,
+  pure def deflectAttacksRedirectProjection(
+    reduction: ReactionReduction::DeflectAttacksReductionResult,
     focusUsesRemaining: int,
     targetEligible: bool,
-    savingThrowSucceeded: bool,
-    firstMartialArtsRoll: int,
-    secondMartialArtsRoll: int,
+    save: ReactionReduction::DeflectRedirectSave,
     dexMod: int,
-  ): int =
-    battleRuntimeDeflectAttacksRedirectDamage(
-      reducedDamage,
+  ): ReactionReduction::DeflectAttacksRedirectResult =
+    battleRuntimeDeflectAttacksRedirectProjection(
+      reduction,
       focusUsesRemaining,
       targetEligible,
-      savingThrowSucceeded,
-      firstMartialArtsRoll,
-      secondMartialArtsRoll,
+      save,
       dexMod,
     )
-
-  pure def deflectAttacksRedirectFocusRemaining(
-    reducedDamage: int,
-    focusUsesRemaining: int,
-    targetEligible: bool,
-  ): int =
-    battleRuntimeDeflectAttacksRedirectFocusRemaining(reducedDamage, focusUsesRemaining, targetEligible)
 }

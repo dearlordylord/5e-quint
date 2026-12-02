@@ -21,6 +21,12 @@
 //   The attacker's Advantage is lost only to a creature that sees it, so it
 //   reaches an object; the Disadvantage is on rolls against a creature.
 //   #Hide [Action]: while hidden, you have the Invisible condition.
+// - .references/srd-5.2.1/spells.md#See Invisibility: an observer sees a
+//   creature with the Invisible condition as if it were visible. A hidden
+//   creature can separately be undetected. Faerie Fire denies the Invisible
+//   benefit to an affected creature.
+// - .references/srd-5.2.1/classes.md#Level 18: Feral Senses grants 30-foot
+//   Blindsight. The observer's effective ranges are supplied by the creature.
 // - .references/srd-5.2.1/rules-glossary.md#Dodge [Action]: "Any attack roll
 //   made against you has Disadvantage if you can see the attacker".
 // - .references/srd-5.2.1/rules-glossary.md#Help [Action], "Assist an Attack
@@ -46,6 +52,76 @@
 module attackRollModeCollectorCore {
   import d20TestCircumstanceCore.* from "./d20-test-circumstance-core"
   import d20TestRollMode.* from "./d20-test-roll-mode"
+  import coverDefenseCore as Cover from "./cover-defense-core"
+
+  // SRD 5.2.1 rules-glossary.md, Blindsight: range is inclusive and Total
+  // Cover blocks perception. Cover is directional; no witness grants no sight.
+  type ObserverBlindsight =
+    | NoBlindsightGeometry
+    | BlindsightThroughCover({ rangesFeet: Set[int], cover: Cover::CoverDegree })
+
+  type StatedAttackCover = CoverUnstated | CoverStated(Cover::CoverDegree)
+  type MatchedAttackDistance = {
+    distanceFeet: int, targetCover: StatedAttackCover, attackerCover: StatedAttackCover,
+  }
+  type QualifiedAttackSight = {
+    distanceFeet: int, attacker: ObserverBlindsight, defender: ObserverBlindsight,
+  }
+  type AttackSightAdmission = SightNotAdmitted | SightAdmitted(QualifiedAttackSight)
+
+  // The input rows already match this attacker, target and attack selection.
+  // Direct attack cover defaults to none; cover in the other direction must be stated.
+  pure def admitAttackSight(rows: List[MatchedAttackDistance], attackerRanges: Set[int], defenderRanges: Set[int]): AttackSightAdmission =
+    if (rows.length() == 0) SightNotAdmitted
+    else {
+      val row = rows.head()
+      val forward = match row.targetCover {
+        | CoverUnstated => Cover::NoCover
+        | CoverStated(cover) => cover
+      }
+      if (row.distanceFeet < 0 or not(Cover::coverAllowsDirectTargeting(forward))
+        or not(rows.indices().forall(i => rows.nth(i) == row))) SightNotAdmitted
+      else SightAdmitted({
+        distanceFeet: row.distanceFeet,
+        attacker: BlindsightThroughCover({ rangesFeet: attackerRanges, cover: forward }),
+        defender: match row.attackerCover {
+          | CoverUnstated => NoBlindsightGeometry
+          | CoverStated(cover) => BlindsightThroughCover({ rangesFeet: defenderRanges, cover: cover })
+        },
+      })
+    }
+
+  pure def seesWithBlindsight(observer: ObserverBlindsight, distanceFeet: int): bool =
+    match observer {
+      | NoBlindsightGeometry => false
+      | BlindsightThroughCover(facts) => all {
+        distanceFeet >= 0,
+        facts.cover != Cover::TotalCover,
+        facts.rangesFeet.exists(rangeFeet => distanceFeet <= rangeFeet),
+      }
+    }
+
+  type AttackObserver = {
+    cannotSee: bool,
+    seesInvisible: bool,
+    blindsight: ObserverBlindsight,
+  }
+
+  type AttackConcealment = {
+    hidden: bool,
+    invisible: bool,
+    invisibleBenefitDenied: bool,
+  }
+
+  pure def invisibleAttackBenefit(
+    creature: AttackConcealment,
+    observerSeesInvisible: bool,
+    observedWithBlindsight: bool,
+  ): bool = all {
+    not(creature.invisibleBenefitDenied),
+    not(observedWithBlindsight),
+    creature.hidden or (creature.invisible and not(observerSeesInvisible)),
+  }
 
   type AttackRollTargetKind =
     | CreatureAttackRollTarget
@@ -57,8 +133,8 @@ module attackRollModeCollectorCore {
     | GrappledAttackerSource
     | AttackerCannotSeeTargetSource
     | TargetCannotSeeAttackerSource
-    | HiddenAttackerSource
-    | HiddenTargetSource
+    | InvisibleAttackerSource
+    | InvisibleTargetSource
     | DodgingTargetSource
     | HelpedAttackSource
     | TargetConditionSource
@@ -72,8 +148,8 @@ module attackRollModeCollectorCore {
     GrappledAttackerSource,
     AttackerCannotSeeTargetSource,
     TargetCannotSeeAttackerSource,
-    HiddenAttackerSource,
-    HiddenTargetSource,
+    InvisibleAttackerSource,
+    InvisibleTargetSource,
     DodgingTargetSource,
     HelpedAttackSource,
     TargetConditionSource,
@@ -98,11 +174,11 @@ module attackRollModeCollectorCore {
           | AttackerConditionSource => true
           | GrappledAttackerSource => true
           | AttackerCannotSeeTargetSource => true
-          | HiddenAttackerSource => true
+          | InvisibleAttackerSource => true
           | LongRangeSource => true
           | RangedCloseCombatSource => true
           | TargetCannotSeeAttackerSource => false
-          | HiddenTargetSource => false
+          | InvisibleTargetSource => false
           | DodgingTargetSource => false
           | HelpedAttackSource => false
           | TargetConditionSource => false
@@ -120,15 +196,15 @@ module attackRollModeCollectorCore {
     targetUnconscious: bool,
     targetDistanceFeet: AttackRollTargetDistance,
     attackerGrappledByOtherThanTarget: bool,
-    attackerCanSeeTarget: bool,
-    targetCanSeeAttacker: bool,
-    attackerHidden: bool,
-    targetHidden: bool,
+    attackerObserver: AttackObserver,
+    targetObserver: AttackObserver,
+    attackerConcealment: AttackConcealment,
+    targetConcealment: AttackConcealment,
     targetDodging: bool,
     attackerHelpedAgainstTarget: bool,
     ranged: bool,
     longRange: bool,
-    enemies: List[RangedAttackProximityEnemy],
+    enemies: List[{ isSelectedTarget: bool, proximity: RangedAttackProximityEnemy }],
   }
 
   pure def advantageIf(condition: bool): D20TestRollModeSources = {
@@ -154,9 +230,16 @@ module attackRollModeCollectorCore {
         | ProneAttackRollSourceResolved(data) => data.sources
       }
 
+  pure def creatureObservedWithBlindsight(c: AttackRollCircumstances, observer: AttackObserver): bool =
+    c.targetKind == CreatureAttackRollTarget and seesWithBlindsight(observer.blindsight, c.targetDistanceFeet)
+
   pure def closeCombatImposesDisadvantage(c: AttackRollCircumstances): bool =
     c.ranged and c.enemies.foldl(false, (found, enemy) =>
-      found or rangedAttackEnemyImposesDisadvantage(enemy)
+      found or rangedAttackEnemyImposesDisadvantage({
+        ...enemy.proximity,
+        canSeeAttacker: enemy.proximity.canSeeAttacker or
+          (enemy.isSelectedTarget and creatureObservedWithBlindsight(c, c.targetObserver)),
+      })
     )
 
   // One source's own rule, before asking whether it reaches the target.
@@ -167,10 +250,17 @@ module attackRollModeCollectorCore {
     match source {
       | AttackerConditionSource => attackerConditionAttackRollSources(c.attacker)
       | GrappledAttackerSource => disadvantageIf(c.attackerGrappledByOtherThanTarget)
-      | AttackerCannotSeeTargetSource => disadvantageIf(not(c.attackerCanSeeTarget))
-      | TargetCannotSeeAttackerSource => advantageIf(not(c.targetCanSeeAttacker))
-      | HiddenAttackerSource => advantageIf(c.attackerHidden)
-      | HiddenTargetSource => disadvantageIf(c.targetHidden)
+      | AttackerCannotSeeTargetSource => disadvantageIf(c.attackerObserver.cannotSee and not(creatureObservedWithBlindsight(c, c.attackerObserver)))
+      | TargetCannotSeeAttackerSource => advantageIf(c.targetObserver.cannotSee and not(creatureObservedWithBlindsight(c, c.targetObserver)))
+      | InvisibleAttackerSource => advantageIf(invisibleAttackBenefit(
+        c.attackerConcealment,
+        c.targetKind == CreatureAttackRollTarget and c.targetObserver.seesInvisible,
+        creatureObservedWithBlindsight(c, c.targetObserver),
+      ))
+      | InvisibleTargetSource => disadvantageIf(invisibleAttackBenefit(
+        c.targetConcealment, c.attackerObserver.seesInvisible,
+        creatureObservedWithBlindsight(c, c.attackerObserver),
+      ))
       | DodgingTargetSource => disadvantageIf(c.targetDodging)
       | HelpedAttackSource => advantageIf(c.attackerHelpedAgainstTarget)
       | TargetConditionSource => targetConditionAttackRollSources(c.target)

@@ -1,3 +1,9 @@
+export type {
+  HeldItemChargePool,
+  HeldItemChargePoolInit,
+  HeldItemLastChargeDestruction,
+} from "./held-item-charge-pool.ts";
+
 export { RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS } from "./battle-state-execution.ts";
 export { D20_TEST_DIE_MINIMUM_EFFECT_KIND } from "./battle-state-execution.ts";
 export { creatureSpellProcedure } from "./creature-spell-procedure.ts";
@@ -348,6 +354,7 @@ export {
 } from "./stat-block-presentation.ts";
 
 export {
+  combatantCanSeeWithBlindsight,
   combatantPerceptionCommunicationProjection,
   type BattleCharacterSpeechProjection,
   type BattleCreatureCommunicationProjection,
@@ -611,6 +618,7 @@ export type {
 } from "./battle-initialization-issue.ts";
 export {
   ActiveOngoingFeatureOccurrenceSnapshotSchema,
+  BattleCarriedCreaturePlacementOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
   BattleFillSchema,
   BattleHoleSchema,
@@ -738,6 +746,7 @@ export { battleObjectIsOnGround } from "./battle-reducer/object-custody-queries.
 export {
   characterEffectiveLoadout,
   characterEffectiveLoadoutFromOrigin,
+  heldItemBattleObjectId,
 } from "./battle-reducer/character-effective-loadout.ts";
 export {
   type AttackDamageAbilityModifierChoice,
@@ -800,10 +809,10 @@ export {
 
 export {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_EFFECT_KIND,
+  D20_TEST_FEATURE_DIE_EFFECT_KIND,
   type BattleAbilityCheckAddedDieDecision,
   type BattleBardicInspirationDieOption,
-  type BattleFailedAbilityCheckResourceBoostOption,
+  type BattleD20TestFeatureDieOption,
   type BattleRolledOutcomeAddedDieDecision,
 } from "./battle-state-execution.ts";
 
@@ -831,7 +840,7 @@ export {
   BARDIC_INSPIRATION_GRANT_SUPPORT_PROFILE,
   DRUID_WILD_COMPANION_SPELL_CAST_SUPPORT_PROFILE,
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_SUPPORT_PROFILE,
+  D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
   FAILED_SAVING_THROW_REROLL_SUPPORT_PROFILE,
   PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE,
   PASSIVE_ARMOR_CLASS_BONUS_SUPPORT_PROFILE,
@@ -860,7 +869,7 @@ export {
   battleDruidWildCompanionSpellCastSupportForUnit,
   battleDruidWildShapeKnownFormSupportForUnit,
   battleAttackRollMissToHitReplacementSupportForUnit,
-  battleFailedAbilityCheckResourceBoostSupportForUnit,
+  battleD20TestFeatureDieSupportForUnit,
   battleFailedSavingThrowRerollSupportForUnit,
   battlePassiveAbilityCheckRollModeSupportForUnit,
   battlePassiveArmorClassBonusSupportForUnit,
@@ -925,8 +934,8 @@ export {
   type BattleBonusActionStandardActionSupport,
   type BattleDruidWildShapeKnownFormSupport,
   type BattleDruidWildShapeKnownFormSupportProfile,
-  type BattleFailedAbilityCheckResourceBoostSupport,
-  type BattleFailedAbilityCheckResourceBoostSupportProfile,
+  type BattleD20TestFeatureDieSupport,
+  type BattleD20TestFeatureDieSupportProfile,
   type BattleInitiativeProficiencyAndSwapSupport,
   type BattleInitiativeProficiencyAndSwapSupportProfile,
   type BattlePassiveArmorClassBonusSupport,
@@ -960,7 +969,7 @@ export {
   type BattleWeaponMasteryToppleSupport,
   type BattleMartialArtsAttackProjectionSupport,
   type BattleZeroHitPointReplacementSupport,
-  type FailedAbilityCheckResourceBoostProfile,
+  type D20TestFeatureDieProfile,
   type InitiativeProficiencyAndSwapProfile,
   type PassiveArmorClassBonusProfile,
   type PassiveAbilityCheckRollModeProfile,

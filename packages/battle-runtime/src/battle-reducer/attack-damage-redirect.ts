@@ -1,12 +1,13 @@
 // Attack damage reduction zero-damage redirect handling extracted from dispatcher.ts.
 
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.failed-ability-check-resource-boost unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   DamageAmount,
+  type DamageType,
   damageAmount as toDamageAmount,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -35,6 +36,10 @@ import {
 } from "./damage-relationship-decisions.ts";
 
 import {
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_INSTANCE,
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_INSTANCE,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_INSTANCE,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
@@ -43,7 +48,10 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_INSTANCE,
 } from "./domain-constants.ts";
 
-import { attackDamageEventAmountForTarget } from "./attack-damage-events.ts";
+import {
+  attackDamageEventAmountForTarget,
+  attackDamageEventEntries,
+} from "./attack-damage-events.ts";
 import {
   reactionModifierProcedureSource,
   rolledDiceFillTotal,
@@ -64,6 +72,7 @@ import type {
   AttackDamageReductionZeroDamageRedirectAvailableOffer,
   AttackDamageReductionZeroDamageRedirectOffer,
   AttackDamageReductionZeroDamageRedirectSelection,
+  BattleAttackDamageEvent,
   BattleAttackKindForRedirect,
   BattleCreatureState,
   BattleFill,
@@ -80,10 +89,49 @@ import {
   ongoingFeatureEnemyRelationshipDecisionRequired,
 } from "./attack-roll.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
+
+type RedirectPending =
+  | { readonly next: "decision" }
+  | { readonly next: "target" }
+  | { readonly next: "save"; readonly targetId: CombatantId }
+  | { readonly next: "damageType"; readonly choices: readonly DamageType[] }
+  | { readonly next: "damage" };
+
+type RealizedRedirectDamage =
+  | { readonly kind: "missing" }
+  | { readonly kind: "mixed"; readonly choices: readonly DamageType[] }
+  | { readonly kind: "single"; readonly damageType: DamageType };
+
+function realizedRedirectDamage(
+  event: BattleAttackDamageEvent,
+): RealizedRedirectDamage {
+  const types = new Set(
+    attackDamageEventEntries(event)
+      .filter(({ amount }) => amount > 0)
+      .map(({ damageType }) => damageType),
+  );
+  const first = types.values().next().value;
+  if (first === undefined) return { kind: "missing" };
+  return types.size === 1
+    ? { kind: "single", damageType: first }
+    : { kind: "mixed", choices: [...types] };
+}
+
+type RedirectSelectionResult =
+  | { readonly tag: "pending"; readonly pending: RedirectPending }
+  | { readonly tag: "invalid" | "unsupported"; readonly message: string }
+  | AttackDamageReductionZeroDamageRedirectSelection;
+
+export const redirectRejectionReasons = {
+  invalid: "invalidFill",
+  unsupported: "unsupportedActOption",
+} as const;
+
 export function attackDamageReductionZeroDamageRedirectSelection(input: {
   readonly state: BattleState;
   readonly reactorId: CombatantId;
   readonly offer: AttackDamageReductionZeroDamageRedirectOffer;
+  readonly realizedDamage: RealizedRedirectDamage;
   readonly target:
     | Extract<BattleFill, { readonly kind: "targetChoice" }>
     | undefined;
@@ -91,27 +139,18 @@ export function attackDamageReductionZeroDamageRedirectSelection(input: {
     | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
     | undefined;
   readonly damage: BattleRolledDiceFill | undefined;
-}):
-  | {
-      readonly tag: "ok";
-      readonly value:
-        | AttackDamageReductionZeroDamageRedirectSelection
-        | undefined;
-    }
-  | { readonly tag: "invalid"; readonly message: string } {
-  const { damage, offer, reactorId, save, state, target } = input;
-  if (target === undefined && save === undefined && damage === undefined) {
-    return { tag: "ok", value: undefined };
+  readonly damageType: DamageType | undefined;
+}): RedirectSelectionResult {
+  const { damage, damageType, offer, reactorId, save, state, target } = input;
+  if (target === undefined) {
+    return [save, damage, damageType].every((fill) => fill === undefined)
+      ? { tag: "pending", pending: { next: "target" } }
+      : {
+          tag: "invalid",
+          message:
+            "Choose the redirect target before resolving its save or damage.",
+        };
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (target === undefined || save === undefined || damage === undefined) {
-    return {
-      tag: "invalid",
-      message:
-        "Attack damage reduction redirect requires target, save, and damage facts.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !attackDamageReductionRedirectResourceAvailable(state, reactorId, offer)
@@ -143,8 +182,41 @@ export function attackDamageReductionZeroDamageRedirectSelection(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
+  if (input.realizedDamage.kind === "missing")
+    return {
+      tag: "unsupported",
+      message:
+        "The original hit supplies no positive damage type for this redirect.",
+    };
+  if (save === undefined) {
+    return damage === undefined && damageType === undefined
+      ? { tag: "pending", pending: { next: "save", targetId: target.value } }
+      : {
+          tag: "invalid",
+          message: "Resolve the redirect saving throw before its damage.",
+        };
+  }
+  return redirectSavingThrowResult({
+    targetId: target.value,
+    save,
+    damage,
+    offer,
+    realizedDamage: input.realizedDamage,
+    damageType,
+  });
+}
+
+function redirectSavingThrowResult(input: {
+  readonly targetId: CombatantId;
+  readonly save: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>;
+  readonly damage: BattleRolledDiceFill | undefined;
+  readonly damageType: DamageType | undefined;
+  readonly offer: AttackDamageReductionZeroDamageRedirectOffer;
+  readonly realizedDamage: Exclude<RealizedRedirectDamage, { kind: "missing" }>;
+}): RedirectSelectionResult {
+  const { targetId, save, damage, offer, realizedDamage, damageType } = input;
   const outcome = savingThrowOutcomesThatStand(save.value).outcomes.find(
-    (candidate) => candidate.targetId === target.value,
+    (candidate) => candidate.targetId === targetId,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if ("area" in save.value) {
@@ -164,33 +236,105 @@ export function attackDamageReductionZeroDamageRedirectSelection(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  const redirectedDamageRoll = rolledDiceFillTotal(damage, {
-    dice: offer.damageDice.dice,
-    dieSize: offer.damageDice.dieSize,
-  });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (redirectedDamageRoll === null) {
+  if (outcome.succeeded) {
+    if (damageType !== undefined) return unexpectedRedirectDamageType;
+    if (
+      damage !== undefined &&
+      rolledDiceFillTotal(damage, offer.damageDice) === null
+    )
+      return invalidRedirectDamageRoll;
+    return { tag: "saved", targetId };
+  }
+  return failedRedirectDamage(
+    targetId,
+    damage,
+    offer.damageDice,
+    realizedDamage,
+    damageType,
+  );
+}
+
+const invalidRedirectDamageRoll = {
+  tag: "invalid",
+  message:
+    "Attack damage reduction redirect damage must match its projected dice.",
+} as const;
+
+const unexpectedRedirectDamageType = {
+  tag: "invalid",
+  message:
+    "Choose a redirect damage type only after a failed save against an attack that dealt multiple damage types.",
+} as const;
+
+function failedRedirectDamage(
+  targetId: CombatantId,
+  damage: BattleRolledDiceFill | undefined,
+  dice: AttackDamageReductionZeroDamageRedirectOffer["damageDice"],
+  realizedDamage: Exclude<RealizedRedirectDamage, { kind: "missing" }>,
+  damageTypeChoice: DamageType | undefined,
+): RedirectSelectionResult {
+  const damageType = redirectDamageTypeAfterFailedSave(
+    realizedDamage,
+    damageTypeChoice,
+  );
+  if (typeof damageType !== "string") {
+    return damageType.tag === "pending" && damage !== undefined
+      ? {
+          tag: "invalid",
+          message: "Choose the redirect damage type before rolling its damage.",
+        }
+      : damageType;
+  }
+  if (damage === undefined)
+    return { tag: "pending", pending: { next: "damage" } };
+  const redirectedDamageRoll = rolledDiceFillTotal(damage, dice);
+  return redirectedDamageRoll === null
+    ? invalidRedirectDamageRoll
+    : {
+        tag: "damage",
+        targetId,
+        damageType,
+        redirectedDamageRoll,
+      };
+}
+
+function redirectDamageTypeAfterFailedSave(
+  realizedDamage: Exclude<RealizedRedirectDamage, { kind: "missing" }>,
+  choice: DamageType | undefined,
+):
+  | DamageType
+  | Extract<RedirectSelectionResult, { readonly tag: "pending" }>
+  | typeof unexpectedRedirectDamageType
+  | { readonly tag: "invalid"; readonly message: string } {
+  if (realizedDamage.kind === "single") {
+    return choice === undefined
+      ? realizedDamage.damageType
+      : unexpectedRedirectDamageType;
+  }
+  if (choice === undefined) {
     return {
-      tag: "invalid",
-      message:
-        "Attack damage reduction redirect damage must match its projected dice.",
+      tag: "pending",
+      pending: { next: "damageType", choices: realizedDamage.choices },
     };
   }
-  /* v8 ignore stop -- @preserve */
-  return {
-    tag: "ok",
-    value: {
-      targetId: target.value,
-      savingThrowSucceeded: outcome.succeeded,
-      redirectedDamageRoll,
-    },
-  };
+  return realizedDamage.choices.includes(choice)
+    ? choice
+    : {
+        tag: "invalid",
+        message:
+          "The redirect damage type must be one of the positive damage types dealt by the attack.",
+      };
 }
 
 export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(input: {
   readonly state: BattleState;
   readonly reductions: readonly BattlePendingAttackDamageReduction[];
+  readonly originalDamageEvent: BattleAttackDamageEvent;
   readonly reducedDamageBeforeTargetAdjustments: DamageAmount;
+  readonly redirectDamageType: DamageType | undefined;
+  readonly redirectDecision:
+    | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
+    | undefined;
   readonly redirectTarget:
     | Extract<BattleFill, { readonly kind: "targetChoice" }>
     | undefined;
@@ -216,29 +360,30 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
       readonly state: BattleState;
       readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
     }
-  | {
-      readonly tag: "invalid";
-      readonly message: string;
-    } {
-  const redirectReductions = input.reductions.filter(
-    (reduction) => reduction.zeroDamageRedirect !== undefined,
-  );
-  const offers = redirectReductions.flatMap((reduction) => {
-    const source = reactionModifierProcedureSource(
-      input.state,
-      reduction.reactorId,
-      reduction.procedureRef,
-    );
-    return source === undefined || reduction.zeroDamageRedirect === undefined
+  | Extract<RedirectSelectionResult, { readonly message: string }> {
+  const redirectReductions = input.reductions.flatMap((reduction) =>
+    reduction.zeroDamageRedirect === undefined
       ? []
       : [
           {
             reactorId: reduction.reactorId,
-            ...source,
+            procedureRef: reduction.procedureRef,
             redirect: reduction.zeroDamageRedirect,
-          } satisfies AttackDamageReductionZeroDamageRedirectAvailableOffer,
-        ];
-  });
+          },
+        ],
+  );
+  const offers = redirectReductions.flatMap(
+    ({ reactorId, procedureRef, redirect }) => {
+      const source = reactionModifierProcedureSource(
+        input.state,
+        reactorId,
+        procedureRef,
+      );
+      return source === undefined
+        ? []
+        : [{ reactorId, procedureRef, ...source, redirect }];
+    },
+  );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (offers.length !== redirectReductions.length) {
     return {
@@ -249,7 +394,7 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
   }
   /* v8 ignore stop -- @preserve */
   if (offers.length === 0) {
-    return { tag: "ok", state: input.state, damageRepeatSaveHoleIds: [] };
+    return redirectInputWithoutOffer(input);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (offers.length > 1) {
@@ -261,20 +406,14 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
   }
   /* v8 ignore stop -- @preserve */
   if (Number(input.reducedDamageBeforeTargetAdjustments) !== 0) {
-    if (
-      input.redirectTarget === undefined &&
-      input.redirectSave === undefined &&
-      input.redirectDamage === undefined
-    ) {
-      return { tag: "ok", state: input.state, damageRepeatSaveHoleIds: [] };
-    }
-    return {
-      tag: "invalid",
-      message:
-        "Attack damage reduction redirect is only available when the reduction makes the attack damage 0.",
-    };
+    return redirectInputWithoutOffer(input);
   }
   const offer = offers[0];
+  const election = attackDamageReductionRedirectElection(input);
+  if (election.tag === "invalid") return election;
+  if (election.tag === "declined") {
+    return { tag: "ok", state: input.state, damageRepeatSaveHoleIds: [] };
+  }
   const relationshipFacts =
     input.redirectSave === undefined || input.redirectTarget === undefined
       ? []
@@ -297,21 +436,29 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
     };
   }
   /* v8 ignore stop -- @preserve */
-  const selection = attackDamageReductionZeroDamageRedirectSelection({
-    state: input.state,
-    reactorId: offer.reactorId,
-    offer: offer.redirect,
-    target: input.redirectTarget,
-    save: input.redirectSave,
-    damage: input.redirectDamage,
-  });
-  if (selection.tag === "invalid") {
+  const realizedDamage = realizedRedirectDamage(input.originalDamageEvent);
+  const selection =
+    election.tag === "pending"
+      ? election
+      : attackDamageReductionZeroDamageRedirectSelection({
+          realizedDamage,
+          state: input.state,
+          reactorId: offer.reactorId,
+          offer: offer.redirect,
+          target: input.redirectTarget,
+          save: input.redirectSave,
+          damage: input.redirectDamage,
+          damageType: input.redirectDamageType,
+        });
+  if ("message" in selection) {
     return selection;
   }
-  if (selection.value === undefined) {
+  if (selection.tag === "pending") {
     const holes = attackDamageReductionZeroDamageRedirectHoles(
       input.state,
       offer,
+      selection.pending,
+      realizedDamage,
     );
     if (!isReadonlyArrayNonEmpty(holes)) {
       return { tag: "ok", state: input.state, damageRepeatSaveHoleIds: [] };
@@ -326,13 +473,13 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
     extendSavingThrowOngoingFeatures(
       input.state,
       offer.reactorId,
-      [selection.value.targetId],
+      [selection.targetId],
       relationshipFacts,
     ),
     offer.reactorId,
     offer.redirect,
   );
-  if (selection.value.savingThrowSucceeded) {
+  if (selection.tag === "saved") {
     const relationshipDecision = input.damageRelationshipDecisions.check(
       ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
       null,
@@ -353,8 +500,67 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
     input,
     offer,
     resourceSpent,
-    selection: selection.value,
+    selection,
   });
+}
+
+type RedirectInput = Parameters<
+  typeof resolveAttackDamageReductionZeroDamageRedirectAfterReduction
+>[0];
+
+function redirectInputWithoutOffer(
+  input: RedirectInput,
+): ReturnType<
+  typeof resolveAttackDamageReductionZeroDamageRedirectAfterReduction
+> {
+  return [
+    input.redirectDamageType,
+    input.redirectDecision,
+    input.redirectTarget,
+    input.redirectSave,
+    input.redirectDamage,
+  ].some((fill) => fill !== undefined)
+    ? {
+        tag: "invalid",
+        message:
+          "Attack damage reduction redirect is only available when the reduction makes the attack damage 0.",
+      }
+    : { tag: "ok", state: input.state, damageRepeatSaveHoleIds: [] };
+}
+
+function attackDamageReductionRedirectElection(
+  input: RedirectInput,
+):
+  | Extract<RedirectSelectionResult, { readonly tag: "pending" }>
+  | { readonly tag: "accepted" | "declined" }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const {
+    redirectDecision,
+    redirectTarget,
+    redirectSave,
+    redirectDamage,
+    redirectDamageType,
+  } = input;
+  const hasRedirectFills = [
+    redirectTarget,
+    redirectSave,
+    redirectDamage,
+    redirectDamageType,
+  ].some((fill) => fill !== undefined);
+  if (redirectDecision === undefined) {
+    // An atomic redirect bundle can express election through its chosen target.
+    return hasRedirectFills
+      ? { tag: "accepted" }
+      : { tag: "pending", pending: { next: "decision" } };
+  }
+  if (redirectDecision.value === "use") return { tag: "accepted" };
+  return redirectDecision.value === "decline" && !hasRedirectFills
+    ? { tag: "declined" }
+    : {
+        tag: "invalid",
+        message:
+          "Choose whether to use the attack damage reduction redirect. A decline cannot include any remaining redirect facts.",
+      };
 }
 
 function resolveFailedAttackDamageReductionRedirect(input: {
@@ -363,9 +569,9 @@ function resolveFailedAttackDamageReductionRedirect(input: {
   >[0];
   readonly offer: AttackDamageReductionZeroDamageRedirectAvailableOffer;
   readonly resourceSpent: BattleState;
-  readonly selection: Pick<
+  readonly selection: Extract<
     AttackDamageReductionZeroDamageRedirectSelection,
-    "targetId" | "redirectedDamageRoll"
+    { readonly tag: "damage" }
   >;
 }): ReturnType<
   typeof resolveAttackDamageReductionZeroDamageRedirectAfterReduction
@@ -382,7 +588,7 @@ function resolveFailedAttackDamageReductionRedirect(input: {
       kind: "aggregateDamage",
       damageByTypeBeforeTargetAdjustments: [
         {
-          damageType: offer.redirect.originalDamageType,
+          damageType: selection.damageType,
           amount: Math.max(
             0,
             selection.redirectedDamageRoll +
@@ -492,65 +698,101 @@ function applyAcceptedAttackDamageReductionRedirect(input: {
 export function attackDamageReductionZeroDamageRedirectHoles(
   state: BattleState,
   offer: AttackDamageReductionZeroDamageRedirectAvailableOffer,
+  pending: RedirectPending,
+  realizedDamage: RealizedRedirectDamage,
 ): readonly BattleOrdinaryHole[] {
   if (
     attackDamageReductionRedirectResourceAvailable(
       state,
       offer.reactorId,
       offer.redirect,
-    ) === false
+    ) === false ||
+    realizedDamage.kind === "missing"
   ) {
     return [];
   }
-  const targetChoices = attackDamageReductionZeroDamageRedirectTargetChoices(
-    state,
-    offer.reactorId,
-  );
-  return [
-    {
-      kind: "targetChoice",
-      holeId: ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
-      holeInstanceKey:
-        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_INSTANCE,
-      label: "Attack damage reduction redirect target",
-      choices: targetChoices,
-      requiresTableSpatialFact: true,
-    },
-    {
-      kind: "savingThrowOutcome",
-      holeId: ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
-      holeInstanceKey:
-        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_INSTANCE,
-      label: "Attack damage reduction redirect Dexterity saving throw",
-      ...(ongoingFeatureEnemyRelationshipDecisionRequired(
-        state,
-        offer.reactorId,
-        "enemySavingThrow",
-      )
-        ? {
-            relationshipFactRequest: {
-              kind: "savingThrowTargetIsEnemy" as const,
-              actorId: offer.reactorId,
-            },
-          }
-        : {}),
-      ability: offer.redirect.saveAbility,
-      dc: { kind: "fixed", dc: offer.redirect.saveDc },
-      targetIds: targetChoices,
-      ...savingThrowTargetModifiers(
-        state,
-        { ability: offer.redirect.saveAbility },
-        "everyCombatant",
-      ),
-    },
-    {
-      kind: "rolledDice",
-      holeId: ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
-      holeInstanceKey:
-        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_INSTANCE,
-      label: "Attack damage reduction redirected damage",
-    },
-  ];
+  if (pending.next === "decision") {
+    return [
+      {
+        kind: "unitFeatureDecision",
+        holeId: ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
+        holeInstanceKey:
+          ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_INSTANCE,
+        label: "Spend a Focus Point to redirect the reduced attack damage?",
+        choices: ["use", "decline"],
+      },
+    ];
+  }
+  if (pending.next === "damageType") {
+    return [
+      {
+        kind: "damageTypeChoice",
+        holeId:
+          ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID,
+        holeInstanceKey:
+          ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_INSTANCE,
+        sourceProcedureRef: offer.procedureRef,
+        label: "Choose the redirect damage type from the original attack",
+        choices: pending.choices,
+      },
+    ];
+  }
+  if (pending.next === "damage") {
+    return [
+      {
+        kind: "rolledDice",
+        holeId: ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
+        holeInstanceKey:
+          ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_INSTANCE,
+        label: "Attack damage reduction redirected damage",
+      },
+    ];
+  }
+  if (pending.next === "target") {
+    return [
+      {
+        kind: "targetChoice",
+        holeId: ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
+        holeInstanceKey:
+          ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_INSTANCE,
+        label: "Attack damage reduction redirect target",
+        choices: attackDamageReductionZeroDamageRedirectTargetChoices(
+          state,
+          offer.reactorId,
+        ),
+        requiresTableSpatialFact: true,
+      },
+    ];
+  }
+  const targetChoices = [pending.targetId];
+  const saveHole = {
+    kind: "savingThrowOutcome",
+    holeId: ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
+    holeInstanceKey:
+      ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_INSTANCE,
+    label: "Attack damage reduction redirect Dexterity saving throw",
+    ...(ongoingFeatureEnemyRelationshipDecisionRequired(
+      state,
+      offer.reactorId,
+      "enemySavingThrow",
+    )
+      ? {
+          relationshipFactRequest: {
+            kind: "savingThrowTargetIsEnemy" as const,
+            actorId: offer.reactorId,
+          },
+        }
+      : {}),
+    ability: offer.redirect.saveAbility,
+    dc: { kind: "fixed", dc: offer.redirect.saveDc },
+    targetIds: targetChoices,
+    ...savingThrowTargetModifiers(
+      state,
+      { ability: offer.redirect.saveAbility },
+      targetChoices,
+    ),
+  } satisfies BattleOrdinaryHole;
+  return [saveHole];
 }
 
 export function attackDamageReductionZeroDamageRedirectTargetChoices(

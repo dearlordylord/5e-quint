@@ -29,6 +29,7 @@
     "gentle_repose",
     "gust_of_wind",
     "identify",
+    "illusory_script",
     "knock",
     "levitate",
     "locate_animals_or_plants",
@@ -5328,24 +5329,14 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Vampiric Touch",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8250,
         "lineStart": 8250,
@@ -5359,22 +5350,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -6041,24 +6032,14 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Vampiric Touch",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 9487,
         "lineStart": 9487,
@@ -6072,22 +6053,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -7559,24 +7540,14 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Vampiric Touch",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10879,
         "lineStart": 10879,
@@ -7590,22 +7561,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -7669,6 +7640,79 @@
     }
   ],
   "level5ScenarioGroups": [
+    {
+      "candidateUnitIds": ["vampiric_touch"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:vampiric-touch",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"vampiric_touch\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10879",
+        ".references/srd-5.2.1/classes.md:8250",
+        ".references/srd-5.2.1/classes.md:9487"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "vampiric_touch",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Vampiric Touch",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8250,
+            "lineStart": 8250,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        },
+        {
+          "candidateUnitId": "vampiric_touch",
+          "className": "Warlock",
+          "concept": "Warlock spell list Vampiric Touch",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 9487,
+            "lineStart": 9487,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        },
+        {
+          "candidateUnitId": "vampiric_touch",
+          "className": "Wizard",
+          "concept": "Wizard spell list Vampiric Touch",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10879,
+            "lineStart": 10879,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Vampiric Touch",
+        "Warlock spell list Vampiric Touch",
+        "Wizard spell list Vampiric Touch"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "suggestedScenario": "Create a level-appropriate caster for each listed access row or pair one spell execution with explicit class-access assertions, cast through battle discovery/resolution, and assert RAW-facing effects and resources.",
+      "taskId": "L15-SDK-RAW-07"
+    },
     {
       "candidateUnitIds": ["bard_font_of_inspiration"],
       "categories": ["class feature"],
@@ -9535,79 +9579,6 @@
       "sampleConcepts": [
         "Bard spell list Tiny Hut",
         "Wizard spell list Tiny Hut"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "suggestedScenario": "Do not write a skipped SDK test; complete or split the owning runtime/spec work first, then add the SDK scenario.",
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["vampiric_touch"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:vampiric-touch",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"vampiric_touch\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10879",
-        ".references/srd-5.2.1/classes.md:8250",
-        ".references/srd-5.2.1/classes.md:9487"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "vampiric_touch",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Vampiric Touch",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8250,
-            "lineStart": 8250,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        },
-        {
-          "candidateUnitId": "vampiric_touch",
-          "className": "Warlock",
-          "concept": "Warlock spell list Vampiric Touch",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 9487,
-            "lineStart": 9487,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        },
-        {
-          "candidateUnitId": "vampiric_touch",
-          "className": "Wizard",
-          "concept": "Wizard spell list Vampiric Touch",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10879,
-            "lineStart": 10879,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Vampiric Touch",
-        "Warlock spell list Vampiric Touch",
-        "Wizard spell list Vampiric Touch"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "suggestedScenario": "Do not write a skipped SDK test; complete or split the owning runtime/spec work first, then add the SDK scenario.",
@@ -13026,11 +12997,13 @@
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
           "character-battle-to-battle",
           "character-sheet"
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
+          "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
           "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
         ]
       },
@@ -13056,8 +13029,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "SRDINV78 later-level scaling",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "owner": "Character Creation Ranger progression",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -19403,7 +19376,7 @@
           "deterministic-admission-projection",
           "selected-identity-replay"
         ],
-        "profileIds": ["unit-feature.failed-ability-check-resource-boost"],
+        "profileIds": ["unit-feature.d20-test-feature-die"],
         "profileOwnerBoundaries": ["character-battle-to-battle"],
         "rowEvidenceOwnerBoundaries": [],
         "source": "unit-profile-owner-evidence",
@@ -21964,14 +21937,14 @@
       "category": "subclass feature",
       "className": "Ranger",
       "concept": "Ranger Hunter's Lore",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "level-3",
-      "nextAction": "Hunter's Lore reveals whether a Hunter's Mark target has Immunities, Resistances, or Vulnerabilities and what they are. That disclosure is table/stat-block knowledge, not promoted battle state; the runtime must not duplicate Stat Block facts into Ranger feature state.",
-      "ownerBoundaryStatus": "unresolved-review",
-      "proposedOwnerBoundary": "character-sheet-or-build-closure",
+      "nextAction": "Owner-specific operational evidence is classified and present.",
+      "ownerBoundaryStatus": "resolved",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
       "rowKind": "subclass-feature-grant",
-      "sdkInventoryDisposition": "closure-review-needed",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 6816,
         "lineStart": 6813,
@@ -21985,7 +21958,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
@@ -21998,7 +21971,7 @@
           "state": "installed",
           "unitId": "ranger_hunters_lore"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"
@@ -30154,9 +30127,15 @@
       "concept": "Bard spell list Illusory Script",
       "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-1",
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "ownerBoundaryEvidence": {
-        "closureState": "not-recorded",
+        "closure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
         "source": "battle-readiness-closure"
       },
       "ownerBoundaryStatus": "unresolved-review",
@@ -30171,22 +30150,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/illusory_script.json",
+          "state": "authored-record-present",
+          "unitId": "illusory_script"
         },
         "battleReadiness": {
           "state": "recorded",
           "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "illusory_script"
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "unsupported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -33239,7 +33225,7 @@
       "className": "Ranger",
       "concept": "Ranger spell list Hunter's Mark",
       "existingSdkScenario": {
-        "label": "level1-sdk-raw-integration: Ranger Hunter's Mark resolves from a level-1 prepared spell-list choice through a Spell Slot",
+        "label": "level1-sdk-raw-integration: Ranger Favored Enemy keeps Hunter's Mark available through a Spell Slot at level 1",
         "path": "packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts",
         "rawSources": [
           ".references/srd-5.2.1/classes.md:6396-6419",
@@ -34822,9 +34808,15 @@
       "concept": "Warlock spell list Illusory Script",
       "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-1",
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "ownerBoundaryEvidence": {
-        "closureState": "not-recorded",
+        "closure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
         "source": "battle-readiness-closure"
       },
       "ownerBoundaryStatus": "unresolved-review",
@@ -34839,22 +34831,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/illusory_script.json",
+          "state": "authored-record-present",
+          "unitId": "illusory_script"
         },
         "battleReadiness": {
           "state": "recorded",
           "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "illusory_script"
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "unsupported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -35883,9 +35882,15 @@
       "concept": "Wizard spell list Illusory Script",
       "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-1",
-      "nextAction": "Authored writing illusion, designated readers, Truesight reading, and dispelled-script cleanup are document/exploration effects outside promoted runtime owners.",
+      "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
       "ownerBoundaryEvidence": {
-        "closureState": "not-recorded",
+        "closure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
         "source": "battle-readiness-closure"
       },
       "ownerBoundaryStatus": "unresolved-review",
@@ -35900,22 +35905,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/illusory_script.json",
+          "state": "authored-record-present",
+          "unitId": "illusory_script"
         },
         "battleReadiness": {
           "state": "recorded",
           "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "document/exploration adjudication",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "illusory_script"
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "unsupported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -47694,24 +47706,14 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Vampiric Touch",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8250,
         "lineStart": 8250,
@@ -47725,22 +47727,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -48407,24 +48409,14 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Vampiric Touch",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 9487,
         "lineStart": 9487,
@@ -48438,22 +48430,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -49925,24 +49917,14 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Vampiric Touch",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "nextAction": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
+      "nextAction": "Owner-specific operational evidence is classified and present.",
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10879,
         "lineStart": 10879,
@@ -49956,22 +49938,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active touch-attack Spell Effect and linked damage-to-healing owner",
-          "reason": "Vampiric Touch's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned touch attack occurrence, retain slot-scaled Necrotic damage and spell attack facts for later Magic Action repeats, admit same-target or different-target creature choices within reach on each repeat, resolve damage, and apply caster self-healing equal to half the damage dealt. Table/spatial ownership must supply reach and target-legality witnesses rather than duplicating map or creature-position state inside generic Spell Invocation reducers.",
+          "kind": "table-spatial-derivation",
+          "owner": "table/spatial owner",
+          "reason": "The table supplies reach facts for the selected target on each attack.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "vampiric_touch"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -50905,6 +50887,66 @@
         {
           "claimTag": "unsupported-profile",
           "kind": "spell",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "sourceRows": [
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Bard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 1093,
+                "lineStart": 1093,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Warlock spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 9339,
+                "lineStart": 9339,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Wizard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 10481,
+                "lineStart": 10481,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            }
+          ],
+          "status": "closed-runtime-detached-table-adjudication",
+          "unitId": "illusory_script"
+        },
+        {
+          "claimTag": "unsupported-profile",
+          "kind": "spell",
           "reason": "A future owner must model the spectral hand, eligible object interactions, ten-pound limit, movement and command actions, no-attack and no-magic-item restrictions, and expiry without duplicating object or map state in battle runtime.",
           "sourceRows": [
             {
@@ -51307,7 +51349,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -51533,13 +51575,13 @@
       },
       "sourcePath": "plans/unit-profile-coverage/level1-full-support.json",
       "strictRuntimeProfileSupport": {
-        "denominator": 101,
+        "denominator": 102,
         "numerator": 80,
-        "percent": "79.2%"
+        "percent": "78.4%"
       },
       "strictTargetClosure": {
-        "denominator": 101,
-        "numerator": 101,
+        "denominator": 102,
+        "numerator": 102,
         "percent": "100%"
       },
       "summary": {
@@ -51547,16 +51589,16 @@
         "groupsByClaimTag": {
           "profile-subset-supported": 3,
           "supported-profile": 80,
-          "unsupported-profile": 18
+          "unsupported-profile": 19
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 2,
           "closed-later-level-only": 1,
-          "closed-runtime-detached-table-adjudication": 18,
+          "closed-runtime-detached-table-adjudication": 19,
           "supported-profile": 80
         },
-        "nonSupportedFrontier": 21,
-        "strictDenominator": 101
+        "nonSupportedFrontier": 22,
+        "strictDenominator": 102
       },
       "title": "Character Level 1"
     },
@@ -52311,6 +52353,66 @@
         {
           "claimTag": "unsupported-profile",
           "kind": "spell",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "sourceRows": [
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Bard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 1093,
+                "lineStart": 1093,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Warlock spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 9339,
+                "lineStart": 9339,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Wizard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 10481,
+                "lineStart": 10481,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            }
+          ],
+          "status": "closed-runtime-detached-table-adjudication",
+          "unitId": "illusory_script"
+        },
+        {
+          "claimTag": "unsupported-profile",
+          "kind": "spell",
           "reason": "A future owner must model the spectral hand, eligible object interactions, ten-pound limit, movement and command actions, no-attack and no-magic-item restrictions, and expiry without duplicating object or map state in battle runtime.",
           "sourceRows": [
             {
@@ -52739,7 +52841,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -53017,13 +53119,13 @@
       },
       "sourcePath": "plans/unit-profile-coverage/level1-2-full-support.json",
       "strictRuntimeProfileSupport": {
-        "denominator": 122,
+        "denominator": 123,
         "numerator": 96,
-        "percent": "78.7%"
+        "percent": "78%"
       },
       "strictTargetClosure": {
-        "denominator": 122,
-        "numerator": 122,
+        "denominator": 123,
+        "numerator": 123,
         "percent": "100%"
       },
       "summary": {
@@ -53031,18 +53133,18 @@
         "groupsByClaimTag": {
           "profile-subset-supported": 8,
           "supported-profile": 96,
-          "unsupported-profile": 18
+          "unsupported-profile": 19
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 1,
           "closed-later-level-only": 1,
           "closed-outside-battle-runtime-boundary": 1,
-          "closed-runtime-detached-table-adjudication": 19,
+          "closed-runtime-detached-table-adjudication": 20,
           "supported-profile": 96
         },
-        "nonSupportedFrontier": 26,
-        "strictDenominator": 122
+        "nonSupportedFrontier": 27,
+        "strictDenominator": 123
       },
       "title": "Character Levels 1-2"
     },
@@ -54612,6 +54714,66 @@
         {
           "claimTag": "unsupported-profile",
           "kind": "spell",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "sourceRows": [
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Bard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 1093,
+                "lineStart": 1093,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Warlock spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 9339,
+                "lineStart": 9339,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Wizard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 10481,
+                "lineStart": 10481,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            }
+          ],
+          "status": "closed-runtime-detached-table-adjudication",
+          "unitId": "illusory_script"
+        },
+        {
+          "claimTag": "unsupported-profile",
+          "kind": "spell",
           "reason": "Object access-prevention state, Arcane Lock suppression on a target object, open/close adjudication, and audible sound propagation are table/object facts outside promoted battle runtime.",
           "sourceRows": [
             {
@@ -55572,7 +55734,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -56169,19 +56331,19 @@
         "numerator": 610,
         "percent": "100%",
         "rowsByStatus": {
-          "accepted": 448,
-          "accepted-no-battle-effect": 162
+          "accepted": 449,
+          "accepted-no-battle-effect": 161
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-3-full-support.json",
       "strictRuntimeProfileSupport": {
-        "denominator": 206,
+        "denominator": 207,
         "numerator": 148,
-        "percent": "71.8%"
+        "percent": "71.5%"
       },
       "strictTargetClosure": {
-        "denominator": 206,
-        "numerator": 206,
+        "denominator": 207,
+        "numerator": 207,
         "percent": "100%"
       },
       "summary": {
@@ -56189,18 +56351,18 @@
         "groupsByClaimTag": {
           "profile-subset-supported": 22,
           "supported-profile": 148,
-          "unsupported-profile": 36
+          "unsupported-profile": 37
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
           "closed-later-level-only": 2,
           "closed-outside-battle-runtime-boundary": 8,
-          "closed-runtime-detached-table-adjudication": 42,
+          "closed-runtime-detached-table-adjudication": 43,
           "supported-profile": 148
         },
-        "nonSupportedFrontier": 58,
-        "strictDenominator": 206
+        "nonSupportedFrontier": 59,
+        "strictDenominator": 207
       },
       "title": "Character Levels 1-3"
     },
@@ -57770,6 +57932,66 @@
         {
           "claimTag": "unsupported-profile",
           "kind": "spell",
+          "reason": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+          "sourceRows": [
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Bard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 1093,
+                "lineStart": 1093,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Warlock spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 9339,
+                "lineStart": 9339,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            },
+            {
+              "battleReadinessStatus": "accepted-no-battle-effect",
+              "catalogAdmissionState": "installed",
+              "category": "spell Unit pressure",
+              "concept": "Wizard spell list Illusory Script",
+              "finalDisposition": "catalog-only/dead-for-now",
+              "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
+              "levelBand": "spell-level-1",
+              "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
+              "rowKind": "spell-unit-pressure",
+              "source": {
+                "lineEnd": 10481,
+                "lineStart": 10481,
+                "path": ".references/srd-5.2.1/classes.md"
+              },
+              "unitProfileDisposition": "unsupported-profile"
+            }
+          ],
+          "status": "closed-runtime-detached-table-adjudication",
+          "unitId": "illusory_script"
+        },
+        {
+          "claimTag": "unsupported-profile",
+          "kind": "spell",
           "reason": "Object access-prevention state, Arcane Lock suppression on a target object, open/close adjudication, and audible sound propagation are table/object facts outside promoted battle runtime.",
           "sourceRows": [
             {
@@ -58730,7 +58952,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "The remaining Favored Enemy free-cast count changes first occur at Ranger level 5, outside the character-level-1-through-3 support claim.",
+          "reason": "The remaining Favored Enemy capacity changes start at Ranger level 13. Direct Battle tier checks cover levels 13 and 17, while normal Ranger progression and the SDK evidence stop at level 9.",
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted",
@@ -59328,19 +59550,19 @@
         "numerator": 635,
         "percent": "100%",
         "rowsByStatus": {
-          "accepted": 461,
-          "accepted-no-battle-effect": 174
+          "accepted": 462,
+          "accepted-no-battle-effect": 173
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-4-full-support.json",
       "strictRuntimeProfileSupport": {
-        "denominator": 219,
+        "denominator": 220,
         "numerator": 161,
-        "percent": "73.5%"
+        "percent": "73.2%"
       },
       "strictTargetClosure": {
-        "denominator": 219,
-        "numerator": 219,
+        "denominator": 220,
+        "numerator": 220,
         "percent": "100%"
       },
       "summary": {
@@ -59348,18 +59570,18 @@
         "groupsByClaimTag": {
           "profile-subset-supported": 22,
           "supported-profile": 161,
-          "unsupported-profile": 36
+          "unsupported-profile": 37
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
           "closed-companion-control-boundary": 2,
           "closed-later-level-only": 2,
           "closed-outside-battle-runtime-boundary": 8,
-          "closed-runtime-detached-table-adjudication": 42,
+          "closed-runtime-detached-table-adjudication": 43,
           "supported-profile": 161
         },
-        "nonSupportedFrontier": 58,
-        "strictDenominator": 219
+        "nonSupportedFrontier": 59,
+        "strictDenominator": 220
       },
       "title": "Character Levels 1-4"
     }
@@ -59367,7 +59589,7 @@
   "metrics": {
     "cumulativeReports": {
       "level1": {
-        "nonSupportedFrontier": 21,
+        "nonSupportedFrontier": 22,
         "productReadiness": {
           "denominator": 367,
           "numerator": 367,
@@ -59377,15 +59599,15 @@
             "accepted-no-battle-effect": 85
           }
         },
-        "strictDenominator": 101,
+        "strictDenominator": 102,
         "strictTargetClosure": {
-          "denominator": 101,
-          "numerator": 101,
+          "denominator": 102,
+          "numerator": 102,
           "percent": "100%"
         }
       },
       "level1-2": {
-        "nonSupportedFrontier": 26,
+        "nonSupportedFrontier": 27,
         "productReadiness": {
           "denominator": 400,
           "numerator": 400,
@@ -59395,51 +59617,51 @@
             "accepted-no-battle-effect": 99
           }
         },
-        "strictDenominator": 122,
+        "strictDenominator": 123,
         "strictTargetClosure": {
-          "denominator": 122,
-          "numerator": 122,
+          "denominator": 123,
+          "numerator": 123,
           "percent": "100%"
         }
       },
       "level1-3": {
-        "nonSupportedFrontier": 58,
+        "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 610,
           "numerator": 610,
           "percent": "100%",
           "rowsByStatus": {
-            "accepted": 448,
-            "accepted-no-battle-effect": 162
+            "accepted": 449,
+            "accepted-no-battle-effect": 161
           }
         },
-        "strictDenominator": 206,
+        "strictDenominator": 207,
         "strictTargetClosure": {
-          "denominator": 206,
-          "numerator": 206,
+          "denominator": 207,
+          "numerator": 207,
           "percent": "100%"
         }
       },
       "level1-4": {
-        "nonSupportedFrontier": 58,
+        "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 635,
           "numerator": 635,
           "percent": "100%",
           "rowsByStatus": {
-            "accepted": 461,
-            "accepted-no-battle-effect": 174
+            "accepted": 462,
+            "accepted-no-battle-effect": 173
           }
         },
-        "strictDenominator": 219,
+        "strictDenominator": 220,
         "strictTargetClosure": {
-          "denominator": 219,
-          "numerator": 219,
+          "denominator": 220,
+          "numerator": 220,
           "percent": "100%"
         }
       }
     },
-    "level4CumulativeFrontierUnitCount": 58,
+    "level4CumulativeFrontierUnitCount": 59,
     "level5CompletionRows": 138,
     "level5CompletionRowsByLevelBand": {
       "level-5": 28,
@@ -59447,9 +59669,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 47,
+      "character-battle-to-battle": 50,
       "character-sheet": 3,
-      "future-runtime-owner-before-sdk": 61,
+      "future-runtime-owner-before-sdk": 58,
       "table-only-closure": 15
     },
     "level5CompletionRowsByOwnerBoundaryStatus": {
@@ -59457,16 +59679,17 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 61,
-      "sdk-scenario-needed": 2,
+      "future-owner-before-sdk": 58,
+      "sdk-scenario-needed": 5,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
+      "battle-spell-sdk": 1,
       "character-sheet-sdk": 2,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 29,
+      "future-owner-before-sdk": 28,
       "seed-present": 48,
       "table-only-closure": 4
     },
@@ -59485,21 +59708,20 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 328,
+      "character-battle-to-battle": 332,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 10,
-      "character-sheet-or-build-closure": 1,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 65,
+      "future-runtime-owner-before-sdk": 62,
       "multi-owner-sdk-split": 8,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
     "levelOneFiveRowsByOwnerBoundaryStatus": {
-      "resolved": 666,
-      "unresolved-review": 107
+      "resolved": 667,
+      "unresolved-review": 106
     },
     "levelOneFiveRowsByRowKind": {
       "class-container": 12,
@@ -59516,28 +59738,27 @@
       "subclass-spell-access": 5
     },
     "levelOneFiveRowsBySdkInventoryDisposition": {
-      "closure-review-needed": 107,
+      "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 65,
-      "sdk-scenario-needed": 403,
+      "future-owner-before-sdk": 62,
+      "sdk-scenario-needed": 407,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
     "levelOneFourRows": 635,
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
-      "battle-feature-sdk": 26,
-      "battle-spell-sdk": 71,
+      "battle-feature-sdk": 27,
+      "battle-spell-sdk": 72,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
       "character-sheet-sdk": 9,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 31,
+      "future-owner-before-sdk": 30,
       "multi-owner-feature-sdk": 7,
       "seed-present": 112,
-      "sheet-build-closure": 1,
       "sheet-spell-access-sdk": 12,
       "spell-effect-owner-review": 34,
       "table-only-closure": 8
@@ -70942,6 +71163,41 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
+      "candidateUnitIds": ["ranger_hunters_lore"],
+      "categories": ["subclass feature"],
+      "classNames": ["Ranger"],
+      "groupId": "l15-sdk-raw-05:battle-feature-sdk:ranger-hunters-lore",
+      "lane": "battle-feature-sdk",
+      "levelBands": ["level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-feature-sdk\",\"ranger_hunters_lore\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:6813"],
+      "rowCount": 1,
+      "rowKinds": ["subclass-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "ranger_hunters_lore",
+          "className": "Ranger",
+          "concept": "Ranger Hunter's Lore",
+          "levelBand": "level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 6816,
+            "lineStart": 6813,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Ranger Hunter's Lore"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "suggestedScenario": "Build or sheet the class at the required level, project to battle, discover/resolve the feature act or trigger, and assert RAW-facing effects and resources.",
+      "taskId": "L15-SDK-RAW-05"
+    },
+    {
       "candidateUnitIds": ["ranger_hunters_prey"],
       "categories": ["subclass feature"],
       "classNames": ["Ranger"],
@@ -74932,41 +75188,6 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
-      "candidateUnitIds": ["ranger_hunters_lore"],
-      "categories": ["subclass feature"],
-      "classNames": ["Ranger"],
-      "groupId": "l15-sdk-raw-05:sheet-build-closure:ranger-hunters-lore",
-      "lane": "sheet-build-closure",
-      "levelBands": ["level-3"],
-      "ownerBoundaryStatuses": ["unresolved-review"],
-      "proposedOwnerBoundaries": ["character-sheet-or-build-closure"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"sheet-build-closure\",\"ranger_hunters_lore\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:6813"],
-      "rowCount": 1,
-      "rowKinds": ["subclass-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "ranger_hunters_lore",
-          "className": "Ranger",
-          "concept": "Ranger Hunter's Lore",
-          "levelBand": "level-3",
-          "ownerBoundaryStatus": "unresolved-review",
-          "proposedOwnerBoundary": "character-sheet-or-build-closure",
-          "rowId": "srd521:classes:level-3:subclass-feature-grant:ranger_hunters_lore",
-          "sdkInventoryDisposition": "closure-review-needed",
-          "source": {
-            "lineEnd": 6816,
-            "lineStart": 6813,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Ranger Hunter's Lore"],
-      "sdkInventoryDispositions": ["closure-review-needed"],
-      "suggestedScenario": "Review lower-owner evidence and either add a build/sheet SDK assertion for user-reachable state or retain an explicit closure with the local RAW anchor.",
-      "taskId": "L15-SDK-RAW-05"
-    },
-    {
       "candidateUnitIds": ["cleric_life_domain_spells"],
       "categories": ["spell access/list pressure"],
       "classNames": ["Cleric"],
@@ -77139,6 +77360,79 @@
       "taskId": "L15-SDK-RAW-06"
     },
     {
+      "candidateUnitIds": ["vampiric_touch"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:vampiric-touch",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"vampiric_touch\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10879",
+        ".references/srd-5.2.1/classes.md:8250",
+        ".references/srd-5.2.1/classes.md:9487"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "vampiric_touch",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Vampiric Touch",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8250,
+            "lineStart": 8250,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        },
+        {
+          "candidateUnitId": "vampiric_touch",
+          "className": "Warlock",
+          "concept": "Warlock spell list Vampiric Touch",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 9487,
+            "lineStart": 9487,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        },
+        {
+          "candidateUnitId": "vampiric_touch",
+          "className": "Wizard",
+          "concept": "Wizard spell list Vampiric Touch",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10879,
+            "lineStart": 10879,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Vampiric Touch",
+        "Warlock spell list Vampiric Touch",
+        "Wizard spell list Vampiric Touch"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "suggestedScenario": "Create a level-appropriate caster for each listed access row or pair one spell execution with explicit class-access assertions, cast through battle discovery/resolution, and assert RAW-facing effects and resources.",
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["bard_font_of_inspiration"],
       "categories": ["class feature"],
       "classNames": ["Bard"],
@@ -79004,79 +79298,6 @@
       "sampleConcepts": [
         "Bard spell list Tiny Hut",
         "Wizard spell list Tiny Hut"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "suggestedScenario": "Do not write a skipped SDK test; complete or split the owning runtime/spec work first, then add the SDK scenario.",
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["vampiric_touch"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:vampiric-touch",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"vampiric_touch\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10879",
-        ".references/srd-5.2.1/classes.md:8250",
-        ".references/srd-5.2.1/classes.md:9487"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "vampiric_touch",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Vampiric Touch",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_vampiric_touch",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8250,
-            "lineStart": 8250,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        },
-        {
-          "candidateUnitId": "vampiric_touch",
-          "className": "Warlock",
-          "concept": "Warlock spell list Vampiric Touch",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_vampiric_touch",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 9487,
-            "lineStart": 9487,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        },
-        {
-          "candidateUnitId": "vampiric_touch",
-          "className": "Wizard",
-          "concept": "Wizard spell list Vampiric Touch",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_vampiric_touch",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10879,
-            "lineStart": 10879,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Vampiric Touch",
-        "Warlock spell list Vampiric Touch",
-        "Wizard spell list Vampiric Touch"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "suggestedScenario": "Do not write a skipped SDK test; complete or split the owning runtime/spec work first, then add the SDK scenario.",
@@ -83374,7 +83595,7 @@
       "className": "Ranger",
       "evidenceNeedles": [],
       "existingSdkScenario": {
-        "label": "level1-sdk-raw-integration: Ranger Hunter's Mark resolves from a level-1 prepared spell-list choice through a Spell Slot",
+        "label": "level1-sdk-raw-integration: Ranger Favored Enemy keeps Hunter's Mark available through a Spell Slot at level 1",
         "path": "packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts",
         "rawSources": [
           ".references/srd-5.2.1/classes.md:6396-6419",
@@ -83384,12 +83605,12 @@
       },
       "helperNeedles": [
         {
-          "anchor": "function finalizedLevelOneRangerSpellListHuntersMarkBuild(): CharacterBuild",
+          "anchor": "function finalizedLevelOneRangerHuntersMarkBuild(): CharacterBuild",
           "needles": [
             "finalizedLevelOneRangerBuild({",
-            "draftIdText: \"draft:l1-sdk-ranger-hunters-mark-spell-slot\"",
-            "expectedBuildLabel: \"Ranger Hunter's Mark Spell Slot\"",
-            "preparedSpells: [huntersMarkSpellId, \"cure_wounds\"]"
+            "draftIdText: \"draft:l1-sdk-ranger-hunters-mark\"",
+            "expectedBuildLabel: \"Ranger Hunter's Mark\"",
+            "preparedSpells: [\"cure_wounds\", \"ensnaring_strike\"]"
           ]
         },
         {
@@ -83458,11 +83679,12 @@
       "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_hunters_mark",
       "rowKey": "spell-level-1:Ranger:hunters_mark",
       "tracerNeedles": [
-        "const rangerBuild = finalizedLevelOneRangerSpellListHuntersMarkBuild();",
+        "const rangerBuild = finalizedLevelOneRangerHuntersMarkBuild();",
         "sourceUnitId: \"class_ranger\"",
         "spellcastingAbility: \"wis\"",
+        "preparedSpells: expect.arrayContaining([\"cure_wounds\", \"ensnaring_strike\"])",
+        "expect(rangerSpellcasting?.preparedSpells).not.toContain(",
         "huntersMarkSpellId",
-        "\"cure_wounds\"",
         "slots: [{ spellLevel: 1, count: 2 }]",
         "assertLevelOneHuntersMarkSpellSlot({",
         "casterId: huntersMarkSpellSlotRangerId"

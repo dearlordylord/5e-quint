@@ -10,6 +10,10 @@
       "unitId": "warlock_dark_ones_blessing"
     },
     {
+      "level": 6,
+      "unitId": "warlock_dark_ones_own_luck"
+    },
+    {
       "level": 10,
       "unitId": "warlock_fiendish_resilience"
     }

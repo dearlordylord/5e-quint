@@ -72,7 +72,6 @@ module unitFeatureRageRecklessCore {
 
   type RecklessAttackFacts = {
     choosesRecklessAttack: bool,
-    strengthAttackRoll: bool,
   }
 
   type RecklessAttackAdvantageFacts = {
@@ -217,7 +216,7 @@ module unitFeatureRageRecklessCore {
     if (state.attackRollMadeThisTurn) state
     else {
       occurrence:
-        if (facts.choosesRecklessAttack and facts.strengthAttackRoll)
+        if (facts.choosesRecklessAttack)
         RecklessAttackUntilStartOfTurn
         else state.occurrence,
       attackRollMadeThisTurn: true,

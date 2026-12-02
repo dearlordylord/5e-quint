@@ -3,6 +3,7 @@
 module spellLongCastingExamples {
   import statBlockSpellcastingGroup as group from "./stat-block-spellcasting-group"
   import statBlockResourceLifecycle as resource from "./stat-block-resource-lifecycle"
+  import spellCastingTime.* from "./spell-casting-time"
   import spellLongCasting.* from "./spell-long-casting"
   import actionTurnProcedures as turn from "./action-turn-procedures"
   import attackDamageComposition.* from "./attack-damage-composition"

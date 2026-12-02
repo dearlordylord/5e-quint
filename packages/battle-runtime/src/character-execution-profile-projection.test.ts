@@ -98,7 +98,11 @@ type UnitSupportProjectionFailure = {
 const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
   {
     unitId: unitId("fighter_tactical_mind"),
-    kind: "failedAbilityCheckResourceBoost",
+    kind: "d20TestFeatureDie",
+  },
+  {
+    unitId: unitId("warlock_dark_ones_own_luck"),
+    kind: "d20TestFeatureDie",
   },
   { unitId: unitId("cleric_preserve_life"), kind: "magicActionHealingPool" },
   {
@@ -325,7 +329,7 @@ describe("character execution profile projection", () => {
         {
           tag: "battleUnitSupportProfileIssue",
           message:
-            "Unit feature profile failedAbilityCheckResourceBoost references an unavailable mechanical execution resource.",
+            "Unit feature profile d20TestFeatureDie references an unavailable mechanical execution resource.",
         },
       ]),
     );
@@ -390,7 +394,7 @@ describe("character execution profile projection", () => {
     const unit = requireUnit(unitId("fighter_tactical_mind"));
     const profile = requireSupportProfile(
       unit,
-      "failedAbilityCheckResourceBoost",
+      "d20TestFeatureDie",
       FIGHTER_TACTICAL_MIND_CLASS_LEVELS,
     );
 
@@ -409,7 +413,7 @@ describe("character execution profile projection", () => {
         {
           tag: "battleUnitSupportProfileIssue",
           message:
-            "Unit support profile failedAbilityCheckResourceBoost references an unavailable mechanical execution resource or procedure.",
+            "Unit support profile d20TestFeatureDie references an unavailable mechanical execution resource or procedure.",
         },
       ]),
     );

@@ -1014,12 +1014,29 @@ export function damageAmountByTypeAfterTargetAdjustments(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
 ): number {
-  return [...damageByType].reduce(
-    (total, [damageType, amount]) =>
-      total +
-      damageAmountAfterTargetAdjustments(state, target, amount, damageType),
-    0,
-  );
+  return adjustedDamageAmounts(state, target, damageByType).total;
+}
+
+/** The same adjusted components supply both HP damage and a hit's linked effects. */
+export function adjustedDamageAmounts(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageByType: ReadonlyMap<DamageType, number>,
+  linkedType?: DamageType,
+): { readonly total: number; readonly linked: number } {
+  let total = 0;
+  let linked = 0;
+  for (const [damageType, amount] of damageByType) {
+    const adjusted = damageAmountAfterTargetAdjustments(
+      state,
+      target,
+      amount,
+      damageType,
+    );
+    total += adjusted;
+    if (damageType === linkedType) linked = adjusted;
+  }
+  return { total, linked };
 }
 
 export function damageAmountAfterTargetAdjustments(

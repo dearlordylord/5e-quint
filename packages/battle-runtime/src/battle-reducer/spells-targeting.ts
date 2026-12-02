@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-siphoning-attack-repeat
 // Spell target holes and target legality validation extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-warding-bond-linked-effect
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
@@ -16,6 +18,7 @@ import {
   directTargetCover,
   type DirectTargetCover,
 } from "@dnd/shared-algebras/cover-algebra";
+import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { SIZES, type MovementFeet } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
@@ -721,7 +724,9 @@ function ordinarySpellTargetSpatialFactRequest(
                 requiresExactDistance: true as const,
                 requiresEnemyProximityQualification: true as const,
               }
-            : {}),
+            : spellAttackHasSiphoningRepeat(invocation)
+              ? { requiresExactDistance: true as const }
+              : {}),
         },
       };
 }
@@ -1042,7 +1047,17 @@ export function spellTargetSpatialFactMatches(
   ) {
     return false;
   }
-  if (spellAttackRequiresExactDistance(invocation)) {
+  return spellTargetFactMatchesProcedureRange(fact, invocation);
+}
+
+function spellTargetFactMatchesProcedureRange(
+  fact: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+  invocation: BattleExecutableSpellInvocation,
+): boolean {
+  if (
+    spellAttackRequiresExactDistance(invocation) ||
+    spellAttackHasSiphoningRepeat(invocation)
+  ) {
     return (
       fact.distanceFeet !== undefined &&
       fact.distanceFeet <= invocation.rangeFeet

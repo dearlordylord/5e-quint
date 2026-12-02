@@ -116,7 +116,7 @@ describe("creature-state admission boundaries", () => {
           : battleProjectedCombatantAdmissionLeafIssueMessage(issue),
       ),
     ).toEqual([
-      "Unit feature profile failedAbilityCheckResourceBoost references an unavailable mechanical execution resource.",
+      "Unit feature profile d20TestFeatureDie references an unavailable mechanical execution resource.",
       "Failed Saving Throw reroll binding requires its same-source use-count resource.",
     ]);
   });

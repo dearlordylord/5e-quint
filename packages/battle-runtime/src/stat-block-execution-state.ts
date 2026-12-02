@@ -1,3 +1,6 @@
+// RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
+// UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.restricted-self-only-at-will-condition
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELLCASTING-LIMITED-GROUP-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spellcasting.limited-group
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELLCASTING_LIMITED_GROUP
@@ -371,21 +374,9 @@ export type StatBlockSpellcastingInvocationCandidate =
     };
 
 export type StatBlockSpellcastingInvocationOutcome =
-  | (Extract<
-      StatBlockSpellcastingInvocationCandidate,
-      { readonly kind: "unrestricted" }
-    > & {
-      readonly dispatch: import("./stat-block-spell-invocation-dispatch.ts").StatBlockSpellInvocationDispatch;
-    })
-  | (Extract<
-      StatBlockSpellcastingInvocationCandidate,
-      { readonly kind: "restricted" }
-    > & {
-      readonly dispatch: Extract<
-        import("./stat-block-spell-invocation-dispatch.ts").StatBlockSpellInvocationDispatch,
-        { readonly kind: "unsupported" }
-      >;
-    });
+  StatBlockSpellcastingInvocationCandidate & {
+    readonly dispatch: import("./stat-block-spell-invocation-dispatch.ts").StatBlockSpellInvocationDispatch;
+  };
 
 /**
  * Group facts retain only the execution-relevant group kind, child outcome
@@ -634,6 +625,23 @@ export type StatBlockSpellcastingProcedure = {
   readonly components?: BattleStatBlockRuntimeSpellcastingComponents;
   readonly groups: ReadonlyNonEmptyArray<StatBlockSpellcastingGroup>;
 };
+
+export function isAtWillComponentFreeBonusSpellcasting(
+  procedure: StatBlockSpellcastingProcedure,
+  payment: "atWill" | "limited",
+  castingTime: import("@dnd/surface/surface/types").CastingTime,
+): boolean {
+  const components = procedure.components;
+  return (
+    payment === "atWill" &&
+    procedure.section === "bonusActions" &&
+    castingTime.kind === "action" &&
+    castingTime.ritual === undefined &&
+    components?.v === false &&
+    components.s === false &&
+    components.m === "notRequired"
+  );
+}
 
 export type StatBlockSpellcastingActionCost = "magicAction" | "bonusAction";
 

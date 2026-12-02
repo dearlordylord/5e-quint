@@ -205,7 +205,9 @@ export function supportedUnitFeatureActs(
                   actorId,
                   procedureRef,
                 },
-                initialHoles: [selfBonusActionHealingRollHole(unitFeature)],
+                initialHoles: [
+                  selfBonusActionHealingRollHole(unitFeature, procedureRef),
+                ],
               },
             ]
           : [];
@@ -1330,11 +1332,16 @@ export function ongoingFeatureIsAvailable(
 
 export function selfBonusActionHealingRollHole(
   unitFeature: MechanicalUnitFeature<"selfBonusActionHealing">,
+  procedureRef: BattleProcedureExecutionRef,
 ): BattleUnitFeatureRollHole {
+  const id =
+    unitFeature.abilityHealing === undefined
+      ? selfBonusActionHealingRollProtocolId()
+      : `${selfBonusActionHealingRollProtocolId()}:${procedureRef}`;
   return {
     kind: "rolledDice",
-    holeId: selfBonusActionHealingRollHoleId(),
-    holeInstanceKey: selfBonusActionHealingRollHoleInstanceKey(),
+    holeId: holeId(id),
+    holeInstanceKey: holeInstanceKey(id),
     label: `Self-healing (${unitFeature.dice}d${unitFeature.dieSize})`,
   };
 }

@@ -76,25 +76,23 @@ module unitFeatureRageRecklessCoreExamples {
     }
   }
 
-  run test_reckless_attack_only_activates_on_first_strength_attack_roll = {
+  run test_reckless_attack_only_activates_on_first_attack_roll = {
     val initial = {
       occurrence: NoRecklessAttackOccurrence,
       attackRollMadeThisTurn: false,
     }
     val reckless = activateRecklessAttackOnFirstAttackRoll(initial, {
       choosesRecklessAttack: true,
-      strengthAttackRoll: true,
     })
     val later = activateRecklessAttackOnFirstAttackRoll(startTurnRecklessAttack(reckless)
       .with("attackRollMadeThisTurn", true), {
       choosesRecklessAttack: true,
-      strengthAttackRoll: true,
     })
     all {
       assert(recklessAttackGrantsAdvantage(reckless, { strengthAttackRoll: true })),
       assert(not(recklessAttackGrantsAdvantage(reckless, { strengthAttackRoll: false }))),
       assert(recklessAttackGrantsIncomingAttackAdvantage(reckless)),
-      assert(startTurnRecklessAttack(reckless).occurrence == NoRecklessAttackOccurrence),
+      assert(not(recklessAttackGrantsIncomingAttackAdvantage(startTurnRecklessAttack(reckless)))),
       assert(later.occurrence == NoRecklessAttackOccurrence),
     }
   }

@@ -1,21 +1,79 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ACTION.OBJECT_INTERACTION_COST
 import type { CharacterBattleLoadoutRef } from "../character-creature-execution-facts.ts";
-import type { CharacterBattleCreatureState } from "../battle-state-execution.ts";
-import type { BattleObjectId, CombatantId } from "../identity.ts";
+import type {
+  BattleCreatureState,
+  CharacterBattleCreatureState,
+} from "../battle-state-execution.ts";
+import {
+  battleObjectId,
+  type BattleObjectId,
+  type BattleCharacterExecutionScopeRef,
+  type CombatantId,
+} from "../identity.ts";
+import type { HeldOwnedItem } from "@dnd/shared/types";
+import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import {
   battleObjectIsOnGround,
   type BattleObjectCustodyQuery,
 } from "./object-custody-queries.ts";
 
+export function heldItemBattleObjectId(
+  scopeRef: BattleCharacterExecutionScopeRef,
+  instanceId: HeldOwnedItem["instanceId"],
+): BattleObjectId {
+  return battleObjectId(
+    JSON.stringify({ kind: "heldOwnedItem", scopeRef, instanceId }),
+  );
+}
+
+function carriedOwnedItem(
+  state: BattleObjectCustodyQuery,
+  actorId: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+): Pick<CharacterBattleLoadoutRef, "heldItem"> {
+  const item = origin.selectedLoadout.heldItem;
+  if (
+    item === undefined ||
+    origin.heldItemChargePool?.disposition.kind === "destroyed"
+  )
+    return {};
+  const objectId = heldItemBattleObjectId(
+    origin.execution.scopeRef,
+    item.instanceId,
+  );
+  return battleObjectIsOnGround(state, actorId, objectId)
+    ? {}
+    : { heldItem: item };
+}
+
+export function effectiveHeldOwnedItem(
+  state: BattleObjectCustodyQuery,
+  actor: BattleCreatureState,
+): HeldOwnedItem | undefined {
+  if (
+    actor.origin.kind !== "character" ||
+    combatantActiveDruidWildShape(actor) !== null
+  )
+    return undefined;
+  return carriedOwnedItem(state, actor.combatantId, actor.origin).heldItem;
+}
+
 export function characterEffectiveLoadout(
   state: BattleObjectCustodyQuery,
   actor: CharacterBattleCreatureState,
 ): CharacterBattleLoadoutRef {
-  return characterEffectiveLoadoutFromOrigin(
+  const loadout = characterEffectiveLoadoutFromOrigin(
     state,
     actor.combatantId,
     actor.origin,
   );
+  if (
+    loadout.heldItem === undefined ||
+    combatantActiveDruidWildShape(actor) === null
+  )
+    return loadout;
+  const { heldItem: _heldItem, ...shifted } = loadout;
+  return shifted;
 }
 
 export function characterEffectiveLoadoutFromOrigin(
@@ -25,6 +83,7 @@ export function characterEffectiveLoadoutFromOrigin(
 ): CharacterBattleLoadoutRef {
   const selected = origin.selectedLoadout;
   return {
+    ...carriedOwnedItem(state, actorId, origin),
     ...(selected.armor === undefined ||
     battleObjectIsOnGround(state, actorId, selected.armor.itemId)
       ? {}

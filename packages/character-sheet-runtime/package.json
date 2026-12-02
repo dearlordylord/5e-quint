@@ -18,9 +18,11 @@
     "audit:split": "node ../../scripts/audit-character-sheet-runtime-split.mjs",
     "quality": "pnpm audit:split && pnpm typecheck && pnpm test",
     "test:mbt:weapon-mastery-class-level-reselection": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/weapon-mastery-class-level-reselection.mbt.test.ts",
+    "test:mbt:find-familiar-ritual": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/find-familiar-ritual.mbt.test.ts",
     "test:mbt:spell-access-free-cast": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-access-free-cast.mbt.test.ts",
     "test": "vitest run --exclude \"**/*.mbt.test.ts\"",
     "typecheck": "tsc --noEmit",
+    "test:mbt:long-rest-prepared-spells": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/long-rest-prepared-spells.mbt.test.ts",
     "test:mbt:prepared-spell-rest-replacement": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/prepared-spell-rest-replacement.mbt.test.ts",
     "test:mbt:use-count-resource-recovery": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/use-count-resource-recovery.mbt.test.ts"
   },

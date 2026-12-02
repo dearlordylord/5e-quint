@@ -1,3 +1,4 @@
+import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   AbilitySchema,
   DamageTypeSchema,
@@ -21,6 +22,7 @@ import type {
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderTransferState,
   SpellMarkedDamageRider,
+  SpellSiphoningAttackActiveEffect,
 } from "./types.ts";
 import type {
   BattleActiveEffectExpiration,
@@ -250,6 +252,21 @@ export const LinkedDefenseResistanceDamageShareTemplateSchema =
       kind: Schema.Literal("linkedDefenseResistanceDamageShare"),
       expiresAt: DurationBattleActiveEffectExpirationSchema,
       ...BattleEffectOccurrenceTemplateSchemaFields,
+    }),
+  );
+
+export const SpellSiphoningAttackActiveEffectSchema =
+  exactSchema<SpellSiphoningAttackActiveEffect>()(
+    Schema.Struct({
+      kind: Schema.Literal("spellSiphoningAttack"),
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      effectRef: BattleEffectExecutionRef,
+      expiresAt: Schema.Struct({
+        kind: Schema.Literal("concentration"),
+        combatantId: CombatantId,
+        durationTicks: ElapsedTimeTicksSchema,
+      }),
     }),
   );
 

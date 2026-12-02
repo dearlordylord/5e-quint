@@ -26,14 +26,16 @@ let rogue =
         , { level = 1, unitId = "rogue_sneak_attack" }
         , { level = 1, unitId = "rogue_thieves_cant" }
         , { level = 1, unitId = "rogue_weapon_mastery" }
+        , { level = 2, unitId = "rogue_cunning_action" }
         , { level = 3, unitId = "rogue_steady_aim" }
         , { level = 4, unitId = "rogue_ability_score_improvement_l4" }
         , { level = 5, unitId = "rogue_cunning_strike" }
         , { level = 5, unitId = "rogue_uncanny_dodge" }
+        , { level = 7, unitId = "rogue_evasion" }
         , { level = 7, unitId = "rogue_reliable_talent" }
         , { level = 8, unitId = "rogue_ability_score_improvement_l4" }
-        , { level = 9, unitId = "rogue_supreme_sneak" }
         , { level = 10, unitId = "rogue_ability_score_improvement_l10" }
+        , { level = 15, unitId = "rogue_slippery_mind" }
         ]
       , hitPointDie = 8
       , id = "class_rogue"

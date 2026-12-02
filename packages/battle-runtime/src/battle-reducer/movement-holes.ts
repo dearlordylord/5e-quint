@@ -5,6 +5,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import {
   MOVEMENT_HOLE_ID,
   MOVEMENT_HOLE_INSTANCE,
@@ -18,7 +19,7 @@ import {
 export function movementHole(
   state: BattleState,
   actorId: CombatantId,
-): BattleMovementHole {
+): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
   const budget = battleMovementBudgetForActor(state, actorId);
   return movementHoleWithBudget(
     actorId,
@@ -30,10 +31,39 @@ export function movementHole(
   );
 }
 
+export function activeStepOfTheWindCarry(
+  state: BattleState,
+  actorId: CombatantId,
+) {
+  if (actorId !== currentActorId(state)) return undefined;
+  return state.currentTurnResources.heightenedStepOfTheWindCarriedCreatures.find(
+    ({ carrierId, carriedCreatureId }) =>
+      carrierId === actorId &&
+      carriedCreatureId !== actorId &&
+      state.combatants.has(carriedCreatureId),
+  );
+}
+
+export function ordinaryMoveHole(
+  state: BattleState,
+  actorId: CombatantId,
+): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
+  const hole = movementHole(state, actorId);
+  const carry = activeStepOfTheWindCarry(state, actorId);
+  if (carry === undefined) return hole;
+  return {
+    ...hole,
+    carriedCreature: {
+      combatantId: carry.carriedCreatureId,
+      sourceProcedureRef: carry.sourceProcedureRef,
+    },
+  };
+}
+
 export function readiedMovementHole(
   state: BattleState,
   actorId: CombatantId,
-): BattleMovementHole {
+): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
   const actor = state.combatants.get(actorId);
   const speedKinds =
     actor === undefined
@@ -56,7 +86,7 @@ export function movementHoleWithBudget(
     readonly kind: BattleMovementSpeedKind;
     readonly movementBudgetFeet: MovementFeet;
   }[] = [{ kind: "walk", movementBudgetFeet }],
-): BattleMovementHole {
+): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
   return {
     kind: "movement",
     holeInstanceKey: MOVEMENT_HOLE_INSTANCE,

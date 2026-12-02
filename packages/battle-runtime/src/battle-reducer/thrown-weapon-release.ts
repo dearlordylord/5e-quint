@@ -313,7 +313,9 @@ function interruptFrameProcedure(
       replayContinuation: resumedContinuation,
       attackDamageContinuationConcentration: resumedContinuation,
       attackDamageContinuationRepeatSave: resumedContinuation,
+      attackDamageContinuationMarkedSecondary: resumedContinuation,
       attackDamageContinuationCunningStrike: resumedContinuation,
+      markedSecondaryAfterPrimary: resumedContinuation,
     }),
   );
 }

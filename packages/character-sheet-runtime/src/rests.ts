@@ -2,9 +2,12 @@ import {
   applyAttackRollDefenseSelection,
   applyWeaponMasterySelection,
 } from "@dnd/character-creation-runtime";
-import { characterSheetWithPreparedSpellRestReplacement } from "./prepared-spell-rest-replacement.ts";
+import {
+  characterSheetWithLongRestPreparedSpells,
+  characterSheetWithPreparedSpellRestReplacement,
+} from "./prepared-spell-rest-replacement.ts";
 // KERNEL-COVERAGE: runtime-owner SHEET.HP_REST_HIT_DICE.TRANSITIONS
-// KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
+// KERNEL-COVERAGE: runtime-owner SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE SHEET.SPELL_ACCESS.LONG_REST_PREPARED_REPLACEMENT
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS
 // KERNEL-COVERAGE: runtime-owner SHEET.WEAPON_MASTERY.RESELECTION SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.weapon-mastery-reselection character-sheet.weapon-mastery-class-level-reselection
@@ -42,7 +45,7 @@ import {
   readClassCreationFacts,
   readSpeciesCreationFacts,
 } from "@dnd/surface/surface/character-creation-readers";
-import { Result, Match, Option } from "effect";
+import { Result, Option } from "effect";
 
 import {
   projectCharacterSheetClassFeature,
@@ -76,6 +79,7 @@ import {
   CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
   MAGICAL_CUNNING_REST_FEATURE_TAG,
   characterSheetIssue,
+  decreaseExhaustionLevel,
   characterSheetLongRestCompletionBrand,
   characterSheetLongRestStartBrand,
   characterSheetShortRestCompletionBrand,
@@ -83,7 +87,6 @@ import {
   getRequiredUnit,
   type CharacterSheet,
   type SheetBuildHistory,
-  type CharacterSheetExhaustionLevel,
   type CharacterSheetHeroicInspiration,
   type CharacterSheetIssue,
   type CharacterSheetArcaneRecoveryRestRouteResult,
@@ -128,13 +131,12 @@ type CharacterSheetPactSlotRecoveryFeature = CharacterSheetClassFeatureFacts & {
 type CharacterSheetPactSlotRecoveryProfile = {
   readonly feature: CharacterSheetPactSlotRecoveryFeature;
   readonly classUnitId: UnitRecord["id"];
+  readonly classLevel: ReturnType<typeof classLevelForUnit>;
 };
 type CharacterSheetRestTriggeredHeroicInspirationFeature =
   CharacterSheetSpeciesTraitFacts & {
     readonly mechanics: RestTriggeredHeroicInspirationMechanics;
   };
-
-const RANGER_TIRELESS_UNIT_ID = "ranger_tireless" as const;
 
 export function startShortRest<History extends SheetBuildHistory>(
   input: CharacterSheetShortRestStartInput<History>,
@@ -220,10 +222,6 @@ function completeShortRestSelectionBenefits<History extends SheetBuildHistory>(
     return Result.fail(preparedSheet.failure);
   return Result.succeed({
     ...preparedSheet.success,
-    exhaustionLevel: shortRestExhaustionLevelAfterTireless({
-      sheet: sheet,
-      unitLibrary: input.unitLibrary,
-    }),
     ...(fiendishResilience.success === undefined
       ? {}
       : { fiendishResilience: fiendishResilience.success }),
@@ -279,24 +277,6 @@ export function completeShortRestArcaneRecoveryWithRoute<
     issue: result.issue,
     qRoute: [rejectArcaneRecoveryRouteEvent(result.owner)],
   };
-}
-
-function shortRestExhaustionLevelAfterTireless(input: {
-  readonly sheet: CharacterSheet<SheetBuildHistory>;
-  readonly unitLibrary: UnitCatalog;
-}): CharacterSheetExhaustionLevel {
-  return characterBuildFeatureUnitIds(
-    input.sheet.build,
-    input.unitLibrary,
-  ).includes(authoredUnitId(RANGER_TIRELESS_UNIT_ID))
-    ? decreaseExhaustionLevel(input.sheet.exhaustionLevel)
-    : input.sheet.exhaustionLevel;
-}
-
-function decreaseExhaustionLevel(
-  exhaustionLevel: CharacterSheetExhaustionLevel,
-): CharacterSheetExhaustionLevel {
-  return Math.max(0, exhaustionLevel - 1) as CharacterSheetExhaustionLevel;
 }
 
 export function characterSheetLongRestCalendarGate(
@@ -368,7 +348,9 @@ export function finishLongRest<History extends SheetBuildHistory>(
 export function completeLongRest<History extends SheetBuildHistory>(
   input: CharacterSheetLongRestInput<History>,
 ): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
-  const sheet = input.completion.startedRest.sheet;
+  const preparation = characterSheetWithLongRestPreparedSpells(input);
+  if (Result.isFailure(preparation)) return Result.fail(preparation.failure);
+  const sheet = preparation.success;
   /* v8 ignore start -- @preserve -- Malformed Long Rest input: a rest cannot complete while the character has zero HP. */
   if (characterSheetCurrentHp(sheet) < Hp(1)) {
     return characterSheetIssue(
@@ -437,9 +419,7 @@ export function completeLongRest<History extends SheetBuildHistory>(
       ...(druidCircleLand.success === undefined
         ? {}
         : { druidCircleLand: druidCircleLand.success }),
-      ...(fiendishResilience.success === undefined
-        ? {}
-        : { fiendishResilience: fiendishResilience.success }),
+      ...longRestFiendishResilienceIfPresent(fiendishResilience.success),
       spellSlotExpenditures: [],
       createdSpellSlots: [],
       pactSlotExpenditure: undefined,
@@ -497,6 +477,14 @@ export function completeLongRest<History extends SheetBuildHistory>(
       ? {}
       : { fiendishResilience: fiendishResilience.success }),
   });
+}
+
+function longRestFiendishResilienceIfPresent(
+  fiendishResilience: Result.Result.Success<
+    ReturnType<typeof fiendishResilienceAfterLongRest>
+  >,
+) {
+  return fiendishResilience === undefined ? {} : { fiendishResilience };
 }
 
 export function completeLongRestArcaneRecoveryResetWithRoute<
@@ -836,9 +824,7 @@ export function completeMagicalCunningRite<History extends SheetBuildHistory>(
     pactSlots,
     profile: profile.success,
   });
-  const expendedAfterRecovery = resourceCount(
-    Math.max(0, pactSlots.expended - recovered),
-  );
+  const expendedAfterRecovery = resourceCount(pactSlots.expended - recovered);
   return Result.succeed({
     ...input.sheet,
     pactSlotExpenditure:
@@ -859,12 +845,14 @@ export function magicalCunningRecoveredPactSlots(input: {
   readonly pactSlots: CharacterSheetPactSlotState;
   readonly profile: CharacterSheetPactSlotRecoveryProfile;
 }): ResourceCount {
-  return Match.value(input.profile.feature.mechanics.recoveryCap.kind).pipe(
-    Match.when("half_maximum_rounded_up", () =>
-      resourceCount(Math.ceil(input.pactSlots.count / 2)),
-    ),
-    Match.exhaustive,
-  );
+  const { recoverAllAtClassLevel } =
+    input.profile.feature.mechanics.recoveryCap;
+  const cap =
+    recoverAllAtClassLevel !== undefined &&
+    input.profile.classLevel >= recoverAllAtClassLevel
+      ? input.pactSlots.count
+      : Math.ceil(input.pactSlots.count / 2);
+  return resourceCount(Math.min(input.pactSlots.expended, cap));
 }
 
 export function pactSlotRecoveryProfileForBuild(
@@ -892,7 +880,7 @@ export function pactSlotRecoveryProfileForBuild(
         unit.success.kind === "class" &&
         unit.success.className === projection.value.className
       ) {
-        profiles.push({ feature: projection.value, classUnitId });
+        profiles.push({ feature: projection.value, classUnitId, classLevel });
       }
     }
   }

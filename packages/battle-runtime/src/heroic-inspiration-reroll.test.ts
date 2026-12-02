@@ -17,6 +17,7 @@ import { HEROIC_INSPIRATION_REROLL_UNAVAILABLE_MESSAGE } from "./battle-reducer/
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE,
+  retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
@@ -651,13 +652,12 @@ describe("Heroic Inspiration reroll on attack rolls", () => {
         targetFill(transactionHole(started, "targetChoice"), goblinId),
       ]),
     );
+    const originalRoll = attackRollFill(
+      transactionHole(targeted, "attackRoll"),
+      { total: 7, naturalD20: 2 },
+    );
     const rolled = requireTransactionNeedsHoles(
-      settle(targeted, [
-        attackRollFill(transactionHole(targeted, "attackRoll"), {
-          total: 7,
-          naturalD20: 2,
-        }),
-      ]),
+      settle(targeted, [originalRoll]),
     );
     const askedAgain = transactionHole(rolled, "attackRoll");
     expect(askedAgain).toMatchObject({
@@ -665,6 +665,37 @@ describe("Heroic Inspiration reroll on attack rolls", () => {
         { effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND },
       ],
     });
+
+    const unchanged = attackRollFill(askedAgain, { total: 7, naturalD20: 2 });
+    for (let repeat = 0; repeat < 3; repeat++) {
+      const again = requireTransactionNeedsHoles(settle(rolled, [unchanged]));
+      expect(again.transaction).toBe(rolled.transaction);
+      expect(again.frontier).toEqual(rolled.frontier);
+    }
+    const archivedSteps = (result: NeedsHolesTransactionResult) => {
+      const archive = Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          result.resolution.session,
+          result.transaction,
+        ),
+      );
+      if (archive.pendingReplay === null)
+        throw new Error("Expected an owned attack replay.");
+      return archive.pendingReplay.operations;
+    };
+    expect(archivedSteps(rolled)).toHaveLength(3);
+    const decided = attackRollFill(askedAgain, {
+      total: 7,
+      naturalD20: 2,
+      d20TestRerolls: [reroll({ total: 25, naturalD20: 20 })],
+    });
+    const hit = requireTransactionNeedsHoles(settle(rolled, [decided]));
+    expect(hit.transaction).not.toBe(rolled.transaction);
+    expect(transactionHole(hit, "rolledDice")).toBeDefined();
+    expect(archivedSteps(hit)).toEqual([
+      ...archivedSteps(rolled),
+      { kind: "ordinarySubject", subject, fills: [decided] },
+    ]);
 
     for (const decision of [
       declineReroll(),

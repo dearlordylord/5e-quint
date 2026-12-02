@@ -727,6 +727,9 @@ export function spellProcedureExecution(
             rangeFeet: value.rangeFeet,
             spellCombiningKey: value.spell.spellCombiningKey,
             targeting: value.targeting,
+            ...(value.repeatSiphonDurationTicks === undefined
+              ? {}
+              : { repeatSiphonDurationTicks: value.repeatSiphonDurationTicks }),
             ...projectCastingFacts(value),
           })),
           Match.exhaustive,

@@ -23,6 +23,8 @@ module battleRuntimeSaveConditionCalmEmotions {
     if (saveGatedConditionImmunityApplies(savingThrowSucceeded))
       {
         ...target,
+        incapacitated: if (hypnoticPatternControls(target.activeEffects))
+          incapacitatedApartFromHypnoticPattern(target) else target.incapacitated,
         activeEffects: target.activeEffects
           .exclude(calmEmotionsConditionImmunityEffects)
           .union(calmEmotionsConditionImmunityEffects),

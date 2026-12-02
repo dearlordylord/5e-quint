@@ -17,7 +17,10 @@ describe("restricted Stat Block invocation delta evidence", () => {
     expect(result.evidence).toMatchObject({
       reconciliation: {
         occurrenceCount: 2601,
-        familyCount: 20,
+        familyCount: 21,
+        residualRowCount: 22,
+        residualRecordCount: 20,
+        executableRestrictedRowCount: 1,
         restrictedInvocationDisposition: "missingOwner",
       },
       classification: {
@@ -57,17 +60,34 @@ describe("restricted Stat Block invocation delta evidence", () => {
     const rows = collectRestrictedInvocationClassificationRows(
       srdStatBlockCollection.statBlocks,
     );
-    const family = {
-      reconciliationOccurrenceCount: 2601,
-      reconciliationFamilyCount: 20,
+    const oniRowId =
+      'stat-block-248:{"kind":"spellReference","section":"bonusActions","procedureOrdinal":1,"groupOrdinal":1,"spellOrdinal":1}';
+    const residualFamily = {
       state: "missingOwner",
-      occurrenceCount: 23,
-      statBlockCount: 21,
-      memberRowIds: rows.map(({ rowId }) => rowId),
-    } as const;
+      occurrenceCount: 22,
+      statBlockCount: 20,
+      memberRowIds: rows
+        .map(({ rowId }) => rowId)
+        .filter((id) => id !== oniRowId),
+    };
+    const reconciliation = {
+      reconciliationOccurrenceCount: 2601,
+      reconciliationFamilyCount: 21,
+      residualFamily,
+      executableFamily: {
+        state: "executable",
+        occurrenceCount: 1,
+        statBlockCount: 1,
+        memberRowIds: [oniRowId],
+      },
+    };
 
     const missing = validateRestrictedInvocationDeltaEvidence({
-      family: { ...family, memberRowIds: family.memberRowIds.slice(1) },
+      ...reconciliation,
+      residualFamily: {
+        ...residualFamily,
+        memberRowIds: residualFamily.memberRowIds.slice(1),
+      },
       rows,
     });
     expect(missing).toMatchObject({
@@ -80,7 +100,7 @@ describe("restricted Stat Block invocation delta evidence", () => {
       throw new Error("Expected restricted invocation rows.");
     }
     const duplicate = validateRestrictedInvocationDeltaEvidence({
-      family,
+      ...reconciliation,
       rows: [...rows, first],
     });
     expect(duplicate).toMatchObject({

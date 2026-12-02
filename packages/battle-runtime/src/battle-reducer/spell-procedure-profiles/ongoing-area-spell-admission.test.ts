@@ -47,10 +47,12 @@ function mechanicsSource(
 function sourceWith(
   spellId: string,
   update: (
-    mechanics: BattleSpellAdmissionSource["mechanics"],
+    mechanics: OngoingEffectMechanics,
   ) => BattleSpellAdmissionSource["mechanics"],
 ): SpellMechanicsAdmissionSource {
   const source = spellAdmissionSource(spellRecord(spellId));
+  if (source.mechanics.family !== "ongoing_effect")
+    throw new Error("Expected an ongoing area spell fixture.");
   const mechanics = update(source.mechanics);
   return {
     mechanics,

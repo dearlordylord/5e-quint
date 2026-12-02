@@ -1,11 +1,13 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT7 fighter_second_wind barbarian_reckless_attack rogue_evasion monk_evasion
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT62 fighter_tactical_mind
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19D-04-FIGHTER-INDOMITABLE fighter_indomitable
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-DARK-ONES-OWN-LUCK warlock_dark_ones_own_luck
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection QMBT65 bard_cutting_words
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV72A bard_bardic_inspiration
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV75A sorcerer_innate_sorcery
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bardic-inspiration-grant unit-feature.failed-ability-check-resource-boost unit-feature.failed-saving-throw-reroll unit-feature.innate-sorcery-activation unit-feature.reaction-roll-or-damage-reduction
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bardic-inspiration-grant unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.innate-sorcery-activation unit-feature.reaction-roll-or-damage-reduction
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
 import {
@@ -19,17 +21,18 @@ import {
   rogueEvasionUnitId,
   sorcererInnateSorceryUnitId,
   unitLibrary,
+  warlockDarkOnesOwnLuckUnitId,
   unitMechanicsVariant,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   BARDIC_INSPIRATION_GRANT_SUPPORT_PROFILE,
   battleBardicInspirationGrantSupportForUnit,
-  battleFailedAbilityCheckResourceBoostSupportForUnit,
+  battleD20TestFeatureDieSupportForUnit,
   battleReactionRollOrDamageReductionSupportForUnit,
   battleUnitRefWithSupportProfiles,
   classLevel,
   elapsedTimeTicks,
-  FAILED_ABILITY_CHECK_RESOURCE_BOOST_SUPPORT_PROFILE,
+  D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
   movementFeet,
   parseSupportedUnitFeatureProfile,
   REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE,
@@ -40,6 +43,7 @@ import {
   parseCharacterBattleClassLevels,
 } from "./character-battle-resources.ts";
 import type { CharacterBattleClassLevels } from "./character-class-level.ts";
+import { abilityModifier } from "@dnd/shared/types";
 import {
   battleSaveDamageReplacementSupportForUnit,
   battleFailedSavingThrowRerollSupportForUnit,
@@ -56,6 +60,61 @@ function fighterClassLevels(level: number): CharacterBattleClassLevels {
 }
 
 describe("QMBT7 deterministic Unit profile admission", () => {
+  test("Wholeness of Body admits the selected Monk die and Wisdom floor", () => {
+    const unit = unitLibrary.requireUnit("monk_wholeness_of_body");
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "martial_arts_self_healing"
+    ) {
+      throw new Error("Expected Wholeness of Body mechanics.");
+    }
+    const { mechanics } = unit;
+    const levelSix = [{ className: "monk" as const, level: classLevel(6) }];
+    const renamed = decodeUnitRecordSync({
+      ...unit,
+      id: "synthetic_martial_healing",
+      provenance: {
+        kind: "synthetic-test",
+        section: "Martial Arts healing admission",
+      },
+    });
+    for (const source of [unit, renamed]) {
+      expect(parseSupportedUnitFeatureProfile(source, levelSix)).toMatchObject({
+        kind: "selfBonusActionHealing",
+        dice: 1,
+        dieSize: 8,
+        abilityHealing: { ability: "wis", minimum: 1 },
+      });
+      expect(
+        parseSupportedUnitFeatureProfile(source, [
+          { className: "monk", level: classLevel(5) },
+          { className: "fighter", level: classLevel(8) },
+        ]),
+      ).toBeNull();
+    }
+    expect(() =>
+      decodeUnitRecordSync({
+        ...unit,
+        mechanics: {
+          ...mechanics,
+          resetCadence: { kind: "short_or_long_rest" },
+        },
+      }),
+    ).toThrow();
+    expect(() =>
+      decodeUnitRecordSync({
+        ...unit,
+        mechanics: {
+          ...mechanics,
+          healing: {
+            ...mechanics.healing,
+            amount: { ...mechanics.healing.amount, perLevel: { flat: 1 } },
+          },
+        },
+      }),
+    ).toThrow(/perLevel/);
+  });
+
   test("fighter_second_wind is admitted and projected through production feature support", () => {
     const unit = unitLibrary.requireUnit(fighterSecondWindUnitId);
     const profile = parseSupportedUnitFeatureProfile(unit, [
@@ -348,12 +407,13 @@ describe("QMBT7 deterministic Unit profile admission", () => {
 });
 
 describe("QMBT62 Tactical Mind deterministic Unit profile admission", () => {
-  test("fighter_tactical_mind is admitted from failed ability-check resource boost mechanics", () => {
+  test("fighter_tactical_mind is admitted as a D20 Test feature die on failed ability checks", () => {
     const unit = unitLibrary.requireUnit(fighterTacticalMindUnitId);
     const supportProfile = {
-      kind: FAILED_ABILITY_CHECK_RESOURCE_BOOST_SUPPORT_PROFILE,
-      abilityCheck: {
-        trigger: "failedAbilityCheck",
+      kind: D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
+      d20Test: {
+        offeredOn: "failedD20Test",
+        tests: ["abilityCheck"],
         bonus: { dice: 1, dieSize: 10 },
         spends: { resourceUnitId: fighterSecondWindUnitId },
         refundSpendOnStillFailed: true,
@@ -368,25 +428,23 @@ describe("QMBT62 Tactical Mind deterministic Unit profile admission", () => {
         supportProfiles: [supportProfile],
       }),
     );
-    expect(battleFailedAbilityCheckResourceBoostSupportForUnit(unit)).toEqual(
-      supportProfile,
-    );
+    expect(battleD20TestFeatureDieSupportForUnit(unit)).toEqual(supportProfile);
     expect(
       parseSupportedUnitFeatureProfile(unit, [
         { className: "fighter", level: classLevel(2) },
       ]),
     ).toEqual(
       expect.objectContaining({
-        kind: "failedAbilityCheckResourceBoost",
+        kind: "d20TestFeatureDie",
         unit,
-        abilityCheck: supportProfile.abilityCheck,
+        d20Test: supportProfile.d20Test,
       }),
     );
   });
 
   test("fighter_tactical_mind rejects unrelated ability-check feature shapes", () => {
     expect(
-      battleFailedAbilityCheckResourceBoostSupportForUnit(
+      battleD20TestFeatureDieSupportForUnit(
         unitLibrary.requireUnit(fighterSecondWindUnitId),
       ),
     ).toBeNull();
@@ -405,9 +463,128 @@ describe("QMBT62 Tactical Mind deterministic Unit profile admission", () => {
       mechanics: { ...unit.mechanics, refundSpendOnStillFailed: false },
     });
 
-    expect(battleFailedAbilityCheckResourceBoostSupportForUnit(nearMiss)).toBe(
-      "unsupported",
+    expect(battleD20TestFeatureDieSupportForUnit(nearMiss)).toBe("unsupported");
+  });
+});
+
+describe("Dark One's Own Luck D20 Test feature die", () => {
+  test("warlock_dark_ones_own_luck is admitted with its own uses on any ability check or saving throw", () => {
+    const unit = unitLibrary.requireUnit(warlockDarkOnesOwnLuckUnitId);
+    const supportProfile = {
+      kind: D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
+      d20Test: {
+        offeredOn: "anyD20Test",
+        tests: ["abilityCheck", "savingThrow"],
+        bonus: { dice: 1, dieSize: 10 },
+        spends: { resourceUnitId: warlockDarkOnesOwnLuckUnitId },
+        refundSpendOnStillFailed: false,
+      },
+    } as const;
+
+    expect(
+      battleUnitRefWithSupportProfiles({ unitRef: { unitId: unit.id }, unit }),
+    ).toEqual(
+      Result.succeed({
+        unit,
+        supportProfiles: [supportProfile],
+      }),
     );
+    expect(battleD20TestFeatureDieSupportForUnit(unit)).toEqual(supportProfile);
+    expect(
+      parseSupportedUnitFeatureProfile(unit, [
+        { className: "warlock", level: classLevel(6) },
+      ]),
+    ).toEqual(
+      expect.objectContaining({
+        kind: "d20TestFeatureDie",
+        unit,
+        d20Test: supportProfile.d20Test,
+      }),
+    );
+  });
+
+  test("warlock_dark_ones_own_luck projects its uses from the Charisma modifier, minimum one", () => {
+    const unit = unitLibrary.requireUnit(warlockDarkOnesOwnLuckUnitId);
+    const classLevels = (() => {
+      const result = parseCharacterBattleClassLevels([
+        { className: "warlock", level: 6 },
+      ]);
+      if (Result.isFailure(result)) {
+        throw new Error(result.failure.messages.join("; "));
+      }
+      return result.success;
+    })();
+
+    expect(
+      characterBattleResourceMaxUses({
+        unit,
+        classLevels,
+        capAbilityModifier: abilityModifier(3),
+      }),
+    ).toBe(3);
+    expect(
+      characterBattleResourceMaxUses({
+        unit,
+        classLevels,
+        capAbilityModifier: abilityModifier(-1),
+      }),
+    ).toBe(1);
+  });
+
+  test("a synthetic failed-test feature die paid with a linked resource is admitted", () => {
+    const unit = unitLibrary.requireUnit(warlockDarkOnesOwnLuckUnitId);
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "d20_test_feature_die"
+    ) {
+      throw new Error("Expected Dark One's Own Luck mechanics.");
+    }
+    const linked = unitMechanicsVariant(unit, {
+      id: "synthetic_failed_check_feature_die_with_linked_use",
+      mechanics: {
+        ...unit.mechanics,
+        trigger: { kind: "failed_d20_test", tests: ["ability_check"] },
+        spends: {
+          kind: "linked_resource_use",
+          resourceUnitId: fighterSecondWindUnitId,
+        },
+        refundSpendOnStillFailed: true,
+      },
+    });
+
+    expect(battleD20TestFeatureDieSupportForUnit(linked)).toEqual({
+      kind: D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
+      d20Test: {
+        offeredOn: "failedD20Test",
+        tests: ["abilityCheck"],
+        bonus: { dice: 1, dieSize: 10 },
+        spends: { resourceUnitId: fighterSecondWindUnitId },
+        refundSpendOnStillFailed: true,
+      },
+    });
+  });
+
+  test("warlock_dark_ones_own_luck rejects own uses Battle doesn't support", () => {
+    const unit = unitLibrary.requireUnit(warlockDarkOnesOwnLuckUnitId);
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "d20_test_feature_die"
+    ) {
+      throw new Error("Expected Dark One's Own Luck mechanics.");
+    }
+    const nearMiss = unitMechanicsVariant(unit, {
+      id: "synthetic_feature_die_with_fixed_own_uses",
+      mechanics: {
+        ...unit.mechanics,
+        spends: {
+          kind: "own_use",
+          resource: { kind: "use_count", cap: { kind: "fixed", uses: 2 } },
+          resetCadence: { kind: "long_rest" },
+        },
+      },
+    });
+
+    expect(battleD20TestFeatureDieSupportForUnit(nearMiss)).toBe("unsupported");
   });
 });
 

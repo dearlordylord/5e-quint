@@ -206,6 +206,32 @@ module battleRuntimeFindFamiliarLifecycleTests {
     }
   }
 
+  run test_dismissed_familiar_adopts_form_before_separate_recall = {
+    val identity = RetainedFindFamiliarIdentity({ durableCompanion: Goblin })
+    val cat = TemporarilyDismissedFindFamiliar({
+      owner: Fighter, identity: identity, protocol: OwnerLongRestFamiliarLikeOneAtATime,
+      form: FindFamiliarCat, creatureTypeOverride: FindFamiliarFey, reactionAvailable: false,
+    })
+    val rat = adoptDismissedFindFamiliarForm(cat, Fighter, FindFamiliarRat, FindFamiliarCelestial)
+    val recalled = reappearFindFamiliarLifecycle(rat, Set(Fighter), Goblin, 14, true)
+    all {
+      assert(adoptDismissedFindFamiliarForm(cat, Goblin, FindFamiliarRat, FindFamiliarCelestial) == cat),
+      assert(castFindFamiliarLifecycle(cat, Set(Fighter), Fighter, Goblin, FindFamiliarRat, FindFamiliarCelestial, 14) == cat),
+      assert(rat == TemporarilyDismissedFindFamiliar({
+        owner: Fighter, identity: identity, protocol: OrdinaryFamiliarLikeOneAtATime,
+        form: FindFamiliarRat, creatureTypeOverride: FindFamiliarCelestial, reactionAvailable: false,
+      })),
+      assert(findFamiliarCombatants(rat) == Set()),
+      assert(reappearFindFamiliarLifecycle(rat, Set(Fighter), Goblin, 14, false).lifecycle == rat),
+      assert(recalled.magicActionSpent),
+      assert(recalled.lifecycle == PresentFindFamiliar({
+        owner: Fighter, familiar: Goblin, identity: identity, protocol: OrdinaryFamiliarLikeOneAtATime,
+        form: FindFamiliarRat, creatureTypeOverride: FindFamiliarCelestial, reactionAvailable: false,
+        initiative: 14, placement: FindFamiliarUnoccupiedSpaceWithin30Feet,
+      })),
+    }
+  }
+
   run test_find_familiar_zero_hit_points_disappears_until_recast = {
     val present = PresentFindFamiliar({
       owner: Fighter,
@@ -229,6 +255,11 @@ module battleRuntimeFindFamiliarLifecycleTests {
       17
     )
 
+    // Supply a foreign caster's collision-free arrival to isolate the stored-owner guard.
+    val foreignRecast = castFindFamiliarLifecycle(
+      disappeared.lifecycle, Set(Goblin), Goblin, Fighter, FindFamiliarRat, FindFamiliarFey, 17
+    )
+
     all {
       assert(disappeared.lifecycle == DisappearedAtZeroHitPointsFindFamiliar({
         owner: Fighter,
@@ -244,6 +275,9 @@ module battleRuntimeFindFamiliarLifecycleTests {
         objectId: 3,
       })),
       assert(not(disappeared.magicActionSpent)),
+      assert(foreignRecast == disappeared.lifecycle),
+      assert(adoptDismissedFindFamiliarForm(disappeared.lifecycle, Fighter, FindFamiliarRat, FindFamiliarFey) == disappeared.lifecycle),
+      assert(reappearFindFamiliarLifecycle(disappeared.lifecycle, Set(Fighter), Goblin, 17, true).lifecycle == disappeared.lifecycle),
       assert(recast == PresentFindFamiliar({
         owner: Fighter,
         familiar: Goblin,

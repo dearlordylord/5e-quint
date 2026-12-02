@@ -11,17 +11,20 @@ import type { GeneratorState } from "@drdice/prng";
 import { Match, Result } from "effect";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type {
+  AvailableCharacterSession,
   InBattleCharacterSession,
   McpSessionStoreContinuation,
 } from "./session-store-types.ts";
 import type { BattleActionSelectionId } from "./battle-action-selection-id.ts";
 
-type BattleCheckpoint = Omit<BattleRuntimeContinuation, "pending"> & {
-  readonly pending: null;
-};
-type PendingBattleContinuation = Omit<BattleRuntimeContinuation, "pending"> & {
-  readonly pending: NonNullable<BattleRuntimeContinuation["pending"]>;
-};
+type BattleCheckpoint = Extract<
+  BattleRuntimeContinuation,
+  { readonly pending: null }
+>;
+type PendingBattleContinuation = Extract<
+  BattleRuntimeContinuation,
+  { readonly pending: NonNullable<BattleRuntimeContinuation["pending"]> }
+>;
 
 type BattleContinuation =
   | { readonly tag: "none" }
@@ -40,10 +43,13 @@ type BattleContinuation =
       >["consumedSwapSources"];
     };
 
+type StoredSessionSheet = StoredCharacterSheet &
+  Pick<AvailableCharacterSession, "findFamiliarRitual">;
+
 type StoredCharacterSession =
-  | StoredCharacterSheet
+  | StoredSessionSheet
   | (Omit<InBattleCharacterSession, "sheet"> & {
-      readonly sheet: StoredCharacterSheet;
+      readonly sheet: StoredSessionSheet;
     });
 
 export type PlaySessionContinuation = {
@@ -81,7 +87,7 @@ export function retainPlaySessionContinuation(
               );
             return Result.succeed({
               tag: "activeBattle" as const,
-              battle: { ...battle, pending: null },
+              battle,
               selectionId: null,
             });
           }
@@ -91,7 +97,7 @@ export function retainPlaySessionContinuation(
             );
           return Result.succeed({
             tag: "activeBattle" as const,
-            battle: { ...battle, pending: battle.pending },
+            battle,
             selectionId: selection.selectionId,
           });
         },
@@ -109,7 +115,7 @@ export function retainPlaySessionContinuation(
           battle.pending === null
             ? Result.succeed({
                 tag: "initialInitiativeSetup" as const,
-                battle: { ...battle, pending: null },
+                battle,
                 consumedSwapSources: retained.consumedSwapSources,
               })
             : Result.fail(
@@ -119,25 +125,43 @@ export function retainPlaySessionContinuation(
     }),
     Match.exhaustive,
   );
-  return Result.map(battle, (battle) => ({
-    drafts: store.drafts,
-    characters: store.characters.map((character) =>
-      character.tag === "inBattle"
-        ? {
-            ...character,
-            sheet: retainCharacterSheetState({
-              sheet: character.sheet,
-              unitLibrary: root.unitLibrary,
-            }),
-          }
-        : retainCharacterSheetState({
-            sheet: character,
-            unitLibrary: root.unitLibrary,
-          }),
-    ),
-    selectedStatBlockId: store.selectedStatBlockId,
-    selectionOrdinal: store.actionSelection.ordinal,
-    battle,
-    dice: root.diceSampling.retainContinuation(),
-  }));
+  return Result.gen(function* () {
+    const retainedBattle = yield* battle;
+    const characters = yield* Result.all(
+      store.characters.map((character) =>
+        retainCharacterSession(root, character),
+      ),
+    );
+    return {
+      drafts: store.drafts,
+      characters,
+      selectedStatBlockId: store.selectedStatBlockId,
+      selectionOrdinal: store.actionSelection.ordinal,
+      battle: retainedBattle,
+      dice: root.diceSampling.retainContinuation(),
+    };
+  });
+}
+
+function retainCharacterSession(
+  root: McpPlaySessionRoot,
+  character: McpSessionStoreContinuation["characters"][number],
+): Result.Result<StoredCharacterSession, string> {
+  const sheet = character.tag === "inBattle" ? character.sheet : character;
+  const retained = retainCharacterSheetState({
+    sheet,
+    unitLibrary: root.unitLibrary,
+    supportProfile: root.characterCreationSupportProfile,
+  });
+  if (Result.isFailure(retained))
+    return Result.fail(
+      `Cannot retain character ${sheet.characterId}: ${retained.failure.message}`,
+    );
+  const stored =
+    sheet.findFamiliarRitual === undefined
+      ? retained.success
+      : { ...retained.success, findFamiliarRitual: sheet.findFamiliarRitual };
+  return Result.succeed(
+    character.tag === "inBattle" ? { ...character, sheet: stored } : stored,
+  );
 }

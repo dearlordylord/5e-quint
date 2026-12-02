@@ -116,7 +116,6 @@ export type AttackWeaponProperty = (typeof ATTACK_WEAPON_PROPERTIES)[number];
  * leaves out doesn't constrain the attack.
  */
 export type AttackOutcomeFacets = {
-  readonly attackSource?: AttackSource;
   readonly attackRange?: AttackRange;
   readonly target?: AttackTargetKind;
   /**
@@ -126,16 +125,23 @@ export type AttackOutcomeFacets = {
    */
   readonly attackAbility?: Ability;
   readonly turn?: AttackTurn;
-  readonly weaponMastery?: AttackWeaponMastery;
-  /** Only an attack made with a weapon has a weapon category. */
-  readonly weaponCategory?: AttackWeaponCategory;
-  /** Only an attack made with a weapon has a weapon usage. */
-  readonly weaponUsage?: AttackWeaponUsage;
-  /** The weapon has every property listed, as in "that have the Light property". */
-  readonly weaponProperties?: ReadonlyNonEmptyArray<AttackWeaponProperty>;
-  /** What granted the attack, as in "an attack granted by your Flurry of Blows". */
   readonly grantedBy?: AttackGrant;
-};
+} & (
+  | {
+      readonly attackSource?: "weapon";
+      readonly weaponMastery?: AttackWeaponMastery;
+      readonly weaponCategory?: AttackWeaponCategory;
+      readonly weaponUsage?: AttackWeaponUsage;
+      readonly weaponProperties?: ReadonlyNonEmptyArray<AttackWeaponProperty>;
+    }
+  | {
+      readonly attackSource: "unarmedStrike";
+      readonly weaponMastery?: "none";
+      readonly weaponCategory?: never;
+      readonly weaponUsage?: never;
+      readonly weaponProperties?: never;
+    }
+);
 
 /** An attack matches the filter when it matches any one of its alternatives. */
 export type AttackOutcomeFilter = {

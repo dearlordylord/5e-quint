@@ -45,6 +45,17 @@ export type OngoingEffectMechanics = Extract<
   { readonly family: "ongoing_effect" }
 >;
 
+export function admissionFixtureMechanics(mechanics: SpellMechanics) {
+  if (
+    mechanics.family === "ongoing_effect" ||
+    mechanics.family === "activation"
+  )
+    return mechanics;
+  throw new Error(
+    "Expected an activation or ongoing effect in this admission fixture.",
+  );
+}
+
 export type OngoingEffectMechanicsOperation =
   OngoingEffectMechanics["operations"][number];
 
@@ -459,7 +470,7 @@ export function expectedIssue(
 export const damageReductionMultiIssueUpdate = (
   mechanics: SpellMechanics,
 ): SpellMechanics => ({
-  ...mechanics,
+  ...admissionFixtureMechanics(mechanics),
   level: 1,
   range: { kind: "unlimited" },
 });
@@ -467,7 +478,7 @@ export const damageReductionMultiIssueUpdate = (
 export const rollModifierMultiIssueUpdate = (
   mechanics: SpellMechanics,
 ): SpellMechanics => ({
-  ...mechanics,
+  ...admissionFixtureMechanics(mechanics),
   range: { kind: "unlimited" },
   duration: { kind: "permanent" },
 });
@@ -477,7 +488,7 @@ export const scalarBuffMultiIssueUpdate = (
 ): SpellMechanics =>
   "castingTime" in mechanics
     ? {
-        ...mechanics,
+        ...admissionFixtureMechanics(mechanics),
         range: { kind: "unlimited" },
         castingTime: {
           kind: "reaction",
@@ -489,7 +500,7 @@ export const scalarBuffMultiIssueUpdate = (
 export const seeInvisibleMultiIssueUpdate = (
   mechanics: SpellMechanics,
 ): SpellMechanics => ({
-  ...mechanics,
+  ...admissionFixtureMechanics(mechanics),
   level: 1,
   range: { kind: "unlimited" },
 });
@@ -497,7 +508,7 @@ export const seeInvisibleMultiIssueUpdate = (
 export const heldLightMultiIssueUpdate = (
   mechanics: SpellMechanics,
 ): SpellMechanics => ({
-  ...mechanics,
+  ...admissionFixtureMechanics(mechanics),
   range: { kind: "unlimited" },
   duration: { kind: "permanent" },
 });

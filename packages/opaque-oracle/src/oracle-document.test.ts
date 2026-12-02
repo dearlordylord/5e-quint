@@ -1639,6 +1639,7 @@ describe("Opaque Oracle document JSON Schemas", () => {
       corpusBatchTraceLengthCorrelation: 0,
       statBlockDamageComponentRoleCorrelation: 2,
       weaponAttackEvidenceOwnershipCorrelation: 1,
+      siphoningRepeatSubjectOwnershipCorrelation: 1,
       constraintFreeBrand: 0,
     });
 
