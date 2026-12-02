@@ -4,94 +4,101 @@ module unitFeatureMartialArtsCoreExamples {
   import actionTurnProcedures.* from "./action-turn-procedures"
   import unitFeatureMartialArtsCore.* from "./unit-feature-martial-arts-core"
 
-  run test_martial_arts_projects_dexterity_die_scaling_and_grapple_shove_dc = {
-    val unarmed = resolveMartialArtsAttackProjection({
-      eligibility: {
-        unarmored: true,
-        wieldingShield: false,
-        attackForm: MartialArtsUnarmedStrike,
-      },
-      monkLevel: 1,
-      strengthModifier: 1,
-      dexterityModifier: 3,
-      normalDamageDice: 0,
-      normalDamageDieSize: 1,
-      proficiencyBonus: 2,
-    })
-    val monkWeapon = resolveMartialArtsAttackProjection({
-      eligibility: {
-        unarmored: true,
-        wieldingShield: false,
-        attackForm: MartialArtsMonkWeapon,
-      },
-      monkLevel: 17,
-      strengthModifier: 1,
-      dexterityModifier: 3,
+  pure val ordinaryUnarmedAttack: MartialArtsAttackProjectionFacts = {
+    eligibility: {
+      unarmored: true,
+      wieldingShield: false,
+      attackForm: MartialArtsUnarmedStrike,
+    },
+    unarmedOrWieldingOnlyMonkWeapons: true,
+    selection: { damage: KeepOrdinaryDamage, ability: RetainStrength },
+    monkLevel: 1,
+    strengthModifier: 2,
+    dexterityModifier: 3,
+    normalDamageDice: 0,
+    normalDamageDieSize: 1,
+    proficiencyBonus: 2,
+  }
+
+  run test_martial_arts_damage_and_ability_choices_are_independent = {
+    Set(
+      { selection: ordinaryUnarmedAttack.selection, count: 0, size: 1, modifier: 2 },
+      { selection: { damage: UseMartialArtsDie, ability: RetainStrength },
+        count: 1, size: 6, modifier: 2 },
+      { selection: { damage: KeepOrdinaryDamage, ability: UseDexterousAttacks },
+        count: 0, size: 1, modifier: 3 },
+      { selection: { damage: UseMartialArtsDie, ability: UseDexterousAttacks },
+        count: 1, size: 6, modifier: 3 },
+    ).forall(example =>
+      assert(resolveMartialArtsAttackProjection({
+        ...ordinaryUnarmedAttack, selection: example.selection,
+      }) == ResolvedMartialArtsAttackProjection({
+        eligible: true,
+        attackAbilityModifier: example.modifier,
+        damageAbilityModifier: example.modifier,
+        damageDice: example.count,
+        damageDieSize: example.size,
+        unarmedStrikeSaveDc: 10 + example.modifier,
+      }))
+    )
+  }
+
+  run test_martial_arts_can_keep_ordinary_weapon_damage_or_replace_it_at_each_tier = {
+    val ordinaryMonkWeapon = {
+      ...ordinaryUnarmedAttack,
+      eligibility: { ...ordinaryUnarmedAttack.eligibility, attackForm: MartialArtsMonkWeapon },
       normalDamageDice: 1,
-      normalDamageDieSize: 4,
-      proficiencyBonus: 2,
-    })
+      normalDamageDieSize: 8,
+      strengthModifier: 3,
+      dexterityModifier: 2,
+    }
+    val chooseLowerDexterity = {
+      ...ordinaryMonkWeapon, selection: { ...ordinaryMonkWeapon.selection, ability: UseDexterousAttacks },
+    }
     all {
-      assert(unarmed.attackAbilityModifier == 3),
-      assert(unarmed.damageAbilityModifier == 3),
-      assert(unarmed.damageDice == 1),
-      assert(unarmed.damageDieSize == 6),
-      assert(unarmed.unarmedStrikeSaveDc == 13),
-      assert(monkWeapon.damageDice == 1),
-      assert(monkWeapon.damageDieSize == 12),
-      assert(monkWeapon.unarmedStrikeSaveDc == 13),
+      assert(resolveMartialArtsAttackProjection(chooseLowerDexterity) ==
+        ResolvedMartialArtsAttackProjection({
+          eligible: true, attackAbilityModifier: 2, damageAbilityModifier: 2,
+          damageDice: 1, damageDieSize: 8, unarmedStrikeSaveDc: 12,
+        })),
+      Set(
+        { level: 1, size: 6 },
+        { level: 5, size: 8 },
+        { level: 11, size: 10 },
+        { level: 17, size: 12 },
+      ).forall(tier =>
+        assert(resolveMartialArtsAttackProjection({
+          ...chooseLowerDexterity,
+          monkLevel: tier.level,
+          selection: { ...chooseLowerDexterity.selection, damage: UseMartialArtsDie },
+        }) == ResolvedMartialArtsAttackProjection({
+          eligible: true, attackAbilityModifier: 2, damageAbilityModifier: 2,
+          damageDice: 1, damageDieSize: tier.size, unarmedStrikeSaveDc: 12,
+        }))
+      ),
     }
   }
 
-  run test_martial_arts_rejects_armor_shield_and_non_monk_weapons = {
-    val armored = resolveMartialArtsAttackProjection({
-      eligibility: {
-        unarmored: false,
-        wieldingShield: false,
-        attackForm: MartialArtsUnarmedStrike,
-      },
-      monkLevel: 17,
-      strengthModifier: 2,
-      dexterityModifier: 4,
-      normalDamageDice: 0,
-      normalDamageDieSize: 1,
-      proficiencyBonus: 2,
+  run test_martial_arts_rejects_either_substitution_when_attack_or_loadout_is_ineligible = {
+    val base = ordinaryUnarmedAttack
+    Set(
+      { ...base, eligibility: { ...base.eligibility, unarmored: false } },
+      { ...base, eligibility: { ...base.eligibility, wieldingShield: true } },
+      { ...base, eligibility: { ...base.eligibility, attackForm: MartialArtsOtherWeapon } },
+      { ...base, unarmedOrWieldingOnlyMonkWeapons: false },
+      { ...base, monkLevel: 0 },
+    ).forall(ineligible => all {
+      assert(resolveMartialArtsAttackProjection(ineligible) == ResolvedMartialArtsAttackProjection({
+        eligible: false, attackAbilityModifier: 2, damageAbilityModifier: 2,
+        damageDice: 0, damageDieSize: 1, unarmedStrikeSaveDc: 12,
+      })),
+      assert(resolveMartialArtsAttackProjection({
+        ...ineligible, selection: { ...ineligible.selection, damage: UseMartialArtsDie },
+      }) == RejectedMartialArtsAttackSelection),
+      assert(resolveMartialArtsAttackProjection({
+        ...ineligible, selection: { ...ineligible.selection, ability: UseDexterousAttacks },
+      }) == RejectedMartialArtsAttackSelection),
     })
-    val shielded = resolveMartialArtsAttackProjection({
-      eligibility: {
-        unarmored: true,
-        wieldingShield: true,
-        attackForm: MartialArtsMonkWeapon,
-      },
-      monkLevel: 17,
-      strengthModifier: 2,
-      dexterityModifier: 4,
-      normalDamageDice: 1,
-      normalDamageDieSize: 4,
-      proficiencyBonus: 2,
-    })
-    val otherWeapon = resolveMartialArtsAttackProjection({
-      eligibility: {
-        unarmored: true,
-        wieldingShield: false,
-        attackForm: MartialArtsOtherWeapon,
-      },
-      monkLevel: 17,
-      strengthModifier: 2,
-      dexterityModifier: 4,
-      normalDamageDice: 1,
-      normalDamageDieSize: 4,
-      proficiencyBonus: 2,
-    })
-    all {
-      assert(not(armored.eligible)),
-      assert(armored.attackAbilityModifier == 2),
-      assert(armored.damageDieSize == 1),
-      assert(not(shielded.eligible)),
-      assert(shielded.damageDieSize == 4),
-      assert(not(otherWeapon.eligible)),
-      assert(otherWeapon.attackAbilityModifier == 2),
-    }
   }
 
   run test_martial_arts_bonus_unarmed_strike_spends_bonus_action = {

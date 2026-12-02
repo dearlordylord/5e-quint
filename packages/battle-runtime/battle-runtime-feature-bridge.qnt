@@ -348,29 +348,9 @@ module battleRuntimeFeatureBridge {
     )
 
   pure def battleRuntimeMartialArtsAttackProjection(
-    unarmored: bool,
-    wieldingShield: bool,
-    attackForm: MartialArtsAttackForm,
-    monkLevel: int,
-    strengthModifier: int,
-    dexterityModifier: int,
-    normalDamageDice: int,
-    normalDamageDieSize: int,
-    proficiencyBonus: int
+    facts: MartialArtsAttackProjectionFacts
   ): MartialArtsAttackProjectionResult =
-    resolveMartialArtsAttackProjection({
-      eligibility: {
-        unarmored: unarmored,
-        wieldingShield: wieldingShield,
-        attackForm: attackForm,
-      },
-      monkLevel: monkLevel,
-      strengthModifier: strengthModifier,
-      dexterityModifier: dexterityModifier,
-      normalDamageDice: normalDamageDice,
-      normalDamageDieSize: normalDamageDieSize,
-      proficiencyBonus: proficiencyBonus,
-    })
+    resolveMartialArtsAttackProjection(facts)
 
   pure def battleRuntimeMartialArtsBonusUnarmedStrikeAdmitted(
     bonusActionAvailable: bool,

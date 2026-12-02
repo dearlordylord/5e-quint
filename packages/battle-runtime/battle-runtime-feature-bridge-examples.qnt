@@ -254,51 +254,56 @@ module battleRuntimeFeatureBridgeExamples {
     }
   }
 
-  run test_martial_arts_runtime_projection_uses_feature_profile = {
-    val unarmed = battleRuntimeMartialArtsAttackProjection(
-      true,
-      false,
-      MartialArtsUnarmedStrike,
-      1,
-      1,
-      3,
-      0,
-      1,
-      2
-    )
-    val shielded = battleRuntimeMartialArtsAttackProjection(
-      true,
-      true,
-      MartialArtsMonkWeapon,
-      17,
-      1,
-      3,
-      1,
-      4,
-      2
-    )
-    val highLevelMonkWeapon = battleRuntimeMartialArtsAttackProjection(
-      true,
-      false,
-      MartialArtsMonkWeapon,
-      17,
-      1,
-      3,
-      1,
-      4,
-      6
-    )
+  run test_martial_arts_runtime_projection_preserves_supplied_attack_choices = {
+    val normalUnarmed: MartialArtsAttackProjectionFacts = {
+      eligibility: { unarmored: true, wieldingShield: false, attackForm: MartialArtsUnarmedStrike },
+      unarmedOrWieldingOnlyMonkWeapons: true,
+      selection: { damage: KeepOrdinaryDamage, ability: RetainStrength },
+      monkLevel: 1,
+      strengthModifier: 1,
+      dexterityModifier: 3,
+      normalDamageDice: 0,
+      normalDamageDieSize: 1,
+      proficiencyBonus: 2,
+    }
+    val highLevelMonkWeapon = {
+      ...normalUnarmed,
+      eligibility: { ...normalUnarmed.eligibility, attackForm: MartialArtsMonkWeapon },
+      selection: { damage: UseMartialArtsDie, ability: UseDexterousAttacks },
+      monkLevel: 17,
+      normalDamageDice: 1,
+      normalDamageDieSize: 4,
+      proficiencyBonus: 6,
+    }
     all {
-      assert(unarmed.eligible),
-      assert(unarmed.attackAbilityModifier == 3),
-      assert(unarmed.damageDieSize == 6),
-      assert(unarmed.unarmedStrikeSaveDc == 13),
-      assert(highLevelMonkWeapon.eligible),
-      assert(highLevelMonkWeapon.damageDieSize == 12),
-      assert(highLevelMonkWeapon.unarmedStrikeSaveDc == 17),
-      assert(not(shielded.eligible)),
-      assert(shielded.attackAbilityModifier == 1),
-      assert(shielded.damageDieSize == 4),
+      assert(battleRuntimeMartialArtsAttackProjection(normalUnarmed) ==
+        ResolvedMartialArtsAttackProjection({
+          eligible: true, attackAbilityModifier: 1, damageAbilityModifier: 1,
+          damageDice: 0, damageDieSize: 1, unarmedStrikeSaveDc: 11,
+        })),
+      assert(battleRuntimeMartialArtsAttackProjection({
+        ...normalUnarmed, selection: { ...normalUnarmed.selection, damage: UseMartialArtsDie },
+      }) == ResolvedMartialArtsAttackProjection({
+        eligible: true, attackAbilityModifier: 1, damageAbilityModifier: 1,
+        damageDice: 1, damageDieSize: 6, unarmedStrikeSaveDc: 11,
+      })),
+      assert(battleRuntimeMartialArtsAttackProjection({
+        ...highLevelMonkWeapon, selection: { ...highLevelMonkWeapon.selection, damage: KeepOrdinaryDamage },
+      }) == ResolvedMartialArtsAttackProjection({
+        eligible: true, attackAbilityModifier: 3, damageAbilityModifier: 3,
+        damageDice: 1, damageDieSize: 4, unarmedStrikeSaveDc: 17,
+      })),
+      assert(battleRuntimeMartialArtsAttackProjection(highLevelMonkWeapon) ==
+        ResolvedMartialArtsAttackProjection({
+          eligible: true, attackAbilityModifier: 3, damageAbilityModifier: 3,
+          damageDice: 1, damageDieSize: 12, unarmedStrikeSaveDc: 17,
+        })),
+      assert(battleRuntimeMartialArtsAttackProjection({
+        ...highLevelMonkWeapon, unarmedOrWieldingOnlyMonkWeapons: false,
+      }) == RejectedMartialArtsAttackSelection),
+      assert(battleRuntimeMartialArtsAttackProjection({
+        ...highLevelMonkWeapon, eligibility: { ...highLevelMonkWeapon.eligibility, wieldingShield: true },
+      }) == RejectedMartialArtsAttackSelection),
       assert(battleRuntimeMartialArtsBonusUnarmedStrikeAdmitted(true, true, false, MartialArtsUnarmedStrike)),
       assert(not(battleRuntimeMartialArtsBonusUnarmedStrikeAdmitted(false, true, false, MartialArtsUnarmedStrike))),
       assert(not(battleRuntimeMartialArtsBonusUnarmedStrikeAdmitted(true, true, true, MartialArtsUnarmedStrike))),
