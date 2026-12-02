@@ -24,8 +24,7 @@ module battleRuntimeSaveGatedDamageResolution {
   import battleRuntimeSaveGatedDamageTarget.* from "./battle-runtime-save-gated-damage-target"
   import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import savingThrowModifierCollectorCore as Saves from "../shared-algebras/proofs/rule-core/saving-throw-modifier-collector-core"
-  import coverDefenseCore as Cover from "../shared-algebras/proofs/rule-core/cover-defense-core"
-  import unitFeatureD20TestNaturalOneRerollCore as D20 from "../shared-algebras/proofs/rule-core/unit-feature-d20-test-natural-one-reroll-core"
+  import battleRuntimeSacredFlameCast.* from "./battle-runtime-sacred-flame-cast"
 
   pure def mindSpikeDurationTicks: int = 60 * 10
   pure def saveGatedDamageConcentrationDurationEffects(
@@ -238,102 +237,21 @@ module battleRuntimeSaveGatedDamageResolution {
       else
         afterConcentrationStart
     }
-  type SacredFlameSaveChoice =
-    | NoSacredFlameSaveRoll
-    | SacredFlameVoluntaryFailure
-    | SacredFlameRolledSave({ naturalD20: int, nonCoverModifier: int })
-
-  type SacredFlameDamageEvidence =
-    | NoSacredFlameDamageRoll
-    | SacredFlameDamageRoll(List[int])
-
-  type SacredFlameCast = {
-    hasSpellAccess: bool,
-    canProvideVerbalAndSomaticComponents: bool,
-    target: { distanceFeet: int, visible: bool, cover: Cover::CoverDegree },
-    characterLevel: int,
-    saveDc: int,
-    save: SacredFlameSaveChoice,
-    damage: SacredFlameDamageEvidence,
-  }
-
-  type SacredFlameSaveOutcome =
-    | SacredFlameSaveUnresolved
-    | SacredFlameSaveFailed
-    | SacredFlameSaveSucceeded
-
-  pure def sacredFlameSaveOutcome(
-    target: Combatant,
-    cover: Cover::CoverDegree,
-    saveDc: int,
-    save: SacredFlameSaveChoice,
-  ): SacredFlameSaveOutcome = {
-    // SRD spells.md:4696 and rules-glossary.md:1513 fix the saving throw
-    // ability, cover exception, and automatic failure while Unconscious.
-    val requirement = Saves::savingThrowRequirement({
-      ability: Saves::DexteritySave,
-      dodgeBenefit: false,
-      restrained: false,
-      failsStrengthAndDexteritySaves: combatantVitals(target).unconscious,
-      succeedsAutomatically: false,
-      otherAdvantageSources: 0,
-      otherDisadvantageSources: 0,
-      bonuses: [Cover::coverSavingThrowBonus(Cover::DexteritySave, true, cover)],
-    })
-    match requirement {
-      | AutomaticallyFailedSave => SacredFlameSaveFailed
-      | AutomaticallySucceededSave => SacredFlameSaveSucceeded
-      | RolledSave(roll) =>
-          match save {
-            | NoSacredFlameSaveRoll => SacredFlameSaveUnresolved
-            | SacredFlameVoluntaryFailure => SacredFlameSaveFailed
-            | SacredFlameRolledSave(choice) =>
-                if (not(D20::legalD20(choice.naturalD20))) SacredFlameSaveUnresolved
-                else if (choice.naturalD20 + choice.nonCoverModifier + roll.bonus >= saveDc) SacredFlameSaveSucceeded
-                else SacredFlameSaveFailed
-          }
-    }
-  }
-
-  // SRD spells.md:4698 and character-creation.md:935 scale by total character level.
-  pure def sacredFlameDamageDice(characterLevel: int): int =
-    if (characterLevel >= 17) 4
-    else if (characterLevel >= 11) 3
-    else if (characterLevel >= 5) 2
-    else 1
-
   pure def resolveSacredFlame(
     state: BattleState,
     cast: SacredFlameCast,
     concentrationSaveSucceeded: bool,
   ): BattleState =
-    // This slice resolves the Fighter's cast at the Goblin. The caller supplies
-    // Spell Access, V/S availability (spells.md:191–203,4694), and table geometry.
-    if (not(all {
-      cast.hasSpellAccess,
-      cast.canProvideVerbalAndSomaticComponents,
-      cast.target.visible,
-      cast.target.distanceFeet >= 0,
-      cast.target.distanceFeet <= 60,
-      Cover::coverAllowsDirectTargeting(cast.target.cover),
-      cast.characterLevel >= 1,
-    })) state
-    else
-      match sacredFlameSaveOutcome(state.goblin, cast.target.cover, cast.saveDc, cast.save) {
-        | SacredFlameSaveUnresolved => state
-        | SacredFlameSaveSucceeded =>
-            if (cast.damage == NoSacredFlameDamageRoll)
-              resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, true, 0, concentrationSaveSucceeded)
-            else state
-        | SacredFlameSaveFailed =>
-            match cast.damage {
-              | NoSacredFlameDamageRoll => state
-              | SacredFlameDamageRoll(faces) =>
-                  if (faces.length() == sacredFlameDamageDice(cast.characterLevel) and faces.foldl(true, (legal, face) => legal and face >= 1 and face <= 8))
-                    resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, false, faces.foldl(0, (sum, face) => sum + face), concentrationSaveSucceeded)
-                  else state
-            }
-      }
+    match sacredFlameCastProgress(state, cast) {
+      | SacredFlameTargetSaved =>
+          resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, true, 0, concentrationSaveSucceeded)
+      | SacredFlameDamageReady(amount) =>
+          resolveSingleTargetSaveGatedDamage(state, SacredFlameSaveGate, false, amount, concentrationSaveSucceeded)
+      | SacredFlameCastUnavailable => state
+      | SacredFlameNeedsTarget => state
+      | SacredFlameNeedsSave => state
+      | SacredFlameNeedsDamage => state
+    }
   pure def resolveInflictWounds(
     state: BattleState,
     savingThrowSucceeded: bool,

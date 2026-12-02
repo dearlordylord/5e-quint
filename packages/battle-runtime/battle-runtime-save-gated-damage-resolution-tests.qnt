@@ -6,6 +6,7 @@ module battleRuntimeSaveGatedDamageResolutionTests {
   import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeSaveGatedDamageResolution.* from "./battle-runtime-save-gated-damage-resolution"
+  import battleRuntimeSacredFlameCast.* from "./battle-runtime-sacred-flame-cast"
   import battleRuntimeTimedEffects.* from "./battle-runtime-timed-effects"
   import damageComponentAdjustments as Damage from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import coverDefenseCore as Cover from "../shared-algebras/proofs/rule-core/cover-defense-core"
@@ -208,10 +209,16 @@ module battleRuntimeSaveGatedDamageResolutionTests {
     }
   }
 
+  pure val sacredFlameTargetAtRange: SacredFlameTarget = {
+    distanceFeet: 60,
+    visible: true,
+    cover: Cover::NoCover,
+  }
+
   pure val sacredFlameFailedSaveCast: SacredFlameCast = {
     hasSpellAccess: true,
     canProvideVerbalAndSomaticComponents: true,
-    target: { distanceFeet: 60, visible: true, cover: Cover::NoCover },
+    target: SacredFlameTargetChosen(sacredFlameTargetAtRange),
     characterLevel: 1,
     saveDc: 10,
     save: SacredFlameRolledSave({ naturalD20: 9, nonCoverModifier: 0 }),
@@ -250,9 +257,9 @@ module battleRuntimeSaveGatedDamageResolutionTests {
 
   run test_sacred_flame_requires_visible_target_within_range_and_clear_path = {
     val cast = sacredFlameFailedSaveCast
-    val far = { ...cast, target: { ...cast.target, distanceFeet: 61 } }
-    val unseen = { ...cast, target: { ...cast.target, visible: false } }
-    val blocked = { ...cast, target: { ...cast.target, cover: Cover::TotalCover } }
+    val far = { ...cast, target: SacredFlameTargetChosen({ ...sacredFlameTargetAtRange, distanceFeet: 61 }) }
+    val unseen = { ...cast, target: SacredFlameTargetChosen({ ...sacredFlameTargetAtRange, visible: false }) }
+    val blocked = { ...cast, target: SacredFlameTargetChosen({ ...sacredFlameTargetAtRange, cover: Cover::TotalCover }) }
     all {
       assert(resolveSacredFlame(initialState, cast, true).goblin.hp == 3),
       assert(resolveSacredFlame(initialState, far, true) == initialState),
@@ -283,7 +290,7 @@ module battleRuntimeSaveGatedDamageResolutionTests {
       assert(resolveSacredFlame(initialState, missing, true) == initialState),
       Set(Cover::HalfCover, Cover::ThreeQuartersCover).forall(cover => {
         val cast = sacredFlameFailedSaveCast
-        val covered = { ...cast, target: { ...cast.target, cover: cover } }
+        val covered = { ...cast, target: SacredFlameTargetChosen({ ...sacredFlameTargetAtRange, cover: cover }) }
         assert(resolveSacredFlame(initialState, covered, true).goblin.hp == 3)
       }),
     }
