@@ -3,6 +3,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import {
   battleProcedureExecutionRefForTest,
   characterBattleFeatureInitForTest,
+  movementFill,
   triggeredUseDecisionFill,
 } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -14,6 +15,7 @@ import { classLevel, proficiencyBonus } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   unitLibrary,
+  fireBoltUnitId,
   fighterRemarkableAthleteUnitId,
   mirrorImageUnitId,
   scorchingRayUnitId,
@@ -203,9 +205,13 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
     );
   });
 
-  test.each([15, 20])(
-    "Mirror Image redirects a natural %i within an independent spell attack sequence and preserves critical-hit movement",
-    (naturalD20) => {
+  test.each([
+    { spellId: scorchingRayUnitId, naturalD20: 15, remainingAttacks: 2 },
+    { spellId: scorchingRayUnitId, naturalD20: 20, remainingAttacks: 2 },
+    { spellId: fireBoltUnitId, naturalD20: 20, remainingAttacks: 0 },
+  ])(
+    "Mirror Image redirects a natural $naturalD20 on $spellId and preserves critical-hit movement",
+    ({ spellId, naturalD20, remainingAttacks }) => {
       const mirrorImage = spellRecord(mirrorImageUnitId);
       const scorchingRay = spellRecord(scorchingRayUnitId);
       const unit = unitLibrary.requireUnit(fighterRemarkableAthleteUnitId);
@@ -236,7 +242,7 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
           },
           proficiencyBonus: proficiencyBonus(2),
           canCastSpells: true,
-          cantrips: [],
+          cantrips: [spellRecord(fireBoltUnitId)],
           preparedSpells: [scorchingRay],
           featurePreparedSpells: [],
           spellAccesses: [],
@@ -253,8 +259,7 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
       });
       const act = spellAct({
         session: attackerSession,
-        spellId: scorchingRayUnitId,
-        slotLevel: 2,
+        spellId,
       });
       const targetFills = act.initialHoles
         .filter(
@@ -268,12 +273,7 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
           > => hole.kind === "targetChoice",
         )
         .map((target) =>
-          spellTargetFill(
-            target,
-            scorchingRayUnitId,
-            spellTargetId,
-            spellCasterId,
-          ),
+          spellTargetFill(target, spellId, spellTargetId, spellCasterId),
         );
       const attack = requireResultHole(
         resolveBattleSubject({
@@ -316,61 +316,58 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
           )?.remainingDuplicates,
         ).toBe(3);
         expect(decision.label).toBe("Remarkable Athlete");
-        firstAttackFills.push(triggeredUseDecisionFill(decision, "decline"));
+        firstAttackFills.push(triggeredUseDecisionFill(decision, "use"));
+        const movement = requireResultHole(
+          resolveBattleSubject({
+            state: attackerTurn.state,
+            subject: act.subject,
+            fills: firstAttackFills,
+          }),
+          "movement",
+        );
+        firstAttackFills.push(
+          movementFill(movement, {
+            distanceFeet: 10,
+            provokedOpportunityAttacks: [],
+          }),
+        );
       }
-      const nextAttack = requireResultHole(
-        resolveBattleSubject({
-          state: attackerTurn.state,
-          subject: act.subject,
-          fills: firstAttackFills,
-        }),
-        "attackRoll",
-      );
-      const secondAttackFills = [
-        ...firstAttackFills,
-        attackRollFill(nextAttack, {
-          total: 6,
-          naturalD20: 1,
-          ...(nextAttack.rollMode === undefined
-            ? {}
-            : { rollMode: nextAttack.rollMode }),
-        }),
-      ];
-      const finalAttack = requireResultHole(
-        resolveBattleSubject({
-          state: attackerTurn.state,
-          subject: act.subject,
-          fills: secondAttackFills,
-        }),
-        "attackRoll",
-      );
+      const fills = [...firstAttackFills];
+      for (let index = 0; index < remainingAttacks; index++) {
+        const nextAttack = requireResultHole(
+          resolveBattleSubject({
+            state: attackerTurn.state,
+            subject: act.subject,
+            fills,
+          }),
+          "attackRoll",
+        );
+        expect(nextAttack.holeId).not.toBe(attack.holeId);
+        fills.push(
+          attackRollFill(nextAttack, {
+            total: 6,
+            naturalD20: 1,
+            ...(nextAttack.rollMode === undefined
+              ? {}
+              : { rollMode: nextAttack.rollMode }),
+          }),
+        );
+      }
       const resolved = resolveBattleSubject({
         state: attackerTurn.state,
         subject: act.subject,
-        fills: [
-          ...secondAttackFills,
-          attackRollFill(finalAttack, {
-            total: 6,
-            naturalD20: 1,
-            ...(finalAttack.rollMode === undefined
-              ? {}
-              : { rollMode: finalAttack.rollMode }),
-          }),
-        ],
+        fills,
       });
 
       expect(resolved).toMatchObject({ tag: "resolved" });
       if (resolved.tag !== "resolved") {
-        throw new Error(
-          "Expected the remaining Scorching Ray attacks to miss.",
-        );
+        throw new Error("Expected the redirected spell to resolve.");
       }
       expect(
         activeMirrorImage(
           requireCombatant(resolved.state, spellCasterId).activeEffects,
         )?.remainingDuplicates,
       ).toBe(2);
-      expect(nextAttack.holeId).not.toBe(attack.holeId);
     },
   );
 
