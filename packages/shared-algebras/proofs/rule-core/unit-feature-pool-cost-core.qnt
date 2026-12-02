@@ -8,10 +8,13 @@ module unitFeaturePoolCostCore {
   import zeroHitPointLifecycle.* from "./zero-hit-point-lifecycle"
   import hitPointRecovery.* from "./hit-point-recovery"
   import actionTurnProcedures.* from "./action-turn-procedures"
+  import heroicInspirationRerollCore.* from "./heroic-inspiration-reroll-core"
 
   // RAW anchors:
   // - classes.md: Second Wind and Tactical Shift. Tactical Mind is owned by
   //   d20-test-failed-test-added-dice-core.qnt.
+  // - rules-glossary.md: Heroic Inspiration may reroll any die immediately
+  //   after rolling it. The new result must be used.
   // - classes.md: Cunning Action.
   // - classes.md: Innate Sorcery activation.
   // - character-origins.md: Orc Adrenaline Rush.
@@ -43,6 +46,16 @@ module unitFeaturePoolCostCore {
     turn: TurnProcedureState,
     pool: FeatureUsePool,
     recovery: HitPointRecoveryResult,
+  }
+
+  type SecondWindRerollChoice =
+    | KeepSecondWindDie
+    | RerollSecondWindDie(int)
+
+  type SecondWindRerollResult = {
+    valid: bool,
+    effective: SecondWindFacts,
+    inspirationAfter: HeroicInspiration,
   }
 
   type TacticalShiftMovementFacts = {
@@ -184,6 +197,34 @@ module unitFeaturePoolCostCore {
     facts.fighterLevel >= 1,
     facts.fighterLevel <= 20,
   }
+
+  pure def resolveSecondWindHeroicInspiration(
+    playerCharacter: bool,
+    original: SecondWindFacts,
+    inspiration: HeroicInspiration,
+    choice: SecondWindRerollChoice,
+  ): SecondWindRerollResult =
+    match choice {
+      | KeepSecondWindDie => {
+          valid: legalSecondWindFacts(original),
+          effective: original,
+          inspirationAfter: inspiration,
+        }
+      | RerollSecondWindDie(replacement) => {
+          val replacementFacts = { ...original, healingRoll: replacement }
+          val admitted = all {
+            playerCharacter,
+            inspiration == HeroicInspirationAvailable,
+            legalSecondWindFacts(original),
+            legalSecondWindFacts(replacementFacts),
+          }
+          {
+            valid: admitted,
+            effective: if (admitted) replacementFacts else original,
+            inspirationAfter: if (admitted) NoHeroicInspiration else inspiration,
+          }
+        }
+    }
 
   pure def resolveSecondWind(
     turn: TurnProcedureState,

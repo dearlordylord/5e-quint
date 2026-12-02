@@ -7,6 +7,7 @@ module unitFeaturePoolCostCoreExamples {
   import hitPointRecovery.* from "./hit-point-recovery"
   import actionTurnProcedures.* from "./action-turn-procedures"
   import unitFeaturePoolCostCore.* from "./unit-feature-pool-cost-core"
+  import heroicInspirationRerollCore.* from "./heroic-inspiration-reroll-core"
 
   run test_second_wind_spends_bonus_action_and_heals = {
     val result = resolveSecondWind(
@@ -33,6 +34,45 @@ module unitFeaturePoolCostCoreExamples {
         result.recovery.deathSavingThrows,
         result.recovery.positiveHitPointUnconsciousRecovery
       )),
+    }
+  }
+
+  run test_second_wind_heroic_inspiration_uses_lower_replacement = {
+    val original = { healingRoll: 9, fighterLevel: 5 }
+    val chosen = resolveSecondWindHeroicInspiration(
+      true, original, HeroicInspirationAvailable, RerollSecondWindDie(2)
+    )
+    val declined = resolveSecondWindHeroicInspiration(
+      true, original, HeroicInspirationAvailable, KeepSecondWindDie
+    )
+    all {
+      assert(chosen.valid),
+      assert(chosen.effective == { healingRoll: 2, fighterLevel: 5 }),
+      assert(chosen.inspirationAfter == NoHeroicInspiration),
+      assert(declined.valid),
+      assert(declined.effective == original),
+      assert(declined.inspirationAfter == HeroicInspirationAvailable),
+    }
+  }
+
+  run test_second_wind_heroic_inspiration_rejects_invalid_replacement_or_source = {
+    val original = { healingRoll: 9, fighterLevel: 5 }
+    val wrongFace = resolveSecondWindHeroicInspiration(
+      true, original, HeroicInspirationAvailable, RerollSecondWindDie(11)
+    )
+    val noInspiration = resolveSecondWindHeroicInspiration(
+      true, original, NoHeroicInspiration, RerollSecondWindDie(2)
+    )
+    val notPlayer = resolveSecondWindHeroicInspiration(
+      false, original, HeroicInspirationAvailable, RerollSecondWindDie(2)
+    )
+    all {
+      assert(not(wrongFace.valid)),
+      assert(wrongFace.effective == original),
+      assert(wrongFace.inspirationAfter == HeroicInspirationAvailable),
+      assert(not(noInspiration.valid)),
+      assert(notPlayer.effective == original),
+      assert(not(notPlayer.valid)),
     }
   }
 

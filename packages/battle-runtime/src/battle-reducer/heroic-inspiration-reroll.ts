@@ -12,6 +12,7 @@ import { Brand, Match } from "effect";
 import {
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleCreatureState,
+  type CharacterBattleCreatureState,
   type BattleD20TestRoll,
   type BattleD20TestRollKey,
   type BattleHeroicInspirationDieRerollDecision,
@@ -79,6 +80,15 @@ export function combatantHasHeroicInspiration(
     actor?.origin.kind === "character" &&
     actor.origin.heroicInspiration.tag === "available"
   );
+}
+
+export function characterAfterHeroicInspirationSpend(
+  actor: CharacterBattleCreatureState,
+): CharacterBattleCreatureState {
+  return {
+    ...actor,
+    origin: { ...actor.origin, heroicInspiration: NO_HEROIC_INSPIRATION },
+  };
 }
 
 /** Whether a decision takes a reroll (as opposed to declining it). */
@@ -181,10 +191,10 @@ export function battleStateAfterHeroicInspirationReroll(
   }
   const spent: BattleState = {
     ...state,
-    combatants: new Map(state.combatants).set(use.roll.rollerId, {
-      ...actor,
-      origin: { ...actor.origin, heroicInspiration: NO_HEROIC_INSPIRATION },
-    }),
+    combatants: new Map(state.combatants).set(
+      use.roll.rollerId,
+      characterAfterHeroicInspirationSpend(actor),
+    ),
   };
   return battleStateWithD20TestSourceTaken({
     state: spent,
