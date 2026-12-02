@@ -46,7 +46,11 @@ import {
   skeletonCreatureInit,
   skeletonId,
   spellRecord,
+  startBattleRight,
   startBattleSessionRight,
+  statBlockCreatureInit,
+  testCharacterD20Statistics,
+  testGreataxeAttack,
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -100,8 +104,8 @@ function withCondition(
   };
 }
 
-function fighterRollModeAgainstGoblin(state: BattleState) {
-  const subject = fighterAttackSubject(state);
+function fighterRollModeAgainstGoblin(state: BattleState, attackName?: string) {
+  const subject = fighterAttackSubject(state, attackName);
   const targetHole = requireHole(
     resolveBattleSubject({ state, subject, fills: [] }),
     "targetChoice",
@@ -116,8 +120,8 @@ function fighterRollModeAgainstGoblin(state: BattleState) {
   ).rollMode;
 }
 
-function fighterRollModeAgainstObject(state: BattleState) {
-  const subject = fighterAttackSubject(state);
+function fighterRollModeAgainstObject(state: BattleState, attackName?: string) {
+  const subject = fighterAttackSubject(state, attackName);
   const targetHole = requireHole(
     resolveBattleSubject({ state, subject, fills: [] }),
     "targetChoice",
@@ -313,6 +317,32 @@ function fireBoltRollModeAgainstObject(
 }
 
 describe("attack-roll mode collector: one rule on every route", () => {
+  test.each([
+    { strength: 12, mode: "disadvantage" },
+    { strength: 13, mode: undefined },
+  ])(
+    "a Greataxe with Strength $strength affects creature and object rolls",
+    ({ strength, mode }) => {
+      const state = startBattleRight({
+        battleId: battleId("battle-collector-heavy-greataxe"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            attack: testGreataxeAttack(),
+            d20Statistics: testCharacterD20Statistics({
+              str: strength,
+              dex: 14,
+            }),
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+
+      expect(fighterRollModeAgainstGoblin(state, "Greataxe")).toBe(mode);
+      expect(fighterRollModeAgainstObject(state, "Greataxe")).toBe(mode);
+    },
+  );
+
   test("a Grappled attacker has Disadvantage against an object with a weapon or a spell", () => {
     const weaponBattle = fighterVsGoblinBattle();
     expect(fighterRollModeAgainstObject(weaponBattle)).toBeUndefined();

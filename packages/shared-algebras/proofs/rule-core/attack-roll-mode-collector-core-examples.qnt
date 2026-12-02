@@ -18,6 +18,7 @@ module attackRollModeCollectorCoreExamples {
 
   pure val plainCircumstances: AttackRollCircumstances = {
     targetKind: CreatureAttackRollTarget,
+    heavyWeapon: NoHeavyWeapon,
     attacker: noAttackerAttackRollConditions,
     target: noTargetAttackRollConditions,
     targetUnconscious: false,
@@ -66,6 +67,23 @@ module attackRollModeCollectorCoreExamples {
     distanceFeet: 5,
     canSeeAttacker: true,
     incapacitated: false,
+  }
+
+  run heavyWeaponUsesItsClassificationAndReachesEveryTarget = {
+    val belowMelee = { ...plainCircumstances, heavyWeapon: MeleeHeavyWeapon(12) }
+    val belowRanged = { ...plainCircumstances, heavyWeapon: RangedHeavyWeapon(12), ranged: true }
+    val thrownMelee = { ...belowMelee, ranged: true }
+    val withAdvantage = { ...belowMelee, attackerHelpedAgainstTarget: true }
+    all {
+      assert(collectedAttackRollMode(belowMelee) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode(againstObject(belowMelee)) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode(belowRanged) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode(againstObject(belowRanged)) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode(thrownMelee) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode({ ...belowMelee, heavyWeapon: MeleeHeavyWeapon(13) }) == NormalD20TestRoll),
+      assert(collectedAttackRollMode({ ...belowRanged, heavyWeapon: RangedHeavyWeapon(13) }) == NormalD20TestRoll),
+      assert(collectedAttackRollMode(withAdvantage) == NormalD20TestRoll),
+    }
   }
 
   run grappledAttackerReachesEveryTarget = all {

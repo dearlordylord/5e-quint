@@ -49,6 +49,7 @@ import {
 } from "./creature-state-queries.ts";
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
+import { combatantD20AbilityScore } from "./druid-wild-shape.ts";
 import { combatantHasGrapplerSupportProfile } from "./grappler-support-profile.ts";
 import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
 import {
@@ -88,6 +89,7 @@ const ATTACK_ROLL_MODE_SOURCES = [
   "activeEffect",
   "ongoingFeature",
   "attackRollDefense",
+  "heavyWeapon",
   "longRange",
   "rangedCloseCombat",
   "outlinedObject",
@@ -282,6 +284,18 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
             facts.means.kind === "attack" && facts.means.opportunityAttack,
         }),
       ),
+    ),
+  heavyWeapon: ({ attack, attacker }) =>
+    disadvantageIf(
+      attack?.kind === "weapon" &&
+        attacker !== undefined &&
+        attack.weapon.properties.some(
+          (property) => property.kind === "heavy",
+        ) &&
+        combatantD20AbilityScore(
+          attacker,
+          attack.weapon.usage === "melee" ? "str" : "dex",
+        ) < 13,
     ),
   longRange: (facts) => disadvantageIf(facts.ranged.longRange),
   rangedCloseCombat: (facts) => disadvantageIf(facts.ranged.closeCombat),

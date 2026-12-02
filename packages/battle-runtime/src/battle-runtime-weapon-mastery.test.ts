@@ -3507,6 +3507,7 @@ describe("battle runtime: Weapon Mastery", () => {
           ],
           weaponMasteries: longbowWeaponMasterySelections(),
           attack: testRangedCleaveLongbowAttack(),
+          d20Statistics: testCharacterD20Statistics({ str: 16, dex: 16 }),
           ammunitionStocks: [battleAmmunitionStock("arrow", 20)],
         }),
         statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),

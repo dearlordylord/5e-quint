@@ -41,13 +41,13 @@
 //   "Ranged Attacks in Close Combat" each impose Disadvantage on a ranged
 //   attack roll, "with a weapon, a spell, or some other means".
 //
-// Scope: which general sources reach an attack roll, by what it's made
-// against (a creature or an object). The condition, Prone and close-combat
-// rules are owned by d20TestCircumstanceCore; d20TestRollMode owns their
-// combination. None of these sources names the means, so the circumstances
-// have no means field: a weapon attack and a spell attack in the same
-// circumstances have the same
-// mode, which is what the runtime collector makes every route agree on.
+// - .references/srd-5.2.1/equipment.md#Properties: Heavy imposes
+//   Disadvantage below Strength 13 for a Melee weapon or Dexterity 13 for a
+//   Ranged weapon. The weapon classification supplies the score to check.
+//
+// Scope: collect each source that reaches the attack by its target kind,
+// weapon and circumstances. d20TestCircumstanceCore owns the condition,
+// Prone and close-combat rules. d20TestRollMode owns cancellation.
 
 module attackRollModeCollectorCore {
   import d20TestCircumstanceCore.* from "./d20-test-circumstance-core"
@@ -127,7 +127,12 @@ module attackRollModeCollectorCore {
     | CreatureAttackRollTarget
     | ObjectAttackRollTarget
 
-  // The general sources this core owns, each named for what it is.
+  type HeavyWeaponAttack =
+    | NoHeavyWeapon
+    | MeleeHeavyWeapon(int)
+    | RangedHeavyWeapon(int)
+
+  // The sources this core owns, each named for what it is.
   type AttackRollModeSource =
     | AttackerConditionSource
     | GrappledAttackerSource
@@ -142,6 +147,7 @@ module attackRollModeCollectorCore {
     | UnconsciousTargetSource
     | LongRangeSource
     | RangedCloseCombatSource
+    | HeavyWeaponSource
 
   pure val attackRollModeSources: Set[AttackRollModeSource] = Set(
     AttackerConditionSource,
@@ -157,6 +163,7 @@ module attackRollModeCollectorCore {
     UnconsciousTargetSource,
     LongRangeSource,
     RangedCloseCombatSource,
+    HeavyWeaponSource,
   )
 
   // A source whose RAW text names a creature on the other side reaches only a
@@ -177,6 +184,7 @@ module attackRollModeCollectorCore {
           | InvisibleAttackerSource => true
           | LongRangeSource => true
           | RangedCloseCombatSource => true
+          | HeavyWeaponSource => true
           | TargetCannotSeeAttackerSource => false
           | InvisibleTargetSource => false
           | DodgingTargetSource => false
@@ -191,6 +199,7 @@ module attackRollModeCollectorCore {
   // target creature means nothing for an object target.
   type AttackRollCircumstances = {
     targetKind: AttackRollTargetKind,
+    heavyWeapon: HeavyWeaponAttack,
     attacker: AttackerAttackRollConditions,
     target: TargetAttackRollConditions,
     targetUnconscious: bool,
@@ -242,6 +251,13 @@ module attackRollModeCollectorCore {
       })
     )
 
+  pure def heavyWeaponImposesDisadvantage(weapon: HeavyWeaponAttack): bool =
+    match weapon {
+      | NoHeavyWeapon => false
+      | MeleeHeavyWeapon(strengthScore) => strengthScore < 13
+      | RangedHeavyWeapon(dexterityScore) => dexterityScore < 13
+    }
+
   // One source's own rule, before asking whether it reaches the target.
   pure def sourceRule(
     source: AttackRollModeSource,
@@ -268,6 +284,7 @@ module attackRollModeCollectorCore {
       | UnconsciousTargetSource => advantageIf(c.targetUnconscious)
       | LongRangeSource => disadvantageIf(c.ranged and c.longRange)
       | RangedCloseCombatSource => disadvantageIf(closeCombatImposesDisadvantage(c))
+      | HeavyWeaponSource => disadvantageIf(heavyWeaponImposesDisadvantage(c.heavyWeapon))
     }
 
   pure def sourceContribution(

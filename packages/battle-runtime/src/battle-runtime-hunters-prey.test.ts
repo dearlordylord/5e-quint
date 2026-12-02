@@ -2256,6 +2256,7 @@ describe("battle runtime: Hunter's Prey", () => {
             ],
             weaponMasteries: longbowWeaponMasterySelections(),
             attack: testRangedCleaveLongbowAttack(),
+            d20Statistics: testCharacterD20Statistics({ str: 16, dex: 16 }),
             ammunitionStocks: [battleAmmunitionStock("arrow", 20)],
           }),
           statBlockCreatureInit({ initiative: 10 }),
