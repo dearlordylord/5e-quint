@@ -5,11 +5,16 @@
 - Bonus Action attacks (the Light property attack and the Martial Arts Bonus
   Unarmed Strike) now run the attack procedure every other attack runs, so
   they reach the same Outcome Points and offer the same Triggered Uses:
-  Stunning Strike, the Weapon Mastery uses (Push, Topple, Slow, Graze, Sap)
-  and the rest. They also offer what an attack roll on your turn offers,
-  such as Brutal Strike's choice and Horde Breaker, where the feature's own
-  trigger admits the attack. They no longer reject every triggered use fill,
-  and their invalid-fill messages are now the attack procedure's.
+  Stunning Strike, the Weapon Mastery uses of their weapon and the rest.
+  They also offer what an attack roll on your turn offers, such as Brutal
+  Strike's choice and Horde Breaker, where the feature's own trigger admits
+  the attack; Punch and Grab, which needs the Attack action, is not offered.
+  An attack made with the same weapon after a Light property attack (Horde
+  Breaker, Cleave) uses the weapon's ordinary attack, not the Light
+  property's, so Horde Breaker's attack adds the ability modifier the Light
+  property withholds from its own attack. They no longer
+  reject every triggered use fill, and their invalid-fill messages are now
+  the attack procedure's.
 
 - Brutal Strike's effect and Grappler's Punch and Grab are now Triggered Uses
   at the attack's hit, offered with the `triggeredUseDecision` hole beside

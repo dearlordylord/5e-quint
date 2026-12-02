@@ -23,6 +23,7 @@ import {
   offHandAttackPrerequisiteMet,
 } from "./attack-damage-apply.ts";
 import { resolveSelectedAttackProcedure } from "./attack-main.ts";
+import { clearPendingAttackRollMissToHitReplacementSelection } from "./statblock-attacks.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -115,7 +116,8 @@ function resolveBonusActionAttack(
 
 /**
  * The Bonus Action attack's cost: the Bonus Action, and its ammunition once
- * the attack is made.
+ * the attack is made. Like every attack's spend, it ends the attack's pending
+ * miss-to-hit replacement selection.
  */
 function spendBonusActionAttack(
   state: BattleState,
@@ -124,14 +126,18 @@ function spendBonusActionAttack(
   timing: { readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll" },
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
   const spent = spendOffHandBonusAction(state);
-  if (spent.tag === "invalid" || timing.kind !== "acceptedAttack") {
-    return spent;
-  }
-  const nextState = spendAmmunitionForAcceptedAttack({
-    state: spent.state,
-    actorId,
-    attack,
-  });
+  if (spent.tag === "invalid") return spent;
+  const spentState = {
+    ...spent.state,
+    currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
+      spent.state.currentTurnResources,
+      actorId,
+    ),
+  };
+  const nextState =
+    timing.kind === "acceptedAttack"
+      ? spendAmmunitionForAcceptedAttack({ state: spentState, actorId, attack })
+      : spentState;
   return {
     tag: "resolved",
     state: nextState,

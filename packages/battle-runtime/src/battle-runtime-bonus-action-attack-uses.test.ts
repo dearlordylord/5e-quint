@@ -8,12 +8,14 @@ import { battleObjectId } from "./identity.ts";
 import {
   attackRollFill,
   battleId,
+  battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
   characterBonusAttackSubjectForTest,
   characterSeed,
   fighterAttackSubject,
   fighterId,
   goblinId,
+  grapplerUnitRefs,
   monksFocusResource,
   requireHole,
   requireResolved,
@@ -124,6 +126,64 @@ describe("Bonus Action attacks run the attack's Outcome Points", () => {
       "rolledDice",
     );
     expect(damage).toMatchObject({ kind: "rolledDice" });
+  });
+
+  // SRD 5.2.1 feats.md, Grappler: "Punch and Grab. When you hit a creature
+  // with an Unarmed Strike as part of the Attack action on your turn, you can
+  // use both the Damage and the Grapple option." A Bonus Action attack is not
+  // part of the Attack action.
+  test("a Martial Arts Bonus Unarmed Strike does not offer Punch and Grab", () => {
+    const martialArts = unitLibrary.requireUnit("monk_martial_arts");
+    const state = startBattleRight({
+      battleId: battleId("bonus-unarmed-strike-no-punch-and-grab"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "monk", level: 5 }],
+          attack: null,
+          unarmedStrike: testUnarmedStrikeDieAttack(),
+          selectedLoadout: {},
+          unitFeatures: [
+            characterBattleFeatureInitForTest(martialArts, [
+              { className: "monk", level: classLevel(5) },
+            ]),
+          ],
+          characterUnitRefs: [
+            supportedBattleUnitRef(martialArts),
+            ...grapplerUnitRefs(),
+          ],
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const subject = characterBonusAttackSubjectForTest(
+      state,
+      fighterId,
+      "martialArtsUnarmedStrike",
+    );
+    const target = requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
+    );
+    const roll = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [targetFill(target, goblinId)],
+      }),
+      "attackRoll",
+    );
+    const afterHit = resolveBattleSubject({
+      state,
+      subject,
+      fills: [targetFill(target, goblinId), attackRollFill(roll, HIT)],
+    });
+    if (afterHit.tag !== "needsHoles") {
+      throw new Error(`Expected needsHoles, got ${afterHit.tag}.`);
+    }
+    expect(
+      battleResolutionHolesForTest(afterHit).map((hole) => hole.kind),
+    ).toEqual(["rolledDice"]);
   });
 
   test("a Light Property Bonus Action Attack with a Monk weapon offers Stunning Strike at its hit", () => {

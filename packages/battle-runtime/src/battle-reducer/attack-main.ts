@@ -43,6 +43,7 @@ import {
   attackDamageDispositionHole,
   attackDamageHole,
   damageDispositionFillValidation,
+  offHandWeaponOrdinaryAttackOption,
 } from "./attack-damage-apply.ts";
 import {
   ATTACK_ROLL_REQUIRED_BEFORE_DAMAGE_MESSAGE,
@@ -3495,11 +3496,44 @@ function resolveAdditionalWeaponAttackDecisionForFamily(
     })),
     Match.exhaustive,
   );
-  return {
-    tag: "use",
-    attack: input.attack,
-    family,
-  };
+  const attack = additionalAttackWithSameWeapon(
+    input.state,
+    input.subject,
+    input.attack,
+  );
+  /* v8 ignore start -- @preserve -- Stale subject: the admitted Light property attack's off-hand weapon option is the one the follow-up replaces. */
+  if (attack === undefined) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.state,
+        "staleSubject",
+        messages.requiresWeapon,
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  return { tag: "use", attack, family };
+}
+
+/**
+ * The weapon option of another attack with the same weapon. After a Light
+ * property extra attack it is the off-hand weapon's ordinary option, since
+ * the Light property's rule on the ability modifier is its own attack's.
+ */
+function additionalAttackWithSameWeapon(
+  state: BattleState,
+  subject: BattleAttackHostSubject,
+  attack: Extract<
+    BoundSupportedAttackActionOption,
+    { readonly kind: "weapon" }
+  >,
+):
+  | Extract<BoundSupportedAttackActionOption, { readonly kind: "weapon" }>
+  | undefined {
+  return subject.tag === "bonusAction" && subject.action === "offHandAttack"
+    ? offHandWeaponOrdinaryAttackOption(state, subject.actorId, attack)
+    : attack;
 }
 
 function additionalWeaponAttackActiveFills<
