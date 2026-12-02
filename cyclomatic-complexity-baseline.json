@@ -547,10 +547,13 @@
     },
     "packages/battle-runtime/src/companion-lifecycle.ts": {
       "module/binding:admitCompanionToBattle": 9,
-      "module/binding:castResolvedSpawnedCompanion": 12,
-      "module/binding:castWildCompanion": 13,
+      "module/binding:applyFamiliarForm": 10,
+      "module/binding:embodyFamiliarForm": 13,
       "module/binding:selectedStoredFormStatBlockId": 9,
       "module/binding:spendWildCompanionCost": 10
+    },
+    "packages/battle-runtime/src/companion-presentation.ts": {
+      "module/binding:castRetainedSpawnedCompanionRuntime": 12
     },
     "packages/battle-runtime/src/domain-value-equality.ts": {
       "module/binding:sameDomainValue": 19
@@ -698,7 +701,7 @@
       "module/binding:awakenInvocationFromSpell": 18
     },
     "packages/character-sheet-runtime/src/companions.ts": {
-      "module/binding:createRetainedFamiliarLikeCompanion": 9,
+      "module/binding:createRetainedFamiliarLikeCompanion": 10,
       "module/binding:parseStoredCharacterSheetCompanion": 9,
       "module/binding:parseStoredRetainedCompanionFormSelection": 10,
       "module/binding:parseStoredRetainedCompanionManifestation": 10,

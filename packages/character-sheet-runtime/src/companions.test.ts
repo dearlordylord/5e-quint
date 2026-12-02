@@ -409,6 +409,53 @@ describe("Character Sheet runtime / companions", () => {
         },
       },
     });
+    const slot = characterSheetCompanion(retained);
+    if (
+      slot.tag !== "retainedOneAtATime" ||
+      slot.companion.manifestation.tag !== "embodiedOutsideBattle"
+    )
+      throw new Error("Expected the embodied Pact familiar.");
+    const dismissed = requireSuccess(
+      replaceCharacterSheetCompanion({
+        sheet: retained,
+        companion: {
+          ...slot,
+          companion: {
+            ...slot.companion,
+            manifestation: {
+              ...slot.companion.manifestation,
+              tag: "temporarilyDismissed",
+            },
+          },
+        },
+      }),
+    );
+    const changed = requireSuccess(
+      createRetainedFamiliarLikeCompanion({
+        sheet: dismissed,
+        unitLibrary,
+        statBlockCatalog,
+        companionId: slot.companion.companionId,
+        source: {
+          tag: "invocationSpellAccess",
+          spellId: authoredUnitId("find_familiar"),
+        },
+        selectedForm: { tag: "normalNamedForm", formId: "rat" },
+        creatureTypeOverrideChoiceId: "fey",
+      }),
+    );
+    expect(characterSheetCompanion(changed)).toMatchObject({
+      tag: "retainedOneAtATime",
+      companion: {
+        companionId: slot.companion.companionId,
+        protocol: slot.companion.protocol,
+        manifestation: {
+          tag: "temporarilyDismissed",
+          resolvedStatBlockId: "stat_block_rat",
+          selectedForm: { tag: "normalNamedForm", formId: "rat" },
+        },
+      },
+    });
   });
 
   test("creates a Wild Companion and spends one Wild Shape use", () => {

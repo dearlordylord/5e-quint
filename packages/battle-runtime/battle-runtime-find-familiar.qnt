@@ -60,22 +60,11 @@ module battleRuntimeFindFamiliar {
             reactionAvailable: present.reactionAvailable,
           })
         } else prior
-      | TemporarilyDismissedFindFamiliar(absent) =>
-        if (not(spawnedCompanionIdentityAdmitted(owner == familiar, ordinaryCombatants.contains(familiar)))) prior
-        else
-          PresentFindFamiliar({
-            owner: owner,
-            familiar: familiar,
-            identity: absent.identity,
-            protocol: OrdinaryFamiliarLikeOneAtATime,
-            form: form,
-            creatureTypeOverride: creatureTypeOverride,
-            initiative: initiative,
-            placement: FindFamiliarUnoccupiedSpaceWithinSpellRange,
-            reactionAvailable: absent.reactionAvailable,
-          })
+      | TemporarilyDismissedFindFamiliar(_) => prior
       | DisappearedAtZeroHitPointsFindFamiliar(absent) =>
-        if (not(spawnedCompanionIdentityAdmitted(owner == familiar, ordinaryCombatants.contains(familiar)))) prior
+        if (owner != absent.owner or not(spawnedCompanionIdentityAdmitted(
+          owner == familiar, ordinaryCombatants.contains(familiar),
+        ))) prior
         else
           PresentFindFamiliar({
             owner: owner,
@@ -103,6 +92,22 @@ module battleRuntimeFindFamiliar {
             reactionAvailable: true,
           })
     }
+
+  pure def adoptDismissedFindFamiliarForm(
+    prior: FindFamiliarLifecycle,
+    owner: Actor,
+    form: FindFamiliarForm,
+    creatureTypeOverride: FindFamiliarCreatureTypeOverride
+  ): FindFamiliarLifecycle = match prior {
+    | TemporarilyDismissedFindFamiliar(absent) =>
+        if (absent.owner == owner) TemporarilyDismissedFindFamiliar({
+          ...absent,
+          protocol: OrdinaryFamiliarLikeOneAtATime,
+          form: form,
+          creatureTypeOverride: creatureTypeOverride,
+        }) else prior
+    | _ => prior
+  }
 
   pure def admitRetainedFindFamiliarLifecycle(
     prior: FindFamiliarLifecycle,

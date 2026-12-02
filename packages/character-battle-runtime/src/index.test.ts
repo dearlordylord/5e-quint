@@ -96,6 +96,8 @@ import {
   initiativeScore,
   KNOCKED_OUT_UNCONSCIOUS,
   parseCharacterBattleClassLevels,
+  projectAuthoredStatBlock,
+  reappearTemporarilyDismissedSpawnedCompanion,
   resolveBattleSubject,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
@@ -103,6 +105,8 @@ import {
   startBattle,
   settleBattleRuntimeTransaction,
   snapshotBattle,
+  statBlockProjectionIssuesForActor,
+  temporarilyDismissSpawnedCompanion,
   battleTablePositionId,
 } from "@dnd/battle-runtime";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
@@ -5293,55 +5297,224 @@ describe("Character Sheet battle handoff", () => {
     });
   });
 
-  test("recasting a temporarily dismissed retained companion carries clamped Hit Points (A47)", () => {
-    const sheet = retainedOrdinaryCompanionSheet({
-      characterIdValue: "character:retained-recast-dismissed",
-      companionIdValue: "companion:recast-dismissed",
-      selectedForm: { tag: "normalNamedForm", formId: "cat" },
-      currentHp: Hp(2),
-      tempHp: Hp(1),
-    });
-    const dismissed = retainedCompanionSheetWithManifestation(
-      sheet,
-      (manifestation) => {
-        if (manifestation.tag === "disappearedAtZeroHitPoints") {
-          throw new Error("Expected embodied retained companion fixture.");
-        }
-        return {
-          ...manifestation,
-          tag: "temporarilyDismissed",
-        };
-      },
-    );
-
-    const recast = expectSuccess(
-      createRetainedFamiliarLikeCompanion({
-        sheet: dismissed,
-        unitLibrary,
-        statBlockCatalog,
-        companionId: retainedCompanionId("companion:recast-dismissed"),
-        source: {
-          tag: "ritualSpell",
-          spellId: authoredUnitId("find_familiar"),
+  test.each(["dismissed on Sheet", "Bat dismissed in Battle"] as const)(
+    "recasting a temporarily dismissed familiar preserves its return identity (A47, %s)",
+    (entry) => {
+      const sheet = retainedOrdinaryCompanionSheet({
+        characterIdValue: "character:retained-recast-dismissed",
+        companionIdValue: "companion:recast-dismissed",
+        selectedForm: { tag: "normalNamedForm", formId: "cat" },
+        currentHp: Hp(2),
+        tempHp: Hp(1),
+      });
+      const dismissed = retainedCompanionSheetWithManifestation(
+        sheet,
+        (manifestation) => {
+          if (manifestation.tag === "disappearedAtZeroHitPoints") {
+            throw new Error("Expected embodied retained companion fixture.");
+          }
+          return {
+            ...manifestation,
+            tag: "temporarilyDismissed",
+          };
         },
-        selectedForm: { tag: "normalNamedForm", formId: "bat" },
-        creatureTypeOverrideChoiceId: "fey",
-      }),
-    );
+      );
 
-    expect(characterSheetCompanion(recast)).toMatchObject({
-      tag: "retainedOneAtATime",
-      companion: {
-        companionId: "companion:recast-dismissed",
-        manifestation: {
-          tag: "embodiedOutsideBattle",
+      const recast = expectSuccess(
+        createRetainedFamiliarLikeCompanion({
+          sheet: dismissed,
+          unitLibrary,
+          statBlockCatalog,
+          companionId: retainedCompanionId("companion:recast-dismissed"),
+          source: {
+            tag: "spellSlotSpellCast",
+            spellId: authoredUnitId("find_familiar"),
+            spellLevel: spellSlotLevel(1),
+          },
           selectedForm: { tag: "normalNamedForm", formId: "bat" },
-          resolvedStatBlockId: "stat_block_bat",
-          hitPoints: { currentHp: 1, tempHp: 1 },
+          creatureTypeOverrideChoiceId: "fey",
+        }),
+      );
+
+      expect(characterSheetCompanion(recast)).toMatchObject({
+        tag: "retainedOneAtATime",
+        companion: {
+          companionId: "companion:recast-dismissed",
+          manifestation: {
+            tag: "temporarilyDismissed",
+            selectedForm: { tag: "normalNamedForm", formId: "bat" },
+            resolvedStatBlockId: "stat_block_bat",
+            hitPoints: { currentHp: 1, tempHp: 1 },
+          },
         },
-      },
-    });
-  });
+      });
+      expect(characterSheetSpellSlots(recast)).toContainEqual({
+        spellLevel: 1,
+        count: 2,
+        expended: 1,
+      });
+
+      const ownerId = combatantId("dismissed-owner");
+      const reservedId = combatantId("dismissed-companion");
+      const owner = expectSuccess(
+        characterSheetBattleInit({
+          sheet: recast,
+          unitLibrary,
+          statBlockCatalog,
+          combatantId: ownerId,
+          displayName: "Owner",
+          initiative: initiativeScore(12),
+          ammunitionStocks: [],
+        }),
+      );
+      const started = expectSuccess(
+        startBattle({
+          battleId: battleId("dismissed-form-change"),
+          combatants: [owner],
+        }),
+      );
+      const battleSheet =
+        entry === "Bat dismissed in Battle"
+          ? retainedCompanionSheetWithManifestation(recast, (manifestation) => {
+              if (manifestation.tag !== "temporarilyDismissed")
+                throw new Error("Expected the pocket Bat before Battle setup.");
+              return { ...manifestation, tag: "embodiedOutsideBattle" };
+            })
+          : recast;
+      const admitted = expectSuccess(
+        admitCharacterSheetCompanionToBattle({
+          sheet: battleSheet,
+          session: started,
+          unitLibrary,
+          statBlockCatalog,
+          ownerCombatantId: ownerId,
+          companionCombatantId: reservedId,
+          ammunitionStocks: [],
+          ...(entry === "Bat dismissed in Battle"
+            ? {
+                initiative: initiativeScore(10),
+                placement: { kind: "unoccupiedSpaceWithinSpellRange" as const },
+              }
+            : {}),
+        }),
+      );
+      let pocket = admitted;
+      if (entry === "Bat dismissed in Battle") {
+        expect(
+          battleCreaturePresentationDisplayName(
+            admitted.state,
+            admitted.context,
+            reservedId,
+          ),
+        ).toBe("Bat");
+        const dismissal = temporarilyDismissSpawnedCompanion({
+          state: admitted.state,
+          casterId: ownerId,
+        });
+        expect(dismissal.tag).toBe("resolved");
+        if (dismissal.tag !== "resolved") return;
+        expect(dismissal.state.companions.get(ownerId)).toMatchObject({
+          status: "temporarilyDismissed",
+          resolvedStatBlockId: "stat_block_bat",
+          reappearanceCombatantId: reservedId,
+        });
+        const nextTurn = endTurn({ state: dismissal.state, actorId: ownerId });
+        expect(nextTurn.tag).toBe("resolved");
+        if (nextTurn.tag !== "resolved") return;
+        pocket = battleRuntimeSessionForTest({
+          state: nextTurn.state,
+          context: admitted.context,
+        });
+        expect(pocket.context.statBlocks.get(reservedId)?.displayName).toBe(
+          "Bat",
+        );
+      } else {
+        expect(pocket.context.statBlocks.has(reservedId)).toBe(false);
+      }
+      const spell = unitLibrary.requireUnit("find_familiar");
+      if (spell.kind !== "spell")
+        throw new Error("Expected a Find Familiar spell fixture.");
+      const eligibility = spawnedCompanionFormEligibilityForSpell(spell);
+      if (eligibility === null)
+        throw new Error("Expected familiar form eligibility.");
+      const changed = castRetainedSpawnedCompanionRuntime({
+        session: pocket,
+        casterId: ownerId,
+        catalog: statBlockCatalog,
+        eligibility,
+        selection: { tag: "normalNamedForm", formId: "rat" },
+        creatureTypeOverrideChoiceId: "celestial",
+      });
+      expect(changed.tag).toBe("resolved");
+      if (changed.tag !== "resolved") return;
+      expect(changed.session.state.combatants.has(reservedId)).toBe(false);
+      expect(changed.snapshot.turnOrder).toEqual([ownerId]);
+      expect(changed.session.state.companions.get(ownerId)).toMatchObject({
+        status: "temporarilyDismissed",
+        reappearanceCombatantId: reservedId,
+        resolvedStatBlockId: "stat_block_rat",
+        creatureTypeOverride: "celestial",
+        hitPoints: { currentHp: 1, tempHp: 1 },
+      });
+      const settled = expectSuccess(
+        settleCharacterSheetFromBattle({
+          sheet: battleSheet,
+          battleSession: changed.session,
+          combatantId: ownerId,
+          unitLibrary,
+          statBlockCatalog,
+        }),
+      );
+      expect(characterSheetCompanion(settled)).toMatchObject({
+        tag: "retainedOneAtATime",
+        companion: {
+          companionId: "companion:recast-dismissed",
+          manifestation: {
+            tag: "temporarilyDismissed",
+            selectedForm: { tag: "normalNamedForm", formId: "rat" },
+            resolvedStatBlockId: "stat_block_rat",
+            creatureTypeOverride: "celestial",
+            hitPoints: { currentHp: 1, tempHp: 1 },
+          },
+        },
+      });
+      const recalled = reappearTemporarilyDismissedSpawnedCompanion({
+        state: changed.session.state,
+        casterId: ownerId,
+        catalog: {
+          getStatBlock: (id) =>
+            Option.map(
+              statBlockCatalog.getStatBlock(id),
+              (record) =>
+                expectSuccess(projectAuthoredStatBlock(record)).runtime,
+            ),
+        },
+        initiative: initiativeScore(14),
+        placement: { kind: "unoccupiedSpaceWithin30Feet" },
+      });
+      expect(recalled.tag).toBe("resolved");
+      if (recalled.tag !== "resolved") return;
+      expect(recalled.state.companions.get(ownerId)).toMatchObject({
+        status: "present",
+        combatantId: reservedId,
+        creatureTypeOverride: "celestial",
+      });
+      expect(
+        battleCreaturePresentationDisplayName(
+          recalled.state,
+          changed.session.context,
+          reservedId,
+        ),
+      ).toBe("Rat");
+      expect(
+        statBlockProjectionIssuesForActor(
+          recalled.state,
+          changed.session.context,
+          reservedId,
+        ),
+      ).not.toBeNull();
+    },
+  );
 
   test("recasting a retained companion disappeared at 0 Hit Points mints fresh form Hit Points (A47)", () => {
     const sheet = retainedOrdinaryCompanionSheet({
