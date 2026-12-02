@@ -138,7 +138,7 @@ describe("save-gate helper admission boundaries", () => {
         count: {
           kind: "linear",
           base: 2,
-          baseLevel: 2,
+          baseLevel: spellSlotLevel(2),
           perSlotAboveBase: 1,
         },
       },
@@ -147,7 +147,7 @@ describe("save-gate helper admission boundaries", () => {
         count: {
           kind: "linear",
           base: 1,
-          baseLevel: 1,
+          baseLevel: spellSlotLevel(1),
           perSlotAboveBase: 1,
         },
       },
@@ -156,7 +156,7 @@ describe("save-gate helper admission boundaries", () => {
         count: {
           kind: "linear",
           base: 1,
-          baseLevel: 2,
+          baseLevel: spellSlotLevel(2),
           perSlotAboveBase: 2,
         },
       },
@@ -223,7 +223,7 @@ describe("save-gate helper admission boundaries", () => {
       count: {
         kind: "linear",
         base: 1,
-        baseLevel: 2,
+        baseLevel: spellSlotLevel(2),
         perSlotAboveBase: 1,
       },
       targetKinds: ["object"],

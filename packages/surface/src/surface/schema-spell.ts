@@ -203,7 +203,7 @@ export const SPELL_SLOT_LEVELS = [
 export const SpellLevelSchema = Schema.Literals(
   STAT_BLOCK_REACTION_SPELL_LEVELS,
 );
-export const SpellSlotLevelSchema = Schema.Literals(SPELL_SLOT_LEVELS);
+export const SpellSlotLevelSchema = CheckedSpellSlotLevel;
 const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
 );

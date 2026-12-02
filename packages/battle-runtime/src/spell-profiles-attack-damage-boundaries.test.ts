@@ -1,3 +1,4 @@
+import { spellSlotLevel } from "@dnd/shared/types";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
 import { proficiencyBonus } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -720,7 +721,7 @@ function eldritchBlastBoundaryCases(): readonly BoundaryCase[] {
                 kind: "linear",
                 base: 1,
                 perSlotAboveBase: 1,
-                baseLevel: 1,
+                baseLevel: spellSlotLevel(1),
               },
             },
           },

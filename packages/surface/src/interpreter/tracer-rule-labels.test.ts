@@ -265,7 +265,7 @@ describe("Surface trace rule labels", () => {
       describeScaling({
         kind: "linear",
         base: 2,
-        baseLevel: 1,
+        baseLevel: spellSlotLevel(1),
         perSlotAboveBase: 1,
       }),
     ).toBe("2 + 1 per slot above 1");

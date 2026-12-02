@@ -166,7 +166,12 @@ describe("SR-04 save-gate helper contracts", () => {
   test("retains only supported linear target-count facts and scales them", () => {
     const valid = {
       mode: "choose_up_to",
-      count: { kind: "linear", base: 1, baseLevel: 2, perSlotAboveBase: 1 },
+      count: {
+        kind: "linear",
+        base: 1,
+        baseLevel: spellSlotLevel(2),
+        perSlotAboveBase: 1,
+      },
     } satisfies TargetSelection;
     expect(saveGateTargetCountFactsFromSelection(valid, 2)).toEqual({
       base: PositiveInteger(1),
@@ -204,7 +209,7 @@ describe("SR-04 save-gate helper contracts", () => {
       saveGateTargetCountFactsFromSelection(
         {
           ...valid,
-          count: { ...valid.count, baseLevel: 1 },
+          count: { ...valid.count, baseLevel: spellSlotLevel(1) },
         },
         2,
       ),

@@ -1,3 +1,4 @@
+import { spellSlotLevel } from "@dnd/shared/types";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { requireCharacterSpellProcedureRefForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-SPELL-SCORCHING-RAY scorching_ray
@@ -178,7 +179,7 @@ describe("L12G-SPELL-SCORCHING-RAY deterministic Scorching Ray admission", () =>
         count: {
           kind: "linear",
           base: 2,
-          baseLevel: 2,
+          baseLevel: spellSlotLevel(2),
           perSlotAboveBase: 1,
         },
       }),
@@ -189,7 +190,7 @@ describe("L12G-SPELL-SCORCHING-RAY deterministic Scorching Ray admission", () =>
         count: {
           kind: "linear",
           base: 3,
-          baseLevel: 2,
+          baseLevel: spellSlotLevel(2),
           perSlotAboveBase: 2,
         },
       }),
@@ -199,7 +200,7 @@ describe("L12G-SPELL-SCORCHING-RAY deterministic Scorching Ray admission", () =>
         count: {
           kind: "linear",
           base: 3,
-          baseLevel: 2,
+          baseLevel: spellSlotLevel(2),
           perSlotAboveBase: 1,
         },
       }),

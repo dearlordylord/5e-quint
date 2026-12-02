@@ -1,5 +1,5 @@
 import { Array as Arr, Order, Schema } from "effect";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { ReadonlyNonEmptyArray, SpellSlotLevel } from "@dnd/shared/types";
 import {
   CREATURE_TYPES as SHARED_CREATURE_TYPES,
   SURFACE_CONDITIONS,
@@ -161,7 +161,7 @@ export type SlotScaling<T> = {
   readonly kind: "linear";
   readonly base: T;
   readonly perSlotAboveBase: T;
-  readonly baseLevel: number;
+  readonly baseLevel: SpellSlotLevel;
 };
 
 export type RollKind = Schema.Schema.Type<typeof SurfaceSchema.RollKindSchema>;

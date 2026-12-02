@@ -1,3 +1,4 @@
+import { spellSlotLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import earthquakeInput from "../../content/earthquake.json";
@@ -241,7 +242,7 @@ describe("Surface trace effect scaling", () => {
             kind: "linear",
             base: 1,
             perSlotAboveBase: 1,
-            baseLevel: 1,
+            baseLevel: spellSlotLevel(1),
           },
         },
       },

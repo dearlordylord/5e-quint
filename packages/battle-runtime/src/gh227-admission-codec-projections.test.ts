@@ -149,7 +149,12 @@ describe("GitHub #227 admission and projection boundaries", () => {
     };
     const linearMany: TargetSelection = {
       mode: "choose_up_to",
-      count: { kind: "linear", base: 2, perSlotAboveBase: 1, baseLevel: 1 },
+      count: {
+        kind: "linear",
+        base: 2,
+        perSlotAboveBase: 1,
+        baseLevel: spellSlotLevel(1),
+      },
       repeatsAllowed: true,
       targetKinds: ["creature"],
     };

@@ -24,6 +24,7 @@ import {
   SixAbilityScoresSchema,
   ShapeShiftKnownFormsRosterSourceSchema,
   StatBlockValueSchema,
+  TargetCountSlotScalingSchema,
   TriggeredReactionMechanicsSchema,
   WrittenIllusionMechanicsSchema,
 } from "./schema-spell.ts";
@@ -32,6 +33,21 @@ const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface spell schema readers", () => {
+  test("checks the base slot level of target-count scaling", () => {
+    const scaling = {
+      kind: "linear",
+      base: 2,
+      perSlotAboveBase: 1,
+      baseLevel: 9,
+    };
+    expect(decode(TargetCountSlotScalingSchema, scaling)).toEqual(scaling);
+    for (const baseLevel of [-1, 0, 1.5, 10]) {
+      expect(() =>
+        decode(TargetCountSlotScalingSchema, { ...scaling, baseLevel }),
+      ).toThrow();
+    }
+  });
+
   test("keeps challenge rating tiers in the authored challenge rating domain", () => {
     const decodeRatings = Schema.decodeUnknownSync(
       ShapeShiftKnownFormsRosterSourceSchema.fields.maxChallengeRating,
