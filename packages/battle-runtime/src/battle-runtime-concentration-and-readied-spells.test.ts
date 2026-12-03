@@ -26,6 +26,7 @@ import {
   damageRollFill,
   damageRollFillWithGroups,
   discoverBattleActCandidates,
+  discoverBattleActs,
   endTurn,
   expendedLevelOneSlots,
   findAct,
@@ -36,6 +37,7 @@ import {
   requireCharacterSpellProcedureRefForTest,
   requireHole,
   requireResolved,
+  Result,
   resolveBattleConcentrationDamage,
   resolveBattleSubject,
   savingThrowOutcomeFill,
@@ -47,11 +49,33 @@ import {
   spellTargetAllocationFill,
   startBattleSessionRight,
   statBlockCreatureInit,
+  statBlockRecord,
+  supportedBattleUnitRef,
   targetFill,
+  unitLibrary,
   wizardId,
   wizardSpellcasting,
   wizardVsSkeletonBattle,
 } from "./battle-runtime.test-support.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./index.ts";
+import {
+  spellCasterId,
+  spellTargetId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  requireCombatant,
+  requireHole as requireInitialHole,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { statBlockAttackDamageSelectionUsesOnlyComponentNotation } from "./stat-block-attack-damage-selection.ts";
+import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  damageTypeChoiceFill,
+  knownWillingSpellTargetFill,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 function readiedSpellProcedureRef(state: BattleState) {
   const readied = state.readiedSpells.get(wizardId);
@@ -389,6 +413,169 @@ describe("battle runtime: Concentration and readied spells", () => {
       }).combatants.get(wizardId)?.concentration,
     ).toBeNull();
   });
+
+  test.each([
+    {
+      spellId: "hunters_mark",
+      slot: 1,
+      procedure: "markedDamageRider",
+      protectedFromDamage: true,
+    },
+    {
+      spellId: "protection_from_energy",
+      slot: 3,
+      procedure: "chosenDamageResistance",
+      protectedFromDamage: false,
+    },
+  ] as const)(
+    "Relentless Hunter applies to damage Concentration using $spellId",
+    ({ spellId, slot, procedure, protectedFromDamage }) => {
+      const session = spellBattle({
+        casterClassLevels: [{ className: "ranger", level: 13 }],
+        casterUnitRefs: [
+          supportedBattleUnitRef(
+            unitLibrary.requireUnit("ranger_relentless_hunter"),
+          ),
+        ],
+        preparedSpells: [
+          spellRecord("hunters_mark"),
+          spellRecord("protection_from_energy"),
+        ],
+        spellSlots: [
+          { spellLevel: 1, count: 4 },
+          { spellLevel: 2, count: 3 },
+          { spellLevel: 3, count: 3 },
+          { spellLevel: 4, count: 1 },
+        ],
+        targetStatBlock: statBlockRecord(),
+      });
+      const procedureRef = requireCharacterSpellProcedureRefForTest(
+        session,
+        spellCasterId,
+        spellSlotInvocationRef(spellId, slot, procedure),
+      );
+      const cast = discoverBattleActs(session).find(
+        ({ subject }) =>
+          (subject.tag === "actionSpell" ||
+            subject.tag === "bonusActionSpell") &&
+          subject.procedureRef === procedureRef,
+      );
+      if (cast === undefined) throw new Error(`Expected cast of ${spellId}.`);
+      const target = requireInitialHole(cast.initialHoles, "targetChoice");
+      const castFills = protectedFromDamage
+        ? [spellTargetFill(target, spellId, spellCasterId, spellTargetId)]
+        : [
+            knownWillingSpellTargetFill(
+              target,
+              spellId,
+              spellCasterId,
+              spellCasterId,
+            ),
+            damageTypeChoiceFill(
+              requireInitialHole(cast.initialHoles, "damageTypeChoice"),
+              "fire",
+            ),
+          ];
+      const castState = requireResolved(
+        resolveBattleSubject({
+          state: session.state,
+          subject: cast.subject,
+          fills: castFills,
+        }),
+      ).state;
+      const retained = Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          battleRuntimeSessionForTest({
+            state: castState,
+            context: session.context,
+          }),
+          null,
+        ),
+      );
+      const restored = Result.getOrThrow(
+        restoreBattleRuntimeContinuation(retained),
+      ).session;
+      const before = requireCombatant(restored.state, spellCasterId);
+      const concentration = {
+        sourceProcedureRef: procedureRef,
+        effectKind: "spellEffect",
+      };
+      expect(before.concentration).toEqual(concentration);
+      const afterDirectDamage = resolveBattleConcentrationDamage({
+        state: restored.state,
+        combatantId: spellCasterId,
+        damageAmount: 5,
+        savingThrowSucceeded: false,
+      });
+      expect(
+        requireCombatant(afterDirectDamage, spellCasterId).concentration,
+      ).toEqual(protectedFromDamage ? concentration : null);
+
+      const state = requireResolved(
+        endTurn({ state: restored.state, actorId: spellCasterId }),
+      ).state;
+      const subject = discoverBattleActs(
+        battleRuntimeSessionForTest({ state, context: restored.context }),
+      ).find(
+        ({ presentation, subject }) =>
+          presentation.kind === "attack" &&
+          presentation.name === "Scimitar" &&
+          subject.tag === "action" &&
+          subject.action === "attack" &&
+          subject.actorId === spellTargetId &&
+          subject.statBlockDamageSelection !== undefined &&
+          statBlockAttackDamageSelectionUsesOnlyComponentNotation(
+            subject.statBlockDamageSelection,
+            "rolled",
+          ),
+      )?.subject;
+      if (subject?.tag !== "action" || subject.action !== "attack") {
+        throw new Error("Expected the goblin's rolled Scimitar attack.");
+      }
+      const attackTarget = attackInitialTargetHole(state, subject);
+      const roll = attackRollHoleAfterTarget(
+        state,
+        attackTarget,
+        subject,
+        spellCasterId,
+      );
+      const rolled = { total: 18, naturalD20: 14 };
+      const damage = attackDamageHoleAfterHit(
+        state,
+        attackTarget,
+        roll,
+        rolled,
+        subject,
+        spellCasterId,
+      );
+      const fills = [
+        targetFill(attackTarget, spellCasterId),
+        attackRollFill(roll, rolled),
+        damageRollFill(damage, 3),
+      ];
+      const incoming = resolveBattleSubject({ state, subject, fills });
+      const after = protectedFromDamage
+        ? requireResolved(incoming)
+        : requireResolved(
+            resolveBattleSubject({
+              state,
+              subject,
+              fills: [
+                ...fills,
+                concentrationSavingThrowFill(
+                  requireHole(incoming, "concentrationSavingThrow"),
+                  false,
+                ),
+              ],
+            }),
+          );
+      const ranger = requireCombatant(after.state, spellCasterId);
+      expect(ranger.hp).toBe(Number(before.hp) - 5);
+      expect(ranger.concentration).toEqual(
+        protectedFromDamage ? concentration : null,
+      );
+    },
+  );
 
   test("attack damage requests and consumes a Concentration save for a readied spell", () => {
     const session = startBattleSessionRight({

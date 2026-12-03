@@ -366,7 +366,8 @@ export function resolveBattleConcentrationDamage(input: {
     combatant?.concentration === null ||
     combatant === undefined ||
     input.damageAmount <= 0 ||
-    input.savingThrowSucceeded
+    input.savingThrowSucceeded ||
+    spellConcentrationIsProtectedFromDamage(combatant)
   ) {
     return input.state;
   }
