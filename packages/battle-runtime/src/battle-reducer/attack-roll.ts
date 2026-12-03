@@ -1784,24 +1784,43 @@ export function extendSavingThrowOngoingFeatures(
   };
 }
 
+type AcceptedOngoingFeatureActivation = Pick<
+  NonNullable<ReturnType<typeof attackRollOngoingFeatureActivationProfile>>,
+  "procedureRef" | "execution"
+>;
+
 export function recordAttackRollOngoingFeatures(
   state: BattleState,
   attackerId: CombatantId,
   targetId: CombatantId,
-  activatedOngoingFeatureProfile: {
-    readonly procedureRef: BattleProcedureExecutionRef;
-    readonly execution: Extract<
-      UnitFeatureProcedureExecution,
-      { readonly kind: "ongoingFeature" }
-    >;
-  } | null,
+  activatedOngoingFeatureProfile: AcceptedOngoingFeatureActivation | null,
   relationshipFacts: readonly BattleAttackRollRelationshipFact[],
   hit: boolean,
 ): BattleState {
   const hitState = recordAttackRollDefenseHit(state, attackerId, targetId, hit);
-  const attacker = hitState.combatants.get(attackerId);
+  const recorded = recordCurrentTurnAttackRoll(
+    hitState,
+    attackerId,
+    activatedOngoingFeatureProfile,
+  );
+  return attackerId === currentActorId(state)
+    ? extendAttackRollOngoingFeatures(
+        recorded,
+        attackerId,
+        targetId,
+        relationshipFacts,
+      )
+    : recorded;
+}
+
+export function recordCurrentTurnAttackRoll(
+  state: BattleState,
+  attackerId: CombatantId,
+  activatedOngoingFeatureProfile: AcceptedOngoingFeatureActivation | null,
+): BattleState {
+  const attacker = state.combatants.get(attackerId);
   if (attacker === undefined || attackerId !== currentActorId(state)) {
-    return hitState;
+    return state;
   }
   const recklessAttackWhileRagingUses =
     isCharacterBattleCreatureState(attacker) &&
@@ -1817,30 +1836,24 @@ export function recordAttackRollOngoingFeatures(
       : [];
   const withActivatedOngoingFeature =
     activatedOngoingFeatureProfile === null
-      ? hitState
+      ? state
       : stateWithActiveOngoingFeatureOccurrence(
-          hitState,
+          state,
           attacker,
           attackerId,
           activatedOngoingFeatureProfile,
         );
-  const withExtendedOngoingFeatures = extendAttackRollOngoingFeatures(
-    withActivatedOngoingFeature,
-    attackerId,
-    targetId,
-    relationshipFacts,
-  );
   return {
-    ...withExtendedOngoingFeatures,
+    ...withActivatedOngoingFeature,
     currentTurnResources: {
-      ...withExtendedOngoingFeatures.currentTurnResources,
+      ...withActivatedOngoingFeature.currentTurnResources,
       attackRollMadeThisTurn: true,
       recklessAttackWhileRagingUsedThisTurn: [
-        ...withExtendedOngoingFeatures.currentTurnResources
+        ...withActivatedOngoingFeature.currentTurnResources
           .recklessAttackWhileRagingUsedThisTurn,
         ...recklessAttackWhileRagingUses.filter(
           (usage) =>
-            !withExtendedOngoingFeatures.currentTurnResources.recklessAttackWhileRagingUsedThisTurn.some(
+            !withActivatedOngoingFeature.currentTurnResources.recklessAttackWhileRagingUsedThisTurn.some(
               (existing) =>
                 existing.attackerId === usage.attackerId &&
                 existing.recklessAttackSourceKey ===

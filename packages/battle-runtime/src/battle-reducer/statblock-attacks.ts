@@ -835,30 +835,32 @@ export function eligibleAttackDamageRiders(
       ) {
         return [];
       }
+      if (profile.trigger === "rageActiveRecklessStrengthBasedAttackFirstHit") {
+        return frenzyAttackDamageRidersForBinding({
+          attacker,
+          attackerId,
+          attack,
+          profile,
+          procedureRef: binding.procedureRef,
+          frenzyDamageType,
+        });
+      }
       const damageType = selectedAttackDamageTypeForProfile({
         state,
-        attacker,
         attackerId,
         attack,
         attackRoll,
         targetId,
         targetSpatialFacts,
         profile,
-        procedureRef: binding.procedureRef,
-        frenzyDamageType,
       });
-      if (damageType === null) {
-        return [];
-      }
+      if (damageType === null) return [];
       const rider = attackDamageRiderForProfile(
         profile,
         binding.procedureRef,
         attackerId,
         damageType,
-        profile.trigger === "rageActiveRecklessStrengthBasedAttackFirstHit" &&
-          attackUsesStrengthBasedAttack(attack)
-          ? (activeRageDamageBonusForFrenzy(attacker, attack)?.damageBonus ?? 0)
-          : 0,
+        0,
       );
       return rider === null ? [] : [rider];
     },
@@ -941,9 +943,73 @@ function huntersPreyColossusSlayerRiders(input: {
   );
 }
 
+type ResolvedFrenzyDamageType = Extract<
+  FrenzyDamageTypeDecision,
+  { readonly tag: "notApplicable" | "selected" }
+>;
+
+export function frenzyAttackDamageRiders(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly attack: SupportedAttackActionOption;
+  readonly frenzyDamageType: ResolvedFrenzyDamageType;
+}): readonly AttackDamageRider[] {
+  const attacker = input.state.combatants.get(input.attackerId);
+  const choice = input.frenzyDamageType;
+  if (!isCharacterBattleCreatureState(attacker) || choice.tag !== "selected")
+    return [];
+  const binding = attacker.origin.execution.procedureBindings.find(
+    ({ procedureRef }) => procedureRef === choice.procedureRef,
+  );
+  if (
+    binding?.procedure.kind !== "unitFeature" ||
+    binding.procedure.execution.kind !== "attackDamageRider" ||
+    binding.procedure.execution.trigger !==
+      "rageActiveRecklessStrengthBasedAttackFirstHit"
+  )
+    return [];
+  return frenzyAttackDamageRidersForBinding({
+    ...input,
+    attacker,
+    profile: binding.procedure.execution,
+    procedureRef: binding.procedureRef,
+  });
+}
+
+function frenzyAttackDamageRidersForBinding(input: {
+  readonly attacker: CharacterBattleCreatureState;
+  readonly attackerId: CombatantId;
+  readonly attack: SupportedAttackActionOption;
+  readonly profile: Extract<
+    UnitFeatureProcedureExecution,
+    { readonly kind: "attackDamageRider" }
+  >;
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly frenzyDamageType: ResolvedFrenzyDamageType;
+}): readonly AttackDamageRider[] {
+  const choice = input.frenzyDamageType;
+  if (
+    choice.tag !== "selected" ||
+    choice.procedureRef !== input.procedureRef ||
+    !attackUsesStrengthBasedAttack(input.attack)
+  )
+    return [];
+  const rageDamage = activeRageDamageBonusForFrenzy(
+    input.attacker,
+    input.attack,
+  );
+  const rider = attackDamageRiderForProfile(
+    input.profile,
+    input.procedureRef,
+    input.attackerId,
+    choice.damageType,
+    rageDamage?.damageBonus ?? 0,
+  );
+  return rider === null ? [] : [rider];
+}
+
 function selectedAttackDamageTypeForProfile(input: {
   readonly state: BattleState;
-  readonly attacker: CharacterBattleCreatureState;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
   readonly attack: SupportedAttackActionOption;
@@ -952,11 +1018,6 @@ function selectedAttackDamageTypeForProfile(input: {
   readonly profile: Extract<
     UnitFeatureProcedureExecution,
     { readonly kind: "attackDamageRider" }
-  >;
-  readonly procedureRef: BattleProcedureExecutionRef;
-  readonly frenzyDamageType: Extract<
-    FrenzyDamageTypeDecision,
-    { readonly tag: "notApplicable" | "selected" }
   >;
 }): DamageType | null {
   if (input.profile.trigger === "finesseOrRangedAttackWithAdvantageOrAlly") {
@@ -975,17 +1036,6 @@ function selectedAttackDamageTypeForProfile(input: {
     return hasRequiredRollContext
       ? selectedWeaponDamage(input.attack.weapon).damageType
       : null;
-  }
-  if (
-    input.profile.trigger === "rageActiveRecklessStrengthBasedAttackFirstHit"
-  ) {
-    if (
-      input.frenzyDamageType.tag !== "selected" ||
-      input.frenzyDamageType.procedureRef !== input.procedureRef
-    ) {
-      return null;
-    }
-    return input.frenzyDamageType.damageType;
   }
   return null;
 }

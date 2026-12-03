@@ -215,6 +215,9 @@ export type OrdinaryObjectAttackFillSet = {
       { readonly kind: "attackObjectTarget" }
     >[];
   };
+  readonly frenzyDamageTypeChoice:
+    | Extract<BattleFill, { readonly kind: "damageTypeChoice" }>
+    | undefined;
   readonly attackRoll: BattleAttackRollResult | undefined;
   readonly damageRoll: BattleRolledDiceFill | undefined;
 };

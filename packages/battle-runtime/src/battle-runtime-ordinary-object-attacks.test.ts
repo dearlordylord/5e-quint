@@ -1,14 +1,25 @@
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
-import { damageAmount, difficultyClass, Hp } from "@dnd/shared/types";
+import {
+  classLevel,
+  damageAmount,
+  difficultyClass,
+  Hp,
+} from "@dnd/shared/types";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import {
+  actionSurgeResource,
+  attackInitialTargetHole,
+  attackTargetFill,
   attackRollFill,
+  attackRollHoleAfterTarget,
   battleId,
   battleProcedureExecutionRefForTest,
+  characterBattleFeatureInitForTest,
   characterSeed,
   combatantId,
   damageRollFill,
+  damageRollFillWithGroups,
   discoverBattleActCandidates,
   endTurn,
   fighterAttackSubject,
@@ -18,6 +29,9 @@ import {
   goblinId,
   goblinTurnBattle,
   longswordWeaponMasterySelections,
+  rageResource,
+  recklessAttackFeature,
+  requireCharacterUnitProcedureRefForTest,
   requireHole,
   requireNeedsHoles,
   requireOrdinaryFrontier,
@@ -26,8 +40,17 @@ import {
   savingThrowOutcomeFill,
   spellRecord,
   startBattleSessionRight,
+  statBlockCreatureInit,
+  supportedBattleUnitRef,
+  unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
 import { battleObjectId } from "./identity.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import {
@@ -483,6 +506,429 @@ describe("battle runtime: ordinary object attacks", () => {
         ),
     ).toBe(false);
   });
+
+  test.each([true, false])(
+    "the first weapon attack against an object spends the Reckless Attack opportunity (activate: %s)",
+    (activate) => {
+      const session = startBattleSessionRight({
+        battleId: battleId("battle-reckless-object-attack"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [
+              { className: "barbarian", level: 2 },
+              { className: "fighter", level: 2 },
+            ],
+            unitFeatures: [recklessAttackFeature()],
+            resources: [actionSurgeResource()],
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const { state } = session;
+      const subject = fighterAttackSubject(state, "Longsword");
+      const targetHole = attackInitialTargetHole(state, subject);
+      const objectId = battleObjectId("synthetic_reckless_target");
+      const targetFill = {
+        kind: "objectTargetChoice",
+        holeId: targetHole.holeId,
+        value: objectId,
+        spatialFacts: [
+          {
+            kind: "attackObjectTarget",
+            actorId: fighterId,
+            objectId,
+            range: { kind: "meleeReach" },
+            attackerCanSeeObject: true,
+            cover: "none",
+            armorClass: armorClass(15),
+            damageDisposition: { kind: "hitPoints", hitPoints: Hp(30) },
+          },
+        ],
+      } as const satisfies BattleFill;
+      const roll = requireHole(
+        resolveBattleSubject({ state, subject, fills: [targetFill] }),
+        "attackRoll",
+      );
+      const reckless = requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        "barbarian_reckless_attack",
+      );
+      if (!("attack" in roll)) {
+        throw new Error("Expected an ordinary weapon attack roll hole.");
+      }
+      expect(roll.ongoingFeatureActivations).toEqual([
+        { procedureRef: reckless, rollMode: "advantage" },
+      ]);
+      const withReckless = attackRollFill(roll, {
+        total: 18,
+        naturalD20: 13,
+        rollMode: "advantage",
+        activatedOngoingFeatureProcedureRef: reckless,
+      });
+      const rollFill = activate
+        ? withReckless
+        : attackRollFill(roll, { total: 18, naturalD20: 13 });
+      const pending = requireNeedsHoles(
+        resolveBattleSubject({ state, subject, fills: [targetFill, rollFill] }),
+      );
+      const occurrence = (battle: typeof state) =>
+        battle.combatants
+          .get(fighterId)
+          ?.activeOngoingFeatureOccurrences.get(reckless);
+      expect(pending.state.currentTurnResources.attackRollMadeThisTurn).toBe(
+        true,
+      );
+      if (activate) {
+        expect(occurrence(pending.state)).toMatchObject({
+          kind: "turnBoundary",
+        });
+      } else {
+        expect(occurrence(pending.state)).toBeUndefined();
+      }
+      const damage = damageRollFill(requireHole(pending, "rolledDice"), 4);
+      const staged = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: {
+          kind: "ordinarySubject",
+          subject,
+          fills: [targetFill, rollFill],
+        },
+      });
+      if (staged.tag !== "needsHoles")
+        throw new Error("Expected the pending object damage transaction.");
+      const retained = Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          staged.resolution.session,
+          staged.transaction,
+        ),
+      );
+      const savedSession = retained.sessions[retained.currentSession];
+      if (savedSession === undefined || retained.pending === null)
+        throw new Error("Expected the pending object attack archive.");
+      expect(savedSession.state.subjectResolutionPhase).toEqual({
+        kind: "subjectSelection",
+      });
+      const acceptedPhase = pending.state.subjectResolutionPhase;
+      if (
+        acceptedPhase.kind !== "subjectContinuation" ||
+        acceptedPhase.acceptedOrdinaryObjectAttackRoll === undefined
+      )
+        throw new Error("Expected the admitted object attack roll phase.");
+      const forgedPhase = {
+        ...acceptedPhase,
+        acceptedOrdinaryObjectAttackRoll: {
+          ...acceptedPhase.acceptedOrdinaryObjectAttackRoll,
+          effectiveRoll: attackRollFill(roll, { total: 25, naturalD20: 20 })
+            .value,
+        },
+      };
+      const forgedCurrentSession = retained.sessions.length;
+      const forgedArchive = {
+        ...retained,
+        currentSession: forgedCurrentSession,
+        pending: { ...retained.pending, currentSession: forgedCurrentSession },
+        sessions: [
+          ...retained.sessions,
+          {
+            ...savedSession,
+            state: {
+              ...savedSession.state,
+              subjectResolutionPhase: forgedPhase,
+            },
+          },
+        ],
+      };
+      const forgedRestore = restoreBattleRuntimeContinuation(
+        structuredClone(forgedArchive),
+      );
+      if (!Result.isFailure(forgedRestore))
+        throw new Error("Expected the forged object attack archive to fail.");
+      expect(forgedRestore.failure).toBe(
+        "Saved pending Battle transaction differs from its replayed predecessor.",
+      );
+      const reopened = Result.getOrThrow(
+        restoreBattleRuntimeContinuation(structuredClone(retained)),
+      );
+      const resumed = settleBattleRuntimeTransaction({
+        session: reopened.session,
+        transaction: reopened.transaction,
+        operation: { kind: "ordinarySubject", subject, fills: [damage] },
+      });
+      expect(resumed).toMatchObject({
+        tag: "settled",
+        resolution: {
+          objectDamages: [
+            expect.objectContaining({ objectId, nextHitPoints: Hp(23) }),
+          ],
+        },
+      });
+      expect(
+        resolveBattleSubject({
+          state: pending.state,
+          subject: requireOrdinaryFrontier(pending).replaySubject,
+          fills: [
+            targetFill,
+            { ...rollFill, value: { ...rollFill.value, total: 19 } },
+            damage,
+          ],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+        message:
+          "The accepted object attack target and roll cannot change while it resumes.",
+      });
+      const completed = requireResolved(
+        resolveBattleSubject({
+          state: pending.state,
+          subject: requireOrdinaryFrontier(pending).replaySubject,
+          fills: [targetFill, rollFill, damage],
+        }),
+      );
+      expect(completed.objectDamages).toEqual([
+        expect.objectContaining({ objectId, nextHitPoints: Hp(23) }),
+      ]);
+      expect(occurrence(completed.state)).toBe(occurrence(pending.state));
+      const completedFromClone = requireResolved(
+        resolveBattleSubject({
+          state: structuredClone(pending.state),
+          subject: requireOrdinaryFrontier(pending).replaySubject,
+          fills: [targetFill, rollFill, damage],
+        }),
+      );
+      expect(completedFromClone.objectDamages).toEqual(completed.objectDamages);
+      expect(completedFromClone.state.currentTurnResources).toEqual(
+        completed.state.currentTurnResources,
+      );
+      expect(occurrence(completedFromClone.state)).toEqual(
+        occurrence(completed.state),
+      );
+
+      const surged = requireResolved(
+        resolveBattleSubject({
+          state: completed.state,
+          subject: {
+            tag: "unitFeature",
+            actorId: fighterId,
+            procedureRef: requireCharacterUnitProcedureRefForTest(
+              session,
+              fighterId,
+              "fighter_action_surge",
+            ),
+          },
+          fills: [],
+        }),
+      );
+      const nextTarget = {
+        ...targetFill,
+        spatialFacts: targetFill.spatialFacts.map((fact) => ({
+          ...fact,
+          damageDisposition: { kind: "hitPoints" as const, hitPoints: Hp(23) },
+        })),
+      };
+      const nextAttack = requireHole(
+        resolveBattleSubject({
+          state: surged.state,
+          subject,
+          fills: [nextTarget],
+        }),
+        "attackRoll",
+      );
+      if (!("attack" in nextAttack)) {
+        throw new Error("Expected an ordinary weapon attack roll hole.");
+      }
+      expect(nextAttack.ongoingFeatureActivations).toBeUndefined();
+      if (activate) expect(nextAttack.rollMode).toBe("advantage");
+      expect(
+        settleBattleRuntimeTransaction({
+          session: battleRuntimeSessionWithState(session, surged.state),
+          transaction: null,
+          operation: {
+            kind: "ordinarySubject",
+            subject,
+            fills: [nextTarget, withReckless, damage],
+          },
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        resolution: { reason: "invalidFill" },
+      });
+      const goblinTurn = requireResolved(
+        endTurn({ state: surged.state, actorId: fighterId }),
+      ).state;
+      const scimitar = goblinAttackSubject(goblinTurn, "Scimitar");
+      const incoming = attackRollHoleAfterTarget(
+        goblinTurn,
+        attackInitialTargetHole(goblinTurn, scimitar),
+        scimitar,
+        fighterId,
+      );
+      if (incoming.kind !== "attackRoll") {
+        throw new Error("Expected the incoming attack roll hole.");
+      }
+      expect(incoming.rollMode === "advantage").toBe(activate);
+    },
+  );
+
+  test.each([true, false])(
+    "an object attack shares the first Frenzy hit with a later creature attack (object hit: %s)",
+    (objectHit) => {
+      const frenzy = unitLibrary.requireUnit("barbarian_frenzy");
+      const session = startBattleSessionRight({
+        battleId: battleId("battle-frenzy-first-object-hit"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [
+              { className: "barbarian", level: 3 },
+              { className: "fighter", level: 2 },
+            ],
+            unitFeatures: [
+              recklessAttackFeature(),
+              characterBattleFeatureInitForTest(frenzy, [
+                { className: "barbarian", level: classLevel(3) },
+              ]),
+            ],
+            characterUnitRefs: [supportedBattleUnitRef(frenzy)],
+            resources: [rageResource(), actionSurgeResource()],
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const activate = (state: typeof session.state, id: string) =>
+        requireResolved(
+          resolveBattleSubject({
+            state,
+            subject: {
+              tag: "unitFeature",
+              actorId: fighterId,
+              procedureRef: requireCharacterUnitProcedureRefForTest(
+                session,
+                fighterId,
+                id,
+              ),
+            },
+            fills: [],
+          }),
+        ).state;
+      const raging = activate(session.state, "barbarian_rage");
+      const subject = fighterAttackSubject(raging, "Longsword");
+      const targetHole = attackInitialTargetHole(raging, subject);
+      const objectId = battleObjectId("synthetic_frenzy_target");
+      const target = {
+        kind: "objectTargetChoice",
+        holeId: targetHole.holeId,
+        value: objectId,
+        spatialFacts: [
+          {
+            kind: "attackObjectTarget",
+            actorId: fighterId,
+            objectId,
+            range: { kind: "meleeReach" },
+            attackerCanSeeObject: true,
+            cover: "none",
+            armorClass: armorClass(15),
+            damageDisposition: { kind: "hitPoints", hitPoints: Hp(30) },
+          },
+        ],
+      } as const satisfies BattleFill;
+      const roll = requireHole(
+        resolveBattleSubject({ state: raging, subject, fills: [target] }),
+        "attackRoll",
+      );
+      const reckless = requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        "barbarian_reckless_attack",
+      );
+      const rollFill = attackRollFill(roll, {
+        total: objectHit ? 18 : 6,
+        naturalD20: objectHit ? 13 : 1,
+        rollMode: "advantage",
+        activatedOngoingFeatureProcedureRef: reckless,
+      });
+      const attack = resolveBattleSubject({
+        state: raging,
+        subject,
+        fills: [target, rollFill],
+      });
+      const frenzyUse = {
+        attackerId: fighterId,
+        procedureRef: requireCharacterUnitProcedureRefForTest(
+          session,
+          fighterId,
+          frenzy.id,
+        ),
+      };
+      let afterObject;
+      if (objectHit) {
+        const pending = requireNeedsHoles(attack);
+        expect(
+          pending.state.currentTurnResources.attackDamageRidersUsedThisTurn,
+        ).toEqual([]);
+        const damage = requireHole(pending, "rolledDice");
+        expect(damage).toMatchObject({
+          attackDamageRiders: [
+            expect.objectContaining({
+              ...frenzyUse,
+              damage: { dice: 2, dieSize: 6, damageType: "slashing" },
+            }),
+          ],
+        });
+        afterObject = requireResolved(
+          resolveBattleSubject({
+            state: pending.state,
+            subject: requireOrdinaryFrontier(pending).replaySubject,
+            fills: [
+              target,
+              rollFill,
+              damageRollFillWithGroups(damage, [[4], [1, 2]]),
+            ],
+          }),
+        );
+        expect(afterObject.objectDamages).toEqual([
+          expect.objectContaining({ objectId, nextHitPoints: Hp(18) }),
+        ]);
+      } else {
+        afterObject = requireResolved(attack);
+        expect(afterObject.objectDamages).toBeUndefined();
+      }
+      expect(
+        afterObject.state.currentTurnResources.attackDamageRidersUsedThisTurn,
+      ).toEqual(objectHit ? [frenzyUse] : []);
+
+      const surged = activate(afterObject.state, "fighter_action_surge");
+      const creatureTarget = attackInitialTargetHole(surged, subject);
+      const creatureRoll = attackRollHoleAfterTarget(
+        surged,
+        creatureTarget,
+        subject,
+      );
+      const creatureDamage = requireHole(
+        resolveBattleSubject({
+          state: surged,
+          subject,
+          fills: [
+            attackTargetFill(creatureTarget, fighterId, goblinId),
+            attackRollFill(creatureRoll, {
+              total: 18,
+              naturalD20: 13,
+              rollMode: "advantage",
+            }),
+          ],
+        }),
+        "rolledDice",
+      );
+      expect(
+        "attackDamageRiders" in creatureDamage
+          ? (creatureDamage.attackDamageRiders ?? [])
+          : [],
+      ).toEqual(objectHit ? [] : [expect.objectContaining(frenzyUse)]);
+    },
+  );
 
   test("object target holes and fills round-trip through strict public codecs", () => {
     const state = fighterVsGoblinBattle();

@@ -29,6 +29,7 @@ export function battleSubjectIsAvailableWithoutPendingFills(
 export function pendingFillFrontierIssue(
   frontier: BattleCheckpointFrontierEnvelope["frontier"],
   fill: BattleFill,
+  subject: BattleSubject,
 ): {
   readonly message: string;
   readonly details:
@@ -48,7 +49,9 @@ export function pendingFillFrontierIssue(
       ? frontier.holes
       : frontier.kind === "interruptDecision"
         ? [frontier.decisionHole]
-        : frontier.acts.flatMap((act) => act.initialHoles);
+        : fill.kind === "objectTargetChoice"
+          ? ordinaryHolesForSubject(frontier, subject)
+          : frontier.acts.flatMap((act) => act.initialHoles);
   const matchingHoles = holes.filter((hole) => hole.holeId === fill.holeId);
   if (matchingHoles.length === 0) {
     return {
@@ -87,7 +90,7 @@ export function currentAttackTargetHoleForFill(
     })
   | undefined {
   if (fill.kind !== "targetChoice") return undefined;
-  const holes = attackTargetHolesForSubject(frontier, subject);
+  const holes = ordinaryHolesForSubject(frontier, subject);
   const hole = holes.find(
     (candidate) =>
       candidate.kind === "targetChoice" && candidate.holeId === fill.holeId,
@@ -97,7 +100,7 @@ export function currentAttackTargetHoleForFill(
     : undefined;
 }
 
-function attackTargetHolesForSubject(
+function ordinaryHolesForSubject(
   frontier: BattleCheckpointFrontierEnvelope["frontier"],
   subject: BattleSubject,
 ): readonly BattleHole[] {

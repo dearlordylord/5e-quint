@@ -127,7 +127,11 @@ function admitBattleFillToolInput(
     root,
     visibleSession.success,
   ).frontier;
-  const frontierIssue = pendingFillFrontierIssue(frontier, input.fill);
+  const frontierIssue = pendingFillFrontierIssue(
+    frontier,
+    input.fill,
+    input.subject,
+  );
   if (frontierIssue !== null) {
     return Result.fail(
       errorContent(frontierIssue.message, frontierIssue.details),

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
 import { characterId, combatantId } from "@dnd/battle-runtime";
-import { Hp } from "@dnd/shared/types";
+import { D20Roll, Hp } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { characterSheetId } from "@dnd/character-sheet-runtime";
 import {
@@ -27,7 +27,11 @@ import {
 import { reselectFighterMastery } from "../../character-sheet-runtime/src/mastery-retention.test-support.ts";
 import { availableCharacterSession } from "./session-store.ts";
 import { handleToolCall } from "./server.ts";
-import { BattleSessionOutputSchema } from "./battle-tool-output.ts";
+import { jsonContentPayload } from "./tool-content.ts";
+import {
+  BattleResolutionOutputSchema,
+  BattleSessionOutputSchema,
+} from "./battle-tool-output.ts";
 import {
   encodePlaySessionContinuation,
   decodePlaySessionContinuation,
@@ -271,6 +275,288 @@ describe("MCP continuation progress", () => {
       "willing-ally",
       "alert-source",
     ]);
+  });
+
+  test("reopens an accepted Reckless object attack and settles its damage once through MCP", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const barbarian = install(
+      root,
+      "character:reckless-object",
+      finalizedBuild({
+        draftId: "draft:reckless-object",
+        unitLibrary: root.unitLibrary,
+        backgroundUnitId: unitId("background_criminal"),
+        progression: testProgression(
+          root.unitLibrary,
+          unitId("class_barbarian"),
+          2,
+        ),
+        fixtureOptionIds: ({ choiceKey }) => {
+          if (choiceKey === "equipment_purchase")
+            return [creationChoiceOptionId("weapon_longsword")];
+          if (
+            choiceKey === "class_equipment_choice" ||
+            choiceKey === "background_equipment_choice"
+          )
+            return [creationChoiceOptionId("option_b")];
+          if (choiceKey === "weapon_mastery_options")
+            return ["weapon_spear", "weapon_greataxe"].map(
+              creationChoiceOptionId,
+            );
+          return undefined;
+        },
+        standardArrayAssignment: {
+          str: 15,
+          dex: 14,
+          con: 13,
+          int: 8,
+          wis: 12,
+          cha: 10,
+        },
+      }),
+    );
+    const actorId = "reckless-attacker";
+    const objectId = "training-dummy";
+    const started = tool(root, "start_battle", {
+      battleId: "battle:reckless-object-codec",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          kind: "characterSession",
+          characterId: barbarian,
+          combatantId: actorId,
+          initiative: 20,
+          ammunitionStocks: [],
+        },
+        {
+          kind: "statBlock",
+          statBlockId: "stat_block_goblin_warrior",
+          combatantId: "goblin",
+          initiative: 10,
+          ammunitionStocks: [{ ammunition: "arrow", remaining: 20 }],
+          admissionSource: { kind: "encounterParticipant" },
+        },
+      ],
+    });
+    const initial = started.envelope?.frontier;
+    if (initial?.kind !== "acts") throw new Error("Expected Battle acts.");
+    const attack = initial.acts.find(
+      ({ subject, summary }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        subject.actorId === actorId &&
+        summary === "Take the Attack action with Longsword.",
+    );
+    const target = attack?.initialHoles.find(
+      (hole) => hole.kind === "targetChoice",
+    );
+    if (attack === undefined || target?.attack?.acceptsObjectTarget !== true)
+      throw new Error("Expected the Longsword to admit an object target.");
+    const objectFill = {
+      kind: "objectTargetChoice",
+      holeId: target.holeId,
+      value: objectId,
+      spatialFacts: [
+        {
+          kind: "attackObjectTarget",
+          actorId,
+          objectId,
+          range: { kind: "meleeReach" },
+          attackerCanSeeObject: true,
+          cover: "none",
+          armorClass: 15,
+          damageDisposition: { kind: "hitPoints", hitPoints: 30 },
+        },
+      ],
+    };
+    const unarmed = initial.acts.find(
+      ({ subject, summary }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        subject.actorId === actorId &&
+        summary === "Take the Attack action with Unarmed Strike.",
+    );
+    const unarmedTarget = unarmed?.initialHoles.find(
+      (hole) => hole.kind === "targetChoice",
+    );
+    if (unarmed === undefined || unarmedTarget === undefined)
+      throw new Error("Expected an unarmed attack target Hole.");
+    expect(unarmedTarget.holeId).toBe(target.holeId);
+    expect(unarmedTarget.attack?.acceptsObjectTarget).toBeUndefined();
+    const rejected = handleToolCall(root, "fill_battle_hole", {
+      subject: unarmed.subject,
+      fill: objectFill,
+    });
+    expect(rejected).toMatchObject({ isError: true });
+    expect(jsonContentPayload(rejected)).toMatchObject({
+      details: { code: "BATTLE_FILL_KIND_MISMATCH" },
+    });
+
+    const afterTarget = tool(root, "fill_battle_hole", {
+      subject: attack.subject,
+      fill: objectFill,
+    });
+    const attackFrontier = afterTarget.envelope?.frontier;
+    if (attackFrontier?.kind !== "holes")
+      throw new Error("Expected the object attack roll frontier.");
+    const roll = attackFrontier.holes.find(
+      (hole) => hole.kind === "attackRoll",
+    );
+    if (roll === undefined || !("attack" in roll))
+      throw new Error("Expected the object weapon attack roll hole.");
+    const reckless = roll.ongoingFeatureActivations?.find(
+      ({ rollMode }) => rollMode === "advantage",
+    );
+    if (reckless === undefined)
+      throw new Error("Expected the offered Reckless Attack activation.");
+    const rollFill = attackRollFill(18, 13, "advantage");
+    const afterRoll = tool(root, "fill_battle_hole", {
+      subject: attackFrontier.replaySubject,
+      fill: {
+        ...rollFill,
+        holeId: roll.holeId,
+        value: {
+          ...rollFill.value,
+          activatedOngoingFeatureProcedureRef: reckless.procedureRef,
+        },
+      },
+    });
+    const damageFrontier = afterRoll.envelope?.frontier;
+    if (damageFrontier?.kind !== "holes")
+      throw new Error("Expected the object damage frontier.");
+    const damage = damageFrontier.holes.find(
+      (hole) => hole.kind === "rolledDice",
+    );
+    if (damage === undefined) throw new Error("Expected the damage roll.");
+
+    const retained = value(retainPlaySessionContinuation(root));
+    const active = retained.battle;
+    if (active.tag !== "activeBattle" || active.selectionId === null)
+      throw new Error("Expected retained Battle selection ownership.");
+    const battle = active.battle;
+    const pending = battle.pending;
+    const saved = battle.sessions[battle.currentSession];
+    if (pending === null || saved === undefined)
+      throw new Error("Expected the pending object attack archive.");
+    expect(saved.state.subjectResolutionPhase).toEqual({
+      kind: "subjectSelection",
+    });
+    const recordedRoll = pending.fills.find(
+      (fill) => fill.kind === "attackRoll",
+    );
+    const recordedTarget = pending.fills
+      .find((fill) => fill.kind === "objectTargetChoice")
+      ?.spatialFacts.find((fact) => fact.kind === "attackObjectTarget");
+    if (recordedRoll === undefined || recordedTarget === undefined)
+      throw new Error("Expected the retained object target and original roll.");
+    const forgedCurrentSession = battle.sessions.length;
+    const forged = value(
+      encodeContinuationGraph(root, {
+        ...retained,
+        battle: {
+          ...active,
+          battle: {
+            ...battle,
+            currentSession: forgedCurrentSession,
+            pending: { ...pending, currentSession: forgedCurrentSession },
+            sessions: [
+              ...battle.sessions,
+              {
+                ...saved,
+                state: {
+                  ...saved.state,
+                  subjectResolutionPhase: {
+                    kind: "subjectContinuation",
+                    subject: pending.subject,
+                    acceptedOrdinaryObjectAttackRoll: {
+                      target: recordedTarget,
+                      roll: recordedRoll.value,
+                      effectiveRoll: {
+                        ...recordedRoll.value,
+                        total: 25,
+                        d20TestRoll: {
+                          tag: "multiple",
+                          first: D20Roll.make(20),
+                          second: D20Roll.make(13),
+                          rollMode: "advantage",
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      }),
+    );
+    expect(
+      decodePlaySessionContinuation(
+        root,
+        seed,
+        value(parseContinuationGraph(JSON.parse(JSON.stringify(forged)))),
+      ),
+    ).toEqual(
+      Result.fail(
+        "Saved pending Battle transaction differs from its replayed predecessor.",
+      ),
+    );
+
+    const reopened = restored(root);
+    expect(envelope(reopened).frontier).toEqual(damageFrontier);
+    expect(value(retainPlaySessionContinuation(reopened)).battle).toMatchObject(
+      {
+        tag: "activeBattle",
+        selectionId: active.selectionId,
+      },
+    );
+    const occurrence = (session: McpPlaySessionRoot) =>
+      session.sessionStore.battleSession?.state.combatants
+        .get(combatantId(actorId))
+        ?.activeOngoingFeatureOccurrences.get(reckless.procedureRef);
+    expect(occurrence(root)).toBeUndefined();
+    expect(occurrence(reopened)).toBeUndefined();
+
+    const damageArgs = {
+      subject: damageFrontier.replaySubject,
+      fill: rolledDiceFill(damage.holeId, [[4]]),
+    };
+    const settle = (session: McpPlaySessionRoot) => {
+      const result = handleToolCall(session, "fill_battle_hole", damageArgs);
+      if ("isError" in result) throw new Error(JSON.stringify(result));
+      return Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
+        result.structuredContent,
+      );
+    };
+    const settled = settle(reopened);
+    expect(settled).toEqual(settle(root));
+    if (settled.result.tag !== "resolved")
+      throw new Error("Expected object damage to settle.");
+    expect(settled.result.objectDamages).toHaveLength(1);
+    const [outcome] = settled.result.objectDamages ?? [];
+    if (outcome?.kind !== "hitPoints")
+      throw new Error("Expected damage to the object's Hit Points.");
+    expect(outcome.objectId).toBe(objectId);
+    expect(outcome.priorHitPoints).toBe(30);
+    expect(outcome.effectiveDamage).toBeGreaterThan(0);
+    expect(outcome.nextHitPoints).toBe(30 - outcome.effectiveDamage);
+    const expectedOccurrence = occurrence(root);
+    expect(expectedOccurrence).toMatchObject({ kind: "turnBoundary" });
+    expect(occurrence(reopened)).toEqual(expectedOccurrence);
+    expect(
+      reopened.sessionStore.battleSession?.state.currentTurnResources
+        .attackRollMadeThisTurn,
+    ).toBe(true);
+    expect(value(retainPlaySessionContinuation(reopened)).battle).toMatchObject(
+      {
+        tag: "activeBattle",
+        selectionId: null,
+      },
+    );
+    expect(
+      handleToolCall(reopened, "fill_battle_hole", damageArgs),
+    ).toMatchObject({ isError: true });
   });
 
   test("resumes a nested reaction and its parent damage through MCP without resetting resources", () => {

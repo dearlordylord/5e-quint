@@ -474,7 +474,13 @@ describe("MCP server route", () => {
       value: { total: 14 },
     } as BattleFill;
 
-    expect(pendingFillFrontierIssue(pending, abilityCheckFill)).toBeNull();
+    expect(
+      pendingFillFrontierIssue(
+        pending,
+        abilityCheckFill,
+        pending.replaySubject,
+      ),
+    ).toBeNull();
     expect(
       pendingFillFrontierIssue(
         pending,
@@ -483,6 +489,7 @@ describe("MCP server route", () => {
           kind: "rolledDice",
           value: [{ results: [14] }],
         }),
+        pending.replaySubject,
       ),
     ).toMatchObject({
       details: { code: "BATTLE_FILL_KIND_MISMATCH" },

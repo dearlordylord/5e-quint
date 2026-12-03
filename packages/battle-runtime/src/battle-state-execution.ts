@@ -4933,6 +4933,7 @@ export type BattleAcceptedSubjectReplayEvidence = {
    * it is recorded too, so a replay finds the die decided on it.
    */
   readonly acceptedD20TestFeatureDice?: ReadonlyNonEmptyArray<BattleTakenD20TestFeatureDie>;
+  readonly acceptedOrdinaryObjectAttackRoll?: BattleAcceptedOrdinaryObjectAttackRoll;
   readonly acceptedAttackAmmunitionSpend?: BattleAcceptedAttackAmmunitionSpend;
   readonly acceptedThrownWeaponRelease?: BattleAcceptedThrownWeaponRelease;
 };
@@ -4948,6 +4949,15 @@ export type BattleSubjectResolutionPhase =
         { readonly kind: "movement" }
       >["movement"];
     });
+
+export type BattleAcceptedOrdinaryObjectAttackRoll = {
+  readonly target: Extract<
+    BattleTargetSpatialFact,
+    { kind: "attackObjectTarget" }
+  >;
+  readonly roll: BattleAttackRollResult;
+  readonly effectiveRoll: BattleAttackRollResult;
+};
 
 export type BattleAcceptedAttackAmmunitionSpend = {
   readonly actorId: CombatantId;
