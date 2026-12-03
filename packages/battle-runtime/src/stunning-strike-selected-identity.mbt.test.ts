@@ -24,12 +24,13 @@ import {
   supportedBattleUnitRef,
   targetFill,
   testCharacterD20Statistics,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   unitLibrary,
   type BattleFill,
   type BattleHole,
   type BattleState,
   type BattleSubject,
+  withSimultaneousEffectOrder,
 } from "./battle-runtime.test-support.ts";
 
 type StunningStrikeProjection = {
@@ -123,7 +124,7 @@ function projectSave(
       subject: window.subject,
       fills: [
         ...window.hitFills,
-        unitFeatureDecisionFill(window.decision, "attempt"),
+        triggeredUseDecisionFill(window.decision, "use"),
       ],
     }),
     "savingThrowOutcome",
@@ -135,7 +136,7 @@ function projectSave(
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "attempt"),
+          triggeredUseDecisionFill(window.decision, "use"),
           savingThrowOutcomeFill(save, [
             { targetId: goblinId, succeeded, withoutRoll: true as const },
           ]),
@@ -155,7 +156,7 @@ function projectDecline(): StunningStrikeProjection {
         subject: window.subject,
         fills: [
           ...window.hitFills,
-          unitFeatureDecisionFill(window.decision, "decline"),
+          triggeredUseDecisionFill(window.decision, "decline"),
         ],
       }),
     ),
@@ -228,13 +229,21 @@ function stunningStrikeHitWindow(state = stunningStrikeBattle()): {
     }),
     "attackRoll",
   );
-  const hitFills = [
+  const hitRolledFills = [
     targetFill(target, goblinId),
     attackRollFill(roll, { total: 20, naturalD20: 15 }),
   ];
+  const hitFills = withSimultaneousEffectOrder(
+    resolveBattleSubject({
+      state: state,
+      subject: subject,
+      fills: hitRolledFills,
+    }),
+    hitRolledFills,
+  );
   const decision = requireHole(
     resolveBattleSubject({ state, subject, fills: hitFills }),
-    "unitFeatureDecision",
+    "triggeredUseDecision",
   );
   return { state, subject, hitFills, decision };
 }

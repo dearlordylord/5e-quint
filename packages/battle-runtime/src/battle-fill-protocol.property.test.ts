@@ -1,4 +1,7 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  simultaneousEffectOrderFill,
+} from "./battle-runtime.test-support.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "./battle-reducer/spells-damage-fills.ts";
 import fc from "fast-check";
 import { DieRollResult } from "@dnd/shared/types";
@@ -17,6 +20,7 @@ import {
   applyPreparedSlotSpellDamage,
   applySpellDamage,
   carefulSpellProtectedTargetsHole,
+  spellAttackSequencePartAttackRollHoleId,
   spellConditionChoiceHole,
   spellDamageByTypeForTarget,
   spellDamageTypes,
@@ -33,10 +37,8 @@ import {
   parseSpellCastReactionFactsFill,
   spellFillSet,
 } from "./battle-reducer/spells-resolve-fill-set.ts";
-import {
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
-} from "./battle-reducer/domain-constants.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   armorClass,
   attackExecutionSelectionForSubjectForTest,
@@ -74,6 +76,7 @@ import {
   targetFill,
   unitLibrary,
   unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   grappleOutcomeFill,
   grapplerUnitRefs,
   masteryCleaveUnitRefs,
@@ -98,7 +101,10 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type { BattleUnitRef } from "./index.ts";
-import { validateRolledDiceFillForDiceExpr } from "./battle-state-execution.ts";
+import {
+  type BattleHoleId,
+  validateRolledDiceFillForDiceExpr,
+} from "./battle-state-execution.ts";
 import type { RuntimeDamageSpellProcedure } from "./battle-reducer/spells-damage-fills.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
 
@@ -603,15 +609,25 @@ describe("battle fill protocol boundary owners", () => {
       naturalD20: 10,
       activatedOngoingFeatureProcedureRef: recklessActivation.procedureRef,
     });
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [targetChoice, useDecisionFill, attackRollValue],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const effect = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [targetChoice, useDecisionFill, attackRollValue],
+        fills: [targetChoice, useDecisionFill, attackRollValue, order],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
-    const effectDecline = unitFeatureDecisionFill(effect, "decline");
+    const effectDecline = triggeredUseDecisionFill(effect, "decline");
     expectInvalid(
       resolveBattleSubject({
         state,
@@ -620,23 +636,16 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           effectDecline,
           effectDecline,
         ],
       }),
-      "Brutal Strike effect decision was filled twice.",
+      "A triggered use decision was filled twice.",
     );
 
-    const forceful = unitFeatureDecisionFill(effect, "forceful_blow");
-    const damage = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetChoice, useDecisionFill, attackRollValue, forceful],
-      }),
-      "rolledDice",
-    );
-    const damageFill = damageRollFillWithGroups(damage, [[1], [1]]);
+    // Forceful Blow's move is asked at the hit, before the damage.
+    const forceful = triggeredUseDecisionFill(effect, "forceful_blow");
     const movementDecision = requireHole(
       resolveBattleSubject({
         state,
@@ -645,8 +654,8 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           forceful,
-          damageFill,
         ],
       }),
       "unitFeatureDecision",
@@ -660,8 +669,8 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           forceful,
-          damageFill,
           useMovement,
         ],
       }),
@@ -679,8 +688,8 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           forceful,
-          damageFill,
           useMovement,
           malformedMovement,
         ],
@@ -691,6 +700,7 @@ describe("battle fill protocol boundary owners", () => {
       ...malformedMovement,
       value: {
         ...malformedMovement.value,
+        additionalSpeedSegments: [],
         brutalStrikeForcefulBlow: {
           kind: "brutalStrikeForcefulBlowStraightTowardTarget" as const,
           targetId: goblinId,
@@ -705,14 +715,32 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           forceful,
-          damageFill,
           unitFeatureDecisionFill(movementDecision, "decline"),
           canonicalMovement,
         ],
       }),
-      "Declined Brutal Strike Forceful Blow movement cannot include a path.",
+      "A fill names a triggered use step the attackHit outcome did not ask for.",
     );
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [
+            targetChoice,
+            useDecisionFill,
+            attackRollValue,
+            order,
+            forceful,
+            useMovement,
+            canonicalMovement,
+          ],
+        }),
+        "rolledDice",
+      ),
+    ).toMatchObject({ kind: "rolledDice" });
   });
 
   test("canonical Grappler Punch and Grab rejects outcome without use and preserves valid prefix frontier", () => {
@@ -724,9 +752,23 @@ describe("battle fill protocol boundary owners", () => {
     const targetChoice = attackTargetFill(target, fighterId, goblinId);
     const roll = attackRollHoleAfterTarget(state, target, subject);
     const rollFill = attackRollFill(roll, { total: 17, naturalD20: 12 });
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [targetChoice, rollFill],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state, subject, fills: [targetChoice, rollFill] }),
-      "unitFeatureDecision",
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [targetChoice, rollFill, order],
+      }),
+      "triggeredUseDecision",
     );
     const outcome = requireHole(
       resolveBattleSubject({
@@ -735,7 +777,8 @@ describe("battle fill protocol boundary owners", () => {
         fills: [
           targetChoice,
           rollFill,
-          unitFeatureDecisionFill(decision, "use"),
+          order,
+          triggeredUseDecisionFill(decision, "use"),
         ],
       }),
       "grappleOutcome",
@@ -744,15 +787,26 @@ describe("battle fill protocol boundary owners", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [targetChoice, rollFill, grappleOutcomeFill(outcome, false)],
+        fills: [
+          targetChoice,
+          rollFill,
+          order,
+          grappleOutcomeFill(outcome, false),
+        ],
       }),
-      "Grappler Punch and Grab outcome requires choosing to use Punch and Grab.",
+      "A fill names a triggered use step the attackHit outcome did not ask for.",
     );
     assertFrontier(
       state,
       subject,
       [targetChoice, rollFill],
-      ["unitFeatureDecision"],
+      ["simultaneousEffectOrder"],
+    );
+    assertFrontier(
+      state,
+      subject,
+      [targetChoice, rollFill, order],
+      ["triggeredUseDecision"],
     );
     expect(
       requireResolved(
@@ -762,7 +816,8 @@ describe("battle fill protocol boundary owners", () => {
           fills: [
             targetChoice,
             rollFill,
-            unitFeatureDecisionFill(decision, "decline"),
+            order,
+            triggeredUseDecisionFill(decision, "decline"),
           ],
         }),
       ).state.grapples,
@@ -905,6 +960,30 @@ describe("battle fill protocol boundary owners", () => {
         fills: [...complete, cleaveTargetFill],
       }),
       "Weapon Mastery Cleave target was filled twice.",
+    );
+    // A triggered use fill at Cleave's hit names an attack that is not made
+    // once Cleave is declined.
+    const cleaveHitUse = {
+      kind: "triggeredUseDecision" as const,
+      holeId: triggeredUseDecisionHoleId(
+        { attackRollHoleId: cleaveRoll.holeId, outcome: "attackHit" },
+        subject.procedureRef,
+      ),
+      value: "use" as const,
+    };
+    expectInvalid(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          primaryTarget,
+          primaryRoll,
+          primaryDamage,
+          unitFeatureDecisionFill(decision, "decline"),
+          cleaveHitUse,
+        ],
+      }),
+      "A triggered use fill names the Cleave attack, which was not made.",
     );
   });
 
@@ -1160,34 +1239,19 @@ describe("battle fill protocol boundary owners", () => {
     if (sequenceInvocation?.procedure !== "spellAttackSequence") {
       throw new Error("Expected the canonical multi-part spell invocation.");
     }
-    const movementDecision = {
-      kind: "unitFeatureDecision" as const,
-      holeId: REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
-      value: "use" as const,
-    };
-    const movement = movementFill(
-      {
-        kind: "movement",
-        holeId: REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
-      } as BattleHole,
-      { distanceFeet: 5, provokedOpportunityAttacks: [] },
-    );
-    expect(
-      spellFillSet(
-        [movementDecision],
-        sequenceInvocation,
+    // A spell attack sequence offers triggered uses at the hit of each of
+    // its parts' attack rolls, and at no other point.
+    const triggeredUseAt = (attackRollHoleId: BattleHoleId) => ({
+      kind: "triggeredUseDecision" as const,
+      holeId: triggeredUseDecisionHoleId(
+        { attackRollHoleId, outcome: "attackHit" },
         sequenceInvocation.sourceProcedureRef,
-        wizardId,
-        sequenceSession.state,
       ),
-    ).toMatchObject({
-      tag: "invalid",
-      message:
-        "Remarkable Athlete movement decision must follow a spell attack sequence attack roll.",
+      value: "use" as const,
     });
     expect(
       spellFillSet(
-        [movement],
+        [triggeredUseAt(ATTACK_ROLL_HOLE_ID)],
         sequenceInvocation,
         sequenceInvocation.sourceProcedureRef,
         wizardId,
@@ -1196,7 +1260,22 @@ describe("battle fill protocol boundary owners", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Remarkable Athlete movement must follow a spell attack sequence use decision.",
+        "A triggered use fill names an Outcome Point this spell act does not have.",
+    });
+    const firstPartUse = triggeredUseAt(
+      spellAttackSequencePartAttackRollHoleId(sequenceInvocation, 0),
+    );
+    expect(
+      spellFillSet(
+        [firstPartUse, firstPartUse],
+        sequenceInvocation,
+        sequenceInvocation.sourceProcedureRef,
+        wizardId,
+        sequenceSession.state,
+      ),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "A triggered use fill was filled twice.",
     });
     expect(
       parseSpellCastReactionFactsFill({
@@ -1976,14 +2055,16 @@ function huntersPreyHordeBreakerUnitRef(): BattleUnitRef {
           kind: "nearbyDifferentTargetSameWeaponAttack",
           trigger: HORDE_BREAKER_TRIGGER,
           usageLimit: "oncePerTurn",
-          extraAttack: {
+          followUpAttack: {
             weapon: "sameWeapon",
+            attackRange: "any",
             target: {
-              kind: "differentCreatureNearOriginalTarget",
-              withinFeetOfOriginalTarget: movementFeet(5),
-              withinWeaponRange: true,
+              kind: "differentCreatureNearFirstTarget",
+              withinFeetOfFirstTarget: movementFeet(5),
+              alsoWithin: "weaponRange",
               notAttackedThisTurn: true,
             },
+            damageAbilityModifier: "added",
           },
         },
       },
