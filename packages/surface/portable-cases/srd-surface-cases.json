@@ -34256,6 +34256,28 @@
             "rulesExcerpt": "<td>Chain Shirt</td>\n      <td>13 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>—</td>\n      <td>20 lb.</td>\n      <td>50 GP</td>\n    </tr>"
           },
           {
+            "id": "armor_padded_armor",
+            "name": "Padded Armor",
+            "kind": "armor",
+            "stealthDisadvantage": true,
+            "weightPounds": 8,
+            "costGp": 5,
+            "donDoff": {
+              "donMinutes": 1,
+              "doffMinutes": 1
+            },
+            "category": "light",
+            "acFormula": {
+              "kind": "light_dex",
+              "base": 11
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:474-482"
+            },
+            "rulesExcerpt": "<th colspan=\"6\"><em>Light Armor (1 Minute to Don or Doff)</em></th>\n    </tr>\n    <tr>\n      <td>Padded Armor</td>\n      <td>11 + Dex modifier</td>\n      <td>—</td>\n      <td>Disadvantage</td>\n      <td>8 lb.</td>\n      <td>5 GP</td>"
+          },
+          {
             "id": "armor_leather",
             "name": "Leather Armor",
             "kind": "armor",
