@@ -372,12 +372,6 @@ export const SaveGatedTurnConstraintMaxAttacksSchema = Schema.Literal(1).pipe(
 export const SAVE_GATED_TURN_CONSTRAINT_MAX_ATTACKS =
   SaveGatedTurnConstraintMaxAttacksSchema.make(1);
 export const SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT = 25;
-export const OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID = holeId(
-  "battle:unit-feature:open-hand-technique:decision",
-);
-export const OPEN_HAND_TECHNIQUE_DECISION_HOLE_INSTANCE = holeInstanceKey(
-  "battle:unit-feature:open-hand-technique:decision",
-);
 export const OPEN_HAND_TECHNIQUE_DECISION_CHOICES = [
   "denyOpportunityAttacks",
   "pushAwayOnFailedSave",
@@ -396,42 +390,6 @@ export const BRUTAL_STRIKE_DECISION_HOLE_ID = holeId(
 );
 export const BRUTAL_STRIKE_DECISION_HOLE_INSTANCE = holeInstanceKey(
   "battle:unit-feature:brutal-strike:decision",
-);
-export const BRUTAL_STRIKE_EFFECT_DECISION_HOLE_ID = holeId(
-  "battle:unit-feature:brutal-strike:effect-decision",
-);
-export const BRUTAL_STRIKE_EFFECT_DECISION_HOLE_INSTANCE = holeInstanceKey(
-  "battle:unit-feature:brutal-strike:effect-decision",
-);
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_DECISION_HOLE_ID = holeId(
-  "battle:unit-feature:brutal-strike:forceful-blow-movement:decision",
-);
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_DECISION_HOLE_INSTANCE =
-  holeInstanceKey(
-    "battle:unit-feature:brutal-strike:forceful-blow-movement:decision",
-  );
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_ID = holeId(
-  "battle:unit-feature:brutal-strike:forceful-blow-movement",
-);
-export const BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_INSTANCE =
-  holeInstanceKey("battle:unit-feature:brutal-strike:forceful-blow-movement");
-export const OPEN_HAND_TECHNIQUE_SAVE_HOLE_ID = holeId(
-  "battle:unit-feature:open-hand-technique:save",
-);
-export const OPEN_HAND_TECHNIQUE_SAVE_HOLE_INSTANCE = holeInstanceKey(
-  "battle:unit-feature:open-hand-technique:save",
-);
-export const STUNNING_STRIKE_DECISION_HOLE_ID = holeId(
-  "battle:unit-feature:stunning-strike:decision",
-);
-export const STUNNING_STRIKE_DECISION_HOLE_INSTANCE = holeInstanceKey(
-  "battle:unit-feature:stunning-strike:decision",
-);
-export const STUNNING_STRIKE_SAVE_HOLE_ID = holeId(
-  "battle:unit-feature:stunning-strike:save",
-);
-export const STUNNING_STRIKE_SAVE_HOLE_INSTANCE = holeInstanceKey(
-  "battle:unit-feature:stunning-strike:save",
 );
 export const CUNNING_STRIKE_SAVE_HOLE_ID = holeId(
   "battle:unit-feature:cunning-strike:save",
@@ -552,12 +510,6 @@ export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID =
   holeId("battle:attack-damage-reduction-zero-damage-redirect:damage");
 export const ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_INSTANCE =
   holeInstanceKey("battle:attack-damage-reduction-zero-damage-redirect:damage");
-export const GRAPPLER_PUNCH_AND_GRAB_DECISION_HOLE_ID = holeId(
-  "battle:grappler:punch-and-grab:decision",
-);
-export const GRAPPLER_PUNCH_AND_GRAB_DECISION_HOLE_INSTANCE = holeInstanceKey(
-  "battle:grappler:punch-and-grab:decision",
-);
 export const WEAPON_MASTERY_CLEAVE_DECISION_HOLE_ID = holeId(
   "battle:weapon-mastery-cleave:decision",
 );
@@ -587,16 +539,6 @@ export const WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID = holeId(
 );
 export const WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_INSTANCE =
   holeInstanceKey("battle:weapon-mastery-cleave:damage-disposition");
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID = holeId(
-  "battle:remarkable-athlete:critical-hit-movement:decision",
-);
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_INSTANCE =
-  holeInstanceKey("battle:remarkable-athlete:critical-hit-movement:decision");
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID = holeId(
-  "battle:remarkable-athlete:critical-hit-movement",
-);
-export const REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_INSTANCE =
-  holeInstanceKey("battle:remarkable-athlete:critical-hit-movement");
 export const HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE_ID = holeId(
   "battle:hunters-prey:horde-breaker:decision",
 );

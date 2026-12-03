@@ -30,15 +30,14 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
   CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
-  BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_ID,
   STAGED_CONDITION_DAMAGE_REPEAT_SAVE_HOLE_KEY_PREFIX,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_ID,
-  OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_DAMAGE_DISPOSITION_HOLE_ID,
 } from "./battle-reducer/domain-constants.ts";
 import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic.ts";
 import { attackFillSet } from "./battle-reducer/attack-fill-set.ts";
+import { triggeredUseFollowUp } from "./battle-reducer/triggered-use-stage.ts";
 import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
 import {
   saveMetamagicSelectionState,
@@ -372,7 +371,12 @@ function forcefulBlowMovementFill(
   };
   return {
     kind: "movement",
-    holeId: BRUTAL_STRIKE_FORCEFUL_BLOW_MOVEMENT_HOLE_ID,
+    holeId: triggeredUseFollowUp(
+      { attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackHit" },
+      battleProcedureExecutionRefForTest("spell-complexity-brutal-strike"),
+      "forcefulBlowMove",
+      "movement",
+    ).holeId,
     value,
   };
 }
@@ -587,18 +591,11 @@ describe("battle replay and spell route frontiers", () => {
       message: "Cunning Strike end-turn cover facts were filled twice.",
     });
 
-    const openHand = malformedUnitDecisionFill(
-      OPEN_HAND_TECHNIQUE_DECISION_HOLE_ID,
-    );
-    expect(attackFillSet([openHand, openHand], fighterId, state)).toEqual({
-      tag: "invalid",
-      message: "Open Hand Technique decision was filled twice.",
-    });
-
+    // An attack asks for a grapple's outcome only as a use's follow-up.
     const grapple = malformedGrappleOutcomeFill(GRAPPLE_OUTCOME_HOLE_ID);
-    expect(attackFillSet([grapple, grapple], fighterId, state)).toEqual({
+    expect(attackFillSet([grapple], fighterId, state)).toEqual({
       tag: "invalid",
-      message: "Grappler Punch and Grab outcome was filled twice.",
+      message: "Grapple outcome fill uses an unexpected Attack hole.",
     });
   });
 
@@ -610,7 +607,7 @@ describe("battle replay and spell route frontiers", () => {
       attackFillSet([forcefulMovement, forcefulMovement], fighterId, state),
     ).toEqual({
       tag: "invalid",
-      message: "Brutal Strike Forceful Blow movement was filled twice.",
+      message: "A triggered use's follow-up was filled twice.",
     });
 
     const targetSpatialFacts = malformedTargetSpatialFactsFill(

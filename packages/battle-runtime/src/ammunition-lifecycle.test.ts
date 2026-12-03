@@ -679,7 +679,11 @@ describe("ammunition lifecycle", () => {
         subject,
         fills: [
           targetChoice,
-          attackRollFill(roll, { total: 1, naturalD20: 1 }),
+          attackRollFill(roll, {
+            total: 1,
+            naturalD20: 1,
+            rollMode: roll.rollMode ?? "normal",
+          }),
         ],
       });
       expect(fired.tag).toBe("resolved");
