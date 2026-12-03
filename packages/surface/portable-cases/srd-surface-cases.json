@@ -34256,6 +34256,28 @@
             "rulesExcerpt": "<td>Chain Shirt</td>\n      <td>13 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>—</td>\n      <td>20 lb.</td>\n      <td>50 GP</td>\n    </tr>"
           },
           {
+            "id": "armor_scale_mail",
+            "name": "Scale Mail",
+            "kind": "armor",
+            "stealthDisadvantage": true,
+            "weightPounds": 45,
+            "costGp": 50,
+            "donDoff": {
+              "donMinutes": 5,
+              "doffMinutes": 1
+            },
+            "category": "medium",
+            "acFormula": {
+              "kind": "medium_dex_max_2",
+              "base": 14
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:520-526"
+            },
+            "rulesExcerpt": "<td>Scale Mail</td>\n      <td>14 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>Disadvantage</td>\n      <td>45 lb.</td>\n      <td>50 GP</td>\n    </tr>"
+          },
+          {
             "id": "armor_leather",
             "name": "Leather Armor",
             "kind": "armor",

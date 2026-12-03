@@ -305,6 +305,7 @@ const requiredFirstVerticalUnitIds = [
   "rope_trick",
   "armor_chain_mail",
   "armor_chain_shirt",
+  "armor_scale_mail",
   "armor_leather",
   "equipment_shield",
   "weapon_dagger",
