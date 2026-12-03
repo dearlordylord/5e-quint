@@ -49,8 +49,8 @@
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 646,
-      "numerator": 469,
-      "percent": "72.6%"
+      "numerator": 470,
+      "percent": "72.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -59,7 +59,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 470
+      "value": 471
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 257,
@@ -67,8 +67,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 470,
-      "numerator": 470,
+      "denominator": 471,
+      "numerator": 471,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -56270,6 +56270,24 @@
         "status": "installed"
       },
       "claim": {
+        "reason": "Character Sheet uses this authored armor data for Armor Class and Battle projects its Strength requirement for movement. The armor record is not represented as an executable Unit profile row.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "armor",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/armor_splint_armor.json",
+      "unitId": "armor_splint_armor"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "reason": "Equipment AC data is authored and consumed by Character Sheet Armor Class projection, but the armor record is not represented as an executable Unit profile row.",
         "tag": "unsupported-profile"
       },
@@ -57075,24 +57093,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/armor_scale_mail.json",
       "unitId": "armor_scale_mail"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "armor",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/armor_splint_armor.json",
-      "unitId": "armor_splint_armor"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

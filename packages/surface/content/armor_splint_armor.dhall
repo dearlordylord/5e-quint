@@ -4,7 +4,7 @@ let armor =
       , id = "armor_splint_armor"
       , name = "Splint Armor"
       , category = "heavy"
-      , provenance = { kind = "srd-5.2.1", section = "Equipment#Armor" }
+      , provenance = { kind = "srd-5.2.1", section = "equipment.md:562-569" }
 
       , acFormula = { kind = "heavy_fixed", ac = 17 }
       , strengthRequirement = 15

@@ -34235,6 +34235,29 @@
             "rulesExcerpt": "<td>Chain Mail</td>\n      <td>16</td>\n      <td>Str 13</td>\n      <td>Disadvantage</td>\n      <td>55 lb.</td>\n      <td>75 GP</td>\n    </tr>"
           },
           {
+            "id": "armor_splint_armor",
+            "name": "Splint Armor",
+            "kind": "armor",
+            "strengthRequirement": 15,
+            "stealthDisadvantage": true,
+            "weightPounds": 60,
+            "costGp": 200,
+            "donDoff": {
+              "donMinutes": 10,
+              "doffMinutes": 5
+            },
+            "category": "heavy",
+            "acFormula": {
+              "kind": "heavy_fixed",
+              "ac": 17
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:562-569"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Splint Armor</td>\n      <td>17</td>\n      <td>Str 15</td>\n      <td>Disadvantage</td>\n      <td>60 lb.</td>\n      <td>200 GP</td>\n    </tr>"
+          },
+          {
             "id": "armor_chain_shirt",
             "name": "Chain Shirt",
             "kind": "armor",

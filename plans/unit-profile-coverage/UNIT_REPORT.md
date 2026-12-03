@@ -10,15 +10,15 @@ SRD 5.2.1 is conceptually part of Classic, but it is stored separately because t
 
 | Metric | Value |
 | --- | ---: |
-| Installed collection inventory count | 470 Units |
+| Installed collection inventory count | 471 Units |
 
 ## Coverage Metrics
 
 | Metric | Covered | Percent |
 | --- | ---: | ---: |
-| Authored Surface Unit catalog admission | 469/646 | 72.6% |
+| Authored Surface Unit catalog admission | 470/646 | 72.8% |
 | Authored Surface executable catalog admission | 414/558 | 74.2% |
-| Installed Unit profile classification coverage | 470/470 | 100% |
+| Installed Unit profile classification coverage | 471/471 | 100% |
 | Supported executable Unit coverage | 257/415 | 61.9% |
 | QNT profile modeling coverage | 175/180 | 97.2% |
 | QNT proof coverage | 170/180 | 94.4% |
@@ -515,7 +515,7 @@ This raw inventory lists authored Surface records that are absent from the insta
 | spell | 56 | `alarm`, `animal_shapes`, `arcane_eye`, `arcane_lock`, `arcane_sword`, `aura_of_life`, `banishment`, `beacon_of_hope`, `blade_barrier`, `blight`, `call_lightning`, `charm_monster`, `circle_of_death`, `comprehend_languages`, `compulsion`, `conjure_minor_elementals`, `conjure_woodland_beings`, `death_ward`, `disintegrate`, `dominate_beast`, `dominate_monster`, `earthquake`, `fabricate`, `find_steed`, `fire_shield`, `fire_storm`, `flesh_to_stone`, `forcecage`, `freedom_of_movement`, `gentle_repose`, `greater_invisibility`, `heal`, `holy_aura`, `incendiary_cloud`, `mass_suggestion`, `maze`, `meteor_swarm`, `mind_blank`, `phantom_steed`, `polymorph`, `power_word_heal`, `prismatic_wall`, `reverse_gravity`, `sequester`, `silent_image`, `stinking_cloud`, `stoneskin`, `storm_of_vengeance`, `sunbeam`, `sunburst`, `true_polymorph`, `tsunami`, `wall_of_ice`, `wall_of_thorns`, `weird`, `wind_wall` |
 | weapon | 25 | `weapon_battleaxe`, `weapon_blowgun`, `weapon_dart`, `weapon_glaive`, `weapon_greatclub`, `weapon_greatsword`, `weapon_halberd`, `weapon_hand_crossbow`, `weapon_handaxe`, `weapon_heavy_crossbow`, `weapon_javelin`, `weapon_lance`, `weapon_light_crossbow`, `weapon_light_hammer`, `weapon_longbow`, `weapon_maul`, `weapon_musket`, `weapon_pike`, `weapon_pistol`, `weapon_rapier`, `weapon_scimitar`, `weapon_sickle`, `weapon_trident`, `weapon_war_pick`, `weapon_warhammer` |
 | class_feature | 10 | `barbarian_primal_champion`, `bard_epic_boon`, `bard_words_of_creation`, `cleric_epic_boon`, `druid_epic_boon`, `fighter_epic_boon`, `monk_body_and_mind`, `monk_epic_boon`, `paladin_epic_boon`, `ranger_feral_senses` |
-| armor | 8 | `armor_breastplate`, `armor_half_plate_armor`, `armor_hide_armor`, `armor_padded_armor`, `armor_plate`, `armor_ring_mail`, `armor_scale_mail`, `armor_splint_armor` |
+| armor | 7 | `armor_breastplate`, `armor_half_plate_armor`, `armor_hide_armor`, `armor_padded_armor`, `armor_plate`, `armor_ring_mail`, `armor_scale_mail` |
 | armor_template | 3 | `magic_item_adamantine_armor`, `magic_item_armor_1_2_or_3`, `magic_item_mithral_armor` |
 | weapon_template | 3 | `magic_item_ammunition_1_2_or_3`, `magic_item_defender`, `magic_item_weapon_1_2_or_3` |
 | shield_template | 2 | `magic_item_sentinel_shield`, `magic_item_shield_1_2_or_3` |
@@ -526,7 +526,7 @@ This raw inventory lists authored Surface records that are absent from the insta
 | --- | --- | ---: | --- | --- |
 | intentional-backlog | future magic item profile intake | 78 | magic_item: 70, armor_template: 3, weapon_template: 3, shield_template: 2 | SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission. |
 | srd-candidate | QMBT14-QMBT16 | 56 | spell: 56 | SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane. |
-| non-runtime-authored-data | no promoted runtime lane | 33 | weapon: 25, armor: 8 | Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure. |
+| non-runtime-authored-data | no promoted runtime lane | 32 | weapon: 25, armor: 7 | Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure. |
 | unsupported-widening-pressure | QMBT18 | 10 | class_feature: 10 | Executable SRD authored data is absent from the catalog and needs an explicit unsupported profile or surface-widening slice. |
 
 | Unit | Disposition | Planning lane | Kind | Mechanics | Source |
@@ -543,7 +543,6 @@ This raw inventory lists authored Surface records that are absent from the insta
 | `armor_plate` | non-runtime-authored-data | no promoted runtime lane | armor | no | `packages/surface/content/armor_plate.json` |
 | `armor_ring_mail` | non-runtime-authored-data | no promoted runtime lane | armor | no | `packages/surface/content/armor_ring_mail.json` |
 | `armor_scale_mail` | non-runtime-authored-data | no promoted runtime lane | armor | no | `packages/surface/content/armor_scale_mail.json` |
-| `armor_splint_armor` | non-runtime-authored-data | no promoted runtime lane | armor | no | `packages/surface/content/armor_splint_armor.json` |
 | `aura_of_life` | srd-candidate | QMBT14-QMBT16 | spell | yes | `packages/surface/content/aura_of_life.json` |
 | `banishment` | srd-candidate | QMBT14-QMBT16 | spell | yes | `packages/surface/content/banishment.json` |
 | `barbarian_primal_champion` | unsupported-widening-pressure | QMBT18 | class_feature | yes | `packages/surface/content/barbarian_primal_champion.json` |
@@ -725,7 +724,6 @@ This raw inventory lists authored Surface records that are absent from the insta
 | `armor_plate` | armor | no | `packages/surface/content/armor_plate.json` |
 | `armor_ring_mail` | armor | no | `packages/surface/content/armor_ring_mail.json` |
 | `armor_scale_mail` | armor | no | `packages/surface/content/armor_scale_mail.json` |
-| `armor_splint_armor` | armor | no | `packages/surface/content/armor_splint_armor.json` |
 | `aura_of_life` | spell | yes | `packages/surface/content/aura_of_life.json` |
 | `banishment` | spell | yes | `packages/surface/content/banishment.json` |
 | `barbarian_primal_champion` | class_feature | yes | `packages/surface/content/barbarian_primal_champion.json` |
@@ -1739,6 +1737,7 @@ These profile-subset rows have no selected-identity replay witness, but the decl
 | `minor_illusion` | unsupported-profile | Sound/image illusion creation, physical-interaction reveal, faint rendering after Study, and recast expiry are illusion/exploration state outside promoted runtime owners. |
 | `charm_person` | profile-subset-supported | supported subset: Humanoid creature-type target filter; Wisdom save-gated battle-visible Charmed condition application and cleanup; hostile-target Wisdom save Advantage; 1-hour spell-owned condition duration; spell ends if caster or one of the caster's allies deals damage to the target; slot-scaled target count; deferred: Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends remain runtime-detached social/knowledge state (SRDINV41) |
 | `armor_chain_mail` | unsupported-profile | Equipment AC data is authored but not represented as an executable Unit profile row. |
+| `armor_splint_armor` | unsupported-profile | Character Sheet uses this authored armor data for Armor Class and Battle projects its Strength requirement for movement. The armor record is not represented as an executable Unit profile row. |
 | `armor_chain_shirt` | unsupported-profile | Equipment AC data is authored and consumed by Character Sheet Armor Class projection, but the armor record is not represented as an executable Unit profile row. |
 | `armor_leather` | unsupported-profile | Equipment AC data is authored and consumed by Character Sheet Armor Class projection, but the armor record is not represented as an executable Unit profile row. |
 | `armor_studded_leather_armor` | unsupported-profile | Equipment AC data is authored and consumed by Character Sheet Armor Class projection, but the armor record is not represented as an executable Unit profile row. |
@@ -1800,7 +1799,7 @@ These profile-subset rows have no selected-identity replay witness, but the decl
 | --- | --- | --- | ---: | --- |
 | srd-5.2.1 | unassigned | unsupported-profile | 156 | `class_barbarian`, `class_bard`, `class_cleric`, `class_druid`, `class_fighter`, `class_monk`, `class_paladin`, `class_ranger`, `class_rogue`, `class_sorcerer`, `class_warlock`, `class_wizard`, `background_acolyte`, `background_criminal`, `background_sage`, `background_soldier`, `species_dragonborn`, `species_dwarf`, `species_elf`, `species_halfling`, `species_human`, `species_goliath`, `species_orc`, `species_tiefling`, `subclass_barbarian_path_of_the_berserker`, `subclass_bard_college_of_lore`, `subclass_cleric_life_domain`, `subclass_druid_circle_of_the_land`, `subclass_fighter_champion`, `subclass_monk_warrior_of_the_open_hand`, `subclass_paladin_oath_of_devotion`, `subclass_ranger_hunter`, `subclass_rogue_thief`, `subclass_sorcerer_draconic_sorcery`, `subclass_warlock_fiend_patron`, `subclass_wizard_evoker`, `druid_druidic`, `rogue_thieves_cant`, `feat_ability_score_improvement`, `orc_darkvision`, `elf_darkvision`, `species_dragonborn_darkvision`, `dwarf_darkvision`, `species_gnome_darkvision`, `species_tiefling_darkvision`, `animate_dead`, `chain_lightning`, `clairvoyance`, `confusion`, `control_water`, `control_weather`, `create_undead`, `dimension_door`, `disguise_self`, `druidcraft`, `elementalism`, `etherealness`, `fear`, `finger_of_death`, `harm`, `heroes_feast`, `ice_storm`, `identify`, `illusory_script`, `mage_hand`, `major_image`, `phantasmal_killer`, `plane_shift`, `power_word_kill`, `power_word_stun`, `project_image`, `resurrection`, `spirit_guardians`, `teleport`, `tongues`, `true_seeing`, `vitriolic_sphere`, `wall_of_fire`, `water_breathing`, `wind_walk`, `word_of_recall`, `animal_messenger`, `arcanists_magic_aura`, `augury`, `bestow_curse`, `blink`, `conjure_animals`, `create_food_and_water`, `darkvision`, `daylight`, `find_traps`, `knock`, `locate_animals_or_plants`, `locate_object`, `mending`, `message`, `phantasmal_force`, `plant_growth`, `prestidigitation`, `remove_curse`, `revivify`, `rope_trick`, `sending`, `speak_with_animals`, `speak_with_dead`, `speak_with_plants`, `tiny_hut`, `water_walk`, `detect_evil_and_good`, `detect_magic`, `detect_poison_and_disease`, `detect_thoughts`, `magic_circle`, `magic_mouth`, `meld_into_stone`, `nondetection`, `silence`, `suggestion`, `zone_of_truth`, `minor_illusion`, `alarm`, `arcane_eye`, `arcane_lock`, `aura_of_life`, `banishment`, `barbarian_primal_champion`, `bard_epic_boon`, `bard_words_of_creation`, `beacon_of_hope`, `blight`, `call_lightning`, `charm_monster`, `cleric_epic_boon`, `comprehend_languages`, `compulsion`, `conjure_minor_elementals`, `conjure_woodland_beings`, `death_ward`, `dominate_beast`, `druid_epic_boon`, `fabricate`, `fighter_epic_boon`, `find_steed`, `fire_shield`, `freedom_of_movement`, `gentle_repose`, `greater_invisibility`, `monk_body_and_mind`, `monk_epic_boon`, `paladin_epic_boon`, `polymorph`, `ranger_feral_senses`, `silent_image`, `stinking_cloud`, `stoneskin`, `wind_wall` |
 | srd-5.2.1 | unassigned | profile-subset-supported | 68 | `species_gnome`, `druid_wild_shape`, `druid_wild_companion`, `monk_monks_focus`, `monk_acrobatic_movement`, `ranger_favored_enemy`, `rogue_reliable_talent`, `rogue_fast_hands`, `sorcerer_font_of_magic`, `sorcerer_metamagic`, `wizard_evocation_savant`, `mastery_push`, `species_elf_elven_lineage`, `species_elf_trance`, `species_gnome_gnomish_lineage`, `species_halfling_nimbleness`, `species_halfling_luck`, `species_halfling_naturally_stealthy`, `species_human_resourceful`, `animate_objects`, `antilife_shell`, `arcane_hand`, `awaken`, `calm_emotions`, `cloudkill`, `commune`, `commune_with_nature`, `contact_other_plane`, `conjure_elemental`, `contagion`, `creation`, `darkness`, `dispel_evil_and_good`, `dominate_person`, `dream`, `enlarge_reduce`, `enthrall`, `find_familiar`, `geas`, `greater_restoration`, `gust_of_wind`, `hallow`, `insect_plague`, `legend_lore`, `levitate`, `mislead`, `modify_memory`, `passwall`, `telekinesis`, `wall_of_force`, `wall_of_stone`, `pass_without_trace`, `planar_binding`, `prayer_of_healing`, `raise_dead`, `reincarnate`, `scrying`, `seeming`, `telepathic_bond`, `teleportation_circle`, `thaumaturgy`, `tree_stride`, `mind_spike`, `moonbeam`, `sleet_storm`, `spike_growth`, `summon_dragon`, `charm_person` |
-| srd-5.2.1 | no promoted runtime lane | non-runtime-authored-data | 18 | `armor_chain_mail`, `armor_chain_shirt`, `armor_leather`, `armor_studded_leather_armor`, `equipment_shield`, `weapon_club`, `weapon_dagger`, `weapon_greataxe`, `weapon_longsword`, `weapon_spear`, `weapon_flail`, `weapon_shortbow`, `weapon_shortsword`, `weapon_quarterstaff`, `weapon_mace`, `weapon_morningstar`, `weapon_whip`, `weapon_sling` |
+| srd-5.2.1 | no promoted runtime lane | non-runtime-authored-data | 19 | `armor_chain_mail`, `armor_splint_armor`, `armor_chain_shirt`, `armor_leather`, `armor_studded_leather_armor`, `equipment_shield`, `weapon_club`, `weapon_dagger`, `weapon_greataxe`, `weapon_longsword`, `weapon_spear`, `weapon_flail`, `weapon_shortbow`, `weapon_shortsword`, `weapon_quarterstaff`, `weapon_mace`, `weapon_morningstar`, `weapon_whip`, `weapon_sling` |
 | srd-5.2.1 | broader ongoing Spell Effect occurrence model plus additional spell-specific dispel exception owners | profile-subset-supported | 1 | `dispel_magic` |
 | srd-5.2.1 | character inventory/equipment component legality plus runtime-detached object presentation owner | profile-subset-supported | 1 | `continual_flame` |
 | srd-5.2.1 | future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner | unsupported-profile | 1 | `gaseous_form` |
