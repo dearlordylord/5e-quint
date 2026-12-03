@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "ce120fc62641c2be83cf9683e886a8a6e84dfe9b1ec13f3378f40fedf89d1e20",
+      "inputSha256": "83691efe163390cc8c8675d5732df561e5445ae82a3bffdaea0536122f05a085",
       "expected": {
         "tag": "accepted"
       }

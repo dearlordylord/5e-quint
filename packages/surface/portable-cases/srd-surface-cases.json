@@ -34253,6 +34253,27 @@
             "rulesExcerpt": "<td>Chain Shirt</td>\n      <td>13 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>—</td>\n      <td>20 lb.</td>\n      <td>50 GP</td>\n    </tr>"
           },
           {
+            "id": "armor_hide_armor",
+            "name": "Hide Armor",
+            "kind": "armor",
+            "weightPounds": 12,
+            "costGp": 10,
+            "donDoff": {
+              "donMinutes": 5,
+              "doffMinutes": 1
+            },
+            "category": "medium",
+            "acFormula": {
+              "kind": "medium_dex_max_2",
+              "base": 12
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:504-510"
+            },
+            "rulesExcerpt": "<td>Hide Armor</td>\n      <td>12 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>—</td>\n      <td>12 lb.</td>\n      <td>10 GP</td>\n    </tr>"
+          },
+          {
             "id": "armor_leather",
             "name": "Leather Armor",
             "kind": "armor",
