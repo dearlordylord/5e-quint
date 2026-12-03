@@ -114,9 +114,9 @@
           "kind": "draft_owned_item"
         },
         {
-          "itemName": "Handaxe",
-          "kind": "draft_owned_item",
-          "quantity": 4
+          "kind": "unit_ref",
+          "quantity": 4,
+          "unitId": "weapon_handaxe"
         },
         {
           "itemName": "Explorer's Pack",

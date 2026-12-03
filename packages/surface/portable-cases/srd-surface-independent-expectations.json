@@ -5,14 +5,14 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "ce120fc62641c2be83cf9683e886a8a6e84dfe9b1ec13f3378f40fedf89d1e20",
+      "inputSha256": "1f9a831e5a39f2d32db39ede6c41e967ffb989f0d07c65facdca99abb1c02dc5",
       "expected": {
         "tag": "accepted"
       }
     },
     {
       "name": "unknown field",
-      "inputSha256": "f319ea422a320814ef365dc856b6ecac794103c0353771bc22335f7bce7a9d6d",
+      "inputSha256": "e7ebe4be71cbef13f5bbedc5cc22d28ebc4afe2b7afe79c6208f51ff2b89c0fa",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -108,7 +108,7 @@
     },
     {
       "name": "duplicate identity within one family",
-      "inputSha256": "e7c984a653eb4d80d4b5355637e585a6d198037530ae946146bc1b6f8e91aa6f",
+      "inputSha256": "efe037a471005fbfa285cb6f6d8ef48b5012771e1a80e590198f52ce58ab65b8",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -205,6 +205,13 @@
           },
           {
             "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_handaxe",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
             "path": "$.units[1].featureGrants[0].unitId",
             "targetKind": "unit",
             "targetId": "barbarian_rage",
@@ -295,6 +302,13 @@
             "relation": "unit-reference"
           },
           {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[1].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_handaxe",
+            "relation": "item-reference"
+          },
+          {
             "code": "duplicate-authored-identity",
             "path": "$.units[1].id",
             "targetKind": "unit",
@@ -358,7 +372,7 @@
     },
     {
       "name": "independent record failures accumulate",
-      "inputSha256": "ec56bed193687bc9bab56628b4e641a9bd460d1a23ee6f9f07237a177d63ec71",
+      "inputSha256": "303c5214df1e6b67573aae54eddc482367a20ad158f9cfec01194ac294035411",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -375,7 +389,7 @@
     },
     {
       "name": "schema and dependency failures accumulate",
-      "inputSha256": "2ea17c91da00392d680d6ef03fd8f74aa2283d1a35a9f4134a565213ffd83985",
+      "inputSha256": "741a114287a2769aa3c6d4376bbbc63b195bee2ed88a5b6ef6303b4d516503ef",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -395,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "38cd39a3426f7c3c2070f8d58c83b5918fea0db91c7f097e7000e027328d4db5",
+      "inputSha256": "66d7edff854fc9ee30cee552ed3fb6394cdbc5d244cd4938891079055a4c8733",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -475,6 +489,13 @@
             "targetKind": "unit",
             "targetId": "barbarian_feral_instinct",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_handaxe",
+            "relation": "item-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -2096,7 +2117,7 @@
     },
     {
       "name": "canonical dependency role: unit.featureGrants[].unitId",
-      "inputSha256": "96bf8e4898b9566b929a29d094dbbdcd6732c776c544c059c1901a9153c09c41",
+      "inputSha256": "00f5012c0cd961f4e9e8132972f8eb786798813fe0cf2db7ae8fefb642692a9f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2190,6 +2211,13 @@
             "targetKind": "unit",
             "targetId": "barbarian_feral_instinct",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_handaxe",
+            "relation": "item-reference"
           }
         ]
       }
@@ -2885,7 +2913,7 @@
     },
     {
       "name": "canonical dependency role: unit.startingEquipment[].items[].unitId",
-      "inputSha256": "cd74b6e1a001c8c43c9b9816553151ae5fcf2f6a638f5fa4b32ca50e925eb4b0",
+      "inputSha256": "00f5012c0cd961f4e9e8132972f8eb786798813fe0cf2db7ae8fefb642692a9f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2893,49 +2921,98 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[0].featureGrants[0].unitId",
             "targetKind": "unit",
-            "targetId": "cleric_divine_order",
+            "targetId": "barbarian_rage",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[0].featureGrants[1].unitId",
             "targetKind": "unit",
-            "targetId": "cleric_channel_divinity",
+            "targetId": "barbarian_unarmored_defense",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].featureGrants[10].unitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_instinctive_pounce",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].featureGrants[11].unitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_ability_score_improvement_l4",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].featureGrants[12].unitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_brutal_strike",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[0].featureGrants[2].unitId",
             "targetKind": "unit",
-            "targetId": "cleric_ability_score_improvement_l4",
+            "targetId": "barbarian_weapon_mastery",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[0].featureGrants[3].unitId",
             "targetKind": "unit",
-            "targetId": "cleric_ability_score_improvement_l4",
+            "targetId": "barbarian_danger_sense",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[0].featureGrants[4].unitId",
             "targetKind": "unit",
-            "targetId": "cleric_divine_intervention",
+            "targetId": "barbarian_reckless_attack",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[0].startingEquipment[0].items[0].unitId",
+            "path": "$.units[0].featureGrants[5].unitId",
             "targetKind": "unit",
-            "targetId": "armor_chain_shirt",
-            "relation": "item-reference"
+            "targetId": "barbarian_primal_knowledge",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].featureGrants[6].unitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_ability_score_improvement_l4",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].featureGrants[7].unitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_extra_attack",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].featureGrants[8].unitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_fast_movement",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].featureGrants[9].unitId",
+            "targetKind": "unit",
+            "targetId": "barbarian_feral_instinct",
+            "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[0].startingEquipment[0].items[1].unitId",
             "targetKind": "unit",
-            "targetId": "equipment_shield",
+            "targetId": "weapon_handaxe",
             "relation": "item-reference"
           }
         ]

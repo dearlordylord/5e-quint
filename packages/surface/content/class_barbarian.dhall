@@ -75,10 +75,10 @@ let barbarian =
               , quantity = None Natural
               , unitId = None Text
               }
-            , { itemName = Some "Handaxe"
-              , kind = "draft_owned_item"
+            , { itemName = None Text
+              , kind = "unit_ref"
               , quantity = Some 4
-              , unitId = None Text
+              , unitId = Some "weapon_handaxe"
               }
             , { itemName = Some "Explorer's Pack"
               , kind = "draft_owned_item"
