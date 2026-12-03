@@ -103,6 +103,7 @@ import {
   requireCharacterCombatant,
   requireCombatant,
   requireHole,
+  simultaneousEffectOrderFillInListedOrder,
   requireHoleFromList,
   requireResolved,
   requireSuccess,
@@ -836,19 +837,35 @@ describe("level 5 SDK tracer bullets", () => {
       }),
       "attackRoll",
     );
-    const hitFills = [
+    const hitRollFills = [
       attackTargetFill(target, monkId, monsterId, syntheticFinesseWeaponName),
       attackRollFill(roll, { total: 20, naturalD20: 15 }),
     ];
+    // Stunning Strike and the attack's damage happen at the same time; the
+    // Monk keeps the listed order, Stunning Strike first.
+    const hitFills = [
+      ...hitRollFills,
+      simultaneousEffectOrderFillInListedOrder(
+        requireHole(
+          resolveBattleSubject({ state, subject, fills: hitRollFills }),
+          "simultaneousEffectOrder",
+        ),
+      ),
+    ];
     const decision = requireHole(
       resolveBattleSubject({ state, subject, fills: hitFills }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
+    const useStunningStrike = {
+      kind: "triggeredUseDecision",
+      holeId: decision.holeId,
+      value: "use",
+    } as const;
     const save = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [...hitFills, unitFeatureDecisionFill(decision, "attempt")],
+        fills: [...hitFills, useStunningStrike],
       }),
       "savingThrowOutcome",
     );
@@ -857,7 +874,7 @@ describe("level 5 SDK tracer bullets", () => {
 
     const saveFills = [
       ...hitFills,
-      unitFeatureDecisionFill(decision, "attempt"),
+      useStunningStrike,
       savingThrowOutcomeFill(save, [
         { targetId: monsterId, succeeded: false, withoutRoll: true },
       ]),

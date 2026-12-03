@@ -112,6 +112,7 @@ import {
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import {
   battleResourcePoolExecutionRefForTest,
+  simultaneousEffectOrderFillInListedOrder,
   syntheticFinesseWeaponUnitId,
   syntheticFinesseWeaponUnitLibrary,
   syntheticRangedWeaponUnitId,
@@ -12855,9 +12856,24 @@ describe("Character Build battle projection", () => {
       }),
       "attackRoll",
     );
-    const hitFills = [
+    const hitRollFills = [
       targetFill(target, targetId, [meleeReachFact]),
       attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
+    ];
+    // Topple and the attack's damage happen at the same time; the Fighter
+    // keeps the listed order, Topple first.
+    const hitFills = [
+      ...hitRollFills,
+      simultaneousEffectOrderFillInListedOrder(
+        requireHole(
+          resolveBattleSubject({
+            state: state.state,
+            subject,
+            fills: hitRollFills,
+          }),
+          "simultaneousEffectOrder",
+        ),
+      ),
     ];
     const toppleDecision = requireHole(
       resolveBattleSubject({ state: state.state, subject, fills: hitFills }),
