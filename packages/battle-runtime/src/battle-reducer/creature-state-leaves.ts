@@ -11,7 +11,7 @@ import {
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
-import type { ArmorCategory, HandUse } from "@dnd/shared/types";
+import type { ArmorCategory, HandUse, MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
   characterEffectiveLoadoutFromOrigin,
@@ -366,6 +366,26 @@ function handUseForOccupancy(
 ): BattleHandOccupancy {
   if (occupiedByGrapple) return "grapple";
   return occupancy;
+}
+
+/** The push alone proves separation when its distance exceeds the link's reach. */
+export function endGrapplesAfterStraightAwayPush(
+  state: BattleState,
+  pusherId: CombatantId,
+  pushedId: CombatantId,
+  distanceFeet: MovementFeet,
+): BattleState {
+  const grapples = state.grapples.filter(
+    (link) =>
+      !(
+        distanceFeet > link.reachFeet &&
+        ((link.grapplerId === pusherId && link.targetId === pushedId) ||
+          (link.grapplerId === pushedId && link.targetId === pusherId))
+      ),
+  );
+  return grapples.length === state.grapples.length
+    ? state
+    : { ...state, grapples };
 }
 
 export function normalizeBattleGrapples(state: BattleState): BattleState {

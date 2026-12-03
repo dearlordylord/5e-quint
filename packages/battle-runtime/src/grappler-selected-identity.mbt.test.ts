@@ -21,7 +21,7 @@ import {
   requireResolved,
   resolveBattleSubject,
   targetFill,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
 
@@ -225,7 +225,7 @@ function projectPunchAndGrabFailedSaveGrapple(): GrapplerProjection {
         attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
       ],
     }),
-    "unitFeatureDecision",
+    "triggeredUseDecision",
   );
   const outcome = requireHole(
     resolveBattleSubject({
@@ -234,7 +234,7 @@ function projectPunchAndGrabFailedSaveGrapple(): GrapplerProjection {
       fills: [
         targetFill(target, goblinId),
         attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-        unitFeatureDecisionFill(decision, "use"),
+        triggeredUseDecisionFill(decision, "use"),
       ],
     }),
     "grappleOutcome",
@@ -246,7 +246,7 @@ function projectPunchAndGrabFailedSaveGrapple(): GrapplerProjection {
       fills: [
         targetFill(target, goblinId),
         attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-        unitFeatureDecisionFill(decision, "use"),
+        triggeredUseDecisionFill(decision, "use"),
         grappleOutcomeFill(outcome, false),
       ],
     }),
