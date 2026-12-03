@@ -30,7 +30,8 @@ export function weaponMasteryToppleSavingThrowHole({
   const attackerId = attacker.combatantId;
   return {
     kind: "savingThrowOutcome",
-    ...hole,
+    holeId: hole.holeId,
+    holeInstanceKey: hole.holeInstanceKey,
     label: "Topple Constitution saving throw",
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,

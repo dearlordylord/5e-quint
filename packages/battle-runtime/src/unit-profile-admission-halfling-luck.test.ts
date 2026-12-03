@@ -657,11 +657,28 @@ describe("L3-FOLLOWUP-HALFLING-LUCK-RUNTIME deterministic profile slice", () => 
       holeId: BRUTAL_STRIKE_DECISION_HOLE_ID,
       value: "use",
     } satisfies BattleFill;
+    // The Bonus Action attack runs the attack procedure, so a Brutal Strike
+    // decision it never offered is rejected rather than forfeiting Advantage.
+    expect(
+      resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+        session: battleRuntimeSessionWithState(session, afterQualifyingAttack),
+        subject: offHandAttack,
+        fills: [targetFill(target, goblinId), staleBrutalStrike],
+        d20TestResolutionId: d20TestResolutionId(
+          "off-hand-stale-brutal-strike",
+        ),
+        tableD20TestCircumstanceDecisions: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Brutal Strike is only valid for an eligible Reckless Strength attack.",
+    });
     const tableRoll = resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
       session: battleRuntimeSessionWithState(session, afterQualifyingAttack),
       subject: offHandAttack,
-      fills: [targetFill(target, goblinId), staleBrutalStrike],
-      d20TestResolutionId: d20TestResolutionId("off-hand-stale-brutal-strike"),
+      fills: [targetFill(target, goblinId)],
+      d20TestResolutionId: d20TestResolutionId("off-hand-table-advantage"),
       tableD20TestCircumstanceDecisions: [],
     });
     if (
