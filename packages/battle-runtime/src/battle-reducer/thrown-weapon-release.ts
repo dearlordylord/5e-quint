@@ -317,6 +317,7 @@ function interruptFrameSubject(
       attackDamageContinuationCunningStrike: resumedSubject,
       markedSecondaryAfterPrimary: resumedSubject,
       primaryAttackFollowUp: ({ continuation }) => continuation.subject,
+      followUpAttack: resumedSubject,
     }),
   );
 }
