@@ -312,6 +312,19 @@ const BattleCompanionPlacementSchema = Schema.Union([
 type BattleCompanionPlacementEncoded = Schema.Codec.Encoded<
   typeof BattleCompanionPlacementSchema
 >;
+const DamageDieIndexSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
+  Schema.brand("NonNegativeInteger"),
+  Schema.brand("Index"),
+);
+const DamageDiePositionFields = {
+  groupIndex: DamageDieIndexSchema,
+  dieIndex: DamageDieIndexSchema,
+};
+const DamageDiePositionSchema = Schema.Struct(DamageDiePositionFields);
+const DamageDieSidesSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
+);
 const HpSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt()),
   Schema.check(Schema.isGreaterThanOrEqualTo(0)),
@@ -3990,6 +4003,23 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("heroicInspirationDamageDieDecision"),
+    dice: Schema.NonEmptyArray(
+      Schema.Struct({
+        ...DamageDiePositionFields,
+        dieSize: DamageDieSidesSchema,
+        face: DieRollResultSchema,
+      }),
+    ),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("heroicInspirationDamageDieReplacement"),
+    position: DamageDiePositionSchema,
+    dieSize: DamageDieSidesSchema,
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("unitFeatureDecision"),
     choices: Schema.Union([
       Schema.Tuple([Schema.Literal("use"), Schema.Literal("decline")]),
@@ -5470,6 +5500,23 @@ type BattleFillEncoded =
           };
     }
   | {
+      readonly kind: "heroicInspirationDamageDieDecision";
+      readonly holeId: string;
+      readonly value:
+        | { readonly kind: "keep" }
+        | {
+            readonly kind: "reroll";
+            readonly position: Schema.Codec.Encoded<
+              typeof DamageDiePositionSchema
+            >;
+          };
+    }
+  | {
+      readonly kind: "heroicInspirationDamageDieReplacement";
+      readonly holeId: string;
+      readonly value: Schema.Codec.Encoded<typeof DieRollResultSchema>;
+    }
+  | {
       readonly kind: "unitFeatureDecision";
       readonly holeId: string;
       readonly value:
@@ -6724,6 +6771,22 @@ export const BattleFillSchema: Schema.Codec<
       kind: Schema.Literal("movableLightPlacement"),
       holeId: BattleHoleIdSchema,
       value: BattleMovableLightPlacementValueSchema,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("heroicInspirationDamageDieDecision"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Union([
+        Schema.Struct({ kind: Schema.Literal("keep") }),
+        Schema.Struct({
+          kind: Schema.Literal("reroll"),
+          position: DamageDiePositionSchema,
+        }),
+      ]),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("heroicInspirationDamageDieReplacement"),
+      holeId: BattleHoleIdSchema,
+      value: DieRollResultSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("unitFeatureDecision"),
@@ -9851,6 +9914,8 @@ function serializedBattleHoleExecutionReferences(
           savingThrowBonusReferences(choice.targetBonuses),
         ),
       toolPossessionFacts: noSerializedExecutionReferences,
+      heroicInspirationDamageDieDecision: noSerializedExecutionReferences,
+      heroicInspirationDamageDieReplacement: noSerializedExecutionReferences,
       unitFeatureDecision: noSerializedExecutionReferences,
     }),
   );

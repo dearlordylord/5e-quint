@@ -125,6 +125,12 @@ export function requestedDiceValue(
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): Option.Option<McpOutputSchema> {
+  if (hole.kind === "heroicInspirationDamageDieReplacement")
+    return Option.some({
+      ...resolveLocalSchemaReference(schema, definitions),
+      minimum: 1,
+      maximum: hole.dieSize,
+    });
   if (hasFixedAttackRollMode(hole))
     return Option.some(attackRollValue(schema, hole.rollMode, definitions));
   if (

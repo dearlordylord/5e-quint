@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { damageAmount, movementFeet, Hp } from "@dnd/shared/types";
 import { syntheticMarkedDamageFeature } from "./marked-secondary-damage.test-support.ts";
@@ -30,7 +31,12 @@ import {
   unitFeatureDecisionFill,
   requireResolved,
 } from "./battle-runtime.test-support.ts";
-import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  NO_HEROIC_INSPIRATION,
+  unitId as parseSharedUnitId,
+} from "@dnd/shared/game-facts";
+import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { requireCharacterUnitProcedureRefForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-area-save-damage-replacement
@@ -1660,6 +1666,170 @@ describe("Dragonborn Breath Weapon runtime", () => {
     expect(
       lateAndSettle(reopened(primaryWindow, earlyReadiedVictimId, 16), true),
     ).toEqual(lateAndSettle(primaryWindow, false));
+  });
+
+  test("keeps a paid Heroic Inspiration damage reroll through a saved marked secondary decision", () => {
+    const session = breathWeaponBattle({
+      markedSecondaryDamage: true,
+    });
+    const cast = discoverBattleActs(session).find(
+      ({ subject }) => subject.tag === "bonusActionSpell",
+    );
+    if (cast === undefined) throw new Error("Expected the mark cast.");
+    const castFinished = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: cast.subject,
+        fills: [
+          targetFill(
+            requireHole(cast.initialHoles, "targetChoice"),
+            spellTargetId,
+          ),
+        ],
+      }),
+    ).state;
+    const caster = castFinished.combatants.get(spellCasterId);
+    if (caster?.origin.kind !== "character")
+      throw new Error("Expected the marked weapon's character.");
+    const marked = {
+      ...castFinished,
+      combatants: new Map(castFinished.combatants).set(spellCasterId, {
+        ...caster,
+        origin: {
+          ...caster.origin,
+          heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+        },
+      }),
+    };
+    const subject = characterAttackSubjectForTest(
+      marked,
+      spellCasterId,
+      "Longsword",
+    );
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: marked, subject, fills });
+    const target = attackTargetFill(
+      requireResultHole(resolve([]), "targetChoice"),
+      spellCasterId,
+      spellTargetId,
+    );
+    const hit = attackRollFill(
+      requireResultHole(resolve([target]), "attackRoll"),
+      {
+        naturalD20: 20,
+        total: 23,
+        d20TestRerolls: [
+          {
+            kind: "decline",
+            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+          },
+        ],
+      },
+    );
+    const primary = [
+      target,
+      hit,
+      damageRollFillWithGroups(
+        requireResultHole(resolve([target, hit]), "rolledDice"),
+        [
+          [2, 2],
+          [2, 2],
+        ],
+      ),
+    ];
+    const choose = requireResultHole(
+      resolve(primary),
+      "heroicInspirationDamageDieDecision",
+    );
+    const [{ groupIndex, dieIndex }] = choose.dice;
+    const chosen: readonly BattleFill[] = [
+      ...primary,
+      {
+        kind: choose.kind,
+        holeId: choose.holeId,
+        value: { kind: "reroll", position: { groupIndex, dieIndex } },
+      },
+    ];
+    const replacement = requireResultHole(
+      resolve(chosen),
+      "heroicInspirationDamageDieReplacement",
+    );
+    const pending = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionForTest({
+        state: marked,
+        context: session.context,
+      }),
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [
+          ...chosen,
+          {
+            kind: replacement.kind,
+            holeId: replacement.holeId,
+            value: DieRollResult(1),
+          },
+        ],
+      },
+    });
+    if (
+      pending.tag !== "needsHoles" ||
+      pending.resolution.envelope.frontier.kind !== "holes"
+    )
+      throw new Error("Expected pending marked-secondary decision.");
+    const decision = requireHole(
+      pending.resolution.envelope.frontier.holes,
+      "unitFeatureDecision",
+    );
+    expect(decision.label).toBe(
+      "Deal the mark’s extra damage to another creature?",
+    );
+    const primaryHp = marked.combatants.get(spellTargetId)?.hp;
+    const secondaryHp = marked.combatants.get(secondTargetId)?.hp;
+    if (primaryHp === undefined || secondaryHp === undefined)
+      throw new Error("Expected both targets.");
+
+    function expectPaid(state: BattleState) {
+      const source = state.combatants.get(spellCasterId);
+      if (source?.origin.kind !== "character")
+        throw new Error("Expected the attacking character.");
+      expect(source.origin.heroicInspiration).toEqual(NO_HEROIC_INSPIRATION);
+    }
+
+    expectPaid(pending.resolution.session.state);
+    expect(
+      pending.resolution.session.state.combatants.get(spellTargetId)?.hp,
+    ).toBe(primaryHp);
+    const saved = retainBattleRuntimeContinuation(
+      pending.resolution.session,
+      pending.transaction,
+    );
+    if (Result.isFailure(saved)) throw new Error(saved.failure);
+    const restored = restoreBattleRuntimeContinuation(
+      structuredClone(saved.success),
+    );
+    if (Result.isFailure(restored)) throw new Error(restored.failure);
+    expectPaid(restored.success.session.state);
+    const finished = settleBattleRuntimeTransaction({
+      ...restored.success,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [unitFeatureDecisionFill(decision, "decline")],
+      },
+    });
+    if (finished.tag !== "settled")
+      throw new Error(
+        "Expected the primary hit to settle after declining secondary damage.",
+      );
+    expectPaid(finished.session.state);
+    expect(finished.session.state.combatants.get(spellTargetId)?.hp).toBe(
+      primaryHp - 7,
+    );
+    expect(finished.session.state.combatants.get(secondTargetId)?.hp).toBe(
+      secondaryHp,
+    );
   });
 
   test("restores the Cleave decision after the marked secondary settles without a Reaction", () => {

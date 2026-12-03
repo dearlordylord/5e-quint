@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 // KERNEL-COVERAGE: parity-witness BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
 import { Option, Result } from "effect";
@@ -6,7 +7,7 @@ import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
 } from "@dnd/shared/game-facts";
-import { classLevel, DieRollResult, Hp } from "@dnd/shared/types";
+import { classLevel, DieRollResult, Hp, Index } from "@dnd/shared/types";
 import {
   armorClass,
   defaultArmorClassState,
@@ -85,6 +86,7 @@ import {
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+  type BattleFill,
   type BattleHole,
   type BattleState,
 } from "./battle-state-execution.ts";
@@ -1730,6 +1732,149 @@ describe("battle runtime transaction completion unwind", () => {
       kind: "rolledDice",
     });
   });
+
+  test.each([
+    { label: "lower replacement", replacement: 1 },
+    { label: "same replacement", replacement: 4 },
+    { label: "keep", replacement: null },
+  ])(
+    "settles primary weapon damage with Heroic Inspiration: $label",
+    ({ replacement }) => {
+      const state = startBattleRight({
+        battleId: battleId("heroic-inspiration-weapon-damage"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const session = battleRuntimeSessionForTest({
+        state,
+        context: battleRuntimeContextForStateForTest(state),
+      });
+      const subject = fighterAttackSubject(state);
+      const target = attackInitialTargetHole(state, subject);
+      const attackRoll = attackRollHoleAfterTarget(state, target, subject);
+      const damage = requireNeedsHoles(
+        settleBattleRuntimeTransaction({
+          session,
+          transaction: null,
+          operation: {
+            kind: "ordinarySubject",
+            subject,
+            fills: [
+              targetFill(target, goblinId),
+              attackRollFill(attackRoll, {
+                naturalD20: 17,
+                total: 22,
+                d20TestRerolls: [
+                  {
+                    kind: "decline",
+                    effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                  },
+                ],
+              }),
+            ],
+          },
+        }),
+        "primary weapon damage",
+      );
+      const submit = (pending: NeedsHolesTransactionResult, fill: BattleFill) =>
+        settleBattleRuntimeTransaction({
+          session: pending.resolution.session,
+          transaction: pending.transaction,
+          operation: {
+            kind: "ordinarySubject",
+            subject: transactionSubject(pending),
+            fills: [fill],
+          },
+        });
+      const decision = requireNeedsHoles(
+        submit(
+          damage,
+          damageRollFillWithGroups(requireHole(damage, "rolledDice"), [[4]]),
+        ),
+        "Heroic Inspiration damage die decision",
+      );
+      const offered = requireHole(
+        decision,
+        "heroicInspirationDamageDieDecision",
+      );
+      const [die] = offered.dice;
+      expect(die.face).toBe(4);
+      expect(
+        submit(decision, {
+          kind: offered.kind,
+          holeId: offered.holeId,
+          value: {
+            kind: "reroll",
+            position: { groupIndex: die.groupIndex, dieIndex: Index(1) },
+          },
+        }).tag,
+      ).toBe("invalid");
+      expect(
+        heroicInspirationOf(decision.resolution.session.state, fighterId),
+      ).toEqual(HEROIC_INSPIRATION_AVAILABLE);
+      const selected = submit(decision, {
+        kind: offered.kind,
+        holeId: offered.holeId,
+        value:
+          replacement === null
+            ? { kind: "keep" }
+            : {
+                kind: "reroll",
+                position: {
+                  groupIndex: die.groupIndex,
+                  dieIndex: die.dieIndex,
+                },
+              },
+      });
+      const settled =
+        replacement === null
+          ? selected
+          : (() => {
+              const resumed = savedFrontier(
+                requireNeedsHoles(selected, "replacement damage die"),
+              );
+              const hole = requireHole(
+                resumed,
+                "heroicInspirationDamageDieReplacement",
+              );
+              expect(
+                resumed.resolution.session.state.combatants.get(goblinId)?.hp,
+              ).toBe(state.combatants.get(goblinId)?.hp);
+              expect(
+                submit(resumed, {
+                  kind: hole.kind,
+                  holeId: hole.holeId,
+                  value: DieRollResult(hole.dieSize + 1),
+                }).tag,
+              ).toBe("invalid");
+              return submit(resumed, {
+                kind: hole.kind,
+                holeId: hole.holeId,
+                value: DieRollResult(replacement),
+              });
+            })();
+      expect(settled.tag).toBe("settled");
+      if (settled.tag !== "settled")
+        throw new Error("Expected settled primary attack.");
+      expect(
+        heroicInspirationOf(settled.resolution.session.state, fighterId),
+      ).toEqual(
+        replacement === null
+          ? HEROIC_INSPIRATION_AVAILABLE
+          : NO_HEROIC_INSPIRATION,
+      );
+      const originalHp = state.combatants.get(goblinId)?.hp;
+      if (originalHp === undefined) throw new Error("Expected damage target.");
+      expect(
+        settled.resolution.session.state.combatants.get(goblinId)?.hp,
+      ).toBe(originalHp - ((replacement ?? 4) + 3));
+    },
+  );
 
   test("keeps a spent Heroic Inspiration reroll while a second attack-hit responder is pending", () => {
     const base = fighterTurnWithReadiedAcidAndSecondReadiedRay();

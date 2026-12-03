@@ -50,6 +50,8 @@ module battleRuntimeFillKinds {
     | TriggeredUseDecisionFillKind
     | SimultaneousEffectOrderFillKind
     | TurnStartHeroicInspirationChoiceFillKind
+    | HeroicInspirationDamageDieDecisionFillKind
+    | HeroicInspirationDamageDieReplacementFillKind
     | UnitFeatureDecisionFillKind
     | WildShapeEquipmentDispositionFillKind
 }

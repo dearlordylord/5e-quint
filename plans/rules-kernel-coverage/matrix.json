@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 207,
-    "covered": 195,
+    "total": 208,
+    "covered": 196,
     "open": 5,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 165,
+      "battle": 166,
       "character-creation": 20,
       "character-sheet": 17,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 195,
+      "covered": 196,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 0,
       "needs-surface-evidence": 0,
@@ -27,14 +27,14 @@
     "qntRegistry[]": "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions."
   },
   "battleHoleFrontierSummary": {
-    "total": 221,
+    "total": 225,
     "bySubject": {
-      "battle-hole-family": 109,
-      "battle-fill-kind": 68,
+      "battle-hole-family": 111,
+      "battle-fill-kind": 70,
       "battle-subject-kind": 44
     },
     "byClassification": {
-      "semantic-frontier": 164,
+      "semantic-frontier": 168,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 57,
       "unsupported-dead-branch": 0
@@ -7711,6 +7711,45 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE",
+      "kind": "boundary-protocol",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/heroic-inspiration-damage-die.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-transaction-unwind.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/mcp/src/play-session-continuation-codec.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/heroic-inspiration-weapon-damage-core.qnt"
+      ],
+      "reason": "The rule core admits only a player character with Heroic Inspiration and a validated typed damage group roll. Keeping preserves the original and the resource. A chosen position requires one legal physical replacement face, which stands even if lower or equal. The Attack action runtime offers these inputs on its primary rolled weapon damage against a creature, carries the paid receipt across ordinary and interrupted replay, and passes the effective faces to damage settlement. Focused checks cover the physical coordinate, equal or lower replacement, decline, a saved marked-secondary decision before HP settlement, and the public MCP choice and replacement contracts and reopening after an actual damage Reaction.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/heroic-inspiration-weapon-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Heroic-Inspiration",
+        ".references/srd-5.2.1/playing-the-game.md#Damage-Rolls"
+      ],
+      "title": "A player character can spend Heroic Inspiration to replace one immediately rolled primary weapon damage die of an Attack action against a creature"
     }
   ],
   "battleHoleFrontier": [
@@ -10091,6 +10130,50 @@
       "reason": "The admitted runtime command selects one owned held copy and an authored activation. The owning transition binds its rolled-dice frontier to that same occurrence and settles the charge, healing and Magic action together.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeHeldItemChargeActivation"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "heroicInspirationDamageDieDecision",
+      "id": "BattleHeroicInspirationDamageDieDecisionHole",
+      "reason": "Offers the eligible roller the accepted raw damage faces identified by group and die position for a primary weapon damage roll.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE"
+      ],
+      "fillKind": "heroicInspirationDamageDieDecision",
+      "followUpTaskIds": [],
+      "id": "heroicInspirationDamageDieDecision",
+      "reason": "Keeping preserves the original roll and Heroic Inspiration. Choosing a current physical die moves the roll to its mandatory replacement input.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "heroicInspirationDamageDieReplacement",
+      "id": "BattleHeroicInspirationDamageDieReplacementHole",
+      "reason": "Requests one natural face of the selected die size and retains its exact physical position.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE"
+      ],
+      "fillKind": "heroicInspirationDamageDieReplacement",
+      "followUpTaskIds": [],
+      "id": "heroicInspirationDamageDieReplacement",
+      "reason": "Requires a legal face of the selected die size. The accepted face replaces that physical die and spends Heroic Inspiration, including an equal face.",
+      "subject": "battle-fill-kind"
     }
   ],
   "profileObligations": [
@@ -15330,6 +15413,18 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the qualified primary weapon damage die decision, replacement, Heroic Inspiration spend and effective typed faces before downstream damage settlement.",
+      "obligationIds": ["BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/heroic-inspiration-weapon-damage-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Eight executable examples cover the grouped physical die contract, lower replacement, eligibility, malformed facts and fixtures, and exact-once replay and settlement.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/heroic-inspiration-weapon-damage-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -16962,6 +17057,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/heroic-inspiration-reroll-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/heroic-inspiration-weapon-damage-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/heroic-inspiration-weapon-damage-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -23733,6 +23838,36 @@
       ],
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "list",
+        "fold",
+        "forall",
+        "membership",
+        "record-update"
+      ],
+      "obligationId": "BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/heroic-inspiration-weapon-damage-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/heroic-inspiration-weapon-damage-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

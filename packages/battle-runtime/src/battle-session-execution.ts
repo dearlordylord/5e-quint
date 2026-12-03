@@ -1,8 +1,10 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
+import { retainAcceptedHeroicInspirationDamageReroll } from "./battle-reducer/heroic-inspiration-weapon-damage.ts";
 import { needsHolesResultCommitsState } from "./battle-reducer/needs-holes-result.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.TABLE_CIRCUMSTANCE_DECISION
@@ -666,10 +668,19 @@ function battleRuntimeResolutionFromMechanical(
             session,
             state,
           });
-        const checkpointState = runtimeOwnedInterrupt ? state : session.state;
-        const checkpointSession = runtimeOwnedInterrupt
-          ? battleRuntimeSessionWithState(session, state)
-          : session;
+        const checkpointState = runtimeOwnedInterrupt
+          ? state
+          : outcome.frontier.kind === "holes"
+            ? retainAcceptedHeroicInspirationDamageReroll(
+                session.state,
+                state,
+                outcome.frontier.replaySubject,
+              )
+            : session.state;
+        const checkpointSession =
+          checkpointState === session.state
+            ? session
+            : battleRuntimeSessionWithState(session, checkpointState);
         const envelope =
           outcome.frontier.kind === "interruptDecision"
             ? {

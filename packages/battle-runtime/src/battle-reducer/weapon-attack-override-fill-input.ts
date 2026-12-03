@@ -69,6 +69,8 @@ function classifyWeaponAttackOverrideFill(
       grantedFlightEndDisposition: ordinaryFillIsInvalid,
       wildShapeEquipmentDisposition: ordinaryFillIsInvalid,
       movableLightPlacement: ordinaryFillIsInvalid,
+      heroicInspirationDamageDieDecision: ordinaryFillIsInvalid,
+      heroicInspirationDamageDieReplacement: ordinaryFillIsInvalid,
       unitFeatureDecision: ordinaryFillIsInvalid,
       hitPointHealingDistribution: ordinaryFillIsInvalid,
       compelledDropPosition: ordinaryFillIsInvalid,
