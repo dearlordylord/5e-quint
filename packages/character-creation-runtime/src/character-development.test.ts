@@ -395,6 +395,57 @@ test("restores one held last-charge copy only while its selected hand is free", 
   }
 });
 
+test("restores only intact owned healing potions without dawn recharge history", () => {
+  const potion = unitLibrary.requireUnit("potion_of_healing");
+  const retained = retain(buildFor("fighter", 1));
+  const vial = {
+    kind: "itemInstance",
+    instanceId: "potion:first",
+    definitionId: potion.id,
+    remaining: 1,
+  } as const;
+  const decodeWithVial = (serializedVial: unknown) =>
+    success(
+      decodeStoredCharacterBuild({
+        ...retained,
+        equipment: {
+          ...retained.equipment,
+          owned: [...retained.equipment.owned, serializedVial],
+        },
+      }),
+    );
+
+  expect(success(restore(decodeWithVial(vial))).equipment.owned).toContainEqual(
+    vial,
+  );
+
+  for (const invalid of [
+    { remaining: 0 },
+    {
+      remaining: 1,
+      dawnRecharge: {
+        poolId: "potion:charge",
+        consumedOccurrenceIds: ["dawn:one"],
+      },
+    },
+  ]) {
+    const result = restore(decodeWithVial({ ...vial, ...invalid }));
+    if (
+      Result.isSuccess(result) ||
+      result.failure.tag !== "invalidRetainedEquipment"
+    )
+      throw new Error("Expected retained consumable rejection.");
+    expect(result.failure.causes).toEqual([
+      { tag: "ownedConsumableUnavailable", instanceId: vial.instanceId },
+    ]);
+    expect(
+      result.failure.causes.map(characterBuildEquipmentIssueMessage),
+    ).toEqual([
+      `Owned consumable ${vial.instanceId} must be intact and has no dawn recharge.`,
+    ]);
+  }
+});
+
 test("rejects a last-charge copy when its Magic action has compound healing", () => {
   const { unitCatalog, first } = ownedChargedItemFixture(unitLibrary, {
     destruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
