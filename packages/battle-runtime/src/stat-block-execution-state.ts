@@ -40,7 +40,6 @@ import type {
   StatBlockProcedureOrdinal,
   StatBlockProcedureResource,
   StatBlockProcedureResourceOrdinal,
-  StatBlockSpellInvocationDelta,
   StatBlockTextOnlyReason,
 } from "@dnd/surface/surface/stat-block-types";
 import type { Size } from "@dnd/shared/types";
@@ -498,8 +497,13 @@ export type StatBlockActionProjectionShape =
   | "spellcasting"
   | "special";
 
+type RestrictedStatBlockSpellDelta = Extract<
+  StatBlockSpellcastingInvocationCandidate,
+  { readonly kind: "restricted" }
+>["deltas"][number];
+
 type CreatedSubstanceSubstitution = Extract<
-  StatBlockSpellInvocationDelta,
+  RestrictedStatBlockSpellDelta,
   { readonly kind: "created_substance_substitution" }
 >;
 
@@ -538,7 +542,7 @@ export type StatBlockProjectionIssue =
         readonly unsupportedDeltas: readonly {
           readonly ordinal: PositiveIntegerType;
           readonly delta: Exclude<
-            StatBlockSpellInvocationDelta,
+            RestrictedStatBlockSpellDelta,
             CreatedSubstanceSubstitution
           >;
         }[];
