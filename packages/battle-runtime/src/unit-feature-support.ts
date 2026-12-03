@@ -6043,22 +6043,28 @@ function bardicInspirationReactionReduction(
 ): ReactionReductionResourceDie | null {
   if (
     unit.kind !== "class_feature" ||
-    unit.mechanics.family !== "reaction_roll_or_damage_reduction" ||
-    !("resource" in unit.mechanics) ||
-    unit.mechanics.resource?.kind !== "use_count" ||
-    unit.mechanics.resource.cap.kind !== "ability_modifier" ||
-    unit.mechanics.resource.cap.ability !== "cha" ||
-    !("resetCadence" in unit.mechanics) ||
-    unit.mechanics.resetCadence.kind !== "long_rest"
+    unit.mechanics.family !== "reaction_roll_or_damage_reduction"
   ) {
     return null;
   }
+  const mechanics = unit.mechanics;
+  const resourceUnitId =
+    "resourceUnitId" in mechanics
+      ? unitId(mechanics.resourceUnitId)
+      : "resource" in mechanics &&
+          mechanics.resource?.kind === "use_count" &&
+          mechanics.resource.cap.kind === "ability_modifier" &&
+          mechanics.resource.cap.ability === "cha" &&
+          mechanics.resetCadence.kind === "long_rest"
+        ? unit.id
+        : null;
+  if (resourceUnitId === null) return null;
   return {
     kind: "resourceDie",
     dice: 1,
     dieSize: bardicInspirationSrdDieSizeAtClassLevel(classLevel),
     flatModifier: 0,
-    spends: { resourceUnitId: unit.id, amount: 1 },
+    spends: { resourceUnitId, amount: 1 },
   };
 }
 

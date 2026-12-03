@@ -10,7 +10,7 @@
 // RAW: .references/srd-5.2.1/classes.md:908-912,1729-1731,1737-1742.
 import { describe, expect, test } from "vitest";
 import { Option, Result } from "effect";
-import { unitId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import {
   advanceCharacterBuildClassLevel,
@@ -43,10 +43,25 @@ import {
   CHARACTER_SHEET_SHORT_REST_TICKS,
   CHARACTER_SHEET_LONG_REST_BASE_TICKS,
 } from "@dnd/character-sheet-runtime";
-import { combatantId } from "@dnd/battle-runtime";
 import {
+  battleFrontierInterruptDecisionForState,
+  combatantId,
+  resolveBattleInterrupt,
+  resolveBattleSubject,
+} from "@dnd/battle-runtime";
+import {
+  attackRollFill,
+  attackSubject,
+  attackTargetFill,
+  characterResources,
   characterSheet,
   battleSessionFromSheets,
+  damageRollFillWithGroups,
+  monsterBattleInput,
+  requireCharacterCombatant,
+  requireHole,
+  requireHoleFromList,
+  srdStatBlock,
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 import { eligibleChosenPreparedSpellIds } from "../../character-creation-runtime/src/chosen-prepared-spell-access.ts";
@@ -90,6 +105,30 @@ function expenditure(sheet: ReturnType<typeof fixture>["sheet"]) {
       resource.unitId === unitId("bard_bardic_inspiration"),
   )?.expended;
 }
+function loreLevelThreeChoices(): readonly CharacterBuildChoiceGain[] {
+  const three = creation(3);
+  const skills = three.draft.selections.choices.find(
+    (choice) =>
+      choice.kind === "unitChoice" &&
+      choice.source.unitId === unitId("bard_bonus_proficiencies"),
+  );
+  if (skills === undefined || skills.kind !== "unitChoice")
+    throw new Error("Expected canonical skill selection");
+  return [
+    {
+      kind: "unitChoice",
+      featureUnitId: bard,
+      choiceKey: "class_subclass_choice",
+      optionIds: [creationChoiceOptionId("subclass_bard_college_of_lore")],
+    },
+    {
+      kind: "unitChoice",
+      featureUnitId: unitId("bard_bonus_proficiencies"),
+      choiceKey: "class_feature_proficiency_choice",
+      optionIds: skills.options.map((option) => option.optionId),
+    },
+  ];
+}
 describe("Bard real-catalog SDK creation and class-level gain", () => {
   test("plain class level gain cannot bypass newly required Spellcasting selections", () => {
     const five = creation(5).build;
@@ -124,28 +163,7 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
   });
   test("Bard2 gains Lore3 and exactly three legal skills, retained by storage and sheet", () => {
     const two = creation(2).build;
-    const three = creation(3);
-    const skills = three.draft.selections.choices.find(
-      (choice) =>
-        choice.kind === "unitChoice" &&
-        choice.source.unitId === unitId("bard_bonus_proficiencies"),
-    );
-    if (skills === undefined || skills.kind !== "unitChoice")
-      throw new Error("Expected canonical skill selection");
-    const choices: readonly CharacterBuildChoiceGain[] = [
-      {
-        kind: "unitChoice",
-        featureUnitId: bard,
-        choiceKey: "class_subclass_choice",
-        optionIds: [creationChoiceOptionId("subclass_bard_college_of_lore")],
-      },
-      {
-        kind: "unitChoice",
-        featureUnitId: unitId("bard_bonus_proficiencies"),
-        choiceKey: "class_feature_proficiency_choice",
-        optionIds: skills.options.map((option) => option.optionId),
-      },
-    ];
+    const choices = loreLevelThreeChoices();
     const advanced = success(gain(two, 3, choices));
     expect(
       advanced.proficiencyChoices.filter((choice) => choice.kind === "skill"),
@@ -197,6 +215,120 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
         },
       ])._tag,
     ).toBe("Failure");
+  });
+  test("Bard2 gains Lore3 Cutting Words and spends its shared Bardic Inspiration use", () => {
+    const two = creation(2).build;
+    const cuttingWords = unitId("bard_cutting_words");
+    const bardicInspiration = unitId("bard_bardic_inspiration");
+    expect(characterBuildFeatureUnitIds(two, unitLibrary)).not.toContain(
+      cuttingWords,
+    );
+    const three = success(gain(two, 3, loreLevelThreeChoices()));
+    expect(characterBuildFeatureUnitIds(three, unitLibrary)).toContain(
+      cuttingWords,
+    );
+    const resources = success(
+      characterSheetResources(fixture(three).sheet, unitLibrary),
+    );
+    expect(resources).not.toContainEqual(
+      expect.objectContaining({ unitId: cuttingWords }),
+    );
+    const inspiration = resources.find(
+      (resource) =>
+        resource.tag === "useCountResource" &&
+        resource.unitId === bardicInspiration,
+    );
+    if (inspiration === undefined || inspiration.tag !== "useCountResource")
+      throw new Error("Expected the earned Bardic Inspiration pool.");
+
+    function openHit(expended: number) {
+      const bard = fixture(three, expended);
+      const attackerId = combatantId("goblin:earned-cutting-words");
+      const session = battleSessionFromSheets({
+        battleIdText: "battle:earned-cutting-words",
+        characters: [bard],
+        monsters: [
+          monsterBattleInput(
+            attackerId,
+            25,
+            srdStatBlock(statBlockId("stat_block_goblin_warrior")),
+          ),
+        ],
+      });
+      const { state } = session;
+      const subject = attackSubject(session, attackerId, "Scimitar");
+      const target = requireHole(
+        resolveBattleSubject({ state, subject, fills: [] }),
+        "targetChoice",
+      );
+      const targeted = [
+        attackTargetFill(target, attackerId, bard.combatantId, subject),
+      ];
+      const roll = requireHole(
+        resolveBattleSubject({ state, subject, fills: targeted }),
+        "attackRoll",
+      );
+      const result = resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...targeted,
+          attackRollFill(roll, { total: 20, naturalD20: 20 }),
+        ],
+      });
+      return { result, bardId: bard.combatantId };
+    }
+
+    const { result: pending, bardId } = openHit(Number(inspiration.count) - 1);
+    if (
+      pending.tag !== "needsHoles" ||
+      pending.frontier.kind !== "interruptDecision"
+    )
+      throw new Error(
+        "Expected earned Cutting Words during the attack-hit Reaction.",
+      );
+    const reaction = battleFrontierInterruptDecisionForState(pending.state);
+    const choice = reaction?.choices.find(
+      (candidate) =>
+        candidate.kind === "reactionModifier" &&
+        candidate.responderId === bardId &&
+        candidate.modifier.kind === "attackRollReduction",
+    );
+    if (
+      choice?.kind !== "reactionModifier" ||
+      choice.modifier.reduction.kind !== "rolled" ||
+      !("spends" in choice.modifier.reduction)
+    )
+      throw new Error("Expected Cutting Words to announce its resource spend.");
+    const poolRef = choice.modifier.reduction.spends.resourcePoolRef;
+    const usesInBattle = (state: typeof pending.state) =>
+      characterResources(requireCharacterCombatant(state, bardId)).find(
+        (resource) => resource.resourcePoolRef === poolRef,
+      )?.usesRemaining;
+    expect(usesInBattle(pending.state)).toBe(resourceCount(1));
+    const reduction = requireHoleFromList(choice.initialHoles, "rolledDice");
+    const afterReaction = resolveBattleInterrupt({
+      state: pending.state,
+      fill: {
+        kind: "interruptDecision",
+        holeId: pending.frontier.decisionHole.holeId,
+        value: {
+          kind: "resolve",
+          responderId: bardId,
+          choice: {
+            kind: "reactionRollOrDamageReduction",
+            procedureRef: choice.modifier.procedureRef,
+            modifierKind: "attackRollReduction",
+            fills: [damageRollFillWithGroups(reduction, [[1]])],
+          },
+        },
+      },
+    });
+    if (afterReaction.tag === "invalid") throw new Error(afterReaction.message);
+    expect(usesInBattle(afterReaction.state)).toBe(resourceCount(0));
+    expect(
+      requireHole(openHit(Number(inspiration.count)).result, "rolledDice").kind,
+    ).toBe("rolledDice");
   });
   test("Bard4 gains Font5 and source-linked rest and no-action exchange use the existing pool", () => {
     const build = success(gain(creation(4).build, 5));

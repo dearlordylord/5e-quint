@@ -2584,8 +2584,18 @@ function unitResource(
 }
 
 function cuttingWordsResource(
-  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+  feature: Extract<UnitRecord, { readonly kind: "class_feature" }>,
 ): ReturnType<typeof unitResource> {
+  if (
+    feature.mechanics.family !== "reaction_roll_or_damage_reduction" ||
+    !("resourceUnitId" in feature.mechanics)
+  ) {
+    throw new Error("Expected Cutting Words to refer to its shared resource.");
+  }
+  const unit = unitLibrary.requireUnit(feature.mechanics.resourceUnitId);
+  if (unit.kind !== "class_feature" || !("resource" in unit.mechanics)) {
+    throw new Error("Expected the Bardic Inspiration resource Unit.");
+  }
   return { unit, usesRemaining: 1 };
 }
 

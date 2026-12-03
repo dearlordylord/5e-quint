@@ -3093,6 +3093,11 @@ const ReactionRollOrDamageReductionModifiersSchema = Schema.NonEmptyArray(
 const reactionRollOrDamageReductionMechanicsMembers = codecMembers(
   Schema.Struct({
     family: Schema.Literal("reaction_roll_or_damage_reduction"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+    modifiers: ReactionRollOrDamageReductionModifiersSchema,
+  }),
+  Schema.Struct({
+    family: Schema.Literal("reaction_roll_or_damage_reduction"),
     modifiers: ReactionRollOrDamageReductionModifiersSchema,
   }),
   Schema.Struct({

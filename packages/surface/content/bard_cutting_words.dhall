@@ -16,11 +16,7 @@ let cuttingWords =
           { kind = "srd-5.2.1", section = "classes.md#Level 3: Cutting Words" }
       , mechanics =
           { family = "reaction_roll_or_damage_reduction"
-          , resource =
-              { kind = "use_count"
-              , cap = { kind = "ability_modifier", ability = "cha" }
-              }
-          , resetCadence = { kind = "long_rest" }
+          , resourceUnitId = "bard_bardic_inspiration"
           , modifiers =
               [ { kind = "attack_roll_reduction"
                 , trigger =
