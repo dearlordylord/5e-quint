@@ -152,6 +152,16 @@ test.each(["drink", "administer"] as const)(
       ],
       monsters: [],
     });
+    const unconsumedActor = requireSuccess(
+      settleCharacterSheetFromBattle({
+        sheet: actorSheet,
+        battleSession: session,
+        combatantId: actorId,
+        unitLibrary,
+        statBlockCatalog,
+      }),
+    );
+    expect(unconsumedActor.build.equipment).toEqual(actorSheet.build.equipment);
     const offer = discoverBattleActs(session).find(
       ({ subject }) =>
         subject.tag === "runtimeCommand" &&
