@@ -3024,15 +3024,25 @@ function resolveSelectedAttackBeforeDamage<
   if (spent.tag === "invalid") {
     return spent;
   }
+  const missWork: BattlePrimaryAttackFollowUp = {
+    subject: input.subject,
+    firstTargetId: target.combatantId,
+    attack,
+    fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
+  };
   return withOpenHandTechniqueShovePushes(
-    resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
-      state: spent.state,
-      subject: input.subject,
-      firstTargetId: target.combatantId,
-      attack,
-      fills: input.fills,
-      handledInterruptTrigger: input.handledInterruptTrigger,
-    }),
+    withPrimaryAttackFollowUpFrameAfterHandledWindow(
+      resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
+        ...missWork,
+        state: spent.state,
+        handledInterruptTrigger: input.handledInterruptTrigger,
+      }),
+      {
+        state: spent.state,
+        work: missWork,
+        handledInterruptTrigger: input.handledInterruptTrigger,
+      },
+    ),
     shovePushes,
   );
 }
@@ -3181,38 +3191,31 @@ function resolvePrimaryAttackAfterDamage(input: {
     },
     followUp,
   });
-  // Once a Reaction window in this attack has had its turn, the table goes on
-  // from the battle this run leaves, the damage dealt. A question after the
-  // damage then keeps the work on the interrupt stack there, rather than
-  // leaving the spent attack to be run again.
-  if (work.tag === "result")
-    return withEarlierShovePushes(
-      input.handledInterruptTrigger === undefined
-        ? work.result
-        : withPrimaryAttackFollowUpFrame(work.result, {
-            state: input.state,
-            work: {
-              subject: input.subject,
-              firstTargetId: input.firstTargetId,
-              attack: input.attack,
-              fills: followUpFills,
-              ...optionalProperty("hitUsesAfterDamage", hitUsesAfterDamage),
-            },
-            handledInterruptTrigger: input.handledInterruptTrigger,
-          }),
-      input.shovePushes,
-    );
-  return withOpenHandTechniqueShovePushes(
-    hitUsesAfterDamage === undefined
-      ? // Nothing was left at the hit after its damage: Horde Breaker can
-        // still follow a miss.
-        resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
-          ...followUp,
-          state: work.state,
-        })
-      : resolvedResult(work.state),
-    [...input.shovePushes, ...work.shovePushes],
-  );
+  const result =
+    work.tag === "result"
+      ? withEarlierShovePushes(work.result, input.shovePushes)
+      : withOpenHandTechniqueShovePushes(
+          hitUsesAfterDamage === undefined
+            ? // Nothing was left at the hit after its damage: Horde Breaker
+              // can still follow a miss.
+              resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
+                ...followUp,
+                state: work.state,
+              })
+            : resolvedResult(work.state),
+          [...input.shovePushes, ...work.shovePushes],
+        );
+  return withPrimaryAttackFollowUpFrameAfterHandledWindow(result, {
+    state: input.state,
+    work: {
+      subject: input.subject,
+      firstTargetId: input.firstTargetId,
+      attack: input.attack,
+      fills: followUpFills,
+      ...optionalProperty("hitUsesAfterDamage", hitUsesAfterDamage),
+    },
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
 }
 
 /**
@@ -3558,9 +3561,9 @@ function resolvePrimaryAttackFollowUp(input: {
 }
 
 /**
- * The primary attack's work after its damage, when it asks a question: the
- * work waits on the interrupt stack at the battle as it stood when the work
- * began, the damage dealt, so the answers resume the work there rather than
+ * The primary attack's work after its damage (or its miss), when it asks a
+ * question: the work waits on the interrupt stack at the battle as it stood
+ * when the work began, so the answers resume the work there rather than
  * replaying the spent attack. Any other result passes through.
  */
 function withPrimaryAttackFollowUpFrame(
@@ -3571,27 +3574,52 @@ function withPrimaryAttackFollowUpFrame(
     readonly handledInterruptTrigger: AttackProcedureResolutionInput["handledInterruptTrigger"];
   },
 ): BattleResolutionResult {
-  if (
-    result.tag !== "needsHoles" ||
-    result.frontier.kind !== "holes" ||
-    result.checkpointBoundary !== undefined
-  )
-    return result;
-  const frame: BattlePrimaryAttackFollowUpFrame = {
+  return withQuestionKeptOnFrame(result, input.state, input.work.subject, {
     kind: "primaryAttackFollowUp",
     continuation: input.work,
     ...optionalProperty(
       "handledInterruptTrigger",
       input.handledInterruptTrigger,
     ),
-  };
+  });
+}
+
+/**
+ * The primary attack's work after its damage (or its miss), once a Reaction
+ * window in the attack has had its turn. The table then goes on from the
+ * battle this run leaves, the attack spent, so a question keeps the work on
+ * the interrupt stack there. With no window handled, a question leaves the
+ * battle as it was and the attack runs again from its start.
+ */
+function withPrimaryAttackFollowUpFrameAfterHandledWindow(
+  result: BattleResolutionResult,
+  input: Parameters<typeof withPrimaryAttackFollowUpFrame>[1],
+): BattleResolutionResult {
+  return input.handledInterruptTrigger === undefined
+    ? result
+    : withPrimaryAttackFollowUpFrame(result, input);
+}
+
+/**
+ * An attack's question kept on `frame`, pushed onto the battle at `state`, as
+ * a durable checkpoint. Any result other than a question passes through.
+ */
+function withQuestionKeptOnFrame(
+  result: BattleResolutionResult,
+  state: BattleState,
+  subject: BattleAttackHostSubject,
+  frame: BattlePrimaryAttackFollowUpFrame | BattleFollowUpAttackFrame,
+): BattleResolutionResult {
+  if (
+    result.tag !== "needsHoles" ||
+    result.frontier.kind !== "holes" ||
+    result.checkpointBoundary !== undefined
+  )
+    return result;
   return {
     ...needsHolesResultWithProcedure(
-      {
-        ...input.state,
-        interruptStack: [...input.state.interruptStack, frame],
-      },
-      input.work.subject,
+      { ...state, interruptStack: [...state.interruptStack, frame] },
+      subject,
       result.frontier.holes,
       result.frontier.pendingProcedure,
       DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
@@ -3601,33 +3629,58 @@ function withPrimaryAttackFollowUpFrame(
 }
 
 /**
- * The answers to a question the primary attack's work after its damage asked:
- * the work runs again from its frame with the answers it had accepted and the
- * new ones. A table resubmitting the attack's own answers adds nothing.
+ * The answers to a question kept on the frame on top of `state`: `resume`
+ * runs the kept work again, the frame popped, with the answers it had
+ * accepted and the new ones. A table resubmitting the work's own answers adds
+ * nothing. A refusal leaves the battle as it was, frame and all.
+ */
+function resumeFromKeptFrame(
+  input: {
+    readonly state: BattleState;
+    readonly accepted: readonly BattleFill[];
+    readonly fills: readonly BattleFill[];
+  },
+  resume: (
+    state: BattleState,
+    fills: readonly BattleFill[],
+  ) => BattleResolutionResult,
+): BattleResolutionResult {
+  const added = attackFollowUpFillsAfterPrimaryDamage(input.fills).filter(
+    (fill) =>
+      !input.accepted.some((answer) =>
+        battleResubmittedFillKeepsAcceptedFill(answer, fill),
+      ),
+  );
+  const result = resume(
+    { ...input.state, interruptStack: input.state.interruptStack.slice(0, -1) },
+    [...input.accepted, ...added],
+  );
+  return result.tag === "invalid"
+    ? invalidResult(input.state, result.reason, result.message)
+    : result;
+}
+
+/**
+ * The answers to a question the primary attack's work after its damage asked.
  */
 function resumePrimaryAttackFollowUp(input: {
   readonly state: BattleState;
   readonly frame: BattlePrimaryAttackFollowUpFrame;
   readonly fills: readonly BattleFill[];
 }): BattleResolutionResult {
-  const accepted = input.frame.continuation.fills;
-  const added = attackFollowUpFillsAfterPrimaryDamage(input.fills).filter(
-    (fill) =>
-      !accepted.some((answer) =>
-        battleResubmittedFillKeepsAcceptedFill(answer, fill),
-      ),
-  );
-  const result = resolvePrimaryAttackFollowUp({
-    state: {
-      ...input.state,
-      interruptStack: input.state.interruptStack.slice(0, -1),
+  return resumeFromKeptFrame(
+    {
+      state: input.state,
+      accepted: input.frame.continuation.fills,
+      fills: input.fills,
     },
-    work: { ...input.frame.continuation, fills: [...accepted, ...added] },
-    handledInterruptTrigger: input.frame.handledInterruptTrigger,
-  });
-  return result.tag === "invalid"
-    ? invalidResult(input.state, result.reason, result.message)
-    : result;
+    (state, fills) =>
+      resolvePrimaryAttackFollowUp({
+        state,
+        work: { ...input.frame.continuation, fills },
+        handledInterruptTrigger: input.frame.handledInterruptTrigger,
+      }),
+  );
 }
 
 /**
@@ -3886,10 +3939,12 @@ export function resolveWeaponMasteryCleaveContinuation(
 }
 
 /**
- * A follow-up attack resumed once a Reaction to it has had its turn, then the
- * hit's work after it. A question either asks keeps the attack on the
- * interrupt stack at the battle as it stood when it resumed, so the answers
- * resume it there rather than replaying the spent attack that set it off.
+ * A follow-up attack, then the hit's work after it. Once a Reaction window in
+ * the follow-up attack has had its turn (it resumes from that window), a
+ * question either asks keeps the attack on the interrupt stack at the battle
+ * as it stood when it resumed, so the answers resume it there rather than
+ * replaying the spent attack that set it off. A follow-up attack that starts
+ * fresh has no window handled, and its questions leave the battle as it was.
  */
 function resolveFollowUpAttackContinuation(
   input: BattleAttackContinuationResolutionInput,
@@ -3899,46 +3954,24 @@ function resolveFollowUpAttackContinuation(
     input,
     makeFollowUpAttack(input, procedure),
   );
-  if (
-    result.tag !== "needsHoles" ||
-    result.frontier.kind !== "holes" ||
-    result.checkpointBoundary !== undefined
-  )
-    return result;
-  const frame: BattleFollowUpAttackFrame = {
-    kind: "followUpAttack",
-    continuation: {
-      kind: procedure,
-      subject: input.subject,
-      firstTargetId: input.firstTargetId,
-      attack: input.attack,
-      fills: input.fills,
-      ...optionalProperty("hitUsesAfterDamage", input.hitUsesAfterDamage),
-    },
-    ...optionalProperty(
-      "handledInterruptTrigger",
-      input.handledInterruptTrigger,
-    ),
-  };
-  return {
-    ...needsHolesResultWithProcedure(
-      {
-        ...input.state,
-        interruptStack: [...input.state.interruptStack, frame],
-      },
-      input.subject,
-      result.frontier.holes,
-      result.frontier.pendingProcedure,
-      DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY,
-    ),
-    ...optionalProperty("routeEvents", result.routeEvents),
-  };
+  return input.handledInterruptTrigger === undefined
+    ? result
+    : withQuestionKeptOnFrame(result, input.state, input.subject, {
+        kind: "followUpAttack",
+        continuation: {
+          kind: procedure,
+          subject: input.subject,
+          firstTargetId: input.firstTargetId,
+          attack: input.attack,
+          fills: input.fills,
+          ...optionalProperty("hitUsesAfterDamage", input.hitUsesAfterDamage),
+        },
+        handledInterruptTrigger: input.handledInterruptTrigger,
+      });
 }
 
 /**
- * The answers to a question a resumed follow-up attack asked: the attack runs
- * again from its frame with the answers it had accepted and the new ones. A
- * table resubmitting the attack's own answers adds nothing.
+ * The answers to a question a resumed follow-up attack asked.
  */
 function resumeFollowUpAttack(input: {
   readonly state: BattleState;
@@ -3946,28 +3979,19 @@ function resumeFollowUpAttack(input: {
   readonly fills: readonly BattleFill[];
 }): BattleResolutionResult {
   const { kind: procedure, ...continuation } = input.frame.continuation;
-  const accepted = continuation.fills;
-  const added = attackFollowUpFillsAfterPrimaryDamage(input.fills).filter(
-    (fill) =>
-      !accepted.some((answer) =>
-        battleResubmittedFillKeepsAcceptedFill(answer, fill),
+  return resumeFromKeptFrame(
+    { state: input.state, accepted: continuation.fills, fills: input.fills },
+    (state, fills) =>
+      resolveFollowUpAttackContinuation(
+        {
+          ...continuation,
+          state,
+          fills,
+          handledInterruptTrigger: input.frame.handledInterruptTrigger,
+        },
+        procedure,
       ),
   );
-  const result = resolveFollowUpAttackContinuation(
-    {
-      ...continuation,
-      state: {
-        ...input.state,
-        interruptStack: input.state.interruptStack.slice(0, -1),
-      },
-      fills: [...accepted, ...added],
-      handledInterruptTrigger: input.frame.handledInterruptTrigger,
-    },
-    procedure,
-  );
-  return result.tag === "invalid"
-    ? invalidResult(input.state, result.reason, result.message)
-    : result;
 }
 
 /**

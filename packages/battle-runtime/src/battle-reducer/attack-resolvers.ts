@@ -89,6 +89,8 @@ export type BattleAttackRouteResolvers = BattleAttackResolvers & {
  * Reaction to it has had its turn: the hit's work after its damage (the
  * things its order put after the damage, follow-up attacks among them, then
  * Slow) when it left any; otherwise Horde Breaker can still follow a miss.
+ * That Horde Breaker attack starts with no Reaction window handled: a window
+ * that had its turn belonged to the first attack, not to this one.
  */
 export function resolveAttackFollowUpContinuations(
   attackResolvers: Pick<
@@ -100,7 +102,10 @@ export function resolveAttackFollowUpContinuations(
 ): BattleResolutionResult {
   const { hitUsesAfterDamage } = input;
   return hitUsesAfterDamage === undefined
-    ? attackResolvers.resolveHuntersPreyHordeBreakerContinuation(input)
+    ? attackResolvers.resolveHuntersPreyHordeBreakerContinuation({
+        ...input,
+        handledInterruptTrigger: undefined,
+      })
     : attackResolvers.resolveAttackHitUsesAfterDamageContinuation({
         ...input,
         hitUsesAfterDamage,
