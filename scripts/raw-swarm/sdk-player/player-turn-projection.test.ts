@@ -954,6 +954,83 @@ describe("player current-turn projection", () => {
     ).toMatchObject({ tag: "invalid", reason: "malformedProjectionSource" });
   });
 
+  test.each([
+    {
+      kind: "heroicInspirationDamageDieDecision",
+      holeId: "battle:attack:damage:heroic-inspiration-damage",
+      holeInstanceKey: "battle:attack:damage:heroic-inspiration-damage",
+      label: "Keep the damage roll or reroll one die with Heroic Inspiration",
+      dice: [
+        { groupIndex: 0, dieIndex: 0, dieSize: 8, face: 4 },
+        { groupIndex: 1, dieIndex: 0, dieSize: 6, face: 3 },
+      ],
+    },
+    {
+      kind: "heroicInspirationDamageDieReplacement",
+      holeId: "battle:attack:damage:heroic-inspiration-damage:1:0",
+      holeInstanceKey: "battle:attack:damage:heroic-inspiration-damage:1:0",
+      label: "Roll the replacement damage die (1d6)",
+      position: { groupIndex: 1, dieIndex: 0 },
+      dieSize: 6,
+    },
+  ] as const)("preserves the $kind hole in the player frontier", (hole) => {
+    const subject = {
+      tag: "action",
+      actorId: "fighter",
+      action: "attack",
+      procedureRef: attackProcedureRef,
+      attackAbility: "str",
+      attackDamageType: "bludgeoning",
+    } as const;
+    const result = {
+      tag: "needsHoles",
+      session: beforeSession,
+      envelope: {
+        checkpoint: { battleId: "battle", currentActorId: "fighter" },
+        frontier: {
+          kind: "holes",
+          replaySubject: subject,
+          pendingProcedure: { kind: "subjectResolution" },
+          continuation: { kind: "ordinaryReplay" },
+          holes: [hole],
+        },
+      },
+    } as const;
+    expect(
+      playerCurrentTurnProjection({
+        continuation: 1,
+        calls: [
+          {
+            type: "sdk-call",
+            seq: 1,
+            continuation: 1,
+            operation: "resolveBattleRuntimeSubject",
+            inputSession: beforeSession,
+            inputSessionSha256: sha256Canonical(beforeSession),
+            input: { subject, fills: [] },
+            outcome: "returned",
+            outputSession: beforeSession,
+            outputSessionSha256: sha256Canonical(beforeSession),
+            result,
+            resultSha256: sha256Canonical(result),
+          },
+        ],
+        beforeSession,
+        afterSession: beforeSession,
+        tacticalNote: "",
+      }),
+    ).toMatchObject({
+      tag: "valid",
+      projection: {
+        frontier: {
+          kind: "holes",
+          replaySubject: subject,
+          holes: [{ ref: expect.stringMatching(/^hole:/), hole }],
+        },
+      },
+    });
+  });
+
   test("rejects a hole outside the typed projection boundary", () => {
     const resultSubject = {
       tag: "action",

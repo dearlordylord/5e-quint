@@ -182,6 +182,8 @@ const PLAYER_HOLE_ADMISSION = {
   spellTargetList: true,
   attackRoll: true,
   rolledDice: true,
+  heroicInspirationDamageDieDecision: true,
+  heroicInspirationDamageDieReplacement: true,
   skillChoice: true,
   abilityChoice: true,
   targetAbilityChoices: true,
