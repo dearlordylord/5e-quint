@@ -159,8 +159,8 @@ describe("spell attack sequence object-target boundaries", () => {
         kind: "holes",
         holes: [
           {
-            kind: "unitFeatureDecision",
-            label: "Use Remarkable Athlete movement",
+            kind: "triggeredUseDecision",
+            label: "Remarkable Athlete",
           },
         ],
       },
