@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "ce120fc62641c2be83cf9683e886a8a6e84dfe9b1ec13f3378f40fedf89d1e20",
+      "inputSha256": "eca59d93af61a7cd650ada1e215df2a0fa3eec10204a9020166ace18277e4ce7",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "38cd39a3426f7c3c2070f8d58c83b5918fea0db91c7f097e7000e027328d4db5",
+      "inputSha256": "7a1346881ac22432f1eeaa1b1d3ef04b189d7793c5d2063aeb4589a08eb6f418",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -775,6 +775,13 @@
             "path": "$.units[2].startingEquipment[0].items[1].unitId",
             "targetKind": "unit",
             "targetId": "equipment_shield",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[2].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_mace",
             "relation": "item-reference"
           },
           {
@@ -2885,7 +2892,7 @@
     },
     {
       "name": "canonical dependency role: unit.startingEquipment[].items[].unitId",
-      "inputSha256": "cd74b6e1a001c8c43c9b9816553151ae5fcf2f6a638f5fa4b32ca50e925eb4b0",
+      "inputSha256": "348f2c55ae058b15922fada030b6f6ce65f2a9fc269c09b4d612b834f01764da",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2936,6 +2943,13 @@
             "path": "$.units[0].startingEquipment[0].items[1].unitId",
             "targetKind": "unit",
             "targetId": "equipment_shield",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_mace",
             "relation": "item-reference"
           }
         ]

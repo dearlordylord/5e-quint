@@ -226,7 +226,7 @@
     , items = Some
       [ { itemName = None Text, kind = "unit_ref", unitId = Some "armor_chain_shirt" }
       , { itemName = None Text, kind = "unit_ref", unitId = Some "equipment_shield" }
-      , { itemName = Some "Mace", kind = "draft_owned_item", unitId = None Text }
+      , { itemName = None Text, kind = "unit_ref", unitId = Some "weapon_mace" }
       , { itemName = Some "Holy Symbol", kind = "draft_owned_item", unitId = None Text }
       , { itemName = Some "Priest's Pack", kind = "draft_owned_item", unitId = None Text }
       ]
