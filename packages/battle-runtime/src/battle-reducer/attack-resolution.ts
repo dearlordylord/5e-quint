@@ -2626,19 +2626,7 @@ export function spendAttackAction(
       actorId,
       attack,
     });
-    const nextState =
-      timing.kind === "acceptedAttack"
-        ? spendAmmunitionForAcceptedAttack({
-            state: resourcesSpent,
-            actorId,
-            attack,
-          })
-        : resourcesSpent;
-    return {
-      tag: "resolved",
-      state: nextState,
-      snapshot: snapshotBattle(nextState),
-    };
+    return resolveSpentAttackAction(resourcesSpent, actorId, attack, timing);
   }
 
   const spent = spendAttackTurnResources(
@@ -2693,19 +2681,24 @@ export function spendAttackAction(
     actorId,
     attack,
   });
+  return resolveSpentAttackAction(resourcesSpentState, actorId, attack, timing);
+}
+
+function resolveSpentAttackAction(
+  resourcesSpent: BattleState,
+  actorId: CombatantId,
+  attack: BoundSupportedAttackActionOption,
+  timing: { readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll" },
+) {
   const nextState =
     timing.kind === "acceptedAttack"
       ? spendAmmunitionForAcceptedAttack({
-          state: resourcesSpentState,
+          state: resourcesSpent,
           actorId,
           attack,
         })
-      : resourcesSpentState;
-  return {
-    tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
-  };
+      : resourcesSpent;
+  return resolvedResult(nextState);
 }
 
 function spendAttackTurnResources(

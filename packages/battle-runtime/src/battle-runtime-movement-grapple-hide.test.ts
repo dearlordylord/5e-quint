@@ -118,6 +118,7 @@ import {
   wizardId,
   wizardSpellcasting,
   wizardVsSkeletonBattle,
+  simultaneousEffectOrderFill,
 } from "./battle-runtime.test-support.ts";
 import {
   assertBattleSnapshotCodecRoundTripForTest,
@@ -304,6 +305,19 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       subject,
       goblinId,
     );
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: state,
+          subject: subject,
+          fills: [
+            unarmedTargetFill,
+            attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireHole(
       resolveBattleSubject({
         state,
@@ -311,6 +325,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
         ],
       }),
       "triggeredUseDecision",
@@ -327,6 +342,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
           triggeredUseDecisionFill(decision, "decline"),
         ],
       }),
@@ -342,6 +358,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
           triggeredUseDecisionFill(decision, "use"),
         ],
       }),
@@ -361,6 +378,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
           triggeredUseDecisionFill(decision, "use"),
           grappleOutcomeFill(outcome, false, [
             {
@@ -393,6 +411,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
           triggeredUseDecisionFill(decision, "use"),
           {
             kind: "savingThrowOutcome",
@@ -419,6 +438,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
           triggeredUseDecisionFill(decision, "use"),
           grappleOutcomeFill(outcome, false),
         ],
@@ -552,6 +572,19 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       subject,
       goblinId,
     );
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: fighterRoundTwo,
+          subject: subject,
+          fills: [
+            targetSelection,
+            attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireHole(
       resolveBattleSubject({
         state: fighterRoundTwo,
@@ -559,6 +592,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           targetSelection,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
         ],
       }),
       "triggeredUseDecision",
@@ -570,6 +604,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           targetSelection,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
           triggeredUseDecisionFill(decision, "use"),
         ],
       }),
@@ -582,6 +617,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           targetSelection,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
           triggeredUseDecisionFill(decision, "use"),
           grappleOutcomeFill(outcome, false, [
             {

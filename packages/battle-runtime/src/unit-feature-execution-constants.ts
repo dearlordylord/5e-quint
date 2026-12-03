@@ -69,7 +69,7 @@ import type {
 } from "@dnd/shared/types";
 import type { BattleMovementSpeedKind } from "./battle-subjects.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { Ability } from "@dnd/shared/types";
+import type { Ability, MovementFeet } from "@dnd/shared/types";
 import type { Size } from "@dnd/surface/surface/types";
 import type {
   WeaponMasteryName,
@@ -174,13 +174,19 @@ export const WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE = "weaponMasteryCleave";
 export const WEAPON_MASTERY_PUSH_SUPPORT_PROFILE = "weaponMasteryPush";
 export const WEAPON_MASTERY_SLOW_SUPPORT_PROFILE = "weaponMasterySlow";
 export const WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE = "weaponMasteryGraze";
-export const WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES = [
+/** The Weapon Masteries whose admitted profile is their trigger alone. */
+export const TRIGGER_ONLY_WEAPON_MASTERY_SUPPORT_PROFILES = [
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   WEAPON_MASTERY_TOPPLE_SUPPORT_PROFILE,
-  WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
   WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+] as const;
+export type TriggerOnlyWeaponMasterySupportProfile =
+  (typeof TRIGGER_ONLY_WEAPON_MASTERY_SUPPORT_PROFILES)[number];
+export const WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES = [
+  ...TRIGGER_ONLY_WEAPON_MASTERY_SUPPORT_PROFILES,
+  WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
 ] as const;
 export type WeaponMasteryPropertySupportProfile =
   (typeof WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES)[number];
@@ -200,16 +206,61 @@ export function weaponMasteryExecutionPropertyForSupportProfile(
 ): WeaponMasteryName {
   return WEAPON_MASTERY_EXECUTION_PROPERTY_BY_SUPPORT_PROFILE[supportProfile];
 }
+/** Which attacks may make a follow-up attack: melee only, or any range. */
+export const FOLLOW_UP_ATTACK_RANGES = ["melee", "any"] as const;
+export type FollowUpAttackRange = (typeof FOLLOW_UP_ATTACK_RANGES)[number];
+/**
+ * The second bound on a follow-up attack's target, beside its distance from
+ * the first target: the attacker's reach, or the weapon's range.
+ */
+export const FOLLOW_UP_ATTACK_TARGET_BOUNDS = [
+  "yourReach",
+  "weaponRange",
+] as const;
+export type FollowUpAttackTargetBound =
+  (typeof FOLLOW_UP_ATTACK_TARGET_BOUNDS)[number];
+/**
+ * How a follow-up attack's damage takes the attack's ability modifier: added
+ * as usual, or added only when it is negative.
+ */
+export const FOLLOW_UP_ATTACK_DAMAGE_ABILITY_MODIFIERS = [
+  "added",
+  "negativeOnly",
+] as const;
+export type FollowUpAttackDamageAbilityModifier =
+  (typeof FOLLOW_UP_ATTACK_DAMAGE_ABILITY_MODIFIERS)[number];
+/**
+ * An admitted follow-up attack: a use that lets an attack's hit or attack be
+ * followed by another attack with the same weapon against a different
+ * creature near the first target.
+ */
+export type BattleFollowUpAttack = {
+  readonly weapon: "sameWeapon";
+  readonly attackRange: FollowUpAttackRange;
+  readonly target: {
+    readonly kind: "differentCreatureNearFirstTarget";
+    readonly withinFeetOfFirstTarget: MovementFeet;
+    readonly alsoWithin: FollowUpAttackTargetBound;
+    readonly notAttackedThisTurn: boolean;
+  };
+  readonly damageAbilityModifier: FollowUpAttackDamageAbilityModifier;
+};
 /**
  * An admitted Weapon Mastery: which mastery it is, and when it fires, from the
- * record's own trigger.
+ * record's own trigger. Cleave, whose use is a follow-up attack, carries it.
  */
-export type BattleWeaponMasterySupportProfile = {
-  readonly [Kind in WeaponMasteryPropertySupportProfile]: {
-    readonly kind: Kind;
-    readonly trigger: AttackOutcomeTrigger;
-  };
-}[WeaponMasteryPropertySupportProfile];
+export type BattleWeaponMasterySupportProfile =
+  | {
+      readonly [Kind in TriggerOnlyWeaponMasterySupportProfile]: {
+        readonly kind: Kind;
+        readonly trigger: AttackOutcomeTrigger;
+      };
+    }[TriggerOnlyWeaponMasterySupportProfile]
+  | {
+      readonly kind: typeof WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE;
+      readonly trigger: AttackOutcomeTrigger;
+      readonly followUpAttack: BattleFollowUpAttack;
+    };
 export const TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE =
   "tacticalMasterReplacement";
 export const TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES = [
