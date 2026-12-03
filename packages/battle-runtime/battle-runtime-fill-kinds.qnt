@@ -48,6 +48,7 @@ module battleRuntimeFillKinds {
     | TargetChoiceFillKind
     | TemporaryHitPointChoiceFillKind
     | TriggeredUseDecisionFillKind
+    | SimultaneousEffectOrderFillKind
     | TurnStartHeroicInspirationChoiceFillKind
     | UnitFeatureDecisionFillKind
     | WildShapeEquipmentDispositionFillKind

@@ -2,7 +2,6 @@
 // action-resource projections, and small fill-set result types used by resolver
 // modules.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 
 import type { RuntimeActionResource } from "@dnd/shared-algebras/action-economy-algebra";
 import { resetTurnActionEconomy } from "@dnd/shared-algebras/action-economy-algebra";
@@ -26,7 +25,6 @@ import type {
   BattleAttackDamageDisposition,
   BattleAttackRollRelationshipFact,
   BattleAttackRollResult,
-  BattleBrutalStrikeForcefulBlowMovementFill,
   BattleFill,
   BattleRolledDiceFill,
   BattleTargetSpatialFact,
@@ -269,27 +267,6 @@ export type AttackFillSet =
       readonly brutalStrikeDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
-      readonly brutalStrikeEffectDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly brutalStrikeForcefulBlowMovementDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly brutalStrikeForcefulBlowMovement:
-        | BattleBrutalStrikeForcefulBlowMovementFill
-        | undefined;
-      readonly openHandTechniqueDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly openHandTechniqueSavingThrow:
-        | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-        | undefined;
-      readonly stunningStrikeDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly stunningStrikeSavingThrow:
-        | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-        | undefined;
       readonly cunningStrikeSavingThrow:
         | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
         | undefined;
@@ -317,18 +294,6 @@ export type AttackFillSet =
       readonly weaponMasteryCleaveDamageRoll: BattleRolledDiceFill | undefined;
       readonly weaponMasteryCleaveDamageDisposition: BattleAttackDamageDisposition;
       readonly weaponMasteryCleaveDamageDispositionFilled: boolean;
-      readonly remarkableAthleteCriticalHitMovementDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly remarkableAthleteCriticalHitMovement:
-        | Extract<BattleFill, { readonly kind: "movement" }>
-        | undefined;
-      readonly weaponMasteryCleaveRemarkableAthleteCriticalHitMovementDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly weaponMasteryCleaveRemarkableAthleteCriticalHitMovement:
-        | Extract<BattleFill, { readonly kind: "movement" }>
-        | undefined;
       readonly huntersPreyHordeBreakerDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
@@ -343,12 +308,6 @@ export type AttackFillSet =
         | undefined;
       readonly huntersPreyHordeBreakerDamageDisposition: BattleAttackDamageDisposition;
       readonly huntersPreyHordeBreakerDamageDispositionFilled: boolean;
-      readonly grapplerPunchAndGrabDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly grapplerPunchAndGrabOutcome:
-        | Extract<BattleFill, { readonly kind: "grappleOutcome" }>
-        | undefined;
     }
   | { readonly tag: "invalid"; readonly message: string };
 export type SelectedAttackFillSet = AttackFillSet | OrdinaryObjectAttackFillSet;

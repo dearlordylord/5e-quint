@@ -103,7 +103,8 @@ function restoredPaidAttack(
           ? frame.frame.continuation
           : undefined;
     const host =
-      continuation?.kind === "afterDamageSequence"
+      continuation?.kind === "afterDamageSequence" ||
+      continuation?.kind === "afterDamageSequenceWithPrimaryAttackFollowUp"
         ? continuation.subject
         : continuation?.kind === "attackDamage"
           ? continuation.participant
