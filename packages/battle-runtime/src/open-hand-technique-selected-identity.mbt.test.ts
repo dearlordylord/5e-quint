@@ -34,6 +34,7 @@ import {
   type BattleHole,
   type BattleState,
   type BattleSubject,
+  withSimultaneousEffectOrder,
 } from "./battle-runtime.test-support.ts";
 
 type OpenHandTechniqueProjection = {
@@ -375,10 +376,18 @@ function openHandTechniqueHitWindow(): {
     }),
     "attackRoll",
   );
-  const hitFills = [
+  const hitRolledFills = [
     targetFill(target, goblinId),
     attackRollFill(roll, { total: 20, naturalD20: 15 }),
   ];
+  const hitFills = withSimultaneousEffectOrder(
+    resolveBattleSubject({
+      state: activated.state,
+      subject: subject,
+      fills: hitRolledFills,
+    }),
+    hitRolledFills,
+  );
   const decision = requireHole(
     resolveBattleSubject({
       state: activated.state,
