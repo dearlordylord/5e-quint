@@ -45,6 +45,7 @@ import {
   resolveLongswordHit,
   resolveLongswordMiss,
   findHole,
+  requireFixedAttackDamageDice,
   requireHole,
   targetFill,
   attackTargetFill,
@@ -427,7 +428,9 @@ describe("battle runtime: Weapon Mastery", () => {
         { total: 15, naturalD20: 10 },
         subject,
       );
-      expect(damageHole.damageDice.groups).toEqual([{ dice: 1, dieSize }]);
+      expect(requireFixedAttackDamageDice(damageHole)).toEqual([
+        { dice: 1, dieSize },
+      ]);
 
       const hit = requireResolved(
         resolveBattleSubject({

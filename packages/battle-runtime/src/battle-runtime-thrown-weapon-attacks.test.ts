@@ -66,6 +66,7 @@ import {
   difficultyClass,
   fighterId,
   goblinId,
+  requireFixedAttackDamageDice,
   requireHole,
   readyTriggerDescriptionForTest,
   requireResolved,
@@ -786,7 +787,9 @@ describe("battle runtime: thrown weapon attacks", () => {
         resolveBattleSubject({ state, subject, fills }),
         "rolledDice",
       );
-      expect(damage.damageDice.groups).toEqual([{ dice: 1, dieSize }]);
+      expect(requireFixedAttackDamageDice(damage)).toEqual([
+        { dice: 1, dieSize },
+      ]);
       const hit = requireResolved(
         resolveBattleSubject({
           state,
