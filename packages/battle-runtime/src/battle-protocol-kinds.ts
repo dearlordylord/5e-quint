@@ -230,6 +230,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "triggeredUseDecision" as const,
       ),
       byBattleFillKind(
+        "simultaneousEffectOrder",
+        () => "simultaneousEffectOrder" as const,
+      ),
+      byBattleFillKind(
         "unitFeatureDecision",
         () => "unitFeatureDecision" as const,
       ),

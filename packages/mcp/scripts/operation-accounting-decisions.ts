@@ -33,9 +33,11 @@ const REASONS = {
   admission:
     "Admission partitions the dispatcher; rejection performs no operation, and admitted branches delegate to the accounted subject/procedure owners.",
   battleContinuation:
-    "Typed input to the pending transaction, not an arbitrary executable subject; special decisions are expanded in the interrupt and unit-decision families.",
+    "Typed input to the pending transaction, not an arbitrary executable subject; special decisions are expanded in the interrupt, unit-decision and triggered-use-decision families.",
   unitDecision:
     "A contextual decision for the pending procedure; the value alone is not an operation identity.",
+  triggeredUseDecision:
+    "A use's own choice at an Outcome Point of an attack (take it, decline it, or impose one of its effects); the value alone is not an operation identity.",
   interruptDecision:
     "Decline advances the responder checkpoint; resolve admits a specific nested procedure or reaction modifier.",
   interruptSelection:
@@ -1969,6 +1971,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    simultaneousEffectOrder: account(
+      "continuation",
+      "simultaneousEffectOrder",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     toolPossessionFacts: account(
       "continuation",
       "toolPossessionFacts",
@@ -2034,57 +2045,12 @@ export const OPERATION_ACCOUNTING = {
     ),
   },
   unitFeatureDecisionChoices: {
-    applyConditionOnFailedSave: account(
-      "continuation",
-      "applyConditionOnFailedSave",
-      at(
-        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
-      ),
-      REASONS.unitDecision,
-    ),
-    attempt: account(
-      "continuation",
-      "attempt",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-resolvers.ts",
-        "resolveAttackFollowUpContinuations",
-      ),
-      REASONS.unitDecision,
-    ),
     decline: account(
       "continuation",
       "decline",
       at(
         "packages/battle-runtime/src/battle-reducer/attack-resolvers.ts",
         "resolveAttackFollowUpContinuations",
-      ),
-      REASONS.unitDecision,
-    ),
-    denyOpportunityAttacks: account(
-      "continuation",
-      "denyOpportunityAttacks",
-      at(
-        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
-      ),
-      REASONS.unitDecision,
-    ),
-    forceful_blow: account(
-      "continuation",
-      "forceful_blow",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "resolveBrutalStrikeAfterDamage",
-      ),
-      REASONS.unitDecision,
-    ),
-    hamstring_blow: account(
-      "continuation",
-      "hamstring_blow",
-      at(
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "resolveBrutalStrikeAfterDamage",
       ),
       REASONS.unitDecision,
     ),
@@ -2115,15 +2081,6 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitDecision,
     ),
-    pushAwayOnFailedSave: account(
-      "continuation",
-      "pushAwayOnFailedSave",
-      at(
-        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
-      ),
-      REASONS.unitDecision,
-    ),
     sap: account(
       "continuation",
       "sap",
@@ -2150,6 +2107,71 @@ export const OPERATION_ACCOUNTING = {
         "resolveAttackFollowUpContinuations",
       ),
       REASONS.unitDecision,
+    ),
+  },
+  triggeredUseDecisionChoices: {
+    applyConditionOnFailedSave: account(
+      "continuation",
+      "applyConditionOnFailedSave",
+      at(
+        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
+        "openHandTechniqueHitUseEntry",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    decline: account(
+      "continuation",
+      "decline",
+      at(
+        "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+        "triggeredUseDecision",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    denyOpportunityAttacks: account(
+      "continuation",
+      "denyOpportunityAttacks",
+      at(
+        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
+        "openHandTechniqueHitUseEntry",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    forceful_blow: account(
+      "continuation",
+      "forceful_blow",
+      at(
+        "packages/battle-runtime/src/battle-reducer/brutal-strike-effect.ts",
+        "brutalStrikeHitUseEntry",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    hamstring_blow: account(
+      "continuation",
+      "hamstring_blow",
+      at(
+        "packages/battle-runtime/src/battle-reducer/brutal-strike-effect.ts",
+        "brutalStrikeHitUseEntry",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    pushAwayOnFailedSave: account(
+      "continuation",
+      "pushAwayOnFailedSave",
+      at(
+        "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
+        "openHandTechniqueHitUseEntry",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    use: account(
+      "continuation",
+      "use",
+      at(
+        "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+        "triggeredUseDecision",
+      ),
+      REASONS.triggeredUseDecision,
     ),
   },
   interruptDecisions: {
@@ -3990,7 +4012,7 @@ export const OPERATION_ACCOUNTING = {
       "openHandTechnique",
       at(
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
+        "openHandTechniqueHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -4138,7 +4160,7 @@ export const OPERATION_ACCOUNTING = {
       "stunningStrike",
       at(
         "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
-        "resolveStunningStrikeAfterHit",
+        "stunningStrikeHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -4301,8 +4323,8 @@ export const OPERATION_ACCOUNTING = {
       "continuation",
       "brutalStrike",
       at(
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "resolveBrutalStrikeAfterDamage",
+        "packages/battle-runtime/src/battle-reducer/brutal-strike-effect.ts",
+        "brutalStrikeHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -4535,7 +4557,7 @@ export const OPERATION_ACCOUNTING = {
       "openHandTechnique",
       at(
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
-        "resolveOpenHandTechniqueAfterHit",
+        "openHandTechniqueHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),
@@ -4683,7 +4705,7 @@ export const OPERATION_ACCOUNTING = {
       "stunningStrike",
       at(
         "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
-        "resolveStunningStrikeAfterHit",
+        "stunningStrikeHitUseEntry",
       ),
       REASONS.unitContinuation,
     ),

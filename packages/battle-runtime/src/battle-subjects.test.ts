@@ -182,6 +182,11 @@ describe("BattleSubject identity", () => {
           "restore_spark",
         ),
       },
+      consumeHeldHealingPotion: {
+        instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+          "runtime-command-held-healing-potion",
+        ),
+      },
       changeWeaponGrip: { grip: "two_handed" },
       releaseReadiedSpell: {
         readiedSpellCasterId: targetId,

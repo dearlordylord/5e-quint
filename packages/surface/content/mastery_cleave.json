@@ -3,16 +3,16 @@
   "kind": "mastery",
   "mechanics": {
     "effect": {
-      "attackKind": "melee_weapon_attack",
-      "kind": "grant_weapon_attack",
-      "onHit": {
-        "abilityModifier": "negative_only",
-        "kind": "weapon_damage"
+      "attackRange": "melee",
+      "damageAbilityModifier": "negative_only",
+      "kind": "follow_up_attack",
+      "target": {
+        "alsoWithin": "your_reach",
+        "kind": "different_creature_near_first_target",
+        "notAttackedThisTurn": false,
+        "withinFeetOfFirstTarget": 5
       },
-      "secondaryTarget": {
-        "constraint": "within_5ft_and_reach",
-        "kind": "adjacent_to_primary"
-      }
+      "weapon": "same_weapon"
     },
     "family": "on_hit_trigger",
     "optional": true,
