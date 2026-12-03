@@ -1,13 +1,22 @@
+import { Result } from "effect";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  characterBattleFeatureInitForTest,
+  movementFill,
+  triggeredUseDecisionFill,
+} from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-MISSING-MIRROR-IMAGE mirror_image
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-mirror-image-hit-interception
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
-import { proficiencyBonus } from "@dnd/shared/types";
+import { classLevel, proficiencyBonus } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
+  unitLibrary,
+  fireBoltUnitId,
+  fighterRemarkableAthleteUnitId,
   mirrorImageUnitId,
   scorchingRayUnitId,
   spellCasterId,
@@ -29,6 +38,7 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
+  battleUnitRefWithSupportProfiles,
   applyCondition,
   battleCreatureStateWithKnockOutPreservedConditions,
   combatantId,
@@ -195,137 +205,171 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
     );
   });
 
-  test("Mirror Image redirects a hit within an independent spell attack sequence and resumes the next attack", () => {
-    const mirrorImage = spellRecord(mirrorImageUnitId);
-    const scorchingRay = spellRecord(scorchingRayUnitId);
-    const session = spellBattle({
-      preparedSpells: [mirrorImage],
-      spellSlots: [{ spellLevel: 2, count: 1 }],
-      targetClassLevels: [{ className: "wizard", level: 3 }],
-      targetSpellcasting: {
-        spellcastingSource: {
-          tag: "classSpellcasting",
-          className: "wizard",
-          abilityModifier: abilityModifier(3),
-        },
-        proficiencyBonus: proficiencyBonus(2),
-        canCastSpells: true,
-        cantrips: [],
-        preparedSpells: [scorchingRay],
-        featurePreparedSpells: [],
-        spellAccesses: [],
-        spellbookRitualSpellAccesses: [],
-        invocationSpellAccesses: [],
-        spellSlots: [{ spellLevel: 2, count: 1 }],
-      },
-    });
-    const cast = castMirrorImage(session);
-    const attackerTurn = attackerTurnState(cast.state);
-    const attackerSession = battleRuntimeSessionForTest({
-      ...cast,
-      state: attackerTurn.state,
-    });
-    const act = spellAct({
-      session: attackerSession,
-      spellId: scorchingRayUnitId,
-      slotLevel: 2,
-    });
-    const targetFills = act.initialHoles
-      .filter(
-        (
-          hole,
-        ): hole is Extract<
-          (typeof act.initialHoles)[number],
-          {
-            readonly kind: "targetChoice";
-          }
-        > => hole.kind === "targetChoice",
-      )
-      .map((target) =>
-        spellTargetFill(
-          target,
-          scorchingRayUnitId,
-          spellTargetId,
-          spellCasterId,
-        ),
-      );
-    const attack = requireResultHole(
-      resolveBattleSubject({
-        state: attackerTurn.state,
-        subject: act.subject,
-        fills: targetFills,
-      }),
-      "attackRoll",
-    );
-    const attackFill = attackRollFill(attack, {
-      total: 20,
-      naturalD20: 15,
-      ...(attack.rollMode === undefined ? {} : { rollMode: attack.rollMode }),
-    });
-    const duplicateRoll = requireMirrorImageDuplicateRollHole(
-      resolveBattleSubject({
-        state: attackerTurn.state,
-        subject: act.subject,
-        fills: [...targetFills, attackFill],
-      }),
-    );
-    const firstAttackFills = [
-      ...targetFills,
-      attackFill,
-      damageRollFillWithGroups(duplicateRoll, [[1, 2, 3]]),
-    ];
-    const nextAttack = requireResultHole(
-      resolveBattleSubject({
-        state: attackerTurn.state,
-        subject: act.subject,
-        fills: firstAttackFills,
-      }),
-      "attackRoll",
-    );
-    const secondAttackFills = [
-      ...firstAttackFills,
-      attackRollFill(nextAttack, {
-        total: 6,
-        naturalD20: 1,
-        ...(nextAttack.rollMode === undefined
-          ? {}
-          : { rollMode: nextAttack.rollMode }),
-      }),
-    ];
-    const finalAttack = requireResultHole(
-      resolveBattleSubject({
-        state: attackerTurn.state,
-        subject: act.subject,
-        fills: secondAttackFills,
-      }),
-      "attackRoll",
-    );
-    const resolved = resolveBattleSubject({
-      state: attackerTurn.state,
-      subject: act.subject,
-      fills: [
-        ...secondAttackFills,
-        attackRollFill(finalAttack, {
-          total: 6,
-          naturalD20: 1,
-          ...(finalAttack.rollMode === undefined
-            ? {}
-            : { rollMode: finalAttack.rollMode }),
+  test.each([
+    { spellId: scorchingRayUnitId, naturalD20: 15, remainingAttacks: 2 },
+    { spellId: scorchingRayUnitId, naturalD20: 20, remainingAttacks: 2 },
+    { spellId: fireBoltUnitId, naturalD20: 20, remainingAttacks: 0 },
+  ])(
+    "Mirror Image redirects a natural $naturalD20 on $spellId and preserves critical-hit movement",
+    ({ spellId, naturalD20, remainingAttacks }) => {
+      const mirrorImage = spellRecord(mirrorImageUnitId);
+      const scorchingRay = spellRecord(scorchingRayUnitId);
+      const unit = unitLibrary.requireUnit(fighterRemarkableAthleteUnitId);
+      const unitRef = Result.getOrThrow(
+        battleUnitRefWithSupportProfiles({
+          unitRef: { unitId: unit.id },
+          unit,
         }),
-      ],
-    });
+      );
+      const session = spellBattle({
+        preparedSpells: [mirrorImage],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+        targetClassLevels: [
+          { className: "wizard", level: 3 },
+          { className: "fighter", level: 3 },
+        ],
+        targetUnitRefs: [unitRef],
+        targetUnitFeatures: [
+          characterBattleFeatureInitForTest(unit, [
+            { className: "fighter", level: classLevel(3) },
+          ]),
+        ],
+        targetSpellcasting: {
+          spellcastingSource: {
+            tag: "classSpellcasting",
+            className: "wizard",
+            abilityModifier: abilityModifier(3),
+          },
+          proficiencyBonus: proficiencyBonus(2),
+          canCastSpells: true,
+          cantrips: [spellRecord(fireBoltUnitId)],
+          preparedSpells: [scorchingRay],
+          featurePreparedSpells: [],
+          spellAccesses: [],
+          spellbookRitualSpellAccesses: [],
+          invocationSpellAccesses: [],
+          spellSlots: [{ spellLevel: 2, count: 1 }],
+        },
+      });
+      const cast = castMirrorImage(session);
+      const attackerTurn = attackerTurnState(cast.state);
+      const attackerSession = battleRuntimeSessionForTest({
+        ...cast,
+        state: attackerTurn.state,
+      });
+      const act = spellAct({
+        session: attackerSession,
+        spellId,
+      });
+      const targetFills = act.initialHoles
+        .filter(
+          (
+            hole,
+          ): hole is Extract<
+            (typeof act.initialHoles)[number],
+            {
+              readonly kind: "targetChoice";
+            }
+          > => hole.kind === "targetChoice",
+        )
+        .map((target) =>
+          spellTargetFill(target, spellId, spellTargetId, spellCasterId),
+        );
+      const attack = requireResultHole(
+        resolveBattleSubject({
+          state: attackerTurn.state,
+          subject: act.subject,
+          fills: targetFills,
+        }),
+        "attackRoll",
+      );
+      const attackFill = attackRollFill(attack, {
+        total: naturalD20 + 5,
+        naturalD20,
+        ...(attack.rollMode === undefined ? {} : { rollMode: attack.rollMode }),
+      });
+      const duplicateRoll = requireMirrorImageDuplicateRollHole(
+        resolveBattleSubject({
+          state: attackerTurn.state,
+          subject: act.subject,
+          fills: [...targetFills, attackFill],
+        }),
+      );
+      const firstAttackFills: BattleFill[] = [
+        ...targetFills,
+        attackFill,
+        damageRollFillWithGroups(duplicateRoll, [[1, 2, 3]]),
+      ];
+      if (naturalD20 === 20) {
+        const pending = resolveBattleSubject({
+          state: attackerTurn.state,
+          subject: act.subject,
+          fills: firstAttackFills,
+        });
+        if (pending.tag !== "needsHoles") {
+          throw new Error("Expected the critical hit to offer movement.");
+        }
+        const decision = requireResultHole(pending, "triggeredUseDecision");
+        expect(
+          activeMirrorImage(
+            requireCombatant(pending.state, spellCasterId).activeEffects,
+          )?.remainingDuplicates,
+        ).toBe(3);
+        expect(decision.label).toBe("Remarkable Athlete");
+        firstAttackFills.push(triggeredUseDecisionFill(decision, "use"));
+        const movement = requireResultHole(
+          resolveBattleSubject({
+            state: attackerTurn.state,
+            subject: act.subject,
+            fills: firstAttackFills,
+          }),
+          "movement",
+        );
+        firstAttackFills.push(
+          movementFill(movement, {
+            distanceFeet: 10,
+            provokedOpportunityAttacks: [],
+          }),
+        );
+      }
+      const fills = [...firstAttackFills];
+      for (let index = 0; index < remainingAttacks; index++) {
+        const nextAttack = requireResultHole(
+          resolveBattleSubject({
+            state: attackerTurn.state,
+            subject: act.subject,
+            fills,
+          }),
+          "attackRoll",
+        );
+        expect(nextAttack.holeId).not.toBe(attack.holeId);
+        fills.push(
+          attackRollFill(nextAttack, {
+            total: 6,
+            naturalD20: 1,
+            ...(nextAttack.rollMode === undefined
+              ? {}
+              : { rollMode: nextAttack.rollMode }),
+          }),
+        );
+      }
+      const resolved = resolveBattleSubject({
+        state: attackerTurn.state,
+        subject: act.subject,
+        fills,
+      });
 
-    expect(resolved).toMatchObject({ tag: "resolved" });
-    if (resolved.tag !== "resolved") {
-      throw new Error("Expected the remaining Scorching Ray attacks to miss.");
-    }
-    expect(
-      activeMirrorImage(
-        requireCombatant(resolved.state, spellCasterId).activeEffects,
-      )?.remainingDuplicates,
-    ).toBe(2);
-    expect(nextAttack.holeId).not.toBe(attack.holeId);
-  });
+      expect(resolved).toMatchObject({ tag: "resolved" });
+      if (resolved.tag !== "resolved") {
+        throw new Error("Expected the redirected spell to resolve.");
+      }
+      expect(
+        activeMirrorImage(
+          requireCombatant(resolved.state, spellCasterId).activeEffects,
+        )?.remainingDuplicates,
+      ).toBe(2);
+    },
+  );
 
   test("successful roll with the final duplicate removes the active effect", () => {
     const attackerId = combatantId("unit-profile-mirror-image-final-attacker");

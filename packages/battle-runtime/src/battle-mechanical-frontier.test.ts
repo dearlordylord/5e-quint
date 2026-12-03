@@ -578,6 +578,19 @@ const projectionHoles = [
     existingTemporaryHitPoints: 2,
     grantedTemporaryHitPoints: 5,
   }),
+  projectionHole("simultaneousEffectOrder", {
+    actorId: "projection-actor",
+    point: { attackRollHoleId: "projection-attack-roll", outcome: "attackHit" },
+    effects: [
+      {
+        kind: "triggeredUse",
+        useRef: projectionProcedureRef,
+        actorId: "projection-actor",
+        label: "use presentation label",
+      },
+      { kind: "attackDamage", label: "damage presentation label" },
+    ],
+  }),
   projectionHole("turnStartHeroicInspirationChoice", {
     sourceProcedureRef: projectionProcedureRef,
     sourceTurn: { actorId: "projection-actor", round: 1 },
@@ -1180,6 +1193,25 @@ describe("battle mechanical frontier", () => {
     expect(savingThrows).toHaveLength(2);
     expect(savingThrows[0]).toHaveProperty("d20TestNaturalOneRerolls");
     expect(savingThrows[1]).not.toHaveProperty("d20TestNaturalOneRerolls");
+    const order = projectedHoles.find(
+      (hole) => hole.kind === "simultaneousEffectOrder",
+    );
+    expect(order).toMatchObject({
+      kind: "simultaneousEffectOrder",
+      effects: [
+        {
+          kind: "triggeredUse",
+          useRef: projectionProcedureRef,
+          actorId: "projection-actor",
+        },
+        { kind: "attackDamage" },
+      ],
+    });
+    expect(
+      order?.kind === "simultaneousEffectOrder"
+        ? order.effects.filter((effect) => "label" in effect)
+        : undefined,
+    ).toEqual([]);
   });
 
   test("projects nested interrupt choices without presentation fields", () => {
