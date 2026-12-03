@@ -108,6 +108,7 @@ import {
 } from "./interrupt-continuation.ts";
 import {
   type AdmittedActiveInterruptProcedure,
+  completeResolvedActiveInterruptForSubject,
   InterruptLifecycleExecution,
   resolveActiveInterruptProcedure,
   resolveInterruptLifecycleDecision,
@@ -598,7 +599,17 @@ function resolvePendingInterruptSubject(input: {
       ),
     });
     if (activeContinuation.tag === "resolved") {
-      return activeContinuation.result;
+      return activeFrame.kind === "primaryAttackFollowUp"
+        ? completeResolvedActiveInterruptForSubject(
+            activeContinuation.result,
+            interruptLifecycleExecution(
+              input.options.executionRegistry,
+              input.options.attackResolvers,
+              input.input.battleBlindsight,
+            ),
+            activeFrame.continuation.subject,
+          )
+        : activeContinuation.result;
     }
     const nonContinuationFrame = activeContinuation.frame;
     if (nonContinuationFrame.kind !== "interruptCheckpoint") {
