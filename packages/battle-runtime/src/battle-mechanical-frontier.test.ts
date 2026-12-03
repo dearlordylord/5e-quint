@@ -199,6 +199,28 @@ const projectionRolledDiceWithSpellDamageRerolls = {
   spellDamageRerolls: projectionSpellDamageRerolls,
 };
 
+const temporaryHitPointChoiceAmounts = {
+  sourceCombatantId: "projection-source",
+  sourceProcedureRef: projectionProcedureRef,
+  existingTemporaryHitPoints: 2,
+  grantedTemporaryHitPoints: 5,
+} as const;
+const turnStartTemporaryHitPointProvenance = {
+  effectRef: projectionEffectRef,
+  sourceTurn: { actorId: "projection-actor", round: 1 },
+  occurrenceId: "projection-occurrence",
+} as const;
+const turnStartTemporaryHitPointChoice = {
+  ...temporaryHitPointChoiceAmounts,
+  ...turnStartTemporaryHitPointProvenance,
+};
+const spellTemporaryHitPointChoice = {
+  ...temporaryHitPointChoiceAmounts,
+  holeInstanceKey: `${projectionBase.holeInstanceKey}-spell-temporary-hit-point-choice`,
+  holeId: `${projectionBase.holeId}-spell-temporary-hit-point-choice`,
+  recipientId: "projection-recipient",
+};
+
 const projectionHoles = [
   projectionHole("abilityCheck", {
     ability: "dex",
@@ -569,23 +591,20 @@ const projectionHoles = [
     maximumActiveOneMinuteEffects: 3,
     requiresTableSpellEffectCount: true,
   }),
-  projectionHole("temporaryHitPointChoice", {
-    sourceCombatantId: "projection-source",
-    sourceProcedureRef: projectionProcedureRef,
-    effectRef: projectionEffectRef,
-    sourceTurn: { actorId: "projection-actor", round: 1 },
-    occurrenceId: "projection-occurrence",
-    existingTemporaryHitPoints: 2,
-    grantedTemporaryHitPoints: 5,
-  }),
-  projectionHole("temporaryHitPointChoice", {
-    holeInstanceKey: `${projectionBase.holeInstanceKey}-spell-temporary-hit-point-choice`,
-    holeId: `${projectionBase.holeId}-spell-temporary-hit-point-choice`,
-    sourceCombatantId: "projection-source",
-    sourceProcedureRef: projectionProcedureRef,
-    recipientId: "projection-recipient",
-    existingTemporaryHitPoints: 2,
-    grantedTemporaryHitPoints: 5,
+  projectionHole("temporaryHitPointChoice", turnStartTemporaryHitPointChoice),
+  projectionHole("temporaryHitPointChoice", spellTemporaryHitPointChoice),
+  projectionHole("simultaneousEffectOrder", {
+    actorId: "projection-actor",
+    point: { attackRollHoleId: "projection-attack-roll", outcome: "attackHit" },
+    effects: [
+      {
+        kind: "triggeredUse",
+        useRef: projectionProcedureRef,
+        actorId: "projection-actor",
+        label: "use presentation label",
+      },
+      { kind: "attackDamage", label: "damage presentation label" },
+    ],
   }),
   projectionHole("turnStartHeroicInspirationChoice", {
     sourceProcedureRef: projectionProcedureRef,
@@ -783,6 +802,31 @@ describe("battle mechanical frontier", () => {
     });
 
     expect(Result.isFailure(decoded)).toBe(true);
+  });
+
+  test("rejects mixed temporary Hit Point provenance in either hole codec", () => {
+    const { label, ...mechanicalBase } = projectionBase;
+    const decodeLabeled = Schema.decodeUnknownResult(BattleHoleSchema);
+    const decodeMechanical = Schema.decodeUnknownResult(
+      BattleMechanicalOrdinaryHoleSchema,
+    );
+    for (const fields of [
+      {
+        ...turnStartTemporaryHitPointChoice,
+        recipientId: spellTemporaryHitPointChoice.recipientId,
+      },
+      ...Object.entries(turnStartTemporaryHitPointProvenance).map(
+        ([key, value]) => ({ ...spellTemporaryHitPointChoice, [key]: value }),
+      ),
+    ]) {
+      const hole = {
+        ...mechanicalBase,
+        kind: "temporaryHitPointChoice",
+        ...fields,
+      };
+      expect(Result.isFailure(decodeLabeled({ ...hole, label }))).toBe(true);
+      expect(Result.isFailure(decodeMechanical(hole))).toBe(true);
+    }
   });
 
   test("keeps ordinary and interrupt hole schemas structurally exclusive", () => {
@@ -1189,6 +1233,25 @@ describe("battle mechanical frontier", () => {
     expect(savingThrows).toHaveLength(2);
     expect(savingThrows[0]).toHaveProperty("d20TestNaturalOneRerolls");
     expect(savingThrows[1]).not.toHaveProperty("d20TestNaturalOneRerolls");
+    const order = projectedHoles.find(
+      (hole) => hole.kind === "simultaneousEffectOrder",
+    );
+    expect(order).toMatchObject({
+      kind: "simultaneousEffectOrder",
+      effects: [
+        {
+          kind: "triggeredUse",
+          useRef: projectionProcedureRef,
+          actorId: "projection-actor",
+        },
+        { kind: "attackDamage" },
+      ],
+    });
+    expect(
+      order?.kind === "simultaneousEffectOrder"
+        ? order.effects.filter((effect) => "label" in effect)
+        : undefined,
+    ).toEqual([]);
   });
 
   test("projects nested interrupt choices without presentation fields", () => {
