@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "ce120fc62641c2be83cf9683e886a8a6e84dfe9b1ec13f3378f40fedf89d1e20",
+      "inputSha256": "da320fe568ed7b239426bc58a1cdaa99690a92bddfddfd199136bb2ccf4f88e8",
       "expected": {
         "tag": "accepted"
       }
@@ -395,7 +395,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "38cd39a3426f7c3c2070f8d58c83b5918fea0db91c7f097e7000e027328d4db5",
+      "inputSha256": "d0d293f28ab3b7cb5db910bc5e5a8fdcf393c79a4b6c829ac08b0847cb6ea34a",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -559,6 +559,13 @@
             "targetKind": "unit",
             "targetId": "warlock_ability_score_improvement_l4",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[10].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_sickle",
+            "relation": "item-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -958,6 +965,13 @@
             "targetKind": "unit",
             "targetId": "druid_ability_score_improvement_l4",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[3].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_sickle",
+            "relation": "item-reference"
           },
           {
             "code": "dangling-authored-dependency",

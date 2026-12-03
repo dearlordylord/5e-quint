@@ -24616,8 +24616,8 @@
         "group": "class-starting-equipment-unit-refs",
         "label": "SRD class concrete equipment refs",
         "metrics": {
-          "denominator": 6,
-          "numerator": 6,
+          "denominator": 8,
+          "numerator": 8,
           "percent": "100%"
         },
         "rows": [
@@ -24640,6 +24640,16 @@
             "sourceRecordPath": "packages/surface/content/equipment_shield.json",
             "status": "installed",
             "unitId": "equipment_shield"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_sickle.json",
+            "status": "installed",
+            "unitId": "weapon_sickle"
           },
           {
             "group": "starting-equipment-unit-refs",
@@ -24674,6 +24684,16 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
+            "ownerUnitId": "class_warlock",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_sickle.json",
+            "status": "installed",
+            "unitId": "weapon_sickle"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
             "ownerUnitId": "class_wizard",
             "quantity": 2,
             "ready": true,
@@ -24684,7 +24704,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 6
+          "installed": 8
         }
       },
       {
@@ -24694,8 +24714,8 @@
         "group": "starting-equipment-concrete-unit-refs",
         "label": "Unique SRD concrete equipment refs",
         "metrics": {
-          "denominator": 9,
-          "numerator": 9,
+          "denominator": 10,
+          "numerator": 10,
           "percent": "100%"
         },
         "rows": [
@@ -24783,6 +24803,16 @@
           {
             "group": "starting-equipment-unit-refs",
             "kind": "weapon",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "startingEquipment.option_a.unit_ref",
+            "sourceRecordPath": "packages/surface/content/weapon_sickle.json",
+            "status": "installed",
+            "unitId": "weapon_sickle"
+          },
+          {
+            "group": "starting-equipment-unit-refs",
+            "kind": "weapon",
             "ownerUnitId": "background_soldier",
             "ready": true,
             "relation": "startingEquipment.option_a.unit_ref",
@@ -24792,13 +24822,13 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 9
+          "installed": 10
         }
       }
     ],
     "metrics": {
-      "denominator": 176,
-      "numerator": 176,
+      "denominator": 179,
+      "numerator": 179,
       "percent": "100%"
     },
     "openBlockerCount": 0
