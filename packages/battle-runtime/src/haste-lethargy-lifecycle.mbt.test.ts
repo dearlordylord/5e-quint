@@ -8,6 +8,7 @@ import {
   battleStateWithAllocatedEffectForTest,
 } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-haste-positive
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // RAW trace:
@@ -25,6 +26,7 @@ import {
   hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { movementFeet } from "@dnd/shared/types";
 
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
@@ -54,6 +56,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
+  dispelMagicUnitId,
   hasteUnitId,
   spellCasterId,
   spellTargetId,
@@ -63,12 +66,16 @@ import {
   requireHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import { knownWillingSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  knownWillingSpellTargetFill,
+  spellAct,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 type HasteLethargyScenario =
   | "init"
   | "concentrationEnded"
+  | "dispelEnded"
   | "durationExpired"
   | "recastReplacement"
   | "targetConcentrationBroken"
@@ -77,6 +84,7 @@ type HasteLethargyScenario =
 const hasteLethargyScenarioByQuintTag = {
   Init: "init",
   ConcentrationEnded: "concentrationEnded",
+  DispelEnded: "dispelEnded",
   DurationExpired: "durationExpired",
   RecastReplacement: "recastReplacement",
   TargetConcentrationBroken: "targetConcentrationBroken",
@@ -110,6 +118,7 @@ type HasteLethargyRuntimeState = {
 
 type HasteLethargyDriverAction =
   | "doBreakConcentration"
+  | "doDispelHaste"
   | "doExpireDuration"
   | "doRecastReplacement"
   | "doBreakTargetConcentration"
@@ -124,6 +133,7 @@ type HasteLethargyReplaySequence = {
 const driverSchema = {
   init: {},
   doBreakConcentration: {},
+  doDispelHaste: {},
   doExpireDuration: {},
   doRecastReplacement: {},
   doBreakTargetConcentration: {},
@@ -142,6 +152,18 @@ const replaySequences = [
       targetIncapacitated: true,
       targetWalkSpeedFeet: 0,
       spellSlotExpended: 1,
+    }),
+  },
+  {
+    name: "dispel-magic-promotes-lethargy",
+    actions: ["doDispelHaste"],
+    expected: expectedProjection({
+      scenario: "dispelEnded",
+      lethargyConditionActive: true,
+      lethargySpeedZeroActive: true,
+      targetIncapacitated: true,
+      targetWalkSpeedFeet: 0,
+      spellSlotExpended: 2,
     }),
   },
   {
@@ -252,6 +274,9 @@ function createHasteLethargyDriver() {
       doBreakConcentration: () => {
         state = concentrationEndedState();
       },
+      doDispelHaste: () => {
+        state = dispelEndedState();
+      },
       doExpireDuration: () => {
         state = durationExpiredState();
       },
@@ -283,6 +308,51 @@ function concentrationEndedState(): HasteLethargyRuntimeState {
   return {
     battle: breakBattleConcentration(cast, spellCasterId),
     scenario: "concentrationEnded",
+    preexistingIncapacitatedPreserved: false,
+  };
+}
+
+function dispelEndedState(): HasteLethargyRuntimeState {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(hasteUnitId), spellRecord(dispelMagicUnitId)],
+    spellSlots: [{ spellLevel: 3, count: 2 }],
+  });
+  const casterTurn = expectEndTurn(
+    expectEndTurn(castHaste(session.state), spellCasterId),
+    spellTargetId,
+  );
+  const dispel = spellAct({
+    session: battleRuntimeSessionForTest({ ...session, state: casterTurn }),
+    spellId: dispelMagicUnitId,
+    slotLevel: 3,
+  });
+  const hole = requireHole(dispel.initialHoles, "ongoingSpellTargetChoice");
+  const target = { kind: "combatant", combatantId: spellTargetId } as const;
+  const resolved = requireResolved(
+    resolveBattleSubject({
+      state: casterTurn,
+      subject: dispel.subject,
+      fills: [
+        {
+          kind: "ongoingSpellTargetChoice",
+          holeId: hole.holeId,
+          value: target,
+          spatialFacts: [
+            {
+              kind: "ongoingSpellTargetWithinRange",
+              casterId: spellCasterId,
+              sourceProcedureRef: dispel.subject.procedureRef,
+              target,
+              rangeFeet: movementFeet(5),
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  return {
+    battle: resolved.state,
+    scenario: "dispelEnded",
     preexistingIncapacitatedPreserved: false,
   };
 }
@@ -346,7 +416,9 @@ function hasteBattle(): BattleState {
 
 function castHaste(state: BattleState): BattleState {
   const act = discoverBattleActCandidates(state).find(
-    (candidate) => candidate.subject.tag === "actionSpell",
+    (candidate) =>
+      candidate.subject.tag === "actionSpell" &&
+      candidate.initialHoles.some((hole) => hole.kind === "targetChoice"),
   );
   if (act?.subject.tag !== "actionSpell") {
     throw new Error("Expected Haste mechanical spell act.");
