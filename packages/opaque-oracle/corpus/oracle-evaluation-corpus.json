@@ -2884,6 +2884,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -3186,6 +3192,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -3716,6 +3728,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -4233,6 +4251,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -4706,6 +4730,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -5138,6 +5168,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -5529,6 +5565,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -5886,6 +5928,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -8962,6 +9010,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -9264,6 +9318,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -9794,6 +9854,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -10311,6 +10377,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -10784,6 +10856,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -11216,6 +11294,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -11607,6 +11691,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -11964,6 +12054,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -14679,6 +14775,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -14981,6 +15083,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -15511,6 +15619,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -16028,6 +16142,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -16501,6 +16621,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -16933,6 +17059,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -17324,6 +17456,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -17681,6 +17819,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -20497,6 +20641,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -20799,6 +20949,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -21329,6 +21485,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -21846,6 +22008,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -22319,6 +22487,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -22751,6 +22925,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -23142,6 +23322,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -23499,6 +23685,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -26079,6 +26271,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -26381,6 +26579,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -26911,6 +27115,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -27428,6 +27638,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -27901,6 +28117,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -28333,6 +28555,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -28724,6 +28952,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -29081,6 +29315,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -31892,6 +32132,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -32194,6 +32440,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -32724,6 +32976,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -33241,6 +33499,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -33714,6 +33978,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -34146,6 +34416,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -34537,6 +34813,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -34894,6 +35176,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -37707,6 +37995,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -38009,6 +38303,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -38539,6 +38839,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -39056,6 +39362,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -39529,6 +39841,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -39961,6 +40279,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -40352,6 +40676,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -40709,6 +41039,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -43594,6 +43930,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -43896,6 +44238,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -44426,6 +44774,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -44943,6 +45297,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -45416,6 +45776,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -45848,6 +46214,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -46239,6 +46611,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -46596,6 +46974,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -49561,6 +49945,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -49863,6 +50253,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -50393,6 +50789,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -50910,6 +51312,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -51383,6 +51791,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -51815,6 +52229,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -52206,6 +52626,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -52563,6 +52989,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
@@ -55505,6 +55937,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -55807,6 +56245,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -56337,6 +56781,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -56854,6 +57304,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -57327,6 +57783,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -57759,6 +58221,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -58150,6 +58618,12 @@
                     "unitRef": {
                       "unitId": "weapon_whip"
                     }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
+                    }
                   }
                 ]
               },
@@ -58507,6 +58981,12 @@
                     "optionId": "weapon_whip",
                     "unitRef": {
                       "unitId": "weapon_whip"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_rapier",
+                    "unitRef": {
+                      "unitId": "weapon_rapier"
                     }
                   }
                 ]
