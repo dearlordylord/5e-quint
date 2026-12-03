@@ -19,6 +19,7 @@ import type {
   BattleInterruptProcedureChoice,
   BattleFill,
   BattleOrdinaryHole,
+  BattleSimultaneousEffectOrderOption,
 } from "./battle-state-execution.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import { BattleSubjectSchema, type BattleSubject } from "./battle-subjects.ts";
@@ -286,8 +287,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       triggeredUseDecision: (value) =>
         projectHoleWithoutPresentationLabel(value),
-      triggeredUseOrder: (value) =>
-        projectMechanicalTriggeredUseOrderHole(value),
+      simultaneousEffectOrder: (value) =>
+        projectMechanicalSimultaneousEffectOrderHole(value),
       turnStartHeroicInspirationChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
       toolPossessionFacts: (value) =>
@@ -514,22 +515,40 @@ function projectMechanicalRolledDiceHole(
   return mechanical;
 }
 
-/** An order hole without its labels, its own and each offered use's. */
-function projectMechanicalTriggeredUseOrderHole(
-  hole: Extract<BattleHole, { readonly kind: "triggeredUseOrder" }>,
+/** An order hole without its labels, its own and each listed effect's. */
+function projectMechanicalSimultaneousEffectOrderHole(
+  hole: Extract<BattleHole, { readonly kind: "simultaneousEffectOrder" }>,
 ): Extract<
   BattleMechanicalOrdinaryHole,
-  { readonly kind: "triggeredUseOrder" }
+  { readonly kind: "simultaneousEffectOrder" }
 > {
-  const [first, second, ...rest] = hole.uses;
+  const [first, second, ...rest] = hole.effects;
   return {
     ...projectHoleWithoutPresentationLabel(hole),
-    uses: [
-      projectNestedPresentationLabel(first),
-      projectNestedPresentationLabel(second),
-      ...rest.map(projectNestedPresentationLabel),
+    effects: [
+      projectMechanicalSimultaneousEffect(first),
+      projectMechanicalSimultaneousEffect(second),
+      ...rest.map(projectMechanicalSimultaneousEffect),
     ],
   };
+}
+
+function projectMechanicalSimultaneousEffect(
+  effect: BattleSimultaneousEffectOrderOption,
+): Extract<
+  BattleMechanicalOrdinaryHole,
+  { readonly kind: "simultaneousEffectOrder" }
+>["effects"][number] {
+  return Match.value(effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      triggeredUse: (use) => ({
+        kind: use.kind,
+        useRef: use.useRef,
+        actorId: use.actorId,
+      }),
+      attackDamage: (damage) => ({ kind: damage.kind }),
+    }),
+  );
 }
 
 function projectMechanicalSavingThrowHole(
