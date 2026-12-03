@@ -844,12 +844,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 66,
-              "numerator": 66
+              "denominator": 67,
+              "numerator": 67
             },
             "qntCoveredObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 78,
+              "numerator": 78
             }
           },
           "generatorBlockingRows": [],
@@ -861,14 +861,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 78,
+              "numerator": 78
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 80,
-              "runtime-test": 34
+              "runtime-test": 43
             }
           },
           "id": "mbt-parity-evidence",
@@ -964,6 +964,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
@@ -1091,12 +1092,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 67,
-              "numerator": 67
+              "denominator": 68,
+              "numerator": 68
             },
             "qntCoveredObligations": {
-              "denominator": 78,
-              "numerator": 78
+              "denominator": 79,
+              "numerator": 79
             }
           },
           "generatorBlockingRows": [],
@@ -1108,14 +1109,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 78,
-              "numerator": 78
+              "denominator": 79,
+              "numerator": 79
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 15,
               "focused-mbt": 80,
-              "runtime-test": 36
+              "runtime-test": 45
             }
           },
           "id": "mbt-parity-evidence",
@@ -1211,6 +1212,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
@@ -1339,12 +1341,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 74,
-              "numerator": 74
+              "denominator": 75,
+              "numerator": 75
             },
             "qntCoveredObligations": {
-              "denominator": 85,
-              "numerator": 85
+              "denominator": 86,
+              "numerator": 86
             }
           },
           "generatorBlockingRows": [],
@@ -1356,14 +1358,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 85,
-              "numerator": 85
+              "denominator": 86,
+              "numerator": 86
             },
             "witnessKinds": {
               "contract-test": 19,
               "deterministic-qnt-replay": 17,
               "focused-mbt": 83,
-              "runtime-test": 44
+              "runtime-test": 53
             }
           },
           "id": "mbt-parity-evidence",
@@ -1459,6 +1461,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
@@ -1594,12 +1597,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 76,
-              "numerator": 76
+              "denominator": 77,
+              "numerator": 77
             },
             "qntCoveredObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             }
           },
           "generatorBlockingRows": [],
@@ -1611,14 +1614,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             },
             "witnessKinds": {
               "contract-test": 20,
               "deterministic-qnt-replay": 18,
               "focused-mbt": 83,
-              "runtime-test": 46
+              "runtime-test": 55
             }
           },
           "id": "mbt-parity-evidence",
@@ -1714,6 +1717,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
@@ -1851,12 +1855,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 78,
+              "numerator": 78
             },
             "qntCoveredObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             }
           },
           "generatorBlockingRows": [],
@@ -1868,14 +1872,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "witnessKinds": {
               "contract-test": 20,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
-              "runtime-test": 48
+              "runtime-test": 57
             }
           },
           "id": "mbt-parity-evidence",
@@ -1971,6 +1975,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
@@ -2109,12 +2114,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 78,
+              "numerator": 78
             },
             "qntCoveredObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             }
           },
           "generatorBlockingRows": [],
@@ -2126,14 +2131,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "witnessKinds": {
               "contract-test": 20,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
-              "runtime-test": 48
+              "runtime-test": 57
             }
           },
           "id": "mbt-parity-evidence",
@@ -2229,6 +2234,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
@@ -2367,12 +2373,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 78,
+              "numerator": 78
             },
             "qntCoveredObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             }
           },
           "generatorBlockingRows": [],
@@ -2384,14 +2390,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "witnessKinds": {
               "contract-test": 20,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
-              "runtime-test": 48
+              "runtime-test": 57
             }
           },
           "id": "mbt-parity-evidence",
@@ -2475,6 +2481,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
@@ -2613,12 +2620,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 78,
-              "numerator": 78
+              "denominator": 79,
+              "numerator": 79
             },
             "qntCoveredObligations": {
-              "denominator": 89,
-              "numerator": 89
+              "denominator": 90,
+              "numerator": 90
             }
           },
           "generatorBlockingRows": [],
@@ -2630,14 +2637,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 89,
-              "numerator": 89
+              "denominator": 90,
+              "numerator": 90
             },
             "witnessKinds": {
               "contract-test": 20,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 83,
-              "runtime-test": 50
+              "runtime-test": 59
             }
           },
           "id": "mbt-parity-evidence",
@@ -2721,6 +2728,7 @@
         }
       ],
       "scopedObligationIds": [
+        "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
         "BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",

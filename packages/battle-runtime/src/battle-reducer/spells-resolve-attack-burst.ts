@@ -4,7 +4,6 @@ import { isReadonlyArrayNonEmpty } from "effect/Array";
 // Attack-burst save-damage spell resolution, currently Ice Knife.
 // Extracted from spells-resolve.ts as a procedure-local resolver slice.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION
@@ -79,7 +78,7 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
   targetingSaveInterdictionCheck,
@@ -659,26 +658,24 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     }
   }
 
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: attackResolvedState,
-      subject: input.input.subject,
-      attackerId: input.actorId,
-      scoredCriticalHit: hitTarget && critical,
-      fills: input.fillSet,
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return remarkableAthleteMovement.result;
-  }
-  const postRemarkableAthleteMovementState = remarkableAthleteMovement.state;
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: attackResolvedState,
+    beforeDuplicateDestroyed: attackRolledState,
+    subject: input.input.subject,
+    invalidFillState: attackRolledState,
+    actorId: input.actorId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit,
+    criticalHit: critical,
+    fills: input.fillSet.triggeredUseFills,
+  });
+  if (hitUses.tag === "result") return hitUses.result;
+  const postAttackHitUsesState = hitUses.state;
 
   if (hitTarget && input.fillSet.attackBurstDamageRoll === undefined) {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [spellDamageHole(input.invocation, critical, spellMarkedDamageRiders)],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      spellDamageHole(input.invocation, critical, spellMarkedDamageRiders),
+    ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!hitTarget && input.fillSet.attackBurstDamageRoll !== undefined) {
@@ -725,7 +722,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     input.fillSet.attackBurstDamageRoll === undefined
       ? null
       : sourceDamageRollPenaltyRollHoleForDamageRoll(
-          postRemarkableAthleteMovementState.combatants.get(input.actorId),
+          postAttackHitUsesState.combatants.get(input.actorId),
           attackDamageByType,
           input.fillSet.attackBurstDamageRoll.holeId,
         );
@@ -733,12 +730,12 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     attackDamageByType !== undefined &&
     input.fillSet.attackBurstDamageRoll !== undefined
       ? applyAvailableSourceDamageRollPenalty(
-          postRemarkableAthleteMovementState.combatants.get(input.actorId),
+          postAttackHitUsesState.combatants.get(input.actorId),
           attackDamageByType,
           input.fillSet.attackBurstDamageRoll.holeId,
           sourceDamageRollPenaltyRollForDamageRoll(
             input.fillSet.sourceDamageRollPenaltyRolls,
-            postRemarkableAthleteMovementState.combatants.get(input.actorId),
+            postAttackHitUsesState.combatants.get(input.actorId),
             attackDamageByType,
             input.fillSet.attackBurstDamageRoll.holeId,
           ),
@@ -755,16 +752,14 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (attackSourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [...attackSourcePenalty.holes],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      ...attackSourcePenalty.holes,
+    ]);
   }
   const attackDamageAmount =
     hitTarget && input.fillSet.attackBurstDamageRoll !== undefined
       ? damageAmountByTypeAfterTargetAdjustments(
-          postRemarkableAthleteMovementState,
+          postAttackHitUsesState,
           target,
           attackSourcePenalty.damageByType,
         )
@@ -814,21 +809,21 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     );
   if (isReadonlyArrayNonEmpty(missingAttackDamageDispositionHoles)) {
     return needsHolesResult(
-      postRemarkableAthleteMovementState,
+      postAttackHitUsesState,
       input.input.subject,
       missingAttackDamageDispositionHoles,
     );
   }
   const attackStagedConditionSaveHoles =
     damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-      state: postRemarkableAthleteMovementState,
+      state: postAttackHitUsesState,
       target,
       damageAmount: attackDamageAmount,
       damageOccurrenceKey: attackDamageEventKey,
     });
   const attackStagedConditionSaveCheck =
     damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
-      state: postRemarkableAthleteMovementState,
+      state: postAttackHitUsesState,
       target,
       damageAmount: attackDamageAmount,
       fills: fillsMatchingHoleIds(
@@ -838,11 +833,9 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       damageOccurrenceKey: attackDamageEventKey,
     });
   if (attackStagedConditionSaveCheck.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [...attackStagedConditionSaveCheck.holes],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      ...attackStagedConditionSaveCheck.holes,
+    ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (attackStagedConditionSaveCheck.tag === "invalid") {
@@ -856,7 +849,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   /* v8 ignore stop -- @preserve */
   const attackConcentrationLifecycleHoles =
     damageLifecycleConcentrationSavingThrowHoles({
-      state: postRemarkableAthleteMovementState,
+      state: postAttackHitUsesState,
       target,
       damageAmount: attackDamageAmount,
     });
@@ -872,7 +865,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const damagedByAttack =
     hitTarget && input.fillSet.attackBurstDamageRoll !== undefined
       ? applySpellDamage(
-          postRemarkableAthleteMovementState,
+          postAttackHitUsesState,
           target.combatantId,
           input.invocation,
           input.fillSet.attackBurstDamageRoll,
@@ -894,9 +887,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
             sourceDamageRollPenaltyRoll:
               sourceDamageRollPenaltyRollForDamageRoll(
                 input.fillSet.sourceDamageRollPenaltyRolls,
-                postRemarkableAthleteMovementState.combatants.get(
-                  input.actorId,
-                ),
+                postAttackHitUsesState.combatants.get(input.actorId),
                 spellDamageByTypeForTarget(
                   target,
                   input.invocation,
@@ -911,7 +902,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
             spatialFacts: input.fillSet.targetSpatialFacts,
           },
         )
-      : postRemarkableAthleteMovementState;
+      : postAttackHitUsesState;
 
   // The burst is an emanation from the primary target, so the cover ruled
   // between the caster and that target for the attack isn't cover against the
@@ -1305,7 +1296,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     target.combatantId,
   );
   const attackRelationshipCheck = damageRelationshipDecisionFillCheck({
-    state: postRemarkableAthleteMovementState,
+    state: postAttackHitUsesState,
     damageEventHoleId:
       input.fillSet.attackBurstDamageRoll?.holeId ?? ATTACK_ROLL_HOLE_ID,
     damageSourceId: input.actorId,
@@ -1324,7 +1315,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   });
   if (attackRelationshipCheck.tag === "needsHoles") {
     return needsHolesResult(
-      postRemarkableAthleteMovementState,
+      postAttackHitUsesState,
       input.input.subject,
       attackRelationshipCheck.holes,
     );
@@ -1382,7 +1373,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const damagedByAttackWithConcentration =
     hitTarget && input.fillSet.attackBurstDamageRoll !== undefined
       ? applySpellDamage(
-          postRemarkableAthleteMovementState,
+          postAttackHitUsesState,
           target.combatantId,
           input.invocation,
           input.fillSet.attackBurstDamageRoll,
@@ -1412,9 +1403,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
             sourceDamageRollPenaltyRoll:
               sourceDamageRollPenaltyRollForDamageRoll(
                 input.fillSet.sourceDamageRollPenaltyRolls,
-                postRemarkableAthleteMovementState.combatants.get(
-                  input.actorId,
-                ),
+                postAttackHitUsesState.combatants.get(input.actorId),
                 spellDamageByTypeForTarget(
                   target,
                   input.invocation,
@@ -1434,7 +1423,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
                 }),
           },
         )
-      : postRemarkableAthleteMovementState;
+      : postAttackHitUsesState;
   const damagedByBurst =
     input.fillSet.damageRoll === undefined
       ? damagedByAttackWithConcentration

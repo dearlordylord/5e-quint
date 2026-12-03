@@ -423,6 +423,20 @@ export function attackHitTriggerKind(
     : "otherAttack";
 }
 
+/** Whether the table's facts put the target within the grappler's reach. */
+export function hasGrappleReachFact(
+  facts: readonly BattleTargetSpatialFact[],
+  grapplerId: CombatantId,
+  targetId: CombatantId,
+): boolean {
+  return facts.some(
+    (fact) =>
+      fact.kind === "grappleTargetWithinReach" &&
+      fact.grapplerId === grapplerId &&
+      fact.targetId === targetId,
+  );
+}
+
 export function grappleLinkForTarget(
   state: BattleState,
   grapplerId: CombatantId,
@@ -449,14 +463,7 @@ export function grappleLinkForTarget(
     };
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !facts.some(
-      (fact) =>
-        fact.kind === "grappleTargetWithinReach" &&
-        fact.grapplerId === grapplerId &&
-        fact.targetId === targetId,
-    )
-  ) {
+  if (!hasGrappleReachFact(facts, grapplerId, targetId)) {
     return {
       tag: "invalid",
       message: "Grapple target must be within reach by table-supplied fact.",
