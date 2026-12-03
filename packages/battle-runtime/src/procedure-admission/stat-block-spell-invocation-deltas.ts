@@ -3,7 +3,6 @@ import type {
   StatBlockSpellInvocationDeltas,
 } from "@dnd/surface/surface/types";
 import { Match } from "effect";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 
 type DeltaOfKind<Kind extends StatBlockSpellInvocationDelta["kind"]> = Extract<
   StatBlockSpellInvocationDelta,
@@ -48,22 +47,20 @@ export type StatBlockSpellInvocationDeltaMissingOwner =
       readonly delta: DeltaOfKind<"appearance_options">;
     }
   | {
-      readonly kind: "missingArmorClassAlreadyIncludesEffectOwner";
-      readonly delta: DeltaOfKind<"armor_class_already_includes_effect">;
-    }
-  | {
       readonly kind: "missingApplicationTimingOwner";
       readonly delta: DeltaOfKind<"application_timing">;
     };
 
-export type UnsupportedStatBlockSpellInvocationDeltas = {
-  readonly kind: "unsupported";
-  readonly missingOwners: ReadonlyNonEmptyArray<StatBlockSpellInvocationDeltaMissingOwner>;
-};
+type StatBlockSpellInvocationDeltaAdmission =
+  | StatBlockSpellInvocationDeltaMissingOwner
+  | {
+      readonly kind: "armorClassAlreadyIncludesEffect";
+      readonly delta: DeltaOfKind<"armor_class_already_includes_effect">;
+    };
 
-function missingOwnerForDelta(
+export function admitStatBlockSpellInvocationDelta(
   delta: StatBlockSpellInvocationDelta,
-): StatBlockSpellInvocationDeltaMissingOwner {
+): StatBlockSpellInvocationDeltaAdmission {
   return Match.value(delta).pipe(
     Match.when(
       { kind: "transformation_form_creature_type_limit" },
@@ -105,7 +102,7 @@ function missingOwnerForDelta(
       delta: narrowed,
     })),
     Match.when({ kind: "armor_class_already_includes_effect" }, (narrowed) => ({
-      kind: "missingArmorClassAlreadyIncludesEffectOwner" as const,
+      kind: "armorClassAlreadyIncludesEffect" as const,
       delta: narrowed,
     })),
     Match.when({ kind: "application_timing" }, (narrowed) => ({
@@ -116,15 +113,12 @@ function missingOwnerForDelta(
   );
 }
 
-export function admitStatBlockSpellInvocationDeltas(
+export function isArmorClassIncludedSpellInvocation(
   deltas: StatBlockSpellInvocationDeltas,
-): UnsupportedStatBlockSpellInvocationDeltas {
-  const [first, ...rest] = deltas;
-  return {
-    kind: "unsupported",
-    missingOwners: [
-      missingOwnerForDelta(first),
-      ...rest.map(missingOwnerForDelta),
-    ],
-  };
+): boolean {
+  return (
+    deltas.length === 1 &&
+    admitStatBlockSpellInvocationDelta(deltas[0]).kind ===
+      "armorClassAlreadyIncludesEffect"
+  );
 }

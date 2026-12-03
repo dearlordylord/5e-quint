@@ -3979,7 +3979,8 @@
     "executable": 1358,
     "textOnly": 903,
     "tableOwned": 54,
-    "missingOwner": 286,
+    "initializationOwned": 2,
+    "missingOwner": 284,
     "malformed": 0
   },
   "occurrences": [
@@ -43090,12 +43091,8 @@
       "kind": "spellReference",
       "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "present"
-        },
-        "failedFacts": ["unsupportedRestriction"]
+        "kind": "initializationOwned",
+        "effect": "armorClassAlreadyIncludesEffect"
       },
       "witness": {
         "recordOrdinal": 226,
@@ -43990,12 +43987,8 @@
       "kind": "spellReference",
       "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "present"
-        },
-        "failedFacts": ["unsupportedRestriction"]
+        "kind": "initializationOwned",
+        "effect": "armorClassAlreadyIncludesEffect"
       },
       "witness": {
         "recordOrdinal": 227,
@@ -67465,6 +67458,59 @@
   ],
   "groups": [
     {
+      "structuralKey": "{\"disposition\":{\"effect\":\"armorClassAlreadyIncludesEffect\",\"kind\":\"initializationOwned\"},\"kind\":\"spellReference\",\"structuralShape\":\"{\\\"restriction\\\":{\\\"kind\\\":\\\"authoredExpressionPresent\\\"}}\"}",
+      "kind": "spellReference",
+      "structuralShape": "{\"restriction\":{\"kind\":\"authoredExpressionPresent\"}}",
+      "disposition": {
+        "kind": "initializationOwned",
+        "effect": "armorClassAlreadyIncludesEffect"
+      },
+      "occurrenceCount": 2,
+      "statBlockCount": 2,
+      "memberRowIds": [
+        "stat-block-226:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
+        "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":6}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 226,
+          "statBlockId": "stat_block_mage",
+          "statBlockName": "Mage",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10731,
+            "lastLine": 10817
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 3,
+            "groupOrdinal": 1,
+            "spellOrdinal": 3
+          }
+        },
+        {
+          "recordOrdinal": 227,
+          "statBlockId": "stat_block_archmage",
+          "statBlockName": "Archmage",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10819,
+            "lastLine": 10912
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 3,
+            "groupOrdinal": 1,
+            "spellOrdinal": 6
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"explicitTableFact\":{\"kind\":\"lairPresenceForLegendaryActionUses\"},\"kind\":\"tableOwned\"},\"kind\":\"resourceDeclaration\",\"structuralShape\":\"{\\\"additionalUsesInLair\\\":\\\"number\\\",\\\"kind\\\":\\\"lair_bonus\\\",\\\"usesOutsideLair\\\":\\\"number\\\"}\"}",
       "kind": "resourceDeclaration",
       "structuralShape": "{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}",
@@ -68917,16 +68963,14 @@
         },
         "failedFacts": ["unsupportedRestriction"]
       },
-      "occurrenceCount": 8,
-      "statBlockCount": 7,
+      "occurrenceCount": 6,
+      "statBlockCount": 5,
       "memberRowIds": [
         "stat-block-142:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-223:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-226:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
-        "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":6}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}"
       ],
       "exampleWitnesses": [
@@ -80278,17 +80322,15 @@
         "restrictionPresence": "present"
       },
       "failedFacts": ["unsupportedRestriction"],
-      "occurrenceCount": 8,
-      "statBlockCount": 7,
-      "pressureScore": 15,
+      "occurrenceCount": 6,
+      "statBlockCount": 5,
+      "pressureScore": 11,
       "memberRowIds": [
         "stat-block-142:{\"kind\":\"spellReference\",\"section\":\"bonusActions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-157:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-197:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-223:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
-        "stat-block-226:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":3}",
-        "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":1,\"spellOrdinal\":6}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}"
       ],
       "exampleWitnesses": [

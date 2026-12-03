@@ -6,13 +6,14 @@ Every one of the **2601** #350 structural rows is assigned exactly once. The che
 
 ## State totals
 
-| State        | Rows |
-| ------------ | ---: |
-| executable   | 1358 |
-| missingOwner |  286 |
-| textOnly     |  903 |
-| tableOwned   |   54 |
-| malformed    |    0 |
+| State               | Rows |
+| ------------------- | ---: |
+| executable          | 1358 |
+| missingOwner        |  284 |
+| textOnly            |  903 |
+| tableOwned          |   54 |
+| initializationOwned |    2 |
+| malformed           |    0 |
 
 ## Generic families
 
@@ -31,9 +32,10 @@ Every one of the **2601** #350 structural rows is assigned exactly once. The che
 | stat-block.spellcasting.at-will-group                              | executable          | covered         |   48 | 48 / 0                   |          47 | stat-block.spellcasting.at-will-group                              | BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP                              |      #422 |
 | stat-block.save-procedure                                          | missingOwner        | not-applicable  |   48 | 0 / 48                   |          48 | stat-block.save-procedure                                          | BATTLE.STAT_BLOCK.SAVE_PROCEDURE                                          |      #421 |
 | stat-block.reaction-lifecycle                                      | missingOwner        | not-applicable  |   24 | 0 / 24                   |          24 | stat-block.reaction-lifecycle                                      | BATTLE.STAT_BLOCK.REACTION_LIFECYCLE                                      |      #423 |
-| stat-block.spell-invocation.restricted                             | missingOwner        | not-applicable  |   22 | 0 / 22                   |          20 | stat-block.spell-invocation.restricted                             | BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED                             |      #424 |
+| stat-block.spell-invocation.restricted                             | missingOwner        | not-applicable  |   20 | 0 / 20                   |          19 | stat-block.spell-invocation.restricted                             | BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED                             |      #424 |
 | stat-block.attack-additional-effect                                | missingOwner        | not-applicable  |    5 | 0 / 5                    |           5 | stat-block.attack-additional-effect                                | BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT                                |      #425 |
 | stat-block.standard-action-option                                  | missingOwner        | not-applicable  |    2 | 0 / 2                    |           2 | stat-block.standard-action-option                                  | BATTLE.STAT_BLOCK.STANDARD_ACTION_OPTION                                  |      #426 |
+| stat-block.spell-invocation.armor-class-included                   | initializationOwned | not-applicable  |    2 | 0 / 0                    |           2 | —                                                                  | —                                                                         |      #436 |
 | stat-block.text-only.procedure                                     | textOnly            | not-applicable  |  584 | 0 / 0                    |         240 | —                                                                  | —                                                                         |         — |
 | stat-block.text-only.trait                                         | textOnly            | not-applicable  |  319 | 0 / 0                    |         189 | —                                                                  | —                                                                         |         — |
 | stat-block.table-owned.legendary-lair-presence                     | tableOwned          | not-applicable  |   27 | 0 / 0                    |          27 | —                                                                  | —                                                                         |         — |

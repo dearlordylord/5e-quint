@@ -17,10 +17,11 @@ describe("restricted Stat Block invocation delta evidence", () => {
     expect(result.evidence).toMatchObject({
       reconciliation: {
         occurrenceCount: 2601,
-        familyCount: 21,
-        residualRowCount: 22,
-        residualRecordCount: 20,
+        familyCount: 22,
+        residualRowCount: 20,
+        residualRecordCount: 19,
         executableRestrictedRowCount: 1,
+        initializationOwnedRowCount: 2,
         restrictedInvocationDisposition: "missingOwner",
       },
       classification: {
@@ -62,17 +63,30 @@ describe("restricted Stat Block invocation delta evidence", () => {
     );
     const oniRowId =
       'stat-block-248:{"kind":"spellReference","section":"bonusActions","procedureOrdinal":1,"groupOrdinal":1,"spellOrdinal":1}';
+    const initializationRows = rows
+      .filter(
+        ({ deltas }) =>
+          deltas.length === 1 &&
+          deltas[0].kind === "armor_class_already_includes_effect",
+      )
+      .map(({ rowId }) => rowId);
     const residualFamily = {
       state: "missingOwner",
-      occurrenceCount: 22,
-      statBlockCount: 20,
+      occurrenceCount: 20,
+      statBlockCount: 19,
       memberRowIds: rows
         .map(({ rowId }) => rowId)
-        .filter((id) => id !== oniRowId),
+        .filter((id) => id !== oniRowId && !initializationRows.includes(id)),
     };
     const reconciliation = {
       reconciliationOccurrenceCount: 2601,
-      reconciliationFamilyCount: 21,
+      reconciliationFamilyCount: 22,
+      initializationFamily: {
+        state: "initializationOwned",
+        occurrenceCount: 2,
+        statBlockCount: 2,
+        memberRowIds: initializationRows,
+      },
       residualFamily,
       executableFamily: {
         state: "executable",
@@ -92,7 +106,9 @@ describe("restricted Stat Block invocation delta evidence", () => {
     });
     expect(missing).toMatchObject({
       tag: "invalid",
-      issues: [{ kind: "unexpectedClassificationRow" }],
+      issues: expect.arrayContaining([
+        expect.objectContaining({ kind: "unexpectedClassificationRow" }),
+      ]),
     });
 
     const first = rows[0];

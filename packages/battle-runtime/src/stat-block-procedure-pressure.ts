@@ -31,6 +31,7 @@ import {
   type AuthoredStatBlockProcedureExecutionDecision,
   type StatBlockProcedureExecutionFailedFact,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
+import { isArmorClassIncludedSpellInvocation } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { statBlockTraitSupport } from "./statblock-action-execution-support.ts";
 import {
   parseStatBlockRuntimeResource,
@@ -61,6 +62,7 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_DISPOSITION_KINDS = [
   "executable",
   "textOnly",
   "tableOwned",
+  "initializationOwned",
   "missingOwner",
   "malformed",
 ] as const;
@@ -192,6 +194,10 @@ export type StatBlockProcedurePressureDisposition =
   | {
       readonly kind: "tableOwned";
       readonly explicitTableFact: StatBlockProcedurePressureTableFact;
+    }
+  | {
+      readonly kind: "initializationOwned";
+      readonly effect: "armorClassAlreadyIncludesEffect";
     }
   | {
       readonly kind: "missingOwner";
@@ -440,6 +446,14 @@ type StatBlockProcedurePressureEntry =
   | NonNullable<StatBlockRecord["statBlock"]["reactions"]>[number];
 
 /** Evidence is supplied by verification composition; it is never a second runtime registry. */
+type StatBlockSpellcastingPressureAdmission = {
+  readonly procedure: StatBlockSpellcastingProcedure;
+  readonly armorClassIncludedEffects: readonly {
+    readonly groupOrdinal: number;
+    readonly invocationOrdinal: number;
+  }[];
+};
+
 export type StatBlockSpellcastingPressureAdmissionEvidence =
   | { readonly kind: "unavailable" }
   | {
@@ -448,7 +462,7 @@ export type StatBlockSpellcastingPressureAdmissionEvidence =
         readonly record: StatBlockRecord;
         readonly section: "actions" | "bonusActions";
         readonly entry: StatBlockProcedureEntry;
-      }) => Result.Result<StatBlockSpellcastingProcedure, string>;
+      }) => Result.Result<StatBlockSpellcastingPressureAdmission, string>;
     };
 
 export function analyzeStatBlockProcedurePressure(
@@ -923,7 +937,7 @@ function addNestedProcedureOccurrences(
     AuthoredStatBlockProcedureExecutionDecision
   >,
   resourceContext: StatBlockProcedurePressureResourceContext,
-  admitted: Result.Result<StatBlockSpellcastingProcedure, string>,
+  admitted: Result.Result<StatBlockSpellcastingPressureAdmission, string>,
 ): void {
   if (entry.kind !== "executable") return;
   Match.value(entry.procedure).pipe(
@@ -1326,6 +1340,7 @@ function addSpellReferenceOccurrences(
   groupOrdinal: number,
   group: StatBlockSpellcastingGroup,
   boundGroup: StatBlockSpellcastingProcedure["groups"][number] | undefined,
+  armorClassIncludedEffects: StatBlockSpellcastingPressureAdmission["armorClassIncludedEffects"],
 ): void {
   for (const [spellIndex, spell] of group.spells.entries()) {
     add(
@@ -1338,7 +1353,15 @@ function addSpellReferenceOccurrences(
         spellOrdinal: spellIndex + 1,
       },
       spell,
-      spellReferenceDisposition(spell, boundGroup?.invocations[spellIndex]),
+      spellReferenceDisposition(
+        spell,
+        boundGroup?.invocations[spellIndex],
+        armorClassIncludedEffects.some(
+          (effect) =>
+            effect.groupOrdinal === groupOrdinal - 1 &&
+            effect.invocationOrdinal === spellIndex,
+        ),
+      ),
     );
   }
 }
@@ -1356,13 +1379,13 @@ function addSpellcastingOccurrences(
     StatBlockProcedureResourceOrdinal,
     StatBlockProcedurePressureDisposition
   >,
-  admitted: Result.Result<StatBlockSpellcastingProcedure, string>,
+  admitted: Result.Result<StatBlockSpellcastingPressureAdmission, string>,
 ): void {
   for (const [groupIndex, group] of groups.entries()) {
     const groupOrdinal = groupIndex + 1;
     // Pressure ordinals are one-based; canonical runtime group coordinates are zero-based.
     const boundGroup = Result.isSuccess(admitted)
-      ? admitted.success.groups[groupIndex]
+      ? admitted.success.procedure.groups[groupIndex]
       : undefined;
     add(
       "spellcastingGroup",
@@ -1417,6 +1440,9 @@ function addSpellcastingOccurrences(
       groupOrdinal,
       group,
       boundGroup,
+      Result.isSuccess(admitted)
+        ? admitted.success.armorClassIncludedEffects
+        : [],
     );
   }
 }
@@ -1471,6 +1497,7 @@ function spellReferenceDisposition(
   invocation:
     | StatBlockSpellcastingProcedure["groups"][number]["invocations"][number]
     | undefined,
+  admittedByInitialization: boolean,
 ): StatBlockProcedurePressureDisposition {
   if (invocation?.dispatch.kind === "executable") {
     return {
@@ -1488,6 +1515,17 @@ function spellReferenceDisposition(
         Match.exhaustive,
       ),
       runtimeShape: "spellInvocation",
+    };
+  }
+  if (
+    admittedByInitialization &&
+    invocation?.dispatch.kind === "unsupported" &&
+    invocation?.kind === "restricted" &&
+    isArmorClassIncludedSpellInvocation(invocation.deltas)
+  ) {
+    return {
+      kind: "initializationOwned",
+      effect: "armorClassAlreadyIncludesEffect",
     };
   }
   return {
@@ -1582,6 +1620,7 @@ function dispositionCounts(
     executable: count("executable"),
     textOnly: count("textOnly"),
     tableOwned: count("tableOwned"),
+    initializationOwned: count("initializationOwned"),
     missingOwner: count("missingOwner"),
     malformed: count("malformed"),
   };

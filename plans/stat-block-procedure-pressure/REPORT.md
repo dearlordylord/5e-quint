@@ -20,13 +20,14 @@ The SRD catalog contributes **330 records** and **2601 procedure-bearing occurre
 
 ## Dispositions
 
-| Disposition  | Count |
-| ------------ | ----: |
-| executable   |  1358 |
-| textOnly     |   903 |
-| tableOwned   |    54 |
-| missingOwner |   286 |
-| malformed    |     0 |
+| Disposition         | Count |
+| ------------------- | ----: |
+| executable          |  1358 |
+| textOnly            |   903 |
+| tableOwned          |    54 |
+| initializationOwned |     2 |
+| missingOwner        |   284 |
+| malformed           |     0 |
 
 ## Unrestricted spell-reference classification
 
@@ -49,7 +50,7 @@ Pressure score is occurrence count plus distinct Stat Block count. At most 24 pr
 |    2 | procedure      | {"kind":"procedure","procedureKind":"save"}               | missingSaveProcedureOwner                           |          48 |      48 |       96 | [Ankheg](../../.references/srd-5.2.1/monsters-A-Z.md#L398-L471), [Behir](../../.references/srd-5.2.1/monsters-A-Z.md#L1339-L1419), [Black Dragon Wyrmling](../../.references/srd-5.2.1/monsters-A-Z.md#L1499-L1576)                            |
 |    3 | section        | {"kind":"reactionSection"}                                | reactionTriggerAndResourceLifecycle                 |          24 |      24 |       48 | [Giant Octopus](../../.references/srd-5.2.1/animals.md#L2808-L2886), [Octopus](../../.references/srd-5.2.1/animals.md#L4652-L4732), [Bandit Captain](../../.references/srd-5.2.1/monsters-A-Z.md#L1014-L1091)                                  |
 |    4 | spellReference | {"kind":"spellReference","restrictionPresence":"present"} | missingDefinition                                   |          14 |      14 |       28 | [Adult Brass Dragon](../../.references/srd-5.2.1/monsters-A-Z.md#L2586-L2681), [Ancient Brass Dragon](../../.references/srd-5.2.1/monsters-A-Z.md#L2683-L2778), [Adult Bronze Dragon](../../.references/srd-5.2.1/monsters-A-Z.md#L2944-L3042) |
-|    5 | spellReference | {"kind":"spellReference","restrictionPresence":"present"} | unsupportedRestriction                              |           8 |       7 |       15 | [Cloaker](../../.references/srd-5.2.1/monsters-A-Z.md#L3811-L3897), [Djinni](../../.references/srd-5.2.1/monsters-A-Z.md#L5031-L5119), [Green Hag](../../.references/srd-5.2.1/monsters-A-Z.md#L8367-L8448)                                    |
+|    5 | spellReference | {"kind":"spellReference","restrictionPresence":"present"} | unsupportedRestriction                              |           6 |       5 |       11 | [Cloaker](../../.references/srd-5.2.1/monsters-A-Z.md#L3811-L3897), [Djinni](../../.references/srd-5.2.1/monsters-A-Z.md#L5031-L5119), [Green Hag](../../.references/srd-5.2.1/monsters-A-Z.md#L8367-L8448)                                    |
 |    6 | procedure      | {"kind":"procedure","procedureKind":"attack_roll"}        | unsupportedAttackEffect, unsupportedAttackMechanics |           5 |       5 |       10 | [Giant Vulture](../../.references/srd-5.2.1/animals.md#L3491-L3564), [Cloud Giant](../../.references/srd-5.2.1/monsters-A-Z.md#L3901-L3981), [Couatl](../../.references/srd-5.2.1/monsters-A-Z.md#L4475-L4560)                                 |
 |    7 | spellReference | {"kind":"spellReference","restrictionPresence":"absent"}  | missingCasterAttackBonus                            |           2 |       2 |        4 | [Adult Brass Dragon](../../.references/srd-5.2.1/monsters-A-Z.md#L2586-L2681), [Ancient Brass Dragon](../../.references/srd-5.2.1/monsters-A-Z.md#L2683-L2778)                                                                                 |
 |    8 | procedure      | {"kind":"procedure","procedureKind":"action_option"}      | unsupportedStandardAction                           |           2 |       2 |        4 | [Assassin](../../.references/srd-5.2.1/monsters-A-Z.md#L475-L559), [Spy](../../.references/srd-5.2.1/monsters-A-Z.md#L16338-L16413)                                                                                                            |

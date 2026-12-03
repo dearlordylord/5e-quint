@@ -1,5 +1,7 @@
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
-import { Hp } from "@dnd/shared/types";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { Hp, PositiveInteger } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { initiativeEntries } from "@dnd/shared-algebras/initiative-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { Result, Schema } from "effect";
@@ -21,6 +23,7 @@ import {
 import {
   admitBattleStatBlockCombatant,
   battleStatBlockCombatantSource,
+  statBlockArmorClassInitializationEvidence,
 } from "./stat-block-combatant-admission.ts";
 import { battleStateInitIssueMessage } from "./battle-reducer/domain-helpers.ts";
 import {
@@ -28,6 +31,8 @@ import {
   battleInitializationIssueMessage,
 } from "./battle-reducer/api-lifecycle.ts";
 import { startBattle } from "./battle-start.ts";
+import { resolveAuthoredStatBlockSize } from "./stat-block-authored-projection.ts";
+import { statBlockSpellProcedureInvocations } from "./stat-block-spell-invocation-selection.ts";
 import {
   unitLibrary,
   characterSeed,
@@ -38,6 +43,7 @@ import {
   monsterResourceStatBlock,
   statBlockRecord,
   projectedStatBlockRuntimeSource,
+  statBlockCatalog,
 } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.INITIAL_CONDITION_IMMUNITY
 
@@ -85,6 +91,150 @@ describe("Stat Block combatant admission capability", () => {
       reactionAvailable: true,
     };
   }
+
+  test.each([
+    ["stat_block_mage", 15, 2, "medium"],
+    ["stat_block_archmage", 17, 5, "small"],
+  ] as const)(
+    "adopts Armor Class and records its included effect for %s",
+    (id, ac, ordinal, size) => {
+      const source = assertStatBlockForTest(statBlockCatalog, statBlockId(id));
+      let runtimeSource = source;
+      if (id === "stat_block_archmage") {
+        const immunities = source.statBlock.immunities;
+        if (
+          immunities === undefined ||
+          !("qualifiedConditions" in immunities) ||
+          !("damageTypes" in immunities)
+        ) {
+          throw new Error("Expected the Archmage's Mind Blank immunities.");
+        }
+        // Isolate the authored armor invocation from qualified condition immunity.
+        runtimeSource = {
+          ...source,
+          id: statBlockId("stat_block_synthetic_archmage_armor"),
+          name: "Synthetic Archmage Armor Fixture",
+          provenance: {
+            kind: "synthetic-test",
+            section: "included Armor Class",
+          },
+          statBlock: {
+            ...source.statBlock,
+            immunities: decodeCreatureImmunityDeclarationSync({
+              damageTypes: immunities.damageTypes,
+            }),
+          },
+        };
+      }
+      const selected = Result.getOrThrow(
+        resolveAuthoredStatBlockSize(runtimeSource, size),
+      );
+      const admission = Result.getOrThrow(
+        admitBattleStatBlockCombatant({
+          battleId: battleId("included-armor-class"),
+          combatantId: admittedCombatantId,
+          statBlock: projectedStatBlockRuntimeSource(selected),
+          startingScopeOrdinal: battleExecutionScopeOrdinal(0),
+        }),
+      );
+
+      expect(admission.initialization.armorClass).toBe(ac);
+      const spellcasting = admission.origin.execution.procedureBindings.find(
+        ({ procedure }) =>
+          procedure.kind === "spellcasting" &&
+          procedure.section === "actions" &&
+          procedure.procedureOrdinal === 3,
+      );
+      if (spellcasting === undefined) {
+        throw new Error("Expected the Stat Block Spellcasting procedure.");
+      }
+      const invocationRef = {
+        procedureRef: spellcasting.procedureRef,
+        groupOrdinal: 0,
+        invocationOrdinal: ordinal,
+      };
+      expect(
+        statBlockArmorClassInitializationEvidence({
+          armorClass: admission.initialization.armorClass,
+          execution: admission.origin.execution,
+        }),
+      ).toEqual({
+        armorClass: ac,
+        includedEffects: [{ invocationRef, deltaOrdinal: 1 }],
+      });
+
+      const battle = startBattleRight({
+        battleId: battleId("included-armor-class"),
+        combatants: [
+          {
+            combatantId: admittedCombatantId,
+            statBlock: runtimeSource,
+            size,
+            unitCatalog: unitLibrary,
+            initiative: initiativeScore(10),
+            ammunitionStocks: [],
+            conditions: [],
+          },
+        ],
+      });
+      const actor = battle.combatants.get(admittedCombatantId);
+      if (actor?.origin.kind !== "statBlock") {
+        throw new Error("Expected the admitted Stat Block combatant.");
+      }
+      expect(actor.armorClass.base).toEqual({ kind: "stat_block", ac });
+      const executable = statBlockSpellProcedureInvocations(
+        actor.origin.execution,
+      );
+      expect(executable.length).toBeGreaterThan(0);
+      expect(actor.origin.execution.scopeRef).toBe(
+        admission.origin.execution.scopeRef,
+      );
+      expect(
+        executable.map(({ spellRuleFacts }) => spellRuleFacts.castingSource),
+      ).not.toContainEqual(
+        expect.objectContaining({
+          tag: "statBlock",
+          invocationRef,
+        }),
+      );
+    },
+  );
+
+  test("records included armor independently of Stat Block identity", () => {
+    const source = assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_mage"),
+    );
+    const renamed = {
+      ...source,
+      id: statBlockId("stat_block_synthetic_amber_defender"),
+      name: "Synthetic Amber Defender",
+      provenance: { kind: "synthetic-test", section: "included Armor Class" },
+      statBlock: {
+        ...source.statBlock,
+        ac: { value: { kind: "literal", value: PositiveInteger(19) } },
+      },
+    } as const;
+    const selected = Result.getOrThrow(
+      resolveAuthoredStatBlockSize(renamed, "medium"),
+    );
+    const admission = Result.getOrThrow(
+      admitBattleStatBlockCombatant({
+        battleId: battleId("synthetic-included-armor"),
+        combatantId: admittedCombatantId,
+        statBlock: projectedStatBlockRuntimeSource(selected),
+        startingScopeOrdinal: battleExecutionScopeOrdinal(0),
+      }),
+    );
+
+    expect(admission.initialization.armorClass).toBe(19);
+    expect(
+      statBlockArmorClassInitializationEvidence({
+        armorClass: admission.initialization.armorClass,
+        execution: admission.origin.execution,
+      }).includedEffects,
+    ).toHaveLength(1);
+  });
 
   test("rejects unresolved choose-one resistance before execution allocation", () => {
     const source = statBlockRecord();

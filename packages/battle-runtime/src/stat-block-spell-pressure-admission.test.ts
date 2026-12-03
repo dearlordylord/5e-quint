@@ -1,3 +1,4 @@
+import { spellcastingPressureAdmissionEvidence } from "../../../scripts/stat-block-spell-admission-evidence.ts";
 import { readFileSync } from "node:fs";
 import {
   discoverSrdStatBlocks,
@@ -5,14 +6,10 @@ import {
 } from "../../../scripts/srd521-stat-block-parity.ts";
 import type { StatBlockProcedurePressureSourceAuthority } from "./stat-block-procedure-pressure.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
-import { Result } from "effect";
 import { expect, test } from "vitest";
 import { srdStatBlockCollection } from "@dnd/surface/surface/stat-block-catalog";
 import { analyzeStatBlockProcedurePressure } from "./stat-block-procedure-pressure.ts";
-import {
-  isolatedSpellcastingAdmission,
-  spellcastingIsolationBase,
-} from "./stat-block-spellcasting-admission.test-support.ts";
+import { spellcastingIsolationBase } from "./stat-block-spellcasting-admission.test-support.ts";
 import { unitLibrary } from "./battle-runtime.test-support.ts";
 
 test("pressure dispositions consume canonical admission without changing structural rows", () => {
@@ -44,17 +41,21 @@ test("pressure dispositions consume canonical admission without changing structu
     { kind: "unavailable" },
   );
   const isolationBase = spellcastingIsolationBase();
-  const admitted = analyzeStatBlockProcedurePressure(records, sourceAuthority, {
-    kind: "available",
-    admit: (input) => {
-      const result = isolatedSpellcastingAdmission({
-        ...input,
-        isolationBase,
-        unitCatalog: unitLibrary,
-      });
-      return Result.mapError(result, (failure) => failure.kind);
-    },
-  });
+  const admitted = analyzeStatBlockProcedurePressure(
+    records,
+    sourceAuthority,
+    spellcastingPressureAdmissionEvidence({
+      isolationBase,
+      unitCatalog: unitLibrary,
+    }),
+  );
+  const initializationRowIds = admitted.occurrences
+    .filter(({ disposition }) => disposition.kind === "initializationOwned")
+    .map(({ rowId }) => rowId);
+  expect(initializationRowIds).toEqual([
+    'stat-block-226:{"kind":"spellReference","section":"actions","procedureOrdinal":3,"groupOrdinal":1,"spellOrdinal":3}',
+    'stat-block-227:{"kind":"spellReference","section":"actions","procedureOrdinal":3,"groupOrdinal":1,"spellOrdinal":6}',
+  ]);
   expect(
     admitted.occurrences.map(({ disposition: _disposition, ...row }) => row),
   ).toEqual(
