@@ -7,7 +7,7 @@ import {
 } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.creature-space-movement-permission unit-feature.grappler
-// KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
+// KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-GRAPPLER-RUNTIME feat_grappler
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME species_halfling_nimbleness
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-CREATURE-SPACE-TABLE-SPATIAL-DERIVATION species_halfling_nimbleness
@@ -113,11 +113,12 @@ import {
   testCharacterD20Statistics,
   testMovementPath,
   testUnarmedStrikeDamageAttack,
-  unitFeatureDecisionFill,
+  triggeredUseDecisionFill,
   unitLibrary,
   wizardId,
   wizardSpellcasting,
   wizardVsSkeletonBattle,
+  simultaneousEffectOrderFill,
 } from "./battle-runtime.test-support.ts";
 import {
   assertBattleSnapshotCodecRoundTripForTest,
@@ -304,6 +305,19 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       subject,
       goblinId,
     );
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: state,
+          subject: subject,
+          fills: [
+            unarmedTargetFill,
+            attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireHole(
       resolveBattleSubject({
         state,
@@ -311,12 +325,13 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
         ],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
-      label: "Use Punch and Grab",
+      label: "Punch and Grab",
       choices: ["use", "decline"],
     });
     expect(decision).not.toHaveProperty("unitFeature");
@@ -327,7 +342,8 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-          unitFeatureDecisionFill(decision, "decline"),
+          order,
+          triggeredUseDecisionFill(decision, "decline"),
         ],
       }),
     );
@@ -342,7 +358,8 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-          unitFeatureDecisionFill(decision, "use"),
+          order,
+          triggeredUseDecisionFill(decision, "use"),
         ],
       }),
       "grappleOutcome",
@@ -361,7 +378,8 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-          unitFeatureDecisionFill(decision, "use"),
+          order,
+          triggeredUseDecisionFill(decision, "use"),
           grappleOutcomeFill(outcome, false, [
             {
               kind: "savingThrowTargetIsEnemy",
@@ -384,6 +402,34 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       message:
         "Grappler Punch and Grab relationship facts must answer the saving-throw hole request.",
     });
+    // The grapple step asks for a grapple outcome; a fill of another kind at
+    // its hole is a step the hit did not ask for.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          unarmedTargetFill,
+          attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
+          triggeredUseDecisionFill(decision, "use"),
+          {
+            kind: "savingThrowOutcome",
+            holeId: outcome.holeId,
+            value: {
+              outcomes: [
+                { targetId: goblinId, succeeded: false, withoutRoll: true },
+              ],
+            },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A fill names a triggered use step the attackHit outcome did not ask for.",
+    });
 
     const result = requireResolved(
       resolveBattleSubject({
@@ -392,7 +438,8 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           unarmedTargetFill,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-          unitFeatureDecisionFill(decision, "use"),
+          order,
+          triggeredUseDecisionFill(decision, "use"),
           grappleOutcomeFill(outcome, false),
         ],
       }),
@@ -525,6 +572,19 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       subject,
       goblinId,
     );
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state: fighterRoundTwo,
+          subject: subject,
+          fills: [
+            targetSelection,
+            attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          ],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireHole(
       resolveBattleSubject({
         state: fighterRoundTwo,
@@ -532,9 +592,10 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           targetSelection,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
+          order,
         ],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const outcome = requireHole(
       resolveBattleSubject({
@@ -543,7 +604,8 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           targetSelection,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-          unitFeatureDecisionFill(decision, "use"),
+          order,
+          triggeredUseDecisionFill(decision, "use"),
         ],
       }),
       "grappleOutcome",
@@ -555,7 +617,8 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [
           targetSelection,
           attackRollFill(attackRoll, { naturalD20: 12, total: 17 }),
-          unitFeatureDecisionFill(decision, "use"),
+          order,
+          triggeredUseDecisionFill(decision, "use"),
           grappleOutcomeFill(outcome, false, [
             {
               kind: "savingThrowTargetIsEnemy",

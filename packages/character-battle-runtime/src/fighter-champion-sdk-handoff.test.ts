@@ -20,8 +20,8 @@ import {
   monsterBattleInput,
   requireCharacterCombatant,
   requireHole,
+  simultaneousEffectOrderFillInListedOrder,
   srdStatBlock,
-  unitFeatureDecisionFill,
 } from "./sdk-integration.test-support.ts";
 
 describe("Fighter Champion real-catalog SDK handoff", () => {
@@ -196,19 +196,36 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
       }),
       "attackRoll",
     );
+    const criticalHitFills = [
+      selectedTarget,
+      attackRollFill(roll, { total: 1, naturalD20: 19 }),
+    ];
+    // Remarkable Athlete and the attack's damage happen at the same time; the
+    // Fighter keeps the listed order, Remarkable Athlete first.
+    const orderedCriticalHitFills = [
+      ...criticalHitFills,
+      simultaneousEffectOrderFillInListedOrder(
+        requireHole(
+          resolveBattleSubject({
+            state: session.state,
+            subject,
+            fills: criticalHitFills,
+          }),
+          "simultaneousEffectOrder",
+        ),
+      ),
+    ];
     const criticalMovementDecision = requireHole(
       resolveBattleSubject({
         state: session.state,
         subject,
-        fills: [
-          selectedTarget,
-          attackRollFill(roll, { total: 1, naturalD20: 19 }),
-        ],
+        fills: orderedCriticalHitFills,
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(criticalMovementDecision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
+      point: { outcome: "attackHit" },
       choices: ["use", "decline"],
     });
     const damageOnNineteen = requireHole(
@@ -216,9 +233,12 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
         state: session.state,
         subject,
         fills: [
-          selectedTarget,
-          attackRollFill(roll, { total: 1, naturalD20: 19 }),
-          unitFeatureDecisionFill(criticalMovementDecision, "decline"),
+          ...orderedCriticalHitFills,
+          {
+            kind: "triggeredUseDecision",
+            holeId: criticalMovementDecision.holeId,
+            value: "decline",
+          },
         ],
       }),
       "rolledDice",
