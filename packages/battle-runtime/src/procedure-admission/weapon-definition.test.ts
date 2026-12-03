@@ -31,6 +31,11 @@ const canonicalWeaponMasteries = [
     masteryProperty: "cleave",
   },
   {
+    weaponUnitId: "weapon_light_crossbow",
+    masteryUnitId: "mastery_slow",
+    masteryProperty: "slow",
+  },
+  {
     weaponUnitId: "weapon_longsword",
     masteryUnitId: "mastery_sap",
     masteryProperty: "sap",

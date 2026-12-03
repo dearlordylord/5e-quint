@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { castFlyAndAdvanceToCasterTurnForTest } from "./spell-effect-fixture.test-support.ts";
@@ -206,12 +206,12 @@ function remarkableAthleteAttackPrefix(
   return { subject, target: targetFill, attackRoll };
 }
 
-function unitFeatureDecisionFill(
-  hole: ReturnType<typeof requireResultHole<"unitFeatureDecision">>,
+function remarkableAthleteDecisionFill(
+  hole: ReturnType<typeof requireResultHole<"triggeredUseDecision">>,
   value: "use" | "decline",
 ) {
   return {
-    kind: "unitFeatureDecision" as const,
+    kind: "triggeredUseDecision" as const,
     holeId: hole.holeId,
     value,
   };
@@ -756,10 +756,10 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         subject: prefix.subject,
         fills: [prefix.target, critical],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
       choices: ["use", "decline"],
     });
 
@@ -770,7 +770,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
       "movement",
@@ -788,7 +788,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         prefix.target,
         critical,
-        unitFeatureDecisionFill(decision, "use"),
+        remarkableAthleteDecisionFill(decision, "use"),
         movementFill(movement, {
           distanceFeet: 10,
           provokedOpportunityAttacks: [],
@@ -817,7 +817,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         subject: prefix.subject,
         fills: [prefix.target, critical],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const movement = requireResultHole(
       resolveBattleSubject({
@@ -826,7 +826,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
       "movement",
@@ -875,7 +875,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             speedKind: "fly",
             distanceFeet: 20,
@@ -891,7 +891,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         prefix.target,
         critical,
-        unitFeatureDecisionFill(decision, "use"),
+        remarkableAthleteDecisionFill(decision, "use"),
         movementFill(movement, {
           speedKind: "fly",
           distanceFeet: 20,
@@ -971,17 +971,21 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         subject: hurl.subject,
         fills: [targetFill, critical],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
     });
 
     const movement = requireResultHole(
       resolveBattleSubject({
         state: lit.state,
         subject: hurl.subject,
-        fills: [targetFill, critical, unitFeatureDecisionFill(decision, "use")],
+        fills: [
+          targetFill,
+          critical,
+          remarkableAthleteDecisionFill(decision, "use"),
+        ],
       }),
       "movement",
     );
@@ -996,7 +1000,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           targetFill,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 10,
             provokedOpportunityAttacks: [],
@@ -1089,10 +1093,13 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       subject: releaseSubject,
       fills: [targetSelection, critical],
     });
-    const decision = requireResultHole(awaitingDecision, "unitFeatureDecision");
+    const decision = requireResultHole(
+      awaitingDecision,
+      "triggeredUseDecision",
+    );
 
     expect(decision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
     });
     if (awaitingDecision.tag !== "needsHoles") {
       throw new Error("Expected a Remarkable Athlete decision hole.");
@@ -1111,7 +1118,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         targetSelection,
         critical,
-        unitFeatureDecisionFill(decision, "use"),
+        remarkableAthleteDecisionFill(decision, "use"),
       ],
     });
 
@@ -1137,7 +1144,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         targetSelection,
         critical,
-        unitFeatureDecisionFill(decision, "use"),
+        remarkableAthleteDecisionFill(decision, "use"),
         movementFill(movement, {
           distanceFeet: 16,
           provokedOpportunityAttacks: [],
@@ -1208,7 +1215,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         subject: act.subject,
         fills: [...targetFills, critical],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const movement = requireResultHole(
       resolveBattleSubject({
@@ -1217,14 +1224,14 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           ...targetFills,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
       "movement",
     );
 
     expect(decision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
     });
     expect(movement).toMatchObject({
       actorId: spellCasterId,
@@ -1237,7 +1244,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           ...targetFills,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 10,
             provokedOpportunityAttacks: [],
@@ -1254,7 +1261,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           ...targetFills,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 10,
             provokedOpportunityAttacks: [],
@@ -1331,7 +1338,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         subject: act.subject,
         fills: [damageTypeFill, targetFill, critical],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const movement = requireResultHole(
       resolveBattleSubject({
@@ -1341,14 +1348,14 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
           damageTypeFill,
           targetFill,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
       "movement",
     );
 
     expect(decision).toMatchObject({
-      label: "Use Remarkable Athlete movement",
+      label: "Remarkable Athlete",
     });
     expect(movement).toMatchObject({
       actorId: spellCasterId,
@@ -1362,7 +1369,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
           damageTypeFill,
           targetFill,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 10,
             provokedOpportunityAttacks: [],
@@ -1387,7 +1394,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         subject: prefix.subject,
         fills: [prefix.target, critical],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const declined = resolveBattleSubject({
       state,
@@ -1395,7 +1402,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       fills: [
         prefix.target,
         critical,
-        unitFeatureDecisionFill(decision, "decline"),
+        remarkableAthleteDecisionFill(decision, "decline"),
       ],
     });
     expect(declined.tag).not.toBe("invalid");
@@ -1419,7 +1426,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         subject: prefix.subject,
         fills: [prefix.target, critical],
       }),
-      "unitFeatureDecision",
+      "triggeredUseDecision",
     );
     const movement = requireResultHole(
       resolveBattleSubject({
@@ -1428,7 +1435,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
         ],
       }),
       "movement",
@@ -1441,7 +1448,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 16,
             provokedOpportunityAttacks: [],
@@ -1460,7 +1467,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         fills: [
           prefix.target,
           critical,
-          unitFeatureDecisionFill(decision, "use"),
+          remarkableAthleteDecisionFill(decision, "use"),
           movementFill(movement, {
             distanceFeet: 10,
             provokedOpportunityAttacks: [
@@ -1505,7 +1512,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       tag: "needsHoles",
       frontier: {
         kind: "holes",
-        holes: [expect.objectContaining({ kind: "unitFeatureDecision" })],
+        holes: [expect.objectContaining({ kind: "triggeredUseDecision" })],
       },
     });
 
@@ -1526,7 +1533,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       tag: "needsHoles",
       frontier: {
         kind: "holes",
-        holes: [expect.objectContaining({ kind: "unitFeatureDecision" })],
+        holes: [expect.objectContaining({ kind: "triggeredUseDecision" })],
       },
     });
   });

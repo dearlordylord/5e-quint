@@ -20,7 +20,6 @@ import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.potent-cantrip
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spiritual-weapon-attack-proxy spell.invocation-glyph-stored-summon-object-placement
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-acid-arrow-attack-timing
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR
@@ -98,7 +97,8 @@ import {
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
 import { isCantripSpellAccess } from "../procedure-execution/spell-invocation-vocabulary.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -1699,14 +1699,16 @@ function spellAttackPostDuplicateHitInterceptionFillsArePresent(
   fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>,
 ): boolean {
   return (
+    triggeredUseFillsOutsidePoint(fillSet.triggeredUseFills, {
+      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+      outcome: "attackHit",
+    }) ||
     fillSet.damageRoll !== undefined ||
     fillSet.damageDispositions.length > 0 ||
     fillSet.spellDamageReductionRolls.length > 0 ||
     fillSet.concentrationSavingThrows.length > 0 ||
     fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0 ||
-    fillSet.attackBurstDamageRoll !== undefined ||
-    fillSet.remarkableAthleteCriticalHitMovementDecision !== undefined ||
-    fillSet.remarkableAthleteCriticalHitMovement !== undefined
+    fillSet.attackBurstDamageRoll !== undefined
   );
 }
 
@@ -2973,6 +2975,20 @@ function resolveSpellActInternal(
       );
     }
     /* v8 ignore stop -- @preserve */
+    const resolveHitUses = (
+      state: typeof attackRolledStateBeforeHitContinuations,
+    ) =>
+      resolveAnyAttackHitUsesForSubject({
+        state,
+        beforeDuplicateDestroyed: attackRolledStateBeforeHitContinuations,
+        subject: input.subject,
+        invalidFillState: attackRolledStateBeforeHitContinuations,
+        actorId: subject.actorId,
+        attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+        hit,
+        criticalHit: critical,
+        fills: fillSet.triggeredUseFills,
+      });
     if (hit) {
       const duplicateInterceptionAttacker =
         attackRolledStateBeforeHitContinuations.combatants.get(subject.actorId);
@@ -3024,31 +3040,43 @@ function resolveSpellActInternal(
           );
         }
         /* v8 ignore stop -- @preserve */
-        if (
-          siphoningInitialCast ||
-          invocationForResolution.procedure === "spatialMeleeSpellAttackProxy"
-        ) {
-          return {
-            tag: "resolved",
-            state: duplicateInterceptionCheck.state,
-            snapshot: snapshotBattle(duplicateInterceptionCheck.state),
-          };
-        }
-        return spendSpellActResolutionResources({
-          state: duplicateInterceptionCheck.state,
-          actorId: subject.actorId,
-          invocation: invocationForResolution,
-          errorState: input.state,
-          ...optionalProperty("actionCostOverride", options.actionCostOverride),
-          ...optionalProperty(
-            "metamagicApplications",
-            metamagicApplicationsForDamageAndSpend,
-          ),
-          ...optionalProperty(
-            "spatialMeleeSpellAttackProxyPosition",
-            spatialMeleeSpellAttackProxyPosition,
-          ),
-        });
+        return Match.value(
+          resolveHitUses(duplicateInterceptionCheck.state),
+        ).pipe(
+          Match.when({ tag: "result" }, ({ result }) => result),
+          Match.when({ tag: "ok" }, ({ state }) => {
+            if (
+              siphoningInitialCast ||
+              invocationForResolution.procedure ===
+                "spatialMeleeSpellAttackProxy"
+            ) {
+              return {
+                tag: "resolved" as const,
+                state,
+                snapshot: snapshotBattle(state),
+              };
+            }
+            return spendSpellActResolutionResources({
+              state,
+              actorId: subject.actorId,
+              invocation: invocationForResolution,
+              errorState: input.state,
+              ...optionalProperty(
+                "actionCostOverride",
+                options.actionCostOverride,
+              ),
+              ...optionalProperty(
+                "metamagicApplications",
+                metamagicApplicationsForDamageAndSpend,
+              ),
+              ...optionalProperty(
+                "spatialMeleeSpellAttackProxyPosition",
+                spatialMeleeSpellAttackProxyPosition,
+              ),
+            });
+          }),
+          Match.exhaustive,
+        );
       }
     }
     const spellMarkedDamageRiders = hit
@@ -3110,18 +3138,9 @@ function resolveSpellActInternal(
         return reactionWindow;
       }
     }
-    const remarkableAthleteMovement =
-      resolveRemarkableAthleteCriticalHitMovement({
-        state: attackRolledStateBeforeHitContinuations,
-        subject: input.subject,
-        attackerId: subject.actorId,
-        scoredCriticalHit: critical,
-        fills: fillSet,
-      });
-    if (remarkableAthleteMovement.tag === "result") {
-      return remarkableAthleteMovement.result;
-    }
-    const spellResolutionState = remarkableAthleteMovement.state;
+    const hitUses = resolveHitUses(attackRolledStateBeforeHitContinuations);
+    if (hitUses.tag === "result") return hitUses.result;
+    const spellResolutionState = hitUses.state;
     const spellAttackHalfInitialMiss =
       !hit &&
       invocationForResolution.procedure === "spellAttackDamage" &&

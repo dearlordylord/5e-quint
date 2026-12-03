@@ -4,7 +4,6 @@ import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // Held-light, rider, ready, and release spell resolution extracted from spells-resolve.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object spell.invocation-glyph-stored-summon-object-placement
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-dancing-lights-movable-dim-light
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
@@ -88,7 +87,7 @@ import { attackRollThatStands } from "./d20-test-rolls-that-stand.ts";
 import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
 import {
@@ -1118,17 +1117,15 @@ function resolveTargetedSpellReleaseAfterTarget(
 ): BattleResolutionResult {
   const attackPreparation = resolveTargetedSpellAttackPreparation(input);
   if (attackPreparation.tag === "result") return attackPreparation.result;
-  const {
-    spellMarkedDamageRiders,
-    releaseResolutionStateAfterCriticalMovement,
-  } = attackPreparation;
+  const { spellMarkedDamageRiders, releaseResolutionStateAfterHitUses } =
+    attackPreparation;
   return resolveTargetedSpellDamage({
     input: input.input,
     invocation: input.invocation,
     fillSet: input.fillSet,
     target: input.target,
     spellMarkedDamageRiders,
-    releaseResolutionStateAfterCriticalMovement,
+    releaseResolutionStateAfterHitUses,
   });
 }
 
@@ -1137,7 +1134,7 @@ type TargetedSpellAttackPreparation =
   | {
       readonly tag: "ready";
       readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
-      readonly releaseResolutionStateAfterCriticalMovement: BattleState | null;
+      readonly releaseResolutionStateAfterHitUses: BattleState | null;
     };
 
 type TargetedSpellAttackRollPreparation =
@@ -1326,7 +1323,7 @@ function resolveTargetedSpellAttackPreparation(
       : {
           tag: "ready",
           spellMarkedDamageRiders: [],
-          releaseResolutionStateAfterCriticalMovement: null,
+          releaseResolutionStateAfterHitUses: null,
         };
   }
   const rollPreparation = prepareTargetedSpellAttackRoll(input);
@@ -1358,56 +1355,52 @@ function resolveTargetedSpellAttackAfterRoll(
         input.target.combatantId,
       )
     : [];
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: releaseAttackRolledState,
-      subject: input.input.subject,
-      attackerId: input.input.subject.actorId,
-      scoredCriticalHit: critical,
-      fills: input.fillSet,
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return remarkableAthleteMovement.result.tag === "needsHoles"
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: releaseAttackRolledState,
+    subject: input.input.subject,
+    invalidFillState: input.input.state,
+    actorId: input.input.subject.actorId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit,
+    criticalHit: critical,
+    fills: input.fillSet.triggeredUseFills,
+  });
+  if (hitUses.tag === "result") {
+    // A question at the release's hit keeps the state from before the release.
+    return hitUses.result.tag === "needsHoles"
       ? {
           tag: "result",
           result: {
-            ...remarkableAthleteMovement.result,
+            ...hitUses.result,
             state: input.input.state,
             snapshot: snapshotBattle(input.input.state),
           },
         }
-      : {
-          tag: "result",
-          result: {
-            ...remarkableAthleteMovement.result,
-            snapshot: snapshotBattle(input.input.state),
-          },
-        };
+      : hitUses;
   }
   const spatialMeleeSpellAttackProxyRepeatTargeting = {
     kind: "fixedCombatant" as const,
     combatantId: input.target.combatantId,
   };
-  const releaseResolutionStateAfterCriticalMovement =
+  const releaseResolutionStateAfterHitUses =
     input.invocation.procedure === "spatialMeleeSpellAttackProxy" &&
     input.invocation.operation === "createAndAttack" &&
     input.fillSet.spatialMeleeSpellAttackProxyPosition !== undefined
       ? applySpatialMeleeSpellAttackProxyEffect({
-          state: remarkableAthleteMovement.state,
+          state: hitUses.state,
           actorId: input.input.subject.actorId,
           forcePositionId:
             input.fillSet.spatialMeleeSpellAttackProxyPosition.positionId,
           repeatTargeting: spatialMeleeSpellAttackProxyRepeatTargeting,
           invocation: input.invocation,
         })
-      : remarkableAthleteMovement.state;
+      : hitUses.state;
   return resolveTargetedSpellAttackDamageOutcome({
     ...input,
     hit,
     critical,
     spellMarkedDamageRiders,
-    releaseResolutionStateAfterCriticalMovement,
+    releaseResolutionStateAfterHitUses,
   });
 }
 
@@ -1416,7 +1409,7 @@ function resolveTargetedSpellAttackDamageOutcome(
     readonly hit: boolean;
     readonly critical: boolean;
     readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
-    readonly releaseResolutionStateAfterCriticalMovement: BattleState;
+    readonly releaseResolutionStateAfterHitUses: BattleState;
   },
 ): TargetedSpellAttackPreparation {
   return input.hit
@@ -1429,15 +1422,15 @@ function resolveTargetedSpellAttackHitDamageOutcome(
     readonly hit: boolean;
     readonly critical: boolean;
     readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
-    readonly releaseResolutionStateAfterCriticalMovement: BattleState;
+    readonly releaseResolutionStateAfterHitUses: BattleState;
   },
 ): TargetedSpellAttackPreparation {
   if (input.fillSet.damageRoll !== undefined) {
     return {
       tag: "ready",
       spellMarkedDamageRiders: input.spellMarkedDamageRiders,
-      releaseResolutionStateAfterCriticalMovement:
-        input.releaseResolutionStateAfterCriticalMovement,
+      releaseResolutionStateAfterHitUses:
+        input.releaseResolutionStateAfterHitUses,
     };
   }
   if (input.fillSet.sourceDamageRollPenaltyRolls.length > 0) {
@@ -1467,7 +1460,7 @@ function resolveTargetedSpellAttackMissDamageOutcome(
     readonly hit: boolean;
     readonly critical: boolean;
     readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
-    readonly releaseResolutionStateAfterCriticalMovement: BattleState;
+    readonly releaseResolutionStateAfterHitUses: BattleState;
   },
 ): TargetedSpellAttackPreparation {
   if (
@@ -1488,10 +1481,8 @@ function resolveTargetedSpellAttackMissDamageOutcome(
     tag: "result",
     result: {
       tag: "resolved",
-      state: input.releaseResolutionStateAfterCriticalMovement,
-      snapshot: snapshotBattle(
-        input.releaseResolutionStateAfterCriticalMovement,
-      ),
+      state: input.releaseResolutionStateAfterHitUses,
+      snapshot: snapshotBattle(input.releaseResolutionStateAfterHitUses),
     },
   };
 }
@@ -1501,7 +1492,7 @@ type TargetedSpellDamageInput = Pick<
   "input" | "invocation" | "fillSet" | "target"
 > & {
   readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
-  readonly releaseResolutionStateAfterCriticalMovement: BattleState | null;
+  readonly releaseResolutionStateAfterHitUses: BattleState | null;
 };
 
 type TargetedSpellDamageWithRollInput = TargetedSpellDamageInput & {
@@ -1608,7 +1599,7 @@ function prepareTargetedSpellDamageWithRoll(
   input: TargetedSpellDamageWithRollInput,
 ): TargetedSpellDamagePreparation {
   const releaseDamageBaseState =
-    input.releaseResolutionStateAfterCriticalMovement ?? input.input.state;
+    input.releaseResolutionStateAfterHitUses ?? input.input.state;
   const effectiveReleaseAttackRoll = targetedSpellReleaseAttackRoll(input);
   const critical =
     effectiveReleaseAttackRoll !== undefined &&

@@ -3,6 +3,8 @@
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.hunters-prey
 import { describe, expect, test } from "vitest";
+import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import { battleObjectId } from "./identity.ts";
 import { attackBonus, classLevel, Hp, movementFeet } from "@dnd/shared/types";
 import {
   ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE,
@@ -32,6 +34,7 @@ import {
   goblinId,
   longbowWeaponMasterySelections,
   masteryCleaveUnitRefs,
+  movementFill,
   huntersPreyUnitRef,
   interruptDecisionFill,
   requireHole,
@@ -53,10 +56,13 @@ import {
   supportedBattleUnitRef,
   testCharacterD20Statistics,
   testDaggerAttack,
+  testShortswordAttack,
+  characterBonusAttackSubjectForTest,
   targetFill,
   testLongswordAttack,
   testRangedCleaveLongbowAttack,
   testRangedCleaveLongbowUnitRef,
+  triggeredUseDecisionFill,
   unitFeatureDecisionFill,
   unitLibrary,
   uncannyDodgeUnit,
@@ -67,7 +73,10 @@ import {
   battleAmmunitionStock,
   type BattleTargetSpatialFact,
 } from "./index.ts";
-import { huntersPreyUnsupportedDamageDieUnit } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  fighterRemarkableAthleteUnitId,
+  huntersPreyUnsupportedDamageDieUnit,
+} from "./unit-profile-admission-catalog.test-support.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
 import {
@@ -1287,6 +1296,147 @@ describe("battle runtime: Hunter's Prey", () => {
     ]);
   });
 
+  test("Remarkable Athlete offers its move after a Horde Breaker Critical Hit", () => {
+    const remarkableAthlete = unitLibrary.requireUnit(
+      fighterRemarkableAthleteUnitId,
+    );
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-hunters-prey-horde-breaker-critical-movement"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "fighter", level: 3 }],
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            supportedBattleUnitRef(remarkableAthlete),
+          ],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(remarkableAthlete, [
+              { className: "fighter", level: classLevel(3) },
+            ]),
+          ],
+          attack: testLongswordAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        statBlockCreatureInit({
+          combatantId: skeletonId,
+          statBlockName: "Second Target",
+          initiative: 9,
+        }),
+      ],
+    });
+    const state = session.state;
+    const subject = fighterAttackSubject(state, "Longsword");
+    const primaryTarget = attackInitialTargetHole(state, subject);
+    const primaryRoll = attackRollHoleAfterTarget(
+      state,
+      primaryTarget,
+      subject,
+      goblinId,
+    );
+    const primaryFills = [
+      attackTargetFill(
+        primaryTarget,
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(subject),
+      ),
+      attackRollFill(primaryRoll, { total: 5, naturalD20: 2 }),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({ state, subject, fills: primaryFills }),
+      "unitFeatureDecision",
+    );
+    const target = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...primaryFills, unitFeatureDecisionFill(decision, "use")],
+      }),
+      "targetChoice",
+    );
+    const throughSecondTarget = [
+      ...primaryFills,
+      unitFeatureDecisionFill(decision, "use"),
+      targetFill(target, skeletonId, [
+        attackTargetSpatialFact(
+          fighterId,
+          skeletonId,
+          attackExecutionSelectionForSubjectForTest(subject),
+        ),
+        {
+          kind: "hordeBreakerSecondTargetEligible",
+          attackerId: fighterId,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForSpellHoleForTest(target),
+          originalTargetId: goblinId,
+          secondTargetId: skeletonId,
+        },
+      ]),
+    ];
+    const hordeRoll = requireHole(
+      resolveBattleSubject({ state, subject, fills: throughSecondTarget }),
+      "attackRoll",
+    );
+    const criticalHordeRoll = attackRollFill(hordeRoll, {
+      total: 25,
+      naturalD20: 20,
+    });
+    const movementDecision = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...throughSecondTarget, criticalHordeRoll],
+      }),
+      "triggeredUseDecision",
+    );
+    expect(movementDecision).toMatchObject({
+      label: "Remarkable Athlete",
+      point: { attackRollHoleId: hordeRoll.holeId, outcome: "attackHit" },
+    });
+    const throughMovementDecision = [
+      ...throughSecondTarget,
+      criticalHordeRoll,
+      triggeredUseDecisionFill(movementDecision, "use"),
+    ];
+    const movement = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: throughMovementDecision,
+      }),
+      "movement",
+    );
+    const hordeDamage = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...throughMovementDecision,
+          movementFill(movement, {
+            distanceFeet: 10,
+            provokedOpportunityAttacks: [],
+          }),
+        ],
+      }),
+      "rolledDice",
+    );
+    expect(hordeDamage.holeId).not.toBe(primaryRoll.holeId);
+
+    const nonCritical = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...throughSecondTarget,
+          attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
+        ],
+      }),
+      "rolledDice",
+    );
+    expect(nonCritical.holeId).toBe(hordeDamage.holeId);
+  });
+
   test("Horde Breaker applies Frenzy after a Reckless miss while raging", () => {
     const frenzyUnit = unitLibrary.requireUnit("barbarian_frenzy");
     const session = startBattleSessionRight({
@@ -1788,6 +1938,167 @@ describe("battle runtime: Hunter's Prey", () => {
         ],
       }),
     );
+  });
+
+  // SRD 5.2.1 classes.md, Horde Breaker: "Once on each of your turns when you
+  // make an attack with a weapon, you can make another attack with the same
+  // weapon against a different creature". The Light property's rule on the
+  // ability modifier belongs to its own extra attack, not to this one.
+  test("Horde Breaker after a Light Property Bonus Action Attack adds the ability modifier to its damage", () => {
+    const state = startBattleRight({
+      battleId: battleId(
+        "battle-hunters-prey-horde-breaker-after-light-attack",
+      ),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: [huntersPreyUnitRef("hordeBreaker")],
+          attack: testShortswordAttack(),
+          offHandAttack: testDaggerAttack(),
+          selectedLoadout: {
+            weapon: {
+              itemId: battleObjectId("main:weapon_shortsword"),
+              unitId: parseSharedUnitId("weapon_shortsword"),
+              grip: "one_handed",
+            },
+            offHandWeapon: {
+              itemId: battleObjectId("off:weapon_dagger"),
+              unitId: parseSharedUnitId("weapon_dagger"),
+            },
+          },
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        statBlockCreatureInit({
+          combatantId: skeletonId,
+          statBlockName: "Second Target",
+          initiative: 9,
+        }),
+      ],
+    });
+    const attackSubject = fighterAttackSubject(state, "Shortsword");
+    const attackTarget = attackInitialTargetHole(state, attackSubject);
+    const attackRoll = attackRollHoleAfterTarget(
+      state,
+      attackTarget,
+      attackSubject,
+      goblinId,
+    );
+    const attackFills = [
+      attackTargetFill(
+        attackTarget,
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(attackSubject),
+      ),
+      attackRollFill(attackRoll, { total: 5, naturalD20: 2 }),
+    ];
+    const afterAttackAction = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: attackSubject,
+        fills: [
+          ...attackFills,
+          unitFeatureDecisionFill(
+            requireHole(
+              resolveBattleSubject({
+                state,
+                subject: attackSubject,
+                fills: attackFills,
+              }),
+              "unitFeatureDecision",
+            ),
+            "decline",
+          ),
+        ],
+      }),
+    ).state;
+    const subject = characterBonusAttackSubjectForTest(
+      afterAttackAction,
+      fighterId,
+      "offHandAttack",
+    );
+    const selection = {
+      procedureRef: subject.procedureRef,
+      attackAbility: subject.attackAbility,
+      attackDamageType: subject.attackDamageType,
+    } as const;
+    const target = requireHole(
+      resolveBattleSubject({ state: afterAttackAction, subject, fills: [] }),
+      "targetChoice",
+    );
+    const primaryTargetFill = attackTargetFill(
+      target,
+      fighterId,
+      goblinId,
+      selection,
+    );
+    const roll = requireHole(
+      resolveBattleSubject({
+        state: afterAttackAction,
+        subject,
+        fills: [primaryTargetFill],
+      }),
+      "attackRoll",
+    );
+    const primaryFills = [
+      primaryTargetFill,
+      attackRollFill(roll, { total: 5, naturalD20: 2 }),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({
+        state: afterAttackAction,
+        subject,
+        fills: primaryFills,
+      }),
+      "unitFeatureDecision",
+    );
+    const used = [...primaryFills, unitFeatureDecisionFill(decision, "use")];
+    const hordeTarget = requireHole(
+      resolveBattleSubject({ state: afterAttackAction, subject, fills: used }),
+      "targetChoice",
+    );
+    const secondTargetFill = targetFill(hordeTarget, skeletonId, [
+      attackTargetSpatialFact(fighterId, skeletonId, selection),
+      {
+        kind: "hordeBreakerSecondTargetEligible",
+        attackerId: fighterId,
+        sourceProcedureRef:
+          battleProcedureExecutionRefForSpellHoleForTest(hordeTarget),
+        originalTargetId: goblinId,
+        secondTargetId: skeletonId,
+      },
+    ]);
+    const hordeRoll = requireHole(
+      resolveBattleSubject({
+        state: afterAttackAction,
+        subject,
+        fills: [...used, secondTargetFill],
+      }),
+      "attackRoll",
+    );
+    const hordeHit = [
+      ...used,
+      secondTargetFill,
+      attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
+    ];
+    const hordeDamage = requireHole(
+      resolveBattleSubject({
+        state: afterAttackAction,
+        subject,
+        fills: hordeHit,
+      }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: afterAttackAction,
+        subject,
+        fills: [...hordeHit, damageRollFillWithGroups(hordeDamage, [[1]])],
+      }),
+    );
+
+    // The die's 1 plus the dagger's +3 Strength modifier.
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(6);
   });
 
   test("Horde Breaker can be declined after the original weapon attack misses", () => {

@@ -4,11 +4,11 @@ import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spiritual-weapon-attack-proxy
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-cast-range-increase
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-light spell.invocation-dancing-lights-movable-dim-light
+import { Match } from "effect";
 // Spell replay fill parser extracted from spells-resolve.ts.
 // Owns classification and validation of supplied fills against spell replay holes.
 
@@ -18,6 +18,7 @@ import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 import type { Condition, MovementFeet } from "@dnd/shared/types";
 import type { Ability, Skill } from "@dnd/surface/surface/types";
 import {
+  type BattleAttackOutcomePoint,
   type BattleAttackRollResult,
   type BattleAttackRollRelationshipFact,
   type BattleCompelledBehaviorOption,
@@ -37,6 +38,7 @@ import {
   type BattleOngoingSpellTargetWithinRangeFact,
   type BattleTargetSpatialFact,
   type BattleState,
+  type TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
@@ -110,11 +112,12 @@ import {
 } from "./ranged-attack-close-combat.ts";
 import { controlledVerticalSuspensionInitialRiseHole } from "./controlled-vertical-suspension.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
+import { MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID } from "./domain-constants.ts";
 import {
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID,
-  REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID,
-  MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID,
-} from "./domain-constants.ts";
+  admitTriggeredUseFill,
+  receivedTriggeredUseFills,
+  type ReceivedTriggeredUseFills,
+} from "./triggered-use-stage.ts";
 
 type RuntimeSpellProcedure = RuntimeSpellProcedureExecution;
 
@@ -155,12 +158,6 @@ export type SpellAttackSequencePartTargetFill =
 export type SpellAttackSequencePartFillSet = {
   readonly target: SpellAttackSequencePartTargetFill | undefined;
   readonly attackRoll: BattleAttackRollResult | undefined;
-  readonly remarkableAthleteCriticalHitMovementDecision:
-    | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-    | undefined;
-  readonly remarkableAthleteCriticalHitMovement:
-    | Extract<BattleFill, { readonly kind: "movement" }>
-    | undefined;
   readonly duplicateHitInterceptionRoll:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
@@ -293,12 +290,8 @@ export type SpellFillSet =
         | undefined;
       readonly attackSequencePartFills: readonly SpellAttackSequencePartFillSet[];
       readonly attackRoll: BattleAttackRollResult | undefined;
-      readonly remarkableAthleteCriticalHitMovementDecision:
-        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-        | undefined;
-      readonly remarkableAthleteCriticalHitMovement:
-        | Extract<BattleFill, { readonly kind: "movement" }>
-        | undefined;
+      /** The fills for the Triggered Uses at the hit of each attack roll. */
+      readonly triggeredUseFills: TriggeredUseFills;
       readonly savingThrowOutcomes:
         | BattleSpellSavingThrowOutcomeValue
         | undefined;
@@ -458,18 +451,12 @@ export function spellFillSet(
       ? Array.from({ length: invocation.targeting.attackCount }, () => ({
           target: undefined,
           attackRoll: undefined,
-          remarkableAthleteCriticalHitMovementDecision: undefined,
-          remarkableAthleteCriticalHitMovement: undefined,
           duplicateHitInterceptionRoll: undefined,
           damageRoll: undefined,
         }))
       : [];
-  let remarkableAthleteCriticalHitMovementDecision:
-    | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-    | undefined;
-  let remarkableAthleteCriticalHitMovement:
-    | Extract<BattleFill, { readonly kind: "movement" }>
-    | undefined;
+  const triggeredUseFills = receivedTriggeredUseFills();
+  const triggeredUsePoints = spellAttackOutcomePointsWithUses(invocation);
   let savingThrowOutcomes: BattleSpellSavingThrowOutcomeValue | undefined;
   let savingThrowRelationshipFacts: readonly BattleSavingThrowRelationshipFact[] =
     [];
@@ -555,121 +542,13 @@ export function spellFillSet(
       continue;
     }
 
-    if (
-      fill.kind === "unitFeatureDecision" &&
-      fill.holeId === REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_DECISION_HOLE_ID
-    ) {
-      if (invocation.procedure === "spellAttackSequence") {
-        const partIndex =
-          latestAttackSequencePartIndexForRemarkableAthleteDecision(
-            attackSequencePartFills,
-          );
-        /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-        if (partIndex === null) {
-          /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-          return {
-            tag: "invalid",
-            message:
-              "Remarkable Athlete movement decision must follow a spell attack sequence attack roll.",
-          };
-        }
-        /* v8 ignore stop -- @preserve */
-        const attackSequencePartFill = attackSequencePartFills[partIndex];
-        /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-        if (attackSequencePartFill === undefined) {
-          /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-          return {
-            tag: "invalid",
-            message:
-              "Remarkable Athlete movement decision is outside this spell act.",
-          };
-        }
-        /* v8 ignore stop -- @preserve */
-        attackSequencePartFills[partIndex] = {
-          ...attackSequencePartFill,
-          remarkableAthleteCriticalHitMovementDecision: fill,
-        };
-        continue;
-      }
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (!spellInvocationCanUseRemarkableAthleteCriticalMovement(invocation)) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message:
-            "Remarkable Athlete movement decision does not match this spell act.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (remarkableAthleteCriticalHitMovementDecision !== undefined) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message: "Remarkable Athlete movement decision was filled twice.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      remarkableAthleteCriticalHitMovementDecision = fill;
-      continue;
-    }
-
-    if (
-      fill.kind === "movement" &&
-      fill.holeId === REMARKABLE_ATHLETE_CRITICAL_HIT_MOVEMENT_HOLE_ID
-    ) {
-      if (invocation.procedure === "spellAttackSequence") {
-        const partIndex =
-          latestAttackSequencePartIndexForRemarkableAthleteMovement(
-            attackSequencePartFills,
-          );
-        /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-        if (partIndex === null) {
-          /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-          return {
-            tag: "invalid",
-            message:
-              "Remarkable Athlete movement must follow a spell attack sequence use decision.",
-          };
-        }
-        /* v8 ignore stop -- @preserve */
-        const attackSequencePartFill = attackSequencePartFills[partIndex];
-        /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-        if (attackSequencePartFill === undefined) {
-          /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-          return {
-            tag: "invalid",
-            message: "Remarkable Athlete movement is outside this spell act.",
-          };
-        }
-        /* v8 ignore stop -- @preserve */
-        attackSequencePartFills[partIndex] = {
-          ...attackSequencePartFill,
-          remarkableAthleteCriticalHitMovement: fill,
-        };
-        continue;
-      }
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (!spellInvocationCanUseRemarkableAthleteCriticalMovement(invocation)) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message: "Remarkable Athlete movement does not match this spell act.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (remarkableAthleteCriticalHitMovement !== undefined) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message: "Remarkable Athlete movement was filled twice.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      remarkableAthleteCriticalHitMovement = fill;
-      continue;
-    }
+    const triggeredUse = admitSpellTriggeredUseFill(
+      triggeredUseFills,
+      fill,
+      triggeredUsePoints,
+    );
+    if (triggeredUse.tag === "invalid") return triggeredUse;
+    if (triggeredUse.tag === "admitted") continue;
 
     if (fill.kind === "targetChoice" && fill.holeId === ATTACK_TARGET_HOLE_ID) {
       const requiresAttackRelationship =
@@ -2269,8 +2148,7 @@ export function spellFillSet(
     targetList,
     attackSequencePartFills,
     attackRoll,
-    remarkableAthleteCriticalHitMovementDecision,
-    remarkableAthleteCriticalHitMovement,
+    triggeredUseFills,
     savingThrowOutcomes,
     savingThrowRelationshipFacts,
     skillChoice,
@@ -2322,39 +2200,61 @@ function spellAttackSequencePartIndexForDuplicateInterceptionRoll(
   return null;
 }
 
-function latestAttackSequencePartIndexForRemarkableAthleteDecision(
-  partFills: readonly SpellAttackSequencePartFillSet[],
-): number | null {
-  for (let index = partFills.length - 1; index >= 0; index -= 1) {
-    const partFill = partFills[index];
-    if (
-      partFill !== undefined &&
-      partFill.attackRoll !== undefined &&
-      partFill.remarkableAthleteCriticalHitMovementDecision === undefined
-    ) {
-      return index;
-    }
+/**
+ * The Outcome Points a spell act offers triggered uses at: the hit of each of
+ * its attack rolls.
+ */
+function spellAttackOutcomePointsWithUses(
+  invocation: RuntimeSpellProcedure,
+): readonly BattleAttackOutcomePoint[] {
+  if (invocation.procedure === "spellAttackSequence") {
+    return Array.from(
+      { length: invocation.targeting.attackCount },
+      (_, partIndex) => ({
+        attackRollHoleId: spellAttackSequencePartAttackRollHoleId(
+          invocation,
+          partIndex,
+        ),
+        outcome: "attackHit",
+      }),
+    );
   }
-  return null;
+  return spellInvocationMakesOneAttackRoll(invocation)
+    ? [{ attackRollHoleId: ATTACK_ROLL_HOLE_ID, outcome: "attackHit" }]
+    : [];
 }
 
-function latestAttackSequencePartIndexForRemarkableAthleteMovement(
-  partFills: readonly SpellAttackSequencePartFillSet[],
-): number | null {
-  for (let index = partFills.length - 1; index >= 0; index -= 1) {
-    const partFill = partFills[index];
-    if (
-      partFill !== undefined &&
-      partFill.remarkableAthleteCriticalHitMovementDecision !== undefined &&
-      partFill.remarkableAthleteCriticalHitMovement === undefined
-    ) {
-      return index;
-    }
-  }
-  return null;
+/**
+ * Keeps a triggered use fill, once per hole. A fill whose hole names no
+ * Outcome Point of the spell act is invalid, since no point can ask for it.
+ */
+export function admitSpellTriggeredUseFill(
+  received: ReceivedTriggeredUseFills,
+  fill: BattleFill,
+  points: readonly BattleAttackOutcomePoint[],
+):
+  | { readonly tag: "notTriggeredUse" }
+  | { readonly tag: "admitted" }
+  | { readonly tag: "invalid"; readonly message: string } {
+  return Match.value(admitTriggeredUseFill(received, fill, points)).pipe(
+    Match.when({ tag: "notTriggeredUse" }, () => ({
+      tag: "notTriggeredUse" as const,
+    })),
+    Match.when({ tag: "admitted" }, () => ({ tag: "admitted" as const })),
+    Match.when({ tag: "unknownPoint" }, () => ({
+      tag: "invalid" as const,
+      message:
+        "A triggered use fill names an Outcome Point this spell act does not have.",
+    })),
+    Match.when({ tag: "duplicate" }, () => ({
+      tag: "invalid" as const,
+      message: "A triggered use fill was filled twice.",
+    })),
+    Match.exhaustive,
+  );
 }
 
-function spellInvocationCanUseRemarkableAthleteCriticalMovement(
+function spellInvocationMakesOneAttackRoll(
   invocation: RuntimeSpellProcedure,
 ): boolean {
   return (
