@@ -1563,6 +1563,28 @@ export function requireHole<K extends BattleHole["kind"]>(
   return requireHoleFromList([result.frontier.decisionHole], kind);
 }
 
+/**
+ * The order fill that keeps the things happening at the same point (the hit's
+ * uses and the attack's damage) in the order the hole lists them.
+ */
+export function simultaneousEffectOrderFillInListedOrder(
+  hole: Extract<BattleHole, { readonly kind: "simultaneousEffectOrder" }>,
+): Extract<BattleFill, { readonly kind: "simultaneousEffectOrder" }> {
+  const [first, second, ...rest] = hole.effects.map((effect) =>
+    effect.kind === "triggeredUse"
+      ? { kind: "triggeredUse" as const, useRef: effect.useRef }
+      : { kind: "attackDamage" as const },
+  );
+  if (first === undefined || second === undefined) {
+    throw new Error("Expected an order of two or more effects.");
+  }
+  return {
+    kind: "simultaneousEffectOrder",
+    holeId: hole.holeId,
+    value: { effects: [first, second, ...rest] },
+  };
+}
+
 export function requireHoleFromList<K extends BattleHole["kind"]>(
   holes: readonly BattleHole[],
   kind: K,

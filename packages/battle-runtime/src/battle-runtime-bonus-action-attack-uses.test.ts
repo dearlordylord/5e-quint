@@ -32,6 +32,7 @@ import {
   unitLibrary,
   type BattleState,
   type BattleSubject,
+  withHitOrder,
 } from "./battle-runtime.test-support.ts";
 import { battleStunningStrikeSupportForUnit } from "./unit-feature-support.ts";
 
@@ -61,9 +62,13 @@ function hitDecision(state: BattleState, subject: BattleSubject) {
     }),
     "attackRoll",
   );
-  const hitFills = [targetFill(target, goblinId), attackRollFill(roll, HIT)];
+  const hitFills = withHitOrder({
+    state: state,
+    subject: subject,
+    fills: [targetFill(target, goblinId), attackRollFill(roll, HIT)],
+  }).fills;
   const decision = requireHole(
-    resolveBattleSubject({ state, subject, fills: hitFills }),
+    resolveBattleSubject(withHitOrder({ state, subject, fills: hitFills })),
     "triggeredUseDecision",
   );
   return { hitFills, decision };

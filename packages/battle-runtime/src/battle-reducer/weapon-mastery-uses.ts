@@ -32,7 +32,7 @@ import {
   type ChosenTriggeredUse,
   type OfferedTriggeredUse,
   type TriggeredUseBodyResult,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
   type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
 import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
@@ -107,6 +107,7 @@ function offeredWeaponMasteryUse(
         ...offeredTriggeredUse({
           useRef: selection.procedureRef,
           actorId: input.attacker.combatantId,
+          actsOn: [input.target.combatantId],
           label: weaponMasteryUseLabel(supportProfile),
         }),
         selection,
@@ -122,7 +123,7 @@ export function weaponMasteryHitUseEntries(
     readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   },
   point: BattleAttackOutcomePoint,
-): readonly TriggeredUseEntry[] {
+): readonly TriggeredUseBodyEntry[] {
   const push = weaponMasteryPushCanMoveTarget(input.state, input.target)
     ? offeredWeaponMasteryUse(input, WEAPON_MASTERY_PUSH_SUPPORT_PROFILE, point)
     : null;
@@ -149,7 +150,7 @@ function pushUseEntry(
   },
   point: BattleAttackOutcomePoint,
   push: OfferedWeaponMasteryUse,
-): TriggeredUseEntry {
+): TriggeredUseBodyEntry {
   const freshFactsStep = triggeredUseFollowUp(
     point,
     push.useRef,
@@ -252,7 +253,7 @@ function toppleUseEntry(
   input: WeaponMasteryUseInput,
   point: BattleAttackOutcomePoint,
   topple: OfferedWeaponMasteryUse,
-): TriggeredUseEntry {
+): TriggeredUseBodyEntry {
   const saveHole = triggeredUseFollowUp(
     point,
     topple.useRef,
@@ -302,10 +303,7 @@ function toppleUseEntry(
 export function resolveWeaponMasteryDamageDealtUses(
   input: WeaponMasteryUseInput & { readonly damageAmount: number },
 ): WeaponMasteryUsesResult<object> {
-  const point = {
-    attackRollHoleId: input.attackRollHoleId,
-    outcome: "attackDamageDealt",
-  } as const satisfies BattleAttackOutcomePoint;
+  const point = damageDealtPoint(input.attackRollHoleId);
   const offered = offeredDamageDealtUse(input, point);
   const result = resolveTriggeredUsesAtPoint({
     state: input.state,
@@ -334,6 +332,22 @@ export function resolveWeaponMasteryDamageDealtUses(
           ],
   });
   return result.tag === "ok" ? { tag: "ok", state: result.state } : result;
+}
+
+/** Whether the attack's damage-dealt point offers a use (Slow) for this damage. */
+export function weaponMasteryDamageDealtUseOffered(
+  input: WeaponMasteryUseInput & { readonly damageAmount: number },
+): boolean {
+  return (
+    offeredDamageDealtUse(input, damageDealtPoint(input.attackRollHoleId)) !==
+    null
+  );
+}
+
+function damageDealtPoint(
+  attackRollHoleId: BattleHoleId,
+): BattleAttackOutcomePoint {
+  return { attackRollHoleId, outcome: "attackDamageDealt" };
 }
 
 /** The use offered at the damage-dealt point, with the participants it acts on. */
