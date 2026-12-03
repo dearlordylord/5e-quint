@@ -28,6 +28,20 @@ const canonicalMasteries = [
           anyOf: [{ ...weaponAttackOnACreature, attackRange: "melee" }],
         },
       },
+      // Cleave: "a second creature within 5 feet of the first that is also
+      // within your reach ... don't add your ability modifier to that damage
+      // unless that modifier is negative."
+      followUpAttack: {
+        weapon: "sameWeapon",
+        attackRange: "melee",
+        target: {
+          kind: "differentCreatureNearFirstTarget",
+          withinFeetOfFirstTarget: 5,
+          alsoWithin: "yourReach",
+          notAttackedThisTurn: false,
+        },
+        damageAbilityModifier: "negativeOnly",
+      },
     },
   ],
   [
@@ -186,7 +200,8 @@ describe("atomic Weapon Mastery procedure admission", () => {
       topple.kind !== "mastery" ||
       topple.mechanics.family !== "on_hit_trigger" ||
       cleave.kind !== "mastery" ||
-      cleave.mechanics.family !== "on_hit_trigger"
+      cleave.mechanics.family !== "on_hit_trigger" ||
+      cleave.mechanics.effect.kind !== "follow_up_attack"
     ) {
       throw new Error("Expected mastery records.");
     }
@@ -206,9 +221,9 @@ describe("atomic Weapon Mastery procedure admission", () => {
         ...cleave.mechanics,
         effect: {
           ...cleave.mechanics.effect,
-          secondaryTarget: {
-            kind: "adjacent_to_primary",
-            constraint: "synthetic_wrong_reach",
+          target: {
+            ...cleave.mechanics.effect.target,
+            alsoWithin: "weapon_range",
           },
         },
       },

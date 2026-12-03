@@ -425,7 +425,6 @@
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
         "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
         "packages/character-battle-runtime/src/battle-character-build-projection.ts",
         "packages/battle-runtime/src/battle-reducer/movement-speed.ts"
@@ -1059,7 +1058,6 @@
         "packages/battle-runtime/src/battle-reducer/creature-state.ts",
         "packages/battle-runtime/src/battle-reducer/d20-test-natural-one-reroll.ts",
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
         "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
@@ -5252,7 +5250,6 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/attack-fill-set.ts",
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
         "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
         "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.ts",
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
@@ -5750,14 +5747,8 @@
         "packages/battle-runtime/src/battle-reducer/creature-state.ts",
         "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-        "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
         "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts"
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts"
       ],
       "sourceBoundary": "Battle Unit admission consumes the authored Surface remarkable_athlete shape and projects typed Initiative Advantage, Strength (Athletics) Advantage, and immediate post-Critical Hit half-Speed movement facts without dispatching on feature id. Battle initiative, ability-check, attack-critical, movement, and Opportunity Attack execution must consume these facts in the existing runtime owners before this profile can claim promoted reducer/QNT parity.",
       "taskRefs": [
@@ -5841,6 +5832,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-stunning-strike.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-bonus-action-attack-uses.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -6321,7 +6316,6 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
         "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
         "packages/battle-runtime/src/battle-reducer/cunning-strike.ts",
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
@@ -6358,7 +6352,6 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
         "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
         "packages/battle-runtime/src/battle-reducer/cunning-strike.ts",
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
@@ -9323,7 +9316,7 @@
             "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -9346,7 +9339,7 @@
             "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -9384,7 +9377,7 @@
             "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -9406,7 +9399,7 @@
             "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -11673,6 +11666,12 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+          },
+          {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
             "status": "covered",
@@ -11689,6 +11688,12 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+          },
+          {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
             "status": "covered",
@@ -11704,6 +11709,12 @@
       {
         "joinStatus": "covered",
         "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+          },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
@@ -11838,6 +11849,12 @@
       {
         "joinStatus": "covered",
         "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+          },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
@@ -12027,6 +12044,12 @@
       {
         "joinStatus": "covered",
         "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+          },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
             "runtime": "battle",
@@ -12530,7 +12553,7 @@
             "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+            "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
           },
           {
             "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -12967,6 +12990,12 @@
             {
               "joinStatus": "covered",
               "obligations": [
+                {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+                },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
@@ -14635,6 +14664,12 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+                },
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -14974,6 +15009,12 @@
             {
               "joinStatus": "covered",
               "obligations": [
+                {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+                },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
@@ -16259,7 +16300,7 @@
                   "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -16293,7 +16334,7 @@
                   "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -16322,7 +16363,7 @@
                   "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -16350,7 +16391,7 @@
                   "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a use-or-decline decision when its owner \"can\" use it, and just happens otherwise"
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
                 },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -16578,6 +16619,12 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+                },
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -16651,6 +16698,12 @@
             {
               "joinStatus": "covered",
               "obligations": [
+                {
+                  "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Triggered uses: a feature whose Attack Outcome Trigger fires at a point of an attack is offered there with a decision (use or decline, or one of its effects or decline) when its owner \"can\" use it, and just happens otherwise"
+                },
                 {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
@@ -26778,14 +26831,8 @@
             "packages/battle-runtime/src/battle-reducer/creature-state.ts",
             "packages/battle-runtime/src/battle-reducer/api-lifecycle.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
-            "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-main.ts",
             "packages/battle-runtime/src/battle-reducer/remarkable-athlete-critical-movement.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts"
+            "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts"
           ],
           "sourceBoundary": "Battle Unit admission consumes the authored Surface remarkable_athlete shape and projects typed Initiative Advantage, Strength (Athletics) Advantage, and immediate post-Critical Hit half-Speed movement facts without dispatching on feature id. Battle initiative, ability-check, attack-critical, movement, and Opportunity Attack execution must consume these facts in the existing runtime owners before this profile can claim promoted reducer/QNT parity.",
           "taskRefs": [
@@ -29726,7 +29773,6 @@
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
             "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
             "packages/character-battle-runtime/src/battle-character-build-projection.ts",
             "packages/battle-runtime/src/battle-reducer/movement-speed.ts"
@@ -30893,6 +30939,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-stunning-strike.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-bonus-action-attack-uses.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -32644,7 +32694,6 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
             "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
             "packages/battle-runtime/src/battle-reducer/cunning-strike.ts",
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
@@ -32722,7 +32771,6 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
             "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
             "packages/battle-runtime/src/battle-reducer/cunning-strike.ts",
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
@@ -39462,7 +39510,6 @@
             "packages/battle-runtime/src/battle-reducer/creature-state.ts",
             "packages/battle-runtime/src/battle-reducer/d20-test-natural-one-reroll.ts",
             "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
             "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
             "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
@@ -50526,7 +50573,6 @@
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/attack-fill-set.ts",
             "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
             "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
             "packages/battle-runtime/src/battle-reducer/battle-runtime-protocol.ts",
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",

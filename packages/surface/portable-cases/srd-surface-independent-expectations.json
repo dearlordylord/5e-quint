@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "9274dcb7ca1c6d6b5e80d038ba7b937a59748a8755644ccf4f50a9c333aa264c",
+  "schemaSha256": "11e23197f2bc93eecd2273f654f2263f9ce56e3b2a57c4a6664b7cb407774494",
   "dependencyContractSha256": "6ecb4623b66ef89ea994d4233be1f9cd6717ca2a7b6c1e21383cefa674b23155",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "8dbd8c6e014b97bbfaa0573b2a6689eb6b3c2ed2be33d79bb0e7db484ea2db6d",
+      "inputSha256": "0d9d9e825d34463ffc146b85645c3f053005bd9b49ab605d462c7e1064705c4e",
       "expected": {
         "tag": "accepted"
       }
@@ -1220,6 +1220,97 @@
           },
           {
             "code": "dangling-authored-dependency",
+            "path": "$.units[49].mechanics.spellId",
+            "targetKind": "unit",
+            "targetId": "hunters_mark",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[0].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_martial_arts",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[1].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_unarmored_defense",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[10].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_evasion",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[11].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_ability_score_improvement_l4",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[12].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_acrobatic_movement",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[13].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_heightened_focus",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[14].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_self_restoration",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[2].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_monks_focus",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[3].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_unarmored_movement",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[6].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_ability_score_improvement_l4",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[7].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_slow_fall",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[8].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_extra_attack",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
             "path": "$.units[50].mechanics.options[0].characterLevelGrants[0].grants[0].spellId",
             "targetKind": "unit",
             "targetId": "faerie_fire",
@@ -1322,90 +1413,6 @@
             "targetKind": "unit",
             "targetId": "druidcraft",
             "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[0].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_martial_arts",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[1].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_unarmored_defense",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[10].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_evasion",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[11].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_ability_score_improvement_l4",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[12].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_acrobatic_movement",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[13].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_heightened_focus",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[14].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_self_restoration",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[2].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_monks_focus",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[3].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_unarmored_movement",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[6].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_ability_score_improvement_l4",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[7].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_slow_fall",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[5].featureGrants[8].unitId",
-            "targetKind": "unit",
-            "targetId": "monk_extra_attack",
-            "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -1871,6 +1878,13 @@
           },
           {
             "code": "dangling-authored-dependency",
+            "path": "$.units[7].featureGrants[10].unitId",
+            "targetKind": "unit",
+            "targetId": "ranger_ability_score_improvement_l12",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
             "path": "$.units[7].featureGrants[2].unitId",
             "targetKind": "unit",
             "targetId": "ranger_deft_explorer",
@@ -1923,13 +1937,6 @@
             "path": "$.units[7].featureGrants[9].unitId",
             "targetKind": "unit",
             "targetId": "ranger_tireless",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[7].featureGrants[10].unitId",
-            "targetKind": "unit",
-            "targetId": "ranger_ability_score_improvement_l12",
             "relation": "unit-reference"
           },
           {
@@ -2057,13 +2064,6 @@
             "targetKind": "unit",
             "targetId": "sorcerer_ability_score_improvement_l4",
             "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[49].mechanics.spellId",
-            "targetKind": "unit",
-            "targetId": "hunters_mark",
-            "relation": "spell-reference"
           }
         ]
       }

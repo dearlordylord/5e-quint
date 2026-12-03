@@ -396,8 +396,32 @@ describe("manual MCP battle surface coverage", () => {
       18,
       12,
     );
-    const toppleDecision = requireHole(
+    // Topple and the attack's damage happen at the same time: the fighter
+    // orders them, here Topple first.
+    const toppleOrder = requireHole(
       requireBattleHoles(afterToppleRoll).holes,
+      "simultaneousEffectOrder",
+    );
+    expect(toppleOrder.effects).toMatchObject([
+      { kind: "triggeredUse", label: "Use Topple" },
+      { kind: "attackDamage" },
+    ]);
+    const afterToppleOrder = call(toppleRoot, "fill_battle_hole", {
+      subject: requireBattleHoles(afterToppleRoll).replaySubject,
+      fill: {
+        kind: "simultaneousEffectOrder",
+        holeId: toppleOrder.holeId,
+        value: {
+          effects: toppleOrder.effects.map((effect) =>
+            effect.kind === "triggeredUse"
+              ? { kind: "triggeredUse" as const, useRef: effect.useRef }
+              : { kind: "attackDamage" as const },
+          ),
+        },
+      },
+    });
+    const toppleDecision = requireHole(
+      requireBattleHoles(afterToppleOrder).holes,
       "triggeredUseDecision",
     );
     expect(toppleDecision).toMatchObject({
@@ -405,7 +429,7 @@ describe("manual MCP battle surface coverage", () => {
       choices: ["use", "decline"],
     });
     const afterToppleDecision = call(toppleRoot, "fill_battle_hole", {
-      subject: requireBattleHoles(afterToppleRoll).replaySubject,
+      subject: requireBattleHoles(afterToppleOrder).replaySubject,
       fill: {
         kind: "triggeredUseDecision",
         holeId: toppleDecision.holeId,
