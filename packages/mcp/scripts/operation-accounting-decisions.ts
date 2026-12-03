@@ -1971,9 +1971,9 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
-    triggeredUseOrder: account(
+    simultaneousEffectOrder: account(
       "continuation",
-      "triggeredUseOrder",
+      "simultaneousEffectOrder",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",

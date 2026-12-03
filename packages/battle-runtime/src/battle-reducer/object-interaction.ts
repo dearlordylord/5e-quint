@@ -183,12 +183,11 @@ export function resolveObjectInteraction(
     );
   }
   const hole = objectInteractionRulingHole(input.state, actor.combatantId);
-  const [fill, ...extraFills] = input.fills;
-  if (fill === undefined) {
+  if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [hole]);
   }
-  const ruling = objectInteractionRulingFill(fill, hole);
-  if (ruling === null || extraFills.length > 0) {
+  const ruling = objectInteractionRulingFromFills(input.fills, hole);
+  if (ruling === null) {
     return invalidResult(
       input.state,
       "invalidFill",
@@ -236,11 +235,14 @@ export function resolveObjectInteraction(
   );
 }
 
-function objectInteractionRulingFill(
-  fill: BattleFill,
+function objectInteractionRulingFromFills(
+  fills: readonly BattleFill[],
   hole: BattleObjectInteractionRulingHole,
 ): ObjectInteractionRuling | null {
-  return fill.kind === "objectInteractionRuling" && fill.holeId === hole.holeId
+  const [fill] = fills;
+  return fills.length === 1 &&
+    fill?.kind === "objectInteractionRuling" &&
+    fill.holeId === hole.holeId
     ? fill.value
     : null;
 }
