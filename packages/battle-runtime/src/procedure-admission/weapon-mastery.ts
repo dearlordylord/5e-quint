@@ -15,6 +15,7 @@ import {
   type AttackOutcomeFacets,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import {
+  type BattleFollowUpAttack,
   type BattleWeaponMasterySupportProfile,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
   WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
@@ -25,6 +26,11 @@ import {
   type WeaponMasteryPropertySupportProfile,
 } from "../unit-feature-execution-constants.ts";
 import { attackOutcomeTriggerForAuthoredTrigger } from "./attack-outcome-trigger.ts";
+import {
+  battleFollowUpAttack,
+  CLEAVE_SECOND_TARGET_FACT_QUESTION,
+  followUpAttackAsksTargetFact,
+} from "./follow-up-attack.ts";
 
 /** An admitted Weapon Mastery of one kind. */
 export type BattleWeaponMasterySupport<
@@ -202,7 +208,7 @@ function weaponMasterySupportForUnit(
         battleWeaponMasterySlowSupportForUnit(unit),
       ),
     ),
-    Match.when({ effect: { kind: "grant_weapon_attack" } }, () =>
+    Match.when({ effect: { kind: "follow_up_attack" } }, () =>
       inspectedMasterySupport(
         WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
         battleWeaponMasteryCleaveSupportForUnit(unit),
@@ -295,19 +301,21 @@ export function battleWeaponMasteryCleaveSupportForUnit(
   const mechanics = unit.mechanics;
   if (
     mechanics.family !== "on_hit_trigger" ||
-    mechanics.effect.kind !== "grant_weapon_attack" ||
+    mechanics.effect.kind !== "follow_up_attack" ||
     !("usageLimit" in mechanics)
   ) {
     return null;
   }
+  const followUpAttack = battleFollowUpAttack(mechanics.effect);
   return hasSupportedCleaveMechanics(
     mechanics,
-    mechanics.effect,
+    followUpAttack,
     mechanics.usageLimit,
   )
     ? {
         kind: WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
         trigger: attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger),
+        followUpAttack,
       }
     : "unsupported";
 }
@@ -429,7 +437,7 @@ function hasSupportedSlowMechanics(
 
 function hasSupportedCleaveMechanics(
   mechanics: OnHitTriggerMasteryMechanics,
-  effect: MasteryEffect<"grant_weapon_attack">,
+  followUpAttack: BattleFollowUpAttack,
   usageLimit: CleaveUsageLimit,
 ): boolean {
   return (
@@ -438,29 +446,15 @@ function hasSupportedCleaveMechanics(
       attackRange: "melee",
     }) &&
     mechanics.optional === true &&
-    effect.attackKind === "melee_weapon_attack" &&
-    hasSupportedCleaveSecondaryTarget(effect) &&
-    hasSupportedCleaveDamage(effect) &&
+    followUpAttackAsksTargetFact(
+      followUpAttack,
+      CLEAVE_SECOND_TARGET_FACT_QUESTION,
+    ) &&
     usageLimit.kind === "once_per_turn"
   );
 }
 
-type CleaveEffect = MasteryEffect<"grant_weapon_attack">;
 type CleaveUsageLimit = Extract<
   OnHitTriggerMasteryMechanics,
   { readonly usageLimit: unknown }
 >["usageLimit"];
-
-function hasSupportedCleaveSecondaryTarget(effect: CleaveEffect): boolean {
-  return (
-    effect.secondaryTarget.kind === "adjacent_to_primary" &&
-    effect.secondaryTarget.constraint === "within_5ft_and_reach"
-  );
-}
-
-function hasSupportedCleaveDamage(effect: CleaveEffect): boolean {
-  return (
-    effect.onHit.kind === "weapon_damage" &&
-    effect.onHit.abilityModifier === "negative_only"
-  );
-}

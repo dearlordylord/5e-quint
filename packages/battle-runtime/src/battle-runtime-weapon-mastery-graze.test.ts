@@ -267,6 +267,26 @@ describe("battle runtime: Weapon Mastery Graze", () => {
     expect(actionSpent(resolved.state)).toBe(true);
   });
 
+  test("a Graze decision with a choice its hole doesn't offer is invalid", () => {
+    const state = grazeBattle();
+    const decisionHole = requireHole(
+      resolveGrazeAttack(state, rollFills(state, MISS)),
+      "triggeredUseDecision",
+    );
+
+    expect(
+      resolveGrazeAttack(state, [
+        ...rollFills(state, MISS),
+        triggeredUseDecisionFill(decisionHole, "denyOpportunityAttacks"),
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A triggered use decision must choose one of the choices its hole offers.",
+    });
+  });
+
   test("Graze damage takes no damage bonus, since only the ability modifier can increase it", () => {
     const state = grazeBattle({ damageBonus: 2 });
     const hpBefore = goblinHp(state);
@@ -704,7 +724,8 @@ describe("battle runtime: Weapon Mastery Graze", () => {
       ]),
     ).toMatchObject({
       tag: "invalid",
-      message: "Unit feature decision fill uses an unexpected Attack hole.",
+      message:
+        "A fill names a triggered use step the attackMissed outcome did not ask for.",
     });
   });
 });
