@@ -49,7 +49,7 @@ module battleRuntimeHoleKinds {
     | TargetChoiceHoleKind
     | TemporaryHitPointChoiceHoleKind
     | TriggeredUseDecisionHoleKind
-    | TriggeredUseOrderHoleKind
+    | SimultaneousEffectOrderHoleKind
     | TurnStartHeroicInspirationChoiceHoleKind
     | UnitFeatureDecisionHoleKind
     | WildShapeEquipmentDispositionHoleKind
