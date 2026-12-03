@@ -652,7 +652,7 @@ describe("battle runtime: class action features", () => {
       let settled = resolve(original, choice);
       if (decision === "use") {
         const replacement = requireHole(settled, "rolledDice");
-        const rolled = damageRollFill(replacement, 2);
+        const rolled = damageRollFillWithGroups(replacement, [[2]]);
         for (const invalid of [
           resolve(choice, original),
           resolve(original, rolled),
