@@ -29,6 +29,7 @@ import {
   requireFixedAttackDamageDice,
   requireHole,
   requireResolved,
+  simultaneousEffectOrderFill,
   startBattleRight,
   statBlockCreatureInit,
   testDaggerAttack,
@@ -403,11 +404,24 @@ describe("changing a weapon grip during a battle", () => {
       "attackRoll",
     );
     const roll = attackRollFill(rollHole, { total: 20, naturalD20: 10 });
-    const push = requireHole(
+    const order = requireHole(
       resolveBattleSubject({
         state: twoHanded,
         subject,
         fills: [target, roll],
+      }),
+      "simultaneousEffectOrder",
+    );
+    const hitFills = [
+      target,
+      roll,
+      simultaneousEffectOrderFill(order, ["Use Push", "The attack's damage"]),
+    ];
+    const push = requireHole(
+      resolveBattleSubject({
+        state: twoHanded,
+        subject,
+        fills: hitFills,
       }),
       "triggeredUseDecision",
     );
@@ -415,7 +429,7 @@ describe("changing a weapon grip during a battle", () => {
       label: "Use Push",
       point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
     });
-    const fills = [target, roll, triggeredUseDecisionFill(push, "use")];
+    const fills = [...hitFills, triggeredUseDecisionFill(push, "use")];
     const damage = requireHole(
       resolveBattleSubject({ state: twoHanded, subject, fills }),
       "rolledDice",

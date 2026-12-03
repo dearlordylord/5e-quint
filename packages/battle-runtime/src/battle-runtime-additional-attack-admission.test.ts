@@ -96,7 +96,8 @@ test.each(["withoutFeature", "declined"] as const)(
     expect(resolve([...decisionFills, staleGraze])).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: "Horde Breaker Graze requires an eligible Horde Breaker attack.",
+      message:
+        "A triggered use fill names the Horde Breaker attack, which was not made.",
       snapshot: before,
     });
   },
