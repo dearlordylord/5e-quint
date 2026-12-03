@@ -343,13 +343,30 @@ function retainPendingSpellAttackSequencePart(
     result.spellAttackSequenceProgress !== undefined
   )
     return result;
-  // Reoffer the ray from its start state so its inputs replay without a second spend.
+  // Reoffer the ray before its provisional effects. The checkpoint can
+  // already include accepted roll costs and their exact replay receipts.
   return {
     ...result,
     state,
     snapshot: snapshotBattle(state),
     spellAttackSequenceProgress: beforePart,
   };
+}
+
+function retainPendingSpellAttackSequenceAfterRoll(
+  part: Pick<
+    Parameters<typeof resolveSpellAttackSequencePart>[0],
+    "input" | "beforePart"
+  >,
+  paidState: SpellAttackSequenceActInput["input"]["state"],
+) {
+  return (result: Exclude<BattleResolutionResult, { tag: "resolved" }>) =>
+    retainPendingSpellAttackSequencePart(
+      result,
+      paidState,
+      part.input.spellAttackSequenceProgress,
+      part.beforePart,
+    );
 }
 
 function hasUnindexedSpellAttackSequenceFill(
@@ -758,10 +775,18 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   /* v8 ignore stop -- @preserve */
   const hit = ordinaryHit || missToHitReplacement !== null;
   const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+  const paidState = battleStateAfterAttackRollAfterRollUses(
+    input.state,
+    afterRoll.uses,
+  );
+  const retainPendingAfterRoll = retainPendingSpellAttackSequenceAfterRoll(
+    input,
+    paidState,
+  );
   const attackRolledState = recordAttackRollMissToHitReplacementUsed(
     consumeHelpAttackForAttackRoll(
       recordAttackRollOngoingFeatures(
-        battleStateAfterAttackRollAfterRollUses(input.state, afterRoll.uses),
+        paidState,
         input.actorId,
         target.combatantId,
         null,
@@ -829,9 +854,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       fill: input.partFill.duplicateHitInterceptionRoll,
     });
     if (duplicateInterceptionCheck.tag === "needsHoles") {
-      return needsHolesResult(attackRolledState, input.input.subject, [
-        duplicateInterceptionCheck.hole,
-      ]);
+      return retainPendingAfterRoll(
+        needsHolesResult(attackRolledState, input.input.subject, [
+          duplicateInterceptionCheck.hole,
+        ]),
+      );
     }
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (duplicateInterceptionCheck.tag === "invalid") {
@@ -855,7 +882,9 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       }
       /* v8 ignore stop -- @preserve */
       return Match.value(resolveHitUses(duplicateInterceptionCheck.state)).pipe(
-        Match.when({ tag: "result" }, ({ result }) => result),
+        Match.when({ tag: "result" }, ({ result }) =>
+          retainPendingAfterRoll(result),
+        ),
         Match.when({ tag: "ok" }, ({ state }) => ({
           tag: "resolved" as const,
           state,
@@ -883,7 +912,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   });
   if (reactionWindow !== null) return reactionWindow;
   const hitUses = resolveHitUses(attackRolledState);
-  if (hitUses.tag === "result") return hitUses.result;
+  if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
   /* v8 ignore start -- @preserve -- Malformed resolution input: a missed sequence attack emits no damage-roll hole. */
   if (!hit && input.partFill.damageRoll !== undefined) {
@@ -905,14 +934,16 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     };
   }
   if (input.partFill.damageRoll === undefined) {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      spellAttackSequencePartDamageHole(
-        input.invocation,
-        input.partIndex,
-        critical,
-        spellMarkedDamageRiders,
-      ),
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        spellAttackSequencePartDamageHole(
+          input.invocation,
+          input.partIndex,
+          critical,
+          spellMarkedDamageRiders,
+        ),
+      ]),
+    );
   }
   const damageValidation = validateSpellAttackSequencePartDamageFill(
     input.partFill.damageRoll,
@@ -963,9 +994,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      ...sourcePenalty.holes,
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        ...sourcePenalty.holes,
+      ]),
+    );
   }
   const spellReductionCandidate = applyAvailableSpellDamageReduction(
     target,
@@ -996,9 +1029,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (spellReduction.tag === "needsHoles") {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      ...spellReduction.holes,
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        ...spellReduction.holes,
+      ]),
+    );
   }
   const spellDamageAmount = damageAmountByTypeAfterTargetAdjustments(
     postAttackHitUsesState,
@@ -1025,9 +1060,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           concentrationSave,
         );
   if (concentrationSave !== null && concentrationFill === undefined) {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      concentrationSave,
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        concentrationSave,
+      ]),
+    );
   }
   const damageOccurrenceKey = saveGatedConditionDamageOccurrenceKeyForHole(
     spellAttackSequencePartDamageDispositionHoleKey(
@@ -1074,9 +1111,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       damageDispositionHole,
     ) === undefined
   ) {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      damageDispositionHole,
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        damageDispositionHole,
+      ]),
+    );
   }
   const relevantStagedConditionDamageRepeatSaves =
     saveGatedConditionWithRepeatDamageRepeatSaveFillsForTarget(
@@ -1094,9 +1133,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       occurrenceKey: damageOccurrenceKey,
     });
   if (stagedConditionSaveCheck.tag === "needsHoles") {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      ...stagedConditionSaveCheck.holes,
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        ...stagedConditionSaveCheck.holes,
+      ]),
+    );
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (stagedConditionSaveCheck.tag === "invalid") {
@@ -1137,10 +1178,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     decisionsByRelationshipHole: input.fillSet.damageRelationshipDecisions,
   });
   if (relationshipCheck.tag === "needsHoles") {
-    return needsHolesResult(
-      postAttackHitUsesState,
-      input.input.subject,
-      relationshipCheck.holes,
+    return retainPendingAfterRoll(
+      needsHolesResult(
+        postAttackHitUsesState,
+        input.input.subject,
+        relationshipCheck.holes,
+      ),
     );
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -1380,6 +1423,10 @@ function resolveSpellAttackSequenceObjectPart(input: {
     input.state,
     afterRoll.uses,
   );
+  const retainPendingAfterRoll = retainPendingSpellAttackSequenceAfterRoll(
+    input,
+    spentState,
+  );
   const attackRolledState = consumeSelfAttackRollEffects(
     {
       ...spentState,
@@ -1403,7 +1450,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
   });
-  if (hitUses.tag === "result") return hitUses.result;
+  if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!hit && input.partFill.damageRoll !== undefined) {
@@ -1425,13 +1472,15 @@ function resolveSpellAttackSequenceObjectPart(input: {
     };
   }
   if (input.partFill.damageRoll === undefined) {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      spellAttackSequencePartDamageHole(
-        input.invocation,
-        input.partIndex,
-        critical,
-      ),
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        spellAttackSequencePartDamageHole(
+          input.invocation,
+          input.partIndex,
+          critical,
+        ),
+      ]),
+    );
   }
   const damageValidation = validateSpellAttackSequencePartDamageFill(
     input.partFill.damageRoll,
@@ -1472,9 +1521,11 @@ function resolveSpellAttackSequenceObjectPart(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
-      ...sourcePenalty.holes,
-    ]);
+    return retainPendingAfterRoll(
+      needsHolesResult(postAttackHitUsesState, input.input.subject, [
+        ...sourcePenalty.holes,
+      ]),
+    );
   }
   const objectDamageComponents = objectDamageComponentsFromMap(
     sourcePenalty.damageByType,

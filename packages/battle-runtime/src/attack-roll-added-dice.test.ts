@@ -10,7 +10,7 @@ import {
   NO_HEROIC_INSPIRATION,
   type HeroicInspiration,
 } from "@dnd/shared/game-facts";
-import { DieRollResult } from "@dnd/shared/types";
+import { classLevel, DieRollResult } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -28,12 +28,14 @@ import {
   battleFrontierInterruptDecisionForState,
   battleResolutionHolesForTest,
   characterAttackSubjectForTest,
+  characterBattleFeatureInitForTest,
   characterSeed,
   combatantHasBardicInspirationDie,
   cuttingWordsAttackOnlyUnit,
   cuttingWordsResource,
   damageRollFill,
   damageRollFillWithGroups,
+  endTurn,
   fighterAttackSubject,
   fighterId,
   goblinAttackSubject,
@@ -83,9 +85,14 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { movementFeet } from "@dnd/shared/types";
 import {
   battleId,
+  battleUnitRefWithSupportProfiles,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission.test-support.ts";
+import {
+  fighterRemarkableAthleteUnitId,
+  unitLibrary,
+} from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   spellAct,
@@ -812,22 +819,223 @@ describe("a Bardic Inspiration die after Cutting Words", () => {
           }),
         ]),
       );
-      expect(transactionHole(afterDie, "rolledDice")).toBeDefined();
-      expect(
-        combatantHasBardicInspirationDie(
-          afterDie.resolution.session.state,
-          spellCasterId,
+      const expectRollCostsSpent = (state: BattleState) => {
+        expect(combatantHasBardicInspirationDie(state, spellCasterId)).toBe(
+          false,
+        );
+        if (withHeroicReroll) {
+          const caster = state.combatants.get(spellCasterId);
+          if (caster?.origin.kind !== "character")
+            throw new Error("Expected the spellcaster.");
+          expect(caster.origin.heroicInspiration).toEqual(
+            NO_HEROIC_INSPIRATION,
+          );
+        }
+      };
+      const secondDamage = transactionHole(afterDie, "rolledDice");
+      expectRollCostsSpent(afterDie.resolution.session.state);
+
+      const damageArchive = retainBattleRuntimeContinuation(
+        afterDie.resolution.session,
+        afterDie.transaction,
+      );
+      if (Result.isFailure(damageArchive))
+        throw new Error(damageArchive.failure);
+      const reopenedDamage = restoreBattleRuntimeContinuation(
+        structuredClone(damageArchive.success),
+      );
+      if (Result.isFailure(reopenedDamage))
+        throw new Error(reopenedDamage.failure);
+      if (reopenedDamage.success.transaction === null)
+        throw new Error("Expected restored second-ray damage.");
+      expectRollCostsSpent(reopenedDamage.success.session.state);
+      expect(hp(reopenedDamage.success.session.state, spellTargetId)).toBe(100);
+
+      const beforeThird = requireTransactionNeedsHoles(
+        submit(
+          {
+            ...afterDie,
+            transaction: reopenedDamage.success.transaction,
+            resolution: {
+              ...afterDie.resolution,
+              session: reopenedDamage.success.session,
+            },
+          },
+          [damageRollFillWithGroups(secondDamage, [[2, 2]])],
         ),
-      ).toBe(false);
-      if (withHeroicReroll) {
-        const caster =
-          afterDie.resolution.session.state.combatants.get(spellCasterId);
-        if (caster?.origin.kind !== "character")
-          throw new Error("Expected the spellcaster.");
-        expect(caster.origin.heroicInspiration).toEqual(NO_HEROIC_INSPIRATION);
-      }
+      );
+      const third = transactionHole(beforeThird, "attackRoll");
+      expect([first.holeId, second.holeId]).not.toContain(third.holeId);
+      const settled = submit(beforeThird, [
+        attackRollFill(third, { total: 3, naturalD20: 1 }),
+      ]);
+      if (settled.tag !== "settled")
+        throw new Error(
+          `Expected Scorching Ray to settle, got ${settled.tag}.`,
+        );
+      expect(hp(settled.session.state, spellTargetId)).toBe(96);
+      expectRollCostsSpent(settled.session.state);
     },
   );
+
+  test("a later ray that rerolls into a critical hit on a duplicate retains the spend while Remarkable Athlete is pending", () => {
+    const mirror = spellRecord("mirror_image");
+    const ray = spellRecord("scorching_ray");
+    const cuttingWords = cuttingWordsAttackOnlyUnit();
+    const athlete = unitLibrary.requireUnit(fighterRemarkableAthleteUnitId);
+    const initial = spellBattle({
+      preparedSpells: [mirror],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      casterClassLevels: [{ className: "bard", level: 3 }],
+      casterUnitRefs: [
+        {
+          unit: cuttingWords,
+          supportProfiles: ["reactionRollOrDamageReduction"],
+        },
+      ],
+      casterResources: [cuttingWordsResource({ unit: cuttingWords })],
+      targetHeroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+      targetClassLevels: [
+        { className: "wizard", level: 3 },
+        { className: "fighter", level: 3 },
+      ],
+      targetUnitRefs: [
+        Result.getOrThrow(
+          battleUnitRefWithSupportProfiles({
+            unitRef: { unitId: athlete.id },
+            unit: athlete,
+          }),
+        ),
+      ],
+      targetUnitFeatures: [
+        characterBattleFeatureInitForTest(athlete, [
+          { className: "fighter", level: classLevel(3) },
+        ]),
+      ],
+      targetSpellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [ray],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+    });
+    const mirrorAct = spellAct({
+      session: initial,
+      spellId: mirror.id,
+      slotLevel: 2,
+    });
+    const mirrorCast = requireResolved(
+      resolveBattleSubject({
+        state: initial.state,
+        subject: mirrorAct.subject,
+        fills: [],
+      }),
+    );
+    const turn = requireResolved(
+      endTurn({ state: mirrorCast.state, actorId: spellCasterId }),
+    );
+    const session = battleRuntimeSessionForTest({
+      ...initial,
+      state: turn.state,
+    });
+    const { subject } = spellAct({ session, spellId: ray.id, slotLevel: 2 });
+    const settle = (
+      previous: NeedsHolesTransactionResult | null,
+      operation: BattleRuntimeTransactionOperation,
+    ) =>
+      requireTransactionNeedsHoles(
+        settleBattleRuntimeTransaction({
+          session: previous?.resolution.session ?? session,
+          transaction: previous?.transaction ?? null,
+          operation,
+        }),
+      );
+    const submit = (
+      previous: NeedsHolesTransactionResult | null,
+      fills: readonly BattleFill[],
+    ) => settle(previous, { kind: "ordinarySubject", subject, fills });
+    let targeted = submit(null, []);
+    for (let rayIndex = 0; rayIndex < 3; rayIndex++) {
+      targeted = submit(targeted, [
+        spellTargetFill(
+          transactionHole(targeted, "targetChoice"),
+          ray.id,
+          spellTargetId,
+          spellCasterId,
+        ),
+      ]);
+    }
+    // The first hit reaches Cutting Words and leaves a ray cursor after the decline.
+    const first = transactionHole(targeted, "attackRoll");
+    const firstHit = submit(targeted, [
+      attackRollFill(first, {
+        total: 20,
+        naturalD20: 15,
+        d20TestRerolls: [
+          {
+            kind: "decline",
+            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+          },
+        ],
+      }),
+    ]);
+    const firstMirror = transactionHole(firstHit, "rolledDice");
+    expect(firstMirror).toHaveProperty("duplicateHitInterceptionRoll");
+    const firstWindow = submit(firstHit, [
+      damageRollFillWithGroups(firstMirror, [[1, 1, 1]]),
+    ]);
+    const afterWindow = settle(firstWindow, {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(
+        transactionHole(firstWindow, "interruptDecision"),
+        { kind: "decline", responderId: spellCasterId },
+      ),
+    });
+    const beforeSecond = submit(afterWindow, [
+      damageRollFillWithGroups(transactionHole(afterWindow, "rolledDice"), [
+        [1, 1],
+      ]),
+    ]);
+    const second = transactionHole(beforeSecond, "attackRoll");
+    expect(second.holeId).not.toBe(first.holeId);
+    const critical = attackRollFill(second, {
+      total: 8,
+      naturalD20: 3,
+      d20TestRerolls: [heroicReroll({ total: 25, naturalD20: 20 })],
+    });
+    // Discover the interception on a separate attempt. Submit both answers to
+    // the original checkpoint so an intermediate payment cannot conceal a rewind.
+    const secondMirror = transactionHole(
+      submit(beforeSecond, [critical]),
+      "rolledDice",
+    );
+    expect(secondMirror).toHaveProperty("duplicateHitInterceptionRoll");
+    expect(
+      beforeSecond.resolution.session.state.combatants.get(spellTargetId)
+        ?.origin,
+    ).toMatchObject({
+      kind: "character",
+      heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+    });
+    const hitDuplicate = submit(beforeSecond, [
+      critical,
+      damageRollFillWithGroups(secondMirror, [[1, 2, 3]]),
+    ]);
+    expect(transactionHole(hitDuplicate, "triggeredUseDecision").label).toBe(
+      "Remarkable Athlete",
+    );
+    const pending = hitDuplicate.resolution.session.state;
+    expect(pending.combatants.get(spellTargetId)?.origin).toMatchObject({
+      kind: "character",
+      heroicInspiration: NO_HEROIC_INSPIRATION,
+    });
+    expect(
+      pending.combatants
+        .get(spellCasterId)
+        ?.activeEffects.find(
+          (effect) => effect.kind === "duplicateHitInterception",
+        ),
+    ).toMatchObject({ remainingDuplicates: 3 });
+  });
 
   test.each([3, 1])(
     "declining Cutting Words on the first Scorching Ray hit leaves the second hit eligible (reduction %i)",
