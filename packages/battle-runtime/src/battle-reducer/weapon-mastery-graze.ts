@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import type { CombatantId } from "../identity.ts";
 import { Match } from "effect";
 import type {
   BattleAttackOutcomePoint,
@@ -11,7 +12,9 @@ import type {
   BattleTriggeredUseDecisionHole,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
+import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 import {
+  offeredTriggeredUse,
   triggeredUseDecision,
   triggeredUseFillsAtPointIssue,
   type OfferedTriggeredUse,
@@ -65,6 +68,8 @@ export type WeaponMasteryGrazeOutcome =
 export function resolveWeaponMasteryGraze(input: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
+  /** The creature the attack missed, which Graze damages. */
+  readonly targetId: CombatantId;
   readonly attackRollHoleId: BattleHoleId;
   readonly attack: SupportedAttackActionOption;
   readonly grantedBy: AttackGrant;
@@ -80,6 +85,7 @@ export function resolveWeaponMasteryGraze(input: {
     : weaponMasteryGrazeUse(
         input.state,
         input.attacker,
+        input.targetId,
         input.attack,
         input.grantedBy,
       );
@@ -87,7 +93,6 @@ export function resolveWeaponMasteryGraze(input: {
     input.fills,
     point,
     graze === null ? [] : [graze.use],
-    [],
   );
   if (issue !== null) return { tag: "invalid", message: issue };
   if (graze === null) return { tag: "notApplicable" };
@@ -102,7 +107,11 @@ export function resolveWeaponMasteryGraze(input: {
       hole,
     })),
     Match.when({ tag: "declined" }, () => ({ tag: "declined" as const })),
-    Match.when({ tag: "use" }, () => ({
+    Match.when({ tag: "invalid" }, ({ message }) => ({
+      tag: "invalid" as const,
+      message,
+    })),
+    Match.when({ tag: "chosen" }, () => ({
       tag: "damage" as const,
       damageByType: graze.damageByType,
     })),
@@ -113,10 +122,11 @@ export function resolveWeaponMasteryGraze(input: {
 function weaponMasteryGrazeUse(
   state: BattleState,
   attacker: BattleCreatureState,
+  targetId: CombatantId,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
 ): {
-  readonly use: OfferedTriggeredUse;
+  readonly use: OfferedTriggeredUse<typeof USE_OR_DECLINE_CHOICES>;
   readonly damageByType: readonly [DamageAmountByTypeEntry];
 } | null {
   const selection = selectedWeaponMasteryProperty({
@@ -132,11 +142,12 @@ function weaponMasteryGrazeUse(
     return null;
   }
   return {
-    use: {
+    use: offeredTriggeredUse({
       useRef: selection.procedureRef,
       actorId: attacker.combatantId,
+      actsOn: [targetId],
       label: "Use Graze",
-    },
+    }),
     damageByType: [
       {
         damageType: selectedWeaponDamage(selection.attack.weapon).damageType,
