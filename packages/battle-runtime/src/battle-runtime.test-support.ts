@@ -7,7 +7,9 @@ import type {
   BattleInputFrontier,
   BattleOrdinaryHoleFrontier,
   BattleTriggeredUseDecisionFill,
-  TriggeredUseDecisionChoice,
+  BattleSimultaneousEffectOrderFill,
+  BattleSimultaneousEffectRef,
+  TriggeredUseChoice,
 } from "./battle-state-execution.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
@@ -2245,6 +2247,17 @@ function battleHoleHasKind<Kind extends BattleHole["kind"]>(kind: Kind) {
   ): hole is Extract<BattleHole, { readonly kind: Kind }> => hole.kind === kind;
 }
 
+export function requireFixedAttackDamageDice(hole: BattleHole) {
+  if (
+    hole.kind !== "rolledDice" ||
+    !("damageDice" in hole) ||
+    hole.damageDice.kind !== "fixed"
+  ) {
+    throw new Error("Expected a weapon attack with fixed damage dice.");
+  }
+  return hole.damageDice.groups;
+}
+
 export function requireHole<Kind extends BattleHole["kind"]>(
   result: ReturnType<typeof resolveBattleSubject>,
   kind: Kind,
@@ -2265,15 +2278,37 @@ export function requireHole<Kind extends BattleHole["kind"]>(
   return hole;
 }
 
-export function requireFixedAttackDamageDice(hole: BattleHole) {
-  if (
-    hole.kind !== "rolledDice" ||
-    !("damageDice" in hole) ||
-    hole.damageDice.kind !== "fixed"
-  ) {
-    throw new Error("Expected a weapon attack with fixed damage dice.");
-  }
-  return hole.damageDice.groups;
+/**
+ * The fills with the default order of the things at an attack's hit (its uses
+ * as offered, then the attack's damage) when the result asks for that order.
+ */
+export function withSimultaneousEffectOrder(
+  result: ReturnType<typeof resolveBattleSubject>,
+  fills: readonly BattleFill[],
+): readonly BattleFill[] {
+  if (result.tag !== "needsHoles") return fills;
+  const hole = battleResolutionHolesForTest(result).find(
+    battleHoleHasKind("simultaneousEffectOrder"),
+  );
+  return hole === undefined
+    ? fills
+    : [...fills, simultaneousEffectOrderFill(hole)];
+}
+
+/**
+ * A subject resolution input with the default order of the things at an
+ * attack's hit added to its fills, when resolving them asks for that order.
+ */
+export function withHitOrder<Input extends BattleResolutionInputForTest>(
+  input: Input,
+): Input {
+  return {
+    ...input,
+    fills: withSimultaneousEffectOrder(
+      resolveBattleSubject(input),
+      input.fills ?? [],
+    ),
+  };
 }
 
 export function findHole<Kind extends BattleHole["kind"]>(
@@ -3502,12 +3537,48 @@ export function unitFeatureDecisionFill(
 
 export function triggeredUseDecisionFill(
   hole: BattleHole,
-  value: TriggeredUseDecisionChoice,
+  value: TriggeredUseChoice,
 ): BattleTriggeredUseDecisionFill {
   if (hole.kind !== "triggeredUseDecision") {
     throw new Error("Expected triggeredUseDecision hole.");
   }
   return { kind: "triggeredUseDecision", holeId: hole.holeId, value };
+}
+
+/**
+ * The order fill for the things at a point, listing them by label in the
+ * given order (the hole's own order when none is given). The attack's damage
+ * is listed by its label, "The attack's damage".
+ */
+export function simultaneousEffectOrderFill(
+  hole: BattleHole,
+  labels?: readonly string[],
+): BattleSimultaneousEffectOrderFill {
+  if (hole.kind !== "simultaneousEffectOrder") {
+    throw new Error("Expected simultaneousEffectOrder hole.");
+  }
+  const ordered = (labels ?? hole.effects.map((effect) => effect.label)).map(
+    (label): BattleSimultaneousEffectRef => {
+      const effect = hole.effects.find(
+        (candidate) => candidate.label === label,
+      );
+      if (effect === undefined) {
+        throw new Error(`Expected an effect labelled ${label}.`);
+      }
+      return effect.kind === "triggeredUse"
+        ? { kind: "triggeredUse", useRef: effect.useRef }
+        : { kind: "attackDamage" };
+    },
+  );
+  const [first, second, ...rest] = ordered;
+  if (first === undefined || second === undefined) {
+    throw new Error("Expected an order of two or more effects.");
+  }
+  return {
+    kind: "simultaneousEffectOrder",
+    holeId: hole.holeId,
+    value: { effects: [first, second, ...rest] },
+  };
 }
 
 /** The decision hole of a combatant's Weapon Mastery use at one attack outcome. */
@@ -4806,14 +4877,16 @@ export function huntersPreyUnitRef(
           kind: "nearbyDifferentTargetSameWeaponAttack" as const,
           trigger: HORDE_BREAKER_TRIGGER,
           usageLimit: "oncePerTurn" as const,
-          extraAttack: {
+          followUpAttack: {
             weapon: "sameWeapon" as const,
+            attackRange: "any" as const,
             target: {
-              kind: "differentCreatureNearOriginalTarget" as const,
-              withinFeetOfOriginalTarget: movementFeet(5),
-              withinWeaponRange: true as const,
-              notAttackedThisTurn: true as const,
+              kind: "differentCreatureNearFirstTarget" as const,
+              withinFeetOfFirstTarget: movementFeet(5),
+              alsoWithin: "weaponRange" as const,
+              notAttackedThisTurn: true,
             },
+            damageAbilityModifier: "added" as const,
           },
         };
   return {

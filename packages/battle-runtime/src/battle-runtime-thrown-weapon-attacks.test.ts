@@ -71,6 +71,7 @@ import {
   readyTriggerDescriptionForTest,
   requireResolved,
   resolveBattleSubject,
+  simultaneousEffectOrderFill,
   startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
@@ -761,8 +762,20 @@ describe("battle runtime: thrown weapon attacks", () => {
         "attackRoll",
       );
       const roll = attackRollFill(rollHole, { total: 20, naturalD20: 10 });
-      const topple = requireHole(
+      const order = requireHole(
         resolveBattleSubject({ state, subject, fills: [target, roll] }),
+        "simultaneousEffectOrder",
+      );
+      const hitFills = [
+        target,
+        roll,
+        simultaneousEffectOrderFill(order, [
+          "Use Topple",
+          "The attack's damage",
+        ]),
+      ];
+      const topple = requireHole(
+        resolveBattleSubject({ state, subject, fills: hitFills }),
         "triggeredUseDecision",
       );
       expect(topple).toMatchObject({
@@ -771,7 +784,7 @@ describe("battle runtime: thrown weapon attacks", () => {
       });
       const use = triggeredUseDecisionFill(topple, "use");
       const save = requireHole(
-        resolveBattleSubject({ state, subject, fills: [target, roll, use] }),
+        resolveBattleSubject({ state, subject, fills: [...hitFills, use] }),
         "savingThrowOutcome",
       );
       expect(save).toMatchObject({
@@ -782,7 +795,7 @@ describe("battle runtime: thrown weapon attacks", () => {
       const failed = savingThrowOutcomeFill(save, [
         { targetId: goblinId, succeeded: false, naturalD20: 5 },
       ]);
-      const fills = [target, roll, use, failed];
+      const fills = [...hitFills, use, failed];
       const damage = requireHole(
         resolveBattleSubject({ state, subject, fills }),
         "rolledDice",
