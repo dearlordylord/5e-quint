@@ -411,13 +411,13 @@ function weaponAttackOutcomeRoute(
 ): BattleReducerRouteEvents | undefined {
   if (routeFill === "attackRoll") {
     return holes.includes("triggeredUseDecision") ||
-      holes.includes("triggeredUseOrder")
+      holes.includes("simultaneousEffectOrder")
       ? [event("weaponMasteryProperty", "battleFeatureResource")]
       : [event(routeSubject, "battleAttackRoll")];
   }
   if (
     routeFill === "triggeredUseDecision" ||
-    routeFill === "triggeredUseOrder"
+    routeFill === "simultaneousEffectOrder"
   ) {
     return [event("weaponMasteryProperty", "battleFeatureResource")];
   }

@@ -1,4 +1,5 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // RAW: .references/srd-5.2.1/classes.md:4794-4800 (Second Wind).
 // RAW: .references/srd-5.2.1/rules-glossary.md:865-869 (Heroic Inspiration).
 

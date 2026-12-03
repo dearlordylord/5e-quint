@@ -168,57 +168,98 @@ module triggeredUseStageCore {
         )
       )
 
-  // The order the person whose turn it is gives the optional uses at a point.
-  type UseOrder = {
+  // The things that happen at the same time at a point: each optional use
+  // offered there and, at a weapon attack's hit, the attack's damage. Anentropic
+  // ruled the hit's effects and the damage one ordered set, with the uses
+  // ordered after the damage decided once it is dealt (ASSUMPTIONS.md A88).
+  type SimultaneousEffect =
+    | TriggeredUse(str)
+    | AttackDamage
+
+  // The order the person whose turn it is gives the things at a point.
+  type SimultaneousEffectOrder = {
     point: OutcomePoint,
-    useRefs: List[str],
+    effects: List[SimultaneousEffect],
   }
 
   pure def optionalUseRefsAt(point: OutcomePoint, offered: Set[OfferedUse]): Set[str] =
     offeredAt(point, offered).filter(u => u.optional).map(u => u.useRef)
 
-  pure def ordersAt(point: OutcomePoint, orders: Set[UseOrder]): Set[UseOrder] =
+  // damagePoints: the points whose attack's damage happens there, beside the
+  // uses (a weapon attack's hit).
+  pure def simultaneousEffectsAt(
+    point: OutcomePoint,
+    offered: Set[OfferedUse],
+    damagePoints: Set[OutcomePoint],
+  ): Set[SimultaneousEffect] =
+    optionalUseRefsAt(point, offered)
+      .map(useRef => TriggeredUse(useRef))
+      .union(if (damagePoints.contains(point)) Set(AttackDamage) else Set())
+
+  pure def ordersAt(
+    point: OutcomePoint,
+    orders: Set[SimultaneousEffectOrder],
+  ): Set[SimultaneousEffectOrder] =
     orders.filter(o => o.point == point)
 
-  // A point asks for an order only when two or more optional uses happen at
-  // it; one use happens alone.
-  pure def orderAsked(point: OutcomePoint, offered: Set[OfferedUse]): bool =
-    optionalUseRefsAt(point, offered).size() >= 2
+  // A point asks for an order only when two or more things happen at it: two
+  // optional uses, or one and the attack's damage. One thing happens alone.
+  pure def orderAsked(
+    point: OutcomePoint,
+    offered: Set[OfferedUse],
+    damagePoints: Set[OutcomePoint],
+  ): bool =
+    simultaneousEffectsAt(point, offered, damagePoints).size() >= 2
 
-  pure def listsEachOnce(useRefs: List[str], expected: Set[str]): bool = and {
-    useRefs.length() == expected.size(),
-    useRefs.foldl(Set(), (listed, useRef) => listed.union(Set(useRef))) == expected,
+  pure def listsEachOnce(
+    effects: List[SimultaneousEffect],
+    expected: Set[SimultaneousEffect],
+  ): bool = and {
+    effects.length() == expected.size(),
+    effects.foldl(Set(), (listed, effect) => listed.union(Set(effect))) == expected,
   }
 
-  // An order is valid only where the point asks for one, lists each optional
-  // use offered there once, and is given once.
+  // An order is valid only where the point asks for one, lists each thing
+  // that happens there once, and is given once.
   pure def orderValid(
     point: OutcomePoint,
     offered: Set[OfferedUse],
-    orders: Set[UseOrder],
+    damagePoints: Set[OutcomePoint],
+    orders: Set[SimultaneousEffectOrder],
   ): bool = and {
     ordersAt(point, orders).forall(o =>
-      orderAsked(point, offered) and listsEachOnce(o.useRefs, optionalUseRefsAt(point, offered))
+      orderAsked(point, offered, damagePoints)
+        and listsEachOnce(o.effects, simultaneousEffectsAt(point, offered, damagePoints))
     ),
     ordersAt(point, orders).size() <= 1,
   }
 
   // The optional use whose decision is asked next: the first in the order
   // that its owner has not answered, or the one optional use when no order is
-  // asked. Nothing is asked while the order itself is awaited.
+  // asked. Nothing is asked while the order itself is awaited, and a use
+  // ordered after the attack's damage is not asked until the damage is dealt.
   pure def nextAwaitedDecision(
     point: OutcomePoint,
     offered: Set[OfferedUse],
-    orders: Set[UseOrder],
+    damagePoints: Set[OutcomePoint],
+    orders: Set[SimultaneousEffectOrder],
     decisions: Set[UseDecision],
+    damageDealt: bool,
   ): Set[str] =
     val undecided = awaitingDecision(point, offered, decisions)
-    if (not(orderAsked(point, offered)))
+    if (not(orderAsked(point, offered, damagePoints)))
       undecided
     else
       ordersAt(point, orders).fold(Set(), (asked, o) =>
-        o.useRefs.foldl(asked, (found, useRef) =>
-          if (found == Set() and undecided.contains(useRef)) Set(useRef) else found
-        )
+        o.effects.foldl((asked, false), (search, effect) =>
+          if (search._1 != Set() or search._2)
+            search
+          else
+            match effect {
+              | AttackDamage => (search._1, not(damageDealt))
+              | TriggeredUse(useRef) =>
+                  if (undecided.contains(useRef)) (Set(useRef), false) else search
+            }
+        )._1
       )
 }
