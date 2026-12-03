@@ -1274,6 +1274,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
   readonly partFill: SpellAttackSequencePartFillSet;
   readonly partIndex: number;
+  readonly beforePart: BattleSpellAttackSequenceProgress;
   readonly target: Extract<
     NonNullable<SpellAttackSequencePartFillSet["target"]>,
     { readonly kind: "object" }
