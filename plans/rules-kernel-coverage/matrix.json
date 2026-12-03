@@ -6750,11 +6750,12 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt"
       ],
-      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, a follow-up step (a save) belongs to the effect the owner chose, two or more optional uses at a point are ordered once, listing each of them, and each use's decision is asked when its turn in that order comes. The runtime offers Remarkable Athlete's move at the hit of any attack roll that scores a Critical Hit, spell attacks, Cleave's attack and the Horde Breaker attack included, and Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks the creature whose turn it is to order two or more uses at a point (Simultaneous Effects, ASSUMPTIONS.md A88), asks each use's decision when its turn comes and runs a chosen use in full before the next, asks Punch and Grab and Push for fresh table facts when a use before them moved or pushed the attacker or the target (Punch and Grab out of reach is spent without a grapple, ASSUMPTIONS.md A89), rejects orders, decisions, choices and saves the point did not ask for, and applies Sap without asking. The QNT core leaves out what a use's body reads from the battle the uses before it left; the runtime owns that.",
+      "reason": "The QNT owner models the stage at one outcome point of one attack: an optional use waits for its owner's decision, a use that just happens is never asked, a decision must name an optional use its trigger offered at that point with one of that use's choices, the uses that run are the automatic ones and those answered with anything but decline, a follow-up step (a save) belongs to the effect the owner chose, two or more optional uses at a point are ordered once, listing each of them, and each use's decision is asked when its turn in that order comes. The runtime offers Remarkable Athlete's move at the hit of any attack roll that scores a Critical Hit, spell attacks, Cleave's attack and the Horde Breaker attack included, and Stunning Strike, Open Hand Technique (Addle, Push or Topple), Push, Topple, the chosen Brutal Strike effect (Forceful Blow with its follow-up movement, or Hamstring Blow) and Grappler's Punch and Grab at the hit, Slow when the hit deals damage and Graze at the miss, for ordinary, Bonus Action and Reaction attacks alike, asks the creature whose turn it is to order two or more uses at a point, the attack's damage counting as one at a weapon attack's hit (Simultaneous Effects, ASSUMPTIONS.md A88), orders Cleave's and Horde Breaker's follow-up attacks with them after the damage (two follow-up attacks ask the order too, and an order putting one before the damage is refused), stops the uses after the damage at a follow-up attack's turn to make the attack with its own questions and Reaction windows and then resumes after it, asks each use's decision when its turn comes (a use ordered after the damage once the damage is dealt and any Reaction to it has had its turn, ASSUMPTIONS.md A90, and not at all when the damage killed its owner or the creature it acts on) and runs a chosen use in full before the next, asks Punch and Grab and Push for fresh table facts when a use before them moved or pushed the attacker or the target (Punch and Grab out of reach is spent without a grapple, ASSUMPTIONS.md A89), rejects orders, decisions, choices and saves the point did not ask for, and applies Sap without asking. The QNT core leaves out what a use's body reads from the battle the uses before it left, and the follow-up attacks and where they may fall in the order; the runtime owns those.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
         "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
         "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
         "packages/battle-runtime/src/battle-reducer/stunning-strike.ts",
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
@@ -6765,6 +6766,8 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/equipment.md#Mastery Properties",
+        ".references/srd-5.2.1/equipment.md#Cleave",
+        ".references/srd-5.2.1/classes.md#Level 3: Hunter's Prey",
         ".references/srd-5.2.1/classes.md#Level 5: Stunning Strike",
         ".references/srd-5.2.1/classes.md#Level 3: Open Hand Technique",
         ".references/srd-5.2.1/classes.md#Level 9: Brutal Strike",
@@ -8601,9 +8604,9 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
       "followUpTaskIds": [],
-      "holeKind": "triggeredUseOrder",
-      "id": "BattleTriggeredUseOrderHole",
-      "reason": "Two or more Triggered Uses offered at one point of one attack happen at the same time, so the creature whose turn it is orders them (Simultaneous Effects), also on a turn another creature attacks; each use is then decided when its turn in that order comes.",
+      "holeKind": "simultaneousEffectOrder",
+      "id": "BattleSimultaneousEffectOrderHole",
+      "reason": "The Triggered Uses offered at one point of one attack, and at a weapon attack's hit the attack's damage, happen at the same time, so when there are two or more the creature whose turn it is orders them (Simultaneous Effects), also on a turn another creature attacks; each use is then decided when its turn in that order comes, and a use ordered after the damage once the damage is dealt and any Reaction to it has had its turn.",
       "subject": "battle-hole-family"
     },
     {
@@ -8903,10 +8906,10 @@
     {
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
-      "fillKind": "triggeredUseOrder",
+      "fillKind": "simultaneousEffectOrder",
       "followUpTaskIds": [],
-      "id": "triggeredUseOrder",
-      "reason": "The order of the uses offered at one point lists each of them once. An order at a point that offered fewer than two uses, or that leaves out or repeats a use, is invalid.",
+      "id": "simultaneousEffectOrder",
+      "reason": "The order of the things happening at one point (the uses offered there and, at a weapon attack's hit, the attack's damage) lists each of them once. An order at a point with fewer than two of them, or that leaves out or repeats one, is invalid.",
       "subject": "battle-fill-kind"
     },
     {

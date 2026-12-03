@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import type { CombatantId } from "../identity.ts";
 import { Match } from "effect";
 import type {
   BattleAttackOutcomePoint,
@@ -67,6 +68,8 @@ export type WeaponMasteryGrazeOutcome =
 export function resolveWeaponMasteryGraze(input: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
+  /** The creature the attack missed, which Graze damages. */
+  readonly targetId: CombatantId;
   readonly attackRollHoleId: BattleHoleId;
   readonly attack: SupportedAttackActionOption;
   readonly grantedBy: AttackGrant;
@@ -82,6 +85,7 @@ export function resolveWeaponMasteryGraze(input: {
     : weaponMasteryGrazeUse(
         input.state,
         input.attacker,
+        input.targetId,
         input.attack,
         input.grantedBy,
       );
@@ -118,6 +122,7 @@ export function resolveWeaponMasteryGraze(input: {
 function weaponMasteryGrazeUse(
   state: BattleState,
   attacker: BattleCreatureState,
+  targetId: CombatantId,
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
 ): {
@@ -140,6 +145,7 @@ function weaponMasteryGrazeUse(
     use: offeredTriggeredUse({
       useRef: selection.procedureRef,
       actorId: attacker.combatantId,
+      actsOn: [targetId],
       label: "Use Graze",
     }),
     damageByType: [
