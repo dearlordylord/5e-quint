@@ -1,20 +1,20 @@
 {
   "summary": {
-    "total": 207,
+    "total": 208,
     "covered": 195,
-    "open": 5,
+    "open": 6,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 165,
       "character-creation": 20,
-      "character-sheet": 17,
+      "character-sheet": 18,
       "character-battle": 4
     },
     "byStatus": {
       "covered": 195,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 0,
+      "needs-parity-witness": 1,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -7708,6 +7708,23 @@
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Vampiric Touch"],
       "title": "Live Concentration permits an occurrence-owned melee Spell Attack as a Magic Action using the original slot tier and healing from committed Necrotic damage"
+    },
+    {
+      "id": "SHEET.SPELL_ACCESS.FAITHFUL_STEED",
+      "kind": "state-transition",
+      "parityWitnesses": [],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt"
+      ],
+      "reason": "The formal Paladin level 5 grant supplies one source-and-spell keyed cast through existing resource and rest owners. Authored grant, Sheet and SDK admission, and runtime parity evidence remain open. Find Steed companion execution belongs to its own owner.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [],
+      "status": "needs-parity-witness",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 5: Faithful Steed"
+      ],
+      "title": "Faithful Steed grants always-prepared Find Steed and one slot-free cast per Long Rest"
     }
   ],
   "battleHoleFrontier": [
@@ -15327,6 +15344,18 @@
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Derives the earned Faithful Steed always-prepared Spell Access and initializes its source-and-spell keyed pool once.",
+      "obligationIds": ["SHEET.SPELL_ACCESS.FAITHFUL_STEED"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Three examples cover Paladin-level admission, ordinary Spell Slot coexistence, per-source free-cast spend and exhaustion, rederivation, and Short Rest and Long Rest outcomes.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -16909,6 +16938,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt",
       "role": "semantic-core"
     },
     {
@@ -23732,6 +23771,29 @@
         "packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "constant-val",
+        "pure-def",
+        "int",
+        "comparison",
+        "if-expression",
+        "pattern-match",
+        "membership"
+      ],
+      "obligationId": "SHEET.SPELL_ACCESS.FAITHFUL_STEED",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt"
+      ],
+      "status": "semantic-core-candidate"
     }
   ],
   "generatorReadinessBacklog": [],

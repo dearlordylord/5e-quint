@@ -6,16 +6,16 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 
 ## Summary
 
-- Total obligations: 207
+- Total obligations: 208
 - Covered obligations: 195
-- Open transitional obligations: 5
+- Open transitional obligations: 6
 - Boundary or unsupported obligations: 7
 
 | Status                   | Count |
 | ------------------------ | ----: |
 | covered                  |   195 |
 | needs-qnt-owner          |     5 |
-| needs-parity-witness     |     0 |
+| needs-parity-witness     |     1 |
 | needs-surface-evidence   |     0 |
 | boundary-only            |     5 |
 | unsupported-by-admission |     2 |
@@ -25,7 +25,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | shared-algebras    |     1 |
 | battle             |   165 |
 | character-creation |    20 |
-| character-sheet    |    17 |
+| character-sheet    |    18 |
 | character-battle   |     4 |
 
 ## Obligations
@@ -239,6 +239,7 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS`                          | character-sheet    | covered                  | `character-sheet.find-familiar-ritual-progress`                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | battle             | covered                  | `unit-feature.self-restoration-end-turn`                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | battle             | covered                  | `spell.invocation-siphoning-attack-repeat`                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `SHEET.SPELL_ACCESS.FAITHFUL_STEED`                                         | character-sheet    | needs-parity-witness     | _profile mapping pending_                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## Battle Hole Frontier
 
@@ -1073,6 +1074,8 @@ Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-
 | `packages/battle-runtime/battle-runtime-self-restoration-tests.qnt`                                                 | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack.qnt`                                                 | semantic-core           | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `packages/battle-runtime/battle-runtime-siphoning-spell-attack-tests.qnt`                                           | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/faithful-steed.qnt`                                                      | semantic-core           | `SHEET.SPELL_ACCESS.FAITHFUL_STEED`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt`                                             | proof-only              | _none_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## QNT Registry
 
@@ -1390,6 +1393,8 @@ Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `
 | `packages/shared-algebras/proofs/rule-core/damage-component-adjustments-examples.qnt`                               | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/damage-component-adjustments-inductive.qnt`                              | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt`                                        | qnt-owner-role | semantic-core                                                                                                                                                                                            |
+| `packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt`                                             | qnt-owner-role | proof-only                                                                                                                                                                                               |
+| `packages/shared-algebras/proofs/rule-core/faithful-steed.qnt`                                                      | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/feat-grant-occurrences-examples.qnt`                                     | qnt-owner-role | proof-only                                                                                                                                                                                               |
 | `packages/shared-algebras/proofs/rule-core/feat-grant-occurrences.qnt`                                              | qnt-owner-role | semantic-core                                                                                                                                                                                            |
 | `packages/shared-algebras/proofs/rule-core/feature-resource-hit-point-healing.qnt`                                  | qnt-owner-role | semantic-core                                                                                                                                                                                            |
@@ -1837,6 +1842,7 @@ Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for prof
 | `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION` | semantic-core-candidate | `import`, `variant`, `record`, `pure-def`, `int`, `bool`, `if-expression`, `let-binding`, `comparison`, `boolean-connective`, `list`                                                                                                                                                                                         |          |           |
 | `BATTLE.FEATURE.SELF_RESTORATION_END_TURN`                                  | generation-subset-clean | `variant`, `record`, `pure-def`, `bool`, `int`, `if-expression`, `comparison`, `boolean-connective`, `pattern-match`, `set`, `membership`, `set-operators`                                                                                                                                                                   |          |           |
 | `BATTLE.SPELL.SIPHONING_ATTACK_REPEAT`                                      | generation-subset-clean | `import`, `record`, `record-update`, `pure-def`, `constant-val`, `int`, `bool`, `if-expression`, `arithmetic`, `comparison`, `boolean-connective`                                                                                                                                                                            |          |           |
+| `SHEET.SPELL_ACCESS.FAITHFUL_STEED`                                         | semantic-core-candidate | `import`, `variant`, `record`, `constant-val`, `pure-def`, `int`, `comparison`, `if-expression`, `pattern-match`, `membership`                                                                                                                                                                                               |          |           |
 
 ### Generator Readiness Backlog
 
@@ -1870,6 +1876,7 @@ No semantic-core QNT owners contain run blocks.
 - `BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED` (needs-qnt-owner; follow-up: `GH-424`): Restricted Stat Block spell invocation
 - `BATTLE.STAT_BLOCK.ATTACK_ADDITIONAL_EFFECT` (needs-qnt-owner; follow-up: `GH-425`): Typed Stat Block attack additional-effect continuation
 - `BATTLE.STAT_BLOCK.STANDARD_ACTION_OPTION` (needs-qnt-owner; follow-up: `GH-426`): Stat Block standard action-option delegation
+- `SHEET.SPELL_ACCESS.FAITHFUL_STEED` (needs-parity-witness; follow-up: _plan-update-required_): Faithful Steed grants always-prepared Find Steed and one slot-free cast per Long Rest
 
 ## Checker Issues
 
