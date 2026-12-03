@@ -1,3 +1,16 @@
+let FollowUpAttack : Type =
+      { kind : Text
+      , weapon : Text
+      , attackRange : Text
+      , target :
+          { kind : Text
+          , withinFeetOfFirstTarget : Natural
+          , alsoWithin : Text
+          , notAttackedThisTurn : Bool
+          }
+      , damageAbilityModifier : Text
+      }
+
 let HunterOption : Type =
       { id : Text
       , trigger :
@@ -20,16 +33,7 @@ let HunterOption : Type =
             , dice : { dice : Natural, dieSize : Natural }
             , damageType : Text
             }
-      , extraAttack :
-          Optional
-            { weapon : Text
-            , target :
-                { kind : Text
-                , withinFeetOfOriginalTarget : Natural
-                , withinWeaponRange : Bool
-                , notAttackedThisTurn : Bool
-                }
-            }
+      , followUpAttack : Optional FollowUpAttack
       }
 
 let huntersPrey =
@@ -65,16 +69,7 @@ let huntersPrey =
                     , dice = { dice = 1, dieSize = 8 }
                     , damageType = "same_as_attack"
                     }
-              , extraAttack =
-                  None
-                    { weapon : Text
-                    , target :
-                        { kind : Text
-                        , withinFeetOfOriginalTarget : Natural
-                        , withinWeaponRange : Bool
-                        , notAttackedThisTurn : Bool
-                        }
-                    }
+              , followUpAttack = None FollowUpAttack
               }
             , { id = "horde_breaker"
               , trigger =
@@ -95,16 +90,19 @@ let huntersPrey =
                     , dice : { dice : Natural, dieSize : Natural }
                     , damageType : Text
                     }
-              , extraAttack =
+              , followUpAttack =
                   Some
-                    { weapon = "same_weapon"
+                    { kind = "follow_up_attack"
+                    , weapon = "same_weapon"
+                    , attackRange = "any"
                     , target =
-                        { kind = "different_creature_near_original_target"
-                        , withinFeetOfOriginalTarget = 5
-                        , withinWeaponRange = True
+                        { kind = "different_creature_near_first_target"
+                        , withinFeetOfFirstTarget = 5
+                        , alsoWithin = "weapon_range"
                         , notAttackedThisTurn = True
                         }
-                      }
+                    , damageAbilityModifier = "added"
+                    }
               }
             ] : List HunterOption
           }

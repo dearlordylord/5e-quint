@@ -12848,14 +12848,17 @@
                   "usageLimit": {
                     "kind": "once_per_turn"
                   },
-                  "extraAttack": {
+                  "followUpAttack": {
+                    "kind": "follow_up_attack",
                     "weapon": "same_weapon",
+                    "attackRange": "any",
                     "target": {
-                      "kind": "different_creature_near_original_target",
-                      "withinFeetOfOriginalTarget": 5,
-                      "withinWeaponRange": true,
+                      "kind": "different_creature_near_first_target",
+                      "withinFeetOfFirstTarget": 5,
+                      "alsoWithin": "weapon_range",
                       "notAttackedThisTurn": true
-                    }
+                    },
+                    "damageAbilityModifier": "added"
                   }
                 }
               ]
@@ -13042,16 +13045,16 @@
                 }
               },
               "effect": {
-                "kind": "grant_weapon_attack",
-                "attackKind": "melee_weapon_attack",
-                "secondaryTarget": {
-                  "kind": "adjacent_to_primary",
-                  "constraint": "within_5ft_and_reach"
+                "kind": "follow_up_attack",
+                "weapon": "same_weapon",
+                "attackRange": "melee",
+                "target": {
+                  "kind": "different_creature_near_first_target",
+                  "withinFeetOfFirstTarget": 5,
+                  "alsoWithin": "your_reach",
+                  "notAttackedThisTurn": false
                 },
-                "onHit": {
-                  "kind": "weapon_damage",
-                  "abilityModifier": "negative_only"
-                }
+                "damageAbilityModifier": "negative_only"
               },
               "usageLimit": {
                 "kind": "once_per_turn"

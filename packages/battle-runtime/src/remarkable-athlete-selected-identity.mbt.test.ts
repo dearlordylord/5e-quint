@@ -1,4 +1,7 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  withHitOrder,
+} from "./battle-runtime.test-support.ts";
 import { Result } from "effect";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3CF-01-FIGHTER-REMARKABLE-ATHLETE-ROLL-MODES fighter_remarkable_athlete
 // UNIT-IDENTITY-REPLAY: L3CF-01-FIGHTER-REMARKABLE-ATHLETE-ROLL-MODES fighter_remarkable_athlete doProjectRemarkableAthleteRollModes
@@ -223,13 +226,14 @@ function projectRemarkableAthleteCriticalMovement(
     total: 20,
     naturalD20: 20,
   });
+  const hitFills = withHitOrder({
+    state,
+    subject,
+    fills: [targetFill, criticalAttackFill],
+  }).fills;
   const decision = requireHole(
     requireNeedsHoles(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetFill, criticalAttackFill],
-      }),
+      resolveBattleSubject({ state, subject, fills: hitFills }),
     ),
     "triggeredUseDecision",
   );
@@ -238,11 +242,7 @@ function projectRemarkableAthleteCriticalMovement(
       resolveBattleSubject({
         state,
         subject,
-        fills: [
-          targetFill,
-          criticalAttackFill,
-          triggeredUseDecisionFill(decision, "use"),
-        ],
+        fills: [...hitFills, triggeredUseDecisionFill(decision, "use")],
       }),
     ),
     "movement",
@@ -251,8 +251,7 @@ function projectRemarkableAthleteCriticalMovement(
     state,
     subject,
     fills: [
-      targetFill,
-      criticalAttackFill,
+      ...hitFills,
       triggeredUseDecisionFill(decision, "use"),
       movementFill(movement, {
         distanceFeet: 10,
