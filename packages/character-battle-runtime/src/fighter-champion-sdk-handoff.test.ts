@@ -20,6 +20,7 @@ import {
   monsterBattleInput,
   requireCharacterCombatant,
   requireHole,
+  simultaneousEffectOrderFillInListedOrder,
   srdStatBlock,
 } from "./sdk-integration.test-support.ts";
 
@@ -195,14 +196,30 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
       }),
       "attackRoll",
     );
+    const criticalHitFills = [
+      selectedTarget,
+      attackRollFill(roll, { total: 1, naturalD20: 19 }),
+    ];
+    // Remarkable Athlete and the attack's damage happen at the same time; the
+    // Fighter keeps the listed order, Remarkable Athlete first.
+    const orderedCriticalHitFills = [
+      ...criticalHitFills,
+      simultaneousEffectOrderFillInListedOrder(
+        requireHole(
+          resolveBattleSubject({
+            state: session.state,
+            subject,
+            fills: criticalHitFills,
+          }),
+          "simultaneousEffectOrder",
+        ),
+      ),
+    ];
     const criticalMovementDecision = requireHole(
       resolveBattleSubject({
         state: session.state,
         subject,
-        fills: [
-          selectedTarget,
-          attackRollFill(roll, { total: 1, naturalD20: 19 }),
-        ],
+        fills: orderedCriticalHitFills,
       }),
       "triggeredUseDecision",
     );
@@ -216,8 +233,7 @@ describe("Fighter Champion real-catalog SDK handoff", () => {
         state: session.state,
         subject,
         fills: [
-          selectedTarget,
-          attackRollFill(roll, { total: 1, naturalD20: 19 }),
+          ...orderedCriticalHitFills,
           {
             kind: "triggeredUseDecision",
             holeId: criticalMovementDecision.holeId,

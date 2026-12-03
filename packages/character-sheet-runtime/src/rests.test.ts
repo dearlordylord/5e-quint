@@ -9,6 +9,7 @@ import { retainCharacterSheet } from "./stored-character-sheet.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection AT-L1-04 fighter_weapon_mastery barbarian_weapon_mastery paladin_weapon_mastery ranger_weapon_mastery rogue_weapon_mastery
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-AUTHOR-WARLOCK-MAGICAL-CUNNING warlock_magical_cunning
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -258,6 +259,81 @@ describe("Character Sheet runtime / rests", () => {
       expended: 0,
     });
     expect(rested.restFeatureUses).toEqual([]);
+  });
+
+  test("an Elf can finish a Long Rest after four hours of meditation", () => {
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:meditating-elf"),
+        build: {
+          ...build,
+          species: authoredUnitId("species_elf"),
+          speciesSize: "medium",
+        },
+        currentHp: Hp(4),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    const rest = requireSuccess(
+      startLongRest({
+        sheet,
+        timing: { tag: "noPriorLongRest" },
+        method: { kind: "trancelikeMeditation", unitLibrary },
+      }),
+    );
+    const fourHours = elapsedTimeTicks(4 * ELAPSED_TIME_TICKS_PER_HOUR);
+    expect(rest.requiredRestTicks).toBe(fourHours);
+    expect(
+      finishLongRest({
+        rest,
+        restedTicks: elapsedTimeTicks(Number(fourHours) - 1),
+      })._tag,
+    ).toBe("Failure");
+    expect(finishLongRest({ rest, restedTicks: fourHours })._tag).toBe(
+      "Success",
+    );
+  });
+
+  test("meditation distinguishes an ineligible character from an unreadable retained trait", () => {
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:meditating-human"),
+        build: {
+          ...build,
+          species: authoredUnitId("species_human"),
+          speciesSize: "medium",
+        },
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    expect(
+      startLongRest({
+        sheet,
+        timing: { tag: "noPriorLongRest" },
+        method: { kind: "trancelikeMeditation", unitLibrary },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message:
+          "Trancelike meditation requires an earned species trait for that Long Rest method.",
+      },
+    });
+    expect(
+      startLongRest({
+        sheet,
+        timing: { tag: "noPriorLongRest" },
+        method: {
+          kind: "trancelikeMeditation",
+          unitLibrary: unitLibraryWithoutResourcefulHumanTrait(),
+        },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: "Unknown Unit id: species_human_resourceful" },
+    });
   });
 
   test("Long Rest grants Heroic Inspiration from retained rest-triggered feature facts", () => {

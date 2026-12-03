@@ -53,6 +53,8 @@ import {
   testQuarterstaffAttack,
   triggeredUseDecisionFill,
   unitLibrary,
+  withSimultaneousEffectOrder,
+  withHitOrder,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -393,7 +395,9 @@ describe("reaction attack Graze", () => {
       attackRollFill(requireHole(started, "attackRoll"), MISS),
     ];
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: rolled }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: rolled }),
+      ),
       "triggeredUseDecision",
     );
     const fills = [...rolled, triggeredUseDecisionFill(decision, "use")];
@@ -441,7 +445,9 @@ describe("reaction attack Graze", () => {
       attackRollFill(requireHole(started, "attackRoll"), MISS),
     ];
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: rolled }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: rolled }),
+      ),
       "triggeredUseDecision",
     );
     const fills = [...rolled, triggeredUseDecisionFill(decision, "use")];
@@ -668,12 +674,22 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Quarterstaff",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: hitFills }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -739,11 +755,13 @@ describe("reaction attack Weapon Mastery uses", () => {
     );
     const roll = requireHole(started, "attackRoll");
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(roll, HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [facts, attackRollFill(roll, HIT)],
+        }),
+      ),
       "triggeredUseDecision",
     );
     const missFills = [facts, attackRollFill(roll, MISS)];
@@ -791,11 +809,16 @@ describe("reaction attack Weapon Mastery uses", () => {
       "Quarterstaff",
     );
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -818,11 +841,16 @@ describe("reaction attack Weapon Mastery uses", () => {
       "Quarterstaff",
     );
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -844,10 +872,18 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Club",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const damage = damageRollFill(
       requireHole(
         resolveBattleSubject({
@@ -915,12 +951,22 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Quarterstaff",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: hitFills }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -970,12 +1016,22 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Quarterstaff",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
+      resolveBattleSubject(
+        withHitOrder({ state: started.state, subject, fills: hitFills }),
+      ),
       "triggeredUseDecision",
     );
     const usedState: BattleState = {
@@ -987,8 +1043,14 @@ describe("reaction attack Weapon Mastery uses", () => {
         ],
       },
     };
+    // With Stunning Strike used, the damage is the only thing at the hit, so
+    // no order is asked and the damage roll comes next.
     requireHole(
-      resolveBattleSubject({ state: usedState, subject, fills: hitFills }),
+      resolveBattleSubject({
+        state: usedState,
+        subject,
+        fills: hitRolledFills,
+      }),
       "rolledDice",
     );
   });
@@ -1001,11 +1063,16 @@ describe("reaction attack Weapon Mastery uses", () => {
       "Quarterstaff",
     );
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -1034,11 +1101,16 @@ describe("reaction attack Weapon Mastery uses", () => {
       "Quarterstaff",
     );
     const decision = requireHole(
-      resolveBattleSubject({
-        state: started.state,
-        subject,
-        fills: [facts, attackRollFill(requireHole(started, "attackRoll"), HIT)],
-      }),
+      resolveBattleSubject(
+        withHitOrder({
+          state: started.state,
+          subject,
+          fills: [
+            facts,
+            attackRollFill(requireHole(started, "attackRoll"), HIT),
+          ],
+        }),
+      ),
       "triggeredUseDecision",
     );
     expect(decision).toMatchObject({
@@ -1059,10 +1131,18 @@ describe("reaction attack Weapon Mastery uses", () => {
       false,
       "Longsword",
     );
-    const hitFills = [
+    const hitRolledFills = [
       facts,
       attackRollFill(requireHole(started, "attackRoll"), HIT),
     ];
+    const hitFills = withSimultaneousEffectOrder(
+      resolveBattleSubject({
+        state: started.state,
+        subject: subject,
+        fills: hitRolledFills,
+      }),
+      hitRolledFills,
+    );
     const damage = requireHole(
       resolveBattleSubject({ state: started.state, subject, fills: hitFills }),
       "rolledDice",
