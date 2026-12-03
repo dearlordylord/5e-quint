@@ -1429,7 +1429,8 @@ describe("battle runtime: Hunter's Prey", () => {
       fills: [damageRollFillWithGroups(hordeDamage, [[1], [1]])],
     });
     expect(refused).toMatchObject({ tag: "invalid" });
-    // The refusal leaves the battle as it was, the frame still on top.
+    // A refusal carries only a snapshot, which leaves out the interrupt
+    // stack: the battle it reports is the one before the answer.
     expect(refused.snapshot).toEqual(afterAttackHit.snapshot);
     const resolved = requireResolved(
       resolveBattleSubject({
