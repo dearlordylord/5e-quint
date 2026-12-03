@@ -1,4 +1,7 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  simultaneousEffectOrderFill,
+} from "./battle-runtime.test-support.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "./battle-reducer/spells-damage-fills.ts";
 import fc from "fast-check";
 import { DieRollResult } from "@dnd/shared/types";
@@ -606,11 +609,21 @@ describe("battle fill protocol boundary owners", () => {
       naturalD20: 10,
       activatedOngoingFeatureProcedureRef: recklessActivation.procedureRef,
     });
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [targetChoice, useDecisionFill, attackRollValue],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const effect = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [targetChoice, useDecisionFill, attackRollValue],
+        fills: [targetChoice, useDecisionFill, attackRollValue, order],
       }),
       "triggeredUseDecision",
     );
@@ -623,6 +636,7 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           effectDecline,
           effectDecline,
         ],
@@ -636,7 +650,13 @@ describe("battle fill protocol boundary owners", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [targetChoice, useDecisionFill, attackRollValue, forceful],
+        fills: [
+          targetChoice,
+          useDecisionFill,
+          attackRollValue,
+          order,
+          forceful,
+        ],
       }),
       "unitFeatureDecision",
     );
@@ -649,6 +669,7 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           forceful,
           useMovement,
         ],
@@ -667,6 +688,7 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           forceful,
           useMovement,
           malformedMovement,
@@ -693,6 +715,7 @@ describe("battle fill protocol boundary owners", () => {
           targetChoice,
           useDecisionFill,
           attackRollValue,
+          order,
           forceful,
           unitFeatureDecisionFill(movementDecision, "decline"),
           canonicalMovement,
@@ -709,6 +732,7 @@ describe("battle fill protocol boundary owners", () => {
             targetChoice,
             useDecisionFill,
             attackRollValue,
+            order,
             forceful,
             useMovement,
             canonicalMovement,
@@ -728,8 +752,22 @@ describe("battle fill protocol boundary owners", () => {
     const targetChoice = attackTargetFill(target, fighterId, goblinId);
     const roll = attackRollHoleAfterTarget(state, target, subject);
     const rollFill = attackRollFill(roll, { total: 17, naturalD20: 12 });
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [targetChoice, rollFill],
+        }),
+        "simultaneousEffectOrder",
+      ),
+    );
     const decision = requireHole(
-      resolveBattleSubject({ state, subject, fills: [targetChoice, rollFill] }),
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [targetChoice, rollFill, order],
+      }),
       "triggeredUseDecision",
     );
     const outcome = requireHole(
@@ -739,6 +777,7 @@ describe("battle fill protocol boundary owners", () => {
         fills: [
           targetChoice,
           rollFill,
+          order,
           triggeredUseDecisionFill(decision, "use"),
         ],
       }),
@@ -748,7 +787,12 @@ describe("battle fill protocol boundary owners", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [targetChoice, rollFill, grappleOutcomeFill(outcome, false)],
+        fills: [
+          targetChoice,
+          rollFill,
+          order,
+          grappleOutcomeFill(outcome, false),
+        ],
       }),
       "A fill names a triggered use step the attackHit outcome did not ask for.",
     );
@@ -756,6 +800,12 @@ describe("battle fill protocol boundary owners", () => {
       state,
       subject,
       [targetChoice, rollFill],
+      ["simultaneousEffectOrder"],
+    );
+    assertFrontier(
+      state,
+      subject,
+      [targetChoice, rollFill, order],
       ["triggeredUseDecision"],
     );
     expect(
@@ -766,6 +816,7 @@ describe("battle fill protocol boundary owners", () => {
           fills: [
             targetChoice,
             rollFill,
+            order,
             triggeredUseDecisionFill(decision, "decline"),
           ],
         }),
@@ -2004,14 +2055,16 @@ function huntersPreyHordeBreakerUnitRef(): BattleUnitRef {
           kind: "nearbyDifferentTargetSameWeaponAttack",
           trigger: HORDE_BREAKER_TRIGGER,
           usageLimit: "oncePerTurn",
-          extraAttack: {
+          followUpAttack: {
             weapon: "sameWeapon",
+            attackRange: "any",
             target: {
-              kind: "differentCreatureNearOriginalTarget",
-              withinFeetOfOriginalTarget: movementFeet(5),
-              withinWeaponRange: true,
+              kind: "differentCreatureNearFirstTarget",
+              withinFeetOfFirstTarget: movementFeet(5),
+              alsoWithin: "weaponRange",
               notAttackedThisTurn: true,
             },
+            damageAbilityModifier: "added",
           },
         },
       },
