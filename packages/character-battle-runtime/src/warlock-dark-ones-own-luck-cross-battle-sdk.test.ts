@@ -118,7 +118,7 @@ function spendLuck(session: BattleRuntimeSession) {
           dieRoll: DieRollResult(9),
           succeeded: true,
         },
-      ],
+      ] as const,
     },
   ]);
   const withModifier = resolveBattleRuntimeSubject({

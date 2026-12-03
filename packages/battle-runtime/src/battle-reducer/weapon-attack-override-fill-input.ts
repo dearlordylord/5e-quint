@@ -99,6 +99,7 @@ function classifyWeaponAttackOverrideFill(
       temporaryHitPointChoice: ordinaryFillIsInvalid,
       turnStartHeroicInspirationChoice: ordinaryFillIsInvalid,
       triggeredUseDecision: ordinaryFillIsInvalid,
+      triggeredUseOrder: ordinaryFillIsInvalid,
       teleportDestination: ordinaryFillIsInvalid,
       spatialMeleeSpellAttackProxyPosition: ordinaryFillIsInvalid,
       spellTargetAllocation: ordinaryFillIsInvalid,

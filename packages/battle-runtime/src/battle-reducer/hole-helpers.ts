@@ -567,14 +567,22 @@ export function saveGatedAreaControlShakeAwakeTargetHole(
   };
 }
 
+/**
+ * The hole for a grapple's saving throw: the Grapple option's own, or a
+ * hole a use that grapples asks for (Punch and Grab's).
+ */
 export function grappleOutcomeHole(
   state: BattleState,
   link: BattleGrappleLink,
+  keys: Pick<BattleGrappleOutcomeHole, "holeId" | "holeInstanceKey"> = {
+    holeId: GRAPPLE_OUTCOME_HOLE_ID,
+    holeInstanceKey: GRAPPLE_OUTCOME_HOLE_INSTANCE,
+  },
 ): Extract<BattleGrappleOutcomeHole, { readonly mode: "grappleSave" }> {
   return {
     kind: "grappleOutcome",
-    holeId: GRAPPLE_OUTCOME_HOLE_ID,
-    holeInstanceKey: GRAPPLE_OUTCOME_HOLE_INSTANCE,
+    holeId: keys.holeId,
+    holeInstanceKey: keys.holeInstanceKey,
     label: "Grapple saving throw",
     actorId: link.grapplerId,
     targetId: link.targetId,
