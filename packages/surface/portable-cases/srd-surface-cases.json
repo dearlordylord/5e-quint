@@ -34256,6 +34256,28 @@
             "rulesExcerpt": "<td>Chain Shirt</td>\n      <td>13 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>—</td>\n      <td>20 lb.</td>\n      <td>50 GP</td>\n    </tr>"
           },
           {
+            "id": "armor_half_plate_armor",
+            "name": "Half Plate Armor",
+            "kind": "armor",
+            "stealthDisadvantage": true,
+            "weightPounds": 40,
+            "costGp": 750,
+            "donDoff": {
+              "donMinutes": 5,
+              "doffMinutes": 1
+            },
+            "category": "medium",
+            "acFormula": {
+              "kind": "medium_dex_max_2",
+              "base": 15
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:536-542"
+            },
+            "rulesExcerpt": "<td>Half Plate Armor</td>\n      <td>15 + Dex modifier (max 2)</td>\n      <td>—</td>\n      <td>Disadvantage</td>\n      <td>40 lb.</td>\n      <td>750 GP</td>\n    </tr>"
+          },
+          {
             "id": "armor_leather",
             "name": "Leather Armor",
             "kind": "armor",
