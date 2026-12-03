@@ -28,7 +28,9 @@
   attack's damage"). Its fill lists each of them once in `effects`. A weapon
   hit with one offered use asks for this order too; a hit with none, or
   another point with one use, asks for none, and an order there, or one naming
-  another hole of the point, is invalid (ASSUMPTIONS.md A88).
+  another hole of the point, is invalid (ASSUMPTIONS.md A88). Manually
+  migrate saved continuations that contain the former `triggeredUseOrder`
+  hole or fill.
 
   Each use's `triggeredUseDecision` is then asked when its turn in that order
   comes, and a chosen use runs in full, its follow-ups included, before the
@@ -38,8 +40,8 @@
   right after it is dealt (A90). The effects ordered after the damage then
   resolve in order, including any Cleave and Horde Breaker attacks, followed
   by Slow on the original attack. The order is preserved across pauses for
-  Concentration saves and Reactions to the damage. A
-  use ordered after the damage is skipped when its owner or target is dead.
+  Concentration saves and Reactions to the damage. A use ordered after the
+  damage is skipped when its owner or target is dead.
   Brutal Strike's extra die stays in the damage roll.
 
   When a use ordered before Punch and Grab or Push moved or pushed the
@@ -64,8 +66,8 @@
   and object-target spells) and Cleave's attack now have an Outcome Point at
   their hit, where Remarkable Athlete is offered and where a triggered use
   fill naming another point is invalid. On a weapon attack it takes its
-  chosen place in the hit's order. The fixed Remarkable Athlete decision and movement hole
-  ids, and their attack and spell fill slots, go: Remarkable Athlete's
+  chosen place in the hit's order. The fixed Remarkable Athlete decision and
+  movement hole ids, and their attack and spell fill slots, go: Remarkable Athlete's
   decision is no longer a `unitFeatureDecision`. Saved battles and
   continuations that hold a Remarkable Athlete decision or movement must be
   migrated by hand.
