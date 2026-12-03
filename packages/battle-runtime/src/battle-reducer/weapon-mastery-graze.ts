@@ -11,7 +11,9 @@ import type {
   BattleTriggeredUseDecisionHole,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
+import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 import {
+  offeredTriggeredUse,
   triggeredUseDecision,
   triggeredUseFillsAtPointIssue,
   type OfferedTriggeredUse,
@@ -87,7 +89,6 @@ export function resolveWeaponMasteryGraze(input: {
     input.fills,
     point,
     graze === null ? [] : [graze.use],
-    [],
   );
   if (issue !== null) return { tag: "invalid", message: issue };
   if (graze === null) return { tag: "notApplicable" };
@@ -102,7 +103,11 @@ export function resolveWeaponMasteryGraze(input: {
       hole,
     })),
     Match.when({ tag: "declined" }, () => ({ tag: "declined" as const })),
-    Match.when({ tag: "use" }, () => ({
+    Match.when({ tag: "invalid" }, ({ message }) => ({
+      tag: "invalid" as const,
+      message,
+    })),
+    Match.when({ tag: "chosen" }, () => ({
       tag: "damage" as const,
       damageByType: graze.damageByType,
     })),
@@ -116,7 +121,7 @@ function weaponMasteryGrazeUse(
   attack: SupportedAttackActionOption,
   grantedBy: AttackGrant,
 ): {
-  readonly use: OfferedTriggeredUse;
+  readonly use: OfferedTriggeredUse<typeof USE_OR_DECLINE_CHOICES>;
   readonly damageByType: readonly [DamageAmountByTypeEntry];
 } | null {
   const selection = selectedWeaponMasteryProperty({
@@ -132,11 +137,11 @@ function weaponMasteryGrazeUse(
     return null;
   }
   return {
-    use: {
+    use: offeredTriggeredUse({
       useRef: selection.procedureRef,
       actorId: attacker.combatantId,
       label: "Use Graze",
-    },
+    }),
     damageByType: [
       {
         damageType: selectedWeaponDamage(selection.attack.weapon).damageType,

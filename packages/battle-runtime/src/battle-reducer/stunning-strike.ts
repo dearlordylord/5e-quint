@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
-// Stunning Strike Monk attack-hit rider.
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+// Stunning Strike, a Monk triggered use at the attack's hit point.
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.stunning-strike
 
@@ -13,7 +14,7 @@ import {
   attackOutcomeFactsForCharacterAttack,
   CREATURE_ATTACK_TARGET,
 } from "./statblock-attacks.ts";
-import { difficultyClass, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { difficultyClass } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
   allocateBattleEffectOccurrenceForCreature,
@@ -29,21 +30,25 @@ import type {
   SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import type {
+  BattleAttackOutcomePoint,
   BattleCreatureState,
   BattleFill,
-  BattleOrdinaryHole,
   BattleState,
-  BattleUnitFeatureDecisionHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
+  TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { SPEED_HALVED_RATIO } from "./domain-constants.ts";
 import {
-  SPEED_HALVED_RATIO,
-  STUNNING_STRIKE_DECISION_HOLE_ID,
-  STUNNING_STRIKE_DECISION_HOLE_INSTANCE,
-  STUNNING_STRIKE_SAVE_HOLE_ID,
-  STUNNING_STRIKE_SAVE_HOLE_INSTANCE,
-} from "./domain-constants.ts";
+  offeredTriggeredUse,
+  triggeredUseEntry,
+  withCombatantAtPoint,
+  triggeredUseFollowUp,
+  triggeredUseFollowUpFill,
+  type TriggeredUseFollowUp,
+  type TriggeredUseBodyResult,
+  type TriggeredUseEntry,
+} from "./triggered-use-stage.ts";
 import {
   resourceHasUsesRemaining,
   spendCharacterResourceUse,
@@ -60,16 +65,11 @@ import {
   unitFeatureSingleTargetSavingThrowProjection,
 } from "./unit-feature-saving-throw.ts";
 
-const STUNNING_STRIKE_CHOICES = ["attempt", "decline"] as const;
-type StunningStrikeChoice = (typeof STUNNING_STRIKE_CHOICES)[number];
-
 type StunningStrikeHit = {
-  readonly target: BattleCreatureState;
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly execution: StunningStrikeExecution;
-  readonly focus: MonkFocusResourceFact;
 };
 
 type StunningStrikeExecution = Extract<
@@ -77,101 +77,88 @@ type StunningStrikeExecution = Extract<
   { readonly kind: "stunningStrike" }
 >;
 
-export type StunningStrikeAfterHitResult =
-  | { readonly tag: "ok"; readonly state: BattleState }
-  | {
-      readonly tag: "needsHoles";
-      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
-    }
-  | { readonly tag: "invalid"; readonly message: string };
+const STUNNING_STRIKE_SAVE_STEP = "save";
 
-export function resolveStunningStrikeAfterHit(input: {
-  readonly state: BattleState;
-  readonly actorId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly attack: SupportedAttackActionOption;
-  readonly grantedBy: AttackGrant;
-  readonly decision:
-    | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
-    | undefined;
-  readonly savingThrow:
-    | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-    | undefined;
-}): StunningStrikeAfterHitResult {
+/**
+ * Stunning Strike as a triggered use at the attack's hit point (SRD 5.2.1
+ * classes.md, Monk, Stunning Strike): "Once per turn when you hit a creature
+ * with a Monk weapon or an Unarmed Strike, you can expend 1 Focus Point to
+ * attempt a stunning strike." It is offered when its trigger fires, the
+ * attacker has a Focus Point and has not used it this turn; a chosen use asks
+ * for the target's Constitution save, then spends the Focus Point.
+ */
+export function stunningStrikeHitUseEntry(
+  input: {
+    readonly state: BattleState;
+    readonly actorId: CombatantId;
+    readonly targetId: CombatantId;
+    readonly attack: SupportedAttackActionOption;
+    readonly grantedBy: AttackGrant;
+    readonly fills: TriggeredUseFills;
+  },
+  point: BattleAttackOutcomePoint,
+): TriggeredUseEntry | null {
   const hit = stunningStrikeHit(input);
-  if (hit === null) {
-    return input.decision === undefined && input.savingThrow === undefined
-      ? { tag: "ok", state: input.state }
-      : {
-          tag: "invalid",
-          message:
-            "Stunning Strike is only valid for an eligible Monk weapon or Unarmed Strike hit.",
-        };
-  }
-  if (input.decision === undefined) {
-    return {
-      tag: "needsHoles",
-      holes: [stunningStrikeDecisionHole(hit)],
-    };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (input.decision.holeId !== STUNNING_STRIKE_DECISION_HOLE_ID) {
-    return {
-      tag: "invalid",
-      message: "Stunning Strike decision uses the wrong hole.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!isStunningStrikeChoice(input.decision.value)) {
-    return {
-      tag: "invalid",
-      message: "Stunning Strike decision must choose attempt or decline.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  return Match.value(input.decision.value).pipe(
-    Match.when("decline", () => {
-      if (input.savingThrow !== undefined) {
-        return {
-          tag: "invalid" as const,
-          message:
-            "Stunning Strike Saving Throw is not valid when the rider is declined.",
-        };
-      }
-      return { tag: "ok" as const, state: input.state };
+  if (hit === null) return null;
+  const saveHole = triggeredUseFollowUp(
+    point,
+    hit.procedureRef,
+    STUNNING_STRIKE_SAVE_STEP,
+    "savingThrowOutcome",
+  );
+  return triggeredUseEntry(
+    offeredTriggeredUse({
+      useRef: hit.procedureRef,
+      actorId: hit.actorId,
+      label: "Stunning Strike",
     }),
-    Match.when("attempt", () => resolveStunningStrikeAttempt(input, hit)),
-    Match.exhaustive,
+    () => ({
+      followUps: [saveHole],
+      run: (state) =>
+        resolveStunningStrikeAttempt(
+          state,
+          triggeredUseFollowUpFill(input.fills, saveHole),
+          hit,
+          saveHole,
+        ),
+    }),
   );
 }
 
 function resolveStunningStrikeAttempt(
-  input: {
-    readonly state: BattleState;
-    readonly savingThrow:
-      | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-      | undefined;
-  },
+  state: BattleState,
+  savingThrow:
+    | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
+    | undefined,
   hit: StunningStrikeHit,
-): StunningStrikeAfterHitResult {
-  if (input.savingThrow === undefined) {
-    return {
-      tag: "needsHoles",
-      holes: [stunningStrikeSavingThrowHole(input.state, hit)],
-    };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (input.savingThrow.holeId !== STUNNING_STRIKE_SAVE_HOLE_ID) {
+  saveHole: StunningStrikeSaveHoleKeys,
+): TriggeredUseBodyResult {
+  const focus = monkFocusResourceForActor(state, hit.actorId);
+  /* v8 ignore start -- @preserve -- Internal invariant: the use was offered with an unspent Focus Point, and no use at the same point spends Focus before it. */
+  if (focus === null || !resourceHasUsesRemaining(focus.resource)) {
     return {
       tag: "invalid",
-      message: "Stunning Strike Saving Throw uses the wrong hole.",
+      message: "Stunning Strike requires an unspent Focus Point.",
     };
   }
   /* v8 ignore stop -- @preserve */
-  const outcomes = savingThrowOutcomesThatStand(
-    input.savingThrow.value,
-  ).outcomes;
+  if (savingThrow === undefined) {
+    return {
+      tag: "needsHoles",
+      holes: [stunningStrikeSavingThrowHole(state, hit, focus, saveHole)],
+    };
+  }
+  return applyStunningStrikeSavingThrow(state, savingThrow, hit, focus);
+}
+
+/** Spends the Focus Point and applies the save's outcome to the target. */
+function applyStunningStrikeSavingThrow(
+  state: BattleState,
+  savingThrow: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
+  hit: StunningStrikeHit,
+  focus: MonkFocusResourceFact,
+): TriggeredUseBodyResult {
+  const outcomes = savingThrowOutcomesThatStand(savingThrow.value).outcomes;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (outcomes.length !== 1 || outcomes[0]?.targetId !== hit.targetId) {
     return {
@@ -181,13 +168,13 @@ function resolveStunningStrikeAttempt(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const stateAfterSpend = spendStunningStrikeFocus(input.state, hit);
+  const stateAfterSpend = spendStunningStrikeFocus(state, hit, focus);
   const savingThrowState = stateWithUnitFeatureSavingThrowRelationships({
-    relationshipRequestState: input.state,
+    relationshipRequestState: state,
     state: stateAfterSpend,
     actorId: hit.actorId,
     targetId: hit.targetId,
-    savingThrow: input.savingThrow,
+    savingThrow,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (savingThrowState === null) {
@@ -198,41 +185,35 @@ function resolveStunningStrikeAttempt(
     };
   }
   /* v8 ignore stop -- @preserve */
-  return {
+  const succeeded = outcomes[0].succeeded;
+  return withCombatantAtPoint(savingThrowState, hit.targetId, (target) => ({
     tag: "ok",
-    state: outcomes[0].succeeded
-      ? applyStunningStrikeSuccess(savingThrowState, hit)
-      : applyStunningStrikeFailure(savingThrowState, hit),
-  };
+    state: succeeded
+      ? applyStunningStrikeSuccess(savingThrowState, hit, target)
+      : applyStunningStrikeFailure(savingThrowState, hit, target),
+    shovePushes: [],
+    movedCreatureIds: [],
+  }));
 }
 
-function stunningStrikeDecisionHole(
-  hit: StunningStrikeHit,
-): BattleUnitFeatureDecisionHole {
-  return {
-    kind: "unitFeatureDecision",
-    holeId: STUNNING_STRIKE_DECISION_HOLE_ID,
-    holeInstanceKey: STUNNING_STRIKE_DECISION_HOLE_INSTANCE,
-    label: "Stunning Strike",
-    participants: { actorId: hit.actorId, targetIds: [hit.targetId] },
-    choices: STUNNING_STRIKE_CHOICES,
-  };
-}
+type StunningStrikeSaveHoleKeys = TriggeredUseFollowUp<"savingThrowOutcome">;
 
 function stunningStrikeSavingThrowHole(
   state: BattleState,
   hit: StunningStrikeHit,
+  focus: MonkFocusResourceFact,
+  saveHole: StunningStrikeSaveHoleKeys,
 ): BattleUnitFeatureSavingThrowOutcomeHole {
-  const actor = hit.focus.actor;
-  const focusSaveDc = hit.focus.execution.effectSaveDc;
+  const actor = focus.actor;
+  const focusSaveDc = focus.execution.effectSaveDc;
   const abilityModifier = scoreModifier(
     actor.origin.d20Statistics.abilityScores[focusSaveDc.ability],
   );
   const ability = hit.execution.stunningStrike.savingThrow.ability;
   return {
     kind: "savingThrowOutcome",
-    holeId: STUNNING_STRIKE_SAVE_HOLE_ID,
-    holeInstanceKey: STUNNING_STRIKE_SAVE_HOLE_INSTANCE,
+    holeId: saveHole.holeId,
+    holeInstanceKey: saveHole.holeInstanceKey,
     label: "Stunning Strike Constitution Saving Throw",
     ...unitFeatureSingleTargetSavingThrowProjection({
       state,
@@ -252,11 +233,12 @@ function stunningStrikeSavingThrowHole(
 function spendStunningStrikeFocus(
   state: BattleState,
   hit: StunningStrikeHit,
+  focus: MonkFocusResourceFact,
 ): BattleState {
   const spentFocusState = stateWithMonkFocusResource(
     state,
-    hit.focus.actor,
-    spendCharacterResourceUse(hit.focus.resource),
+    focus.actor,
+    spendCharacterResourceUse(focus.resource),
   );
   return {
     ...spentFocusState,
@@ -273,8 +255,8 @@ function spendStunningStrikeFocus(
 function applyStunningStrikeFailure(
   state: BattleState,
   hit: StunningStrikeHit,
+  target: BattleCreatureState,
 ): BattleState {
-  const target = hit.target;
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
@@ -304,8 +286,8 @@ function applyStunningStrikeFailure(
 function applyStunningStrikeSuccess(
   state: BattleState,
   hit: StunningStrikeHit,
+  target: BattleCreatureState,
 ): BattleState {
-  const target = hit.target;
   const allocation = allocateBattleEffectOccurrencesForCreature({
     owner: target,
     effects: [
@@ -369,12 +351,10 @@ function stunningStrikeHit(input: {
     .find((candidate) => stunningStrikeRiderOffered(attackContext, candidate));
   if (selected === undefined) return null;
   return {
-    target,
     actorId: input.actorId,
     targetId: input.targetId,
     procedureRef: selected.binding.procedureRef,
     execution: selected.execution,
-    focus,
   };
 }
 
@@ -431,10 +411,4 @@ function stunningStrikeExecution(
       effectOccurrenceSource: () => undefined,
     }),
   );
-}
-
-function isStunningStrikeChoice(
-  value: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>["value"],
-): value is StunningStrikeChoice {
-  return STUNNING_STRIKE_CHOICES.some((choice) => choice === value);
 }

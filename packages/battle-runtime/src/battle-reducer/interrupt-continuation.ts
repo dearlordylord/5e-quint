@@ -224,18 +224,15 @@ export function supportsMarkedAttackDamageContinuation(
 ): boolean {
   const primary = continuation.continuation;
   const participant = continuation.participant;
+  if (
+    primary.kind !== "primaryAttackDamage" ||
+    (primary.attack.kind !== "weapon" &&
+      primary.attack.kind !== "unarmedStrike")
+  )
+    return false;
   if (participant.tag === "bonusAction")
-    return (
-      primary.kind === "damageOnly" &&
-      markedBonusAttackPaymentMatches(state, participant)
-    );
-  return (
-    continuation.participant.tag === "action" &&
-    continuation.participant.action === "attack" &&
-    primary.kind === "primaryAttackDamage" &&
-    (primary.attack.kind === "weapon" ||
-      primary.attack.kind === "unarmedStrike")
-  );
+    return markedBonusAttackPaymentMatches(state, participant);
+  return participant.tag === "action" && participant.action === "attack";
 }
 
 function resumeAttackDamageInterruptedProcedure(input: {

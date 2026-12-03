@@ -84,10 +84,22 @@ export function attackSubjects(state: BattleState) {
   );
 }
 
-export function crossbowSubject(state: BattleState) {
+type CharacterAttackSubject = Extract<
+  AttackSubject,
+  { readonly attackAbility: unknown }
+>;
+
+export function crossbowSubject(state: BattleState): CharacterAttackSubject {
+  const actor = state.combatants.get(fighterId);
+  const weapon =
+    actor?.origin.kind === "character" ? actor.origin.attack : null;
+  if (weapon?.weaponObjectId !== firstCrossbow) {
+    throw new Error("Expected the first crossbow in the active loadout.");
+  }
   const subject = attackSubjects(state).find(
-    (attack) =>
-      attack.attackDamageType === "piercing" &&
+    (attack): attack is CharacterAttackSubject =>
+      attack.attackAbility !== undefined &&
+      attack.procedureRef === weapon.procedureRef &&
       attack.weaponChange === undefined,
   );
   if (!subject) throw new Error("Expected a crossbow shot.");

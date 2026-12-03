@@ -45,7 +45,7 @@ import {
 import { invalidResult } from "./result-helpers.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { resolveRemarkableAthleteCriticalHitMovement } from "./remarkable-athlete-critical-movement.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
   spellAttackRerollUnsupportedIssue,
   spellDamageRerollUnsupportedIssue,
@@ -393,19 +393,18 @@ function resolveObjectTargetSpellAttackCore(
     stateWithObjectTargetAttackRollRecorded(spentState, input.actorId),
     input.actorId,
   );
-  const remarkableAthleteMovement = resolveRemarkableAthleteCriticalHitMovement(
-    {
-      state: attackRolledState,
-      subject: input.input.subject,
-      attackerId: input.actorId,
-      scoredCriticalHit: hit && critical,
-      fills: input.fillSet,
-    },
-  );
-  if (remarkableAthleteMovement.tag === "result") {
-    return remarkableAthleteMovement.result;
-  }
-  const postRemarkableAthleteMovementState = remarkableAthleteMovement.state;
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: attackRolledState,
+    subject: input.input.subject,
+    invalidFillState: attackRolledState,
+    actorId: input.actorId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit: hit,
+    criticalHit: critical,
+    fills: input.fillSet.triggeredUseFills,
+  });
+  if (hitUses.tag === "result") return hitUses.result;
+  const postAttackHitUsesState = hitUses.state;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !hit &&
@@ -425,7 +424,7 @@ function resolveObjectTargetSpellAttackCore(
     return {
       tag: "terminal",
       state: stateAfterResolvedHeldLightHurl(
-        postRemarkableAthleteMovementState,
+        postAttackHitUsesState,
         input.actorId,
         input.invocation,
       ),
@@ -444,11 +443,9 @@ function resolveObjectTargetSpellAttackCore(
       );
     }
     /* v8 ignore stop -- @preserve */
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [spellDamageHole(damageInvocation, critical)],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      spellDamageHole(damageInvocation, critical),
+    ]);
   }
   const damageValidation = validateSpellDamageFill(
     input.fillSet.damageRoll,
@@ -492,7 +489,7 @@ function resolveObjectTargetSpellAttackCore(
     damageInvocation,
     input.fillSet.damageRoll,
   );
-  const objectDamageSource = postRemarkableAthleteMovementState.combatants.get(
+  const objectDamageSource = postAttackHitUsesState.combatants.get(
     input.actorId,
   );
   const expectedSourcePenaltyHole =
@@ -539,15 +536,13 @@ function resolveObjectTargetSpellAttackCore(
   }
   /* v8 ignore stop -- @preserve */
   if (sourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(
-      postRemarkableAthleteMovementState,
-      input.input.subject,
-      [...sourcePenalty.holes],
-    );
+    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+      ...sourcePenalty.holes,
+    ]);
   }
 
   const lit = applySpellLightEmitterEffects(
-    postRemarkableAthleteMovementState,
+    postAttackHitUsesState,
     input.actorId,
     { kind: "object", objectId: input.fillSet.objectTarget.objectId },
     input.invocation,
