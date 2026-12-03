@@ -30,10 +30,14 @@ import {
   Result,
   fighterAttackSubject,
   fighterId,
+  battleFrontierInterruptDecisionForState,
   findHole,
   goblinId,
   longbowWeaponMasterySelections,
   masteryCleaveUnitRefs,
+  greataxeWeaponMasterySelections,
+  testGreataxeAttack,
+  simultaneousEffectOrderFill,
   movementFill,
   huntersPreyUnitRef,
   interruptDecisionFill,
@@ -60,6 +64,9 @@ import {
   characterBonusAttackSubjectForTest,
   targetFill,
   testLongswordAttack,
+  tacticalMasterReplacementUnitRefs,
+  longswordWeaponMasterySelections,
+  battleTablePositionId,
   testRangedCleaveLongbowAttack,
   testRangedCleaveLongbowUnitRef,
   triggeredUseDecisionFill,
@@ -74,11 +81,15 @@ import {
   type BattleTargetSpatialFact,
 } from "./index.ts";
 import {
+  boonOfCombatProwessUnitId,
   fighterRemarkableAthleteUnitId,
   huntersPreyUnsupportedDamageDieUnit,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import { combatProwessBattleUnitRef } from "./unit-profile-admission-feature-fixture.test-support.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { resolveHuntersPreyHordeBreakerContinuation } from "./battle-reducer/attack-main.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import {
   spellAct,
   spellTargetListFill,
@@ -785,6 +796,435 @@ describe("battle runtime: Hunter's Prey", () => {
     expect(resolved.state.combatants.get(fighterId)?.tempHp).toBe(Hp(6));
   });
 
+  test("Cleave and Horde Breaker on one hit come after the damage, in the order the attacker gives", () => {
+    const state = startBattleRight({
+      battleId: battleId("battle-hunters-prey-horde-breaker-and-cleave"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            ...masteryCleaveUnitRefs(),
+          ],
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        statBlockCreatureInit({
+          combatantId: skeletonId,
+          statBlockName: "Second Target",
+          initiative: 9,
+        }),
+      ],
+    });
+    const subject = fighterAttackSubject(state, "Greataxe");
+    const primaryTarget = attackInitialTargetHole(state, subject);
+    const primaryRoll = attackRollHoleAfterTarget(
+      state,
+      primaryTarget,
+      subject,
+      goblinId,
+    );
+    const hitFills = [
+      attackTargetFill(
+        primaryTarget,
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(subject),
+      ),
+      attackRollFill(primaryRoll, { total: 15, naturalD20: 10 }),
+    ];
+    const orderHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: hitFills }),
+      "simultaneousEffectOrder",
+    );
+    expect(orderHole).toMatchObject({
+      actorId: fighterId,
+      effects: [
+        { kind: "attackDamage" },
+        { kind: "triggeredUse", label: "Use Cleave" },
+        { kind: "triggeredUse", label: "Use Horde Breaker" },
+      ],
+    });
+    // Neither follow-up attack can come before the damage.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...hitFills,
+          simultaneousEffectOrderFill(orderHole, [
+            "Use Cleave",
+            "The attack's damage",
+            "Use Horde Breaker",
+          ]),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A simultaneous effect order must put each follow-up attack after the attack's damage.",
+    });
+
+    const orderedHit = [
+      ...hitFills,
+      simultaneousEffectOrderFill(orderHole, [
+        "The attack's damage",
+        "Use Horde Breaker",
+        "Use Cleave",
+      ]),
+    ];
+    const primaryDamage = requireHole(
+      resolveBattleSubject({ state, subject, fills: orderedHit }),
+      "rolledDice",
+    );
+    const ordered = [
+      ...orderedHit,
+      damageRollFillWithGroups(primaryDamage, [[1]]),
+    ];
+    const hordeDecision = requireHole(
+      resolveBattleSubject({ state, subject, fills: ordered }),
+      "unitFeatureDecision",
+    );
+    expect(hordeDecision).toMatchObject({ label: "Use Horde Breaker" });
+    const hordeTarget = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...ordered, unitFeatureDecisionFill(hordeDecision, "use")],
+      }),
+      "targetChoice",
+    );
+    const hordeFills = [
+      ...ordered,
+      unitFeatureDecisionFill(hordeDecision, "use"),
+      targetFill(hordeTarget, skeletonId, [
+        attackTargetSpatialFact(
+          fighterId,
+          skeletonId,
+          attackExecutionSelectionForSubjectForTest(subject),
+        ),
+        {
+          kind: "hordeBreakerSecondTargetEligible",
+          attackerId: fighterId,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForSpellHoleForTest(hordeTarget),
+          originalTargetId: goblinId,
+          secondTargetId: skeletonId,
+        },
+      ]),
+    ];
+    const hordeRoll = requireHole(
+      resolveBattleSubject({ state, subject, fills: hordeFills }),
+      "attackRoll",
+    );
+    const afterHorde = [
+      ...hordeFills,
+      attackRollFill(hordeRoll, { total: 5, naturalD20: 2 }),
+    ];
+    // Cleave's turn comes after Horde Breaker's attack.
+    const cleaveDecision = requireHole(
+      resolveBattleSubject({ state, subject, fills: afterHorde }),
+      "unitFeatureDecision",
+    );
+    expect(cleaveDecision).toMatchObject({ label: "Use Cleave" });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...afterHorde,
+          unitFeatureDecisionFill(cleaveDecision, "decline"),
+        ],
+      }),
+    );
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(10));
+    expect(
+      resolved.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,
+    ).toHaveLength(1);
+    expect(
+      resolved.state.currentTurnResources
+        .weaponMasteryCleaveAttackersUsedThisTurn,
+    ).toEqual([]);
+  });
+
+  test("a Push ordered before the damage is kept when Horde Breaker's attack then hits", () => {
+    const state = startBattleRight({
+      battleId: battleId("battle-hunters-prey-horde-breaker-after-push"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            ...tacticalMasterReplacementUnitRefs(),
+          ],
+          weaponMasteries: longswordWeaponMasterySelections(),
+          attack: testLongswordAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        statBlockCreatureInit({
+          combatantId: skeletonId,
+          statBlockName: "Second Target",
+          initiative: 9,
+        }),
+      ],
+    });
+    const subject = fighterAttackSubject(state);
+    const pushDisposition = {
+      kind: "pushed" as const,
+      distanceFeet: movementFeet(10),
+      destinationId: battleTablePositionId("horde-breaker-push-destination"),
+      provokesOpportunityAttacks: false as const,
+    };
+    const target = attackTargetFill(
+      attackInitialTargetHole(state, subject),
+      fighterId,
+      goblinId,
+      attackExecutionSelectionForSubjectForTest(subject),
+      [
+        {
+          kind: "weaponMasteryPushDisposition" as const,
+          attackerId: fighterId,
+          targetId: goblinId,
+          ...attackExecutionSelectionForSubjectForTest(subject),
+          disposition: pushDisposition,
+        },
+      ],
+    );
+    const replacement = unitFeatureDecisionFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+        "unitFeatureDecision",
+      ),
+      "push",
+    );
+    const roll = attackRollFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [target, replacement] }),
+        "attackRoll",
+      ),
+      { total: 15, naturalD20: 10 },
+    );
+    const hit = [target, replacement, roll];
+    const order = simultaneousEffectOrderFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: hit }),
+        "simultaneousEffectOrder",
+      ),
+      ["Use Push", "The attack's damage", "Use Horde Breaker"],
+    );
+    const usePush = triggeredUseDecisionFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [...hit, order] }),
+        "triggeredUseDecision",
+      ),
+      "use",
+    );
+    const pushed = [...hit, order, usePush];
+    const damaged = [
+      ...pushed,
+      damageRollFillWithGroups(
+        requireHole(
+          resolveBattleSubject({ state, subject, fills: pushed }),
+          "rolledDice",
+        ),
+        [[1]],
+      ),
+    ];
+    const useHorde = unitFeatureDecisionFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: damaged }),
+        "unitFeatureDecision",
+      ),
+      "use",
+    );
+    const hordeTarget = requireHole(
+      resolveBattleSubject({ state, subject, fills: [...damaged, useHorde] }),
+      "targetChoice",
+    );
+    const hordeFills = [
+      ...damaged,
+      useHorde,
+      targetFill(hordeTarget, skeletonId, [
+        attackTargetSpatialFact(
+          fighterId,
+          skeletonId,
+          attackExecutionSelectionForSubjectForTest(subject),
+        ),
+        {
+          kind: "hordeBreakerSecondTargetEligible",
+          attackerId: fighterId,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForSpellHoleForTest(hordeTarget),
+          originalTargetId: goblinId,
+          secondTargetId: skeletonId,
+        },
+      ]),
+    ];
+    const hordeRoll = requireHole(
+      resolveBattleSubject({ state, subject, fills: hordeFills }),
+      "attackRoll",
+    );
+    const hordeHit = [
+      ...hordeFills,
+      attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
+    ];
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...hordeHit,
+          damageRollFillWithGroups(
+            requireHole(
+              resolveBattleSubject({ state, subject, fills: hordeHit }),
+              "rolledDice",
+            ),
+            [[1]],
+          ),
+        ],
+      }),
+    );
+    expect(resolved.shovePushes).toEqual([
+      { targetId: goblinId, disposition: pushDisposition },
+    ]);
+    expect(
+      resolved.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,
+    ).toHaveLength(1);
+  });
+
+  test("Horde Breaker's attack can take a miss-to-hit replacement after a miss", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-hunters-prey-horde-breaker-peerless-aim"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: [
+            huntersPreyUnitRef("hordeBreaker"),
+            combatProwessBattleUnitRef(),
+          ],
+          // Boon of Combat Prowess is an Epic Boon (Level 19+).
+          classLevels: [{ className: "ranger", level: 19 }],
+          attack: testLongswordAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        statBlockCreatureInit({
+          combatantId: skeletonId,
+          statBlockName: "Second Target",
+          initiative: 9,
+        }),
+      ],
+    });
+    const { state } = session;
+    const peerlessAim = requireCharacterUnitProcedureRefForTest(
+      session,
+      fighterId,
+      boonOfCombatProwessUnitId,
+    );
+    const subject = fighterAttackSubject(state, "Longsword");
+    const primaryTarget = attackInitialTargetHole(state, subject);
+    const primaryRoll = attackRollHoleAfterTarget(
+      state,
+      primaryTarget,
+      subject,
+      goblinId,
+    );
+    const missed = [
+      attackTargetFill(
+        primaryTarget,
+        fighterId,
+        goblinId,
+        attackExecutionSelectionForSubjectForTest(subject),
+      ),
+      attackRollFill(primaryRoll, { total: 5, naturalD20: 2 }),
+    ];
+    const decision = requireHole(
+      resolveBattleSubject({ state, subject, fills: missed }),
+      "unitFeatureDecision",
+    );
+    const used = [...missed, unitFeatureDecisionFill(decision, "use")];
+    const target = requireHole(
+      resolveBattleSubject({ state, subject, fills: used }),
+      "targetChoice",
+    );
+    const targeted = [
+      ...used,
+      targetFill(target, skeletonId, [
+        attackTargetSpatialFact(
+          fighterId,
+          skeletonId,
+          attackExecutionSelectionForSubjectForTest(subject),
+        ),
+        {
+          kind: "hordeBreakerSecondTargetEligible",
+          attackerId: fighterId,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForSpellHoleForTest(target),
+          originalTargetId: goblinId,
+          secondTargetId: skeletonId,
+        },
+      ]),
+    ];
+    const hordeRoll = requireHole(
+      resolveBattleSubject({ state, subject, fills: targeted }),
+      "attackRoll",
+    );
+    expect(hordeRoll).toMatchObject({
+      missToHitReplacements: [{ procedureRef: peerlessAim }],
+    });
+    const hitRoll = attackRollFill(hordeRoll, { total: 15, naturalD20: 10 });
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...targeted,
+          {
+            ...hitRoll,
+            value: {
+              ...hitRoll.value,
+              missToHitReplacementProcedureRef: peerlessAim,
+            },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Attack-roll miss-to-hit replacement can only be selected after a miss.",
+    });
+    const missedRoll = attackRollFill(hordeRoll, { total: 5, naturalD20: 2 });
+    const replaced = [
+      ...targeted,
+      {
+        ...missedRoll,
+        value: {
+          ...missedRoll.value,
+          missToHitReplacementProcedureRef: peerlessAim,
+        },
+      },
+    ];
+    const damage = requireHole(
+      resolveBattleSubject({ state, subject, fills: replaced }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...replaced, damageRollFillWithGroups(damage, [[1]])],
+      }),
+    );
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(6));
+    expect(
+      resolved.state.combatants
+        .get(fighterId)
+        ?.attackRollMissToHitReplacementsUsedSinceTurnStart.map(
+          (usage) => usage.procedureRef,
+        ),
+    ).toEqual([peerlessAim]);
+  });
+
   test("Horde Breaker resets on the Ranger's next turn", () => {
     const session = startBattleSessionRight({
       battleId: battleId("battle-hunters-prey-horde-breaker-next-turn"),
@@ -964,42 +1404,222 @@ describe("battle runtime: Hunter's Prey", () => {
       );
     }
     const hordeDamage = requireHole(afterAttackHit, "rolledDice");
-    const attack = attackActionOptionForSubject(state, subject);
-    if (attack === undefined) {
-      throw new Error("Expected Horde Breaker weapon attack option.");
-    }
-    const followupFills = [
-      unitFeatureDecisionFill(decision, "use"),
-      secondTargetFill,
-      attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
-    ];
-    const damageRequest = resolveHuntersPreyHordeBreakerContinuation({
-      state: afterAttackHit.state,
-      subject,
-      firstTargetId: goblinId,
-      attack,
-      fills: followupFills,
+    expect(afterAttackHit.state.interruptStack.at(-1)).toMatchObject({
+      kind: "followUpAttack",
+      continuation: { kind: "huntersPreyHordeBreaker" },
       handledInterruptTrigger: "attackHit",
     });
-    if (damageRequest.tag !== "needsHoles") {
-      throw new Error(
-        `Expected Horde Breaker damage hole, got ${damageRequest.tag}.`,
-      );
-    }
+    expect(
+      resolveBattleSubject({
+        state: afterAttackHit.state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "endTurn",
+        },
+        fills: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+    });
+    const refused = resolveBattleSubject({
+      state: afterAttackHit.state,
+      subject,
+      fills: [damageRollFillWithGroups(hordeDamage, [[1], [1]])],
+    });
+    expect(refused).toMatchObject({ tag: "invalid" });
+    // A refusal carries only a snapshot, which leaves out the interrupt
+    // stack: the battle it reports is the one before the answer.
+    expect(refused.snapshot).toEqual(afterAttackHit.snapshot);
     const resolved = requireResolved(
-      resolveHuntersPreyHordeBreakerContinuation({
-        state: damageRequest.state,
+      resolveBattleSubject({
+        state: afterAttackHit.state,
         subject,
-        firstTargetId: goblinId,
-        attack,
-        fills: [...followupFills, damageRollFillWithGroups(hordeDamage, [[1]])],
-        handledInterruptTrigger: "attackHit",
+        fills: [damageRollFillWithGroups(hordeDamage, [[1]])],
       }),
     );
+    expect(resolved.state.interruptStack).toEqual([]);
     expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(8));
     expect(
       resolved.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,
     ).toEqual([expect.objectContaining({ attackerId: fighterId })]);
+  });
+
+  test("Horde Breaker after Shield turns the hit into a miss offers its target a Reaction", () => {
+    let session = startBattleSessionRight({
+      battleId: battleId("battle-hunters-prey-horde-breaker-after-shield"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: [huntersPreyUnitRef("hordeBreaker")],
+          attack: testLongswordAttack(),
+        }),
+        characterSeed({
+          combatantId: goblinId,
+          displayName: "Shield Wizard",
+          initiative: 10,
+          attack: null,
+          spellcasting: wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord("shield")],
+            spellSlots: [{ spellLevel: 1, count: 1 }],
+          }),
+        }),
+        characterSeed({
+          combatantId: skeletonId,
+          displayName: "Horde Breaker Reaction Target",
+          initiative: 9,
+          classLevels: [{ className: "rogue", level: 5 }],
+          attack: null,
+          unitFeatures: [
+            characterBattleFeatureInitForTest(uncannyDodgeUnit(), [
+              { className: "rogue", level: classLevel(5) },
+            ]),
+          ],
+          characterUnitRefs: [reactionModifierUnitRef("rogue_uncanny_dodge")],
+        }),
+      ],
+    });
+    let transaction: Parameters<
+      typeof settleBattleRuntimeTransaction
+    >[0]["transaction"] = null;
+    const settle = (
+      operation: Parameters<
+        typeof settleBattleRuntimeTransaction
+      >[0]["operation"],
+    ) => {
+      const result = settleBattleRuntimeTransaction({
+        session,
+        transaction,
+        operation,
+      });
+      if (result.tag === "needsHoles") {
+        session = result.resolution.session;
+        transaction = result.transaction;
+      } else if (result.tag === "settled") {
+        session = result.session;
+        transaction = null;
+      } else {
+        throw new Error(
+          `Unexpected transaction result: ${
+            "message" in result.resolution
+              ? result.resolution.message
+              : result.tag
+          }`,
+        );
+      }
+      return result;
+    };
+    const frontierOf = (result: ReturnType<typeof settle>) => {
+      if (result.tag !== "needsHoles") {
+        throw new Error(`Expected a pending transaction, got ${result.tag}.`);
+      }
+      return result.resolution.envelope.frontier;
+    };
+    const holeOf = <Kind extends BattleHole["kind"]>(
+      result: ReturnType<typeof settle>,
+      kind: Kind,
+    ) => {
+      const frontier = frontierOf(result);
+      if (frontier.kind !== "holes") {
+        throw new Error(`Expected holes, got ${frontier.kind}.`);
+      }
+      return findHole(frontier.holes, kind);
+    };
+    const subject = fighterAttackSubject(session.state, "Longsword");
+    const selection = attackExecutionSelectionForSubjectForTest(subject);
+    const answer = (...fills: readonly BattleFill[]) =>
+      settle({ kind: "ordinarySubject", subject, fills });
+    const roll = holeOf(
+      answer(
+        attackTargetFill(
+          attackInitialTargetHole(session.state, subject),
+          fighterId,
+          goblinId,
+          selection,
+        ),
+      ),
+      "attackRoll",
+    );
+    // The Wizard's Armor Class is 10, and 15 with Shield.
+    expect(
+      frontierOf(answer(attackRollFill(roll, { total: 12, naturalD20: 10 }))),
+    ).toMatchObject({ kind: "interruptDecision", trigger: "attackHit" });
+    const pending = battleFrontierInterruptDecisionForState(session.state);
+    const shield = pending?.choices.find(
+      (choice) =>
+        choice.kind === "nestedProcedure" &&
+        choice.subject.command === "castTriggeredReactionSpell",
+    );
+    if (
+      pending == null ||
+      shield?.kind !== "nestedProcedure" ||
+      shield.subject.command !== "castTriggeredReactionSpell"
+    ) {
+      throw new Error("Expected the Shield reaction choice.");
+    }
+    const hordeDecision = holeOf(
+      settle({
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(pending.decisionHole, {
+          kind: "resolve",
+          responderId: goblinId,
+          choice: {
+            kind: "castTriggeredReactionSpell",
+            procedureRef: shield.subject.procedureRef,
+            fills: [],
+          },
+        }),
+      }),
+      "unitFeatureDecision",
+    );
+    expect(hordeDecision).toMatchObject({ label: "Use Horde Breaker" });
+    const target = holeOf(
+      answer(unitFeatureDecisionFill(hordeDecision, "use")),
+      "targetChoice",
+    );
+    const hordeRoll = holeOf(
+      answer(
+        targetFill(target, skeletonId, [
+          attackTargetSpatialFact(fighterId, skeletonId, selection),
+          {
+            kind: "hordeBreakerSecondTargetEligible",
+            attackerId: fighterId,
+            sourceProcedureRef:
+              battleProcedureExecutionRefForSpellHoleForTest(target),
+            originalTargetId: goblinId,
+            secondTargetId: skeletonId,
+          },
+        ]),
+      ),
+      "attackRoll",
+    );
+    const window = frontierOf(
+      answer(attackRollFill(hordeRoll, { total: 15, naturalD20: 10 })),
+    );
+    expect(window).toMatchObject({
+      kind: "interruptDecision",
+      trigger: "attackHit",
+    });
+    if (window.kind !== "interruptDecision") {
+      throw new Error("Expected the Reaction to Horde Breaker's hit.");
+    }
+    const hordeDamage = holeOf(
+      settle({
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(window.decisionHole, {
+          kind: "decline",
+          responderId: skeletonId,
+        }),
+      }),
+      "rolledDice",
+    );
+    expect(answer(damageRollFillWithGroups(hordeDamage, [[1]])).tag).toBe(
+      "settled",
+    );
+    expect(session.state.combatants.get(skeletonId)?.hp).toBe(Hp(8));
+    expect(session.state.interruptStack).toEqual([]);
   });
 
   test("Horde Breaker resolves a zero-damage extra attack without inventing Ready triggers", () => {
@@ -1187,10 +1807,13 @@ describe("battle runtime: Hunter's Prey", () => {
       ),
       attackRollFill(primaryRoll, { total: 5, naturalD20: 2 }),
     ];
-    const decision = requireHole(
-      resolveBattleSubject({ state, subject, fills: primaryFills }),
-      "unitFeatureDecision",
-    );
+    const asked = resolveBattleSubject({ state, subject, fills: primaryFills });
+    if (asked.tag !== "needsHoles") {
+      throw new Error(`Expected the Horde Breaker decision, got ${asked.tag}.`);
+    }
+    expect(asked).not.toHaveProperty("checkpointBoundary");
+    expect(asked.state.interruptStack).toEqual([]);
+    const decision = requireHole(asked, "unitFeatureDecision");
     const target = requireHole(
       resolveBattleSubject({
         state,

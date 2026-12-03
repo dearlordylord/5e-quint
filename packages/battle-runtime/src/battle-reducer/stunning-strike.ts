@@ -47,7 +47,7 @@ import {
   triggeredUseFollowUpFill,
   type TriggeredUseFollowUp,
   type TriggeredUseBodyResult,
-  type TriggeredUseEntry,
+  type TriggeredUseBodyEntry,
 } from "./triggered-use-stage.ts";
 import {
   resourceHasUsesRemaining,
@@ -97,7 +97,7 @@ export function stunningStrikeHitUseEntry(
     readonly fills: TriggeredUseFills;
   },
   point: BattleAttackOutcomePoint,
-): TriggeredUseEntry | null {
+): TriggeredUseBodyEntry | null {
   const hit = stunningStrikeHit(input);
   if (hit === null) return null;
   const saveHole = triggeredUseFollowUp(
@@ -110,6 +110,7 @@ export function stunningStrikeHitUseEntry(
     offeredTriggeredUse({
       useRef: hit.procedureRef,
       actorId: hit.actorId,
+      actsOn: [hit.targetId],
       label: "Stunning Strike",
     }),
     () => ({
