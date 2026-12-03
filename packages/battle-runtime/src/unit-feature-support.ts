@@ -6052,7 +6052,7 @@ function bardicInspirationReactionReduction(
     "resourceUnitId" in mechanics
       ? unitId(mechanics.resourceUnitId)
       : "resource" in mechanics &&
-          mechanics.resource?.kind === "use_count" &&
+          mechanics.resource.kind === "use_count" &&
           mechanics.resource.cap.kind === "ability_modifier" &&
           mechanics.resource.cap.ability === "cha" &&
           mechanics.resetCadence.kind === "long_rest"
