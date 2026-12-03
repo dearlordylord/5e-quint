@@ -604,7 +604,12 @@ module unitFeatureProcedureProfilesInductive {
     })
     all {
       match result {
-        | InvalidWeaponDamageDiceRoll => false
+        | InvalidWeaponDamageDiceRoll => all {
+            false,
+            qWeaponDamageDiceRollChoiceUsedThisTurn' = qWeaponDamageDiceRollChoiceUsedThisTurn,
+            qLastDamageAmount' = qLastDamageAmount,
+            qLastArmorClass' = qLastArmorClass,
+          }
         | ResolvedWeaponDamageDiceRoll(resolved) => all {
             qWeaponDamageDiceRollChoiceUsedThisTurn' = resolved.usedThisTurn,
             qLastDamageAmount' = resolved.effectiveDamage,

@@ -2,6 +2,81 @@
 
 ## 0.2.0 — unreleased
 
+- Two or more Triggered Uses offered at one Outcome Point of an attack are
+  now ordered by the creature whose turn it is (Simultaneous Effects), also
+  on a turn another creature attacks, with one new `triggeredUseOrder` hole
+  listing the uses (`useRef`, owner and label). Its `triggeredUseOrder` fill
+  lists each use's ref once. Each use's `triggeredUseDecision` is then asked
+  when its turn in that order comes, and a chosen use runs in full, its
+  follow-ups included, before the next is asked; previously every decision
+  at the point was asked first and the uses ran in a fixed order. When a use
+  ordered before Punch and Grab or Push moved or pushed the attacker or the
+  target, that use first asks a `targetChoice` follow-up naming the target
+  again for fresh table facts. Punch and Grab reads them as the hit's facts
+  are read; out of reach, the grapple can't happen but Punch and Grab is spent
+  for the turn (A89). Push needs a fresh `weaponMasteryPushDisposition` fact. A point
+  with one use asks for no order, and an order there, or one naming another
+  hole of the point, is invalid (ASSUMPTIONS.md A88).
+
+- Remarkable Athlete's move after a Critical Hit is now a Triggered Use at
+  the hit of the attack roll that scored it, offered with the
+  `triggeredUseDecision` hole (`use` or `decline`, label "Remarkable
+  Athlete"); a chosen use asks for its movement as a follow-up keyed by the
+  use. Spell attack rolls (single, sequence parts, chained steps, released
+  and object-target spells) and Cleave's attack now have an Outcome Point at
+  their hit, where Remarkable Athlete is offered and where a triggered use
+  fill naming another point is invalid. On a weapon attack it comes first in
+  the hit's order. The fixed Remarkable Athlete decision and movement hole
+  ids, and their attack and spell fill slots, go: Remarkable Athlete's
+  decision is no longer a `unitFeatureDecision`. Saved battles and
+  continuations that hold a Remarkable Athlete decision or movement must be
+  migrated by hand.
+
+- Bonus Action attacks (the Light property attack and the Martial Arts Bonus
+  Unarmed Strike) now run the attack procedure every other attack runs, so
+  they reach the same Outcome Points and offer the same Triggered Uses:
+  Stunning Strike, the Weapon Mastery uses of their weapon and the rest.
+  They also offer what an attack roll on your turn offers, such as Brutal
+  Strike's choice and Horde Breaker, where the feature's own trigger admits
+  the attack; Punch and Grab, which needs the Attack action, is not offered.
+  An attack made with the same weapon after a Light property attack (Horde
+  Breaker, Cleave) uses the weapon's ordinary attack, not the Light
+  property's, so Horde Breaker's attack adds the ability modifier the Light
+  property withholds from its own attack. They no longer
+  reject every triggered use fill, and their invalid-fill messages are now
+  the attack procedure's.
+
+- Brutal Strike's effect and Grappler's Punch and Grab are now Triggered Uses
+  at the attack's hit, offered with the `triggeredUseDecision` hole beside
+  Stunning Strike, Open Hand Technique and the Weapon Mastery uses. Brutal
+  Strike's hole offers `forceful_blow`, `hamstring_blow` and `decline`;
+  Punch and Grab's offers `use` and `decline`. Forceful Blow's follow-up
+  movement decision (a `unitFeatureDecision`, `use` or `decline`), its
+  movement and Punch and Grab's grapple outcome are follow-ups keyed by the
+  use, so their fill slots and fixed hole ids go. Both now run before the
+  attack's damage, in the hit's order: Stunning Strike, Open Hand Technique,
+  Push, Topple, Punch and Grab, Brutal Strike's effect, then Sap. Brutal
+  Strike's extra damage is still rolled with the attack's damage.
+  `unitFeatureDecision` no longer carries `forceful_blow` or
+  `hamstring_blow`. Saved battles and continuations that hold a Brutal Strike
+  effect, Forceful Blow or Punch and Grab decision, movement or grapple
+  outcome must be migrated by hand.
+
+- Stunning Strike and Open Hand Technique are now Triggered Uses at the
+  attack's hit, offered with the `triggeredUseDecision` hole beside the Weapon
+  Mastery uses. The hole's `choices` are now the use's own: `use` and
+  `decline`, or Open Hand Technique's `denyOpportunityAttacks`,
+  `pushAwayOnFailedSave`, `applyConditionOnFailedSave` and `decline`; a fill
+  with any other value is invalid. Their decisions move from
+  `unitFeatureDecision` holes (Stunning Strike's `attempt` is now `use`), and
+  their saves are follow-ups keyed by the use. Every use offered at the hit is
+  decided first, then the chosen ones run in turn: Stunning Strike, Open Hand
+  Technique, Push, Topple, then Sap. Opportunity Attacks, readied attacks and
+  other Reaction attacks now offer Stunning Strike too. `unitFeatureDecision`
+  no longer carries `attempt` or Open Hand Technique's choices. Saved battles
+  and continuations that hold a Stunning Strike or Open Hand Technique
+  decision or save must be migrated by hand.
+
 - Weapon Mastery properties are now Triggered Uses, asked at the point of the
   attack where they fire. Push, Topple and Slow, whose text says "you can", are
   each offered with a new `triggeredUseDecision` hole (choices `use` and
