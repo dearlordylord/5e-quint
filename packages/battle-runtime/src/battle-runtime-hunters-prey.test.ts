@@ -1401,38 +1401,19 @@ describe("battle runtime: Hunter's Prey", () => {
       );
     }
     const hordeDamage = requireHole(afterAttackHit, "rolledDice");
-    const attack = attackActionOptionForSubject(state, subject);
-    if (attack === undefined) {
-      throw new Error("Expected Horde Breaker weapon attack option.");
-    }
-    const followupFills = [
-      unitFeatureDecisionFill(decision, "use"),
-      secondTargetFill,
-      attackRollFill(hordeRoll, { total: 15, naturalD20: 10 }),
-    ];
-    const damageRequest = resolveHuntersPreyHordeBreakerContinuation({
-      state: afterAttackHit.state,
-      subject,
-      firstTargetId: goblinId,
-      attack,
-      fills: followupFills,
+    expect(afterAttackHit.state.interruptStack.at(-1)).toMatchObject({
+      kind: "followUpAttack",
+      continuation: { kind: "huntersPreyHordeBreaker" },
       handledInterruptTrigger: "attackHit",
     });
-    if (damageRequest.tag !== "needsHoles") {
-      throw new Error(
-        `Expected Horde Breaker damage hole, got ${damageRequest.tag}.`,
-      );
-    }
     const resolved = requireResolved(
-      resolveHuntersPreyHordeBreakerContinuation({
-        state: damageRequest.state,
+      resolveBattleSubject({
+        state: afterAttackHit.state,
         subject,
-        firstTargetId: goblinId,
-        attack,
-        fills: [...followupFills, damageRollFillWithGroups(hordeDamage, [[1]])],
-        handledInterruptTrigger: "attackHit",
+        fills: [damageRollFillWithGroups(hordeDamage, [[1]])],
       }),
     );
+    expect(resolved.state.interruptStack).toEqual([]);
     expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(8));
     expect(
       resolved.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,

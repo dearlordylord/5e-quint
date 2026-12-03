@@ -7,6 +7,7 @@ import type {
   BattleAttackHostSubject,
   BattleAttackHitUsesAfterDamage,
   BattleFill,
+  BattleFollowUpAttackFrame,
   BattlePrimaryAttackFollowUp,
   BattlePrimaryAttackFollowUpFrame,
   BattleResolutionResult,
@@ -55,6 +56,15 @@ export type BattleAttackResolvers = {
   readonly resumePrimaryAttackFollowUp: (input: {
     readonly state: BattleState;
     readonly frame: BattlePrimaryAttackFollowUpFrame;
+    readonly fills: readonly BattleFill[];
+  }) => BattleResolutionResult;
+  /**
+   * The answers to a question that Cleave's or Horde Breaker's attack asked,
+   * resumed from its frame.
+   */
+  readonly resumeFollowUpAttack: (input: {
+    readonly state: BattleState;
+    readonly frame: BattleFollowUpAttackFrame;
     readonly fills: readonly BattleFill[];
   }) => BattleResolutionResult;
 };

@@ -1586,7 +1586,8 @@ export type BattleInterruptFrame =
   | BattleAttackDamageContinuationMarkedSecondaryFrame
   | BattleAttackDamageContinuationCunningStrikeFrame
   | BattleMarkedSecondaryAfterPrimaryFrame
-  | BattlePrimaryAttackFollowUpFrame;
+  | BattlePrimaryAttackFollowUpFrame
+  | BattleFollowUpAttackFrame;
 export type BattleInterruptCheckpointFrame = Extract<
   BattleInterruptFrame,
   { readonly kind: "interruptCheckpoint" }
@@ -1706,6 +1707,20 @@ export type BattleAfterDamageSequence = Extract<
 export type BattlePrimaryAttackFollowUpFrame = {
   readonly kind: "primaryAttackFollowUp";
   readonly continuation: BattlePrimaryAttackFollowUp;
+  readonly handledInterruptTrigger?: BattleInterruptTrigger;
+};
+/**
+ * Cleave's or Horde Breaker's attack while it asks a question, once a Reaction
+ * to that attack has had its turn. The attack resumes from the battle as it
+ * stood when it resumed, with the answers accepted so far, so answering never
+ * replays the spent attack that set it off.
+ */
+export type BattleFollowUpAttackFrame = {
+  readonly kind: "followUpAttack";
+  readonly continuation: Extract<
+    BattleInterruptedProcedure,
+    { readonly kind: "weaponMasteryCleave" | "huntersPreyHordeBreaker" }
+  >;
   readonly handledInterruptTrigger?: BattleInterruptTrigger;
 };
 /** The primary attack's work after its damage, once its damage is dealt. */
